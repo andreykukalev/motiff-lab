@@ -4,7 +4,9 @@
 // `placeAt`, `lineAt`).
 import { anchorAt, anchorOf, lineOf, systemSpans, type ViewAnchor } from "../view-anchor.js";
 import type { PageCommands, PageOutline } from "../page-contract.js";
+import { pictureHeight } from "../page-shape.js";
 import { READING_LINE_PX, state } from "./page-state.js";
+import { engravedPages } from "./page-layout.js";
 import { showView, turningPages } from "./page-turning.js";
 
 /**
@@ -35,7 +37,8 @@ export async function outline({ width }: Parameters<PageCommands["outline"]>[0])
 
 /** A page drawn as a PNG on its paper, as a data URL; "" when it cannot be drawn. */
 async function picture(svg: string, width: number, ink: string, paper: string): Promise<string> {
-    const height = Math.round((width * 297) / 210);
+    // The page's own shape: A4, or the room's for pages laid out for the screen.
+    const height = pictureHeight(width, engravedPages());
     // Verovio's notation is black on the page's own scale; the picture takes the stand's ink, as the page does.
     const inked = svg.replace(/ color="black"/, ` color="${ink}" fill="${ink}"`);
     const url = URL.createObjectURL(new Blob([inked], { type: "image/svg+xml" }));

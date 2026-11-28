@@ -164,11 +164,13 @@ struct ScoreBar: View {
         change(.openFromMore(.versions))
     }
 
-    /// "p. 2 of 4", or "pp. 1–2 of 4" with two pages to a row; nothing before the score is laid out.
+    /// "p. 2 of 4", or "pp. 1–2 of 4" with two pages to a row, and "p. 1 of 4 · larger" on pages laid out for the screen
+    /// («Ноты крупнее», spec §4.3: their numbers are the layout's own); nothing before the score is laid out.
     private var pageText: String? {
         guard pages.count > 0 else { return nil }
-        return pages.first == pages.last
+        let numbers = pages.first == pages.last
             ? text.format("bar.page", String(pages.first), String(pages.count))
             : text.format("bar.pages", String(pages.first), String(pages.last), String(pages.count))
+        return pages.layout == 0 ? numbers : text.format("pageView.largerPages", numbers)
     }
 }

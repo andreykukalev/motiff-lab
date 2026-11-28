@@ -15,8 +15,11 @@ body { margin: 0; padding: var(--pad-top) var(--s-4) var(--pad-bottom); backgrou
   grid-template-columns: repeat(2, auto);
   justify-content: center;
   gap: var(--page-gap);
+  /* A page's shape, width / height: A4 until the page sets the shape Verovio gave the pages shown (page-layout.ts `show`;
+     the room's for «Ноты крупнее»). */
+  --page-ratio: 210 / 297;
   /* Two pages fill the width, or the height between the strips, whichever is less. */
-  --page-w: min(calc((100vw - var(--s-4) * 2 - var(--page-gap)) / 2), calc((100vh - var(--pad-top) - var(--s-4)) * 210 / 297));
+  --page-w: min(calc((100vw - var(--s-4) * 2 - var(--page-gap)) / 2), calc((100vh - var(--pad-top) - var(--s-4)) * var(--page-ratio)));
 }
 #pages:has(> .page:only-child) { grid-template-columns: auto; }
 @media (orientation: portrait) {
@@ -30,7 +33,7 @@ body[data-turning="pages"] { padding-left: 0; padding-right: 0; touch-action: pa
 body[data-turning="pages"][data-zoomed] { touch-action: auto; }
 body[data-turning="pages"] #pages {
   --room-h: calc(100vh - var(--pad-top) - var(--pad-bottom));
-  --page-w: min(calc(100vw - var(--s-4) * 2), calc(var(--room-h) * 210 / 297));
+  --page-w: min(calc(100vw - var(--s-4) * 2), calc(var(--room-h) * var(--page-ratio)));
   --turn-gap: calc(100vw - var(--page-w));
   --turn-side: calc(var(--turn-gap) / 2);
   width: max-content;
@@ -43,11 +46,17 @@ body[data-turning="pages"] #pages {
 }
 body[data-turning="pages"][data-size="width"] #pages { --page-w: calc(100vw - var(--s-4) * 2); }
 body[data-turning="pages"][data-size="two"] #pages {
-  --page-w: min(calc((100vw - var(--s-4) * 3) / 2), calc(var(--room-h) * 210 / 297));
+  --page-w: min(calc((100vw - var(--s-4) * 3) / 2), calc(var(--room-h) * var(--page-ratio)));
   --turn-gap: calc((100vw - var(--page-w) * 2) / 3);
   --turn-side: var(--turn-gap);
 }
-.page { position: relative; width: var(--page-w); aspect-ratio: 210 / 297; background: var(--paper); color: var(--notation); border-radius: 2px; box-shadow: var(--shadow-paper); }
+/* Pages laid out for the screen («Ноты крупнее», page-layout.ts `show`): each the room's shape, so «Лентой» shows them one
+   under another, each whole between the strips; «По страницам» gets the size «Страница» from Swift. */
+body[data-screen]:not([data-turning="pages"]) #pages {
+  grid-template-columns: auto;
+  --page-w: min(calc(100vw - var(--s-4) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
+}
+.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--paper); color: var(--notation); border-radius: 2px; box-shadow: var(--shadow-paper); }
 .page svg { display: block; width: 100%; height: auto; }
 /* The page number in the lower outer corner: left on a left-hand page, right on a right-hand one. */
 .page::after { content: attr(data-page); position: absolute; bottom: 2%; left: 5%; font: var(--t-caption); color: var(--ink-3); }

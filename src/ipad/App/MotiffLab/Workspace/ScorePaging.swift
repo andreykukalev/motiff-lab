@@ -37,7 +37,7 @@ extension ScoreController {
 
     func sendPageViewNow() async {
         guard let pageViewWanted else { return }
-        await scorePage.send(.pageView, pageViewWanted.page)
+        await scorePage.send(.pageView, pageViewWanted.onScreenPages(largerNotes.shown != nil).page)
     }
 
     /// Whether a turn from Swift (a key, a pedal, VoiceOver, a swipe) turns now: in «По страницам», outside Expand, which

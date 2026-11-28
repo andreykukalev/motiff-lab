@@ -7,6 +7,8 @@ struct SegmentedChoice<Value: Hashable>: View {
     let chosen: Value
     let label: String
     let choose: (Value) -> Void
+    /// Dimmed where its choice does nothing now, as the kit's other controls (`DSItemStyle`).
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: 0) {
@@ -27,6 +29,7 @@ struct SegmentedChoice<Value: Hashable>: View {
             }
         }
         .modifier(SegmentedCapsule())
+        .opacity(isEnabled ? 1 : 0.38)
         .accessibilityLabel(label)
     }
 }

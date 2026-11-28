@@ -3,7 +3,8 @@
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Workspace`. Split in v1.6 i-9: the screen and its
 workspace in [`workspace-screen.md`](workspace-screen.md), `ScoreController` and its parts in
 [`workspace-controller.md`](workspace-controller.md), drafts' views in [`workspace-drafts.md`](workspace-drafts.md),
-«Вид страницы» and paging in [`workspace-paging.md`](workspace-paging.md) (v1.7 e-3);
+«Вид страницы» and paging in [`workspace-paging.md`](workspace-paging.md) (v1.7 e-3), «Ноты крупнее» in
+[`workspace-larger-notes.md`](workspace-larger-notes.md) (e-6);
 here the folder's files and the rules that hold across them.
 
 ## Files
@@ -14,10 +15,11 @@ Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `PanelSt
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,
-`ScorePractice`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`. Drafts
+`ScorePractice`, `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`. Drafts
 ([drafts](workspace-drafts.md)): `DraftAnchorCard`, `DraftAssistant`, `DraftBridgeCard`, `DraftMap`, `DraftPlaceCard`,
 `DraftSeamCard`, `DraftStructureControls`, `DraftVisitPieces`, `ScoreDraftPlaces`, `ScoreDraftViews`. Paging
-([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging` (`.swift`).
+([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging`; ([larger notes](workspace-larger-notes.md)):
+`ScoreLargerNotes` (`.swift`).
 
 ## The contract others may rely on
 

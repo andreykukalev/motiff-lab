@@ -7,6 +7,14 @@ import Foundation
 // optional field is one music-core leaves out by design, or one the app read with a default before it was typed (step A7),
 // kept so. tests/contracts/facade-answers holds the answers on the example piece; FacadeAnswerFixturesTests decodes them.
 
+/// «Ноты крупнее» (`largerNotes`, `largerNotes.set`, contract 17; project file 19): the piece's step, 0 for the A4 layout,
+/// the notes' size it gives in per cent and the largest step, music-core's rule (`Projects.LargerNotes`).
+struct LargerNotesAnswer: Decodable, Equatable, Sendable {
+    let step: Int
+    let percent: Int
+    let maxStep: Int
+}
+
 /// `select` (`Answer.Selection`): {"selection": {…}}.
 struct SelectionAnswer: Decodable, Sendable {
     struct Selection: Decodable, Sendable {

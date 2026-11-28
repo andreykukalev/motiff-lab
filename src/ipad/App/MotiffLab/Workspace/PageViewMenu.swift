@@ -26,8 +26,17 @@ struct PageViewButton: View {
     }
 }
 
+/// «Ноты крупнее» as the menu shows it: the piece's step (`LargerNotesAnswer`) and a step more (1) or less (-1)
+/// (`ScoreController.chooseLargerNotes`).
+struct LargerNotesChoice {
+    let answer: LargerNotesAnswer
+    /// Whether the pages shown are laid out for the screen (`LargerNotesModel.shown`), as the page is told.
+    let laidForScreen: Bool
+    let choose: (Int) -> Void
+}
+
 /// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers and «Вернуть размер» after a
-/// pinch. Only what works is shown.
+/// pinch; «Ноты крупнее» on the piece's own notes. Only what works is shown.
 struct PageViewMenu: View {
     @ObservedObject var model: PageViewModel
     /// The screen's shape: «Две рядом» only in landscape.
@@ -35,6 +44,9 @@ struct PageViewMenu: View {
     let text: UIText
     /// Whether the page is zoomed in by a pinch now, read as the menu shows (`ScoreController.zoomed`).
     let zoomed: () -> Bool
+    /// «Ноты крупнее» (spec score-reading §4.3, v1.7 e-6); nil where the notes have no step of their own (notes shown over
+    /// the piece) and on the PDF, which is never laid out again.
+    var larger: LargerNotesChoice? = nil
     /// Back to the chosen size (`ScoreController.restoreSize`).
     let restore: () -> Void
 
@@ -51,13 +63,32 @@ struct PageViewMenu: View {
                     options: PageViewSettings.sizes(landscape: landscape).map { ($0, text["pageView.size.\($0.rawValue)"]) },
                     chosen: model.settings.size(landscape: landscape), label: text["pageView.size"]
                 ) { model.choose($0, landscape: landscape) }
+                // Pages laid out for the screen show whole at any size: the choice is dimmed, kept for 100 % (E-score-19).
+                .disabled(laidForScreen)
+                .accessibilityHint(laidForScreen ? text["pageView.sizeLarger"] : "")
                 Button(text["pageView.restore"], action: restore)
                     .buttonStyle(DSButtonStyle(kind: .quiet))
                     .disabled(!zoomed())
                     .accessibilityHint(text["pageView.restoreHint"])
             }
-            // Here, as their items come: «Половина страницы заранее» (e-5), «Ноты крупнее» (e-6) and, last, «Концертный
-            // режим» (e-7).
+            if let larger { largerNotes(larger) }
+            // Here, as their items come: «Половина страницы заранее» (e-5) and, last, «Концертный режим» (e-7).
+        }
+    }
+
+    /// Whether the pages shown are laid out for the screen, as the page is told (`ScorePaging.sendPageViewNow`).
+    private var laidForScreen: Bool { larger?.laidForScreen ?? false }
+
+    /// «Ноты крупнее» − 100 % +, a step of 10 % each from the A4 layout (spec §4.3), the app's stepper, and what it does.
+    private func largerNotes(_ larger: LargerNotesChoice) -> some View {
+        let answer = larger.answer
+        return VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            PageStepper(
+                label: text["pageView.larger"], spoken: text["pageView.larger"], value: answer.step, range: 0...answer.maxStep,
+                shown: text.format("pageView.largerPercent", String(answer.percent))
+            ) { larger.choose($0) }
+            Text(text["pageView.largerHint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

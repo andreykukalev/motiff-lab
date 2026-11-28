@@ -15,7 +15,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - Typed answers, naming no feature type: `PieceAnswers.swift` (`SelectionAnswer`, `PhrasesAnswer` with its anchors,
   `PlaybackAnswer`,
   `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
-  `VersionHead`), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
+  `VersionHead`, `LargerNotesAnswer`), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
   letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (the version
   Expand is handed, v1.6 i-10b).
 - The piece. `OpenPiece.swift`: a piece opened in music-core, engraved, a PDF piece (`isDocument`), a recording only
@@ -24,7 +24,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary`. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
-  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper`, `Engraver`.
+  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper`, `Engraver` (the A4
+  page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить
@@ -40,12 +41,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PageControlsShown.forget`, run once on launch: the two kept switches of «Управление на листе» go (v1.7 e-1).
   `PageViewSettings.swift` (v1.7 e-3): «Вид страницы» kept on this iPad (`motiff.pageView.*`), its one owner
   `PageViewModel.shared`; `PageTurnInput.swift` (e-4): the keys and gestures that turn both views' pages
-  ([`workspace-paging.md`](workspace-paging.md)). `UIText.swift`:
+  ([`workspace-paging.md`](workspace-paging.md)); `ScreenPage.swift` (e-6): the page «Ноты крупнее» lays the notes out
+  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
   `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`.
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.
 - Look and input. `Design.swift` reads `design/kit/tokens.css`. Kit views more than one folder uses: `FlowLayout`
-  (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `FieldLook` (ds.css `.field`, the
+  (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `PageStepper` (− a number +, held to step on; a page, a place's bars, «Ноты крупнее»'s percent; from `Pdf/` in v1.7 e-6), `FieldLook` (ds.css `.field`, the
   one-line fields of Library, Pdf and Account, v1.6 i-14), `CheckBox` (ds.css `.check`, the one tick box of Library and
   Import; v1.7 p-4 review 1, out of `Import/FolderFoundSheet` with Library's `TickBox` merged into it). `HighlightInk.swift` (a highlight's four inks),
   `Recolouring.swift` (a change of the highlights by value, kept in the Pen's history). `TypingFocus.swift` (`Typing`,

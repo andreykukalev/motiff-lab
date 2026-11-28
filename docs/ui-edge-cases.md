@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -72,6 +72,34 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
+- `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
+  of the room the screen has in the scene's orientation, between the strips at their fixed heights and inside the
+  screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
+  landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
+  shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
+  as the screen, kept for each screen and orientation, so a status bar hidden later (concert mode) changes nothing, and
+  a launch straight into a Stage Manager window or Slide Over uses the window's own until such a window is seen; at a
+  larger Dynamic Type the strips grow and the page shows a little smaller, never laid out again; a turn lays out the
+  other orientation's page, each made once and kept for the piece (the lead's decision 2) · as the size kept for each
+  shape (E-score-11) and a reader app's page,
+  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
+- `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
+  history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
+  страницы» (a choice of how the piece shows) and the per-piece tempo · v1.7 e-6; core `LargerNotesFacadeTests`
+- `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
+  holds the first bar of the page that was in view, once, as the new layout shows; a render of the same layout again
+  (the second of two coalesced, a new appearance) lands nowhere, and where the piece opened (PDF | Notes) is used only
+  on its first render (`LargerNotesModel.takeLanding`) · a reader app's reflow keeps the reading place (Apple Books) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-18` · Steps of «Ноты крупнее» pressed quickly or held · each press counts, from the step last asked, and only the
+  last step is laid out and shown: a layout being made is waited for, then the newest one wanted is made; one that
+  cannot be made shows the A4 pages and says why once, not again on every render until the notes change · coalesced
+  renders, as the score's other renders (`scheduleRender`); the app's steppers step on while held (`PageStepper`) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-19` · The size in «Вид страницы» over pages laid out for the screen · dimmed with a hint, since each page is the
+  room's shape and shows whole; the page is told one page whole in both turnings, and with the A4 pages again the
+  chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
+  controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

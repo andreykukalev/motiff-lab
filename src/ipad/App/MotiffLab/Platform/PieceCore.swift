@@ -142,6 +142,22 @@ struct PieceCore: Sendable {
         await typed("corrections.variant", request)
     }
 
+    /// `largerNotes`: the piece's «Ноты крупнее» step (v1.7, contract 17); a piece with no notes answers `noNotes`.
+    func largerNotes(isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
+        await typed("largerNotes", nil)
+    }
+
+    /// `largerNotes` read where the core's thread already is (`OpenPiece.open`, in `MusicCore.run`): the step, nil for a
+    /// refusal.
+    func largerNotesHere() -> LargerNotesAnswer? {
+        Answer<LargerNotesAnswer>(MusicCore.call(piece: piece, "largerNotes", nil), of: "largerNotes").value
+    }
+
+    /// `largerNotes.set`: the step chosen, kept in the project, which `project.save` writes; answered as `largerNotes`.
+    func setLargerNotes(_ step: Int, isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
+        await typed("largerNotes.set", facadeRequest(["step": step]))
+    }
+
     /// The call `name` on this piece and its typed answer, read on the core's thread. Every typed call above takes the
     /// caller's isolation to here and on to `MusicCore.run`, so it is queued as it is issued and keeps its order with the
     /// caller's other calls (the note editor's begin, then an edit, then Save).

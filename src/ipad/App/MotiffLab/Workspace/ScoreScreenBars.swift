@@ -19,13 +19,20 @@ extension ScoreScreenContent {
                          layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, toggleExtra: { marksModel.toggleExtra() }, openReference: { change(.open(.reference)) },
                          problem: player.problem ?? score.problem, askAboutPiece: askAboutPiece, sourceLayers: switchLayers, currentView: currentView, pickView: switchPick, viewing: viewing,
                          viewNote: sourcesModel.engraved.note(text), width: barWidth,
-                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }) { [weak score] in score?.restoreSize() }) { dismiss() }
+                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() }) { dismiss() }
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)
             }
         }
         .animation(.easeOut(duration: 0.16), value: focusModel.focused)
+    }
+
+    /// «Ноты крупнее» in «Вид страницы»: the piece's step and how to set it; none on notes shown over the piece.
+    private var largerNotesChoice: LargerNotesChoice? {
+        largerNotes.answer.map { answer in
+            LargerNotesChoice(answer: answer, laidForScreen: largerNotes.shown != nil) { [weak score] change in score?.chooseLargerNotes(by: change) }
+        }
     }
 
     /// Under the top strip, over the page, what the player opened there: the recording heard and the chosen mode's options.

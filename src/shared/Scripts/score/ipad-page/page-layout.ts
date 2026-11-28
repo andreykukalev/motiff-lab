@@ -6,6 +6,7 @@ import { ScoreGeometry } from "../score-geometry.js";
 import { ScoreTimeline } from "../score-timeline.js";
 import { type BarFrame, framesByTick } from "../pencil-marks.js";
 import type { LaidOut, PageCommands, PagesInView } from "../page-contract.js";
+import { markPageShape } from "../page-shape.js";
 import { READING_LINE_PX, post, state } from "./page-state.js";
 import { redraw } from "./page-ink.js";
 import { placeBookmarks } from "./page-bookmarks.js";
@@ -23,8 +24,11 @@ import { keepView, turningPages } from "./page-turning.js";
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
 
-/** Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. */
-export function show({ pages, timemap, dark }: Parameters<PageCommands["show"]>[0]): LaidOut {
+/**
+ * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
+ * Verovio gave them (score.css `--page-ratio`: A4, or the room's for pages laid out for the screen, `screen`).
+ */
+export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
     document.documentElement.toggleAttribute("data-theme", false);
     if (dark) {
         document.documentElement.setAttribute("data-theme", "dark");
@@ -38,11 +42,17 @@ export function show({ pages, timemap, dark }: Parameters<PageCommands["show"]>[
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
     state.svgs = pages;
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
+    markPageShape(document.body, host, engraved, screen === true);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
     // The tuplets as blocks for the selection's grid, here and on the roll (Swift passes them on, v0.6.4).
     post({ tuplets: keepTuplets() });
     tintUnheard();
     return layout();
+}
+
+/** What each engraved page shown holds (their shape: page-shape.ts). */
+export function engravedPages(): readonly PageGeometry[] {
+    return engraved;
 }
 
 /** Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. */

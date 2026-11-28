@@ -1,0 +1,208 @@
+import SwiftUI
+import UIKit
+
+/// «Ноты крупнее» on the Notes view (spec score-reading §4.3, ADR 0036 section 3, v1.7 e-6): the piece's step, which only
+/// its project file keeps (`largerNotes`, `largerNotes.set`, project file 19), and the layout it gives. Above step 0 the
+/// notes are laid out again by Verovio with the A4 page's options but a page of the room's shape for the screen's
+/// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
+/// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
+/// only the step, a turn of the iPad or new notes change it. Notes shown over the piece open on a screen of their own,
+/// whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need nothing: each is kept
+/// against its bar (the lead's decision 1).
+@MainActor
+final class LargerNotesModel: ObservableObject {
+    /// The piece's step as music-core last answered it; nil on notes only shown over the piece, and before it is read.
+    @Published private(set) var answer: LargerNotesAnswer?
+    /// The options of the layout shown (`Engraver.larger`); nil for the A4 pages. The one fact of whether the notes are
+    /// laid out for the screen: the menu dims the sizes by it and the page is told one page whole by it (E-score-19).
+    @Published private(set) var shown: String?
+    /// Which layout is shown, for the pages in view (`PagesInView.layout`): 0 for the A4 pages, else a number of its own
+    /// for each layout for the screen shown, so the strip says «крупно» and the Contents' pages follow a new layout.
+    private(set) var layout = 0
+    /// Where the pages land once a new layout shows, kept from the page in view as the layout changed (E-score-17).
+    var landing: Double?
+    /// The layouts made, by their options, the newest last; `kept` of them: a step in both orientations and the one
+    /// before. Options that could not be laid out are not tried again (`failed`) until the notes change.
+    private var made: [(options: String, engraving: Engraving)] = []
+    private var failed: Set<String> = []
+    private static let kept = 4
+    private var layouts = 0
+    /// The piece whose step was read.
+    private var readPiece: Int32?
+    /// The step last asked of music-core and not answered yet, so steps pressed quickly each count (E-score-18).
+    private var asked: Int?
+
+    /// Another piece in the controller: nothing of the last one's is kept.
+    func open() {
+        answer = nil
+        readPiece = nil
+        asked = nil
+        landing = nil
+        shown = nil
+        layout = 0
+        forgetLayouts()
+    }
+
+    /// The notes changed (a correction, the tempo, even bars): each layout is made again when next shown.
+    func forgetLayouts() {
+        made = []
+        failed = []
+    }
+
+    /// The piece's step, read once for it, and the pages it opened laid out for the screen with, if it did
+    /// (`OpenPiece.layout`); none on notes only shown over the piece.
+    func read(_ piece: OpenPiece) async {
+        guard readPiece != piece.id else { return }
+        readPiece = piece.id
+        if let options = piece.layout { keep(options, Engraving(pages: piece.pages, timemap: piece.timemap)) }
+        answer = piece.shownOnly ? nil : await PieceCore(piece: piece.id).largerNotes().value
+    }
+
+    /// A step more (1) or less (-1) than the one last asked, within the steps, set as music-core keeps it; false when it
+    /// changed nothing or music-core refused.
+    func step(by change: Int, on piece: Int32) async -> Bool {
+        guard let answer else { return false }
+        let from = asked ?? answer.step
+        let next = min(max(from + change, 0), answer.maxStep)
+        guard next != from else { return false }
+        asked = next
+        let set = await PieceCore(piece: piece).setLargerNotes(next).value
+        if asked == next { asked = nil }
+        guard let set else { return false }
+        self.answer = set
+        return true
+    }
+
+    /// The options of the layout wanted for a page of `page`'s size (`ScreenPage`); nil for the A4 pages: at step 0, on
+    /// notes with no step, or before the screen's room is known.
+    func options(page: CGSize?, evenBars: Bool) -> String? {
+        guard let answer, answer.step > 0, let page else { return nil }
+        return Engraver.larger(percent: answer.percent, page: page, evenBars: evenBars)
+    }
+
+    /// Whether `options` could not be laid out since the notes last changed.
+    func hasFailed(_ options: String) -> Bool {
+        failed.contains(options)
+    }
+
+    /// The layout for `options`, made once on the core's thread and kept; a failure is kept too.
+    func engraving(_ options: String, of piece: OpenPiece) async -> Result<Engraving, EngraveError> {
+        if let kept = made.first(where: { $0.options == options }) { return .success(kept.engraving) }
+        let id = piece.id
+        let title = piece.title
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options) }
+        switch engraved {
+        case .success(let engraving): keep(options, engraving)
+        case .failure: failed.insert(options)
+        }
+        return engraved
+    }
+
+    private func keep(_ options: String, _ engraving: Engraving) {
+        made.removeAll { $0.options == options }
+        made.append((options, engraving))
+        if made.count > Self.kept { made.removeFirst() }
+    }
+
+    /// What a render shows: `engraving`, laid out with `options` for the screen, or the A4 pages for nil; `changed` when it
+    /// is another layout than the one shown before.
+    func showing(_ options: String?, _ engraving: Engraving) -> ShownPages {
+        let changed = options != shown
+        if changed {
+            shown = options
+            if options != nil { layouts += 1 }
+            layout = options == nil ? 0 : layouts
+        }
+        return ShownPages(pages: engraving.pages, timemap: engraving.timemap, screen: options != nil, changed: changed)
+    }
+
+    /// Where a render lands (E-score-17): on a new layout, the place kept as it changed, used up then; else, on the piece's
+    /// first render only, where it opens (`opening`, the PDF's page in PDF | Notes); else nowhere, so a render that shows
+    /// the same layout again (the second of two coalesced, a new appearance) keeps the page where the player is.
+    func takeLanding(newLayout: Bool, firstRender: Bool, opening: Double?) -> Double? {
+        if newLayout, let kept = landing {
+            landing = nil
+            return kept
+        }
+        return firstRender ? opening : nil
+    }
+}
+
+/// The pages a render shows (`ScoreController.pagesToShow`): the A4 pages or a layout for the screen (`screen`), and
+/// whether that is another layout than the one shown before (`changed`).
+struct ShownPages {
+    let pages: [String]
+    let timemap: String
+    let screen: Bool
+    let changed: Bool
+}
+
+/// ScoreController's part of «Ноты крупнее»: the step chosen, the screen's shape, and the pages each render shows.
+extension ScoreController {
+    /// The page for the screen now (`ScreenPage`), from the web view's scene, else the app's.
+    private var screenPage: CGSize? { ScreenPage.page(in: webView.window) }
+
+    /// A step more (1) or less (-1) in «Вид страницы» (`largerNotes.set`): kept in the project and written to its file at
+    /// once, as the piece's tempo is, and the notes laid out for it. Not an undo step: a choice of how the piece shows, as
+    /// the rest of «Вид страницы» (E-score-16).
+    func chooseLargerNotes(by change: Int) {
+        guard let piece else { return }
+        Task {
+            guard await largerNotes.step(by: change, on: piece.id) else { return }
+            if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
+            await layOutAgain()
+        }
+    }
+
+    /// The room between the strips changed size (a turn of the iPad, Split View, the shelf over a keyboard's bar, the
+    /// screen as it first lays out): the notes are laid out again only when the page for the screen is another, which is
+    /// the scene's orientation's alone (E-score-15); a render that found no room yet is made once it is known. Keeps the
+    /// screen's safe area from the web view's window first (`ScreenPage.keepSafeArea`).
+    func screenShaped() {
+        ScreenPage.keepSafeArea(from: webView.window)
+        Task { await layOutAgain() }
+    }
+
+    /// The pages laid out again when the layout wanted is not the one shown, landing on the page that holds the first bar
+    /// of the page in view, so the player keeps the place (E-score-17).
+    private func layOutAgain() async {
+        guard shown, let piece else { return }
+        let wanted = largerNotes.options(page: screenPage, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
+        guard wanted != largerNotes.shown, !(wanted.map(largerNotes.hasFailed) ?? false) else { return }
+        largerNotes.landing = await firstTick(onPage: pages.first)
+        guard self.piece?.id == piece.id else { return }
+        scheduleRender(layoutOnly: true)
+    }
+
+    /// What a render shows: the layout for the screen at the piece's step, else the A4 pages. It waits for a layout being
+    /// made, and lays out the newest step and shape once that is done, so steps pressed quickly show only the last
+    /// (E-score-18); one that cannot be made shows the A4 pages and says why, once.
+    func pagesToShow(_ piece: OpenPiece) async -> ShownPages {
+        await largerNotes.read(piece)
+        let even = DeviceSettings.shared.isOn("score.evenBars")
+        var wanted = largerNotes.options(page: screenPage, evenBars: even)
+        while let options = wanted, !largerNotes.hasFailed(options) {
+            let made = await largerNotes.engraving(options, of: piece)
+            wanted = largerNotes.options(page: screenPage, evenBars: even)
+            guard wanted == options else { continue }
+            switch made {
+            case .success(let engraving): return largerNotes.showing(options, engraving)
+            case .failure(let error):
+                showProblem(error.message)
+                wanted = nil
+            }
+        }
+        return await a4Pages(piece, evenBars: even)
+    }
+
+    /// The A4 pages: the piece's own, or made now when it opened laid out for the screen (`OpenPiece.layout`), else that
+    /// layout still.
+    private func a4Pages(_ piece: OpenPiece, evenBars: Bool) async -> ShownPages {
+        let opened = Engraving(pages: piece.pages, timemap: piece.timemap)
+        guard let laid = piece.layout else { return largerNotes.showing(nil, opened) }
+        switch await largerNotes.engraving(Engraver.a4(evenBars: evenBars), of: piece) {
+        case .success(let a4): return largerNotes.showing(nil, a4)
+        case .failure: return largerNotes.showing(laid, opened)
+        }
+    }
+}
