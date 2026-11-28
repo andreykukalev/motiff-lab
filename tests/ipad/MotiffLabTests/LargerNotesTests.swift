@@ -121,11 +121,26 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(model.room(landscape: true) { lower }, Self.room, "kept: the shelf lifted over a keyboard's bar lays nothing out again")
         XCTAssertNil(model.room(landscape: false) { nil }, "the other orientation is measured on its own")
 
+        // Notes shown over the piece (other versions, drafts) open on a screen of their own, with a controller and a
+        // model of their own (`ScoreScreenSources.shownViewScreen`): no step, so no row (`largerNotesChoice` is nil), the
+        // A4 pages and no «крупно»; the piece's own model under them keeps its layout for when they go (lead decision 27).
+        model.showing(model.options(page: Self.room, evenBars: false), room: Self.room)
+        let underneath = model.layout
         var shown = piece
         shown.shownOnly = true
+        let over = LargerNotesModel()
+        over.landscape = true
+        await over.read(shown)
+        XCTAssertNil(over.answer, "notes shown over the piece have no step of their own")
+        XCTAssertNil(over.options(page: Self.room, evenBars: false), "the A4 pages")
+        over.showing(nil)
+        XCTAssertEqual(over.layout, 0, "the strip says nothing «крупно»")
+        XCTAssertEqual(model.layout, underneath, "the piece's layout is still there when the view over it goes")
+        XCTAssertEqual(model.options(page: Self.room, evenBars: false), model.shown)
+
         model.open()
         await model.read(shown)
-        XCTAssertNil(model.answer, "notes shown over the piece have no step of their own")
+        XCTAssertNil(model.answer, "read for notes shown only: none")
     }
 
     /// A real piece at 170 % for the landscape room: the same bars on more, shorter pages of the room's shape, the layout

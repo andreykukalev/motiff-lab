@@ -77,42 +77,17 @@ struct PageViewMenu: View {
     /// Whether the piece's notes are laid out for the screen, above 100 %.
     private var laidForScreen: Bool { (larger?.answer.step ?? 0) > 0 }
 
-    /// «Ноты крупнее» − 100 % +, a step of 10 % each from the A4 layout (spec §4.3), as the app's other steppers
-    /// (`PageStepper`, which shows only a number), and what it does; VoiceOver adjusts it as one control.
+    /// «Ноты крупнее» − 100 % +, a step of 10 % each from the A4 layout (spec §4.3), the app's stepper, and what it does.
     private func largerNotes(_ larger: LargerNotesChoice) -> some View {
         let answer = larger.answer
-        let percent = text.format("pageView.largerPercent", String(answer.percent))
         return VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            HStack(spacing: CGFloat.ds("s-2")) {
-                Text(text["pageView.larger"]).dsType(.body).foregroundStyle(Color.ds("ink"))
-                Spacer(minLength: CGFloat.ds("s-2"))
-                largerStep("−", by: -1, off: answer.step <= 0, larger)
-                Text(percent).dsType(.bodyStrong).monospacedDigit().foregroundStyle(Color.ds("ink"))
-                largerStep("+", by: 1, off: answer.step >= answer.maxStep, larger)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text["pageView.larger"])
-            .accessibilityValue(percent)
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: larger.choose(1)
-                case .decrement: larger.choose(-1)
-                @unknown default: break
-                }
-            }
+            PageStepper(
+                label: text["pageView.larger"], spoken: text["pageView.larger"], value: answer.step, range: 0...answer.maxStep,
+                shown: text.format("pageView.largerPercent", String(answer.percent))
+            ) { larger.choose($0) }
             Text(text["pageView.largerHint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// − or +: a step `by`, a fingertip's target, dimmed at either end; not repeated while held, as each step lays the
-    /// notes out again.
-    private func largerStep(_ sign: String, by change: Int, off: Bool, _ larger: LargerNotesChoice) -> some View {
-        Button { larger.choose(change) } label: {
-            Text(sign).dsType(.heading).frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch"))
-        }
-        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-        .disabled(off)
     }
 
     private func caption(_ key: String) -> some View {

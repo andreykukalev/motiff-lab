@@ -129,7 +129,7 @@ test("every − and + that steps a number on the iPad steps on while held, off a
     }
     assert.deepEqual(found, [
         "Marks/Check.swift:−", "Marks/Check.swift:+",
-        "Pdf/PiecePartsSheet.swift:stepButton",
+        "Platform/PageStepper.swift:stepButton",
         "Playback/Metronome.swift:−", "Playback/Metronome.swift:+",
         "Playback/Tempo.swift:stepButton",
     ], "the scan finds every stepper; a new one is listed here");
