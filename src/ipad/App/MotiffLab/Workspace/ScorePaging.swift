@@ -4,7 +4,7 @@ import WebKit
 
 /// ScoreController's part of «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3): the page is told the
 /// view for the screen's shape (`showPageView`), and in «По страницам» it is turned from Swift by a swipe of what scrolls,
-/// a key or a pedal and VoiceOver (`turn`); the page turns itself at a tap at the screen's edge
+/// a key or a pedal (`TurningWebView`) and VoiceOver (`turn`); the page turns itself at a tap at the screen's edge
 /// (ipad-page/page-turning.ts) and keeps which view it shows. A pinch still zooms; two fingers tapped twice or «Вернуть
 /// размер» bring the chosen size back (`restoreSize`); while the music plays a pinch does not change the layout.
 extension ScoreController {
@@ -22,8 +22,17 @@ extension ScoreController {
     func showPageView(_ view: PageViewSettings.Shown) {
         pageViewWanted = view
         webView.scrollView.bounces = view.turning != .pages
+        if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
         Task { await sendPageViewNow() }
+        focusPage()
+    }
+
+    /// In «По страницам» the page takes the keyboard's keys whenever nothing is typed in, so a key or a pedal turns it
+    /// before the player first touches it (`TurningWebView.keyCommands`); a field that takes the focus keeps it.
+    func focusPage() {
+        guard shown, turnsPages, !Typing.shared.focus.editing, !webView.isFirstResponder else { return }
+        webView.becomeFirstResponder()
     }
 
     func sendPageViewNow() async {
@@ -52,10 +61,46 @@ extension ScoreController {
         scroll.setZoomScale(scroll.minimumZoomScale, animated: false)
     }
 
-    /// While the music plays in «По страницам» a pinch does not change the layout (spec §4.2); called with each position.
-    func holdZoomWhilePlaying(_ playing: Bool) {
-        let free = !(playing && turnsPages)
-        if let pinch = webView.scrollView.pinchGestureRecognizer, pinch.isEnabled != free { pinch.isEnabled = free }
+    /// While the music plays in «По страницам» a pinch does not change the layout (spec §4.2): the pen's input holds it,
+    /// the pinch's one writer, which changes it only when this changes (InkInput.pinchHeld).
+    func holdPinchWhilePlaying(_ playing: Bool) {
+        ink.pinchHeld = playing && turnsPages
+    }
+}
+
+/// The keys and page-turner pedals (which act as keyboards) in «По страницам»: the right and down arrows and Page Down
+/// forward, the left and up arrows and Page Up back.
+enum PageTurnKey {
+    static let keys: [(input: String, by: Int)] = [
+        (UIKeyCommand.inputRightArrow, 1), (UIKeyCommand.inputDownArrow, 1), (UIKeyCommand.inputPageDown, 1),
+        (UIKeyCommand.inputLeftArrow, -1), (UIKeyCommand.inputUpArrow, -1), (UIKeyCommand.inputPageUp, -1),
+    ]
+
+    /// Which way a key turns; 0 for any other.
+    static func by(_ input: String?) -> Int {
+        keys.first { $0.input == input }?.by ?? 0
+    }
+}
+
+/// The score's web view, which takes the page-turn keys (`PageTurnKey`) while `turns` says so («По страницам», outside
+/// Expand, nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first
+/// responder instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before.
+final class TurningWebView: WKWebView {
+    var turns: () -> Bool = { false }
+    var turned: (Int) -> Void = { _ in }
+
+    override var keyCommands: [UIKeyCommand]? {
+        let own = super.keyCommands ?? []
+        guard turns(), !Typing.shared.focus.editing else { return own }
+        return own + PageTurnKey.keys.map { key in
+            let command = UIKeyCommand(input: key.input, modifierFlags: [], action: #selector(turnKey(_:)))
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
+    @objc private func turnKey(_ command: UIKeyCommand) {
+        turned(PageTurnKey.by(command.input))
     }
 }
 
@@ -70,6 +115,9 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     private let restore = UITapGestureRecognizer()
     /// Whether a swipe turns now, and whether two fingers tapped twice bring the size back.
     var swipes: () -> Bool = { false }
+    /// The selection's and the playheads' handles in the web view's coordinates (InkInput.handles, heads): a swipe that
+    /// starts on one is the handle's drag (PLAY-02, SEL-04), never a turn.
+    var handles: () -> [CGPoint] = { [] }
     var restores: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }
     var restored: () -> Void = {}
@@ -105,37 +153,21 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
         restored()
     }
 
+    /// A swipe takes no touch on a handle (`takes`).
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        gestureRecognizer === restore || Self.takes(touch.location(in: gestureRecognizer.view), beside: handles())
+    }
+
+    /// Whether a swipe takes a touch at `point`: not within a handle's reach (InputRules.reaches, as the pen's gesture).
+    static func takes(_ point: CGPoint, beside handles: [CGPoint]) -> Bool {
+        !InputRules.reaches(handles, point)
+    }
+
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         gestureRecognizer === restore ? restores() : swipes()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         true
-    }
-}
-
-/// The keys and page-turner pedals (which act as keyboards) in «По страницам»: the right and down arrows and Page Down
-/// forward, the left and up arrows and Page Up back. Only while nothing is typed in (Typing), so a field's keys stay its
-/// own; in «Лентой» and in Expand the keys do what they did.
-struct PageTurnKeys: View {
-    @ObservedObject var score: ScoreController
-    @ObservedObject private var typing = Typing.shared
-
-    static let keys: [(KeyEquivalent, Int)] = [
-        (.rightArrow, 1), (.downArrow, 1), (.pageDown, 1), (.leftArrow, -1), (.upArrow, -1), (.pageUp, -1),
-    ]
-
-    var body: some View {
-        if !typing.focus.editing {
-            Group {
-                ForEach(Self.keys.indices, id: \.self) { index in
-                    let entry = Self.keys[index]
-                    Button("") { score.turn(entry.1) }.keyboardShortcut(entry.0, modifiers: [])
-                }
-            }
-            .frame(width: 0, height: 0)
-            .opacity(0)
-            .accessibilityHidden(true)
-        }
     }
 }

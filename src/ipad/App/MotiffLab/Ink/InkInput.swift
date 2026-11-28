@@ -42,9 +42,16 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The eraser is down, and how many of its points have gone to `rubbed`.
     private var rubbing = false
     private var rubbedCount = 0
-    /// A stroke is being written, and whether the scroll view's pan and pinch were let go for it (and how they were).
+    /// A stroke is being written, and whether the scroll view's pan was let go for it (and how it was).
     private var down = false
-    private var heldStill: (pan: Bool, pinch: Bool)?
+    private var heldStill: Bool?
+    /// The host holds the page's zoom (the music playing in «По страницам», spec score-reading §4.2): the pinch is let go
+    /// until it says so, as during a stroke. This is the pinch's one writer (`holdPinch`).
+    var pinchHeld = false {
+        didSet {
+            if pinchHeld != oldValue { holdPinch() }
+        }
+    }
 
     /// Whether this iPad is used with a stylus: the iPad's setting «Only draw with Apple Pencil», read when asked, so a
     /// change in Settings counts from the next tool chosen or the next time the piece is shown.
@@ -133,16 +140,20 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         if on, pencil, let pan {
             let scroll = pan.view as? UIScrollView
             if let scroll, scroll.isDecelerating { scroll.setContentOffset(scroll.contentOffset, animated: false) }
-            let pinch = scroll?.pinchGestureRecognizer
-            heldStill = (pan.isEnabled, pinch?.isEnabled ?? false)
+            heldStill = pan.isEnabled
             pan.isEnabled = false
-            pinch?.isEnabled = false
+            holdPinch()
         } else if !on, let held = heldStill {
             heldStill = nil
-            pan?.isEnabled = held.pan
-            (pan?.view as? UIScrollView)?.pinchGestureRecognizer?.isEnabled = held.pinch
+            pan?.isEnabled = held
+            holdPinch()
         }
         penDown(on)
+    }
+
+    /// The scroll view's pinch: let go while the Pencil writes and while the host holds it (`pinchHeld`).
+    private func holdPinch() {
+        (pan?.view as? UIScrollView)?.pinchGestureRecognizer?.isEnabled = heldStill == nil && !pinchHeld
     }
 
     /// Hands the eraser's points not handed yet to `rubbed`, and, when it lifts, ends the press.
@@ -164,9 +175,8 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard recognizer === gesture, let host else { return true }
         let at = touch.location(in: host)
-        let near = { (spot: CGPoint) in hypot(spot.x - at.x, spot.y - at.y) <= InputRules.handleReach }
         let pointer: InputRules.Pointer = touch.type == .pencil ? .stylus : .finger
-        return rules.inkTakes(pointer, nearHandle: handles().contains(where: near), nearPlayhead: heads().contains(where: near))
+        return rules.inkTakes(pointer, nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(heads(), at))
     }
 
     /// Two fingers scroll and pinch beside a finger writing, which then lets its stroke go.

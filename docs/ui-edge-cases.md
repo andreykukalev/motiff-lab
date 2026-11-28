@@ -48,13 +48,16 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge (`--h-touch`) meets · a mark (a note's
   marker, a bookmark, a flag), a playhead's handle, a press that selected or coloured, and a pointer that writes keep the
   tap as before; otherwise it turns, the room's full height; zoomed in by a pinch the zones are off and a tap is the
-  page's · a reader's edge taps under the app's input rules (`InputRules`) · v1.7 e-3; node test `page-turn`, Chromium check
+  page's · a reader's edge taps under the app's input rules (`InputRules`) · v1.7 e-3; node test `page-turn`, page scenario
+  `score-page-turn`
 - `E-score-9` · A swipe that turns: by which pointer and how many fingers · by what scrolls the page (the scroll view's
   pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
-  and never in the Pen; zoomed in, a swipe moves the page and turns nothing · the input rules · v1.7 e-3
+  and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
+  playhead's handle (`InputRules.handleReach`) is the handle's drag · the input rules · v1.7 e-3; `PageViewTests`
 - `E-score-10` · «Forward» and «back» on a view taller than the room («По ширине», or a page with the roll's drawer over its
-  foot) · forward scrolls by the room's height down to the page's end, then shows the top of the next; back scrolls up,
-  then shows the end of the one before · reading on as in a reader app (Apple Books, scrolling) · v1.7 e-3; node test
+  foot) · forward scrolls by the room's height above the drawer down to the page's end, then shows the top of the next;
+  back scrolls up, then shows the end of the one before · reading on as in a reader app (Apple Books, scrolling) · v1.7
+  e-3; node test, page scenario `score-page-turn`
 - `E-score-11` · The size in Split View and after a turn of the iPad · portrait and landscape each keep their own size (a
   window wider than tall is landscape); a turn, Split View and a switch between «По страницам» and «Лентой» keep the page
   in view · as the roll's drawer keeps a height for each shape (`RollDrawerHeight`) · v1.7 e-3

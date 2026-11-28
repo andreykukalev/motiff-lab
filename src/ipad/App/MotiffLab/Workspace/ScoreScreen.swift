@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// A piece's score (0018 section 2, design/kit/screens/s2_score_page.png): A4 pages in one column in portrait and two to a
@@ -222,14 +223,17 @@ struct ScoreScreenContent: View {
         let controls = EdgeInsets(top: 0, leading: 0, bottom: footBottom, trailing: 0)
         let pagesTurn = pageViews.settings.turning == .pages && !focusModel.focused
         return ScoreWebView(score: score, piece: piece, dark: colorScheme == .dark)
-            // «По страницам»: VoiceOver turns the pages with the page's actions, keys and pedals with theirs.
+            // «По страницам»: VoiceOver turns the pages with the page's actions (keys and pedals: TurningWebView).
             .accessibilityActions {
                 if pagesTurn {
                     Button(text["pageView.next"]) { score.turn(1) }
                     Button(text["pageView.previous"]) { score.turn(-1) }
                 }
             }
-            .background { if pagesTurn { PageTurnKeys(score: score) } }
+            // Back from a field, the page takes the keys and the pedals again (ScorePaging.focusPage).
+            .onReceive(Typing.shared.$focus.map(\.editing).removeDuplicates()) { editing in
+                if !editing { score.focusPage() }
+            }
             // The page is told «Вид страницы» for the screen's shape as it opens and as either changes (a turn of the iPad).
             .onChange(of: pageViews.settings.shown(landscape: landscape), initial: true) { _, view in score.showPageView(view) }
             // While a field has the keyboard, a press on the score only puts it away (TypingFocus, v0.6.4).

@@ -177,7 +177,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ProbeCounts.shared.mark("made")
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
-        webView = WKWebView(frame: .zero, configuration: configuration)
+        let turning = TurningWebView(frame: .zero, configuration: configuration)
+        webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
         let sourcing = SourcesModel(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
@@ -212,6 +213,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
+        pageTurns.handles = { [weak self] in self.map { $0.ink.handles() + $0.ink.heads() } ?? [] }
+        turning.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
+        turning.turned = { [weak self] by in self?.turn(by) }
         applyInput()
 
         let watch = WebContentWatch { [weak self] in self?.pageLost() }
@@ -521,6 +525,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             ProbeCounts.shared.mark("drawn")
             // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
+            focusPage()
             if let tick = piece.landing?.tick {
                 // From the PDF's page in PDF | Notes (0023): the page of the notes where it starts.
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])

@@ -45,6 +45,15 @@ test("a view taller than the room scrolls within itself by the room, then turns 
     assert.deepEqual(withinView(0, 700, 400, -1), { turn: -1, top: 400 }, "back from its top, the end of the one before");
 });
 
+test("with the roll's drawer over the foot of a page, forward first shows what lies under the drawer, then turns", () => {
+    // A page that fits the 1000 px view, the drawer 300 px high: the page scrolls up to 300, by the 700 px above the drawer.
+    assert.deepEqual(withinView(0, 700, 300, 1), { turn: 0, top: 300 });
+    assert.deepEqual(withinView(300, 700, 300, 1), { turn: 1, top: 0 });
+    // A page 2000 px high with the drawer: by the room above the drawer, not by the view's whole height.
+    assert.deepEqual(withinView(0, 700, 1300, 1), { turn: 0, top: 700 });
+    assert.deepEqual(withinView(700, 700, 1300, 1), { turn: 0, top: 1300 });
+});
+
 test("a page that fits the room turns at once, and a turn by nothing keeps the view where it is", () => {
     assert.deepEqual(withinView(0, 700, 0, 1), { turn: 1, top: 0 });
     assert.deepEqual(withinView(0, 700, -20, -1), { turn: -1, top: 0 });

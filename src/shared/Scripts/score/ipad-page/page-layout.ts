@@ -18,7 +18,7 @@ import { drawHeads, reportPlace } from "./page-playheads.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
-import { keepView } from "./page-turning.js";
+import { keepView, turningPages } from "./page-turning.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -92,19 +92,18 @@ export function inView(): PagesInView {
     if (pages.length === 0) {
         return { first: 0, last: 0, count: 0 };
     }
-    const across = pages.filter((page) => {
+    const across = turningPages() ? pages.filter((page) => {
         const box = page.getBoundingClientRect();
         return box.right > 1 && box.left < window.innerWidth - 1;
-    });
+    }) : pages;
     let shown = across.filter((page) => {
         const box = page.getBoundingClientRect();
         return box.top <= READING_LINE_PX && box.bottom > READING_LINE_PX;
     });
     if (shown.length === 0) {
-        const candidates = across.length > 0 ? across : pages;
-        const next = candidates.find((page) => page.getBoundingClientRect().top > READING_LINE_PX) ?? candidates[candidates.length - 1];
+        const next = across.find((page) => page.getBoundingClientRect().top > READING_LINE_PX) ?? across[across.length - 1] ?? pages[pages.length - 1];
         const top = next.getBoundingClientRect().top;
-        shown = candidates.filter((page) => Math.abs(page.getBoundingClientRect().top - top) < 2);
+        shown = across.filter((page) => Math.abs(page.getBoundingClientRect().top - top) < 2);
     }
     const numbers = shown.map((page) => Number(page.dataset.page));
     return { first: Math.min(...numbers), last: Math.max(...numbers), count: pages.length };
@@ -127,8 +126,17 @@ function reportPages(): void {
     }
 }
 
+/** How high the drawer over the bottom of the screen is, in pixels, as `inset` was last told: 0 for none. */
+let covered = 0;
+
+/** The room between the top of the view and what covers its foot, in pixels: what a turn within a page scrolls by. */
+export function roomInView(): number {
+    return Math.max(0, window.innerHeight - covered);
+}
+
 /** Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read. */
 export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut {
+    covered = Math.max(0, bottom);
     document.body.style.paddingBottom = bottom > 0 ? `calc(var(--pad-bottom) + ${bottom}px)` : "";
     return layout();
 }

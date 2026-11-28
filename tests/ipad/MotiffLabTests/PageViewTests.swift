@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import XCTest
 
 @testable import MotiffLab
@@ -49,9 +50,60 @@ final class PageViewTests: XCTestCase {
     }
 
     func testTheKeysAndPedalsTurnForwardAndBack() {
-        let forward = PageTurnKeys.keys.filter { $0.1 == 1 }.map { $0.0 }
-        let back = PageTurnKeys.keys.filter { $0.1 == -1 }.map { $0.0 }
-        XCTAssertEqual(forward, [.rightArrow, .downArrow, .pageDown])
-        XCTAssertEqual(back, [.leftArrow, .upArrow, .pageUp])
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputRightArrow), 1)
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputDownArrow), 1)
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputPageDown), 1)
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputLeftArrow), -1)
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputUpArrow), -1)
+        XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputPageUp), -1)
+        XCTAssertEqual(PageTurnKey.by("a"), 0)
+    }
+
+    func testTheWebViewTakesTheKeysOnlyWhileThePagesTurn() {
+        let view = TurningWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        let own = view.keyCommands?.count ?? 0
+        view.turns = { true }
+        let turning = view.keyCommands ?? []
+        XCTAssertEqual(turning.count, own + PageTurnKey.keys.count)
+        XCTAssertTrue(turning.suffix(PageTurnKey.keys.count).allSatisfy(\.wantsPriorityOverSystemBehavior), "ahead of the web view's scrolling")
+        view.turns = { false }
+        XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
+    }
+
+    /// PLAY-02, SEL-04: a quick drag of a playhead's or the selection's handle is the handle's, never a turn.
+    func testASwipeLeavesTheHandlesToTheirDrag() {
+        let handles = [CGPoint(x: 100, y: 200)]
+        XCTAssertFalse(PageTurnGestures.takes(CGPoint(x: 110, y: 210), beside: handles), "within the handle's 44 pt target")
+        XCTAssertTrue(PageTurnGestures.takes(CGPoint(x: 130, y: 200), beside: handles))
+        XCTAssertTrue(PageTurnGestures.takes(CGPoint(x: 110, y: 210), beside: []))
+    }
+
+    /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.
+    func testThePinchIsHeldOnlyWhileTheMusicPlaysInPages() {
+        let score = ScoreController()
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        score.playhead(0, playing: true)
+        XCTAssertTrue(score.ink.pinchHeld)
+        score.playhead(480, playing: false)
+        XCTAssertFalse(score.ink.pinchHeld)
+        score.playhead(0, playing: true)
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.ink.pinchHeld, "«Лентой» as before")
+        score.playhead(960, playing: true)
+        XCTAssertFalse(score.ink.pinchHeld)
+    }
+
+    /// The pen's input is the pinch's one writer: held by the host, let go again as it was.
+    func testThePensInputHoldsThePinchForTheHost() throws {
+        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        scroll.minimumZoomScale = 1
+        scroll.maximumZoomScale = 3
+        let pinch = try XCTUnwrap(scroll.pinchGestureRecognizer, "a scroll view that zooms has a pinch")
+        let ink = InkInput()
+        ink.attach(to: scroll, pan: scroll.panGestureRecognizer)
+        ink.pinchHeld = true
+        XCTAssertFalse(pinch.isEnabled)
+        ink.pinchHeld = false
+        XCTAssertTrue(pinch.isEnabled)
     }
 }

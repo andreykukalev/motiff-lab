@@ -63,7 +63,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 - `PageViewMenu.swift` (v1.7 e-3): `PageViewButton` (the bar's `scroll`, before More) and `PageViewMenu`, over
   `Platform/PageViewModel`. `ScorePaging.swift`: `ScoreController`'s «Вид страницы» (`showPageView`, `turn`,
   `restoreSize`, the pinch held while playing), `PageTurnGestures` (the swipes by what scrolls, two fingers' double tap),
-  `PageTurnKeys` (arrows, Page Up / Down, pedals). The screen tells the page the view as it opens and turns.
+  `TurningWebView` (the controller's web view: `PageTurnKey`s, arrows, Page Up / Down, pedals, ahead of WebKit's
+  scrolling). The pinch's one writer is `InkInput.pinchHeld`. The screen tells the page the view as it opens and turns.
 - `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width and the
   screen's shape handed to it, the width the screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip
   (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.

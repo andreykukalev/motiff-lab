@@ -7,7 +7,7 @@
 import { edgeTurn, nearestView, pageViewOf, turnedTo, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
-import { inView, layout } from "./page-layout.js";
+import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
@@ -78,7 +78,8 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
         return false;
     }
     const end = document.documentElement.scrollHeight - window.innerHeight;
-    const step = withinView(window.scrollY, window.innerHeight, end, Number(by) || 0);
+    // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
+    const step = withinView(window.scrollY, roomInView(), end, Number(by) || 0);
     const next = turnedTo(first, step.turn, all.length, chosen.size);
     if (step.turn !== 0 && next === first) {
         return false;
@@ -96,7 +97,7 @@ export function edgeTapped(event: MouseEvent): boolean {
     if (!turningPages() || zoomed()) {
         return false;
     }
-    const by = edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 44);
+    const by = edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0);
     if (by === 0) {
         return false;
     }
@@ -131,7 +132,7 @@ export function listenTurning(): void {
                 return (all[start - 1].getBoundingClientRect().left + all[last - 1].getBoundingClientRect().right) / 2;
             });
             showView(nearestView(centres, window.innerWidth / 2), window.scrollY);
-        }, parseFloat(token("t-base")) || 200);
+        }, parseFloat(token("t-base")) || 0);
     };
     window.visualViewport?.addEventListener("resize", () => {
         document.body.toggleAttribute("data-zoomed", zoomed());
