@@ -35,30 +35,24 @@ test("back at the chosen size, the view nearest the middle of the room comes bac
 // The notes' page only: the PDF does not play, so the rule has no Swift copy (spec §4.1, «При игре приложение листает само»).
 test("playing, one page shows the next one's top half in its lower half, then the next page whole", () => {
     const one = { first: 2, half: false };
-    assert.deepEqual(turns.followed(one, 2, false, 4, "page", true, null), { first: 2, half: false }, "the upper half: the page whole");
-    assert.deepEqual(turns.followed(one, 2, true, 4, "page", true, null), { first: 2, half: true }, "the lower half: the next page's top over the top");
-    assert.deepEqual(turns.followed({ first: 2, half: true }, 3, false, 4, "page", true, null), { first: 3, half: false }, "on the next page: it whole");
-    assert.deepEqual(turns.followed(one, 2, true, 4, "page", false, null), { first: 2, half: false }, "no half where it may not show (off, a loop that comes back)");
-    assert.deepEqual(turns.followed({ first: 4, half: false }, 4, true, 4, "page", true, null), { first: 4, half: false }, "the last page has no next");
-    assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 1, "page", true, null), { first: 1, half: false }, "a piece of one page");
+    assert.deepEqual(turns.followed(one, 2, false, 4, "page", true), { first: 2, half: false }, "the upper half: the page whole");
+    assert.deepEqual(turns.followed(one, 2, true, 4, "page", true), { first: 2, half: true }, "the lower half: the next page's top over the top");
+    assert.deepEqual(turns.followed({ first: 2, half: true }, 3, false, 4, "page", true), { first: 3, half: false }, "on the next page: it whole");
+    assert.deepEqual(turns.followed(one, 2, true, 4, "page", false), { first: 2, half: false }, "no half where it may not show (off, a loop that comes back)");
+    assert.deepEqual(turns.followed({ first: 4, half: false }, 4, true, 4, "page", true), { first: 4, half: false }, "the last page has no next");
+    assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 1, "page", true), { first: 1, half: false }, "a piece of one page");
 });
 
 test("playing, two side by side shift by one page once the music is on the right one", () => {
-    assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 4, "two", true, null), { first: 1, half: false }, "the left page: the pair stays");
-    assert.deepEqual(turns.followed({ first: 1, half: false }, 2, false, 4, "two", true, null), { first: 2, half: false }, "the right page: 1–2 → 2–3 (answer 3а)");
-    assert.deepEqual(turns.followed({ first: 3, half: false }, 4, false, 4, "two", true, null), { first: 3, half: false }, "the last pair stays");
+    assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 4, "two", true), { first: 1, half: false }, "the left page: the pair stays");
+    assert.deepEqual(turns.followed({ first: 1, half: false }, 2, false, 4, "two", true), { first: 2, half: false }, "the right page: 1–2 → 2–3 (answer 3а)");
+    assert.deepEqual(turns.followed({ first: 3, half: false }, 4, false, 4, "two", true), { first: 3, half: false }, "the last pair stays");
 });
 
 test("a jump in the music (a repeat, a loop, a da capo) shows the page it lands on whole", () => {
-    assert.deepEqual(turns.followed({ first: 3, half: true }, 1, false, 4, "page", true, null), { first: 1, half: false }, "back to page 1");
-    assert.deepEqual(turns.followed({ first: 3, half: false }, 1, true, 4, "page", true, null), { first: 1, half: true }, "into page 1's lower half: as it would have been reached");
-    assert.deepEqual(turns.followed({ first: 3, half: false }, 1, false, 4, "two", true, null), { first: 1, half: false });
-    assert.deepEqual(turns.followed({ first: 1, half: false }, 3, false, 4, "width", false, null), { first: 3, half: false }, "«По ширине» turns to the page too");
+    assert.deepEqual(turns.followed({ first: 3, half: true }, 1, false, 4, "page", true), { first: 1, half: false }, "back to page 1");
+    assert.deepEqual(turns.followed({ first: 3, half: false }, 1, true, 4, "page", true), { first: 1, half: true }, "into page 1's lower half: as it would have been reached");
+    assert.deepEqual(turns.followed({ first: 3, half: false }, 1, false, 4, "two", true), { first: 1, half: false });
+    assert.deepEqual(turns.followed({ first: 1, half: false }, 3, false, 4, "width", false), { first: 3, half: false }, "«По ширине» turns to the page too");
 });
 
-test("a turn by hand while playing wins until the music goes on to another page (E-score-21)", () => {
-    const theirs = { first: 4, half: false };
-    assert.deepEqual(turns.followed(theirs, 2, true, 4, "page", true, 2), theirs, "the music still on the page it was on");
-    assert.deepEqual(turns.followed(theirs, 3, false, 4, "page", true, 2), { first: 3, half: false }, "the music on another page: followed again");
-    assert.deepEqual(turns.followed({ first: 2, half: true }, 2, false, 4, "page", true, 2), { first: 2, half: true }, "a half turned by hand stays");
-});

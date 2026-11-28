@@ -138,6 +138,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
       bottom}`; `motifTargets`: those of the motifs' commas on the card, `{motif, of, label, left, top, right, bottom}`;
     - `scroll`: `{x, y}`;
     - `ink`: the pencil marks' layer as drawn, `{width, height}`.
+    - `ahead`: the next page's top half over the page («Половина страницы заранее»), `{left, top, right, bottom,
+      stroked}`, `stroked` whether the copy's first staff line is drawn (null with no staff in it); null when none shows.
   - roll:
     - `frame`: `{zoom, rowScale, scroll, pitchTop}`, with zoom and rowScale to 0.01;
     - `playhead`: the tick its control shows.

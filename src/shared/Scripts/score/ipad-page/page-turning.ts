@@ -3,30 +3,23 @@
 // in the room and the next out of sight beside it, so a turn only scrolls the row to the next view at once: nothing is
 // laid out again, however long the piece (the spec's check 8). The view shown is this module's; Swift turns it
 // (`turn`, from a swipe, a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here.
-// One page whole turns first to the next one's top half over it, where the player keeps that (page-ahead.ts, v1.7 e-5).
-// While the music plays the view follows it (`followPlaying`), and a place gone to opens the view that holds it
-// (`showPlace`). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to the
-// nearest view.
-import { aheadStep, edgeTurn, followed, nearestView, pageViewOf, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+// One page whole turns first to the next one's top half over it, where the player keeps that (page-ahead.ts, v1.7 e-5),
+// and a place gone to opens the view that holds it (`showPlace`); while the music plays the view follows it
+// (page-following.ts). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to
+// the nearest view.
+import { aheadStep, edgeTurn, nearestView, pageViewOf, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
-import type { Playhead } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { READING_LINE_PX, state } from "./page-state.js";
+import { READING_LINE_PX } from "./page-state.js";
 import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
-import { aheadCovers, aheadShown, hideAhead, lineOn, showAhead } from "./page-ahead.js";
-
-/** While the music plays, the system with the playhead keeps in the top third of a view taller than the room (spec §4.2). */
-const FOLLOW_SHARE = 1 / 3;
+import { aheadCovers, aheadShown, hideAhead, partOn, showAhead, type AheadPart } from "./page-ahead.js";
+import { turnedByHand } from "./page-following.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
 /** The first page of the view shown, from 1. */
 let first = 1;
-/** The page the music played on when the view last followed it, from 1; null before it played. */
-let playingOn: number | null = null;
-/** The page the music was on when the player turned by hand while it played: until it goes on, the view is theirs. */
-let heldOn: number | null = null;
 
 /** Whether the pages turn one view at a time. */
 export function turningPages(): boolean {
@@ -40,6 +33,15 @@ function pages(): HTMLElement[] {
 /** Whether the player zoomed in with a pinch: then the row is theirs to look round. */
 function zoomed(): boolean {
     return (window.visualViewport?.scale ?? 1) > 1.01;
+}
+
+/**
+ * The view shown while the pages turn at the chosen size: its first page (from 1), the size and how many pages there
+ * are; null in «Лентой», with no pages, or zoomed in.
+ */
+export function viewAtSize(): { first: number; size: PageSize; count: number } | null {
+    const count = pages().length;
+    return !turningPages() || chosen === null || count === 0 || zoomed() ? null : { first, size: chosen.size, count };
 }
 
 /**
@@ -98,20 +100,20 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
         return false;
     }
     const moved = turnView(Number(by) || 0, all.length, chosen.size);
-    // E-score-21: a turn by hand while the music plays wins until the music goes on to another page, or the next Play.
+    // E-score-21: a turn by hand holds the view while the music plays, until the next Play or a touch on the playhead.
     if (moved && by !== 0) {
-        heldOn = playingOn;
+        turnedByHand();
     }
     return moved;
 }
 
 function turnView(by: number, count: number, size: PageSize): boolean {
     // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
-    const line = aheadLine(first);
-    const half = aheadStep(aheadShown(), by, line !== null);
+    const part = aheadPart(first);
+    const half = aheadStep(aheadShown(), by, part !== null);
     if (half.turn === 0 && half.half !== aheadShown()) {
-        if (half.half && line !== null) {
-            showNextAhead(line);
+        if (half.half && part !== null) {
+            showNextAhead(part);
         } else {
             hideAhead();
         }
@@ -136,70 +138,24 @@ function turnView(by: number, count: number, size: PageSize): boolean {
 /**
  * Where the halves of `page` part for the half page ahead, in the document's pixels: only where the player keeps it on,
  * at «Страница» (one page whole), with a page after it, at the chosen size and whole in the room (not under the roll's
- * drawer); else null, and it turns whole.
+ * drawer, not zoomed in, E-score-24), and where the next page's top shows uncut; else null, and it turns whole.
  */
-function aheadLine(page: number): number | null {
+export function aheadPart(page: number): AheadPart | null {
     const all = pages();
     const element = all[page - 1];
     if (chosen === null || !chosen.ahead || chosen.size !== "page" || element === undefined || page >= all.length || zoomed()) {
         return null;
     }
-    return element.getBoundingClientRect().height > roomInView() + 1 ? null : lineOn(element, page);
+    return element.getBoundingClientRect().height > roomInView() + 1 ? null : partOn(element, page);
 }
 
-/** The next page's top half over the view's page down to `line`; a tap on it shows the next page whole, as a turn by hand. */
-function showNextAhead(line: number): void {
+/** The next page's top half over the view's page as `part` parts it; a tap on it shows the next page whole, as a turn by hand. */
+export function showNextAhead(part: AheadPart): void {
     const all = pages();
-    showAhead(all[first - 1], first, all[first], line, () => {
+    showAhead(all[first - 1], first, all[first], part, () => {
         showView(first + 1);
-        heldOn = playingOn;
+        turnedByHand();
     });
-}
-
-/**
- * «По страницам», while the music plays (spec §4.1, «При игре приложение листает само»; page-turn.ts `followed`): the view
- * follows the playhead `at`, the next page's top half over the page once the music is in its lower half, the next view
- * at once once it plays there; in a view taller than the room the system playing keeps in its top third. Nothing while
- * zoomed in, nor while the view is the player's (`heldOn`). Answers the top scrolled to, or null.
- */
-export function followPlaying(at: Playhead | undefined): number | null {
-    const count = pages().length;
-    if (!turningPages() || chosen === null || count === 0 || zoomed() || at === undefined) {
-        return null;
-    }
-    const page = at.bar.page;
-    const line = aheadLine(page);
-    const lower = line !== null && at.top >= line;
-    const shown = followed({ first, half: aheadShown() }, page, lower, count, chosen.size, line !== null && !loopReturns(page, line), heldOn);
-    playingOn = page;
-    if (heldOn === page) {
-        return null;
-    }
-    heldOn = null;
-    if (!shown.half) {
-        hideAhead();
-    }
-    if (shown.first !== first) {
-        showView(shown.first, at.top - READING_LINE_PX);
-    } else {
-        showPlace(page, at.top, at.bottom, FOLLOW_SHARE);
-    }
-    if (shown.half && !aheadShown() && line !== null) {
-        showNextAhead(line);
-    }
-    return window.scrollY;
-}
-
-/** Whether Цикл brings the music back to `page` above `line`: the next page's top half would come and go every round. */
-function loopReturns(page: number, line: number): boolean {
-    const loop = state.heads?.loop === true ? state.heads.selection : null;
-    const start = loop ? state.geometry?.barAt(loop.start) : undefined;
-    return start !== undefined && start.page === page && start.top < line;
-}
-
-/** After a new Play, or Back to playback: the view follows the music again at once. */
-export function followTurnsAgain(): void {
-    heldOn = null;
 }
 
 /**

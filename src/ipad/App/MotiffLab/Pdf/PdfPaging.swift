@@ -69,23 +69,26 @@ enum PdfTurn {
     /// What a page holds from top to bottom (page-turn.ts `Span`): here its bands of ink, as shares of its height.
     typealias Span = (top: CGFloat, bottom: CGFloat)
 
-    /// A gap narrower than this share of the widest on its page is no line between systems (a staff's own gaps).
-    static let lineGapShare: CGFloat = 0.6
+    /// A band of ink thinner than this share of the page's height is no system (a page number, a rule, a speck): it is
+    /// dropped before the gaps are taken, so the line lands in the gap between systems nearest the middle.
+    static let thinBand: CGFloat = 0.01
 
     /// Where the halves of a page from `top` to `bottom` part, between its `spans`: the middle of the gap nearest the page's
-    /// middle, among the gaps at least `lineGapShare` as wide as its widest; nil where nothing parts (the page turns whole).
+    /// middle; nil where nothing parts (the page turns whole).
     static func halfLine(_ spans: [Span], top: CGFloat, bottom: CGFloat) -> CGFloat? {
-        let gaps = zip(spans, spans.dropFirst()).map { (top: $0.bottom, bottom: $1.top) }.filter { $0.bottom > $0.top }
-        let widest = gaps.map { $0.bottom - $0.top }.max() ?? 0
         let middle = (top + bottom) / 2
-        return gaps.filter { $0.bottom - $0.top >= widest * lineGapShare }.map { ($0.top + $0.bottom) / 2 }
+        return zip(spans, spans.dropFirst()).filter { $0.1.top > $0.0.bottom }.map { ($0.0.bottom + $0.1.top) / 2 }
             .min { abs($0 - middle) < abs($1 - middle) }
     }
 
     /// How far down the next page shows above the `line`: to the middle of the gap after the last of its `spans` that ends
-    /// above the line, no lower than the line, so nothing shows cut; the line itself when none does.
-    static func aheadCut(_ spans: [Span], line: CGFloat) -> CGFloat {
-        guard let last = spans.lastIndex(where: { $0.bottom <= line }), last + 1 < spans.count else { return line }
+    /// above the line, no lower than the line, so nothing shows cut; the line itself when none reaches it. Nil where one
+    /// crosses the line and none ends above it: the half would cut through it, so the page turns whole.
+    static func aheadCut(_ spans: [Span], line: CGFloat) -> CGFloat? {
+        guard let last = spans.lastIndex(where: { $0.bottom <= line }) else {
+            return spans.contains { $0.top < line && $0.bottom > line } ? nil : line
+        }
+        guard last + 1 < spans.count else { return line }
         return min(line, (spans[last].bottom + spans[last + 1].top) / 2)
     }
 
@@ -98,7 +101,7 @@ enum PdfTurn {
     }
 
     /// The bands of ink of a page from each row's share of dark pixels (`rows`, top first): the runs of rows darker than
-    /// `ink`, as shares of the page's height.
+    /// `ink`, as shares of the page's height, but those thinner than `thinBand`.
     static func inkSpans(_ rows: [CGFloat], ink: CGFloat = 0.01) -> [Span] {
         let count = CGFloat(rows.count)
         var spans: [Span] = []
@@ -111,7 +114,7 @@ enum PdfTurn {
                 start = nil
             }
         }
-        return spans
+        return spans.filter { $0.bottom - $0.top >= thinBand }
     }
 
     /// Each row's share of dark pixels on `page` drawn `width` pixels across on white, top row first: where its ink lies.
@@ -246,10 +249,10 @@ extension BarPdfView {
     func turn(_ by: Int) {
         guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return }
         // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
-        let line = aheadLine()
-        let half = PdfTurn.aheadStep(half: ahead != nil, by: by, ahead: line != nil)
+        let part = aheadPart()
+        let half = PdfTurn.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
         if half.turn == 0 {
-            if half.half, let line { showAhead(line: line) } else { hideAhead() }
+            if half.half, let part { showAhead(part) } else { hideAhead() }
             return
         }
         // Measured from where the view rests (`place`), a gap below the top strip, not from the scroll view's top: else
@@ -267,44 +270,58 @@ extension BarPdfView {
         showView(next, fraction: step.turn < 0 && next != first ? 1 : 0)
     }
 
-    /// Where the halves of the page shown part for the half page ahead, a share of its height: only where the player keeps
-    /// it on, at «Страница» (one page whole), at the chosen size, with a page after it; else nil, and it turns whole.
-    func aheadLine() -> CGFloat? {
-        guard aheadOn, paging == .page, !zoomed, let document, first < document.pageCount, let page = document.page(at: first - 1) else { return nil }
-        return PdfTurn.halfLine(PdfTurn.inkSpans(PdfTurn.inkRows(page, box: displayBox)), top: 0, bottom: 1)
+    /// Where the halves of the page shown part for the half page ahead, and how far down the next page shows above the
+    /// line, as shares of a page's height: only where the player keeps it on, at «Страница» (one page whole), at the chosen
+    /// size (not zoomed in, E-score-24), with a page after it whose top shows uncut; else nil, and it turns whole.
+    func aheadPart() -> (line: CGFloat, cut: CGFloat)? {
+        guard aheadOn, paging == .page, !zoomed, let document, first < document.pageCount,
+              let line = PdfTurn.halfLine(bands(ofPage: first - 1), top: 0, bottom: 1),
+              let cut = PdfTurn.aheadCut(bands(ofPage: first), line: line) else { return nil }
+        return (line, cut)
     }
 
-    /// Shows the next page's top half over the page down to `line` (a share of its height), cut where its ink parts above
-    /// the line, a hairline at the line, in PDFKit's document view, so it zooms and scrolls with the page. A tap on it
-    /// shows the next page whole; no stroke begins on it (`aheadCovers`, PdfController.attachTurns).
-    func showAhead(line: CGFloat) {
+    /// The bands of ink of the page at `index` (from 0), read from a small picture of it once and then kept for the
+    /// document (`inkBands`), so a turn stays instant (the spec's check 8).
+    func bands(ofPage index: Int) -> [PdfTurn.Span] {
+        if inkBands.document !== document { inkBands = (document, [:]) }
+        if let kept = inkBands.bands[index] { return kept }
+        let read = document?.page(at: index).map { PdfTurn.inkSpans(PdfTurn.inkRows($0, box: displayBox)) } ?? []
+        inkBands.bands[index] = read
+        return read
+    }
+
+    /// Shows the next page's top half over the page down to `part`'s line, cut where its ink parts above the line, a
+    /// hairline at the line one point thick on the screen, in PDFKit's document view, so it zooms and scrolls with the page.
+    /// A tap on it shows the next page whole; no stroke begins on it (`aheadCovers`, PdfController.attachTurns).
+    func showAhead(_ part: (line: CGFloat, cut: CGFloat)) {
         hideAhead()
         guard let document, let page = document.page(at: first - 1), let next = document.page(at: first), let host = documentView else { return }
         let shown = convert(page.bounds(for: displayBox), from: page)
         let frame = host.convert(shown, from: self)
-        let cut = PdfTurn.aheadCut(PdfTurn.inkSpans(PdfTurn.inkRows(next, box: displayBox)), line: line)
-        let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: cut, line: line))
-        picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * line)
-        let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - 1, width: picture.bounds.width, height: 1))
+        let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line))
+        picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * part.line)
+        // The document view is scaled with the page: the hairline is the design's one point on the screen, whatever the scale.
+        let hairline = 1 / max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
+        let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - hairline, width: picture.bounds.width, height: hairline))
         rule.backgroundColor = DesignTokens.dynamicColor("hairline")
         picture.addSubview(rule)
         picture.isUserInteractionEnabled = true
         picture.accessibilityElementsHidden = true
         picture.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tappedAhead(_:))))
         host.addSubview(picture)
-        ahead = (picture, line)
+        ahead = picture
     }
 
     /// The page shown whole again.
     func hideAhead() {
-        ahead?.view.removeFromSuperview()
+        ahead?.removeFromSuperview()
         ahead = nil
     }
 
     /// Whether a point in this view lies on the next page's top half shown over the page.
     func aheadCovers(_ point: CGPoint) -> Bool {
-        guard let ahead, let host = ahead.view.superview else { return false }
-        return ahead.view.frame.contains(host.convert(point, from: self))
+        guard let ahead, let host = ahead.superview else { return false }
+        return ahead.frame.contains(host.convert(point, from: self))
     }
 
     /// A tap on the next page's top half shows that page whole (E-score-22); at the screen's edges it turns as anywhere.

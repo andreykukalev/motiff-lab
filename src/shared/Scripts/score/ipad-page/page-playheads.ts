@@ -16,6 +16,7 @@ import { places, selection } from "./page-selection.js";
 import { cardGrabs, cardHeads, drawCardHeads } from "./page-card.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
+import { followTurnsAgain } from "./page-following.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
 const PILL_ROOM_PX = 84;
@@ -40,6 +41,8 @@ const heads = new ScorePlayheadMarks(document.body, {
     // goes on to the place layer (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; since v0.6.3 the whole edge won).
     grab: (handle, event) => {
         if (!places.handleAt(event)) {
+            // A touch on the playhead: «По страницам» follows the music again, a turn by hand no longer holds (E-score-21).
+            followTurnsAgain();
             grabs.begin(handle, event);
         }
     },

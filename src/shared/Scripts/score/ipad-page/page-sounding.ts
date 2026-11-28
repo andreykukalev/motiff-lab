@@ -1,13 +1,14 @@
 // What sounds, on the iPad's score page: while the piece plays, the notes sounding turn cobalt on the page and on the card
 // in focus (`playing`), and the page follows unless the player turned that off: the system playing is kept below the bar,
-// so the next one shows beneath it (0018 section 7); «По страницам» turns the pages to it instead (page-turning.ts). A
+// so the next one shows beneath it (0018 section 7); «По страницам» turns the pages to it instead (page-following.ts). A
 // scroll by hand, or a stroke of the pen, wins for a few seconds, as on the web, and the next Play follows again.
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { showPhrasePlaying } from "./page-phrases.js";
-import { followPlaying, followTurnsAgain, turningPages } from "./page-turning.js";
+import { turningPages } from "./page-turning.js";
+import { followPlaying, followTurnsAgain } from "./page-following.js";
 
 /** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
 const FOLLOW_PAUSE_MS = 4000;

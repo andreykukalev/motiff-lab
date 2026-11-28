@@ -89,22 +89,18 @@ export interface Span {
     bottom: number;
 }
 
-/** A gap narrower than this share of the widest on its page is no line between systems (a staff's own gaps on a PDF). */
-const LINE_GAP_SHARE = 0.6;
-
 /**
  * «Половина страницы заранее» (spec §4.1): where the halves of a page from `top` to `bottom` part, between its `spans`,
- * at the middle of the gap nearest the page's middle, among the gaps at least LINE_GAP_SHARE as wide as its widest;
- * null where nothing parts (a page of one system), which then turns whole.
+ * at the middle of the gap nearest the page's middle; null where nothing parts (a page of one system), which then turns
+ * whole.
  */
 export function halfLine(spans: readonly Span[], top: number, bottom: number): number | null {
-    const gaps = spans.slice(1).map((span, index) => ({ top: spans[index].bottom, bottom: span.top })).filter((gap) => gap.bottom > gap.top);
-    const widest = Math.max(0, ...gaps.map((gap) => gap.bottom - gap.top));
     const middle = (top + bottom) / 2;
     let line: number | null = null;
-    for (const gap of gaps.filter((candidate) => candidate.bottom - candidate.top >= widest * LINE_GAP_SHARE)) {
+    for (let index = 1; index < spans.length; index++) {
+        const gap = { top: spans[index - 1].bottom, bottom: spans[index].top };
         const at = (gap.top + gap.bottom) / 2;
-        if (line === null || Math.abs(at - middle) < Math.abs(line - middle)) {
+        if (gap.bottom > gap.top && (line === null || Math.abs(at - middle) < Math.abs(line - middle))) {
             line = at;
         }
     }
@@ -113,12 +109,13 @@ export function halfLine(spans: readonly Span[], top: number, bottom: number): n
 
 /**
  * How far down the next page shows above the `line` in its top half: to the middle of the gap after the last of its
- * `spans` that ends above the line, no lower than the line, so no system shows cut; the line itself when none does.
+ * `spans` that ends above the line, no lower than the line, so no system shows cut; the line itself when none reaches
+ * it. Null where one crosses the line and none ends above it: the half would cut through it, so the page turns whole.
  */
-export function aheadCut(spans: readonly Span[], line: number): number {
+export function aheadCut(spans: readonly Span[], line: number): number | null {
     const last = spans.reduce((found, span, index) => (span.bottom <= line ? index : found), -1);
     if (last < 0) {
-        return line;
+        return spans.some((span) => span.top < line && span.bottom > line) ? null : line;
     }
     const next = spans[last + 1];
     return next === undefined ? line : Math.min(line, (spans[last].bottom + next.top) / 2);
@@ -151,13 +148,8 @@ export interface Shown {
  * two side by side shift by one page once it plays on the right one; one page shows the page it plays on, with the next
  * page's top half over it while the music is in its lower half (`lower`, where `ahead` lets it: the line of the page it
  * plays on), so a page the music jumps to (a repeat, a loop, a da capo) shows at once as it would have been reached.
- * After the player turned by hand while the music played on `heldOn`, the view stays theirs until the music goes on to
- * another page (or the next Play, E-score-21).
  */
-export function followed(shown: Shown, page: number, lower: boolean, count: number, size: PageSize, ahead: boolean, heldOn: number | null): Shown {
-    if (heldOn === page) {
-        return shown;
-    }
+export function followed(shown: Shown, page: number, lower: boolean, count: number, size: PageSize, ahead: boolean): Shown {
     if (pagesPerView(size, count) > 1) {
         return { first: page === shown.first ? shown.first : viewStart(page, count, size), half: false };
     }

@@ -49,12 +49,13 @@
     { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 400 }, { "top": 500, "bottom": 900 }], 0, 1100], "expect": 450 },
     { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }], 0, 1100], "expect": null, "why": "a page of one system turns whole" },
     { "fn": "halfLine", "args": [[], 0, 1100], "expect": null },
-    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 310, "bottom": 330 }, { "top": 340, "bottom": 500 }, { "top": 560, "bottom": 900 }], 0, 800], "expect": 530, "why": "a gap narrower than most is a staff's own, never the line (a PDF's bands of ink)" },
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 310, "bottom": 330 }, { "top": 340, "bottom": 500 }, { "top": 560, "bottom": 900 }], 0, 800], "expect": 335, "why": "the gap nearest the middle, however narrow: a PDF drops its thinnest bands of ink before (PdfTurn.inkSpans)" },
     { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 300, "bottom": 500 }], 0, 600], "expect": null, "why": "spans that touch leave no line" },
 
     { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }, { "top": 340, "bottom": 540 }, { "top": 580, "bottom": 780 }], 560], "expect": 560, "why": "the next page down to the line, its second system ending above it" },
     { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }, { "top": 340, "bottom": 580 }, { "top": 620, "bottom": 780 }], 560], "expect": 320, "why": "a system crossing the line is not shown cut: the gap before it" },
-    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 700 }], 560], "expect": 560, "why": "nothing ends above the line: the line" },
+    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 700 }], 560], "expect": null, "why": "a system crosses the line and none ends above it: no half, the page turns whole" },
+    { "fn": "aheadCut", "args": [[{ "top": 600, "bottom": 800 }], 560], "expect": 560, "why": "nothing reaches the line: the line" },
     { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }], 560], "expect": 560, "why": "a short last page ends above the line" },
 
     { "fn": "aheadStep", "args": [false, 1, true], "expect": { "half": true, "turn": 0 }, "why": "forward first shows the next page's top half" },

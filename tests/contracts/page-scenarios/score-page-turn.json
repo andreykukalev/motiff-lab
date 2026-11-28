@@ -1,7 +1,7 @@
 {
   "id": "score-page-turn",
   "protects": ["VIEW-12"],
-  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. VIEW-12, provisional; its other entries come with b-1.",
+  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. VIEW-12, provisional; its other entries come with b-1.",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": { "width": 360, "height": 1366 },
@@ -92,6 +92,122 @@
     { "call": "turn", "with": { "by": 1 } },
     { "expect": { "marks": { "scroll": { "x": 0, "y": 330 } } }, "note": "down to the page's end" },
     { "call": "turn", "with": { "by": 1 } },
-    { "expect": { "marks": { "scroll": { "x": 360, "y": 0 } } }, "note": "after its end, the top of the next page" }
+    { "expect": { "marks": { "scroll": { "x": 360, "y": 0 } } }, "note": "after its end, the top of the next page" },
+    { "call": "inset", "with": { "bottom": 0 } },
+    {
+      "call": "pageView",
+      "with": { "turning": "pages", "size": "page", "ahead": true },
+      "note": "«Половина страницы заранее» on, its default (PageViewSettings.ahead)"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "«back» from a page whole shows the page before whole, never its half (E-score-20)"
+    },
+    { "call": "turn", "with": { "by": 1 }, "note": "a key or a pedal" },
+    {
+      "expect": { "returned": true, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219, "stroked": null } } },
+      "note": "the next page's top half over the page, down to the line between its systems nearest the middle; Swift is told where, so no stroke begins there"
+    },
+    {
+      "pointer": "touch",
+      "path": [{ "bar": 1, "x": 0.5, "y": 0.5 }],
+      "hold": 900,
+      "note": "a long press under the half, 900 ms against the pages' hold (HOLD_MS, 450 ms)"
+    },
+    {
+      "expect": { "posted": { "kinds": ["chosen", "place", "bar", "blank", "picked", "menu", "drag"], "messages": [] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "no press reaches the page under the half (E-score-22)"
+    },
+    {
+      "pointer": "touch",
+      "path": [{ "bar": 1, "x": 0.5, "y": 0.5 }],
+      "click": true,
+      "note": "a tap on the half, away from the edges"
+    },
+    {
+      "expect": { "posted": [{ "kinds": ["ahead"], "messages": [{ "ahead": null }] }, { "kinds": ["place", "blank", "bar"], "messages": [] }], "marks": { "scroll": { "x": 360, "y": 0 }, "ahead": null } },
+      "note": "the tap shows the next page whole, and is no tap on the music"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "after «back» the half stays away: page 1 whole"
+    },
+    { "call": "inset", "with": { "bottom": 1200 }, "note": "the roll's drawer over the foot of the page" },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [] }, "marks": { "scroll": { "x": 0, "y": 166 }, "ahead": null } },
+      "note": "no half over a page not whole in the room: it scrolls by the room above the drawer (E-score-24)"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    { "call": "inset", "with": { "bottom": 0 } },
+    {
+      "expect": { "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "back at the page's top"
+    },
+    {
+      "call": "playing",
+      "with": { "tick": 19440, "playing": true, "follow": true },
+      "note": "Play: the music in the page's last system (ScoreController.playhead)"
+    },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "the music in the lower half: the next page's top half comes by itself (spec §4.1)"
+    },
+    { "call": "turn", "with": { "by": 1 }, "note": "a turn by hand while the music plays" },
+    { "call": "playing", "with": { "tick": 19920, "playing": true } },
+    {
+      "expect": { "posted": [{ "kinds": ["ahead"], "messages": [{ "ahead": null }] }, { "kinds": ["playheadAway"], "includes": [{ "playheadAway": 19440 }] }], "marks": { "scroll": { "x": 360, "y": 0 } } },
+      "note": "the hand's view wins while the music plays (E-score-21); the playhead beside the view is out of sight, so the chip back to it shows"
+    },
+    { "call": "returnToPlayhead" },
+    {
+      "expect": { "returned": true, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "«к игре»: the view that holds the playhead"
+    },
+    { "call": "playing", "with": { "tick": 20160, "playing": true } },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] } },
+      "note": "followed again: the half comes back"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    { "call": "playing", "with": { "tick": 20880, "playing": true, "follow": true }, "note": "stopped and Play again" },
+    {
+      "expect": { "marks": { "scroll": { "x": 0, "y": 0 } }, "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }, { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }] } },
+      "note": "the next Play follows again at once"
+    },
+    {
+      "call": "playheads",
+      "with": { "selection": { "start": 0, "end": 23040 }, "loop": true },
+      "note": "Цикл over the whole page, from its first bar"
+    },
+    { "call": "playing", "with": { "tick": 21600, "playing": true } },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }] } },
+      "note": "no half on a loop that comes back above the line: it would come and go every round (E-score-24)"
+    },
+    { "call": "playheads", "with": { "selection": null, "loop": false } },
+    { "call": "playing", "with": { "tick": 21600, "playing": false } },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "call": "reveal",
+      "with": { "start": 0 },
+      "note": "a place gone to under the half (the Contents, Insights, «Проверить»)"
+    },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } }, { "ahead": null }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "it opens its page whole (showPlace)"
+    },
+    {
+      "call": "show",
+      "with": { "pages": ["$fixture.pages.0", "$fixture.pages.0"], "timemap": "$fixture.timemap", "dark": false },
+      "note": "the engraved page twice, so the half is a copy of engraved notes"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "marks": { "ahead": { "stroked": true } } },
+      "note": "the copy's staff lines are drawn: Verovio scopes their stroke by the picture's id, which the copy keeps its own"
+    }
   ]
 }

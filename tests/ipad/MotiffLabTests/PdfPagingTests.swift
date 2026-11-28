@@ -80,9 +80,10 @@ final class PdfPagingTests: XCTestCase {
         switch fn {
         case "halfLine":
             let line = try PdfTurn.halfLine(spans(0), top: number(1), bottom: number(2))
-            XCTAssertEqual(line.map(Double.init), (expect as? NSNumber)?.doubleValue, name)
+            XCTAssertEqual(line.map { Double($0) }, (expect as? NSNumber)?.doubleValue, name)
         case "aheadCut":
-            XCTAssertEqual(Double(try PdfTurn.aheadCut(spans(0), line: number(1))), (expect as? NSNumber)?.doubleValue, name)
+            let cut = try PdfTurn.aheadCut(spans(0), line: number(1))
+            XCTAssertEqual(cut.map { Double($0) }, (expect as? NSNumber)?.doubleValue, name)
         case "aheadStep":
             let step = PdfTurn.aheadStep(
                 half: try XCTUnwrap(args[0] as? Bool, name), by: try XCTUnwrap(args[1] as? NSNumber, name).intValue,
@@ -104,6 +105,19 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertEqual(spans.map { $0.top }, [0.1, 0.6, 0.8], "a speck of dust (0.2 %) is no ink")
         XCTAssertEqual(spans.map { $0.bottom }, [0.3, 0.7, 1.0], "a band at the page's foot ends there")
         XCTAssertTrue(PdfTurn.inkSpans([0, 0, 0]).isEmpty, "a blank page")
+        var numbered = [CGFloat](repeating: 0.5, count: 40) + [CGFloat](repeating: 0, count: 160)
+        numbered[190] = 0.05
+        XCTAssertEqual(PdfTurn.inkSpans(numbered).count, 1, "a band of one row in 200 (a page number) is no system")
+    }
+
+    /// Review e-5 3: on a printed score the line is the gap between systems nearest the page's middle, never one the
+    /// widest gaps would pick: Für Elise's second page parts at its gap 152 to 157 of 340 rows (read with pdftoppm).
+    func testAPrintedPagePartsAtTheGapNearestItsMiddle() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
+        let page = try XCTUnwrap(PDFDocument(url: url)?.page(at: 1), url.path)
+        let line = try XCTUnwrap(PdfTurn.halfLine(PdfTurn.inkSpans(PdfTurn.inkRows(page, box: .cropBox)), top: 0, bottom: 1))
+        XCTAssertEqual(line, CGFloat(154.5) / 340, accuracy: 0.015)
     }
 
     /// Answer 3а on PDFKit: the pair at an even page is a book's pair, so the pairs slide one page at a time.
@@ -332,11 +346,15 @@ final class PdfPagingTests: XCTestCase {
     func testForwardShowsTheNextPagesTopHalfFirstThenTheWholePage() async throws {
         let frame = CGRect(x: 0, y: 0, width: 820, height: 1_050)
         let (view, window) = try await laidOut(.page, landscape: false, at: 1, frame, ahead: true, document: banded(3))
-        let line = try XCTUnwrap(view.aheadLine(), "four bands part")
-        XCTAssertEqual(line, CGFloat(435) / 842, accuracy: 0.01, "between the second band and the third")
+        let part = try XCTUnwrap(view.aheadPart(), "four bands part")
+        XCTAssertEqual(part.line, CGFloat(435) / 842, accuracy: 0.01, "between the second band and the third")
+        XCTAssertEqual(part.cut, part.line, accuracy: 0.01, "the next page down to the line, its second band above it")
+        XCTAssertNotNil(view.inkBands.bands[1], "the next page's bands are kept, so the next turn reads no picture again")
         view.turn(1)
         XCTAssertEqual(view.first, 1, "the page in view stays the live one")
-        let picture = try XCTUnwrap(view.ahead?.view)
+        let picture = try XCTUnwrap(view.ahead)
+        let rule = try XCTUnwrap(picture.subviews.first, "the hairline at the line")
+        XCTAssertEqual(rule.convert(rule.bounds, to: view).height, 1, accuracy: 0.01, "one point on the screen, whatever the page's scale")
         let page = try XCTUnwrap(view.document?.page(at: 0))
         let box = view.convert(page.bounds(for: view.displayBox), from: page)
         XCTAssertTrue(view.aheadCovers(CGPoint(x: box.midX, y: box.minY + box.height * 0.2)), "the top half is the next page's")
@@ -360,16 +378,32 @@ final class PdfPagingTests: XCTestCase {
     func testTheHalfPageAheadShowsOnlyWhereItMay() async throws {
         let frame = CGRect(x: 0, y: 0, width: 820, height: 1_050)
         let (view, window) = try await laidOut(.page, landscape: false, at: 3, frame, ahead: true, document: banded(3))
-        XCTAssertNil(view.aheadLine(), "the last page has no next")
+        XCTAssertNil(view.aheadPart(), "the last page has no next")
         view.showView(1)
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page, ahead: false), landscape: false)
         view.turn(1)
         XCTAssertEqual(view.first, 2, "turned off: a whole turn")
         view.apply(PageViewSettings.Shown(turning: .pages, size: .width, ahead: true), landscape: false)
-        XCTAssertNil(view.aheadLine(), "«По ширине»: no page whole on the screen")
+        XCTAssertNil(view.aheadPart(), "«По ширине»: no page whole on the screen")
         let (blank, other) = try await laidOut(.page, landscape: false, at: 1, frame, ahead: true)
-        XCTAssertNil(blank.aheadLine(), "a page with no ink to part turns whole")
+        XCTAssertNil(blank.aheadPart(), "a page with no ink to part turns whole")
         withExtendedLifetime([window, other]) {}
+    }
+
+    /// Zoomed in by a pinch, no half shows: the turn brings the chosen size back with the next page whole (E-score-24,
+    /// E-score-12).
+    func testZoomedInNoHalfShows() async throws {
+        let frame = CGRect(x: 0, y: 0, width: 820, height: 1_050)
+        let (view, window) = try await laidOut(.page, landscape: false, at: 1, frame, ahead: true, document: banded(3))
+        XCTAssertNotNil(view.aheadPart(), "at the chosen size it would")
+        view.autoScales = false
+        view.scaleFactor = view.fitted * 1.5
+        XCTAssertTrue(view.zoomed)
+        XCTAssertNil(view.aheadPart())
+        view.turn(1)
+        XCTAssertNil(view.ahead, "no half over a page zoomed in")
+        XCTAssertEqual(view.first, 2, "the next page whole")
+        withExtendedLifetime(window) {}
     }
 
     /// A new size (a turn of the iPad, Split View) shows the page whole: the half was laid for the old one (E-score-23); and
