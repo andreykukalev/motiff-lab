@@ -32,6 +32,9 @@ final class BarPdfView: PDFView {
     var paging: PageViewSettings.Size?
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
+    /// PDFKit's least zoom before the pages turned, which `fit` may lower to a whole page; `apply` puts it back for
+    /// «Лентой». Nil while it is PDFKit's own.
+    var pdfKitLeast: CGFloat?
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey()
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its

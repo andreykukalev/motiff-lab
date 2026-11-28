@@ -92,6 +92,11 @@ extension BarPdfView {
         displayMode = mode
         // The book's pairs are only for two side by side turned one page at a time (`showView`).
         if mode != .twoUp { displaysAsBook = false }
+        // «Лентой» zooms out as far as before.
+        if size == nil, let least = pdfKitLeast {
+            minScaleFactor = least
+            pdfKitLeast = nil
+        }
         autoScales = true
         if let page = document?.page(at: inView - 1) { rest(on: page) }
         focusPages()
@@ -114,7 +119,8 @@ extension BarPdfView {
         let scale = fitted
         guard scale > 0 else { return }
         autoScales = false
-        // A whole page may be smaller than PDFKit's own fit, which can be only the width's.
+        // A whole page may be smaller than PDFKit's own fit, which can be only the width's; its own is kept for «Лентой».
+        if pdfKitLeast == nil { pdfKitLeast = minScaleFactor }
         minScaleFactor = min(minScaleFactor, scale)
         scaleFactor = scale
     }

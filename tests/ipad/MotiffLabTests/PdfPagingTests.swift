@@ -117,12 +117,22 @@ final class PdfPagingTests: XCTestCase {
         window.addSubview(view)
         window.isHidden = false
         view.layoutIfNeeded()
-        try await settle()
+        // Placed on a later turn of the main queue: shown once placed (`holdUntilPlaced`).
+        try await until("the view placed") { view.alpha == 1 }
         return (view, window)
     }
 
-    private func settle() async throws {
-        try await Task.sleep(nanoseconds: 300_000_000)
+    /// Waits for `condition`, polled, failing after `timeout`: the view is placed a turn of the main queue after its
+    /// layout, however loaded the machine.
+    private func until(_ what: String, timeout: TimeInterval = 10, _ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else {
+                XCTFail("timed out: \(what)")
+                return
+            }
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
     }
 
     /// Review e-4 1: opening (or back from the notes) in «По ширине» the view is fitted once it has the room's size, not
@@ -132,6 +142,7 @@ final class PdfPagingTests: XCTestCase {
         let page = try XCTUnwrap(view.document?.page(at: 0))
         let wanted = PdfTurn.fitScale([page.bounds(for: view.displayBox).size], size: .width, room: view.bounds.size, margins: view.pageBreakMargins)
         XCTAssertGreaterThan(wanted, 0)
+        try await until("fitted across") { abs(view.scaleFactor - wanted) < 0.001 }
         XCTAssertEqual(view.scaleFactor, wanted, accuracy: 0.001)
         XCTAssertFalse(view.zoomed, "the chosen size")
         withExtendedLifetime(window) {}
@@ -153,18 +164,31 @@ final class PdfPagingTests: XCTestCase {
     func testByWidthTurnsFromWhereThePageRests() async throws {
         let (view, window) = try await laidOut(.width, landscape: false, at: 2, CGRect(x: 0, y: 0, width: 820, height: 1_050))
         view.turn(-1)
-        try await settle()
         XCTAssertEqual(view.first, 1, "back at the top of page 2: page 1")
         view.showView(1)
-        try await settle()
-        let top = try XCTUnwrap(view.scroll).contentOffset.y
+        let scroll = try XCTUnwrap(view.scroll)
+        let start = try XCTUnwrap(view.document?.page(at: 0))
+        try await until("page 1 at its top") { abs(scroll.contentOffset.y - view.restOffset(start, at: 0, in: scroll)) < 0.5 }
+        let top = scroll.contentOffset.y
         view.turn(1)
         XCTAssertEqual(view.first, 1, "forward first shows the rest of page 1")
-        XCTAssertGreaterThan(try XCTUnwrap(view.scroll).contentOffset.y, top)
+        XCTAssertGreaterThan(scroll.contentOffset.y, top)
         view.turn(1)
-        try await settle()
         XCTAssertEqual(view.first, 2, "then the top of page 2")
         withExtendedLifetime(window) {}
+    }
+
+    /// A whole page may need less than PDFKit's least zoom while the pages turn; «Лентой» zooms out as far as before.
+    func testContinuousGetsPdfKitsLeastZoomBack() throws {
+        let view = BarPdfView(frame: CGRect(x: 0, y: 0, width: 1_180, height: 700))
+        view.document = try a4(3)
+        view.minScaleFactor = 5
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: true)
+        XCTAssertGreaterThan(view.fitted, 0)
+        XCTAssertEqual(view.minScaleFactor, view.fitted, accuracy: 0.001, "lowered to the whole page")
+        view.apply(PageViewSettings.Shown(turning: .scroll, size: .page), landscape: true)
+        XCTAssertEqual(view.minScaleFactor, 5, accuracy: 0.001, "PDFKit's own again")
+        XCTAssertNil(view.pdfKitLeast)
     }
 
     /// The view the PDF shows follows «Вид страницы»: pairs sliding by one page, the pages in the bar, and «Лентой» as before.
