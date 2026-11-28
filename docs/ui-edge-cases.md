@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, p-4):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -45,6 +45,32 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   «ничего не лежит на листе»); the selection's toasts stay between the strips above the shelf, as a toast the player
   caused · a toolbar item that shows while it applies (Apple HIG, toolbars); the lead's decisions in review 1 · v1.7 e-1;
   no walk test (a known gap)
+- `E-score-8` · «По страницам»: what a tap in the 44 pt zone at the screen's edge (`--h-touch`) meets · a mark (a note's
+  marker, a bookmark, a flag), a playhead's handle, a press that selected or coloured, and a pointer that writes keep the
+  tap as before; otherwise it turns, the room's full height; zoomed in by a pinch the zones are off and a tap is the
+  page's · a reader's edge taps under the app's input rules (`InputRules`) · v1.7 e-3; node test `page-turn`, page scenario
+  `score-page-turn`
+- `E-score-9` · A swipe that turns: by which pointer and how many fingers · by what scrolls the page (the scroll view's
+  pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
+  and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
+  playhead's handle (`InputRules.handleReach`) is the handle's drag; while a stroke is being written (a palm sliding
+  beside the Pencil, in the Pen or Select) no swipe turns, so the stroke stays on its page's bars (#521 10,
+  `InkInput.down`) · the input rules · v1.7 e-3; `PageViewTests`
+- `E-score-10` · «Forward» and «back» on a view taller than the room («По ширине», or a page with the roll's drawer over its
+  foot) · forward scrolls by the room's height above the drawer down to the page's end, then shows the top of the next;
+  back scrolls up, then shows the end of the one before · reading on as in a reader app (Apple Books, scrolling) · v1.7
+  e-3; node test, page scenario `score-page-turn`
+- `E-score-11` · The size in Split View and after a turn of the iPad · portrait and landscape each keep their own size (a
+  window wider than tall is landscape); a turn, Split View and a switch between «По страницам» and «Лентой» keep the page
+  in view · as the roll's drawer keeps a height for each shape (`RollDrawerHeight`) · v1.7 e-3
+- `E-score-12` · Zoomed in by a pinch · a key, a pedal or VoiceOver's action brings the chosen size back and turns;
+  «Вернуть размер» is dimmed at the chosen size; in «По страницам» while the music plays a pinch does nothing (spec §4.2) ·
+  Apple HIG, disabled controls · v1.7 e-3
+- `E-score-13` · Two pages side by side whose height sets their size · the gaps at both sides and between them are equal,
+  so the pages beside them stay out of sight (wider than «Лентой»'s gap) · v1.7 e-3; Chromium check
+- `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
+  bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
+  is e-5 · v1.7 e-3
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

@@ -41,7 +41,9 @@
     "mode",
     "playheads",
     "writing",
-    "markForgotten"
+    "markForgotten",
+    "pageView",
+    "turn"
   ],
   "events": [
     "pages",

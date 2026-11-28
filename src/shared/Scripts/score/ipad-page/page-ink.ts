@@ -108,6 +108,10 @@ export function draw(drawn: Parameters<PageCommands["draw"]>[0]): number {
 export function redraw(): void {
     const ink = document.getElementById("ink") as Element;
     const shown = rubbedMarks(rubbing, marks);
+    // As large as the pages, not as the document it made before: it lies over them and would keep that size (a turn of
+    // the iPad, «По страницам» laying the pages in a row).
+    ink.setAttribute("width", "0");
+    ink.setAttribute("height", "0");
     ink.setAttribute("width", String(document.documentElement.scrollWidth));
     ink.setAttribute("height", String(document.documentElement.scrollHeight));
     // The highlighter's strokes are one layer under the pencil's, opaque inside it and translucent as a whole, so where

@@ -271,5 +271,17 @@
   "phrases.reattached.one": "Attached again: {0} phrase",
   "phrases.reattached.many": "Attached again: {0} phrases",
   "phrases.reattachedNone": "Nothing to attach to: those places have no phrases now",
-  "sync.hide": "Hide"
+  "sync.hide": "Hide",
+  "pageView.title": "Page view",
+  "pageView.turning": "Turning",
+  "pageView.pages": "Page by page",
+  "pageView.scroll": "Continuous",
+  "pageView.size": "Size",
+  "pageView.size.page": "Page",
+  "pageView.size.width": "Fit width",
+  "pageView.size.two": "Two pages",
+  "pageView.restore": "Reset size",
+  "pageView.restoreHint": "Back to the chosen size after zooming in",
+  "pageView.next": "Next page",
+  "pageView.previous": "Previous page"
 }

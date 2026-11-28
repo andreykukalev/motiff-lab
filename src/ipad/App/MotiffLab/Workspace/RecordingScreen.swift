@@ -32,7 +32,7 @@ struct RecordingScreen: View {
 
     var body: some View {
         // The strips as on the notes and the PDF (`Strips`), the waveform in the room between them.
-        Strips { barWidth in
+        Strips { barWidth, _ in
             bar(width: barWidth)
         } room: { room, _ in
             waveArea

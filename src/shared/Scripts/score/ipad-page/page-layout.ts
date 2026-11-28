@@ -18,6 +18,7 @@ import { drawHeads, reportPlace } from "./page-playheads.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
+import { keepView, turningPages } from "./page-turning.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -83,21 +84,26 @@ export function layout(): LaidOut {
 
 /**
  * The pages under the reading line: { first, last, count }, "p. 2 of 4" or, with two to a row, "pp. 1–2 of 4". Between
- * two rows the next row down is the one being read.
+ * two rows the next row down is the one being read. Only the pages across the screen count: «По страницам» lays them in
+ * one row, the view in the room and the rest beside it (page-turning.ts).
  */
 export function inView(): PagesInView {
     const pages = [...document.querySelectorAll<HTMLElement>("#pages > .page")];
     if (pages.length === 0) {
         return { first: 0, last: 0, count: 0 };
     }
-    let shown = pages.filter((page) => {
+    const across = turningPages() ? pages.filter((page) => {
+        const box = page.getBoundingClientRect();
+        return box.right > 1 && box.left < window.innerWidth - 1;
+    }) : pages;
+    let shown = across.filter((page) => {
         const box = page.getBoundingClientRect();
         return box.top <= READING_LINE_PX && box.bottom > READING_LINE_PX;
     });
     if (shown.length === 0) {
-        const next = pages.find((page) => page.getBoundingClientRect().top > READING_LINE_PX) ?? pages[pages.length - 1];
+        const next = across.find((page) => page.getBoundingClientRect().top > READING_LINE_PX) ?? across[across.length - 1] ?? pages[pages.length - 1];
         const top = next.getBoundingClientRect().top;
-        shown = pages.filter((page) => Math.abs(page.getBoundingClientRect().top - top) < 2);
+        shown = across.filter((page) => Math.abs(page.getBoundingClientRect().top - top) < 2);
     }
     const numbers = shown.map((page) => Number(page.dataset.page));
     return { first: Math.min(...numbers), last: Math.max(...numbers), count: pages.length };
@@ -120,8 +126,17 @@ function reportPages(): void {
     }
 }
 
+/** How high the drawer over the bottom of the screen is, in pixels, as `inset` was last told: 0 for none. */
+let covered = 0;
+
+/** The room between the top of the view and what covers its foot, in pixels: what a turn within a page scrolls by. */
+export function roomInView(): number {
+    return Math.max(0, window.innerHeight - covered);
+}
+
 /** Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read. */
 export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut {
+    covered = Math.max(0, bottom);
     document.body.style.paddingBottom = bottom > 0 ? `calc(var(--pad-bottom) + ${bottom}px)` : "";
     return layout();
 }
@@ -139,13 +154,17 @@ export function listenScroll(): void {
     }, { passive: true });
 }
 
-/** Listens to the window's size: the pages, the card in focus and its marks are laid out again, and a card follows its mark. */
+/**
+ * Listens to the window's size: the pages, the card in focus and its marks are laid out again, the view turned to stays in
+ * view (a turn of the iPad, Split View), and a card follows its mark.
+ */
 export function listenResize(): void {
     let resizing = 0;
     window.addEventListener("resize", () => {
         cancelAnimationFrame(resizing);
         resizing = requestAnimationFrame(() => {
             layout();
+            keepView();
             placeOssias();
             layoutCard();
             drawCardHeads();

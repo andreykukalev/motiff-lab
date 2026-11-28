@@ -275,5 +275,17 @@
   "phrases.reattached.few": "Привязано заново: {0} фразы",
   "phrases.reattached.many": "Привязано заново: {0} фраз",
   "phrases.reattachedNone": "Привязать не к чему: на этих местах фраз больше нет",
-  "sync.hide": "Скрыть"
+  "sync.hide": "Скрыть",
+  "pageView.title": "Вид страницы",
+  "pageView.turning": "Листание",
+  "pageView.pages": "По страницам",
+  "pageView.scroll": "Лентой",
+  "pageView.size": "Размер",
+  "pageView.size.page": "Страница",
+  "pageView.size.width": "По ширине",
+  "pageView.size.two": "Две рядом",
+  "pageView.restore": "Вернуть размер",
+  "pageView.restoreHint": "Вернуть выбранный размер после увеличения",
+  "pageView.next": "Следующая страница",
+  "pageView.previous": "Предыдущая страница"
 }

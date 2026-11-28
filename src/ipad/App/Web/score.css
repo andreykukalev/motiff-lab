@@ -22,6 +22,31 @@ body { margin: 0; padding: var(--pad-top) var(--s-4) var(--pad-bottom); backgrou
 @media (orientation: portrait) {
   #pages { grid-template-columns: auto; --page-w: min(calc(100vw - var(--s-4) * 2), 60rem); }
 }
+/* «По страницам» (0036 section 3, page-turning.ts): the pages in one row, each view (a page, or two side by side) exactly in
+   the room and its neighbours just out of sight beside it, so a turn only scrolls the row and nothing is laid out again.
+   One page: the gap is the room's width less the page's, half of it at each side; two: three equal gaps. A finger moves
+   the row only up and down («По ширине»), unless the player zoomed in. */
+body[data-turning="pages"] { padding-left: 0; padding-right: 0; touch-action: pan-y pinch-zoom; }
+body[data-turning="pages"][data-zoomed] { touch-action: auto; }
+body[data-turning="pages"] #pages {
+  --room-h: calc(100vh - var(--pad-top) - var(--pad-bottom));
+  --page-w: min(calc(100vw - var(--s-4) * 2), calc(var(--room-h) * 210 / 297));
+  --turn-gap: calc(100vw - var(--page-w));
+  --turn-side: calc(var(--turn-gap) / 2);
+  width: max-content;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--page-w);
+  justify-content: start;
+  column-gap: var(--turn-gap);
+  padding: 0 var(--turn-side);
+}
+body[data-turning="pages"][data-size="width"] #pages { --page-w: calc(100vw - var(--s-4) * 2); }
+body[data-turning="pages"][data-size="two"] #pages {
+  --page-w: min(calc((100vw - var(--s-4) * 3) / 2), calc(var(--room-h) * 210 / 297));
+  --turn-gap: calc((100vw - var(--page-w) * 2) / 3);
+  --turn-side: var(--turn-gap);
+}
 .page { position: relative; width: var(--page-w); aspect-ratio: 210 / 297; background: var(--paper); color: var(--notation); border-radius: 2px; box-shadow: var(--shadow-paper); }
 .page svg { display: block; width: 100%; height: auto; }
 /* The page number in the lower outer corner: left on a left-hand page, right on a right-hand one. */

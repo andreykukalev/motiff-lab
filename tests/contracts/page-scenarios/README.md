@@ -136,7 +136,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
       token it is painted in) and `inside` (whether a comma's drawing keeps inside its box);
     - `phraseTargets`: the touch targets of the numbers and the letters, `{phrase, section, label, left, top, right,
       bottom}`; `motifTargets`: those of the motifs' commas on the card, `{motif, of, label, left, top, right, bottom}`;
-    - `scroll`: `{x, y}`.
+    - `scroll`: `{x, y}`;
+    - `ink`: the pencil marks' layer as drawn, `{width, height}`.
   - roll:
     - `frame`: `{zoom, rowScale, scroll, pitchTop}`, with zoom and rowScale to 0.01;
     - `playhead`: the tick its control shows.

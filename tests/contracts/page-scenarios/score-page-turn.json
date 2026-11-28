@@ -1,0 +1,97 @@
+{
+  "id": "score-page-turn",
+  "protects": ["VIEW-12"],
+  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. VIEW-12, provisional; its other entries come with b-1.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "viewport": { "width": 360, "height": 1366 },
+  "steps": [
+    {
+      "call": "show",
+      "with": { "pages": ["$fixture.pages.0", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"], "timemap": "$fixture.timemap", "dark": false },
+      "note": "the app shows the engraved page and a blank second one (ScoreController.render), first as the continuous document"
+    },
+    { "call": "pen", "with": false },
+    {
+      "call": "input",
+      "with": {
+        "touch": { "select": "longPress", "tap": true, "handles": false, "hold": true },
+        "pen": { "select": "longPress", "tap": true, "handles": false, "hold": true },
+        "places": true
+      },
+      "note": "InputRules.page in Navigate, the iPad used with a stylus"
+    },
+    { "call": "mode", "with": { "name": "navigate" } },
+    { "call": "playheads", "with": { "selection": null, "loop": false } },
+    {
+      "call": "pageView",
+      "with": { "turning": "pages", "size": "page" },
+      "note": "ScoreController.showPageView: «По страницам», «Страница» in portrait"
+    },
+    {
+      "expect": {
+        "posted": { "kinds": ["pages"], "includes": [{ "pages": { "first": 1, "last": 1, "count": 2 } }] },
+        "marks": { "scroll": { "x": 0, "y": 0 }, "ink": { "width": 720, "height": 1366 } }
+      },
+      "note": "the row of two pages a room wide each (360 + 360), as high as the room: the ink layer no longer keeps the column's height"
+    },
+    {
+      "call": "bookmarks",
+      "with": { "items": [{ "id": "b1", "start": 0, "end": 1440, "title": "Начало", "ink": "carmine", "label": "Начало" }] },
+      "note": "a bookmark over the first bars, its bracket starting at the first bar's left, inside the zone"
+    },
+    {
+      "pointer": "touch",
+      "path": [{ "bar": 1, "x": 0, "y": 0, "dx": 6, "dy": -34 }],
+      "click": true,
+      "note": "a tap on the bookmark within 44 pt of the screen's left edge"
+    },
+    {
+      "expect": {
+        "posted": [{ "kinds": ["bookmark"], "messages": [{ "bookmark": "b1" }] }, { "kinds": ["pages"], "messages": [] }],
+        "marks": { "scroll": { "x": 0, "y": 0 } }
+      },
+      "note": "the tap is the bookmark's, not the edge's (page-taps.ts names a mark first)"
+    },
+    {
+      "pointer": "touch",
+      "path": [{ "bar": 1, "x": 0, "y": 0.5, "dx": 300 }],
+      "click": true,
+      "note": "a tap on the first page's right margin, within 44 pt of the screen's right edge"
+    },
+    {
+      "expect": {
+        "posted": [{ "kinds": ["place", "blank", "bar"], "messages": [] }],
+        "marks": { "scroll": { "x": 360, "y": 0 } }
+      },
+      "note": "it turns at once to the next page (the row scrolled by the room's width), and is no tap on the music"
+    },
+    {
+      "pointer": "touch",
+      "path": [{ "bar": 1, "x": 0, "y": 0.5, "dx": 341 }],
+      "click": true,
+      "note": "a tap within 44 pt of the screen's left edge on the second page"
+    },
+    {
+      "expect": {
+        "posted": [{ "kinds": ["place", "blank", "bar"], "messages": [] }],
+        "marks": { "scroll": { "x": 0, "y": 0 } }
+      },
+      "note": "back to the first page"
+    },
+    {
+      "call": "inset",
+      "with": { "bottom": 1200 },
+      "note": "the roll's drawer over the foot of the page (ScoreController.insetBottom)"
+    },
+    { "call": "turn", "with": { "by": 1 }, "note": "a key or a pedal" },
+    {
+      "expect": { "returned": true, "marks": { "scroll": { "x": 0, "y": 166 } } },
+      "note": "down by the 166 px above the drawer, not by the room's whole height"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    { "expect": { "marks": { "scroll": { "x": 0, "y": 330 } } }, "note": "down to the page's end" },
+    { "call": "turn", "with": { "by": 1 } },
+    { "expect": { "marks": { "scroll": { "x": 360, "y": 0 } } }, "note": "after its end, the top of the next page" }
+  ]
+}

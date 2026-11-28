@@ -8,8 +8,9 @@ import SwiftUI
 /// drawer, the strips and the page's room moved, and back again as it went; a chat keeps itself clear of the keyboard
 /// (AskFlow, KeyboardRoom).
 struct Strips<Top: View, Room: View, Shelf: View>: View {
-    /// The top strip's content, handed the bar's width: the screen's less the strip's margins (TopBar).
-    @ViewBuilder let top: (_ barWidth: CGFloat) -> Top
+    /// The top strip's content, handed the bar's width (the screen's less the strip's margins, TopBar) and whether the
+    /// screen is landscape («Вид страницы» offers its sizes by it).
+    @ViewBuilder let top: (_ barWidth: CGFloat, _ landscape: Bool) -> Top
     /// What the room between the strips holds, handed its size and whether the screen is landscape.
     @ViewBuilder let room: (_ size: CGSize, _ landscape: Bool) -> Room
     /// The bottom shelf's content.
@@ -17,13 +18,14 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
 
     var body: some View {
         GeometryReader { screen in
+            let landscape = screen.size.width > screen.size.height
             VStack(spacing: 0) {
-                top(screen.size.width - 2 * DockedStrip.margin)
+                top(screen.size.width - 2 * DockedStrip.margin, landscape)
                     .modifier(DockedStrip(edge: .top))
                     .overlay(alignment: .bottomLeading) { ReadOnlyLine().padding(.leading, DockedStrip.margin) }
                     .zIndex(1)
                 GeometryReader { space in
-                    room(space.size, screen.size.width > screen.size.height)
+                    room(space.size, landscape)
                 }
                 // Above a hidden keyboard's bar (iPadOS's «RU» and Undo), never above the keyboard itself (v0.6.4,
                 // E-score-5), which the screen ignores.
