@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -131,6 +131,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   gone to, though the document may reach lower (an overlay laid lower, as WebKit showed); on the PDF, which does not
   play, only the player turns · as the music's following on «Лентой» (`page-sounding.ts`) · v1.7 e-5; node test
   `page-turn`, page scenario `score-page-turn`, `PageViewTests`
+- `E-score-26` · The selection's menu while its selection is out of sight in «По страницам» (a turn to another view, the
+  next page's top half over it) · the menu goes, and comes back where it was (dragged aside too) once the view that holds
+  the selection shows; the selection and the shelf's «Цикл» stay; zoomed in and in «Лентой» as before (the menu kept at
+  the top of the room) · a menu closes once what it belongs to has left the screen (PHR-02), as the chip back to the
+  playhead shows for a playhead beside the view or under the half (E-score-21) · v1.7 r-1; node test `page-turn`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

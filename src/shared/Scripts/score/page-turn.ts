@@ -155,3 +155,22 @@ export function followed(shown: Shown, page: number, lower: boolean, count: numb
     }
     return { first: viewStart(page, count, size), half: ahead && lower && page < count };
 }
+
+/** A box on the screen, in its pixels. */
+export interface ScreenBox {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+}
+
+/**
+ * Whether every one of `boxes` (the selection's bands on the screen) is out of sight while the pages turn in a room
+ * `width` wide: beside the view across the row, or under the next page's top half (`half`, its box; null for none). Its
+ * menu then goes until the view holding it shows (E-score-26), as the chip back to the playhead comes for a playhead out
+ * of sight (E-score-21). False with no boxes.
+ */
+export function outOfSight(boxes: readonly ScreenBox[], width: number, half: ScreenBox | null): boolean {
+    const under = (box: ScreenBox): boolean => half !== null && box.top >= half.top - 1 && box.bottom <= half.bottom + 1 && box.right > half.left && box.left < half.right;
+    return boxes.length > 0 && boxes.every((box) => box.right <= 0 || box.left >= width || under(box));
+}

@@ -56,3 +56,16 @@ test("a jump in the music (a repeat, a loop, a da capo) shows the page it lands 
     assert.deepEqual(turns.followed({ first: 1, half: false }, 3, false, 4, "width", false), { first: 3, half: false }, "«По ширине» turns to the page too");
 });
 
+
+test("the selection's menu goes while its selection is out of sight across the pages or under the half (E-score-26)", () => {
+    const band = (left, top, width = 200, height = 60) => ({ left, right: left + width, top, bottom: top + height });
+    const half = { left: 16, right: 818, top: 16, bottom: 500 };
+    assert.equal(turns.outOfSight([band(100, 100)], 834, null), false, "in the view");
+    assert.equal(turns.outOfSight([band(-734, 100)], 834, null), true, "on the page before, beside the view");
+    assert.equal(turns.outOfSight([band(934, 100)], 834, null), true, "on the page after");
+    assert.equal(turns.outOfSight([band(-734, 100), band(100, 100)], 834, null), false, "two side by side: its end shows");
+    assert.equal(turns.outOfSight([band(100, 100)], 834, half), true, "under the next page's top half");
+    assert.equal(turns.outOfSight([band(100, 700)], 834, half), false, "below the half, in the page's end");
+    assert.equal(turns.outOfSight([band(100, 460)], 834, half), false, "across the half's line: partly in sight");
+    assert.equal(turns.outOfSight([], 834, half), false, "no selection drawn: nothing to put away");
+});

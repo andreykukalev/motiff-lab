@@ -23,6 +23,14 @@ export interface AheadPart {
  */
 let shown: { element: HTMLElement; page: number; line: number; watch: MutationObserver; frame: number } | null = null;
 
+/** Told whenever the half comes or goes (page-selection.ts: the selection's menu goes while the half covers it, E-score-26). */
+let changed: () => void = () => {};
+
+/** Who is told when the half comes or goes: one listener, the selection's menu. */
+export function onAheadChanged(listener: () => void): void {
+    changed = listener;
+}
+
 /** Whether the next page's top half shows over the page in view. */
 export function aheadShown(): boolean {
     return shown !== null;
@@ -61,7 +69,8 @@ export function partOn(element: HTMLElement, page: number): AheadPart | null {
  * marks on it, cut at `part`'s cut, on its paper. Both pages stand in one row at the same height (score.css
  * `data-turning`), so the document's heights compare. A press on it never reaches the page under it; a tap there, away
  * from the screen's edges (which turn as ever), calls `tapped`. The picture is made again when the next page's notes or
- * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it.
+ * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it, and the
+ * listener (`onAheadChanged`).
  */
 export function showAhead(page: HTMLElement, number: number, next: HTMLElement, part: AheadPart, tapped: () => void): void {
     hideAhead();
@@ -106,9 +115,10 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
     }
     shown = { element, page: number, line: part.line, watch, frame: 0 };
     post({ ahead: { left, top, right: left + box.width, bottom: part.line } });
+    changed();
 }
 
-/** The page in view whole again: the picture goes, with a remake asked for, and Swift is told. */
+/** The page in view whole again: the picture goes, with a remake asked for, and Swift and the listener are told. */
 export function hideAhead(): void {
     if (shown === null) {
         return;
@@ -118,6 +128,7 @@ export function hideAhead(): void {
     shown.element.remove();
     shown = null;
     post({ ahead: null });
+    changed();
 }
 
 /**
