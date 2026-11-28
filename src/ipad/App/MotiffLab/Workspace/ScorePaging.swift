@@ -106,8 +106,8 @@ final class TurningWebView: WKWebView {
 
 /// The gestures over the score's web view that turn the pages (`ScoreController.turn`): a swipe left or right by what
 /// scrolls the page (InputRules: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never
-/// turns), only in «По страницам», at the chosen size and outside Expand; and two fingers tapped twice, which bring the
-/// chosen size back. Each recognises beside every other gesture.
+/// turns), only in «По страницам», at the chosen size, outside Expand and while no stroke is being written (a palm beside
+/// the Pencil, InkInput.down); and two fingers tapped twice, which bring the chosen size back. Each recognises beside every other gesture.
 @MainActor
 final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     private let forward = UISwipeGestureRecognizer()

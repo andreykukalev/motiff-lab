@@ -78,6 +78,18 @@ final class PageViewTests: XCTestCase {
         XCTAssertTrue(PageTurnGestures.takes(CGPoint(x: 110, y: 210), beside: []))
     }
 
+    /// #521 10: a palm sliding beside the Pencil while it writes never turns the page under the stroke.
+    func testASwipeTurnsNothingWhileAStrokeIsWritten() {
+        let score = ScoreController()
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        XCTAssertTrue(score.pageTurns.swipes(), "«По страницам», at the chosen size")
+        score.ink.hold(true, pencil: true)
+        XCTAssertTrue(score.ink.down)
+        XCTAssertFalse(score.pageTurns.swipes(), "a stroke is being written")
+        score.ink.hold(false, pencil: true)
+        XCTAssertTrue(score.pageTurns.swipes(), "the Pencil lifted")
+    }
+
     /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.
     func testThePinchIsHeldOnlyWhileTheMusicPlaysInPages() {
         let score = ScoreController()

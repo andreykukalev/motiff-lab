@@ -53,7 +53,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-9` · A swipe that turns: by which pointer and how many fingers · by what scrolls the page (the scroll view's
   pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
   and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
-  playhead's handle (`InputRules.handleReach`) is the handle's drag · the input rules · v1.7 e-3; `PageViewTests`
+  playhead's handle (`InputRules.handleReach`) is the handle's drag; while a stroke is being written (a palm sliding
+  beside the Pencil, in the Pen or Select) no swipe turns, so the stroke stays on its page's bars (#521 10,
+  `InkInput.down`) · the input rules · v1.7 e-3; `PageViewTests`
 - `E-score-10` · «Forward» and «back» on a view taller than the room («По ширине», or a page with the roll's drawer over its
   foot) · forward scrolls by the room's height above the drawer down to the page's end, then shows the top of the next;
   back scrolls up, then shows the end of the one before · reading on as in a reader app (Apple Books, scrolling) · v1.7

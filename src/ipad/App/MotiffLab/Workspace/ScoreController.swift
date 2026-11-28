@@ -209,7 +209,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
         pageTurns.attach(to: webView)
-        pageTurns.swipes = { [weak self] in self.map { $0.turnsPages && !$0.zoomed && !$0.focusModel.focused } ?? false }
+        pageTurns.swipes = { [weak self] in self.map { $0.turnsPages && !$0.zoomed && !$0.focusModel.focused && !$0.ink.down } ?? false }
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }

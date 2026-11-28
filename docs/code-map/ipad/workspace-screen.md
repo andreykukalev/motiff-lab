@@ -50,7 +50,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   Piece DNA by `openDna`, the linked PDF, the Reference, Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked: Back, Contents, the title, the switch,
-  the pages, the modes, ⓘ and its list, the Circle, Insights, «Вид страницы», More); `Pill.swift` (Play, the chip back to the playing, Цикл, ‹ › | the tempo, the
+  the pages, the modes, ⓘ and its list, the Circle, Insights, More); `Pill.swift` (Play, the chip back to the playing, Цикл, ‹ › | the tempo, the
   hands, the metronome | the roll, the assistant; full, compact with «⋯», tight, the chip in each; 44 pt by `itemReach`, 0 in the tempo's popover); `PillItems.swift` (`iconItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
   `SelectionMenu.swift` (with `ClearSelectionButton`; `offered`; «Что не так?» in More on notes read from a PDF, v1.6 c-14b3); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
@@ -60,11 +60,6 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 - `TopBar.swift`: the bar's layout over the score and over a PDF alike: the same start in both, then the pages, then
   each view's actions; where it is short the view's note goes first, then the pages, then the actions turn compact;
   the top strip's row on every view (v1.7).
-- `PageViewMenu.swift` (v1.7 e-3): `PageViewButton` (the bar's `scroll`, before More) and `PageViewMenu`, over
-  `Platform/PageViewModel`. `ScorePaging.swift`: `ScoreController`'s «Вид страницы» (`showPageView`, `turn`,
-  `restoreSize`, the pinch held while playing), `PageTurnGestures` (the swipes by what scrolls, two fingers' double tap),
-  `TurningWebView` (the controller's web view: `PageTurnKey`s, arrows, Page Up / Down, pedals, ahead of WebKit's
-  scrolling). The pinch's one writer is `InkInput.pinchHeld`. The screen tells the page the view as it opens and turns.
-- `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width and the
-  screen's shape handed to it, the width the screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip
+- `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width the
+  screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip
   (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.

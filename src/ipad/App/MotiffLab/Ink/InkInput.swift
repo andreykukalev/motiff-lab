@@ -42,8 +42,9 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The eraser is down, and how many of its points have gone to `rubbed`.
     private var rubbing = false
     private var rubbedCount = 0
-    /// A stroke is being written, and whether the scroll view's pan was let go for it (and how it was).
-    private var down = false
+    /// A stroke is being written (the page's swipes turn nothing meanwhile, ScoreController), and whether the scroll view's
+    /// pan was let go for it (and how it was).
+    private(set) var down = false
     private var heldStill: Bool?
     /// The host holds the page's zoom (the music playing in «По страницам», spec score-reading §4.2): the pinch is let go
     /// until it says so, as during a stroke. This is the pinch's one writer (`holdPinch`).
@@ -133,8 +134,9 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// still gliding stops, so a stroke never moves the score (the cause of the scroll while drawing: the pan was allowed
     /// beside the pen's gesture, and a resting palm is a finger to it). A finger writing (an iPad without a stylus) keeps
     /// the rule of before: a second finger lets its stroke go and two fingers scroll. The host hears every stroke begin and
-    /// end, so playback does not move the page under the pen either.
-    private func hold(_ on: Bool, pencil: Bool) {
+    /// end, so playback does not move the page under the pen either. Called by the pen's gesture as a stroke begins and
+    /// ends (`drew`); sets `down`.
+    func hold(_ on: Bool, pencil: Bool) {
         guard on != down else { return }
         down = on
         if on, pencil, let pan {
