@@ -3264,18 +3264,6 @@
       "scope": "account"
      },
      {
-      "id": "score.layout",
-      "section": "score",
-      "kind": "choice",
-      "choices": [
-       "pages",
-       "strip"
-      ],
-      "default": "pages",
-      "presets": null,
-      "scope": "device"
-     },
-     {
       "id": "score.noteNames",
       "section": "score",
       "kind": "switch",

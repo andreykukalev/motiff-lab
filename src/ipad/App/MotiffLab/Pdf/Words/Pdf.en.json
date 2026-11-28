@@ -23,6 +23,7 @@
   "parts.pdf.pages": "pp. {0}–{1}",
   "parts.pdf.making": "Splitting: {0} of {1}",
   "parts.pdf.failed": "Piece {0} could not be made: {1}",
+  "parts.pdf.playlistFailed": "The pieces were made but not put on the playlist “{0}”: the playlists file on this iPad cannot be changed.",
   "parts.pdf.copyFailed": "{0} could not be copied from the PDF.",
   "parts.pdf.inLibrary": "They are in the library and in the playlist. Each opens as a PDF of its own pages, and “Recognise notes” reads only them.",
   "parts.pdf.again": "Split again",

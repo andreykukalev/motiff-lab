@@ -13,7 +13,7 @@ final class LibraryShelfTests: XCTestCase {
     private func entry(
         _ title: String, _ composer: String? = nil, _ tags: [String] = [], on playlists: [String] = [], opened: Double = 0, session: Bool = false
     ) -> LibraryEntry {
-        LibraryEntry(url: URL(fileURLWithPath: "/pieces/\(title).motiff.json"), title: title, composer: composer, tags: tags,
+        LibraryEntry(url: URL(fileURLWithPath: "/pieces/\(title).motiff.json"), project: "p_" + title, title: title, composer: composer, tags: tags,
                      playlists: playlists, modified: Date(timeIntervalSince1970: opened), inSession: session)
     }
 
@@ -114,15 +114,29 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertTrue(LibraryPage.of([], LibraryQuery(), tab: .composers, picked: nil, locale: english).isEmpty)
     }
 
+    /// The playlists of the library's playlists file (v1.7 p-4): an empty one too, with 0; a piece saved only online
+    /// not counted; a search keeps those with a piece it finds; a playlist open in the player's own order by default.
     func testThePlaylistsTabCountsEachPlaylistsPiecesAndOpensOne() {
         XCTAssertEqual(LibraryShelf.playlists(shelf, locale: english), ["Recital", "Разучиваю"])
-        let rows = LibraryShelf.playlistRows(shelf, locale: english)
-        XCTAssertEqual(rows, [LibraryGroup(name: "Recital", count: 2), LibraryGroup(name: "Разучиваю", count: 1)])
-        let tab = LibraryPage.of(shelf, LibraryQuery(), tab: .playlists, picked: nil, locale: english)
+        let playlists = [
+            ShelfPlaylist(id: "list_r", name: "Recital", pieces: ["p_Für Elise, opening", "p_online only", "p_Waltz sketch"]),
+            ShelfPlaylist(id: "list_y", name: "Разучиваю", pieces: ["p_Für Elise, opening"]),
+            ShelfPlaylist(id: "list_e", name: "Empty", pieces: []),
+        ]
+        let rows = LibraryShelf.playlistRows(playlists, shelf, searching: false, locale: english)
+        XCTAssertEqual(rows.map(\.name), ["Empty", "Recital", "Разучиваю"])
+        XCTAssertEqual(rows.map(\.count), [0, 2, 1])
+        XCTAssertEqual(rows[1].order, playlists[0].pieces)
+        let tab = LibraryPage.of(shelf, LibraryQuery(), tab: .playlists, picked: nil, playlists: playlists, locale: english)
         XCTAssertEqual(tab.groups, rows)
-        let picked = LibraryPage.of(shelf, LibraryQuery(), tab: .playlists, picked: rows[0], locale: english)
-        XCTAssertEqual(picked.pieces.map(\.title), ["Für Elise, opening", "Waltz sketch"])
+        let searched = LibraryPage.of(shelf, LibraryQuery(search: "waltz"), tab: .playlists, picked: nil, playlists: playlists, locale: english)
+        XCTAssertEqual(searched.groups?.map(\.name), ["Recital"])
+        let picked = LibraryPage.of(shelf, LibraryQuery(sort: .own), tab: .playlists, picked: rows[1], playlists: playlists, locale: english)
+        XCTAssertEqual(picked.pieces.map(\.title), ["Für Elise, opening", "Waltz sketch"], "in the player's order")
         XCTAssertNil(picked.groups)
+        let reordered = LibraryGroup(name: "Recital", count: 2, playlist: "list_r", order: ["p_Waltz sketch", "p_Für Elise, opening"])
+        XCTAssertEqual(LibraryPage.of(shelf, LibraryQuery(sort: .own), tab: .playlists, picked: reordered, locale: english).pieces.map(\.title), ["Waltz sketch", "Für Elise, opening"])
+        XCTAssertEqual(LibraryPage.of(shelf, LibraryQuery(), tab: .playlists, picked: reordered, locale: english).pieces.map(\.title), ["Für Elise, opening", "Waltz sketch"], "by title")
         XCTAssertTrue(LibraryPage.of([], LibraryQuery(), tab: .playlists, picked: nil, locale: english).isEmpty)
         XCTAssertEqual(LibraryTab.allCases, [.all, .composers, .recent, .playlists, .sessions, .online])
     }
@@ -211,19 +225,19 @@ final class PieceDetailsFileTests: XCTestCase {
         XCTAssertEqual(before.composer, "L. van Beethoven")
         XCTAssertNil(before.playersTitle)
 
-        try await PieceDetailsFile.save(url, title: "My Elise", composer: nil, tags: [" exam ", "Exam", "Grade  5"], playlists: ["Recital", " recital ", "Разучиваю"])
+        try await PieceDetailsFile.save(url, title: "My Elise", composer: nil, tags: [" exam ", "Exam", "Grade  5"])
         let readAfter = await PieceSummary.read(url)
         let after = try XCTUnwrap(readAfter)
         XCTAssertEqual(after.playersTitle, "My Elise")
         XCTAssertEqual(after.composerFrom, "file")
         XCTAssertEqual(after.tags, ["exam", "Grade 5"])
-        XCTAssertEqual(after.playlists, ["Recital", "Разучиваю"])
+        XCTAssertEqual(after.playlists, [], "the playlists are the library's playlists file (v1.7 p-4)")
         XCTAssertEqual(try url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate, dated)
         let readFromFile = await PieceDetailsFile.fromFile(url)
         let fromFile = try XCTUnwrap(readFromFile)
         XCTAssertEqual(fromFile.title, "Für Elise")
 
-        try await PieceDetailsFile.save(url, title: nil, composer: "Beethoven", tags: [], playlists: [])
+        try await PieceDetailsFile.save(url, title: nil, composer: "Beethoven", tags: [])
         let readCleared = await PieceSummary.read(url)
         let cleared = try XCTUnwrap(readCleared)
         XCTAssertEqual(cleared.title, "Für Elise")

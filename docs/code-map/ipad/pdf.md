@@ -20,7 +20,8 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
   Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`, `PdfNotesSwitch` (PDF | Notes).
 - `PieceParts.swift`: «Пьесы в этом файле» as values and requests (`PartRows`, `PiecesLayer`, `PartsSplit`,
   `PieceFamily`). `PieceSplitter.swift`: `PieceSplitter`, the sheet's model, made from values (the rows, the family):
-  «Предложить», «Подтвердить пьесы» and «Разделить на пьесы», which answers the pieces made; `PdfPartCopy`.
+  «Предложить», «Подтвердить пьесы» and «Разделить на пьесы», which answers the pieces made and puts them on the
+  collection's playlist in page order (`PlaylistsRecord.put`, in its `folder`); `PdfPartCopy`.
   `PiecePartsSheet.swift`: the sheet's views and `PageStepper` (also a draft's place's length).
 
 `Workspace/PdfScreen.swift` (v1.6 i-11, W2.12): `PdfScreen`, its state, `body` («Пюпитр», v1.7 e-2: the top strip, the

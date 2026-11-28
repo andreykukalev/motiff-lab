@@ -93,15 +93,17 @@ final class FolderImportModel: ObservableObject {
     }
 
     /// «Держать на этом iPad» on or off for a playlist: on, a copy of each of its linked PDFs is read now from its folder
-    /// and kept here, for when there is no connection; off, the copies go.
-    func keep(_ playlist: String, _ on: Bool, pieces: [URL: PieceSummary]) async {
+    /// and kept here, for when there is no connection; off, the copies go. `playlists` are the playlists each piece is on,
+    /// by project id (the library's playlists file, v1.7 p-4).
+    func keep(_ playlist: String, _ on: Bool, pieces: [URL: PieceSummary], playlists: [String: [String]]) async {
         var names = kept
         if on { names.insert(playlist) } else { names.remove(playlist) }
         KeptCopies.setPlaylists(names, in: root)
         kept = names
-        let linked = pieces.values.filter { $0.playlists.contains(playlist) && AwayPdf.isAway($0) }
+        let lists = { (summary: PieceSummary) in summary.id.flatMap { playlists[$0] } ?? [] }
+        let linked = pieces.values.filter { lists($0).contains(playlist) && AwayPdf.isAway($0) }
         guard on else {
-            let stillKept = Set(pieces.values.filter { $0.playlists.contains { names.contains($0) } }.compactMap(\.id))
+            let stillKept = Set(pieces.values.filter { lists($0).contains { names.contains($0) } }.compactMap(\.id))
             for summary in linked { if let id = summary.id, !stillKept.contains(id) { KeptCopies.remove(project: id) } }
             return
         }
@@ -115,6 +117,20 @@ final class FolderImportModel: ObservableObject {
             keeping = (playlist, index + 1, linked.count)
         }
         keeping = nil
+    }
+
+    /// A playlist renamed (v1.7 p-4): «Держать на этом iPad», kept by name, goes with it.
+    func renamed(_ old: String, to new: String) {
+        guard kept.contains(old) else { return }
+        kept = kept.subtracting([old]).union([new])
+        KeptCopies.setPlaylists(kept, in: root)
+    }
+
+    /// A playlist deleted (v1.7 p-4, E-playlists-7): «Держать на этом iPad» goes with it, and the copies no other kept
+    /// playlist needs. `playlists` are the playlists each piece is on, as they were before it went.
+    func deleted(_ playlist: String, pieces: [URL: PieceSummary], playlists: [String: [String]]) async {
+        guard kept.contains(playlist) else { return }
+        await keep(playlist, false, pieces: pieces, playlists: playlists)
     }
 
     /// Runs `step` once the sheet closing now has gone: a sheet does not open while another is closing.
@@ -266,6 +282,8 @@ struct KeepPlaylistToggle: View {
     @ObservedObject var model: FolderImportModel
     let playlist: String
     let summaries: [URL: PieceSummary]
+    /// The playlists each piece is on, by project id.
+    let playlists: [String: [String]]
     let text: UIText
 
     var body: some View {
@@ -279,7 +297,7 @@ struct KeepPlaylistToggle: View {
             Toggle(text["folderImport.keepHere"], isOn: Binding {
                 model.kept.contains(playlist)
             } set: { on in
-                Task { await model.keep(playlist, on, pieces: summaries) }
+                Task { await model.keep(playlist, on, pieces: summaries, playlists: playlists) }
             })
             .toggleStyle(.switch)
             .tint(Color.ds("accent"))

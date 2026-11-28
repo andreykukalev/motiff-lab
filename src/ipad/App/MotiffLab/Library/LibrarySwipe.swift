@@ -10,6 +10,9 @@ struct LineSwipe: ViewModifier {
     @Binding var open: Bool
     let edit: () -> Void
     let delete: () -> Void
+    /// In an open playlist (v1.7 p-4): the second action is «Убрать», which takes the piece off it (as in Music), not
+    /// Delete, which stays in the long press.
+    var remove: (() -> Void)?
     /// Where the finger has taken the line since the swipe began, nil while it is not swiped.
     @State private var moved: CGFloat?
 
@@ -70,9 +73,9 @@ struct LineSwipe: ViewModifier {
                 close()
                 edit()
             }
-            action(text["home.delete"], fill: Self.deleteFill) {
+            action(remove == nil ? text["home.delete"] : text["library.remove"], fill: Self.deleteFill) {
                 close()
-                delete()
+                (remove ?? delete)()
             }
         }
         .frame(maxHeight: .infinity)
@@ -173,6 +176,8 @@ struct PieceActions: ViewModifier {
     let text: UIText
     let edit: () -> Void
     let delete: () -> Void
+    /// In an open playlist: «Убрать из плейлиста» (v1.7 p-4).
+    var remove: (() -> Void)?
     /// On a line of the list: whether its swiped actions are uncovered; nil on a card, which has no swipe.
     var swiped: Binding<Bool>?
     @State private var confirming = false
@@ -180,7 +185,7 @@ struct PieceActions: ViewModifier {
     func body(content: Content) -> some View {
         Group {
             if let swiped {
-                menu(content).modifier(LineSwipe(text: text, open: swiped, edit: edit) { confirming = true })
+                menu(content).modifier(LineSwipe(text: text, open: swiped, edit: edit, delete: { confirming = true }, remove: remove))
             } else {
                 menu(content)
             }
@@ -196,6 +201,11 @@ struct PieceActions: ViewModifier {
             .contextMenu {
                 Button(action: edit) {
                     Text(text["library.properties"])
+                }
+                if let remove {
+                    Button(action: remove) {
+                        Text(text["library.removeFromPlaylist"])
+                    }
                 }
                 Button(role: .destructive) {
                     confirming = true

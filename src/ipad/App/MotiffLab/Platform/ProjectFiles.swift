@@ -154,6 +154,9 @@ struct PieceSummary: Equatable, Sendable {
     var composer: String?
     var composerFrom: String?
     var tags: [String] = []
+    /// The playlists a file of a build before 1.7 names (`metadata.playlists`), read only to move them into the library's
+    /// playlists file, once a piece (`PlaylistsRecord.move`, v1.7 p-4); what a piece is on is that file's
+    /// (`LibraryModel.playlistNames`).
     var playlists: [String] = []
     /// The piece's originals and where their bytes are (version 0.3, contract 12), for the library's line about one that
     /// is not here.
@@ -274,7 +277,7 @@ final class ProjectFileCache<Value: Sendable> {
     }
 }
 
-/// A piece's title, composer, tags and playlists as the player sets them in the library (version 0.2, facade contract 12):
+/// A piece's title, composer and tags as the player sets them in the library (version 0.2, facade contract 12):
 /// `project.metadata` on piece 0 with the project file's text as "file", which music-core answers changed; the app writes
 /// it back in place. A field sent as null is cleared, so the card shows what the file says again.
 enum PieceDetailsFile {
@@ -283,14 +286,13 @@ enum PieceDetailsFile {
         (try? await change(url, ["title": NSNull(), "composer": NSNull()]))?.summary
     }
 
-    /// Writes the player's title, composer, tags and playlists into the project file. The file keeps its date, so the piece
-    /// keeps its place among the ones opened last.
-    static func save(_ url: URL, title: String?, composer: String?, tags: [String], playlists: [String]) async throws {
+    /// Writes the player's title, composer and tags into the project file (its playlists are the library's playlists file
+    /// since v1.7 p-4). The file keeps its date, so the piece keeps its place among the ones opened last.
+    static func save(_ url: URL, title: String?, composer: String?, tags: [String]) async throws {
         let changed = try await change(url, [
             "title": title.map { $0 as Any } ?? NSNull(),
             "composer": composer.map { $0 as Any } ?? NSNull(),
             "tags": tags,
-            "playlists": playlists,
         ])
         try write(changed.file, to: url)
     }

@@ -27,7 +27,7 @@ internal static class PlaylistsRequest
         new("playlists.move", static (_, fields) => Edit(fields, (playlists, id) => playlists.Moved(id, fields.Texts("pieces"), fields.Text("before")))),
         new("playlists.forget", static (_, fields) => Answered(In(fields).Forgotten(fields.Texts("pieces")), saved: true)),
         new("playlists.rekey", static (_, fields) => Answered(In(fields).Rekeyed(Current(fields)), saved: true)),
-        new("playlists.migrate", static (_, fields) => Answered(LibraryPlaylists.Migrated(Pieces(fields)), saved: true)),
+        new("playlists.migrate", static (_, fields) => Answered(In(fields).Moved(Pieces(fields)), saved: true)),
         new("playlists.resolve", static (_, fields) => Resolve(fields)),
     ];
 

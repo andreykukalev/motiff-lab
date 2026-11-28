@@ -87,7 +87,9 @@ enum SyncBases {
 /// build's copy (project file 18) is kept read-only and never sent: one online stays the piece and this iPad's goes
 /// beside as a new piece (decision 39), one here goes beside and the online copy takes the piece (decision 36). The
 /// library runs it when it opens, comes back to the screen, after a piece closes and on sign-in, never inside a piece.
-/// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3).
+/// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3); the
+/// playlists a copy fetched still names (an earlier build's `metadata.playlists`, which the file kept here no longer
+/// has) go into it (`PlaylistsRecord.move`, v1.7 p-4).
 /// Where the app may not write (Main in a version build, `OnlineProjects.writable`) a pass only fetches: it sends
 /// nothing and leaves a piece changed on both sides as it is here, to be resolved once writing is allowed.
 struct CloudSync {
@@ -183,7 +185,7 @@ struct CloudSync {
             "deletedOnline": record.deletedOnline,
             "deletedHere": local == nil && record.deletedHere == true,
         ]
-        switch await Self.core(.projectSync, facts)?["step"] as? String {
+        switch await PieceCore.answer(.projectSync, facts)?["step"] as? String {
         case "upload":
             // A later build's copy is never sent: project.online refuses it, so it is not asked again every pass (E-sync-5).
             guard let local, !local.readOnly, online.writable else { return }
@@ -245,7 +247,7 @@ struct CloudSync {
     /// piece that is only a PDF, or a later build's.
     private static func sent(_ local: Local) async -> (hash: String, copy: String)? {
         guard let data = local.data, let file = String(data: data, encoding: .utf8),
-              let copy = await core(.projectOnline, ["file": file])?["file"] as? String
+              let copy = await PieceCore.answer(.projectOnline, ["file": file])?["file"] as? String
         else { return nil }
         return (hash(data), copy)
     }
@@ -283,9 +285,13 @@ struct CloudSync {
             records[id] = record
             return false
         }
+        // The file kept names no playlist (v1.7 p-4): those an earlier build's copy still names go into the playlists file
+        // first; when they cannot (the file there is damaged or a later build's), the copy is not taken yet, so its names
+        // are not lost, and the next pass fetches it again.
+        guard await PlaylistsRecord.of(folder).move([(id: id, formerIds: summary.formerIds, playlists: summary.playlists)]) else { return false }
         var fields: [String: Any] = ["file": remote]
         if let data = local?.data, let text = String(data: data, encoding: .utf8) { fields["here"] = text }
-        guard let kept = await Self.core(.projectPulled, fields)?["file"] as? String,
+        guard let kept = await PieceCore.answer(.projectPulled, fields)?["file"] as? String,
               write(kept, to: local?.url, title: summary.title ?? row.title) != nil
         else { return false }
         SyncBases.save(remote, for: id, records: recordsURL)
@@ -308,6 +314,12 @@ struct CloudSync {
             records[id] = await upload(id, local, ifMatch: etag, record)
             return false
         }
+        // As a download: the playlists an earlier build's copy online still names go into the playlists file first (v1.7
+        // p-4); when they cannot, both copies stay as they are until a pass can.
+        if let came = await PieceSummary.read(fetched.data), came.id == id {
+            let moved = await PlaylistsRecord.of(folder).move([(id: id, formerIds: came.formerIds, playlists: came.playlists)])
+            guard moved else { return false }
+        }
         var fields: [String: Any] = [
             "here": here, "savedHere": Self.iso(local.modified),
             "online": remote, "savedOnline": row.savedAt ?? Self.iso(Date()),
@@ -316,7 +328,7 @@ struct CloudSync {
             "sendsFile": true,
         ]
         if records[id] != nil, let base = SyncBases.load(id, records: recordsURL) { fields["base"] = base }
-        guard let answer = await Self.core(.projectResolve, fields), let kept = answer["file"] as? String,
+        guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String,
               let changed = await keep(answer, kept, over: here, at: local.url, row, &conflicts)
         else { return false }
         // The copy fetched is what both sides agree on now. "file" goes over it when "upload" says so (a failed send leaves
@@ -372,14 +384,14 @@ struct CloudSync {
             pieces.append((url: entry.url, id: id, keys: summary.pieceKeys))
         }
         let rows: [[String: Any]] = pieces.filter { !$0.keys.isEmpty }.map { ["id": $0.id, "keys": $0.keys] }
-        guard rows.count > 1, let groups = await Self.core(.projectSame, ["pieces": rows])?["groups"] as? [[String]] else { return [] }
+        guard rows.count > 1, let groups = await PieceCore.answer(.projectSame, ["pieces": rows])?["groups"] as? [[String]] else { return [] }
         var gone: [String] = []
         for group in groups {
             let members = group.compactMap { id in pieces.first { $0.id == id } }
             let files = members.compactMap { try? String(contentsOf: $0.url, encoding: .utf8) }
             guard members.count > 1, files.count == members.count else { continue }
             let stay = members.indices.filter { Self.keptBeside(members[$0].id) }
-            guard let joined = await Self.core(.projectJoin, ["files": files, "stay": stay])?["joined"] as? [[String: Any]] else { continue }
+            guard let joined = await PieceCore.answer(.projectJoin, ["files": files, "stay": stay])?["joined"] as? [[String: Any]] else { continue }
             for piece in joined {
                 guard let keeper = (piece["keeper"] as? NSNumber)?.intValue, members.indices.contains(keeper),
                       let file = piece["file"] as? String, write(file, to: members[keeper].url, title: members[keeper].id) != nil
@@ -416,14 +428,6 @@ struct CloudSync {
         } catch {
             return nil
         }
-    }
-
-    /// A call on music-core's piece 0 with JSON fields; nil when it answers an error.
-    static func core(_ name: PieceCore.NoPiece, _ fields: [String: Any]) async -> [String: Any]? {
-        let request = facadeRequest(fields)
-        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(name, request) }
-        guard let object = facadeObject(answer), object["error"] == nil else { return nil }
-        return object
     }
 
     static func hash(_ data: Data) -> String {

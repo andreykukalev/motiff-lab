@@ -23,6 +23,13 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
 - `PieceCard.swift`: a session's card; a piece that is only its recording is called a recording, resumed «Запись как
   есть» (`PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there, `AwayPieceSheet`.
+- Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the
+  model's edits (`createPlaylist`, `renamePlaylist`, `deletePlaylist`, `addToPlaylist`, `removeFromPlaylist`,
+  `movePieces`, `keepPlaylists` for the properties' checkmarks, `openPlaylist`), each through music-core;
+  `PlaylistViews.swift`: `PlaylistControls`, `PlaylistAsk`, `NewPlaylistRow`, `PlaylistTools` (Add pieces, the order,
+  Edit), `PlaylistOrderList` (the drag handles, VoiceOver's Move up / Move down), `PlaylistPickingBar` («Выбрать» →
+  «В плейлист…»), `PlaylistMenu` (a playlist's long press); `PlaylistDialogs.swift`: the name, taken, delete and
+  `AddPiecesSheet` dialogs (`playlistDialogs`); their tick box is `Platform/CheckBox`.
 
 ## The contract others may rely on
 
@@ -53,14 +60,27 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
   while the PDF still loads. It checks those objects are freed and the window's recognizers do not grow; not SwiftUI's
   own memory beyond them, WebKit's or music-core's, nor a switch's time.
 
+## Playlists (v1.7 p-4)
+
+- `reload` moves the pieces' `metadata.playlists` into the folder's playlists file, each piece once
+  (`PlaylistsRecord.move`, in the library's order: every piece the first time, then any read later still naming them;
+  `open` does so for an earlier build's project file opened from Files), then `reloadPlaylists` reads it
+  (`shelfPlaylists`, `playlistsFile`: `PlaylistsFileState` readable, later build or damaged; `playlistsEditable`,
+  `playlistsNote`, the one quiet line, E-playlists-6) and re-keys a piece known by another id before
+  (`playlists.rekey`); the screen gives the file to every sync pass and calls `reloadPlaylists` after it. `delete`
+  forgets the piece on every playlist (`playlists.forget`).
+- What a piece is on is `playlistNames` (by project id), never `PieceSummary.playlists` (only the move reads that);
+  `LibraryEntry.playlists`, the filter, the column, `PieceFamily` and «Держать на этом iPad» read it.
+- A playlist picked opens in its own order (`LibrarySort.own`, `LibraryGroup.order`); an empty one stays.
+
 ## The state it owns
 
-`LibraryModel` alone writes the files' list, the summaries, the shelf, the piece on screen and `opening`; the views get
+`LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen and `opening`; the views get
 bindings to `tab`, `query`, `picked`, `piece` (Back) and `away`. The screen keeps only what it presents (sheets, the
 search's focus, picking to recognise) and the copies online.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`), `ADD-03`. Tests: `LibraryModelTests`, `LibraryShelfTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`), `ADD-03`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s three to `Pdf` (`Landing`,
 `OtherView`, `PieceFamily`, moved from the screen).

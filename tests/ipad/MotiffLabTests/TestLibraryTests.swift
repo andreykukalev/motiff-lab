@@ -14,6 +14,8 @@ final class TestLibraryTests: XCTestCase {
             url("/container/Documents/Test/Für Elise.motiff.json"),
             url("/container/Documents/Test/Sonata 2.MOTIFF.JSON"),
             url("/container/Documents/Test/notes.pdf"),
+            url("/container/Documents/Test/Playlists.json"),
+            url("/container/Documents/Test/.Playlists-moved.json"),
             url("/container/Documents/Test/../Main piece.motiff.json"),
             url("/container/Documents/Main piece.motiff.json"),
             url("/container/Documents/Test/Inner/Deep.motiff.json"),
@@ -23,6 +25,8 @@ final class TestLibraryTests: XCTestCase {
         XCTAssertEqual(targets, [
             "/container/Documents/Test/Für Elise.motiff.json",
             "/container/Documents/Test/Sonata 2.MOTIFF.JSON",
+            "/container/Documents/Test/Playlists.json",
+            "/container/Documents/Test/.Playlists-moved.json",
             "/container/Library/Application Support/sync-test.json",
             "/container/Library/Application Support/sync-test-bases",
             "/container/Library/Application Support/sync-test-playlists.json",
@@ -35,6 +39,8 @@ final class TestLibraryTests: XCTestCase {
             "/container/Documents",
             "/container/Documents/Test",
             "/container/Documents/Piece.motiff.json",
+            "/container/Documents/Playlists.json",
+            "/container/Documents/.Playlists-moved.json",
             "/container/Library/Application Support",
             "/container/Library/Application Support/sync.json",
             "/container/Library/Application Support/sync-bases",
@@ -70,6 +76,8 @@ final class TestLibraryTests: XCTestCase {
             support.appendingPathComponent("sync-test.json"), kept.appendingPathComponent("p_1.pdf"), mainImport.appendingPathComponent("folders.json"),
             testBases.appendingPathComponent("p_1.json"), mainBases.appendingPathComponent("p_2.json"),
             support.appendingPathComponent("sync-test-playlists.json"), support.appendingPathComponent("sync-playlists.json"),
+            test.appendingPathComponent("Playlists.json"), documents.appendingPathComponent("Playlists.json"),
+            test.appendingPathComponent(PlaylistsRecord.movedName), documents.appendingPathComponent(PlaylistsRecord.movedName),
         ]
         for file in files { try Data("{}".utf8).write(to: file) }
 
@@ -78,7 +86,7 @@ final class TestLibraryTests: XCTestCase {
         XCTAssertEqual(done.pieces, 2)
         XCTAssertEqual(done.failed, 0)
         let left = files.filter { FileManager.default.fileExists(atPath: $0.path) }.map(\.lastPathComponent)
-        XCTAssertEqual(left, ["player.pdf", "Main.motiff.json", "sync.json", "folders.json", "p_2.json", "sync-playlists.json"])
+        XCTAssertEqual(left, ["player.pdf", "Main.motiff.json", "sync.json", "folders.json", "p_2.json", "sync-playlists.json", "Playlists.json", ".Playlists-moved.json"], "Main's playlists files stay, Test's go")
         XCTAssertFalse(FileManager.default.fileExists(atPath: support.appendingPathComponent("LibraryImport/test").path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: test.path), "the folder itself stays, empty of pieces")
     }

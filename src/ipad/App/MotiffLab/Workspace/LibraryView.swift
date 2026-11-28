@@ -42,11 +42,14 @@ struct LibraryView: View {
     /// «Распознать ноты» for several pieces: those picked while choosing (nil when not), and the batch's consent.
     @State private var chosen: Set<URL>?
     @State private var consenting = false
+    /// «Выбрать» → «В плейлист…» (v1.7 p-4): the pieces picked (nil when not picking), and a playlists' step asked.
+    @State private var picking: Set<URL>?
+    @State private var playlistAsk: PlaylistAsk?
     @ObservedObject private var recognitionQueue = RecognitionQueue.shared
 
     var body: some View {
         NavigationStack {
-            let page = LibraryPage.of(library.entries, library.query, tab: library.tab, picked: library.picked, locale: Locale(identifier: text.language))
+            let page = LibraryPage.of(library.entries, library.query, tab: library.tab, picked: library.picked, playlists: library.shelfPlaylists, locale: Locale(identifier: text.language))
             // The header keeps the kit's space below the status bar (v0.5 put it right under the clock): the scroll view
             // runs up under the bar, and its content starts the bar's height plus the page's padding down, so the space
             // never depends on whether a scroll view with a hidden navigation bar insets its content by itself.
@@ -59,6 +62,11 @@ struct LibraryView: View {
                         MainEnvironmentLine(account: account, text: text)
                         ImportBanner(runner: ImportRunner.shared, text: text)
                         RecognitionTop(queue: recognitionQueue, text: text, chosen: $chosen, entries: library.entries, shown: page.pieces) { consenting = true }
+                        PlaylistPickingBar(picked: $picking, shown: page.pieces, playlists: library.shelfPlaylists, text: text) { playlist, pieces in
+                            Task { if case .done = await library.addToPlaylist(playlist.id, pieces) { picking = nil } }
+                        } create: { pieces in
+                            playlistAsk = .create(pieces: pieces)
+                        }
                         if let problem = library.problem {
                             Text(problem)
                                 .dsType(.label)
@@ -71,6 +79,7 @@ struct LibraryView: View {
                                 .foregroundStyle(Color.ds("ink-2"))
                         }
                         if !conflicts.isEmpty { conflictLines }
+                        playlistsLine
                         if library.projects.isEmpty {
                             Text(text["home.emptyWhat"])
                                 .dsType(.body)
@@ -81,7 +90,7 @@ struct LibraryView: View {
                                 OnlineShelf(text: text, projects: online) { project in Task { await getHere(project) } }
                             }
                         } else {
-                            LibraryShelfView(page: page, summaries: library.summaries, composers: library.composers, tags: library.tags, playlists: library.playlists, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab) { url in
+                            LibraryShelfView(page: page, summaries: library.summaries, composers: library.composers, tags: library.tags, playlists: library.playlists, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
                                 searching = false
                                 Task { await library.openProject(url) }
                             } edit: { entry in
@@ -127,8 +136,10 @@ struct LibraryView: View {
             .sheet(isPresented: $settings) { SettingsSheet(settings: DeviceSettings.shared, account: account, text: text) }
             .sheet(isPresented: $reference) { ReferenceSheet(text: text, settings: deviceSettings) }
             .sheet(item: $editing) { entry in
-                PiecePropertiesSheet(entry: entry, summary: library.summaries[entry.url], composers: library.composers, libraryTags: library.tags, libraryPlaylists: library.playlists, text: text) {
+                PiecePropertiesSheet(entry: entry, summary: library.summaries[entry.url], composers: library.composers, libraryTags: library.tags, libraryPlaylists: library.shelfPlaylists.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending }, text: text) { names in
+                    let kept = await library.keepPlaylists(of: entry.url, names)
                     await library.reload()
+                    return kept
                 }
             }
             .sheet(isPresented: $adding) {
@@ -158,6 +169,18 @@ struct LibraryView: View {
             }
             .folderImport(folderImport, text: text, summaries: library.summaries, account: account) { await library.reload() } open: { url in await library.openProject(url) }
             .recognition(chosen: $chosen, consenting: $consenting, account: account, entries: library.entries, text: text) { settings = true } reload: { await library.reload() }
+            .playlistDialogs(library, ask: $playlistAsk, text: text) { old, new in
+                folderImport.renamed(old, to: new)
+            } deleting: { name in
+                // Before it goes: the pieces it holds, for the copies «Держать на этом iPad» kept for it.
+                let pieces = library.summaries, playlists = library.playlistNames
+                Task { await folderImport.deleted(name, pieces: pieces, playlists: playlists) }
+            } done: {
+                picking = nil
+            }
+            // One way of picking pieces at a time: to recognise, or for a playlist.
+            .onChange(of: chosen != nil) { _, on in if on { picking = nil } }
+            .onChange(of: picking != nil) { _, on in if on { chosen = nil } }
             .task {
                 // «Нет на этом iPad» is not kept as the tab to start on: it is there only once the list online has come.
                 if library.tab == .online { library.tab = .all }
@@ -190,6 +213,8 @@ struct LibraryView: View {
                 online = []
                 overQuota = 0
                 conflicts = []
+                picking = nil
+                library.playlistsNewerOnline = false
                 library.showProblem(nil)
                 library.picked = nil
                 Task { await library.reload(); await refreshOnline() }
@@ -199,7 +224,7 @@ struct LibraryView: View {
                 library.tab = library.tab.shown(online: !none)
             }
             // The Test library cleared (Settings · About, `TestLibrary`): read again from what is left, nothing.
-            .onChange(of: account.libraryCleared) { _, _ in online = []; overQuota = 0; conflicts = []; library.picked = nil; folderImport.load(); Task { await library.reload(); await refreshOnline() } }
+            .onChange(of: account.libraryCleared) { _, _ in online = []; overQuota = 0; conflicts = []; picking = nil; library.picked = nil; folderImport.load(); Task { await library.reload(); await refreshOnline() } }
             // Another tab (the model starts its order and forgets the group picked): the keyboard goes away.
             .onChange(of: library.tab) { _, _ in searching = false }
         }
@@ -272,12 +297,44 @@ struct LibraryView: View {
 
     /// «Держать на этом iPad» beside a playlist's name.
     private var playlistToggle: (String) -> AnyView {
-        { name in AnyView(KeepPlaylistToggle(model: folderImport, playlist: name, summaries: library.summaries, text: text)) }
+        { name in AnyView(KeepPlaylistToggle(model: folderImport, playlist: name, summaries: library.summaries, playlists: library.playlistNames, text: text)) }
+    }
+
+    /// What the playlists offer (v1.7 p-4): nothing while their file is a later build's or damaged (E-playlists-6).
+    private var playlistControls: PlaylistControls {
+        var controls = PlaylistControls(editable: library.playlistsEditable) { ask in
+            playlistAsk = ask
+        } remove: { entry in
+            guard let id = library.picked?.playlist else { return }
+            Task { _ = await library.removeFromPlaylist(id, [entry.url]) }
+        } move: { pieces, before in
+            guard let id = library.picked?.playlist else { return }
+            Task { _ = await library.movePieces(pieces, in: id, before: before) }
+        }
+        // «Выбрать» → «В плейлист…», as in Files: not while picking already.
+        if picking == nil && library.playlistsEditable { controls.select = { picking = [] } }
+        return controls
+    }
+
+    /// One quiet line when the playlists file here cannot be read or is a later build's, or the copy online is (v1.7 p-4,
+    /// E-playlists-6), as a piece's read-only line.
+    @ViewBuilder
+    private var playlistsLine: some View {
+        if let note = library.playlistsNote {
+            Text(note)
+                .dsType(.label)
+                .foregroundStyle(Color.ds("ink-2"))
+        }
     }
 
     /// The pieces picked to recognise, a tap on a PDF-only piece picking or unpicking it, and each piece's recognition.
     private var marks: LibraryMarks {
-        LibraryMarks(chosen: chosen, toggle: { entry in
+        if let picking {
+            return LibraryMarks(chosen: picking, toggle: { entry in
+                if self.picking?.contains(entry.url) == true { self.picking?.remove(entry.url) } else { self.picking?.insert(entry.url) }
+            }, status: { url in recognitionQueue.status(of: url) }, anyPiece: true)
+        }
+        return LibraryMarks(chosen: chosen, toggle: { entry in
             guard entry.withoutNotes, chosen != nil else { return }
             if chosen?.contains(entry.url) == true { chosen?.remove(entry.url) } else { chosen?.insert(entry.url) }
         }, status: { url in recognitionQueue.status(of: url) }, rename: { entry, field, value in

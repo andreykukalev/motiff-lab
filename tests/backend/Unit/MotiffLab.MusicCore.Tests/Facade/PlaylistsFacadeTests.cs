@@ -77,6 +77,21 @@ public class PlaylistsFacadeTests
     }
 
     [Fact]
+    public void Pieces_that_come_later_naming_playlists_are_moved_into_the_file_there_and_never_into_a_later_builds()
+    {
+        string file = File(Call("playlists.create", new() { ["name"] = "Бах", ["pieces"] = new JsonArray("p_a") }));
+        string newer = file.Replace("\"version\": 1", "\"version\": 2", StringComparison.Ordinal);
+        static JsonArray Arriving() => new(new JsonObject { ["id"] = "p_b", ["playlists"] = new JsonArray("бах", "Шопен") });
+
+        JsonNode moved = Call("playlists.migrate", new() { ["file"] = file, ["pieces"] = Arriving() });
+
+        Assert.Equal(["Бах", "Шопен"], Names(moved));
+        Assert.Equal(["p_a", "p_b"], Pieces(moved, 0));
+        Assert.Equal(["p_b"], Pieces(moved, 1));
+        Call("playlists.migrate", new() { ["file"] = newer, ["pieces"] = Arriving() }, "readOnly");
+    }
+
+    [Fact]
     public void A_playlist_not_there_an_empty_name_a_damaged_file_and_a_later_builds_file_are_refused()
     {
         string file = File(Call("playlists.create", new() { ["name"] = "Бах" }));

@@ -222,6 +222,7 @@
   "folderImport.selectAll": "Выбрать все",
   "folderImport.setting": "Импорт папки",
   "folderImport.skippedSame": "Этот же файл уже добавлен",
+  "folderImport.playlistsFailed": "Добавлена, но не попала в плейлисты своих папок: файл плейлистов на этом iPad нельзя изменить",
   "folderImport.state.added": "добавлен",
   "folderImport.state.failed": "не вышло",
   "folderImport.state.skipped": "пропущен",

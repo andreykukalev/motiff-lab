@@ -6,7 +6,7 @@ namespace MotiffLab.MusicCore.Projects.Playlists;
 /// One playlist of the library (version 1.7, the score-reading spec 6; docs/playlists-file.md): its id, its name and its
 /// pieces by their project ids, in the player's order. It exists until the player deletes it, empty or not.
 /// </summary>
-/// <param name="Id">"list_" and 32 hex digits, random for one the player makes (<see cref="IdSource"/>), of its name for one moved from the pieces (<see cref="LibraryPlaylists.Migrated"/>).</param>
+/// <param name="Id">"list_" and 32 hex digits, random for one the player makes (<see cref="IdSource"/>), of its name for one moved from the pieces (<see cref="LibraryPlaylists.Moved"/>).</param>
 /// <param name="Name">One line (<see cref="PieceMetadata.Clean"/>), unique in the library whatever the letter case.</param>
 /// <param name="Pieces">The pieces' project ids, each once, in the player's order: new ones at the end.</param>
 internal sealed record Playlist(string Id, string Name, IReadOnlyList<string> Pieces)
@@ -67,16 +67,18 @@ internal sealed record LibraryPlaylists
         PieceMetadata.Clean(name) is { } cleaned ? All.FirstOrDefault(playlist => SameName(playlist.Name, cleaned)) : null;
 
     /// <summary>
-    /// The playlists the library had while a playlist was only a name in each piece's "metadata"."playlists" (before 1.7),
-    /// so nothing is lost: <paramref name="pieces"/> in the order the library lists them (a playlist's pieces show in it),
-    /// each with its playlists' names. A playlist comes in the order its name is first met, spelled as first met, its pieces
-    /// in the order given. Its id is of its name (<see cref="IdSource.Hashed"/> of "playlist|" and the name in capitals, as names compare), so
-    /// two devices that move the same pieces make the same playlists, which then merge as one (<see cref="PlaylistsMerge"/>).
+    /// These playlists with the pieces' playlists of builds before 1.7 moved in (each piece's "metadata"."playlists"), so
+    /// nothing is lost: <paramref name="pieces"/> in the order the library lists them (a playlist's pieces show in it), each
+    /// with its playlists' names; from <see cref="None"/> the first time, then each piece that comes to the device later
+    /// still naming them. A name a playlist has whatever the letter case takes the piece at its end, once; another comes
+    /// at the end in the order it is first met, spelled as first met, its pieces in the order given. Its id is of its name
+    /// (<see cref="IdSource.Hashed"/> of "playlist|" and the name in capitals, as names compare), so two devices that move
+    /// the same pieces make the same playlists, which then merge as one (<see cref="PlaylistsMerge"/>).
     /// </summary>
-    public static LibraryPlaylists Migrated(IEnumerable<(string Piece, IReadOnlyList<string> Playlists)> pieces)
+    public LibraryPlaylists Moved(IEnumerable<(string Piece, IReadOnlyList<string> Playlists)> pieces)
     {
         ArgumentNullException.ThrowIfNull(pieces);
-        LibraryPlaylists made = None;
+        LibraryPlaylists made = this;
         foreach ((string piece, IReadOnlyList<string> names) in pieces)
         {
             foreach (string name in names.Select(PieceMetadata.Clean).OfType<string>())

@@ -1,4 +1,5 @@
 import Combine
+import UIKit
 import XCTest
 @testable import MotiffLab
 
@@ -130,38 +131,39 @@ final class PiecePartsTests: XCTestCase {
     // MARK: - What the library knows
 
     /// A summary as music-core answers it, with its originals and partOf.
-    private func described(id: String, title: String, playlists: [String] = [], originals: [(id: String, sha256: String)], partOf: String = "null") -> PieceSummary? {
+    private func described(id: String, title: String, originals: [(id: String, sha256: String)], partOf: String = "null") -> PieceSummary? {
         let listed = originals.map { #"{"id": "\#($0.id)", "kind": "pdf", "fileName": "Islands.pdf", "sha256": "\#($0.sha256)"}"# }.joined(separator: ", ")
-        let names = playlists.map { #""\#($0)""# }.joined(separator: ", ")
-        return PieceSummary(answer: #"{"project": {"id": "\#(id)", "title": "\#(title)", "playlists": [\#(names)], "originals": [\#(listed)], "partOf": \#(partOf)}}"#)
+        return PieceSummary(answer: #"{"project": {"id": "\#(id)", "title": "\#(title)", "originals": [\#(listed)], "partOf": \#(partOf)}}"#)
     }
 
     func testTheLibraryTellsWhatWasSplitFromWhatByTheOriginalsFingerprint() throws {
         let book = try XCTUnwrap(described(id: "p_book", title: "Islands", originals: [("src_pdf", "aa")]))
-        let first = try XCTUnwrap(described(id: "p_1", title: "I Giorni", playlists: ["Islands"], originals: [("src_pdf", "b1"), ("src_book", "aa")],
+        let first = try XCTUnwrap(described(id: "p_1", title: "I Giorni", originals: [("src_pdf", "b1"), ("src_book", "aa")],
                                           partOf: #"{"original": "src_book", "pages": {"first": 3, "last": 8}, "milliseconds": null}"#))
-        let second = try XCTUnwrap(described(id: "p_2", title: "Nuvole bianche", playlists: ["Recital", "Islands"], originals: [("src_pdf", "b2"), ("src_book", "aa")],
+        let second = try XCTUnwrap(described(id: "p_2", title: "Nuvole bianche", originals: [("src_pdf", "b2"), ("src_book", "aa")],
                                            partOf: #"{"original": "src_book", "pages": {"first": 9, "last": 11}, "milliseconds": null}"#))
-        let stranger = try XCTUnwrap(described(id: "p_x", title: "Other", playlists: ["Islands"], originals: [("src_pdf", "cc"), ("src_book", "zz")],
+        let stranger = try XCTUnwrap(described(id: "p_x", title: "Other", originals: [("src_pdf", "cc"), ("src_book", "zz")],
                                              partOf: #"{"original": "src_book", "pages": {"first": 1, "last": 2}, "milliseconds": null}"#))
         XCTAssertEqual(first.partOf, PartOfEntry(original: "src_book", pages: 3...8))
         XCTAssertNil(book.partOf)
         let shelf = URL(fileURLWithPath: "/shelf")
         let urls = ["Islands", "I Giorni", "Nuvole", "Other"].map { shelf.appendingPathComponent("\($0).motiff.json") }
         let summaries = [urls[0]: book, urls[1]: first, urls[2]: second, urls[3]: stranger]
+        // The playlists each piece is on, by project id, as the library's playlists file holds them (v1.7 p-4).
+        let playlists = ["p_1": ["Islands"], "p_2": ["Recital", "Islands"], "p_x": ["Islands"]]
 
-        let split = try XCTUnwrap(PieceFamily.of(urls[0], in: summaries).split)
+        let split = try XCTUnwrap(PieceFamily.of(urls[0], in: summaries, playlists: playlists).split)
         XCTAssertEqual(split.parts.map(\.title), ["I Giorni", "Nuvole bianche"], "in page order, the other collection's piece left out")
         XCTAssertEqual(split.parts.map(\.pages), [3...8, 9...11])
         XCTAssertEqual(split.playlist, "Islands", "the playlist every piece is on")
         XCTAssertEqual(PartsSplit.summary(count: split.parts.count, playlist: split.playlist, text: russian), "Разделено на 2 пьесы · плейлист «Islands»")
-        XCTAssertNil(PieceFamily.of(urls[0], in: summaries).origin)
+        XCTAssertNil(PieceFamily.of(urls[0], in: summaries, playlists: playlists).origin)
 
-        let origin = try XCTUnwrap(PieceFamily.of(urls[1], in: summaries).origin)
+        let origin = try XCTUnwrap(PieceFamily.of(urls[1], in: summaries, playlists: playlists).origin)
         XCTAssertEqual(origin, PartOrigin(title: "Islands", playlist: "Islands", pages: 3...8))
-        XCTAssertNil(PieceFamily.of(urls[1], in: summaries).split, "a piece's own PDF is not the collection's")
-        XCTAssertEqual(PieceFamily.of(urls[3], in: summaries).origin?.title, "Islands", "a collection not in this library is named by its original")
-        XCTAssertEqual(PieceFamily.of(shelf.appendingPathComponent("Gone.motiff.json"), in: summaries), PieceFamily())
+        XCTAssertNil(PieceFamily.of(urls[1], in: summaries, playlists: playlists).split, "a piece's own PDF is not the collection's")
+        XCTAssertEqual(PieceFamily.of(urls[3], in: summaries, playlists: playlists).origin?.title, "Islands", "a collection not in this library is named by its original")
+        XCTAssertEqual(PieceFamily.of(shelf.appendingPathComponent("Gone.motiff.json"), in: summaries, playlists: playlists), PieceFamily())
     }
 
     // MARK: - Through music-core
@@ -185,7 +187,7 @@ final class PiecePartsTests: XCTestCase {
         XCTAssertEqual([made.first, made.last], [3, 8])
         XCTAssertEqual(made.title, "I Giorni")
         let summary = try XCTUnwrap(PieceSummary(answer: MusicCore.call(piece: 0, "project.summary", String(decoding: try JSONSerialization.data(withJSONObject: ["file": made.file]), as: UTF8.self))))
-        XCTAssertEqual(summary.playlists, ["Islands"])
+        XCTAssertEqual(summary.playlists, [], "the piece's file names no playlist (v1.7 p-4): the splitter puts it on one in the library's file")
         XCTAssertEqual(summary.title, "I Giorni")
         XCTAssertTrue(summary.document)
         XCTAssertFalse(summary.hasNotes)
@@ -197,10 +199,11 @@ final class PiecePartsTests: XCTestCase {
         let shelf = URL(fileURLWithPath: "/shelf")
         let book = shelf.appendingPathComponent("Islands.motiff.json"), part = shelf.appendingPathComponent("I Giorni.motiff.json")
         let summaries = [book: collection, part: summary]
-        XCTAssertEqual(PieceFamily.of(book, in: summaries).split, SplitLink(playlist: "Islands", parts: [PartLink(id: made.id, title: "I Giorni", pages: 3...8)]))
-        XCTAssertEqual(PieceFamily.of(part, in: summaries).origin?.pages, 3...8)
-        XCTAssertEqual(PieceFamily.of(part, in: summaries).origin?.playlist, "Islands")
-        XCTAssertEqual(PieceFamily.of(part, in: [part: summary]).origin?.title, "Islands", "without the collection here, its original is named by its title")
+        let playlists = [made.id: ["Islands"]]
+        XCTAssertEqual(PieceFamily.of(book, in: summaries, playlists: playlists).split, SplitLink(playlist: "Islands", parts: [PartLink(id: made.id, title: "I Giorni", pages: 3...8)]))
+        XCTAssertEqual(PieceFamily.of(part, in: summaries, playlists: playlists).origin?.pages, 3...8)
+        XCTAssertEqual(PieceFamily.of(part, in: summaries, playlists: playlists).origin?.playlist, "Islands")
+        XCTAssertEqual(PieceFamily.of(part, in: [part: summary], playlists: playlists).origin?.title, "Islands", "without the collection here, its original is named by its title")
     }
 
     // MARK: - The pieces layer of a PDF with notes read (version 0.5)
@@ -296,5 +299,33 @@ final class PiecePartsTests: XCTestCase {
         XCTAssertNil(made)
         XCTAssertEqual(making, [nil], "the split never started")
         XCTAssertNil(splitter.problem, "refused without words: the button is off meanwhile")
+    }
+
+    /// The pieces a split makes go on the collection's playlist in the library's playlists file, in page order (v1.7 p-4:
+    /// a piece's file names no playlist), the file made when the library has none yet.
+    @MainActor
+    func testASplitPutsItsPiecesOnTheCollectionsPlaylistInPageOrder() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("PiecePartsTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let original = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
+            for _ in 0..<4 { context.beginPage() }
+        }
+        let opened = facadeObject(MusicCore.open(fileName: "Islands.pdf", data: original, request: #"{"language": "en"}"#))
+        let piece = try XCTUnwrap((opened?["piece"] as? NSNumber)?.int32Value)
+        defer { MusicCore.close(piece: piece) }
+        let rows = PartRows(rows: [PartRow(title: "I Giorni", first: 1, last: 2), PartRow(title: "Nuvole bianche", first: 3, last: 4)], pageCount: 4)
+        let splitter = PieceSplitter(rows: rows, family: PieceFamily(), title: "Islands")
+        splitter.folder = folder
+
+        let split = await splitter.split(piece: piece, original: original, text: english)
+
+        let made = try XCTUnwrap(split, splitter.problem ?? "not split")
+        XCTAssertEqual(made.parts.map(\.title), ["I Giorni", "Nuvole bianche"])
+        XCTAssertNil(splitter.problem)
+        let read = await PlaylistsRecord.of(folder).playlists()
+        XCTAssertEqual(read?.playlists.map(\.name), ["Islands"])
+        XCTAssertEqual(read?.playlists.first?.pieces, made.parts.map(\.id), "in page order")
+        XCTAssertEqual(ProjectFiles.list(in: folder).count, 2, "the pieces beside the library's others")
     }
 }

@@ -47,7 +47,7 @@ public class PieceMetadataTests
     [Fact]
     public void Metadata_round_trips_through_the_project_file_and_the_same_project_gives_the_same_bytes()
     {
-        Project project = FurElise() with { Metadata = new PieceMetadata("Für Elise", "L. van Beethoven", ["Exam", "Bagatelle"], ["Recital"]) };
+        Project project = FurElise() with { Metadata = new PieceMetadata("Für Elise", "L. van Beethoven", ["Exam", "Bagatelle"], null) };
 
         byte[] written = ProjectFile.Write(project);
         Project read = ProjectFile.Read(written);
@@ -57,7 +57,29 @@ public class PieceMetadataTests
         Assert.Equal(written, ProjectFile.Write(read));
         JsonObject file = JsonNode.Parse(written)!.AsObject();
         Assert.Equal(ProjectFile.Version, file["version"]!.GetValue<int>());
-        Assert.Equal("""{"title":"Für Elise","composer":"L. van Beethoven","tags":["Exam","Bagatelle"],"playlists":["Recital"]}""", file["workspace"]!["metadata"]!.ToJsonString(new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        Assert.Equal("""{"title":"Für Elise","composer":"L. van Beethoven","tags":["Exam","Bagatelle"]}""", file["workspace"]!["metadata"]!.ToJsonString(new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    }
+
+    /// <summary>
+    /// Since version 1.7 (item p-4, the lead's decision 11) the playlists are the library's playlists file: a file of an
+    /// earlier build is read with its playlists, for the move into that file (<c>playlists.migrate</c>), and written again
+    /// without them, its other metadata as it was.
+    /// </summary>
+    [Fact]
+    public void Playlists_an_earlier_build_wrote_are_read_and_never_written_again()
+    {
+        Project project = FurElise() with { Metadata = new PieceMetadata("Für Elise", null, ["Exam"], ["Recital", "Экзамен 2027"]) };
+
+        JsonObject metadata = Workspace(ProjectFile.Write(project))["metadata"]!.AsObject();
+        Assert.Equal(["title", "tags"], metadata.Select(pair => pair.Key));
+
+        string earlier = WithInWorkspace("\"metadata\": {\"title\": \"Für Elise\", \"playlists\": [\"Recital\"]}");
+        Project read = ProjectFile.Read(System.Text.Encoding.UTF8.GetBytes(earlier));
+        Assert.Equal(["Recital"], read.Metadata.Playlists);
+        Assert.Equal(["Recital"], read.Details.Playlists);
+        Project again = ProjectFile.Read(ProjectFile.Write(read));
+        Assert.Empty(again.Metadata.Playlists);
+        Assert.Equal("Für Elise", again.Metadata.Title);
     }
 
     [Fact]
@@ -71,7 +93,7 @@ public class PieceMetadataTests
         Assert.Equal(["tags"], metadata.Select(pair => pair.Key));
 
         JsonObject listed = Workspace(ProjectFile.Write(FurElise() with { Metadata = new PieceMetadata(null, null, null, ["Recital"]) }));
-        Assert.Equal(["playlists"], listed["metadata"]!.AsObject().Select(pair => pair.Key));
+        Assert.False(listed.ContainsKey("metadata"), "the playlists alone are no metadata to write (v1.7 p-4)");
     }
 
     [Fact]

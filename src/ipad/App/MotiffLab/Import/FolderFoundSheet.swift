@@ -469,20 +469,3 @@ struct FoundAgainLine: View {
         .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
     }
 }
-
-/// A tick box in the kit's colours: filled with the accent and a tick while on, a hairline square while off.
-struct CheckBox: View {
-    let on: Bool
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: CGFloat.ds("r-xs"))
-                .fill(on ? Color.ds("accent") : Color.ds("surface"))
-            RoundedRectangle(cornerRadius: CGFloat.ds("r-xs"))
-                .strokeBorder(on ? Color.ds("accent") : Color.ds("hairline-strong"), lineWidth: 1.5)
-            if on { Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("on-accent")) }
-        }
-        .frame(width: CGFloat.ds("icon-l"), height: CGFloat.ds("icon-l"))
-        .accessibilityHidden(true)
-    }
-}

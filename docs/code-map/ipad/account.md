@@ -25,12 +25,15 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   joined another) mark a piece → "deleteOnline" → DELETE with If-Match (204/404 drop the record and base, 412 keeps
   them); `offered` leaves the marked out of «Нет на этом iPad» (E-sync-2). A later build's copy here
   (`PieceSummary.readOnly`) is never sent; one online stays the piece (decision 39). `Outcome.conflicts`: `SyncConflict` (`SyncConflict.swift`), the
-  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4).
+  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4). A copy
+  fetched (downloaded or resolved) that still names an earlier build's `metadata.playlists` puts its piece on them
+  first (`PlaylistsRecord.move`, v1.7 p-4 reviews 1-2) and is not taken while they cannot be moved;
+  `OnlineProjects.keep` («Получить здесь») moves them too, its file kept as it came.
 - `OnlineProjects.swift`: the API's projects (list, fetch with ETag, `upload` with If-Match, `delete(_:ifMatch:)`,
   `deleteEverything` = DELETE /me), the playlists document (`fetchPlaylists` with ETag and Last-Modified,
   `uploadPlaylists`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).
 - `PlaylistsSync.swift` (v1.7 p-3): the playlists' step, run by `CloudSync.run` after the pieces when the library gives
-  `CloudSync.playlists`. `PlaylistsFileStore` is the library's side (p-4's record implements it: `current`, and
+  `CloudSync.playlists`. `PlaylistsFileStore (Platform since p-4)` is the library's side (p-4's record implements it: `current`, and
   `replace(_:with:)` only over the file it read); `PlaylistsSyncRecord` (`sync-playlists.json`, `sync-test-playlists.json`:
   ETag, base, `deletedOnline`); the step by `project.sync`'s facts, `playlists.resolve` with the base and the pieces'
   `formerIds` (`rekeyed`, only when it merges); a later build's copy online left apart (`Outcome.playlistsNewerOnline`).
