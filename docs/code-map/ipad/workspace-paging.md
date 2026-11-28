@@ -1,25 +1,42 @@
 # Code map: iPad `Workspace/`, «Вид страницы» and paging
 
-Part of [`workspace.md`](workspace.md). v1.7 e-3, ADR 0036 section 3, spec score-reading §4: «По страницам» (one view at a
-time, the default) or «Лентой» (the continuous document as before), and the size for each screen shape. The rules are
-pure in `Scripts/score/page-turn.ts` ([`../score.md`](../score.md), «Turning the pages»).
+Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
+«По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
+screen shape, one choice for both views. The notes' rules are pure in `Scripts/score/page-turn.ts`
+([`../score.md`](../score.md), «Turning the pages»); the PDF's, the same rules for PDFKit, in `Pdf/PdfPaging.swift`.
 
 ## Swift
 
 - `Platform/PageViewSettings.swift` ([`platform.md`](platform.md)): what the player chose, kept on this iPad, its one
   owner `PageViewModel.shared`; `Shown` is the view for one screen shape (a window wider than tall is landscape).
-- `PageViewMenu.swift`: `PageViewButton` (the bar's `scroll` icon in `ScoreBar`, before More) and `PageViewMenu`
-  (`SegmentedChoice`s; the sizes only with «По страницам»; «Вернуть размер» dimmed at the chosen size).
+- `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
+  per view, `pageKeys`: whether they turn, `commands` ahead of the system's scrolling, none while a field is typed in,
+  and `press`) and `PageTurnGestures`:
+  the swipes, by the pointers and fingers of the scroll view's pan (`follow`), none where the view `refuses` the touch
+  (the notes' handles, `InputRules.reaches`); two fingers tapped twice restore the size; with `edgeTaps` (the PDF) a tap
+  within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
+- `PageViewMenu.swift`: `PageViewButton` (the bar's `scroll` icon in `ScoreBar` and the PDF's bar, before More) and
+  `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам»; «Вернуть размер» dimmed at the chosen size).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
-  `holdPinchWhilePlaying`. `PageTurnKey` (arrows, Page Up / Down, pedals) and `TurningWebView`, the controller's web
-  view, whose `UIKeyCommand`s go ahead of WebKit's scrolling. `PageTurnGestures`: the swipes, by the pointers and fingers
-  of the scroll view's pan (`follow`, from `ScoreInput.applyInput`), none on a handle (`InputRules.reaches`) and none
-  while a stroke is written (`InkInput.down`); two fingers tapped twice restore the size.
+  `holdPinchWhilePlaying`. `TurningWebView`, the controller's web view, which takes the page-turn keys. The controller's
+  `pageTurns` follow its pan (`ScoreInput.applyInput`), refuse the handles and turn nothing while a stroke is written
+  (`InkInput.down`).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)).
 - `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
   (`shown(landscape:)`), VoiceOver's next and previous page actions, and the page's focus back when a field lets go.
   `Strips.swift` hands the top strip the screen's shape too.
+
+## The PDF (v1.7 e-4)
+
+- `Pdf/PdfPaging.swift`: `PdfTurn`, the rules as numbers (PDFKit's layout for the view, `viewStart`, `turnedTo`, two side
+  by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По ширине», `widthScale`); `BarPdfView`'s
+  part: `apply` (the view for the shape, the page in view kept), `showView`, `fit`, `turn`, `restoreSize`, `zoomed`,
+  `pagesShown` (the bar's pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
+  (its `pageTurns` with edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
+  `paging` and `first` and takes the keys; `PdfScreen` hands `PdfPages` the view, VoiceOver's actions and the focus back.
+- In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
+  another page; «Лентой» is the continuous document of before.
 
 ## The page
 
@@ -32,5 +49,6 @@ pure in `Scripts/score/page-turn.ts` ([`../score.md`](../score.md), «Turning th
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold); node test `page-turn`;
+`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `PdfPagingTests.swift`
+(the PDF's rules, view, keys and strokes); node test `page-turn`;
 page scenario `score-page-turn` (VIEW-12); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».

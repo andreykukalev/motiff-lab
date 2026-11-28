@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, e-4):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -87,6 +87,25 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   page does; the first page at the top rests below PDFKit's own page break (s-4 at the pages' scale), no room kept above
   it; while the PDF loads, the turning wheel, and why it could not be read, stand in the room; a bookmarked page's tab
   is drawn with its page and scrolls under the strips with it · the notes' `--pad-top` (#495 UX-12) · v1.7 e-2
+- `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole,
+  or across its width scrolled within itself (E-score-10), or two side by side in landscape sliding by one page (1–2 →
+  2–3, PDFKit's pairs from page 1 or as a book from page 2), each page at its own size and proportions (mixed sizes, a
+  page turned a quarter); a swipe by what scrolls the pages (E-score-9), a tap in the 44 pt zone at either edge, the
+  room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink),
+  keys and pedals, VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
+  the turn (E-score-12); a PDF of one page does not turn; the bookmark in the bar marks the view's first page, as with
+  two to a row before; «Лентой» as before · as on the notes (E-score-8 to 12) · v1.7 e-4; `PdfPagingTests`
+- `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, a swipe, an edge tap, nor a key or a pedal, so
+  the stroke stays on the page it was begun on (PDFKit shows one page at a time: a turn mid-stroke would end it on the
+  next) · #521 10, as the notes' swipes (E-score-9) · v1.7 e-4; `PdfPagingTests`
+- `E-pdf-7` · Switching views and shapes on the PDF · PDF | Notes lands on the page it did, now in its view; a turn of the
+  iPad, Split View and «По страницам» ↔ «Лентой» keep the page in view (in two side by side, the pair that holds it, the
+  last pair for the last page); the place kept on the device to reopen at is the page and the place on it, with no zoom
+  while the pages turn, so «Лентой» never reopens zoomed in by a size it did not choose · E-score-11 · v1.7 e-4;
+  `PdfPagingTests`
+- `E-pdf-8` · A PDF still loading, read again or being recognised · while it loads nothing turns (no pages yet); a page
+  photographed again shows the PDF loaded in the view that holds the page; while the library recognises it in the
+  background (its line under the top strip) the pages turn as ever · v1.7 e-4
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'
   shelf has Play, on the shelf's surface with no capsule of its own; without its sound on this iPad the shelf stays,
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast

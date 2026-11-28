@@ -277,6 +277,8 @@ extension PdfController {
     /// setting «Only draw with Apple Pencil» may have changed.
     func applyInput() {
         ink.apply(InputRules(stylus: InkInput.stylusPreferred, tool: .init(mode: .navigate, penOn: penOn), surface: .pdf))
+        // A swipe or a tap at the edge turns the pages by what scrolls them (PdfPaging.swift).
+        if let pan = scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 
     /// The page under a point of the PDF view, with its box and its space (a hundred and twentieth of its width).

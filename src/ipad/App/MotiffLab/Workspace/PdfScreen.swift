@@ -1,10 +1,12 @@
+import Combine
 import SwiftUI
 
 /// A PDF piece's screen (0023, the web app's `/pdf`): the score's paper with the printed pages on it, between the two strips
 /// of «Пюпитр» as on the notes (spec score-reading §2, §3, v1.7 e-2): the top strip with the way back, the title, which
 /// opens the bookmarked pages, the page in view, the PDF tag, the bookmark for the page, the pen and the overflow with
 /// Download the PDF; the bottom shelf with the metronome in its middle, as on the notes, and its pill there while it is
-/// open. The pen's palette hangs under the top strip as on the notes. No notes play here.
+/// open. The pen's palette hangs under the top strip as on the notes. No notes play here. «Вид страницы» is the notes' own
+/// choice (PageViewModel), the pages turned as theirs are (PdfPaging.swift, v1.7 e-4).
 struct PdfScreen: View {
     let piece: OpenPiece
     /// Opens the piece's other view in its place, for PDF | Notes (0023); nil where the library has none.
@@ -47,6 +49,10 @@ struct PdfScreen: View {
     @State var more = false
     @State var metronomeOpen = false
     @State var referenceOpen = false
+    /// «Вид страницы»'s menu under its button in the bar.
+    @State var pageViewOpen = false
+    /// «Вид страницы», this iPad's for every piece and both views (PageViewModel).
+    @ObservedObject var pageViews = PageViewModel.shared
     /// The piece is being handed to its notes: a second press on the switch meanwhile does nothing (#582 item 2).
     @State var handingOver = false
 
@@ -65,10 +71,10 @@ struct PdfScreen: View {
 
     var body: some View {
         // The strips of «Пюпитр» as on the notes (`Strips`), the pages between them and what the player opens over them.
-        Strips { barWidth, _ in
-            bar(width: barWidth)
+        Strips { barWidth, landscape in
+            bar(width: barWidth, landscape: landscape)
         } room: { room, landscape in
-            desk(twoUp: landscape)
+            desk(landscape: landscape)
                 .overlay(alignment: .topTrailing) { underStrip }
                 .overlay {
                     if let call = pdf.pencilPalette {
@@ -144,12 +150,26 @@ struct PdfScreen: View {
         }
     }
 
-    /// The pages on the desk between the strips; while they are read a turning wheel, and why not when they cannot be.
-    private func desk(twoUp: Bool) -> some View {
-        ZStack(alignment: .top) {
+    /// The pages on the desk between the strips, as «Вид страницы» says for the screen's shape; while they are read a turning
+    /// wheel, and why not when they cannot be.
+    private func desk(landscape: Bool) -> some View {
+        let shown = pageViews.settings.shown(landscape: landscape)
+        return ZStack(alignment: .top) {
             Color.ds("desk")
             if let document = pdf.document {
-                PdfPages(document: document, twoUp: twoUp, controller: pdf)
+                PdfPages(document: document, shown: shown, landscape: landscape, controller: pdf)
+                    // «По страницам»: VoiceOver turns the pages with the pages' actions (keys and pedals: BarPdfView), as on
+                    // the notes.
+                    .accessibilityActions {
+                        if shown.turning == .pages {
+                            Button(text["pageView.next"]) { pdf.turn(1) }
+                            Button(text["pageView.previous"]) { pdf.turn(-1) }
+                        }
+                    }
+                    // Back from a field (a bookmark's name), the pages take the keys and the pedals again.
+                    .onReceive(Typing.shared.$focus.map(\.editing).removeDuplicates()) { editing in
+                        if !editing { pdf.focusPages() }
+                    }
             } else if pdf.problem == nil {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }

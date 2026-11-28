@@ -62,20 +62,24 @@ final class PageViewTests: XCTestCase {
     func testTheWebViewTakesTheKeysOnlyWhileThePagesTurn() {
         let view = TurningWebView(frame: .zero, configuration: WKWebViewConfiguration())
         let own = view.keyCommands?.count ?? 0
-        view.turns = { true }
+        view.pageKeys.turns = { true }
         let turning = view.keyCommands ?? []
         XCTAssertEqual(turning.count, own + PageTurnKey.keys.count)
         XCTAssertTrue(turning.suffix(PageTurnKey.keys.count).allSatisfy(\.wantsPriorityOverSystemBehavior), "ahead of the web view's scrolling")
-        view.turns = { false }
+        view.pageKeys.turns = { false }
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
     }
 
     /// PLAY-02, SEL-04: a quick drag of a playhead's or the selection's handle is the handle's, never a turn.
     func testASwipeLeavesTheHandlesToTheirDrag() {
-        let handles = [CGPoint(x: 100, y: 200)]
-        XCTAssertFalse(PageTurnGestures.takes(CGPoint(x: 110, y: 210), beside: handles), "within the handle's 44 pt target")
-        XCTAssertTrue(PageTurnGestures.takes(CGPoint(x: 130, y: 200), beside: handles))
-        XCTAssertTrue(PageTurnGestures.takes(CGPoint(x: 110, y: 210), beside: []))
+        let score = ScoreController()
+        score.ink.handles = { [CGPoint(x: 100, y: 200)] }
+        score.ink.heads = { [CGPoint(x: 400, y: 200)] }
+        XCTAssertTrue(score.pageTurns.refuses(CGPoint(x: 110, y: 210)), "within the selection handle's 44 pt target")
+        XCTAssertTrue(score.pageTurns.refuses(CGPoint(x: 390, y: 200)), "within a playhead's handle")
+        XCTAssertFalse(score.pageTurns.refuses(CGPoint(x: 130, y: 200)))
+        score.ink.handles = { [] }
+        XCTAssertFalse(score.pageTurns.refuses(CGPoint(x: 110, y: 210)), "no handle there now")
     }
 
     /// #521 10: a palm sliding beside the Pencil while it writes never turns the page under the stroke.

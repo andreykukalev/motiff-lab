@@ -68,106 +68,17 @@ extension ScoreController {
     }
 }
 
-/// The keys and page-turner pedals (which act as keyboards) in «По страницам»: the right and down arrows and Page Down
-/// forward, the left and up arrows and Page Up back.
-enum PageTurnKey {
-    static let keys: [(input: String, by: Int)] = [
-        (UIKeyCommand.inputRightArrow, 1), (UIKeyCommand.inputDownArrow, 1), (UIKeyCommand.inputPageDown, 1),
-        (UIKeyCommand.inputLeftArrow, -1), (UIKeyCommand.inputUpArrow, -1), (UIKeyCommand.inputPageUp, -1),
-    ]
-
-    /// Which way a key turns; 0 for any other.
-    static func by(_ input: String?) -> Int {
-        keys.first { $0.input == input }?.by ?? 0
-    }
-}
-
-/// The score's web view, which takes the page-turn keys (`PageTurnKey`) while `turns` says so («По страницам», outside
-/// Expand, nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first
-/// responder instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before.
+/// The score's web view, which takes the page-turn keys (`pageKeys`) while they turn («По страницам», outside Expand,
+/// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
+/// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before.
 final class TurningWebView: WKWebView {
-    var turns: () -> Bool = { false }
-    var turned: (Int) -> Void = { _ in }
+    let pageKeys = PageTurnKey()
 
     override var keyCommands: [UIKeyCommand]? {
-        let own = super.keyCommands ?? []
-        guard turns(), !Typing.shared.focus.editing else { return own }
-        return own + PageTurnKey.keys.map { key in
-            let command = UIKeyCommand(input: key.input, modifierFlags: [], action: #selector(turnKey(_:)))
-            command.wantsPriorityOverSystemBehavior = true
-            return command
-        }
+        pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {
-        turned(PageTurnKey.by(command.input))
-    }
-}
-
-/// The gestures over the score's web view that turn the pages (`ScoreController.turn`): a swipe left or right by what
-/// scrolls the page (InputRules: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never
-/// turns), only in «По страницам», at the chosen size, outside Expand and while no stroke is being written (a palm beside
-/// the Pencil, InkInput.down); and two fingers tapped twice, which bring the chosen size back. Each recognises beside every other gesture.
-@MainActor
-final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
-    private let forward = UISwipeGestureRecognizer()
-    private let back = UISwipeGestureRecognizer()
-    private let restore = UITapGestureRecognizer()
-    /// Whether a swipe turns now, and whether two fingers tapped twice bring the size back.
-    var swipes: () -> Bool = { false }
-    /// The selection's and the playheads' handles in the web view's coordinates (InkInput.handles, heads): a swipe that
-    /// starts on one is the handle's drag (PLAY-02, SEL-04), never a turn.
-    var handles: () -> [CGPoint] = { [] }
-    var restores: () -> Bool = { false }
-    var turned: (Int) -> Void = { _ in }
-    var restored: () -> Void = {}
-
-    func attach(to view: UIView) {
-        forward.direction = .left
-        back.direction = .right
-        restore.numberOfTouchesRequired = 2
-        restore.numberOfTapsRequired = 2
-        restore.cancelsTouchesInView = false
-        forward.addTarget(self, action: #selector(swiped(_:)))
-        back.addTarget(self, action: #selector(swiped(_:)))
-        restore.addTarget(self, action: #selector(tapped))
-        for recognizer in [forward, back, restore] as [UIGestureRecognizer] {
-            recognizer.delegate = self
-            view.addGestureRecognizer(recognizer)
-        }
-    }
-
-    /// The swipes take the pointers and fingers the scroll view's pan takes (InkInput.apply).
-    func follow(_ pan: UIPanGestureRecognizer) {
-        for swipe in [forward, back] {
-            swipe.allowedTouchTypes = pan.allowedTouchTypes
-            swipe.numberOfTouchesRequired = pan.minimumNumberOfTouches
-        }
-    }
-
-    @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
-        turned(recognizer.direction == .left ? 1 : -1)
-    }
-
-    @objc private func tapped() {
-        restored()
-    }
-
-    /// A swipe takes no touch on a handle (`takes`).
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        gestureRecognizer === restore || Self.takes(touch.location(in: gestureRecognizer.view), beside: handles())
-    }
-
-    /// Whether a swipe takes a touch at `point`: not within a handle's reach (InputRules.reaches, as the pen's gesture).
-    static func takes(_ point: CGPoint, beside handles: [CGPoint]) -> Bool {
-        !InputRules.reaches(handles, point)
-    }
-
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        gestureRecognizer === restore ? restores() : swipes()
-    }
-
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        true
+        pageKeys.press(command)
     }
 }
