@@ -10,6 +10,8 @@ struct PlaylistControls {
     var remove: (LibraryEntry) -> Void = { _ in }
     /// A drag in the playlist open: the pieces go before the one given, or to the end.
     var move: ([URL], URL?) -> Void = { _, _ in }
+    /// «Выбрать» on a list of pieces: picking pieces for «В плейлист…»; nil while picking or nothing can be changed.
+    var select: (() -> Void)?
 }
 
 private struct RemoveFromPlaylistKey: EnvironmentKey {
@@ -26,20 +28,11 @@ extension EnvironmentValues {
 
 /// A step on the playlists that needs the player's word: a name for a new playlist (with the pieces picked to go on it),
 /// a new name, the delete confirmed, or the pieces to add.
-enum PlaylistAsk: Identifiable, Equatable {
+enum PlaylistAsk: Equatable {
     case create(pieces: [URL])
     case rename(LibraryGroup)
     case delete(LibraryGroup)
     case addPieces(LibraryGroup)
-
-    var id: String {
-        switch self {
-        case .create: "create"
-        case .rename(let group): "rename-" + (group.playlist ?? "")
-        case .delete(let group): "delete-" + (group.playlist ?? "")
-        case .addPieces(let group): "add-" + (group.playlist ?? "")
-        }
-    }
 }
 
 /// «Новый плейлист» at the top of the Playlists tab (as in Music): a name, then an empty playlist in the list at once.
@@ -62,7 +55,7 @@ struct NewPlaylistRow: View {
     }
 }
 
-/// Beside an open playlist's name: «Добавить пьесы», the order (the player's own by default, by title, composer or date
+/// Under an open playlist's name: «Добавить пьесы», the order (the player's own by default, by title, composer or date
 /// as the column headings), and «Изменить», which turns on the drag handles in the player's own order, «Готово» off.
 struct PlaylistTools: View {
     let group: LibraryGroup

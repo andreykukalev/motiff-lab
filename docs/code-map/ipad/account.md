@@ -30,7 +30,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   `deleteEverything` = DELETE /me), the playlists document (`fetchPlaylists` with ETag and Last-Modified,
   `uploadPlaylists`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).
 - `PlaylistsSync.swift` (v1.7 p-3): the playlists' step, run by `CloudSync.run` after the pieces when the library gives
-  `CloudSync.playlists`. `PlaylistsFileStore` is the library's side (p-4's record implements it: `current`, and
+  `CloudSync.playlists`. `PlaylistsFileStore (Platform since p-4)` is the library's side (p-4's record implements it: `current`, and
   `replace(_:with:)` only over the file it read); `PlaylistsSyncRecord` (`sync-playlists.json`, `sync-test-playlists.json`:
   ETag, base, `deletedOnline`); the step by `project.sync`'s facts, `playlists.resolve` with the base and the pieces'
   `formerIds` (`rekeyed`, only when it merges); a later build's copy online left apart (`Outcome.playlistsNewerOnline`).

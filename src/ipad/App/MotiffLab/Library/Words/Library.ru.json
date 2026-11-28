@@ -87,5 +87,6 @@
   "library.selected": "Выбрано: {0}",
   "library.toPlaylist": "В плейлист…",
   "library.playlistsDamaged": "Файл плейлистов на этом iPad не читается, поэтому плейлисты не показаны.",
-  "library.playlistsFailed": "Не получилось изменить плейлисты."
+  "library.playlistsFailed": "Не получилось изменить плейлисты.",
+  "library.select": "Выбрать"
 }

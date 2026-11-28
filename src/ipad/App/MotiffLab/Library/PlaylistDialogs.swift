@@ -90,11 +90,9 @@ struct PlaylistDialogs: ViewModifier {
         let change: PlaylistsEdit
         switch asked {
         case .create(let pieces):
+            // An empty one stands in the list at once, with 0 (spec 6.1); pieces picked are done with.
             change = await library.createPlaylist(name, with: pieces)
-            if case .done(_, let id?) = change {
-                if pieces.isEmpty { library.openPlaylist(id) }
-                done()
-            }
+            if case .done = change { done() }
         case .rename(let group):
             guard let id = group.playlist, let old = group.name else { return }
             change = await library.renamePlaylist(id, to: name)

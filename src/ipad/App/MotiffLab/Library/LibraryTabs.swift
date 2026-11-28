@@ -12,6 +12,8 @@ struct LibraryTabs: View {
     let text: UIText
     /// Whether a piece saved online is not on this iPad, for its tab.
     var online = false
+    /// «Выбрать» on a list of pieces (v1.7 p-4): pieces picked to go on a playlist; nil hides it.
+    var select: (() -> Void)?
 
     var body: some View {
         // The filters beside the tabs while they fit, in portrait under them.
@@ -69,6 +71,10 @@ struct LibraryTabs: View {
                     Button(text["recognition.withoutNotes"]) { query.withoutNotes.toggle() }
                         .buttonStyle(DSChipStyle(on: query.withoutNotes))
                         .accessibilityAddTraits(query.withoutNotes ? .isSelected : [])
+                }
+                if let select {
+                    Button(text["library.select"], action: select)
+                        .buttonStyle(DSChipStyle())
                 }
             }
         }

@@ -84,5 +84,6 @@
   "library.selected": "Selected: {0}",
   "library.toPlaylist": "Add to playlist…",
   "library.playlistsDamaged": "The playlists file on this iPad cannot be read, so no playlists are shown.",
-  "library.playlistsFailed": "The playlists could not be changed."
+  "library.playlistsFailed": "The playlists could not be changed.",
+  "library.select": "Select"
 }

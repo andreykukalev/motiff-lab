@@ -247,11 +247,6 @@ struct LibraryView: View {
             Spacer(minLength: CGFloat.ds("s-4"))
             if !library.projects.isEmpty {
                 LibrarySearchField(search: $library.query.search, text: text, focus: $searching)
-                // «Выбрать» → «В плейлист…» (v1.7 p-4), as in Files.
-                if picking == nil && !library.playlistsReadOnly {
-                    Button(text["library.select"]) { picking = [] }
-                        .buttonStyle(DSButtonStyle(kind: .quiet))
-                }
             }
             // The Reference: the circle of fifths in one tap.
             Button(text["reference.open"]) { reference = true }
@@ -306,7 +301,7 @@ struct LibraryView: View {
 
     /// What the playlists offer (v1.7 p-4): nothing while their file is read-only.
     private var playlistControls: PlaylistControls {
-        PlaylistControls(editable: !library.playlistsReadOnly) { ask in
+        var controls = PlaylistControls(editable: !library.playlistsReadOnly) { ask in
             playlistAsk = ask
         } remove: { entry in
             guard let id = library.picked?.playlist else { return }
@@ -315,6 +310,9 @@ struct LibraryView: View {
             guard let id = library.picked?.playlist else { return }
             Task { _ = await library.movePieces(pieces, in: id, before: before) }
         }
+        // «Выбрать» → «В плейлист…», as in Files: not while picking already.
+        if picking == nil && !library.playlistsReadOnly { controls.select = { picking = [] } }
+        return controls
     }
 
     /// One quiet line when the playlists here are a later build's, or the copy online is (v1.7 p-4), as a piece's

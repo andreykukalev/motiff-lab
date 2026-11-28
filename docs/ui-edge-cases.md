@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, p-4):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -158,6 +158,31 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 ## Pen and marks
 
 ## Library, import and scan
+
+- `E-playlists-1` · A playlist renamed to a name another one has, whatever the letter case and spaces · nothing is
+  renamed; the alert «Плейлист «X» уже есть» offers «Открыть его», as a new playlist of that name does · spec 6.5 for
+  making one, the same for renaming; Music refuses a duplicate name · v1.7 p-4
+- `E-playlists-2` · A playlist holds pieces that are not on this iPad (saved online only) · its count and its list are
+  the pieces here; the others stay on it, and come back to it when downloaded · the Playlists tab is about this iPad,
+  as the library is; «Нет на этом iPad» lists the others · v1.7 p-4
+- `E-playlists-3` · «Изменить» in a playlist · offered while the playlists can be changed and two or more of its pieces
+  are here; it turns the player's own order on, and choosing another order (or another playlist or tab) puts the handles
+  away; a drop on the line dragged moves nothing · Music: reorder only in the playlist's own order · v1.7 p-4
+- `E-playlists-4` · A swipe on a piece inside a playlist · its second action is «Убрать» (off this playlist, no
+  confirmation: nothing is lost); Delete stays in the long press, which also has «Убрать из плейлиста» · Music's swipe in
+  a playlist removes from it · v1.7 p-4
+- `E-playlists-5` · «Выбрать» while «Распознать ноты» is picking, or the other way round · one picking at a time:
+  starting one ends the other; «В плейлист…» is dimmed while nothing is picked; «Готово» ends picking · Files: one
+  selection mode · v1.7 p-4
+- `E-playlists-6` · The playlists file here is a later build's, or cannot be read · nothing offers to change it («Новый
+  плейлист», «Выбрать», «Изменить», the long press and the swipe's «Убрать» are not shown) and one quiet line says why;
+  the properties' checkmarks fail with «Не получилось изменить плейлисты» · a control is not offered where its action
+  cannot work · v1.7 p-4
+- `E-playlists-7` · A playlist with «Держать на этом iPad» renamed or deleted · renamed, it stays kept under its new name;
+  deleted, it is kept no more and the copies no other kept playlist needs go · the choice belongs to the playlist, not
+  to its name · v1.7 p-4
+- `E-playlists-8` · The playlist open is deleted (here, or by a sync) · the tab goes back to the list of playlists; an
+  empty one stays open, saying how to add pieces · v1.7 p-4
 
 - `E-scan-1` · A page of the PDF no engine read is marked at a bar that has a Check flag already · one flag: the page's
   words are added to that flag's label, and a tap opens Check, which lists both · as a bar's notes sit beside its flag,

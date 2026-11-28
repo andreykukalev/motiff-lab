@@ -33,7 +33,10 @@ struct LibraryShelfView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
-            LibraryTabs(tab: $tab, query: $query, composers: composers, tags: tags, playlists: playlists, text: text, online: !(online?.projects.isEmpty ?? true))
+            LibraryTabs(
+                tab: $tab, query: $query, composers: composers, tags: tags, playlists: playlists, text: text, online: !(online?.projects.isEmpty ?? true),
+                select: page.groups == nil && tab != .sessions && tab != .online && !reordering ? playlistControls.select : nil
+            )
             if tab == .composers || tab == .playlists, let picked {
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-3")) {
                     BackChip(label: LibraryTabs.label(tab, text), text: text) { self.picked = nil }
@@ -43,9 +46,12 @@ struct LibraryShelfView: View {
                         .accessibilityAddTraits(.isHeader)
                     if tab == .playlists, let name = picked.name {
                         Spacer(minLength: CGFloat.ds("s-4"))
-                        PlaylistTools(group: picked, query: $query, reordering: $reordering, controls: playlistControls, text: text)
                         playlistAccessory(name)
                     }
+                }
+                // A row of their own, so a narrow window (Split View, portrait) keeps the name whole.
+                if tab == .playlists {
+                    PlaylistTools(group: picked, query: $query, reordering: $reordering, controls: playlistControls, text: text)
                 }
             }
             if tab == .playlists && picked == nil && playlistControls.editable {

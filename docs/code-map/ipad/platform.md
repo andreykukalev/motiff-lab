@@ -25,6 +25,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper`, `Engraver`.
+- The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
+  `Playlists.json` beside the project files; its one writer (main actor): `migrate` once from the pieces' old
+  `metadata.playlists`, `edit` (a `playlists.*` call, written only while the file is still the one it gave, else done
+  again), `put` (a folder import's folders, a split's collection); the sync's `PlaylistsFileStore` (`current`,
+  `replace`) and `PlaylistsCopy` (moved here from `Account/PlaylistsSync`); `ShelfPlaylist`, `PlaylistsEdit`.
+  `PieceCore.answer` (`PieceCoreCalls.swift`): a piece-0 call with JSON fields, nil on an error (was `CloudSync.core`).
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on
   this iPad, music-core's `settings.state` from the values kept in `motiff.settings`, each change after the one before
   (`queueChange`, E-settings-1); `resolved(overrides:)` lays a piece's own over them; read by the score, the roll, the

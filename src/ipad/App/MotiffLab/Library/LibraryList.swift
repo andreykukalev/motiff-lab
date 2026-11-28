@@ -42,7 +42,7 @@ struct LibraryList: View {
                 } delete: {
                     delete(entry)
                 }
-                .environment(\.removeFromPlaylist, remove.map { remove in { remove(entry) } })
+                .environment(\.removeFromPlaylist, remove.map { remove -> () -> Void in { remove(entry) } })
                 .id(entry.id)
             }
         }
