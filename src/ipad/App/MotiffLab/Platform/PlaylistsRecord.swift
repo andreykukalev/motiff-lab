@@ -111,18 +111,24 @@ final class PlaylistsRecord: PlaylistsFileStore {
     /// The pieces' playlists of earlier builds (`metadata.playlists`) moved in (`playlists.migrate`), each piece once on this
     /// iPad: the first time every piece of the library in its order, then each that comes later still naming them (a copy
     /// the sync fetched, «Получить здесь», a file that could not be read before), at the end of a playlist of its name
-    /// (the lead's decision 23 as review 1 revised it). A piece moved before is passed by, so one the player took off a
-    /// playlist is not put back. False when they could not be moved (the file is damaged or a later build's): they stay
-    /// in the pieces, for the next time.
+    /// (the lead's decision 23 as review 1 revised it). A piece moved before, under its id or one it had before
+    /// (`formerIds`, a copy merged into another), is passed by, so one the player took off a playlist is not put back.
+    /// False when they could not be moved (the file is damaged or a later build's): the caller keeps the names in the
+    /// piece, for the next time.
     @discardableResult
-    func move(_ pieces: [(id: String, playlists: [String])]) async -> Bool {
+    func move(_ pieces: [(id: String, formerIds: [String], playlists: [String])]) async -> Bool {
         let moved = movedPieces()
-        let new = pieces.filter { !$0.playlists.isEmpty && !moved.contains($0.id) }
-        guard !new.isEmpty else { return true }
+        let new = pieces.filter { piece in !piece.playlists.isEmpty && !([piece.id] + piece.formerIds).contains(where: moved.contains) }
+        // A piece known by an id it had before is moved under its id now too.
+        let known = pieces.filter { piece in piece.formerIds.contains(where: moved.contains) && !moved.contains(piece.id) }.map(\.id)
+        guard !new.isEmpty else {
+            if !known.isEmpty { saveMoved(moved.union(known)) }
+            return true
+        }
         let rows: [[String: Any]] = new.map { ["id": $0.id, "playlists": $0.playlists] }
         guard case .done = await change(.playlistsMigrate, ["pieces": rows]) else { return false }
         // Read again after the wait: another move meanwhile kept its own.
-        saveMoved(movedPieces().union(new.map(\.id)))
+        saveMoved(movedPieces().union(new.map(\.id)).union(known))
         return true
     }
 

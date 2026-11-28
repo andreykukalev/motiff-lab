@@ -153,10 +153,43 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(read?.playlists.map(\.pieces), [["p_here", id], [id]], "at the end of the playlist of its name, or on a new one")
         let kept = await PieceSummary.read(try XCTUnwrap(ProjectFiles.list(in: folder).first).url)
         XCTAssertEqual(kept?.playlists, [], "the file kept here names none")
-        let again = await record.move([(id: id, playlists: ["Exam"])])
+        let again = await record.move([(id: id, formerIds: [], playlists: ["Exam"])])
         XCTAssertTrue(again)
         let after = await record.playlists()
         XCTAssertEqual(after?.playlists.map(\.pieces), [["p_here", id], [id]], "moved once")
+    }
+
+    /// Review 2 of v1.7 p-4: while the playlists file here cannot take them (damaged, or a later build's), a copy fetched
+    /// that still names playlists is not taken, so its names are not lost; once it can, the next pass takes it.
+    func testACopyNamingPlaylistsWaitsWhileThePlaylistsFileCannotTakeThem() async throws {
+        let id = "p_" + String(repeating: "d", count: 32)
+        let playlists = folder.appendingPathComponent(PlaylistsRecord.fileName)
+        try Data([0xFF, 0xFE, 0x00]).write(to: playlists)
+        let earlier = try edited(try projectFile(id: id)) { object in
+            var workspace = object["workspace"] as? [String: Any] ?? [:]
+            var metadata = workspace["metadata"] as? [String: Any] ?? [:]
+            metadata["playlists"] = ["Recital"]
+            workspace["metadata"] = metadata
+            object["workspace"] = workspace
+        }
+        StubAPI.reset([
+            try url("projects"): .init(status: 200, body: Data("[\(row(id, savedAt: "2026-11-11T10:00:00+00:00"))]".utf8)),
+            try url("projects/" + id): .init(status: 200, body: Data(earlier.utf8), headers: ["ETag": "\"e1\""]),
+        ])
+
+        let waiting = await sync().run()
+
+        XCTAssertFalse(waiting.changed)
+        XCTAssertTrue(ProjectFiles.list(in: folder).isEmpty, "not taken while its names would be lost")
+        XCTAssertNil(SyncRecords.load(from: records)[id]?.etag, "so the next pass fetches it again")
+        try FileManager.default.removeItem(at: playlists)
+
+        let taken = await sync().run()
+
+        XCTAssertTrue(taken.changed)
+        let read = await PlaylistsRecord.of(folder).playlists()
+        XCTAssertEqual(read?.playlists.map(\.name), ["Recital"])
+        XCTAssertEqual(read?.playlists.first?.pieces, [id])
     }
 
     func testWhenBothChangedThePieceTheLastSaveWinsAndThePreviousCopyIsKept() async throws {

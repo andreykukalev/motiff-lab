@@ -116,11 +116,11 @@ final class LibraryModel: ObservableObject {
 
     /// Every piece with the playlists its file names (`metadata.playlists`, written by builds before 1.7), in the order the
     /// library lists them (from A by title), for the move into the playlists file; none when no piece names one.
-    private func movedPlaylists(_ read: [URL: PieceSummary]) -> [(id: String, playlists: [String])] {
+    private func movedPlaylists(_ read: [URL: PieceSummary]) -> [(id: String, formerIds: [String], playlists: [String])] {
         guard read.values.contains(where: { !$0.playlists.isEmpty }) else { return [] }
         let lines = projects.map { LibraryEntry.of($0, read[$0.url]) }
         return LibraryShelf.apply(lines, LibraryQuery(), locale: Locale(identifier: text.language))
-            .compactMap { line in read[line.url].flatMap { summary in summary.id.map { (id: $0, playlists: summary.playlists) } } }
+            .compactMap { line in read[line.url].flatMap { summary in summary.id.map { (id: $0, formerIds: summary.formerIds, playlists: summary.playlists) } } }
     }
 
     /// Reads the library's playlists file again (after an edit here, or a sync pass that may have written it), puts a piece
@@ -265,10 +265,8 @@ final class LibraryModel: ObservableObject {
                     let data = try Data(contentsOf: url)
                     let language = text.language
                     let name = url.lastPathComponent
-                    // An earlier build's project file names its playlists, which the copy saved here does not (v1.7 p-4).
-                    var named: [String] = []
-                    if ProjectFiles.isProject(name) { named = await PieceSummary.read(data)?.playlists ?? [] }
-                    await show(saveNew: true, playlists: named) { await OpenPiece.open(fileName: name, data: data, language: language) }
+                    let original = ProjectFiles.isProject(name) ? data : nil
+                    await show(saveNew: true, original: original) { await OpenPiece.open(fileName: name, data: data, language: language) }
                 } catch {
                     problem = error.localizedDescription
                 }
@@ -372,11 +370,20 @@ final class LibraryModel: ObservableObject {
         await show(file: url) { await OpenPiece.open(fileName: url.lastPathComponent, data: Data(found.project.utf8), language: language, title: title, pdf: found.data) }
     }
 
+    /// A project file of an earlier build opened from Files names its playlists (`metadata.playlists`), which the copy saved
+    /// here does not (v1.7 p-4): they go into the playlists file under the saved piece's id; when they cannot (the file
+    /// there is damaged or a later build's), the file here becomes the one opened, as it came, so they are moved later.
+    private func movePlaylists(of original: Data, savedTo url: URL) async {
+        guard let earlier = await PieceSummary.read(original), !earlier.playlists.isEmpty, let id = await PieceSummary.read(url)?.id else { return }
+        if await playlistsRecord.move([(id: id, formerIds: earlier.formerIds, playlists: earlier.playlists)]) { return }
+        try? original.write(to: url, options: .atomic)
+    }
+
     /// Opens a piece and shows its score: saved to its own project file, or as a new one in the folder named by the piece's
     /// title, the one its line shows (the player's, the score's, else the file's name; v1.5 r-2b), not by the file it came from.
-    /// The `playlists` an earlier build's file named go into the playlists file with the new one's id.
+    /// The playlists an `original` project file of an earlier build names go into the playlists file (`movePlaylists`).
     private func show(
-        file: URL? = nil, saveNew: Bool = false, playlists: [String] = [], landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
+        file: URL? = nil, saveNew: Bool = false, original: Data? = nil, landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
     ) async {
         problem = nil
         switch await opener() {
@@ -388,7 +395,7 @@ final class LibraryModel: ObservableObject {
                 do {
                     try await ProjectFiles.save(piece: opened.id, to: url)
                     opened.file = url
-                    if !playlists.isEmpty, let id = await PieceSummary.read(url)?.id { await playlistsRecord.move([(id: id, playlists: playlists)]) }
+                    if let original { await movePlaylists(of: original, savedTo: url) }
                 } catch {
                     problem = (error as? ProjectError)?.message ?? error.localizedDescription
                 }

@@ -95,6 +95,27 @@ final class LibraryPlaylistsTests: XCTestCase {
         XCTAssertEqual(pieces(library, "Exam"), ["p_a", "p_c"], "a new one at the end, its pieces in the library's order")
     }
 
+    /// Review 2: a piece moved under one id that comes back under another (a copy merged into it, `formerIds`) still
+    /// naming the playlists is not moved again, so one the player took it off does not get it back.
+    func testAPieceMovedBeforeUnderAnotherIdIsNotMovedAgain() async throws {
+        let old = try piece("A waltz", id: "p_old", on: ["Recital"])
+        try piece("B minuet", id: "p_b", on: ["Recital"])
+        let library = model()
+        await library.reload()
+        _ = await library.removeFromPlaylist(try XCTUnwrap(library.shelfPlaylists.first?.id), [old])
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b"])
+
+        try FileManager.default.removeItem(at: old)
+        try piece("A waltz", id: "p_new", on: ["Recital"], formerIds: ["p_old"])
+        await library.reload()
+
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b"], "taken off, not put back under its new id")
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("A waltz.motiff.json"))
+        try piece("A waltz", id: "p_newer", on: ["Recital"], formerIds: ["p_new"])
+        await library.reload()
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b"], "its id now counts as moved too")
+    }
+
     func testTheStoreGivesWhatItLastWroteAndReplacesOnlyTheFileItGave() async throws {
         try piece("A waltz", id: "p_a", on: ["Recital"])
         let library = model()

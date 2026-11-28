@@ -218,7 +218,7 @@ final class OnlineProjectsTests: XCTestCase {
         XCTAssertEqual(read?.playlists.map(\.name), ["Recital"])
         XCTAssertEqual(read?.playlists.first?.pieces, ["p_online"])
         _ = await record.edit(.playlistsRemove, ["id": try XCTUnwrap(read?.playlists.first?.id), "pieces": ["p_online"]])
-        await record.move([(id: "p_online", playlists: ["Recital"])])
+        await record.move([(id: "p_online", formerIds: [], playlists: ["Recital"])])
         let after = await record.playlists()
         XCTAssertEqual(after?.playlists.first?.pieces, [], "the library's next reading does not put it back")
     }

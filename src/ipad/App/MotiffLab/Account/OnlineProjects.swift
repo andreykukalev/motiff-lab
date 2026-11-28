@@ -220,8 +220,9 @@ struct OnlineProjects {
         } catch {
             return .failure(.problem)
         }
-        // The playlists an earlier build's copy names go into the library's playlists file (v1.7 p-4) before it opens.
-        await PlaylistsRecord.of(folder).move([(id: project.id, playlists: summary.playlists)])
+        // The playlists an earlier build's copy names go into the library's playlists file (v1.7 p-4) before it opens; when
+        // they cannot, the file kept as it came still names them, and the library moves them when it reads it.
+        await PlaylistsRecord.of(folder).move([(id: project.id, formerIds: summary.formerIds, playlists: summary.playlists)])
         return .success(url)
     }
 

@@ -285,13 +285,15 @@ struct CloudSync {
             records[id] = record
             return false
         }
+        // The file kept names no playlist (v1.7 p-4): those an earlier build's copy still names go into the playlists file
+        // first; when they cannot (the file there is damaged or a later build's), the copy is not taken yet, so its names
+        // are not lost, and the next pass fetches it again.
+        guard await PlaylistsRecord.of(folder).move([(id: id, formerIds: summary.formerIds, playlists: summary.playlists)]) else { return false }
         var fields: [String: Any] = ["file": remote]
         if let data = local?.data, let text = String(data: data, encoding: .utf8) { fields["here"] = text }
         guard let kept = await PieceCore.answer(.projectPulled, fields)?["file"] as? String,
               write(kept, to: local?.url, title: summary.title ?? row.title) != nil
         else { return false }
-        // The file kept names no playlist (v1.7 p-4): those an earlier build's copy still names go into the playlists file.
-        await PlaylistsRecord.of(folder).move([(id: id, playlists: summary.playlists)])
         SyncBases.save(remote, for: id, records: recordsURL)
         records[id] = SyncRecord(etag: fetched.etag, savedAt: row.savedAt, hash: Self.hash(Data(kept.utf8)))
         return true
@@ -312,6 +314,12 @@ struct CloudSync {
             records[id] = await upload(id, local, ifMatch: etag, record)
             return false
         }
+        // As a download: the playlists an earlier build's copy online still names go into the playlists file first (v1.7
+        // p-4); when they cannot, both copies stay as they are until a pass can.
+        if let came = await PieceSummary.read(fetched.data), came.id == id {
+            let moved = await PlaylistsRecord.of(folder).move([(id: id, formerIds: came.formerIds, playlists: came.playlists)])
+            guard moved else { return false }
+        }
         var fields: [String: Any] = [
             "here": here, "savedHere": Self.iso(local.modified),
             "online": remote, "savedOnline": row.savedAt ?? Self.iso(Date()),
@@ -323,10 +331,6 @@ struct CloudSync {
         guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String,
               let changed = await keep(answer, kept, over: here, at: local.url, row, &conflicts)
         else { return false }
-        // As a download: the playlists an earlier build's copy online still names go into the playlists file (v1.7 p-4).
-        if let came = await PieceSummary.read(fetched.data), came.id == id {
-            await PlaylistsRecord.of(folder).move([(id: id, playlists: came.playlists)])
-        }
         // The copy fetched is what both sides agree on now. "file" goes over it when "upload" says so (a failed send leaves
         // it changed here, to go with the ETag fetched next pass, E-sync-6), and on the next pass, with that ETag, when the
         // merge failed its self-check; when either copy is a later build's ("file" is then the online one, decisions 36 and
