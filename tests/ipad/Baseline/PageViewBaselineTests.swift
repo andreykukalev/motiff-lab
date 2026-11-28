@@ -153,7 +153,7 @@ final class PageViewBaselineTests: XCTestCase {
         }
         XCTAssertEqual(each("measure", larger.pages).reduce(0, +), each("measure", piece.pages).reduce(0, +), "every bar, once")
         XCTAssertLessThan(each("system", larger.pages)[0], each("system", piece.pages)[0], "fewer systems a page")
-        XCTAssertGreaterThan(larger.pages.count, piece.pages.count, "more pages")
+        XCTAssertGreaterThan(larger.pages.count, piece.pages.count, "at 200 %, more pages")
         let shape = try XCTUnwrap(ReferenceEngraving.viewBox(larger.pages[0]))
         XCTAssertEqual(shape.width / shape.height, Double(Self.room.width / Self.room.height), accuracy: 0.002, "the room's shape")
         let again = try await model.engraving(options, of: piece).get()

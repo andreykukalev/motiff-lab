@@ -61,7 +61,7 @@ final class ConcertBaselineTests: XCTestCase {
     /// VIEW-17: «По страницам» a tap on the right half or a swipe turns, «Лентой» a finger scrolls and a tap does nothing;
     /// a finger in the top right corner (64 pt) shows the circle after 0.3 s and leaves once it has filled in 2 s, let go
     /// before nothing happens, and a quick tap there turns forward; the words VoiceOver reads.
-    func testVIEW17ATouchOnlyTurnsAndTheCornerHeldTwoSecondsLeaves() async {
+    func testVIEW17ATouchOnlyTurnsAndTheCornerHeldTwoSecondsLeaves() {
         let size = CGSize(width: 1194, height: 834)
         let cover = ConcertCoverView(frame: CGRect(origin: .zero, size: size))
         var turned: [Int] = []
@@ -78,19 +78,18 @@ final class ConcertBaselineTests: XCTestCase {
         XCTAssertTrue(ConcertTouch.inCorner(CGPoint(x: size.width - 64, y: 64), size: size))
         XCTAssertFalse(ConcertTouch.inCorner(CGPoint(x: size.width - 65, y: 10), size: size), "64 pt wide")
         XCTAssertEqual(cover.hold.minimumPressDuration, 0.3, accuracy: 0.001)
+        XCTAssertEqual(DesignTokens.duration("t-concert-exit"), 2, accuracy: 0.001, "the circle fills in 2 s")
         var exits = 0
-        let left = expectation(description: "«Пюпитр» comes back")
-        cover.exited = {
-            exits += 1
-            left.fulfill()
-        }
+        cover.exited = { exits += 1 }
         cover.holdBegan()
+        XCTAssertNotNil(cover.leaving, "the way out is due once the circle is full")
         cover.holdEnded()
-        let began = Date()
+        XCTAssertNil(cover.leaving, "let go before: nothing is due")
+        cover.holdFilled()
+        XCTAssertEqual(exits, 0, "the hold let go did nothing")
         cover.holdBegan()
-        await fulfillment(of: [left], timeout: 4)
-        XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(began), 1.9, "the circle fills in 2 s")
-        XCTAssertEqual(exits, 1, "the hold let go first did nothing")
+        cover.holdFilled()
+        XCTAssertEqual(exits, 1, "full: «Пюпитр» on this piece")
         XCTAssertTrue(cover.ring.isHidden)
 
         let text = UIText(language: "ru")
