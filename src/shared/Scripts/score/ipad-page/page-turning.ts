@@ -7,7 +7,7 @@
 // and a place gone to opens the view that holds it (`showPlace`); while the music plays the view follows it
 // (page-following.ts). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to
 // the nearest view.
-import { aheadStep, edgeTurn, nearestView, pageViewOf, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
@@ -68,11 +68,13 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
 
 /**
  * The view holding `page` (from 1; past the last, the last, as after the notes were engraved again on fewer pages) shown
- * whole at `top`, at once; false in «Лентой» or with no pages.
+ * whole at `top`, at once; false in «Лентой» or with no pages. The half goes once the view is in place, so what is told
+ * of it (the selection's menu, E-score-26) sees the new view, not the one before for a frame.
  */
 export function showView(page: number, top = 0): boolean {
+    const placed = placeView(page, top);
     hideAhead();
-    return placeView(page, top);
+    return placed;
 }
 
 /**
@@ -198,9 +200,9 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
     return true;
 }
 
-/** Whether a place on `page` at `x`, `top` in the document's pixels is out of sight across the row: beside the view, or under the next page's top half. */
-export function besideView(x: number, page: number, top: number): boolean {
-    return turningPages() && (x < window.scrollX || x > window.scrollX + window.innerWidth || aheadCovers(page, top));
+/** Whether every one of `places` is out of sight across the row while the pages turn: beside the view, or under the next page's top half (`outOfSight`). */
+export function besideView(places: readonly RowPlace[]): boolean {
+    return turningPages() && outOfSight(places, window.scrollX, window.innerWidth, aheadCovers);
 }
 
 /**

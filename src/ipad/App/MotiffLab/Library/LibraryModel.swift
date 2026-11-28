@@ -76,7 +76,7 @@ final class LibraryModel: ObservableObject {
     private let remove: (URL) throws -> Void
     /// The library's recognition is told the file open on screen, so it never writes the notes under it.
     private let opened: @MainActor (URL?) -> Void
-    /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 36).
+    /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 37).
     private let pieceLeft: @MainActor () -> Void
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0) }
     private var reloads = 0

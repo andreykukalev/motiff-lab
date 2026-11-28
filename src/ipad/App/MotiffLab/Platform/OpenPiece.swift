@@ -101,10 +101,10 @@ struct OpenPiece: Identifiable, Sendable {
     }
 
     /// Whether this piece, opened in the place of `earlier`, is the same piece: its other view (PDF | Notes), or itself opened
-    /// again (Undo, its first notes, a new interface language), by the project file; a piece with no file yet is opened
-    /// again only as itself. Any other file is another piece (the collage's «Открыть»).
+    /// again (Undo, its first notes, a new interface language), by the project file. Any other file is another piece (the
+    /// collage's «Открыть»), and so is either without a file (a save that failed; the lead's decision 37).
     func isSamePiece(as earlier: OpenPiece) -> Bool {
-        guard let before = earlier.file else { return true }
+        guard let file, let before = earlier.file else { return false }
         return file == before || file == earlier.other?.file
     }
 

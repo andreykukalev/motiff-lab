@@ -9,12 +9,11 @@ import { gridLines, tupletBlocks, type GridSpan } from "../../selection/selectio
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageSelection } from "../page-contract.js";
-import { outOfSight } from "../page-turn.js";
 import { pointerRules, post, state } from "./page-state.js";
 import { bookmarksTop } from "./page-bookmarks.js";
 import { phraseMarksTop, showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
-import { viewAtSize } from "./page-turning.js";
+import { besideView } from "./page-turning.js";
 import { onAheadChanged } from "./page-ahead.js";
 
 /** The selection layer, made by `installSelection`. */
@@ -36,8 +35,6 @@ menu.id = "menu-place";
 menu.setAttribute("aria-hidden", "true");
 menu.hidden = true;
 let menuReported = "";
-/** Whether the menu was put away because its selection is out of sight across the pages (E-score-26). */
-let menuAway = false;
 
 function reportMenu(): void {
     const place = menu.hidden ? null : { left: parseFloat(menu.style.left) || 0, top: parseFloat(menu.style.top) || 0, below: menu.dataset.below === "true" };
@@ -77,6 +74,8 @@ export function installSelection(): void {
         takesHandle: (pointerType) => pointerRules(pointerType)?.handles,
         // Selection by the place of the touch (v0.6.2, #601): the place layer below takes the presses, and draws the edges.
         places: () => placesOn(),
+        // While the pages turn, a selection beside the view or under the half has no menu (E-score-26).
+        away: ({ start, end }) => selectionAway(start, end),
     });
     /**
      * Selection by the place of the touch (v0.6.2, #601, Scripts/score/selection-place-layer.ts): an edge, inside or outside
@@ -212,21 +211,13 @@ clearing.style.cssText = "position: fixed; left: 0; top: 0; width: 0; height: 0;
 
 /**
  * Gives Swift's menu to the selection layer, which reports its place, the place layer's decorations and the handles
- * whenever it places it (posting `menu` and `handles` now), and adds the drawer's stand-in on the left. While the pages
- * turn the menu goes when its selection is out of sight (E-score-26), placed again as the view or the half changes.
+ * whenever it places it (posting `menu` and `handles` now), and adds the drawer's stand-in on the left. It is placed
+ * again as the half page ahead comes or goes, which may cover the selection (E-score-26, `selectionAway`).
  */
 export function installMenu(): void {
     const placeMenu = selection.placeMenu.bind(selection);
     selection.placeMenu = () => {
-        // Shown again first, so a menu the player dragged aside, which the layer leaves where it is, comes back too.
-        if (menuAway) {
-            menu.hidden = false;
-        }
         placeMenu();
-        menuAway = !menu.hidden && selectionAway();
-        if (menuAway) {
-            menu.hidden = true;
-        }
         places.decorate();
         reportMenu();
         reportHandles();
@@ -237,15 +228,12 @@ export function installMenu(): void {
 }
 
 /**
- * Whether the selection lies out of sight while the pages turn at the chosen size: beside the view across the row, or
- * under the next page's top half. Zoomed in, or in «Лентой», the menu stays as before.
+ * Whether the passage [start, end) lies out of sight while the pages turn: each of its runs, by its middle, beside the
+ * view across the row or under the next page's top half (`besideView`, the playhead's rule too). Its menu goes then.
  */
-function selectionAway(): boolean {
-    if (viewAtSize() === null) {
-        return false;
-    }
-    const bands = [...document.querySelectorAll<HTMLElement>("body > .sel-band")].map((band) => band.getBoundingClientRect());
-    return outOfSight(bands, window.innerWidth, document.getElementById("ahead")?.getBoundingClientRect() ?? null);
+function selectionAway(start: number, end: number): boolean {
+    const geometry = state.geometry;
+    return geometry !== null && besideView(geometry.runs(start, end).map((run) => ({ x: (run.left + run.right) / 2, page: run.page, top: run.top })));
 }
 
 /** How far from the left of the screen a drawer covers the page, in pixels; 0 for none. */

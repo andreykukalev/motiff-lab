@@ -136,9 +136,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   `page-turn`, page scenario `score-page-turn`, `PageViewTests`
 - `E-score-26` · The selection's menu while its selection is out of sight in «По страницам» (a turn to another view, the
   next page's top half over it) · the menu goes, and comes back where it was (dragged aside too) once the view that holds
-  the selection shows; the selection and the shelf's «Цикл» stay; zoomed in and in «Лентой» as before (the menu kept at
-  the top of the room) · a menu closes once what it belongs to has left the screen (PHR-02), as the chip back to the
-  playhead shows for a playhead beside the view or under the half (E-score-21) · v1.7 r-1; node test `page-turn`
+  the selection shows; the selection and the shelf's «Цикл» stay; zoomed in too, by the chip's rule; in «Лентой» as
+  before (the menu kept at the top of the room) · a menu closes once what it belongs to has left the screen (PHR-02), by
+  the rule that shows the chip back to the playhead for a playhead beside the view or under the half (E-score-21,
+  `outOfSight`) · v1.7 r-1; node tests `page-turn`, `selection-layer`
 - `E-score-27` · The Notes view kept for PDF | Notes while the pages turn, and «Вид страницы» changed on the PDF before coming
   back · the place kept is a system of the view's own pages (the row's pages all stand at one height), and back in «По
   страницам» the view that holds it opens, whatever offset across the row was kept; «Лентой» scrolls to it as before, so
@@ -231,8 +232,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-concert-8` · Concert mode left on a piece, and another piece opened in its place without the library (the collage
   toast's «Открыть») · the other piece opens in concert mode, as from the library; the same piece's other view (PDF |
   Notes) or the piece opened again (Undo, its first notes, a new interface language) stays «Пюпитр»; one place tells it,
-  the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file) · the version plan's decision
-  36: leaving by the corner is for that screen only · v1.7 r-1; `LibraryModelTests`
+  the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a piece without a file, a save
+  that failed, is another) · the version plan's decision 37 (leaving by the corner is for that screen only, decision 36)
+  · v1.7 r-1; `LibraryModelTests`
 
 ## Roll
 
