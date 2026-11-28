@@ -485,7 +485,9 @@ struct DockedStrip: ViewModifier {
 
     /// The strips' margin at the sides, where the bar floated before (s-4).
     static var margin: CGFloat { CGFloat.ds("s-4") }
-    /// Both strips' height inside the safe area (112 pt), which the room for «Ноты крупнее» leaves out (`ScreenPage`).
+    /// Both strips' height inside the safe area at the default text size (112 pt), which the room for «Ноты крупнее»
+    /// leaves out (`ScreenPage`); at a larger Dynamic Type the strips grow and that page shows a little smaller, never
+    /// laid out again.
     static var heights: CGFloat { 2 * CGFloat.ds("h-touch") + 2 * padding(.top) + 2 * padding(.bottom) }
 
     private static func padding(_ edge: VerticalEdge) -> CGFloat { CGFloat.ds(edge == .top ? "s-1" : "s-2") }

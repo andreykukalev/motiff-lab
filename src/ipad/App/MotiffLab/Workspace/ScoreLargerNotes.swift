@@ -119,7 +119,7 @@ final class LargerNotesModel: ObservableObject {
     /// Where a render lands (E-score-17): on a new layout, the place kept as it changed, used up then; else, on the piece's
     /// first render only, where it opens (`opening`, the PDF's page in PDF | Notes); else nowhere, so a render that shows
     /// the same layout again (the second of two coalesced, a new appearance) keeps the page where the player is.
-    func whereToLand(newLayout: Bool, firstRender: Bool, opening: Double?) -> Double? {
+    func takeLanding(newLayout: Bool, firstRender: Bool, opening: Double?) -> Double? {
         if newLayout, let kept = landing {
             landing = nil
             return kept
@@ -140,7 +140,7 @@ struct ShownPages {
 /// ScoreController's part of «Ноты крупнее»: the step chosen, the screen's shape, and the pages each render shows.
 extension ScoreController {
     /// The page for the screen now (`ScreenPage`), from the web view's scene, else the app's.
-    private var screenPage: CGSize? { ScreenPage.current(in: webView.window)?.page }
+    private var screenPage: CGSize? { ScreenPage.page(in: webView.window) }
 
     /// A step more (1) or less (-1) in «Вид страницы» (`largerNotes.set`): kept in the project and written to its file at
     /// once, as the piece's tempo is, and the notes laid out for it. Not an undo step: a choice of how the piece shows, as
@@ -156,8 +156,10 @@ extension ScoreController {
 
     /// The room between the strips changed size (a turn of the iPad, Split View, the shelf over a keyboard's bar, the
     /// screen as it first lays out): the notes are laid out again only when the page for the screen is another, which is
-    /// the scene's orientation's alone (E-score-15); a render that found no room yet is made once it is known.
+    /// the scene's orientation's alone (E-score-15); a render that found no room yet is made once it is known. Keeps the
+    /// screen's safe area from the web view's window first (`ScreenPage.keepSafeArea`).
     func screenShaped() {
+        ScreenPage.keepSafeArea(from: webView.window)
         Task { await layOutAgain() }
     }
 

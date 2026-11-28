@@ -10,19 +10,21 @@ Edge cases: `docs/ui-edge-cases.md` E-score-15 to 19.
 - The step: music-core's (`largerNotes`, `largerNotes.set`, project file 19), its one owner the project file.
   `Platform/PieceCore.swift` reads and sets it (`largerNotes`, `setLargerNotes`, and `largerNotesHere` on the core's
   thread), `Platform/PieceAnswers.swift` `LargerNotesAnswer` (step, percent, maxStep).
-- `Platform/ScreenPage.swift`: the page the notes are laid out on, from the screen and its scene alone (E-score-15): the
-  scene's orientation (`effectiveGeometry`), the strips' fixed heights (`DockedStrip.heights`, `Platform/Design.swift`),
-  the screen's safe area (kept from a window as tall as the screen), the page's margins (s-4).
+- `Platform/ScreenPage.swift`: the page the notes are laid out on, from the screen and its scene alone (E-score-15):
+  `page(in:)` reads the scene's orientation (`isLandscape`), the strips' heights at the default text size
+  (`DockedStrip.heights`, `Platform/Design.swift`), the screen's safe area and the page's margins (s-4);
+  `keepSafeArea(from:)`, its one writer (from `screenShaped` and `OpenPiece.open`), keeps the first measure from a
+  window as tall as the screen, for each screen and orientation.
 - `Platform/Engraver.swift`: `larger(percent:page:evenBars:)`, the A4 options on that page, as high as A4's ÷ the percent;
   `engrave(…options:)` lays out with them. `Platform/OpenPiece.swift`: a piece opened at a step is engraved once, for
   the screen (`layout`, its options).
 - `ScoreLargerNotes.swift`: `LargerNotesModel` (the controller's `largerNotes`): the step answered, the step `asked` and
   not answered yet (quick presses each count, E-score-18), the layouts made by their options (4 kept; a failure kept
   until the notes change), `shown` (the one fact of pages laid out for the screen: the menu's dimmed sizes, the page told
-  one page whole), `layout` (`PagesInView.layout`: the strip's «крупно», the Contents' pages again), `whereToLand`
+  one page whole), `layout` (`PagesInView.layout`: the strip's «крупно», the Contents' pages again), `takeLanding`
   (E-score-17). `ShownPages`. The controller's part: `chooseLargerNotes` (from the menu; saved to the file at once),
   `screenShaped` (from `ScoreScreen` as the room changes size), `pagesToShow` (what `ScoreController.render` shows; a
-  render asked only for a layout already shown is skipped, `scheduleRender(layoutOnly:)`).
+  render asked only for a layout already shown is skipped, `scheduleRender(layoutOnly:)` in `ScoreRender.swift`).
 - `PageViewMenu.swift`: the row, `LargerNotesChoice` in a `Platform/PageStepper` with its percent; the sizes dimmed by
   `shown`. `ScorePaging.sendPageViewNow`: one page whole over pages for the screen (`Shown.onScreenPages`).
 - `ScoreBar.swift` `pageText`: «с. 1 из 4 · крупно». `Marks/Bookmarks.swift`: the Contents' pages read again for a new

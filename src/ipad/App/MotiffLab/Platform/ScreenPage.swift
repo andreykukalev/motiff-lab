@@ -4,36 +4,66 @@ import UIKit
 /// orientation): the room between the strips when a window fills the screen in that orientation, less the page's margins
 /// (score.css: `--s-4` at the sides, `--pad-top` and `--pad-bottom`, both `--s-4`, above and below), in whole points. It
 /// comes from the screen and its scene, never from the window or the web view (E-score-15): the orientation is the
-/// scene's, the strips are their fixed heights (`DockedStrip.heights`) and the safe area is the screen's, so Split View,
-/// Stage Manager and the shelf lifted over a keyboard's bar show the same layout, smaller where the window is, and never
-/// lay it out again.
+/// scene's, the strips are their heights at the default text size (`DockedStrip.heights`; at a larger Dynamic Type they
+/// grow and the page shows a little smaller) and the safe area is the screen's, so Split View, Stage Manager and the shelf
+/// lifted over a keyboard's bar show the same layout, smaller where the window is, and never lay it out again.
 enum ScreenPage {
-    /// The screen's safe area for the height (the status bar and the home indicator) in each orientation, kept from a
-    /// window as tall as the screen (full screen or Split View); one owner, `current`.
-    @MainActor private static var safeAreas: [Bool: CGFloat] = [:]
+    /// A screen in one orientation: an external display keeps a safe area of its own.
+    private struct Kept: Hashable {
+        let screen: ObjectIdentifier
+        let landscape: Bool
+    }
 
-    /// The page for the screen now, from the scene of `window`, else the app's active one, with whether it is landscape;
-    /// nil with no scene.
+    /// The screen's safe area for the height (the status bar and the home indicator), the first measure from a window as
+    /// tall as the screen (full screen or Split View) for each screen and orientation, kept for good, so a status bar
+    /// hidden later (concert mode, e-7) never lays the notes out again (decision 29). Written only by `keepSafeArea`.
+    @MainActor private static var safeAreas: [Kept: CGFloat] = [:]
+
+    /// Keeps the screen's safe area from `window`, else the app's active scene's, when none is kept for its screen and
+    /// orientation yet and the window is as tall as the screen; changes what `page` answers from then on.
     @MainActor
-    static func current(in window: UIWindow? = nil) -> (landscape: Bool, page: CGSize)? {
+    static func keepSafeArea(from window: UIWindow? = nil) {
+        guard let shown = shown(in: window) else { return }
+        let key = Kept(screen: ObjectIdentifier(shown.scene.screen), landscape: shown.landscape)
+        safeAreas[key] = kept(safeAreas[key], window: shown.window.bounds.size, screen: shown.scene.screen.bounds.size, landscape: shown.landscape, insets: insets(of: shown.window))
+    }
+
+    /// The page for the screen now, from the scene of `window`, else the app's active one: the safe area kept for the
+    /// screen, else the window's own (a launch straight into a Stage Manager window or Slide Over, until a window as tall
+    /// as the screen is seen); nil with no scene. Reads only.
+    @MainActor
+    static func page(in window: UIWindow? = nil) -> CGSize? {
+        guard let shown = shown(in: window) else { return nil }
+        let key = Kept(screen: ObjectIdentifier(shown.scene.screen), landscape: shown.landscape)
+        let safeArea = safeAreas[key] ?? insets(of: shown.window)
+        return size(screen: shown.scene.screen.bounds.size, landscape: shown.landscape, safeArea: safeArea, strips: DockedStrip.heights)
+    }
+
+    /// The scene `window` is in, else the app's active one, a window of it and whether it is landscape.
+    @MainActor
+    private static func shown(in window: UIWindow?) -> (scene: UIWindowScene, window: UIWindow, landscape: Bool)? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let scene = window?.windowScene ?? scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
               let shown = window ?? scene.keyWindow ?? scene.windows.first
         else { return nil }
-        let orientation = scene.effectiveGeometry.interfaceOrientation
-        let landscape = orientation == .unknown ? shown.bounds.width > shown.bounds.height : orientation.isLandscape
-        let screen = scene.screen.bounds.size
-        let insets = shown.safeAreaInsets.top + shown.safeAreaInsets.bottom
-        let safe = safeArea(window: shown.bounds.size, screen: screen, landscape: landscape, insets: insets, kept: safeAreas[landscape])
-        if safe.keep { safeAreas[landscape] = safe.height }
-        return size(screen: screen, landscape: landscape, safeArea: safe.height, strips: DockedStrip.heights).map { (landscape: landscape, page: $0) }
+        return (scene, shown, isLandscape(scene.effectiveGeometry.interfaceOrientation, window: shown.bounds.size))
     }
 
-    /// The screen's safe area for the height: a window as tall as the screen has it (`keep`), any other the one kept from
-    /// such a window (a Stage Manager window has insets of its own), else its own.
-    static func safeArea(window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat, kept: CGFloat?) -> (height: CGFloat, keep: Bool) {
+    @MainActor
+    private static func insets(of window: UIWindow) -> CGFloat {
+        window.safeAreaInsets.top + window.safeAreaInsets.bottom
+    }
+
+    /// Whether the page is the landscape one: by the scene's orientation, by the window's shape only when the scene does
+    /// not know it.
+    static func isLandscape(_ orientation: UIInterfaceOrientation, window: CGSize) -> Bool {
+        orientation == .unknown ? window.width > window.height : orientation.isLandscape
+    }
+
+    /// The safe area to keep: the one kept already, else `insets` from a window as tall as the screen, else none yet.
+    static func kept(_ kept: CGFloat?, window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat) -> CGFloat? {
         let tall = landscape ? min(screen.width, screen.height) : max(screen.width, screen.height)
-        return window.height >= tall ? (insets, true) : (kept ?? insets, false)
+        return kept ?? (window.height >= tall ? insets : nil)
     }
 
     /// The page for `screen`, its size either way round, in `landscape` or portrait, with `safeArea` points of its height

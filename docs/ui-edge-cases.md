@@ -76,8 +76,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   of the room the screen has in the scene's orientation, between the strips at their fixed heights and inside the
   screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
   landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
-  shelf lifted over a keyboard's bar changes nothing; a turn lays out the other orientation's page, each made once and
-  kept for the piece (the lead's decision 2) · as the size kept for each shape (E-score-11) and a reader app's page,
+  shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
+  as the screen, kept for each screen and orientation, so a status bar hidden later (concert mode) changes nothing, and
+  a launch straight into a Stage Manager window or Slide Over uses the window's own until such a window is seen; at a
+  larger Dynamic Type the strips grow and the page shows a little smaller, never laid out again; a turn lays out the
+  other orientation's page, each made once and kept for the piece (the lead's decision 2) · as the size kept for each
+  shape (E-score-11) and a reader app's page,
   which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
 - `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
   history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
@@ -85,7 +89,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
   holds the first bar of the page that was in view, once, as the new layout shows; a render of the same layout again
   (the second of two coalesced, a new appearance) lands nowhere, and where the piece opened (PDF | Notes) is used only
-  on its first render (`LargerNotesModel.whereToLand`) · a reader app's reflow keeps the reading place (Apple Books) ·
+  on its first render (`LargerNotesModel.takeLanding`) · a reader app's reflow keeps the reading place (Apple Books) ·
   v1.7 e-6; `LargerNotesTests`
 - `E-score-18` · Steps of «Ноты крупнее» pressed quickly or held · each press counts, from the step last asked, and only the
   last step is laid out and shown: a layout being made is waited for, then the newest one wanted is made; one that

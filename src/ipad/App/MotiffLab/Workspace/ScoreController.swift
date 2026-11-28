@@ -144,22 +144,19 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private(set) var piece: OpenPiece?
     private(set) var dark = false
     private var pageReady = false
-    /// Whether the pages are drawn, so marks and calls can go to them.
-    private(set) var shown = false
+    /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`.
+    var shown = false
     /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
     private var contentWatch: WebContentWatch?
-    /// The render under way (`scheduleRender`), and whether another is wanted after it.
-    private var rendering: Task<Void, Never>?
-    private var renderAgain = false
-    /// Whether a render to come is wanted for more than a new layout for the screen (`scheduleRender`).
-    private var renderWhole = false
+    /// One render at a time (ScoreRender.swift).
+    let renders = RenderQueue()
     /// The selection's handles, in the document's pixels, as the page last reported them: the Pencil does not write there.
     private var handleSpots: [CGPoint] = []
     /// The playheads' handles, in the document's pixels, as the page last reported them: a finger there takes the handle.
     private var headSpots: [CGPoint] = []
     let text = UIText.current
-    /// Pixels between two staff lines on screen, for the width of the live stroke.
-    private(set) var staffSpace: CGFloat = 8
+    /// Pixels between two staff lines on screen, for the width of the live stroke; written by `render`.
+    var staffSpace: CGFloat = 8
     /// The places ringed for the fact chosen in Insights (ScorePageLayout.swift).
     var ringed: [Fact.Place] = []
     /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
@@ -266,28 +263,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         self.dark = dark
         // Every update of the web view came here until the first render had shown the pages, and each started another
         // render over it: the pages sent and laid out again and again as the screen opened (v0.6.4 spec section 11).
-        if pageReady && (changed || rendering == nil) { scheduleRender() }
-    }
-
-    /// One render at a time; a piece, an appearance or a layout that changed meanwhile is drawn once it is done. One
-    /// asked only for a new layout (`layoutOnly`) is skipped when that layout shows already.
-    func scheduleRender(layoutOnly: Bool = false) {
-        renderWhole = renderWhole || !layoutOnly
-        guard rendering == nil else {
-            renderAgain = true
-            return
-        }
-        rendering = Task { [weak self] in
-            guard let self else { return }
-            let whole = self.renderWhole
-            self.renderWhole = false
-            await self.render(whole: whole)
-            self.rendering = nil
-            if self.renderAgain {
-                self.renderAgain = false
-                self.scheduleRender(layoutOnly: true)
-            }
-        }
+        if pageReady && (changed || renders.idle) { scheduleRender() }
     }
 
     // MARK: - The page
@@ -501,8 +477,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     // MARK: - Resume and beats (ScoreScreenViews.swift, ScoreSelecting.swift)
 
-    /// Whether the page is engraved and everything on it drawn, so a resume point can be shown on it (#327).
-    private(set) var rendered = false
+    /// Whether the page is engraved and everything on it drawn, so a resume point can be shown on it (#327); written as
+    /// a piece comes and by `render`.
+    var rendered = false
 
     /// The beat lines a selection snaps to (#349): the player's while selecting by beats is on, none otherwise.
     var beatLines: [Double] = [] {
@@ -514,7 +491,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// The piece's phrases read, their marks drawn (ScorePhraseMarks.swift; none on a view only shown), and the selection
     /// with the phrase it is.
-    private func loadPhrases(_ piece: OpenPiece) async {
+    func loadPhrases(_ piece: OpenPiece) async {
         await selectionModel.loadPhrases(of: piece.id)
         await drawPhraseMarks()
     }
@@ -523,55 +500,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         pageReady = true
         ProbeCounts.shared.mark("page")
         if piece != nil { scheduleRender() }
-    }
-
-    private func render(whole: Bool = true) async {
-        guard let piece else { return }
-        // The A4 pages, or those laid out for the screen at the piece's «Ноты крупнее» (ScoreLargerNotes.swift).
-        let shownPages = await pagesToShow(piece)
-        guard whole || shownPages.changed else { return }
-        ProbeCounts.shared.add("renders")
-        let timemap = (try? JSONSerialization.jsonObject(with: Data(shownPages.timemap.utf8))) ?? []
-        do {
-            let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "dark": dark, "screen": shownPages.screen]) as? [String: Any]
-            if let space = (laid?["space"] as? NSNumber)?.doubleValue, space > 0 {
-                staffSpace = space
-            }
-            shown = true
-            ProbeCounts.shared.mark("drawn")
-            // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
-            await sendPageViewNow()
-            focusPage()
-            // From the PDF's page in PDF | Notes (0023), as the piece first shows: the page of the notes where it starts; on a
-            // new layout for «Ноты крупнее», the page that holds the place in view (E-score-17).
-            if let tick = largerNotes.whereToLand(newLayout: shownPages.changed, firstRender: !rendered, opening: piece.landing?.tick) {
-                await scorePage.send(.showTick, ["tick": tick, "instant": true])
-            }
-            if Landing.notesShowOnRender(piece.landing) { land() }
-            await scorePage.send(.pen, penModel.penOn)
-            applyInput()
-            await sendModeNow()
-            await sendPlayheadsNow()
-            let marks = await MusicCore.run { PieceCore(piece: piece.id).send(.marks) }
-            await marksModel.draw(marks)
-            ProbeCounts.shared.mark("marks")
-            await loadPhrases(piece)
-            await marksModel.drawBookmarks()
-            await checkModel.load(in: piece.id)
-            await marksModel.loadSettings(of: piece.id)
-            await marksModel.applyLayers()
-            await draftModel.load(piece.draft, on: piece.id)
-            await seamsModel.load(piece.draft, on: piece.id)
-            anchorsModel.keep(piece.draft)
-            await sourcesModel.loadVersions(of: piece.id)
-            if !ringed.isEmpty { await showRings(scroll: false) }
-            await applyBeats()
-            rendered = true
-            ProbeCounts.shared.mark("rendered")
-        } catch {
-            problem = error.localizedDescription
-            land()
-        }
     }
 
     /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open.
