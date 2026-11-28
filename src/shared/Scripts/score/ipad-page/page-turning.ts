@@ -50,10 +50,13 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     }
 }
 
-/** The view holding `page` (from 1) shown at its top, at once; false in «Лентой» or for no such page. */
+/**
+ * The view holding `page` (from 1; past the last, the last, as after the notes were engraved again on fewer pages) shown
+ * at `top`, at once; false in «Лентой» or with no pages.
+ */
 export function showView(page: number, top = 0): boolean {
     const all = pages();
-    if (!turningPages() || chosen === null || all.length === 0 || page < 1 || page > all.length) {
+    if (!turningPages() || chosen === null || all.length === 0) {
         return false;
     }
     first = viewStart(page, all.length, chosen.size);
