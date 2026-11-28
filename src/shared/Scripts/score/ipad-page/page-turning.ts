@@ -75,7 +75,10 @@ export function showView(page: number, top = 0): boolean {
     return placeView(page, top);
 }
 
-/** The view holding `page` brought to the room's middle at `top`, the next page's top half over it kept if it shows. */
+/**
+ * The view holding `page` brought to the room's middle at `top` (only where it is taller than the room), the next page's
+ * top half over it kept if it shows.
+ */
 function placeView(page: number, top: number): boolean {
     const all = pages();
     if (!turningPages() || chosen === null || all.length === 0) {
@@ -86,8 +89,17 @@ function placeView(page: number, top: number): boolean {
     const left = all[first - 1].getBoundingClientRect().left;
     const right = all[last - 1].getBoundingClientRect().right;
     // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css).
-    window.scrollTo({ left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top, behavior: "instant" });
+    window.scrollTo({ left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: viewTaller(all, last) ? top : 0, behavior: "instant" });
     return true;
+}
+
+/**
+ * Whether the view shown, its pages from `first` to `last` of `all`, is taller than the room: only then does it scroll
+ * within itself. A view whole in the room rests at its top whatever place is asked for on it, though the document may
+ * reach below the room (an overlay laid lower, as WebKit showed): else it would show below its pages.
+ */
+function viewTaller(all: readonly HTMLElement[], last: number): boolean {
+    return all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
 }
 
 /**
@@ -161,8 +173,8 @@ export function showNextAhead(part: AheadPart): void {
 /**
  * «По страницам»: a place on `page` (from 1), from `top` to `bottom` in the document's pixels, brought into sight (spec
  * §4.1: the selection, the playhead, the marks, the Contents, Insights, ДНК, «Проверить» open the view that holds it). A
- * view that does not hold it, or holds it under the next page's top half, gives way to the one that does, whole; in a
- * view taller than the room it scrolls to it unless it lies within `share` of the room. False in «Лентой».
+ * view that does not hold it, or holds it under the next page's top half, gives way to the one that does, whole; only a
+ * view taller than the room scrolls to it, unless it lies within `share` of the room. False in «Лентой».
  */
 export function showPlace(page: number, top: number, bottom: number, share = 1): boolean {
     const all = pages();
@@ -172,6 +184,9 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
     const { last } = viewPages(first, all.length, chosen.size);
     if (page < first || page > last || aheadCovers(page, top)) {
         showView(page, top - READING_LINE_PX);
+        return true;
+    }
+    if (!viewTaller(all, last)) {
         return true;
     }
     const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);

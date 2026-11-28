@@ -111,7 +111,8 @@ final class PdfPagingTests: XCTestCase {
     }
 
     /// Review e-5 3: on a printed score the line is the gap between systems nearest the page's middle, never one the
-    /// widest gaps would pick: Für Elise's second page parts at its gap 152 to 157 of 340 rows (read with pdftoppm).
+    /// widest gaps would pick: Für Elise's second page parts at its gap 152 to 157 of 340 rows (read with pdftoppm), and
+    /// not between the staves of the system below, as a count of dark pixels on PDFKit's thumbnail did (175).
     func testAPrintedPagePartsAtTheGapNearestItsMiddle() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")

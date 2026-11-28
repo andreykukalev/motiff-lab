@@ -127,9 +127,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-25` · The pages following the music where it cannot turn · zoomed in by a pinch nothing turns by itself
   (the player looks round, E-score-12); while a stroke is written nothing turns (#521 10, as E-score-9), and after it
   the view follows again as after a scroll by hand; a jump in the music (a repeat, a volta, da capo, a playhead dragged
-  back) opens the view that holds it, whole; on the PDF, which does not play, only the player turns · as the music's
-  following on «Лентой» (`page-sounding.ts`) · v1.7 e-5; node test `page-turn`, page scenario `score-page-turn`,
-  `PageViewTests`
+  back) opens the view that holds it, whole, and a view whole in the room rests at its top whatever place on it is
+  gone to, though the document may reach lower (an overlay laid lower, as WebKit showed); on the PDF, which does not
+  play, only the player turns · as the music's following on «Лентой» (`page-sounding.ts`) · v1.7 e-5; node test
+  `page-turn`, page scenario `score-page-turn`, `PageViewTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

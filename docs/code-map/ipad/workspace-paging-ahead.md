@@ -15,8 +15,9 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
   (where it is, for Swift's `refusesInk`).
 - `ipad-page/page-turning.ts`: `turn` steps by `aheadStep`; `aheadPart` (where the half may show: «Страница», whole in
   the room, not zoomed in), `showNextAhead`, `viewAtSize`; `showPlace` (a place gone to opens the view that holds it,
-  whole if it lies under the half: `reveal` in `page-navigation.ts`, the rings in `page-rings.ts`, «к игре» in
-  `page-playheads.ts`); `besideView` (the playhead out of sight across the row or under the half, for the chip back).
+  whole if it lies under the half; only a view taller than the room scrolls within itself, `viewTaller`: `reveal` in
+  `page-navigation.ts`, the rings in `page-rings.ts`, «к игре» in `page-playheads.ts`); `besideView` (the playhead out
+  of sight across the row or under the half, for the chip back).
 - `ipad-page/page-following.ts`: `followPlaying` (the view follows the music, from `page-sounding.ts`, by `followed`; no
   half on a loop that comes back above the line, `loopReturns`); the hand's hold (`turnedByHand`, from `turn` and a tap
   on the half) until `followTurnsAgain` (a new Play and «к игре» through `page-sounding.ts` `followAgain`, a touch on the

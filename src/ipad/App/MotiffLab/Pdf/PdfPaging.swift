@@ -100,7 +100,7 @@ enum PdfTurn {
         return (half, 0)
     }
 
-    /// The bands of ink of a page from each row's share of dark pixels (`rows`, top first): the runs of rows darker than
+    /// The bands of ink of a page from each row's share of ink (`rows`, top first, `inkRows`): the runs of rows darker than
     /// `ink`, as shares of the page's height, but those thinner than `thinBand`.
     static func inkSpans(_ rows: [CGFloat], ink: CGFloat = 0.01) -> [Span] {
         let count = CGFloat(rows.count)
@@ -117,7 +117,9 @@ enum PdfTurn {
         return spans.filter { $0.bottom - $0.top >= thinBand }
     }
 
-    /// Each row's share of dark pixels on `page` drawn `width` pixels across on white, top row first: where its ink lies.
+    /// Each row's share of ink on `page` drawn `width` pixels across on white, top row first: where its ink lies. The share
+    /// is the row's mean darkness, which smoothing keeps however the picture is scaled (PDFKit draws the thumbnail at the
+    /// screen's scale), where a count of dark pixels loses the staff lines once they are drawn thinner than a pixel.
     static func inkRows(_ page: PDFPage, box: PDFDisplayBox, width: Int = 240) -> [CGFloat] {
         let size = shown(page.bounds(for: box).size, rotation: page.rotation)
         guard size.width > 0, size.height > 0 else { return [] }
@@ -134,7 +136,7 @@ enum PdfTurn {
         guard let data = context.data else { return [] }
         let pixels = data.bindMemory(to: UInt8.self, capacity: width * height)
         return (0..<height).map { row in
-            CGFloat((0..<width).filter { pixels[row * width + $0] < 128 }.count) / CGFloat(width)
+            CGFloat((0..<width).reduce(0) { $0 + 255 - Int(pixels[row * width + $1]) }) / CGFloat(255 * width)
         }
     }
 

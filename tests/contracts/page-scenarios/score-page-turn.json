@@ -221,6 +221,18 @@
     },
     { "call": "draw", "with": { "marks": [] }, "note": "undone" },
     { "wait": 100 },
-    { "expect": { "marks": { "ahead": { "marks": 0 } }, "tolerance": 0 }, "note": "and follows again" }
+    { "expect": { "marks": { "ahead": { "marks": 0 } }, "tolerance": 0 }, "note": "and follows again" },
+    {
+      "call": "show",
+      "with": { "pages": ["$fixture.pages.0", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 89100\"></svg>"], "timemap": "$fixture.timemap", "dark": false },
+      "note": "a second page whose picture reaches far below its paper: the document is taller than the room, as WebKit's was"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    { "call": "turn", "with": { "by": 1 } },
+    { "call": "reveal", "with": { "start": 19440 }, "note": "a place in page 1's last system, from page 2" },
+    {
+      "expect": { "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "page 1, whole in the room, rests at its top, not at the place's line below its pages"
+    }
   ]
 }
