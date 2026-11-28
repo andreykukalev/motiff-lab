@@ -56,6 +56,8 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     weak var view: PDFView?
     /// The pen over the pages, and who writes and who scrolls (#479 items 7 and 18).
     let ink = InkInput()
+    /// The swipes, the taps at the edges and the two fingers' double tap that turn the pages (PdfPaging.swift).
+    let pageTurns = PageTurnGestures()
     /// What the pen and the eraser did here, for Undo and Redo (#533 9): a stroke kept, or a press of the eraser (BUG-05).
     var steps = InkHistory()
     /// The eraser on a page while it is pressed, and the presses lifted and still being saved, shown as they left the

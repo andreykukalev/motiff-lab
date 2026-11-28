@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The PDF screen's strips (v1.7 e-2, as the notes' `ScoreScreenBars`): the bar, the top strip's row, with the way back,
-/// the Contents, the switch of views or the PDF tag, Recognise notes, the bookmark, the modes, the Reference and More; what
+/// the Contents, the switch of views or the PDF tag, Recognise notes, the bookmark, the modes, the Reference, «Вид страницы»
+/// and More; what
 /// hangs under the top strip; the bottom shelf with the metronome.
 extension PdfScreen {
-    func bar(width: CGFloat) -> some View {
+    /// `landscape`: the screen's shape, for «Вид страницы».
+    func bar(width: CGFloat, landscape: Bool) -> some View {
         TopBar(width: width, pages: pageText) {
             barLeading
             if let sourceLayers, toNotes != nil || withoutNotes {
@@ -21,10 +23,10 @@ extension PdfScreen {
             if linked { Tag(text: readOnlyNote ?? text["originals.linkFiles"], kind: .assumed) }
         } actions: {
             readNotesButton(compact: false)
-            barActions
+            barActions(landscape: landscape)
         } compact: {
             readNotesButton(compact: true)
-            barActions
+            barActions(landscape: landscape)
         }
     }
 
@@ -116,10 +118,10 @@ extension PdfScreen {
         metronomeOpen = metronome.running
     }
 
-    /// Bookmark the page, then how the pages are used (the modes, or the Pen before them), then the Circle and More: the
-    /// modes, the Circle and More where the score's bar has them (the approved mockup v0.5.2, #479 item 21). The metronome
-    /// is the shelf's since v1.7 e-2.
-    @ViewBuilder private var barActions: some View {
+    /// Bookmark the page, then how the pages are used (the modes, or the Pen before them), then the Circle, «Вид страницы»
+    /// and More: the modes, the Circle, «Вид страницы» and More where the score's bar has them (the approved mockup v0.5.2,
+    /// #479 item 21; spec score-reading §3.2). The metronome is the shelf's since v1.7 e-2.
+    @ViewBuilder private func barActions(landscape: Bool) -> some View {
         if !linked {
             Button {
                 Task { await pdf.toggleBookmark() }
@@ -148,6 +150,11 @@ extension PdfScreen {
         .buttonStyle(BarActionStyle(on: referenceOpen))
         .accessibilityLabel(text["reference.open"])
         .accessibilityHint(text["reference.openHint"])
+        // How the pages turn and their size, the notes' same menu and choice (spec score-reading §4, v1.7 e-4).
+        PageViewButton(
+            menu: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [pdf] in pdf.zoomed }) { [pdf] in pdf.restoreSize() },
+            text: text, open: $pageViewOpen
+        )
         Button {
             more.toggle()
         } label: {
