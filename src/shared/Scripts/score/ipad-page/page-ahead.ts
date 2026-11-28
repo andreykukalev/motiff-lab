@@ -17,8 +17,11 @@ export interface AheadPart {
     cut: number;
 }
 
-/** The picture shown, the page it lies over (from 1), its line, and what makes it again when the next page changes. */
-let shown: { element: HTMLElement; page: number; line: number; watch: MutationObserver } | null = null;
+/**
+ * The picture shown, the page it lies over (from 1), its line, what makes it again when the next page or the marks
+ * change, and the frame it is made again in, when one is asked for.
+ */
+let shown: { element: HTMLElement; page: number; line: number; watch: MutationObserver; frame: number } | null = null;
 
 /** Whether the next page's top half shows over the page in view. */
 export function aheadShown(): boolean {
@@ -69,57 +72,81 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
     element.id = "ahead";
     element.setAttribute("aria-hidden", "true");
     Object.assign(element.style, { left: `${left}px`, top: `${top}px`, width: `${box.width}px`, height: `${Math.max(0, part.line - top)}px` });
-    const fill = (): void => element.replaceChildren(pictureOf(next, top, Math.max(0, part.cut - top)));
-    fill();
+    const cut = document.createElement("div");
+    cut.className = "ahead-cut";
+    cut.style.height = `${Math.max(0, part.cut - top)}px`;
+    cut.append(pageCopy(next), ...inkCopy(next, top));
+    element.append(cut);
     swallow(element, tapped);
     document.body.append(element);
-    let filling = 0;
-    const watch = new MutationObserver(() => {
-        cancelAnimationFrame(filling);
-        filling = requestAnimationFrame(fill);
+    // Made again at most once a frame: the page's copy only when the next page changed, the marks' whenever they did
+    // (a stroke, an undo, the eraser moving).
+    let notes = false;
+    const watch = new MutationObserver((records) => {
+        notes ||= records.some((record) => next.contains(record.target));
+        if (shown === null || shown.frame !== 0) {
+            return;
+        }
+        shown.frame = requestAnimationFrame(() => {
+            if (notes) {
+                cut.firstElementChild?.replaceWith(pageCopy(next));
+            }
+            cut.querySelector(":scope > #ink")?.remove();
+            cut.append(...inkCopy(next, top));
+            notes = false;
+            if (shown !== null) {
+                shown.frame = 0;
+            }
+        });
     });
-    watch.observe(next, { subtree: true, childList: true, attributes: true, characterData: true });
-    const ink = document.getElementById("ink");
-    if (ink !== null) {
-        watch.observe(ink, { subtree: true, childList: true, attributes: true, characterData: true });
+    for (const watched of [next, document.getElementById("ink")]) {
+        if (watched !== null) {
+            watch.observe(watched, { subtree: true, childList: true, attributes: true, characterData: true });
+        }
     }
-    shown = { element, page: number, line: part.line, watch };
+    shown = { element, page: number, line: part.line, watch, frame: 0 };
     post({ ahead: { left, top, right: left + box.width, bottom: part.line } });
 }
 
-/** The page in view whole again: the picture goes, and Swift is told. */
+/** The page in view whole again: the picture goes, with a remake asked for, and Swift is told. */
 export function hideAhead(): void {
     if (shown === null) {
         return;
     }
+    cancelAnimationFrame(shown.frame);
     shown.watch.disconnect();
     shown.element.remove();
     shown = null;
     post({ ahead: null });
 }
 
-/** The top `height` of `next` with the pencil's marks on it, as a copy of both whose ids answer for nothing of the pages. */
-function pictureOf(next: HTMLElement, top: number, height: number): HTMLElement {
-    const cut = document.createElement("div");
-    cut.className = "ahead-cut";
-    cut.style.height = `${height}px`;
-    cut.append(next.cloneNode(true));
-    const ink = document.getElementById("ink")?.cloneNode(true);
-    if (ink instanceof SVGElement) {
-        // The marks are drawn in the document's pixels: those of the next page land where it shows once turned to. The
-        // copy keeps the layer's id, so its looks (score.css `#ink`); the page's own layer comes first by it.
-        ink.style.transform = `translate(${-(next.getBoundingClientRect().left + window.scrollX)}px, ${-top}px)`;
-        cut.append(ink);
-    }
-    for (const svg of cut.querySelectorAll<SVGSVGElement>("svg[id]:not(#ink)")) {
+/** A copy of the next page whose ids answer for nothing of the pages: the glyphs Verovio defines stay, and the pictures' own (restyle). */
+function pageCopy(next: HTMLElement): Node {
+    const copy = next.cloneNode(true) as HTMLElement;
+    for (const svg of copy.querySelectorAll<SVGSVGElement>("svg[id]")) {
         restyle(svg);
     }
-    // The copies' ids would answer for the pages' own (a note's, a mark's); the glyphs Verovio defines stay, and the
-    // pictures' own ids (restyle).
-    for (const named of cut.querySelectorAll("[id]:not(svg, defs, defs *)")) {
+    for (const named of copy.querySelectorAll("[id]:not(svg, defs, defs *)")) {
         named.removeAttribute("id");
     }
-    return cut;
+    return copy;
+}
+
+/**
+ * A copy of the pencil's marks, drawn in the document's pixels: moved so those of the next page land where it shows once
+ * turned to, the next page's top `top` down the document. It keeps the layer's id, so its looks (score.css `#ink`); the
+ * page's own layer comes first by it. None with no layer.
+ */
+function inkCopy(next: HTMLElement, top: number): SVGElement[] {
+    const ink = document.getElementById("ink")?.cloneNode(true);
+    if (!(ink instanceof SVGElement)) {
+        return [];
+    }
+    ink.style.transform = `translate(${-(next.getBoundingClientRect().left + window.scrollX)}px, ${-top}px)`;
+    for (const named of ink.querySelectorAll("[id]")) {
+        named.removeAttribute("id");
+    }
+    return [ink];
 }
 
 /**

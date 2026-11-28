@@ -206,8 +206,21 @@
     },
     { "call": "turn", "with": { "by": 1 } },
     {
-      "expect": { "marks": { "ahead": { "stroked": true } } },
+      "expect": { "marks": { "ahead": { "stroked": true, "marks": 0 } }, "tolerance": 0 },
       "note": "the copy's staff lines are drawn: Verovio scopes their stroke by the picture's id, which the copy keeps its own"
-    }
+    },
+    {
+      "call": "draw",
+      "with": { "marks": [{ "id": "m1", "tool": "pen", "colour": "graphite", "size": 0.3, "bar": 0, "u": 0.5, "v": 1, "points": [2, 0, 0.5], "pressure": 0.5 }] },
+      "note": "a stroke written while the half shows (ScoreController.sendMarks); the fixture's notes are engraved on one page, so it lands on page 1"
+    },
+    { "wait": 100, "note": "the half is made again in the next frame" },
+    {
+      "expect": { "marks": { "ahead": { "marks": 1 } }, "tolerance": 0 },
+      "note": "the half's copy of the marks follows them: it carries the whole layer, moved to the next page's place"
+    },
+    { "call": "draw", "with": { "marks": [] }, "note": "undone" },
+    { "wait": 100 },
+    { "expect": { "marks": { "ahead": { "marks": 0 } }, "tolerance": 0 }, "note": "and follows again" }
   ]
 }

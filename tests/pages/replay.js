@@ -455,15 +455,16 @@
             const ink = document.getElementById("ink");
             return { width: Number(ink?.getAttribute("width")), height: Number(ink?.getAttribute("height")) };
         },
-        // The next page's top half over the page (page-ahead.ts): its box, and whether its copy's staff lines are drawn
-        // (stroked: their stroke is not none; null with no staff in it); null when none shows.
+        // The next page's top half over the page (page-ahead.ts): its box, whether its copy's staff lines are drawn
+        // (stroked: their stroke is not none; null with no staff in it) and how many pencil marks its copy of the marks'
+        // layer holds; null when none shows.
         ahead: () => {
             const ahead = document.getElementById("ahead");
             if (ahead === null) {
                 return null;
             }
             const staff = ahead.querySelector("g.staff > path");
-            return { ...boxOf(ahead), stroked: staff === null ? null : getComputedStyle(staff).stroke !== "none" };
+            return { ...boxOf(ahead), stroked: staff === null ? null : getComputedStyle(staff).stroke !== "none", marks: ahead.querySelectorAll("path.mark").length };
         },
     };
 
