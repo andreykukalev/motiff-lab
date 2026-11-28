@@ -224,7 +224,7 @@ extension PdfController {
     func attach(to view: PDFView) {
         guard inkable else { return }
         pen.leaveColourBars()
-        ink.attach(to: view, pan: scroll?.panGestureRecognizer)
+        ink.attach(to: view, pan: view.scroll?.panGestureRecognizer)
         ink.style = { [weak self] point in self?.liveStyle(at: point) }
         ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
         ink.rubs = { [weak self] in self?.tool == .eraser }
@@ -268,15 +268,13 @@ extension PdfController {
         return rubbing?.shown(settled) ?? settled
     }
 
-    private var scroll: UIScrollView? {
-        view?.subviews.compactMap { $0 as? UIScrollView }.first
-    }
-
     /// Who writes and who scrolls, as on the score (InputRules): the stylus follows the tool, a finger scrolls; on an
     /// iPad without a stylus one finger writes with Pen on and two scroll. Again when the app comes back, as the iPad's
     /// setting «Only draw with Apple Pencil» may have changed.
     func applyInput() {
         ink.apply(InputRules(stylus: InkInput.stylusPreferred, tool: .init(mode: .navigate, penOn: penOn), surface: .pdf))
+        // A swipe or a tap at the edge turns the pages by what scrolls them (PdfPaging.swift).
+        if let pan = view?.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 
     /// The page under a point of the PDF view, with its box and its space (a hundred and twentieth of its width).

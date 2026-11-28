@@ -213,13 +213,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
         pageTurns.attach(to: webView)
-        pageTurns.swipes = { [weak self] in self.map { $0.turnsPages && !$0.zoomed && !$0.focusModel.focused && !$0.ink.down } ?? false }
+        pageTurns.swipes = { [weak self] in self.map { $0.turnsNow && !$0.zoomed } ?? false }
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
-        pageTurns.handles = { [weak self] in self.map { $0.ink.handles() + $0.ink.heads() } ?? [] }
-        turning.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
-        turning.turned = { [weak self] by in self?.turn(by) }
+        // A swipe that starts on a selection's or a playhead's handle is the handle's drag (PLAY-02, SEL-04), never a turn.
+        pageTurns.refuses = { [weak self] point in self.map { InputRules.reaches($0.ink.handles() + $0.ink.heads(), point) } ?? false }
+        turning.pageKeys.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
+        turning.pageKeys.turned = { [weak self] by in self?.turn(by) }
         applyInput()
 
         let watch = WebContentWatch { [weak self] in self?.pageLost() }

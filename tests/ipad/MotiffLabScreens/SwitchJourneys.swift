@@ -109,6 +109,7 @@ extension Walk {
     /// A PDF piece (0023): its pages, the pen, More and the metronome.
     func pdfPiece() throws {
         try need(button("Метроном"), "the metronome on the PDF's shelf")
+        try need(button("Вид страницы"), "«Вид страницы» in the PDF's bar, as in the notes' (v1.7 e-4)")
         shot("40-pdf-piece", settle: 2)
         try press(button("Перо"), "the Pen on the PDF")
         try settled(button("Убрать карандаш"), "the PDF's pen palette")

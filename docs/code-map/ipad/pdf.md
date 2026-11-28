@@ -14,6 +14,8 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
 - `PdfPagesView.swift`: `PdfPages` (the `UIViewRepresentable` that makes the pages' view and follows the pages in view),
   `BarPdfView` (PDFKit's view between the strips, v1.7 e-2: a page brought to rest `s-4` below the top strip, the place
   kept; no room above the first page any more), `PageRest` (its rules as numbers), `BookmarkTab` (a bookmarked page's tab).
+- `PdfPaging.swift` (v1.7 e-4): «Вид страницы» on the pages, by the notes' rules and choice: `PdfTurn` (the rules as
+  numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
   Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`, `PdfNotesSwitch` (PDF | Notes).
 - `PieceParts.swift`: «Пьесы в этом файле» as values and requests (`PartRows`, `PiecesLayer`, `PartsSplit`,
@@ -43,6 +45,7 @@ only (`SourceLayers.views(showing:)`); the piece's first notes open it again as 
 
 ## The state it owns
 
+`BarPdfView`: «Вид страницы» as shown (`paging`, written by `apply`) and the view's first page (`first`, by `showView`).
 `PdfController`: the document, page, last page, page count, bookmarks, strokes, the pen and its history, the problem
 line, the family (written by the screen's `.task` and a split made). `PieceSplitter`: the rows, the playlist, the split
 in progress (`making`, set before the collection is saved, so the button is off meanwhile), what was made. Rule (#675):
