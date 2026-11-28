@@ -43,4 +43,4 @@ pictures at the pages' shape. The pencil's marks are kept against their bars and
 step and quick presses, the layouts kept and failed, the landing rule, notes shown over the piece, a real piece's
 layout); node tests `page-shape` (the shape on the 170 % engraving, the document's marks, the pictures, score.css) and
 `score-geometry` (a pencil mark, the band, a ring and the playhead at 170 %; a 385-bar piece at 200 %); core tests
-`LargerNotesFormatTests`, `LargerNotesFacadeTests`.
+`LargerNotesFormatTests`, `LargerNotesFacadeTests`. The baseline's VIEW-16: `tests/ipad/Baseline/PageViewBaselineTests.swift`.

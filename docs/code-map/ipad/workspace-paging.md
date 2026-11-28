@@ -69,4 +69,5 @@ swipes through the view's `turn`, «Лентой» a proxy scroll view, the corn
 
 `tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `ConcertModeTests.swift`, `PdfPagingTests.swift`
 (the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`;
-page scenario `score-page-turn` (VIEW-12); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».
+page scenario `score-page-turn` (VIEW-12, VIEW-14, VIEW-15, VIEW-17); the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`
+(VIEW-12 to VIEW-14, VIEW-16) and `ConcertBaselineTests.swift` (VIEW-17); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».

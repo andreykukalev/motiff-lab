@@ -1,7 +1,7 @@
 {
   "id": "score-page-turn",
-  "protects": ["VIEW-12"],
-  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. VIEW-12, provisional; its other entries come with b-1.",
+  "protects": ["VIEW-12", "VIEW-14", "VIEW-15", "VIEW-17"],
+  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. Concert mode (v1.7 e-7): the half and the player's marks on it as «Вид страницы» chose, turning by the same rules. The robustness pass (v1.7 r-1): the half gone at once with the roll's drawer opened and with new pages, the page's top where it was; the selection's menu gone while the view shows another page or the half lies over it, none posted between, back where it was on the way back; PDF | Notes keeping a system of the view's own page. VIEW-12, VIEW-14, VIEW-15 and VIEW-17, provisional (v1.7 b-1).",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": { "width": 360, "height": 1366 },
@@ -250,6 +250,106 @@
     {
       "expect": { "marks": { "scroll": { "x": 0, "y": 0 } } },
       "note": "page 1, whole in the room, rests at its top, not at the place's line below its pages"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    { "expect": { "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } }, "note": "page 1 whole, no half" },
+    {
+      "call": "show",
+      "with": { "pages": ["$fixture.pages.0", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"], "timemap": "$fixture.timemap", "dark": false },
+      "note": "the engraved page and a blank second one again"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } },
+      "note": "the half shows"
+    },
+    { "call": "inset", "with": { "bottom": 1200 }, "note": "the roll's drawer opened while the half shows (ScoreController.insetBottom)" },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "the page shows whole, its top where it was, and no half laid for the room before stays over it (E-score-23, r-1)"
+    },
+    { "call": "inset", "with": { "bottom": 0 } },
+    { "call": "turn", "with": { "by": 1 } },
+    { "expect": { "marks": { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } }, "note": "the half shows again" },
+    {
+      "call": "show",
+      "with": { "pages": ["$fixture.pages.0", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"], "timemap": "$fixture.timemap", "dark": false },
+      "note": "new pages while the half shows (a step of «Ноты крупнее», a rotation, a correction: ScoreController.render)"
+    },
+    {
+      "expect": { "posted": { "kinds": ["ahead"], "messages": [{ "ahead": null }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "the half of the pages before goes with them at once, before Swift tells the view again (no `pageView` in between; E-score-23, r-1)"
+    },
+    { "call": "menuSize", "with": { "width": 200, "height": 44 }, "note": "Swift's selection menu, its size" },
+    {
+      "call": "select",
+      "with": { "start": 0, "end": 1440, "startLabel": "Start", "endLabel": "End" },
+      "note": "bars 1–2, in page 1's first system, which the half covers when it shows"
+    },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 133, "below": true } }] } },
+      "note": "the menu under the selection"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": null }] }, "marks": { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } },
+      "note": "the half over the selection: its menu goes (E-score-26, r-1)"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [] }, "marks": { "scroll": { "x": 360, "y": 0 }, "ahead": null } },
+      "note": "page 2 whole, the selection beside the view: still no menu, and none for a frame between the half going and the view placed (page-turning.ts showView)"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 133, "below": true } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "note": "back on page 1 whole: the menu comes back where it was"
+    },
+    {
+      "call": "select",
+      "with": { "start": 19440, "end": 20880, "startLabel": "Start", "endLabel": "End" },
+      "note": "bars in page 1's last system, below the half's line"
+    },
+    { "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 301, "below": false } }] } }, "note": "the menu over the selection" },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [] }, "marks": { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } },
+      "note": "the half shows, the selection still in sight under its line: the menu stays"
+    },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": null }] }, "marks": { "scroll": { "x": 360, "y": 0 } } },
+      "note": "page 2 whole, the selection beside the view: the menu goes, not held at the screen's edge over page 2 (E-score-26, r-1)"
+    },
+    { "call": "turn", "with": { "by": -1 } },
+    {
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 301, "below": false } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "note": "back on page 1: the menu comes back"
+    },
+    { "call": "select", "with": null },
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1050 1485\"><g class=\"system\"><g class=\"measure\" id=\"e1n0mplg\"><g class=\"staff\"><path d=\"M 100 700 L 950 700\"/><path d=\"M 100 730 L 950 730\"/></g></g></g></svg>"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "three pages: the third one system of bar 34 (the fixture's measure e1n0mplg, at tick 23040), halfway down its paper"
+    },
+    { "call": "showPage", "with": { "page": 3 }, "note": "the Contents' page 3 (ScoreController.showPage)" },
+    { "expect": { "returned": true, "marks": { "scroll": { "x": 720, "y": 0 } } }, "note": "page 3 whole" },
+    {
+      "call": "placeAt",
+      "with": { "y": 0 },
+      "note": "PDF | Notes: where the view is, kept while the PDF shows (ScoreController.viewPlace)"
+    },
+    {
+      "expect": { "returned": { "key": 23040 }, "tolerance": 0 },
+      "note": "the view's own first system, page 3's bar 34, not page 1's first at the same height across the row (E-score-27, r-1)"
     }
   ]
 }

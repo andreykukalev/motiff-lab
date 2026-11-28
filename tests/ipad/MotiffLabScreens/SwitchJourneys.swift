@@ -43,7 +43,7 @@ extension Walk {
         }
         try press(notesSwitch, "Notes in the switch")
         try watchNotesOpen()
-        try need(button(beginning: "Играть с"), "the pill's Play on the notes")
+        try need(button(beginning: "Играть с"), "Play in the bottom shelf on the notes")
         shot("45-switch-notes", settle: 1)
     }
 
