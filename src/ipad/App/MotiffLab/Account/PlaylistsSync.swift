@@ -1,25 +1,5 @@
 import Foundation
 
-/// The library's playlists file as the sync reads and writes it (version 1.7, p-3; docs/playlists-file.md): the library's
-/// playlists record (p-4) keeps the file and implements this. The library makes its file (moving the pieces' playlists in,
-/// `playlists.migrate`) before it runs a pass, so none here means the player has no playlists on this iPad yet.
-protocol PlaylistsFileStore: Sendable {
-    /// The playlists file here and when it was last saved here; nil while there is none. Its text is exactly what the
-    /// last `replace` wrote (or the library's own last save), byte for byte, since the pass compares it with the copy
-    /// both sides last agreed on to tell whether it changed here.
-    func current() async -> PlaylistsCopy?
-
-    /// Writes `file` in place of `over`, the file `current` gave (nil: there was none), and only while that is still the
-    /// one here, so an edit the player made while the pass ran is never written over; false when nothing was written.
-    func replace(_ over: String?, with file: String) async -> Bool
-}
-
-/// The playlists file here, as `PlaylistsFileStore.current` gives it.
-struct PlaylistsCopy: Equatable, Sendable {
-    var file: String
-    var saved: Date
-}
-
 /// What this iPad knows of the player's playlists online (v1.7 p-3), beside the environment's sync records (sync.json →
 /// sync-playlists.json, sync-test.json → sync-test-playlists.json): the ETag of the online copy it last saw, the copy
 /// both last agreed on (`playlists.resolve`'s "base") and whether it saw the online copy go.
@@ -81,7 +61,7 @@ struct PlaylistsSync {
         // An online copy new since this iPad agreed on one is read first: a later build's stays apart, and one this build
         // cannot read (damaged, or for a later build only) is neither taken nor written over.
         if let fetched, fetched.etag != record.etag {
-            switch await CloudSync.core(.playlists, ["file": fetched.file])?["readOnly"] as? Bool {
+            switch await PieceCore.answer(.playlists, ["file": fetched.file])?["readOnly"] as? Bool {
             case false?: break
             case true?: return true
             case nil: return false
@@ -94,7 +74,7 @@ struct PlaylistsSync {
             "changedOnline": fetched != nil && record.known && fetched?.etag != record.etag,
             "deletedOnline": record.deletedOnline, "deletedHere": false,
         ]
-        let step = await CloudSync.core(.projectSync, facts)?["step"] as? String
+        let step = await PieceCore.answer(.projectSync, facts)?["step"] as? String
         if await take(step, here, fetched, &record) { record.save(for: recordsURL) }
         return false
     }
@@ -131,7 +111,7 @@ struct PlaylistsSync {
             "pieces": await Self.rekeyed(in: folder),
         ]
         if record.known, let base = record.base { fields["base"] = base }
-        guard let answer = await CloudSync.core(.playlistsResolve, fields), let kept = answer["file"] as? String else { return }
+        guard let answer = await PieceCore.answer(.playlistsResolve, fields), let kept = answer["file"] as? String else { return }
         if kept != here.file {
             guard await store.replace(here.file, with: kept) else { return }
         }
@@ -149,7 +129,7 @@ struct PlaylistsSync {
 
     /// Whether the file may go online: music-core reads it, and it is not a later build's (read-only, never sent).
     private static func sendable(_ file: String) async -> Bool {
-        await CloudSync.core(.playlists, ["file": file])?["readOnly"] as? Bool == false
+        await PieceCore.answer(.playlists, ["file": file])?["readOnly"] as? Bool == false
     }
 
     /// The pieces in the folder known by other ids before (`formerIds`: re-keyed, or merged under the online id, #317), as

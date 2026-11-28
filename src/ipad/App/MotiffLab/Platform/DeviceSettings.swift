@@ -28,7 +28,7 @@ final class DeviceSettings: ObservableObject {
     static let storeKey = "motiff.settings"
     /// What this store does not keep: it holds every value music-core states, defaults too, and the language is kept only
     /// once picked (`UIText.languageKey`); saving online and analytics have their own places.
-    private static let notKept: Set<String> = ["appearance.language", "account.saveOnline", "account.analytics", "score.layout"]
+    private static let notKept: Set<String> = ["appearance.language", "account.saveOnline", "account.analytics"]
 
     private let store: UserDefaults
     private var loaded = false

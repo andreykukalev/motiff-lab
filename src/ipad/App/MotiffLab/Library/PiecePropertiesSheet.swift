@@ -2,17 +2,19 @@ import SwiftUI
 
 /// A piece's properties (version 0.2, Andrei's approved ux-prototype/v2/screens/lib-4-props.png): its title, its composer,
 /// with the composers already in the library offered while typing, its tags as chips, each taken off by its ✕ and a new one
-/// added with «+ tag» (or picked from the library's), and the playlists it is on, ticked, with «New playlist». What is typed
+/// added with «+ tag» (or picked from the library's), and the playlists it is on, ticked, with «New playlist» (the
+/// library's playlists file since v1.7 p-4: `keepPlaylists` puts it on those ticked and off the others). What is typed
 /// is the player's; the title starts as the piece is named, by the file's name when nothing names it (#479), and a field
 /// left empty shows what the file says again, named in its placeholder. Done keeps it: music-core writes it into the
-/// project file (`project.metadata`); a swipe down leaves it as it was.
+/// project file (`project.metadata`) and the playlists into the playlists file; a swipe down leaves it as it was.
 struct PiecePropertiesSheet: View {
     let entry: LibraryEntry
     let composers: [String]
     let libraryTags: [String]
     let libraryPlaylists: [String]
     let text: UIText
-    let saved: () async -> Void
+    /// After the file is written: the playlists ticked, kept by the library; false when they could not be.
+    let saved: ([String]) async -> Bool
     @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var composer: String
@@ -35,7 +37,7 @@ struct PiecePropertiesSheet: View {
 
     init(
         entry: LibraryEntry, summary: PieceSummary?, composers: [String], libraryTags: [String], libraryPlaylists: [String],
-        text: UIText, saved: @escaping () async -> Void
+        text: UIText, saved: @escaping ([String]) async -> Bool
     ) {
         self.entry = entry
         self.composers = composers
@@ -47,7 +49,7 @@ struct PiecePropertiesSheet: View {
         _title = State(initialValue: summary?.playersTitle ?? entry.title)
         _composer = State(initialValue: summary?.playersComposer ?? "")
         _tags = State(initialValue: summary?.tags ?? [])
-        let own = summary?.playlists ?? []
+        let own = entry.playlists
         _playlists = State(initialValue: own)
         _known = State(initialValue: own.reduce(libraryPlaylists) { known, playlist in LibraryShelf.adding(playlist, to: known) })
         let named = summary?.titleFrom == "file" ? summary?.title : nil
@@ -246,12 +248,7 @@ struct PiecePropertiesSheet: View {
                     tick(playlist, !on)
                 } label: {
                     HStack(spacing: CGFloat.ds("s-3")) {
-                        // ds.css `.check`: the accent with a white tick when on, a strong hairline when off.
-                        RoundedRectangle(cornerRadius: CGFloat.ds("r-xs"))
-                            .fill(on ? Color.ds("accent") : Color.ds("surface-2"))
-                            .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-xs")).strokeBorder(on ? Color.ds("accent") : Color.ds("hairline-strong"), lineWidth: 1.5))
-                            .overlay { if on { Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("on-accent")) } }
-                            .frame(width: CGFloat.ds("icon-m"), height: CGFloat.ds("icon-m"))
+                        CheckBox(on: on)
                         Text(playlist)
                             .dsType(.body)
                             .foregroundStyle(Color.ds("ink"))
@@ -269,20 +266,10 @@ struct PiecePropertiesSheet: View {
                     .onSubmit(addTypedPlaylist)
                     .modifier(FieldLook(on: focus == .playlist))
             } else {
-                Button {
+                NewPlaylistRow(text: text) {
                     addingPlaylist = true
                     focus = .playlist
-                } label: {
-                    HStack(spacing: CGFloat.ds("s-3")) {
-                        Icon(name: "plus")
-                        Text(text["library.newPlaylist"])
-                    }
-                    .dsType(.body)
-                    .foregroundStyle(Color.ds("accent"))
-                    .frame(minHeight: CGFloat.ds("h-touch"))
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -326,8 +313,11 @@ struct PiecePropertiesSheet: View {
         let kept = LibraryShelf.adding(newTag, to: tags, library: libraryTags)
         addTypedPlaylist()
         do {
-            try await PieceDetailsFile.save(entry.url, title: LibraryShelf.playersTitle(title, file: fileTitle), composer: LibraryShelf.clean(composer), tags: kept, playlists: playlists)
-            await saved()
+            try await PieceDetailsFile.save(entry.url, title: LibraryShelf.playersTitle(title, file: fileTitle), composer: LibraryShelf.clean(composer), tags: kept)
+            guard await saved(playlists) else {
+                problem = text["library.playlistsFailed"]
+                return
+            }
             dismiss()
         } catch {
             problem = (error as? ProjectError)?.message ?? error.localizedDescription

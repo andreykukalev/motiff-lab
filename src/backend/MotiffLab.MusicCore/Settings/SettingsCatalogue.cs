@@ -24,7 +24,6 @@ internal static class SettingsCatalogue
         Choice("guidance.barFade", SettingSection.Guidance, ["1", "2"], "2", new("2", "2", "1"), SettingScope.Account),
         Switch("guidance.proOffers", SettingSection.Guidance, Governs(true, true, false), SettingScope.Account),
 
-        Choice("score.layout", SettingSection.Score, ["pages", "strip"], "pages", null, SettingScope.Device),
         Switch("score.noteNames", SettingSection.Score, null, SettingScope.Device),
         // Even bars (testing item 35): the bars take room by their length, so the playhead keeps one pace; off, by their
         // notes, and more music fits on a page.

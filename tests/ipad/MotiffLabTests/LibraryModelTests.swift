@@ -80,7 +80,8 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertEqual(library.piece?.id, piece.id, "a screen no longer shown switches nothing")
 
         library.piece = nil
-        library.delete(try XCTUnwrap(library.entries.first?.url))
+        let shown = try XCTUnwrap(library.entries.first?.url)
+        await library.delete(shown)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
         XCTAssertTrue(library.entries.isEmpty)
         XCTAssertTrue(library.projects.isEmpty)
@@ -133,13 +134,13 @@ final class LibraryModelTests: XCTestCase {
         library.piece = nil
         let file = try XCTUnwrap(library.entries.first?.url)
 
-        library.delete(file)
+        await library.delete(file)
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
         XCTAssertEqual(library.entries.map(\.url), [file], "the piece is still here, and so is its line")
         XCTAssertEqual(library.problem, UIText(language: "en").format("library.deleteFailed", "Für Elise"), "why, in the interface's language")
 
         try FileManager.default.removeItem(at: file)
-        library.delete(file)
+        await library.delete(file)
         XCTAssertTrue(library.entries.isEmpty, "a file gone already is taken off")
     }
 

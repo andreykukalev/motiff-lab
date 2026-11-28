@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The list of pieces (lib-1): Title, Composer, Playlists and Opened as columns, a heading ordering the list by its column
 /// (Playlists does not), the arrow on the one in use; a line per piece, a tap opening it where it was left, a long press
-/// offering its properties and Delete.
+/// offering its properties and Delete, and in an open playlist «Убрать из плейлиста» (v1.7 p-4), also its swipe's.
 struct LibraryList: View {
     let entries: [LibraryEntry]
     @Binding var query: LibraryQuery
@@ -10,6 +10,8 @@ struct LibraryList: View {
     let open: (LibraryEntry) -> Void
     let edit: (LibraryEntry) -> Void
     let delete: (LibraryEntry) -> Void
+    /// In an open playlist: the piece taken off it.
+    var remove: ((LibraryEntry) -> Void)?
     /// The pieces picked to recognise and each piece's recognition (version 0.5).
     @Environment(\.libraryMarks) private var marks
     /// The line whose swiped actions are uncovered, one at a time (#479).
@@ -40,6 +42,7 @@ struct LibraryList: View {
                 } delete: {
                     delete(entry)
                 }
+                .environment(\.removeFromPlaylist, remove.map { remove -> () -> Void in { remove(entry) } })
                 .id(entry.id)
             }
         }
@@ -83,12 +86,14 @@ struct LibraryLine: View {
     var marks = LibraryMarks()
     /// Whether its swiped actions are uncovered (#479).
     var swiped: Binding<Bool>?
+    /// In an open playlist: «Убрать из плейлиста» (v1.7 p-4).
+    @Environment(\.removeFromPlaylist) private var remove
     let open: () -> Void
     let edit: () -> Void
     let delete: () -> Void
 
     var body: some View {
-        if let chosen = marks.chosen, entry.withoutNotes {
+        if let chosen = marks.chosen, entry.withoutNotes, !marks.anyPiece {
             choosing(chosen)
         } else {
             line
@@ -131,7 +136,7 @@ struct LibraryLine: View {
         } label: {
             HStack(spacing: CGFloat.ds("s-4")) {
                 if let chosen = marks.chosen {
-                    CheckBox(on: chosen.contains(entry.url)).frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch")).opacity(entry.withoutNotes ? 1 : 0)
+                    CheckBox(on: chosen.contains(entry.url)).frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch")).opacity(marks.pickable(entry) ? 1 : 0)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: CGFloat.ds("s-2")) {
@@ -169,7 +174,7 @@ struct LibraryLine: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
-        .modifier(PieceActions(text: text, edit: edit, delete: delete, swiped: marks.chosen == nil ? swiped : nil))
+        .modifier(PieceActions(text: text, edit: edit, delete: delete, remove: remove, swiped: marks.chosen == nil ? swiped : nil))
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: text["library.properties"], edit)
     }
@@ -233,10 +238,13 @@ struct LineField: View {
 }
 
 /// The Composers or Playlists tab: the library's composers or playlists from A, each with how many pieces it holds, and the
-/// pieces without a composer last; a tap shows its pieces.
+/// pieces without a composer last; a tap shows its pieces. A playlist's long press offers «Переименовать» and «Удалить
+/// плейлист» (v1.7 p-4), VoiceOver the same as actions.
 struct GroupList: View {
     let rows: [LibraryGroup]
     let text: UIText
+    /// On the Playlists tab while the playlists can be changed: the asks of a playlist's long press.
+    var ask: ((PlaylistAsk) -> Void)?
     let pick: (LibraryGroup) -> Void
 
     var body: some View {
@@ -263,6 +271,7 @@ struct GroupList: View {
                 }
                 .buttonStyle(.plain)
                 .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
+                .modifier(PlaylistMenu(row: row, text: text, ask: row.playlist == nil ? nil : ask))
                 .id(row.id)
             }
         }

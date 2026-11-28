@@ -1,8 +1,9 @@
 import Foundation
 
-/// How the list of pieces is ordered: by title (the default), by composer, or the one opened last first.
+/// How the list of pieces is ordered: by title (the default), by composer, the one opened last first, or inside a playlist
+/// in the player's own order (the default there, v1.7 p-4; elsewhere it is by title).
 enum LibrarySort: String, CaseIterable, Sendable {
-    case recent, title, composer
+    case recent, title, composer, own
 }
 
 /// The library's tabs (design: ux-prototype/v2/screens/lib-1-list.png, lib-3-sessions.png), in Andrei's order: every
@@ -23,10 +24,18 @@ enum LibraryTab: String, CaseIterable, Sendable {
 }
 
 /// A line of the Composers or Playlists tab: a composer or a playlist and how many pieces it holds; no name for the pieces
-/// without a composer.
+/// without a composer. A playlist's line carries its id and its pieces (project ids) in the player's order (v1.7 p-4).
 struct LibraryGroup: Identifiable, Equatable, Sendable {
     let name: String?
     let count: Int
+    var playlist: String?
+    var order: [String] = []
+
+    /// A playlist's line: its pieces on this iPad counted, those saved only online not.
+    static func of(_ playlist: ShelfPlaylist, _ entries: [LibraryEntry]) -> LibraryGroup {
+        let here = Set(entries.compactMap(\.project))
+        return LibraryGroup(name: playlist.name, count: playlist.pieces.filter(here.contains).count, playlist: playlist.id, order: playlist.pieces)
+    }
 
     var id: String { name ?? "" }
 
@@ -70,10 +79,12 @@ struct LibraryQuery: Equatable, Sendable {
 /// One piece on the shelf: its project file and the title, composer, tags and playlists its line shows.
 struct LibraryEntry: Identifiable, Equatable, Sendable {
     let url: URL
+    /// Its project's id, by which the playlists hold it (nil while its file cannot be read).
+    let project: String?
     let title: String
     let composer: String?
     let tags: [String]
-    /// The playlists it is on, by name, in the player's order.
+    /// The playlists it is on, by name, in the order of the library's playlists file (v1.7 p-4).
     let playlists: [String]
     /// When the project file was last saved: the order of "recently opened".
     let modified: Date
@@ -91,8 +102,9 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
 
     var id: URL { url }
 
-    init(url: URL, title: String, composer: String?, tags: [String], playlists: [String] = [], modified: Date, inSession: Bool = false) {
+    init(url: URL, project: String? = nil, title: String, composer: String?, tags: [String], playlists: [String] = [], modified: Date, inSession: Bool = false) {
         self.url = url
+        self.project = project
         self.title = title
         self.composer = composer
         self.tags = tags
@@ -116,7 +128,9 @@ struct LibraryPage: Equatable, Sendable {
     let groups: [LibraryGroup]?
     let indexed: Bool
 
-    static func of(_ entries: [LibraryEntry], _ query: LibraryQuery, tab: LibraryTab, picked: LibraryGroup?, locale: Locale) -> LibraryPage {
+    static func of(
+        _ entries: [LibraryEntry], _ query: LibraryQuery, tab: LibraryTab, picked: LibraryGroup?, playlists: [ShelfPlaylist] = [], locale: Locale
+    ) -> LibraryPage {
         let fromA = query.sort == .title && query.ascending
         switch tab {
         case .all, .recent:
@@ -126,10 +140,12 @@ struct LibraryPage: Equatable, Sendable {
             let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, withoutNotes: query.withoutNotes), locale: locale)
             let composers = tab == .composers
             if let picked {
-                let pieces = composers ? LibraryShelf.pieces(by: picked.name, searched) : LibraryShelf.pieces(on: picked.name ?? "", searched)
+                let pieces = composers ? LibraryShelf.pieces(by: picked.name, searched) : LibraryShelf.pieces(on: picked, searched, own: query.sort == .own)
                 return LibraryPage(pieces: pieces, groups: nil, indexed: fromA)
             }
-            let groups = composers ? LibraryShelf.composerRows(searched, locale: locale) : LibraryShelf.playlistRows(searched, locale: locale)
+            let groups = composers
+                ? LibraryShelf.composerRows(searched, locale: locale)
+                : LibraryShelf.playlistRows(playlists, searched, searching: query.narrows, locale: locale)
             return LibraryPage(pieces: [], groups: groups, indexed: true)
         case .sessions:
             let sessions = LibraryShelf.pieces(of: .sessions, entries)
@@ -198,10 +214,13 @@ enum LibraryShelf {
         return named + (without > 0 ? [LibraryGroup(name: nil, count: without)] : [])
     }
 
-    /// The playlists of the pieces given, in the language's order, each once whatever its letter case and with how many
-    /// pieces are on it.
-    static func playlistRows(_ entries: [LibraryEntry], locale: Locale) -> [LibraryGroup] {
-        playlists(entries, locale: locale).map { name in LibraryGroup(name: name, count: pieces(on: name, entries).count) }
+    /// The library's playlists (v1.7 p-4), in the language's order, each with how many of its pieces are here, an empty one
+    /// too; while a search narrows the shelf, only those with a piece it finds.
+    static func playlistRows(_ playlists: [ShelfPlaylist], _ entries: [LibraryEntry], searching: Bool, locale: Locale) -> [LibraryGroup] {
+        playlists
+            .map { LibraryGroup.of($0, entries) }
+            .filter { !searching || $0.count > 0 }
+            .sorted { compare($0.name ?? "", $1.name ?? "", locale: locale) == .orderedAscending }
     }
 
     /// The pieces of one line of the Composers tab: the composer's, whatever the letter case, or those without one.
@@ -209,9 +228,13 @@ enum LibraryShelf {
         entries.filter { entry in composer.map { same(entry.composer, $0) } ?? (entry.composer == nil) }
     }
 
-    /// The pieces on a playlist, whatever the letter case.
-    static func pieces(on playlist: String, _ entries: [LibraryEntry]) -> [LibraryEntry] {
-        entries.filter { entry in entry.playlists.contains { same($0, playlist) } }
+    /// The pieces on a playlist that are here: in the player's order (`own`, new ones at the end), else in the order given.
+    static func pieces(on playlist: LibraryGroup, _ entries: [LibraryEntry], own: Bool) -> [LibraryEntry] {
+        let place = Dictionary(playlist.order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let on = entries.filter { $0.project.map { place[$0] != nil } ?? false }
+        guard own else { return on }
+        // Two files of one project (a copy made in Files) stand together, in the order given.
+        return on.enumerated().sorted { (place[$0.element.project ?? ""] ?? 0, $0.offset) < (place[$1.element.project ?? ""] ?? 0, $1.offset) }.map(\.element)
     }
 
     static func apply(_ entries: [LibraryEntry], _ query: LibraryQuery, locale: Locale) -> [LibraryEntry] {
@@ -234,7 +257,7 @@ enum LibraryShelf {
         switch sort {
         case .recent:
             return found.sorted { $0.modified > $1.modified }
-        case .title:
+        case .title, .own:
             return found.sorted { before($0, $1, locale: locale) }
         case .composer:
             return found.sorted { first, second in
@@ -401,14 +424,16 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
 
 extension LibraryEntry {
     /// The line of a project file: the title the player set or the one the score names, else the file's name; the composer
-    /// the player set or the score names; the player's tags and playlists; and whether there is work on it to come back to.
-    static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?) -> LibraryEntry {
+    /// the player set or the score names; the player's tags; the playlists it is on (the library's playlists file, by its
+    /// project id); and whether there is work on it to come back to.
+    static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?, playlists: [String] = []) -> LibraryEntry {
         var line = LibraryEntry(
             url: entry.url,
+            project: summary?.id,
             title: summary?.shownTitle(else: entry.title) ?? entry.title,
             composer: summary?.composer,
             tags: summary?.tags ?? [],
-            playlists: summary?.playlists ?? [],
+            playlists: playlists,
             modified: entry.modified,
             inSession: summary.map { !$0.hasNotes || $0.latest != nil } ?? false
         )

@@ -99,7 +99,7 @@ public class ProjectMetadataFacadeTests
     }
 
     [Fact]
-    public void Project_metadata_puts_a_piece_on_playlists_and_takes_it_off_leaving_the_tags_as_they_are()
+    public void Project_metadata_keeps_playlists_only_in_the_open_piece_and_the_save_writes_none()
     {
         var facade = new MusicCoreFacade();
         Assert.False(Json(facade.Open(FurElise, Fixture(FurElise), """{"id": "p_fur"}""")).TryGetProperty("error", out _));
@@ -113,13 +113,14 @@ public class ProjectMetadataFacadeTests
         JsonElement retagged = Answer(facade, 1, "project.metadata", """{"title": "Für Elise", "tags": ["Bagatelle"]}""").GetProperty("project");
         Assert.Equal(["Recital", "Экзамен 2027"], Playlists(retagged));
 
+        // Since version 1.7 (p-4) the playlists are the library's playlists file: the project file names none.
         string saved = facade.Call(1, "project.save");
-        Assert.Equal(["Recital", "Экзамен 2027"], Names(Json(saved).GetProperty("workspace").GetProperty("metadata"), "playlists"));
+        Assert.False(Json(saved).GetProperty("workspace").GetProperty("metadata").TryGetProperty("playlists", out _));
         var library = new MusicCoreFacade();
-        Assert.Equal(["Recital", "Экзамен 2027"], Playlists(Answer(library, 0, "project.summary", Request(saved, "\"language\": \"en\"")).GetProperty("project")));
+        Assert.Empty(Playlists(Answer(library, 0, "project.summary", Request(saved, "\"language\": \"en\"")).GetProperty("project")));
 
         JsonElement moved = Answer(library, 0, "project.metadata", Request(saved, """ "playlists": ["Экзамен 2027"] """));
-        Assert.Equal(["Экзамен 2027"], Playlists(moved.GetProperty("project")));
+        Assert.Empty(Playlists(Answer(library, 0, "project.summary", Request(moved.GetProperty("file").GetString()!, "\"language\": \"en\"")).GetProperty("project")));
         Assert.Equal(["Bagatelle"], Tags(moved.GetProperty("project")));
 
         JsonElement off = Answer(facade, 1, "project.metadata", """{"playlists": null}""").GetProperty("project");

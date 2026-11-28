@@ -203,7 +203,8 @@ struct OnlineProjects {
     /// Downloads the project into the folder as a new project file, named by its title, and gives where it is. The file
     /// is kept as the API sends it, so its project id is the one saved online. A project already in the folder (the same
     /// id) is never downloaded again or replaced: its own file is given. Nothing is written when the download fails or
-    /// is not a project file music-core can read, or belongs to another project.
+    /// is not a project file music-core can read, or belongs to another project. The playlists an earlier build's copy
+    /// names go into the library's playlists file (`PlaylistsRecord.move`).
     func keep(_ project: OnlineProject, in folder: URL = ProjectFiles.folder) async -> Result<URL, Failure> {
         if let here = await Self.file(of: project.id, in: folder) { return .success(here) }
         let data: Data
@@ -219,6 +220,9 @@ struct OnlineProjects {
         } catch {
             return .failure(.problem)
         }
+        // The playlists an earlier build's copy names go into the library's playlists file (v1.7 p-4) before it opens; when
+        // they cannot, the file kept as it came still names them, and the library moves them when it reads it.
+        await PlaylistsRecord.of(folder).move([(id: project.id, formerIds: summary.formerIds, playlists: summary.playlists)])
         return .success(url)
     }
 

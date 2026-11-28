@@ -323,8 +323,9 @@ struct PieceFamily: Equatable, Sendable {
         self.origin = origin
     }
 
-    /// The family of the piece in the project file at `file`, from the library's summaries; empty when it has none.
-    static func of(_ file: URL, in summaries: [URL: PieceSummary]) -> PieceFamily {
+    /// The family of the piece in the project file at `file`, from the library's summaries and the playlists each piece is
+    /// on (by project id, the library's playlists file since v1.7 p-4); empty when it has none.
+    static func of(_ file: URL, in summaries: [URL: PieceSummary], playlists: [String: [String]]) -> PieceFamily {
         guard let summary = summaries[file] else { return PieceFamily() }
         // In the order of the files, so the same library always answers the same.
         let others = summaries.filter { $0.key != file }.sorted { $0.key.path < $1.key.path }
@@ -335,12 +336,12 @@ struct PieceFamily: Equatable, Sendable {
             // The original is named by the collection's title (music-core, v0.4); a part made before was named by the file.
             let named = original.map { $0.shown == $0.fileName ? ProjectFiles.title(of: $0.shown) : $0.shown }
             let name = collection.map { title(of: $0.key, $0.value) } ?? named ?? ""
-            family.origin = PartOrigin(title: name, playlist: summary.playlists.first, pages: partOf.pages)
+            family.origin = PartOrigin(title: name, playlist: summary.id.flatMap { playlists[$0]?.first }, pages: partOf.pages)
         }
         let own = summary.ownFingerprints
         let parts = others
             .filter { entry in entry.value.partOfFingerprint.map { own.contains($0) } ?? false }
-            .map { (link: PartLink(id: $0.value.id ?? "", title: title(of: $0.key, $0.value), pages: $0.value.partOf?.pages), playlists: $0.value.playlists) }
+            .map { (link: PartLink(id: $0.value.id ?? "", title: title(of: $0.key, $0.value), pages: $0.value.partOf?.pages), playlists: $0.value.id.flatMap { playlists[$0] } ?? []) }
             .sorted { ($0.link.pages?.lowerBound ?? .max, $0.link.title) < ($1.link.pages?.lowerBound ?? .max, $1.link.title) }
         if let first = parts.first {
             let shared = first.playlists.first { name in parts.allSatisfy { $0.playlists.contains(name) } }
