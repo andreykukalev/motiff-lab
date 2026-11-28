@@ -149,7 +149,8 @@ final class PageViewModel: ObservableObject {
         concertLeft = true
     }
 
-    /// Back in the library: the next piece opens in concert mode while it is on.
+    /// Back in the library, or another piece opened in this one's place (`LibraryModel.piece`, E-concert-8): the next piece
+    /// opens in concert mode while it is on.
     func pieceClosed() {
         concertLeft = false
     }

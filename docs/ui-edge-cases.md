@@ -228,6 +228,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   only its pages, the one where the corner was held too once it is opened again; left on a piece, its other view (PDF |
   Notes) stays «Пюпитр», and «Концертный режим» in «Вид страницы» brings it back there · the version plan's decisions 5
   and 36 · v1.7 e-7; `ConcertModeTests`
+- `E-concert-8` · Concert mode left on a piece, and another piece opened in its place without the library (the collage
+  toast's «Открыть») · the other piece opens in concert mode, as from the library; the same piece's other view (PDF |
+  Notes) or the piece opened again (Undo, its first notes, a new interface language) stays «Пюпитр»; one place tells it,
+  the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file) · the version plan's decision
+  36: leaving by the corner is for that screen only · v1.7 r-1; `LibraryModelTests`
 
 ## Roll
 

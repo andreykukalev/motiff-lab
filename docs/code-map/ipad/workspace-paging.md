@@ -57,8 +57,9 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 
 ## Concert mode (v1.7 e-7)
 
-ADR 0036 §4, spec §5, E-concert-1 to 7. `PageViewSettings.concert` (`choose(concert:)`; off only by the library's
-label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `concertShown`; `pieceClosed`, decision 36).
+ADR 0036 §4, spec §5, E-concert-1 to 8. `PageViewSettings.concert` (`choose(concert:)`; off only by the library's
+label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `concertShown`; `pieceClosed`, decision 36,
+called by `LibraryModel.piece`'s `pieceLeft` as Back or another piece replaces it).
 In from `PageViewMenu`; `Strips(bare:)`; `Platform/ConcertCover.swift` over the pages takes every touch (halves and
 swipes through the view's `turn`, «Лентой» a proxy scroll view, the corner held, no swipe back, one VoiceOver element).
 `ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`) and what goes as it comes on

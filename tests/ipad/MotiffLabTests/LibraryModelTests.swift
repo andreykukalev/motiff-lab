@@ -144,6 +144,34 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.entries.isEmpty, "a file gone already is taken off")
     }
 
+    /// E-concert-8, decision 36: concert mode left on a piece comes back for the next, Back to the library or another piece
+    /// opened in its place (the collage's «Открыть»); never for the piece's other view (PDF | Notes) or itself opened again.
+    func testThePieceLeavesTheScreenForTheLibraryOrAnotherPieceOnly() {
+        var left = 0
+        let folder = folder!
+        let library = LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults, pieceLeft: { left += 1 })
+        let notes = folder.appendingPathComponent("Nocturne.motiff.json"), pdf = folder.appendingPathComponent("Nocturne PDF.motiff.json")
+        func piece(_ id: Int32, _ file: URL?, other: URL? = nil) -> OpenPiece {
+            var piece = OpenPiece(id: id, title: "Nocturne", pages: [], timemap: "")
+            piece.file = file
+            piece.other = other.map { OtherView(file: $0, pages: PageMap(starts: [])) }
+            return piece
+        }
+        library.piece = piece(1, notes, other: pdf)
+        XCTAssertEqual(left, 0, "opened from the library")
+        library.piece = piece(2, pdf, other: notes)
+        library.piece = piece(3, notes, other: pdf)
+        library.piece = piece(4, notes)
+        XCTAssertEqual(left, 0, "its other view and itself opened again: the same piece")
+        library.piece = piece(5, folder.appendingPathComponent("Prelude.motiff.json"))
+        XCTAssertEqual(left, 1, "another piece in its place")
+        library.piece = nil
+        XCTAssertEqual(left, 2, "Back to the library")
+        library.piece = piece(6, nil)
+        library.piece = piece(7, notes)
+        XCTAssertEqual(left, 2, "a piece with no file yet is opened again only as itself")
+    }
+
     /// The library's recognition is told the piece on screen by the model alone, so it never writes the notes under it:
     /// the file opened, nothing once Back leaves it, and the piece still shown when another could not be opened.
     func testTheRecognitionIsToldThePieceOnScreen() async throws {

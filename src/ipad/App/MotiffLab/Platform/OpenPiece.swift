@@ -100,6 +100,14 @@ struct OpenPiece: Identifiable, Sendable {
         }
     }
 
+    /// Whether this piece, opened in the place of `earlier`, is the same piece: its other view (PDF | Notes), or itself opened
+    /// again (Undo, its first notes, a new interface language), by the project file; a piece with no file yet is opened
+    /// again only as itself. Any other file is another piece (the collage's «Открыть»).
+    func isSamePiece(as earlier: OpenPiece) -> Bool {
+        guard let before = earlier.file else { return true }
+        return file == before || file == earlier.other?.file
+    }
+
     /// How a PDF's bytes start, as music-core tells a PDF.
     static let pdfStart = Data("%PDF".utf8)
 

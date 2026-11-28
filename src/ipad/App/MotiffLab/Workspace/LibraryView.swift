@@ -18,7 +18,7 @@ struct LibraryView: View {
     @EnvironmentObject var account: Account
     /// The device's settings.
     @EnvironmentObject private var deviceSettings: DeviceSettings
-    @StateObject var library = LibraryModel(opened: { RecognitionQueue.shared.opened($0) })
+    @StateObject var library = LibraryModel(opened: { RecognitionQueue.shared.opened($0) }, pieceLeft: { PageViewModel.shared.pieceClosed() })
     @State private var settings = false
     /// The Reference's circle of fifths, open over the library.
     @State private var reference = false
@@ -198,10 +198,8 @@ struct LibraryView: View {
                 #endif
             }
             .onChange(of: library.piece == nil) { _, closed in
-                // Back from a score: its project was saved as the screen closed. Concert mode left on it comes back for the next
-                // piece while it is on (decision 36).
+                // Back from a score: its project was saved as the screen closed.
                 guard closed else { return }
-                pageViews.pieceClosed()
                 Task { await library.reload(); await refreshOnline() }
             }
             // Signed in or out: the projects saved online come or go.

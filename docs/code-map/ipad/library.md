@@ -8,7 +8,8 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
 - `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`): the project files of the
   environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`), the shelf made from
   them (`entries`, `composers`, `tags`, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
-  forgets the group picked and starts its order, Recent the last opened first), the piece on screen (`piece`), a PDF not
+  forgets the group picked and starts its order, Recent the last opened first), the piece on screen (`piece`, which calls
+  `pieceLeft` as it gives way to the library or another piece, E-concert-8), a PDF not
   found where it lies (`away`), the line under the header (`problem`, `showProblem`) and `opening`. Made with the folder,
   the defaults, how a file is removed and the recognition's `opened` (Import's queue, handed in), which `piece` alone
   tells the file on screen (and an open under way the file it reads).
