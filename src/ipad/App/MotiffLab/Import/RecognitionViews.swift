@@ -8,6 +8,13 @@ struct LibraryMarks {
     var status: (URL) -> RecognitionItem? = { _ in nil }
     /// While choosing (version 0.5.1): the player typed a piece's "title" or "composer" on its line; empty clears it.
     var rename: (LibraryEntry, String, String) -> Void = { _, _, _ in }
+    /// «Выбрать» for a playlist (v1.7 p-4): every piece can be picked, not only one without notes, and none is typed over.
+    var anyPiece = false
+
+    /// Whether a piece can be picked while choosing.
+    func pickable(_ entry: LibraryEntry) -> Bool {
+        anyPiece || entry.withoutNotes
+    }
 
     /// «Выбрать все»: every piece shown that can be picked, or none of them when all already are.
     static func all(_ chosen: Set<URL>, shown: [LibraryEntry]) -> Set<URL> {

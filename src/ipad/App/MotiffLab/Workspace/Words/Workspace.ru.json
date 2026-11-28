@@ -275,5 +275,8 @@
   "phrases.reattached.few": "Привязано заново: {0} фразы",
   "phrases.reattached.many": "Привязано заново: {0} фраз",
   "phrases.reattachedNone": "Привязать не к чему: на этих местах фраз больше нет",
-  "sync.hide": "Скрыть"
+  "sync.hide": "Скрыть",
+  "library.select": "Выбрать",
+  "library.playlistsNewerOnline": "Плейлисты онлайн сохранены более новой версией Motiff Lab: на этом iPad они остаются как есть.",
+  "library.playlistsReadOnly": "Эти плейлисты сохранены более новой версией Motiff Lab: ими можно пользоваться, но не менять."
 }

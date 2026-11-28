@@ -101,7 +101,7 @@ enum PieceMaker {
             made = await copied(data, name: file.name)
         }
         guard let made else { return .failure(ProjectError(message: "folderImport.failDamaged")) }
-        guard let confirmed = await FolderPlanning.confirm(made, title: item.title, composer: item.composer, tags: item.tags, playlists: item.playlists) else {
+        guard let confirmed = await FolderPlanning.confirm(made, title: item.title, composer: item.composer, tags: item.tags) else {
             return .failure(ProjectError(message: "folderImport.failDamaged"))
         }
         // Named by the work's title (v1.5 r-2b), as «Открыть файл» names a piece: a score's own title before the file's name.
@@ -117,6 +117,8 @@ enum PieceMaker {
             let kept = OriginalLink(bookmark: bookmark, fileName: file.name, sha256: sha256, bytes: Int64(data.count), modified: LinkedFile.attributes(of: place).modified, linkedAt: Date(), folderId: folder.id, path: item.path)
             OriginalLinks.save(kept, project: confirmed.project, original: OriginalEntry.documentId, in: links)
         }
+        // The folders it is on as playlists, in the library's playlists file (v1.7 p-4: a piece's file names none).
+        await PlaylistsRecord.of(projects).put([confirmed.project], on: item.playlists)
         return .success(Made(url: url, project: confirmed.project, sha256: sha256))
     }
 

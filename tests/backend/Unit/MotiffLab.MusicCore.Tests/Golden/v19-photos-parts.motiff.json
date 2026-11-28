@@ -272,10 +272,7 @@
   "workspace": {
     "working": "n_1",
     "metadata": {
-      "title": "Waltz",
-      "playlists": [
-        "Songbook"
-      ]
+      "title": "Waltz"
     },
     "partOf": {
       "original": "src_book",

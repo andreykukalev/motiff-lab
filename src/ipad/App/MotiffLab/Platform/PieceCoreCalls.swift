@@ -129,6 +129,15 @@ extension PieceCore {
         case projectSame = "project.same"
         case projectJoin = "project.join"
         case playlists = "playlists"
+        case playlistsCreate = "playlists.create"
+        case playlistsRename = "playlists.rename"
+        case playlistsDelete = "playlists.delete"
+        case playlistsAdd = "playlists.add"
+        case playlistsRemove = "playlists.remove"
+        case playlistsMove = "playlists.move"
+        case playlistsForget = "playlists.forget"
+        case playlistsRekey = "playlists.rekey"
+        case playlistsMigrate = "playlists.migrate"
         case playlistsResolve = "playlists.resolve"
         case scanVector = "scan.vector"
         case scanJoin = "scan.join"
@@ -145,5 +154,14 @@ extension PieceCore {
     /// `call` on piece 0 with the request, music-core's answer as its text; run it in `MusicCore.run`.
     static func sendWithoutPiece(_ call: NoPiece, _ request: String? = nil) -> String {
         MusicCore.call(piece: 0, call.rawValue, request)
+    }
+
+    /// A call on piece 0 with JSON fields, run in `MusicCore.run`: music-core's answer as an object; nil when it answers an
+    /// error (moved from `CloudSync.core` for the playlists' record, v1.7 p-4).
+    static func answer(_ call: NoPiece, _ fields: [String: Any]) async -> [String: Any]? {
+        let request = facadeRequest(fields)
+        let answer = await MusicCore.run { sendWithoutPiece(call, request) }
+        guard let object = facadeObject(answer), object["error"] == nil else { return nil }
+        return object
     }
 }

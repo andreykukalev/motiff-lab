@@ -59,7 +59,9 @@ public class PdfPiecesOnlineTests
         Assert.Null(online.Document);
         Assert.DoesNotContain("\"data\"", Text(Kept(Golden)), StringComparison.Ordinal);
         Assert.DoesNotContain("\"document\"", Text(Kept(Earlier)), StringComparison.Ordinal);
-        Assert.Equal(OnIpad().Metadata, online.Metadata);
+        PieceMetadata details = OnIpad().Metadata;
+        // Its playlists are the library's playlists file since version 1.7 (p-4): the project file names none.
+        Assert.Equal(new PieceMetadata(details.Title, details.Composer, details.Tags, null), online.Metadata);
         Assert.Equal(OnIpad().DocumentMarks, online.DocumentMarks);
         PieceOriginal pdf = Assert.Single(online.Originals);
         Assert.Equal((PieceOriginal.Fingerprint(s_pdf), (long?)s_pdf.Length, true), (pdf.Sha256, pdf.Bytes, pdf.IsHeldBy(HoldingDevice.Ipad)));

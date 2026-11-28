@@ -125,6 +125,9 @@ final class FolderImportTests: XCTestCase {
             ImportItem(path: "Gone.pdf"),
         ]
 
+        let record = PlaylistsRecord.of(projects)
+        let made = await record.migrate([])
+        XCTAssertTrue(made, "the library makes its playlists file before anything goes on a playlist")
         runner.start(ImportJob(folderId: folder.id, place: folder.place, linked: true, items: items))
         for _ in 0..<200 where runner.job?.finished != true { try await Task.sleep(for: .milliseconds(50)) }
 
@@ -139,7 +142,10 @@ final class FolderImportTests: XCTestCase {
         let summary = try XCTUnwrap(read)
         XCTAssertEqual(summary.title, "Ballade No. 1")
         XCTAssertEqual(summary.composer, "Шопен")
-        XCTAssertEqual(summary.playlists, ["Баллады"])
+        XCTAssertEqual(summary.playlists, [], "the piece's file names no playlist (v1.7 p-4)")
+        let playlists = await record.playlists()?.playlists
+        XCTAssertEqual(playlists?.map(\.name), ["Баллады"], "its folder is a playlist in the library's playlists file")
+        XCTAssertEqual(playlists?.first?.pieces, [try XCTUnwrap(summary.id)])
         XCTAssertTrue(AwayPdf.isAway(summary), "a linked PDF stays in the folder, not in the file")
         XCTAssertEqual(summary.originals.first?.folder, "Шопен/Баллады")
         let link = OriginalLinks.load(project: try XCTUnwrap(summary.id), original: OriginalEntry.documentId, in: links)

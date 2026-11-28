@@ -25,7 +25,9 @@ extension LibraryView {
             let previous = text.format("sync.previousCopy", "{0}", "%@")
             // One environment for the whole pass: its folder, its records and its servers (the requests stop on a switch).
             let environment = account.environment
-            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL) { made in
+            // The library's playlists file goes with the pieces once the pieces' old playlists are in it (v1.7 p-4).
+            let playlists = library.playlistsStore(for: environment.projectsFolder)
+            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists) { made in
                 previous.replacingOccurrences(of: "%@", with: Self.when(made, language: language))
             }.run()
             syncing = false
@@ -34,7 +36,9 @@ extension LibraryView {
             overQuota = outcome.overQuota
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
-            if outcome.changed { await library.reload() }
+            library.playlistsNewerOnline = outcome.playlistsNewerOnline
+            // The pass may have written the playlists file: it is read again with the pieces, or alone.
+            if outcome.changed { await library.reload() } else if playlists != nil { await library.reloadPlaylists() }
         }
         let listing = await account.online.listing()
         // Everything was cleared from another device (`TestReset`; the pass above then sent nothing): Test's library here
@@ -53,10 +57,14 @@ extension LibraryView {
     /// for nothing.
     func deleteHereAndOnline(_ url: URL) {
         let id = library.summaries[url]?.id
-        library.delete(url)
-        guard let id, library.summaries[url] == nil else { return }
-        CloudSync.markDeletedHere(id, recordsURL: account.environment.syncRecordsURL)
-        Task { await refreshOnline() }
+        let records = account.environment.syncRecordsURL
+        Task {
+            // Its file goes, and it goes from the playlists (v1.7 p-4), before the pass that sends both.
+            await library.delete(url)
+            guard let id, library.summaries[url] == nil else { return }
+            CloudSync.markDeletedHere(id, recordsURL: records)
+            await refreshOnline()
+        }
     }
 
     /// The pieces the last pass resolved with a conflict, a line each, and «Скрыть».

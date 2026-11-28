@@ -4,7 +4,9 @@ import Foundation
 /// each, the shelf made from them (its pieces, composers, tags and playlists, the search and filters, the tab and the
 /// composer or playlist picked on it), and the piece on screen. It is the one owner of opening a piece, whatever asks
 /// (a line, Add piece, Files, the example, a piece saved online, a screen's PDF | Notes), and of deleting one. The screen
-/// (`Workspace/LibraryView`) shows it and composes it with the account, the imports and the Reference.
+/// (`Workspace/LibraryView`) shows it and composes it with the account, the imports and the Reference. Since v1.7 (p-4)
+/// the playlists are the library's playlists file (`PlaylistsRecord`), which it makes once from the pieces' playlists of
+/// earlier builds and edits through music-core (`LibraryPlaylists.swift`).
 @MainActor
 final class LibraryModel: ObservableObject {
     /// Where the tab shown last is kept on the device.
@@ -17,7 +19,14 @@ final class LibraryModel: ObservableObject {
     @Published private(set) var entries: [LibraryEntry] = []
     @Published private(set) var composers: [String] = []
     @Published private(set) var tags: [String] = []
+    /// The names of the playlists that have a piece here, for the filter.
     @Published private(set) var playlists: [String] = []
+    /// The library's playlists, as its playlists file holds them, in the file's order (an empty one too).
+    @Published private(set) var shelfPlaylists: [ShelfPlaylist] = []
+    /// The playlists file is a later build's (shown, never changed here) or cannot be read: nothing offers to change it.
+    @Published private(set) var playlistsReadOnly = false
+    /// The playlists online were saved by a later build (the sync's `playlistsNewerOnline`): one quiet line says so.
+    @Published var playlistsNewerOnline = false
     @Published var query = LibraryQuery()
     /// The tab shown last, kept on the device. Recent lists the last opened first; the other lists start from A.
     @Published var tab: LibraryTab {
@@ -29,8 +38,15 @@ final class LibraryModel: ObservableObject {
             query.ascending = true
         }
     }
-    /// The composer or playlist picked on its tab.
-    @Published var picked: LibraryGroup?
+    /// The composer or playlist picked on its tab. A playlist opens in the player's own order (v1.7 p-4); the list of
+    /// playlists goes back to the order from A.
+    @Published var picked: LibraryGroup? {
+        didSet {
+            guard tab == .playlists, picked?.playlist != oldValue?.playlist else { return }
+            query.sort = picked == nil ? .title : .own
+            query.ascending = true
+        }
+    }
     /// The piece on screen; nil while the library shows (Back sets it so). The library's recognition is told its file
     /// here, the one place, so the batch never writes the notes of the piece on screen: the screen saves it as it closes.
     @Published var piece: OpenPiece? {
@@ -42,7 +58,7 @@ final class LibraryModel: ObservableObject {
     /// A piece is being opened: the library waits for it.
     @Published private(set) var opening = false
 
-    private let text: UIText
+    let text: UIText
     private let folder: () -> URL
     private let defaults: UserDefaults
     /// How a project file is removed from the folder.
@@ -51,6 +67,8 @@ final class LibraryModel: ObservableObject {
     private let opened: @MainActor (URL?) -> Void
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0) }
     private var reloads = 0
+    /// The folder whose playlists file is made (the pieces' playlists moved in): only that one is given to the sync.
+    private var playlistsMade: URL?
 
     init(
         text: UIText = .current,
@@ -74,15 +92,68 @@ final class LibraryModel: ObservableObject {
 
     // MARK: - The shelf
 
-    /// The projects in the folder, and what music-core reads from each; only the newest reload writes what it read.
+    /// The projects in the folder, and what music-core reads from each; only the newest reload writes what it read. The
+    /// first time the folder has no playlists file, it is made from the pieces' playlists (`playlists.migrate`), before
+    /// the sync is given it (`playlistsStore`); then the playlists are read again.
     func reload() async {
         reloads += 1
         let mine = reloads
-        projects = ProjectFiles.list(in: folder())
+        let folder = folder()
+        projects = ProjectFiles.list(in: folder)
         let read = await summaryCache.values(projects.map(\.url))
         guard mine == reloads else { return }
         summaries = read
+        if await PlaylistsRecord.of(folder).migrate(movedPlaylists(read)) { playlistsMade = folder.standardizedFileURL }
+        await reloadPlaylists()
+    }
+
+    /// The playlists file of the library's folder, every edit's way in.
+    var playlistsRecord: PlaylistsRecord { PlaylistsRecord.of(folder()) }
+
+    /// The playlists file for a sync pass of `folder`, once the pieces' playlists were moved into it; nil before, so a
+    /// pass never takes an online copy for the library's while those are still in the pieces.
+    func playlistsStore(for folder: URL) -> (any PlaylistsFileStore)? {
+        folder.standardizedFileURL == playlistsMade ? PlaylistsRecord.of(folder) : nil
+    }
+
+    /// Every piece with the playlists its file names (`metadata.playlists`, written by builds before 1.7), in the order the
+    /// library lists them (from A by title), for the move into the playlists file.
+    private func movedPlaylists(_ read: [URL: PieceSummary]) -> [(id: String, playlists: [String])] {
+        let lines = projects.map { LibraryEntry.of($0, read[$0.url]) }
+        return LibraryShelf.apply(lines, LibraryQuery(), locale: Locale(identifier: text.language))
+            .compactMap { line in read[line.url].flatMap { summary in summary.id.map { (id: $0, playlists: summary.playlists) } } }
+    }
+
+    /// Reads the library's playlists file again (after an edit here, or a sync pass that may have written it), puts a piece
+    /// known by another id before back under its id now (`playlists.rekey`), and shelves the pieces again.
+    func reloadPlaylists() async {
+        let record = playlistsRecord
+        guard let read = await record.playlists() else {
+            shelfPlaylists = []
+            playlistsReadOnly = true
+            problem = text["library.playlistsDamaged"]
+            return shelve()
+        }
+        shelfPlaylists = read.playlists
+        playlistsReadOnly = read.readOnly
+        let held = Set(read.playlists.flatMap(\.pieces))
+        let rekeyed: [[String: Any]] = summaries.values.compactMap { summary in
+            guard let id = summary.id, summary.formerIds.contains(where: held.contains) else { return nil }
+            return ["id": id, "formerIds": summary.formerIds]
+        }
+        if !rekeyed.isEmpty, !read.readOnly, case .done(let playlists, _) = await record.edit(.playlistsRekey, ["pieces": rekeyed]) {
+            shelfPlaylists = playlists
+        }
         shelve()
+    }
+
+    /// The playlists after an edit: kept and shown when it was done.
+    func edited(_ edit: PlaylistsEdit) -> PlaylistsEdit {
+        if case .done(let playlists, _) = edit {
+            shelfPlaylists = playlists
+            shelve()
+        }
+        return edit
     }
 
     /// The projects on the shelf: one card per piece. A PDF piece whose notes were read into a piece of their own between
@@ -95,24 +166,39 @@ final class LibraryModel: ObservableObject {
         }
     }
 
-    /// The pieces made again from the project files and their summaries; a composer, tag or playlist no piece has any more
-    /// stops filtering, and a composer or playlist picked on its tab that has no piece left goes back to the list of them.
+    /// The pieces made again from the project files, their summaries and the playlists file; a composer, tag or playlist
+    /// no piece has any more stops filtering, a composer picked on its tab that has no piece left goes back to the list of
+    /// them, and a playlist picked is shown as it is now (an empty one stays, one deleted goes back to the list).
     private func shelve() {
         let locale = Locale(identifier: text.language)
-        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url]) }
+        let names = playlistNames
+        entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
         composers = LibraryShelf.composers(entries, locale: locale)
         tags = LibraryShelf.tags(entries, locale: locale)
         playlists = LibraryShelf.playlists(entries, locale: locale)
         query = LibraryShelf.kept(query, composers: composers, tags: tags, playlists: playlists)
         if let shown = picked {
-            let left = tab == .playlists ? LibraryShelf.pieces(on: shown.name ?? "", entries) : LibraryShelf.pieces(by: shown.name, entries)
-            if left.isEmpty { picked = nil }
+            if tab == .playlists {
+                picked = shown.playlist.flatMap { id in shelfPlaylists.first { $0.id == id } }.map { LibraryGroup.of($0, entries) }
+            } else if LibraryShelf.pieces(by: shown.name, entries).isEmpty {
+                picked = nil
+            }
         }
+    }
+
+    /// The playlists each piece is on, by its project id, in the file's order.
+    var playlistNames: [String: [String]] {
+        var names: [String: [String]] = [:]
+        for playlist in shelfPlaylists {
+            for piece in playlist.pieces where !(names[piece]?.contains(playlist.name) ?? false) { names[piece, default: []].append(playlist.name) }
+        }
+        return names
     }
 
     /// Deletes a piece's project file and takes its line off the shelf: the one way a piece is deleted. A file that could
     /// not be removed keeps its line, and the library says why (one already gone is taken off as deleted; E-library-5).
-    func delete(_ url: URL) {
+    /// A piece no file here holds any more goes from every playlist (`playlists.forget`); its pieces stay on the others.
+    func delete(_ url: URL) async {
         do {
             try remove(url)
         } catch {
@@ -122,9 +208,13 @@ final class LibraryModel: ObservableObject {
                 return
             }
         }
+        let id = summaries[url]?.id
         projects.removeAll { $0.url == url }
         summaries[url] = nil
         shelve()
+        guard let id, !summaries.values.contains(where: { $0.id == id }), playlistNames[id] != nil else { return }
+        let forgotten = await playlistsRecord.edit(.playlistsForget, ["pieces": [id]])
+        _ = edited(forgotten)
     }
 
     /// A title or composer typed on a piece's line while choosing: written into the project file as the properties do.
@@ -292,7 +382,7 @@ final class LibraryModel: ObservableObject {
             if landing != nil, let saved = opened.file { summaries[saved] = await PieceSummary.read(saved) } else { await reload() }
             if let saved = opened.file {
                 opened.other = OtherView.of(saved, own: opened.own, in: summaries)
-                opened.family = PieceFamily.of(saved, in: summaries)
+                opened.family = PieceFamily.of(saved, in: summaries, playlists: playlistNames)
             }
             opened.landing = ViewStates.landing(landing, for: opened)
             // Closed only as its screen gives way: before, it was closed while the files were read and its screen stayed.

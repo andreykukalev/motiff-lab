@@ -1,0 +1,199 @@
+import XCTest
+@testable import MotiffLab
+
+/// The library's playlists (v1.7 p-4, the score-reading spec section 6) through its model: the playlists file beside the
+/// project files (`PlaylistsRecord`), made once from the pieces' playlists of earlier builds before the sync is given it,
+/// and every edit the library offers, each through music-core.
+@MainActor
+final class LibraryPlaylistsTests: XCTestCase {
+    private var folder: URL!
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defaults = try XCTUnwrap(UserDefaults(suiteName: "LibraryPlaylistsTests"))
+        defaults.removePersistentDomain(forName: "LibraryPlaylistsTests")
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: "LibraryPlaylistsTests")
+    }
+
+    private func model() -> LibraryModel {
+        let folder = folder!
+        return LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults)
+    }
+
+    /// A project file of the kit's Für Elise titled `title`, with its id, as a build before 1.7 wrote it: the playlists
+    /// in its `metadata` (and the ids it had before, when re-keyed).
+    @discardableResult
+    private func piece(_ title: String, id: String, on playlists: [String] = [], formerIds: [String] = []) throws -> URL {
+        let example = try XCTUnwrap(KitPiece.example)
+        let opened = facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: #"{"id": "\#(id)"}"#))
+        let number = try XCTUnwrap((opened?["piece"] as? NSNumber)?.int32Value)
+        defer { MusicCore.close(piece: number) }
+        let saved = MusicCore.call(piece: number, "project.save")
+        var file = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any])
+        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
+        workspace["metadata"] = ["title": title, "playlists": playlists]
+        file["workspace"] = workspace
+        if !formerIds.isEmpty { file["formerIds"] = formerIds }
+        let url = folder.appendingPathComponent("\(title).motiff.json")
+        try JSONSerialization.data(withJSONObject: file).write(to: url)
+        return url
+    }
+
+    private func names(_ library: LibraryModel) -> [String] {
+        library.shelfPlaylists.map(\.name)
+    }
+
+    private func pieces(_ library: LibraryModel, _ name: String) -> [String]? {
+        library.shelfPlaylists.first { $0.name == name }?.pieces
+    }
+
+    func testTheFirstReadingMovesThePiecesPlaylistsInInTheLibrarysOrderBeforeTheSyncIsGivenTheFile() async throws {
+        try piece("B minuet", id: "p_b", on: ["Recital"])
+        try piece("A waltz", id: "p_a", on: ["Recital", "Exam"])
+        let library = model()
+        XCTAssertNil(library.playlistsStore(for: folder), "no pass is given the playlists before they are moved in")
+
+        await library.reload()
+
+        XCTAssertNotNil(library.playlistsStore(for: folder))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent(PlaylistsRecord.fileName).path))
+        XCTAssertEqual(names(library), ["Recital", "Exam"], "in the order a name is first met, from A by title")
+        XCTAssertEqual(pieces(library, "Recital"), ["p_a", "p_b"], "in the order the library showed them")
+        XCTAssertEqual(library.entries.first { $0.project == "p_a" }?.playlists, ["Recital", "Exam"])
+        XCTAssertEqual(library.playlists, ["Exam", "Recital"], "the filter's names, from A")
+
+        // Once: the file is the playlists' from now on, whatever the pieces' files still say.
+        _ = await library.deletePlaylist(try XCTUnwrap(library.shelfPlaylists.first { $0.name == "Exam" }?.id))
+        await library.reload()
+        XCTAssertEqual(names(library), ["Recital"], "not moved in again")
+    }
+
+    func testTheStoreGivesWhatItLastWroteAndReplacesOnlyTheFileItGave() async throws {
+        try piece("A waltz", id: "p_a", on: ["Recital"])
+        let library = model()
+        await library.reload()
+        let record = try XCTUnwrap(library.playlistsStore(for: folder))
+        let read = await record.current()
+        let here = try XCTUnwrap(read)
+
+        let none = await record.replace(nil, with: "{}")
+        XCTAssertFalse(none, "a file is here: nothing is written over it")
+        let made = await library.createPlaylist("Bach")
+        guard case .done = made else { return XCTFail("not made: \(made)") }
+        let stale = await record.replace(here.file, with: here.file)
+        XCTAssertFalse(stale, "an edit made meanwhile is never written over")
+
+        let now = await record.current()
+        let nowFile = try XCTUnwrap(now).file
+        let merged = nowFile.replacingOccurrences(of: "\"Bach\"", with: "\"Bach online\"")
+        let replaced = await record.replace(nowFile, with: merged)
+        XCTAssertTrue(replaced)
+        let after = await record.current()
+        XCTAssertEqual(after?.file, merged, "byte for byte what the sync wrote")
+        await library.reloadPlaylists()
+        XCTAssertEqual(names(library), ["Recital", "Bach online"], "read again after the sync wrote it")
+    }
+
+    func testANewPlaylistIsThereAtOnceEmptyAndANameTakenOffersTheOneThereIs() async throws {
+        try piece("A waltz", id: "p_a")
+        let library = model()
+        await library.reload()
+
+        let made = await library.createPlaylist("  Bach  ")
+        guard case .done(_, let id?) = made else { return XCTFail("not made: \(made)") }
+        XCTAssertEqual(library.shelfPlaylists, [ShelfPlaylist(id: id, name: "Bach", pieces: [])])
+        let tab = LibraryPage.of(library.entries, LibraryQuery(), tab: .playlists, picked: nil, playlists: library.shelfPlaylists, locale: Locale(identifier: "en"))
+        XCTAssertEqual(tab.groups?.map(\.count), [0], "an empty playlist stays, with 0")
+
+        let again = await library.createPlaylist("bach")
+        XCTAssertEqual(again, .taken(ShelfPlaylist(id: id, name: "Bach", pieces: [])), "the one there is, to open")
+        XCTAssertEqual(library.shelfPlaylists.count, 1)
+        let empty = await library.createPlaylist("   ")
+        XCTAssertEqual(empty, .failed)
+
+        library.openPlaylist(id)
+        XCTAssertEqual(library.tab, .playlists)
+        XCTAssertEqual(library.picked?.playlist, id)
+        XCTAssertEqual(library.query.sort, .own, "a playlist opens in the player's own order")
+    }
+
+    func testPiecesAreAddedAtTheEndMovedTakenOffAndTheyStayWhenThePlaylistGoes() async throws {
+        let first = try piece("A waltz", id: "p_a")
+        let second = try piece("B minuet", id: "p_b")
+        let third = try piece("C prelude", id: "p_c")
+        let library = model()
+        await library.reload()
+        guard case .done(_, let id?) = await library.createPlaylist("Recital", with: [second]) else { return XCTFail("not made") }
+
+        _ = await library.addToPlaylist(id, [third, first, second])
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b", "p_c", "p_a"], "new ones at the end, one already there stays")
+        _ = await library.movePieces([first], in: id, before: second)
+        XCTAssertEqual(pieces(library, "Recital"), ["p_a", "p_b", "p_c"])
+        _ = await library.movePieces([first], in: id, before: nil)
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b", "p_c", "p_a"], "to the end")
+
+        library.openPlaylist(id)
+        let own = LibraryPage.of(library.entries, library.query, tab: .playlists, picked: library.picked, playlists: library.shelfPlaylists, locale: Locale(identifier: "en"))
+        XCTAssertEqual(own.pieces.map(\.title), ["B minuet", "C prelude", "A waltz"], "the player's own order by default")
+        let byTitle = LibraryPage.of(library.entries, library.query.sorted(by: .title), tab: .playlists, picked: library.picked, playlists: library.shelfPlaylists, locale: Locale(identifier: "en"))
+        XCTAssertEqual(byTitle.pieces.map(\.title), ["A waltz", "B minuet", "C prelude"], "by title from the menu")
+
+        _ = await library.removeFromPlaylist(id, [third])
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b", "p_a"])
+        XCTAssertEqual(library.entries.count, 3, "taken off the playlist, not out of the library")
+
+        guard case .done = await library.renamePlaylist(id, to: "Concert") else { return XCTFail("not renamed") }
+        XCTAssertEqual(names(library), ["Concert"])
+        XCTAssertEqual(library.picked?.name, "Concert", "the playlist open shows its new name")
+
+        _ = await library.deletePlaylist(id)
+        XCTAssertTrue(library.shelfPlaylists.isEmpty)
+        XCTAssertNil(library.picked, "a playlist deleted goes back to the list")
+        XCTAssertEqual(library.entries.count, 3, "its pieces stay in the library")
+    }
+
+    func testAPieceDeletedGoesFromEveryPlaylist() async throws {
+        let first = try piece("A waltz", id: "p_a", on: ["Recital", "Exam"])
+        try piece("B minuet", id: "p_b", on: ["Recital"])
+        let library = model()
+        await library.reload()
+
+        await library.delete(first)
+
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b"])
+        XCTAssertEqual(pieces(library, "Exam"), [], "the playlist stays, empty")
+    }
+
+    func testThePropertiesCheckmarksPutThePieceOnAndOffAndANewNameMakesAPlaylist() async throws {
+        let first = try piece("A waltz", id: "p_a", on: ["Recital", "Exam"])
+        try piece("B minuet", id: "p_b", on: ["Exam"])
+        let library = model()
+        await library.reload()
+
+        let kept = await library.keepPlaylists(of: first, ["recital", "Sight-reading"])
+
+        XCTAssertTrue(kept)
+        XCTAssertEqual(pieces(library, "Recital"), ["p_a"], "ticked whatever the letter case: stays")
+        XCTAssertEqual(pieces(library, "Exam"), ["p_b"], "unticked: off")
+        XCTAssertEqual(pieces(library, "Sight-reading"), ["p_a"], "a new name: a playlist with the piece")
+        XCTAssertEqual(library.entries.first { $0.project == "p_a" }?.playlists, ["Recital", "Sight-reading"])
+    }
+
+    func testAPieceKnownByAnotherIdBeforeStaysOnItsPlaylists() async throws {
+        try piece("A waltz", id: "p_0003", on: ["Recital"])
+        let library = model()
+        await library.reload()
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("A waltz.motiff.json"))
+        try piece("A waltz", id: "p_new", formerIds: ["p_0003"])
+
+        await library.reload()
+
+        XCTAssertEqual(pieces(library, "Recital"), ["p_new"], "re-keyed (playlists.rekey)")
+    }
+}

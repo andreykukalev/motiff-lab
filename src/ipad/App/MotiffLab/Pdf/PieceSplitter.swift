@@ -138,6 +138,8 @@ final class PieceSplitter: ObservableObject {
         }
         making = nil
         guard !made.isEmpty else { return nil }
+        // On the playlist in the library's playlists file, in page order (v1.7 p-4: a piece's file names no playlist).
+        await PlaylistsRecord.of(ProjectFiles.folder).put(made.map(\.id), on: [name])
         // What the library will tell from the pieces' partOf once it reads them again.
         let link = SplitLink(playlist: name, parts: made)
         done = link
