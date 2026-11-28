@@ -7,6 +7,7 @@ extension ScoreController {
     /// and while playing the page keeps the system with them below the bar. `follow` (a new Play) follows again at once
     /// after the player scrolled by hand. Called with each position the player reports, about thirty times a second.
     func playhead(_ tick: Double, playing: Bool, follow: Bool = false) {
+        holdZoomWhilePlaying(playing)
         guard shown else { return }
         // The page follows the playing unless the player turned that off ("playback.follow", testing item 4).
         let data: [String: Any] = ["tick": tick, "playing": playing, "follow": follow, "auto": DeviceSettings.shared.isOn("playback.follow")]

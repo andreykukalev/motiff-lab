@@ -5,6 +5,7 @@
 import { anchorAt, anchorOf, lineOf, systemSpans, type ViewAnchor } from "../view-anchor.js";
 import type { PageCommands, PageOutline } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
+import { showView, turningPages } from "./page-turning.js";
 
 /**
  * The pages as the Contents drawer's Pages tab shows them: each { page, start, end, image }, its stretch of the piece in
@@ -57,8 +58,14 @@ async function picture(svg: string, width: number, ink: string, paper: string): 
     }
 }
 
-/** Brings a page to the top of the view, under the bar; at once when `instant`, as the notes open there (#533 6). */
+/**
+ * Brings a page to the top of the view, under the bar; at once when `instant`, as the notes open there (#533 6). «По
+ * страницам» shows the view that holds it, at once (page-turning.ts).
+ */
 export function showPage({ page, instant = false }: Parameters<PageCommands["showPage"]>[0]): boolean {
+    if (turningPages()) {
+        return showView(page);
+    }
     const element = document.querySelector(`#pages > .page[data-page="${page}"]`);
     if (element === null) {
         return false;
@@ -68,11 +75,20 @@ export function showPage({ page, instant = false }: Parameters<PageCommands["sho
     return true;
 }
 
-/** Brings the bar that holds `start` into view, a third of the way down, unless it is in view already. */
+/**
+ * Brings the bar that holds `start` into view, a third of the way down, unless it is in view already. «По страницам» first
+ * shows the view that holds its page, so a resume point or the selection never lies beside the room.
+ */
 export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolean {
     const bar = state.geometry?.barAt(start);
     if (bar === undefined) {
         return false;
+    }
+    if (turningPages()) {
+        const box = document.querySelector(`#pages > .page[data-page="${bar.page}"]`)?.getBoundingClientRect();
+        if (box === undefined || box.right <= 0 || box.left >= window.innerWidth) {
+            showView(bar.page);
+        }
     }
     const top = bar.top - window.scrollY;
     if (top < READING_LINE_PX || bar.bottom - window.scrollY > window.innerHeight) {

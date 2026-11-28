@@ -19,6 +19,13 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
   `tickInBar`, `bookmarkLevels`, `BRACKET_LIFT`, `BAND_PADDING`. Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
 
+## Turning the pages
+
+- `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns
+  (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
+  taller than the room (`withinView`), the view nearest after a pinch (`nearestView`). Applied by
+  `ipad-page/page-turning.ts`. Tests: `page-turn`.
+
 ## Selection
 
 - `selection-layer.ts`: `SelectionLayer` draws the band (`handRuns`), the dot handles and places the menu (`menuPlace`,

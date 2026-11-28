@@ -100,6 +100,8 @@ struct ScoreScreenContent: View {
     @ObservedObject var penModel: PenModel
     @ObservedObject var marksModel: MarksModel
     @ObservedObject var checkModel: CheckModel
+    /// «Вид страницы», this iPad's for every piece (PageViewModel).
+    @ObservedObject var pageViews: PageViewModel
     /// A view of the switch shown over the score: another PDF or photos as they are, other Notes, or a draft; nil while
     /// none is.
     @State var shownView: ShownView?
@@ -131,6 +133,7 @@ struct ScoreScreenContent: View {
         _penModel = ObservedObject(wrappedValue: workspace.score.penModel)
         _marksModel = ObservedObject(wrappedValue: workspace.score.marksModel)
         _checkModel = ObservedObject(wrappedValue: workspace.score.checkModel)
+        _pageViews = ObservedObject(wrappedValue: PageViewModel.shared)
     }
 
     /// Which panels are open (ScoreWorkspace.panels), as this body reads them.
@@ -141,8 +144,8 @@ struct ScoreScreenContent: View {
     var body: some View {
         // The strips and the page between them (`Strips`); what the player opens over the page, drawers and sheets, takes
         // its share of the room, never of the strips.
-        Strips { barWidth in
-            topStrip(barWidth: barWidth)
+        Strips { barWidth, landscape in
+            topStrip(barWidth: barWidth, landscape: landscape)
         } room: { room, landscape in
             let kept = drawerShare(landscape) * room.height
             page(
@@ -217,7 +220,18 @@ struct ScoreScreenContent: View {
         // What a drawer or a sheet at the bottom covers: a card at a mark opens where it shows whole between the top strip
         // and it (v1.4 a-1), as the selection's toast keeps above it.
         let controls = EdgeInsets(top: 0, leading: 0, bottom: footBottom, trailing: 0)
+        let pagesTurn = pageViews.settings.turning == .pages && !focusModel.focused
         return ScoreWebView(score: score, piece: piece, dark: colorScheme == .dark)
+            // «По страницам»: VoiceOver turns the pages with the page's actions, keys and pedals with theirs.
+            .accessibilityActions {
+                if pagesTurn {
+                    Button(text["pageView.next"]) { score.turn(1) }
+                    Button(text["pageView.previous"]) { score.turn(-1) }
+                }
+            }
+            .background { if pagesTurn { PageTurnKeys(score: score) } }
+            // The page is told «Вид страницы» for the screen's shape as it opens and as either changes (a turn of the iPad).
+            .onChange(of: pageViews.settings.shown(landscape: landscape), initial: true) { _, view in score.showPageView(view) }
             // While a field has the keyboard, a press on the score only puts it away (TypingFocus, v0.6.4).
             .padding(.trailing, side).overlay { TypingShield() }
             .overlay(alignment: .topLeading) { selectionMenu }

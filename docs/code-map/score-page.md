@@ -14,7 +14,7 @@ from `Web/*.js` through these modules into the bundled folders.
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 42 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
@@ -52,6 +52,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes).
+- `page-turning.ts` (v1.7 e-3): «По страницам»: `pageView` (the row's layout, `data-turning`, `data-size` in score.css),
+  `turn`, `showView` (for `showPage` and `reveal`), `edgeTapped` (from `page-taps.ts`), `keepView` after a resize; owns the
+  view shown; back at the chosen size after a pinch or a stray scroll, the nearest view (`listenTurning`).
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 

@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The bar over the score (ds.css `.bar`), the row of the top strip of «Пюпитр» (spec score-reading §3.2, v1.7 e-1): back to
 /// the library, the Contents, the title, which opens the Contents the way a reader opens a book at its contents, the
-/// switch of views and Sources, the pages in view; at the right the modes, ⓘ with its list, the Circle, Insights and More.
+/// switch of views and Sources, the pages in view; at the right the modes, ⓘ with its list, the Circle, Insights, «Вид
+/// страницы» and More.
 /// It shows what it is handed and calls the actions it is handed, and holds no controller (v1.6 i-10): the layers list
 /// comes made, the modes get the mode and the Pen; where it stands is the screen's (`ScoreScreenContent.topStrip`).
 struct ScoreBar: View {
@@ -46,9 +47,13 @@ struct ScoreBar: View {
     var viewNote: String? = nil
     /// The bar's width, the screen's less the strip's margins (TopBar).
     var width: CGFloat = 0
+    /// «Вид страницы»'s menu, made by the screen (PageViewMenu).
+    let pageView: PageViewMenu
     let back: () -> Void
     /// The list of extra information under the ⓘ button's chevron.
     @State private var extraOpen = false
+    /// «Вид страницы»'s menu under its button.
+    @State private var pageViewOpen = false
 
     /// The bar is laid out as the PDF's (TopBar, #479 item 13, #582 item 2): Back, the Contents, the title and the switch
     /// in the same places in both views, then the pages in view, and each view's own actions at the right.
@@ -70,8 +75,8 @@ struct ScoreBar: View {
     }
 
     /// In groups without captions, in the order of «Пюпитр» (spec score-reading §3.2): how the score is used (the modes),
-    /// then what it shows (the extra information and its list), the Circle and Insights, then More. Compact where the bar
-    /// is short (#582 item 2): the chosen mode by its icon alone.
+    /// then what it shows (the extra information and its list), the Circle and Insights, then «Вид страницы» and More.
+    /// Compact where the bar is short (#582 item 2): the chosen mode by its icon alone.
     @ViewBuilder private func actions(compact: Bool) -> some View {
         // The modes (version 0.5): one group for the score and the roll, the Pen in it.
         ModeGroup(mode: $mode, penModel: penModel, text: text, compact: compact)
@@ -94,8 +99,9 @@ struct ScoreBar: View {
         .buttonStyle(BarActionStyle(on: panels[.insights]))
         .accessibilityLabel(text["bar.insights"])
         .accessibilityAddTraits(panels[.insights] ? .isSelected : [])
-        // «Вид страницы» comes here, before More (spec score-reading §4, v1.7 e-3).
         PaletteDivider()
+        // How the pages turn and their size (spec score-reading §4, v1.7 e-3), before More.
+        PageViewButton(menu: pageView, text: text, open: $pageViewOpen)
         playAndMore
     }
 

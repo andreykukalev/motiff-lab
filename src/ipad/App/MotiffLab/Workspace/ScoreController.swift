@@ -156,6 +156,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private(set) var staffSpace: CGFloat = 8
     /// The places ringed for the fact chosen in Insights (ScorePageLayout.swift).
     var ringed: [Fact.Place] = []
+    /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
+    /// screen said (ScorePaging.swift).
+    var pageViewWanted: PageViewSettings.Shown?
+    /// The swipes that turn the pages and the two fingers' double tap (ScorePaging.swift).
+    let pageTurns = PageTurnGestures()
     /// A page as the Contents drawer's Pages tab shows it: its stretch of the piece in ticks and its picture.
     struct PageOutline: Identifiable {
         var page: Int
@@ -202,6 +207,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.heads = { [weak self] in self.map { $0.inView($0.headSpots) } ?? [] }
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
+        pageTurns.attach(to: webView)
+        pageTurns.swipes = { [weak self] in self.map { $0.turnsPages && !$0.zoomed && !$0.focusModel.focused } ?? false }
+        pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
+        pageTurns.turned = { [weak self] by in self?.turn(by) }
+        pageTurns.restored = { [weak self] in self?.restoreSize() }
         applyInput()
 
         let watch = WebContentWatch { [weak self] in self?.pageLost() }
@@ -509,6 +519,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             }
             shown = true
             ProbeCounts.shared.mark("drawn")
+            // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
+            await sendPageViewNow()
             if let tick = piece.landing?.tick {
                 // From the PDF's page in PDF | Notes (0023): the page of the notes where it starts.
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])

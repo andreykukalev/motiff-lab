@@ -214,6 +214,10 @@ export interface PageCommands {
     writing(stroke: { on: boolean }): void;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
+    /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
+    pageView(chosen: { turning?: string; size?: string }): void;
+    /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
+    turn(turned: { by: number }): boolean;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

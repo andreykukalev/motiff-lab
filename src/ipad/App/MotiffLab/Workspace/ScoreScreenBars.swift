@@ -9,7 +9,8 @@ import SwiftUI
 extension ScoreScreenContent {
     /// The top strip's content (`Strips`, the PDF's and the recording's too, so Back, the Contents, the title and the
     /// switch stand where theirs have them, VIEW-04): the bar or the focus bar, `barWidth` wide, and a draft's pill under it.
-    func topStrip(barWidth: CGFloat) -> some View {
+    /// `landscape`: the screen's shape, for «Вид страницы».
+    func topStrip(barWidth: CGFloat, landscape: Bool) -> some View {
         VStack(alignment: .trailing, spacing: CGFloat.ds("s-1")) {
             if focusModel.focused {
                 FocusBar(score: score, selectionModel: selectionModel, focusModel: focusModel, player: player, variationRange: variationRange, text: text)
@@ -17,7 +18,8 @@ extension ScoreScreenContent {
                 ScoreBar(title: piece.title, pages: score.pages, text: text, mode: $score.mode, penModel: penModel, marksModel: marksModel, checkModel: checkModel,
                          layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, toggleExtra: { marksModel.toggleExtra() }, openReference: { change(.open(.reference)) },
                          problem: player.problem ?? score.problem, askAboutPiece: askAboutPiece, sourceLayers: switchLayers, currentView: currentView, pickView: switchPick, viewing: viewing,
-                         viewNote: sourcesModel.engraved.note(text), width: barWidth) { dismiss() }
+                         viewNote: sourcesModel.engraved.note(text), width: barWidth,
+                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }) { [weak score] in score?.restoreSize() }) { dismiss() }
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)
