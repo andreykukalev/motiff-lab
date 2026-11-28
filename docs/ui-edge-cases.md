@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -120,7 +120,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   page shows whole and the half goes: it was laid for the old size (under a drawer the page is no longer whole in the
   room, E-score-24, and a «back» would only take away a half scrolled out of sight); while the music plays it comes back
   when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5, r-1;
-  `PdfPagingTests`; the drawer: Chrome check (r-1 note), a page-scenario step proposed for b-1
+  `PdfPagingTests`; the drawer and new pages: page scenario `score-page-turn` (b-1)
 - `E-score-24` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
   a page of one system (nothing parts), a next page whose system crosses the line with none above it (its top would show
   cut), a page not whole in the room (the roll's drawer over its foot, then forward scrolls as E-score-10), zoomed in by
@@ -139,12 +139,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the selection shows; the selection and the shelf's «Цикл» stay; zoomed in too, by the chip's rule; in «Лентой» as
   before (the menu kept at the top of the room) · a menu closes once what it belongs to has left the screen (PHR-02), by
   the rule that shows the chip back to the playhead for a playhead beside the view or under the half (E-score-21,
-  `outOfSight`) · v1.7 r-1; node tests `page-turn`, `selection-layer`
+  `outOfSight`) · v1.7 r-1; node tests `page-turn`, `selection-layer`, page scenario `score-page-turn` (b-1)
 - `E-score-27` · The Notes view kept for PDF | Notes while the pages turn, and «Вид страницы» changed on the PDF before coming
   back · the place kept is a system of the view's own pages (the row's pages all stand at one height), and back in «По
   страницам» the view that holds it opens, whatever offset across the row was kept; «Лентой» scrolls to it as before, so
   either way the notes come back on the page left, not the first · as a place gone to (E-score-14), the PDF's own
-  (E-pdf-7) · v1.7 r-1; node test `view-anchor`, `PageViewTests`
+  (E-pdf-7) · v1.7 r-1; node test `view-anchor`, page scenario `score-page-turn` (b-1), `PageViewTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower
