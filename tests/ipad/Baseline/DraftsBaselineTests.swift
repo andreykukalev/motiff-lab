@@ -252,7 +252,8 @@ final class DraftsBaselineTests: XCTestCase {
 
     /// DRAFT-04: a приём's number stands in plum over each bar where it is; a tap opens its card there: its kind as the
     /// engine read it, how sure, how many of its notes are in place, and only the steps music-core takes; «Только здесь»
-    /// takes it in that bar alone, saved at once, its toast's Undo undoes it; the pill's ‹ › step from one to the next.
+    /// takes it in that bar alone, saved at once, its toast's Undo undoes it; the ‹ › in the draft's row of the top strip
+    /// step from one to the next.
     func testDRAFT04APriyomIsNumberedOverItsBarsAndTakenOnlyAsThePlayerSays() async throws {
         let (sources, draft, _, score, file) = try await priyom()
         let numbers = score.placeMarkers.filter { $0["technique"] != nil }
@@ -286,7 +287,7 @@ final class DraftsBaselineTests: XCTestCase {
         let undoneStates = try await states(score, draft, sources)
         XCTAssertEqual(undoneStates, ["open", "open", "open"], "Undo")
 
-        XCTAssertTrue(score.draftModel.stepping, "the pill's ‹ › step through the приёмы")
+        XCTAssertTrue(score.draftModel.stepping, "the draft row's ‹ › step through the приёмы")
         score.stepTechnique(1)
         XCTAssertEqual(score.draftModel.picked?.spot.occurrence.bar, 4, "› goes to the next")
         XCTAssertNil(score.draftModel.picked?.at, "a step shows no card")
@@ -295,7 +296,8 @@ final class DraftsBaselineTests: XCTestCase {
     }
 
     /// DRAFT-05: «Скрыть номера» leaves the draft to practise on: the numbers leave the page, nothing is picked and no card
-    /// opens, the pill's ‹ › give way to the phrase's, the places' labels stay; «Показать номера» brings them back.
+    /// opens, the draft row's ‹ › give way to the phrase's in the bottom shelf, the places' labels stay; «Показать номера»
+    /// brings them back.
     func testDRAFT05HidingTheNumbersLeavesTheDraftToPractiseOn() async throws {
         let (_, _, _, score, _) = try await priyom()
         let key = try XCTUnwrap(score.draftModel.spots.first?.key)
@@ -411,9 +413,9 @@ final class DraftsBaselineTests: XCTestCase {
         XCTAssertEqual(back.draft?.places.map { $0.variants.map(\.id) }, [place.variants.map(\.id)], "Undo")
     }
 
-    /// DRAFT-08: a fragment put on the shelf waits there, counted in the pill's «Полка · N», in no place; «Поставить…» puts
-    /// it into a place as a variant or as a new place, and a variant goes back onto the shelf from the map; each a step its
-    /// toast undoes.
+    /// DRAFT-08: a fragment put on the shelf waits there, counted in «Полка · N» in the draft's row of the top strip, in no
+    /// place; «Поставить…» puts it into a place as a variant or as a new place, and a variant goes back onto the shelf from
+    /// the map; each a step its toast undoes.
     func testDRAFT08TheShelfKeepsAFragmentUntilItIsPut() async throws {
         let (workspace, _) = try await pieceOnScreen()
         let sources = workspace.sources
