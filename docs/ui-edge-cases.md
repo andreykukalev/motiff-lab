@@ -115,7 +115,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
 - `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
-  «Лентой»; since r-1 also the roll's drawer or a sheet from the bottom coming, going or taking another height) · the
+  «Лентой»; since r-1 also the roll's drawer or a sheet from the bottom coming, going or taking another height, and the
+  notes laid out again: a step of «Ноты крупнее», the notes corrected) · the
   page shows whole and the half goes: it was laid for the old size (under a drawer the page is no longer whole in the
   room, E-score-24, and a «back» would only take away a half scrolled out of sight); while the music plays it comes back
   when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5, r-1;
