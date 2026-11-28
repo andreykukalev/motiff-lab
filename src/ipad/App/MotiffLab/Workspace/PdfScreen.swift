@@ -92,7 +92,7 @@ struct PdfScreen: View {
                             turning: pageViews.settings.turning, pages: { [weak pdf] in pdf?.view?.scroll },
                             turn: { [weak pdf] by in pdf?.turn(by) }, focus: { [weak pdf] in pdf?.focusPages() }
                         ) { [pageViews] in
-                            pageViews.choose(concert: false)
+                            pageViews.leaveConcert()
                         }
                     }
                 }
@@ -200,8 +200,8 @@ struct PdfScreen: View {
         }
     }
 
-    /// Concert mode (spec score-reading §5, PageViewModel): only the pages and the player's marks.
-    private var concert: Bool { pageViews.settings.concert }
+    /// Concert mode on this piece (spec score-reading §5, PageViewModel.concertShown): only the pages and the player's marks.
+    private var concert: Bool { pageViews.concertShown }
 
     /// Concert mode came on: nothing sounds (the metronome, a recording heard), the panels, popovers and the Pencil's
     /// palette go, the pages at the chosen size take the keys and pedals.

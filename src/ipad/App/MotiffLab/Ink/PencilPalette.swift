@@ -119,7 +119,7 @@ extension PenHolder {
     /// What a double tap or a squeeze does: the palette opens (or closes again), or the tool switches. Nothing in concert
     /// mode, where the marks are shown and not changed (spec score-reading §5, E-concert-2).
     func pencilGesture(_ action: PencilGesture.Action, at point: CGPoint?) {
-        guard !PageViewModel.shared.settings.concert else { return }
+        guard !PageViewModel.shared.concertShown else { return }
         switch action {
         case .palette:
             pencilPalette = pencilPalette == nil ? PencilPaletteCall(at: point) : nil

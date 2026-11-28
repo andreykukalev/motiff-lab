@@ -4,7 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// Concert mode (ADR 0036 section 4, spec score-reading §5, v1.7 e-7): kept on this iPad across pieces and a restart, only
-/// the pages and the player's marks, a touch only turns them, out by holding the top right corner; the edge cases
+/// the pages and the player's marks, a touch only turns them, out of it on the piece by holding the top right corner (the
+/// mode stays on for the next, decision 36); the edge cases
 /// E-concert-1 to 6 (docs/ui-edge-cases.md).
 @MainActor
 final class ConcertModeTests: XCTestCase {
@@ -23,6 +24,29 @@ final class ConcertModeTests: XCTestCase {
         model.choose(concert: false)
         XCTAssertFalse(PageViewModel(defaults: defaults).settings.concert, "the library's label or the corner turned it off")
         XCTAssertEqual(model.settings.turning, .pages, "the rest of «Вид страницы» as it was")
+    }
+
+    /// Decision 36: the corner held (or VoiceOver's action) leaves concert mode on this piece only: the mode stays on, the
+    /// library shows its label and the next piece opens in it; «Концертный режим» in the menu comes back to it here.
+    func testLeavingByTheCornerKeepsConcertModeOnForTheNextPiece() {
+        let defaults = freshDefaults()
+        let model = PageViewModel(defaults: defaults)
+        model.choose(concert: true)
+        XCTAssertTrue(model.concertShown)
+        model.leaveConcert()
+        XCTAssertFalse(model.concertShown, "«Пюпитр» on this piece")
+        XCTAssertTrue(model.settings.concert, "the mode stays on")
+        XCTAssertTrue(PageViewSettings.saved(in: defaults).concert)
+        model.choose(concert: true)
+        XCTAssertTrue(model.concertShown, "chosen again in «Вид страницы»: in again here")
+        model.leaveConcert()
+        model.pieceClosed()
+        XCTAssertTrue(model.concertShown, "back in the library: the next piece opens in concert mode")
+        model.leaveConcert()
+        XCTAssertTrue(PageViewModel(defaults: defaults).concertShown, "the app opened again is in concert mode")
+        model.choose(concert: false)
+        XCTAssertFalse(model.concertShown)
+        XCTAssertFalse(model.settings.concert, "only the library's label turns it off")
     }
 
     /// Spec §5: in «По страницам» the right half turns forward and the left half back.
@@ -102,6 +126,23 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertEqual(DesignTokens.duration("t-concert-exit"), 2, accuracy: 0.001)
     }
 
+    /// E-concert-3: a finger held that moves out of the corner is let go, as a release: the circle goes, nothing happens.
+    func testAHoldThatMovesOutOfTheCornerIsLetGo() {
+        let cover = ConcertCoverView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
+        var exits = 0
+        cover.exited = { exits += 1 }
+        cover.holdBegan()
+        cover.holdMoved(to: CGPoint(x: 780, y: 30))
+        XCTAssertNotNil(cover.leaving, "still in the corner")
+        XCTAssertFalse(cover.ring.isHidden)
+        cover.holdMoved(to: CGPoint(x: 700, y: 30))
+        XCTAssertNil(cover.leaving)
+        XCTAssertTrue(cover.ring.isHidden)
+        cover.holdFilled()
+        cover.holdMoved(to: CGPoint(x: 780, y: 30))
+        XCTAssertEqual(exits, 0)
+    }
+
     /// The page is told concert mode, so it shows only the pages and the player's marks (page-concert.ts).
     func testTheScorePageIsToldConcertMode() async {
         let score = ScoreController()
@@ -153,9 +194,9 @@ final class ConcertModeTests: XCTestCase {
         pdf.pencilGesture(.palette, at: nil)
         XCTAssertFalse(pdf.penOn)
         XCTAssertNil(pdf.pencilPalette)
-        model.choose(concert: false)
+        model.leaveConcert()
         pdf.pencilGesture(.palette, at: nil)
-        XCTAssertNotNil(pdf.pencilPalette, "«Пюпитр» as before")
+        XCTAssertNotNil(pdf.pencilPalette, "concert mode left on this piece: «Пюпитр» as before")
     }
 
     /// E-concert-5, decision 29: a safe area measured with the status bar hidden (a restart straight into concert mode) is
@@ -166,5 +207,13 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertEqual(ScreenPage.kept(nil, window: screen, screen: screen, landscape: false, insets: 44), 44)
         XCTAssertEqual(ScreenPage.kept(44, window: screen, screen: screen, landscape: false, insets: 20, statusBarHidden: true), 44,
                        "the one kept stays")
+    }
+
+    /// E-concert-5: the iPad turned in concert mode to an orientation not measured yet: the page is «Пюпитр»'s, from the
+    /// other orientation's safe area or the status bar's height, never the window's with the status bar hidden.
+    func testAnOrientationNotMeasuredYetKeepsThePageOfTheWorkingMode() {
+        XCTAssertEqual(ScreenPage.unkept(other: 44, insets: 20, statusBarHidden: true), 44, "an iPad's safe area is the same both ways")
+        XCTAssertEqual(ScreenPage.unkept(other: nil, insets: 20, statusBarHidden: true), 20 + CGFloat.ds("s-6"))
+        XCTAssertEqual(ScreenPage.unkept(other: 44, insets: 20, statusBarHidden: false), 20, "the status bar shows: the window's own")
     }
 }

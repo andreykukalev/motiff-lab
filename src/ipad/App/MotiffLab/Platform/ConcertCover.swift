@@ -74,7 +74,8 @@ private struct ConcertCoverPages: UIViewRepresentable {
 /// left the same (PageTurnGestures); «Лентой»: a finger scrolls `proxy`, a scroll view of the pages' size that the pages
 /// follow, so they scroll as ever and never get the touch. A long press, a pinch and two fingers do nothing. The top
 /// right corner (`ConcertTouch.inCorner`) held `--t-concert-hold` shows a circle that fills in `--t-concert-exit`, and then
-/// leaves; let go earlier, the circle goes and nothing happens (spec §5, answer 7а). A quick tap in the corner is a tap
+/// leaves this piece's concert mode; let go earlier or out of the corner, the circle goes and nothing happens (spec §5,
+/// answer 7а). A quick tap in the corner is a tap
 /// on the right half and turns forward: once the hold begins the tap fails, so a hold never turns (E-concert-3).
 final class ConcertCoverView: UIView, UIGestureRecognizerDelegate {
     let proxy = UIScrollView()
@@ -97,6 +98,9 @@ final class ConcertCoverView: UIView, UIGestureRecognizerDelegate {
     private var watching: [NSKeyValueObservation] = []
     /// The two scroll views are being made equal: the change that follows is not the finger's.
     private var mirroring = false
+    /// The navigation's swipe back from the left edge, held off while the cover shows, and whether it was on before.
+    private weak var back: UIGestureRecognizer?
+    private var backWasOn = true
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -168,11 +172,39 @@ final class ConcertCoverView: UIView, UIGestureRecognizerDelegate {
     /// again: the keys and pedals turn whatever took it meanwhile (E-concert-2).
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        guard window != nil else { return }
+        guard window != nil else {
+            swipeBackOn()
+            return
+        }
+        swipeBackOff()
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(DesignTokens.duration("t-slow")))
             self?.focus()
         }
+    }
+
+    /// No swipe from the left edge back to the library while the cover shows: the left half only turns back (E-concert-6).
+    /// The navigation hides its bar, which already keeps the swipe off; this holds whatever iPadOS does.
+    private func swipeBackOff() {
+        guard back == nil, let swipe = navigation?.interactivePopGestureRecognizer else { return }
+        backWasOn = swipe.isEnabled
+        swipe.isEnabled = false
+        back = swipe
+    }
+
+    private func swipeBackOn() {
+        back?.isEnabled = backWasOn
+        back = nil
+    }
+
+    /// The navigation the screen under the cover is in.
+    private var navigation: UINavigationController? {
+        var responder = next
+        while let at = responder {
+            if let controller = at as? UIViewController { return controller as? UINavigationController ?? controller.navigationController }
+            responder = at.next
+        }
+        return nil
     }
 
     override func layoutSubviews() {
@@ -194,9 +226,16 @@ final class ConcertCoverView: UIView, UIGestureRecognizerDelegate {
     @objc private func held(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
         case .began: holdBegan()
+        case .changed: holdMoved(to: recognizer.location(in: self))
         case .ended, .cancelled, .failed: holdEnded()
         default: break
         }
+    }
+
+    /// The finger held moved: out of the corner the hold is let go, as a release (E-concert-3).
+    func holdMoved(to point: CGPoint) {
+        guard leaving != nil, !ConcertTouch.inCorner(point, size: bounds.size) else { return }
+        holdEnded()
     }
 
     /// The corner held long enough: the circle shows and fills, and the way out is due once it is full.
@@ -228,7 +267,7 @@ final class ConcertCoverView: UIView, UIGestureRecognizerDelegate {
         hideCircle()
     }
 
-    /// The circle full: «Пюпитр» comes back (`exited`).
+    /// The circle full: «Пюпитр» comes back on this piece (`exited`), concert mode still on for the next (decision 36).
     func holdFilled() {
         guard leaving != nil else { return }
         leaving?.cancel()

@@ -198,8 +198,11 @@ struct LibraryView: View {
                 #endif
             }
             .onChange(of: library.piece == nil) { _, closed in
-                // Back from a score: its project was saved as the screen closed.
-                if closed { Task { await library.reload(); await refreshOnline() } }
+                // Back from a score: its project was saved as the screen closed. Concert mode left on it comes back for the next
+                // piece while it is on (decision 36).
+                guard closed else { return }
+                pageViews.pieceClosed()
+                Task { await library.reload(); await refreshOnline() }
             }
             // Signed in or out: the projects saved online come or go.
             .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }

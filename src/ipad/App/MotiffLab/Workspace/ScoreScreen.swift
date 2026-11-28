@@ -143,8 +143,8 @@ struct ScoreScreenContent: View {
     var panels: PanelState { workspace.panels }
     /// Whether the piece has other versions: the layers lists offer their marks (MarksModel.pieceExtra).
     var hasVersions: Bool { !sourcesModel.versions.entries.isEmpty }
-    /// Concert mode (spec score-reading §5, PageViewModel): only the pages and the player's marks.
-    var concert: Bool { pageViews.settings.concert }
+    /// Concert mode on this piece (spec score-reading §5, PageViewModel.concertShown): only the pages and the player's marks.
+    var concert: Bool { pageViews.concertShown }
 
     var body: some View {
         // The strips and the page between them (`Strips`); what the player opens over the page, drawers and sheets, takes
@@ -167,7 +167,7 @@ struct ScoreScreenContent: View {
                         turning: pageViews.settings.turning, pages: { [weak score] in score?.webView.scrollView },
                         turn: { [weak score] by in score?.turn(by) }, focus: { [weak score] in score?.focusPage() }
                     ) { [pageViews] in
-                        pageViews.choose(concert: false)
+                        pageViews.leaveConcert()
                     }
                 }
             }

@@ -5,8 +5,8 @@ import SwiftUI
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
 /// (RollDrawerHeight): «Страница» in portrait, «Две рядом» in landscape, which portrait does not offer. The score's page
 /// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (e-5) joins it here.
-/// Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player turns it off, across pieces and a restart of the
-/// app (the version plan's decision 5).
+/// Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player turns it off in the library, across pieces and a
+/// restart of the app (the version plan's decisions 5 and 36).
 struct PageViewSettings: Equatable, Sendable {
     enum Turning: String, CaseIterable, Sendable {
         /// One view at a time, turned at once (`ScoreController.turn`).
@@ -86,12 +86,20 @@ struct PageViewSettings: Equatable, Sendable {
 }
 
 /// The one owner of «Вид страницы» on this iPad (CLAUDE.md rule 3): every view of every piece reads `settings`, and only
-/// the menu's choices (`choose`) change it, each kept on the device at once.
+/// the menu's choices (`choose`) change it, each kept on the device at once. Concert mode left on the piece open
+/// (`leaveConcert`) is its own too, not kept.
 @MainActor
 final class PageViewModel: ObservableObject {
     static let shared = PageViewModel()
 
     @Published private(set) var settings: PageViewSettings
+    /// Concert mode left on the piece open now, by the corner held or VoiceOver (the lead's decision 36): «Пюпитр» shows
+    /// there and the mode stays on, so the next piece the library opens is in it again. Not kept on the device: the app
+    /// opened again is in concert mode.
+    @Published private(set) var concertLeft = false
+
+    /// Whether the piece open now shows concert mode.
+    var concertShown: Bool { settings.concert && !concertLeft }
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -114,11 +122,22 @@ final class PageViewModel: ObservableObject {
         keep(next)
     }
 
-    /// Concert mode on («Концертный режим» in the menu) or off (the corner held, VoiceOver's action, the library's label).
+    /// Concert mode on («Концертный режим» in the menu, on a piece where it was left too) or off (the library's label).
     func choose(concert on: Bool) {
+        concertLeft = false
         var next = settings
         next.concert = on
         keep(next)
+    }
+
+    /// The corner held or VoiceOver's «Выйти из концертного режима»: «Пюпитр» on this piece, the mode still on (decision 36).
+    func leaveConcert() {
+        concertLeft = true
+    }
+
+    /// Back in the library: the next piece opens in concert mode while it is on.
+    func pieceClosed() {
+        concertLeft = false
     }
 
     private func keep(_ next: PageViewSettings) {

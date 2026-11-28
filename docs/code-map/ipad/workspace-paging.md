@@ -54,13 +54,12 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 
 ## Concert mode (v1.7 e-7)
 
-ADR 0036 section 4, spec §5; edge cases E-concert-1 to 7. `PageViewSettings.concert`, kept with the rest (`choose(concert:)`;
-on across pieces and a restart). In from `PageViewMenu`'s last button; `Strips(bare:)` drops both strips and hides the
-status bar; `Platform/ConcertCover.swift` lies over the pages of the notes and the PDF and takes every touch (halves and
-swipes turn through the view's `turn`; «Лентой» a proxy scroll view the pages follow; the corner held 2 s leaves; one
-VoiceOver element). `ScoreConcert.swift`: the page told (`concert`, `ipad-page/page-concert.ts`, `score.css`
-`data-concert`) and what goes as it comes on (`ScoreWorkspace.concertChanged`; the PDF's `concertCame`). The library's
-label: `LibraryView`.
+ADR 0036 §4, spec §5, E-concert-1 to 7. `PageViewSettings.concert` (`choose(concert:)`; off only by the library's
+label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `concertShown`; `pieceClosed`, decision 36).
+In from `PageViewMenu`; `Strips(bare:)`; `Platform/ConcertCover.swift` over the pages takes every touch (halves and
+swipes through the view's `turn`, «Лентой» a proxy scroll view, the corner held, no swipe back, one VoiceOver element).
+`ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`) and what goes as it comes on
+(`ScoreWorkspace.concertChanged`; the PDF's `concertCame`). The label: `LibraryView`.
 
 ## Tests
 
