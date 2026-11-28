@@ -269,7 +269,10 @@ final class Walk {
 
     // MARK: - Steps on the score
 
-    /// The row a drag in Select runs along: the second system of the first page, in both orientations.
+    /// The row a drag in Select runs along, on the first page in both orientations. Which staff it crosses is the layout's:
+    /// a drag within one staff selects that hand (`strokeHand`), as in 1.7's landscape («Две рядом», the pages whole between
+    /// the strips), where it selected the left hand of bars 7–10 (run 46187350814). A journey that needs both hands picks a
+    /// phrase (`pickPhrase`).
     static let selectRow: CGFloat = 0.40
     /// Where a drag along that row starts and ends, as shares of the window's width: two places apart from each other,
     /// so that one drag starts outside the selection the other made (SEL-02: a press inside would extend it).
@@ -288,6 +291,15 @@ final class Walk {
         drags += 1
         stroke(from: CGVector(dx: from, dy: Self.selectRow), to: CGVector(dx: to, dy: Self.selectRow))
         return try until("a new selection made by a drag in Select") { $0.span("sel") != nil && $0["sel"] != before }
+    }
+
+    /// A phrase selected whole, both hands, by a tap on its number on the score (the phrases spec, PHR-01; ScorePhraseMarks):
+    /// its selectable span in place of the selection there was. The probe once the new selection shows.
+    @discardableResult
+    func pickPhrase(_ number: Int) throws -> Probe {
+        let before = probe()?["sel"]
+        try press(button(beginning: "Фраза \(number),"), "phrase \(number)'s number on the score")
+        return try until("phrase \(number) selected by its number") { $0.span("sel") != nil && $0["sel"] != before }
     }
 
     func clearSelection() throws {

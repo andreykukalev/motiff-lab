@@ -182,9 +182,11 @@ extension Walk {
         try stop()
     }
 
-    /// Insights on a phrase, and a way tried from a fact: it sounds as a variation until it is left.
+    /// Insights on a phrase, and a way tried from a fact: it sounds as a variation until it is left. The phrase is chosen
+    /// whole by its number, both hands: a drag along `selectRow` may run along one staff and select one hand (in 1.7's
+    /// «Две рядом» the left hand of bars 7–10, whose facts music-core offers no Try on).
     func insightsAndTry() throws {
-        try choosePhrase()
+        try pickPhrase(2)
         try press(button("Инсайты"), "Insights")
         try need(button(beginning: "Спросить ассистента"), "the Insights sheet")
         let tryIt = button("Попробовать")
