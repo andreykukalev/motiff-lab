@@ -172,8 +172,9 @@ struct LibraryView: View {
             .playlistDialogs(library, ask: $playlistAsk, text: text) { old, new in
                 folderImport.renamed(old, to: new)
             } deleting: { name in
-                // «Держать на этом iPad» goes with the playlist, and the copies no other kept playlist needs.
-                if folderImport.kept.contains(name) { Task { await folderImport.keep(name, false, pieces: library.summaries, playlists: library.playlistNames) } }
+                // Before it goes: the pieces it holds, for the copies «Держать на этом iPad» kept for it.
+                let pieces = library.summaries, playlists = library.playlistNames
+                Task { await folderImport.deleted(name, pieces: pieces, playlists: playlists) }
             } done: {
                 picking = nil
             }
@@ -299,9 +300,9 @@ struct LibraryView: View {
         { name in AnyView(KeepPlaylistToggle(model: folderImport, playlist: name, summaries: library.summaries, playlists: library.playlistNames, text: text)) }
     }
 
-    /// What the playlists offer (v1.7 p-4): nothing while their file is read-only.
+    /// What the playlists offer (v1.7 p-4): nothing while their file is a later build's or damaged (E-playlists-6).
     private var playlistControls: PlaylistControls {
-        var controls = PlaylistControls(editable: !library.playlistsReadOnly) { ask in
+        var controls = PlaylistControls(editable: library.playlistsEditable) { ask in
             playlistAsk = ask
         } remove: { entry in
             guard let id = library.picked?.playlist else { return }
@@ -311,16 +312,16 @@ struct LibraryView: View {
             Task { _ = await library.movePieces(pieces, in: id, before: before) }
         }
         // «Выбрать» → «В плейлист…», as in Files: not while picking already.
-        if picking == nil && !library.playlistsReadOnly { controls.select = { picking = [] } }
+        if picking == nil && library.playlistsEditable { controls.select = { picking = [] } }
         return controls
     }
 
-    /// One quiet line when the playlists here are a later build's, or the copy online is (v1.7 p-4), as a piece's
-    /// read-only line.
+    /// One quiet line when the playlists file here cannot be read or is a later build's, or the copy online is (v1.7 p-4,
+    /// E-playlists-6), as a piece's read-only line.
     @ViewBuilder
     private var playlistsLine: some View {
-        if library.playlistsReadOnly || library.playlistsNewerOnline {
-            Text(text[library.playlistsReadOnly ? "library.playlistsReadOnly" : "library.playlistsNewerOnline"])
+        if let note = library.playlistsNote {
+            Text(note)
                 .dsType(.label)
                 .foregroundStyle(Color.ds("ink-2"))
         }

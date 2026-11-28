@@ -155,7 +155,8 @@ struct PieceSummary: Equatable, Sendable {
     var composerFrom: String?
     var tags: [String] = []
     /// The playlists a file of a build before 1.7 names (`metadata.playlists`), read only to move them into the library's
-    /// playlists file once (`playlists.migrate`, v1.7 p-4); what a piece is on is that file's (`LibraryModel.playlistNames`).
+    /// playlists file, once a piece (`PlaylistsRecord.move`, v1.7 p-4); what a piece is on is that file's
+    /// (`LibraryModel.playlistNames`).
     var playlists: [String] = []
     /// The piece's originals and where their bytes are (version 0.3, contract 12), for the library's line about one that
     /// is not here.

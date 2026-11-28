@@ -84,6 +84,8 @@
   "library.selected": "Selected: {0}",
   "library.toPlaylist": "Add to playlist…",
   "library.playlistsDamaged": "The playlists file on this iPad cannot be read, so no playlists are shown.",
+  "library.playlistsNewerOnline": "The playlists online were saved by a newer version of Motiff Lab: the ones on this iPad stay as they are.",
+  "library.playlistsReadOnly": "These playlists were saved by a newer version of Motiff Lab: you can use them, not change them.",
   "library.playlistsFailed": "The playlists could not be changed.",
   "library.select": "Select"
 }

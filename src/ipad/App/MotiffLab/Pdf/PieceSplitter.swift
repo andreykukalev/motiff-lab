@@ -30,6 +30,8 @@ final class PieceSplitter: ObservableObject {
     @Published private(set) var done: SplitLink?
     @Published private(set) var origin: PartOrigin?
     let collection: String
+    /// The library's folder, where the pieces and its playlists file are; a test gives one of its own.
+    var folder = ProjectFiles.folder
 
     /// The rows to start from (the page bookmarks), and what the library knows of the piece's collection.
     init(rows: PartRows, family: PieceFamily, title: String) {
@@ -138,8 +140,10 @@ final class PieceSplitter: ObservableObject {
         }
         making = nil
         guard !made.isEmpty else { return nil }
-        // On the playlist in the library's playlists file, in page order (v1.7 p-4: a piece's file names no playlist).
-        await PlaylistsRecord.of(ProjectFiles.folder).put(made.map(\.id), on: [name])
+        // On the playlist in the library's playlists file, in page order (v1.7 p-4: a piece's file names no playlist); the
+        // pieces stay made when the file could not take them, and the line says so.
+        let onPlaylist = await PlaylistsRecord.of(folder).put(made.map(\.id), on: [name])
+        if !onPlaylist { problem = text.format("parts.pdf.playlistFailed", name) }
         // What the library will tell from the pieces' partOf once it reads them again.
         let link = SplitLink(playlist: name, parts: made)
         done = link
@@ -162,7 +166,7 @@ final class PieceSplitter: ObservableObject {
             return .failure(failed(failure.message))
         case .success(let part):
             do {
-                try Data(part.file.utf8).write(to: ProjectFiles.newURL(for: part.title), options: .atomic)
+                try Data(part.file.utf8).write(to: ProjectFiles.newURL(for: part.title, in: folder), options: .atomic)
             } catch {
                 return .failure(failed(error.localizedDescription))
             }

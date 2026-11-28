@@ -87,7 +87,9 @@ enum SyncBases {
 /// build's copy (project file 18) is kept read-only and never sent: one online stays the piece and this iPad's goes
 /// beside as a new piece (decision 39), one here goes beside and the online copy takes the piece (decision 36). The
 /// library runs it when it opens, comes back to the screen, after a piece closes and on sign-in, never inside a piece.
-/// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3).
+/// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3); the
+/// playlists a copy fetched still names (an earlier build's `metadata.playlists`, which the file kept here no longer
+/// has) go into it (`PlaylistsRecord.move`, v1.7 p-4).
 /// Where the app may not write (Main in a version build, `OnlineProjects.writable`) a pass only fetches: it sends
 /// nothing and leaves a piece changed on both sides as it is here, to be resolved once writing is allowed.
 struct CloudSync {
@@ -288,6 +290,8 @@ struct CloudSync {
         guard let kept = await PieceCore.answer(.projectPulled, fields)?["file"] as? String,
               write(kept, to: local?.url, title: summary.title ?? row.title) != nil
         else { return false }
+        // The file kept names no playlist (v1.7 p-4): those an earlier build's copy still names go into the playlists file.
+        await PlaylistsRecord.of(folder).move([(id: id, playlists: summary.playlists)])
         SyncBases.save(remote, for: id, records: recordsURL)
         records[id] = SyncRecord(etag: fetched.etag, savedAt: row.savedAt, hash: Self.hash(Data(kept.utf8)))
         return true
@@ -319,6 +323,10 @@ struct CloudSync {
         guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String,
               let changed = await keep(answer, kept, over: here, at: local.url, row, &conflicts)
         else { return false }
+        // As a download: the playlists an earlier build's copy online still names go into the playlists file (v1.7 p-4).
+        if let came = await PieceSummary.read(fetched.data), came.id == id {
+            await PlaylistsRecord.of(folder).move([(id: id, playlists: came.playlists)])
+        }
         // The copy fetched is what both sides agree on now. "file" goes over it when "upload" says so (a failed send leaves
         // it changed here, to go with the ETag fetched next pass, E-sync-6), and on the next pass, with that ETag, when the
         // merge failed its self-check; when either copy is a later build's ("file" is then the online one, decisions 36 and

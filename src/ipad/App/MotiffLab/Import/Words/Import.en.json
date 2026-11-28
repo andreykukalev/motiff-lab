@@ -212,6 +212,7 @@
   "folderImport.selectAll": "Select all",
   "folderImport.setting": "Import a folder",
   "folderImport.skippedSame": "The same file was added already",
+  "folderImport.playlistsFailed": "Added, but not put on its folders’ playlists: the playlists file on this iPad cannot be changed",
   "folderImport.state.added": "added",
   "folderImport.state.failed": "not added",
   "folderImport.state.skipped": "skipped",

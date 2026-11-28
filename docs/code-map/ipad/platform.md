@@ -26,10 +26,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper`, `Engraver`.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
-  `Playlists.json` beside the project files; its one writer (main actor): `migrate` once from the pieces' old
-  `metadata.playlists`, `edit` (a `playlists.*` call, written only while the file is still the one it gave, else done
-  again), `put` (a folder import's folders, a split's collection); the sync's `PlaylistsFileStore` (`current`,
-  `replace`) and `PlaylistsCopy` (moved here from `Account/PlaylistsSync`); `ShelfPlaylist`, `PlaylistsEdit`.
+  `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
+  each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить
+  здесь», a file opened from Files), `edit` (a `playlists.*` call, written only while the file is still the one it
+  gave, else done again; none while the file cannot be read), `put` (a folder import's folders, a split's collection;
+  false when the file could not take them); the sync's `PlaylistsFileStore` (`current`, `replace`, never over a file
+  that cannot be read) and `PlaylistsCopy` (moved here from `Account/PlaylistsSync`); `ShelfPlaylist`, `PlaylistsEdit`.
   `PieceCore.answer` (`PieceCoreCalls.swift`): a piece-0 call with JSON fields, nil on an error (was `CloudSync.core`).
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on
   this iPad, music-core's `settings.state` from the values kept in `motiff.settings`, each change after the one before
@@ -41,7 +43,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.
 - Look and input. `Design.swift` reads `design/kit/tokens.css`. Kit views more than one folder uses: `FlowLayout`
   (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `FieldLook` (ds.css `.field`, the
-  one-line fields of Library, Pdf and Account, v1.6 i-14). `HighlightInk.swift` (a highlight's four inks),
+  one-line fields of Library, Pdf and Account, v1.6 i-14), `CheckBox` (ds.css `.check`, the one tick box of Library and
+  Import; v1.7 p-4 review 1, out of `Import/FolderFoundSheet` with Library's `TickBox` merged into it). `HighlightInk.swift` (a highlight's four inks),
   `Recolouring.swift` (a change of the highlights by value, kept in the Pen's history). `TypingFocus.swift` (`Typing`,
   `TypingShield`: a tap outside a field hides the keyboard). `BundleSchemeHandler` (the app's files to the web views),
   `WebContentWatch`, `ViewStates`, `BackgroundTime`.

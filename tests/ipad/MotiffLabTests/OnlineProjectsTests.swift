@@ -202,6 +202,27 @@ final class OnlineProjectsTests: XCTestCase {
         XCTAssertEqual((opened["project"] as? [String: Any])?["id"] as? String, "p_online", "an ordinary project here")
     }
 
+    /// v1.7 p-4, review 1: a copy an earlier build saved online, got here after the library moved its pieces' playlists,
+    /// lands on the playlists it names before it opens (kept as it came, so it is not moved twice).
+    func testAPieceGotHereGoesOnThePlaylistsAnEarlierBuildNamedInIt() async throws {
+        var object = try XCTUnwrap(try JSONSerialization.jsonObject(with: try projectFile(id: "p_online")) as? [String: Any])
+        var workspace = try XCTUnwrap(object["workspace"] as? [String: Any])
+        workspace["metadata"] = ["playlists": ["Recital"]]
+        object["workspace"] = workspace
+        StubAPI.reset([try url("projects/p_online"): .init(status: 200, body: try JSONSerialization.data(withJSONObject: object))])
+
+        _ = try await online().keep(OnlineProject(id: "p_online", fileName: "Für Elise.musicxml"), in: folder).get()
+
+        let record = PlaylistsRecord.of(folder)
+        let read = await record.playlists()
+        XCTAssertEqual(read?.playlists.map(\.name), ["Recital"])
+        XCTAssertEqual(read?.playlists.first?.pieces, ["p_online"])
+        _ = await record.edit(.playlistsRemove, ["id": try XCTUnwrap(read?.playlists.first?.id), "pieces": ["p_online"]])
+        await record.move([(id: "p_online", playlists: ["Recital"])])
+        let after = await record.playlists()
+        XCTAssertEqual(after?.playlists.first?.pieces, [], "the library's next reading does not put it back")
+    }
+
     // Criterion 3: a project already here is not listed again, a tap on it never downloads it or replaces its file, and a
     // different project of the same title is kept beside a file of that name; the title is the work's (v1.5 r-2b), here the
     // kit piece's «Für Elise», not the name of the file the other was opened from.

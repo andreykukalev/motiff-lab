@@ -126,6 +126,13 @@ final class FolderImportModel: ObservableObject {
         KeptCopies.setPlaylists(kept, in: root)
     }
 
+    /// A playlist deleted (v1.7 p-4, E-playlists-7): «Держать на этом iPad» goes with it, and the copies no other kept
+    /// playlist needs. `playlists` are the playlists each piece is on, as they were before it went.
+    func deleted(_ playlist: String, pieces: [URL: PieceSummary], playlists: [String: [String]]) async {
+        guard kept.contains(playlist) else { return }
+        await keep(playlist, false, pieces: pieces, playlists: playlists)
+    }
+
     /// Runs `step` once the sheet closing now has gone: a sheet does not open while another is closing.
     func later(_ step: @escaping @MainActor () -> Void) {
         Task {

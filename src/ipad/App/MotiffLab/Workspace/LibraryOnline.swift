@@ -25,8 +25,9 @@ extension LibraryView {
             let previous = text.format("sync.previousCopy", "{0}", "%@")
             // One environment for the whole pass: its folder, its records and its servers (the requests stop on a switch).
             let environment = account.environment
-            // The library's playlists file goes with the pieces once the pieces' old playlists are in it (v1.7 p-4).
-            let playlists = library.playlistsStore(for: environment.projectsFolder)
+            // The library's playlists file goes with the pieces (v1.7 p-4); the pieces' old playlists are moved into it
+            // whenever they come, before or after a pass (`PlaylistsRecord.move`).
+            let playlists = PlaylistsRecord.of(environment.projectsFolder)
             let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists) { made in
                 previous.replacingOccurrences(of: "%@", with: Self.when(made, language: language))
             }.run()
@@ -38,7 +39,7 @@ extension LibraryView {
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
             library.playlistsNewerOnline = outcome.playlistsNewerOnline
             // The pass may have written the playlists file: it is read again with the pieces, or alone.
-            if outcome.changed { await library.reload() } else if playlists != nil { await library.reloadPlaylists() }
+            if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
         }
         let listing = await account.online.listing()
         // Everything was cleared from another device (`TestReset`; the pass above then sent nothing): Test's library here

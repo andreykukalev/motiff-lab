@@ -248,7 +248,7 @@ struct PiecePropertiesSheet: View {
                     tick(playlist, !on)
                 } label: {
                     HStack(spacing: CGFloat.ds("s-3")) {
-                        TickBox(on: on)
+                        CheckBox(on: on)
                         Text(playlist)
                             .dsType(.body)
                             .foregroundStyle(Color.ds("ink"))

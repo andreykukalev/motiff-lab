@@ -87,6 +87,8 @@
   "library.selected": "Выбрано: {0}",
   "library.toPlaylist": "В плейлист…",
   "library.playlistsDamaged": "Файл плейлистов на этом iPad не читается, поэтому плейлисты не показаны.",
+  "library.playlistsNewerOnline": "Плейлисты онлайн сохранены более новой версией Motiff Lab: на этом iPad они остаются как есть.",
+  "library.playlistsReadOnly": "Эти плейлисты сохранены более новой версией Motiff Lab: ими можно пользоваться, но не менять.",
   "library.playlistsFailed": "Не получилось изменить плейлисты.",
   "library.select": "Выбрать"
 }

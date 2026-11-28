@@ -126,8 +126,7 @@ final class FolderImportTests: XCTestCase {
         ]
 
         let record = PlaylistsRecord.of(projects)
-        let made = await record.migrate([])
-        XCTAssertTrue(made, "the library makes its playlists file before anything goes on a playlist")
+        XCTAssertFalse(record.exists, "a job carried on before the library first read its folder: the file is made then")
         runner.start(ImportJob(folderId: folder.id, place: folder.place, linked: true, items: items))
         for _ in 0..<200 where runner.job?.finished != true { try await Task.sleep(for: .milliseconds(50)) }
 
@@ -146,12 +145,32 @@ final class FolderImportTests: XCTestCase {
         let playlists = await record.playlists()?.playlists
         XCTAssertEqual(playlists?.map(\.name), ["Баллады"], "its folder is a playlist in the library's playlists file")
         XCTAssertEqual(playlists?.first?.pieces, [try XCTUnwrap(summary.id)])
+        XCTAssertNil(job.items[0].reason, "on its folder's playlist")
         XCTAssertTrue(AwayPdf.isAway(summary), "a linked PDF stays in the folder, not in the file")
         XCTAssertEqual(summary.originals.first?.folder, "Шопен/Баллады")
         let link = OriginalLinks.load(project: try XCTUnwrap(summary.id), original: OriginalEntry.documentId, in: links)
         XCTAssertEqual(link?.folderId, folder.id)
         XCTAssertEqual(link?.path, "Шопен/Баллады/Ballade No. 1.pdf")
         XCTAssertEqual(try snapshot(), before, "the folder is only read")
+    }
+
+    /// E-playlists-7: «Держать на этом iPad», kept by the playlist's name, goes with a rename and with a delete.
+    func testKeepOnThisIPadFollowsARenameAndGoesWithADelete() async {
+        let model = FolderImportModel()
+        model.root = records
+        await model.keep("Баллады", true, pieces: [:], playlists: [:])
+        XCTAssertEqual(model.kept, ["Баллады"])
+
+        model.renamed("Баллады", to: "Шопен")
+        model.renamed("Этюды", to: "Листа")
+
+        XCTAssertEqual(model.kept, ["Шопен"], "the new name kept, a playlist not kept left so")
+        XCTAssertEqual(KeptCopies.playlists(in: records), ["Шопен"], "on the device too")
+        await model.deleted("Этюды", pieces: [:], playlists: [:])
+        XCTAssertEqual(model.kept, ["Шопен"])
+        await model.deleted("Шопен", pieces: [:], playlists: [:])
+        XCTAssertTrue(model.kept.isEmpty)
+        XCTAssertTrue(KeptCopies.playlists(in: records).isEmpty)
     }
 
     func testAJobLeftUnfinishedWaitsForContinueAfterARelaunch() {

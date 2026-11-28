@@ -25,7 +25,9 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   joined another) mark a piece → "deleteOnline" → DELETE with If-Match (204/404 drop the record and base, 412 keeps
   them); `offered` leaves the marked out of «Нет на этом iPad» (E-sync-2). A later build's copy here
   (`PieceSummary.readOnly`) is never sent; one online stays the piece (decision 39). `Outcome.conflicts`: `SyncConflict` (`SyncConflict.swift`), the
-  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4).
+  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4). A copy
+  fetched (downloaded or resolved) that still names an earlier build's `metadata.playlists` puts its piece on them
+  (`PlaylistsRecord.move`, v1.7 p-4 review 1), as `OnlineProjects.keep` («Получить здесь») does.
 - `OnlineProjects.swift`: the API's projects (list, fetch with ETag, `upload` with If-Match, `delete(_:ifMatch:)`,
   `deleteEverything` = DELETE /me), the playlists document (`fetchPlaylists` with ETag and Last-Modified,
   `uploadPlaylists`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).

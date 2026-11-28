@@ -175,8 +175,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   starting one ends the other; «В плейлист…» is dimmed while nothing is picked; «Готово» ends picking · Files: one
   selection mode · v1.7 p-4
 - `E-playlists-6` · The playlists file here is a later build's, or cannot be read · nothing offers to change it («Новый
-  плейлист», «Выбрать», «Изменить», the long press and the swipe's «Убрать» are not shown) and one quiet line says why;
-  the properties' checkmarks fail with «Не получилось изменить плейлисты» · a control is not offered where its action
+  плейлист», «Выбрать», «Изменить», the long press and the swipe's «Убрать» are not shown) and one quiet line says why
+  (one only: a damaged file's, else a later build's, else a later build's copy online); the properties' checkmarks fail
+  with «Не получилось изменить плейлисты»; a folder import or a split says on its line that its pieces did not go on
+  their playlists; the sync never writes over a file that cannot be read · a control is not offered where its action
   cannot work · v1.7 p-4
 - `E-playlists-7` · A playlist with «Держать на этом iPad» renamed or deleted · renamed, it stays kept under its new name;
   deleted, it is kept no more and the copies no other kept playlist needs go · the choice belongs to the playlist, not

@@ -1,12 +1,18 @@
 import Foundation
 
+/// The library's playlists file as the library read it last (E-playlists-6): its playlists can be changed; it is a later
+/// build's, shown and never changed here; or it cannot be read, so none is shown and nothing is changed.
+enum PlaylistsFileState: Equatable, Sendable {
+    case readable, laterBuild, damaged
+}
+
 /// The library's model (W2.12, ADR 0031): the project files in the environment's folder and what music-core reads from
 /// each, the shelf made from them (its pieces, composers, tags and playlists, the search and filters, the tab and the
 /// composer or playlist picked on it), and the piece on screen. It is the one owner of opening a piece, whatever asks
 /// (a line, Add piece, Files, the example, a piece saved online, a screen's PDF | Notes), and of deleting one. The screen
 /// (`Workspace/LibraryView`) shows it and composes it with the account, the imports and the Reference. Since v1.7 (p-4)
-/// the playlists are the library's playlists file (`PlaylistsRecord`), which it makes once from the pieces' playlists of
-/// earlier builds and edits through music-core (`LibraryPlaylists.swift`).
+/// the playlists are the library's playlists file (`PlaylistsRecord`), into which it moves the pieces' playlists of
+/// earlier builds and which it edits through music-core (`LibraryPlaylists.swift`).
 @MainActor
 final class LibraryModel: ObservableObject {
     /// Where the tab shown last is kept on the device.
@@ -23,8 +29,8 @@ final class LibraryModel: ObservableObject {
     @Published private(set) var playlists: [String] = []
     /// The library's playlists, as its playlists file holds them, in the file's order (an empty one too).
     @Published private(set) var shelfPlaylists: [ShelfPlaylist] = []
-    /// The playlists file is a later build's (shown, never changed here) or cannot be read: nothing offers to change it.
-    @Published private(set) var playlistsReadOnly = false
+    /// The playlists file as it was read last (E-playlists-6): only a readable one offers to change it.
+    @Published private(set) var playlistsFile = PlaylistsFileState.readable
     /// The playlists online were saved by a later build (the sync's `playlistsNewerOnline`): one quiet line says so.
     @Published var playlistsNewerOnline = false
     @Published var query = LibraryQuery()
@@ -67,8 +73,6 @@ final class LibraryModel: ObservableObject {
     private let opened: @MainActor (URL?) -> Void
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0) }
     private var reloads = 0
-    /// The folder whose playlists file is made (the pieces' playlists moved in): only that one is given to the sync.
-    private var playlistsMade: URL?
 
     init(
         text: UIText = .current,
@@ -93,8 +97,8 @@ final class LibraryModel: ObservableObject {
     // MARK: - The shelf
 
     /// The projects in the folder, and what music-core reads from each; only the newest reload writes what it read. The
-    /// first time the folder has no playlists file, it is made from the pieces' playlists (`playlists.migrate`), before
-    /// the sync is given it (`playlistsStore`); then the playlists are read again.
+    /// pieces' playlists of earlier builds are moved into the playlists file, each piece once (`PlaylistsRecord.move`: all
+    /// the first time, then any read later still naming them); then the playlists are read again.
     func reload() async {
         reloads += 1
         let mine = reloads
@@ -103,22 +107,17 @@ final class LibraryModel: ObservableObject {
         let read = await summaryCache.values(projects.map(\.url))
         guard mine == reloads else { return }
         summaries = read
-        if await PlaylistsRecord.of(folder).migrate(movedPlaylists(read)) { playlistsMade = folder.standardizedFileURL }
+        await PlaylistsRecord.of(folder).move(movedPlaylists(read))
         await reloadPlaylists()
     }
 
     /// The playlists file of the library's folder, every edit's way in.
     var playlistsRecord: PlaylistsRecord { PlaylistsRecord.of(folder()) }
 
-    /// The playlists file for a sync pass of `folder`, once the pieces' playlists were moved into it; nil before, so a
-    /// pass never takes an online copy for the library's while those are still in the pieces.
-    func playlistsStore(for folder: URL) -> (any PlaylistsFileStore)? {
-        folder.standardizedFileURL == playlistsMade ? PlaylistsRecord.of(folder) : nil
-    }
-
     /// Every piece with the playlists its file names (`metadata.playlists`, written by builds before 1.7), in the order the
-    /// library lists them (from A by title), for the move into the playlists file.
+    /// library lists them (from A by title), for the move into the playlists file; none when no piece names one.
     private func movedPlaylists(_ read: [URL: PieceSummary]) -> [(id: String, playlists: [String])] {
+        guard read.values.contains(where: { !$0.playlists.isEmpty }) else { return [] }
         let lines = projects.map { LibraryEntry.of($0, read[$0.url]) }
         return LibraryShelf.apply(lines, LibraryQuery(), locale: Locale(identifier: text.language))
             .compactMap { line in read[line.url].flatMap { summary in summary.id.map { (id: $0, playlists: summary.playlists) } } }
@@ -130,12 +129,11 @@ final class LibraryModel: ObservableObject {
         let record = playlistsRecord
         guard let read = await record.playlists() else {
             shelfPlaylists = []
-            playlistsReadOnly = true
-            problem = text["library.playlistsDamaged"]
+            playlistsFile = .damaged
             return shelve()
         }
         shelfPlaylists = read.playlists
-        playlistsReadOnly = read.readOnly
+        playlistsFile = read.readOnly ? .laterBuild : .readable
         let held = Set(read.playlists.flatMap(\.pieces))
         let rekeyed: [[String: Any]] = summaries.values.compactMap { summary in
             guard let id = summary.id, summary.formerIds.contains(where: held.contains) else { return nil }
@@ -145,6 +143,16 @@ final class LibraryModel: ObservableObject {
             shelfPlaylists = playlists
         }
         shelve()
+    }
+
+    /// The one quiet line about the playlists (E-playlists-6), or nil: the file here cannot be read, is a later build's, or
+    /// the copy online is a later build's.
+    var playlistsNote: String? {
+        switch playlistsFile {
+        case .damaged: text["library.playlistsDamaged"]
+        case .laterBuild: text["library.playlistsReadOnly"]
+        case .readable: playlistsNewerOnline ? text["library.playlistsNewerOnline"] : nil
+        }
     }
 
     /// The playlists after an edit: kept and shown when it was done.
@@ -257,7 +265,10 @@ final class LibraryModel: ObservableObject {
                     let data = try Data(contentsOf: url)
                     let language = text.language
                     let name = url.lastPathComponent
-                    await show(saveNew: true) { await OpenPiece.open(fileName: name, data: data, language: language) }
+                    // An earlier build's project file names its playlists, which the copy saved here does not (v1.7 p-4).
+                    var named: [String] = []
+                    if ProjectFiles.isProject(name) { named = await PieceSummary.read(data)?.playlists ?? [] }
+                    await show(saveNew: true, playlists: named) { await OpenPiece.open(fileName: name, data: data, language: language) }
                 } catch {
                     problem = error.localizedDescription
                 }
@@ -363,7 +374,10 @@ final class LibraryModel: ObservableObject {
 
     /// Opens a piece and shows its score: saved to its own project file, or as a new one in the folder named by the piece's
     /// title, the one its line shows (the player's, the score's, else the file's name; v1.5 r-2b), not by the file it came from.
-    private func show(file: URL? = nil, saveNew: Bool = false, landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>) async {
+    /// The `playlists` an earlier build's file named go into the playlists file with the new one's id.
+    private func show(
+        file: URL? = nil, saveNew: Bool = false, playlists: [String] = [], landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
+    ) async {
         problem = nil
         switch await opener() {
         case .success(var opened):
@@ -374,6 +388,7 @@ final class LibraryModel: ObservableObject {
                 do {
                     try await ProjectFiles.save(piece: opened.id, to: url)
                     opened.file = url
+                    if !playlists.isEmpty, let id = await PieceSummary.read(url)?.id { await playlistsRecord.move([(id: id, playlists: playlists)]) }
                 } catch {
                     problem = (error as? ProjectError)?.message ?? error.localizedDescription
                 }

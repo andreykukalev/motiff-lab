@@ -1,4 +1,5 @@
 import Combine
+import UIKit
 import XCTest
 @testable import MotiffLab
 
@@ -298,5 +299,33 @@ final class PiecePartsTests: XCTestCase {
         XCTAssertNil(made)
         XCTAssertEqual(making, [nil], "the split never started")
         XCTAssertNil(splitter.problem, "refused without words: the button is off meanwhile")
+    }
+
+    /// The pieces a split makes go on the collection's playlist in the library's playlists file, in page order (v1.7 p-4:
+    /// a piece's file names no playlist), the file made when the library has none yet.
+    @MainActor
+    func testASplitPutsItsPiecesOnTheCollectionsPlaylistInPageOrder() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("PiecePartsTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let original = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
+            for _ in 0..<4 { context.beginPage() }
+        }
+        let opened = facadeObject(MusicCore.open(fileName: "Islands.pdf", data: original, request: #"{"language": "en"}"#))
+        let piece = try XCTUnwrap((opened?["piece"] as? NSNumber)?.int32Value)
+        defer { MusicCore.close(piece: piece) }
+        let rows = PartRows(rows: [PartRow(title: "I Giorni", first: 1, last: 2), PartRow(title: "Nuvole bianche", first: 3, last: 4)], pageCount: 4)
+        let splitter = PieceSplitter(rows: rows, family: PieceFamily(), title: "Islands")
+        splitter.folder = folder
+
+        let split = await splitter.split(piece: piece, original: original, text: english)
+
+        let made = try XCTUnwrap(split, splitter.problem ?? "not split")
+        XCTAssertEqual(made.parts.map(\.title), ["I Giorni", "Nuvole bianche"])
+        XCTAssertNil(splitter.problem)
+        let read = await PlaylistsRecord.of(folder).playlists()
+        XCTAssertEqual(read?.playlists.map(\.name), ["Islands"])
+        XCTAssertEqual(read?.playlists.first?.pieces, made.parts.map(\.id), "in page order")
+        XCTAssertEqual(ProjectFiles.list(in: folder).count, 2, "the pieces beside the library's others")
     }
 }

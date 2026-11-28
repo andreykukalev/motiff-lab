@@ -29,7 +29,7 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
   `PlaylistViews.swift`: `PlaylistControls`, `PlaylistAsk`, `NewPlaylistRow`, `PlaylistTools` (Add pieces, the order,
   Edit), `PlaylistOrderList` (the drag handles, VoiceOver's Move up / Move down), `PlaylistPickingBar` («Выбрать» →
   «В плейлист…»), `PlaylistMenu` (a playlist's long press); `PlaylistDialogs.swift`: the name, taken, delete and
-  `AddPiecesSheet` dialogs (`playlistDialogs`), `TickBox`.
+  `AddPiecesSheet` dialogs (`playlistDialogs`); their tick box is `Platform/CheckBox`.
 
 ## The contract others may rely on
 
@@ -62,10 +62,13 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
 
 ## Playlists (v1.7 p-4)
 
-- `reload` makes the folder's playlists file once from the pieces' `metadata.playlists` (`playlists.migrate`, in the
-  library's order) before `playlistsStore(for:)` gives it to a sync pass, then `reloadPlaylists` reads it
-  (`shelfPlaylists`, `playlistsReadOnly`) and re-keys a piece known by another id before (`playlists.rekey`); the screen
-  calls `reloadPlaylists` after a pass. `delete` forgets the piece on every playlist (`playlists.forget`).
+- `reload` moves the pieces' `metadata.playlists` into the folder's playlists file, each piece once
+  (`PlaylistsRecord.move`, in the library's order: every piece the first time, then any read later still naming them;
+  `open` does so for an earlier build's project file opened from Files), then `reloadPlaylists` reads it
+  (`shelfPlaylists`, `playlistsFile`: `PlaylistsFileState` readable, later build or damaged; `playlistsEditable`,
+  `playlistsNote`, the one quiet line, E-playlists-6) and re-keys a piece known by another id before
+  (`playlists.rekey`); the screen gives the file to every sync pass and calls `reloadPlaylists` after it. `delete`
+  forgets the piece on every playlist (`playlists.forget`).
 - What a piece is on is `playlistNames` (by project id), never `PieceSummary.playlists` (only the move reads that);
   `LibraryEntry.playlists`, the filter, the column, `PieceFamily` and «Держать на этом iPad» read it.
 - A playlist picked opens in its own order (`LibrarySort.own`, `LibraryGroup.order`); an empty one stays.

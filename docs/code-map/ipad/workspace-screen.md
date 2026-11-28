@@ -7,7 +7,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `Intent`), `following(_:)` one rule (a `Rule`). Tested by `PanelStateTests` against `Golden/panel-states.txt`.
 
 - `LibraryView.swift`, `LibraryOnline.swift` (v1.6 i-11b; playlists v1.7 p-4: «Выбрать», the playlists' dialogs and
-  controls, the playlists' quiet line, the playlists file given to `CloudSync.playlists` once made): the library's screen ([`library.md`](library.md)): `LibraryModel`
+  controls, the playlists' quiet line `LibraryModel.playlistsNote`, the playlists file given to `CloudSync.playlists`): the library's screen ([`library.md`](library.md)): `LibraryModel`
   with the account, the imports, the Reference and `PieceScreen`; `LibraryOnline` syncs and lists the copies online, shows the pieces a pass resolved with a conflict
   (`conflictLines`, E-sync-4) and deletes a piece here and online (`deleteHereAndOnline`).
 - `PieceScreen.swift`: the screen the library opens, by what the piece is: `PdfScreen`, `RecordingScreen`, else

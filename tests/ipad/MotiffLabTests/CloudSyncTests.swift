@@ -127,6 +127,38 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(record.savedAt, "2026-11-11T10:00:00+00:00")
     }
 
+    /// Review 1 of v1.7 p-4, finding 1: a copy an earlier build saved online, fetched after the pieces here were moved into
+    /// the playlists file (a new iPad restoring a 1.6 library), lands on its playlists; the file kept here names none.
+    func testAPieceAnEarlierBuildSavedOnlineLandsOnItsPlaylistsAfterTheMove() async throws {
+        let id = "p_" + String(repeating: "c", count: 32)
+        let record = PlaylistsRecord.of(folder)
+        _ = await record.edit(.playlistsCreate, ["name": "Recital", "pieces": ["p_here"]])
+        let earlier = try edited(try projectFile(id: id)) { object in
+            var workspace = object["workspace"] as? [String: Any] ?? [:]
+            var metadata = workspace["metadata"] as? [String: Any] ?? [:]
+            metadata["playlists"] = ["recital", "Exam"]
+            workspace["metadata"] = metadata
+            object["workspace"] = workspace
+        }
+        StubAPI.reset([
+            try url("projects"): .init(status: 200, body: Data("[\(row(id, savedAt: "2026-11-11T10:00:00+00:00"))]".utf8)),
+            try url("projects/" + id): .init(status: 200, body: Data(earlier.utf8), headers: ["ETag": "\"e1\""]),
+        ])
+
+        let outcome = await sync().run()
+
+        XCTAssertTrue(outcome.changed)
+        let read = await record.playlists()
+        XCTAssertEqual(read?.playlists.map(\.name), ["Recital", "Exam"])
+        XCTAssertEqual(read?.playlists.map(\.pieces), [["p_here", id], [id]], "at the end of the playlist of its name, or on a new one")
+        let kept = await PieceSummary.read(try XCTUnwrap(ProjectFiles.list(in: folder).first).url)
+        XCTAssertEqual(kept?.playlists, [], "the file kept here names none")
+        let again = await record.move([(id: id, playlists: ["Exam"])])
+        XCTAssertTrue(again)
+        let after = await record.playlists()
+        XCTAssertEqual(after?.playlists.map(\.pieces), [["p_here", id], [id]], "moved once")
+    }
+
     func testWhenBothChangedThePieceTheLastSaveWinsAndThePreviousCopyIsKept() async throws {
         let id = "p_" + String(repeating: "c", count: 32)
         let here = folder.appendingPathComponent("Elise.motiff.json")

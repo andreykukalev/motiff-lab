@@ -4,16 +4,20 @@ import Foundation
 /// (a name another playlist has offers that one instead), «Добавить пьесы» and «В плейлист…» for several pieces at once,
 /// the player's own order by dragging, «Переименовать» and «Удалить плейлист» (its pieces stay), «Убрать из плейлиста»,
 /// and the properties' checkmarks. Each edit goes through music-core (`playlists.*`) into the playlists file
-/// (`PlaylistsRecord`), and the model shows what music-core answers; nothing is changed while the file is read-only.
+/// (`PlaylistsRecord`), and the model shows what music-core answers; nothing is changed unless the file is readable
+/// (E-playlists-6: not a later build's, not damaged).
 extension LibraryModel {
+    /// The playlists can be changed here: the file was read and is this build's (or there is none yet).
+    var playlistsEditable: Bool { playlistsFile == .readable }
+
     /// Makes a playlist at the end of the file, empty or with the pieces given, in their order.
     func createPlaylist(_ name: String, with pieces: [URL] = []) async -> PlaylistsEdit {
-        guard !playlistsReadOnly, LibraryShelf.clean(name) != nil else { return .failed }
+        guard playlistsEditable, LibraryShelf.clean(name) != nil else { return .failed }
         return await edit(.playlistsCreate, ["name": name, "pieces": ids(pieces)])
     }
 
     func renamePlaylist(_ id: String, to name: String) async -> PlaylistsEdit {
-        guard !playlistsReadOnly, LibraryShelf.clean(name) != nil else { return .failed }
+        guard playlistsEditable, LibraryShelf.clean(name) != nil else { return .failed }
         return await edit(.playlistsRename, ["id": id, "name": name])
     }
 
@@ -70,7 +74,7 @@ extension LibraryModel {
     }
 
     private func edit(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> PlaylistsEdit {
-        guard !playlistsReadOnly else { return .failed }
+        guard playlistsEditable else { return .failed }
         let change = await playlistsRecord.edit(call, fields)
         if case .failed = change { showProblem(text["library.playlistsFailed"]) }
         return edited(change)

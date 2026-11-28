@@ -2,8 +2,9 @@ import XCTest
 @testable import MotiffLab
 
 /// The library's playlists (v1.7 p-4, the score-reading spec section 6) through its model: the playlists file beside the
-/// project files (`PlaylistsRecord`), made once from the pieces' playlists of earlier builds before the sync is given it,
-/// and every edit the library offers, each through music-core.
+/// project files (`PlaylistsRecord`), into which the pieces' playlists of earlier builds are moved, each piece once
+/// (also one that comes later), every edit the library offers, each through music-core, and a file that is a later
+/// build's or cannot be read, shown and never changed (E-playlists-6).
 @MainActor
 final class LibraryPlaylistsTests: XCTestCase {
     private var folder: URL!
@@ -53,32 +54,52 @@ final class LibraryPlaylistsTests: XCTestCase {
         library.shelfPlaylists.first { $0.name == name }?.pieces
     }
 
-    func testTheFirstReadingMovesThePiecesPlaylistsInInTheLibrarysOrderBeforeTheSyncIsGivenTheFile() async throws {
+    func testTheFirstReadingMovesThePiecesPlaylistsInInTheLibrarysOrder() async throws {
         try piece("B minuet", id: "p_b", on: ["Recital"])
         try piece("A waltz", id: "p_a", on: ["Recital", "Exam"])
         let library = model()
-        XCTAssertNil(library.playlistsStore(for: folder), "no pass is given the playlists before they are moved in")
 
         await library.reload()
 
-        XCTAssertNotNil(library.playlistsStore(for: folder))
         XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent(PlaylistsRecord.fileName).path))
         XCTAssertEqual(names(library), ["Recital", "Exam"], "in the order a name is first met, from A by title")
         XCTAssertEqual(pieces(library, "Recital"), ["p_a", "p_b"], "in the order the library showed them")
         XCTAssertEqual(library.entries.first { $0.project == "p_a" }?.playlists, ["Recital", "Exam"])
         XCTAssertEqual(library.playlists, ["Exam", "Recital"], "the filter's names, from A")
 
-        // Once: the file is the playlists' from now on, whatever the pieces' files still say.
+        // Once a piece: the file is the playlists' from now on, whatever the pieces' files still say.
         _ = await library.deletePlaylist(try XCTUnwrap(library.shelfPlaylists.first { $0.name == "Exam" }?.id))
+        _ = await library.removeFromPlaylist(try XCTUnwrap(library.shelfPlaylists.first?.id), [try XCTUnwrap(library.entries.first { $0.project == "p_b" }?.url)])
         await library.reload()
         XCTAssertEqual(names(library), ["Recital"], "not moved in again")
+        XCTAssertEqual(pieces(library, "Recital"), ["p_a"], "a piece taken off is not put back")
+    }
+
+    /// The lead's decision 23 as review 1 revised it: a piece that comes after the first move still naming playlists (a
+    /// copy «Получить здесь» wrote as it came, a file that could not be read at the first move) goes on them, at the end.
+    func testAPieceThatComesLaterStillNamingPlaylistsGoesOnThemAtTheEnd() async throws {
+        try piece("B minuet", id: "p_b", on: ["Recital"])
+        let unreadable = folder.appendingPathComponent("A waltz.motiff.json")
+        try Data("not a project file".utf8).write(to: unreadable)
+        let library = model()
+        await library.reload()
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b"])
+
+        try FileManager.default.removeItem(at: unreadable)
+        try piece("A waltz", id: "p_a", on: ["recital", "Exam"])
+        try piece("C prelude", id: "p_c", on: ["Exam"])
+        await library.reload()
+
+        XCTAssertEqual(names(library), ["Recital", "Exam"])
+        XCTAssertEqual(pieces(library, "Recital"), ["p_b", "p_a"], "at the end of the playlist of its name, whatever the letter case")
+        XCTAssertEqual(pieces(library, "Exam"), ["p_a", "p_c"], "a new one at the end, its pieces in the library's order")
     }
 
     func testTheStoreGivesWhatItLastWroteAndReplacesOnlyTheFileItGave() async throws {
         try piece("A waltz", id: "p_a", on: ["Recital"])
         let library = model()
         await library.reload()
-        let record = try XCTUnwrap(library.playlistsStore(for: folder))
+        let record = library.playlistsRecord
         let read = await record.current()
         let here = try XCTUnwrap(read)
 
@@ -195,5 +216,86 @@ final class LibraryPlaylistsTests: XCTestCase {
         await library.reload()
 
         XCTAssertEqual(pieces(library, "Recital"), ["p_new"], "re-keyed (playlists.rekey)")
+    }
+
+    /// E-playlists-6: a later build's file is shown with its one line, and nothing changes it.
+    func testALaterBuildsFileIsShownWithOneLineAndNeverChanged() async throws {
+        try piece("A waltz", id: "p_a", on: ["Recital"])
+        let library = model()
+        await library.reload()
+        let url = folder.appendingPathComponent(PlaylistsRecord.fileName)
+        let newer = try String(contentsOf: url, encoding: .utf8).replacingOccurrences(of: "\"version\": 1", with: "\"version\": 2")
+        try Data(newer.utf8).write(to: url)
+
+        await library.reloadPlaylists()
+
+        XCTAssertEqual(library.playlistsFile, .laterBuild)
+        XCTAssertEqual(names(library), ["Recital"], "shown")
+        XCTAssertFalse(library.playlistsEditable, "the controls are hidden")
+        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsReadOnly"])
+        library.playlistsNewerOnline = true
+        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsReadOnly"], "one line, never two")
+        let id = try XCTUnwrap(library.shelfPlaylists.first?.id)
+        let made = await library.createPlaylist("Bach")
+        let renamed = await library.renamePlaylist(id, to: "Concert")
+        let put = await library.playlistsRecord.put(["p_a"], on: ["Exam"])
+        XCTAssertEqual([made, renamed], [.failed, .failed])
+        XCTAssertFalse(put, "a folder import or a split says it could not")
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), newer, "nothing changed it")
+    }
+
+    /// Review 1, finding 2: a file that cannot be read is damaged, not absent: no playlist is made over it, the sync never
+    /// writes over it, and one line says so (E-playlists-6).
+    func testADamagedFileIsNeverWrittenOverAndSaysSoInOneLine() async throws {
+        try piece("A waltz", id: "p_a", on: ["Recital"])
+        let url = folder.appendingPathComponent(PlaylistsRecord.fileName)
+        let damaged = Data([0xFF, 0xFE, 0x00, 0xC3, 0x28])
+        try damaged.write(to: url)
+        let library = model()
+
+        await library.reload()
+
+        XCTAssertEqual(library.playlistsFile, .damaged)
+        XCTAssertTrue(library.shelfPlaylists.isEmpty)
+        XCTAssertFalse(library.playlistsEditable, "the controls are hidden")
+        library.playlistsNewerOnline = true
+        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsDamaged"], "one line, and a true one")
+        let made = await library.createPlaylist("Bach")
+        XCTAssertEqual(made, .failed)
+        let record = library.playlistsRecord
+        let replaced = await record.replace(nil, with: "{}")
+        XCTAssertFalse(replaced, "the sync never writes over it")
+        let current = await record.current()
+        XCTAssertNil(current)
+        let put = await record.put(["p_a"], on: ["Exam"])
+        XCTAssertFalse(put)
+        XCTAssertEqual(try Data(contentsOf: url), damaged, "the bytes are as they were")
+    }
+
+    /// An edit whose file changed while music-core worked on it (the sync wrote one meanwhile) is done again on the new
+    /// file, so neither change is lost.
+    func testAnEditIsDoneAgainOnAFileWrittenWhileMusicCoreWorked() async throws {
+        try piece("A waltz", id: "p_a", on: ["Recital"])
+        let library = model()
+        await library.reload()
+        let record = library.playlistsRecord
+        var meanwhile = true
+        record.core = { call, fields in
+            if meanwhile {
+                meanwhile = false
+                let here = await record.current()
+                var online = ["name": "Online"] as [String: Any]
+                online["file"] = here?.file
+                let written = await PieceCore.answer(.playlistsCreate, online)?["file"] as? String
+                _ = await record.replace(here?.file, with: written ?? "")
+            }
+            return await PieceCore.answer(call, fields)
+        }
+        defer { record.core = PieceCore.answer }
+
+        let made = await library.createPlaylist("Bach")
+
+        guard case .done = made else { return XCTFail("not made: \(made)") }
+        XCTAssertEqual(names(library), ["Recital", "Online", "Bach"], "the file written meanwhile, and the edit done on it")
     }
 }

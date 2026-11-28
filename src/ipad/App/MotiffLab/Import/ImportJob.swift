@@ -88,6 +88,8 @@ enum PieceMaker {
         let url: URL
         let project: String
         let sha256: String
+        /// It went on its folders' playlists; false when the playlists file could not be changed (a later build's, damaged).
+        var onPlaylists = true
     }
 
     static func make(_ data: Data, item: ImportItem, folder: ImportFolder, in root: URL, linked: Bool, projects: URL, links: URL) async -> Result<Made, ProjectError> {
@@ -118,8 +120,8 @@ enum PieceMaker {
             OriginalLinks.save(kept, project: confirmed.project, original: OriginalEntry.documentId, in: links)
         }
         // The folders it is on as playlists, in the library's playlists file (v1.7 p-4: a piece's file names none).
-        await PlaylistsRecord.of(projects).put([confirmed.project], on: item.playlists)
-        return .success(Made(url: url, project: confirmed.project, sha256: sha256))
+        let onPlaylists = await PlaylistsRecord.of(projects).put([confirmed.project], on: item.playlists)
+        return .success(Made(url: url, project: confirmed.project, sha256: sha256, onPlaylists: onPlaylists))
     }
 
     /// A project file describing a PDF that stays in the folder.
@@ -249,6 +251,8 @@ final class ImportRunner: ObservableObject {
                 case .success(let made):
                     item.state = .added
                     item.file = made.url.lastPathComponent
+                    // Added, but the playlists file could not take it: its line in «Подробнее» says so.
+                    if !made.onPlaylists { item.reason = "folderImport.playlistsFailed" }
                     shas.insert(made.sha256)
                     ImportJobs.remember(made.sha256, project: made.project, in: root)
                 }

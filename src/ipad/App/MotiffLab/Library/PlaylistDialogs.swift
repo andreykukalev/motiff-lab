@@ -160,7 +160,7 @@ struct AddPiecesSheet: View {
                             if ticked.contains(entry.url) { ticked.remove(entry.url) } else { ticked.insert(entry.url) }
                         } label: {
                             HStack(spacing: CGFloat.ds("s-3")) {
-                                TickBox(on: checked)
+                                CheckBox(on: checked)
                                 Text(entry.title).dsType(.body).foregroundStyle(Color.ds("ink")).lineLimit(1)
                                 Spacer(minLength: CGFloat.ds("s-2"))
                                 Text(entry.composer ?? "").dsType(.label).foregroundStyle(Color.ds("ink-2")).lineLimit(1)
@@ -179,20 +179,6 @@ struct AddPiecesSheet: View {
         .background(Color.ds("surface").ignoresSafeArea())
         .presentationDetents([.large])
         .interactiveDismissDisabled(adding)
-    }
-}
-
-/// ds.css `.check`: the accent with a white tick when on, a strong hairline when off (the properties' playlists, «Добавить
-/// пьесы»).
-struct TickBox: View {
-    let on: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: CGFloat.ds("r-xs"))
-            .fill(on ? Color.ds("accent") : Color.ds("surface-2"))
-            .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-xs")).strokeBorder(on ? Color.ds("accent") : Color.ds("hairline-strong"), lineWidth: 1.5))
-            .overlay { if on { Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("on-accent")) } }
-            .frame(width: CGFloat.ds("icon-m"), height: CGFloat.ds("icon-m"))
     }
 }
 
