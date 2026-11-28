@@ -213,7 +213,7 @@
         if (bar === undefined) {
             throw new Error(`There is no bar ${point.bar} on the pages.`);
         }
-        return { x: bar.left + (bar.right - bar.left) * point.x - window.scrollX, y: bar.top + (bar.bottom - bar.top) * point.y - window.scrollY };
+        return { x: bar.left + (bar.right - bar.left) * point.x + (point.dx ?? 0) - window.scrollX, y: bar.top + (bar.bottom - bar.top) * point.y + (point.dy ?? 0) - window.scrollY };
     }
 
     /**
@@ -450,6 +450,11 @@
         paper,
         card,
         scroll: () => ({ x: round(window.scrollX), y: round(window.scrollY) }),
+        // The pencil marks' layer as large as it is drawn, in document pixels (page-ink.ts redraw).
+        ink: () => {
+            const ink = document.getElementById("ink");
+            return { width: Number(ink?.getAttribute("width")), height: Number(ink?.getAttribute("height")) };
+        },
     };
 
     const rollMarks = {

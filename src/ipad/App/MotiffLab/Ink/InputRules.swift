@@ -159,6 +159,12 @@ struct InputRules: Equatable, Sendable {
 
     /// How far from a selection handle's centre a touch takes the handle rather than the pen: the 44 pt target.
     static let handleReach = 22.0
+
+    /// Whether a touch at `point` lands on one of the handles centred at `spots`, within `handleReach`: the pen's gesture
+    /// and the swipes that turn the pages leave it to the handle.
+    static func reaches(_ spots: [CGPoint], _ point: CGPoint) -> Bool {
+        spots.contains { hypot($0.x - point.x, $0.y - point.y) <= handleReach }
+    }
 }
 
 /// The piano roll's own two modes (#479 item 23, the approved mockup v0.5.2): Navigate, where the stylus and a finger move

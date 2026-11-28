@@ -8,7 +8,8 @@ extension Walk {
     func openExampleAndPlay() throws {
         try openExample(shots: true)
         for (label, what) in [("Библиотека", "Back"), ("Выбрать, что показывать", "the list of extra information"), ("Инсайты", "Insights"),
-                              ("Навигация", "Navigate"), ("Выделение", "Select"), ("Перо", "the Pen"), ("Источники", "Sources")] {
+                              ("Навигация", "Navigate"), ("Выделение", "Select"), ("Перо", "the Pen"), ("Источники", "Sources"),
+                              ("Вид страницы", "«Вид страницы»")] {
             try need(button(label), "\(what) in the score's bar")
         }
         try need(more, "More in the score's bar")

@@ -14,6 +14,7 @@ import { press } from "./page-playheads.js";
 import { cardTapped } from "./page-card.js";
 import { phraseMarkSwallowsClick } from "./page-phrase-drag.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
+import { edgeTapped } from "./page-turning.js";
 
 /** How far above or below a bar's staves a tap still lands on that bar, in pixels. */
 const BAR_REACH = 24;
@@ -172,6 +173,10 @@ export function listenTaps(): void {
         const placed = places.swallowsClick();
         const painted = colouring.swallowsClick();
         if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
+            return;
+        }
+        // «По страницам»: a tap at the screen's edge turns the page (page-turning.ts); beyond the edge it is a tap as ever.
+        if (edgeTapped(event)) {
             return;
         }
         if (state.mode !== null) {

@@ -65,7 +65,7 @@ struct PdfScreen: View {
 
     var body: some View {
         // The strips of «Пюпитр» as on the notes (`Strips`), the pages between them and what the player opens over them.
-        Strips { barWidth in
+        Strips { barWidth, _ in
             bar(width: barWidth)
         } room: { room, landscape in
             desk(twoUp: landscape)
