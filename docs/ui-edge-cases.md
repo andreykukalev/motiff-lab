@@ -115,9 +115,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
   page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
 - `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
-  «Лентой») · the page shows whole and the half goes: it was laid for the old size; while the music plays it comes back
-  when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5;
-  `PdfPagingTests`
+  «Лентой»; since r-1 also the roll's drawer or a sheet from the bottom coming, going or taking another height) · the
+  page shows whole and the half goes: it was laid for the old size (under a drawer the page is no longer whole in the
+  room, E-score-24, and a «back» would only take away a half scrolled out of sight); while the music plays it comes back
+  when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5, r-1;
+  `PdfPagingTests`; the drawer: Chrome check (r-1 note), a page-scenario step proposed for b-1
 - `E-score-24` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
   a page of one system (nothing parts), a next page whose system crosses the line with none above it (its top would show
   cut), a page not whole in the room (the roll's drawer over its foot, then forward scrolls as E-score-10), zoomed in by

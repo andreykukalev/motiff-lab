@@ -144,11 +144,20 @@ export function roomInView(): number {
     return Math.max(0, window.innerHeight - covered);
 }
 
-/** Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read. */
+/**
+ * Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read.
+ * While the pages turn, a drawer that comes, goes or changes height gives the view a new room: it shows whole, with no
+ * half of the next page laid for the room before (E-score-23, r-1).
+ */
 export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut {
+    const before = covered;
     covered = Math.max(0, bottom);
     document.body.style.paddingBottom = bottom > 0 ? `calc(var(--pad-bottom) + ${bottom}px)` : "";
-    return layout();
+    const laid = layout();
+    if (covered !== before) {
+        keepView();
+    }
+    return laid;
 }
 
 /** Listens to the page's scroll: the pages in view go to Swift, the selection's menu follows its band and a card its mark. */
