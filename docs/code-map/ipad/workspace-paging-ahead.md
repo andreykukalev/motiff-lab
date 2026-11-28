@@ -10,7 +10,8 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
 
 - `ipad-page/page-ahead.ts`: the next page's top half over the page (`partOn` from the geometry's systems, `showAhead`,
   `hideAhead`, `aheadShown`, `aheadCovers`): a copy of the next page and the pencil's marks in `#ahead`
-  (`Web/score.css`), its pictures restyled under ids of their own (Verovio scopes its style by the picture's id), made
+  (`Web/score.css`), its picture under the page's own id and with no style of its own (`pageCopy`: Verovio scopes its style by
+  the picture's id, and a style put in the document restyles every page, r-1), made
   again when the next page or the marks change; it takes its own presses, a tap shows the next page whole; event `ahead`
   (where it is, for Swift's `refusesInk`).
 - `ipad-page/page-turning.ts`: `turn` steps by `aheadStep`; `aheadPart` (where the half may show: «Страница», whole in

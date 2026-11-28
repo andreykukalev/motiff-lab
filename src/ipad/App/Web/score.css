@@ -67,8 +67,9 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .page::after { content: attr(data-page); position: absolute; bottom: 2%; left: 5%; font: var(--t-caption); color: var(--ink-3); }
 .page:nth-child(even)::after { left: auto; right: 5%; }
 
-/* The pencil marks over the pages, in the document's pixels; the score scrolls with them. */
-#ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+/* The pencil marks over the pages, in the document's pixels; the score scrolls with them. Their copy over the next page's
+   top half looks the same (page-ahead.ts: a second element with the layer's id would slow every look-up of it). */
+:is(#ink, #ahead .ink) { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 /* The pencil's marks are filled with their ink through the pencil's grain (#479 item 7, score.html #grain). */
 .mark.pen.graphite { fill: url(#pencil-graphite) var(--ink-graphite); }
 .mark.pen.carmine { fill: url(#pencil-carmine) var(--ink-carmine); }
@@ -82,7 +83,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 /* The highlighter's strokes are one layer (#479 item 9): opaque amber inside it, the layer as translucent as the
    amber-tint token, so overlapping strokes never darken. */
 .mark.highlighter { fill: var(--amber); }
-#ink g.highlights { opacity: 0.38; mix-blend-mode: multiply; }
+:is(#ink, #ahead .ink) g.highlights { opacity: 0.38; mix-blend-mode: multiply; }
 
 /* A long press on the score chooses bars; it never brings up the system's callout. */
 body { -webkit-touch-callout: none; }
@@ -173,7 +174,7 @@ div.phrase-caption { z-index: 3; padding: var(--s-1) var(--s-2); border-radius: 
 body[data-mode="pen"] button.phrase-mark { pointer-events: none; }
 
 /* The layers of marks, hidden for a clean page (0018 section 5). */
-body.hide-ink #ink,
+body.hide-ink :is(#ink, #ahead .ink),
 body.hide-notes :is(button.marker, div.hl),
 body.hide-bookmarks button.bmb,
 body.hide-analysis .ring,
