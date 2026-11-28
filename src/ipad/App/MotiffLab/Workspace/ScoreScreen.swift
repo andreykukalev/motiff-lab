@@ -101,8 +101,9 @@ struct ScoreScreenContent: View {
     @ObservedObject var penModel: PenModel
     @ObservedObject var marksModel: MarksModel
     @ObservedObject var checkModel: CheckModel
-    /// «Вид страницы», this iPad's for every piece (PageViewModel).
+    /// «Вид страницы», this iPad's for every piece (PageViewModel), and the piece's own «Ноты крупнее» (LargerNotesModel).
     @ObservedObject var pageViews: PageViewModel
+    @ObservedObject var largerNotes: LargerNotesModel
     /// A view of the switch shown over the score: another PDF or photos as they are, other Notes, or a draft; nil while
     /// none is.
     @State var shownView: ShownView?
@@ -135,6 +136,7 @@ struct ScoreScreenContent: View {
         _marksModel = ObservedObject(wrappedValue: workspace.score.marksModel)
         _checkModel = ObservedObject(wrappedValue: workspace.score.checkModel)
         _pageViews = ObservedObject(wrappedValue: PageViewModel.shared)
+        _largerNotes = ObservedObject(wrappedValue: workspace.score.largerNotes)
     }
 
     /// Which panels are open (ScoreWorkspace.panels), as this body reads them.
@@ -236,6 +238,8 @@ struct ScoreScreenContent: View {
             }
             // The page is told «Вид страницы» for the screen's shape as it opens and as either changes (a turn of the iPad).
             .onChange(of: pageViews.settings.shown(landscape: landscape), initial: true) { _, view in score.showPageView(view) }
+            // «Ноты крупнее» lays the notes out for the screen's shape (ScoreLargerNotes.swift).
+            .onChange(of: landscape, initial: true) { _, landscape in score.screenShaped(landscape: landscape) }
             // While a field has the keyboard, a press on the score only puts it away (TypingFocus, v0.6.4).
             .padding(.trailing, side).overlay { TypingShield() }
             .overlay(alignment: .topLeading) { selectionMenu }

@@ -583,14 +583,15 @@ final class FacadeAnswerFixturesTests: XCTestCase {
 
     /// Each answer a file keeps, with its request, as the facade's text; a call that only builds the state keeps none.
     /// `fixture`: the file the piece is made from, as the file names it.
-    static func answers(_ name: String, of fixture: String = "FurElise.musicxml") throws -> [(request: [String: Any]?, text: String)] {
+    /// The answers kept in `name`.json, of the call `call` alone when given.
+    static func answers(_ name: String, of fixture: String = "FurElise.musicxml", call: String? = nil) throws -> [(request: [String: Any]?, text: String)] {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("contracts/facade-answers/\(name).json")
         let file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any], url.path)
         XCTAssertEqual(file["fixture"] as? String, fixture)
         let entries = try XCTUnwrap(file["answers"] as? [[String: Any]])
         return try entries.compactMap { entry -> (request: [String: Any]?, text: String)? in
-            guard let answer = entry["answer"] as? [String: Any] else { return nil }
+            guard let answer = entry["answer"] as? [String: Any], call == nil || entry["call"] as? String == call else { return nil }
             let text = String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self)
             return (entry["request"] as? [String: Any], text)
         }

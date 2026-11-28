@@ -37,7 +37,7 @@ extension ScoreController {
 
     func sendPageViewNow() async {
         guard let pageViewWanted else { return }
-        await scorePage.send(.pageView, pageViewWanted.page)
+        await scorePage.send(.pageView, pageViewWanted.onScreenPages(largerNotes.shown != nil).page)
     }
 
     /// Turns `by` views forward (1) or back (-1) in «По страницам», at the chosen size: zoomed in, the size comes back

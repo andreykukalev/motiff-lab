@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, e-6, p-4):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -71,6 +71,25 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
+- `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
+  of the room the screen has in its orientation (between the strips, less the page's margins), never the window's: a
+  narrower window shows the same layout smaller and lays nothing out again; a turn lays out the other orientation's
+  page, each made once and kept for the piece (the lead's decision 2); the room is kept for each orientation once a
+  layout shows on it, so the shelf lifted over a keyboard's bar lays nothing out again · as the size kept for each shape
+  (E-score-11) and a reader app's page, which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
+- `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
+  history as it was; the step is kept in the project and written with the piece as the screen closes or the app leaves,
+  as the resume point · as the rest of «Вид страницы» (a choice of how the piece shows) · v1.7 e-6; core
+  `LargerNotesFacadeTests`
+- `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
+  holds the first bar of the page that was in view · a reader app's reflow keeps the reading place (Apple Books) · v1.7
+  e-6
+- `E-score-18` · Steps of «Ноты крупнее» pressed quickly · each press is kept, and only the last step is laid out and shown:
+  a layout being made is waited for, then the newest one wanted is made · coalesced renders, as the score's other
+  renders (`scheduleRender`) · v1.7 e-6; `LargerNotesTests`
+- `E-score-19` · The size in «Вид страницы» above 100 % · dimmed with a hint, since each page is the room's shape and shows
+  whole; the page is told one page whole in both turnings, and at 100 % the chosen size comes back · Apple HIG, disabled
+  controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

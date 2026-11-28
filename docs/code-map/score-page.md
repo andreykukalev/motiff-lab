@@ -27,7 +27,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-state.ts`: what several modules read (`state`: the pages' SVG, timeline, geometry and frames, pen, mode, input
   rules, focus, the playback model, beats, highlights' bands), each field written by one module; `post` (the only way to
   Swift), `pointerRules`, `documentPoint`, `READING_LINE_PX`. DOM-free at load (node test `score-page-state.test.mjs`).
-- `page-layout.ts`: `show`, `layout` (places every mark again), `inView`, `inset`, `frames`; the scroll and resize listeners.
+- `page-layout.ts`: `show` (with `screen`, pages laid out for the screen: `data-screen` and `--page-ratio` in
+  `Web/score.css`, v1.7 e-6), `pageShape`, `layout` (places every mark again), `inView`, `inset`, `frames`; the scroll and
+  resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.

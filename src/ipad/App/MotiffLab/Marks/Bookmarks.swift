@@ -364,10 +364,9 @@ struct ContentsDrawer: View {
         .background(Color.ds("surface"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["bar.contents"])
-        .task {
-            await contents.loadPages(from: score)
-            await contents.loadSections()
-        }
+        .task { await contents.loadSections() }
+        // Again for a new layout of the pages («Ноты крупнее» chosen, or the iPad turned with it): their pictures and numbers.
+        .task(id: score.pages.layout) { await contents.loadPages(from: score) }
     }
 
     private var bookmarksTitle: String {
@@ -597,7 +596,8 @@ struct PagesStrip: View {
                     }
                     .padding(4)
                 }
-                .aspectRatio(210.0 / 297.0, contentMode: .fit)
+                // The page's own shape: A4, or the screen's for pages laid out for it («Ноты крупнее»).
+                .aspectRatio(page.image.map { $0.size.width / max($0.size.height, 1) } ?? 210.0 / 297.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 3))
                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color.ds("hairline")))
                 .overlay {
