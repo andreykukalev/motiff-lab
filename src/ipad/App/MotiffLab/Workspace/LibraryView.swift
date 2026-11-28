@@ -46,6 +46,8 @@ struct LibraryView: View {
     @State private var picking: Set<URL>?
     @State private var playlistAsk: PlaylistAsk?
     @ObservedObject private var recognitionQueue = RecognitionQueue.shared
+    /// Concert mode, kept on this iPad across pieces (PageViewModel): the header says so while it is on.
+    @ObservedObject private var pageViews = PageViewModel.shared
 
     var body: some View {
         NavigationStack {
@@ -245,6 +247,13 @@ struct LibraryView: View {
                 .fixedSize()
                 .accessibilityAddTraits(.isHeader)
             EnvironmentMark(account: account, text: text)
+            // Concert mode on (spec score-reading §5): a quiet label, which a touch turns off (the version plan's decision 5);
+            // the next piece opened shows only its pages while it stays (E-concert-7).
+            if pageViews.settings.concert {
+                Button(text["pageView.concert"]) { pageViews.choose(concert: false) }
+                    .buttonStyle(DSButtonStyle(kind: .quiet))
+                    .accessibilityHint(text["pageView.concertOff"])
+            }
             Spacer(minLength: CGFloat.ds("s-4"))
             if !library.projects.isEmpty {
                 LibrarySearchField(search: $library.query.search, text: text, focus: $searching)

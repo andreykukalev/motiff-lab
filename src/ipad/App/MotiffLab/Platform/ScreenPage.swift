@@ -20,12 +20,16 @@ enum ScreenPage {
     @MainActor private static var safeAreas: [Kept: CGFloat] = [:]
 
     /// Keeps the screen's safe area from `window`, else the app's active scene's, when none is kept for its screen and
-    /// orientation yet and the window is as tall as the screen; changes what `page` answers from then on.
+    /// orientation yet, the window is as tall as the screen and the status bar shows (not concert mode's, after a restart
+    /// straight into it, E-concert-5); changes what `page` answers from then on.
     @MainActor
     static func keepSafeArea(from window: UIWindow? = nil) {
         guard let shown = shown(in: window) else { return }
         let key = Kept(screen: ObjectIdentifier(shown.scene.screen), landscape: shown.landscape)
-        safeAreas[key] = kept(safeAreas[key], window: shown.window.bounds.size, screen: shown.scene.screen.bounds.size, landscape: shown.landscape, insets: insets(of: shown.window))
+        safeAreas[key] = kept(
+            safeAreas[key], window: shown.window.bounds.size, screen: shown.scene.screen.bounds.size, landscape: shown.landscape,
+            insets: insets(of: shown.window), statusBarHidden: shown.scene.statusBarManager?.isStatusBarHidden ?? false
+        )
     }
 
     /// The page for the screen now, from the scene of `window`, else the app's active one: the safe area kept for the
@@ -60,10 +64,11 @@ enum ScreenPage {
         orientation == .unknown ? window.width > window.height : orientation.isLandscape
     }
 
-    /// The safe area to keep: the one kept already, else `insets` from a window as tall as the screen, else none yet.
-    static func kept(_ kept: CGFloat?, window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat) -> CGFloat? {
+    /// The safe area to keep: the one kept already, else `insets` from a window as tall as the screen with the status bar
+    /// shown, else none yet.
+    static func kept(_ kept: CGFloat?, window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat, statusBarHidden: Bool = false) -> CGFloat? {
         let tall = landscape ? min(screen.width, screen.height) : max(screen.width, screen.height)
-        return kept ?? (window.height >= tall ? insets : nil)
+        return kept ?? (window.height >= tall && !statusBarHidden ? insets : nil)
     }
 
     /// The page for `screen`, its size either way round, in `landscape` or portrait, with `safeArea` points of its height

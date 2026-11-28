@@ -222,6 +222,8 @@ export interface PageCommands {
     pageView(chosen: { turning?: string; size?: string }): void;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
+    /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
+    concert(chosen: { on: boolean }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

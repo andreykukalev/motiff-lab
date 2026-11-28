@@ -18,7 +18,7 @@ Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `PanelSt
 `ScorePractice`, `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`. Drafts
 ([drafts](workspace-drafts.md)): `DraftAnchorCard`, `DraftAssistant`, `DraftBridgeCard`, `DraftMap`, `DraftPlaceCard`,
 `DraftSeamCard`, `DraftStructureControls`, `DraftVisitPieces`, `ScoreDraftPlaces`, `ScoreDraftViews`. Paging
-([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging`; ([larger notes](workspace-larger-notes.md)):
+([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging`, `ScoreConcert`; ([larger notes](workspace-larger-notes.md)):
 `ScoreLargerNotes` (`.swift`).
 
 ## The contract others may rely on

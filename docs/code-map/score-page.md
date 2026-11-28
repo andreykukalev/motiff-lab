@@ -55,6 +55,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes).
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
+- `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 
 Modules import each other in a loop (layout ↔ marks ↔ selection, playheads ↔ card); none uses an import while it
 loads, and the objects with listeners are `let`s made by their `install…`.

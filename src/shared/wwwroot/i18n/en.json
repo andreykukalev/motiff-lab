@@ -150,5 +150,7 @@
 
   "sources.sheet.photos": "Photos of pages",
   "sources.sheet.recording": "Recording",
-  "drafts.new": "New draft"
+  "drafts.new": "New draft",
+  "pageView.next": "Next page",
+  "pageView.previous": "Previous page"
 }

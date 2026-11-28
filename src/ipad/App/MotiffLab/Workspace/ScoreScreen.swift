@@ -143,11 +143,13 @@ struct ScoreScreenContent: View {
     var panels: PanelState { workspace.panels }
     /// Whether the piece has other versions: the layers lists offer their marks (MarksModel.pieceExtra).
     var hasVersions: Bool { !sourcesModel.versions.entries.isEmpty }
+    /// Concert mode (spec score-reading §5, PageViewModel): only the pages and the player's marks.
+    var concert: Bool { pageViews.settings.concert }
 
     var body: some View {
         // The strips and the page between them (`Strips`); what the player opens over the page, drawers and sheets, takes
         // its share of the room, never of the strips.
-        Strips { barWidth, landscape in
+        Strips(bare: concert) { barWidth, landscape in
             topStrip(barWidth: barWidth, landscape: landscape)
         } room: { room, landscape in
             let kept = drawerShare(landscape) * room.height
@@ -158,10 +160,26 @@ struct ScoreScreenContent: View {
                 sheet: sheetPlace(landscape: landscape, height: room.height),
                 contentsPlace: panels[.contents] ? (landscape ? .side : .bottom(room.height / 2)) : .none
             )
+            .accessibilityHidden(concert)
+            .overlay {
+                if concert {
+                    ConcertCover(
+                        turning: pageViews.settings.turning, pages: { [weak score] in score?.webView.scrollView },
+                        turn: { [weak score] by in score?.turn(by) }, focus: { [weak score] in score?.focusPage() }
+                    ) { [pageViews] in
+                        pageViews.choose(concert: false)
+                    }
+                }
+            }
         } shelf: {
             bottomShelf
         }
         .environmentObject(assistant)
+        // Concert mode on, or the screen opened in it: nothing plays, and what the player opened goes (E-concert-1).
+        .onChange(of: concert, initial: true) { _, on in
+            workspace.concertChanged(on)
+            if on { draftMap?.wrappedValue = nil }
+        }
         // One thing at a time on the right: the assistant's panel or the Insights, Check and Other versions sheet.
         .onChange(of: assistant.panelOpen) { _, open in workspace.assistantPanelChanged(open) }
         .onChange(of: panels.sheetOpen) { _, open in
@@ -196,7 +214,7 @@ struct ScoreScreenContent: View {
 
     /// Whether the selection's menu is open: a selection, outside Expand, the roll's drawer closed.
     private var selectionMenuOpen: Bool {
-        selectionModel.selection != nil && !focusModel.focused && !panels[.roll]
+        selectionModel.selection != nil && !focusModel.focused && !panels[.roll] && !concert
     }
 
     /// Where a toast over the foot of the page stands: a gap over whatever covers the foot (a drawer, a sheet from the
@@ -246,9 +264,10 @@ struct ScoreScreenContent: View {
             .overlay(alignment: .topLeading) { selectionMenu }
             // Put away, the menu forgets where the player dragged it (#582 item 7).
             .onChange(of: selectionMenuOpen) { _, open in workspace.selectionMenuChanged(open) }
-            .overlay(alignment: .topLeading) { cardAtMark(covered: controls) }
+            // Concert mode shows no card and no toast over the pages (spec §5).
+            .overlay(alignment: .topLeading) { if !concert { cardAtMark(covered: controls) } }
             .overlay(alignment: .bottom) {
-                toasts(insets: EdgeInsets(top: 0, leading: footLeading, bottom: footBottom, trailing: footTrailing))
+                if !concert { toasts(insets: EdgeInsets(top: 0, leading: footLeading, bottom: footBottom, trailing: footTrailing)) }
             }
             .overlay {
                 // The phrase as a roll over the card (testing item 12); the drawer's roll moves here, so it shows once the drawer is gone.
@@ -332,7 +351,7 @@ struct ScoreScreenContent: View {
             }
             .overlay(alignment: .bottom) {
                 // A step just taken on a draft's view, with its Undo (v1.1), where the Sources toast stands, beside the map.
-                if piece.draft != nil, let owner = pieceUnder {
+                if piece.draft != nil, let owner = pieceUnder, !concert {
                     DraftStepToast(owner: owner, score: score, text: text, reopen: reopen)
                         .padding(.bottom, Self.footBottom(covered: covered))
                         .padding(.trailing, Self.footTrailing(sheet: sheet, side: 0))

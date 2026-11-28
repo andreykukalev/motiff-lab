@@ -282,11 +282,12 @@
   "pageView.size.two": "Two pages",
   "pageView.restore": "Reset size",
   "pageView.restoreHint": "Back to the chosen size after zooming in",
-  "pageView.next": "Next page",
-  "pageView.previous": "Previous page",
   "pageView.larger": "Larger notes",
   "pageView.largerPercent": "{0}%",
   "pageView.largerHint": "The notes are laid out again for the screen: fewer systems to a page, more pages.",
   "pageView.sizeLarger": "With larger notes each page fits the screen",
-  "pageView.largerPages": "{0} · larger"
+  "pageView.largerPages": "{0} · larger",
+  "pageView.concert": "Concert mode",
+  "pageView.concertHint": "Only the pages: a tap turns them. To leave, hold the top right corner.",
+  "pageView.concertOff": "Turns concert mode off"
 }

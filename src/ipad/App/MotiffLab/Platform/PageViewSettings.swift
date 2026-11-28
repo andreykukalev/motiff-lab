@@ -4,8 +4,9 @@ import SwiftUI
 /// iPad for every piece (the version plan's decision 4), never in the project file or online. «По страницам» is the
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
 /// (RollDrawerHeight): «Страница» in portrait, «Две рядом» in landscape, which portrait does not offer. The score's page
-/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (e-5) and concert mode
-/// (e-7) join it here.
+/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (e-5) joins it here.
+/// Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player turns it off, across pieces and a restart of the
+/// app (the version plan's decision 5).
 struct PageViewSettings: Equatable, Sendable {
     enum Turning: String, CaseIterable, Sendable {
         /// One view at a time, turned at once (`ScoreController.turn`).
@@ -40,8 +41,11 @@ struct PageViewSettings: Equatable, Sendable {
     var turning: Turning = .pages
     var portraitSize: Size = .page
     var landscapeSize: Size = .two
+    /// Concert mode: only the pages and the player's marks, a touch only turns them (ConcertCover).
+    var concert = false
 
     static let turningKey = "motiff.pageView.turning"
+    static let concertKey = "motiff.pageView.concert"
 
     static func sizeKey(landscape: Bool) -> String {
         landscape ? "motiff.pageView.size.landscape" : "motiff.pageView.size.portrait"
@@ -69,6 +73,7 @@ struct PageViewSettings: Equatable, Sendable {
             settings.portraitSize = size
         }
         if let size = defaults.string(forKey: sizeKey(landscape: true)).flatMap(Size.init(rawValue:)) { settings.landscapeSize = size }
+        settings.concert = defaults.bool(forKey: concertKey)
         return settings
     }
 
@@ -76,6 +81,7 @@ struct PageViewSettings: Equatable, Sendable {
         defaults.set(turning.rawValue, forKey: Self.turningKey)
         defaults.set(portraitSize.rawValue, forKey: Self.sizeKey(landscape: false))
         defaults.set(landscapeSize.rawValue, forKey: Self.sizeKey(landscape: true))
+        defaults.set(concert, forKey: Self.concertKey)
     }
 }
 
@@ -105,6 +111,13 @@ final class PageViewModel: ObservableObject {
         guard PageViewSettings.sizes(landscape: landscape).contains(size) else { return }
         var next = settings
         if landscape { next.landscapeSize = size } else { next.portraitSize = size }
+        keep(next)
+    }
+
+    /// Concert mode on («Концертный режим» in the menu) or off (the corner held, VoiceOver's action, the library's label).
+    func choose(concert on: Bool) {
+        var next = settings
+        next.concert = on
         keep(next)
     }
 

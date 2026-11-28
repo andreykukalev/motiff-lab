@@ -153,5 +153,7 @@
 
   "sources.sheet.photos": "Фото страниц",
   "sources.sheet.recording": "Запись",
-  "drafts.new": "Новый черновик"
+  "drafts.new": "Новый черновик",
+  "pageView.next": "Следующая страница",
+  "pageView.previous": "Предыдущая страница"
 }
