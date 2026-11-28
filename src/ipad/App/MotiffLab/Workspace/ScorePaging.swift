@@ -40,10 +40,15 @@ extension ScoreController {
         await scorePage.send(.pageView, pageViewWanted.page)
     }
 
+    /// Whether a turn from Swift (a key, a pedal, VoiceOver, a swipe) turns now: in «По страницам», outside Expand, which
+    /// stays on its passage, and while no stroke is being written, so the stroke stays on its page's bars (#521 10,
+    /// E-score-9; the PDF's alike, E-pdf-6).
+    var turnsNow: Bool { turnsPages && !focusModel.focused && !ink.down }
+
     /// Turns `by` views forward (1) or back (-1) in «По страницам», at the chosen size: zoomed in, the size comes back
-    /// first. Nothing in «Лентой» or in Expand, which stays on its passage.
+    /// first. Nothing unless it `turnsNow`.
     func turn(_ by: Int) {
-        guard shown, turnsPages, !focusModel.focused else { return }
+        guard shown, turnsNow else { return }
         if zoomed { restoreZoom() }
         Task { await scorePage.send(.turn, ["by": by]) }
     }

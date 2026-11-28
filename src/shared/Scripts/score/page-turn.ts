@@ -1,7 +1,8 @@
 // «Вид страницы» (decision record 0036 section 3, the spec score-reading section 4): how the pages turn and how large they
 // show. «По страницам» shows one view at a time, a page or two side by side, and a turn shows the next view at once; two
 // side by side turn one page at a time (1–2 → 2–3, answer 3а). «Лентой» is the continuous document of before. Pure: the
-// iPad's page applies it (ipad-page/page-turning.ts).
+// iPad's page applies it (ipad-page/page-turning.ts). The PDF keeps the same rules in Swift (PdfTurn, Pdf/PdfPaging.swift):
+// one case table, tests/contracts/page-turn.json, checks both copies.
 
 /** How the pages go by: one view at a time, or the continuous document. */
 export type PageTurning = "pages" | "scroll";

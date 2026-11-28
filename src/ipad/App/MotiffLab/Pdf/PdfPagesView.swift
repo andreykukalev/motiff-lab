@@ -17,6 +17,11 @@ enum PageRest {
     }
 }
 
+extension PDFView {
+    /// The scroll view PDFKit lays the pages in: what the pen leaves the scrolling to and the page turns follow.
+    var scroll: UIScrollView? { subviews.compactMap { $0 as? UIScrollView }.first }
+}
+
 /// PDFKit's view of the pages, between the strips of «Пюпитр» (v1.7 e-2; before, under the bar that floated over them,
 /// #495 UX-12). PDFKit scrolls a page it goes to up to the top of its view, flush with the top strip: this view brings a
 /// page to rest a gap below it itself, at the place the notes bring theirs to, and keeps the place the player left. In «По
@@ -36,8 +41,6 @@ final class BarPdfView: PDFView {
     private var placed: (page: PDFPage, fraction: CGFloat, size: CGSize)?
     /// The zoom and the place across the pages to come back to with the page (PDF | Notes, #511 section 10); nil for none.
     private var returning: (zoom: Double?, left: Double)?
-
-    var scroll: UIScrollView? { subviews.compactMap { $0 as? UIScrollView }.first }
 
     /// Where a page's top rests, from the top of the view.
     private var pageTop: CGFloat { PageRest.gap }
@@ -107,12 +110,13 @@ final class BarPdfView: PDFView {
         // A new size (PDFKit fitting the pages as the screen settles, a turn of the iPad) keeps the page brought under the
         // top strip there while it is still the page in view.
         if waiting == nil, let placed, placed.size != bounds.size, currentPage == placed.page {
-            // While the pages turn, at the chosen size for the new room.
-            if paging != nil { fit(placed.page) }
             waiting = (placed.page, placed.fraction)
         }
         guard let next = waiting else { return }
         waiting = nil
+        // While the pages turn, the view is fitted here, once it has the room's size (opening, PDF | Notes, a turn of the
+        // iPad): fitted before, it was fitted to no size at all.
+        if paging != nil { fit() }
         let (page, fraction) = (next.page, next.fraction)
         // The zoom the player left first, so the page is placed at that zoom on the next pass.
         if let zoom = returning?.zoom {
@@ -131,8 +135,17 @@ final class BarPdfView: PDFView {
     }
 
     /// A page's frame in the scroll view's content.
-    private func pageFrame(_ page: PDFPage, in scroll: UIScrollView) -> CGRect {
+    func pageFrame(_ page: PDFPage, in scroll: UIScrollView) -> CGRect {
         scroll.convert(convert(page.bounds(for: displayBox), from: page), from: self)
+    }
+
+    /// The scroll offset at which `page` rests under the top strip `fraction` down it (`PageRest`), within what the scroll
+    /// view reaches; where a view turned rests, and what a turn measures from.
+    func restOffset(_ page: PDFPage, at fraction: CGFloat, in scroll: UIScrollView) -> CGFloat {
+        let lowest = -scroll.adjustedContentInset.top
+        let highest = scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height
+        let box = pageFrame(page, in: scroll)
+        return PageRest.offset(page: box.minY + fraction * box.height, pageTop: pageTop, lowest: lowest, highest: highest)
     }
 
     /// The first place is reached a pass after PDFKit lays the pages out, at their first page: until then they stay out of
@@ -147,10 +160,9 @@ final class BarPdfView: PDFView {
             go(to: page)
             return
         }
-        let lowest = -scroll.adjustedContentInset.top
-        let highest = scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height
-        let box = pageFrame(page, in: scroll)
-        let y = PageRest.offset(page: box.minY + fraction * box.height, pageTop: pageTop, lowest: lowest, highest: highest)
+        // At the zoom just fitted (`layoutSubviews`).
+        if paging != nil { layoutIfNeeded() }
+        let y = restOffset(page, at: fraction, in: scroll)
         // A view of the pages turned starts at its left, wherever a pinch had taken it.
         var x = paging != nil ? -scroll.adjustedContentInset.left : scroll.contentOffset.x
         if let left = returning?.left {

@@ -1,0 +1,48 @@
+{
+  "note": "«Вид страницы»'s turning rules (decision record 0036 section 3, spec score-reading §4.1–4.2), one case table for their two copies: the notes' page, src/shared/Scripts/score/page-turn.ts, and the PDF's, PdfTurn in src/ipad/App/MotiffLab/Pdf/PdfPaging.swift with PageTurnGestures.edgeTurn in src/ipad/App/MotiffLab/Platform/PageTurnInput.swift (the lead's decision 25: PDFKit cannot run the page's code). Each case calls fn with args in page-turn.ts's order and expects its answer. Checked by tests/shared/page-turn.test.mjs and tests/ipad/MotiffLabTests/PdfPagingTests.swift.",
+  "cases": [
+    { "fn": "pagesPerView", "args": ["page", 4], "expect": 1 },
+    { "fn": "pagesPerView", "args": ["width", 4], "expect": 1 },
+    { "fn": "pagesPerView", "args": ["two", 4], "expect": 2 },
+    { "fn": "pagesPerView", "args": ["two", 1], "expect": 1, "why": "a piece of one page shows it alone" },
+
+    { "fn": "viewStart", "args": [9, 4, "page"], "expect": 4, "why": "past the last page, the last" },
+    { "fn": "viewStart", "args": [0, 4, "page"], "expect": 1 },
+    { "fn": "viewStart", "args": [4, 4, "two"], "expect": 3, "why": "the last page shows in the last pair" },
+    { "fn": "viewStart", "args": [1, 1, "two"], "expect": 1 },
+
+    { "fn": "turnedTo", "args": [1, 1, 4, "page"], "expect": 2 },
+    { "fn": "turnedTo", "args": [4, 1, 4, "page"], "expect": 4, "why": "no view after the last" },
+    { "fn": "turnedTo", "args": [1, -1, 4, "page"], "expect": 1, "why": "no view before the first" },
+    { "fn": "turnedTo", "args": [3, -1, 4, "width"], "expect": 2 },
+    { "fn": "turnedTo", "args": [1, 1, 1, "page"], "expect": 1, "why": "a piece of one page does not turn" },
+    { "fn": "turnedTo", "args": [1, 1, 4, "two"], "expect": 2, "why": "two side by side turn one page at a time (answer 3а)" },
+    { "fn": "turnedTo", "args": [2, 1, 4, "two"], "expect": 3 },
+    { "fn": "turnedTo", "args": [3, 1, 4, "two"], "expect": 3, "why": "no view after the last pair" },
+
+    { "fn": "viewPages", "args": [3, 4, "page"], "expect": { "first": 3, "last": 3 } },
+    { "fn": "viewPages", "args": [2, 4, "two"], "expect": { "first": 2, "last": 3 } },
+    { "fn": "viewPages", "args": [3, 4, "two"], "expect": { "first": 3, "last": 4 } },
+    { "fn": "viewPages", "args": [1, 1, "two"], "expect": { "first": 1, "last": 1 }, "why": "a piece of one page shows it alone" },
+
+    { "fn": "edgeTurn", "args": [10, 834, 44], "expect": -1 },
+    { "fn": "edgeTurn", "args": [43.9, 834, 44], "expect": -1 },
+    { "fn": "edgeTurn", "args": [44, 834, 44], "expect": 0, "why": "a tap beyond the zone is a tap on the page" },
+    { "fn": "edgeTurn", "args": [417, 834, 44], "expect": 0 },
+    { "fn": "edgeTurn", "args": [800, 834, 44], "expect": 1 },
+
+    { "fn": "withinView", "args": [0, 700, 400, 1], "expect": { "turn": 0, "top": 400 }, "why": "the rest of the page first, no further than its end («По ширине»)" },
+    { "fn": "withinView", "args": [400, 700, 400, 1], "expect": { "turn": 1, "top": 0 }, "why": "after its end, the top of the next" },
+    { "fn": "withinView", "args": [0, 300, 1000, 1], "expect": { "turn": 0, "top": 300 } },
+    { "fn": "withinView", "args": [400, 700, 400, -1], "expect": { "turn": 0, "top": 0 } },
+    { "fn": "withinView", "args": [900, 700, 1300, -1], "expect": { "turn": 0, "top": 200 } },
+    { "fn": "withinView", "args": [0, 700, 400, -1], "expect": { "turn": -1, "top": 400 }, "why": "back from its top, the end of the one before" },
+    { "fn": "withinView", "args": [0, 700, 300, 1], "expect": { "turn": 0, "top": 300 }, "why": "the roll's drawer 300 px over a page that fits: what lies under it first" },
+    { "fn": "withinView", "args": [300, 700, 300, 1], "expect": { "turn": 1, "top": 0 } },
+    { "fn": "withinView", "args": [0, 700, 1300, 1], "expect": { "turn": 0, "top": 700 }, "why": "by the room above the drawer, not the view's whole height" },
+    { "fn": "withinView", "args": [700, 700, 1300, 1], "expect": { "turn": 0, "top": 1300 } },
+    { "fn": "withinView", "args": [0, 700, 0, 1], "expect": { "turn": 1, "top": 0 }, "why": "a page that fits the room turns at once" },
+    { "fn": "withinView", "args": [0, 700, -20, -1], "expect": { "turn": -1, "top": 0 } },
+    { "fn": "withinView", "args": [120, 700, 400, 0], "expect": { "turn": 0, "top": 120 }, "why": "a turn by nothing keeps the view where it is" }
+  ]
+}

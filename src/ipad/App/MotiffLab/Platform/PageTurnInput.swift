@@ -24,16 +24,19 @@ final class PageTurnKey {
     var turned: (Int) -> Void = { _ in }
 
     /// The view's key commands: its `own`, and while `turns` and nothing is typed in, the page-turn keys calling `action`
-    /// (the view's, which hands the press to `press`), ahead of the system's scrolling by the same keys. A field with the
-    /// focus is the first responder instead, so its keys stay its own.
+    /// (the view's, which hands the press to `press`) first, ahead of the system's scrolling by the same keys, and none of
+    /// its own by the same keys, so no key moves the pages without the view knowing which it shows (PDFView's arrows). A
+    /// field with the focus is the first responder instead, so its keys stay its own.
     func commands(_ own: [UIKeyCommand]?, action: Selector) -> [UIKeyCommand] {
         let own = own ?? []
         guard turns(), !Typing.shared.focus.editing else { return own }
-        return own + Self.keys.map { key in
+        let inputs = Set(Self.keys.map(\.input))
+        let ours = Self.keys.map { key in
             let command = UIKeyCommand(input: key.input, modifierFlags: [], action: action)
             command.wantsPriorityOverSystemBehavior = true
             return command
         }
+        return ours + own.filter { !($0.modifierFlags.isEmpty && inputs.contains($0.input ?? "")) }
     }
 
     /// A page-turn key pressed: the turn it asks for.

@@ -63,11 +63,21 @@ final class PageViewTests: XCTestCase {
         let view = TurningWebView(frame: .zero, configuration: WKWebViewConfiguration())
         let own = view.keyCommands?.count ?? 0
         view.pageKeys.turns = { true }
-        let turning = view.keyCommands ?? []
-        XCTAssertEqual(turning.count, own + PageTurnKey.keys.count)
-        XCTAssertTrue(turning.suffix(PageTurnKey.keys.count).allSatisfy(\.wantsPriorityOverSystemBehavior), "ahead of the web view's scrolling")
+        Self.assertPageKeysFirst(view.keyCommands ?? [])
         view.pageKeys.turns = { false }
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
+    }
+
+    /// The page-turn keys come first, ahead of the system's scrolling, and the view keeps none of its own by the same keys
+    /// (the PDF's too, PdfPagingTests).
+    static func assertPageKeysFirst(_ commands: [UIKeyCommand], file: StaticString = #filePath, line: UInt = #line) {
+        let ours = commands.prefix(PageTurnKey.keys.count)
+        XCTAssertEqual(ours.compactMap(\.input), PageTurnKey.keys.map(\.input), file: file, line: line)
+        XCTAssertTrue(ours.allSatisfy(\.wantsPriorityOverSystemBehavior), "ahead of the view's scrolling", file: file, line: line)
+        for key in PageTurnKey.keys {
+            let same = commands.filter { $0.input == key.input && $0.modifierFlags.isEmpty }
+            XCTAssertEqual(same.count, 1, "no command of the view's own by \(key.input)", file: file, line: line)
+        }
     }
 
     /// PLAY-02, SEL-04: a quick drag of a playhead's or the selection's handle is the handle's, never a turn.
@@ -92,6 +102,19 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(score.pageTurns.swipes(), "a stroke is being written")
         score.ink.hold(false, pencil: true)
         XCTAssertTrue(score.pageTurns.swipes(), "the Pencil lifted")
+    }
+
+    /// E-score-9, as the PDF (E-pdf-6): no key, pedal or VoiceOver action turns the page while a stroke is written.
+    func testNoKeyPedalOrVoiceOverTurnsWhileAStrokeIsWritten() {
+        let score = ScoreController()
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        XCTAssertTrue(score.turnsNow)
+        score.ink.hold(true, pencil: true)
+        XCTAssertFalse(score.turnsNow, "a stroke is being written")
+        score.ink.hold(false, pencil: true)
+        XCTAssertTrue(score.turnsNow)
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.turnsNow, "«Лентой»")
     }
 
     /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.

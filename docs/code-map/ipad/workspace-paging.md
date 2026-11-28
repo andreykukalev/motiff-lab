@@ -10,8 +10,8 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
 - `Platform/PageViewSettings.swift` ([`platform.md`](platform.md)): what the player chose, kept on this iPad, its one
   owner `PageViewModel.shared`; `Shown` is the view for one screen shape (a window wider than tall is landscape).
 - `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
-  per view, `pageKeys`: whether they turn, `commands` ahead of the system's scrolling, none while a field is typed in,
-  and `press`) and `PageTurnGestures`:
+  per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
+  same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
   the swipes, by the pointers and fingers of the scroll view's pan (`follow`), none where the view `refuses` the touch
   (the notes' handles, `InputRules.reaches`); two fingers tapped twice restore the size; with `edgeTaps` (the PDF) a tap
   within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
@@ -19,9 +19,9 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
   `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам»; «Вернуть размер» dimmed at the chosen size).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
-  `holdPinchWhilePlaying`. `TurningWebView`, the controller's web view, which takes the page-turn keys. The controller's
-  `pageTurns` follow its pan (`ScoreInput.applyInput`), refuse the handles and turn nothing while a stroke is written
-  (`InkInput.down`).
+  `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`). `TurningWebView`,
+  the controller's web view, which takes the page-turn keys. The controller's `pageTurns` follow its pan
+  (`ScoreInput.applyInput`) and refuse the handles.
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)).
 - `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
   (`shown(landscape:)`), VoiceOver's next and previous page actions, and the page's focus back when a field lets go.
@@ -29,10 +29,13 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
 
 ## The PDF (v1.7 e-4)
 
-- `Pdf/PdfPaging.swift`: `PdfTurn`, the rules as numbers (PDFKit's layout for the view, `viewStart`, `turnedTo`, two side
-  by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По ширине», `widthScale`); `BarPdfView`'s
-  part: `apply` (the view for the shape, the page in view kept), `showView`, `fit`, `turn`, `restoreSize`, `zoomed`,
-  `pagesShown` (the bar's pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
+- `Pdf/PdfPaging.swift`: `PdfTurn`, the rules as numbers (PDFKit's layout for the view, `perView`, `viewStart`,
+  `turnedTo`, `viewPages`, two side by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По
+  ширине», `fitScale` for the size, a page `shown` as turned); the copies of page-turn.ts's rules are kept equal by one
+  case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply`
+  (the view for the shape, the page in view kept), `showView`, `fit` (in `layoutSubviews`, once the view has its size),
+  `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
+  pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
   (its `pageTurns` with edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
   `paging` and `first` and takes the keys; `PdfScreen` hands `PdfPages` the view, VoiceOver's actions and the focus back.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to

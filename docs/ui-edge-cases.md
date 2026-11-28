@@ -54,8 +54,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   pan): one finger in Navigate, two where one finger selects or writes («Только Apple Pencil» off), the Pencil in Navigate
   and never in the Pen; zoomed in, a swipe moves the page and turns nothing; a swipe that starts within a selection's or a
   playhead's handle (`InputRules.handleReach`) is the handle's drag; while a stroke is being written (a palm sliding
-  beside the Pencil, in the Pen or Select) no swipe turns, so the stroke stays on its page's bars (#521 10,
-  `InkInput.down`) · the input rules · v1.7 e-3; `PageViewTests`
+  beside the Pencil, in the Pen or Select) nothing turns, a swipe, a key, a pedal nor VoiceOver's action (v1.7 e-4,
+  as the PDF, E-pdf-6), so the stroke stays on its page's bars (#521 10, `InkInput.down`, `ScoreController.turnsNow`) ·
+  the input rules · v1.7 e-3; `PageViewTests`
 - `E-score-10` · «Forward» and «back» on a view taller than the room («По ширине», or a page with the roll's drawer over its
   foot) · forward scrolls by the room's height above the drawer down to the page's end, then shows the top of the next;
   back scrolls up, then shows the end of the one before · reading on as in a reader app (Apple Books, scrolling) · v1.7
@@ -87,12 +88,14 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   page does; the first page at the top rests below PDFKit's own page break (s-4 at the pages' scale), no room kept above
   it; while the PDF loads, the turning wheel, and why it could not be read, stand in the room; a bookmarked page's tab
   is drawn with its page and scrolls under the strips with it · the notes' `--pad-top` (#495 UX-12) · v1.7 e-2
-- `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole,
-  or across its width scrolled within itself (E-score-10), or two side by side in landscape sliding by one page (1–2 →
+- `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole
+  (the smaller of the width's and the height's fit, fitted once the view has its size), or across its width scrolled
+  within itself (E-score-10, measured from where the page rests), or two side by side in landscape sliding by one page (1–2 →
   2–3, PDFKit's pairs from page 1 or as a book from page 2), each page at its own size and proportions (mixed sizes, a
   page turned a quarter); a swipe by what scrolls the pages (E-score-9), a tap in the 44 pt zone at either edge, the
   room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink),
-  keys and pedals, VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
+  keys and pedals (PDFKit's own commands by the same keys dropped, so no key moves a page behind the bar's count),
+  VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with
   the turn (E-score-12); a PDF of one page does not turn; the bookmark in the bar marks the view's first page, as with
   two to a row before; «Лентой» as before · as on the notes (E-score-8 to 12) · v1.7 e-4; `PdfPagingTests`
 - `E-pdf-6` · A turn while a stroke is written on the PDF · nothing turns, a swipe, an edge tap, nor a key or a pedal, so
