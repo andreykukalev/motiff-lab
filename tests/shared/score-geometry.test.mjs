@@ -8,6 +8,7 @@ import { test } from "node:test";
 
 import { readPage } from "../../src/shared/wwwroot/js/score/page-reader.js";
 import { BRACKET_LIFT, RING_GROWTH, ScoreGeometry, placeInBar } from "../../src/shared/wwwroot/js/score/score-geometry.js";
+import { anchorMark, framesByTick, placeMark } from "../../src/shared/wwwroot/js/score/pencil-marks.js";
 import { A4_LAYOUT, titleBlock } from "../../src/shared/wwwroot/js/score/score-page.js";
 import { ScoreTimeline } from "../../src/shared/wwwroot/js/score/score-timeline.js";
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
@@ -33,11 +34,11 @@ const STRIP = {
 
 let module;
 
-async function engrave(options) {
+async function engrave(options, notes = FUR_ELISE) {
     module ??= await createVerovioModule();
     const toolkit = new VerovioToolkit(module);
     toolkit.setOptions(options);
-    assert.ok(toolkit.loadData(FUR_ELISE));
+    assert.ok(toolkit.loadData(notes));
     const svgs = [];
     for (let page = 1; page <= toolkit.getPageCount(); page++) {
         svgs.push(toolkit.renderToSVG(page));
@@ -312,4 +313,117 @@ test("the playhead of Für Elise stays in its bar, spans the system's staves and
         }
     }
     assert.equal(geometry.playhead(-1, onsetOf), undefined);
+});
+
+/**
+ * «Ноты крупнее» at step 7, 170 %, on an 11-inch iPad in landscape (the spec score-reading section 4.3): the A4 options with
+ * the page of the room's shape, as Engraver.larger(percent: 170, page: 1162 × 646) gives them (LargerNotesTests.swift keeps the
+ * two equal): the page 2970 × 100 / 170 units high and as wide as the room's shape makes it.
+ */
+const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
+
+/** Für Elise on the A4 pages and at 170 % for the room, each shown as the page shows it: an A4 page whole by its height, a page for the screen filling the room. */
+async function bothLayouts() {
+    const a4 = await engrave({ ...A4_LAYOUT });
+    const larger = await engrave(LARGER_170);
+    const room = { width: 1162, height: 646 };
+    const onA4 = new ScoreGeometry(a4.pages, stacked(a4.pages, (room.height * 1050) / 1485), (id) => a4.timeline.measureOnset(id), 99_999);
+    const onScreen = new ScoreGeometry(larger.pages, stacked(larger.pages, room.width), (id) => larger.timeline.measureOnset(id), 99_999);
+    return { a4, larger, room, onA4, onScreen };
+}
+
+test("a pencil mark written on the A4 pages lands on its bar at its size in the layout for the screen, its shape not stretched (the lead's decision 1)", async () => {
+    const { a4, larger, room, onA4, onScreen } = await bothLayouts();
+    // The same bars, on pages of the room's shape with fewer systems, one such page to a view where two A4 pages were.
+    assert.deepEqual(onScreen.bars.map((bar) => bar.tick), onA4.bars.map((bar) => bar.tick));
+    assert.ok(larger.pages[0].systems.length < a4.pages[0].systems.length, `${larger.pages[0].systems.length} systems, ${a4.pages[0].systems.length} on A4`);
+    assert.ok(larger.pages.length * 2 > a4.pages.length, `${larger.pages.length} views for the screen, ${a4.pages.length / 2} of two A4 pages`);
+    assert.ok(Math.abs(larger.pages[0].width / larger.pages[0].height - room.width / room.height) < 0.01);
+    const a4Frames = onA4.barFrames();
+    const screenFrames = framesByTick(onScreen.barFrames());
+    // The notes are 1.7 times as large as on the A4 page.
+    const grown = screenFrames.get(a4Frames[12].tick).space / a4Frames[12].space;
+    assert.ok(Math.abs(grown - 1.7) < 0.02, `staff spaces ${grown} times as large`);
+
+    const style = { id: "m1", tool: "pen", colour: "carmine", size: 0.16 };
+    for (const frame of [a4Frames[0], a4Frames[12], a4Frames.at(-1)]) {
+        // A short hook written from a third of the way across the bar, a space above its top line.
+        const x = frame.left + (frame.right - frame.left) / 3;
+        const y = frame.staffTop - frame.space;
+        const written = [
+            { x, y, pressure: 0.5 },
+            { x: x + 2 * frame.space, y: y - frame.space, pressure: 0.6 },
+            { x: x + 3 * frame.space, y: y + frame.space, pressure: 0.4 },
+        ];
+        const mark = anchorMark(a4Frames, written, style);
+        assert.equal(mark.bar, frame.tick);
+        // Step 0: the A4 pages again, the mark where it was written (kept to a thousandth of the bar and of a space).
+        const again = placeMark(mark, framesByTick(a4Frames));
+        again.points.forEach((point, index) => {
+            assert.ok(Math.abs(point.x - written[index].x) < 0.1 && Math.abs(point.y - written[index].y) < 0.1, `bar ${frame.tick}: point ${index}`);
+        });
+        // Step 7: on its bar, a third of the way across and a space above the top line, at the staves' new size.
+        const bar = screenFrames.get(frame.tick);
+        const placed = placeMark(mark, screenFrames);
+        const [first, ...rest] = placed.points;
+        assert.ok(Math.abs(first.x - (bar.left + (bar.right - bar.left) / 3)) < 0.001 * (bar.right - bar.left), `bar ${frame.tick}: across`);
+        assert.ok(Math.abs(first.y - (bar.staffTop - bar.space)) < 0.01 * bar.space, `bar ${frame.tick}: above the top line`);
+        assert.ok(first.x > bar.left && first.x < bar.right);
+        assert.ok(Math.abs(placed.radius / again.radius - bar.space / frame.space) < 0.001);
+        // The shape in staff spaces, as written: neither stretched across the wider bar nor squeezed.
+        rest.forEach((point, index) => {
+            const dx = (point.x - first.x) / bar.space;
+            const dy = (point.y - first.y) / bar.space;
+            assert.ok(Math.abs(dx - (written[index + 1].x - x) / frame.space) < 0.002, `bar ${frame.tick}: dx ${dx}`);
+            assert.ok(Math.abs(dy - (written[index + 1].y - y) / frame.space) < 0.002, `bar ${frame.tick}: dy ${dy}`);
+        });
+    }
+});
+
+/** Für Elise's bars after its first played three times more: 385 bars, a long piece. */
+function longPiece() {
+    const bars = FUR_ELISE.match(/<measure number="[1-9]\d*"[\s\S]*?<\/measure>/g);
+    let number = 97;
+    const more = [1, 2, 3].flatMap(() => bars.map((bar) => bar.replace(/<measure number="\d+"/, () => `<measure number="${number++}"`)));
+    return FUR_ELISE.replace("</part>", `${more.join("")}</part>`);
+}
+
+test("a long piece at the largest step for the portrait room keeps every bar once, in order, on pages of the room's shape", async () => {
+    const notes = longPiece();
+    // Engraver.larger(percent: 200, page: 802 × 1006): an 11-inch iPad in portrait.
+    const larger = await engrave({ ...A4_LAYOUT, pageWidth: 1184, pageHeight: 1485 }, notes);
+    const a4 = await engrave({ ...A4_LAYOUT }, notes);
+    const ticks = (engraved) => new ScoreGeometry(engraved.pages, stacked(engraved.pages, 802), (id) => engraved.timeline.measureOnset(id)).bars.map((bar) => bar.tick);
+    const laid = ticks(larger);
+    assert.equal(laid.length, 385);
+    assert.deepEqual(laid, ticks(a4));
+    assert.ok(laid.every((tick, index) => index === 0 || tick > laid[index - 1]), "in order");
+    assert.ok(larger.pages.every((page) => Math.abs(page.width / page.height - 802 / 1006) < 0.01), "every page of the room's shape");
+    assert.ok(larger.pages.length > 3 * a4.pages.length, `${larger.pages.length} pages, ${a4.pages.length} on A4`);
+});
+
+test("the selection's band, a note's ring and the playhead follow their bars on the layout for the screen, at the notes' new size", async () => {
+    const { larger, onA4, onScreen } = await bothLayouts();
+    assert.equal(onScreen.notes.length, onA4.notes.length);
+    // A ring round the first note grows with it.
+    const ringOnA4 = onA4.ring(onA4.notes[0].id);
+    const ringOnScreen = onScreen.ring(onScreen.notes[0].id);
+    const grown = (ringOnScreen.diameter - RING_GROWTH) / (ringOnA4.diameter - RING_GROWTH);
+    assert.ok(Math.abs(grown - 1.7) < 0.1, `the ring ${grown} times as large`);
+    // Bars 10 to 14 selected: the band covers those bars on the screen's pages and no other.
+    const [first, last] = [onScreen.bars[10], onScreen.bars[14]];
+    const bars = onScreen.barsIn(first.tick, last.end);
+    assert.equal(bars.length, 5);
+    for (const run of onScreen.band(first.tick, last.end)) {
+        const inRun = bars.filter((bar) => bar.left < run.right && bar.right > run.left && bar.top < run.bottom && bar.bottom > run.top);
+        assert.ok(inRun.length > 0, "each run lies on the bars selected");
+        assert.ok(run.left <= Math.min(...inRun.map((bar) => bar.left)) && run.right >= Math.max(...inRun.map((bar) => bar.right)));
+    }
+    // The playhead stays in its bar.
+    const onsetOf = (id) => larger.timeline.onsetOf(id);
+    for (const bar of onScreen.bars.slice(10, 15)) {
+        const at = onScreen.playhead(bar.tick + 240, onsetOf);
+        assert.equal(at.bar, bar);
+        assert.ok(at.x >= bar.left - 1 && at.x <= bar.right + 1);
+    }
 });

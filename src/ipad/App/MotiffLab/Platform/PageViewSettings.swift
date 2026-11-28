@@ -31,6 +31,12 @@ struct PageViewSettings: Equatable, Sendable {
         var ahead = false
 
         var page: [String: Any] { ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead] }
+
+        /// As the page is told it over pages laid out for the screen («Ноты крупнее», spec §4.3): each is the room's shape,
+        /// so one shows whole whatever size was chosen, which the menu dims meanwhile (E-score-19).
+        func onScreenPages(_ screen: Bool) -> Shown {
+            screen ? Shown(turning: turning, size: .page, ahead: ahead) : self
+        }
     }
 
     var turning: Turning = .pages

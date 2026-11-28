@@ -56,7 +56,7 @@ test("a jump in the music (a repeat, a loop, a da capo) shows the page it lands 
     assert.deepEqual(turns.followed({ first: 1, half: false }, 3, false, 4, "width", false, null), { first: 3, half: false }, "«По ширине» turns to the page too");
 });
 
-test("a turn by hand while playing wins until the music goes on to another page (E-score-16)", () => {
+test("a turn by hand while playing wins until the music goes on to another page (E-score-21)", () => {
     const theirs = { first: 4, half: false };
     assert.deepEqual(turns.followed(theirs, 2, true, 4, "page", true, 2), theirs, "the music still on the page it was on");
     assert.deepEqual(turns.followed(theirs, 3, false, 4, "page", true, 2), { first: 3, half: false }, "the music on another page: followed again");

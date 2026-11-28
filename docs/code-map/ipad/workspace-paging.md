@@ -3,7 +3,8 @@
 Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), e-5 (the half page ahead, the pages following
 the music, a place gone to), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
-screen shape, one choice for both views. The notes' rules are pure in `Scripts/score/page-turn.ts`
+screen shape, one choice for both views. «Ноты крупнее» (e-6), the notes laid out again for the screen:
+[`workspace-larger-notes.md`](workspace-larger-notes.md). The notes' rules are pure in `Scripts/score/page-turn.ts`
 ([`../score.md`](../score.md), «Turning the pages»); the PDF's, the same rules for PDFKit, in `Pdf/PdfPaging.swift`.
 
 ## Swift
@@ -18,7 +19,8 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
   (the notes' handles, `InputRules.reaches`); two fingers tapped twice restore the size; with `edgeTaps` (the PDF) a tap
   within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
 - `PageViewMenu.swift`: `PageViewButton` (the bar's `scroll` icon in `ScoreBar` and the PDF's bar, before More) and
-  `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам»; «Вернуть размер» dimmed at the chosen size).
+  `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам», dimmed above 100 %, E-score-19; «Вернуть
+  размер» dimmed at the chosen size; the row «Ноты крупнее», `LargerNotesChoice` in a `PageStepper`, on the notes only).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`), `refusesInk` (no

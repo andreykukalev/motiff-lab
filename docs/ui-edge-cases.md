@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-5):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-5):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -72,30 +72,58 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
-- `E-score-15` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
+- `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
+  of the room the screen has in the scene's orientation, between the strips at their fixed heights and inside the
+  screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
+  landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
+  shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
+  as the screen, kept for each screen and orientation, so a status bar hidden later (concert mode) changes nothing, and
+  a launch straight into a Stage Manager window or Slide Over uses the window's own until such a window is seen; at a
+  larger Dynamic Type the strips grow and the page shows a little smaller, never laid out again; a turn lays out the
+  other orientation's page, each made once and kept for the piece (the lead's decision 2) · as the size kept for each
+  shape (E-score-11) and a reader app's page,
+  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
+- `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
+  history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
+  страницы» (a choice of how the piece shows) and the per-piece tempo · v1.7 e-6; core `LargerNotesFacadeTests`
+- `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
+  holds the first bar of the page that was in view, once, as the new layout shows; a render of the same layout again
+  (the second of two coalesced, a new appearance) lands nowhere, and where the piece opened (PDF | Notes) is used only
+  on its first render (`LargerNotesModel.takeLanding`) · a reader app's reflow keeps the reading place (Apple Books) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-18` · Steps of «Ноты крупнее» pressed quickly or held · each press counts, from the step last asked, and only the
+  last step is laid out and shown: a layout being made is waited for, then the newest one wanted is made; one that
+  cannot be made shows the A4 pages and says why once, not again on every render until the notes change · coalesced
+  renders, as the score's other renders (`scheduleRender`); the app's steppers step on while held (`PageStepper`) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-19` · The size in «Вид страницы» over pages laid out for the screen · dimmed with a hint, since each page is the
+  room's shape and shows whole; the page is told one page whole in both turnings, and with the A4 pages again the
+  chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
+  controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
+- `E-score-20` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
   (the half goes, nothing turns), back from a page whole shows the page before whole, never its half; forward from the
   half shows the next page whole · the spec's two steps forward (§4.1) undone one at a time, as Undo goes back one step ·
   v1.7 e-5; node test `page-turn` (`aheadStep`), `PdfPagingTests`
-- `E-score-16` · A turn by hand while the music plays (spec §4.1: «выигрывает до следующего «Играть» или до касания
+- `E-score-21` · A turn by hand while the music plays (spec §4.1: «выигрывает до следующего «Играть» или до касания
   указателя») · the view stays the player's while the music plays on the page it played on at the turn; it follows again
   when the music goes on to another page, at the next Play, or at «к игре»; the chip back to the playhead shows while it
   is out of sight · as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`), for as long as the player
   reads the page they turned to · v1.7 e-5; node test `page-turn` (`followed`)
-- `E-score-17` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
+- `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
   second «дальше»; at the screen's edges it turns as anywhere; no press reaches the page under it (no selection, playhead,
   phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its own presses, as the
   selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5; `PageViewTests`,
   `PdfPagingTests`
-- `E-score-18` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
+- `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
   «Лентой») · the page shows whole and the half goes: it was laid for the old size; while the music plays it comes back
   when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5;
   `PdfPagingTests`
-- `E-score-19` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
+- `E-score-24` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
   a page of one system (nothing parts), a page not whole in the room (the roll's drawer over its foot, then forward
   scrolls as E-score-10), zoomed in by a pinch, and «Цикл» whose start lies on the page above the line (the half would
   come and go every round) · show nothing rather than a half that would mislead · v1.7 e-5; node test `page-turn`,
   `PdfPagingTests`
-- `E-score-20` · The pages following the music where it cannot turn · zoomed in by a pinch nothing turns by itself
+- `E-score-25` · The pages following the music where it cannot turn · zoomed in by a pinch nothing turns by itself
   (the player looks round, E-score-12); while a stroke is written nothing turns (#521 10, as E-score-9), and after it
   the view follows again as after a scroll by hand; a jump in the music (a repeat, a volta, da capo, a playhead dragged
   back) opens the view that holds it, whole; on the PDF, which does not play, only the player turns · as the music's

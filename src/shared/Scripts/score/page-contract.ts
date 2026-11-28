@@ -172,7 +172,11 @@ export interface Rubbed<Removed> {
 
 /** The functions of `window.motiff`, the app's PageCommand. */
 export interface PageCommands {
-    show(shown: { pages: string[]; timemap: TimemapEntry[]; dark?: boolean }): LaidOut;
+    /**
+     * The pages and their timemap; `screen` when they are laid out for the screen («Ноты крупнее», the spec score-reading
+     * section 4.3): pages of the room's shape, one whole to a view, however they go by.
+     */
+    show(shown: { pages: string[]; timemap: TimemapEntry[]; dark?: boolean; screen?: boolean }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     erase(path: { points: PagePoint[] }): string[];

@@ -117,7 +117,7 @@ final class BarPdfView: PDFView {
         if waiting == nil, let placed, placed.size != bounds.size, currentPage == placed.page {
             waiting = (placed.page, placed.fraction)
         }
-        // A new size shows the page whole (E-score-18): the next page's top half was laid for the old one.
+        // A new size shows the page whole (E-score-23): the next page's top half was laid for the old one.
         if let placed, placed.size != bounds.size { hideAhead() }
         guard let next = waiting else { return }
         waiting = nil

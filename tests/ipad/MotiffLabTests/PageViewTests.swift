@@ -173,7 +173,7 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(pinch.isEnabled, "not held: nothing written")
     }
 
-    /// E-score-17: no stroke begins on the next page's top half shown over the page, where the page says it is, in the
+    /// E-score-22: no stroke begins on the next page's top half shown over the page, where the page says it is, in the
     /// document's pixels; once it goes, the pen writes there again.
     func testNoStrokeBeginsOnTheHalfPageAhead() {
         let score = ScoreController()

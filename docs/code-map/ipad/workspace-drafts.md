@@ -19,6 +19,6 @@ Part of [`workspace.md`](workspace.md). The drafts' models are in [`sources.md`]
   `ScoreWorkspaceDrafts.swift`, `draftOwner`, `draftSheet`, `newDraft` (no selection: a hint).
   v1.4 i-3b: `DraftStructureControls.swift`, `DraftPlaceOrder` (the map's «Раньше», «Позже», past a bridge: `target`),
   `DraftRecordingRow` («Найти на записи», searched on a tap) and `DraftLengthRow` (the place's bars, read when opened,
-  `PageStepper` of `Pdf/`, held to step on, within `DraftLengthChoice.firstBars`/`lastBars`, v1.5) in `DraftPlaceContent`, `DraftCarryMenu` («Перенести приём…») in `DraftTechniqueCard`; each
+  `PageStepper` of `Platform/`, held to step on, within `DraftLengthChoice.firstBars`/`lastBars`, v1.5) in `DraftPlaceContent`, `DraftCarryMenu` («Перенести приём…») in `DraftTechniqueCard`; each
   hands its step to its card's `act`/`take`; every draft card opens the view again through `SourcesController.reopening`,
   which holds every step (`stepping`) until it has.

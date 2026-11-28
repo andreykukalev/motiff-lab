@@ -90,7 +90,7 @@ enum PdfTurn {
     }
 
     /// A «forward» (`by` 1) or a «back» (-1) with the half page ahead: forward first shows the next page's top half where it
-    /// may (`ahead`), then the next page whole (`turn` 1); back from the half shows the page whole again (E-score-15).
+    /// may (`ahead`), then the next page whole (`turn` 1); back from the half shows the page whole again (E-score-20).
     static func aheadStep(half: Bool, by: Int, ahead: Bool) -> (half: Bool, turn: Int) {
         if by > 0 { return half || !ahead ? (false, 1) : (true, 0) }
         if by < 0 { return half ? (false, 0) : (false, -1) }
@@ -307,7 +307,7 @@ extension BarPdfView {
         return ahead.view.frame.contains(host.convert(point, from: self))
     }
 
-    /// A tap on the next page's top half shows that page whole (E-score-17); at the screen's edges it turns as anywhere.
+    /// A tap on the next page's top half shows that page whole (E-score-22); at the screen's edges it turns as anywhere.
     @objc private func tappedAhead(_ tap: UITapGestureRecognizer) {
         guard PageTurnGestures.edgeTurn(tap.location(in: self).x, width: bounds.width) == 0 else { return }
         showView(first + 1)

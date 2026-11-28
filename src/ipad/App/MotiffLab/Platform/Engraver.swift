@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Verovio
 
@@ -71,18 +72,38 @@ final class Engraver {
 
     /// The A4 page's options, with even bars or Verovio's own spacing.
     static func a4(evenBars: Bool) -> String {
+        options(evenBars: evenBars) { _ in [:] }
+    }
+
+    /// «Ноты крупнее» above 100 % (spec score-reading §4.3, ADR 0036 section 3): the A4 page's options but for the page's
+    /// size, a page of `page`'s shape (the room on the screen, `ScreenPage`) as high as A4's at 100 % ÷ `percent`, so the
+    /// notes are `percent` % of their size on an A4 page shown whole in the same room's height. The same options always give
+    /// the same layout (the lead's decision 2); tests/shared/score-geometry.test.mjs engraves the one for 170 %.
+    static func larger(percent: Int, page: CGSize, evenBars: Bool) -> String {
+        options(evenBars: evenBars) { a4 in
+            let high = Double(a4["pageHeight"] as? Int ?? 2970)
+            let height = (high * 100 / Double(max(percent, 100))).rounded()
+            let width = page.height > 0 ? (height * page.width / page.height).rounded() : height
+            return ["pageWidth": Int(width), "pageHeight": Int(height)]
+        }
+    }
+
+    /// The A4 page's options with the spacing, and what `changed` changes of them.
+    private static func options(evenBars: Bool, _ changed: ([String: Any]) -> [String: Any]) -> String {
         guard let options = (try? JSONSerialization.jsonObject(with: Data(a4Leland.utf8))) as? [String: Any],
-              let spacing = (try? JSONSerialization.jsonObject(with: Data((evenBars ? evenSpacing : noteSpacing).utf8))) as? [String: Any],
-              let merged = try? JSONSerialization.data(withJSONObject: options.merging(spacing) { _, new in new })
+              let spacing = (try? JSONSerialization.jsonObject(with: Data((evenBars ? evenSpacing : noteSpacing).utf8))) as? [String: Any]
+        else { return a4Leland }
+        let spaced = options.merging(spacing) { _, new in new }
+        guard let merged = try? JSONSerialization.data(withJSONObject: spaced.merging(changed(options)) { _, new in new }, options: .sortedKeys)
         else { return a4Leland }
         return String(decoding: merged, as: UTF8.self)
     }
 
     /// The pages of a piece's notation as SVG with Verovio's timemap: music-core writes the MEI (`notation`), Verovio
-    /// lays it out on A4 pages. Call it through `MusicCore.run`.
+    /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
     /// With `evenBars`, the bars take room by their length (Settings · Notes). A failure is said in `text`'s language.
-    static func engrave(piece: Int32, title: String, evenBars: Bool = false, text: UIText = .current) -> Result<Engraving, EngraveError> {
-        layOut(piece: piece, request: "{\"title\": \(jsonString(title))}", options: a4(evenBars: evenBars), text: text)
+    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, text: UIText = .current) -> Result<Engraving, EngraveError> {
+        layOut(piece: piece, request: "{\"title\": \(jsonString(title))}", options: options ?? a4(evenBars: evenBars), text: text)
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt

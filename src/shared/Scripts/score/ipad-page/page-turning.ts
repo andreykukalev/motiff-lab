@@ -98,7 +98,7 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
         return false;
     }
     const moved = turnView(Number(by) || 0, all.length, chosen.size);
-    // E-score-16: a turn by hand while the music plays wins until the music goes on to another page, or the next Play.
+    // E-score-21: a turn by hand while the music plays wins until the music goes on to another page, or the next Play.
     if (moved && by !== 0) {
         heldOn = playingOn;
     }
@@ -248,7 +248,7 @@ export function edgeTapped(event: MouseEvent): boolean {
     return true;
 }
 
-/** After a new layout (a turn of the iPad, Split View): the view shown stays in view, whole (E-score-18). */
+/** After a new layout (a turn of the iPad, Split View): the view shown stays in view, whole (E-score-23). */
 export function keepView(): void {
     if (turningPages()) {
         showView(first, window.scrollY);

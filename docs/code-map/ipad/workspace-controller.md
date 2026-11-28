@@ -22,7 +22,7 @@ parts by concern are extensions in their own files.
   pen for its history; `recolour` sends a step's change again for the Pen's Undo and Redo (v1.4 i-5).
 - `ScoreController.swift` (574 lines since v1.6 i-10b): the root's own state (the piece, the pages in view, the playhead
   away, the problem and notice lines, `rendered`, the stored values the parts below read), the web view and its
-  `MessageRelay`, `show` and the render order (`render`), what the page reports (`handle`: the selection's events and
+  `MessageRelay`, `show`, what the page reports (`handle`: the selection's events and
   the marks tapped), the notes engraved again (`setPieceTempo`, `notesDidChange`, `engraveScore`) and drawing Check's
   flags (`drawChecks`). The models: [`selection.md`](selection.md), [`playback.md`](playback.md), [`sources.md`](sources.md)
   (`SourcesModel`, through `SourcesScore`, v1.6 i-10), [`ink.md`](ink.md) (`PenModel`, through `PenScore`),
@@ -35,6 +35,7 @@ parts by concern are extensions in their own files.
   `CheckScore`); `ScoreFocus.swift` (the root's side of `FocusScore` since v1.6 i-10b: the version shown, the page held
   still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (strokes and the
   eraser in the page's pixels, `applyInput`, `penOn`, `penTurned`, the mode sent, the handles on screen, the live style);
+  `ScoreRender.swift` (`RenderQueue`, one render at a time; `scheduleRender`, `render`, v1.7 e-6);
   `ScorePageLayout.swift` (room for drawers and the menu, the outline, a page or a tick in view, Insights' rings);
   `ScorePlayheads.swift` (where the player is, the playback position drawn); `ScoreVersions.swift` (the root's side of
   `SourcesScore`: what follows the versions drawn, Check after a version added, a version's bar heard, a marker's way

@@ -91,7 +91,7 @@ export function hideAhead(): void {
     post({ ahead: null });
 }
 
-/** A press on the picture stays its own (E-score-17): none starts a selection, a playhead or a phrase's drag underneath. */
+/** A press on the picture stays its own (E-score-22): none starts a selection, a playhead or a phrase's drag underneath. */
 function swallow(element: HTMLElement, tapped: () => void): void {
     for (const name of ["pointerdown", "contextmenu"]) {
         element.addEventListener(name, (event) => event.stopPropagation());

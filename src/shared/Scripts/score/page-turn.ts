@@ -127,7 +127,7 @@ export function aheadCut(spans: readonly Span[], line: number): number {
 /**
  * A «forward» (`by` 1) or a «back» (-1) with the half page ahead (spec §4.1): forward first shows the next page's top
  * half (`half`) where it may (`ahead`: one page whole on the screen, a next one, a line), then the next page whole
- * (`turn` 1); back from the half shows the page whole again, else the page before whole (E-score-15). `turn` is what is
+ * (`turn` 1); back from the half shows the page whole again, else the page before whole (E-score-20). `turn` is what is
  * left to turn after it.
  */
 export function aheadStep(half: boolean, by: number, ahead: boolean): { half: boolean; turn: number } {
@@ -152,7 +152,7 @@ export interface Shown {
  * page's top half over it while the music is in its lower half (`lower`, where `ahead` lets it: the line of the page it
  * plays on), so a page the music jumps to (a repeat, a loop, a da capo) shows at once as it would have been reached.
  * After the player turned by hand while the music played on `heldOn`, the view stays theirs until the music goes on to
- * another page (or the next Play, E-score-16).
+ * another page (or the next Play, E-score-21).
  */
 export function followed(shown: Shown, page: number, lower: boolean, count: number, size: PageSize, ahead: boolean, heldOn: number | null): Shown {
     if (heldOn === page) {

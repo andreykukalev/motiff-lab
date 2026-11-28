@@ -328,7 +328,7 @@ final class PdfPagingTests: XCTestCase {
 
     /// Spec §4.1, «Половина страницы заранее»: one page whole, the first «forward» shows the next page's top half over it,
     /// parted between the bands nearest the middle (the gap from 400 to 470 points of 842); the second, the next page
-    /// whole; «back» from the half, the page whole again (E-score-15).
+    /// whole; «back» from the half, the page whole again (E-score-20).
     func testForwardShowsTheNextPagesTopHalfFirstThenTheWholePage() async throws {
         let frame = CGRect(x: 0, y: 0, width: 820, height: 1_050)
         let (view, window) = try await laidOut(.page, landscape: false, at: 1, frame, ahead: true, document: banded(3))
@@ -372,8 +372,8 @@ final class PdfPagingTests: XCTestCase {
         withExtendedLifetime([window, other]) {}
     }
 
-    /// A new size (a turn of the iPad, Split View) shows the page whole: the half was laid for the old one (E-score-18); and
-    /// no stroke begins on it (E-score-17).
+    /// A new size (a turn of the iPad, Split View) shows the page whole: the half was laid for the old one (E-score-23); and
+    /// no stroke begins on it (E-score-22).
     func testANewSizeShowsThePageWholeAndNoStrokeBeginsOnTheHalf() async throws {
         let frame = CGRect(x: 0, y: 0, width: 820, height: 1_050)
         let (view, window) = try await laidOut(.page, landscape: false, at: 1, frame, ahead: true, document: banded(3))

@@ -289,5 +289,10 @@
   "pageView.restore": "Вернуть размер",
   "pageView.restoreHint": "Вернуть выбранный размер после увеличения",
   "pageView.next": "Следующая страница",
-  "pageView.previous": "Предыдущая страница"
+  "pageView.previous": "Предыдущая страница",
+  "pageView.larger": "Ноты крупнее",
+  "pageView.largerPercent": "{0} %",
+  "pageView.largerHint": "Ноты переносятся заново под экран: систем на странице меньше, страниц больше.",
+  "pageView.sizeLarger": "При крупных нотах страница по экрану",
+  "pageView.largerPages": "{0} · крупно"
 }
