@@ -30,7 +30,9 @@ extension ScoreScreenContent {
 
     /// «Ноты крупнее» in «Вид страницы»: the piece's step and how to set it; none on notes shown over the piece.
     private var largerNotesChoice: LargerNotesChoice? {
-        largerNotes.answer.map { answer in LargerNotesChoice(answer: answer) { [weak score] change in score?.chooseLargerNotes(by: change) } }
+        largerNotes.answer.map { answer in
+            LargerNotesChoice(answer: answer, laidForScreen: largerNotes.shown != nil) { [weak score] change in score?.chooseLargerNotes(by: change) }
+        }
     }
 
     /// Under the top strip, over the page, what the player opened there: the recording heard and the chosen mode's options.

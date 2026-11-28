@@ -8,7 +8,7 @@ import XCTest
 /// Where a pencil mark lands on the layout for the screen: tests/shared/score-geometry.test.mjs.
 @MainActor
 final class LargerNotesTests: XCTestCase {
-    /// An 11-inch iPad in landscape, with the strips and the safe area taking 156 points of its height.
+    /// An 11-inch iPad in landscape: the safe area (44 pt) and the strips (112 pt) take 156 points of its height.
     private static let screen = CGSize(width: 834, height: 1194)
     private static let room = CGSize(width: 1162, height: 646)
 
@@ -33,15 +33,36 @@ final class LargerNotesTests: XCTestCase {
                        "the same options are the same text, so a layout made is found again (the lead's decision 2)")
     }
 
-    /// The page is the screen's, not the window's (E-score-15): the screen either way round gives the same page for an
-    /// orientation, so Split View and Stage Manager never lay the notes out again; no room, no page.
+    /// The page is the screen's, not the window's (E-score-15): the screen either way round, less the safe area (24 pt
+    /// above, 20 below) and the strips' fixed 112 pt (`DockedStrip.heights`), gives the same page for an orientation; no
+    /// room, no page.
     func testThePageIsTheScreensRoomForTheOrientation() {
         let turned = CGSize(width: Self.screen.height, height: Self.screen.width)
-        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, chrome: 156, margin: 16), Self.room)
-        XCTAssertEqual(ScreenPage.size(screen: turned, landscape: true, chrome: 156, margin: 16), Self.room)
-        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: false, chrome: 156, margin: 16), CGSize(width: 802, height: 1006))
-        XCTAssertEqual(ScreenPage.size(screen: CGSize(width: 834.4, height: 1194), landscape: false, chrome: 156, margin: 16)?.width, 802, "whole points")
-        XCTAssertNil(ScreenPage.size(screen: Self.screen, landscape: true, chrome: 900, margin: 16))
+        XCTAssertEqual(DockedStrip.heights, 112, "52 pt above, 60 below")
+        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 112), Self.room)
+        XCTAssertEqual(ScreenPage.size(screen: turned, landscape: true, safeArea: 44, strips: 112), Self.room)
+        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: false, safeArea: 44, strips: 112), CGSize(width: 802, height: 1006))
+        XCTAssertEqual(ScreenPage.size(screen: CGSize(width: 834.4, height: 1194), landscape: false, safeArea: 44, strips: 112)?.width, 802, "whole points")
+        XCTAssertNil(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 900))
+    }
+
+    /// A narrow window (Split View, Stage Manager) takes the safe area of the screen, not its own: a window as tall as the
+    /// screen tells it and it is kept; a shorter one, with insets of its own, uses the one kept, so its page is the full
+    /// screen's and nothing is laid out again (E-score-15).
+    func testANarrowWindowHasTheFullScreensPage() {
+        let landscapeScreen = CGSize(width: 1194, height: 834)
+        let full = ScreenPage.safeArea(window: landscapeScreen, screen: Self.screen, landscape: true, insets: 44, kept: nil)
+        XCTAssertEqual(full.height, 44)
+        XCTAssertTrue(full.keep, "the full screen's insets are the screen's")
+        let split = ScreenPage.safeArea(window: CGSize(width: 597, height: 834), screen: Self.screen, landscape: true, insets: 44, kept: 44)
+        XCTAssertEqual(split.height, 44, "Split View is as tall as the screen")
+        let stage = ScreenPage.safeArea(window: CGSize(width: 900, height: 700), screen: Self.screen, landscape: true, insets: 0, kept: 44)
+        XCTAssertEqual(stage.height, 44, "a Stage Manager window takes the screen's, kept")
+        XCTAssertFalse(stage.keep)
+        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: stage.height, strips: 112), Self.room)
+        let portraitSplit = ScreenPage.safeArea(window: CGSize(width: 320, height: 1194), screen: Self.screen, landscape: false, insets: 44, kept: nil)
+        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: false, safeArea: portraitSplit.height, strips: 112), CGSize(width: 802, height: 1006),
+                       "a slim window on a portrait iPad: the portrait page")
     }
 
     /// Over pages of the room's shape the page is told one page whole, whatever size was chosen (E-score-19).
@@ -104,36 +125,35 @@ final class LargerNotesTests: XCTestCase {
         let kept = await PieceCore(piece: piece.id).largerNotes().value
         XCTAssertEqual(kept?.step, 10, "the project keeps it")
 
-        model.showing(model.options(page: Self.room, evenBars: false))
+        let a4 = Engraving(pages: piece.pages, timemap: piece.timemap)
+        let larger = Engraving(pages: ["<svg/>"], timemap: "[]")
+        XCTAssertFalse(model.showing(nil, a4).changed, "the A4 pages, as before")
+        let laidOut = model.showing(model.options(page: Self.room, evenBars: false), larger)
+        XCTAssertTrue(laidOut.changed)
+        XCTAssertTrue(laidOut.screen)
         let numbered = model.layout
         XCTAssertNotEqual(numbered, 0)
-        model.showing(model.options(page: Self.room, evenBars: false))
-        XCTAssertEqual(model.layout, numbered, "the same layout shown again is the same")
-        model.showing(Engraver.larger(percent: 200, page: CGSize(width: 802, height: 1006), evenBars: false))
+        XCTAssertNotNil(model.shown, "the one fact the menu and the page read")
+        XCTAssertFalse(model.showing(model.options(page: Self.room, evenBars: false), larger).changed, "the same layout shown again")
+        XCTAssertEqual(model.layout, numbered)
+        XCTAssertTrue(model.showing(Engraver.larger(percent: 200, page: CGSize(width: 802, height: 1006), evenBars: false), larger).changed)
         XCTAssertNotEqual(model.layout, numbered, "a turn of the iPad is a layout of its own")
-        model.showing(nil)
+        XCTAssertFalse(model.showing(nil, a4).screen)
         XCTAssertEqual(model.layout, 0)
-
-        let lower = CGSize(width: 1162, height: 600)
-        XCTAssertEqual(model.room(landscape: true) { lower }, lower, "no layout shown yet: the room as measured")
-        model.landscape = true
-        model.showing(model.options(page: Self.room, evenBars: false), room: Self.room)
-        XCTAssertEqual(model.room(landscape: true) { lower }, Self.room, "kept: the shelf lifted over a keyboard's bar lays nothing out again")
-        XCTAssertNil(model.room(landscape: false) { nil }, "the other orientation is measured on its own")
+        XCTAssertNil(model.shown)
 
         // Notes shown over the piece (other versions, drafts) open on a screen of their own, with a controller and a
         // model of their own (`ScoreScreenSources.shownViewScreen`): no step, so no row (`largerNotesChoice` is nil), the
         // A4 pages and no «крупно»; the piece's own model under them keeps its layout for when they go (lead decision 27).
-        model.showing(model.options(page: Self.room, evenBars: false), room: Self.room)
+        _ = model.showing(model.options(page: Self.room, evenBars: false), larger)
         let underneath = model.layout
         var shown = piece
         shown.shownOnly = true
         let over = LargerNotesModel()
-        over.landscape = true
         await over.read(shown)
         XCTAssertNil(over.answer, "notes shown over the piece have no step of their own")
         XCTAssertNil(over.options(page: Self.room, evenBars: false), "the A4 pages")
-        over.showing(nil)
+        XCTAssertFalse(over.showing(nil, a4).screen)
         XCTAssertEqual(over.layout, 0, "the strip says nothing «крупно»")
         XCTAssertEqual(model.layout, underneath, "the piece's layout is still there when the view over it goes")
         XCTAssertEqual(model.options(page: Self.room, evenBars: false), model.shown)
@@ -141,6 +161,50 @@ final class LargerNotesTests: XCTestCase {
         model.open()
         await model.read(shown)
         XCTAssertNil(model.answer, "read for notes shown only: none")
+    }
+
+    /// Where a render lands (E-score-17): a new layout on the place kept as it changed, used up then; the piece's opening
+    /// place on its first render only; a render of the same layout again (the second of two coalesced) nowhere, so the
+    /// page stays where the player is and never jumps back to where the piece opened.
+    func testARenderLandsOnTheKeptPlaceOnceAndOnTheOpeningOnlyAtFirst() {
+        let model = LargerNotesModel()
+        XCTAssertEqual(model.whereToLand(newLayout: false, firstRender: true, opening: 960), 960, "the PDF's page, as the piece first shows")
+        XCTAssertNil(model.whereToLand(newLayout: false, firstRender: false, opening: 960), "a new appearance: where the player is")
+        model.landing = 4800
+        XCTAssertEqual(model.whereToLand(newLayout: true, firstRender: false, opening: 960), 4800, "step 2 shown while the first render ran")
+        XCTAssertNil(model.whereToLand(newLayout: false, firstRender: false, opening: 960), "the second render: the same layout, no jump back")
+        XCTAssertNil(model.landing, "used up")
+        model.landing = 4800
+        XCTAssertNil(model.whereToLand(newLayout: false, firstRender: false, opening: 960), "kept for the layout it was taken for")
+        XCTAssertEqual(model.whereToLand(newLayout: true, firstRender: true, opening: 960), 4800)
+        XCTAssertEqual(model.whereToLand(newLayout: true, firstRender: true, opening: 960), 960, "opened at a step: where it opens")
+    }
+
+    /// Options that cannot be laid out are remembered until the notes change, so a render does not try them again and
+    /// say why each time.
+    func testALayoutThatFailedIsNotTriedAgainUntilTheNotesChange() async throws {
+        let model = LargerNotesModel()
+        let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
+        let options = Engraver.larger(percent: 170, page: Self.room, evenBars: false)
+        guard case .failure = await model.engraving(options, of: gone) else { return XCTFail("no piece 9999 to lay out") }
+        XCTAssertTrue(model.hasFailed(options))
+        model.forgetLayouts()
+        XCTAssertFalse(model.hasFailed(options))
+    }
+
+    /// A piece opened at a step is laid out for the screen once, as it opens, and its layout is the one kept for the screen
+    /// (`OpenPiece.layout`), not made again.
+    func testAPieceOpenedLaidOutForTheScreenKeepsThatLayout() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let opened = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: opened.id) }
+        let options = Engraver.larger(percent: 170, page: Self.room, evenBars: false)
+        var piece = opened
+        piece.layout = options
+        let model = LargerNotesModel()
+        await model.read(piece)
+        let kept = try await model.engraving(options, of: piece).get()
+        XCTAssertEqual(kept.pages, piece.pages, "the pages it opened with")
     }
 
     /// A real piece at 170 % for the landscape room: the same bars on more, shorter pages of the room's shape, the layout

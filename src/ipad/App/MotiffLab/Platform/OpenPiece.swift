@@ -37,6 +37,9 @@ struct OpenPiece: Identifiable, Sendable {
     /// Opened under a number of its own only to be shown over the piece ("readOnly": other Notes, a draft's view): the
     /// phrases' marks are not drawn on it (v1.2, they belong to the working notes, where they are edited).
     var shownOnly = false
+    /// The options its pages were laid out with for the screen («Ноты крупнее» above 100 %, `Engraver.larger`), so a piece
+    /// opened at a step is engraved once; nil for the A4 pages.
+    var layout: String?
 
     /// Opens the file in music-core in the interface's language and engraves it, titled as given, else as music-core names
     /// it (the player's title, a MusicXML score's work title, the file's name); a PDF,
@@ -51,6 +54,7 @@ struct OpenPiece: Identifiable, Sendable {
         let fields = openRequest(language: language, asPdf: asPdf, pdf: pdf)
         let request = facadeRequest(fields)
         let evenBars = await MainActor.run { DeviceSettings.shared.isOn("score.evenBars") }
+        let screen = await MainActor.run { ScreenPage.current()?.page }
         return await MusicCore.run {
             let answer = MusicCore.open(fileName: fileName, data: data, request: request)
             ProbeCounts.shared.mark("opened")
@@ -72,10 +76,17 @@ struct OpenPiece: Identifiable, Sendable {
                 return .success(OpenPiece(id: piece, title: title, pages: [], timemap: "", recording: recording, own: own))
             }
             let edits = EditsLayerState.opened(answer)
-            switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, text: UIText.of(language)) {
+            // At a step of «Ноты крупнее», straight on the page for the screen, not on A4 first (ScoreLargerNotes.swift).
+            let larger = screen.flatMap { page in
+                PieceCore(piece: piece).largerNotesHere().flatMap { $0.step > 0 ? Engraver.larger(percent: $0.percent, page: page, evenBars: evenBars) : nil }
+            }
+            switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, text: UIText.of(language)) {
             case .success(let engraving):
                 ProbeCounts.shared.mark("engraved")
-                return .success(OpenPiece(id: piece, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, own: own, edits: edits))
+                return .success(OpenPiece(
+                    id: piece, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, own: own, edits: edits,
+                    layout: larger
+                ))
             case .failure(let error):
                 MusicCore.close(piece: piece)
                 return .failure(error)

@@ -30,6 +30,8 @@ struct PageViewButton: View {
 /// (`ScoreController.chooseLargerNotes`).
 struct LargerNotesChoice {
     let answer: LargerNotesAnswer
+    /// Whether the pages shown are laid out for the screen (`LargerNotesModel.shown`), as the page is told.
+    let laidForScreen: Bool
     let choose: (Int) -> Void
 }
 
@@ -74,8 +76,8 @@ struct PageViewMenu: View {
         }
     }
 
-    /// Whether the piece's notes are laid out for the screen, above 100 %.
-    private var laidForScreen: Bool { (larger?.answer.step ?? 0) > 0 }
+    /// Whether the pages shown are laid out for the screen, as the page is told (`ScorePaging.sendPageViewNow`).
+    private var laidForScreen: Bool { larger?.laidForScreen ?? false }
 
     /// «Ноты крупнее» − 100 % +, a step of 10 % each from the A4 layout (spec §4.3), the app's stepper, and what it does.
     private func largerNotes(_ larger: LargerNotesChoice) -> some View {

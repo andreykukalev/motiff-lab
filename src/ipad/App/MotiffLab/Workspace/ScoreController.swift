@@ -151,6 +151,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The render under way (`scheduleRender`), and whether another is wanted after it.
     private var rendering: Task<Void, Never>?
     private var renderAgain = false
+    /// Whether a render to come is wanted for more than a new layout for the screen (`scheduleRender`).
+    private var renderWhole = false
     /// The selection's handles, in the document's pixels, as the page last reported them: the Pencil does not write there.
     private var handleSpots: [CGPoint] = []
     /// The playheads' handles, in the document's pixels, as the page last reported them: a finger there takes the handle.
@@ -267,19 +269,23 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if pageReady && (changed || rendering == nil) { scheduleRender() }
     }
 
-    /// One render at a time; a piece, an appearance or a layout that changed meanwhile is drawn once it is done.
-    func scheduleRender() {
+    /// One render at a time; a piece, an appearance or a layout that changed meanwhile is drawn once it is done. One
+    /// asked only for a new layout (`layoutOnly`) is skipped when that layout shows already.
+    func scheduleRender(layoutOnly: Bool = false) {
+        renderWhole = renderWhole || !layoutOnly
         guard rendering == nil else {
             renderAgain = true
             return
         }
         rendering = Task { [weak self] in
-            await self?.render()
             guard let self else { return }
+            let whole = self.renderWhole
+            self.renderWhole = false
+            await self.render(whole: whole)
             self.rendering = nil
             if self.renderAgain {
                 self.renderAgain = false
-                self.scheduleRender()
+                self.scheduleRender(layoutOnly: true)
             }
         }
     }
@@ -519,11 +525,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if piece != nil { scheduleRender() }
     }
 
-    private func render() async {
+    private func render(whole: Bool = true) async {
         guard let piece else { return }
-        ProbeCounts.shared.add("renders")
         // The A4 pages, or those laid out for the screen at the piece's «Ноты крупнее» (ScoreLargerNotes.swift).
         let shownPages = await pagesToShow(piece)
+        guard whole || shownPages.changed else { return }
+        ProbeCounts.shared.add("renders")
         let timemap = (try? JSONSerialization.jsonObject(with: Data(shownPages.timemap.utf8))) ?? []
         do {
             let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "dark": dark, "screen": shownPages.screen]) as? [String: Any]
@@ -535,10 +542,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
             focusPage()
-            if let tick = largerNotes.landing ?? piece.landing?.tick {
-                // From the PDF's page in PDF | Notes (0023): the page of the notes where it starts; after a new layout for
-                // «Ноты крупнее», the page that holds the place in view.
-                largerNotes.landing = nil
+            // From the PDF's page in PDF | Notes (0023), as the piece first shows: the page of the notes where it starts; on a
+            // new layout for «Ноты крупнее», the page that holds the place in view (E-score-17).
+            if let tick = largerNotes.whereToLand(newLayout: shownPages.changed, firstRender: !rendered, opening: piece.landing?.tick) {
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])
             }
             if Landing.notesShowOnRender(piece.landing) { land() }

@@ -6,6 +6,7 @@ import { ScoreGeometry } from "../score-geometry.js";
 import { ScoreTimeline } from "../score-timeline.js";
 import { type BarFrame, framesByTick } from "../pencil-marks.js";
 import type { LaidOut, PageCommands, PagesInView } from "../page-contract.js";
+import { markPageShape } from "../page-shape.js";
 import { READING_LINE_PX, post, state } from "./page-state.js";
 import { redraw } from "./page-ink.js";
 import { placeBookmarks } from "./page-bookmarks.js";
@@ -41,9 +42,7 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
     state.svgs = pages;
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
-    document.body.toggleAttribute("data-screen", screen === true);
-    const [width, height] = pageShape();
-    host.style.setProperty("--page-ratio", `${width} / ${height}`);
+    markPageShape(document.body, host, engraved, screen === true);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
     // The tuplets as blocks for the selection's grid, here and on the roll (Swift passes them on, v0.6.4).
     post({ tuplets: keepTuplets() });
@@ -51,10 +50,9 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     return layout();
 }
 
-/** The engraved page's width and height in its own units: A4's (210 by 297) before any is shown. */
-export function pageShape(): [number, number] {
-    const first = engraved[0];
-    return first !== undefined && first.width > 0 && first.height > 0 ? [first.width, first.height] : [210, 297];
+/** What each engraved page shown holds (their shape: page-shape.ts). */
+export function engravedPages(): readonly PageGeometry[] {
+    return engraved;
 }
 
 /** Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. */

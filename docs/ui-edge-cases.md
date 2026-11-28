@@ -73,23 +73,28 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
 - `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
-  of the room the screen has in its orientation (between the strips, less the page's margins), never the window's: a
-  narrower window shows the same layout smaller and lays nothing out again; a turn lays out the other orientation's
-  page, each made once and kept for the piece (the lead's decision 2); the room is kept for each orientation once a
-  layout shows on it, so the shelf lifted over a keyboard's bar lays nothing out again · as the size kept for each shape
-  (E-score-11) and a reader app's page, which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
+  of the room the screen has in the scene's orientation, between the strips at their fixed heights and inside the
+  screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
+  landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
+  shelf lifted over a keyboard's bar changes nothing; a turn lays out the other orientation's page, each made once and
+  kept for the piece (the lead's decision 2) · as the size kept for each shape (E-score-11) and a reader app's page,
+  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
 - `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
-  history as it was; the step is kept in the project and written with the piece as the screen closes or the app leaves,
-  as the resume point · as the rest of «Вид страницы» (a choice of how the piece shows) · v1.7 e-6; core
-  `LargerNotesFacadeTests`
+  history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
+  страницы» (a choice of how the piece shows) and the per-piece tempo · v1.7 e-6; core `LargerNotesFacadeTests`
 - `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
-  holds the first bar of the page that was in view · a reader app's reflow keeps the reading place (Apple Books) · v1.7
-  e-6
-- `E-score-18` · Steps of «Ноты крупнее» pressed quickly · each press is kept, and only the last step is laid out and shown:
-  a layout being made is waited for, then the newest one wanted is made · coalesced renders, as the score's other
-  renders (`scheduleRender`) · v1.7 e-6; `LargerNotesTests`
-- `E-score-19` · The size in «Вид страницы» above 100 % · dimmed with a hint, since each page is the room's shape and shows
-  whole; the page is told one page whole in both turnings, and at 100 % the chosen size comes back · Apple HIG, disabled
+  holds the first bar of the page that was in view, once, as the new layout shows; a render of the same layout again
+  (the second of two coalesced, a new appearance) lands nowhere, and where the piece opened (PDF | Notes) is used only
+  on its first render (`LargerNotesModel.whereToLand`) · a reader app's reflow keeps the reading place (Apple Books) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-18` · Steps of «Ноты крупнее» pressed quickly or held · each press counts, from the step last asked, and only the
+  last step is laid out and shown: a layout being made is waited for, then the newest one wanted is made; one that
+  cannot be made shows the A4 pages and says why once, not again on every render until the notes change · coalesced
+  renders, as the score's other renders (`scheduleRender`); the app's steppers step on while held (`PageStepper`) ·
+  v1.7 e-6; `LargerNotesTests`
+- `E-score-19` · The size in «Вид страницы» over pages laid out for the screen · dimmed with a hint, since each page is the
+  room's shape and shows whole; the page is told one page whole in both turnings, and with the A4 pages again the
+  chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
   controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top

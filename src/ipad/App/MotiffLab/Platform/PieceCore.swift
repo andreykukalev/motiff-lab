@@ -147,6 +147,12 @@ struct PieceCore: Sendable {
         await typed("largerNotes", nil)
     }
 
+    /// `largerNotes` read where the core's thread already is (`OpenPiece.open`, in `MusicCore.run`): the step, nil for a
+    /// refusal.
+    func largerNotesHere() -> LargerNotesAnswer? {
+        Answer<LargerNotesAnswer>(MusicCore.call(piece: piece, "largerNotes", nil), of: "largerNotes").value
+    }
+
     /// `largerNotes.set`: the step chosen, kept in the project, which `project.save` writes; answered as `largerNotes`.
     func setLargerNotes(_ step: Int, isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
         await typed("largerNotes.set", facadeRequest(["step": step]))
