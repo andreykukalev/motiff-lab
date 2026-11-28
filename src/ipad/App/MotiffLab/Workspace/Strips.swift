@@ -6,8 +6,12 @@ import SwiftUI
 /// it ever lies on them; the read-only line hangs under the top strip (`ReadOnlyLine`). The keyboard never changes the
 /// screen's size (#582 item 16): before, a chat's keyboard shrank it, portrait read as landscape and the sheets, the
 /// drawer, the strips and the page's room moved, and back again as it went; a chat keeps itself clear of the keyboard
-/// (AskFlow, KeyboardRoom).
+/// (AskFlow, KeyboardRoom). In concert mode (spec score-reading §5, v1.7 e-7) the column is `bare`: no strips, the room the
+/// whole window, the iPad's status bar hidden and its home indicator out of the way. The notes are not laid out again for
+/// the larger room: «Ноты крупнее» keeps the page of «Пюпитр» (ScreenPage, the lead's decision 29, E-concert-5).
 struct Strips<Top: View, Room: View, Shelf: View>: View {
+    /// Concert mode: only the room.
+    var bare = false
     /// The top strip's content, handed the bar's width (the screen's less the strip's margins, TopBar) and whether the
     /// screen is landscape («Вид страницы» offers its sizes by it).
     @ViewBuilder let top: (_ barWidth: CGFloat, _ landscape: Bool) -> Top
@@ -20,22 +24,28 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
         GeometryReader { screen in
             let landscape = screen.size.width > screen.size.height
             VStack(spacing: 0) {
-                top(screen.size.width - 2 * DockedStrip.margin, landscape)
-                    .modifier(DockedStrip(edge: .top))
-                    .overlay(alignment: .bottomLeading) { ReadOnlyLine().padding(.leading, DockedStrip.margin) }
-                    .zIndex(1)
+                if !bare {
+                    top(screen.size.width - 2 * DockedStrip.margin, landscape)
+                        .modifier(DockedStrip(edge: .top))
+                        .overlay(alignment: .bottomLeading) { ReadOnlyLine().padding(.leading, DockedStrip.margin) }
+                        .zIndex(1)
+                }
                 GeometryReader { space in
                     room(space.size, landscape)
                 }
                 // Above a hidden keyboard's bar (iPadOS's «RU» and Undo), never above the keyboard itself (v0.6.4,
                 // E-score-5), which the screen ignores.
-                shelf()
-                    .modifier(DockedStrip(edge: .bottom))
-                    .keyboardLift(barOnly: true)
-                    .zIndex(1)
+                if !bare {
+                    shelf()
+                        .modifier(DockedStrip(edge: .bottom))
+                        .keyboardLift(barOnly: true)
+                        .zIndex(1)
+                }
             }
         }
         .ignoresSafeArea(.keyboard)
+        .statusBarHidden(bare)
+        .persistentSystemOverlays(bare ? .hidden : .automatic)
     }
 }
 

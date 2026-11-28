@@ -46,6 +46,8 @@ struct LibraryView: View {
     @State private var picking: Set<URL>?
     @State private var playlistAsk: PlaylistAsk?
     @ObservedObject private var recognitionQueue = RecognitionQueue.shared
+    /// Concert mode, kept on this iPad across pieces (PageViewModel): the header says so while it is on.
+    @ObservedObject private var pageViews = PageViewModel.shared
 
     var body: some View {
         NavigationStack {
@@ -196,8 +198,11 @@ struct LibraryView: View {
                 #endif
             }
             .onChange(of: library.piece == nil) { _, closed in
-                // Back from a score: its project was saved as the screen closed.
-                if closed { Task { await library.reload(); await refreshOnline() } }
+                // Back from a score: its project was saved as the screen closed. Concert mode left on it comes back for the next
+                // piece while it is on (decision 36).
+                guard closed else { return }
+                pageViews.pieceClosed()
+                Task { await library.reload(); await refreshOnline() }
             }
             // Signed in or out: the projects saved online come or go.
             .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
@@ -245,6 +250,13 @@ struct LibraryView: View {
                 .fixedSize()
                 .accessibilityAddTraits(.isHeader)
             EnvironmentMark(account: account, text: text)
+            // Concert mode on (spec score-reading §5): a quiet label, which a touch turns off (the version plan's decision 5);
+            // the next piece opened shows only its pages while it stays (E-concert-7).
+            if pageViews.settings.concert {
+                Button(text["pageView.concert"]) { pageViews.choose(concert: false) }
+                    .buttonStyle(DSButtonStyle(kind: .quiet))
+                    .accessibilityHint(text["pageView.concertOff"])
+            }
             Spacer(minLength: CGFloat.ds("s-4"))
             if !library.projects.isEmpty {
                 LibrarySearchField(search: $library.query.search, text: text, focus: $searching)

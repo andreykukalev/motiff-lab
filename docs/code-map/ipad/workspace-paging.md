@@ -52,8 +52,17 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
 
+## Concert mode (v1.7 e-7)
+
+ADR 0036 §4, spec §5, E-concert-1 to 7. `PageViewSettings.concert` (`choose(concert:)`; off only by the library's
+label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `concertShown`; `pieceClosed`, decision 36).
+In from `PageViewMenu`; `Strips(bare:)`; `Platform/ConcertCover.swift` over the pages takes every touch (halves and
+swipes through the view's `turn`, «Лентой» a proxy scroll view, the corner held, no swipe back, one VoiceOver element).
+`ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`) and what goes as it comes on
+(`ScoreWorkspace.concertChanged`; the PDF's `concertCame`). The label: `LibraryView`.
+
 ## Tests
 
-`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `PdfPagingTests.swift`
-(the PDF's rules, view, keys and strokes); node test `page-turn`;
+`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `ConcertModeTests.swift`, `PdfPagingTests.swift`
+(the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`;
 page scenario `score-page-turn` (VIEW-12); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».

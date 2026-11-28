@@ -36,7 +36,7 @@ struct LargerNotesChoice {
 }
 
 /// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers and «Вернуть размер» after a
-/// pinch; «Ноты крупнее» on the piece's own notes. Only what works is shown.
+/// pinch; «Ноты крупнее» on the piece's own notes; «Концертный режим». Only what works is shown.
 struct PageViewMenu: View {
     @ObservedObject var model: PageViewModel
     /// The screen's shape: «Две рядом» only in landscape.
@@ -49,6 +49,8 @@ struct PageViewMenu: View {
     var larger: LargerNotesChoice? = nil
     /// Back to the chosen size (`ScoreController.restoreSize`).
     let restore: () -> Void
+    /// The popover the menu is in, which goes as concert mode comes on.
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
@@ -72,7 +74,22 @@ struct PageViewMenu: View {
                     .accessibilityHint(text["pageView.restoreHint"])
             }
             if let larger { largerNotes(larger) }
-            // Here, as their items come: «Половина страницы заранее» (e-5) and, last, «Концертный режим» (e-7).
+            // Here, as its item comes: «Половина страницы заранее» (e-5).
+            concert
+        }
+    }
+
+    /// Last, «Концертный режим» (spec score-reading §5, v1.7 e-7): the popover goes and the screen shows only the pages, until
+    /// the corner is held; the line under it says how to leave.
+    private var concert: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            Button(text["pageView.concert"]) {
+                dismiss()
+                model.choose(concert: true)
+            }
+            .buttonStyle(DSButtonStyle())
+            Text(text["pageView.concertHint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

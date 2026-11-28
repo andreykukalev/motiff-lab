@@ -71,13 +71,14 @@ struct PdfScreen: View {
 
     var body: some View {
         // The strips of «Пюпитр» as on the notes (`Strips`), the pages between them and what the player opens over them.
-        Strips { barWidth, landscape in
+        Strips(bare: concert) { barWidth, landscape in
             bar(width: barWidth, landscape: landscape)
         } room: { room, landscape in
             desk(landscape: landscape)
-                .overlay(alignment: .topTrailing) { underStrip }
+                .accessibilityHidden(concert)
+                .overlay(alignment: .topTrailing) { if !concert { underStrip } }
                 .overlay {
-                    if let call = pdf.pencilPalette {
+                    if let call = pdf.pencilPalette, !concert {
                         // The pencil palette, opened by the Pencil's double tap or squeeze (#479 item 8).
                         PencilPalette(holder: pdf, call: call, text: text)
                     }
@@ -85,10 +86,24 @@ struct PdfScreen: View {
                 .animation(.easeOut(duration: 0.16), value: pdf.pencilPalette)
                 .overlay(alignment: .bottom) { sourcesPanel(height: room.height / 2) }
                 .animation(.easeOut(duration: 0.2), value: sourcesOpen)
+                .overlay {
+                    if concert {
+                        ConcertCover(
+                            turning: pageViews.settings.turning, pages: { [weak pdf] in pdf?.view?.scroll },
+                            turn: { [weak pdf] by in pdf?.turn(by) }, focus: { [weak pdf] in pdf?.focusPages() }
+                        ) { [pageViews] in
+                            pageViews.leaveConcert()
+                        }
+                    }
+                }
         } shelf: {
             shelf
         }
         .toolbar(.hidden, for: .navigationBar)
+        // Concert mode on, or the screen opened in it: the metronome stops and what the player opened goes (E-concert-1).
+        .onChange(of: concert, initial: true) { _, on in
+            if on { concertCame() }
+        }
         .sheet(isPresented: $readingOpen, onDismiss: {
             if settingsNext {
                 settingsNext = false
@@ -183,6 +198,24 @@ struct PdfScreen: View {
                     .accessibilityAddTraits(.isStaticText)
             }
         }
+    }
+
+    /// Concert mode on this piece (spec score-reading §5, PageViewModel.concertShown): only the pages and the player's marks.
+    private var concert: Bool { pageViews.concertShown }
+
+    /// Concert mode came on: nothing sounds (the metronome, a recording heard), the panels, popovers and the Pencil's
+    /// palette go, the pages at the chosen size take the keys and pedals.
+    private func concertCame() {
+        metronome.stop()
+        metronomeOpen = false
+        sources.listening.stop()
+        sourcesOpen = false
+        contentsOpen = false
+        more = false
+        pageViewOpen = false
+        pdf.pencilPalette = nil
+        if pdf.zoomed { pdf.restoreSize() }
+        pdf.focusPages()
     }
 
     private func save() {
