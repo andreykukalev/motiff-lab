@@ -56,3 +56,18 @@ test("a jump in the music (a repeat, a loop, a da capo) shows the page it lands 
     assert.deepEqual(turns.followed({ first: 1, half: false }, 3, false, 4, "width", false), { first: 3, half: false }, "«По ширине» turns to the page too");
 });
 
+test("a place is out of sight beside the view across the row or under the half: the playhead's chip, the selection's menu (E-score-21, 26)", () => {
+    // Page 2 in view, from 834 px across the row; page 2's half shows down to 500 px.
+    const none = () => false;
+    const half = (page, top) => page === 2 && top < 500;
+    const at = (x, page, top = 100) => ({ x, page, top });
+    assert.equal(turns.outOfSight([at(1000, 2)], 834, 834, none), false, "in the view");
+    assert.equal(turns.outOfSight([at(834, 2), at(1668, 2)], 834, 834, none), false, "on the view's edges");
+    assert.equal(turns.outOfSight([at(300, 1)], 834, 834, none), true, "on the page before, beside the view");
+    assert.equal(turns.outOfSight([at(1900, 3)], 834, 834, none), true, "on the page after");
+    assert.equal(turns.outOfSight([at(300, 1), at(1000, 2)], 834, 834, none), false, "across two pages: its end shows");
+    assert.equal(turns.outOfSight([at(1000, 2)], 834, 834, half), true, "under the next page's top half");
+    assert.equal(turns.outOfSight([at(1000, 2, 700)], 834, 834, half), false, "below the half, in the page's end");
+    assert.equal(turns.outOfSight([at(1000, 2), at(1000, 2, 700)], 834, 834, half), false, "one system under the half, one below: in sight");
+    assert.equal(turns.outOfSight([], 834, 834, half), false, "nothing to put away");
+});

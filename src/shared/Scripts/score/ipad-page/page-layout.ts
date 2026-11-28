@@ -20,6 +20,7 @@ import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { keepView, turningPages } from "./page-turning.js";
+import { hideAhead } from "./page-ahead.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -35,8 +36,10 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     }
     reported = "";
     forgetRings();
-    // Other pages: no card shows at a mark of the ones before (r-1).
+    // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
+    // layout for «Ноты крупнее», the notes corrected; E-score-23), not even for the frame before the view is told again.
     forgetMark();
+    hideAhead();
     forgetSounding("page");
     const host = document.getElementById("pages") as HTMLElement;
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
@@ -144,11 +147,20 @@ export function roomInView(): number {
     return Math.max(0, window.innerHeight - covered);
 }
 
-/** Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read. */
+/**
+ * Room under the last page for a drawer over the bottom of the screen, in pixels, so the end of the piece can be read.
+ * While the pages turn, a drawer that comes, goes or changes height gives the view a new room: it shows whole, with no
+ * half of the next page laid for the room before (E-score-23, r-1).
+ */
 export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut {
+    const before = covered;
     covered = Math.max(0, bottom);
     document.body.style.paddingBottom = bottom > 0 ? `calc(var(--pad-bottom) + ${bottom}px)` : "";
-    return layout();
+    const laid = layout();
+    if (covered !== before) {
+        keepView();
+    }
+    return laid;
 }
 
 /** Listens to the page's scroll: the pages in view go to Swift, the selection's menu follows its band and a card its mark. */

@@ -55,8 +55,13 @@ final class LibraryModel: ObservableObject {
     }
     /// The piece on screen; nil while the library shows (Back sets it so). The library's recognition is told its file
     /// here, the one place, so the batch never writes the notes of the piece on screen: the screen saves it as it closes.
+    /// Here too, the one place, `pieceLeft` is called as the piece gives way to the library or to another piece in its
+    /// place (the collage's «Открыть»), never to its other view or itself opened again (`OpenPiece.isSamePiece`).
     @Published var piece: OpenPiece? {
-        didSet { opened(piece?.file) }
+        didSet {
+            opened(piece?.file)
+            if let oldValue, piece.map({ !$0.isSamePiece(as: oldValue) }) ?? true { pieceLeft() }
+        }
     }
     /// A piece whose PDF could not be read where it lies (version 0.5), and what can be done.
     @Published var away: AwayPrompt?
@@ -71,6 +76,8 @@ final class LibraryModel: ObservableObject {
     private let remove: (URL) throws -> Void
     /// The library's recognition is told the file open on screen, so it never writes the notes under it.
     private let opened: @MainActor (URL?) -> Void
+    /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 37).
+    private let pieceLeft: @MainActor () -> Void
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0) }
     private var reloads = 0
 
@@ -79,13 +86,15 @@ final class LibraryModel: ObservableObject {
         folder: @escaping () -> URL = { ProjectFiles.folder },
         defaults: UserDefaults = .standard,
         remove: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) },
-        opened: @escaping @MainActor (URL?) -> Void = { _ in }
+        opened: @escaping @MainActor (URL?) -> Void = { _ in },
+        pieceLeft: @escaping @MainActor () -> Void = {}
     ) {
         self.text = text
         self.folder = folder
         self.defaults = defaults
         self.remove = remove
         self.opened = opened
+        self.pieceLeft = pieceLeft
         tab = defaults.string(forKey: Self.tabKey).flatMap(LibraryTab.init(rawValue:)) ?? .all
     }
 

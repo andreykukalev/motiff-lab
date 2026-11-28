@@ -1,4 +1,5 @@
-// Where the contextual menu goes over the selection band (Scripts/score/selection-layer.ts, 0018 section 3).
+// Where the contextual menu goes over the selection band (Scripts/score/selection-layer.ts, 0018 section 3), and when it
+// goes for a selection out of sight (E-score-26).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -109,4 +110,62 @@ test("in the Pen the stylus and the mouse write over the handles and a finger st
     assert.equal(handleTakes("mouse", undefined, false), true);
     assert.equal(handleTakes("pen", false, false), false, "the iPad's rules decide where it gives them");
     assert.equal(handleTakes("touch", true, true), true);
+});
+
+// The layer's menu over a page with just enough of the DOM: a window, a host whose bands are boxes in it, and a menu.
+const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+
+/** A SelectionLayer over a host showing one band, its menu, and what the host says of the selection being `away`. */
+async function layerWithMenu() {
+    const listeners = { addEventListener() {}, removeEventListener() {} };
+    globalThis.window = { innerWidth: 1180, innerHeight: 820, ...listeners };
+    globalThis.document = { documentElement: {}, querySelectorAll: () => [] };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: () => "" });
+    globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+    const band = { getBoundingClientRect: () => box(500, 400, 400, 80) };
+    const host = { querySelectorAll: (selector) => (selector === ":scope > .sel-band" ? [band] : []), getBoundingClientRect: () => box(0, 0, 1180, 820) };
+    const menu = {
+        ...listeners,
+        hidden: true,
+        style: { setProperty() {} },
+        dataset: {},
+        getBoundingClientRect() {
+            return box(parseFloat(this.style.left) || 0, parseFloat(this.style.top) || 0, 300, 44);
+        },
+    };
+    const { SelectionLayer } = await import("../../src/shared/wwwroot/js/score/selection-layer.js");
+    const owner = { away: false, geometry: () => null, penOn: () => false, chosen() {} };
+    const layer = new SelectionLayer(host, { ...owner, away: () => owner.away });
+    layer.setMenu(menu);
+    layer.setSelection({ start: 0, end: 1920, startLabel: "", endLabel: "" });
+    return { layer, menu, owner };
+}
+
+test("a selection the host says is out of sight has no menu, one dragged aside too, until it shows again (E-score-26)", async (t) => {
+    t.after(() => {
+        for (const name of ["window", "document", "getComputedStyle", "ResizeObserver"]) {
+            delete globalThis[name];
+        }
+    });
+    const { layer, menu, owner } = await layerWithMenu();
+    assert.equal(menu.hidden, false, "in sight: over its band");
+    const placed = { left: menu.style.left, top: menu.style.top };
+    owner.away = true;
+    layer.placeMenu();
+    assert.equal(menu.hidden, true, "beside the view or under the half");
+    owner.away = false;
+    layer.placeMenu();
+    assert.equal(menu.hidden, false);
+    assert.deepEqual({ left: menu.style.left, top: menu.style.top }, placed, "back over its band");
+
+    layer.moveMenuBy(-200, 100);
+    const pinned = { left: menu.style.left, top: menu.style.top };
+    assert.notDeepEqual(pinned, placed, "dragged aside");
+    owner.away = true;
+    layer.placeMenu();
+    assert.equal(menu.hidden, true, "a menu dragged aside goes too");
+    owner.away = false;
+    layer.placeMenu();
+    assert.equal(menu.hidden, false);
+    assert.deepEqual({ left: menu.style.left, top: menu.style.top }, pinned, "and comes back where the player left it");
 });

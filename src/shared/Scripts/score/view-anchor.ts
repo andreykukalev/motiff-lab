@@ -59,10 +59,21 @@ export function anchorOf(value: unknown): ViewAnchor | null {
     return typeof key === "number" && typeof fraction === "number" && Number.isFinite(key) && Number.isFinite(fraction) ? { key, fraction } : null;
 }
 
-/** The systems of the notes as spans, each named by the earliest tick of its bars. */
-export function systemSpans(systems: readonly { top: number; bottom: number; bars: readonly number[] }[], bars: readonly { tick: number }[]): AnchorSpan[] {
+/**
+ * The systems of the notes as spans, each named by the earliest tick of its bars; only those on the pages `shown` (from 1)
+ * when given: while the pages turn they stand in one row, every page at the same height, so only the view's own systems
+ * are where the view is (r-1, E-score-27).
+ */
+export function systemSpans(
+    systems: readonly { top: number; bottom: number; bars: readonly number[]; page?: number }[],
+    bars: readonly { tick: number }[],
+    shown?: { first: number; last: number },
+): AnchorSpan[] {
     const spans: AnchorSpan[] = [];
     for (const system of systems) {
+        if (shown !== undefined && system.page !== undefined && (system.page < shown.first || system.page > shown.last)) {
+            continue;
+        }
         const ticks = system.bars.map((index) => bars[index]?.tick).filter((tick): tick is number => tick !== undefined);
         if (ticks.length > 0) {
             spans.push({ key: Math.min(...ticks), top: system.top, bottom: system.bottom });

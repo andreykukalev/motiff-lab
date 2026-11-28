@@ -216,7 +216,7 @@ export function reportPlace(at: Playhead | undefined, resting: boolean): void {
     const shownTop = window.scrollY + READING_LINE_PX - 16;
     const shownBottom = window.scrollY + window.innerHeight - PILL_ROOM_PX;
     // «По страницам»: a page beside the view, or under the next page's top half, is out of sight too (decision 22).
-    const away = at.bottom < shownTop || at.top > shownBottom || besideView(at.x, at.bar.page, at.top);
+    const away = at.bottom < shownTop || at.top > shownBottom || besideView([{ x: at.x, page: at.bar.page, top: at.top }]);
     reportAway(!resting && away ? at.bar.tick : -1);
 }
 

@@ -25,13 +25,14 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns
   (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
   taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
-  `halfLine`, `aheadCut`, `aheadStep`) and the view following the music (`followed`). Applied by
-  `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`.
+  `halfLine`, `aheadCut`, `aheadStep`), the view following the music (`followed`) and a selection out of sight
+  (`outOfSight`, r-1: the one rule of a place out of sight across the row, through `ipad-page/page-turning.ts`
+  `besideView`, for the playhead's chip and the selection's menu). Applied by `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`.
 
 ## Selection
 
 - `selection-layer.ts`: `SelectionLayer` draws the band (`handRuns`), the dot handles and places the menu (`menuPlace`,
-  `MenuDragger`); `showPlaced` shows the place rule's gesture. Builds `SelectionHandles` (`selection-handles.ts`, a
+  `MenuDragger`; no menu while the host says the selection is `away`, E-score-26); `showPlaced` shows the place rule's gesture. Builds `SelectionHandles` (`selection-handles.ts`, a
   handle's drag and arrow keys). The press of v0.6.1 (`selection-press.ts`), which acted only before Swift's first
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:

@@ -46,7 +46,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
-  the menu commands, `beats`, `clearLeft`, the grid and tuplets; reports `menu`, `handles`.
+  the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
+  (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
 - `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
 - `page-playheads.ts`: the playback model's playheads (`playheads`, `heads`, `grabs`, `press`), the line of before
   the modes, `returnToPlayhead`, `heads`/`playheadAway` reports.

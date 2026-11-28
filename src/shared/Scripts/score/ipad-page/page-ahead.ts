@@ -23,6 +23,14 @@ export interface AheadPart {
  */
 let shown: { element: HTMLElement; page: number; line: number; watch: MutationObserver; frame: number } | null = null;
 
+/** Told whenever the half comes or goes (page-selection.ts: the selection's menu goes while the half covers it, E-score-26). */
+let changed: () => void = () => {};
+
+/** Who is told when the half comes or goes: one listener, the selection's menu. */
+export function onAheadChanged(listener: () => void): void {
+    changed = listener;
+}
+
 /** Whether the next page's top half shows over the page in view. */
 export function aheadShown(): boolean {
     return shown !== null;
@@ -61,7 +69,8 @@ export function partOn(element: HTMLElement, page: number): AheadPart | null {
  * marks on it, cut at `part`'s cut, on its paper. Both pages stand in one row at the same height (score.css
  * `data-turning`), so the document's heights compare. A press on it never reaches the page under it; a tap there, away
  * from the screen's edges (which turn as ever), calls `tapped`. The picture is made again when the next page's notes or
- * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it.
+ * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it, and the
+ * listener (`onAheadChanged`).
  */
 export function showAhead(page: HTMLElement, number: number, next: HTMLElement, part: AheadPart, tapped: () => void): void {
     hideAhead();
@@ -91,7 +100,7 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
             if (notes) {
                 cut.firstElementChild?.replaceWith(pageCopy(next));
             }
-            cut.querySelector(":scope > #ink")?.remove();
+            cut.querySelector(":scope > .ink")?.remove();
             cut.append(...inkCopy(next, top));
             notes = false;
             if (shown !== null) {
@@ -106,9 +115,10 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
     }
     shown = { element, page: number, line: part.line, watch, frame: 0 };
     post({ ahead: { left, top, right: left + box.width, bottom: part.line } });
+    changed();
 }
 
-/** The page in view whole again: the picture goes, with a remake asked for, and Swift is told. */
+/** The page in view whole again: the picture goes, with a remake asked for, and Swift and the listener are told. */
 export function hideAhead(): void {
     if (shown === null) {
         return;
@@ -118,24 +128,35 @@ export function hideAhead(): void {
     shown.element.remove();
     shown = null;
     post({ ahead: null });
+    changed();
 }
 
-/** A copy of the next page whose ids answer for nothing of the pages: the glyphs Verovio defines stay, and the pictures' own (restyle). */
-function pageCopy(next: HTMLElement): Node {
+/**
+ * A copy of the next page whose ids answer for nothing of the pages but its picture's own (exported for the tests): Verovio
+ * scopes the picture's style by that id (`#id path {stroke: currentColor}`, the staff lines), so the page's own style,
+ * already in the document, draws the copy too, and the copy's glyphs are the page's (its definitions' ids go, so they
+ * name the page's). The copy brings no style of its own: a style put into the document makes the browser work out the
+ * look of every page again, which grows with the piece (the spec's check 8; r-1), and the music font is the page's.
+ */
+export function pageCopy(next: HTMLElement): HTMLElement {
     const copy = next.cloneNode(true) as HTMLElement;
-    for (const svg of copy.querySelectorAll<SVGSVGElement>("svg[id]")) {
-        restyle(svg);
+    const picture = copy.querySelector(":scope > svg");
+    for (const style of copy.querySelectorAll("style")) {
+        style.remove();
     }
-    for (const named of copy.querySelectorAll("[id]:not(svg, defs, defs *)")) {
-        named.removeAttribute("id");
+    for (const named of copy.querySelectorAll("[id]")) {
+        if (named !== picture) {
+            named.removeAttribute("id");
+        }
     }
     return copy;
 }
 
 /**
  * A copy of the pencil's marks, drawn in the document's pixels: moved so those of the next page land where it shows once
- * turned to, the next page's top `top` down the document. It keeps the layer's id, so its looks (score.css `#ink`); the
- * page's own layer comes first by it. None with no layer.
+ * turned to, the next page's top `top` down the document. It looks as the layer does (score.css `#ahead .ink`) and has no
+ * id: a second element by the layer's id makes every look-up of it walk the whole document, which grows with the piece
+ * (the spec's check 8; r-1). None with no layer.
  */
 function inkCopy(next: HTMLElement, top: number): SVGElement[] {
     const ink = document.getElementById("ink")?.cloneNode(true);
@@ -143,28 +164,11 @@ function inkCopy(next: HTMLElement, top: number): SVGElement[] {
         return [];
     }
     ink.style.transform = `translate(${-(next.getBoundingClientRect().left + window.scrollX)}px, ${-top}px)`;
-    for (const named of ink.querySelectorAll("[id]")) {
+    for (const named of [ink, ...ink.querySelectorAll("[id]")]) {
         named.removeAttribute("id");
     }
+    ink.classList.add("ink");
     return [ink];
-}
-
-/**
- * A copy of an engraved page's picture keeps its looks under an id of its own: Verovio scopes its style by the picture's
- * id (`#id path {stroke: currentColor}`, the staff lines), so the copy's style names the new one. The music font is the
- * page's own, defined once already, so the copy does not carry it again.
- */
-function restyle(svg: SVGSVGElement): void {
-    const was = `#${svg.id}`;
-    svg.id = `${svg.id}-ahead`;
-    for (const style of svg.querySelectorAll("style")) {
-        const text = (style.textContent ?? "").replace(/@font-face\s*\{[^}]*\}/g, "").split(was).join(`#${svg.id}`);
-        if (text.trim() === "") {
-            style.remove();
-        } else {
-            style.textContent = text;
-        }
-    }
 }
 
 /**

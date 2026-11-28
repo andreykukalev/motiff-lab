@@ -36,6 +36,12 @@ export interface SelectionHost extends BeatSource {
     takesHandle?(pointerType: string): boolean | undefined;
     /** Whether the place rule takes the presses now (v0.6.2, the iPad's switch in Select; selection-place-layer.ts): no dots. */
     places?(): boolean;
+    /**
+     * Whether the selection is out of sight where its bands' boxes do not tell (the iPad's pages turning: beside the view
+     * across the row, or under the next page's top half, E-score-26): its menu goes then, one the player dragged aside
+     * too, and comes back as it was once the selection shows.
+     */
+    away?(selection: TickRange): boolean;
 }
 
 /** The selection as Blazor gives it: its span in ticks and what a screen reader says for each handle. */
@@ -151,10 +157,11 @@ export class SelectionLayer {
         }
         const bands = this.host.querySelectorAll<HTMLElement>(`:scope > .${BAND_CLASS}`);
         const dragging = this.capturing();
-        if (this.selection !== null && !dragging && this.menuDrag.placePinned()) {
+        const away = this.selection !== null && this.owner.away?.(this.selection) === true;
+        if (this.selection !== null && !dragging && !away && this.menuDrag.placePinned()) {
             return;
         }
-        if (bands.length === 0 || dragging || this.selection === null) {
+        if (bands.length === 0 || dragging || this.selection === null || away) {
             menu.hidden = true;
             return;
         }

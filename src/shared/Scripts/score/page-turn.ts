@@ -155,3 +155,20 @@ export function followed(shown: Shown, page: number, lower: boolean, count: numb
     }
     return { first: viewStart(page, count, size), half: ahead && lower && page < count };
 }
+
+/** A place on the pages: across the row and down it, in the document's pixels, on page `page` (from 1). */
+export interface RowPlace {
+    x: number;
+    page: number;
+    top: number;
+}
+
+/**
+ * Whether every one of `places` (the playhead; the runs of a selection, each by its middle) is out of sight while the
+ * pages turn: beside the room from `left`, `width` wide, across the row, or `covered` by the next page's top half
+ * (page-ahead.ts `aheadCovers`). The chip back to the playhead comes then (E-score-21), and the selection's menu goes
+ * until the view holding it shows (E-score-26). False with none.
+ */
+export function outOfSight(places: readonly RowPlace[], left: number, width: number, covered: (page: number, top: number) => boolean): boolean {
+    return places.length > 0 && places.every((place) => place.x < left || place.x > left + width || covered(place.page, place.top));
+}

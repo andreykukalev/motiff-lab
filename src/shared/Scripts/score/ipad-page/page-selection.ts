@@ -13,6 +13,8 @@ import { pointerRules, post, state } from "./page-state.js";
 import { bookmarksTop } from "./page-bookmarks.js";
 import { phraseMarksTop, showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
+import { besideView } from "./page-turning.js";
+import { onAheadChanged } from "./page-ahead.js";
 
 /** The selection layer, made by `installSelection`. */
 export let selection: SelectionLayer;
@@ -72,6 +74,8 @@ export function installSelection(): void {
         takesHandle: (pointerType) => pointerRules(pointerType)?.handles,
         // Selection by the place of the touch (v0.6.2, #601): the place layer below takes the presses, and draws the edges.
         places: () => placesOn(),
+        // While the pages turn, a selection beside the view or under the half has no menu (E-score-26).
+        away: ({ start, end }) => selectionAway(start, end),
     });
     /**
      * Selection by the place of the touch (v0.6.2, #601, Scripts/score/selection-place-layer.ts): an edge, inside or outside
@@ -207,7 +211,8 @@ clearing.style.cssText = "position: fixed; left: 0; top: 0; width: 0; height: 0;
 
 /**
  * Gives Swift's menu to the selection layer, which reports its place, the place layer's decorations and the handles
- * whenever it places it (posting `menu` and `handles` now), and adds the drawer's stand-in on the left.
+ * whenever it places it (posting `menu` and `handles` now), and adds the drawer's stand-in on the left. It is placed
+ * again as the half page ahead comes or goes, which may cover the selection (E-score-26, `selectionAway`).
  */
 export function installMenu(): void {
     const placeMenu = selection.placeMenu.bind(selection);
@@ -218,7 +223,17 @@ export function installMenu(): void {
         reportHandles();
     };
     selection.setMenu(menu);
+    onAheadChanged(() => selection.placeMenu());
     document.body.append(clearing);
+}
+
+/**
+ * Whether the passage [start, end) lies out of sight while the pages turn: each of its runs, by its middle, beside the
+ * view across the row or under the next page's top half (`besideView`, the playhead's rule too). Its menu goes then.
+ */
+function selectionAway(start: number, end: number): boolean {
+    const geometry = state.geometry;
+    return geometry !== null && besideView(geometry.runs(start, end).map((run) => ({ x: (run.left + run.right) / 2, page: run.page, top: run.top })));
 }
 
 /** How far from the left of the screen a drawer covers the page, in pixels; 0 for none. */

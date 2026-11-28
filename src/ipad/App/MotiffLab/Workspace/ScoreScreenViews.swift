@@ -50,8 +50,14 @@ extension ScoreController {
         let scroll = webView.scrollView
         let scale = min(max(CGFloat(zoom), scroll.minimumZoomScale), scroll.maximumZoomScale)
         if abs(scroll.zoomScale - scale) > 0.001 { scroll.setZoomScale(scale, animated: false) }
-        guard let place,
-              let line = try? await scorePage.call(.lineAt, place.page) as? NSNumber
+        guard let place else { return }
+        // «По страницам»: the view that holds the place opens (page-turning.ts `showPlace`); the row's offset kept may be
+        // from «Лентой», chosen on the PDF meanwhile, or from another size (E-score-27).
+        if turnsPages {
+            await reveal(place.key)
+            return
+        }
+        guard let line = try? await scorePage.call(.lineAt, place.page) as? NSNumber
         else { return }
         let lowest = -scroll.adjustedContentInset.top
         let highest = max(lowest, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
