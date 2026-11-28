@@ -68,15 +68,18 @@ enum PdfTurn {
         abs(rotation) % 180 == 0 ? page : CGSize(width: page.height, height: page.width)
     }
 
-    /// The zoom at which a view's pages (as they show, side by side), each with PDFKit's margins round it (at the pages'
-    /// scale, E-pdf-4), fit the `room` (spec §4.2): whole for «Страница» and «Две рядом», the smaller of the width's and the
-    /// height's fit; across the room for «По ширине». 0 where nothing is laid out yet.
-    static func fitScale(_ pages: [CGSize], size: PageViewSettings.Size, room: CGSize, margins: UIEdgeInsets) -> CGFloat {
-        let across = pages.reduce(0) { $0 + $1.width + margins.left + margins.right }
-        let high = (pages.map(\.height).max() ?? 0) + margins.top + margins.bottom
-        guard across > 0, high > 0, room.width > 0, room.height > 0 else { return 0 }
-        let width = room.width / across
-        return size == .width ? width : min(width, room.height / high)
+    /// The zoom at which a page shows across the `room` («По ширине», spec §4.2), from `whole`, PDFKit's own zoom for the
+    /// whole page (`scaleFactorForSizeToFit`). PDFKit lays a page out with more round it than its `margins` (twice them, a
+    /// run on the simulator showed: 700 / 0.813 = 842 + 2 × 9.5), so how much more is read from its whole fit: on the side
+    /// that limits it, the page and that much round it fill the room; across, the page with as much round it fills the
+    /// room's width. 0 where nothing is laid out.
+    static func widthFit(whole: CGFloat, page: CGSize, room: CGSize, margins: UIEdgeInsets) -> CGFloat {
+        guard whole > 0, page.width > 0, room.width > 0 else { return 0 }
+        let across = margins.left + margins.right
+        let high = margins.top + margins.bottom
+        let times = [(room.width / whole - page.width, across), (room.height / whole - page.height, high)]
+            .compactMap { (extra, margin) -> CGFloat? in margin > 0 ? max(0, extra / margin) : nil }.min() ?? 0
+        return room.width / (page.width + times * across)
     }
 }
 
@@ -92,11 +95,6 @@ extension BarPdfView {
         displayMode = mode
         // The book's pairs are only for two side by side turned one page at a time (`showView`).
         if mode != .twoUp { displaysAsBook = false }
-        // «Лентой» zooms out as far as before.
-        if size == nil, let least = pdfKitLeast {
-            minScaleFactor = least
-            pdfKitLeast = nil
-        }
         autoScales = true
         if let page = document?.page(at: inView - 1) { rest(on: page) }
         focusPages()
@@ -115,29 +113,28 @@ extension BarPdfView {
     }
 
     /// The view at the chosen size (`fitted`); nothing while the view has no size yet, as it is fitted again once it has.
+    /// PDFKit's least zoom stays its own: it is its whole fit, and no chosen size is below it.
     func fit() {
         let scale = fitted
         guard scale > 0 else { return }
         autoScales = false
-        // A whole page may be smaller than PDFKit's own fit, which can be only the width's; its own is kept for «Лентой».
-        if pdfKitLeast == nil { pdfKitLeast = minScaleFactor }
-        minScaleFactor = min(minScaleFactor, scale)
         scaleFactor = scale
     }
 
-    /// The zoom of the chosen size for the view shown and the room now (`PdfTurn.fitScale`); 0 with no size or pages.
+    /// The zoom of the chosen size for the view shown and the room now: PDFKit's own fit of the whole view for «Страница» and
+    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`); 0 with no size or pages.
     var fitted: CGFloat {
-        guard let paging, let shown = pagesShown, let document else { return 0 }
-        let pages = (shown.first...shown.last).compactMap { document.page(at: $0 - 1) }
-            .map { PdfTurn.shown($0.bounds(for: displayBox).size, rotation: $0.rotation) }
-        return PdfTurn.fitScale(pages, size: paging, room: bounds.size, margins: pageBreakMargins)
+        guard let paging, let page = document?.page(at: first - 1), bounds.width > 0, bounds.height > 0 else { return 0 }
+        let whole = scaleFactorForSizeToFit
+        guard paging == .width else { return whole.isFinite ? max(0, whole) : 0 }
+        let shown = PdfTurn.shown(page.bounds(for: displayBox).size, rotation: page.rotation)
+        return PdfTurn.widthFit(whole: whole, page: shown, room: bounds.size, margins: pageBreakMargins)
     }
 
     /// Whether a pinch has zoomed the view in from the chosen size.
     var zoomed: Bool {
         let chosen = fitted
-        // PDFKit shows nothing smaller than its least zoom, so a size below it is chosen at it.
-        return chosen > 0 && scaleFactor > max(chosen, minScaleFactor) * 1.01
+        return chosen > 0 && scaleFactor > chosen * 1.01
     }
 
     /// The pages the view shows while they turn, from 1; nil while they scroll.

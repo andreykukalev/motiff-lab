@@ -74,17 +74,24 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertTrue(PdfTurn.asBook(2), "2–3: a book's pair")
     }
 
-    /// Spec §4.2: «Страница» and «Две рядом» whole (the smaller of the width's and the height's fit), «По ширине» across; each
-    /// page at its own size as it shows (mixed sizes, a page turned a quarter), with PDFKit's margins round it.
-    func testTheChosenSizeFitsThePagesAsTheyShow() {
+    /// Spec §4.2: «По ширине» across the room, read from PDFKit's own whole fit, which takes twice the page-break margins
+    /// round a page (the numbers of a run on the simulator: an A4 page whole in 1180 × 700 with PDFKit's margins, 0.813).
+    func testByWidthIsReadFromPdfKitsWholeFit() {
         let a4 = CGSize(width: 595, height: 842)
-        let margins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-        XCTAssertEqual(PdfTurn.fitScale([a4], size: .width, room: CGSize(width: 1_254, height: 700), margins: margins), 2, accuracy: 0.001)
-        XCTAssertEqual(PdfTurn.fitScale([a4], size: .page, room: CGSize(width: 1_254, height: 874), margins: margins), 1, accuracy: 0.001, "landscape: the height's fit")
-        XCTAssertEqual(PdfTurn.fitScale([a4, a4], size: .two, room: CGSize(width: 1_254, height: 2_000), margins: margins), 1, accuracy: 0.001, "two across")
+        let margins = UIEdgeInsets(top: 4.75, left: 4, bottom: 4.75, right: 4)
+        let landscape = CGSize(width: 1_180, height: 700)
+        let whole: CGFloat = 700 / (842 + 2 * 9.5)
+        XCTAssertEqual(
+            PdfTurn.widthFit(whole: whole, page: a4, room: landscape, margins: margins), CGFloat(1_180) / (595 + 2 * 8), accuracy: 0.0001,
+            "the margins across as many times as up and down"
+        )
+        let byWidth: CGFloat = 820 / (595 + 2 * 8)
+        let tall = CGSize(width: 820, height: 2_000)
+        XCTAssertEqual(PdfTurn.widthFit(whole: byWidth, page: a4, room: tall, margins: margins), byWidth, accuracy: 0.0001, "whole by its width: the same")
+        XCTAssertEqual(PdfTurn.widthFit(whole: 1, page: a4, room: landscape, margins: .zero), CGFloat(1_180) / 595, accuracy: 0.0001, "no margins")
+        XCTAssertEqual(PdfTurn.widthFit(whole: 0, page: a4, room: landscape, margins: margins), 0, "nothing laid out yet")
         XCTAssertEqual(PdfTurn.shown(a4, rotation: 90), CGSize(width: 842, height: 595), "turned a quarter: its height across")
         XCTAssertEqual(PdfTurn.shown(a4, rotation: -180), a4)
-        XCTAssertEqual(PdfTurn.fitScale([a4], size: .page, room: .zero, margins: margins), 0, "nothing laid out yet")
     }
 
     func testTheEdgeZoneIsTheKitsTouchSize() {
@@ -124,11 +131,11 @@ final class PdfPagingTests: XCTestCase {
 
     /// Waits for `condition`, polled, failing after `timeout`: the view is placed a turn of the main queue after its
     /// layout, however loaded the machine.
-    private func until(_ what: String, timeout: TimeInterval = 10, _ condition: () -> Bool) async throws {
+    private func until(_ what: @autoclosure () -> String, timeout: TimeInterval = 10, _ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
             guard Date() < deadline else {
-                XCTFail("timed out: \(what)")
+                XCTFail("timed out: \(what())")
                 return
             }
             try await Task.sleep(nanoseconds: 20_000_000)
@@ -136,15 +143,17 @@ final class PdfPagingTests: XCTestCase {
     }
 
     /// Review e-4 1: opening (or back from the notes) in «По ширине» the view is fitted once it has the room's size, not
-    /// before, when it had none.
+    /// before, when it had none: the page across the room, all of its width in view.
     func testByWidthIsFittedOnceTheViewHasTheRoomsSize() async throws {
         let (view, window) = try await laidOut(.width, landscape: false, at: 1, CGRect(x: 0, y: 0, width: 820, height: 1_050))
         let page = try XCTUnwrap(view.document?.page(at: 0))
-        let wanted = PdfTurn.fitScale([page.bounds(for: view.displayBox).size], size: .width, room: view.bounds.size, margins: view.pageBreakMargins)
-        XCTAssertGreaterThan(wanted, 0)
-        try await until("fitted across") { abs(view.scaleFactor - wanted) < 0.001 }
-        XCTAssertEqual(view.scaleFactor, wanted, accuracy: 0.001)
+        let wanted = view.fitted
+        XCTAssertGreaterThan(wanted, view.scaleFactorForSizeToFit + 0.01, "in portrait an A4 page whole is fitted by its height")
+        try await until("fitted across, \(view.scaleFactor) for \(wanted)") { abs(view.scaleFactor - wanted) < 0.001 }
         XCTAssertFalse(view.zoomed, "the chosen size")
+        let box = view.convert(page.bounds(for: view.displayBox), from: page)
+        XCTAssertGreaterThanOrEqual(box.minX, -1, "its left in view")
+        XCTAssertLessThanOrEqual(box.maxX, view.bounds.width + 1, "its right in view")
         withExtendedLifetime(window) {}
     }
 
@@ -163,12 +172,18 @@ final class PdfPagingTests: XCTestCase {
     /// «forward» scrolls to its end before it turns.
     func testByWidthTurnsFromWhereThePageRests() async throws {
         let (view, window) = try await laidOut(.width, landscape: false, at: 2, CGRect(x: 0, y: 0, width: 820, height: 1_050))
+        let scroll = try XCTUnwrap(view.scroll)
+        let one = try XCTUnwrap(view.document?.page(at: 0))
+        let rests = { (fraction: CGFloat) in abs(scroll.contentOffset.y - view.restOffset(one, at: fraction, in: scroll)) < 0.5 }
+        let at = { "at \(scroll.contentOffset.y), resting at \(view.restOffset(one, at: 0, in: scroll))–\(view.restOffset(one, at: 1, in: scroll))" }
         view.turn(-1)
         XCTAssertEqual(view.first, 1, "back at the top of page 2: page 1")
+        // A test's window has no scene, so no pass of UIKit's lays it out: laid out here, as the next pass on screen does.
+        view.layoutIfNeeded()
+        try await until("page 1 at its end, \(at())") { rests(1) }
         view.showView(1)
-        let scroll = try XCTUnwrap(view.scroll)
-        let start = try XCTUnwrap(view.document?.page(at: 0))
-        try await until("page 1 at its top") { abs(scroll.contentOffset.y - view.restOffset(start, at: 0, in: scroll)) < 0.5 }
+        view.layoutIfNeeded()
+        try await until("page 1 at its top, \(at())") { rests(0) }
         let top = scroll.contentOffset.y
         view.turn(1)
         XCTAssertEqual(view.first, 1, "forward first shows the rest of page 1")
@@ -178,17 +193,19 @@ final class PdfPagingTests: XCTestCase {
         withExtendedLifetime(window) {}
     }
 
-    /// A whole page may need less than PDFKit's least zoom while the pages turn; «Лентой» zooms out as far as before.
-    func testContinuousGetsPdfKitsLeastZoomBack() throws {
+    /// PDFKit's least zoom is its whole fit and stays its own: «Страница» is that fit, «По ширине» above it, so nothing is
+    /// lowered while the pages turn and «Лентой» zooms out as far as before.
+    func testNoChosenSizeIsBelowPdfKitsLeastZoom() throws {
         let view = BarPdfView(frame: CGRect(x: 0, y: 0, width: 1_180, height: 700))
         view.document = try a4(3)
-        view.minScaleFactor = 5
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: true)
         XCTAssertGreaterThan(view.fitted, 0)
-        XCTAssertEqual(view.minScaleFactor, view.fitted, accuracy: 0.001, "lowered to the whole page")
+        XCTAssertGreaterThanOrEqual(view.fitted, view.minScaleFactor - 0.001, "a page whole: no smaller than PDFKit lets it be")
+        XCTAssertEqual(view.scaleFactor, view.fitted, accuracy: 0.001, "shown at it")
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .width), landscape: true)
+        XCTAssertGreaterThan(view.fitted, view.scaleFactorForSizeToFit, "across: more than whole in landscape")
         view.apply(PageViewSettings.Shown(turning: .scroll, size: .page), landscape: true)
-        XCTAssertEqual(view.minScaleFactor, 5, accuracy: 0.001, "PDFKit's own again")
-        XCTAssertNil(view.pdfKitLeast)
+        XCTAssertEqual(view.fitted, 0, "nothing chosen while the pages scroll")
     }
 
     /// The view the PDF shows follows «Вид страницы»: pairs sliding by one page, the pages in the bar, and «Лентой» as before.

@@ -89,10 +89,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   it; while the PDF loads, the turning wheel, and why it could not be read, stand in the room; a bookmarked page's tab
   is drawn with its page and scrolls under the strips with it · the notes' `--pad-top` (#495 UX-12) · v1.7 e-2
 - `E-pdf-5` · «По страницам» on the PDF: what a view shows and what turns it · the notes' rules and choice: a page whole
-  (the smaller of the width's and the height's fit, fitted once the view has its size), or across its width scrolled
+  (PDFKit's own fit, its margins round it, fitted once the view has its size; its least zoom stays its own), or across its width scrolled
   within itself (E-score-10, measured from where the page rests), or two side by side in landscape sliding by one page (1–2 →
   2–3, PDFKit's pairs from page 1 or as a book from page 2), each page at its own size and proportions (mixed sizes, a
-  page turned a quarter); a swipe by what scrolls the pages (E-score-9), a tap in the 44 pt zone at either edge, the
+  page turned a quarter shown across by its height); a swipe by what scrolls the pages (E-score-9), a tap in the 44 pt zone at either edge, the
   room's full height (one finger writing, the Pen on an iPad without a stylus, keeps its tap as ink),
   keys and pedals (PDFKit's own commands by the same keys dropped, so no key moves a page behind the bar's count),
   VoiceOver's actions; zoomed in, swipes and edges are the pinch's and a key brings the size back with

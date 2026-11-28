@@ -31,7 +31,7 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
 
 - `Pdf/PdfPaging.swift`: `PdfTurn`, the rules as numbers (PDFKit's layout for the view, `perView`, `viewStart`,
   `turnedTo`, `viewPages`, two side by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По
-  ширине», `fitScale` for the size, a page `shown` as turned); the copies of page-turn.ts's rules are kept equal by one
+  ширине», `widthFit` for «По ширине» read from PDFKit's own whole fit, a page `shown` as turned); the copies of page-turn.ts's rules are kept equal by one
   case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply`
   (the view for the shape, the page in view kept), `showView`, `fit` (in `layoutSubviews`, once the view has its size),
   `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
