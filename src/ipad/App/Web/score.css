@@ -267,3 +267,12 @@ button.sel-handle.dragging { background: var(--accent); }
 :is(.gtrack .dot, .ph-sel .knob).grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--h-touch); height: var(--h-touch); border-radius: 50%; transform: translate(-50%, -50%); }
 /* Under the modes the notes sounding stay in the notation's ink, drawn heavier: cobalt is the selection's colour only. */
 body[data-mode] .page :is(g.note, g.chord).playing { fill: var(--notation); stroke: var(--notation); color: var(--notation); }
+
+/* Concert mode (0036 section 4, ipad-page/page-concert.ts): only the pages and the player's marks, the pen's strokes
+   (#ink), the colouring (.hl) and the bookmarks (.bmb); the notes in the notation's colour. */
+body[data-concert] :is(.sel-band, .sel-handle, .sel-beat, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .ring,
+  .playhead, .play-bar, .gtrack, .ph-sel, .ph-held, .phrase-ink, .phrase-mark, .phrase-drag, .check-flag, .perf-marker,
+  .taken-bar, .marker, #focus) { display: none; }
+body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight, .playing, .not-heard, .version-added, .version-artefact) {
+  fill: var(--notation); stroke: var(--notation); color: var(--notation);
+}

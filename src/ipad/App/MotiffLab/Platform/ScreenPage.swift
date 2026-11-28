@@ -20,22 +20,30 @@ enum ScreenPage {
     @MainActor private static var safeAreas: [Kept: CGFloat] = [:]
 
     /// Keeps the screen's safe area from `window`, else the app's active scene's, when none is kept for its screen and
-    /// orientation yet and the window is as tall as the screen; changes what `page` answers from then on.
+    /// orientation yet, the window is as tall as the screen and the status bar shows (not concert mode's, after a restart
+    /// straight into it, E-concert-5); changes what `page` answers from then on.
     @MainActor
     static func keepSafeArea(from window: UIWindow? = nil) {
         guard let shown = shown(in: window) else { return }
         let key = Kept(screen: ObjectIdentifier(shown.scene.screen), landscape: shown.landscape)
-        safeAreas[key] = kept(safeAreas[key], window: shown.window.bounds.size, screen: shown.scene.screen.bounds.size, landscape: shown.landscape, insets: insets(of: shown.window))
+        safeAreas[key] = kept(
+            safeAreas[key], window: shown.window.bounds.size, screen: shown.scene.screen.bounds.size, landscape: shown.landscape,
+            insets: insets(of: shown.window), statusBarHidden: shown.scene.statusBarManager?.isStatusBarHidden ?? false
+        )
     }
 
     /// The page for the screen now, from the scene of `window`, else the app's active one: the safe area kept for the
     /// screen, else the window's own (a launch straight into a Stage Manager window or Slide Over, until a window as tall
-    /// as the screen is seen); nil with no scene. Reads only.
+    /// as the screen is seen; `unkept`); nil with no scene. Reads only.
     @MainActor
     static func page(in window: UIWindow? = nil) -> CGSize? {
         guard let shown = shown(in: window) else { return nil }
-        let key = Kept(screen: ObjectIdentifier(shown.scene.screen), landscape: shown.landscape)
-        let safeArea = safeAreas[key] ?? insets(of: shown.window)
+        let screen = ObjectIdentifier(shown.scene.screen)
+        let key = Kept(screen: screen, landscape: shown.landscape)
+        let safeArea = safeAreas[key] ?? unkept(
+            other: safeAreas[Kept(screen: screen, landscape: !shown.landscape)], insets: insets(of: shown.window),
+            statusBarHidden: shown.scene.statusBarManager?.isStatusBarHidden ?? false
+        )
         return size(screen: shown.scene.screen.bounds.size, landscape: shown.landscape, safeArea: safeArea, strips: DockedStrip.heights)
     }
 
@@ -60,10 +68,20 @@ enum ScreenPage {
         orientation == .unknown ? window.width > window.height : orientation.isLandscape
     }
 
-    /// The safe area to keep: the one kept already, else `insets` from a window as tall as the screen, else none yet.
-    static func kept(_ kept: CGFloat?, window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat) -> CGFloat? {
+    /// The safe area to keep: the one kept already, else `insets` from a window as tall as the screen with the status bar
+    /// shown, else none yet.
+    static func kept(_ kept: CGFloat?, window: CGSize, screen: CGSize, landscape: Bool, insets: CGFloat, statusBarHidden: Bool = false) -> CGFloat? {
         let tall = landscape ? min(screen.width, screen.height) : max(screen.width, screen.height)
-        return kept ?? (window.height >= tall ? insets : nil)
+        return kept ?? (window.height >= tall && !statusBarHidden ? insets : nil)
+    }
+
+    /// The safe area for the height where none is kept for the orientation: the window's `insets`; while the status bar is
+    /// hidden (concert mode, the iPad turned to an orientation not seen yet), the one kept for the `other` orientation, an
+    /// iPad's being the same both ways, else the insets with the status bar's height (`s-6`, as the library's header), so
+    /// the notes are laid out on «Пюпитр»'s page and not again as it comes back (E-concert-5).
+    static func unkept(other: CGFloat?, insets: CGFloat, statusBarHidden: Bool) -> CGFloat {
+        guard statusBarHidden else { return insets }
+        return other ?? insets + CGFloat.ds("s-6")
     }
 
     /// The page for `screen`, its size either way round, in `landscape` or portrait, with `safeArea` points of its height

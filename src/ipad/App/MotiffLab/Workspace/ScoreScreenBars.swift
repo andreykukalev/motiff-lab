@@ -37,7 +37,7 @@ extension ScoreScreenContent {
 
     /// Under the top strip, over the page, what the player opened there: the recording heard and the chosen mode's options.
     @ViewBuilder var underStrip: some View {
-        if !focusModel.focused {
+        if !focusModel.focused && !concert {
             VStack(alignment: .trailing, spacing: CGFloat.ds("s-2")) {
                 if let heard = PerformanceCapsule.sources(over: pieceUnder, own: sources, switchOn: sourcesOn) {
                     PerformanceCapsule(sources: heard, text: text)

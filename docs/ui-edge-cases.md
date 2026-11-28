@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-5):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -173,6 +173,48 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast
   stands a gap above the shelf and its panel over the lower half of the room · the notes' shelf (spec §3.2, rule 6: the
   tools of play at the edge, near the hands) · v1.7 e-2
+
+## Concert mode
+
+- `E-concert-1` · Concert mode coming on while the music plays, the metronome clicks or a recording is heard, with a
+  panel, the assistant's panel, the Contents, Sources, a card at a mark, the Pencil's palette or Expand open, or zoomed
+  in; and a piece opening in it · nothing plays (the music paused, the metronome and the recording stopped), what the
+  player opened goes, the pages come to the chosen size and take the keys and pedals; the selection stays, hidden; out
+  again, «Пюпитр» on the same page with nothing open · HIG: a full-screen presentation puts popovers away; Keynote's Play
+  and Books' reading view start clean; the screen's «one thing at a time» · v1.7 e-7; `ConcertModeTests`
+- `E-concert-2` · The Pencil's double tap and squeeze, the keys and pedals in concert mode · the Pencil changes nothing
+  (no palette, no tool), the marks shown and not changed (answer 8а); keys and pedals turn as in «Вид страницы» (§4.1),
+  the pages' view keeping the keyboard under the cover; «Лентой» they do what the view does with them · spec §5 · v1.7
+  e-7; `ConcertModeTests`
+- `E-concert-3` · A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
+  turns forward; once the hold begins (0.3 s) the tap fails, so a hold never turns; a finger that moves out of the
+  corner, a touch the iPad takes away (a call, Control Centre, the app sent to the background) or a release before the
+  circle fills: the circle goes and nothing happens; full, once, «Пюпитр» on this piece and on the same page, concert
+  mode still on for the next piece (the lead's decision 36; VoiceOver's action the same) · iOS: a tap and a long press
+  on one target are told apart by time; a cancelled gesture puts everything back · v1.7 e-7; `ConcertModeTests`
+- `E-concert-4` · «Лентой», a pinch, two fingers, a long press in concert mode · a finger scrolls the pages with the
+  iPad's own scrolling, through the cover, which follows the pages wherever else they move (laid out again, a turn of
+  the iPad); a tap, a pinch, two fingers and a long press outside the corner do nothing · spec §5 · v1.7 e-7;
+  `ConcertModeTests`
+- `E-concert-5` · The status bar hidden, the strips gone, and «Ноты крупнее» · the pages show in the whole window, the
+  A4 pages a little larger, the pages laid out for the screen at «Пюпитр»'s room, scaled to fit, never laid out again;
+  a safe area measured with the status bar hidden (the app restarted straight into concert mode) is never kept, and an
+  orientation not measured yet (the iPad turned in concert mode) takes the other orientation's (an iPad's is the same
+  both ways), else the window's with the status bar's height (`s-6`), so «Пюпитр» coming back lays nothing out again ·
+  the lead's decision 29, E-score-15 · v1.7 e-7; `ConcertModeTests`
+- `E-concert-6` · The recording view, Split View and Stage Manager, VoiceOver and Switch Control, Guided Access, the
+  screen dimming · the recording view has no «Вид страницы» and shows its strips while concert mode stays on for the
+  next piece; in a window the corner is the window's top right and the status bar is as iPadOS keeps it; VoiceOver and
+  Switch Control reach one element over the pages with «Следующая страница», «Предыдущая страница» and «Выйти из
+  концертного режима», the pages under it hidden from them; Guided Access stands above the app (a corner circled off
+  there cannot be held); the screen stays on as it does in the whole app (0019); no swipe from the left edge back to
+  the library (the hidden navigation bar keeps it off already; the cover also turns the navigation's swipe back off
+  while it shows), the left half only turns back · HIG: accessibility custom actions · v1.7 e-7
+- `E-concert-7` · The library while concert mode is on, and a piece where it was left · a quiet «Концертный режим» by
+  the title, the height of the header's other quiet buttons; a touch turns it off, the only way off; a piece opened shows
+  only its pages, the one where the corner was held too once it is opened again; left on a piece, its other view (PDF |
+  Notes) stays «Пюпитр», and «Концертный режим» in «Вид страницы» brings it back there · the version plan's decisions 5
+  and 36 · v1.7 e-7; `ConcertModeTests`
 
 ## Roll
 

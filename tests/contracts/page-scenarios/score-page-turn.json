@@ -222,6 +222,23 @@
     { "call": "draw", "with": { "marks": [] }, "note": "undone" },
     { "wait": 100 },
     { "expect": { "marks": { "ahead": { "marks": 0 } }, "tolerance": 0 }, "note": "and follows again" },
+    { "call": "concert", "with": { "on": true }, "note": "concert mode (spec §5, v1.7 e-7): only the pages and the player's marks" },
+    { "call": "draw", "with": { "marks": [{ "id": "m1", "tool": "pen", "colour": "graphite", "size": 0.3, "bar": 0, "u": 0.5, "v": 1, "points": [2, 0, 0.5], "pressure": 0.5 }] } },
+    { "wait": 100 },
+    {
+      "expect": { "marks": { "ahead": { "stroked": true, "marks": 1 } }, "tolerance": 0 },
+      "note": "the half stays as «Вид страницы» chose it, the next page and the player's marks on it"
+    },
+    { "call": "turn", "with": { "by": 1 }, "note": "the cover's right half (ConcertCover), as a key" },
+    { "expect": { "returned": true, "marks": { "ahead": null } }, "note": "the next page whole, as in «Пюпитр»" },
+    { "call": "turn", "with": { "by": -1 } },
+    { "call": "turn", "with": { "by": 1 } },
+    {
+      "expect": { "returned": true, "marks": { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } },
+      "note": "concert mode turns by the same rules: the half first"
+    },
+    { "call": "draw", "with": { "marks": [] } },
+    { "call": "concert", "with": { "on": false } },
     {
       "call": "show",
       "with": { "pages": ["$fixture.pages.0", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 89100\"></svg>"], "timemap": "$fixture.timemap", "dark": false },

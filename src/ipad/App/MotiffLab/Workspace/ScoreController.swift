@@ -164,6 +164,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
     /// screen said (ScorePaging.swift).
     var pageViewWanted: PageViewSettings.Shown?
+    /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
+    var concertWanted = false
     /// The swipes that turn the pages and the two fingers' double tap (ScorePaging.swift).
     let pageTurns = PageTurnGestures()
     /// A page as the Contents drawer's Pages tab shows it: its stretch of the piece in ticks and its picture.
