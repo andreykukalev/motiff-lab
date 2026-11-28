@@ -24,7 +24,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 - `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns
   (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
-  taller than the room (`withinView`), the view nearest after a pinch (`nearestView`). Applied by
+  taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
+  `halfLine`, `aheadCut`, `aheadStep`) and the view following the music (`followed`). Applied by
   `ipad-page/page-turning.ts` ([`ipad/workspace-paging.md`](ipad/workspace-paging.md)). Tests: `page-turn`.
 
 ## Selection

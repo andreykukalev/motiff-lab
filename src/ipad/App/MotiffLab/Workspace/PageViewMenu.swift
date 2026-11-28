@@ -35,8 +35,9 @@ struct LargerNotesChoice {
     let choose: (Int) -> Void
 }
 
-/// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers and «Вернуть размер» after a
-/// pinch; «Ноты крупнее» on the piece's own notes; «Концертный режим». Only what works is shown.
+/// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers, «Половина страницы заранее» where
+/// one page shows whole and «Вернуть размер» after a pinch; «Ноты крупнее» on the piece's own notes; «Концертный режим».
+/// Only what works is shown.
 struct PageViewMenu: View {
     @ObservedObject var model: PageViewModel
     /// The screen's shape: «Две рядом» only in landscape.
@@ -68,13 +69,20 @@ struct PageViewMenu: View {
                 // Pages laid out for the screen show whole at any size: the choice is dimmed, kept for 100 % (E-score-19).
                 .disabled(laidForScreen)
                 .accessibilityHint(laidForScreen ? text["pageView.sizeLarger"] : "")
+                // Only where one page shows whole (spec §4.1); two side by side turn one page at a time instead.
+                if model.settings.size(landscape: landscape) == .page || laidForScreen {
+                    Toggle(text["pageView.ahead"], isOn: Binding(get: { model.settings.ahead }, set: { model.choose(ahead: $0) }))
+                        .dsType(.label)
+                        .foregroundStyle(Color.ds("ink"))
+                        .tint(Color.ds("accent"))
+                        .accessibilityHint(text["pageView.aheadHint"])
+                }
                 Button(text["pageView.restore"], action: restore)
                     .buttonStyle(DSButtonStyle(kind: .quiet))
                     .disabled(!zoomed())
                     .accessibilityHint(text["pageView.restoreHint"])
             }
             if let larger { largerNotes(larger) }
-            // Here, as its item comes: «Половина страницы заранее» (e-5).
             concert
         }
     }

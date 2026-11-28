@@ -32,6 +32,12 @@ final class BarPdfView: PDFView {
     var paging: PageViewSettings.Size?
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
+    /// «Половина страницы заранее» (PdfPaging.swift, v1.7 e-5): whether the player keeps it, and the next page's top half
+    /// shown over the page now. Written only by `apply`, and by `showAhead` and `hideAhead`.
+    var aheadOn = false
+    var ahead: UIView?
+    /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
+    var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey()
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
@@ -112,6 +118,8 @@ final class BarPdfView: PDFView {
         if waiting == nil, let placed, placed.size != bounds.size, currentPage == placed.page {
             waiting = (placed.page, placed.fraction)
         }
+        // A new size shows the page whole (E-score-23): the next page's top half was laid for the old one.
+        if let placed, placed.size != bounds.size { hideAhead() }
         guard let next = waiting else { return }
         waiting = nil
         // While the pages turn, the view is fitted here, once it has the room's size (opening, PDF | Notes, a turn of the

@@ -56,6 +56,11 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   grid-template-columns: auto;
   --page-w: min(calc(100vw - var(--s-4) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
 }
+/* «Половина страницы заранее» (page-ahead.ts): the next page's top half over the page's top, on its paper, a hairline at
+   the line between them; over every mark of the page under it, under Expand's veil. */
+#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--paper); border-bottom: 1px solid var(--hairline); }
+#ahead .ahead-cut { position: relative; overflow: hidden; }
+#ahead .page { box-shadow: none; border-radius: 0; }
 .page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--paper); color: var(--notation); border-radius: 2px; box-shadow: var(--shadow-paper); }
 .page svg { display: block; width: 100%; height: auto; }
 /* The page number in the lower outer corner: left on a left-hand page, right on a right-hand one. */
@@ -208,7 +213,7 @@ button.sel-handle.dragging { background: var(--accent); }
 
 /* Phrase focus (0018 section 4, as the web app's app.css draws it): the page under the dim veil, the phrase lifted into
    a card across the screen between the bar and the pill, bound to the passage it was opened on (#521 19): no arrows to another phrase. */
-#focus { position: fixed; inset: 0; z-index: 3; }
+#focus { position: fixed; inset: 0; z-index: 4; }
 #focus[hidden] { display: none; }
 #focus .veil { position: absolute; inset: 0; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--dim); animation: veil-in var(--t-slow) var(--ease); }
 @keyframes veil-in { from { opacity: 0; } }

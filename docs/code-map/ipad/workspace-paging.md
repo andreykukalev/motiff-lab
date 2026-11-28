@@ -3,7 +3,8 @@
 Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
 screen shape, one choice for both views. «Ноты крупнее» (e-6), the notes laid out again for the screen:
-[`workspace-larger-notes.md`](workspace-larger-notes.md). The notes' rules are pure in `Scripts/score/page-turn.ts`
+[`workspace-larger-notes.md`](workspace-larger-notes.md); the half page ahead and following the music (e-5):
+[`workspace-paging-ahead.md`](workspace-paging-ahead.md). The notes' rules are pure in `Scripts/score/page-turn.ts`
 ([`../score.md`](../score.md), «Turning the pages»); the PDF's, the same rules for PDFKit, in `Pdf/PdfPaging.swift`.
 
 ## Swift
@@ -24,7 +25,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`). `TurningWebView`,
   the controller's web view, which takes the page-turn keys. The controller's `pageTurns` follow its pan
   (`ScoreInput.applyInput`) and refuse the handles.
-- The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)).
+- The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
+  music reports holds it again, should WebKit have let it go.
 - `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
   (`shown(landscape:)`), VoiceOver's next and previous page actions, and the page's focus back when a field lets go.
   `Strips.swift` hands the top strip the screen's shape too.
@@ -46,9 +48,10 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 ## The page
 
 - `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
-  `showView` (for `showPage` and `reveal` in `page-navigation.ts`), `edgeTapped` (from `page-taps.ts`, after the marks,
-  the handles and a pointer that writes), `keepView` after a resize; owns the view shown; at the chosen size after a
-  pinch or a stray scroll, the nearest view (`listenTurning`). Commands `pageView` and `turn`.
+  `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `edgeTapped` (from
+  `page-taps.ts`, after the marks, the handles and a pointer that writes), `keepView` after a resize; owns the view
+  shown; at the chosen size after a pinch or a stray scroll, the nearest view (`listenTurning`). Commands `pageView`
+  and `turn`. The half page ahead and following the music: [`workspace-paging-ahead.md`](workspace-paging-ahead.md).
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
 

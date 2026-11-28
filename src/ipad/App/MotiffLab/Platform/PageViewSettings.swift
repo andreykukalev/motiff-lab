@@ -4,9 +4,9 @@ import SwiftUI
 /// iPad for every piece (the version plan's decision 4), never in the project file or online. «По страницам» is the
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
 /// (RollDrawerHeight): «Страница» in portrait, «Две рядом» in landscape, which portrait does not offer. The score's page
-/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (e-5) joins it here.
-/// Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player turns it off in the library, across pieces and a
-/// restart of the app (the version plan's decisions 5 and 36).
+/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (on by default, spec
+/// §4.1, v1.7 e-5) is one choice for both shapes. Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player
+/// turns it off in the library, across pieces and a restart of the app (the version plan's decisions 5 and 36).
 struct PageViewSettings: Equatable, Sendable {
     enum Turning: String, CaseIterable, Sendable {
         /// One view at a time, turned at once (`ScoreController.turn`).
@@ -24,27 +24,32 @@ struct PageViewSettings: Equatable, Sendable {
         case two
     }
 
-    /// What the score's page is told for the screen's shape (`motiff.pageView`).
+    /// What the score's page is told for the screen's shape (`motiff.pageView`): with `ahead`, one page whole turns first to
+    /// the next one's top half over it.
     struct Shown: Equatable, Sendable {
         var turning: Turning
         var size: Size
+        var ahead = false
 
-        var page: [String: String] { ["turning": turning.rawValue, "size": size.rawValue] }
+        var page: [String: Any] { ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead] }
 
         /// As the page is told it over pages laid out for the screen («Ноты крупнее», spec §4.3): each is the room's shape,
         /// so one shows whole whatever size was chosen, which the menu dims meanwhile (E-score-19).
         func onScreenPages(_ screen: Bool) -> Shown {
-            screen ? Shown(turning: turning, size: .page) : self
+            screen ? Shown(turning: turning, size: .page, ahead: ahead) : self
         }
     }
 
     var turning: Turning = .pages
     var portraitSize: Size = .page
     var landscapeSize: Size = .two
+    /// «Половина страницы заранее».
+    var ahead = true
     /// Concert mode: only the pages and the player's marks, a touch only turns them (ConcertCover).
     var concert = false
 
     static let turningKey = "motiff.pageView.turning"
+    static let aheadKey = "motiff.pageView.ahead"
     static let concertKey = "motiff.pageView.concert"
 
     static func sizeKey(landscape: Bool) -> String {
@@ -62,7 +67,7 @@ struct PageViewSettings: Equatable, Sendable {
     }
 
     func shown(landscape: Bool) -> Shown {
-        Shown(turning: turning, size: size(landscape: landscape))
+        Shown(turning: turning, size: size(landscape: landscape), ahead: ahead)
     }
 
     /// The choices kept on the device, each one it does not know as its default.
@@ -73,6 +78,7 @@ struct PageViewSettings: Equatable, Sendable {
             settings.portraitSize = size
         }
         if let size = defaults.string(forKey: sizeKey(landscape: true)).flatMap(Size.init(rawValue:)) { settings.landscapeSize = size }
+        if let ahead = defaults.object(forKey: aheadKey) as? Bool { settings.ahead = ahead }
         settings.concert = defaults.bool(forKey: concertKey)
         return settings
     }
@@ -81,6 +87,7 @@ struct PageViewSettings: Equatable, Sendable {
         defaults.set(turning.rawValue, forKey: Self.turningKey)
         defaults.set(portraitSize.rawValue, forKey: Self.sizeKey(landscape: false))
         defaults.set(landscapeSize.rawValue, forKey: Self.sizeKey(landscape: true))
+        defaults.set(ahead, forKey: Self.aheadKey)
         defaults.set(concert, forKey: Self.concertKey)
     }
 }
@@ -119,6 +126,13 @@ final class PageViewModel: ObservableObject {
         guard PageViewSettings.sizes(landscape: landscape).contains(size) else { return }
         var next = settings
         if landscape { next.landscapeSize = size } else { next.portraitSize = size }
+        keep(next)
+    }
+
+    /// «Половина страницы заранее» on or off.
+    func choose(ahead: Bool) {
+        var next = settings
+        next.ahead = ahead
         keep(next)
     }
 

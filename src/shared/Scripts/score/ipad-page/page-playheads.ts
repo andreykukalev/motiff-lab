@@ -15,6 +15,8 @@ import { READING_LINE_PX, documentPoint, pointerRules, post, state } from "./pag
 import { places, selection } from "./page-selection.js";
 import { cardGrabs, cardHeads, drawCardHeads } from "./page-card.js";
 import { followAgain, heard } from "./page-sounding.js";
+import { besideView, showPlace } from "./page-turning.js";
+import { followTurnsAgain } from "./page-following.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
 const PILL_ROOM_PX = 84;
@@ -22,17 +24,25 @@ const PILL_ROOM_PX = 84;
 /** While the piece plays the handles are measured no more often than this, in milliseconds, so playing stays light. */
 const GRIPS_PLAYING_MS = 250;
 
+/** Where a playhead at `tick` is drawn on the pages; undefined before the notes are laid out. */
+export function playheadAt(tick: number): Playhead | undefined {
+    const timeline = state.timeline;
+    return timeline === null ? undefined : state.geometry?.playhead(tick, (id) => timeline.onsetOf(id));
+}
+
 /**
  * The two playheads of the playback model, drawn as the web app's score view draws its playheads: the black track under
  * the bar at the position, always, and with a selection the cobalt line at the position held to it.
  */
 const heads = new ScorePlayheadMarks(document.body, {
-    at: (tick) => (state.timeline === null ? undefined : state.geometry?.playhead(tick, (id) => state.timeline?.onsetOf(id))),
+    at: playheadAt,
     lineBottom: (bar) => state.geometry?.lineInkBottom(bar.system) ?? bar.bottom,
     // A playhead's handle at the selection's edge is taken first; only on the edge's own handle the edge wins and the press
     // goes on to the place layer (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; since v0.6.3 the whole edge won).
     grab: (handle, event) => {
         if (!places.handleAt(event)) {
+            // A touch on the playhead: «По страницам» follows the music again, a turn by hand no longer holds (E-score-21).
+            followTurnsAgain();
             grabs.begin(handle, event);
         }
     },
@@ -158,12 +168,13 @@ function reportGrips(): void {
  * The playhead's line and its bar's wash on the page, made on first use, the bar last reported out of sight, and where
  * the playhead that plays was last shown, for Back to playback.
  */
-const playhead: { line: HTMLElement | null; wash: HTMLElement | null; away: number; top: number; shown: boolean } = { line: null, wash: null, away: -1, top: 0, shown: false };
+const playhead: { line: HTMLElement | null; wash: HTMLElement | null; away: number; top: number; bottom: number; page: number; shown: boolean } = {
+    line: null, wash: null, away: -1, top: 0, bottom: 0, page: 1, shown: false,
+};
 
 /** Puts the line and the wash at a tick, as the web app's score view does, or hides them for null; `resting` where playing stopped. */
 export function placePlayhead(tick: number | null, resting = false): void {
-    const timeline = state.timeline;
-    const at = tick === null || timeline === null ? undefined : state.geometry?.playhead(tick, (id) => timeline.onsetOf(id));
+    const at = tick === null ? undefined : playheadAt(tick);
     if (at === undefined) {
         for (const element of [playhead.line, playhead.wash]) {
             if (element !== null) {
@@ -200,9 +211,13 @@ export function reportPlace(at: Playhead | undefined, resting: boolean): void {
         return;
     }
     playhead.top = at.top - 6;
+    playhead.bottom = at.bottom;
+    playhead.page = at.bar.page;
     const shownTop = window.scrollY + READING_LINE_PX - 16;
     const shownBottom = window.scrollY + window.innerHeight - PILL_ROOM_PX;
-    reportAway(!resting && (at.bottom < shownTop || at.top > shownBottom) ? at.bar.tick : -1);
+    // «По страницам»: a page beside the view, or under the next page's top half, is out of sight too (decision 22).
+    const away = at.bottom < shownTop || at.top > shownBottom || besideView(at.x, at.bar.page, at.top);
+    reportAway(!resting && away ? at.bar.tick : -1);
 }
 
 /** Sets a style only when it changes, so an unchanged value does not make the browser lay out or paint again. */
@@ -227,12 +242,14 @@ function reportAway(barTick: number): void {
     }
 }
 
-/** Back to playback: the page scrolls to the line and follows the playing again. */
+/** Back to playback: the page scrolls to the line, «По страницам» opens the view that holds it, and follows the playing again. */
 export function returnToPlayhead(): boolean {
     if (!playhead.shown) {
         return false;
     }
     followAgain();
-    window.scrollTo({ top: Math.max(0, playhead.top + 6 - READING_LINE_PX), behavior: "smooth" });
+    if (!showPlace(playhead.page, playhead.top + 6, playhead.bottom)) {
+        window.scrollTo({ top: Math.max(0, playhead.top + 6 - READING_LINE_PX), behavior: "smooth" });
+    }
     return true;
 }

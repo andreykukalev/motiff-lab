@@ -4,8 +4,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3): the choices kept on this iPad for every piece,
-/// «По страницам» first, a page in portrait and two side by side in landscape, which portrait never offers.
+/// «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3 and e-5): the choices kept on this iPad for every
+/// piece, «По страницам» first, a page in portrait and two side by side in landscape, which portrait never offers, and the
+/// half page ahead on.
 @MainActor
 final class PageViewTests: XCTestCase {
     private func freshDefaults() -> UserDefaults {
@@ -15,9 +16,12 @@ final class PageViewTests: XCTestCase {
     func testPagesTurnByDefaultAPageInPortraitAndTwoInLandscape() {
         let settings = PageViewSettings.saved(in: freshDefaults())
         XCTAssertEqual(settings.turning, .pages)
-        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page))
-        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two))
-        XCTAssertEqual(settings.shown(landscape: true).page, ["turning": "pages", "size": "two"], "what the score's page is told")
+        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page, ahead: true), "the half page ahead on (spec §4.1)")
+        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: true))
+        XCTAssertEqual(
+            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": true] as NSDictionary,
+            "what the score's page is told"
+        )
     }
 
     func testTwoSideBySideAreOfferedOnlyInLandscape() {
@@ -34,7 +38,10 @@ final class PageViewTests: XCTestCase {
         model.choose(.scroll)
         model.choose(.width, landscape: false)
         model.choose(.page, landscape: true)
+        model.choose(ahead: false)
         let kept = PageViewSettings.saved(in: defaults)
+        XCTAssertFalse(kept.ahead, "one choice for both shapes")
+        XCTAssertFalse(kept.shown(landscape: true).ahead)
         XCTAssertEqual(kept.turning, .scroll)
         XCTAssertEqual(kept.size(landscape: false), .width)
         XCTAssertEqual(kept.size(landscape: true), .page)
@@ -46,6 +53,7 @@ final class PageViewTests: XCTestCase {
         defaults.set("book", forKey: PageViewSettings.turningKey)
         defaults.set("two", forKey: PageViewSettings.sizeKey(landscape: false))
         defaults.set("huge", forKey: PageViewSettings.sizeKey(landscape: true))
+        defaults.set("yes", forKey: PageViewSettings.aheadKey)
         XCTAssertEqual(PageViewSettings.saved(in: defaults), PageViewSettings())
     }
 
@@ -144,5 +152,35 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(pinch.isEnabled)
         ink.pinchHeld = false
         XCTAssertTrue(pinch.isEnabled)
+    }
+
+    /// Decision 22: should WebKit take the pinch back as it updates its scroll view during a long play, the next position
+    /// the music reports lets it go again while it is held; let go, the pinch is left as it is.
+    func testThePinchIsLetGoAgainWhileHeldEachTimeTheHostSaysSo() throws {
+        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        scroll.minimumZoomScale = 1
+        scroll.maximumZoomScale = 3
+        let pinch = try XCTUnwrap(scroll.pinchGestureRecognizer)
+        let ink = InkInput()
+        ink.attach(to: scroll, pan: scroll.panGestureRecognizer)
+        ink.pinchHeld = true
+        pinch.isEnabled = true
+        ink.pinchHeld = true
+        XCTAssertFalse(pinch.isEnabled, "held again")
+        ink.pinchHeld = false
+        pinch.isEnabled = false
+        ink.pinchHeld = false
+        XCTAssertFalse(pinch.isEnabled, "not held: nothing written")
+    }
+
+    /// E-score-22: no stroke begins on the next page's top half shown over the page, where the page says it is, in the
+    /// document's pixels; once it goes, the pen writes there again.
+    func testNoStrokeBeginsOnTheHalfPageAhead() {
+        let score = ScoreController()
+        score.handle(.ahead(CGRect(x: 40, y: 16, width: 700, height: 500)))
+        XCTAssertTrue(score.ink.refuses(CGPoint(x: 300, y: 200)))
+        XCTAssertFalse(score.ink.refuses(CGPoint(x: 300, y: 700)), "the page's own end")
+        score.handle(.ahead(nil))
+        XCTAssertFalse(score.ink.refuses(CGPoint(x: 300, y: 200)))
     }
 }

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -100,6 +100,37 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   room's shape and shows whole; the page is told one page whole in both turnings, and with the A4 pages again the
   chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
   controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
+- `E-score-20` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
+  (the half goes, nothing turns), back from a page whole shows the page before whole, never its half; forward from the
+  half shows the next page whole · the spec's two steps forward (§4.1) undone one at a time, as Undo goes back one step ·
+  v1.7 e-5; node test `page-turn` (`aheadStep`), page scenario `score-page-turn`, `PdfPagingTests`
+- `E-score-21` · A turn by hand while the music plays (spec §4.1: «выигрывает до следующего «Играть» или до касания
+  указателя») · the view stays the player's, wherever the music goes, until the next «Играть», a touch on the playhead or
+  «к игре»; the chip back to the playhead shows while it is out of sight, beside the view or under the half · the spec's
+  words (the lead's decision 30), as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`) · v1.7 e-5;
+  page scenario `score-page-turn`
+- `E-score-22` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
+  second «дальше»; at the screen's edges it turns as anywhere; a long press is no tap; no press reaches the page under it
+  (no selection, playhead, phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its
+  own presses, as the selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5;
+  page scenario `score-page-turn`, `PageViewTests`, `PdfPagingTests`
+- `E-score-23` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
+  «Лентой») · the page shows whole and the half goes: it was laid for the old size; while the music plays it comes back
+  when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5;
+  `PdfPagingTests`
+- `E-score-24` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
+  a page of one system (nothing parts), a next page whose system crosses the line with none above it (its top would show
+  cut), a page not whole in the room (the roll's drawer over its foot, then forward scrolls as E-score-10), zoomed in by
+  a pinch, and «Цикл» whose start lies on the page above the line (the half would come and go every round); on a PDF a
+  band of ink thinner than 1 % of the page (a page number, a rule) is no system · show nothing rather than a half that
+  would mislead · v1.7 e-5; node test `page-turn`, page scenario `score-page-turn`, `PdfPagingTests`
+- `E-score-25` · The pages following the music where it cannot turn · zoomed in by a pinch nothing turns by itself
+  (the player looks round, E-score-12); while a stroke is written nothing turns (#521 10, as E-score-9), and after it
+  the view follows again as after a scroll by hand; a jump in the music (a repeat, a volta, da capo, a playhead dragged
+  back) opens the view that holds it, whole, and a view whole in the room rests at its top whatever place on it is
+  gone to, though the document may reach lower (an overlay laid lower, as WebKit showed); on the PDF, which does not
+  play, only the player turns · as the music's following on «Лентой» (`page-sounding.ts`) · v1.7 e-5; node test
+  `page-turn`, page scenario `score-page-turn`, `PageViewTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

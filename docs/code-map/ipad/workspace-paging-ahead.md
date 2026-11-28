@@ -1,0 +1,43 @@
+# Code map: iPad `Workspace/`, the half page ahead and following the music
+
+Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace-paging.md) (the views and the turns).
+v1.7 e-5, spec score-reading §4.1: «Половина страницы заранее» on the notes and the PDF, the pages turning by themselves
+while the music plays, a place gone to opening its page. The rules are pure in `Scripts/score/page-turn.ts`
+(`halfLine`, `aheadCut`, `aheadStep`, `followed`; [`../score.md`](../score.md)); `halfLine`, `aheadCut` and `aheadStep`
+also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-turn.json`. Edge cases E-score-20 to 25.
+
+## The page
+
+- `ipad-page/page-ahead.ts`: the next page's top half over the page (`partOn` from the geometry's systems, `showAhead`,
+  `hideAhead`, `aheadShown`, `aheadCovers`): a copy of the next page and the pencil's marks in `#ahead`
+  (`Web/score.css`), its pictures restyled under ids of their own (Verovio scopes its style by the picture's id), made
+  again when the next page or the marks change; it takes its own presses, a tap shows the next page whole; event `ahead`
+  (where it is, for Swift's `refusesInk`).
+- `ipad-page/page-turning.ts`: `turn` steps by `aheadStep`; `aheadPart` (where the half may show: «Страница», whole in
+  the room, not zoomed in), `showNextAhead`, `viewAtSize`; `showPlace` (a place gone to opens the view that holds it,
+  whole if it lies under the half; only a view taller than the room scrolls within itself, `viewTaller`: `reveal` in
+  `page-navigation.ts`, the rings in `page-rings.ts`, «к игре» in `page-playheads.ts`); `besideView` (the playhead out
+  of sight across the row or under the half, for the chip back).
+- `ipad-page/page-following.ts`: `followPlaying` (the view follows the music, from `page-sounding.ts`, by `followed`; no
+  half on a loop that comes back above the line, `loopReturns`); the hand's hold (`turnedByHand`, from `turn` and a tap
+  on the half) until `followTurnsAgain` (a new Play and «к игре» through `page-sounding.ts` `followAgain`, a touch on the
+  playhead in `page-playheads.ts`).
+
+## Swift
+
+- `PageViewSettings.ahead` (on by default, one choice for both shapes; kept over pages laid out for the screen,
+  `onScreenPages`), its switch in `PageViewMenu` where one page shows whole.
+- `ScoreController.aheadArea` from the page's `ahead` event; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
+  stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
+- `ScoreScreenReactions.swift`: ДНК's «show in score» reveals the passage while the pages turn.
+- The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,
+  `PdfTurn.inkRows` and `inkSpans` from a small picture of the page, kept per page in `inkBands`, `bands(ofPage:)`),
+  `showAhead` (a picture of the next page's top in PDFKit's document view, its hairline one point on the screen),
+  `hideAhead`, `aheadCovers` (no stroke begins on it, `PdfController.attachTurns`). The PDF does not play.
+
+## Tests
+
+Node test `page-turn` (the table, `followed`); page scenario `score-page-turn` (the half, its presses, the drawer, the
+following, the hand's hold, «к игре», a loop, a place gone to, the copy's staff lines); `PageViewTests` (the setting, no
+stroke on the half, the pinch held again); `PdfPagingTests` (the table, bands of ink, a printed page's line, the half,
+zoomed in, a new size); `ScorePageContractTests` (the `ahead` event).

@@ -1,6 +1,7 @@
 // «Вид страницы» (decision record 0036 section 3, the spec score-reading section 4): how the pages turn and how large they
 // show. «По страницам» shows one view at a time, a page or two side by side, and a turn shows the next view at once; two
-// side by side turn one page at a time (1–2 → 2–3, answer 3а). «Лентой» is the continuous document of before. Pure: the
+// side by side turn one page at a time (1–2 → 2–3, answer 3а); one page whole shows the next one's top half first («Половина
+// страницы заранее»), and while the music plays the view follows it. «Лентой» is the continuous document of before. Pure: the
 // iPad's page applies it (ipad-page/page-turning.ts). The PDF keeps the same rules in Swift (PdfTurn, Pdf/PdfPaging.swift):
 // one case table, tests/contracts/page-turn.json, checks both copies.
 
@@ -10,17 +11,18 @@ export type PageTurning = "pages" | "scroll";
 /** How large a view shows: a page whole in the room, a page across its width (scrolled within itself), two pages whole. */
 export type PageSize = "page" | "width" | "two";
 
-/** What the app chose in «Вид страницы» for the screen's shape (Swift's PageViewSettings.Shown). */
+/** What the app chose in «Вид страницы» for the screen's shape (Swift's PageViewSettings.Shown), and the half page ahead. */
 export interface PageView {
     turning: PageTurning;
     size: PageSize;
+    ahead: boolean;
 }
 
-/** The view as the page reads what it is told; anything else is the continuous document at a page's size. */
-export function pageViewOf(given: { turning?: unknown; size?: unknown } | null | undefined): PageView {
+/** The view as the page reads what it is told; anything else is the continuous document at a page's size, no half ahead. */
+export function pageViewOf(given: { turning?: unknown; size?: unknown; ahead?: unknown } | null | undefined): PageView {
     const turning: PageTurning = given?.turning === "pages" ? "pages" : "scroll";
     const size: PageSize = given?.size === "width" || given?.size === "two" ? given.size : "page";
-    return { turning, size };
+    return { turning, size, ahead: given?.ahead === true };
 }
 
 /** How many pages a view shows: two side by side when there are two, else one. */
@@ -79,4 +81,77 @@ export function nearestView(centres: readonly number[], middle: number): number 
         }
     });
     return best + 1;
+}
+
+/** What a page holds from top to bottom, in order: its systems on the notes, its bands of ink on a PDF's page. */
+export interface Span {
+    top: number;
+    bottom: number;
+}
+
+/**
+ * «Половина страницы заранее» (spec §4.1): where the halves of a page from `top` to `bottom` part, between its `spans`,
+ * at the middle of the gap nearest the page's middle; null where nothing parts (a page of one system), which then turns
+ * whole.
+ */
+export function halfLine(spans: readonly Span[], top: number, bottom: number): number | null {
+    const middle = (top + bottom) / 2;
+    let line: number | null = null;
+    for (let index = 1; index < spans.length; index++) {
+        const gap = { top: spans[index - 1].bottom, bottom: spans[index].top };
+        const at = (gap.top + gap.bottom) / 2;
+        if (gap.bottom > gap.top && (line === null || Math.abs(at - middle) < Math.abs(line - middle))) {
+            line = at;
+        }
+    }
+    return line;
+}
+
+/**
+ * How far down the next page shows above the `line` in its top half: to the middle of the gap after the last of its
+ * `spans` that ends above the line, no lower than the line, so no system shows cut; the line itself when none reaches
+ * it. Null where one crosses the line and none ends above it: the half would cut through it, so the page turns whole.
+ */
+export function aheadCut(spans: readonly Span[], line: number): number | null {
+    const last = spans.reduce((found, span, index) => (span.bottom <= line ? index : found), -1);
+    if (last < 0) {
+        return spans.some((span) => span.top < line && span.bottom > line) ? null : line;
+    }
+    const next = spans[last + 1];
+    return next === undefined ? line : Math.min(line, (spans[last].bottom + next.top) / 2);
+}
+
+/**
+ * A «forward» (`by` 1) or a «back» (-1) with the half page ahead (spec §4.1): forward first shows the next page's top
+ * half (`half`) where it may (`ahead`: one page whole on the screen, a next one, a line), then the next page whole
+ * (`turn` 1); back from the half shows the page whole again, else the page before whole (E-score-20). `turn` is what is
+ * left to turn after it.
+ */
+export function aheadStep(half: boolean, by: number, ahead: boolean): { half: boolean; turn: number } {
+    if (by > 0) {
+        return half || !ahead ? { half: false, turn: 1 } : { half: true, turn: 0 };
+    }
+    if (by < 0) {
+        return half ? { half: false, turn: 0 } : { half: false, turn: -1 };
+    }
+    return { half, turn: 0 };
+}
+
+/** What a view in «По страницам» shows: its first page, from 1, and whether the next page's top half is over it. */
+export interface Shown {
+    first: number;
+    half: boolean;
+}
+
+/**
+ * Where the view goes as the music plays on `page` (from 1) of `count` (spec §4.1, «При игре приложение листает само»):
+ * two side by side shift by one page once it plays on the right one; one page shows the page it plays on, with the next
+ * page's top half over it while the music is in its lower half (`lower`, where `ahead` lets it: the line of the page it
+ * plays on), so a page the music jumps to (a repeat, a loop, a da capo) shows at once as it would have been reached.
+ */
+export function followed(shown: Shown, page: number, lower: boolean, count: number, size: PageSize, ahead: boolean): Shown {
+    if (pagesPerView(size, count) > 1) {
+        return { first: page === shown.first ? shown.first : viewStart(page, count, size), half: false };
+    }
+    return { first: viewStart(page, count, size), half: ahead && lower && page < count };
 }

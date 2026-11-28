@@ -1,8 +1,10 @@
 // A fact chosen in the Insights stream (0018 section 6) rings its places on the iPad's score page (`highlight`), as the web
-// app's score view did: the notes turn cobalt with a box round each notehead, and the first comes into view.
+// app's score view did: the notes turn cobalt with a box round each notehead, and the first comes into view («По
+// страницам»: the view that holds it opens).
 import { highlightedIds } from "../score-timeline.js";
 import type { PageCommands } from "../page-contract.js";
 import { state } from "./page-state.js";
+import { showPlace } from "./page-turning.js";
 
 /** The notes ringed for the fact chosen. */
 let ringed = new Set<string>();
@@ -38,12 +40,12 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
         document.getElementById(id)?.classList.add("highlight");
     }
     placeRings();
-    if (scroll) {
-        const first = document.querySelector("body > .ring");
-        const box = first?.getBoundingClientRect();
-        if (box && (box.top < 0 || box.bottom > window.innerHeight)) {
-            window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
-        }
+    const first = scroll ? document.querySelector<HTMLElement>("body > .ring") : null;
+    const box = first?.getBoundingClientRect();
+    // «По страницам» opens the view the first ring is on, across the row (decision 22); «Лентой» scrolls, as before.
+    if (first && box && !showPlace(Number(first.dataset.page), box.top + window.scrollY, box.bottom + window.scrollY)
+        && (box.top < 0 || box.bottom > window.innerHeight)) {
+        window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
     }
     return ringed.size;
 }
@@ -58,7 +60,7 @@ export function placeRings(): void {
     for (const old of document.querySelectorAll("body > .ring")) {
         old.remove();
     }
-    const boxes: DOMRect[] = [];
+    const boxes: { box: DOMRect; page: number }[] = [];
     for (const id of ringed) {
         const element = document.getElementById(id);
         if (element === null || element.closest("#focus")) {
@@ -67,13 +69,15 @@ export function placeRings(): void {
         // The box goes round the notehead, not the stem, so neighbouring notes keep their own boxes.
         const box = (element.querySelector("g.notehead") ?? element).getBoundingClientRect();
         if (box.width > 0) {
-            boxes.push(box);
+            boxes.push({ box, page: Number(element.closest<HTMLElement>(".page")?.dataset.page) || 1 });
         }
     }
-    boxes.sort((a, b) => a.top - b.top || a.left - b.left);
-    for (const box of boxes) {
+    // In reading order, page by page: «По страницам» lays the pages in one row, at one height.
+    boxes.sort((a, b) => a.page - b.page || a.box.top - b.box.top || a.box.left - b.box.left);
+    for (const { box, page } of boxes) {
         const ring = document.createElement("span");
         ring.className = "ring";
+        ring.dataset.page = String(page);
         ring.setAttribute("aria-hidden", "true");
         ring.style.left = `${box.left + window.scrollX - 3}px`;
         ring.style.top = `${box.top + window.scrollY - 3}px`;

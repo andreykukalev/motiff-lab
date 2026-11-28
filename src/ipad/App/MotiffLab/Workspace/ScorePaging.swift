@@ -6,7 +6,8 @@ import WebKit
 /// view for the screen's shape (`showPageView`), and in «По страницам» it is turned from Swift by a swipe of what scrolls,
 /// a key or a pedal (`TurningWebView`) and VoiceOver (`turn`); the page turns itself at a tap at the screen's edge
 /// (ipad-page/page-turning.ts) and keeps which view it shows. A pinch still zooms; two fingers tapped twice or «Вернуть
-/// размер» bring the chosen size back (`restoreSize`); while the music plays a pinch does not change the layout.
+/// размер» bring the chosen size back (`restoreSize`); while the music plays a pinch does not change the layout. One page
+/// whole turns first to the next one's top half over it, and while the music plays the page turns itself (page-turning.ts).
 extension ScoreController {
     /// Whether the pages turn one view at a time, as the page was last told.
     var turnsPages: Bool { pageViewWanted?.turning == .pages }
@@ -66,8 +67,15 @@ extension ScoreController {
         scroll.setZoomScale(scroll.minimumZoomScale, animated: false)
     }
 
+    /// No stroke begins on the next page's top half shown over the page («Половина страницы заранее», `aheadArea`): it is
+    /// a picture of a page not turned to yet, and a press there shows that page whole (page-ahead.ts).
+    func refusesInk(at point: CGPoint) -> Bool {
+        aheadArea.map { inView($0).contains(point) } ?? false
+    }
+
     /// While the music plays in «По страницам» a pinch does not change the layout (spec §4.2): the pen's input holds it,
-    /// the pinch's one writer, which changes it only when this changes (InkInput.pinchHeld).
+    /// the pinch's one writer, which lets it go again with every position the music reports while held (decision 22),
+    /// and gives it back once when this goes false (InkInput.pinchHeld).
     func holdPinchWhilePlaying(_ playing: Bool) {
         ink.pinchHeld = playing && turnsPages
     }

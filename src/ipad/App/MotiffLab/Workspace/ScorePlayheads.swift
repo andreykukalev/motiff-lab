@@ -9,8 +9,9 @@ extension ScoreController {
     func playhead(_ tick: Double, playing: Bool, follow: Bool = false) {
         holdPinchWhilePlaying(playing)
         guard shown else { return }
-        // The page follows the playing unless the player turned that off ("playback.follow", testing item 4).
-        let data: [String: Any] = ["tick": tick, "playing": playing, "follow": follow, "auto": DeviceSettings.shared.isOn("playback.follow")]
+        // The page follows the playing unless the player turned that off ("playback.follow", testing item 4), and never
+        // while a stroke is written, so no turn comes mid-stroke before the page hears of the stroke (E-score-9).
+        let data: [String: Any] = ["tick": tick, "playing": playing, "follow": follow, "auto": DeviceSettings.shared.isOn("playback.follow") && !ink.down]
         scorePage.post(.playing, data)
     }
 
