@@ -138,6 +138,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the selection shows; the selection and the shelf's «Цикл» stay; zoomed in and in «Лентой» as before (the menu kept at
   the top of the room) · a menu closes once what it belongs to has left the screen (PHR-02), as the chip back to the
   playhead shows for a playhead beside the view or under the half (E-score-21) · v1.7 r-1; node test `page-turn`
+- `E-score-27` · The Notes view kept for PDF | Notes while the pages turn, and «Вид страницы» changed on the PDF before coming
+  back · the place kept is a system of the view's own pages (the row's pages all stand at one height), and back in «По
+  страницам» the view that holds it opens, whatever offset across the row was kept; «Лентой» scrolls to it as before, so
+  either way the notes come back on the page left, not the first · as a place gone to (E-score-14), the PDF's own
+  (E-pdf-7) · v1.7 r-1; node test `view-anchor`, `PageViewTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

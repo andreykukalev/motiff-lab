@@ -112,6 +112,26 @@ final class PageViewTests: XCTestCase {
         XCTAssertTrue(score.pageTurns.swipes(), "the Pencil lifted")
     }
 
+    /// E-score-27: back from the PDF in «По страницам», the view that holds the place kept opens, whatever the row's offset
+    /// kept was (from «Лентой», chosen on the PDF meanwhile, it would show the first page); «Лентой» scrolls to its line.
+    func testThePlaceKeptOpensItsViewWhileThePagesTurn() async {
+        let score = ScoreController()
+        let page = RecordingScorePage()
+        var asked: [(command: PageCommand, argument: Any?)] = []
+        page.called = { command, argument in asked.append((command, argument)) }
+        score.scorePage = page
+        score.rendered = true
+        let place = ViewAnchor(key: 3840, fraction: 0.25)
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        await score.showPlace(place, zoom: 1, left: 0)
+        XCTAssertEqual(asked.map(\.command), [.reveal], "the page opens the view that holds the bar, the row's offset left alone")
+        XCTAssertEqual((asked.first?.argument as? [String: Double])?["start"], 3840)
+        asked = []
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        await score.showPlace(place, zoom: 1, left: 0)
+        XCTAssertEqual(asked.map(\.command), [.lineAt], "«Лентой»: scrolled to the place's line, as before")
+    }
+
     /// E-score-9, as the PDF (E-pdf-6): no key, pedal or VoiceOver action turns the page while a stroke is written.
     func testNoKeyPedalOrVoiceOverTurnsWhileAStrokeIsWritten() {
         let score = ScoreController()

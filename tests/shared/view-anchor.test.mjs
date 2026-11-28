@@ -83,6 +83,18 @@ test("a system is named by the earliest tick of its bars", () => {
     ]);
 });
 
+test("«По страницам»: the pages stand in one row, so the view is a place on its own pages, not on the first (E-score-27)", () => {
+    const bars = [{ tick: 0 }, { tick: 1920 }, { tick: 3840 }, { tick: 5760 }];
+    // Three pages side by side in the row, one system each at the same height.
+    const systems = [0, 1, 2].map((index) => ({ top: 100, bottom: 300, bars: [index], page: index + 1 }));
+    const all = systemSpans(systems, bars);
+    assert.equal(anchorAt(all, 150).key, 0, "every page's system is at that height: the first page's is named");
+    const third = systemSpans(systems, bars, { first: 3, last: 3 });
+    assert.deepEqual(anchorAt(third, 150), { key: 3840, fraction: 0.25 }, "page 3 in view: its system");
+    assert.equal(lineOf(third, { key: 3840, fraction: 0.25 }), 150);
+    assert.equal(anchorAt(systemSpans(systems, bars, { first: 2, last: 3 }), 150).key, 1920, "two side by side: the left one, named first");
+});
+
 test("the roll's frame read back is four finite numbers, its zoom and rows above zero", () => {
     assert.deepEqual(frameOf({ zoom: 40, rowScale: 1.5, scroll: 1920, pitchTop: 84 }), { zoom: 40, rowScale: 1.5, scroll: 1920, pitchTop: 84 });
     assert.equal(frameOf({ zoom: 0, rowScale: 1, scroll: 0, pitchTop: 84 }), null);
