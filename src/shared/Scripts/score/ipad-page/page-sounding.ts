@@ -1,12 +1,13 @@
 // What sounds, on the iPad's score page: while the piece plays, the notes sounding turn cobalt on the page and on the card
 // in focus (`playing`), and the page follows unless the player turned that off: the system playing is kept below the bar,
-// so the next one shows beneath it (0018 section 7). A scroll by hand, or a stroke of the pen, wins for a few seconds, as
-// on the web, and the next Play follows again.
+// so the next one shows beneath it (0018 section 7); «По страницам» turns the pages to it instead (page-turning.ts). A
+// scroll by hand, or a stroke of the pen, wins for a few seconds, as on the web, and the next Play follows again.
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
-import { drawHeads, placePlayhead, reportPlace } from "./page-playheads.js";
+import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { showPhrasePlaying } from "./page-phrases.js";
+import { followPlaying, followTurnsAgain, turningPages } from "./page-turning.js";
 
 /** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
 const FOLLOW_PAUSE_MS = 4000;
@@ -29,6 +30,7 @@ export function forgetSounding(where: "page" | "card"): void {
 /** The page follows the playing again at once, as after a new Play (Back to playback). */
 export function followAgain(): void {
     sounding.byHand = -Infinity;
+    followTurnsAgain();
 }
 
 /** Listens for the player's own scroll: a touch or the wheel moving the page, after which playback leaves the page alone for a while. */
@@ -78,9 +80,20 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     sounding.page = mark(sounding.page, onPage, (id) => document.querySelector(`#pages [id="${CSS.escape(id)}"]`));
     sounding.card = mark(sounding.card, onCard, (id) => cardScore.querySelector(`[id="${CSS.escape(id)}"]`));
     if (playing && auto && !state.focus && onPage.length > 0 && performance.now() - sounding.byHand >= FOLLOW_PAUSE_MS) {
-        return keepInView(document.querySelector("#pages .playing"));
+        return followMusic(tick);
     }
     return null;
+}
+
+/**
+ * The page follows the music at `tick`, scrolling or turning it: «По страницам» turns to the playhead where it is drawn,
+ * across the row (spec §4.1); «Лентой» scrolls to the notes sounding, as before. The top scrolled to, or null.
+ */
+function followMusic(tick: number): number | null {
+    if (!turningPages()) {
+        return keepInView(document.querySelector("#pages .playing"));
+    }
+    return followPlaying(playheadAt(tick));
 }
 
 /** The ids marked now: those no longer sounding lose the class, the new ones take it. */

@@ -26,8 +26,8 @@ struct PageViewButton: View {
     }
 }
 
-/// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers and «Вернуть размер» after a
-/// pinch. Only what works is shown.
+/// The menu: «По страницам» | «Лентой»; with pages, the sizes the screen's shape offers, «Половина страницы заранее» at
+/// «Страница» and «Вернуть размер» after a pinch. Only what works is shown.
 struct PageViewMenu: View {
     @ObservedObject var model: PageViewModel
     /// The screen's shape: «Две рядом» only in landscape.
@@ -51,13 +51,20 @@ struct PageViewMenu: View {
                     options: PageViewSettings.sizes(landscape: landscape).map { ($0, text["pageView.size.\($0.rawValue)"]) },
                     chosen: model.settings.size(landscape: landscape), label: text["pageView.size"]
                 ) { model.choose($0, landscape: landscape) }
+                // Only where one page shows whole (spec §4.1); two side by side turn one page at a time instead.
+                if model.settings.size(landscape: landscape) == .page {
+                    Toggle(text["pageView.ahead"], isOn: Binding(get: { model.settings.ahead }, set: { model.choose(ahead: $0) }))
+                        .dsType(.label)
+                        .foregroundStyle(Color.ds("ink"))
+                        .tint(Color.ds("accent"))
+                        .accessibilityHint(text["pageView.aheadHint"])
+                }
                 Button(text["pageView.restore"], action: restore)
                     .buttonStyle(DSButtonStyle(kind: .quiet))
                     .disabled(!zoomed())
                     .accessibilityHint(text["pageView.restoreHint"])
             }
-            // Here, as their items come: «Половина страницы заранее» (e-5), «Ноты крупнее» (e-6) and, last, «Концертный
-            // режим» (e-7).
+            // Here, as their items come: «Ноты крупнее» (e-6) and, last, «Концертный режим» (e-7).
         }
     }
 

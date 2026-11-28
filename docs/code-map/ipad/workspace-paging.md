@@ -1,6 +1,7 @@
 # Code map: iPad `Workspace/`, «Вид страницы» and paging
 
-Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
+Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), e-5 (the half page ahead, the pages following
+the music, a place gone to), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
 screen shape, one choice for both views. The notes' rules are pure in `Scripts/score/page-turn.ts`
 ([`../score.md`](../score.md), «Turning the pages»); the PDF's, the same rules for PDFKit, in `Pdf/PdfPaging.swift`.
@@ -8,7 +9,8 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
 ## Swift
 
 - `Platform/PageViewSettings.swift` ([`platform.md`](platform.md)): what the player chose, kept on this iPad, its one
-  owner `PageViewModel.shared`; `Shown` is the view for one screen shape (a window wider than tall is landscape).
+  owner `PageViewModel.shared`; `Shown` is the view for one screen shape (a window wider than tall is landscape), with
+  «Половина страницы заранее» (`ahead`, one choice for both shapes, its switch in `PageViewMenu` at «Страница»).
 - `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
   per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
@@ -19,10 +21,13 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
   `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам»; «Вернуть размер» dimmed at the chosen size).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
-  `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`). `TurningWebView`,
+  `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`), `refusesInk` (no
+  stroke begins on the next page's top half, where the page's `ahead` event says it is, `aheadArea`). `TurningWebView`,
   the controller's web view, which takes the page-turn keys. The controller's `pageTurns` follow its pan
   (`ScoreInput.applyInput`) and refuse the handles.
-- The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)).
+- The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
+  music reports holds it again, should WebKit have let it go. `InkInput.refuses` is where no stroke begins.
+- `ScoreScreenReactions.swift`: ДНК's «show in score» opens the passage's page while the pages turn (`reveal`).
 - `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
   (`shown(landscape:)`), VoiceOver's next and previous page actions, and the page's focus back when a field lets go.
   `Strips.swift` hands the top strip the screen's shape too.
@@ -38,20 +43,33 @@ screen shape, one choice for both views. The notes' rules are pure in `Scripts/s
   pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
   (its `pageTurns` with edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
   `paging` and `first` and takes the keys; `PdfScreen` hands `PdfPages` the view, VoiceOver's actions and the focus back.
+- The half page ahead (v1.7 e-5) on `BarPdfView`: `aheadLine` (where the page's halves part: `PdfTurn.inkRows` reads
+  the page's rows of ink from a small picture of it, `inkSpans` its bands, `halfLine` the line, as the notes'),
+  `showAhead` (a picture of the next page's top down to `aheadCut`, over the page, with the hairline and a tap that shows
+  it whole), `hideAhead`, `aheadCovers` (no stroke begins on it, `attachTurns`); `turn` steps by `aheadStep`. The PDF
+  does not play, so it has no following.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
   another page; «Лентой» is the continuous document of before.
 
 ## The page
 
-- `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
-  `showView` (for `showPage` and `reveal` in `page-navigation.ts`), `edgeTapped` (from `page-taps.ts`, after the marks,
-  the handles and a pointer that writes), `keepView` after a resize; owns the view shown; at the chosen size after a
-  pinch or a stray scroll, the nearest view (`listenTurning`). Commands `pageView` and `turn`.
+- `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`
+  (the half page ahead first, `aheadStep`), `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place
+  gone to opens the view that holds it, whole if it lies under the half: `reveal`, the rings in `page-rings.ts`, «к
+  игре» in `page-playheads.ts`), `followPlaying` (the view follows the music, from `page-sounding.ts`, by `followed`;
+  a turn by hand while it plays holds it, `heldOn`, until `followTurnsAgain`), `besideView` (the playhead out of sight
+  across the row, for the chip back to it), `edgeTapped` (from `page-taps.ts`, after the marks, the handles and a
+  pointer that writes), `keepView` after a resize; owns the view shown; at the chosen size after a pinch or a stray
+  scroll, the nearest view (`listenTurning`). Commands `pageView` and `turn`.
+- `ipad-page/page-ahead.ts`: the next page's top half over the page (`showAhead`, `hideAhead`, `aheadShown`,
+  `aheadCovers`, `lineOn` from the geometry's systems): a copy of the next page and the pencil's marks in `#ahead`
+  (`Web/score.css`), which takes its own presses; event `ahead` (where it is, for Swift's `refusesInk`).
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `PdfPagingTests.swift`
-(the PDF's rules, view, keys and strokes); node test `page-turn`;
+`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold, no stroke on the half),
+`PdfPagingTests.swift` (the PDF's rules, view, keys, strokes and half page ahead); node test `page-turn` (with
+`followed`);
 page scenario `score-page-turn` (VIEW-12); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».

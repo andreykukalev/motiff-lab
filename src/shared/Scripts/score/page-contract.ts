@@ -215,7 +215,7 @@ export interface PageCommands {
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
-    pageView(chosen: { turning?: string; size?: string }): void;
+    pageView(chosen: { turning?: string; size?: string; ahead?: boolean }): void;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
 }
@@ -262,6 +262,8 @@ export interface PageEvents {
     markMoved: MarkPlace;
     /** That mark has left the visible part of the page (playback turned the page): its card closes (v1.4 a-1). */
     markAway: true;
+    /** The next page's top half shown over the page («Половина страницы заранее»), in the document's pixels; null for none. */
+    ahead: Rect | null;
 }
 
 /** Where a mark is, in the web view's points (`windowPoint`): its left, and its top and bottom, so a card opens under it or above it. */

@@ -83,7 +83,7 @@ enum PageEvent {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, performanceBar, phraseMark, sectionMark, phraseHeld, phraseMoved, motifMark
         case place, heads, drag, blank
-        case leave, cardLayout, coloured, markMoved, markAway
+        case leave, cardLayout, coloured, markMoved, markAway, ahead
     }
 
     case pages(first: Int, last: Int, count: Int)
@@ -135,6 +135,9 @@ enum PageEvent {
     /// That mark left the visible part of the page (playback turned the page, a scroll): its card closes (v1.4 a-1,
     /// answer 14); the page no longer follows it.
     case markAway
+    /// The next page's top half shown over the page («Половина страницы заранее», v1.7 e-5), in the document's pixels; nil
+    /// once it is gone. No stroke begins there (ScoreController, InkInput.refuses).
+    case ahead(CGRect?)
 
     /// How high the mark is whose place the event tells (a mark tapped for its card, or moved), in the web view's points,
     /// for a card opened above it (v1.4 a-1); nil for any other event, or a place told without its top.
@@ -159,7 +162,7 @@ enum PageEvent {
         selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
     }
 
-    /// The selection and its menu.
+    /// The selection and its menu, and the half page ahead, where no stroke begins either.
     private static func selectionEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         let fields = value as? [String: Any]
         switch kind {
@@ -179,6 +182,8 @@ enum PageEvent {
             return span(fields).map { .bar(start: $0.start, end: $0.end) }
         case .handles:
             return (value as? [[String: Any]]).map { .handles(points($0)) }
+        case .ahead:
+            return .ahead(rect(fields))
         default:
             return nil
         }
@@ -258,6 +263,12 @@ enum PageEvent {
     private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
 
     private static func int(_ value: Any?) -> Int { Int(number(value) ?? 0) }
+
+    private static func rect(_ fields: [String: Any]?) -> CGRect? {
+        guard let fields, let left = number(fields["left"]), let top = number(fields["top"]),
+              let right = number(fields["right"]), let bottom = number(fields["bottom"]) else { return nil }
+        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+    }
 
     private static func span(_ fields: [String: Any]?) -> (start: Double, end: Double)? {
         guard let fields, let start = number(fields["start"]), let end = number(fields["end"]) else { return nil }

@@ -55,6 +55,15 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertNil(PageEvent.markAway.markHeight)
     }
 
+    /// v1.7 e-5: the next page's top half over the page, in the document's pixels, and its going.
+    func testTheHalfPageAheadCarriesWhereItIs() {
+        guard case let .ahead(area)? = PageEvent.events(in: ["ahead": ["left": 40, "top": 16, "right": 740, "bottom": 516]]).first else {
+            return XCTFail("the half page ahead")
+        }
+        XCTAssertEqual(area, CGRect(x: 40, y: 16, width: 700, height: 500))
+        guard case .ahead(nil)? = PageEvent.events(in: ["ahead": NSNull()]).first else { return XCTFail("gone") }
+    }
+
     func testAVersionMarkerCarriesItsPlace() {
         let events = PageEvent.events(in: ["performanceBar": 12, "left": 40.5, "top": 280, "bottom": 300])
         XCTAssertEqual(events.count, 1, "left, top and bottom belong to the marker")

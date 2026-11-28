@@ -79,6 +79,12 @@ extension ScoreController {
         return spots.map { webView.scrollView.convert(CGPoint(x: $0.x * zoom, y: $0.y * zoom), to: webView) }
     }
 
+    /// An area given in the document's pixels, where it is on the screen now, in the web view's coordinates.
+    func inView(_ area: CGRect) -> CGRect {
+        let corners = inView([area.origin, CGPoint(x: area.maxX, y: area.maxY)])
+        return CGRect(x: corners[0].x, y: corners[0].y, width: corners[1].x - corners[0].x, height: corners[1].y - corners[0].y)
+    }
+
     /// The mode as the page has it: "pen" while the Pen is on.
     func sendMode() {
         guard shown else { return }

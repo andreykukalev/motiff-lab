@@ -32,6 +32,9 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The playheads' handles' centres in the host's coordinates (#495 UX-08): a finger there drags the playhead and never
     /// writes; the Pencil writes there in the Pen, as the design has it (playback-model-v0.5.2, «Жест»).
     var heads: () -> [CGPoint] = { [] }
+    /// Whether no stroke begins at a point in the host's coordinates: the next page's top half shown over the page («Половина
+    /// страницы заранее», v1.7 e-5), a picture of a page not turned to yet, whose press shows that page whole instead.
+    var refuses: (CGPoint) -> Bool = { _ in false }
     /// A stroke began (true) or ended (false), by the Pencil or a finger: the host keeps the music still under it (#521 10).
     var penDown: (Bool) -> Void = { _ in }
     /// While the page is still (phrase focus), nothing writes on it.
@@ -47,10 +50,12 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     private(set) var down = false
     private var heldStill: Bool?
     /// The host holds the page's zoom (the music playing in «По страницам», spec score-reading §4.2): the pinch is let go
-    /// until it says so, as during a stroke. This is the pinch's one writer (`holdPinch`).
+    /// until it says so, as during a stroke. This is the pinch's one writer (`holdPinch`). While held, each time the host
+    /// says so again (every position the music reports) the pinch is let go again, should WebKit have taken it back as it
+    /// updates its scroll view (decision 22).
     var pinchHeld = false {
         didSet {
-            if pinchHeld != oldValue { holdPinch() }
+            if pinchHeld || pinchHeld != oldValue { holdPinch() }
         }
     }
 
@@ -172,12 +177,14 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     // MARK: - UIGestureRecognizerDelegate
 
     /// A finger on a selection handle or a playhead's handle (its 44 pt target) moves the handle; the Pencil that writes
-    /// writes there too (#511 4.1, InputRules.inkTakes), so a stroke never moves an edge of the selection. The page reports
+    /// writes there too (#511 4.1, InputRules.inkTakes), so a stroke never moves an edge of the selection. Nothing writes
+    /// where the host `refuses` it. The page reports
     /// selection handles only where it draws them, in Select (#543 4.2), so outside it none takes a touch.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard recognizer === gesture, let host else { return true }
         let at = touch.location(in: host)
         let pointer: InputRules.Pointer = touch.type == .pencil ? .stylus : .finger
+        if refuses(at) { return false }
         return rules.inkTakes(pointer, nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(heads(), at))
     }
 

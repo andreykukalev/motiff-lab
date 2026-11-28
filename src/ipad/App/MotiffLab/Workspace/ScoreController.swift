@@ -151,6 +151,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private var handleSpots: [CGPoint] = []
     /// The playheads' handles, in the document's pixels, as the page last reported them: a finger there takes the handle.
     private var headSpots: [CGPoint] = []
+    /// The next page's top half over the page, in the document's pixels, as the page last reported it: no stroke begins there.
+    private(set) var aheadArea: CGRect?
     let text = UIText.current
     /// Pixels between two staff lines on screen, for the width of the live stroke.
     private(set) var staffSpace: CGFloat = 8
@@ -206,6 +208,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
         ink.handles = { [weak self] in self.map { $0.inView($0.handleSpots) } ?? [] }
         ink.heads = { [weak self] in self.map { $0.inView($0.headSpots) } ?? [] }
+        ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
         pageTurns.attach(to: webView)
@@ -231,6 +234,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         shown = false
         rendered = false
         playheadsShown = ""
+        aheadArea = nil
     }
 
     deinit {
@@ -321,6 +325,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             }
         case .handles(let spots):
             handleSpots = spots
+        case .ahead(let area):
+            aheadArea = area
         default:
             return false
         }

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-5):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -72,6 +72,34 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
+- `E-score-15` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
+  (the half goes, nothing turns), back from a page whole shows the page before whole, never its half; forward from the
+  half shows the next page whole · the spec's two steps forward (§4.1) undone one at a time, as Undo goes back one step ·
+  v1.7 e-5; node test `page-turn` (`aheadStep`), `PdfPagingTests`
+- `E-score-16` · A turn by hand while the music plays (spec §4.1: «выигрывает до следующего «Играть» или до касания
+  указателя») · the view stays the player's while the music plays on the page it played on at the turn; it follows again
+  when the music goes on to another page, at the next Play, or at «к игре»; the chip back to the playhead shows while it
+  is out of sight · as a scroll by hand wins over following on «Лентой» (`page-sounding.ts`), for as long as the player
+  reads the page they turned to · v1.7 e-5; node test `page-turn` (`followed`)
+- `E-score-17` · A press on the next page's top half shown over the page · a tap there shows that page whole, as a
+  second «дальше»; at the screen's edges it turns as anywhere; no press reaches the page under it (no selection, playhead,
+  phrase drag or menu) and no stroke of the pen begins on it · what lies over the page takes its own presses, as the
+  selection's menu and a card in focus do; a picture of the next page is not the page · v1.7 e-5; `PageViewTests`,
+  `PdfPagingTests`
+- `E-score-18` · A new size while the next page's top half shows (a turn of the iPad, Split View, another size or
+  «Лентой») · the page shows whole and the half goes: it was laid for the old size; while the music plays it comes back
+  when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5;
+  `PdfPagingTests`
+- `E-score-19` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
+  a page of one system (nothing parts), a page not whole in the room (the roll's drawer over its foot, then forward
+  scrolls as E-score-10), zoomed in by a pinch, and «Цикл» whose start lies on the page above the line (the half would
+  come and go every round) · show nothing rather than a half that would mislead · v1.7 e-5; node test `page-turn`,
+  `PdfPagingTests`
+- `E-score-20` · The pages following the music where it cannot turn · zoomed in by a pinch nothing turns by itself
+  (the player looks round, E-score-12); while a stroke is written nothing turns (#521 10, as E-score-9), and after it
+  the view follows again as after a scroll by hand; a jump in the music (a repeat, a volta, da capo, a playhead dragged
+  back) opens the view that holds it, whole; on the PDF, which does not play, only the player turns · as the music's
+  following on «Лентой» (`page-sounding.ts`) · v1.7 e-5; node test `page-turn`, `PageViewTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

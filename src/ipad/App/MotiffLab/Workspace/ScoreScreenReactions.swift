@@ -51,6 +51,8 @@ extension ScoreScreenContent {
                             dna = nil
                             Task {
                                 await score.select(range.lowerBound, range.upperBound)
+                                // «По страницам»: the passage's page opens (spec score-reading §4.1); «Лентой» as before.
+                                if score.turnsPages { await score.reveal(range.lowerBound) }
                                 if openInsights { change(.open(.insights)) }
                             }
                         },

@@ -1,5 +1,5 @@
 {
-  "note": "«Вид страницы»'s turning rules (decision record 0036 section 3, spec score-reading §4.1–4.2), one case table for their two copies: the notes' page, src/shared/Scripts/score/page-turn.ts, and the PDF's, PdfTurn in src/ipad/App/MotiffLab/Pdf/PdfPaging.swift with PageTurnGestures.edgeTurn in src/ipad/App/MotiffLab/Platform/PageTurnInput.swift (the lead's decision 25: PDFKit cannot run the page's code). Each case calls fn with args in page-turn.ts's order and expects its answer. Checked by tests/shared/page-turn.test.mjs and tests/ipad/MotiffLabTests/PdfPagingTests.swift.",
+  "note": "«Вид страницы»'s turning rules (decision record 0036 section 3, spec score-reading §4.1–4.2), one case table for their two copies: the notes' page, src/shared/Scripts/score/page-turn.ts, and the PDF's, PdfTurn in src/ipad/App/MotiffLab/Pdf/PdfPaging.swift (with the half page ahead, v1.7 e-5) with PageTurnGestures.edgeTurn in src/ipad/App/MotiffLab/Platform/PageTurnInput.swift (the lead's decision 25: PDFKit cannot run the page's code). Each case calls fn with args in page-turn.ts's order and expects its answer. Checked by tests/shared/page-turn.test.mjs and tests/ipad/MotiffLabTests/PdfPagingTests.swift.",
   "cases": [
     { "fn": "pagesPerView", "args": ["page", 4], "expect": 1 },
     { "fn": "pagesPerView", "args": ["width", 4], "expect": 1 },
@@ -43,6 +43,25 @@
     { "fn": "withinView", "args": [700, 700, 1300, 1], "expect": { "turn": 0, "top": 1300 } },
     { "fn": "withinView", "args": [0, 700, 0, 1], "expect": { "turn": 1, "top": 0 }, "why": "a page that fits the room turns at once" },
     { "fn": "withinView", "args": [0, 700, -20, -1], "expect": { "turn": -1, "top": 0 } },
-    { "fn": "withinView", "args": [120, 700, 400, 0], "expect": { "turn": 0, "top": 120 }, "why": "a turn by nothing keeps the view where it is" }
+    { "fn": "withinView", "args": [120, 700, 400, 0], "expect": { "turn": 0, "top": 120 }, "why": "a turn by nothing keeps the view where it is" },
+
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 340, "bottom": 540 }, { "top": 580, "bottom": 780 }, { "top": 820, "bottom": 1020 }], 0, 1100], "expect": 560, "why": "the gap between systems nearest the page's middle (spec §4.1)" },
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 400 }, { "top": 500, "bottom": 900 }], 0, 1100], "expect": 450 },
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }], 0, 1100], "expect": null, "why": "a page of one system turns whole" },
+    { "fn": "halfLine", "args": [[], 0, 1100], "expect": null },
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 310, "bottom": 330 }, { "top": 340, "bottom": 500 }, { "top": 560, "bottom": 900 }], 0, 800], "expect": 530, "why": "a gap narrower than most is a staff's own, never the line (a PDF's bands of ink)" },
+    { "fn": "halfLine", "args": [[{ "top": 100, "bottom": 300 }, { "top": 300, "bottom": 500 }], 0, 600], "expect": null, "why": "spans that touch leave no line" },
+
+    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }, { "top": 340, "bottom": 540 }, { "top": 580, "bottom": 780 }], 560], "expect": 560, "why": "the next page down to the line, its second system ending above it" },
+    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }, { "top": 340, "bottom": 580 }, { "top": 620, "bottom": 780 }], 560], "expect": 320, "why": "a system crossing the line is not shown cut: the gap before it" },
+    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 700 }], 560], "expect": 560, "why": "nothing ends above the line: the line" },
+    { "fn": "aheadCut", "args": [[{ "top": 100, "bottom": 300 }], 560], "expect": 560, "why": "a short last page ends above the line" },
+
+    { "fn": "aheadStep", "args": [false, 1, true], "expect": { "half": true, "turn": 0 }, "why": "forward first shows the next page's top half" },
+    { "fn": "aheadStep", "args": [true, 1, true], "expect": { "half": false, "turn": 1 }, "why": "then the next page whole" },
+    { "fn": "aheadStep", "args": [false, 1, false], "expect": { "half": false, "turn": 1 }, "why": "where no half may show (off, two side by side, the last page), a whole turn" },
+    { "fn": "aheadStep", "args": [true, -1, true], "expect": { "half": false, "turn": 0 }, "why": "back from the half: the page whole again" },
+    { "fn": "aheadStep", "args": [false, -1, true], "expect": { "half": false, "turn": -1 }, "why": "back from a page whole: the page before whole" },
+    { "fn": "aheadStep", "args": [true, 0, true], "expect": { "half": true, "turn": 0 } }
   ]
 }

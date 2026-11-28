@@ -4,10 +4,13 @@ import UIKit
 // «Вид страницы» on a PDF's pages (ADR 0036 section 3, spec score-reading §4.1–4.2, v1.7 e-4): by the notes' rules and
 // the same choice (PageViewModel), turned by the same keys and gestures (Platform/PageTurnInput.swift). In «По страницам»
 // PDFKit shows one view at a time (a page, or two side by side) and a turn shows the next at once; nothing here runs in
-// «Лентой», the continuous document of before. Not here: half a page ahead, turning by itself, going to a place (e-5).
+// «Лентой», the continuous document of before. One page whole turns first to the next one's top half over it («Половина
+// страницы заранее», v1.7 e-5); its line is between the bands of ink nearest the page's middle, as no systems are known on
+// a PDF's page. Nothing here plays, so nothing turns by itself.
 
 /// The rules as plain numbers, so the tests check them without a PDF view. They are the notes' rules
-/// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`), held here for PDFKit
+/// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`, `halfLine`,
+/// `aheadCut`, `aheadStep`), held here for PDFKit
 /// as `PageRest` holds the notes' rest: the notes' pages are a web page and the PDF's are PDFKit's, and neither runs the
 /// other's code (the lead's decision 25). One case table keeps the two the same: tests/contracts/page-turn.json.
 enum PdfTurn {
@@ -63,6 +66,95 @@ enum PdfTurn {
         return (0, min(max(0, top), lowest))
     }
 
+    /// What a page holds from top to bottom (page-turn.ts `Span`): here its bands of ink, as shares of its height.
+    typealias Span = (top: CGFloat, bottom: CGFloat)
+
+    /// A gap narrower than this share of the widest on its page is no line between systems (a staff's own gaps).
+    static let lineGapShare: CGFloat = 0.6
+
+    /// Where the halves of a page from `top` to `bottom` part, between its `spans`: the middle of the gap nearest the page's
+    /// middle, among the gaps at least `lineGapShare` as wide as its widest; nil where nothing parts (the page turns whole).
+    static func halfLine(_ spans: [Span], top: CGFloat, bottom: CGFloat) -> CGFloat? {
+        let gaps = zip(spans, spans.dropFirst()).map { (top: $0.bottom, bottom: $1.top) }.filter { $0.bottom > $0.top }
+        let widest = gaps.map { $0.bottom - $0.top }.max() ?? 0
+        let middle = (top + bottom) / 2
+        return gaps.filter { $0.bottom - $0.top >= widest * lineGapShare }.map { ($0.top + $0.bottom) / 2 }
+            .min { abs($0 - middle) < abs($1 - middle) }
+    }
+
+    /// How far down the next page shows above the `line`: to the middle of the gap after the last of its `spans` that ends
+    /// above the line, no lower than the line, so nothing shows cut; the line itself when none does.
+    static func aheadCut(_ spans: [Span], line: CGFloat) -> CGFloat {
+        guard let last = spans.lastIndex(where: { $0.bottom <= line }), last + 1 < spans.count else { return line }
+        return min(line, (spans[last].bottom + spans[last + 1].top) / 2)
+    }
+
+    /// A «forward» (`by` 1) or a «back» (-1) with the half page ahead: forward first shows the next page's top half where it
+    /// may (`ahead`), then the next page whole (`turn` 1); back from the half shows the page whole again (E-score-15).
+    static func aheadStep(half: Bool, by: Int, ahead: Bool) -> (half: Bool, turn: Int) {
+        if by > 0 { return half || !ahead ? (false, 1) : (true, 0) }
+        if by < 0 { return half ? (false, 0) : (false, -1) }
+        return (half, 0)
+    }
+
+    /// The bands of ink of a page from each row's share of dark pixels (`rows`, top first): the runs of rows darker than
+    /// `ink`, as shares of the page's height.
+    static func inkSpans(_ rows: [CGFloat], ink: CGFloat = 0.01) -> [Span] {
+        let count = CGFloat(rows.count)
+        var spans: [Span] = []
+        var start: Int?
+        // A blank row after the last ends a band that reaches the page's foot.
+        for (index, share) in (rows + [0]).enumerated() {
+            if share > ink, start == nil { start = index }
+            if share <= ink, let begun = start {
+                spans.append((CGFloat(begun) / count, CGFloat(index) / count))
+                start = nil
+            }
+        }
+        return spans
+    }
+
+    /// Each row's share of dark pixels on `page` drawn `width` pixels across on white, top row first: where its ink lies.
+    static func inkRows(_ page: PDFPage, box: PDFDisplayBox, width: Int = 240) -> [CGFloat] {
+        let size = shown(page.bounds(for: box).size, rotation: page.rotation)
+        guard size.width > 0, size.height > 0 else { return [] }
+        let height = max(1, Int((CGFloat(width) * size.height / size.width).rounded()))
+        guard let image = page.thumbnail(of: CGSize(width: width, height: height), for: box).cgImage,
+              let context = CGContext(
+                  data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+              ) else { return [] }
+        let all = CGRect(x: 0, y: 0, width: width, height: height)
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(all)
+        context.draw(image, in: all)
+        guard let data = context.data else { return [] }
+        let pixels = data.bindMemory(to: UInt8.self, capacity: width * height)
+        return (0..<height).map { row in
+            CGFloat((0..<width).filter { pixels[row * width + $0] < 128 }.count) / CGFloat(width)
+        }
+    }
+
+    /// The top of a page's picture down to `line` (a share of its height), the page cut at `cut` above it and its own paper,
+    /// the row at the cut, carried down to the line.
+    static func top(of image: UIImage, cut: CGFloat, line: CGFloat) -> UIImage {
+        let size = CGSize(width: image.size.width, height: image.size.height * line)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let shown = image.size.height * min(cut, line)
+            context.cgContext.saveGState()
+            context.cgContext.clip(to: CGRect(x: 0, y: 0, width: size.width, height: shown))
+            image.draw(at: .zero)
+            context.cgContext.restoreGState()
+            guard size.height > shown, let picture = image.cgImage else { return }
+            let row = min(picture.height - 1, Int(shown * image.scale))
+            if let paper = picture.cropping(to: CGRect(x: 0, y: row, width: picture.width, height: 1)) {
+                UIImage(cgImage: paper).draw(in: CGRect(x: 0, y: shown, width: size.width, height: size.height - shown))
+            }
+        }
+    }
+
     /// A page's size as it shows: a page turned a quarter shows its height across.
     static func shown(_ page: CGSize, rotation: Int) -> CGSize {
         abs(rotation) % 180 == 0 ? page : CGSize(width: page.height, height: page.width)
@@ -87,6 +179,10 @@ extension BarPdfView {
     /// The view for the screen's shape (PageViewModel): PDFKit's layout for it, and the page in view stays in view
     /// (E-score-11, E-pdf-7). With no document yet, only the layout.
     func apply(_ shown: PageViewSettings.Shown, landscape: Bool) {
+        if aheadOn != shown.ahead {
+            aheadOn = shown.ahead
+            hideAhead()
+        }
         let size: PageViewSettings.Size? = shown.turning == .pages ? shown.size : nil
         let mode = PdfTurn.mode(size, landscape: landscape)
         guard size != paging || mode != displayMode else { return }
@@ -103,6 +199,7 @@ extension BarPdfView {
     /// Shows the view that holds `page` (from 1; past the last, the last) at once, at the chosen size, `fraction` down its
     /// first page under the top strip (0 its top, 1 its end), once laid out (fitted then, `layoutSubviews`).
     func showView(_ page: Int, fraction: CGFloat = 0) {
+        hideAhead()
         guard let paging, let document, document.pageCount > 0 else { return }
         first = PdfTurn.viewStart(page, count: document.pageCount, size: paging)
         guard let start = document.page(at: first - 1) else { return }
@@ -148,6 +245,13 @@ extension BarPdfView {
     /// while the pages scroll, nor past the first or the last view.
     func turn(_ by: Int) {
         guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return }
+        // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
+        let line = aheadLine()
+        let half = PdfTurn.aheadStep(half: ahead != nil, by: by, ahead: line != nil)
+        if half.turn == 0 {
+            if half.half, let line { showAhead(line: line) } else { hideAhead() }
+            return
+        }
         // Measured from where the view rests (`place`), a gap below the top strip, not from the scroll view's top: else
         // the first «back» at the top of a page taller than the room only moved it by the gap.
         let rest = restOffset(start, at: 0, in: scroll)
@@ -161,6 +265,52 @@ extension BarPdfView {
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
         showView(next, fraction: step.turn < 0 && next != first ? 1 : 0)
+    }
+
+    /// Where the halves of the page shown part for the half page ahead, a share of its height: only where the player keeps
+    /// it on, at «Страница» (one page whole), at the chosen size, with a page after it; else nil, and it turns whole.
+    func aheadLine() -> CGFloat? {
+        guard aheadOn, paging == .page, !zoomed, let document, first < document.pageCount, let page = document.page(at: first - 1) else { return nil }
+        return PdfTurn.halfLine(PdfTurn.inkSpans(PdfTurn.inkRows(page, box: displayBox)), top: 0, bottom: 1)
+    }
+
+    /// Shows the next page's top half over the page down to `line` (a share of its height), cut where its ink parts above
+    /// the line, a hairline at the line, in PDFKit's document view, so it zooms and scrolls with the page. A tap on it
+    /// shows the next page whole; no stroke begins on it (`aheadCovers`, PdfController.attachTurns).
+    func showAhead(line: CGFloat) {
+        hideAhead()
+        guard let document, let page = document.page(at: first - 1), let next = document.page(at: first), let host = documentView else { return }
+        let shown = convert(page.bounds(for: displayBox), from: page)
+        let frame = host.convert(shown, from: self)
+        let cut = PdfTurn.aheadCut(PdfTurn.inkSpans(PdfTurn.inkRows(next, box: displayBox)), line: line)
+        let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: cut, line: line))
+        picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * line)
+        let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - 1, width: picture.bounds.width, height: 1))
+        rule.backgroundColor = DesignTokens.dynamicColor("hairline")
+        picture.addSubview(rule)
+        picture.isUserInteractionEnabled = true
+        picture.accessibilityElementsHidden = true
+        picture.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tappedAhead(_:))))
+        host.addSubview(picture)
+        ahead = (picture, line)
+    }
+
+    /// The page shown whole again.
+    func hideAhead() {
+        ahead?.view.removeFromSuperview()
+        ahead = nil
+    }
+
+    /// Whether a point in this view lies on the next page's top half shown over the page.
+    func aheadCovers(_ point: CGPoint) -> Bool {
+        guard let ahead, let host = ahead.view.superview else { return false }
+        return ahead.view.frame.contains(host.convert(point, from: self))
+    }
+
+    /// A tap on the next page's top half shows that page whole (E-score-17); at the screen's edges it turns as anywhere.
+    @objc private func tappedAhead(_ tap: UITapGestureRecognizer) {
+        guard PageTurnGestures.edgeTurn(tap.location(in: self).x, width: bounds.width) == 0 else { return }
+        showView(first + 1)
     }
 
     /// Back to the chosen size after a pinch (two fingers tapped twice, «Вернуть размер»), at the same place on the page.
@@ -212,6 +362,8 @@ extension PdfController {
         pageTurns.restores = { [weak view] in view?.paging != nil }
         pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
+        // No stroke begins on the next page's top half shown over the page: a press there shows that page whole.
+        ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }

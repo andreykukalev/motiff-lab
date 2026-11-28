@@ -73,6 +73,7 @@
     "cardLayout",
     "coloured",
     "markMoved",
-    "markAway"
+    "markAway",
+    "ahead"
   ]
 }

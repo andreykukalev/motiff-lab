@@ -284,6 +284,8 @@
   "pageView.size.page": "Страница",
   "pageView.size.width": "По ширине",
   "pageView.size.two": "Две рядом",
+  "pageView.ahead": "Половина страницы заранее",
+  "pageView.aheadHint": "Первое «дальше» показывает начало следующей страницы над концом этой",
   "pageView.restore": "Вернуть размер",
   "pageView.restoreHint": "Вернуть выбранный размер после увеличения",
   "pageView.next": "Следующая страница",
