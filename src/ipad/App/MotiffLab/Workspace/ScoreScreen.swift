@@ -113,6 +113,8 @@ struct ScoreScreenContent: View {
     @State var assisted: String?
     /// A draft's map, open or not, kept by the draft's screen (`ShownDraftScreen`); nil on any other screen.
     @Environment(\.draftMap) var draftMap
+    /// The switch of the piece these Notes are shown over (1.7.1); nil on the piece itself.
+    @Environment(\.shownSwitch) var underSwitch
 
     init(piece: OpenPiece, switchView: ((Landing) async -> Void)?, viewing: String?, reopen: ((Landing) async -> Void)?, openFile: ((URL, Landing) async -> Void)?, workspace: ScoreWorkspace) {
         self.piece = piece
@@ -189,6 +191,10 @@ struct ScoreScreenContent: View {
         .onChange(of: draftMap?.wrappedValue) { _, open in
             if open != nil { workspace.draftMapOpened() }
         }
+        // The shelf's speed is the recording's too while the notes show (v1.7.1): a recording heard over them slows down
+        // with the notes; on another view it is heard as recorded.
+        .onReceive(player.tempo.$percent.removeDuplicates()) { RecordingListening.shared.hear(atPercent: $0) }
+        .onDisappear { RecordingListening.shared.hear(atPercent: 100) }
     }
 
     /// What loops while a variation is heard: what play takes for the selection, on to the variation's end.

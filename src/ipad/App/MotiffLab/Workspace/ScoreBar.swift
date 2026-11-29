@@ -62,7 +62,7 @@ struct ScoreBar: View {
             BarLeading(title: title, contentsOpen: panels.binding(.contents, change: change), text: text, back: back)
             if let sourceLayers, let pickView {
                 SourcesViewSwitch(layers: sourceLayers, current: currentView, text: text, pick: pickView) { change(.open(.versions)) }
-                SourcesButton(open: panels[.versions], text: text) { change(.toggle(.versions)) }
+                if viewing == nil { SourcesButton(open: panels[.versions], text: text) { change(.toggle(.versions)) } }
             } else if let pdf {
                 PdfNotesSwitch(onPdf: false, text: text) { pdf() }
             }

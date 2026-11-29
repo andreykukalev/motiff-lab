@@ -19,7 +19,7 @@ extension ScoreScreenContent {
                          layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, toggleExtra: { marksModel.toggleExtra() }, openReference: { change(.open(.reference)) },
                          problem: player.problem ?? score.problem, askAboutPiece: askAboutPiece, sourceLayers: switchLayers, currentView: currentView, pickView: switchPick, viewing: viewing,
                          viewNote: sourcesModel.engraved.note(text), width: barWidth,
-                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() }) { dismiss() }
+                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() }) { if let underSwitch { underSwitch.close() } else { dismiss() } }
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)

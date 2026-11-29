@@ -13,7 +13,7 @@ import { MenuDragger, menuRoom } from "./menu-drag.js";
 import { BEAT_CLASS, type BeatSource, ScoreBeats } from "./selection-beats.js";
 import { HANDLE_CLASS, SelectionHandles } from "./selection-handles.js";
 import type { InteractionMode } from "./score-modes.js";
-import { BAND_CLASS, type BandHand, handRuns, setBox } from "./selection-boxes.js";
+import { BAND_CLASS, setBox } from "./selection-boxes.js";
 import { type SelectionChange, type TickRange, handlesShown } from "../selection/selection-gesture.js";
 
 /** What the layer needs from the score view. */
@@ -50,8 +50,6 @@ export interface ScoreSelection {
     end: number;
     startLabel: string;
     endLabel: string;
-    /** The hand the selection is narrowed to (v0.6.2): its band covers that staff only. */
-    hand?: BandHand;
 }
 
 export class SelectionLayer {
@@ -66,7 +64,7 @@ export class SelectionLayer {
     /** Selecting by beats, while the score view gives beat lines. */
     readonly beats: ScoreBeats;
     /** What the place rule's gesture shows in place of the selection (selection-place-layer.ts); null for none. */
-    private placed: (TickRange & { hand: BandHand }) | null = null;
+    private placed: TickRange | null = null;
 
     constructor(
         private readonly host: HTMLElement,
@@ -116,7 +114,7 @@ export class SelectionLayer {
     }
 
     /** The place rule's gesture shows this passage instead of the selection, or (null) the selection again. */
-    showPlaced(range: (TickRange & { hand: BandHand }) | null): void {
+    showPlaced(range: TickRange | null): void {
         this.placed = range;
         this.place();
     }
@@ -127,7 +125,7 @@ export class SelectionLayer {
         const selection = this.selection;
         const preview = geometry === null ? null : this.preview();
         if (geometry !== null && preview !== null) {
-            this.draw(geometry, preview.start, preview.end, null, preview.hand);
+            this.draw(geometry, preview.start, preview.end, null);
             this.placeMenu();
             return;
         }
@@ -136,12 +134,12 @@ export class SelectionLayer {
             this.placeMenu();
             return;
         }
-        this.draw(geometry, selection.start, selection.end, selection, selection.hand);
+        this.draw(geometry, selection.start, selection.end, selection);
         this.placeMenu();
     }
 
     /** What a gesture under way shows instead of the selection: the place layer's passage or a handle's; null for none. */
-    private preview(): (TickRange & { hand?: BandHand }) | null {
+    private preview(): TickRange | null {
         if (this.placed !== null) {
             return this.placed;
         }
@@ -198,7 +196,7 @@ export class SelectionLayer {
     }
 
     /** The band over [start, end), and the handles when `selection` gives their names (a drag in progress shows the band alone). */
-    private draw(geometry: ScoreGeometry, start: number, end: number, selection: ScoreSelection | null, hand?: BandHand): void {
+    private draw(geometry: ScoreGeometry, start: number, end: number, selection: ScoreSelection | null): void {
         // A handle being dragged keeps its element, and with it the pointer capture.
         const kept = this.handles.drag !== null ? [...this.host.querySelectorAll<HTMLElement>(`:scope > .${HANDLE_CLASS}`)] : [];
         for (const old of this.host.querySelectorAll(`:scope > .${BAND_CLASS}, :scope > .${BEAT_CLASS}`)) {
@@ -209,7 +207,7 @@ export class SelectionLayer {
                 old.remove();
             }
         }
-        const runs = handRuns(geometry, start, end, hand);
+        const runs = geometry.band(start, end);
         this.host.append(...this.beats.cut(geometry, runs, start, end));
         for (const run of runs) {
             const band = document.createElement("div");

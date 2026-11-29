@@ -116,7 +116,6 @@
               "chosen": {
                 "start": 3120,
                 "end": 4440,
-                "hand": null,
                 "how": "replace"
               }
             }
@@ -185,7 +184,6 @@
               "chosen": {
                 "start": 5400,
                 "end": 6120,
-                "hand": null,
                 "how": "replace"
               }
             }
@@ -244,13 +242,12 @@
               "chosen": {
                 "start": 6600,
                 "end": 7560,
-                "hand": "right",
                 "how": "replace"
               }
             }
           ]
         },
-        "note": "a finger stroke that stays in the upper staff selects that hand only, from the sixteenth under the held finger to the middle of bar 12, as the stylus's does (SEL-02, Andrei, 2026-11-17 11:49 UTC: the finger follows the stylus fully)"
+        "note": "a finger stroke that stays in the upper staff selects the bars on both staves (1.7.1, «Всегда оба стана»), from the sixteenth under the held finger to the middle of bar 12, as the stylus's does (SEL-02, Andrei, 2026-11-17 11:49 UTC: the finger follows the stylus fully)"
       }
     }
   ]

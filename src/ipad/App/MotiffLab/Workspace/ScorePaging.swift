@@ -3,9 +3,10 @@ import UIKit
 import WebKit
 
 /// ScoreController's part of «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3): the page is told the
-/// view for the screen's shape (`showPageView`), and in «По страницам» it is turned from Swift by a swipe of what scrolls,
-/// a key or a pedal (`TurningWebView`) and VoiceOver (`turn`); the page turns itself at a tap at the screen's edge
-/// (ipad-page/page-turning.ts) and keeps which view it shows. A pinch still zooms; two fingers tapped twice or «Вернуть
+/// view for the screen's shape (`showPageView`), and in «По страницам» it is turned from Swift by a key or a pedal
+/// (`TurningWebView`) and VoiceOver (`turn`); a finger moves the row of pages itself, the page whole under it, and the row
+/// comes to rest on a view (v1.7.1); the page turns itself at a tap at the screen's edge (ipad-page/page-turning.ts) and
+/// keeps which view it shows. A pinch still zooms; two fingers tapped twice or «Вернуть
 /// размер» bring the chosen size back (`restoreSize`); while the music plays a pinch does not change the layout. One page
 /// whole turns first to the next one's top half over it, and while the music plays the page turns itself (page-turning.ts).
 extension ScoreController {
@@ -18,11 +19,11 @@ extension ScoreController {
         return scroll.zoomScale > scroll.minimumZoomScale * 1.01
     }
 
-    /// Tells the page the view for the screen's shape, now and after every render; in «По страницам» the page does not
-    /// bounce under a finger, as it stands still.
+    /// Tells the page the view for the screen's shape, now and after every render; in «По страницам» a finger's drag that
+    /// starts across stays across, so the page under it never drifts up or down on the way to the next one.
     func showPageView(_ view: PageViewSettings.Shown) {
         pageViewWanted = view
-        webView.scrollView.bounces = view.turning != .pages
+        webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
         Task { await sendPageViewNow() }
@@ -41,7 +42,7 @@ extension ScoreController {
         await scorePage.send(.pageView, pageViewWanted.onScreenPages(largerNotes.shown != nil).page)
     }
 
-    /// Whether a turn from Swift (a key, a pedal, VoiceOver, a swipe) turns now: in «По страницам», outside Expand, which
+    /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», outside Expand, which
     /// stays on its passage, and while no stroke is being written, so the stroke stays on its page's bars (#521 10,
     /// E-score-9; the PDF's alike, E-pdf-6).
     var turnsNow: Bool { turnsPages && !focusModel.focused && !ink.down }

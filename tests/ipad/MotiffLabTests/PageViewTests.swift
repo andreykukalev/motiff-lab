@@ -6,7 +6,7 @@ import XCTest
 
 /// «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3 and e-5): the choices kept on this iPad for every
 /// piece, «По страницам» first, a page in portrait and two side by side in landscape, which portrait never offers, and the
-/// half page ahead on.
+/// half page ahead off (v1.7.1: a page turns whole).
 @MainActor
 final class PageViewTests: XCTestCase {
     private func freshDefaults() -> UserDefaults {
@@ -16,10 +16,11 @@ final class PageViewTests: XCTestCase {
     func testPagesTurnByDefaultAPageInPortraitAndTwoInLandscape() {
         let settings = PageViewSettings.saved(in: freshDefaults())
         XCTAssertEqual(settings.turning, .pages)
-        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page, ahead: true), "the half page ahead on (spec §4.1)")
-        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: true))
+        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page, ahead: false),
+                       "the half page ahead off: a page turns whole (Andrei, 2026-11-29)")
+        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: false))
         XCTAssertEqual(
-            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": true] as NSDictionary,
+            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": false] as NSDictionary,
             "what the score's page is told"
         )
     }
@@ -57,6 +58,16 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(PageViewSettings.saved(in: defaults), PageViewSettings())
     }
 
+    /// v1.7.1: 1.7 kept the half page ahead «on» with every other choice; an iPad updated from it turns whole pages too,
+    /// until the player turns the half on again, which is kept.
+    func testTheHalfPageAheadKeptBy17IsNotRead() {
+        let defaults = freshDefaults()
+        defaults.set(true, forKey: "motiff.pageView.ahead")
+        XCTAssertFalse(PageViewSettings.saved(in: defaults).ahead)
+        PageViewModel(defaults: defaults).choose(ahead: true)
+        XCTAssertTrue(PageViewSettings.saved(in: defaults).ahead)
+    }
+
     func testTheKeysAndPedalsTurnForwardAndBack() {
         XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputRightArrow), 1)
         XCTAssertEqual(PageTurnKey.by(UIKeyCommand.inputDownArrow), 1)
@@ -88,28 +99,30 @@ final class PageViewTests: XCTestCase {
         }
     }
 
-    /// PLAY-02, SEL-04: a quick drag of a playhead's or the selection's handle is the handle's, never a turn.
-    func testASwipeLeavesTheHandlesToTheirDrag() {
+    /// v1.7.1 (Andrei, 2026-11-29): on the notes a finger moves the row of pages itself, the page whole under it
+    /// (ipad-page/page-turning.ts), so no swipe of Swift's turns them as well; a drag that starts across stays across.
+    func testAFingerMovesTheNotesRowItselfAndNoSwipeTurnsIt() {
         let score = ScoreController()
-        score.ink.handles = { [CGPoint(x: 100, y: 200)] }
-        score.ink.heads = { [CGPoint(x: 400, y: 200)] }
-        XCTAssertTrue(score.pageTurns.refuses(CGPoint(x: 110, y: 210)), "within the selection handle's 44 pt target")
-        XCTAssertTrue(score.pageTurns.refuses(CGPoint(x: 390, y: 200)), "within a playhead's handle")
-        XCTAssertFalse(score.pageTurns.refuses(CGPoint(x: 130, y: 200)))
-        score.ink.handles = { [] }
-        XCTAssertFalse(score.pageTurns.refuses(CGPoint(x: 110, y: 210)), "no handle there now")
+        XCTAssertFalse(score.webView.gestureRecognizers?.contains { $0 is UISwipeGestureRecognizer } ?? false, "no swipe over the notes")
+        XCTAssertTrue(score.webView.gestureRecognizers?.contains { ($0 as? UITapGestureRecognizer)?.numberOfTouchesRequired == 2 } ?? false,
+                      "two fingers tapped twice still bring the size back")
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        XCTAssertTrue(score.webView.scrollView.isDirectionalLockEnabled)
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.webView.scrollView.isDirectionalLockEnabled, "«Лентой» as before")
     }
 
-    /// #521 10: a palm sliding beside the Pencil while it writes never turns the page under the stroke.
-    func testASwipeTurnsNothingWhileAStrokeIsWritten() {
+    /// #521 10: a palm sliding beside the Pencil while it writes never moves the row of pages under the stroke.
+    func testNoFingerMovesThePagesWhileAStrokeIsWritten() {
         let score = ScoreController()
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
-        XCTAssertTrue(score.pageTurns.swipes(), "«По страницам», at the chosen size")
+        let pan = score.webView.scrollView.panGestureRecognizer
+        let before = pan.isEnabled
         score.ink.hold(true, pencil: true)
         XCTAssertTrue(score.ink.down)
-        XCTAssertFalse(score.pageTurns.swipes(), "a stroke is being written")
+        XCTAssertFalse(pan.isEnabled, "a stroke is being written")
         score.ink.hold(false, pencil: true)
-        XCTAssertTrue(score.pageTurns.swipes(), "the Pencil lifted")
+        XCTAssertEqual(pan.isEnabled, before, "the Pencil lifted")
     }
 
     /// E-score-27: back from the PDF in «По страницам», the view that holds the place kept opens, whatever the row's offset

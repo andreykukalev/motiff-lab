@@ -343,12 +343,9 @@ struct BarBeats: Equatable, Sendable {
 }
 
 /// What the score's page is told of the selection for its playheads (`motiff.playheads`, ScoreWorkspace.syncPlayheads): the span
-/// the blue playhead keeps to and, narrowed to a hand (v0.6.2), that hand, whose staff alone the band and the blue playhead
-/// cover (v0.6.3, #608 item 3).
+/// the blue playhead keeps to, on every staff of the system (1.7.1: a selection is both hands).
 enum PlayheadsShown {
-    static func selection(_ range: Range<Double>, hand: String?) -> [String: Any] {
-        var selection: [String: Any] = ["start": range.lowerBound, "end": range.upperBound]
-        if let hand { selection["hand"] = hand }
-        return selection
+    static func selection(_ range: Range<Double>) -> [String: Any] {
+        ["start": range.lowerBound, "end": range.upperBound]
     }
 }

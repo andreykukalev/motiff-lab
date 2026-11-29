@@ -10,16 +10,16 @@ final class PlaceSelectionTests: XCTestCase {
         XCTAssertEqual(SelectionSpan(onset: 0, end: 1920).request, #"{"empty":true,"span":{"end":1920,"onset":0}}"#)
         // v0.6.4: the span exactly as the page drew it on the sixteenth grid, never taken out to the beats.
         XCTAssertEqual(SelectionSpan(onset: 600, end: 840).request, #"{"empty":true,"span":{"end":840,"onset":600}}"#)
-        XCTAssertEqual(SelectionSpan(onset: 480, end: 1920, hand: "left").request, #"{"empty":true,"filter":{"hand":"left"},"span":{"end":1920,"onset":480}}"#)
-        XCTAssertEqual(SelectionSpan(onset: 480, end: 960, hand: "right", picked: ["n1"]).request, #"{"notes":["n1"],"picked":true}"#)
+        XCTAssertEqual(SelectionSpan(onset: 480, end: 960, picked: ["n1"]).request, #"{"notes":["n1"],"picked":true}"#)
         XCTAssertEqual(SelectionSpan.picking(["a", "b"]), #"{"notes":["a","b"],"picked":true}"#)
     }
 
-    func testTheHistoryKeepsTheHandAndTheNotes() {
+    func testTheHistoryKeepsTheNotesAndNeverAHand() {
         let selection = ScoreSelection(onset: 480, end: 960, firstBar: 1, lastBar: 1, noteIds: ["n1", "n2"], hand: "right", picked: ["n1"])
         let kept = SelectionSpan(selection)
-        XCTAssertEqual(kept, SelectionSpan(onset: 480, end: 960, hand: "right", picked: ["n1"]))
-        XCTAssertNotEqual(kept, SelectionSpan(onset: 480, end: 960), "another hand or another pick is another selection")
+        XCTAssertEqual(kept, SelectionSpan(onset: 480, end: 960, picked: ["n1"]), "1.7.1: a selection is both hands, a hand music-core answered is not kept")
+        XCTAssertEqual(SelectionSpan(ScoreSelection(onset: 480, end: 960, firstBar: 1, lastBar: 1, hand: "left"))?.request, #"{"empty":true,"span":{"end":960,"onset":480}}"#)
+        XCTAssertNotEqual(kept, SelectionSpan(onset: 480, end: 960), "another pick is another selection")
         var history = SelectionHistory<SelectionSpan>()
         history.record(from: nil, to: SelectionSpan(onset: 0, end: 1920), gesture: "g1")
         XCTAssertEqual(history.record(from: SelectionSpan(onset: 0, end: 1920), to: kept, gesture: "g2")?.kind, .change)
@@ -101,14 +101,14 @@ final class PlaceSelectionTests: XCTestCase {
         XCTAssertEqual(StylusRules.selectTurn(current: .select, before: nil).chosen, .pen, "with no tool before, the Pen, as before")
     }
 
-    func testTheSelectionKeptOnTheDeviceKeepsItsHandAndNotesAndReadsWhatWasKeptBefore() throws {
+    func testTheSelectionKeptOnTheDeviceKeepsItsNotesAndReadsWhatWasKeptBefore() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "PlaceSelectionTests"))
         defer { defaults.removePersistentDomain(forName: "PlaceSelectionTests") }
         var state = NotesViewState()
         state.selection = SelectionSpanKept(ScoreSelection(onset: 480, end: 960, firstBar: 1, lastBar: 1, hand: "left", picked: ["n4"]))
         ViewStates.keep(state, "p_1", in: defaults)
         let kept = try XCTUnwrap(ViewStates.notes("p_1", in: defaults)?.selection)
-        XCTAssertEqual(kept, SelectionSpanKept(onset: 480, end: 960, hand: "left", picked: ["n4"]))
+        XCTAssertEqual(kept, SelectionSpanKept(onset: 480, end: 960, picked: ["n4"]))
         XCTAssertEqual(kept.span.request, #"{"notes":["n4"],"picked":true}"#)
         // What version 0.6.1 kept: a span only.
         defaults.set(Data(#"{"selection": {"onset": 0, "end": 1920}, "zoom": 1, "left": 0, "position": 0, "loop": false, "rollOpen": false}"#.utf8), forKey: ViewStates.notesKey("p_2"))

@@ -21,7 +21,7 @@ export let selection: SelectionLayer;
 /** The place layer of v0.6.2, made by `installSelection`. */
 export let places: PlaceLayer;
 
-/** Swift's selection as it last came (`select`): its span, labels, hand and the notes picked; null for none. */
+/** Swift's selection as it last came (`select`): its span, labels and the notes picked; null for none. */
 let chosen: PageSelection | null = null;
 /** The tuplets of the engraved pages, each one block for the selection's grid. */
 let tuplets: GridSpan[] = [];
@@ -79,8 +79,8 @@ export function installSelection(): void {
     });
     /**
      * Selection by the place of the touch (v0.6.2, #601, Scripts/score/selection-place-layer.ts): an edge, inside or outside
-     * decides what a press does, with no hold for the Pencil; what it chose goes to Swift as `chosen` (with its hand and how
-     * the selection changed), a note head tapped as `picked`, a tap on the margin as `cleared`, a double tap inside as
+     * decides what a press does, with no hold for the Pencil; what it chose goes to Swift as `chosen` (with how the selection
+     * changed), a note head tapped as `picked`, a tap on the margin as `cleared`, a double tap inside as
      * `zoomSelection` (the band's box in the document's pixels).
      */
     places = new PlaceLayer(document.body, {
@@ -92,9 +92,9 @@ export function installSelection(): void {
             const rule = pointerRules(pointerType)?.select ?? (pointerType === "mouse" ? "now" : undefined);
             return rule === "now" || rule === "longPress" ? rule : "none";
         },
-        selection: () => (chosen ? { start: chosen.start, end: chosen.end, hand: chosen.hand ?? null } : null),
+        selection: () => (chosen ? { start: chosen.start, end: chosen.end } : null),
         show: (range) => selection.showPlaced(range),
-        chosen: (range, how, gesture) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, hand: range.hand, how, gesture } }),
+        chosen: (range, how, gesture) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, how, gesture } }),
         picked: (id, how, gesture) => post({ picked: { id: noteIdOf(id), how, gesture } }),
         cleared: (gesture) => post({ cleared: { gesture } }),
         zoom: () => post({ zoomSelection: bandBox() }),

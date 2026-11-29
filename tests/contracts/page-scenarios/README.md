@@ -41,7 +41,7 @@ fixtures are fresh (see "The fixtures").
 - `id` is the file's name without `.json`.
 - `page` is `score` or `roll`.
 - `viewport` is the page's size in CSS pixels. It is optional, and 1024 × 1366 (an 11-inch iPad, upright) by default.
-- `chromiumOnly: true` leaves the scenario to Chromium (see below). No scenario sets it yet.
+- `chromiumOnly: true` leaves the scenario to Chromium (see below): `score-page-drag`, the browser's own scrolling and snapping under a finger.
 
 Every step may carry a `note` (where in the app it comes from, or why). Differences name the step by its number and its
 note.

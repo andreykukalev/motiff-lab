@@ -3,7 +3,7 @@
 // the band to (v0.6.2, #601), and whether a point lies on the music or on the page's margin.
 
 import type { Rect } from "./page-reader.js";
-import type { Run, ScoreGeometry } from "./score-geometry.js";
+import type { ScoreGeometry } from "./score-geometry.js";
 import type { PlaceBox } from "../selection/selection-places.js";
 
 export const BAND_CLASS = "sel-band";
@@ -25,21 +25,6 @@ export function bandBoxes(host: HTMLElement): PlaceBox[] {
     });
 }
 
-/** The hand a selection is narrowed to: "right" the upper staff, "left" the lower; anything else both. */
-export type BandHand = "right" | "left" | null | undefined;
-
-/**
- * The staves (MEI numbers) a band over the bar at `tick` covers for a hand: the upper of two staves for the right hand,
- * the lower for the left; undefined (every staff) for both hands or a system that is not two staves.
- */
-export function handStaves(geometry: ScoreGeometry, tick: number, hand: BandHand): number[] | undefined {
-    const staves = hand === "right" || hand === "left" ? geometry.barAt(tick)?.staves : undefined;
-    if (staves === undefined || staves.length !== 2) {
-        return undefined;
-    }
-    return [staves[hand === "right" ? 0 : 1].n];
-}
-
 /** How far beside a system a press still lands on its music, in pixels, before it is on the page's margin. */
 export const MUSIC_REACH = 24;
 
@@ -48,7 +33,3 @@ export function onMusic(geometry: ScoreGeometry, x: number, y: number): boolean 
     return geometry.systems.some((system) => x >= system.left - MUSIC_REACH && x <= system.right + MUSIC_REACH && y >= system.top - MUSIC_REACH && y <= system.bottom + MUSIC_REACH);
 }
 
-/** The runs of a passage on the score, narrowed to its hand: what a band, a ghost or an addition draws. */
-export function handRuns(geometry: ScoreGeometry, start: number, end: number, hand: BandHand): Run[] {
-    return geometry.band(start, end, undefined, handStaves(geometry, start, hand));
-}

@@ -289,28 +289,28 @@ final class PlaybackEngine {
         }
     }
 
+    /// The piece's timeline, as it opens and anew while it stays open (a tempo set, a correction; v1.7.1: a tempo set
+    /// stopped the music and sent it back to the start): the position, playing or not, the loop and an alternating loop
+    /// stay, as far as the new end allows; the times in seconds and the beats follow the new tempos. The notes sent next
+    /// take their place (`setSource`).
     private func setTimeline(_ message: PlaybackTimeline) {
-        var timeline = Timeline(
+        var next = Timeline(
             tempoTicks: message.tempos.map { $0.at },
             tempoUspq: message.tempos.map { $0.microsecondsPerQuarter },
             beatTicks: message.beats.map { $0.at },
             beatDown: message.beats.map { $0.downbeat },
             end: message.end
         )
-        if timeline.tempoTicks.isEmpty {
-            timeline.tempoTicks = [0]
-            timeline.tempoUspq = [500_000]
+        if next.tempoTicks.isEmpty {
+            next.tempoTicks = [0]
+            next.tempoUspq = [500_000]
         }
-
-        self.timeline = timeline
-        stopAlternating()
-        release(at: 0) { _ in true }
-        scrubbedAt = nil
-        transportState = .stopped
-        position = 0
-        loopStart = 0
-        loopEnd = 0
-        loopOnce = false
+        timeline = next
+        position = min(position, next.end)
+        if hasLoop { setLoop(loopStart, loopEnd) }
+        if let given = passes {
+            passes = given.map { LoopPass(ids: $0.ids, start: min($0.start, next.end), end: min($0.end, next.end)) }
+        }
         relocate(chase: false)
         requestReport()
     }

@@ -14,17 +14,17 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 - `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
   per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
-  the swipes, by the pointers and fingers of the scroll view's pan (`follow`), none where the view `refuses` the touch
-  (the notes' handles, `InputRules.reaches`); two fingers tapped twice restore the size; with `edgeTaps` (the PDF) a tap
-  within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
+  with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
+  the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
+  with `edgeTaps` (the PDF) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
 - `PageViewMenu.swift`: `PageViewButton` (the bar's `scroll` icon in `ScoreBar` and the PDF's bar, before More) and
   `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам», dimmed above 100 %, E-score-19; «Вернуть
   размер» dimmed at the chosen size; the row «Ноты крупнее», `LargerNotesChoice` in a `PageStepper`, on the notes only).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`). `TurningWebView`,
-  the controller's web view, which takes the page-turn keys. The controller's `pageTurns` follow its pan
-  (`ScoreInput.applyInput`) and refuse the handles.
+  the controller's web view, which takes the page-turn keys. The controller's `pageTurns` only restore the size: a
+  finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
   music reports holds it again, should WebKit have let it go.
 - `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
@@ -50,7 +50,9 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 - `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
   `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `edgeTapped` (from
   `page-taps.ts`, after the marks, the handles and a pointer that writes), `keepView` after a resize; owns the view
-  shown; at the chosen size after a pinch or a stray scroll, the nearest view (`listenTurning`). Commands `pageView`
+  shown. A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
+  on a view taller than it (`data-taller`, by `placeView`); the row at rest with no finger on it and no stroke written
+  (`holdTurningWhileWriting`), the nearest view is the one shown (`settle`), a turn by hand if a finger took it there. Commands `pageView`
   and `turn`. The half page ahead and following the music: [`workspace-paging-ahead.md`](workspace-paging-ahead.md).
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
@@ -69,5 +71,5 @@ swipes through the view's `turn`, «Лентой» a proxy scroll view, the corn
 
 `tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `ConcertModeTests.swift`, `PdfPagingTests.swift`
 (the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`;
-page scenario `score-page-turn` (VIEW-12, VIEW-14, VIEW-15, VIEW-17); the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`
+page scenarios `score-page-turn` (VIEW-12, VIEW-14, VIEW-15, VIEW-17) and `score-page-drag` (VIEW-12, VIEW-15); the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`
 (VIEW-12 to VIEW-14, VIEW-16) and `ConcertBaselineTests.swift` (VIEW-17); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».

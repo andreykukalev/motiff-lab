@@ -7,7 +7,7 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { showPhrasePlaying } from "./page-phrases.js";
-import { turningPages } from "./page-turning.js";
+import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain } from "./page-following.js";
 
 /** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
@@ -43,10 +43,12 @@ export function listenHandScroll(): void {
 
 /**
  * A stroke of the pen began (`on`) or ended (#521 10): while it is written playback leaves the page where it is, so the
- * music never moves under the pen, and after it for as long as after a scroll by hand.
+ * music never moves under the pen, and after it for as long as after a scroll by hand; nor does the row of pages come to
+ * rest on another view under it (page-turning.ts).
  */
 export function writing({ on }: Parameters<PageCommands["writing"]>[0]): void {
     sounding.byHand = on ? Infinity : performance.now();
+    holdTurningWhileWriting(on);
 }
 
 /**

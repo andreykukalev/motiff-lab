@@ -42,8 +42,6 @@ extension ScoreController {
         let tool = InputRules.Tool(mode: mode, penOn: penModel.penOn)
         let rules = InputRules(stylus: InkInput.stylusPreferred, tool: tool, colour: penModel.pen.colouring?.rawValue)
         ink.apply(rules)
-        // A swipe turns the pages by what scrolls them (ScorePaging.swift).
-        pageTurns.follow(webView.scrollView.panGestureRecognizer)
         toolChanged?(mode, penModel.penOn)
         guard shown else { return }
         Task { await scorePage.send(.input, rules.page) }

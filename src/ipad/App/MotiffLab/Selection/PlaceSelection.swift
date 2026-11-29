@@ -5,8 +5,8 @@ import WebKit
 /// lands decides what it does, never how long it is held (the page's rule, Scripts/selection/selection-places.ts, the same for
 /// the score and the roll). Since v0.6.3 (#608, the lead's decision 1, Andrei's spec «как на макете») it is how Select
 /// works on the iPad, with no switch (the experiment `experimental.placeSelection` that once chose it is gone). The
-/// selection is one object (Andrei, 2026-11-15): a span by beats, narrowed to a hand (`ScoreSelection.hand`, music-core's
-/// filter) or to notes picked (`ScoreSelection.picked`), kept on the device, never in the project file.
+/// selection is one object (Andrei, 2026-11-15): a span by beats on every staff of the system (never one hand, 1.7.1) or
+/// notes picked (`ScoreSelection.picked`), kept on the device, never in the project file.
 extension ScoreController {
     /// Makes the notes picked the selection (a tap on a note head on the score, a box or a lasso on the roll): music-core
     /// takes the span out to the beats around them; one note or more, within the bars a selection spans. With `add` the
@@ -26,16 +26,16 @@ extension ScoreController {
     }
 
     /// A span the roll's place rule drew (v0.6.4, `span` from Web/roll.js): selected exactly as drawn on the grid, notes in
-    /// it or none; an edit of the selection keeps its hand, a new one takes both (the roll has no staves), and a replace says
+    /// it or none, both hands, and a replace says
     /// «Выделение заменено · Вернуть».
     func selectRollSpan(_ span: RollSpan) {
-        selectSpan(span.start, span.end, hand: span.how == "edit" ? selectionModel.selection?.hand : nil, gesture: span.gesture, replaces: span.how == "replace")
+        selectSpan(span.start, span.end, gesture: span.gesture, replaces: span.how == "replace")
     }
 
     /// Selects a passage exactly as the page drew it on the sixteenth grid (v0.6.4, selection-grid.ts; SelectionSpan.request),
-    /// narrowed to a hand ("right", "left"; nil for both): a stroke within one staff on the score (the page's `strokeHand`).
-    func selectSpan(_ start: Double, _ end: Double, hand: String?, gesture: String? = nil, replaces: Bool = false) {
-        Task { await select(request: SelectionSpan(onset: start, end: end, hand: hand).request, gesture: gesture, replaces: replaces) }
+    /// on both hands: a selection takes its bars on every staff of the system (1.7.1, «Всегда оба стана»).
+    func selectSpan(_ start: Double, _ end: Double, gesture: String? = nil, replaces: Bool = false) {
+        Task { await select(request: SelectionSpan(onset: start, end: end).request, gesture: gesture, replaces: replaces) }
     }
 }
 
@@ -53,10 +53,9 @@ extension ScoreController {
         }
     }
 
-    /// A passage the place rule chose (an edge moved, extended, drawn, a bar tapped or held): by beats, narrowed to the hand
-    /// the stroke stayed on; a new one in place of the selection is a replace (the toast «Выделение заменено · Вернуть»).
+    /// A passage the place rule chose (an edge moved, extended, drawn, a bar tapped or held): by beats, both hands; a new one in place of the selection is a replace (the toast «Выделение заменено · Вернуть»).
     func chosenByPlace(_ chosen: [String: Any], _ start: Double, _ end: Double) {
-        selectSpan(start, end, hand: chosen["hand"] as? String, gesture: chosen["gesture"] as? String, replaces: Self.replaces(chosen))
+        selectSpan(start, end, gesture: chosen["gesture"] as? String, replaces: Self.replaces(chosen))
     }
 
     /// Whether the page says a gesture's selection replaces the one there was (placeChange "replace").

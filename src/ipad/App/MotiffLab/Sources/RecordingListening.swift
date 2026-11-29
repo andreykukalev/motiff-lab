@@ -32,6 +32,15 @@ final class RecordingListening: ObservableObject {
     private var handedOver = false
     /// Hears what the system does to the audio (EngineKeeper, with no engine): its pauses pause the recording.
     private var keeper: EngineKeeper?
+    /// How fast the recording is heard, 1 as recorded (v1.7.1): the notes' speed in the shelf while their screen shows,
+    /// within what AVAudioPlayer plays (half to twice), the pitch kept.
+    private(set) var speed: Float = 1
+
+    /// The speed the recording is heard at, `percent` of its own (the shelf's speed, TempoSetting), at once if it plays.
+    func hear(atPercent percent: Int) {
+        speed = min(2, max(0.5, Float(percent) / 100))
+        player?.rate = speed
+    }
 
     init() {
         keeper = EngineKeeper(nil) { [weak self] in self?.pauseForSystem() }
@@ -47,6 +56,8 @@ final class RecordingListening: ObservableObject {
         }
         self.url = url
         player = try? AVAudioPlayer(contentsOf: url)
+        player?.enableRate = true
+        player?.rate = speed
         player?.prepareToPlay()
         length = Int(((player?.duration ?? 0) * 1000).rounded())
     }

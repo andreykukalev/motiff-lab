@@ -2,8 +2,8 @@
 // `experimental.placeSelection`; only the iPad turns it on, in Select). The rule is selection/selection-places.ts; this layer
 // takes the presses while the host says the rule is on, shows what a gesture would do and hands the result to the owner:
 // an edge's grip moves its edge, with pale target ticks where it can stop; a move from inside extends the selection, the
-// addition dashed; a move from outside draws a new passage (by beats, or bars), narrowed to a hand when the stroke stays
-// on one staff, the old selection dashed until it is let go; a tap selects the bar or the note head under it, a tap on
+// addition dashed; a move from outside draws a new passage (by beats, or bars) on both staves,
+// the old selection dashed until it is let go; a tap selects the bar or the note head under it, a tap on
 // the page's margin clears, a double tap inside zooms to the selection. Near the top or the bottom of the view the page
 // scrolls by itself; a finger beside the stylus scrolls freely meanwhile. The band itself is the selection layer's
 // (`showPlaced`); the edges here replace its dot handles. Since v0.6.3 (#608, the approved mockup) a new passage is drawn
@@ -14,7 +14,7 @@
 import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
 import { barLines, keyLines } from "./selection-beats.js";
-import { type BandHand, MUSIC_REACH, bandBoxes, onMusic } from "./selection-boxes.js";
+import { MUSIC_REACH, bandBoxes, onMusic } from "./selection-boxes.js";
 import { HOLD_MS, type SelectionChange, type TickRange, extendedRange, nextGestureId, staleGesture } from "../selection/selection-gesture.js";
 import { barlines, tickAt } from "./selection-handles.js";
 import {
@@ -38,11 +38,6 @@ import {
 import { type RectSystem, rectPassage } from "../selection/selection-rect.js";
 import { clearOverlays, drawEdges, drawOverlays } from "./selection-place-draw.js";
 
-/** A passage with the hand it is narrowed to. */
-export interface PlacedRange extends TickRange {
-    hand: BandHand;
-}
-
 /** What the layer needs from the page. */
 export interface PlaceHost {
     geometry(): ScoreGeometry | null;
@@ -52,11 +47,11 @@ export interface PlaceHost {
     /** How a press of this pointer starts a selection: at once, a finger beside the stylus after the hold, or not. */
     rule(pointerType: string): PlaceRule | "none";
     /** The selection now; null for none. */
-    selection(): PlacedRange | null;
+    selection(): TickRange | null;
     /** What the band shows while a gesture runs; null for the selection again. */
-    show(range: PlacedRange | null): void;
+    show(range: TickRange | null): void;
     /** A passage chosen (an edge moved, extended, drawn, a bar), and how the selection changed. */
-    chosen(range: PlacedRange, how: SelectionChange, gesture: string): void;
+    chosen(range: TickRange, how: SelectionChange, gesture: string): void;
     /** A note head tapped: the note's engraved id. */
     picked(id: string, how: SelectionChange, gesture: string): void;
     /** A tap on the page's margin took the selection away. */
@@ -85,11 +80,11 @@ interface PlaceDrag {
     clientY: number;
     gesture: PlaceGesture;
     id: string;
-    selection: PlacedRange | null;
+    selection: TickRange | null;
     pressTick: number;
     bar: ScoreBar | undefined;
     /** What the gesture would select now; null while it shows nothing new. */
-    preview: PlacedRange | null;
+    preview: TickRange | null;
     timer: number;
 }
 
@@ -102,7 +97,7 @@ export class PlaceLayer {
      * A passage let go and handed to the owner, until the owner's selection comes back (`settle`): the band shows it, and a
      * press meanwhile reads it as the selection, so an edge taken again at once is the edge where it now stands (v0.6.4).
      */
-    private placed: PlacedRange | null = null;
+    private placed: TickRange | null = null;
     private lastTap: Tap | null = null;
     private swallowNextClick = false;
     private scrolling = 0;
@@ -126,7 +121,7 @@ export class PlaceLayer {
     }
 
     /** The selection a press reads: the passage just let go while the owner has not answered yet, else the owner's. */
-    private selection(): PlacedRange | null {
+    private selection(): TickRange | null {
         return this.placed ?? this.host.selection();
     }
 
@@ -273,15 +268,15 @@ export class PlaceLayer {
         this.decorate();
     }
 
-    private previewAt(geometry: ScoreGeometry, drag: PlaceDrag, at: { x: number; y: number }): PlacedRange | null {
+    private previewAt(geometry: ScoreGeometry, drag: PlaceDrag, at: { x: number; y: number }): TickRange | null {
         const lines = this.lines(geometry);
         const tick = tickAt(geometry, at.x, at.y);
         const selection = drag.selection;
         switch (drag.gesture.phase) {
             case "edge":
-                return selection === null ? null : { ...movedEdge(selection, drag.gesture.place === "edge-start" ? "start" : "end", drag.pressTick, tick, lines), hand: selection.hand };
+                return selection === null ? null : movedEdge(selection, drag.gesture.place === "edge-start" ? "start" : "end", drag.pressTick, tick, lines);
             case "extend":
-                return selection === null ? null : { ...extendedRange(selection, tick, lines), hand: selection.hand };
+                return selection === null ? null : extendedRange(selection, tick, lines);
             case "draw":
                 return rectPassage({ x: drag.x, y: drag.y }, at, this.rectSystems(geometry, lines), MUSIC_REACH);
             case "bar":
@@ -291,7 +286,7 @@ export class PlaceLayer {
         }
     }
 
-    /** The systems as a drawn rectangle reads them: each with its staves and its lines, where the band would start or end. */
+    /** The systems as a drawn rectangle reads them: each with its lines, where the band would start or end. */
     private rectSystems(geometry: ScoreGeometry, lines: readonly number[]): RectSystem[] {
         return geometry.systems.map((system) => {
             const bars = system.bars.map((index) => geometry.bars[index]);
@@ -303,18 +298,17 @@ export class PlaceLayer {
                     }
                 }
             }
-            const staves = bars[0]?.staves ?? [];
-            return { left: system.left, right: system.right, top: system.top, bottom: system.bottom, staves, lines: [...at].map(([tick, x]) => ({ tick, x })) };
+            return { left: system.left, right: system.right, top: system.top, bottom: system.bottom, lines: [...at].map(([tick, x]) => ({ tick, x })) };
         });
     }
 
     /** A finger held on a bar selects that bar; a move after the hold draws from the press as the stylus does (placeMoved). */
-    private heldBar(drag: PlaceDrag): PlacedRange | null {
+    private heldBar(drag: PlaceDrag): TickRange | null {
         const bar = drag.bar;
         if (bar === undefined || !Number.isFinite(bar.end)) {
             return null;
         }
-        return { start: bar.tick, end: bar.end, hand: null };
+        return { start: bar.tick, end: bar.end };
     }
 
     /**
@@ -413,7 +407,7 @@ export class PlaceLayer {
         }
         const bar = geometry.barNear(at.x, at.y);
         if (bar !== undefined && Number.isFinite(bar.end)) {
-            this.host.chosen({ start: bar.tick, end: bar.end, hand: null }, how, gesture);
+            this.host.chosen({ start: bar.tick, end: bar.end }, how, gesture);
         }
     }
 
@@ -428,7 +422,7 @@ export class PlaceLayer {
         this.end();
     }
 
-    private end(shown: PlacedRange | null = null): void {
+    private end(shown: TickRange | null = null): void {
         const drag = this.drag;
         if (drag !== null) {
             clearTimeout(drag.timer);
@@ -465,7 +459,7 @@ function stylusTouch(event: TouchEvent): boolean {
     return [...event.changedTouches].some((touch) => (touch as Touch & { touchType?: string }).touchType === "stylus");
 }
 
-function same(a: PlacedRange, b: PlacedRange | null): boolean {
-    return b !== null && a.start === b.start && a.end === b.end && (a.hand ?? null) === (b.hand ?? null);
+function same(a: TickRange, b: TickRange | null): boolean {
+    return b !== null && a.start === b.start && a.end === b.end;
 }
 

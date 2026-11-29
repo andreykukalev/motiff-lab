@@ -31,7 +31,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Selection
 
-- `selection-layer.ts`: `SelectionLayer` draws the band (`handRuns`), the dot handles and places the menu (`menuPlace`,
+- `selection-layer.ts`: `SelectionLayer` draws the band (`geometry.band`), the dot handles and places the menu (`menuPlace`,
   `MenuDragger`; no menu while the host says the selection is `away`, E-score-26); `showPlaced` shows the place rule's gesture. Builds `SelectionHandles` (`selection-handles.ts`, a
   handle's drag and arrow keys). The press of v0.6.1 (`selection-press.ts`), which acted only before Swift's first
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
@@ -40,7 +40,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `cleared`, `zoomSelection`; autoscroll in `view()`; prevents the stylus' touches while on; `handleAt` (only an edge's
   handle beats a playhead's, 0.9: `onEdgeHandle`); a span let go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).
-- `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `handStaves`/`handRuns`, `onMusic`), `selection-beats.ts`
+- `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).
 - `colour-bars.ts` (v0.10 d-5): the pen's colour bars. `page-colouring.ts` builds a second `PlaceLayer` for them (no

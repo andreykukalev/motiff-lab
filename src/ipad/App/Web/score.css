@@ -28,9 +28,15 @@ body { margin: 0; padding: var(--pad-top) var(--s-4) var(--pad-bottom); backgrou
 /* «По страницам» (0036 section 3, page-turning.ts): the pages in one row, each view (a page, or two side by side) exactly in
    the room and its neighbours just out of sight beside it, so a turn only scrolls the row and nothing is laid out again.
    One page: the gap is the room's width less the page's, half of it at each side; two: three equal gaps. A finger moves
-   the row only up and down («По ширине»), unless the player zoomed in. */
-body[data-turning="pages"] { padding-left: 0; padding-right: 0; touch-action: pan-y pinch-zoom; }
+   the row across, the page whole under it, and let go the row comes to rest on a view, one view a flick (v1.7.1, Andrei
+   2026-11-29: «неделимая страница», as a PDF reader): each page snaps where its view's first page stands in the room, a
+   gap's width from the screen's left (`--turn-side`). Up and down only on a view taller than the room («По ширине», the
+   roll's drawer over its foot: `data-taller`); zoomed in, every way and nothing snaps. */
+body[data-turning="pages"] { padding-left: 0; padding-right: 0; touch-action: pan-x pinch-zoom; }
+body[data-turning="pages"][data-taller] { touch-action: pan-x pan-y pinch-zoom; }
 body[data-turning="pages"][data-zoomed] { touch-action: auto; }
+:root:has(> body[data-turning="pages"]:not([data-zoomed])) { scroll-snap-type: x mandatory; }
+body[data-turning="pages"] #pages > .page { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-left: var(--turn-side); }
 body[data-turning="pages"] #pages {
   --room-h: calc(100vh - var(--pad-top) - var(--pad-bottom));
   --page-w: min(calc(100vw - var(--s-4) * 2), calc(var(--room-h) * var(--page-ratio)));

@@ -23,7 +23,7 @@ nothing, `playback` only `selection`).
   `SelectionChange`.
 - `selection-places.ts` (v0.6.2, the iPad only): the rule of the three places for the score and the roll: `placeAt` →
   `edge-start | edge-end | inside | outside | margin` (`EDGE_REACH` 20), `placePress`, `placeMoved`, `placeHeld`,
-  `placeEnded`, `placeChange`, `drawnRange`, `movedEdge`, `targetLines`, `edgeHandles`, `onEdgeHandle`, `strokeHand`,
+  `placeEnded`, `placeChange`, `drawnRange`, `movedEdge`, `targetLines`, `edgeHandles`, `onEdgeHandle`,
   `headAt`, `doubleTap`, `scrollStep`.
 - `selection-rect.ts` (v0.6.3): the drawn rectangle `traceBox` and what it covers, `coveredSystems`, `rectPassage`.
 - `selection-grid.ts` (v0.6.4): the one grid of the score and the roll, `gridLines` (every sixteenth from each bar's

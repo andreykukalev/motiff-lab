@@ -20,8 +20,6 @@ import {
     placeHeld,
     placeMoved,
     placePress,
-    staffAt,
-    strokeHand,
     targetLines,
 } from "../../src/shared/wwwroot/js/selection/selection-places.js";
 
@@ -172,22 +170,6 @@ test("an edge's grip moves the edge as far as the pointer, to the line it snaps 
     assert.deepEqual(targetLines(selection, beats), [0, 480, 960, 1920, 2400, 2880]);
 });
 
-const staves = [{ top: 100, bottom: 140 }, { top: 200, bottom: 240 }];
-
-test("a stroke within one staff narrows to its hand; across the gap or onto the other staff it takes both", () => {
-    assert.equal(staffAt(staves, 120), 0);
-    assert.equal(staffAt(staves, 50), 0, "above the system, the upper staff");
-    assert.equal(staffAt(staves, 155), 0, "the nearer part of the gap counts as the staff");
-    assert.equal(staffAt(staves, 170), -1);
-    assert.equal(staffAt(staves, 300), 1);
-    assert.equal(strokeHand(staves, 110, 135, true), "right");
-    assert.equal(strokeHand(staves, 205, 260, true), "left");
-    assert.equal(strokeHand(staves, 110, 220, true), null);
-    assert.equal(strokeHand(staves, 110, 170, true), null, "into the gap");
-    assert.equal(strokeHand(staves, 110, 120, false), null, "onto another system");
-    assert.equal(strokeHand([staves[0]], 110, 120, true), null, "one staff: no hand");
-});
-
 test("a note head is taken within its reach, the nearest of two", () => {
     const heads = [{ id: "a", x: 100, y: 100 }, { id: "b", x: 110, y: 100 }];
     assert.equal(headAt(heads, 104, 103)?.id, "a");
@@ -212,14 +194,9 @@ test("a gesture near the top or the bottom of the view scrolls the page, faster 
     assert.ok(scrollStep(880, 80, 900, SCROLL_ZONE, SCROLL_STEP, 500) > 0, "drawn down to the bottom, it scrolls down");
 });
 
-test("a hand narrows the band to its staff of two; both hands, or a system that is not two staves, take every staff", async () => {
-    const { handStaves, onMusic, MUSIC_REACH } = await import("../../src/shared/wwwroot/js/score/selection-boxes.js");
-    const two = { staves: [{ n: 1 }, { n: 2 }] };
-    const geometry = { barAt: (tick) => (tick < 1920 ? two : { staves: [{ n: 1 }] }), systems: [{ left: 100, right: 900, top: 100, bottom: 300 }] };
-    assert.deepEqual(handStaves(geometry, 0, "right"), [1]);
-    assert.deepEqual(handStaves(geometry, 0, "left"), [2]);
-    assert.equal(handStaves(geometry, 0, null), undefined);
-    assert.equal(handStaves(geometry, 1920, "right"), undefined);
+test("a press lands on the music on a system or within its reach, else on the page's margin", async () => {
+    const { onMusic, MUSIC_REACH } = await import("../../src/shared/wwwroot/js/score/selection-boxes.js");
+    const geometry = { systems: [{ left: 100, right: 900, top: 100, bottom: 300 }] };
     assert.equal(onMusic(geometry, 500, 200), true);
     assert.equal(onMusic(geometry, 100 - MUSIC_REACH, 300 + MUSIC_REACH), true);
     assert.equal(onMusic(geometry, 500, 300 + MUSIC_REACH + 1), false, "the page's margin");

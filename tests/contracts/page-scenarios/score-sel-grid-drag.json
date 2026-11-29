@@ -95,7 +95,6 @@
               "chosen": {
                 "start": 1080,
                 "end": 2160,
-                "hand": null,
                 "how": "create"
               }
             }
@@ -163,7 +162,6 @@
               "chosen": {
                 "start": 3240,
                 "end": 3600,
-                "hand": null,
                 "how": "replace"
               }
             }

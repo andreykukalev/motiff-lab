@@ -198,12 +198,11 @@ final class PlaybackPositionTests: XCTestCase {
         XCTAssertTrue(BarBeats.read([.init(at: 0, downbeat: true, bar: nil, beat: nil)]).marks.isEmpty, "an older answer without bar and beat")
     }
 
-    func testThePageIsToldTheHandTheSelectionIsNarrowedTo() {
-        // The blue playhead covers the band's staff alone for a selection of one hand (#608 item 3).
-        let one = PlayheadsShown.selection(960..<1920, hand: "left")
-        XCTAssertEqual(one["start"] as? Double, 960)
-        XCTAssertEqual(one["end"] as? Double, 1920)
-        XCTAssertEqual(one["hand"] as? String, "left")
-        XCTAssertNil(PlayheadsShown.selection(960..<1920, hand: nil)["hand"], "both hands: no hand, every staff")
+    func testThePageIsToldTheSelectionOnBothHands() {
+        // 1.7.1: a selection is both hands, so the blue playhead covers every staff of the system.
+        let shown = PlayheadsShown.selection(960..<1920)
+        XCTAssertEqual(shown["start"] as? Double, 960)
+        XCTAssertEqual(shown["end"] as? Double, 1920)
+        XCTAssertNil(shown["hand"])
     }
 }

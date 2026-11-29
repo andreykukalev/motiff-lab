@@ -186,8 +186,7 @@ extension ScoreWorkspace {
     /// Цикл, and the roll's lanes. In Expand the page draws the black playhead on the card inside the selection, its passage
     /// (v0.6.4, spec 8); the roll there keeps its own playhead, without lanes.
     func syncPlayheads() {
-        // The hand the selection is narrowed to (v0.6.2): its band covers that staff, and the blue playhead with it (#608).
-        let selection: Any = score.focusModel.playRange.map { PlayheadsShown.selection($0.range, hand: $0.selection.hand) as Any } ?? NSNull()
+        let selection: Any = score.focusModel.playRange.map { PlayheadsShown.selection($0.range) as Any } ?? NSNull()
         score.showPlayheads(["selection": selection, "loop": player.cycle])
         roll.lanes(score.holdsSelection)
         if rollShown { showRollPosition() }

@@ -42,8 +42,8 @@ final class PageViewBaselineTests: XCTestCase {
         return arguments
     }
 
-    /// VIEW-12: a key or a pedal turns the page in «По страницам» only, forward and back, and nothing turns while a stroke
-    /// is written; a swipe that starts on a handle is the handle's.
+    /// VIEW-12: a key or a pedal turns the page in «По страницам» only, forward and back, and nothing turns or moves while
+    /// a stroke is written; a finger moves the row itself (v1.7.1), with no swipe of Swift's turning it too.
     func testVIEW12AKeyTurnsOnlyWhileThePagesTurnAndNoStrokeIsWritten() async throws {
         let score = ScoreController()
         score.shown = true
@@ -57,15 +57,13 @@ final class PageViewBaselineTests: XCTestCase {
             keys.turned(PageTurnKey.by(UIKeyCommand.inputPageDown))
             score.ink.hold(true, pencil: true)
             keys.turned(PageTurnKey.by(UIKeyCommand.inputRightArrow))
-            XCTAssertFalse(score.pageTurns.swipes(), "no swipe turns under the stroke")
+            XCTAssertFalse(score.webView.scrollView.panGestureRecognizer.isEnabled, "no finger moves the pages under the stroke")
             score.ink.hold(false, pencil: true)
             keys.turned(PageTurnKey.by(UIKeyCommand.inputUpArrow))
         }
         XCTAssertEqual(turns.map { ($0 as? [String: Int])?["by"] }, [1, -1], "Page Down forward, ↑ back, none while writing")
-
-        score.ink.heads = { [CGPoint(x: 520, y: 340)] }
-        XCTAssertTrue(score.pageTurns.refuses(CGPoint(x: 530, y: 348)), "a swipe from a playhead's handle drags it")
-        XCTAssertFalse(score.pageTurns.refuses(CGPoint(x: 580, y: 350)), "beside it")
+        XCTAssertFalse(score.webView.gestureRecognizers?.contains { $0 is UISwipeGestureRecognizer } ?? false,
+                       "the finger moves the row of pages itself (the page scenario score-page-drag)")
     }
 
     /// VIEW-13: «По страницам», «Страница» upright and «Две рядом» across at first, «Две рядом» only across; each choice
@@ -85,7 +83,7 @@ final class PageViewBaselineTests: XCTestCase {
         XCTAssertEqual(next.settings.size(landscape: true), .two, "turned across: its own size")
         next.choose(.scroll)
         next.choose(.pages)
-        XCTAssertEqual(PageViewSettings.saved(in: defaults).shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: true),
+        XCTAssertEqual(PageViewSettings.saved(in: defaults).shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
                        "back to «По страницам», at the size chosen before")
 
         let text = UIText(language: "ru")
@@ -96,14 +94,13 @@ final class PageViewBaselineTests: XCTestCase {
         )
     }
 
-    /// VIEW-14: «Половина страницы заранее» on at first, one choice for both shapes, kept over pages laid out for the screen;
-    /// no stroke begins where the page says the half is.
-    func testVIEW14TheHalfPageAheadIsOnForBothShapesAndTakesNoStroke() {
+    /// VIEW-14: «Половина страницы заранее» off at first (v1.7.1: a page turns whole), one choice for both shapes, kept
+    /// over pages laid out for the screen; no stroke begins where the page says the half is.
+    func testVIEW14TheHalfPageAheadIsOffAtFirstOneChoiceForBothShapesAndTakesNoStroke() {
         let model = PageViewModel(defaults: defaults)
-        XCTAssertTrue(model.settings.shown(landscape: false).ahead, "on by default")
-        model.choose(ahead: false)
-        XCTAssertFalse(PageViewModel(defaults: defaults).settings.shown(landscape: true).ahead, "off for both shapes, kept")
+        XCTAssertFalse(model.settings.shown(landscape: false).ahead, "off by default (Andrei, 2026-11-29)")
         model.choose(ahead: true)
+        XCTAssertTrue(PageViewModel(defaults: defaults).settings.shown(landscape: true).ahead, "on for both shapes, kept")
         XCTAssertEqual(model.settings.shown(landscape: true).onScreenPages(true), PageViewSettings.Shown(turning: .pages, size: .page, ahead: true),
                        "over pages for the screen one page shows whole, and the half may come")
         XCTAssertEqual(UIText(language: "ru")["pageView.ahead"], "Половина страницы заранее")
