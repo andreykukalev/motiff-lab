@@ -57,9 +57,6 @@ struct LoopPass: Sendable {
 enum EngineMessage: Sendable {
     case samples([SampleRegion])
     case timeline(PlaybackTimeline)
-    /// The same piece's timeline again, its times changed (a tempo set, a correction): what plays, the place and the loop
-    /// carry on, where `timeline` starts a piece anew.
-    case retime(PlaybackTimeline)
     case source(id: String, notes: [PlaybackNote])
     case removeSource(String)
     case activeSources([String])
@@ -180,8 +177,6 @@ final class PlaybackEngine {
             setSamples(regions)
         case .timeline(let timeline):
             setTimeline(timeline)
-        case .retime(let timeline):
-            retime(timeline)
         case .source(let id, let notes):
             setSource(id, notes)
         case .removeSource(let id):
@@ -294,40 +289,22 @@ final class PlaybackEngine {
         }
     }
 
-    private static func timeline(of message: PlaybackTimeline) -> Timeline {
-        var timeline = Timeline(
+    /// The piece's timeline, as it opens and anew while it stays open (a tempo set, a correction; v1.7.1: a tempo set
+    /// stopped the music and sent it back to the start): the position, playing or not, the loop and an alternating loop
+    /// stay, as far as the new end allows; the times in seconds and the beats follow the new tempos. The notes sent next
+    /// take their place (`setSource`).
+    private func setTimeline(_ message: PlaybackTimeline) {
+        var next = Timeline(
             tempoTicks: message.tempos.map { $0.at },
             tempoUspq: message.tempos.map { $0.microsecondsPerQuarter },
             beatTicks: message.beats.map { $0.at },
             beatDown: message.beats.map { $0.downbeat },
             end: message.end
         )
-        if timeline.tempoTicks.isEmpty {
-            timeline.tempoTicks = [0]
-            timeline.tempoUspq = [500_000]
+        if next.tempoTicks.isEmpty {
+            next.tempoTicks = [0]
+            next.tempoUspq = [500_000]
         }
-        return timeline
-    }
-
-    private func setTimeline(_ message: PlaybackTimeline) {
-        timeline = Self.timeline(of: message)
-        stopAlternating()
-        release(at: 0) { _ in true }
-        scrubbedAt = nil
-        transportState = .stopped
-        position = 0
-        loopStart = 0
-        loopEnd = 0
-        loopOnce = false
-        relocate(chase: false)
-        requestReport()
-    }
-
-    /// The piece's timeline anew while it stays open (v1.7.1: a tempo set stopped the music and sent it back to the start):
-    /// the position, playing or not, the loop and an alternating loop stay, as far as the new end allows; the times in
-    /// seconds and the beats follow the new tempos. The notes sent next take their place (`setSource`).
-    private func retime(_ message: PlaybackTimeline) {
-        let next = Self.timeline(of: message)
         timeline = next
         position = min(position, next.end)
         if hasLoop { setLoop(loopStart, loopEnd) }

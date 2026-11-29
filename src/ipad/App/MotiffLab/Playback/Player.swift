@@ -362,7 +362,7 @@ final class Player: ObservableObject {
         beatLines = score.timeline.beats.map(\.at)
         barBeats = score.barBeats
         handsHeld = score.hands
-        send(.retime(score.timeline))
+        send(.timeline(score.timeline))
         send(.source(id: Self.pieceSource, notes: score.notes))
         Metronome.shared.pieceChanged(self)
     }
