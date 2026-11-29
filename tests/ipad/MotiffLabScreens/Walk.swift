@@ -269,10 +269,8 @@ final class Walk {
 
     // MARK: - Steps on the score
 
-    /// The row a drag in Select runs along, on the first page in both orientations. Which staff it crosses is the layout's:
-    /// a drag within one staff selects that hand (`strokeHand`), as in 1.7's landscape («Две рядом», the pages whole between
-    /// the strips), where it selected the left hand of bars 7–10 (run 46187350814). A journey that needs both hands picks a
-    /// phrase (`pickPhrase`).
+    /// The row a drag in Select runs along, on the first page in both orientations. Whichever staff it crosses, it selects
+    /// its bars on both staves (1.7.1, «Всегда оба стана»).
     static let selectRow: CGFloat = 0.40
     /// Where a drag along that row starts and ends, as shares of the window's width: two places apart from each other,
     /// so that one drag starts outside the selection the other made (SEL-02: a press inside would extend it).

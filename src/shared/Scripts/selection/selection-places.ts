@@ -248,46 +248,6 @@ export function targetLines(selection: TickRange, lines: readonly number[]): num
     return lines.filter((line) => line <= selection.start || line >= selection.end);
 }
 
-/** A staff of a system on screen, top to bottom. */
-export interface StaffBand {
-    top: number;
-    bottom: number;
-}
-
-/** The share of the gap between two staves that still counts as the nearer staff. */
-const GAP_SHARE = 0.3;
-
-/** The staff a point is on: its index, the first above the system and the last below it; -1 in the gap between two. */
-export function staffAt(staves: readonly StaffBand[], y: number): number {
-    for (let i = 0; i < staves.length; i++) {
-        const above = i === 0 ? -Infinity : staves[i].top - (staves[i].top - staves[i - 1].bottom) * GAP_SHARE;
-        const below = i === staves.length - 1 ? Infinity : staves[i].bottom + (staves[i + 1].top - staves[i].bottom) * GAP_SHARE;
-        if (y >= above && y <= below) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-/** The hand a stroke narrows the selection to (section D, Нотоносцы). */
-export type Hand = "right" | "left";
-
-/**
- * The hand of a stroke from `y0` to `y1` on one system of two staves: within the upper staff the right hand, within the
- * lower the left; across the gap, onto the other staff, on another system or a system that is not two staves, both (null).
- */
-export function strokeHand(staves: readonly StaffBand[], y0: number, y1: number, sameSystem: boolean): Hand | null {
-    if (!sameSystem || staves.length !== 2) {
-        return null;
-    }
-    const from = staffAt(staves, y0);
-    const to = staffAt(staves, y1);
-    if (from !== to || from === -1) {
-        return null;
-    }
-    return from === 0 ? "right" : "left";
-}
-
 /** The note head under a point within `reach` pixels (section D: ±7 pt), the nearest; undefined for none. */
 export interface NoteHead {
     id: string;

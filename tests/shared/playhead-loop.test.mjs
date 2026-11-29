@@ -78,19 +78,14 @@ test("by bars the band covers whole bars and the blue playhead is drawn where it
     }
 });
 
-test("a selection of one hand: the blue playhead covers that hand's staff, as the band does, not the other's (#608 3)", async () => {
+test("the band and the blue playhead cover every staff of the system, a hand given or not (1.7.1, «Всегда оба стана»)", async () => {
     const { at, beats, geometry } = await score();
     const place = at(960);
-    const [treble, bass] = geometry.bars[2].staves;
-    for (const [hand, staff] of [["right", treble], ["left", bass]]) {
-        const [run] = bandOf(geometry, beats, { ...BY_BEATS, hand });
-        assert.equal(run.top, staff.top, hand);
-        assert.equal(run.bottom, staff.bottom, hand);
-        assert.deepEqual(inBand(place, [run]), { ...place, top: staff.top, bottom: staff.bottom }, hand);
-    }
-    assert.ok(place.top < bass.top && place.bottom > treble.bottom, "the cause: the playhead's line crosses both staves");
     const [both] = bandOf(geometry, beats, BY_BEATS);
-    assert.deepEqual([both.top, both.bottom], [place.top, place.bottom], "both hands: every staff, as before");
+    assert.deepEqual([both.top, both.bottom], [place.top, place.bottom]);
+    for (const hand of ["right", "left"]) {
+        assert.deepEqual(bandOf(geometry, beats, { ...BY_BEATS, hand }), [both], hand);
+    }
 });
 
 test("a selection over two systems keeps the blue playhead on the run of the system it is on (#608 3)", async () => {

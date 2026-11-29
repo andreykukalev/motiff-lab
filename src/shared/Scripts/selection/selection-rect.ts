@@ -2,10 +2,11 @@
 // study's sections C and D; the lead's decision 2 of v0.6.3): a thin dashed box from where the stylus came down to where
 // it is now, and the passage it covers. What it selects is its geometry: the systems it reaches over, time from its left
 // and right sides on one system, «as text» across several (from the upper corner on the top system to the lower corner on
-// the bottom one), snapped outward to the lines (beats, or barlines), and the staff it stays within (that hand), else both.
+// the bottom one), snapped outward to the lines (beats, or barlines), always on every staff of the system: a bar of both staves is
+// the unit, never one hand (1.7.1, Andrei 2026-11-29: «Всегда оба стана»; the hand to play is «Руки»'s).
 // The iPad only (score/selection-place-layer.ts). Pure; nothing here touches the DOM.
 
-import { type Hand, type PlaceBox, type StaffBand, strokeHand } from "./selection-places.js";
+import type { PlaceBox } from "./selection-places.js";
 
 /** A point in the score's content pixels. */
 export interface Point {
@@ -19,17 +20,15 @@ export interface RectLine {
     x: number;
 }
 
-/** A system as the rectangle reads it: its box, its staves top to bottom, and its lines in time order. */
+/** A system as the rectangle reads it: its box and its lines in time order. */
 export interface RectSystem extends PlaceBox {
-    staves: readonly StaffBand[];
     lines: readonly RectLine[];
 }
 
-/** A passage the rectangle covers, with the hand it is narrowed to (null for both). */
+/** A passage the rectangle covers, on both hands. */
 export interface RectPassage {
     start: number;
     end: number;
-    hand: Hand | null;
 }
 
 /** The rectangle from the press to the pointer, whichever way it was drawn. */
@@ -63,8 +62,8 @@ function lineAtOrAfter(lines: readonly RectLine[], x: number, start: number): nu
 /**
  * The passage a rectangle drawn from `from` to `to` covers (section D, Создание, by the rectangle's geometry): null while it
  * reaches over no system. On one system from the line at or before its left side to the line at or after its right side,
- * never shorter than one step, narrowed to a hand when it stays within one of two staves; over several, «as text», from
- * the upper corner's x on the top system to the lower corner's x on the bottom one, both hands.
+ * never shorter than one step; over several, «as text», from the upper corner's x on the top system to the lower corner's
+ * x on the bottom one. Both hands either way.
  */
 export function rectPassage(from: Point, to: Point, systems: readonly RectSystem[], reach: number): RectPassage | null {
     const box = traceBox(from, to);
@@ -82,5 +81,5 @@ export function rectPassage(from: Point, to: Point, systems: readonly RectSystem
     if (start === undefined || end === undefined) {
         return null;
     }
-    return { start, end, hand: one ? strokeHand(first.staves, box.top, box.bottom, true) : null };
+    return { start, end };
 }

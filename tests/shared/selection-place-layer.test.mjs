@@ -86,7 +86,7 @@ const geometry = {
     },
 };
 
-function page({ selection = { start: BAR, end: 2 * BAR, hand: null }, on = true, view, grid, edges } = {}) {
+function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges } = {}) {
     const root = new FakeRoot();
     const said = [];
     const drawBand = (range) => {
@@ -140,21 +140,23 @@ test("the Pencil draws a new passage from outside at once, the old one dashed me
     assert.equal(layer.active(), true);
     root.listeners.pointerup({ pointerId: 1, pointerType: "pen", clientX: 850, clientY: 150, timeStamp: 1 });
     const chosen = said.find((step) => step.chosen);
-    assert.deepEqual(chosen, { chosen: { start: 2 * BAR, end: 4 * BAR, hand: "right" }, how: "replace" }, "a stroke within the upper staff takes the right hand");
+    assert.deepEqual(chosen, { chosen: { start: 2 * BAR, end: 4 * BAR }, how: "replace" }, "a stroke within the upper staff takes the bars on both staves");
     assert.equal(root.children.some((child) => child.className === "sel-ghost"), false);
     assert.equal(layer.swallowsClick(), true, "the click after it is no tap on the page");
 });
 
-test("a stroke across the gap between the staves takes both hands", () => {
-    const { said, gesture } = page();
-    gesture([[650, 140], [860, 260]]);
-    assert.equal(said.find((step) => step.chosen).chosen.hand, null);
+test("a stroke within one staff or across the gap between the staves takes both hands (1.7.1)", () => {
+    for (const stroke of [[[650, 140], [860, 160]], [[650, 140], [860, 260]], [[650, 240], [860, 260]]]) {
+        const { said, gesture } = page();
+        gesture(stroke);
+        assert.ok(!("hand" in said.find((step) => step.chosen).chosen));
+    }
 });
 
 test("an edge's grip, anywhere along the band's height, moves that edge", () => {
     const { said, gesture, root } = page();
     gesture([[505, 290], [700, 290]]);
-    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: BAR, end: 3 * BAR, hand: null }, how: "edit" });
+    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: BAR, end: 3 * BAR }, how: "edit" });
     assert.ok(root.children.filter((child) => child.className.startsWith("sel-edge")).length === 2, "the edges are drawn over the band again");
 });
 
@@ -174,13 +176,13 @@ test("a move from inside extends the selection, the addition dashed while it goe
     root.listeners.pointermove({ pointerId: 1, pointerType: "pen", clientX: 130, clientY: 200 });
     assert.ok(root.children.some((child) => child.className === "sel-add"));
     root.listeners.pointerup({ pointerId: 1, pointerType: "pen", clientX: 130, clientY: 200, timeStamp: 1 });
-    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 2 * BAR, hand: null }, how: "edit" });
+    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 2 * BAR }, how: "edit" });
 });
 
 test("taps: a bar outside selects it, a note head selects the note, the margin clears, inside nothing", () => {
     const bar = page();
     bar.gesture([[750, 260]]);
-    assert.deepEqual(bar.said.find((step) => step.chosen), { chosen: { start: 3 * BAR, end: 4 * BAR, hand: null }, how: "replace" });
+    assert.deepEqual(bar.said.find((step) => step.chosen), { chosen: { start: 3 * BAR, end: 4 * BAR }, how: "replace" });
     const note = page();
     note.gesture([[152, 143]]);
     assert.deepEqual(note.said.find((step) => step.picked), { picked: "n1", how: "replace" });
@@ -196,10 +198,10 @@ test("the pen's colour bars (finding 31): with no selection and no edges every p
     // A drag colours what its rectangle covers, a tap a bar or a note head; the selection's band keeps no edges of its own.
     const drawn = page({ selection: null, edges: false });
     drawn.gesture([[650, 140], [860, 260]]);
-    assert.deepEqual(drawn.said.find((step) => step.chosen), { chosen: { start: 2 * BAR, end: 4 * BAR, hand: null }, how: "create" });
+    assert.deepEqual(drawn.said.find((step) => step.chosen), { chosen: { start: 2 * BAR, end: 4 * BAR }, how: "create" });
     const bar = page({ selection: null, edges: false });
     bar.gesture([[750, 260]]);
-    assert.deepEqual(bar.said.find((step) => step.chosen), { chosen: { start: 3 * BAR, end: 4 * BAR, hand: null }, how: "create" });
+    assert.deepEqual(bar.said.find((step) => step.chosen), { chosen: { start: 3 * BAR, end: 4 * BAR }, how: "create" });
     const note = page({ selection: null, edges: false });
     note.gesture([[152, 143]]);
     assert.deepEqual(note.said.find((step) => step.picked), { picked: "n1", how: "create" });
@@ -242,7 +244,7 @@ test("a new passage is drawn with a dashed rectangle from the press to the stylu
     root.listeners.pointermove({ pointerId: 1, pointerType: "pen", clientX: 600, clientY: 270 });
     assert.equal(trace().length, 1, "one rectangle");
     assert.deepEqual(trace()[0].style, { left: "600px", top: "140px", width: "50px", height: "130px" }, "it follows the stylus, any way");
-    assert.deepEqual(said.at(-1), { show: { start: 2 * BAR, end: 3 * BAR, hand: null } }, "the band grows under it");
+    assert.deepEqual(said.at(-1), { show: { start: 2 * BAR, end: 3 * BAR } }, "the band grows under it");
     root.listeners.pointerup({ pointerId: 1, pointerType: "pen", clientX: 600, clientY: 270, timeStamp: 1 });
     assert.equal(trace().length, 0);
 });
@@ -250,10 +252,10 @@ test("a new passage is drawn with a dashed rectangle from the press to the stylu
 test("a stroke from the margin draws a rectangle and selects what it covers (Andrei: «Да, рисует»); a tap there clears", () => {
     const { said, gesture } = page();
     gesture([[60, 140], [620, 150]]);
-    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 3 * BAR, hand: "right" }, how: "replace" });
+    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 3 * BAR }, how: "replace" });
     const from = page();
     from.gesture([[500, 40], [760, 320]]);
-    assert.deepEqual(from.said.find((step) => step.chosen), { chosen: { start: 2 * BAR, end: 4 * BAR, hand: null }, how: "replace" }, "from above the system");
+    assert.deepEqual(from.said.find((step) => step.chosen), { chosen: { start: 2 * BAR, end: 4 * BAR }, how: "replace" }, "from above the system");
 });
 
 test("a rectangle that reaches no music changes nothing: the selection shows as it is, no ghost", () => {
@@ -355,7 +357,7 @@ test("with the host's grid an edge stops on any sixteenth, and a rectangle cover
     const { said, gesture } = page({ grid: SIXTEENTHS });
     // The end edge at x 500 moved 30 px right: 30 / 200 of a bar is 288 ticks, the nearest sixteenth 240.
     gesture([[500, 290], [530, 290]]);
-    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: BAR, end: 2 * BAR + 240, hand: null }, how: "edit" });
+    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: BAR, end: 2 * BAR + 240 }, how: "edit" });
     const drawn = page({ grid: SIXTEENTHS, selection: null });
     drawn.gesture([[612, 140], [640, 150]]);
     const chosen = drawn.said.find((step) => step.chosen).chosen;
@@ -367,9 +369,9 @@ test("with the host's grid an edge stops on any sixteenth, and a rectangle cover
 test("an edge let go is where a press takes it again before the owner answers, never back where it was", () => {
     const { said, gesture, layer } = page({ grid: SIXTEENTHS });
     gesture([[500, 290], [600, 290]]);
-    assert.deepEqual(said.filter((step) => step.chosen).at(-1).chosen, { start: BAR, end: 2 * BAR + 960, hand: null });
+    assert.deepEqual(said.filter((step) => step.chosen).at(-1).chosen, { start: BAR, end: 2 * BAR + 960 });
     // The owner has not answered: the band shows the new end at x 600, and the end is taken there and moved on.
     gesture([[600, 290], [650, 290]]);
-    assert.deepEqual(said.filter((step) => step.chosen).at(-1).chosen, { start: BAR, end: 2 * BAR + 1440, hand: null });
+    assert.deepEqual(said.filter((step) => step.chosen).at(-1).chosen, { start: BAR, end: 2 * BAR + 1440 });
     layer.settle();
 });

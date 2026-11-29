@@ -7,8 +7,8 @@
 
 import type { Rect } from "./page-reader.js";
 import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
-import { handRuns, setBox } from "./selection-boxes.js";
-import type { PlacedRange } from "./selection-place-layer.js";
+import { setBox } from "./selection-boxes.js";
+import type { TickRange } from "../selection/selection-gesture.js";
 import { type EdgeHandle, type Place, type PlaceBox, type PlaceGesture, edgeHandles, targetLines } from "../selection/selection-places.js";
 import { type Point, traceBox } from "../selection/selection-rect.js";
 
@@ -22,8 +22,8 @@ const OVERLAYS = [GHOST_CLASS, ADD_CLASS, TARGET_CLASS, TRACE_CLASS];
 /** What a gesture under way shows over the score. */
 export interface PlaceShown {
     /** The selection when the gesture began, and what the gesture would select now; null for none. */
-    selection: PlacedRange | null;
-    preview: PlacedRange | null;
+    selection: TickRange | null;
+    preview: TickRange | null;
     phase: PlaceGesture["phase"];
     /** Where the press began and where the pointer is now, in content pixels. */
     from: Point;
@@ -70,15 +70,15 @@ export function drawOverlays(root: HTMLElement, geometry: ScoreGeometry, shown: 
     const { selection, preview, phase } = shown;
     // The old selection dashed while a new one would replace it; while the rectangle covers no music it shows as it is.
     if (selection !== null && preview !== null && (phase === "draw" || phase === "bar")) {
-        boxes(root, GHOST_CLASS, handRuns(geometry, selection.start, selection.end, selection.hand));
+        boxes(root, GHOST_CLASS, geometry.band(selection.start, selection.end));
     }
     if (phase === "draw") {
         boxes(root, TRACE_CLASS, [traceBox(shown.from, shown.at)], false);
     }
     if (selection !== null && preview !== null && phase === "extend") {
         boxes(root, ADD_CLASS, [
-            ...(preview.start < selection.start ? handRuns(geometry, preview.start, selection.start, selection.hand) : []),
-            ...(preview.end > selection.end ? handRuns(geometry, selection.end, preview.end, selection.hand) : []),
+            ...(preview.start < selection.start ? geometry.band(preview.start, selection.start) : []),
+            ...(preview.end > selection.end ? geometry.band(selection.end, preview.end) : []),
         ]);
     }
     if (preview !== null && phase === "edge") {

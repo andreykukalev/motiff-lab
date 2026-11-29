@@ -110,7 +110,6 @@ extension ScoreController {
         var band: Any = NSNull()
         if let selection = selectionModel.selection {
             var drawn: [String: Any] = ["start": selection.onset, "end": selection.end, "startLabel": text["selection.handleStart"], "endLabel": text["selection.handleEnd"]]
-            if let hand = selection.hand { drawn["hand"] = hand }
             if let picked = selection.picked { drawn["picked"] = picked }
             if let phrase = selectionModel.phrases?.unit(selected: selection) { drawn["phrase"] = phrase.number }
             band = drawn

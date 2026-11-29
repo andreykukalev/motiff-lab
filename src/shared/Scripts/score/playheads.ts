@@ -15,7 +15,6 @@ import { token } from "../layout/tokens.js";
 import type { Rect } from "./page-reader.js";
 import type { Playhead, ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
-import { type BandHand, handStaves } from "./selection-boxes.js";
 
 /** Where each playhead goes this frame, in ticks; null hides it. */
 export interface PlayheadPlaces {
@@ -87,7 +86,7 @@ export function edgeOf(atEnd: Playhead | undefined, beforeEnd: Playhead | undefi
 /**
  * The blue playhead inside the selection's band (v0.6.3, #608 item 3): on a system the band covers it never stands left or
  * right of the band (a band by beats ends just before the notes of the beat after it, where the end's place lies), and it
- * spans only the staves the band covers (one hand's staff for a selection of one hand). On another system it is as it was.
+ * spans the staves the band covers. On another system it is as it was.
  */
 export function inBand(at: Playhead | undefined, band: readonly BandRun[]): Playhead | undefined {
     const run = at === undefined ? undefined : band.find((candidate) => candidate.system === at.bar.system);
@@ -99,10 +98,10 @@ export function inBand(at: Playhead | undefined, band: readonly BandRun[]): Play
 
 /**
  * The selection's band as the page draws it (selection-layer.ts, draw), without its padding: on each system it touches, over
- * the staves of its hand, its ends cut to the beats while the score selects by beats. What the blue playhead keeps to.
+ * every staff, its ends cut to the beats while the score selects by beats. What the blue playhead keeps to.
  */
-export function bandOf(geometry: ScoreGeometry, beats: Pick<ScoreBeats, "cutEdges">, selection: TickSpan & { hand?: BandHand }): BandRun[] {
-    const runs = geometry.runs(selection.start, selection.end, handStaves(geometry, selection.start, selection.hand));
+export function bandOf(geometry: ScoreGeometry, beats: Pick<ScoreBeats, "cutEdges">, selection: TickSpan): BandRun[] {
+    const runs = geometry.runs(selection.start, selection.end);
     beats.cutEdges(geometry, runs, selection.start, selection.end);
     return runs;
 }

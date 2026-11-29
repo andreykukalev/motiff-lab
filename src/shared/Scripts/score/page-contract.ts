@@ -13,7 +13,6 @@ import type { TimemapEntry } from "./score-timeline.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { GridSpan } from "../selection/selection-grid.js";
 import type { ScoreSelection } from "./selection-layer.js";
-import type { BandHand } from "./selection-boxes.js";
 import type { ViewAnchor } from "./view-anchor.js";
 
 /** A stretch of the piece in ticks, [start, end). */
@@ -69,7 +68,7 @@ export interface PageSelection extends ScoreSelection {
 
 /** The playback model under the modes: the selection the blue playhead keeps to, and Цикл. */
 export interface PagePlayheads {
-    selection: (TickRange & { hand?: BandHand }) | null;
+    selection: TickRange | null;
     loop?: boolean;
 }
 
@@ -231,8 +230,8 @@ export interface PageEvents {
     pages: PagesInView;
     /** Where Swift's selection menu goes, in window pixels; null for none. */
     menu: { left: number; top: number; below: boolean } | null;
-    /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`, with the hand). */
-    chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true; hand?: BandHand };
+    /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */
+    chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true };
     cleared: { gesture: string };
     picked: { id: string; how: SelectionChange; gesture: string };
     /** The selection's band, in the document's pixels; null for none. */
