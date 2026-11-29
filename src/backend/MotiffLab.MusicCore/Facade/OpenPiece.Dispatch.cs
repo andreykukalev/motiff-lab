@@ -19,7 +19,7 @@ internal sealed partial class OpenPiece
             new("phrases.reattach", static (piece, _) => piece.ReattachPhrases()),
             new("notation", static (piece, request) => piece.Notation(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("playback", static (piece, request) => piece.Playback(request), CallFlags.Showing | CallFlags.OpenFirst),
-            new("tempo.set", static (piece, request) => piece.SetTempo(request)),
+            new("tempo.set", static (piece, request) => piece.SetTempo(request), CallFlags.Showing),
             new("roll", static (piece, request) => piece.Roll(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("project.save", static (piece, request) => piece.Save(request)),
             new("reference.key", static (piece, request) => ReferenceRequest.Key(request, PieceDna.OpeningKey(piece.Notes, piece.Piece.Meter, piece.Piece.Keys, piece.Piece.End))),

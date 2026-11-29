@@ -344,6 +344,14 @@ private struct TempoPanel: View {
             .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-s")).strokeBorder(Color.ds("hairline-strong")))
             .accessibilityLabel(label)
             .onAppear { focused = true }
+            // A tap beside the field puts the keyboard away (Typing): the number typed is taken as Done takes it and the
+            // number shows again, so a tap on it brings a field with its keyboard back (v1.7.2: a field left without
+            // the keyboard showed only its cursor, and Done raced the keyboard going away).
+            .onChange(of: focused) { _, now in
+                guard !now, typing != nil else { return }
+                enter()
+                typing = nil
+            }
     }
 
     /// The piece tempo typed in beats a minute ("♩ = 92"; dotted quarters in 6/8), kept with the piece and marked on the
@@ -368,6 +376,7 @@ private struct TempoPanel: View {
                 .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
             }
         }
+        .keepsTyping()
     }
 
     private var paceEntry: some View {
@@ -376,6 +385,7 @@ private struct TempoPanel: View {
             Text(verbatim: "%").dsType(.caption).foregroundStyle(Color.ds("ink-2"))
             Button(text["tempoControl.done"], action: enter).buttonStyle(DSButtonStyle(kind: .primary, compact: true))
         }
+        .keepsTyping()
     }
 
     /// − slider + in 1 % steps; a held − or + steps again and again. Only the pace.
