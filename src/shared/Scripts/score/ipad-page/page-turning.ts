@@ -2,7 +2,9 @@
 // ../page-turn.ts): the pages stand in one row (score.css, `data-turning`), each view, a page or two side by side, exactly
 // in the room and the next out of sight beside it, so a turn only scrolls the row to the next view at once: nothing is
 // laid out again, however long the piece (the spec's check 8). The view shown is this module's; Swift turns it
-// (`turn`, from a swipe, a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here.
+// (`turn`, from a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here. A
+// finger moves the row itself, one indivisible page under it (Andrei, 2026-11-29, v1.7.1): the browser scrolls it and
+// lets it go on the nearest view (score.css's snapping), and once it rests the view it rests on is the one shown.
 // One page whole turns first to the next one's top half over it, where the player keeps that (page-ahead.ts, v1.7 e-5),
 // and a place gone to opens the view that holds it (`showPlace`); while the music plays the view follows it
 // (page-following.ts). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to
@@ -90,8 +92,15 @@ function placeView(page: number, top: number): boolean {
     const { last } = viewPages(first, all.length, chosen.size);
     const left = all[first - 1].getBoundingClientRect().left;
     const right = all[last - 1].getBoundingClientRect().right;
-    // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css).
-    window.scrollTo({ left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: viewTaller(all, last) ? top : 0, behavior: "instant" });
+    const taller = viewTaller(all, last);
+    // A finger moves the row up and down only on a view taller than the room (score.css `data-taller`).
+    document.body.toggleAttribute("data-taller", taller);
+    // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css). A row already
+    // there is left alone, so the browser's snapping to the same view never meets a scroll of a fraction of a pixel.
+    const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? top : 0 };
+    if (Math.abs(to.left - window.scrollX) >= 1 || Math.abs(to.top - window.scrollY) >= 1) {
+        window.scrollTo({ ...to, behavior: "instant" });
+    }
     return true;
 }
 
@@ -228,41 +237,84 @@ export function keepView(): void {
     }
 }
 
+/** The timer of the row coming to rest on a view (`settleSoon`). */
+let settling = 0;
+/** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
+let touching = false;
+/** Whether a finger touched the page since the row last came to rest: a view it rests on then was turned to by hand. */
+let touched = false;
+/** A stroke of the pen being written: the row stays under it (#521 10), however it was left. */
+let writingOn = false;
+
 /**
- * Listens to the pinch and the scroll: zoomed in, the row may be moved every way (`data-zoomed`); back at the chosen
- * size, or moved off a view by anything else, the nearest view comes back whole once the row stands still.
+ * A stroke of the pen began (`on`) or ended (page-sounding.ts `writing`): while it is written the row does not come to rest
+ * on another view, so the stroke stays on its bars; once it ends it comes to rest as after any scroll.
+ */
+export function holdTurningWhileWriting(on: boolean): void {
+    writingOn = on;
+    if (!on) {
+        settleSoon();
+    }
+}
+
+/** Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). */
+function settleSoon(): void {
+    window.clearTimeout(settling);
+    settling = window.setTimeout(settle, parseFloat(token("t-base")) || 0);
+}
+
+/**
+ * The row standing still at the chosen size, with no finger on it and no stroke being written: the nearest view is the
+ * one shown, brought exactly into the room (the browser's snapping has put it there already when it could). A view a
+ * finger moved the row to is a turn by hand (E-score-21). Back on the view shown, the next page's top half over it stays.
+ */
+function settle(): void {
+    const all = pages();
+    if (!turningPages() || zoomed() || chosen === null || all.length === 0 || touching || writingOn) {
+        return;
+    }
+    const size = chosen.size;
+    const count = viewStart(all.length, all.length, size);
+    const centres = Array.from({ length: count }, (_, index) => {
+        const { first: start, last } = viewPages(index + 1, all.length, size);
+        return (all[start - 1].getBoundingClientRect().left + all[last - 1].getBoundingClientRect().right) / 2;
+    });
+    const nearest = nearestView(centres, window.innerWidth / 2);
+    const byHand = touched;
+    touched = false;
+    if (nearest === first) {
+        placeView(nearest, window.scrollY);
+        return;
+    }
+    showView(nearest, window.scrollY);
+    if (byHand) {
+        turnedByHand();
+    }
+}
+
+/**
+ * Listens to the pinch, the scroll and the fingers: zoomed in, the row may be moved every way (`data-zoomed`); back at
+ * the chosen size, or moved off a view by a finger or anything else, the nearest view comes back whole once the row stands
+ * still and no finger is on it.
  */
 export function listenTurning(): void {
-    let settling = 0;
-    const settle = (): void => {
-        window.clearTimeout(settling);
-        settling = window.setTimeout(() => {
-            const all = pages();
-            if (!turningPages() || zoomed() || chosen === null || all.length === 0) {
-                return;
-            }
-            const size = chosen.size;
-            const count = viewStart(all.length, all.length, size);
-            const centres = Array.from({ length: count }, (_, index) => {
-                const { first: start, last } = viewPages(index + 1, all.length, size);
-                return (all[start - 1].getBoundingClientRect().left + all[last - 1].getBoundingClientRect().right) / 2;
-            });
-            // Back on the view shown, the next page's top half over it stays.
-            const nearest = nearestView(centres, window.innerWidth / 2);
-            if (nearest === first) {
-                placeView(nearest, window.scrollY);
-            } else {
-                showView(nearest, window.scrollY);
-            }
-        }, parseFloat(token("t-base")) || 0);
-    };
     window.visualViewport?.addEventListener("resize", () => {
         document.body.toggleAttribute("data-zoomed", zoomed());
-        settle();
+        settleSoon();
     });
     window.addEventListener("scroll", () => {
         if (turningPages() && !zoomed()) {
-            settle();
+            settleSoon();
         }
     }, { passive: true });
+    const fingers = (event: TouchEvent): void => {
+        touching = event.touches.length > 0;
+        touched ||= touching;
+        if (!touching) {
+            settleSoon();
+        }
+    };
+    for (const name of ["touchstart", "touchend", "touchcancel"] as const) {
+        window.addEventListener(name, fingers, { passive: true });
+    }
 }

@@ -1,0 +1,350 @@
+{
+  "id": "score-page-drag",
+  "protects": [
+    "VIEW-12",
+    "VIEW-15"
+  ],
+  "says": "«По страницам» moved by a finger (v1.7.1, Andrei 2026-11-29: «неделимая страница», as a PDF reader): the row of pages follows the finger with the page whole under it and, let go, comes to rest on the next view or back on its own; a key still turns at once; a page that fits the room does not move up and down under the finger; a page reached by the finger while the music plays is a turn by hand. Chromium only: it is the browser's own scrolling and snapping under real touches, which the replayer's made-up pointers in WKWebView cannot press. VIEW-12, provisional.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "viewport": {
+    "width": 360,
+    "height": 1366
+  },
+  "chromiumOnly": true,
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the app shows the engraved page and a blank second one (ScoreController.render), first as the continuous document"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "pen": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "places": true
+      },
+      "note": "InputRules.page in Navigate, the iPad used with a stylus"
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "pageView",
+      "with": {
+        "turning": "pages",
+        "size": "page"
+      },
+      "note": "ScoreController.showPageView: «По страницам», «Страница» in portrait"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 280
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 60
+        }
+      ],
+      "note": "a finger drags page 1 to the left, across most of its width, and lifts"
+    },
+    {
+      "wait": 600,
+      "note": "the row glides on and comes to rest"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "pages"
+          ],
+          "includes": [
+            {
+              "pages": {
+                "first": 2,
+                "last": 2,
+                "count": 2
+              }
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 360,
+            "y": 0
+          }
+        }
+      },
+      "note": "page 2 whole in the room, the bar told so: the page moved as one piece and rests on the next view (score.css snapping, page-turning.ts settle)"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 560
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 600
+        }
+      ],
+      "note": "a short drag to the right on page 2, a tenth of its width"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 360,
+            "y": 0
+          }
+        }
+      },
+      "note": "too short to turn: page 2 comes back whole"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 420
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 640
+        }
+      ],
+      "note": "a drag to the right on page 2"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "pages"
+          ],
+          "includes": [
+            {
+              "pages": {
+                "first": 1,
+                "last": 1,
+                "count": 2
+              }
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "note": "page 1 whole again"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      },
+      "note": "a key or a pedal still turns at once"
+    },
+    {
+      "expect": {
+        "returned": true,
+        "marks": {
+          "scroll": {
+            "x": 360,
+            "y": 0
+          }
+        }
+      }
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": -1
+      }
+    },
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 89100\"></svg>"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "a second page whose picture reaches far below its paper: the document is taller than the room"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 1,
+          "x": 0.5,
+          "y": 0.5,
+          "dy": 300
+        },
+        {
+          "bar": 1,
+          "x": 0.5,
+          "y": 0.5,
+          "dy": 0
+        }
+      ],
+      "note": "a finger drags page 1 up"
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "note": "page 1 fits the room, so it does not move up and down under the finger (score.css touch-action), and nothing snaps back after"
+    },
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      }
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 0,
+        "playing": true,
+        "follow": true
+      },
+      "note": "Play from the first bar"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 280
+        },
+        {
+          "bar": 1,
+          "x": 0,
+          "y": 0.5,
+          "dx": 60
+        }
+      ],
+      "note": "while the music plays, a finger moves the row to page 2"
+    },
+    {
+      "wait": 4200,
+      "note": "past the pause any touch gives the following (page-sounding.ts FOLLOW_PAUSE_MS)"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 480,
+        "playing": true
+      }
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 360,
+            "y": 0
+          }
+        }
+      },
+      "note": "the hand's view wins until the next Play or «к игре» (E-score-21): a page reached by the finger is a turn by hand"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": true,
+        "follow": true
+      },
+      "note": "stopped and Play again"
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "note": "followed again: the music's page"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false
+      }
+    }
+  ]
+}

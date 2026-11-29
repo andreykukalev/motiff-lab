@@ -166,7 +166,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     var pageViewWanted: PageViewSettings.Shown?
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
-    /// The swipes that turn the pages and the two fingers' double tap (ScorePaging.swift).
+    /// The two fingers' double tap that brings the chosen size back (ScorePaging.swift); a finger moves the row of pages
+    /// itself, so no swipe of Swift's turns the notes (v1.7.1).
     let pageTurns = PageTurnGestures()
     /// A page as the Contents drawer's Pages tab shows it: its stretch of the piece in ticks and its picture.
     struct PageOutline: Identifiable {
@@ -216,13 +217,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
-        pageTurns.attach(to: webView)
-        pageTurns.swipes = { [weak self] in self.map { $0.turnsNow && !$0.zoomed } ?? false }
+        pageTurns.attach(to: webView, swipes: false)
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
-        pageTurns.turned = { [weak self] by in self?.turn(by) }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
-        // A swipe that starts on a selection's or a playhead's handle is the handle's drag (PLAY-02, SEL-04), never a turn.
-        pageTurns.refuses = { [weak self] point in self.map { InputRules.reaches($0.ink.handles() + $0.ink.heads(), point) } ?? false }
         turning.pageKeys.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
         turning.pageKeys.turned = { [weak self] by in self?.turn(by) }
         applyInput()

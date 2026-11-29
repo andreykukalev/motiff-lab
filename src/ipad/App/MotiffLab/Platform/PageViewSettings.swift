@@ -4,8 +4,8 @@ import SwiftUI
 /// iPad for every piece (the version plan's decision 4), never in the project file or online. «По страницам» is the
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
 /// (RollDrawerHeight): «Страница» in portrait, «Две рядом» in landscape, which portrait does not offer. The score's page
-/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (on by default, spec
-/// §4.1, v1.7 e-5) is one choice for both shapes. Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player
+/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (spec §4.1, v1.7 e-5)
+/// is one choice for both shapes, off until the player turns it on (Andrei, 2026-11-29, v1.7.1: a page turns whole). Concert mode (spec §5, v1.7 e-7) is kept here too: on until the player
 /// turns it off in the library, across pieces and a restart of the app (the version plan's decisions 5 and 36).
 struct PageViewSettings: Equatable, Sendable {
     enum Turning: String, CaseIterable, Sendable {
@@ -43,13 +43,15 @@ struct PageViewSettings: Equatable, Sendable {
     var turning: Turning = .pages
     var portraitSize: Size = .page
     var landscapeSize: Size = .two
-    /// «Половина страницы заранее».
-    var ahead = true
+    /// «Половина страницы заранее»: off by default since 1.7.1, a page turning whole, never by halves (Andrei, 2026-11-29).
+    var ahead = false
     /// Concert mode: only the pages and the player's marks, a touch only turns them (ConcertCover).
     var concert = false
 
     static let turningKey = "motiff.pageView.turning"
-    static let aheadKey = "motiff.pageView.ahead"
+    /// Since 1.7.1 (its default now off): 1.7 kept «on» under `motiff.pageView.ahead` with every other choice, so that key
+    /// is not read and an iPad updated from 1.7 turns whole pages too, until the player turns the half on here.
+    static let aheadKey = "motiff.pageView.halfAhead"
     static let concertKey = "motiff.pageView.concert"
 
     static func sizeKey(landscape: Bool) -> String {

@@ -45,11 +45,12 @@ final class PageTurnKey {
     }
 }
 
-/// The gestures over the pages' view that turn them: a swipe left or right by what scrolls the pages (`follow`: the same
-/// pointers and fingers as the scroll view's pan, so a stroke of the pen never turns), while the view says so (`swipes`);
-/// two fingers tapped twice, which bring the chosen size back; and, where the view has no taps of its own to put first
-/// (the PDF; the notes' page turns at its own edges, ipad-page/page-turning.ts), a tap within `--h-touch` of its left or
-/// right edge. Each recognises beside every other gesture.
+/// The gestures over the pages' view that turn them: where the view has no row of its own a finger moves (the PDF; on the
+/// notes the finger moves the row of pages itself, ipad-page/page-turning.ts, v1.7.1), a swipe left or right by what
+/// scrolls the pages (`follow`: the same pointers and fingers as the scroll view's pan, so a stroke of the pen never
+/// turns), while the view says so (`swipes`); two fingers tapped twice, which bring the chosen size back; and, where the
+/// view has no taps of its own to put first (the PDF; the notes' page turns at its own edges), a tap within `--h-touch` of
+/// its left or right edge. Each recognises beside every other gesture.
 @MainActor
 final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     private let forward = UISwipeGestureRecognizer()
@@ -69,8 +70,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     var turned: (Int) -> Void = { _ in }
     var restored: () -> Void = {}
 
-    /// Over `view`; with `edgeTaps`, the taps at its edges too.
-    func attach(to view: UIView, edgeTaps: Bool = false) {
+    /// Over `view`: the two fingers' double tap; with `swipes`, the swipes; with `edgeTaps`, the taps at its edges.
+    func attach(to view: UIView, swipes: Bool = true, edgeTaps: Bool = false) {
         forward.direction = .left
         back.direction = .right
         restore.numberOfTouchesRequired = 2
@@ -80,7 +81,7 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
         back.addTarget(self, action: #selector(swiped(_:)))
         restore.addTarget(self, action: #selector(tapped))
         edge.addTarget(self, action: #selector(tappedEdge(_:)))
-        let recognizers: [UIGestureRecognizer] = edgeTaps ? [forward, back, restore, edge] : [forward, back, restore]
+        let recognizers: [UIGestureRecognizer] = (swipes ? [forward, back] : []) + [restore] + (edgeTaps ? [edge] : [])
         for recognizer in recognizers {
             recognizer.delegate = self
             view.addGestureRecognizer(recognizer)
