@@ -113,6 +113,8 @@ struct ScoreScreenContent: View {
     @State var assisted: String?
     /// A draft's map, open or not, kept by the draft's screen (`ShownDraftScreen`); nil on any other screen.
     @Environment(\.draftMap) var draftMap
+    /// The switch of the piece these Notes are shown over (1.7.1); nil on the piece itself.
+    @Environment(\.shownSwitch) var underSwitch
 
     init(piece: OpenPiece, switchView: ((Landing) async -> Void)?, viewing: String?, reopen: ((Landing) async -> Void)?, openFile: ((URL, Landing) async -> Void)?, workspace: ScoreWorkspace) {
         self.piece = piece

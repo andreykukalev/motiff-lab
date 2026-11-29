@@ -96,7 +96,7 @@ extension ScoreWorkspace {
             change(.open(.versions))
             return
         }
-        show(ScoreScreenContent.ShownView(piece: opened, pdf: false))
+        show(ScoreScreenContent.ShownView(piece: opened, pdf: false, view: id))
     }
 
     /// A draft's view: its places as one score, its labels above them, on a screen of its own over this one, with its map

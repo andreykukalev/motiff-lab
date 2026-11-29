@@ -3,7 +3,9 @@ import SwiftUI
 /// The switch of all the piece's views and the Sources sheet (version 0.6; decision record
 /// 0030). The working notes are this screen; the first PDF is the PDF view of PDF | Notes; another PDF or photos, and other
 /// Notes, open on a screen of their own over this one, read-only, from a copy never saved; a version opens its page in
-/// the sheet, as Other versions did; a recording's sound is heard from a capsule under the bar.
+/// the sheet, as Other versions did; a recording's sound is heard from a capsule under the bar. A view is switched to, not
+/// opened (1.7.1, Andrei 2026-11-29: «Это переключатель между нотами»): its screen comes and goes with no slide, and other
+/// Notes carry the piece's switch in their bar (`ShownSwitch`), where the working notes take it back.
 extension ScoreScreenContent {
     /// A view of the switch on a screen of its own over the score, its piece closed in music-core as it goes.
     struct ShownView: Identifiable {
@@ -12,6 +14,8 @@ extension ScoreScreenContent {
         let pdf: Bool
         /// A draft's view opened with its map and the assistant on its first place (v1.5 d-11).
         var assisting = false
+        /// The view of the switch shown (other Notes), whose name the piece's switch marks in the view's bar.
+        var view: String?
         var id: Int32 { piece.id }
 
         /// The number a view was shown under, closed in music-core once its screen has gone.
@@ -96,16 +100,18 @@ extension ScoreScreenContent {
     private func openAssisted() {
         guard let draft = assisted else { return }
         assisted = nil
-        Task { await workspace.showDraft(draft, assisting: true) { shownView = $0 } }
+        Task { await workspace.showDraft(draft, assisting: true) { switchShown(to: $0) } }
     }
 
     /// The view shown now: the working notes (the recording heard is over the view, not one: v0.10, finding 24; a draft's
-    /// view is shown over it).
-    var currentView: String? { sources.layers.working }
+    /// view is shown over it), or on other Notes shown over the piece, those.
+    var currentView: String? { underSwitch?.current ?? sources.layers.working }
 
-    /// The views for the bar's switch, and what picking one does; nil while the switch is off.
-    var switchLayers: SourceLayers? { sourcesOn ? sources.layers : nil }
+    /// The views for the bar's switch, and what picking one does; nil while the switch is off. On other Notes shown over
+    /// the piece, the piece's (1.7.1).
+    var switchLayers: SourceLayers? { underSwitch?.layers ?? (sourcesOn ? sources.layers : nil) }
     var switchPick: ((SourceLayers.ViewEntry) -> Void)? {
+        if let underSwitch { return underSwitch.pick }
         guard sourcesOn else { return nil }
         return { view in pickView(view) }
     }
@@ -113,7 +119,27 @@ extension ScoreScreenContent {
     /// A view picked in the switch or its menu (ScoreWorkspace.pickView), with what only the screen has: its way to the
     /// piece's other view, its texts and the cover a view is shown on.
     func pickView(_ view: SourceLayers.ViewEntry) {
-        workspace.pickView(view, switchView: switchView, text: text) { shownView = $0 }
+        workspace.pickView(view, switchView: switchView, text: text) { switchShown(to: $0) }
+    }
+
+    /// Shows a view of the switch over the score, or (nil) the score again, in place: no cover slides up or down, as the
+    /// switch changes what the page shows rather than opening a screen (1.7.1).
+    func switchShown(to view: ShownView?) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { shownView = view }
+    }
+
+    /// The piece's switch in the bar of other Notes shown over it: the working notes close the view, a PDF closes it and
+    /// turns this screen to the PDF, another view takes its place.
+    private func shownSwitch(_ view: ShownView) -> ShownSwitch? {
+        guard let current = view.view else { return nil }
+        let working = sources.layers.working
+        return ShownSwitch(layers: sources.layers, current: current, close: { switchShown(to: nil) }) { entry in
+            guard entry.id != current else { return }
+            if entry.id == working || entry.kind == "original" { switchShown(to: nil) }
+            if entry.id != working { pickView(entry) }
+        }
     }
 
     /// The screen of a view shown over the piece, with the recording heard under its bar (v0.10, finding 24: `heardOver`,
@@ -128,9 +154,10 @@ extension ScoreScreenContent {
             } else {
                 ScoreScreen(piece: view.piece, viewing: text["sources.sheet.viewOnly"], openFile: openFile.map { open in { (file: URL, landing: Landing) async in
                     // The piece under the view, kept, opens it, the view closing first.
-                    shownView = nil
+                    switchShown(to: nil)
                     await workspace.openElsewhere(file, at: landing, open)
                 } })
+                .environment(\.shownSwitch, shownSwitch(view))
             }
         }
         .heardOver(sources)
@@ -139,5 +166,26 @@ extension ScoreScreenContent {
         .onDisappear {
             if view.piece.draft == nil { ShownView.close(view.piece.id) }
         }
+    }
+}
+
+/// The switch of the piece that other Notes are shown over (1.7.1): its views, the one shown, what a pick does and how the
+/// view closes, so the view's bar shows the piece's switch where its own would be and Back closes it with no slide.
+struct ShownSwitch {
+    let layers: SourceLayers
+    let current: String
+    let close: () -> Void
+    let pick: (SourceLayers.ViewEntry) -> Void
+}
+
+private struct ShownSwitchKey: EnvironmentKey {
+    static var defaultValue: ShownSwitch? { nil }
+}
+
+extension EnvironmentValues {
+    /// The switch of the piece under the view on screen; nil on the piece itself.
+    var shownSwitch: ShownSwitch? {
+        get { self[ShownSwitchKey.self] }
+        set { self[ShownSwitchKey.self] = newValue }
     }
 }
