@@ -278,6 +278,10 @@ public class SourceLayersFacadeTests
         Assert.False(Json(facade.Call(shown, "piece")).TryGetProperty("error", out _));
         Assert.Equal("readOnly", Json(facade.Call(shown, "project.save")).GetProperty("error").GetString());
         Assert.Equal("readOnly", Json(facade.Call(shown, "sources.makeWorking", """{"id": "n_1"}""")).GetProperty("error").GetString());
+        // The tempo is heard on the notes shown (v1.7.2): set there, it is theirs alone, the working notes keep their own.
+        Assert.Equal(92, Json(facade.Call(shown, "tempo.set", """{"perMinute": 92}""")).GetProperty("tempo").GetProperty("player").GetInt32());
+        Assert.Equal(92, Json(facade.Call(shown, "playback")).GetProperty("tempo").GetProperty("player").GetInt32());
+        Assert.Equal(JsonValueKind.Null, Call(facade, "playback").GetProperty("tempo").GetProperty("player").ValueKind);
         Assert.Equal("n_1", Call(facade, "sources.layers").GetProperty("working").GetString());
         Assert.True(facade.Close(shown));
         Assert.Equal("badRequest", Error(facade, "sources.notes.open", """{"id": "n_9"}"""));

@@ -8,7 +8,9 @@ internal sealed partial class OpenPiece
     /// <summary>
     /// "perMinute": the piece's tempo in quarter notes a minute, 20 to 300, such as "♩ = 92" read from the printed notes;
     /// null or left out plays the piece as it states again. The project keeps it ("tempo"); the answer is "tempo" as
-    /// <c>playback</c> answers it, and the next <c>playback</c> and <c>notation</c> play and mark it.
+    /// <c>playback</c> answers it, and the next <c>playback</c> and <c>notation</c> play and mark it. On Notes open only to be
+    /// shown (<see cref="CallFlags.Showing"/>, v1.7.2: a recording's notes heard over the piece) it is theirs while they are
+    /// shown, as nothing of theirs is saved; the working notes keep their own.
     /// </summary>
     private string SetTempo(Request request)
     {
