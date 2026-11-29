@@ -189,6 +189,10 @@ struct ScoreScreenContent: View {
         .onChange(of: draftMap?.wrappedValue) { _, open in
             if open != nil { workspace.draftMapOpened() }
         }
+        // The shelf's speed is the recording's too while the notes show (v1.7.1): a recording heard over them slows down
+        // with the notes; on another view it is heard as recorded.
+        .onReceive(player.tempo.$percent.removeDuplicates()) { RecordingListening.shared.hear(atPercent: $0) }
+        .onDisappear { RecordingListening.shared.hear(atPercent: 100) }
     }
 
     /// What loops while a variation is heard: what play takes for the selection, on to the variation's end.

@@ -50,11 +50,9 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 - `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
   `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `edgeTapped` (from
   `page-taps.ts`, after the marks, the handles and a pointer that writes), `keepView` after a resize; owns the view
-  shown. A finger moves the row (v1.7.1): `score.css` snaps each view into the room, a flick one view (`scroll-snap`),
-  and lets it move up and down only on a view taller than the room (`data-taller`, set by `placeView`); once the row
-  stands still with no finger on it and no stroke written (`holdTurningWhileWriting`, from `page-sounding.ts`
-  `writing`), the nearest view is the one shown (`settle`, `listenTurning`), a turn by hand if a finger moved it there.
-  Page scenario `score-page-drag` (Chromium only). Commands `pageView`
+  shown. A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
+  on a view taller than it (`data-taller`, by `placeView`); the row at rest with no finger on it and no stroke written
+  (`holdTurningWhileWriting`), the nearest view is the one shown (`settle`), a turn by hand if a finger took it there. Commands `pageView`
   and `turn`. The half page ahead and following the music: [`workspace-paging-ahead.md`](workspace-paging-ahead.md).
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
