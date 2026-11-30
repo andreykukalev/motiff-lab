@@ -57,6 +57,7 @@ final class RecordingListening: ObservableObject {
         self.url = url
         player = try? AVAudioPlayer(contentsOf: url)
         player?.enableRate = true
+        if EngineKeeper.silent { player?.volume = 0 }
         player?.rate = speed
         player?.prepareToPlay()
         length = Int(((player?.duration ?? 0) * 1000).rounded())

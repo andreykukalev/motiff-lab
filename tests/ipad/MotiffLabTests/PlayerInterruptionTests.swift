@@ -40,6 +40,15 @@ final class PlayerInterruptionTests: XCTestCase {
         return (player, piece.id)
     }
 
+    /// The tests make no sound (the Mac that runs them played the walk aloud, 2026-11-30): under them every engine kept
+    /// sends nothing to the speakers.
+    func testUnderTheTestsAnEngineKeptIsSilent() {
+        XCTAssertTrue(EngineKeeper.silent, "the tests run in the app they test")
+        let engine = AVAudioEngine()
+        _ = EngineKeeper(engine) {}
+        XCTAssertEqual(engine.mainMixerNode.outputVolume, 0)
+    }
+
     func testAnInterruptionShowsTheMusicPausedAtOnceAndPlayGoesOnFromThere() async throws {
         let loop = 0.0..<7680.0
         let (player, piece) = try await playing(loop)
