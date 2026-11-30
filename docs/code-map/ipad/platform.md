@@ -24,7 +24,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary`. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
-  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper`, `Engraver` (the A4
+  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
+  pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,

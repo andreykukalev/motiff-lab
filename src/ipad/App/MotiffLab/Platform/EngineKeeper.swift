@@ -11,12 +11,24 @@ import UIKit
 /// stays paused when the player comes back, and as the headphones, a cable or AirPods it played through go, as Apple
 /// advises, rather than go on from the speaker. Since v1.5 (a-2, answers 29 and 30) the metronome clicking on its own
 /// stops in the same cases, and a recording heard through the «Исполнение» capsule pauses: its AVAudioPlayer has no engine
-/// (`engine` nil), so it hears only the pauses, the one source of them for every sound the app makes.
+/// (`engine` nil), so it hears only the pauses, the one source of them for every sound the app makes. Under the app's own
+/// tests every engine kept is silent (`silent`).
 @MainActor
 final class EngineKeeper {
     /// Posted by the app when it gives the sound back to playback (dictation's microphone let go): every engine kept
     /// starts again if it stopped.
     static let soundReturned = Notification.Name("motiff.soundReturned")
+
+    /// Whether the app runs under its own tests (Debug builds only: the UI walk's `-ml-screens`, or the Swift tests the app
+    /// hosts): then every engine kept plays on its clock as ever but sends nothing to the speakers, and a recording heard
+    /// plays at volume 0, so a test run on the Mac that runs the iPad workflow is not heard in the room.
+    static let silent: Bool = {
+        #if DEBUG
+        return ScreensHook.active || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        #else
+        return false
+        #endif
+    }()
 
     /// Nil for a sound with no engine of its own (an AVAudioPlayer): nothing to start again.
     private let engine: AVAudioEngine?
@@ -31,6 +43,7 @@ final class EngineKeeper {
         self.engine = engine
         self.wanted = wanted
         self.paused = paused
+        if Self.silent { engine?.mainMixerNode.outputVolume = 0 }
         let center = NotificationCenter.default
         // Only this engine's changes: with no engine, an observer of every engine's would be wrong.
         if let engine {
