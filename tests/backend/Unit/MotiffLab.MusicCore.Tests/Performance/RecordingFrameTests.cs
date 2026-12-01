@@ -3,6 +3,8 @@ using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Tests.Import.Transcription;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Performance;
@@ -23,6 +25,39 @@ public class RecordingFrameTests
 
     private static ImportedPiece Grace() => Notes("Transcription", "Fixtures", "amazing-grace.musicxml");
 
+    private static ImportedPiece Heard(string name) =>
+        PieceImporter.Import("heard.mid", File.ReadAllBytes(Fixture("Transcription", "Fixtures", $"transkun-{name}-played.mid"))).Piece!;
+
+    /// <summary>The notes heard changed as a performer would have played otherwise, in the piece and in the engine's MIDI alike.</summary>
+    private static ImportedPiece Played(ImportedPiece heard, Func<IReadOnlyList<Note>, IReadOnlyList<Note>> change)
+    {
+        IReadOnlyList<Note> notes = change(heard.Notes), midi = change(heard.Midi!.Notes);
+        Tick end = new(notes.Max(note => note.Span.End.Value));
+        return heard with { Notes = notes, End = end, Midi = heard.Midi with { Notes = midi, End = end } };
+    }
+
+    private static TickSpan Later(TickSpan span, long by) => new(new Tick(span.Onset.Value + by), span.Duration);
+
+    /// <summary>The engine's tick at a second of the recording.</summary>
+    private static long TickAt(ImportedPiece heard, double seconds) => HeardClock.OfEngine(heard.Midi!).TickAt((long)(seconds * 1e6)).Value;
+
+    /// <summary>Every note heard sounds, written on the frame, within a tick of when the engine heard it (decision record 0037, section 2).</summary>
+    private static void AssertTimesKept(ImportedPiece heard, ImportedPiece written)
+    {
+        HeardClock engine = HeardClock.OfEngine(heard.Midi!), clock = HeardClock.Of(written, heard.Midi!);
+        Dictionary<string, Note> kept = written.Notes.ToDictionary(note => note.Id);
+        foreach (Note note in heard.Notes)
+        {
+            Tick at = kept[note.Id].Span.Onset;
+            long tick = clock.MicrosecondsAt(new Tick(at.Value + 1)) - clock.MicrosecondsAt(at) + engine.MicrosecondsAt(new Tick(note.Span.Onset.Value + 1)) - engine.MicrosecondsAt(note.Span.Onset);
+            Assert.InRange(clock.MicrosecondsAt(at) - engine.MicrosecondsAt(note.Span.Onset), -tick, tick);
+        }
+    }
+
+    /// <summary>The second a bar of Amazing Grace was played at, from the truth.</summary>
+    private static double BarAt(int bar) => RecordingTruth.Read(File.ReadAllText(Fixture("Transcription", "Fixtures", "transkun-amazing-grace-played.truth.json")))
+        .Beats.First(beat => beat.Bar == bar && beat.Index == 0).Seconds;
+
     [Fact]
     public void The_bars_their_numbers_pickup_and_key_come_from_the_Notes_and_say_so()
     {
@@ -31,45 +66,116 @@ public class RecordingFrameTests
         (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace (MusicXML)");
 
         GridReference reference = found.Grid!.Reference!;
-        Assert.True(found.MatchedPercent >= 90, $"{found.MatchedPercent} %");
-        Assert.Equal(0, found.Transposed);
+        Assert.Null(found.Refusal(Words.Russian));
+        Assert.True(reference.MatchedPercent >= 90, $"{reference.MatchedPercent} %");
+        Assert.Equal(0, reference.Transposed);
         Assert.Equal([0, .. Enumerable.Range(1, 16)], reference.Numbers.Take(17).Select(number => number.Printed ?? -1));
         Assert.True(written.Meter.HasPickup);
         Assert.Equal(new TimeSignature(3, 4), written.Meter.BarAt(new Tick(written.Meter.PickupDuration)).Signature);
         Assert.Equal(1, Assert.Single(written.Keys).Fifths);
-        Assert.Equal(reference.Anchors.Count, reference.Anchors.Distinct().Count());
         Assert.Contains("выведены из нот «Amazing Grace (MusicXML)»", written.Report.Issues.Single(issue => issue.Code == BarGrid.IssueCode).RussianMessage, StringComparison.Ordinal);
-        Assert.Equal(heard.Notes.Select(note => (note.Id, note.Pitch)), written.Notes.Select(note => (note.Id, note.Pitch)));
         Assert.Equal(found, RecordingFrame.Find(heard, Grace(), "Amazing Grace (MusicXML)"));
+    }
+
+    [Fact]
+    public void Every_note_keeps_its_pitch_and_its_time()
+    {
+        foreach ((ImportedPiece heard, ImportedPiece notes) in new[]
+        {
+            (Heard(), Grace()),
+            (Heard("fur-elise"), Notes("MusicXml", "Fixtures", "FurElise.musicxml")),
+            (Heard("promenade"), Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml")),
+        })
+        {
+            ImportedPiece written = RecordingFrame.Heard(heard, notes, "print").Piece;
+
+            Assert.Equal(heard.Notes.Select(note => (note.Id, note.Pitch)), written.Notes.Select(note => (note.Id, note.Pitch)));
+            AssertTimesKept(heard, written);
+        }
+    }
+
+    [Fact]
+    public void A_bar_played_twice_is_numbered_after_the_bar_before()
+    {
+        ImportedPiece heard = Heard();
+        long from = TickAt(heard, BarAt(5)), to = TickAt(heard, BarAt(6)), by = to - from;
+        ImportedPiece twice = Played(heard, notes => [.. notes.Select(note => note.Span.Onset.Value >= to ? note with { Span = Later(note.Span, by) } : note),
+            .. notes.Where(note => note.Span.Onset.Value >= from && note.Span.Onset.Value < to).Select(note => note with { Id = note.Id + "x", Span = Later(note.Span, by) })]);
+
+        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(twice, Grace(), "Amazing Grace");
+
+        GridReference reference = found.Grid!.Reference!;
+        Assert.Equal(1, reference.BarsInserted);
+        Assert.Contains(reference.Numbers, number => number is { Printed: 4 or 5, Inserted: 1 });
+        Assert.Equal(17, reference.Numbers.Count(number => number.Inserted == 0 && number.Printed is not null));
+        AssertTimesKept(twice, written);
+    }
+
+    [Fact]
+    public void Free_playing_before_the_Notes_is_outside_them_on_its_own_grid_at_the_tempo_entered()
+    {
+        long seconds = TickAt(Heard(), 10);
+        ImportedPiece free = Played(Heard(), notes => [
+            .. Enumerable.Range(0, 25).Select(k => new Note
+            {
+                Id = $"free_{k}",
+                Pitch = new Pitch(new[] { 61, 63, 65, 68, 70 }[k % 5]),
+                Span = new TickSpan(new Tick(k * seconds / 25), seconds / 40),
+                Velocity = 60,
+                Track = 0,
+                Attribution = Attribution.Imported,
+            }),
+            .. notes.Select(note => note with { Span = Later(note.Span, seconds) })]);
+
+        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(free, Grace(), "Amazing Grace");
+        BarGrid slow = RecordingFrame.Find(free, Grace(), "Amazing Grace", new GridHint(null, 40)).Grid!;
+
+        Assert.True(found.Grid!.Reference!.BarsOutside >= 3, string.Join(" ", found.Grid.Reference.Numbers));
+        Assert.Contains("по записи, вне опоры", found.Grid.Describe(Words.Russian), StringComparison.Ordinal);
+        Assert.InRange(found.Grid.BeatAt(1) - found.Grid.BeatAt(0), 600_000, 1_100_000);
+        Assert.InRange(slow.BeatAt(1) - slow.BeatAt(0), 1_200_000, 1_800_000);
+        Assert.Equal(found.Grid.Reference.Numbers.SkipWhile(number => number.Printed is null), slow.Reference!.Numbers.SkipWhile(number => number.Printed is null));
+        AssertTimesKept(free, written);
+    }
+
+    [Fact]
+    public void A_repeat_played_writes_the_Notes_bars_again()
+    {
+        GridReference reference = RecordingFrame.Find(Heard("fur-elise"), Notes("MusicXml", "Fixtures", "FurElise.musicxml"), "Für Elise").Grid!.Reference!;
+
+        Assert.True(reference.Numbers.Count(number => number == new GridBarNumber(12)) >= 2, string.Join(" ", reference.Numbers.Select(number => number.Text(Words.English))));
+    }
+
+    [Fact]
+    public void The_Notes_metre_changes_are_the_grids()
+    {
+        BarGrid grid = RecordingFrame.Find(Heard("promenade"), Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"), "Promenade").Grid!;
+
+        Assert.NotEmpty(grid.Meters);
     }
 
     [Fact]
     public void A_recording_in_another_key_is_found_and_reported_and_nothing_is_moved()
     {
-        ImportedPiece heard = Heard();
-        Note[] higher = [.. heard.Notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 1) })];
-        ImportedPiece raised = heard with { Notes = higher, Midi = heard.Midi! with { Notes = higher } };
+        ImportedPiece raised = Played(Heard(), notes => [.. notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 1) })]);
 
         (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(raised, Grace(), "Amazing Grace");
 
-        Assert.Equal(1, found.Transposed);
-        Assert.Empty(found.Grid!.Reference!.Keys);
+        Assert.Equal(1, found.Grid!.Reference!.Transposed);
+        Assert.Empty(found.Grid.Reference.Keys);
         Assert.Contains("запись на полтона выше нот", found.Grid.Describe(Words.Russian), StringComparison.Ordinal);
-        Assert.Equal(higher.Select(note => note.Pitch), written.Notes.Select(note => note.Pitch));
+        Assert.Equal(raised.Notes.Select(note => note.Pitch), written.Notes.Select(note => note.Pitch));
     }
 
     [Fact]
     public void Notes_matching_less_than_half_are_not_applied_and_the_player_sees_why()
     {
-        ImportedPiece heard = Heard();
-
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"), "Promenade");
+        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(Heard(), Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"), "Promenade");
 
         Assert.Null(found.Grid);
-        Assert.True(found.MatchedPercent < RecordingFrame.LeastMatchedPercent, $"{found.MatchedPercent} %");
-        Assert.Equal($"Совпало {found.MatchedPercent} % нот — ноты записаны по записи", found.Refusal(Words.Russian));
+        Assert.True(found.RefusedAt < RecordingFrame.LeastMatchedPercent, $"{found.RefusedAt} %");
+        Assert.Equal($"Совпало {found.RefusedAt} % нот — ноты записаны по записи", found.Refusal(Words.Russian));
         Assert.Null(written.Bars?.Reference);
-        Assert.Null(new FrameFound(new BarGrid(Tick.Zero, 125_000, TimeSignature.CommonTime, [0]), 80, 0).Refusal(Words.English));
     }
 
     [Fact]
@@ -84,12 +190,10 @@ public class RecordingFrameTests
     }
 
     [Fact]
-    public void A_bar_the_performer_inserts_is_numbered_after_the_bar_before()
+    public void An_inserted_bars_number_is_written_with_a_letter_in_each_language()
     {
         Assert.Equal("12а", new GridBarNumber(12, 1).Text(Words.Russian));
         Assert.Equal("12b", new GridBarNumber(12, 2).Text(Words.English));
         Assert.Equal("", new GridBarNumber(null).Text(Words.Russian));
-        var reference = new GridReference("print", [], [new GridBarNumber(null), new GridBarNumber(3), new GridBarNumber(3, 1)]);
-        Assert.Equal((1, 1), (reference.BarsOutside, reference.BarsInserted));
     }
 }

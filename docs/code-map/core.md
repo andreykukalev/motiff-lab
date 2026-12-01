@@ -117,7 +117,7 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
   `Golden/` for saved project files of every version (`ProjectFileGoldenTests`, a later version in its `.Newer`), `<Folder>/Golden/*.txt` for what real
   pieces give (`TextGoldens`); all written again with `MOTIFF_UPDATE_SNAPSHOTS=1`.
 - A recording's notes written by the piece's Notes (decision record 0037, v1.8 з-3): `Performance/RecordingFrame` aligns
-  the notes heard with the Notes (`PerformanceAlignment`; the 12 transpositions when fewer than half match as written),
+  the notes heard (`PlayedNotes.Of`) with the Notes (`PerformanceAlignment`; the 12 transpositions when fewer than half match as written),
   splits the anchors into runs that follow the Notes forward (a stretch of more than two bars without anchors, or music
   skipped), aligns each long gap again against the Notes played before it (a repeat), and lays the Notes' bars as played
   (`RecordingFrame.Bars`: bars of whole beats, inserted bars «12а», a stretch «вне опоры» on the 0016 tracker

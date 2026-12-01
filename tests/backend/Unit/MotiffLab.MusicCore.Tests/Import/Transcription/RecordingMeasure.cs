@@ -194,10 +194,10 @@ internal static class RecordingMeasure
     }
 
     /// <summary>
-    /// Where a time falls in the print as played: its bar ordinal, its bar's number in the print and its offset in canonical
-    /// ticks, the last eighth of a beat before a bar taken as the bar's start.
+    /// Where a time falls in the print as played: its bar ordinal, its bar in the print with the time it is played (1 the
+    /// first, 2 again at a repeat) and its offset in canonical ticks, the last eighth of a beat before a bar taken as the bar's start.
     /// </summary>
-    private static (int Ordinal, int Printed, double Offset, double Tolerance)? Truth(RecordingTruth truth, double seconds)
+    private static (int Ordinal, (int Bar, int Pass) Printed, double Offset, double Tolerance)? Truth(RecordingTruth truth, double seconds)
     {
         if (truth.Outside(seconds))
         {
@@ -208,9 +208,9 @@ internal static class RecordingMeasure
         TruthBeat beat = truth.Beats[index];
         double fraction = Math.Max(0, (seconds - beat.Seconds) / beat.Length);
         double offset = (beat.Index + fraction) * beat.Unit, tolerance = beat.Unit / 8.0;
-        return truth.BarTicks(beat.Ordinal) - offset <= tolerance
-            ? (beat.Ordinal + 1, truth.Beats[Math.Min(index + 1, truth.Beats.Count - 1)].Bar, 0, tolerance)
-            : (beat.Ordinal, beat.Bar, offset, tolerance);
+        TruthBeat next = truth.Beats[Math.Min(index + 1, truth.Beats.Count - 1)];
+        (int Bar, int Pass) Played(TruthBeat of) => (of.Bar, truth.Beats.Where(other => other.Bar == of.Bar && other.Ordinal <= of.Ordinal).Select(other => other.Ordinal).Distinct().Count());
+        return truth.BarTicks(beat.Ordinal) - offset <= tolerance ? (beat.Ordinal + 1, Played(next), 0, tolerance) : (beat.Ordinal, Played(beat), offset, tolerance);
     }
 
     private static (int InBar, int OnBeat, int Of) Placed(RecordingTruth truth, ImportedPiece heard, HeardClock played, ImportedPiece written, Dictionary<string, Note> notes)
@@ -229,25 +229,27 @@ internal static class RecordingMeasure
             double offset = Math.Max(0, kept.Span.Onset.Value - bar.Span.Onset.Value);
             bool beat = Math.Abs(offset - place.Offset) <= place.Tolerance;
             onBeat += beat ? 1 : 0;
-            inBar += beat && Numbered(written, bar) == (written.Bars?.Reference is null ? place.Ordinal : place.Printed) ? 1 : 0;
+            inBar += beat && (written.Bars?.Reference is null ? bar.Number == place.Ordinal : Numbered(written, bar) == place.Printed) ? 1 : 0;
         }
 
         return (inBar, onBeat, of);
     }
 
     /// <summary>
-    /// A written bar's number: on a frame from the Notes (decision record 0037), its number in the Notes, which the truth's
-    /// print bar is (-1 for one inserted or outside them); else its number as written, the bars played counted in order.
+    /// A written bar of a frame from the Notes (decision record 0037) as the truth's print bar: its number in the Notes and
+    /// the time it is written (1 the first, 2 again at a repeat), so a note in the wrong pass of a repeat is not in its bar,
+    /// as with the bars counted in order; (-1, 0) for a bar inserted or outside the Notes.
     /// </summary>
-    private static int Numbered(ImportedPiece written, Bar bar)
+    private static (int Bar, int Pass) Numbered(ImportedPiece written, Bar bar)
     {
-        if (written.Bars?.Reference is not { } reference)
+        IReadOnlyList<GridBarNumber> numbers = written.Bars!.Reference!.Numbers;
+        int index = bar.Number - written.Meter.FirstBarNumber;
+        if (index >= numbers.Count || numbers[index] is not { Printed: int printed, Inserted: 0 })
         {
-            return bar.Number;
+            return (-1, 0);
         }
 
-        int index = bar.Number - written.Meter.FirstBarNumber;
-        return index < reference.Numbers.Count && reference.Numbers[index] is { Printed: int printed, Inserted: 0 } ? printed : -1;
+        return (printed, numbers.Take(index + 1).Count(number => number == new GridBarNumber(printed)));
     }
 
     /// <summary>The note heard nearest <paramref name="seconds"/> with <paramref name="pitch"/> (any pitch from middle C up when null), within <see cref="Heard"/>.</summary>

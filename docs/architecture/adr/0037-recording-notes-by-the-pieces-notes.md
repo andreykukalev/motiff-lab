@@ -13,7 +13,7 @@ Sources (project folder): the research `product/research/score-informed-transcri
 ### 1. Three cases, one order of sources
 - **The player entered nothing** and the piece has no Notes: the bars are guessed as 0016 does, plus the reading rules of the v1.8 plan. The result is honestly worse.
 - **The player entered the recording's metre, tempo or pickup** (in «Распознать», or later in the notes' ⓘ): they come first. The metre and the pickup are taken as given; the tempo is a hint the beat search follows on every path, the bass's included.
-- **The piece has working Notes:** the frame comes from them (section 2). Where the player's entries and the Notes differ (metre, pickup, tempo), the player's entries win.
+- **The piece has working Notes:** the frame comes from them (section 2). Where the player's entries and the Notes differ (metre, pickup, tempo), the player's entries win. Where anchors exist the beat follows the playing (a flat tempo there made Andrei's prototype «дикий»); the entered tempo is used for every stretch without anchors (Before, Between, Outside, After) instead of borrowing the neighbours' beat, and the entered meter and pickup lay the bars as now (lead's decision, review of v1.8 з-3).
 
 Priority, always: what the player entered → the piece's working Notes → guessing (0016).
 

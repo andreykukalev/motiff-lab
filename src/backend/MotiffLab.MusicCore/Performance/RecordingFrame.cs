@@ -5,19 +5,15 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Performance;
 
-/// <summary>What the piece's Notes gave a recording (decision record 0037): the frame, or none, with the share of the notes heard that matched and the transposition found.</summary>
-/// <param name="Grid">The bars and beats from the Notes; null when the Notes were not applied.</param>
-/// <param name="MatchedPercent">The notes heard that matched the Notes, in percent.</param>
-/// <param name="Transposed">How many semitones the recording sounds above the Notes.</param>
-internal sealed record FrameFound(BarGrid? Grid, int MatchedPercent, int Transposed)
+/// <summary>What the piece's Notes gave a recording (decision record 0037): the frame, or why there is none.</summary>
+/// <param name="Grid">The bars and beats from the Notes, with how much matched and the transposition in its <see cref="BarGrid.Reference"/>; null when the Notes were not applied.</param>
+/// <param name="RefusedAt">When the Notes were not applied, the share of the notes heard that matched them, in percent; null when they were.</param>
+internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
 {
     /// <summary>Why the Notes were not applied, «Совпало 18 % нот — ноты записаны по записи»; null when they were.</summary>
-    public string? Refusal(Words words)
-    {
-        return Grid is not null ? null : words.T(
-            $"{MatchedPercent} % of the notes matched the Notes: the notes are written from the recording",
-            $"Совпало {MatchedPercent} % нот — ноты записаны по записи");
-    }
+    public string? Refusal(Words words) => RefusedAt is int percent
+        ? words.T($"{percent} % of the notes matched the Notes: the notes are written from the recording", $"Совпало {percent} % нот — ноты записаны по записи")
+        : null;
 }
 
 /// <summary>
@@ -49,7 +45,11 @@ internal static partial class RecordingFrame
     /// on the bars found from the playing (0016) with what the player entered.
     /// </summary>
     /// <param name="source">The Notes' name, for the line of honesty.</param>
-    /// <param name="entered">The metre, tempo and pickup the player entered (case 2): the metre and pickup win over the Notes'.</param>
+    /// <param name="entered">
+    /// The metre, tempo and pickup the player entered (case 2). Where anchors exist the beat follows the playing (a flat
+    /// tempo there made Andrei's prototype «дикий»); the entered tempo is used for every stretch without anchors (Before,
+    /// Between, Outside, After) instead of borrowing the neighbours' beat, and the entered meter and pickup lay the bars as now.
+    /// </param>
     public static (FrameFound Found, ImportedPiece Piece) Heard(ImportedPiece heard, ImportedPiece notes, string source, GridHint? entered = null)
     {
         FrameFound found = Find(heard, notes, source, entered);
@@ -71,23 +71,18 @@ internal static partial class RecordingFrame
         ArgumentNullException.ThrowIfNull(notes);
         MidiImport midi = heard.Midi ?? throw new ArgumentException("A transcription is read as MIDI.", nameof(heard));
         var clock = new RecordingBars.Clock(midi.Tempos);
-        PlayedNote[] played = [.. heard.Notes.Select(note => Played(note, clock)).OrderBy(note => note.Onset).ThenBy(note => note.Pitch.MidiNumber)];
+        PlayedNote[] played = [.. PlayedNotes.Of(midi).OrderBy(note => note.Onset).ThenBy(note => note.Pitch.MidiNumber)];
         if (played.Length == 0 || notes.Notes.Count == 0)
         {
-            return new FrameFound(null, 0, 0);
+            return new FrameFound(null, 0);
         }
 
         (int shift, Note[] printed, Anchor[] anchors) = Transposition(notes.Notes, played);
         List<Anchor[]> runs = Runs(anchors, printed, played, notes.Meter);
         int percent = Matched(runs, printed, played) * 100 / played.Length;
-        if (percent < LeastMatchedPercent || runs.Count == 0)
+        if (percent < LeastMatchedPercent || runs.Count == 0 || Lay(runs, notes, played, entered) is not { } laid)
         {
-            return new FrameFound(null, percent, shift);
-        }
-
-        if (Lay(runs, notes, played, entered) is not { } laid)
-        {
-            return new FrameFound(null, percent, shift);
+            return new FrameFound(null, percent);
         }
 
         var reference = new GridReference(source, [.. runs.SelectMany(run => run)], [.. laid.Bars.Select(bar => bar.Number)])
@@ -97,13 +92,7 @@ internal static partial class RecordingFrame
             Keys = shift == 0 ? laid.Keys : [],
             BarsEntered = laid.Entered,
         };
-        return new FrameFound(laid.Grid(clock, reference), percent, shift);
-    }
-
-    private static PlayedNote Played(Note note, RecordingBars.Clock clock)
-    {
-        long onset = clock.Units(note.Span.Onset) / RecordingBars.Clock.UnitsPerMicrosecond;
-        return new PlayedNote(note.Id, note.Pitch, onset, note.Velocity, (clock.Units(note.Span.End) / RecordingBars.Clock.UnitsPerMicrosecond) - onset);
+        return new FrameFound(laid.Grid(clock, reference), null);
     }
 
     /// <summary>The Notes as written when they match at least half of the notes heard, else the transposition of them that matches most, nearest first.</summary>
@@ -175,7 +164,8 @@ internal static partial class RecordingFrame
 
         long perTick = TypicalPerTick(anchors);
         long bar = meter.BarAt(anchors[0].Score).Signature.BarTicks * perTick / 1000;
-        List<Anchor[]> runs = Split(anchors, perTick, bar);
+        long[] onsets = [.. played.Select(note => note.Onset)];
+        List<Anchor[]> runs = Split(anchors, perTick, bar, onsets);
         var again = new List<Anchor[]>();
         long[] ends = [long.MinValue, .. runs.Select(run => run[^1].Microseconds)];
         long[] starts = [.. runs.Select(run => run[0].Microseconds), long.MaxValue];
@@ -192,11 +182,18 @@ internal static partial class RecordingFrame
             Anchor[] found = [.. PerformanceAlignment.Align(before, inside).Anchors];
             if (found.Length > 1 && 100 * Matched([found], before, inside) >= LeastMatchedPercent * inside.Length)
             {
-                again.AddRange(Split(found, perTick, bar));
+                again.AddRange(Split(found, perTick, bar, onsets));
             }
         }
 
         return [.. runs.Concat(again).Where(run => run.Length > 1).OrderBy(run => run[0].Microseconds)];
+    }
+
+    /// <summary>How long the onsets strictly between two times span: from the first to the last; 0 for none.</summary>
+    private static long Between(long[] onsets, long from, long to)
+    {
+        long[] inside = [.. onsets.Where(onset => onset > from && onset < to)];
+        return inside.Length == 0 ? 0 : inside[^1] - inside[0];
     }
 
     /// <summary>The typical time a tick of the Notes takes between two anchors, in thousandths of a microsecond.</summary>
@@ -206,8 +203,12 @@ internal static partial class RecordingFrame
         return Math.Max(1, rates[rates.Length / 2]);
     }
 
-    /// <summary>The anchors split where more than <see cref="MostBarsOutside"/> bars of time pass without one, or where the Notes go on <see cref="Skipped"/> times faster than played.</summary>
-    private static List<Anchor[]> Split(Anchor[] anchors, long perTick, long bar)
+    /// <summary>
+    /// The anchors split where more than <see cref="MostBarsOutside"/> bars of time pass without one, where the Notes go on
+    /// <see cref="Skipped"/> times faster than played (music skipped), or where half a bar more than the Notes take passes
+    /// with notes played over half a bar between (music inserted); a fermata or a pause, with nothing played, does not split.
+    /// </summary>
+    private static List<Anchor[]> Split(Anchor[] anchors, long perTick, long bar, long[] onsets)
     {
         var runs = new List<Anchor[]>();
         int from = 0;
@@ -217,7 +218,8 @@ internal static partial class RecordingFrame
             {
                 long played = anchors[i].Microseconds - anchors[i - 1].Microseconds;
                 long expected = (anchors[i].Score.Value - anchors[i - 1].Score.Value) * perTick / 1000;
-                if (played <= MostBarsOutside * bar && (expected < bar || expected * 1000 <= Skipped * played))
+                bool inserted = 2 * (played - expected) >= bar && 2 * Between(onsets, anchors[i - 1].Microseconds + PerformanceAlignment.GroupWindowMicroseconds, anchors[i].Microseconds) >= bar;
+                if (played <= MostBarsOutside * bar && (expected < bar || expected * 1000 <= Skipped * played) && !inserted)
                 {
                     continue;
                 }

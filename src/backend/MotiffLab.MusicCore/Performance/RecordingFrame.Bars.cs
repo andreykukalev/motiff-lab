@@ -84,6 +84,8 @@ internal static partial class RecordingFrame
             return null;
         }
 
+        // Where there are no anchors, the tempo the player entered, a beat of the unit; else the beat beside the stretch.
+        long? tempo = entered?.QuarterNotesPerMinute is int perMinute and > 0 ? 60_000_000L * unit / (CanonicalTime.TicksPerQuarter * perMinute) : null;
         var written = new List<WrittenBar>();
         long end = 0;
         foreach (Anchor[] run in runs)
@@ -98,7 +100,7 @@ internal static partial class RecordingFrame
                 continue;
             }
 
-            written.AddRange(written.Count == 0 ? Before(laid[0], played, unit) : Between(written[^1], end, laid[0].Times[0], played, unit));
+            written.AddRange(written.Count == 0 ? Before(laid[0], played, unit, tempo) : Between(written[^1], end, laid[0].Times[0], played, unit, tempo));
             written.AddRange(laid);
             end = alignment.MicrosecondsAt(laid[^1].Printed!.Value.Span.End);
         }
@@ -109,14 +111,20 @@ internal static partial class RecordingFrame
             return null;
         }
 
-        written.AddRange(After(written[^1], end, played, unit));
+        written.AddRange(After(written[^1], end, played, unit, tempo));
         IReadOnlyList<KeySignature> keys = Keys(written, notes.Keys, unit);
-        TimeSignature printedMetre = notes.Meter.BarAt(new Tick(notes.Meter.PickupDuration)).Signature;
-        int printedPickup = (int)(notes.Meter.PickupDuration / BarGrid.StepTicks);
-        TimeSignature metre = entered?.Signature ?? printedMetre;
-        int pickup = entered?.Pickup ?? printedPickup;
-        bool relay = metre != printedMetre || pickup != printedPickup;
-        return new LaidBars(relay ? Relaid(written, metre, pickup, unit) : written, unit, keys, relay);
+        return Entered(notes.Meter, entered) is { } given
+            ? new LaidBars(Relaid(written, given.Metre, given.Pickup, unit), unit, keys, true)
+            : new LaidBars(written, unit, keys, false);
+    }
+
+    /// <summary>The metre and pickup (16ths) the player entered when either differs from the Notes', the other the Notes'; null when they agree.</summary>
+    private static (TimeSignature Metre, int Pickup)? Entered(MeterMap printed, GridHint? entered)
+    {
+        TimeSignature metre = printed.BarAt(new Tick(printed.PickupDuration)).Signature;
+        int pickup = (int)(printed.PickupDuration / BarGrid.StepTicks);
+        (TimeSignature Metre, int Pickup) given = (entered?.Signature ?? metre, entered?.Pickup ?? pickup);
+        return given == (metre, pickup) ? null : given;
     }
 
     /// <summary>
@@ -156,36 +164,40 @@ internal static partial class RecordingFrame
     private static PlayedNote[] Inside(PlayedNote[] played, long from, long to) => [.. played.Where(note => note.Onset >= from && note.Onset < to)];
 
     /// <summary>
-    /// What is played before the first bar of the Notes: nothing written for less than half a beat; a short bar by the
-    /// recording up to a bar; longer, its own grid.
+    /// What is played before the first bar of the Notes, so that no note falls before the grid: up to a bar, a short bar by
+    /// the recording, its beats counted back from the first bar's; longer, its own grid. A beat of <paramref name="tempo"/>
+    /// when the player entered one, else the first bar's.
     /// </summary>
-    private static List<WrittenBar> Before(WrittenBar first, PlayedNote[] played, long unit)
+    private static List<WrittenBar> Before(WrittenBar first, PlayedNote[] played, long unit, long? tempo)
     {
+        long beat = tempo ?? first.Beat;
         long from = played[0].Onset, gap = first.Times[0] - from;
-        if (2 * gap < first.Beat)
+        if (gap <= 0)
         {
             return [];
         }
 
-        if (gap > first.Beat * Full(first.Signature, unit))
+        if (gap > beat * Full(first.Signature, unit))
         {
-            return Outside(first.Signature, from, first.Times[0], Inside(played, from, first.Times[0]), first.Beat, unit);
+            return Outside(first.Signature, from, first.Times[0], Inside(played, from, first.Times[0]), beat, unit);
         }
 
-        long count = (gap + first.Beat - 1) / first.Beat;
-        long[] times = [.. Enumerable.Range(0, (int)count).Select(k => first.Times[0] - ((count - k) * first.Beat)).Where(time => time >= 0)];
-        return times.Length == 0 ? [] : [new WrittenBar(new GridBarNumber(null), first.Signature, times, first.Beat, null)];
+        long count = (gap + beat - 1) / beat;
+        long[] times = [.. Enumerable.Range(0, (int)count).Select(k => first.Times[0] - ((count - k) * beat))];
+        times[0] = Math.Max(0, times[0]);
+        return [new WrittenBar(new GridBarNumber(null), first.Signature, times, beat, null)];
     }
 
     /// <summary>
     /// What is played between two runs: nothing written when nothing is played or for less than half a bar; bars the
-    /// performer inserted, numbered after the bar before, up to <see cref="MostBarsOutside"/> bars; longer, its own grid.
+    /// performer inserted, numbered after the bar before, up to <see cref="MostBarsOutside"/> bars; longer, its own grid. Bars
+    /// of <paramref name="tempo"/> when the player entered one, else of the bar before's beat.
     /// </summary>
-    private static List<WrittenBar> Between(WrittenBar before, long end, long next, PlayedNote[] played, long unit)
+    private static List<WrittenBar> Between(WrittenBar before, long end, long next, PlayedNote[] played, long unit, long? tempo)
     {
         PlayedNote[] inside = Inside(played, end, next);
         int beats = Full(before.Signature, unit);
-        long bar = before.Beat * beats, gap = next - end;
+        long bar = (tempo ?? before.Beat) * beats, gap = next - end;
         if (inside.Length == 0 || 2 * gap < bar)
         {
             return [];
@@ -193,7 +205,7 @@ internal static partial class RecordingFrame
 
         if (gap > MostBarsOutside * bar)
         {
-            return Outside(before.Signature, end, next, inside, before.Beat, unit);
+            return Outside(before.Signature, end, next, inside, tempo ?? before.Beat, unit);
         }
 
         int count = (int)Math.Max(1, (gap + (bar / 2)) / bar);
@@ -204,17 +216,19 @@ internal static partial class RecordingFrame
     }
 
     /// <summary>What is played after the last run: on its own grid when longer than <see cref="MostBarsOutside"/> bars; else the last beat goes on.</summary>
-    private static List<WrittenBar> After(WrittenBar last, long end, PlayedNote[] played, long unit)
+    private static List<WrittenBar> After(WrittenBar last, long end, PlayedNote[] played, long unit, long? tempo)
     {
+        long beat = tempo ?? last.Beat;
         PlayedNote[] inside = Inside(played, end, long.MaxValue);
-        return inside.Length == 0 || inside[^1].Onset - end <= MostBarsOutside * last.Beat * Full(last.Signature, unit)
+        return inside.Length == 0 || inside[^1].Onset - end <= MostBarsOutside * beat * Full(last.Signature, unit)
             ? []
-            : Outside(last.Signature, end, long.MaxValue, inside, last.Beat, unit);
+            : Outside(last.Signature, end, long.MaxValue, inside, beat, unit);
     }
 
     /// <summary>
     /// A stretch «вне опоры»: its beat followed from <paramref name="from"/> through its onsets as 0016 follows a recording
-    /// (<see cref="RecordingBars.Track(long[], long)"/>), at the beat of the bars beside it, in bars of their signature.
+    /// (<see cref="RecordingBars.Track(long[], long)"/>), at <paramref name="beat"/>: the tempo the player entered, else the
+    /// beat of the bars beside it; in bars of their signature.
     /// </summary>
     private static List<WrittenBar> Outside(TimeSignature signature, long from, long to, PlayedNote[] inside, long beat, long unit)
     {
