@@ -28,6 +28,7 @@
     <None Include="Import\Vector\Fixtures\*.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Import\Transcription\Fixtures\*.mid" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Import\Transcription\Fixtures\*.truth.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Import\Transcription\Fixtures\*.musicxml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Experiments\Fixtures\*.musicxml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Analysis\Fixtures\*.musicxml" CopyToOutputDirectory="PreserveNewest" />
     <!-- Project files of earlier, current and later versions and what today's writer makes of them (Golden/README.md). -->

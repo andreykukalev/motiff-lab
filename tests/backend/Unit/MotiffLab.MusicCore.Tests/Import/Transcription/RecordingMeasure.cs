@@ -32,9 +32,24 @@ internal sealed record NotationCounts(int Bars, int Chords, int Rests, int Tied,
             root.Descendants(s_mei + "tuplet").Count(), short32);
     }
 
-    /// <summary>The counts a bar: chords, rests, tied notes, tuplets and 32nds.</summary>
-    public string PerBar() => string.Create(CultureInfo.InvariantCulture,
-        $"{(double)Chords / Bars:0.00} / {(double)Rests / Bars:0.00} / {(double)Tied / Bars:0.00} / {(double)Tuplets / Bars:0.00} / {(double)ThirtySeconds / Bars:0.00}");
+    /// <summary>The plan's limit on readability: no more of each symbol per bar than the print has, times 1.3.</summary>
+    public const double PrintAllowance = 1.3;
+
+    /// <summary>The counts per bar: chords, rests, tied notes, tuplets and 32nds.</summary>
+    public double[] Bar() => [.. new[] { Chords, Rests, Tied, Tuplets, ThirtySeconds }.Select(count => (double)count / Math.Max(1, Bars))];
+
+    /// <summary>The counts per bar: chords, rests, tied notes, tuplets and 32nds, written "c / r / t / u / s".</summary>
+    public string PerBar() => string.Join(" / ", Bar().Select(value => value.ToString("0.00", CultureInfo.InvariantCulture)));
+
+    /// <summary>
+    /// How far the notes go past the plan's readability target against <paramref name="print"/>: per bar, the chords,
+    /// rests, tied notes, tuplets and 32nds beyond the print's times <see cref="PrintAllowance"/>, summed; 0 meets it.
+    /// </summary>
+    public double OverPrint(NotationCounts print)
+    {
+        ArgumentNullException.ThrowIfNull(print);
+        return Bar().Zip(print.Bar(), (written, printed) => Math.Max(0, written - (PrintAllowance * printed))).Sum();
+    }
 }
 
 /// <summary>
@@ -80,16 +95,19 @@ internal sealed record RecordingMeasures
 
     public bool TempoDoubled => Math.Abs(Math.Log2(TempoRatio)) >= 0.5;
 
-    /// <summary>The measures as one line of the ratchet: name=value pairs, numbers only.</summary>
+    /// <summary>The measures as one line of the ratchet: name=value pairs, numbers only; "print" is the print's counts per bar, for reading.</summary>
     public string Line() => string.Create(CultureInfo.InvariantCulture,
         $"{Case} {Variant}: downbeats={Downbeats.On}/{Downbeats.Of} bars={WrittenBars}/{TruthBars} pickup={Pickup.Written:0.##}/{Pickup.Played:0.##} tempo={TempoRatio:0.00} "
         + $"inBar={Notes.InBar}/{Notes.Of} onBeat={Notes.OnBeat}/{Notes.Of} chords={Written.Chords} rests={Written.Rests} tied={Written.Tied} tuplets={Written.Tuplets} "
-        + $"32nds={Written.ThirtySeconds} changed={ChangedPitches} added={AddedNotes} lost={LostNotes} kept={Deviations.Kept}/{Deviations.Heard}");
+        + $"32nds={Written.ThirtySeconds} overPrint={Written.OverPrint(Print):0.00} print={Print.PerBar().Replace(" ", "", StringComparison.Ordinal)} changed={ChangedPitches} added={AddedNotes} lost={LostNotes} kept={Deviations.Kept}/{Deviations.Heard}");
 }
 
 /// <summary>Measures how the notes heard in a recording are written (<see cref="RecordingMeasures"/>), on the recording's own clock.</summary>
 internal static class RecordingMeasure
 {
+    /// <summary>A quarter in canonical ticks, for lengths in quarters.</summary>
+    private const double Quarter = CanonicalTime.TicksPerQuarter;
+
     /// <summary>How near in seconds a note heard must be to a deviation played to be its note.</summary>
     private const double Heard = 0.07;
 
@@ -108,7 +126,7 @@ internal static class RecordingMeasure
             Downbeats = (truth.Downbeats.Count(beat => OnBarLine(beat, written, clock)), truth.Downbeats.Count()),
             WrittenBars = written.Meter.BarsBefore(Last(written)).Count(),
             TruthBars = truth.Bars,
-            Pickup = (written.Meter.HasPickup ? written.Meter.BarAt(Tick.Zero).Span.Duration / 480.0 : 0, truth.Pickup / 480.0),
+            Pickup = (written.Meter.HasPickup ? written.Meter.BarAt(Tick.Zero).Span.Duration / Quarter : 0, truth.Pickup / Quarter),
             TempoRatio = TempoRatio(truth, clock),
             Notes = Placed(truth, heard, played, written, notes),
             Written = NotationCounts.Of(Writing(written)),
@@ -136,7 +154,7 @@ internal static class RecordingMeasure
     }
 
     /// <summary>Just after the last onset, a 32nd on: a note placed just before a bar line starts that bar.</summary>
-    private static Tick Last(ImportedPiece piece) => piece.Notes.Count == 0 ? piece.End : new Tick(piece.Notes.Max(note => note.Span.Onset.Value) + 60);
+    private static Tick Last(ImportedPiece piece) => piece.Notes.Count == 0 ? piece.End : new Tick(piece.Notes.Max(note => note.Span.Onset.Value) + (CanonicalTime.TicksPerQuarter / 8));
 
     private static double Seconds(HeardClock clock, Tick tick) => clock.MicrosecondsAt(tick) / 1e6;
 
@@ -235,7 +253,7 @@ internal static class RecordingMeasure
                 && Near(heard, played, deviation.FirstAt, null) is { } first && notes.TryGetValue(first.Id, out Note? from) && notes.TryGetValue(second.Id, out Note? to))
             {
                 found++;
-                double quarters = (to.Span.Onset.Value - from.Span.Onset.Value) / 480.0;
+                double quarters = (to.Span.Onset.Value - from.Span.Onset.Value) / Quarter;
                 kept += Math.Abs(quarters - deviation.EvenQuarters) < Math.Abs(quarters - deviation.DottedQuarters) ? 1 : 0;
             }
         }

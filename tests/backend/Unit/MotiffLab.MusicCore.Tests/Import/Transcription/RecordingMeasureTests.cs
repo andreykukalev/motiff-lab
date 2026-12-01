@@ -11,18 +11,23 @@ namespace MotiffLab.MusicCore.Tests.Import.Transcription;
 /// <summary>
 /// The reference recordings (v1.8 з-1, <c>Fixtures/README.md</c>): public-domain pieces played with rubato, a tempo change
 /// and deliberate deviations, heard by Transkun 2.0.1, measured against the exact truth of what was played. Today's
-/// numbers are a ratchet: a change may make them better, never worse.
+/// numbers are a ratchet, like the quality baseline: worse fails, and better fails too until the numbers are written again,
+/// so an improvement is locked in.
 /// </summary>
 public class RecordingMeasureTests
 {
     private const string Ratchet = "recording-measures.txt";
 
-    /// <summary>The cases: the engine's MIDI and the truth, the print (a fixture already in the tests) and its metre.</summary>
+    /// <summary>The cases: the engine's MIDI and the truth, and the print (a fixture in the tests).</summary>
     private static readonly (string Name, string[] Print)[] s_cases =
     [
         ("fur-elise", ["Import", "MusicXml", "Fixtures", "FurElise.musicxml"]),
+        ("amazing-grace", ["Import", "Transcription", "Fixtures", "amazing-grace.musicxml"]),
         ("promenade", ["Import", "Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"]),
     ];
+
+    /// <summary>Measures shown for reading only, not ratcheted: the print's own counts.</summary>
+    private static readonly string[] s_unranked = ["print"];
 
     private static string FixturePath(params string[] parts) => Path.Combine([AppContext.BaseDirectory, .. parts]);
 
@@ -45,7 +50,11 @@ public class RecordingMeasureTests
     internal static TimeSignature Metre(ImportedPiece print) =>
         print.Meter.BarAt(new Tick(print.Meter.HasPickup ? print.Meter.BarAt(Tick.Zero).Span.End.Value : 0)).Signature;
 
-    /// <summary>The ways of writing the notes heard that are measured, by name; A0 and A1 in <paramref name="signature"/> when a grid can have it.</summary>
+    /// <summary>
+    /// The ways of writing the notes heard that are measured, by name; A0 and the truth grid in <paramref name="signature"/>
+    /// when a grid can have it. "a1-truth-grid" is A1's upper bound, laid from the exact beat map: з-3's own A1 gets a line
+    /// of its own.
+    /// </summary>
     internal static IEnumerable<(string Variant, ImportedPiece Written)> Variants(ImportedPiece heard, RecordingTruth truth, ImportedPiece print, TimeSignature signature)
     {
         yield return ("now", RecordingVariants.Now(heard));
@@ -55,24 +64,34 @@ public class RecordingMeasureTests
             yield return ("a0-player-hint", RecordingVariants.Hinted(heard, RecordingVariants.PlayerHint(truth, signature)));
         }
 
-        if (RecordingVariants.PrintGrid(heard, truth, signature) is { } printGrid)
+        if (RecordingVariants.TruthGrid(heard, truth, signature) is { } truthGrid)
         {
-            yield return ("a1-print-grid", printGrid);
+            yield return ("a1-truth-grid", truthGrid);
         }
     }
 
     [Fact]
-    public void The_reference_recordings_are_written_no_worse_than_recorded()
+    public void The_reference_recordings_are_written_as_recorded_in_the_ratchet()
     {
         string written = string.Join('\n', Measured().Select(measures => measures.Line())) + "\n";
         Dictionary<string, string> kept = Lines(File.ReadAllText(FixturePath("Import", "Transcription", "Golden", Ratchet)));
+        Dictionary<string, string> now = Lines(written);
         bool update = Environment.GetEnvironmentVariable("MOTIFF_UPDATE_SNAPSHOTS") == "1";
-        foreach ((string key, string now) in Lines(written))
+
+        // A line no longer measured would drop out of the ratchet unseen: it fails, even when the numbers are written again.
+        string[] dropped = [.. kept.Keys.Except(now.Keys)];
+        Assert.True(dropped.Length == 0, $"No longer measured: {string.Join(", ", dropped)}.");
+        foreach ((string key, string measures) in now)
         {
-            // Writing the numbers again takes a new way of writing, or better numbers; never worse ones.
             Assert.True(kept.ContainsKey(key) || update, $"{key} has no recorded numbers: write them with MOTIFF_UPDATE_SNAPSHOTS=1.");
-            string[] worse = kept.TryGetValue(key, out string? before) ? [.. Worse(before, now)] : [];
-            Assert.True(worse.Length == 0, $"{key} got worse: {string.Join(", ", worse)}");
+            if (!kept.TryGetValue(key, out string? before))
+            {
+                continue;
+            }
+
+            (string[] worse, string[] better) = Compared(before, measures);
+            Assert.True(worse.Length == 0, $"{key} got worse: {string.Join(", ", worse)}.");
+            Assert.True(better.Length == 0 || update, $"{key} got better: {string.Join(", ", better)}. Update the golden (MOTIFF_UPDATE_SNAPSHOTS=1) to lock it in.");
         }
 
         if (update)
@@ -82,8 +101,9 @@ public class RecordingMeasureTests
     }
 
     [Fact]
-    public void Writing_the_notes_heard_changes_no_pitch_adds_no_note_and_keeps_every_deviation_as_played()
+    public void Writing_the_notes_heard_changes_no_pitch_adds_or_loses_no_note_and_hears_the_deviations()
     {
+        // That every deviation is written as played (100 %) is з-3's target; until then today's share is held by the ratchet.
         foreach (RecordingMeasures measures in Measured())
         {
             Assert.Equal((0, 0, 0), (measures.ChangedPitches, measures.AddedNotes, measures.LostNotes));
@@ -92,32 +112,48 @@ public class RecordingMeasureTests
     }
 
     [Fact]
-    public void The_print_grid_puts_the_downbeats_on_bar_lines_and_keeps_the_tempo()
+    public void The_truth_grid_puts_the_downbeats_on_bar_lines_and_keeps_the_tempo()
     {
         // The measures themselves: bars laid from the truth must score as the truth.
-        RecordingMeasures grid = Measured().Single(measures => measures is { Case: "fur-elise", Variant: "a1-print-grid" });
-
-        Assert.True(grid.Downbeats.On * 100 >= grid.Downbeats.Of * 98, grid.Line());
-        Assert.Equal((grid.TruthBars, grid.Pickup.Played), (grid.WrittenBars, grid.Pickup.Written));
-        Assert.InRange(grid.TempoRatio, 0.97, 1.03);
-        Assert.False(grid.TempoDoubled);
+        foreach (RecordingMeasures grid in Measured().Where(measures => measures.Variant == "a1-truth-grid"))
+        {
+            Assert.True(grid.Downbeats.On * 100 >= grid.Downbeats.Of * 98, grid.Line());
+            Assert.Equal((grid.TruthBars, grid.Pickup.Played), (grid.WrittenBars, grid.Pickup.Written));
+            Assert.InRange(grid.TempoRatio, 0.97, 1.03);
+            Assert.False(grid.TempoDoubled);
+        }
     }
 
     /// <summary>The ratchet's lines by case and variant: "case variant" to the measures.</summary>
     private static Dictionary<string, string> Lines(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries)
         .ToDictionary(line => line[..line.IndexOf(':', StringComparison.Ordinal)], line => line[(line.IndexOf(':', StringComparison.Ordinal) + 1)..]);
 
-    /// <summary>The measures of <paramref name="now"/> worse than <paramref name="kept"/>.</summary>
-    private static IEnumerable<string> Worse(string kept, string now)
+    /// <summary>The measures of <paramref name="now"/> worse and better than <paramref name="kept"/>; a measure added or gone counts as worse.</summary>
+    private static (string[] Worse, string[] Better) Compared(string kept, string now)
     {
         Dictionary<string, string> before = Pairs(kept), after = Pairs(now);
-        foreach ((string name, string value) in after)
+        var worse = new List<string>();
+        var better = new List<string>();
+        foreach (string name in before.Keys.Union(after.Keys).Except(s_unranked))
         {
-            if (!before.TryGetValue(name, out string? old) || Badness(name, value) > Badness(name, old) + 1e-9)
+            if (!before.TryGetValue(name, out string? old) || !after.TryGetValue(name, out string? value))
             {
-                yield return $"{name} {old} -> {value}";
+                worse.Add($"{name} {old ?? "—"} -> {(after.TryGetValue(name, out string? added) ? added : "—")}");
+                continue;
+            }
+
+            double change = Badness(name, value) - Badness(name, old);
+            if (change > 1e-9)
+            {
+                worse.Add($"{name} {old} -> {value}");
+            }
+            else if (change < -1e-9)
+            {
+                better.Add($"{name} {old} -> {value}");
             }
         }
+
+        return ([.. worse], [.. better]);
     }
 
     private static Dictionary<string, string> Pairs(string measures) => measures.Split(' ', StringSplitOptions.RemoveEmptyEntries)

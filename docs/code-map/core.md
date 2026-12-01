@@ -118,9 +118,11 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
   pieces give (`TextGoldens`); all written again with `MOTIFF_UPDATE_SNAPSHOTS=1`.
 - How a recording's notes are written, measured (v1.8 з-1): `Import/Transcription/RecordingMeasure` (the plan's measures:
   downbeats on bar lines, bars and pickup, ×2 tempo, notes at their bar and beat, readability against the print, the
-  guards), `RecordingTruth` (what was played: beats and deliberate deviations), `RecordingVariants` (now, A0, A1);
-  `RecordingMeasureTests` keeps the reference recordings' numbers as a ratchet (`Golden/recording-measures.txt`, never
-  worse), `RealRecordingMeasures` measures Andrei's recordings from the project folder by hand (environment variables).
+  guards), `RecordingTruth` (what was played: beats and deliberate deviations), `RecordingVariants` (now, A0, and
+  A1's upper bound, the truth grid laid from the exact beat map, not з-3's algorithm); `RecordingMeasureTests` keeps the
+  reference recordings' numbers as a ratchet (`Golden/recording-measures.txt`: worse fails, better fails until written
+  again), `RealRecordingMeasures` measures Andrei's recordings from the project folder and `RecordingScoreDump` writes a
+  score for `Fixtures/make_case.py`, both by hand (`ByHandFact`, skipped without their environment variables).
 - The wire contract: `tests/contracts/facade-calls.json` and the calls of `docs/facade-contract.md`, both checked
   against the registry and the facade's answers (`FacadeCallsContractTests`; the Swift scan
   `tests/shared/facade-calls-contract.test.mjs`) and the answer fixtures `tests/contracts/facade-answers`

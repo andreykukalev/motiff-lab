@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Tests.Import.Transcription;
 /// <summary>
 /// The measures on Andrei's own recordings (v1.8 з-1), run by hand, never in CI: his files are copyrighted and stay in the
 /// project folder. Set MOTIFF_PROJECT_FILES to that folder and MOTIFF_RECORDING_MEASURE_OUT to the Markdown file to
-/// write; without them the test does nothing. Per piece: the engine's MIDI from his project file, the truth from the
+/// write; without them the test is skipped. Per piece: the engine's MIDI from his project file, the truth from the
 /// November bar map, the print read from his vector PDF by the app's reader.
 /// </summary>
 public class RealRecordingMeasures
@@ -24,13 +24,10 @@ public class RealRecordingMeasures
         ("all-my-joy", "v12-paterlini-all-my-joy.motiff.json", "all-my-joy-bars.json", "All My Joy All My Pain.pdf"),
     ];
 
-    [Fact]
+    [ByHandFact("MOTIFF_PROJECT_FILES", "MOTIFF_RECORDING_MEASURE_OUT")]
     public void Andreis_recordings_are_measured_when_asked()
     {
-        if (Environment.GetEnvironmentVariable("MOTIFF_PROJECT_FILES") is not { } root || Environment.GetEnvironmentVariable("MOTIFF_RECORDING_MEASURE_OUT") is not { } output)
-        {
-            return;
-        }
+        string root = Environment.GetEnvironmentVariable("MOTIFF_PROJECT_FILES")!, output = Environment.GetEnvironmentVariable("MOTIFF_RECORDING_MEASURE_OUT")!;
 
         var text = new StringBuilder();
         foreach ((string name, string project, string bars, string pdf) in s_pieces)

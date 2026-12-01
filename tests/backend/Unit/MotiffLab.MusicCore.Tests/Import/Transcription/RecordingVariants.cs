@@ -8,8 +8,9 @@ namespace MotiffLab.MusicCore.Tests.Import.Transcription;
 
 /// <summary>
 /// The ways of writing a recording's notes that the v1.8 plan measures («Варианты подхода»): what the app does now,
-/// without the piece's Notes and with the hint it sends from them; A0, the player's metre and tempo as the hint; A1, bars
-/// and beats from the print as played (the prototype's grid, built here from the truth).
+/// without the piece's Notes and with the hint it sends from them; A0, the player's metre and tempo as the hint; and an
+/// upper bound for A1, the truth grid: bars and beats laid from the exact beat map of what was played (the prototype's
+/// grid), not from the Notes by з-3's algorithm, which gets its own line in the ratchet when it exists.
 /// </summary>
 internal static class RecordingVariants
 {
@@ -27,22 +28,23 @@ internal static class RecordingVariants
     {
         TimeSignature signature = print.Meter.BarAt(Tick.Zero).Signature;
         PlaybackTempo tempo = PlaybackScore.FromPiece(print).PieceTempos[0];
-        int? stated = tempo.Source is TempoSource.Notated or TempoSource.Inferred ? (int)Math.Round(60_000_000.0 / tempo.MicrosecondsPerQuarter) : null;
+        int? stated = tempo.Source is TempoSource.Notated or TempoSource.Inferred ? TempoSources.PerMinute(tempo.MicrosecondsPerQuarter) : null;
         return BarGrid.Signatures.Contains(signature) ? new GridHint(signature, stated) : null;
     }
 
     /// <summary>A0: the metre of the print and the tempo it was played at, as a player enters them.</summary>
     public static GridHint PlayerHint(RecordingTruth truth, TimeSignature signature)
     {
-        double[] quarters = [.. truth.Beats.Select(beat => beat.Length * 480 / beat.Unit).Order()];
-        return new GridHint(signature, (int)Math.Round(60 / quarters[quarters.Length / 2]));
+        long[] quarters = [.. truth.Beats.Select(beat => (long)Math.Round(beat.Length * 1e6 * CanonicalTime.TicksPerQuarter / beat.Unit)).Order()];
+        return new GridHint(signature, TempoSources.PerMinute((int)quarters[quarters.Length / 2]));
     }
 
     /// <summary>
-    /// A1: the print's bars and beats as played, laid on the notes heard as the prototype did (a grid from the first beat of
-    /// the print, one beat a beat of the truth); null when the print changes its beat or metre, which a grid cannot follow.
+    /// The upper bound for A1: the print's bars and beats exactly as played (the truth), laid on the notes heard as the
+    /// prototype did (a grid from the first beat of the print, one beat a beat of the truth); null when the print changes its
+    /// beat or metre, which a grid cannot follow.
     /// </summary>
-    public static ImportedPiece? PrintGrid(ImportedPiece heard, RecordingTruth truth, TimeSignature signature)
+    public static ImportedPiece? TruthGrid(ImportedPiece heard, RecordingTruth truth, TimeSignature signature)
     {
         int unit = truth.Beats[0].Unit;
         bool oneMetre = truth.Beats.Where(beat => beat.Ordinal > 0).Select(beat => beat.Ordinal).Distinct().All(ordinal => truth.BarTicks(ordinal) == signature.BarTicks);
