@@ -56,7 +56,7 @@ def drain(worker: Worker) -> int:
     return steps
 
 
-def app_client(tmp_path: Path, verify=None, **settings) -> TestClient:
+def app_client(tmp_path: Path, verify=None, probes=None, **settings) -> TestClient:
     readers = engines(tmp_path)
     settings = {"idle_seconds": 0.02, **settings}
     return TestClient(
@@ -65,6 +65,7 @@ def app_client(tmp_path: Path, verify=None, **settings) -> TestClient:
             other_engines=[readers["copisteria"]],
             verify=verify,
             jobs_store=FolderStore(tmp_path / "store"),
+            probes=probes,
             job_settings=Settings(**settings),
         )
     )
