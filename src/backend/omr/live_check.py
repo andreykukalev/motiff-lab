@@ -14,9 +14,11 @@ are wrong. Standard library only, so the workflow needs nothing installed.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import secrets
+import socket
 import sys
 import time
 import urllib.error
@@ -32,7 +34,10 @@ FIXTURE = HERE / "tests" / "fixtures" / "probe"
 PROBE_HEADER = "Motiff-Probe"  # app/probe.py HEADER
 
 UNREACHABLE, REFUSED, NO_NOTES, WRONG_NOTES = "address unreachable", "probe refused", "no notes", "wrong notes"
-_WAKING = (502, 503, 504)  # what Container Apps answers while a copy starts
+# A job is sent again only when nothing of it reached the server (the same rule as the iPad's, ScanJobAnswer.reachedNothing):
+# a resend after a lost answer may make a second job, and each one is one of the server's 10 probe jobs a day.
+NOT_SENT, NO_ANSWER = 0, -1
+_RESEND = (NOT_SENT, 502, 503)
 
 
 class CheckFailed(Exception):
@@ -49,20 +54,27 @@ class Limits:
     request_seconds: float = 30.0
 
 
-Answer = tuple[int, bytes]  # the HTTP status (0 when nothing answered) and the body
+Answer = tuple[int, bytes]  # the HTTP status, NOT_SENT or NO_ANSWER, and the body
 Send = Callable[[str, str, dict[str, str], bytes | None, float], Answer]
 Call = Callable[..., Answer]  # check's own call: method, path, body, headers
 
 
 def send(method: str, url: str, headers: dict[str, str], body: bytes | None, timeout: float) -> Answer:
+    """The answer; NOT_SENT when no connection was made (refused, no such host), NO_ANSWER when the request may have
+    reached the server but its answer did not come back whole (a time-out, a reset, a cut body)."""
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (https addresses from Account.json)
             return response.status, response.read()
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
-    except (urllib.error.URLError, TimeoutError, ConnectionError):
-        return 0, b""
+        try:
+            return error.code, error.read()
+        except (OSError, http.client.HTTPException):
+            return error.code, b""
+    except urllib.error.URLError as error:
+        return (NOT_SENT if isinstance(error.reason, (ConnectionRefusedError, socket.gaierror)) else NO_ANSWER), b""
+    except (OSError, http.client.HTTPException):
+        return NO_ANSWER, b""
 
 
 def addresses(account: Path = ACCOUNT) -> dict[str, str]:
@@ -93,22 +105,41 @@ def check(
     deadline = clock() + limits.wake_seconds
     while True:
         status, body = call("POST", "/jobs", upload, form)
-        if status not in (0, *_WAKING) or clock() >= deadline:
+        if status not in _RESEND or clock() >= deadline:
             break
         sleep(limits.poll_seconds)
     if status in (401, 403, 429):
         raise CheckFailed(REFUSED, f"POST /jobs answered {status}: {_message(body)}")
     if status != 202:
-        raise CheckFailed(UNREACHABLE, f"POST /jobs answered {status or 'nothing'}: {_message(body)}")
-    location = json.loads(body)["status"]
+        raise CheckFailed(UNREACHABLE, f"POST /jobs answered {_status(status)}: {_message(body)}")
+    location = None
     try:
+        location = _location(body)
         state = _wait(location, call, limits, clock, sleep)
         status, body = call("GET", f"{location}/result")
-        if status != 200:
-            raise CheckFailed(NO_NOTES, f"the job ended {state}, and its result answered {status}: {_message(body)}")
-        return f"{woken} {evaluate(json.loads(body), expected)}"
+        try:
+            result = json.loads(body) if status == 200 else None
+        except ValueError:
+            result = None
+        if result is None:
+            raise CheckFailed(NO_NOTES, f"the job ended {state}, and its result answered {_status(status)}: {_message(body)}")
+        return f"{woken} {evaluate(result, expected)}"
     finally:
-        call("DELETE", location)
+        if location is not None:
+            call("DELETE", location)
+
+
+def _location(body: bytes) -> str:
+    """The job's status address from POST /jobs's answer, or from its id alone."""
+    try:
+        made = json.loads(body)
+        return str(made.get("status") or f"/jobs/{made['id']}")
+    except (ValueError, KeyError, AttributeError, TypeError):
+        raise CheckFailed(UNREACHABLE, f"POST /jobs answered 202 without a job: {_message(body)}") from None
+
+
+def _status(status: int) -> str:
+    return {NOT_SENT: "nothing (no connection)", NO_ANSWER: "nothing in time (the job may have been made)"}.get(status, str(status))
 
 
 def _wake(base: str, call: Call, limits: Limits, clock: Callable[[], float], sleep: Callable[[float], None]) -> str:
@@ -118,7 +149,7 @@ def _wake(base: str, call: Call, limits: Limits, clock: Callable[[], float], sle
         if status == 200:
             return f"Awake in {clock() - start:.0f} s."
         if clock() - start >= limits.wake_seconds:
-            raise CheckFailed(UNREACHABLE, f"{base}/health answered {status or 'nothing'} for {limits.wake_seconds:.0f} s.")
+            raise CheckFailed(UNREACHABLE, f"{base}/health answered {_status(status)} for {limits.wake_seconds:.0f} s.")
         sleep(limits.poll_seconds)
 
 
@@ -129,10 +160,19 @@ def _wait(location: str, call: Call, limits: Limits, clock: Callable[[], float],
         status, body = call("GET", location)
         if status in (401, 403):
             raise CheckFailed(REFUSED, f"GET {location} answered {status}: {_message(body)}")
-        if status == 200 and (state := json.loads(body)["state"]) in ("done", "failed"):
+        if status == 404:
+            raise CheckFailed(NO_NOTES, f"the job was lost: GET {location} answered 404: {_message(body)}")
+        if status == 200 and (state := _state(body)) in ("done", "failed"):
             return state
         sleep(limits.poll_seconds)
     raise CheckFailed(NO_NOTES, f"the job did not finish in {limits.job_seconds / 60:.0f} minutes.")
+
+
+def _state(body: bytes) -> str | None:
+    try:
+        return str(json.loads(body)["state"])
+    except (ValueError, KeyError, TypeError):
+        return None  # a garbled poll counts as missed
 
 
 def evaluate(result: dict, expected: dict) -> str:

@@ -28,7 +28,7 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
   minute, with how many more). `main.signed_in_or_probe` takes it on the job routes only.
   Its page and expected reading: `tests/fixtures/probe/`.
 - `live_check.py` (not in the image): the live check of the hosted servers (`.github/workflows/scan-check.yml`):
-  `check(base, key)` wakes, sends the probe's page to `/jobs`, polls, reads, deletes, `evaluate`s the readings against
+  `check(base, key)` wakes, sends the probe's page to `/jobs` (again only on `NOT_SENT`, 502, 503), polls (404: lost), reads, deletes, `evaluate`s the readings against
   `expected.json` (`notes`: pitched notes and the first part's upper staff); `CheckFailed.kind` names why. Standard
   library only; tested against a fake server (`tests/test_live_check.py`).
 - `job_store.py`: `Store`, the one interface over the queue (`send`, `receive` with a lease, `renew`,

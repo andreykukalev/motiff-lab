@@ -1,12 +1,13 @@
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 
 import live_check
-from live_check import NO_NOTES, REFUSED, UNREACHABLE, WRONG_NOTES, CheckFailed, Limits, check, notes
+from live_check import NO_ANSWER, NO_NOTES, NOT_SENT, REFUSED, UNREACHABLE, WRONG_NOTES, CheckFailed, Limits, check, notes, send
 
 KEY = "k" * 43
 QUICK = Limits(wake_seconds=2.0, job_seconds=3.0, poll_seconds=0.01, request_seconds=2.0)
@@ -21,8 +22,10 @@ class Fake:
     """A scan server on this computer that answers as the hosted one: sleeping for `asleep` health checks, then
     taking the probe's job, reading it for `polls` polls and giving `engines` as its result."""
 
-    def __init__(self, engines, asleep=1, polls=2, refuse=None) -> None:
+    def __init__(self, engines, asleep=1, polls=2, refuse=None, before=(), made=None, lost=False) -> None:
         self.engines, self.asleep, self.polls, self.refuse = engines, asleep, polls, refuse
+        self.before = list(before)  # what POST /jobs answers before it makes the job
+        self.made, self.lost = made or {"id": "j1", "status": "/jobs/j1"}, lost
         self.seen: list[str] = []
         self.uploads: list[bytes] = []
         fake = self
@@ -44,6 +47,17 @@ class Fake:
                 if self.path == "/health":
                     fake.asleep -= 1
                     return self.answer(503 if fake.asleep >= 0 else 200)
+                if self.path == "/slow":
+                    time.sleep(1.0)
+                    return self.answer(200)
+                if self.path == "/cut":
+                    self.send_response(200)
+                    self.send_header("Content-Length", "100")
+                    self.end_headers()
+                    self.wfile.write(b"short")
+                    return None
+                if fake.lost:
+                    return self.answer(404, {"message": "There is no such scan job.", "code": "job"})
                 if self.headers.get("Motiff-Probe") != KEY:
                     return self.answer(401, {"message": "The probe key is not valid.", "code": "probe"})
                 if self.path == "/jobs/j1":
@@ -59,7 +73,9 @@ class Fake:
                 fake.uploads.append(body)
                 if fake.refuse or self.headers.get("Motiff-Probe") != KEY:
                     return self.answer(fake.refuse or 401, {"message": "The probe key is not valid.", "code": "probe"})
-                self.answer(202, {"id": "j1", "status": "/jobs/j1"})
+                if fake.before:
+                    return self.answer(fake.before.pop(0))
+                self.answer(202, fake.made)
 
             def do_DELETE(self) -> None:
                 fake.seen.append(f"DELETE {self.path}")
@@ -159,6 +175,70 @@ def test_the_real_server_takes_the_check_s_upload_with_the_probe_key(tmp_path):
         with pytest.raises(CheckFailed) as refused:
             check("http://scan", "wrong" * 10, send=send, limits=QUICK)
         assert refused.value.kind == REFUSED
+
+
+def posts(server: Fake) -> int:
+    return server.seen.count("POST /jobs")
+
+
+@pytest.mark.parametrize("before", [[502, 503], [504]], ids=["nothing reached it", "it may have the job"])
+def test_a_job_is_sent_again_only_when_nothing_of_it_reached_the_server(fake, before):
+    server = fake({"homr": reading(FUR_ELISE)}, before=before)
+    if 504 in before:
+        with pytest.raises(CheckFailed) as failed:
+            check(server.base, KEY, limits=QUICK)
+        assert failed.value.kind == UNREACHABLE and posts(server) == 1
+    else:
+        assert "Notes as expected" in check(server.base, KEY, limits=QUICK)
+        assert posts(server) == 3
+
+
+@pytest.mark.parametrize("lost, sent_again", [(NOT_SENT, True), (NO_ANSWER, False)])
+def test_a_post_without_a_connection_is_sent_again_and_one_without_an_answer_is_not(fake, lost, sent_again):
+    server = fake({"homr": reading(FUR_ELISE)})
+    first = [True]
+
+    def flaky(method, url, headers, body, timeout):
+        if method == "POST" and first[0]:
+            first[0] = False
+            if lost == NO_ANSWER:
+                send(method, url, headers, body, timeout)  # it reached the server, the answer was lost
+            return lost, b""
+        return send(method, url, headers, body, timeout)
+
+    if sent_again:
+        assert "Notes as expected" in check(server.base, KEY, send=flaky, limits=QUICK)
+        assert posts(server) == 1
+    else:
+        with pytest.raises(CheckFailed, match="the job may have been made") as failed:
+            check(server.base, KEY, send=flaky, limits=QUICK)
+        assert failed.value.kind == UNREACHABLE and posts(server) == 1
+
+
+def test_a_job_made_with_a_bare_answer_is_still_deleted_and_a_garbled_one_is_reported(fake):
+    bare = fake({"homr": reading(FUR_ELISE)}, made={"id": "j1"})
+    assert "Notes as expected" in check(bare.base, KEY, limits=QUICK)
+    assert bare.seen[-1] == "DELETE /jobs/j1"
+    garbled = fake({}, made=["no", "job"])
+    with pytest.raises(CheckFailed, match="without a job") as failed:
+        check(garbled.base, KEY, limits=QUICK)
+    assert failed.value.kind == UNREACHABLE
+
+
+def test_a_lost_job_has_no_notes_at_once(fake):
+    server = fake({}, lost=True)
+    started = time.monotonic()
+    with pytest.raises(CheckFailed, match="the job was lost") as failed:
+        check(server.base, KEY, limits=Limits(wake_seconds=2.0, job_seconds=60.0, poll_seconds=0.01))
+    assert failed.value.kind == NO_NOTES and time.monotonic() - started < 10
+    assert server.seen[-1] == "DELETE /jobs/j1"
+
+
+def test_send_tells_no_connection_from_a_lost_answer(fake):
+    server = fake({})
+    assert send("GET", "http://127.0.0.1:9/health", {}, None, 1.0) == (NOT_SENT, b"")
+    assert send("GET", f"{server.base}/slow", {}, None, 0.2) == (NO_ANSWER, b"")
+    assert send("GET", f"{server.base}/cut", {}, None, 1.0) == (NO_ANSWER, b"")
 
 
 def test_notes_count_every_pitch_and_take_the_first_part_s_upper_staff():
