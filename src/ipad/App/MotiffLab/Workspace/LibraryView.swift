@@ -80,7 +80,7 @@ struct LibraryView: View {
         // The header keeps the kit's space below the status bar (v0.5 put it right under the clock): the scroll view
         // runs up under the bar, and its content starts the bar's height plus the page's padding down, so the space
         // never depends on whether a scroll view with a hidden navigation bar insets its content by itself.
-        GeometryReader { window in
+        return GeometryReader { window in
         let bar = Self.statusBar(window.safeAreaInsets.top)
         ScrollViewReader { proxy in
             ScrollView {
