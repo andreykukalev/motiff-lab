@@ -1,5 +1,7 @@
 import json
 import logging
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -16,6 +18,13 @@ KEY = "k" * 40
 PROBE = {probe.HEADER: KEY}
 FIXTURES = Path(__file__).parent / "fixtures" / "probe"
 FUR_ELISE = Path(__file__).parents[3] / "shared" / "Playback" / "FurElise.musicxml"
+
+
+@pytest.fixture(autouse=True)
+def no_key_in_the_environment_and_a_fresh_refusal_log(monkeypatch):
+    monkeypatch.delenv("PROBE_KEY", raising=False)
+    monkeypatch.setattr(probe, "_last_refusal", None)
+    monkeypatch.setattr(probe, "_unlogged", 0)
 
 
 class Players:
@@ -103,6 +112,39 @@ def test_the_day_s_count_forgets_jobs_a_day_old(tmp_path: Path):
     assert not limited.admit(store, 1000.0 + 24 * 3600 - 1)
     assert limited.admit(store, 1000.0 + 24 * 3600)
     assert not limited.admit(store, 1000.0 + 24 * 3600 + 1)
+
+
+def test_parallel_probes_on_one_copy_get_exactly_the_day_s_places(tmp_path: Path):
+    store, limited = FolderStore(tmp_path / "store"), probe.Probe(KEY, per_day=10)
+    start = threading.Barrier(50)
+
+    def admit(_: int) -> bool:
+        start.wait()
+        return limited.admit(store, 1000.0)
+
+    with ThreadPoolExecutor(max_workers=50) as pool:
+        admitted = list(pool.map(admit, range(50)))
+    assert admitted.count(True) == 10
+    assert not limited.admit(store, 1000.0)
+
+
+@pytest.mark.parametrize("kept", [b"not json", b'{"a": 1}', b'["x", null]', b""])
+def test_a_count_that_cannot_be_read_counts_as_none(tmp_path: Path, kept):
+    store = FolderStore(tmp_path / "store")
+    store.write("probes/recent.json", kept)
+    assert probe.Probe(KEY, per_day=1).admit(store, 1000.0)
+    assert json.loads(store.read("probes/recent.json") or b"") == [1000.0]
+
+
+def test_refused_probes_get_a_line_a_minute_with_how_many_more(caplog):
+    times = iter([0.0, 10.0, 20.0, 59.0, 61.0, 62.0]).__next__
+    with caplog.at_level(logging.INFO, logger="motiff.probe"):
+        for _ in range(6):
+            probe.log_refused("the key is wrong", times)
+    assert [record.getMessage() for record in caplog.records] == [
+        "Probe: refused, the key is wrong.",
+        "Probe: refused, the key is wrong (and 3 more refused since the last line).",
+    ]
 
 
 def test_on_the_player_s_own_computer_the_header_changes_nothing(tmp_path: Path):

@@ -23,8 +23,9 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
   (numbers only). `quality.py`: a page's look.
 - `auth.py`: `TokenVerifier.verify` returns the token's `oid`; the Pro rule as `MusicCore.Accounts.Plans`.
 - `probe.py`: the probe key for the live check (`PROBE_KEY`, header `Motiff-Probe`): `Probe.matches` (constant time),
-  `Probe.admit` (at most `PER_DAY` jobs a rolling day, in the store's `probes/recent.json`), `PAGES`, `PRINCIPAL` (the
-  owner of every probe job, never a player's id), its log lines. `main.signed_in_or_probe` takes it on the job routes only.
+  `Probe.admit` (at most `PER_DAY` jobs a rolling day, in the store's `probes/recent.json`; an unreadable count is
+  none), `PAGES`, `PRINCIPAL` (the owner of every probe job, never a player's id), its log lines (refusals at most one a
+  minute, with how many more). `main.signed_in_or_probe` takes it on the job routes only.
   Its page and expected reading: `tests/fixtures/probe/`.
 - `job_store.py`: `Store`, the one interface over the queue (`send`, `receive` with a lease, `renew`,
   `delete_message`, `queue_length`) and the blobs (`write`, `read`, `delete` by prefix, `names`, `folders` right under
@@ -43,8 +44,9 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
 ## State and rules
 
 - Blob names: `jobs/<id>/job.json`, `pages/<page>.png`, `units/<page>-<engine>.json`, `results/<page>-<engine>.json`,
-  `engines/<engine>.json` (the measured time) and `probes/recent.json` (the probe jobs' times in the last day; two copies
-  counting at once may let one more through). Writes are last-writer-wins, with no lock between writers.
+  `engines/<engine>.json` (the measured time) and `probes/recent.json` (the probe jobs' times in the last day: exact
+  within a copy under a lock; copies counting at the same moment may each admit while one write is kept, so at worst
+  `PER_DAY` a copy running, 40 with 4). Writes are last-writer-wins, with no lock between writers.
 - A unit's state is written mostly by the worker holding its message. The supervisor (closing, requeueing) and the
   breaker (switching an engine off) also write units without holding a message, so they can race with a worker that has
   just received one (more likely with `JOB_WORKERS` > 1): a reading under way may then end as `read` or `not_read`, or a

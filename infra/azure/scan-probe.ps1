@@ -13,8 +13,8 @@
   2. a server gets a new key on its next deploy: re-run the Scan server workflow on develop, and on main (with your
      approval).
   When SCAN_PROBE_KEY already exists, nothing changes unless -Rotate is given. The key is shown only with -Show, and
-  only when this run makes it: GitHub never gives a secret back. It never appears on a command line: gh reads it from
-  a temporary file that is deleted at once.
+  only when this run makes it: GitHub never gives a secret back. It never appears on a command line or in a file: gh
+  reads it from its standard input.
 
 .EXAMPLE
   .\infra\azure\scan-probe.ps1
@@ -49,14 +49,7 @@ $random = [Security.Cryptography.RandomNumberGenerator]::Create()
 try { $random.GetBytes($bytes) } finally { $random.Dispose() }
 $key = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 
-$file = Join-Path ([IO.Path]::GetTempPath()) "motiff-$([guid]::NewGuid().ToString('N')).env"
-try {
-  [IO.File]::WriteAllText($file, "$SecretName=$key`n", (New-Object System.Text.UTF8Encoding $false))
-  Invoke-MotiffGh @('secret', 'set', '--repo', $Repository, '--env-file', $file) | Out-Null
-}
-finally {
-  Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
-}
+Invoke-MotiffGh -Arguments @('secret', 'set', $SecretName, '--repo', $Repository) -InputText $key | Out-Null
 Write-MotiffInfo "$SecretName holds $(if ($Rotate) { 'a new' } else { 'the' }) probe key$(if (-not $Show) { ' (not shown: -Show prints a new key)' })."
 Write-MotiffInfo 'The servers take it on their next deploy: re-run the Scan server workflow on develop, then on main and approve it.'
 Write-MotiffInfo 'Until then the live check is refused with "The probe key is not valid." (401).'

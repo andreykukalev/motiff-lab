@@ -86,9 +86,17 @@ function Test-MotiffAz {
 }
 
 function Invoke-MotiffGh {
-  <# Runs the GitHub CLI and returns its output. On failure throws with gh's message. #>
-  param([Parameter(Mandatory)][string[]]$Arguments)
-  $output = Invoke-MotiffNative { & gh @Arguments 2>&1 }
+  <#
+    Runs the GitHub CLI and returns its output. On failure throws with gh's message. -InputText goes to gh's standard input,
+    so a secret never appears on a command line (gh secret set trims the line end PowerShell adds).
+  #>
+  param([Parameter(Mandatory)][string[]]$Arguments, [string]$InputText)
+  $output = if ($PSBoundParameters.ContainsKey('InputText')) {
+    Invoke-MotiffNative { $InputText | & gh @Arguments 2>&1 }
+  }
+  else {
+    Invoke-MotiffNative { & gh @Arguments 2>&1 }
+  }
   if ($LASTEXITCODE -ne 0) {
     $message = ($output | ForEach-Object { $_.ToString() }) -join ' '
     throw "gh $($Arguments[0..1] -join ' ') failed: $message"

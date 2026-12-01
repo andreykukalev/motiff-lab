@@ -89,11 +89,12 @@ def create_app(
     other_engines: list[engines.Engine] | None = None,
     jobs_store: job_store.Store | None = None,
     job_settings: jobs.Settings | None = None,
-    probes: probe.Probe | None = probe.from_environment(),
+    probes: probe.Probe | None = None,
 ) -> FastAPI:
     """other_engines: the engines besides homr (recognise_page), by default those installed (engines.others).
     jobs_store and job_settings: where scan jobs lie and how they are worked, by default as the environment says
-    (jobs_store_from_environment). probes: the probe key the job routes take in place of a sign-in, hosted; None for none."""
+    (jobs_store_from_environment). probes: the probe key the job routes take in place of a sign-in, hosted, by default as
+    the environment says (probe.from_environment)."""
     readers = {
         engine.name: engine
         for engine in [
@@ -103,6 +104,7 @@ def create_app(
     }
     settings = job_settings or jobs.Settings.from_environment(len(readers))
     work = jobs.Jobs(jobs_store or jobs_store_from_environment(), readers, settings)
+    probes = probes or probe.from_environment()
     runner = job_worker.Runner(work)
 
     @asynccontextmanager
