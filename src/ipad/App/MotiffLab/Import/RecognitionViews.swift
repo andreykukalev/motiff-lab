@@ -283,6 +283,10 @@ struct RecognitionTop: View {
                 Button(text["recognition.retry"]) { queue.retryFailed() }.buttonStyle(DSButtonStyle(kind: .quiet))
             }
             Button(text["folderImport.done"]) { queue.stop() }.buttonStyle(DSButtonStyle(kind: .quiet))
+        } else if batch.stopped == "signInAgain" {
+            // An expired sign-in (v1.8 с-1): signing in again goes on, «Продолжить» alone would meet it again.
+            Button(text["settings.signIn"]) { Task { await queue.signInAgainThenResume() } }.buttonStyle(DSButtonStyle(kind: .primary))
+            Button(text["folderImport.stop"]) { queue.stop() }.buttonStyle(DSButtonStyle(kind: .quiet))
         } else if batch.paused || queue.interrupted {
             Button(text["folderImport.resume"]) { queue.resume() }.buttonStyle(DSButtonStyle(kind: .quiet))
             Button(text["folderImport.stop"]) { queue.stop() }.buttonStyle(DSButtonStyle(kind: .quiet))
@@ -516,6 +520,10 @@ struct BackgroundRecognitionLine: View {
                         .foregroundStyle(Color.ds(item.state == .failed ? "danger" : "ink-2"))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
+                    if queue.batch?.stopped == "signInAgain" {
+                        Button(text["settings.signIn"]) { Task { await queue.signInAgainThenResume() } }
+                            .buttonStyle(DSButtonStyle(kind: .primary, compact: true))
+                    }
                 }
             }
             .padding(.horizontal, CGFloat.ds("s-4"))

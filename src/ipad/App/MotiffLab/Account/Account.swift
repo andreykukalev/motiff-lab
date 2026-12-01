@@ -163,6 +163,9 @@ final class Account: ObservableObject {
     @Published private(set) var mainWritesAllowed: Bool
     /// Grows each time the Test library is cleared on this iPad (`TestLibrary`), so the library reads its pieces again.
     @Published private(set) var libraryCleared = 0
+    /// The player is signed in on this iPad, but the sign-in gives no token any more (`AccessToken.signInAgain`, v1.8 с-1):
+    /// «Войдите снова» with «Войти» shows (`SignInAgainLine`) until a token comes again or the player signs in or out.
+    @Published private(set) var signInExpired = false
 
     /// The environments this build knows; nil in a build without sign-in.
     let setup: EnvironmentSetup?
@@ -283,9 +286,14 @@ final class Account: ObservableObject {
         return try MSALCIAMAuthority(url: url)
     }
 
-    /// The player signed in last time, if any, and their plan. Asks nothing.
+    /// The player signed in last time, if any, and their plan: the account by the identifier kept at sign-in, as MSAL
+    /// advises (https://learn.microsoft.com/entra/msal/objc/migrate-objc-adal-msal), else the first MSAL has. Asked again
+    /// when the app comes back while nobody is signed in (`refreshIfMissing`), as the keychain may be locked at a launch
+    /// in the background.
     func restore() async {
-        guard let application, account == nil, let first = try? application.allAccounts().first else { return }
+        guard let application, account == nil, let all = try? application.allAccounts(), !all.isEmpty else { return }
+        let kept = defaults.string(forKey: Self.accountKey)
+        let first = all.first { $0.identifier != nil && $0.identifier == kept } ?? all[0]
         account = first
         player = defaults.string(forKey: Self.nameKey(first)) ?? Self.name(of: first, idToken: nil)
         await refreshPlan()
@@ -308,6 +316,8 @@ final class Account: ObservableObject {
         let parameters = MSALInteractiveTokenParameters(scopes: [options.apiScope], webviewParameters: MSALWebviewParameters(authPresentationViewController: presenter))
         if !options.scanScope.isEmpty { parameters.extraScopesToConsent = [options.scanScope] }
         parameters.promptType = create ? .create : .selectAccount
+        // «Войдите снова»: the same account, as MSAL recovers from interaction required, its email already given.
+        if signInExpired, !create, let account { parameters.account = account }
         // External ID takes both: ui_locales picks the page's language, mkt its market strings.
         let locale = text.language == "ru" ? "ru-RU" : "en-US"
         parameters.extraQueryParameters = ["ui_locales": locale, "mkt": locale]
@@ -318,10 +328,12 @@ final class Account: ObservableObject {
                 }
             }
             account = signedIn
+            signInExpired = false
             let name = Self.name(of: signedIn, idToken: idToken)
             player = name
             // MSAL keeps the account but not every claim, so the name shown is kept for the next launch.
             defaults.set(name, forKey: Self.nameKey(signedIn))
+            defaults.set(signedIn.identifier, forKey: Self.accountKey)
             plan = nil
             await refreshPlan()
             await refreshProfile()
@@ -336,8 +348,10 @@ final class Account: ObservableObject {
         if let application, let account {
             try? application.remove(account)
             defaults.removeObject(forKey: Self.nameKey(account))
+            defaults.removeObject(forKey: Self.accountKey)
         }
         account = nil
+        signInExpired = false
         player = nil
         plan = nil
         planFailed = false
@@ -387,13 +401,19 @@ final class Account: ObservableObject {
         }
     }
 
-    /// An access token for the scope without asking the player anything, or nil when there is none.
-    func token(_ scope: String) async -> String? {
-        guard let application, let account, !scope.isEmpty else { return nil }
+    /// An access token for the scope without asking the player anything, or why there is none; updates `signInExpired` by
+    /// what it came to (a token clears it, «sign in again» sets it, the rest leave it), which `SignInAgainLine`, Settings'
+    /// plan and `refreshPlan` read.
+    func tokenUpdatingSignIn(_ scope: String) async -> AccessToken {
+        guard let application, let account, !scope.isEmpty else { return .signedOut }
         let parameters = MSALSilentTokenParameters(scopes: [scope], account: account)
-        return await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
-            application.acquireTokenSilent(with: parameters) { result, _ in continuation.resume(returning: result?.accessToken) }
+        let outcome = await withCheckedContinuation { (continuation: CheckedContinuation<AccessToken, Never>) in
+            application.acquireTokenSilent(with: parameters) { result, error in
+                continuation.resume(returning: result.map { AccessToken.token($0.accessToken) } ?? AccessToken.failure(error))
+            }
         }
+        if player != nil { signInExpired = outcome.signInExpired(was: signInExpired) }
+        return outcome
     }
 
     /// Asks the API for the plan again; nil when it cannot be reached, and then the app offers no Pro feature.
@@ -409,13 +429,14 @@ final class Account: ObservableObject {
         guard ask == planAsks else { return }
         planAsking = false
         guard player != nil else { return }
-        if let answer, let read = AccountPlan.read(answer) { plan = read } else { planFailed = true }
+        // An expired sign-in is said as such (`signInExpired`), never as an API that did not answer (v1.8 с-1).
+        if let answer, let read = AccountPlan.read(answer) { plan = read } else { planFailed = !signInExpired }
     }
 
-    /// Asks again for what is missing while signed in (Settings opens, the app comes back): the plan when there is none
-    /// and no ask is under way, the profile when there is none. Asks nothing when signed out.
+    /// Asks again for what is missing (Settings opens, the app comes back): the plan when there is none and no ask is under
+    /// way, the profile when there is none; while nobody is signed in, the sign-in MSAL keeps (`restore`).
     func refreshIfMissing() async {
-        guard player != nil else { return }
+        guard player != nil else { return await restore() }
         if plan == nil && !planAsking { await refreshPlan() }
         if profile == nil { await refreshProfile() }
     }
@@ -423,7 +444,7 @@ final class Account: ObservableObject {
     /// The API's answer at the path with the player's token, waiting long enough for a cold start; nil without a token
     /// or a 200.
     private func fetch(_ path: String, options: AccountOptions) async -> Data? {
-        guard let token = await token(options.apiScope), var request = request(path: path, token: token) else { return nil }
+        guard let token = await tokenUpdatingSignIn(options.apiScope).value, var request = request(path: path, token: token) else { return nil }
         request.timeoutInterval = Self.coldStartTimeout
         guard let answer = try? await session.data(for: request), (answer.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return answer.0
@@ -441,7 +462,7 @@ final class Account: ObservableObject {
     /// Keeps the player's name and photo (nil clears either); nil when kept, else what went wrong in the player's words.
     func saveProfile(name: String?, photo: String?) async -> String? {
         guard writes else { return text["environment.notSaved"] }
-        guard let options, player != nil, let token = await token(options.apiScope),
+        guard let options, player != nil, let token = await tokenUpdatingSignIn(options.apiScope).value,
               var request = request(path: "profile", token: token)
         else { return text["profile.notSaved"] }
         request.httpMethod = "PUT"
@@ -482,7 +503,7 @@ final class Account: ObservableObject {
     /// one database reaches the other.
     func apiRequest(_ path: String, in environment: ServerEnvironment? = nil) async -> URLRequest? {
         let expected = environment ?? self.environment
-        guard let options, player != nil, expected == self.environment, let token = await token(options.apiScope),
+        guard let options, player != nil, expected == self.environment, let token = await tokenUpdatingSignIn(options.apiScope).value,
               expected == self.environment
         else { return nil }
         return request(path: path, token: token)
@@ -511,6 +532,9 @@ final class Account: ObservableObject {
     func addPlanChoice(to request: inout URLRequest) {
         if let choice { request.setValue(choice.rawValue, forHTTPHeaderField: Self.planHeader) }
     }
+
+    /// The signed-in account's MSAL identifier, which `restore` looks it up by.
+    static let accountKey = "ml-account-id"
 
     private static func nameKey(_ account: MSALAccount) -> String {
         "ml-account-name." + (account.identifier ?? "")

@@ -11,6 +11,7 @@
   "recognition.busy": "«{0}» is being recognised. A new recognition starts once it is done, or once you stop it in the library.",
 
   "account.title": "Your account",
+  "account.signInAgain": "Sign in again: the sign-in on this iPad has expired.",
 
   "import.scanBusy": "Reading the notes… this takes a while for each page",
   "import.scanSetUp": "Motiff Lab can read a PDF or a photo of printed music with a scan server.",

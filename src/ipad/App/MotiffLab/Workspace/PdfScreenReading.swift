@@ -72,7 +72,7 @@ extension PdfScreen {
                 settingsNext = true
                 readingOpen = false
             },
-            read: read, pdf: pdf, busy: background.busy
+            read: read, pdf: pdf, busy: background.busy, signInAgain: AnyView(SignInAgainLine(account: account, text: text))
         )
     }
 
