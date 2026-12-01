@@ -1,16 +1,18 @@
 import SwiftUI
 
-/// The library (version 0.2, Andrei's approved screens ux-prototype/v2/screens/lib-1-list.png, lib-3-sessions.png and
-/// lib-4-props.png): the screen outside the piece and the way into one, as short as it can be: find a piece and start.
-/// The pieces are a list with Title, Composer, Playlists and Opened columns and an index at the edge, searched, filtered by
-/// composer, tag and playlist, and in tabs: All pieces, Composers, Recent, Playlists, and Sessions, the cards of current
-/// work, each resumed with one tap. A piece's properties (title, composer, tags, playlists) are edited from a long press or a
-/// swipe on its line, which also deletes it (#479).
+/// The library (version 0.2, Andrei's approved screens ux-prototype/v2/screens/lib-1-list.png and lib-4-props.png; spec
+/// library-on-call, Andrei 2026-12-01). The app opens on the piece left last (`LibraryLaunch.swift`); the library is
+/// called over it as a panel (`LibraryPanel`), and this screen is «Вся библиотека», where the rarer work is done, with
+/// «К нотам» back to that piece. The pieces are «Продолжить», the cards of the pieces opened last, and a list with Title,
+/// Composer, Playlists and Opened columns and an index at the edge, searched, filtered by composer, tag and playlist, in two
+/// tabs, «Пьесы» and «Плейлисты». With no piece yet, «Откройте первую пьесу» shows the ways in (`FirstPiecePage`). A
+/// piece's properties (title, composer, tags, playlists) are edited from a long press or a swipe on its line, which also
+/// deletes it (#479).
 /// The pieces are project files in the app's Documents (0019 section 2.3), read by music-core (`project.summary`) without
 /// opening them; the library's model (`LibraryModel`) holds them and opens, switches and deletes a piece. One Add piece
 /// action holds the ways in; the overflow imports a project file. Everything here runs on the device and is free; signed
 /// in, the pieces sync with the player's other devices by themselves (version 0.2, `CloudSync`), and a project saved
-/// online that is still not here is listed in a tab of its own, to download (0014, #335, #479; `LibraryOnline.swift`).
+/// online that is still not here is listed at the end of the pieces, to download (0014, #335, #479; `LibraryOnline.swift`).
 /// The search's keyboard goes away when the list scrolls or empty space is tapped. Here, in the folder that knows every
 /// feature, because the screen composes the library with the account, the imports, the Reference and the piece's screen.
 struct LibraryView: View {
@@ -22,7 +24,13 @@ struct LibraryView: View {
     @State private var settings = false
     /// The Reference's circle of fifths, open over the library.
     @State private var reference = false
-    @State private var adding = false
+    @State var adding = false
+    /// The library's panel over the piece (spec library-on-call §2), and what it keeps from one opening to the next.
+    @State var panelOpen = false
+    @State var panelState = LibraryPanelState()
+    /// The desk covers the screen while the app opens on the piece left last, and while the panel puts another piece in
+    /// place of the one on screen (`LibraryLaunch.swift`).
+    @State var covered = true
     @State private var choosing = false
     /// The projects saved online that are not on this iPad (#335); none while signed out or offline.
     @State var online: [OnlineProject] = []
@@ -33,7 +41,7 @@ struct LibraryView: View {
     @State var overQuota = 0
     /// The pieces a pass resolved with a conflict (v1.6 c-17b), until the player hides them.
     @State var conflicts: [SyncConflict] = []
-    @Environment(\.scenePhase) private var phase
+    @Environment(\.scenePhase) var phase
     @State private var editing: LibraryEntry?
     /// Whether the search is typed in: off when the list scrolls or empty space is tapped (#479).
     @FocusState private var searching: Bool
@@ -50,91 +58,115 @@ struct LibraryView: View {
     @ObservedObject private var pageViews = PageViewModel.shared
 
     var body: some View {
-        NavigationStack {
-            let page = LibraryPage.of(library.entries, library.query, tab: library.tab, picked: library.picked, playlists: library.shelfPlaylists, locale: Locale(identifier: text.language))
-            // The header keeps the kit's space below the status bar (v0.5 put it right under the clock): the scroll view
-            // runs up under the bar, and its content starts the bar's height plus the page's padding down, so the space
-            // never depends on whether a scroll view with a hidden navigation bar insets its content by itself.
-            GeometryReader { window in
-            let bar = Self.statusBar(window.safeAreaInsets.top)
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: CGFloat.ds("s-6")) {
-                        header
-                        MainEnvironmentLine(account: account, text: text)
-                        ImportBanner(runner: ImportRunner.shared, text: text)
-                        RecognitionTop(queue: recognitionQueue, text: text, chosen: $chosen, entries: library.entries, shown: page.pieces) { consenting = true }
-                        PlaylistPickingBar(picked: $picking, shown: page.pieces, playlists: library.shelfPlaylists, text: text) { playlist, pieces in
-                            Task { if case .done = await library.addToPlaylist(playlist.id, pieces) { picking = nil } }
-                        } create: { pieces in
-                            playlistAsk = .create(pieces: pieces)
-                        }
-                        if let problem = library.problem {
-                            Text(problem)
-                                .dsType(.label)
-                                .foregroundStyle(Color.ds("danger"))
-                                .accessibilityAddTraits(.isStaticText)
-                        }
-                        if overQuota > 0 {
-                            Text(text.format("online.overQuota", String(overQuota), String(CloudSync.freeProjectsOnline)))
-                                .dsType(.label)
-                                .foregroundStyle(Color.ds("ink-2"))
-                        }
-                        if !conflicts.isEmpty { conflictLines }
-                        playlistsLine
-                        if library.projects.isEmpty {
-                            Text(text["home.emptyWhat"])
-                                .dsType(.body)
-                                .foregroundStyle(Color.ds("ink-2"))
-                                .frame(maxWidth: 560, alignment: .leading)
-                            // No tabs without a piece here: the ones saved online are the shelf's cards.
-                            if !online.isEmpty {
-                                OnlineShelf(text: text, projects: online) { project in Task { await getHere(project) } }
-                            }
-                        } else {
-                            LibraryShelfView(page: page, summaries: library.summaries, composers: library.composers, tags: library.tags, playlists: library.playlists, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
-                                searching = false
-                                Task { await library.openProject(url) }
-                            } edit: { entry in
-                                searching = false
-                                editing = entry
-                            } delete: { url in
-                                deleteHereAndOnline(url)
-                            }
-                        }
+        living(presenting(
+            NavigationStack {
+                shelfScreen
+                    .toolbar(.hidden, for: .navigationBar)
+                    .navigationDestination(item: $library.piece) { piece in
+                        PieceScreen(piece: piece, switchView: { landing in await library.switchView(from: piece, to: landing) }, openFile: { file, landing in await library.openFile(file, at: landing) })
+                            .id(piece.id)
+                            // «Библиотека» in the bar opens the panel over this piece (spec library-on-call §2).
+                            .environment(\.openLibrary, { openPanel() })
                     }
-                    .padding(.horizontal, CGFloat.ds("s-12"))
-                    .padding(.top, bar + CGFloat.ds("s-10"))
-                    .padding(.bottom, CGFloat.ds("s-10"))
-                    // Empty space down to the screen's foot puts the search's keyboard away; a line's or a button's own
-                    // tap is drawn over it and keeps working.
-                    .frame(maxWidth: .infinity, minHeight: window.size.height + window.safeAreaInsets.top, alignment: .topLeading)
-                    .background {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { searching = false }
-                            .accessibilityHidden(true)
+            }
+            .overlay { if covered { LaunchDesk() } }
+            .overlay { panelLayer }
+        ))
+    }
+
+    /// «Вся библиотека»: the header, the lines under it, then «Продолжить» and the shelf, or the first-launch page.
+    private var shelfScreen: some View {
+        let page = LibraryPage.of(library.entries, library.query, tab: library.tab, picked: library.picked, playlists: library.shelfPlaylists, locale: Locale(identifier: text.language))
+        // The header keeps the kit's space below the status bar (v0.5 put it right under the clock): the scroll view
+        // runs up under the bar, and its content starts the bar's height plus the page's padding down, so the space
+        // never depends on whether a scroll view with a hidden navigation bar insets its content by itself.
+        GeometryReader { window in
+        let bar = Self.statusBar(window.safeAreaInsets.top)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-6")) {
+                    header
+                    MainEnvironmentLine(account: account, text: text)
+                    ImportBanner(runner: ImportRunner.shared, text: text)
+                    RecognitionTop(queue: recognitionQueue, text: text, chosen: $chosen, entries: library.entries, shown: page.pieces) { consenting = true }
+                    PlaylistPickingBar(picked: $picking, shown: page.pieces, playlists: library.shelfPlaylists, text: text) { playlist, pieces in
+                        Task { if case .done = await library.addToPlaylist(playlist.id, pieces) { picking = nil } }
+                    } create: { pieces in
+                        playlistAsk = .create(pieces: pieces)
+                    }
+                    if let problem = library.problem {
+                        Text(problem)
+                            .dsType(.label)
+                            .foregroundStyle(Color.ds("danger"))
+                            .accessibilityAddTraits(.isStaticText)
+                    }
+                    if overQuota > 0 {
+                        Text(text.format("online.overQuota", String(overQuota), String(CloudSync.freeProjectsOnline)))
+                            .dsType(.label)
+                            .foregroundStyle(Color.ds("ink-2"))
+                    }
+                    if !conflicts.isEmpty { conflictLines }
+                    playlistsLine
+                    if library.projects.isEmpty {
+                        // No piece yet (spec library-on-call §4): the ways in, and the ones saved online as cards.
+                        FirstPiecePage(text: text, online: online, picked: { result in Task { await library.open(result) } }, demo: {
+                            Task { await library.openExample() }
+                        }, folder: { result in
+                            folderImport.later { folderImport.picked(result, pieces: library.summaries) }
+                        }, getHere: { project in Task { await getHere(project) } })
+                    } else {
+                        ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168) { url in
+                            searching = false
+                            Task { await library.openProject(url) }
+                        }
+                        LibraryShelfView(page: page, composers: library.composers, tags: library.tags, playlists: library.playlists, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
+                            searching = false
+                            Task { await library.openProject(url) }
+                        } edit: { entry in
+                            searching = false
+                            editing = entry
+                        } delete: { url in
+                            deleteHereAndOnline(url)
+                        }
                     }
                 }
-                .scrollDismissesKeyboard(.immediately)
-                .ignoresSafeArea(edges: .top)
-                .overlay(alignment: .trailing) {
-                    if page.indexed && !page.isEmpty {
-                        LibraryIndex(letters: LibraryShelf.indexLetters(page.initials), text: text) { letter in
-                            guard let at = LibraryShelf.target(letter, in: page.initials, locale: Locale(identifier: text.language)) else { return }
-                            // Just below the status bar, which the scroll view runs under.
-                            let frame = window.size.height + window.safeAreaInsets.top
-                            proxy.scrollTo(page.id(at: at), anchor: UnitPoint(x: 0, y: frame > 0 ? bar / frame : 0))
-                        }
-                        .padding(.trailing, CGFloat.ds("s-2"))
-                    }
+                .padding(.horizontal, CGFloat.ds("s-12"))
+                .padding(.top, bar + CGFloat.ds("s-10"))
+                .padding(.bottom, CGFloat.ds("s-10"))
+                // Empty space down to the screen's foot puts the search's keyboard away; a line's or a button's own
+                // tap is drawn over it and keeps working.
+                .frame(maxWidth: .infinity, minHeight: window.size.height + window.safeAreaInsets.top, alignment: .topLeading)
+                .background {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { searching = false }
+                        .accessibilityHidden(true)
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
+            .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .trailing) {
+                if page.indexed && !page.isEmpty {
+                    LibraryIndex(letters: LibraryShelf.indexLetters(page.initials), text: text) { letter in
+                        guard let at = LibraryShelf.target(letter, in: page.initials, locale: Locale(identifier: text.language)) else { return }
+                        // Just below the status bar, which the scroll view runs under.
+                        let frame = window.size.height + window.safeAreaInsets.top
+                        proxy.scrollTo(page.id(at: at), anchor: UnitPoint(x: 0, y: frame > 0 ? bar / frame : 0))
+                    }
+                    .padding(.trailing, CGFloat.ds("s-2"))
+                }
             }
-            .background(Color.ds("desk").ignoresSafeArea())
-            .disabled(library.opening)
-            .overlay { if library.opening { ProgressView() } }
-            .toolbar(.hidden, for: .navigationBar)
+        }
+        }
+        .background(Color.ds("desk").ignoresSafeArea())
+        .disabled(library.opening)
+        .overlay { if library.opening { ProgressView() } }
+    }
+
+    /// Sheets, the file chooser and the dialogs over the library and the piece alike: presented from outside the stack, so
+    /// they show over a piece too (Add piece from the panel, a piece whose PDF is away).
+    private func presenting(_ content: some View) -> some View {
+        content
             .sheet(isPresented: $settings) { SettingsSheet(settings: DeviceSettings.shared, account: account, text: text) }
             .sheet(isPresented: $reference) { ReferenceSheet(text: text, settings: deviceSettings) }
             .sheet(item: $editing) { entry in
@@ -145,12 +177,13 @@ struct LibraryView: View {
                 }
             }
             .sheet(isPresented: $adding) {
+                // From the panel, the piece made or picked takes the place of the one on screen.
                 AddPieceSheet(text: text) { result in
                     adding = false
-                    Task { await library.open(result) }
+                    replacingPiece { await library.open(result) }
                 } demo: {
                     adding = false
-                    Task { await library.openExample() }
+                    replacingPiece { await library.openExample() }
                 } folder: { result in
                     adding = false
                     folderImport.later { folderImport.picked(result, pieces: library.summaries) }
@@ -161,10 +194,6 @@ struct LibraryView: View {
                 AwayPieceSheet(prompt: prompt, text: text, recheck: recheck(prompt)) { found in
                     await library.openFound(prompt.url, found, title: prompt.summary.playersTitle)
                 }
-            }
-            .navigationDestination(item: $library.piece) { piece in
-                PieceScreen(piece: piece, switchView: { landing in await library.switchView(from: piece, to: landing) }, openFile: { file, landing in await library.openFile(file, at: landing) })
-                    .id(piece.id)
             }
             .fileImporter(isPresented: $choosing, allowedContentTypes: OpenPiece.openable) { result in
                 Task { await library.open(result) }
@@ -183,30 +212,45 @@ struct LibraryView: View {
             // One way of picking pieces at a time: to recognise, or for a playlist.
             .onChange(of: chosen != nil) { _, on in if on { picking = nil } }
             .onChange(of: picking != nil) { _, on in if on { chosen = nil } }
+    }
+
+    /// The library's life: the launch on the piece left last, the sync passes (at launch, back in the app, after the piece
+    /// changes and on sign-in, spec library-on-call's lead decision 1), and what another environment or a cleared library
+    /// resets.
+    private func living(_ content: some View) -> some View {
+        content
             .task {
-                // «Нет на этом iPad» is not kept as the tab to start on: it is there only once the list online has come.
-                if library.tab == .online { library.tab = .all }
                 #if DEBUG
                 let screensFile = ScreensHook.start()
                 #endif
                 await library.reload()
-                // Built again in a new interface language: the piece that was open comes back where it was.
-                if let again = InterfaceLanguage.shared.takeReopen() { await library.openFile(again.file, at: again.landing) }
+                // Built again in a new interface language: the piece that was open comes back where it was; else the app
+                // opens on the piece left last (spec library-on-call §1), unless the screenshot test opens a file.
+                if let again = InterfaceLanguage.shared.takeReopen() {
+                    await library.openFile(again.file, at: again.landing)
+                } else {
+                    #if DEBUG
+                    if screensFile == nil { _ = await library.reopenLast() }
+                    #else
+                    _ = await library.reopenLast()
+                    #endif
+                }
+                await uncover()
                 await refreshOnline()
                 #if DEBUG
                 if let screensFile { if ScreensHook.bothViews, let both = await ScreensHook.withNotes(screensFile) { await library.reload(); await library.openProject(both) } else { await library.open(.success(screensFile)) } }
                 #endif
             }
-            .onChange(of: library.piece == nil) { _, closed in
-                // Back from a score: its project was saved as the screen closed.
-                guard closed else { return }
+            // Another piece, or back to «Вся библиотека»: the piece left was saved as its screen went; a pass syncs it.
+            .onChange(of: library.piece?.file) { _, _ in
                 Task { await library.reload(); await refreshOnline() }
             }
             // Signed in or out: the projects saved online come or go.
             .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
-            // Back on the screen: what changed on another device meanwhile comes here (never inside a piece).
-            .onChange(of: phase) { _, now in
-                if now == .active && library.piece == nil { Task { await refreshOnline() } }
+            // Back in the app: what changed on another device meanwhile comes here; going, the piece's picture is kept.
+            .onChange(of: phase) { before, now in
+                if now == .active { Task { await refreshOnline() } }
+                if before == .active && now == .inactive && !panelOpen { keepPicture() }
             }
             .onChange(of: syncOn) { _, on in
                 if on { Task { await refreshOnline() } }
@@ -220,17 +264,13 @@ struct LibraryView: View {
                 library.playlistsNewerOnline = false
                 library.showProblem(nil)
                 library.picked = nil
+                panelState = LibraryPanelState()
                 Task { await library.reload(); await refreshOnline() }
-            }
-            // The last piece saved online that was not here came: its tab goes, and All pieces is shown.
-            .onChange(of: online.isEmpty) { _, none in
-                library.tab = library.tab.shown(online: !none)
             }
             // The Test library cleared (Settings · About, `TestLibrary`): read again from what is left, nothing.
             .onChange(of: account.libraryCleared) { _, _ in online = []; overQuota = 0; conflicts = []; picking = nil; library.picked = nil; folderImport.load(); Task { await library.reload(); await refreshOnline() } }
             // Another tab (the model starts its order and forgets the group picked): the keyboard goes away.
             .onChange(of: library.tab) { _, _ in searching = false }
-        }
     }
 
     /// The space the status bar takes at the top: the window's top safe area, and never less than the bar's height on an
@@ -239,9 +279,23 @@ struct LibraryView: View {
         Swift.max(safeTop, CGFloat.ds("s-6"))
     }
 
-    /// The library's name, the search, Add piece, the overflow and the account (lib-1).
+    /// «К нотам» while there is a piece to go back to, the library's name, the search, Add piece, the overflow and the
+    /// account (lib-1).
     private var header: some View {
         HStack(alignment: .center, spacing: CGFloat.ds("s-4")) {
+            // Back to the piece left last, where it was (spec library-on-call §2).
+            if library.lastPiece != nil {
+                Button {
+                    searching = false
+                    Task { _ = await library.reopenLast() }
+                } label: {
+                    HStack(spacing: CGFloat.ds("s-1")) {
+                        Icon(name: "back", size: CGFloat.ds("icon-l"))
+                        Text(text["library.toNotes"])
+                    }
+                }
+                .buttonStyle(DSButtonStyle(kind: .secondary))
+            }
             Text(text["library.title"])
                 .dsType(.display)
                 .foregroundStyle(Color.ds("ink"))

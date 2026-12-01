@@ -1,28 +1,42 @@
 # Code map: iPad `Library/`
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Library`. Cut by model and views (W2.12, ADR 0031,
-v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace-screen.md`](workspace-screen.md)).
+v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace-screen.md`](workspace-screen.md)). Since
+the library on call (spec `product/specs/library-on-call.md`, Andrei 2026-12-01) the app opens on the piece left last, the
+library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся библиотека».
 
 ## Files
 
 - `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`): the project files of the
   environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`), the shelf made from
   them (`entries`, `composers`, `tags`, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
-  forgets the group picked and starts its order, Recent the last opened first), the piece on screen (`piece`, which calls
-  `pieceLeft` as it gives way to the library or another piece, E-concert-8), a PDF not
+  forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
+  to the library or another piece, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
+  `continuing` for «Продолжить», `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them
+  with its picture), a PDF not
   found where it lies (`away`), the line under the header (`problem`, `showProblem`) and `opening`. Made with the folder,
   the defaults, how a file is removed and the recognition's `opened` (Import's queue, handed in), which `piece` alone
   tells the file on screen (and an open under way the file it reads).
-- `LibraryShelf.swift`: the shelf's values and rules: tabs, sort, query, `LibraryEntry` (and `LibraryEntry.of`, a line
-  from a project file and its summary), `LibraryPage`, search, filters, order, the index's letters, `LibrarySource`.
-- `LibraryShelfView.swift`: the tabs, then the list, the groups, the Sessions' cards or the copies online; the empty
+- `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
+  `LibraryEntry.of`, a line from a project file and its summary), `LibraryPage`, search, filters, order, `byComposer`
+  (`LibrarySection`, the panel's «По композитору»), the index's letters, `LibrarySource`.
+- `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
+  per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
+- `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
+  `Platform/PieceRoom` by the screen as the panel opens or the app goes to the background.
+- `LibraryPanel.swift`: `LibraryPanelState` (the tab, order and playlist kept between openings), `LibraryPanel`,
+  `LibraryPanelList` (the pieces by title, by composer under their names or recent; the playlists; a playlist's pieces
+  numbered in its own order; the piece on screen marked) and `LibraryPanelLayer` (the dimmed notes behind, the slide from
+  the left, portrait about three quarters wide; no edge swipe).
+- `LibraryShelfView.swift`: the tabs, then the list with «Нет на этом iPad» at its end, or the playlists; the empty
   states; `columns`, also the online shelf's (`Account/OnlineProjects`).
 - `LibraryTabs.swift`: `LibraryTabs`, `LibraryFilter`, `LibrarySearchField`, `LibraryIndex`: the ways to find a piece.
 - `LibraryList.swift`: `LibraryList`, `LibraryLine` (with picking to recognise), `SourceIcons`, `LineField`, `GroupList`.
 - `LibrarySwipe.swift`: a piece's actions: `LineSwipe` (the line's swipe) and `PieceActions` (the long press, Delete
   asking once more).
-- `PieceCard.swift`: a session's card; a piece that is only its recording is called a recording, resumed «Запись как
-  есть» (`PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
+- `PieceCard.swift`: `ContinueShelf` («Продолжить», a row of cards) and `PieceCard` (the picture or the icon of what the
+  piece is, its title, its composer or kind and when it was opened; `kind`, a piece that is only its recording called a
+  recording, `PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there, `AwayPieceSheet`.
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the
   model's edits (`createPlaylist`, `renamePlaylist`, `deletePlaylist`, `addToPlaylist`, `removeFromPlaylist`,
@@ -76,12 +90,12 @@ v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace
 
 ## The state it owns
 
-`LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen and `opening`; the views get
+`LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen, the pieces opened last and `opening`; the views get
 bindings to `tab`, `query`, `picked`, `piece` (Back) and `away`. The screen keeps only what it presents (sheets, the
 search's focus, picking to recognise) and the copies online.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`), `ADD-03`, `LIB-01`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`), `ADD-03`, `LIB-01`; `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s three to `Pdf` (`Landing`,
 `OtherView`, `PieceFamily`, moved from the screen).

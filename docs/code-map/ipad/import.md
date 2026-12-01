@@ -59,7 +59,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   opened as "photos", saved, closed); since v1.1 (finding 29) «Открыть файл» on Add piece also takes a JPEG or PNG
   (`PhotoPiece.images`, `isImage`), made the same piece of one page by `PhotoPiece.make(image:text:)`, titled by its file
   name, and opened as the project file it was saved to.
-- `AddPiece.swift`: the ways in. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
+- `AddPiece.swift`: the ways in (`AddPieceRoutes`, in the sheet and on the first-launch page). «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
   this iPad (`RecordingPiece.make`): nothing is heard or sent here, so the card has no Pro tag and no line on where the
   sound goes; that is said when it is recognised in Sources.
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",

@@ -6,25 +6,16 @@ enum LibrarySort: String, CaseIterable, Sendable {
     case recent, title, composer, own
 }
 
-/// The library's tabs (design: ux-prototype/v2/screens/lib-1-list.png, lib-3-sessions.png), in Andrei's order: every
-/// piece as a list, the composers with their pieces, the ones opened last, the playlists with their pieces, the
-/// sessions of current work as cards, and the pieces saved online that are not on this iPad (version 0.5, #479).
+/// The library's tabs (spec library-on-call §3, Andrei 2026-12-01): every piece as a list, and the playlists with their
+/// pieces. The composers are an order of the list («По композитору»), the pieces opened last are its order by «Открыто» and
+/// the work to come back to is «Продолжить» (`RecentPieces`); the pieces saved online that are not here are a section at
+/// the list's end while there are some.
 enum LibraryTab: String, CaseIterable, Sendable {
-    case all, composers, recent, playlists, sessions, online
-
-    /// The tabs shown: «Нет на этом iPad» only while a piece saved online is not here.
-    static func tabs(online: Bool) -> [LibraryTab] {
-        allCases.filter { $0 != .online || online }
-    }
-
-    /// The tab to show: this one, or All pieces once nothing saved online is missing here.
-    func shown(online: Bool) -> LibraryTab {
-        self == .online && !online ? .all : self
-    }
+    case all, playlists
 }
 
-/// A line of the Composers or Playlists tab: a composer or a playlist and how many pieces it holds; no name for the pieces
-/// without a composer. A playlist's line carries its id and its pieces (project ids) in the player's order (v1.7 p-4).
+/// A line of the Playlists tab: a playlist and how many pieces it holds, its id and its pieces (project ids) in the player's
+/// order (v1.7 p-4).
 struct LibraryGroup: Identifiable, Equatable, Sendable {
     let name: String?
     let count: Int
@@ -43,6 +34,14 @@ struct LibraryGroup: Identifiable, Equatable, Sendable {
     var initial: String {
         name.flatMap { LibraryShelf.fold($0).first }.map { String($0).uppercased() } ?? ""
     }
+}
+
+/// The pieces of one composer in the panel's «По композитору», under the composer's name; no name for the pieces without one.
+struct LibrarySection: Identifiable, Equatable, Sendable {
+    let composer: String?
+    let pieces: [LibraryEntry]
+
+    var id: String { composer ?? "" }
 }
 
 /// What the library is narrowed to: words to find in a title, composer, tag or playlist, and one composer, one tag and one
@@ -88,8 +87,6 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     let playlists: [String]
     /// When the project file was last saved: the order of "recently opened".
     let modified: Date
-    /// Whether there is work on it to come back to: a session (a resume point), or a PDF read as it is.
-    let inSession: Bool
     /// The title, composer, tags and playlists in one folded text, for search.
     let folded: String
     /// Its first PDF, photos or recording that is not on this iPad, said on its line (version 0.3); nil when all are here.
@@ -102,7 +99,7 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
 
     var id: URL { url }
 
-    init(url: URL, project: String? = nil, title: String, composer: String?, tags: [String], playlists: [String] = [], modified: Date, inSession: Bool = false) {
+    init(url: URL, project: String? = nil, title: String, composer: String?, tags: [String], playlists: [String] = [], modified: Date) {
         self.url = url
         self.project = project
         self.title = title
@@ -110,7 +107,6 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
         self.tags = tags
         self.playlists = playlists
         self.modified = modified
-        self.inSession = inSession
         folded = LibraryShelf.fold(([title, composer ?? ""] + tags + playlists).joined(separator: "\n"))
     }
 
@@ -120,11 +116,11 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     }
 }
 
-/// What one tab of the library shows: its pieces, searched, filtered and ordered as asked, or on the Composers and Playlists
-/// tabs their lines until one is picked; and whether the index at the list's edge leads into it (a list ordered from A).
+/// What one tab of the library shows: its pieces, searched, filtered and ordered as asked, or on the Playlists tab their
+/// lines until one is picked; and whether the index at the list's edge leads into it (a list ordered from A).
 struct LibraryPage: Equatable, Sendable {
     let pieces: [LibraryEntry]
-    /// The composers' or playlists' lines, on their tab before one is picked; nil otherwise.
+    /// The playlists' lines, on their tab before one is picked; nil otherwise.
     let groups: [LibraryGroup]?
     let indexed: Bool
 
@@ -133,26 +129,15 @@ struct LibraryPage: Equatable, Sendable {
     ) -> LibraryPage {
         let fromA = query.sort == .title && query.ascending
         switch tab {
-        case .all, .recent:
-            return LibraryPage(pieces: LibraryShelf.apply(LibraryShelf.pieces(of: tab, entries), query, locale: locale), groups: nil, indexed: fromA)
-        case .composers, .playlists:
-            // The composer or playlist is picked here, not by a filter; search still narrows.
+        case .all:
+            return LibraryPage(pieces: LibraryShelf.apply(entries, query, locale: locale), groups: nil, indexed: fromA)
+        case .playlists:
+            // The playlist is picked here, not by a filter; search still narrows.
             let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, withoutNotes: query.withoutNotes), locale: locale)
-            let composers = tab == .composers
             if let picked {
-                let pieces = composers ? LibraryShelf.pieces(by: picked.name, searched) : LibraryShelf.pieces(on: picked, searched, own: query.sort == .own)
-                return LibraryPage(pieces: pieces, groups: nil, indexed: fromA)
+                return LibraryPage(pieces: LibraryShelf.pieces(on: picked, searched, own: query.sort == .own), groups: nil, indexed: fromA)
             }
-            let groups = composers
-                ? LibraryShelf.composerRows(searched, locale: locale)
-                : LibraryShelf.playlistRows(playlists, searched, searching: query.narrows, locale: locale)
-            return LibraryPage(pieces: [], groups: groups, indexed: true)
-        case .sessions:
-            let sessions = LibraryShelf.pieces(of: .sessions, entries)
-            return LibraryPage(pieces: LibraryShelf.apply(sessions, LibraryQuery(search: query.search, sort: .recent), locale: locale), groups: nil, indexed: false)
-        case .online:
-            // The projects saved online are not pieces here: the tab lists them itself (`LibraryShelf.online`).
-            return LibraryPage(pieces: [], groups: nil, indexed: false)
+            return LibraryPage(pieces: [], groups: LibraryShelf.playlistRows(playlists, searched, searching: query.narrows, locale: locale), indexed: true)
         }
     }
 
@@ -172,22 +157,9 @@ struct LibraryPage: Equatable, Sendable {
 /// pure functions over the cards, so the shelf narrows as the player types without reading a project file again. Search
 /// ignores letter case and accents ("fur elise" finds "Für Elise", "ежи" finds "Ёжик", and "и" finds "й").
 enum LibraryShelf {
-    /// How many pieces Recent lists, the last opened first.
-    static let recentCount = 20
-
     /// The latin capitals of the index at the list's edge; Cyrillic ones follow when a title starts with one.
     static let latin = (UInt8(ascii: "A")...UInt8(ascii: "Z")).map { String(UnicodeScalar($0)) }
     static let cyrillic = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ".map(String.init)
-
-    /// The pieces of a tab: all of them, the last opened, or those with a session, before search, filters and order.
-    static func pieces(of tab: LibraryTab, _ entries: [LibraryEntry]) -> [LibraryEntry] {
-        switch tab {
-        case .all, .composers, .playlists: entries
-        case .recent: Array(entries.sorted { $0.modified > $1.modified }.prefix(recentCount))
-        case .sessions: entries.filter(\.inSession).sorted { $0.modified > $1.modified }
-        case .online: []
-        }
-    }
 
     /// The projects saved online that are not here, narrowed by the search as the pieces are, from A.
     static func online(_ projects: [OnlineProject], search: String, locale: Locale) -> [OnlineProject] {
@@ -204,14 +176,15 @@ enum LibraryShelf {
         return typed == clean(file) ? nil : typed
     }
 
-    /// The composers of the pieces given, in the language's order, each once whatever its letter case and with how many
-    /// pieces; the pieces without a composer under one line at the end.
-    static func composerRows(_ entries: [LibraryEntry], locale: Locale) -> [LibraryGroup] {
+    /// The pieces given under their composers (the panel's «По композитору», spec library-on-call §2): each composer once
+    /// whatever its letter case, in the language's order, with their pieces from A; the pieces without a composer last.
+    static func byComposer(_ entries: [LibraryEntry], locale: Locale) -> [LibrarySection] {
+        let fromA = entries.sorted { before($0, $1, locale: locale) }
         let named = composers(entries, locale: locale).map { name in
-            LibraryGroup(name: name, count: entries.filter { same($0.composer, name) }.count)
+            LibrarySection(composer: name, pieces: fromA.filter { same($0.composer, name) })
         }
-        let without = entries.filter { $0.composer == nil }.count
-        return named + (without > 0 ? [LibraryGroup(name: nil, count: without)] : [])
+        let without = fromA.filter { $0.composer == nil }
+        return named + (without.isEmpty ? [] : [LibrarySection(composer: nil, pieces: without)])
     }
 
     /// The library's playlists (v1.7 p-4), in the language's order, each with how many of its pieces are here, an empty one
@@ -221,11 +194,6 @@ enum LibraryShelf {
             .map { LibraryGroup.of($0, entries) }
             .filter { !searching || $0.count > 0 }
             .sorted { compare($0.name ?? "", $1.name ?? "", locale: locale) == .orderedAscending }
-    }
-
-    /// The pieces of one line of the Composers tab: the composer's, whatever the letter case, or those without one.
-    static func pieces(by composer: String?, _ entries: [LibraryEntry]) -> [LibraryEntry] {
-        entries.filter { entry in composer.map { same(entry.composer, $0) } ?? (entry.composer == nil) }
     }
 
     /// The pieces on a playlist that are here: in the player's order (`own`, new ones at the end), else in the order given.
@@ -425,7 +393,7 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
 extension LibraryEntry {
     /// The line of a project file: the title the player set or the one the score names, else the file's name; the composer
     /// the player set or the score names; the player's tags; the playlists it is on (the library's playlists file, by its
-    /// project id); and whether there is work on it to come back to.
+    /// project id).
     static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?, playlists: [String] = []) -> LibraryEntry {
         var line = LibraryEntry(
             url: entry.url,
@@ -434,8 +402,7 @@ extension LibraryEntry {
             composer: summary?.composer,
             tags: summary?.tags ?? [],
             playlists: playlists,
-            modified: entry.modified,
-            inSession: summary.map { !$0.hasNotes || $0.latest != nil } ?? false
+            modified: entry.modified
         )
         line.originalAway = OriginalAway.of(summary)
         line.sources = LibrarySource.of(summary)

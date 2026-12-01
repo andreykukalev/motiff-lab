@@ -34,18 +34,18 @@ final class LibraryModel: ObservableObject {
     /// The playlists online were saved by a later build (the sync's `playlistsNewerOnline`): one quiet line says so.
     @Published var playlistsNewerOnline = false
     @Published var query = LibraryQuery()
-    /// The tab shown last, kept on the device. Recent lists the last opened first; the other lists start from A.
+    /// The tab shown last, kept on the device; each starts from A.
     @Published var tab: LibraryTab {
         didSet {
             guard tab != oldValue else { return }
             defaults.set(tab.rawValue, forKey: Self.tabKey)
             picked = nil
-            query.sort = tab == .recent ? .recent : .title
+            query.sort = .title
             query.ascending = true
         }
     }
-    /// The composer or playlist picked on its tab. A playlist opens in the player's own order (v1.7 p-4); the list of
-    /// playlists goes back to the order from A.
+    /// The playlist picked on its tab. It opens in the player's own order (v1.7 p-4); the list of playlists goes back to the
+    /// order from A.
     @Published var picked: LibraryGroup? {
         didSet {
             guard tab == .playlists, picked?.playlist != oldValue?.playlist else { return }
@@ -56,13 +56,20 @@ final class LibraryModel: ObservableObject {
     /// The piece on screen; nil while the library shows (Back sets it so). The library's recognition is told its file
     /// here, the one place, so the batch never writes the notes of the piece on screen: the screen saves it as it closes.
     /// Here too, the one place, `pieceLeft` is called as the piece gives way to the library or to another piece in its
-    /// place (the collage's «Открыть»), never to its other view or itself opened again (`OpenPiece.isSamePiece`).
+    /// place (the collage's «Открыть»), never to its other view or itself opened again (`OpenPiece.isSamePiece`); and the
+    /// piece goes first in the pieces opened last (`recent`), in the view it shows.
     @Published var piece: OpenPiece? {
         didSet {
             opened(piece?.file)
             if let oldValue, piece.map({ !$0.isSamePiece(as: oldValue) }) ?? true { pieceLeft() }
+            if let piece, let file = piece.file { rememberOpened(file, pdf: piece.isDocument) }
         }
     }
+    /// The pieces opened last on this iPad in the environment's folder, the last first (`RecentPieces`): the piece the app
+    /// opens on and «Продолжить».
+    @Published private(set) var recent: [RecentPiece] = []
+    /// The folder `recent` was read for: another environment's folder reads its own.
+    private var recentFolder: URL?
     /// A piece whose PDF could not be read where it lies (version 0.5), and what can be done.
     @Published var away: AwayPrompt?
     @Published private(set) var problem: String?
@@ -96,6 +103,9 @@ final class LibraryModel: ObservableObject {
         self.opened = opened
         self.pieceLeft = pieceLeft
         tab = defaults.string(forKey: Self.tabKey).flatMap(LibraryTab.init(rawValue:)) ?? .all
+        let shown = folder()
+        recentFolder = shown
+        recent = RecentPieces.load(shown, from: defaults)
     }
 
     /// A line under the library's header: why a step did not work, or nil.
@@ -113,6 +123,7 @@ final class LibraryModel: ObservableObject {
         let mine = reloads
         let folder = folder()
         projects = ProjectFiles.list(in: folder)
+        readRecent(for: folder)
         let read = await summaryCache.values(projects.map(\.url))
         guard mine == reloads else { return }
         summaries = read
@@ -184,8 +195,8 @@ final class LibraryModel: ObservableObject {
     }
 
     /// The pieces made again from the project files, their summaries and the playlists file; a composer, tag or playlist
-    /// no piece has any more stops filtering, a composer picked on its tab that has no piece left goes back to the list of
-    /// them, and a playlist picked is shown as it is now (an empty one stays, one deleted goes back to the list).
+    /// no piece has any more stops filtering, and a playlist picked is shown as it is now (an empty one stays, one deleted
+    /// goes back to the list).
     private func shelve() {
         let locale = Locale(identifier: text.language)
         let names = playlistNames
@@ -195,11 +206,7 @@ final class LibraryModel: ObservableObject {
         playlists = LibraryShelf.playlists(entries, locale: locale)
         query = LibraryShelf.kept(query, composers: composers, tags: tags, playlists: playlists)
         if let shown = picked {
-            if tab == .playlists {
-                picked = shown.playlist.flatMap { id in shelfPlaylists.first { $0.id == id } }.map { LibraryGroup.of($0, entries) }
-            } else if LibraryShelf.pieces(by: shown.name, entries).isEmpty {
-                picked = nil
-            }
+            picked = shown.playlist.flatMap { id in shelfPlaylists.first { $0.id == id } }.map { LibraryGroup.of($0, entries) }
         }
     }
 
@@ -228,6 +235,7 @@ final class LibraryModel: ObservableObject {
         let id = summaries[url]?.id
         projects.removeAll { $0.url == url }
         summaries[url] = nil
+        forgetRecent([url.lastPathComponent])
         shelve()
         guard let id, !summaries.values.contains(where: { $0.id == id }), playlistNames[id] != nil else { return }
         let forgotten = await playlistsRecord.edit(.playlistsForget, ["pieces": [id]])
@@ -242,6 +250,65 @@ final class LibraryModel: ObservableObject {
         } catch {
             problem = (error as? ProjectError)?.message ?? error.localizedDescription
         }
+    }
+
+    // MARK: - The pieces opened last
+
+    /// «Продолжить» (spec library-on-call §3): the pieces opened last that are on the shelf, without the one on screen.
+    var continuing: [ContinueItem] {
+        RecentPieces.continuing(recent, entries: entries, open: piece?.file)
+    }
+
+    /// The piece the app opens on (spec library-on-call §1): the one opened last on this iPad whose file is still in the
+    /// folder; nil when there is none, and the library shows.
+    var lastPiece: RecentPiece? {
+        let files = Set(projects.map(\.url.lastPathComponent))
+        return recent.first { files.contains($0.file) }
+    }
+
+    /// Opens the piece opened last where it was left, in the view it showed (its PDF at the page it was left on, else as
+    /// the library opens it); false when there is none or it did not open.
+    func reopenLast() async -> Bool {
+        guard let last = lastPiece else { return false }
+        let url = folder().appendingPathComponent(last.file)
+        if last.pdf, let summary = summaries[url], summary.hasNotes {
+            let page = summary.id.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
+            await openFile(url, at: .page(max(1, page)))
+        } else {
+            await openProject(url)
+        }
+        return piece != nil
+    }
+
+    /// The pieces opened last of the environment's folder, as the library reads the folder: read again when the folder is
+    /// another (Settings' environment); those whose file has gone (synced away, the Test library cleared) are dropped, with
+    /// their pictures. A folder read empty drops nothing (`lastPiece` asks for the file anyway): one that could not be read
+    /// for a moment does not lose the list.
+    private func readRecent(for folder: URL) {
+        if recentFolder != folder {
+            recentFolder = folder
+            recent = RecentPieces.load(folder, from: defaults)
+        }
+        guard !projects.isEmpty else { return }
+        let files = Set(projects.map(\.url.lastPathComponent))
+        forgetRecent(recent.map(\.file).filter { !files.contains($0) })
+    }
+
+    /// The piece in `file` opened now, first in the pieces opened last.
+    private func rememberOpened(_ file: URL, pdf: Bool) {
+        guard file.deletingLastPathComponent().lastPathComponent == folder().lastPathComponent else { return }
+        recent = RecentPieces.opening(file.lastPathComponent, pdf: pdf, at: Date(), in: recent)
+        RecentPieces.save(recent, folder(), to: defaults)
+    }
+
+    /// Pieces deleted or gone leave the pieces opened last, and their pictures go (the lead's decision 3).
+    private func forgetRecent(_ files: [String]) {
+        let gone = Set(files)
+        guard recent.contains(where: { gone.contains($0.file) }) else { return }
+        let folder = folder()
+        recent.removeAll { gone.contains($0.file) }
+        RecentPieces.save(recent, folder, to: defaults)
+        for file in gone { PiecePictures.remove(file, folder: folder) }
     }
 
     // MARK: - Opening a piece

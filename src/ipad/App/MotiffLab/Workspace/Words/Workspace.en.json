@@ -175,7 +175,6 @@
   "photos.readKeeps": "Each page shows when it is done, and a page can be sent again. Then Open the notes puts them into this same piece, with the bars to check; your photos and marks stay as they are.",
   "photos.readLine": "Each photo goes on its own to the scan server at {0}, which deletes it once read. The photos stay here as they are.",
   "home.importProject": "Import a project file",
-  "home.emptyWhat": "Your pieces will be here.",
   "account.open": "Your account: {0}",
   "testLibrary.clearedElsewhere": "Everything was cleared from another device for a new testing cycle, so the test library here is cleared too.",
   "online.overQuota": "Pieces on this device only: {0}. A free account keeps {1} pieces online; the others stay here.",
@@ -291,5 +290,10 @@
   "pageView.largerPages": "{0} · larger",
   "pageView.concert": "Concert mode",
   "pageView.concertHint": "Only the pages: a tap turns them. To leave, hold the top right corner.",
-  "pageView.concertOff": "Turns concert mode off"
+  "pageView.concertOff": "Turns concert mode off",
+  "nav.libraryHint": "Opens the library over the notes",
+  "nav.back": "Back",
+  "library.toNotes": "Back to the notes",
+  "library.firstTitle": "Open your first piece",
+  "library.firstWhat": "Notes, a PDF, photos of pages or a recording: the piece stays on this iPad."
 }
