@@ -88,6 +88,47 @@ final class AccountTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Account.coldStartTimeout, 60)
     }
 
+    /// v1.8 с-1: External ID ends an email one-time passcode sign-in after 24 hours, and MSAL then answers «interaction
+    /// required»; that is «Войдите снова» with «Войти», never a server that did not answer. No connection, and any other
+    /// error (MSAL's internal ones, the sign-in service failing), are said as such and leave the sign-in as it was.
+    func testASilentTokenThatNeedsTheSignInAgainIsToldApartFromNoConnectionAndOtherErrors() async {
+        // MSAL's domain and codes as MSALError.m and MSALError.h name them (the tests do not import MSAL).
+        let msal = "MSALErrorDomain"
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50002)), .signInAgain, "MSALErrorInteractionRequired")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50003)), .signInAgain, "MSALErrorServerDeclinedScopes")
+        XCTAssertEqual(AccessToken.failure(nil), .signInAgain)
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50000)), .unavailable, "MSALErrorInternal: not handled as a sign-in")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50006)), .unavailable, "MSALErrorServerError: tried again")
+        XCTAssertEqual(AccessToken.failure(URLError(.notConnectedToInternet)), .offline, "MSAL passes the system's error on")
+        XCTAssertEqual(AccessToken.failure(URLError(.timedOut)), .unavailable, "the sign-in service slow: tried again")
+
+        XCTAssertTrue(AccessToken.signInAgain.signInExpired(was: false))
+        XCTAssertFalse(AccessToken.token("t").signInExpired(was: true), "a token again: the line goes")
+        XCTAssertTrue(AccessToken.offline.signInExpired(was: true), "no connection says nothing new")
+        XCTAssertFalse(AccessToken.offline.signInExpired(was: false))
+        XCTAssertFalse(AccessToken.unavailable.signInExpired(was: false), "a failing service is no expired sign-in")
+        XCTAssertEqual(AccessToken.token("t").value, "t")
+        XCTAssertNil(AccessToken.signInAgain.value)
+
+        XCTAssertNil(ScanProblem(token: .token("t")))
+        XCTAssertEqual(ScanProblem(token: .signedOut), .signIn)
+        XCTAssertEqual(ScanProblem(token: .signInAgain), .signInAgain)
+        XCTAssertEqual(ScanProblem(token: .offline), .offline)
+        XCTAssertEqual(ScanProblem(token: .unavailable), .signInUnavailable)
+
+        let signedOut = Account(options: nil)
+        let none = await signedOut.tokenUpdatingSignIn("api://motiff/Scan")
+        XCTAssertEqual(none, .signedOut)
+        XCTAssertFalse(signedOut.signInExpired, "signed out: nothing to sign in again to")
+        for language in ["en", "ru"] {
+            let text = UIText(language: language)
+            for key in ["account.signInAgain", "settings.planSignIn", "recognition.stopped.signInAgain", "recognition.stopped.signInUnavailable", "scan.offline", "scan.signInUnavailable"] {
+                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
+            }
+        }
+        XCTAssertEqual(UIText(language: "ru")["account.signInAgain"], "Войдите снова: вход на этом iPad истёк.")
+    }
+
     func testABuildWithoutSignInShowsNoAccount() {
         XCTAssertFalse(Account(options: nil).isAvailable)
         let empty = AccountOptions(authority: "", clientId: "", apiScope: "", scanScope: "", api: "", scan: "")

@@ -10,6 +10,8 @@ final class StubAPI: URLProtocol {
         var headers: [String: String] = [:]
         /// Seconds before it comes, as from a server waking up.
         var delay: TimeInterval = 0
+        /// The request fails with this error in place of an answer (v1.8 с-2: no answer in time, no server at the address).
+        var failure: URLError.Code?
     }
 
     private static let lock = NSLock()
@@ -74,6 +76,10 @@ final class StubAPI: URLProtocol {
         }
         // Waited on the loading thread, which the answer must come from.
         if answer.delay > 0 { Thread.sleep(forTimeInterval: answer.delay) }
+        if let failure = answer.failure {
+            client?.urlProtocol(self, didFailWithError: URLError(failure))
+            return
+        }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: answer.body)
         client?.urlProtocolDidFinishLoading(self)

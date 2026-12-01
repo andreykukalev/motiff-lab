@@ -8,10 +8,15 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 `About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `OnlineProjects`, `PlaylistsSync`, `ProfileController`,
 `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
 
-- `Account.swift`: MSAL sign-in, `apiRequest(path)` (the API with the player's token), plan and Pro features, the
-  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить аккаунт и данные онлайн»: DELETE /me, then
-  sign out, answering an `OnlineDeletion`; the rule itself in the static `deleteOnlineData(_:signOut:)`; the files and
-  sync records here stay, E-settings-5).
+- `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
+  `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
+  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить аккаунт и данные онлайн»: DELETE /me, then sign
+  out, answering an `OnlineDeletion`; the rule itself in the static `deleteOnlineData(_:signOut:)`; the files and sync
+  records here stay, E-settings-5). `tokenUpdatingSignIn(_:)` answers an `AccessToken` (`Platform/AccessToken.swift`: a
+  token, signed out, «sign in again», no connection, unavailable, from MSAL's error, v1.8 с-1) and keeps
+  `signInExpired`, which `SignInAgainLine` (in `AccountPanel.swift`) shows as «Войдите снова» with «Войти» in Settings,
+  the PDF's read panel and the recognition's lines; `restore` finds the account by the identifier kept at sign-in
+  (`accountKey`) and runs again from `refreshIfMissing` while nobody is signed in.
 
 ### Sync (version 0.2; v1.6 c-17b)
 
@@ -49,7 +54,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   About) on the left in landscape, as tabs in portrait; the piece's own choices listed, to clear in one tap. It
   composes the settings with this folder's panels, Import's scan server (`ScanPanel`, the engine's choice) and Marks'
   kinds of extra information, so it is Workspace's. Opened from the library, the score and the PDF (`section: .account`).
-- `AccountPanel.swift`: the Account section's account: signed out (why, «Войти», «Создать учётную запись», the problem);
+- `AccountPanel.swift`: the Account section's account: signed out (why, «Войти», «Создать учётную запись», how one signs in, `settings.signInHow`, the problem);
   signed in, in this order: who (`PlayerAvatar`), the profile (`ProfileEditor` or «Изменить профиль»),
   `accountActions` («Выйти», «Удалить аккаунт и данные онлайн» with its alert, E-settings-4), the plan (a tester's Pro | no Pro) and saving online (`CloudSync.onKey`). An action of
   the account itself joins `accountActions`. `PlayerAvatar` is also the

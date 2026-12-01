@@ -51,6 +51,12 @@ param authAuthority string = ''
 @description('Client id of the Motiff Lab API app registration, the audience of the players\' tokens.')
 param authAudience string = ''
 
+// The probe key (src/backend/omr/app/probe.py): the live check of the scan servers sends it in place of a player's
+// sign-in. Like the assistant's key in api.bicep, a Container App secret, never a plain setting; empty: no probe.
+@secure()
+@description('The probe key (PROBE_KEY), from the GitHub secret SCAN_PROBE_KEY that infra/azure/scan-probe.ps1 sets; empty for none.')
+param probeKey string = ''
+
 param tags object = {
   app: 'motiff-lab'
   service: 'scan'
@@ -65,6 +71,19 @@ var jobsContainer = 'scan-jobs'
 // A copy reads as many units at once as the server has engines (JOB_WORKERS, src/backend/omr/README.md): one more
 // waiting unit than that wakes one more copy.
 var unitsPerCopy = 4
+
+var probeSecrets = empty(probeKey) ? [] : [
+  {
+    name: 'probe-key'
+    value: probeKey
+  }
+]
+var probeEnv = empty(probeKey) ? [] : [
+  {
+    name: 'PROBE_KEY'
+    secretRef: 'probe-key'
+  }
+]
 
 // The web app, its pull request previews and the test site: <name>.<n>.azurestaticapps.net becomes
 // <name>-<pr>.<region>.<n>.azurestaticapps.net or <name>-develop.<region>.<n>.azurestaticapps.net. The same on both
@@ -100,6 +119,7 @@ resource scan 'Microsoft.App/containerApps@2025-07-01' = {
     workloadProfileName: 'Consumption'
     configuration: {
       activeRevisionsMode: 'Single'
+      secrets: probeSecrets
       ingress: {
         external: true
         targetPort: 8000
@@ -117,7 +137,7 @@ resource scan 'Microsoft.App/containerApps@2025-07-01' = {
             cpu: json('4.0')
             memory: '8Gi'
           }
-          env: [
+          env: concat([
             {
               name: 'ALLOWED_ORIGINS'
               value: join(allowedOrigins, ',')
@@ -156,7 +176,7 @@ resource scan 'Microsoft.App/containerApps@2025-07-01' = {
               name: 'AZURE_CLIENT_ID'
               value: identity.properties.clientId
             }
-          ]
+          ], probeEnv)
           probes: [
             {
               // The models load on start; a cold start pulls the image too, so give it time.

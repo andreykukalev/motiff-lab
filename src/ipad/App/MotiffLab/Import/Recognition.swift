@@ -56,7 +56,7 @@ struct RecognitionBatch: Codable, Equatable, Sendable {
     var hosted: Bool
     var items: [RecognitionItem]
     var paused = false
-    /// "limit", "offline", "signIn", "needsPro" or "unreachable" when the app paused it.
+    /// "limit", "offline", "signIn", "signInAgain", "needsPro" or "unreachable" when the app paused it.
     var stopped: String?
     var startedAt = Date()
 
@@ -220,6 +220,24 @@ final class RecognitionQueue: ObservableObject {
     func pause() {
         batch?.paused = true
         RecognitionStore.save(batch, in: root)
+    }
+
+    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): a token asked for first (the player may have signed in
+    /// again in Settings; after a relaunch the account does not know yet that it expired), the sign-in page only when the
+    /// sign-in is needed, then the batch goes on once it holds. No connection or a sign-in service that did not answer
+    /// pauses the batch with that reason instead, «Продолжить» trying again.
+    func signInAgainThenResume() async {
+        guard let account, batch?.stopped == "signInAgain" else { return }
+        var answer = AccessToken.signedOut
+        if account.player != nil { answer = await account.tokenUpdatingSignIn(account.options?.scanScope ?? "") }
+        switch answer {
+        case .token: break
+        case .signInAgain, .signedOut: await account.signIn()
+        case .offline, .unavailable:
+            batch?.stopped = ScanProblem(token: answer).flatMap(Self.stop)
+            return RecognitionStore.save(batch, in: root)
+        }
+        if account.player != nil, !account.signInExpired { resume() }
     }
 
     func resume() {
@@ -555,6 +573,9 @@ final class RecognitionQueue: ObservableObject {
     private static func stop(_ problem: ScanProblem) -> String? {
         switch problem {
         case .signIn: "signIn"
+        case .signInAgain: "signInAgain"
+        case .signInUnavailable: "signInUnavailable"
+        case .offline: "offline"
         case .needsPro: "needsPro"
         case .unreachable, .notAScanServer: "unreachable"
         case .tooLarge, .tooManyPages, .server, .slow, .stopped: nil
