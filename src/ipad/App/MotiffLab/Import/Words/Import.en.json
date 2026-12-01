@@ -282,5 +282,7 @@
   "recognition.backgroundFailed": "Notes not recognised: {0}",
   "recognition.runningOne": "Recognising «{0}»",
   "scanMarked.noJobs": "This scan server does not read pages as jobs, so it cannot read the marked pages again with its other engines.",
-  "scanMarked.notRead": "No engine read these pages again: {0}. The notes stay as they were; try again later."
+  "scanMarked.notRead": "No engine read these pages again: {0}. The notes stay as they were; try again later.",
+  "scan.offline": "No internet connection. Check the connection and try again.",
+  "recognition.stopped.signInAgain": "Sign in again: the sign-in expired, recognition is paused"
 }

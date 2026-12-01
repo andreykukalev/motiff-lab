@@ -88,6 +88,38 @@ final class AccountTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Account.coldStartTimeout, 60)
     }
 
+    /// v1.8 с-1: External ID ends an email one-time passcode sign-in after 24 hours, and MSAL then answers «interaction
+    /// required»; that is «Войдите снова» with «Войти», never a server that did not answer. No connection is said as such
+    /// and leaves the sign-in as it was.
+    func testASilentTokenThatNeedsTheSignInAgainIsToldApartFromNoConnection() async {
+        // MSAL's domain and its MSALErrorInteractionRequired, as MSALError.h names them.
+        let interactionRequired = NSError(domain: "MSALErrorDomain", code: -50002)
+        XCTAssertEqual(AccessToken.failure(interactionRequired), .signInAgain)
+        XCTAssertEqual(AccessToken.failure(NSError(domain: "MSALErrorDomain", code: -50000)), .signInAgain, "an internal error: signing in again recovers")
+        XCTAssertEqual(AccessToken.failure(nil), .signInAgain)
+        XCTAssertEqual(AccessToken.failure(URLError(.notConnectedToInternet)), .offline, "MSAL passes the system's error on")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut)), .offline)
+
+        XCTAssertTrue(AccessToken.signInAgain.signInExpired(was: false))
+        XCTAssertFalse(AccessToken.token("t").signInExpired(was: true), "a token again: the line goes")
+        XCTAssertTrue(AccessToken.offline.signInExpired(was: true), "no connection says nothing new")
+        XCTAssertFalse(AccessToken.offline.signInExpired(was: false))
+        XCTAssertEqual(AccessToken.token("t").value, "t")
+        XCTAssertNil(AccessToken.signInAgain.value)
+
+        let signedOut = Account(options: nil)
+        let none = await signedOut.token("api://motiff/Scan")
+        XCTAssertEqual(none, .signedOut)
+        XCTAssertFalse(signedOut.signInExpired, "signed out: nothing to sign in again to")
+        for language in ["en", "ru"] {
+            let text = UIText(language: language)
+            for key in ["account.signInAgain", "settings.planSignIn", "recognition.stopped.signInAgain", "scan.offline"] {
+                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
+            }
+        }
+        XCTAssertEqual(UIText(language: "ru")["account.signInAgain"], "Войдите снова: вход на этом iPad истёк.")
+    }
+
     func testABuildWithoutSignInShowsNoAccount() {
         XCTAssertFalse(Account(options: nil).isAvailable)
         let empty = AccountOptions(authority: "", clientId: "", apiScope: "", scanScope: "", api: "", scan: "")

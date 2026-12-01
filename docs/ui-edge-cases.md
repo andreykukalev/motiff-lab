@@ -469,6 +469,16 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   page's print quality for them; a bar read again (its flag «Прочитан другим движком») shows its crop and readings when
   selected, as a bar the engines disagree on, so the earlier reading can be taken back · as E-scan-6 (one report per page
   or none) · v1.6 c-14b3
+- `E-scan-22` · The sign-in expired (External ID ends an email-passcode sign-in after 24 hours) while the player is shown
+  signed in · Settings, the PDF's «Распознать ноты» and the batch's lines say «Войдите снова: вход на этом iPad истёк.» with
+  «Войти», which opens the sign-in page for the same account; a batch paused by it goes on once signed in; the plan says
+  «Станет известен, когда вы войдёте снова», never «сервер не ответил» · MSAL's interaction required is recovered by an
+  interactive request with the same account (MSAL for iOS docs); the text names the real cause · v1.8 с-1
+- `E-scan-23` · No connection, or a server asleep or restarting, while a PDF is sent or its job is followed · no connection
+  is «Нет связи с интернетом» (a batch pauses «Нет сети»); a gateway's 502–504 on `/health` is asked again until the two
+  minutes' wake are up; the upload and the result's fetch are sent again after a miss (5, 10, 20, 40 s), the upload not
+  after a timeout, when the server may have taken it; the state's asks say «Сервер распознавания просыпается…» while it
+  does not answer; «не отвечает» only after all that · the text names the real cause (v1.8 plan с-2) · v1.8 с-2
 
 ## Insights
 

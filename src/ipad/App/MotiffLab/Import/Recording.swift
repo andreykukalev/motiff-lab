@@ -166,7 +166,14 @@ enum Transcriber {
         guard let options = account.options, let base = URL(string: options.scan.hasSuffix("/") ? options.scan : options.scan + "/"),
               base.host != nil, let url = URL(string: "transcribe", relativeTo: base)
         else { return .failed(text["version.recordingNoServer"]) }
-        guard let token = await account.token(options.scanScope) else { return .failed(text["transcribe.signIn"]) }
+        let token: String
+        switch await account.token(options.scanScope) {
+        case .token(let given): token = given
+        case .signedOut: return .failed(text["transcribe.signIn"])
+        // v1.8 с-1: an expired sign-in or no connection is said as such.
+        case .signInAgain: return .failed(text["account.signInAgain"])
+        case .offline: return .failed(text["scan.offline"])
+        }
         let boundary = "motiff-\(UUID().uuidString)"
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

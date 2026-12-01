@@ -128,19 +128,41 @@ final class ScanServer: ObservableObject {
     /// pulled onto a new machine (2026-11-25), 12 s when it was there already.
     nonisolated static let wakeSeconds: TimeInterval = 120
 
-    /// What the server says of itself on `/health`, or why it cannot be reached within `wakeSeconds`.
-    nonisolated static func health(_ address: URL, session: URLSession = .shared) async -> Result<ScanHealth, ScanProblem> {
+    /// What the server says of itself on `/health`, or why it cannot be reached within `wakeSeconds`: a gateway's 502, 503 or
+    /// 504 while it starts is asked again (`pause` between, v1.8 с-2), not taken for no scan server; no connection on this
+    /// iPad is `.offline`, not a server that does not answer.
+    nonisolated static func health(
+        _ address: URL, session: URLSession = .shared,
+        pause: @Sendable (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
+    ) async -> Result<ScanHealth, ScanProblem> {
+        let deadline = Date().addingTimeInterval(wakeSeconds)
         var request = URLRequest(url: address.appendingPathComponent("health"))
         request.timeoutInterval = wakeSeconds
-        do {
-            let (body, response) = try await session.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200,
-                  let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any], let health = ScanHealth(object)
-            else { return .failure(.notAScanServer) }
-            return .success(health)
-        } catch {
-            return .failure(.unreachable(address))
+        while true {
+            do {
+                let (body, response) = try await session.data(for: request)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                if ScanJobs.isWaking(status) {
+                    let left = deadline.timeIntervalSinceNow - ScanJobs.pause(misses: 0)
+                    guard left > 1, !Task.isCancelled else { return .failure(.unreachable(address)) }
+                    await pause(ScanJobs.pause(misses: 0))
+                    request.timeoutInterval = left
+                    continue
+                }
+                guard status == 200, let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any], let health = ScanHealth(object)
+                else { return .failure(.notAScanServer) }
+                return .success(health)
+            } catch {
+                return .failure(isOffline(error) ? .offline : .unreachable(address))
+            }
         }
+    }
+
+    /// Whether a request failed because this iPad has no connection now (none, or mobile data not allowed), rather than
+    /// because the server did not answer.
+    nonisolated static func isOffline(_ error: Error) -> Bool {
+        guard let code = (error as? URLError)?.code else { return false }
+        return [URLError.Code.notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff].contains(code)
     }
 
     /// Sends the PDF to be read: the MusicXML and engine, or why it could not be read. To the hosted server it goes with
@@ -188,7 +210,7 @@ final class ScanServer: ObservableObject {
         request.httpMethod = "POST"
         request.timeoutInterval = 600
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        guard await sign(&request, address: address, account: account) else { return (.failure(.signIn), nil) }
+        if let refused = await sign(&request, address: address, account: account) { return (.failure(refused), nil) }
         let engine = chosenEngine(DeviceSettings.shared)
         request.httpBody = form(engine.map { [("engine", $0)] } ?? [(String, String)](), fileName: fileName, data: data, boundary: boundary)
         let hostedServer = address == hosted(account)
@@ -210,13 +232,20 @@ final class ScanServer: ObservableObject {
     }
 
     /// Signs a request to Motiff Lab's server with the player's Scan token and a tester's plan choice, and one to any other
-    /// address with nothing of the player's; false when the player has no token for Motiff Lab's server.
-    static func sign(_ request: inout URLRequest, address: URL, account: Account) async -> Bool {
-        guard address == hosted(account) else { return true }
-        guard let options = account.options, let token = await account.token(options.scanScope) else { return false }
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        account.addPlanChoice(to: &request)
-        return true
+    /// address with nothing of the player's; why not, when the player has no token for Motiff Lab's server: nobody signed
+    /// in, a sign-in that expired (v1.8 с-1: «Войдите снова», never «не отвечает»), or no connection to sign in through.
+    static func sign(_ request: inout URLRequest, address: URL, account: Account) async -> ScanProblem? {
+        guard address == hosted(account) else { return nil }
+        guard let options = account.options else { return .signIn }
+        switch await account.token(options.scanScope) {
+        case .token(let token):
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            account.addPlanChoice(to: &request)
+            return nil
+        case .signedOut: return .signIn
+        case .signInAgain: return .signInAgain
+        case .offline: return .offline
+        }
     }
 
     /// The multipart form the scan server takes: the fields, then the file, under a neutral name (`neutralName`).
@@ -251,9 +280,10 @@ final class ScanServer: ObservableObject {
         return status == 404 ? .notAScanServer : .server(UIText.current["scan.unreadable"])
     }
 
-    /// Why a request did not reach the server or was not answered in time.
+    /// Why a request did not reach the server or was not answered in time: no connection here is said as such.
     nonisolated static func problem(_ error: Error, address: URL) -> ScanProblem {
-        (error as? URLError)?.code == .timedOut ? .slow : .unreachable(address)
+        if isOffline(error) { return .offline }
+        return (error as? URLError)?.code == .timedOut ? .slow : .unreachable(address)
     }
 }
 
@@ -268,7 +298,7 @@ struct ScanTarget {
 
     var hosted: Bool { address == ScanServer.hosted(account) }
 
-    func sign(_ request: inout URLRequest) async -> Bool {
+    func sign(_ request: inout URLRequest) async -> ScanProblem? {
         await ScanServer.sign(&request, address: address, account: account)
     }
 }
@@ -277,7 +307,12 @@ struct ScanTarget {
 enum ScanProblem: Error, Equatable {
     case notAScanServer
     case unreachable(URL)
+    /// Nobody is signed in.
     case signIn
+    /// Signed in, but the sign-in expired (v1.8 с-1): «Войдите снова».
+    case signInAgain
+    /// This iPad has no connection now (v1.8 с-2).
+    case offline
     case needsPro
     /// Larger than the scan server reads; nothing was sent.
     case tooLarge
@@ -296,6 +331,8 @@ enum ScanProblem: Error, Equatable {
         case .unreachable(let address): text.format("scan.unreachable", address.absoluteString)
         case .slow: text["transcribe.tooLong"]
         case .signIn: text["scan.signIn"]
+        case .signInAgain: text["account.signInAgain"]
+        case .offline: text["scan.offline"]
         case .needsPro: text["scan.needsPro"]
         case .tooLarge: text["import.scanTooLarge"] + " " + text["import.scanTooLargeTip"]
         case .tooManyPages(let pages): text.format("scan.tooManyPages", String(pages), String(ScanParts.mostPages))
@@ -309,7 +346,7 @@ enum ScanProblem: Error, Equatable {
     var failsOnlyItsPage: Bool {
         switch self {
         case .server, .slow: true
-        case .notAScanServer, .unreachable, .signIn, .needsPro, .tooLarge, .tooManyPages, .stopped: false
+        case .notAScanServer, .unreachable, .signIn, .signInAgain, .offline, .needsPro, .tooLarge, .tooManyPages, .stopped: false
         }
     }
 
@@ -413,6 +450,9 @@ struct ReadNotesPanel: View {
     /// The title of the piece being recognised now (`RecognitionQueue.busy`): one recognition at a time (Andrei,
     /// 2026-11-25), so the panel says so in place of Send.
     var busy: String? = nil
+    /// «Войдите снова» with «Войти» while the account's sign-in has expired (v1.8 с-1, the account's `SignInAgainLine`),
+    /// shown for Motiff Lab's server.
+    var signInAgain: AnyView? = nil
     @State private var reading = false
     @State private var problem: String?
     @State private var planned: String?
@@ -433,6 +473,7 @@ struct ReadNotesPanel: View {
                         caption(text["scan.proPrompt"])
                     }
                 } else {
+                    if hosted, let signInAgain { signInAgain }
                     caption(line.map { text.format($0, address.absoluteString) } ?? sentTo(address))
                     if let planned { caption(planned) }
                     Button {
@@ -451,7 +492,8 @@ struct ReadNotesPanel: View {
                 caption(text["import.scanSetUp"])
                 Button(text["import.scanSetUpLink"], action: settings).buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
             }
-            if let problem {
+            // An expired sign-in is said by its line, with «Войти», and no longer once the player signed in again.
+            if let problem, problem != text["account.signInAgain"] {
                 Text(problem).dsType(.caption).foregroundStyle(Color.ds("danger")).fixedSize(horizontal: false, vertical: true)
             }
         }

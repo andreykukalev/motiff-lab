@@ -5,13 +5,17 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `OnlineProjects`, `PlaylistsSync`, `ProfileController`,
-`ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
+`About`, `AccessToken`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `OnlineProjects`, `PlaylistsSync`,
+`ProfileController`, `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
 
 - `Account.swift`: MSAL sign-in, `apiRequest(path)` (the API with the player's token), plan and Pro features, the
-  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить аккаунт и данные онлайн»: DELETE /me, then
-  sign out, answering an `OnlineDeletion`; the rule itself in the static `deleteOnlineData(_:signOut:)`; the files and
-  sync records here stay, E-settings-5).
+  profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить аккаунт и данные онлайн»: DELETE /me, then sign
+  out, answering an `OnlineDeletion`; the rule itself in the static `deleteOnlineData(_:signOut:)`; the files and sync
+  records here stay, E-settings-5). `token(_:)` answers an `AccessToken` (`AccessToken.swift`: a token, signed out,
+  «sign in again», no connection, from MSAL's error, v1.8 с-1) and keeps `signInExpired`, which `SignInAgainLine` (in
+  `AccountPanel.swift`) shows as «Войдите снова» with «Войти» in Settings, the PDF's read panel and the recognition's
+  lines; `restore` finds the account by the identifier kept at sign-in (`accountKey`) and runs again from
+  `refreshIfMissing` while nobody is signed in.
 
 ### Sync (version 0.2; v1.6 c-17b)
 

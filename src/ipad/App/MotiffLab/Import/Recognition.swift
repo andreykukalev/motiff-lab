@@ -56,7 +56,7 @@ struct RecognitionBatch: Codable, Equatable, Sendable {
     var hosted: Bool
     var items: [RecognitionItem]
     var paused = false
-    /// "limit", "offline", "signIn", "needsPro" or "unreachable" when the app paused it.
+    /// "limit", "offline", "signIn", "signInAgain", "needsPro" or "unreachable" when the app paused it.
     var stopped: String?
     var startedAt = Date()
 
@@ -220,6 +220,14 @@ final class RecognitionQueue: ObservableObject {
     func pause() {
         batch?.paused = true
         RecognitionStore.save(batch, in: root)
+    }
+
+    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): the sign-in page, unless the player signed in again
+    /// meanwhile (in Settings), then the batch goes on once the sign-in holds.
+    func signInAgainThenResume() async {
+        guard let account, batch?.stopped == "signInAgain" else { return }
+        if account.player == nil || account.signInExpired { await account.signIn() }
+        if account.player != nil, !account.signInExpired { resume() }
     }
 
     func resume() {
@@ -555,6 +563,8 @@ final class RecognitionQueue: ObservableObject {
     private static func stop(_ problem: ScanProblem) -> String? {
         switch problem {
         case .signIn: "signIn"
+        case .signInAgain: "signInAgain"
+        case .offline: "offline"
         case .needsPro: "needsPro"
         case .unreachable, .notAScanServer: "unreachable"
         case .tooLarge, .tooManyPages, .server, .slow, .stopped: nil
