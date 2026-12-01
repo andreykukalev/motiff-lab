@@ -1,0 +1,6 @@
+fur-elise now: downbeats=6/117 bars=85/118 pickup=0/0.5 tempo=1.79 inBar=1/989 onBeat=23/989 chords=1393 rests=119 tied=614 tuplets=3 32nds=74 changed=0 added=0 lost=0 kept=5/6
+fur-elise now-notes-hint: downbeats=6/117 bars=85/118 pickup=0/0.5 tempo=1.79 inBar=1/989 onBeat=23/989 chords=1393 rests=119 tied=614 tuplets=3 32nds=74 changed=0 added=0 lost=0 kept=5/6
+fur-elise a0-player-hint: downbeats=6/117 bars=85/118 pickup=0/0.5 tempo=1.79 inBar=1/989 onBeat=23/989 chords=1393 rests=119 tied=614 tuplets=3 32nds=74 changed=0 added=0 lost=0 kept=5/6
+fur-elise a1-print-grid: downbeats=117/117 bars=118/118 pickup=0.5/0.5 tempo=1.00 inBar=989/989 onBeat=989/989 chords=882 rests=15 tied=42 tuplets=15 32nds=29 changed=0 added=0 lost=0 kept=6/6
+promenade now: downbeats=4/18 bars=31/18 pickup=3/0 tempo=1.00 inBar=21/465 onBeat=50/465 chords=230 rests=10 tied=13 tuplets=0 32nds=0 changed=0 added=0 lost=0 kept=10/10
+promenade now-notes-hint: downbeats=4/18 bars=31/18 pickup=3/0 tempo=1.00 inBar=21/465 onBeat=50/465 chords=230 rests=10 tied=13 tuplets=0 32nds=0 changed=0 added=0 lost=0 kept=10/10
