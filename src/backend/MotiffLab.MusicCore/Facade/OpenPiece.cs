@@ -285,14 +285,14 @@ internal sealed partial class OpenPiece
         SavedPerformance?[] versions = [.. OssiaSources(request).Select(Project.FindPerformance)];
         PerformanceLayerNotes?[] layers = [.. versions.Select(version => version is null ? null : PerformancesSession.Layer(State, Printed, version, artefacts))];
         NotationOssia[] ossias = [.. OssiaSources(request).Select((source, index) => layers[index] is { } layer
-            ? new NotationOssia(versions[index]!.Name, layer.Notes, AsHeard: true)
+            ? new NotationOssia(versions[index]!.Name, layer.Notes, AsHeard: true, Pedal: PerformancesSession.Pedal(versions[index]!), Recording: true)
             : Ossia(source, heard, readable))];
         bool generated = heard || Project.ChangesNotes || bars is not null || ossias.Length > 0;
         GeneratedNotation notation;
         if (of == "piece")
         {
             notation = generated
-                ? Generate(Notes, Piece.End, title, heard, readable, bars, ossias, reading)
+                ? Generate(Notes, Piece.End, title, heard, readable, bars, ossias, reading, recording: true)
                 : Piece.MusicXml is { } xml ? NotationGenerator.FromMusicXml(xml, title, PlaybackScore.FromPiece(Piece).Tempos) : NotationGenerator.FromMidi(Piece.Midi!, title, tempos: PlaybackScore.FromPiece(Piece).Tempos);
         }
         else if (of == "variation")
@@ -399,7 +399,8 @@ internal sealed partial class OpenPiece
     }
 
     /// <param name="reading">For notes heard, written for reading: with the marks of the playing that matter («Для чтения», <see cref="PlayedMarks.Significant"/>).</param>
-    private GeneratedNotation Generate(IEnumerable<Note> notes, Tick end, string title, bool heard, bool readable, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, bool reading = false)
+    /// <param name="recording">For notes heard, written for reading: the piece's own, which take the reading rules (0037, section 6); a variation of them does not.</param>
+    private GeneratedNotation Generate(IEnumerable<Note> notes, Tick end, string title, bool heard, bool readable, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, bool reading = false, bool recording = false)
     {
         IEnumerable<KeyChange> keys = NotationKeys(heard);
         // The tempo is marked as music-core plays it (version 0.5.4): notated or the player's "♩ = 92", inferred "♩ ≈ 92".
@@ -411,16 +412,16 @@ internal sealed partial class OpenPiece
             return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, tempos: played.Tempos, printed: printed);
         }
 
-        // For reading the pedal holds the notes it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".
+        // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".
         TickSpan[] pedal = [.. played.Pedal.Select(held => held.Span)];
         if (readable && !reading)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos, recording: recording);
         }
 
         if (readable)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos, recording: recording);
         }
 
         return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos);

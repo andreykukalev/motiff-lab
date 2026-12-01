@@ -13,7 +13,7 @@ internal static class StaffLayout
     /// <param name="index">The bar's index among the piece's bars.</param>
     public static StaffMeasure LayOut(StaffPlan staff, Bar bar, int index, int fifths, TransposedSpelling? spelling)
     {
-        var grid = new ValueGrid(bar.Origin, BarValues.Pulse(bar.Signature), BarValues.Middle(bar.Signature), staff.IsHeard ? bar.Signature.BeatTicks : 0);
+        var grid = new ValueGrid(bar.Origin, BarValues.Pulse(bar.Signature), BarValues.Middle(bar.Signature), staff.IsRecording ? bar.Signature.BeatTicks : 0);
         long beamGroup = Beaming.BeamGroup(bar.Signature);
         List<List<Element>> layers = staff.Printed.TryGetValue(index, out PrintedCell? cell)
             ? PrintedLayout.Layers(staff, cell, bar, grid, beamGroup)

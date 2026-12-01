@@ -115,7 +115,7 @@ internal static class HeardRhythm
     /// <summary>
     /// Where a chord is written to end: with one length, that of its longest note, so that it stays one chord; at the
     /// next onset when it would sound into it (cut); held on while the pedal keeps it sounding (decision record 0016,
-    /// item 10), and up to the next onset when it stops, or the pedal comes up, less than
+    /// item 10), the last chord on its staff too, and up to the next onset when it stops, or the pedal comes up, less than
     /// <see cref="NotationGenerator.HeldGap"/> before it (held), its notes counted in <paramref name="counts"/>.
     /// </summary>
     private static long End(List<ShownNote> chord, long[] onsets, int i, int next, TupletSpan[] tuplets, TickSpan[] pedal, HeardCounts counts)
@@ -124,20 +124,23 @@ internal static class HeardRhythm
         long end = Math.Max(TupletBeats.SnapIn(heard, tuplets, NotationGenerator.HeardGrid), onsets[i] + TupletBeats.StepAt(onsets[i], tuplets));
         if (next >= 0 && end > onsets[next])
         {
-            end = onsets[next];
             counts.Cut += chord.Count;
-        }
-        else if (next >= 0 && end < onsets[next])
-        {
-            long sounds = Math.Min(onsets[next], Math.Max(end, TupletBeats.SnapIn(PlaybackPedal.Release(pedal, heard), tuplets, NotationGenerator.HeardGrid)));
-            long held = onsets[next] - sounds < NotationGenerator.HeldGap ? onsets[next] : sounds;
-            if (held > end)
-            {
-                end = held;
-                counts.Held += chord.Count;
-            }
+            return onsets[next];
         }
 
-        return end;
+        // Presses are not matched by track: a recording's notes are one track.
+        long sounds = Math.Max(end, TupletBeats.SnapIn(PlaybackPedal.Release(pedal, heard), tuplets, NotationGenerator.HeardGrid));
+        if (next >= 0)
+        {
+            sounds = Math.Min(onsets[next], sounds);
+            sounds = onsets[next] - sounds < NotationGenerator.HeldGap ? onsets[next] : sounds;
+        }
+
+        if (sounds > end)
+        {
+            counts.Held += chord.Count;
+        }
+
+        return sounds;
     }
 }

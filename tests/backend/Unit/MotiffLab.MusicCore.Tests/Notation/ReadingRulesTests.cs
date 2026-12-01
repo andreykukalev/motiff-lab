@@ -7,8 +7,9 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Tests.Notation;
 
 /// <summary>
-/// v1.8 з-3а: notes heard in a recording written for reading: the pedal holds a note to the next onset on its staff, and
-/// a common syncopation takes one value. Only how the notes are written; other scores are written as before. Synthetic notes.
+/// v1.8 з-3а: a recording's own notes written for reading: the pedal holds a note to the next onset on its staff, and
+/// a common syncopation takes one value. Only how the notes are written; other scores, variations of heard notes
+/// among them, are written as before. Synthetic notes.
 /// </summary>
 public class ReadingRulesTests
 {
@@ -27,9 +28,9 @@ public class ReadingRulesTests
         Attribution = Attribution.Detected(0.9),
     };
 
-    private static (GeneratedNotation Notation, XDocument Mei) Write(Note[] notes, bool asHeard, TickSpan[]? pedal = null)
+    private static (GeneratedNotation Notation, XDocument Mei) Write(Note[] notes, bool asHeard, TickSpan[]? pedal = null, bool? recording = null)
     {
-        GeneratedNotation notation = NotationGenerator.Generate(notes, MeterMap.Default, [], new Tick(Bar), asHeard: asHeard, pedal: pedal);
+        GeneratedNotation notation = NotationGenerator.Generate(notes, MeterMap.Default, [], new Tick(Bar), asHeard: asHeard, pedal: pedal, recording: recording ?? asHeard);
         return (notation, XDocument.Parse(notation.Mei));
     }
 
@@ -87,5 +88,46 @@ public class ReadingRulesTests
         (_, XDocument reading) = Write(notes, asHeard: true);
 
         Assert.Equal(["8", "8"], Rests(reading));
+    }
+
+    [Fact]
+    public void For_reading_the_last_chord_on_a_staff_is_held_while_the_pedal_is_down()
+    {
+        // C5 let go after an 8th, nothing after it; the pedal comes up on beat 3, or after the last bar.
+        Note[] notes = [Note("a", 72, 0, 230)];
+
+        Assert.Equal("8", (string)ById(Write(notes, asHeard: true).Mei, "a").Attribute("dur")!);
+        Assert.Equal("2", (string)ById(Write(notes, asHeard: true, pedal: [TickSpan.FromBounds(Tick.Zero, new Tick(960))]).Mei, "a").Attribute("dur")!);
+        XElement held = ById(Write(notes, asHeard: true, pedal: [TickSpan.FromBounds(Tick.Zero, new Tick(5 * Bar))]).Mei, "a");
+        Assert.Equal(("1", null), ((string)held.Attribute("dur")!, (string?)held.Attribute("tie")));
+    }
+
+    [Fact]
+    public void A_variation_of_heard_notes_is_written_as_before()
+    {
+        // Lead's decision (з-3а review): a variation keeps neither rule, whatever the pedal.
+        Note[] notes = [Note("a", 72, 0, 230), Note("b", 74, 240, 480), Note("c", 76, 720, 240), Note("d", 77, 1440, 480)];
+        TickSpan[] pedal = [TickSpan.FromBounds(Tick.Zero, new Tick(Bar))];
+
+        string before = NotationGenerator.Generate(notes, MeterMap.Default, [], new Tick(Bar), asHeard: true).Mei;
+        (GeneratedNotation variation, XDocument mei) = Write(notes, asHeard: true, pedal, recording: false);
+
+        Assert.Equal(before, variation.Mei);
+        Assert.Equal(("8", "i"), ((string)ById(mei, "b").Attribute("dur")!, (string?)ById(mei, "b").Attribute("tie")));
+        Assert.Equal(("8", null), ((string)ById(mei, "c").Attribute("dur")!, (string?)ById(mei, "c").Attribute("tie")));
+    }
+
+    [Fact]
+    public void Another_version_above_takes_both_rules_from_its_own_pedal()
+    {
+        Note[] notes = [Note("a", 72, 0, 230), Note("b", 74, 240, 480), Note("c", 76, 720, 240), Note("d", 77, 1440, 480)];
+        NotationOssia version = new("Recital", notes, AsHeard: true, Pedal: [TickSpan.FromBounds(new Tick(720), new Tick(1500))], Recording: true);
+
+        XDocument mei = XDocument.Parse(NotationGenerator.Generate(notes, MeterMap.Default, [], new Tick(Bar), ossias: [version]).Mei);
+
+        // The quarter across beat 2 is one value; under the pedal the 8th on beat 2½ is held on, tied over the middle.
+        Assert.Equal(("4", null), ((string)ById(mei, "ossia-b").Attribute("dur")!, (string?)ById(mei, "ossia-b").Attribute("tie")));
+        Assert.Equal("i", (string?)ById(mei, "ossia-c").Attribute("tie"));
+        Assert.Equal(("8", "i"), ((string)ById(mei, "b").Attribute("dur")!, (string?)ById(mei, "b").Attribute("tie")));
     }
 }

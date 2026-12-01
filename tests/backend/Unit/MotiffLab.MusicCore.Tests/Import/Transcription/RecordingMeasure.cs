@@ -143,7 +143,7 @@ internal static class RecordingMeasure
     {
         KeyChange[] keys = MusicalKey.OfHeard(written.Notes) is { } key ? [new KeyChange(Tick.Zero, key.Fifths)] : [];
         PlaybackScore played = PlaybackScore.FromPiece(written);
-        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span)).Mei;
+        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), recording: true).Mei;
     }
 
     /// <summary>The piece's Notes written as the app writes them («Как напечатано»).</summary>

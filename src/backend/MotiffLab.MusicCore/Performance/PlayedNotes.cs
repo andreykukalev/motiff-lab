@@ -26,6 +26,14 @@ internal static class PlayedNotes
         })];
     }
 
+    /// <summary>When the file's sustain pedal was held (<see cref="MidiImport.SustainPedal"/>), in microseconds as <see cref="FromMidi"/> times its notes.</summary>
+    public static IReadOnlyList<(long On, long Off)> Pedal(ReadOnlySpan<byte> midi, long startMicroseconds = 0)
+    {
+        MidiImport import = MidiImporter.Import(midi);
+        MidiTempoChange[] tempos = [.. import.Tempos.OrderBy(tempo => tempo.At)];
+        return [.. import.SustainPedal.Select(held => (startMicroseconds + Microseconds(tempos, held.Span.Onset.Value), startMicroseconds + Microseconds(tempos, held.Span.End.Value)))];
+    }
+
     /// <summary>The time of a tick through the tempo changes; a quarter at 120 a minute until the first.</summary>
     private static long Microseconds(MidiTempoChange[] tempos, long tick)
     {

@@ -41,8 +41,9 @@ internal readonly record struct BarRange
 /// <param name="Notes">The notes to write, over the whole piece; the bars of the excerpt pick what is shown.</param>
 /// <param name="AsHeard">Written for reading, as <see cref="NotationGenerator.Generate"/>'s <c>asHeard</c>.</param>
 /// <param name="PlayedTempos">Written as played, with the marks of the playing, as <c>playedTempos</c>.</param>
-/// <param name="Pedal">With <paramref name="PlayedTempos"/>: when the sustain pedal was held.</param>
-internal sealed record NotationOssia(string Label, IEnumerable<Note> Notes, bool AsHeard = false, IReadOnlyList<PlaybackTempo>? PlayedTempos = null, IEnumerable<TickSpan>? Pedal = null);
+/// <param name="Pedal">When the sustain pedal was held: marked with <paramref name="PlayedTempos"/>, holding the notes with <paramref name="Recording"/>.</param>
+/// <param name="Recording">With <paramref name="AsHeard"/>: a recording's own notes (another version), which take the reading rules, as <see cref="NotationGenerator.Generate"/>'s <c>recording</c>.</param>
+internal sealed record NotationOssia(string Label, IEnumerable<Note> Notes, bool AsHeard = false, IReadOnlyList<PlaybackTempo>? PlayedTempos = null, IEnumerable<TickSpan>? Pedal = null, bool Recording = false);
 
 /// <summary>An ossia as engraved: its label, its staves numbered as in the document, and how many notes it holds.</summary>
 /// <param name="IdPrefix">What its notes' ids start with: the shared-model id follows ("ossia-n_0005").</param>
