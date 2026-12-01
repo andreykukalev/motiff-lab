@@ -133,7 +133,7 @@ final class RecognitionTests: XCTestCase {
 
     func testTheWordsOfTheBatchAreInBothLanguages() {
         var keys = ["queued", "reading", "done", "failed"].map { "recognition.state." + $0 }
-        keys += ["limit", "offline", "signIn", "needsPro", "unreachable"].map { "recognition.stopped." + $0 }
+        keys += ["limit", "offline", "signIn", "signInAgain", "signInUnavailable", "needsPro", "unreachable"].map { "recognition.stopped." + $0 }
         keys += ["recognition.selectAll", "folderImport.selectAll"]
         for language in ["en", "ru"] {
             let text = UIText(language: language)
