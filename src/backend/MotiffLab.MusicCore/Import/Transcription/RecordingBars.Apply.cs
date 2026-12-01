@@ -13,12 +13,13 @@ internal static partial class RecordingBars
     /// </summary>
     /// <param name="heard">The piece imported from the engine's MIDI.</param>
     /// <param name="search">How to follow a live performance (<see cref="FindLive"/>); null finds the beat once.</param>
+    /// <param name="signature">The bars the player entered, taken as given (decision record 0037, case 2); null picks them.</param>
     /// <exception cref="ArgumentException">The piece was not imported from MIDI, which is what transcription writes.</exception>
-    public static (BarGrid? Bars, ImportedPiece Piece) Heard(ImportedPiece heard, GridSearch? search = null)
+    public static (BarGrid? Bars, ImportedPiece Piece) Heard(ImportedPiece heard, GridSearch? search = null, TimeSignature? signature = null)
     {
         ArgumentNullException.ThrowIfNull(heard);
         MidiImport midi = heard.Midi ?? throw new ArgumentException("A transcription is read as MIDI.", nameof(heard));
-        BarGrid? bars = Find(midi, search: search);
+        BarGrid? bars = Find(midi, signature, search: search);
         return (bars, Transcribed.Mark(bars is { } grid ? grid.Apply(heard) : heard));
     }
 
@@ -99,7 +100,7 @@ internal static partial class RecordingBars
         {
             Notes = notes,
             Meter = meter,
-            Keys = [.. piece.Keys.Select(key => key with { At = Moved(key.At) })],
+            Keys = grid.Reference is { Keys.Count: > 0 } reference ? reference.Keys : [.. piece.Keys.Select(key => key with { At = Moved(key.At) })],
             End = end,
             Report = piece.Report with { MeasureCount = meter.BarsBefore(end).Count(), Issues = issues },
             Midi = import,

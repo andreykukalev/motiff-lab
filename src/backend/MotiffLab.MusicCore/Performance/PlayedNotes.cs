@@ -12,9 +12,12 @@ internal static class PlayedNotes
     /// plus <paramref name="startMicroseconds"/> (where the stretch that was transcribed starts in the recording).
     /// Ids are the importer's, so they stay the same for the same file.
     /// </summary>
-    public static IReadOnlyList<PlayedNote> FromMidi(ReadOnlySpan<byte> midi, long startMicroseconds = 0)
+    public static IReadOnlyList<PlayedNote> FromMidi(ReadOnlySpan<byte> midi, long startMicroseconds = 0) => Of(MidiImporter.Import(midi), startMicroseconds);
+
+    /// <summary>Every note of a MIDI file read, at its time, as <see cref="FromMidi"/>: a recording's notes heard, as the engine wrote them.</summary>
+    public static IReadOnlyList<PlayedNote> Of(MidiImport import, long startMicroseconds = 0)
     {
-        MidiImport import = MidiImporter.Import(midi);
+        ArgumentNullException.ThrowIfNull(import);
         MidiTempoChange[] tempos = [.. import.Tempos.OrderBy(tempo => tempo.At)];
         return [.. import.Notes.Select(note =>
         {

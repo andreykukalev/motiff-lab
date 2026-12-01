@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Import.Transcription;
+using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Playback;
 using MotiffLab.MusicCore.Projects;
@@ -10,7 +11,7 @@ namespace MotiffLab.MusicCore.Tests.Import.Transcription;
 /// The ways of writing a recording's notes that the v1.8 plan measures («Варианты подхода»): what the app does now,
 /// without the piece's Notes and with the hint it sends from them; A0, the player's metre and tempo as the hint; and an
 /// upper bound for A1, the truth grid: bars and beats laid from the exact beat map of what was played (the prototype's
-/// grid), not from the Notes by з-3's algorithm, which gets its own line in the ratchet when it exists.
+/// grid), not from the Notes; A0 as the player enters it; and A1, з-3's frame from the Notes (decision record 0037).
 /// </summary>
 internal static class RecordingVariants
 {
@@ -38,6 +39,19 @@ internal static class RecordingVariants
         long[] quarters = [.. truth.Beats.Select(beat => (long)Math.Round(beat.Length * 1e6 * CanonicalTime.TicksPerQuarter / beat.Unit)).Order()];
         return new GridHint(signature, TempoSources.PerMinute((int)quarters[quarters.Length / 2]));
     }
+
+    /// <summary>
+    /// A0 as the player enters it (decision record 0037, case 2): the metre of the print, taken as given, and the tempo it
+    /// was played at and its pickup as the hint, which the search follows on every path.
+    /// </summary>
+    public static ImportedPiece Player(ImportedPiece heard, RecordingTruth truth, TimeSignature signature)
+    {
+        GridHint hint = PlayerHint(truth, signature) with { Signature = null, Pickup = (int)(truth.Pickup / BarGrid.StepTicks) };
+        return RecordingBars.Heard(heard, new GridSearch { Hint = hint }, signature).Piece;
+    }
+
+    /// <summary>A1, з-3's frame: the bars and beats from the piece's Notes, aligned with the notes heard (<see cref="RecordingFrame"/>).</summary>
+    public static ImportedPiece Frame(ImportedPiece heard, ImportedPiece print) => RecordingFrame.Heard(heard, print, "print").Piece;
 
     /// <summary>
     /// The upper bound for A1: the print's bars and beats exactly as played (the truth), laid on the notes heard as the

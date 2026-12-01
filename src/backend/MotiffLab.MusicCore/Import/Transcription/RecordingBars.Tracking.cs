@@ -136,7 +136,7 @@ internal static partial class RecordingBars
     /// quarter of a beat, with the expected length following the last few beats: a tempo that bends
     /// with the playing. Where nothing is played, the beat goes on at the tempo it had.
     /// </summary>
-    private static long[] Track(long[] times, long period) => Track(times, period, null, out _);
+    internal static long[] Track(long[] times, long period) => Track(times, period, null, out _);
 
     /// <param name="jump">With a run length, tracking stops where that many beats in a row wanted to be longer or shorter than the clamp lets them: the time of the next onset, else null.</param>
     /// <param name="relock">Whether a beat that slipped is found again (<see cref="Follow"/>).</param>

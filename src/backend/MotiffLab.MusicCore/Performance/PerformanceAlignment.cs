@@ -10,9 +10,6 @@ namespace MotiffLab.MusicCore.Performance;
 /// <param name="Duration">How long the key was held, in microseconds.</param>
 public sealed record PlayedNote(string Id, Pitch Pitch, long Onset, int Velocity, long Duration);
 
-/// <summary>A point where the score and the performance agree: this score position sounds at this time of the recording.</summary>
-public readonly record struct Anchor(Tick Score, long Microseconds);
-
 /// <summary>
 /// How a performance lines up with the score (decision record 0022, section 2): anchors where they
 /// agree, and between them a monotone map from score ticks to recording microseconds and back.

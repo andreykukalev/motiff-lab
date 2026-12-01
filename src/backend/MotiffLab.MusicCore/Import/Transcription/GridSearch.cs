@@ -29,12 +29,20 @@ internal sealed record GridSearch
 }
 
 /// <summary>
-/// What a score linked to a recording says about its bars: its signature and its tempo, a quarter a minute. The search
-/// looks for the tempo within 0.6 to 1.6 of it, and takes the signature when the recording supports it at least three
-/// quarters as well as the best.
+/// What a score linked to a recording, or the player (decision record 0037, case 2), says about its bars: its signature,
+/// its tempo, a quarter a minute, and its pickup. The search looks for the tempo within 0.6 to 1.6 of it, on every path,
+/// the bass's included, and takes the signature when the recording supports it at least three quarters as well as the
+/// best (a signature the player entered is asked for instead, as given). The pickup is taken as given.
 /// </summary>
 internal sealed record GridHint(TimeSignature? Signature, int? QuarterNotesPerMinute)
 {
+    /// <summary>The pickup before the first downbeat, in 16ths; null when not given, 0 for none.</summary>
+    public int? Pickup
+    {
+        get;
+        init => field = value is < 0 ? throw new ArgumentOutOfRangeException(nameof(Pickup), value, "A pickup is 0 or more 16ths.") : value;
+    }
+
     /// <summary>The 16th the hint's tempo gives, in microseconds; null without a tempo.</summary>
     public long? Sixteenth => QuarterNotesPerMinute is int bpm and > 0 ? 15_000_000L / bpm : null;
 }

@@ -36,7 +36,7 @@ internal static partial class RecordingBars
     /// Time in the recording from canonical ticks and the tempo map, exactly: a tick at a tempo of
     /// m microseconds a quarter lasts m / 480 microseconds, so time is counted in 480ths of a microsecond.
     /// </summary>
-    private sealed class Clock
+    internal sealed class Clock
     {
         public const long UnitsPerMicrosecond = CanonicalTime.TicksPerQuarter;
 
@@ -72,6 +72,14 @@ internal static partial class RecordingBars
         {
             (long at, long units, long perTick) = _segments[SegmentAt(segment => segment.At <= tick.Value)];
             return units + ((tick.Value - at) * perTick);
+        }
+
+        /// <summary>The tick played at a time, in microseconds from the start: the nearest tick at or before it.</summary>
+        public Tick TickAt(long microseconds)
+        {
+            long units = microseconds * UnitsPerMicrosecond;
+            (long at, long from, long perTick) = _segments[SegmentAt(segment => segment.Units <= units)];
+            return new Tick(at + ((units - from) / perTick));
         }
 
         private int SegmentAt(Func<(long At, long Units, long PerTick), bool> starts)

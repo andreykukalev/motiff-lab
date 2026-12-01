@@ -52,8 +52,8 @@ public class RecordingMeasureTests
 
     /// <summary>
     /// The ways of writing the notes heard that are measured, by name; A0 and the truth grid in <paramref name="signature"/>
-    /// when a grid can have it. "a1-truth-grid" is A1's upper bound, laid from the exact beat map: з-3's own A1 gets a line
-    /// of its own.
+    /// when a grid can have it. "a1-truth-grid" is A1's upper bound, laid from the exact beat map; "a1" is з-3's frame from
+    /// the Notes, "a0-player" the player's metre, tempo and pickup.
     /// </summary>
     internal static IEnumerable<(string Variant, ImportedPiece Written)> Variants(ImportedPiece heard, RecordingTruth truth, ImportedPiece print, TimeSignature signature)
     {
@@ -62,7 +62,10 @@ public class RecordingMeasureTests
         if (BarGrid.Signatures.Contains(signature))
         {
             yield return ("a0-player-hint", RecordingVariants.Hinted(heard, RecordingVariants.PlayerHint(truth, signature)));
+            yield return ("a0-player", RecordingVariants.Player(heard, truth, signature));
         }
+
+        yield return ("a1", RecordingVariants.Frame(heard, print));
 
         if (RecordingVariants.TruthGrid(heard, truth, signature) is { } truthGrid)
         {
@@ -103,11 +106,13 @@ public class RecordingMeasureTests
     [Fact]
     public void Writing_the_notes_heard_changes_no_pitch_adds_or_loses_no_note_and_hears_the_deviations()
     {
-        // That every deviation is written as played (100 %) is з-3's target; until then today's share is held by the ratchet.
+        // Every deviation written as played (100 %) on the frame from the Notes (decision record 0037); the other ways of
+        // writing keep today's share in the ratchet.
         foreach (RecordingMeasures measures in Measured())
         {
             Assert.Equal((0, 0, 0), (measures.ChangedPitches, measures.AddedNotes, measures.LostNotes));
             Assert.True(measures.Deviations.Heard > 0, $"{measures.Case}: the engine heard none of the deviations.");
+            Assert.True(measures.Variant != "a1" || measures.Deviations.Kept == measures.Deviations.Heard, measures.Line());
         }
     }
 
