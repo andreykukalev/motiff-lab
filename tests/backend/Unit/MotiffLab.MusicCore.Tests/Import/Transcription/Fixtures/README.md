@@ -18,6 +18,8 @@ with `MOTIFF_UPDATE_SNAPSHOTS=1`, and a line no longer measured fails even then.
 `a1-truth-grid` is an upper bound for A1: its bars and beats are laid from the exact beat map of the truth; `a1` is
 з-3's frame found from the Notes (`Performance/RecordingFrame`, decision record 0037), whose notes count as in their bar
 by their bar numbers in the Notes; `a0-player` is the metre, tempo and pickup a player enters, without Notes.
+A measure made deliberately stricter cannot be written by `MOTIFF_UPDATE_SNAPSHOTS=1` (it reads as worse): its new value
+is written into the golden by hand, with the reason in the pull request.
 
 ## Making a case again
 

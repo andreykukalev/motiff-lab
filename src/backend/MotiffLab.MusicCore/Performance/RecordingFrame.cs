@@ -190,7 +190,7 @@ internal static partial class RecordingFrame
     }
 
     /// <summary>How long the onsets strictly between two times span: from the first to the last; 0 for none.</summary>
-    private static long Between(long[] onsets, long from, long to)
+    private static long OnsetSpan(long[] onsets, long from, long to)
     {
         long[] inside = [.. onsets.Where(onset => onset > from && onset < to)];
         return inside.Length == 0 ? 0 : inside[^1] - inside[0];
@@ -218,7 +218,7 @@ internal static partial class RecordingFrame
             {
                 long played = anchors[i].Microseconds - anchors[i - 1].Microseconds;
                 long expected = (anchors[i].Score.Value - anchors[i - 1].Score.Value) * perTick / 1000;
-                bool inserted = 2 * (played - expected) >= bar && 2 * Between(onsets, anchors[i - 1].Microseconds + PerformanceAlignment.GroupWindowMicroseconds, anchors[i].Microseconds) >= bar;
+                bool inserted = 2 * (played - expected) >= bar && 2 * OnsetSpan(onsets, anchors[i - 1].Microseconds + PerformanceAlignment.GroupWindowMicroseconds, anchors[i].Microseconds) >= bar;
                 if (played <= MostBarsOutside * bar && (expected < bar || expected * 1000 <= Skipped * played) && !inserted)
                 {
                     continue;
