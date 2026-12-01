@@ -18,8 +18,10 @@
   .\infra\azure\password-signin.ps1
 .PARAMETER Domain
   The sign-in tenant's domain, as in setup.ps1: players sign in on <Domain>.ciamlogin.com.
+.PARAMETER Yes
+  Goes ahead without asking.
 #>
-param([ValidatePattern('^[a-z0-9]{1,26}$')][string]$Domain = 'motifflab')
+param([ValidatePattern('^[a-z0-9]{1,26}$')][string]$Domain = 'motifflab', [switch]$Yes)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'MotiffAzure.psm1') -Force
@@ -35,11 +37,20 @@ $tenantId = $Matches[1]
 Write-MotiffInfo "Tenant ID: $tenantId"
 $token = Get-MotiffGraphToken -TenantId $tenantId
 
+Write-MotiffStep 'What this changes'
+Write-MotiffInfo "  - the flow '$FlowName': new players sign up and sign in with their email and a password, not a code"
+Write-MotiffInfo '  - the Email OTP method on for all users: it sends the code of «Forgot password?» (and of those who sign in with a code)'
+Write-MotiffInfo 'Players who signed up with a code keep signing in with a code.'
+if (-not $Yes) {
+  $answer = Read-Host '    Go ahead? [y/N]'
+  if ($answer -notmatch '^(y|yes)$') { Write-MotiffInfo 'Nothing was changed.'; return }
+}
+
 Write-MotiffStep "Sign-in flow '$FlowName'"
 $flows = Invoke-MotiffGraph -Token $token -Method GET -Path '/identity/authenticationEventsFlows' -AllowForbidden
 if ("$flows" -eq 'forbidden') {
   Write-MotiffWarn 'The Azure CLI may not change sign-in flows here. Do this once by hand:'
-  Write-MotiffInfo "  In https://entra.microsoft.com, tenant $tenantId (the gear icon): External Identities, User flows, '$FlowName', Identity providers: Email Accounts, Email with password. Save."
+  Write-MotiffInfo "  $(Get-MotiffPasswordFlowByHand -FlowName $FlowName)"
 }
 else {
   $flow = @(@(Get-MotiffField $flows 'value') | Where-Object { $_ -and "$($_.displayName)" -ceq $FlowName })

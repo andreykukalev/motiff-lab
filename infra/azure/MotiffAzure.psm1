@@ -204,6 +204,12 @@ function Set-MotiffIPadSignIn {
   Write-MotiffInfo "The iPad app signs in at $($script:IPadRedirectUri)"
 }
 
+function Get-MotiffPasswordFlowByHand {
+  <# The admin center's clicks that set a flow to Email with password, for when the Azure CLI may not. #>
+  param([Parameter(Mandatory)][string]$FlowName)
+  "In https://entra.microsoft.com, tenant Motiff Lab (the gear icon): External Identities, User flows, '$FlowName', Identity providers: Email Accounts, Email with password. Save."
+}
+
 # How the flow's players sign in (decision record 0014, item 10; Andrei, 2026-12-01): email and a password. A refresh
 # token from a sign-in by email code lives 24 hours, one from a password 90 days
 # (learn.microsoft.com/entra/identity-platform/refresh-tokens#token-lifetime).
@@ -223,9 +229,17 @@ function Set-MotiffPasswordSignIn {
   $ids = @(Get-MotiffGraphList -Token $Token -Path $providers | ForEach-Object { "$($_.id)" })
   # Added before the code is taken away, so a failed call never leaves the flow without a way to sign in.
   if ($ids -notcontains $script:PasswordProvider) {
-    Invoke-MotiffGraph -Token $Token -Method POST -Path "$providers/`$ref" -Body @{
-      '@odata.id' = "https://graph.microsoft.com/v1.0/identityProviders/$($script:PasswordProvider)"
-    } | Out-Null
+    try {
+      Invoke-MotiffGraph -Token $Token -Method POST -Path "$providers/`$ref" -Body @{
+        '@odata.id' = "https://graph.microsoft.com/v1.0/identityProviders/$($script:PasswordProvider)"
+      } | Out-Null
+    }
+    catch {
+      # Graph may refuse a flow with both email methods at once; the admin center switches them in one save.
+      Write-MotiffWarn "Microsoft Graph did not add the password sign-in ($($_.Exception.Message)). The flow is unchanged. Do this once by hand:"
+      Write-MotiffInfo "  $(Get-MotiffPasswordFlowByHand -FlowName "$($Flow.displayName)")"
+      return
+    }
   }
   if ($ids -contains $script:CodeProvider) {
     Invoke-MotiffGraph -Token $Token -Method DELETE -Path "$providers/$($script:CodeProvider)/`$ref" | Out-Null
@@ -244,15 +258,16 @@ function Set-MotiffPasswordReset {
   $path = '/policies/authenticationMethodsPolicy/authenticationMethodConfigurations/email'
   $method = Invoke-MotiffGraph -Token $Token -Method GET -Path $path -AllowForbidden
   $byHand = "In https://entra.microsoft.com, tenant $TenantId (the gear icon): Authentication methods, Email OTP: Enable on, Include All users. Save."
+  if ("$method" -ne 'forbidden' -and "$($method.state)" -ne 'enabled') {
+    $changed = Invoke-MotiffGraph -Token $Token -Method PATCH -Path $path -AllowForbidden -Body @{
+      '@odata.type' = '#microsoft.graph.emailAuthenticationMethodConfiguration'; state = 'enabled'
+    }
+    if ("$changed" -eq 'forbidden') { $method = $changed }
+  }
   if ("$method" -eq 'forbidden') {
     Write-MotiffWarn 'The Azure CLI may not change authentication methods here. Do this once by hand:'
     Write-MotiffInfo "  $byHand"
     return
-  }
-  if ("$($method.state)" -ne 'enabled') {
-    Invoke-MotiffGraph -Token $Token -Method PATCH -Path $path -Body @{
-      '@odata.type' = '#microsoft.graph.emailAuthenticationMethodConfiguration'; state = 'enabled'
-    } | Out-Null
   }
   # Graph's update takes no includeTargets, so a method that targets only some groups is changed by hand.
   $targets = @(@(Get-MotiffField $method 'includeTargets') | Where-Object { $_ } | ForEach-Object { "$($_.id)" })
