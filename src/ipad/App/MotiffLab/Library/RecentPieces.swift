@@ -29,7 +29,7 @@ enum RecentPieces {
 
     /// The device's key for the list of the environment's folder.
     static func key(_ folder: URL) -> String {
-        "library.recent." + folder.lastPathComponent
+        "motiff.recentPieces." + folder.lastPathComponent
     }
 
     static func load(_ folder: URL, from defaults: UserDefaults) -> [RecentPiece] {
