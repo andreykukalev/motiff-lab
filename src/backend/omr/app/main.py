@@ -9,7 +9,8 @@ it ends. Nothing about the music is logged: the log has the request line and sta
 
 POST /jobs reads the pages of an upload in the background, each page by every engine in parallel (decision record
 0035): GET /jobs/{id} gives its progress, GET /jobs/{id}/result the readings and each page's evidence, DELETE /jobs/{id}
-removes it (jobs.py).
+removes it (jobs.py). Hosted, the job routes also take the probe key in place of a sign-in, for an automated check of
+the server (probe.py).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from app import auth, azure_store, engines, job_store, job_worker, jobs, merge, pages, recognise, transcribe
+from app import auth, azure_store, engines, job_store, job_worker, jobs, merge, pages, probe, recognise, transcribe
 
 # A scanned PDF or photo; the app allows the same 50 MB (Andrei, 2026-10-30).
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "50")) * 1024 * 1024
@@ -88,10 +89,11 @@ def create_app(
     other_engines: list[engines.Engine] | None = None,
     jobs_store: job_store.Store | None = None,
     job_settings: jobs.Settings | None = None,
+    probes: probe.Probe | None = probe.from_environment(),
 ) -> FastAPI:
     """other_engines: the engines besides homr (recognise_page), by default those installed (engines.others).
     jobs_store and job_settings: where scan jobs lie and how they are worked, by default as the environment says
-    (jobs_store_from_environment)."""
+    (jobs_store_from_environment). probes: the probe key the job routes take in place of a sign-in, hosted; None for none."""
     readers = {
         engine.name: engine
         for engine in [
@@ -164,6 +166,17 @@ def create_app(
         except auth.NotProError as error:
             return None, _problem(403, str(error), code="pro")
         return player, None
+
+    async def signed_in_or_probe(request: Request) -> tuple[str | None, Response | None]:
+        """As signed_in, or probe.PRINCIPAL for the probe key, on the hosted server's job routes only. A request with the
+        Motiff-Probe header is decided by its key alone."""
+        presented = request.headers.get(probe.HEADER)
+        if presented is None or verify is None:
+            return await signed_in(request)
+        if probes is None or not probes.matches(presented):
+            probe.log_refused("no probe key is set on this server" if probes is None else "the key is wrong")
+            return None, _problem(401, "The probe key is not valid.", code="probe")
+        return probe.PRINCIPAL, None
 
     @app.post("/recognise")
     async def recognise_upload(request: Request, file: UploadFile, engine: Annotated[str | None, Form()] = None) -> Response:
@@ -247,7 +260,7 @@ def create_app(
             },
         )
 
-    _add_job_routes(app, work, readers, signed_in)
+    _add_job_routes(app, work, readers, signed_in_or_probe, probes)
 
     return app
 
@@ -257,8 +270,10 @@ def _add_job_routes(
     work: jobs.Jobs,
     readers: dict[str, engines.Engine],
     signed_in: Callable[[Request], Awaitable[tuple[str | None, Response | None]]],
+    probes: probe.Probe | None,
 ) -> None:
-    """POST /jobs, GET /jobs/{id}, GET /jobs/{id}/result and DELETE /jobs/{id} (decision record 0035)."""
+    """POST /jobs, GET /jobs/{id}, GET /jobs/{id}/result and DELETE /jobs/{id} (decision record 0035). signed_in gives
+    probe.PRINCIPAL for the probe key: its jobs are limited in pages and in number (probe.py)."""
 
     @app.post("/jobs")
     async def create_job(
@@ -270,6 +285,11 @@ def _add_job_routes(
         player, refusal = await signed_in(request)
         if refusal is not None:
             return refusal
+        probing = probes if player == probe.PRINCIPAL else None
+        if probing is not None and not await run_in_threadpool(probing.admit, work.store, work.clock()):
+            probe.log_refused(f"{probing.per_day} probe jobs were made in the last day")
+            return _problem(429, f"This server takes {probing.per_day} probe jobs a day.", code="probe")
+        most_pages = MAX_JOB_PAGES if probing is None else probing.pages
         chosen = list(dict.fromkeys(_names(engines_))) or list(readers)
         if unknown := [name for name in chosen if name not in readers]:
             return _no_engine(unknown[0], readers)
@@ -283,13 +303,15 @@ def _add_job_routes(
 
         def submit() -> str:
             with tempfile.TemporaryDirectory(prefix="motiff-job-") as folder:
-                written = pages.write_pages(upload, Path(folder), MAX_JOB_PAGES, numbers)
+                written = pages.write_pages(upload, Path(folder), most_pages, numbers)
                 return work.submit(list(zip(numbers or range(1, len(written) + 1), written)), chosen, player)
 
         try:
             job_id = await run_in_threadpool(submit)
         except pages.PageError as error:
             return _problem(422, str(error))
+        if probing is not None:
+            probe.log("scan job %s made.", job_id)
         status = f"/jobs/{job_id}"
         return JSONResponse(status_code=202, content={"id": job_id, "status": status}, headers={"Location": status, "Cache-Control": "no-store"})
 

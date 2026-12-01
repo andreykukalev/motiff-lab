@@ -1,0 +1,23 @@
+{
+  "file": "fur-elise-page-1.pdf",
+  "source": "Page 1 of Beethoven's Für Elise WoO 59 as engraved by the Mutopia Project (Mutopia-2015/08/18-931, typeset by Stelios Samelis, placed in the public domain by the typesetter, as its footer says), unchanged: the first page of tests/backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf, the same edition as src/shared/Playback/FurElise.musicxml (tests/test_probe.py keeps the figures below true to it).",
+  "pages": 1,
+  "measures": [
+    0,
+    30
+  ],
+  "notes": 242,
+  "minNotes": 120,
+  "firstPitches": [
+    "E5",
+    "D#5",
+    "E5",
+    "D#5",
+    "E5",
+    "B4",
+    "D5",
+    "C5",
+    "A4"
+  ],
+  "rule": "The check passes when at least one engine's reading of page 1 is read and has at least minNotes pitched notes (MusicXML <note> with <pitch>, chord notes counted) and its upper staff begins with firstPitches. notes is the page's own count (FurElise.musicxml, measures 0 to 30)."
+}

@@ -6,7 +6,7 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
 
 ## Modules
 
-- `main.py`: the HTTP layer. `create_app(recognise_page, …, other_engines, jobs_store, job_settings)`: `/health`,
+- `main.py`: the HTTP layer. `create_app(recognise_page, …, other_engines, jobs_store, job_settings, probes)`: `/health`,
   `/recognise` (one request, pages joined by `merge.py`), `/transcribe`, `/jobs` and its status, result and delete.
   `signed_in` (the player's id or a 401/403, via `auth.py`), `_upload` (size and kind), `_problem` (the error shape).
   Starts and stops the job threads (`job_worker.Runner`) in its lifespan.
@@ -22,6 +22,10 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
 - `pages.py`: `sniff`, `write_pages(upload, folder, max_pages, numbers)` (renders and turns pages), `page_report`
   (numbers only). `quality.py`: a page's look.
 - `auth.py`: `TokenVerifier.verify` returns the token's `oid`; the Pro rule as `MusicCore.Accounts.Plans`.
+- `probe.py`: the probe key for the live check (`PROBE_KEY`, header `Motiff-Probe`): `Probe.matches` (constant time),
+  `Probe.admit` (at most `PER_DAY` jobs a rolling day, in the store's `probes/recent.json`), `PAGES`, `PRINCIPAL` (the
+  owner of every probe job, never a player's id), its log lines. `main.signed_in_or_probe` takes it on the job routes only.
+  Its page and expected reading: `tests/fixtures/probe/`.
 - `job_store.py`: `Store`, the one interface over the queue (`send`, `receive` with a lease, `renew`,
   `delete_message`, `queue_length`) and the blobs (`write`, `read`, `delete` by prefix, `names`, `folders` right under
   a prefix); `FolderStore` (memory and a folder, one process), the default.
@@ -39,7 +43,8 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
 ## State and rules
 
 - Blob names: `jobs/<id>/job.json`, `pages/<page>.png`, `units/<page>-<engine>.json`, `results/<page>-<engine>.json`,
-  and `engines/<engine>.json` (the measured time). Writes are last-writer-wins, with no lock between writers.
+  `engines/<engine>.json` (the measured time) and `probes/recent.json` (the probe jobs' times in the last day; two copies
+  counting at once may let one more through). Writes are last-writer-wins, with no lock between writers.
 - A unit's state is written mostly by the worker holding its message. The supervisor (closing, requeueing) and the
   breaker (switching an engine off) also write units without holding a message, so they can race with a worker that has
   just received one (more likely with `JOB_WORKERS` > 1): a reading under way may then end as `read` or `not_read`, or a
