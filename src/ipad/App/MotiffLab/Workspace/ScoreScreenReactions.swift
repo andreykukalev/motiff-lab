@@ -67,7 +67,7 @@ extension ScoreScreenContent {
             }
             // The PDF linked where it lies in Files (version 0.3): read from there, shown, never written into the piece.
             .fullScreenCover(item: $originals.linkedPdf, onDismiss: { originals.closeLinkedPdf() }) { pdf in
-                PdfScreen(piece: pdf, linked: true).heardOver(sources).environmentObject(account)
+                PdfScreen(piece: pdf, linked: true).heardOver(sources).environmentObject(account).environment(\.openLibrary, nil)
             }
             .task(id: piece.id) { await workspace.loadOriginals() }
             .overlay(alignment: .center) {

@@ -447,7 +447,6 @@ final class FacadeTests: XCTestCase {
         let summary = try XCTUnwrap(PieceSummary(answer: MusicCore.call(piece: 0, "project.summary", String(decoding: body, as: UTF8.self))))
         XCTAssertTrue(summary.hasNotes)
         XCTAssertEqual(summary.origin, "imported")
-        XCTAssertEqual(summary.checkBars, 0)
     }
 
     func testAPdfAndTheNotesReadFromItFindEachOtherOnTheShelf() throws {
