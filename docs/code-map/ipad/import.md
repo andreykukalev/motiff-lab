@@ -25,11 +25,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   pages and engines on a tap (`ScanJobDetail`) and «Повторить» for pieces that did not work.
 
 - v1.8 с-1, с-2: the problem names the real cause. `ScanServer.sign` answers why a request to Motiff Lab's server is not
-  signed (`.signIn`, `.signInAgain` for an expired sign-in, `.offline`); `ScanServer.isOffline` tells no connection on this
-  iPad from a server that does not answer; `health` asks again through a gateway's 502–504 within `wakeSeconds`;
-  `submitJob` and the result's fetch are sent again after a miss (`ScanJobs.mostMisses`, the upload not after a timeout);
-  the state's asks hear «waking» while the server does not answer (`ScanJobAnswer.isWaking`). A batch stops at
-  "signInAgain" with «Войти» (`RecognitionQueue.signInAgainThenResume`) and at "offline".
+  signed (`ScanProblem(token:)`: `.signIn`, `.signInAgain`, `.offline`, `.signInUnavailable`); `Platform/Connection` tells
+  no connection from a server that does not answer; `health` asks again through a gateway's 502–504 within `wakeSeconds`;
+  `submitJob` (only while nothing reached the server, `ScanJobAnswer.reachedNothing`) and the result's fetch are sent
+  again after a miss while `wanted` (`ScanJobs.mostMisses`); the state's asks hear «waking» while the server does not
+  answer (`isWaking`). A batch stops at "signInAgain" with «Войти» (`RecognitionQueue.signInAgainThenResume`),
+  "signInUnavailable" and "offline".
 
 - One recognition at a time and the open PDF in the background (1.3 hotfix, Andrei 2026-11-25): `RecognitionQueue.busy`
   (the unfinished batch's piece; while there is one, the PDF's `ReadNotesPanel(busy:)`, Sources' panel and the library's

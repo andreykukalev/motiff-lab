@@ -284,5 +284,7 @@
   "scanMarked.noJobs": "This scan server does not read pages as jobs, so it cannot read the marked pages again with its other engines.",
   "scanMarked.notRead": "No engine read these pages again: {0}. The notes stay as they were; try again later.",
   "scan.offline": "No internet connection. Check the connection and try again.",
-  "recognition.stopped.signInAgain": "Sign in again: the sign-in expired, recognition is paused"
+  "recognition.stopped.signInAgain": "Sign in again: the sign-in expired, recognition is paused",
+  "scan.signInUnavailable": "Microsoft's sign-in service does not answer now. Try again in a minute.",
+  "recognition.stopped.signInUnavailable": "The sign-in service does not answer: recognition is paused"
 }

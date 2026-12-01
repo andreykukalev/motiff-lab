@@ -401,9 +401,10 @@ final class Account: ObservableObject {
         }
     }
 
-    /// An access token for the scope without asking the player anything, or why there is none; sets `signInExpired` by
-    /// what it came to (a token clears it, «sign in again» sets it, no connection leaves it).
-    func token(_ scope: String) async -> AccessToken {
+    /// An access token for the scope without asking the player anything, or why there is none; updates `signInExpired` by
+    /// what it came to (a token clears it, «sign in again» sets it, the rest leave it), which `SignInAgainLine`, Settings'
+    /// plan and `refreshPlan` read.
+    func tokenUpdatingSignIn(_ scope: String) async -> AccessToken {
         guard let application, let account, !scope.isEmpty else { return .signedOut }
         let parameters = MSALSilentTokenParameters(scopes: [scope], account: account)
         let outcome = await withCheckedContinuation { (continuation: CheckedContinuation<AccessToken, Never>) in
@@ -443,7 +444,7 @@ final class Account: ObservableObject {
     /// The API's answer at the path with the player's token, waiting long enough for a cold start; nil without a token
     /// or a 200.
     private func fetch(_ path: String, options: AccountOptions) async -> Data? {
-        guard let token = await token(options.apiScope).value, var request = request(path: path, token: token) else { return nil }
+        guard let token = await tokenUpdatingSignIn(options.apiScope).value, var request = request(path: path, token: token) else { return nil }
         request.timeoutInterval = Self.coldStartTimeout
         guard let answer = try? await session.data(for: request), (answer.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return answer.0
@@ -461,7 +462,7 @@ final class Account: ObservableObject {
     /// Keeps the player's name and photo (nil clears either); nil when kept, else what went wrong in the player's words.
     func saveProfile(name: String?, photo: String?) async -> String? {
         guard writes else { return text["environment.notSaved"] }
-        guard let options, player != nil, let token = await token(options.apiScope).value,
+        guard let options, player != nil, let token = await tokenUpdatingSignIn(options.apiScope).value,
               var request = request(path: "profile", token: token)
         else { return text["profile.notSaved"] }
         request.httpMethod = "PUT"
@@ -502,7 +503,7 @@ final class Account: ObservableObject {
     /// one database reaches the other.
     func apiRequest(_ path: String, in environment: ServerEnvironment? = nil) async -> URLRequest? {
         let expected = environment ?? self.environment
-        guard let options, player != nil, expected == self.environment, let token = await token(options.apiScope).value,
+        guard let options, player != nil, expected == self.environment, let token = await tokenUpdatingSignIn(options.apiScope).value,
               expected == self.environment
         else { return nil }
         return request(path: path, token: token)

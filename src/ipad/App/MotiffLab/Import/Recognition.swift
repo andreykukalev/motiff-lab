@@ -222,11 +222,14 @@ final class RecognitionQueue: ObservableObject {
         RecognitionStore.save(batch, in: root)
     }
 
-    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): the sign-in page, unless the player signed in again
-    /// meanwhile (in Settings), then the batch goes on once the sign-in holds.
+    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): the sign-in page, unless a token comes without it (the
+    /// player signed in again in Settings meanwhile; after a relaunch the account does not know yet that it expired, so it
+    /// asks), then the batch goes on once the sign-in holds.
     func signInAgainThenResume() async {
         guard let account, batch?.stopped == "signInAgain" else { return }
-        if account.player == nil || account.signInExpired { await account.signIn() }
+        var holds = false
+        if account.player != nil { holds = await account.tokenUpdatingSignIn(account.options?.scanScope ?? "").value != nil }
+        if !holds { await account.signIn() }
         if account.player != nil, !account.signInExpired { resume() }
     }
 
@@ -564,6 +567,7 @@ final class RecognitionQueue: ObservableObject {
         switch problem {
         case .signIn: "signIn"
         case .signInAgain: "signInAgain"
+        case .signInUnavailable: "signInUnavailable"
         case .offline: "offline"
         case .needsPro: "needsPro"
         case .unreachable, .notAScanServer: "unreachable"

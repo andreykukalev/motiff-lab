@@ -4,6 +4,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
+  (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
+- `AccessToken.swift` (v1.8 с-1): what asking MSAL for a token without the player came to (token, signed out, sign in
+  again, offline, unavailable), read by `Account` and, as `ScanProblem(token:)`, by Import.
 - Ports. `MusicCore.swift`: `MusicCore.call(piece:, name, json)`, `run` (the core's thread, one call after another),
   `facadeRequest`, `facadeObject`; `FacadeAnswer.decode` (B5) reads an answer once into its type (a missing field is
   logged, asserts in Debug, shows `.problem`), `FacadeAnswer.message` music-core's words. `PieceCore.swift`: the one way

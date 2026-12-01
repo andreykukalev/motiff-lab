@@ -476,8 +476,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   interactive request with the same account (MSAL for iOS docs); the text names the real cause · v1.8 с-1
 - `E-scan-23` · No connection, or a server asleep or restarting, while a PDF is sent or its job is followed · no connection
   is «Нет связи с интернетом» (a batch pauses «Нет сети»); a gateway's 502–504 on `/health` is asked again until the two
-  minutes' wake are up; the upload and the result's fetch are sent again after a miss (5, 10, 20, 40 s), the upload not
-  after a timeout, when the server may have taken it; the state's asks say «Сервер распознавания просыпается…» while it
+  minutes' wake are up; the result's fetch is sent again after a miss (5, 10, 20, 40 s), the upload only while nothing
+  reached the server (no connection, host not reached, 429, 502, 503), never after a 504, a 500 or a lost connection,
+  when the server may have made the job; a pause or stop between the sends ends them; the state's asks say «Сервер распознавания просыпается…» while it
   does not answer; «не отвечает» only after all that · the text names the real cause (v1.8 plan с-2) · v1.8 с-2
 
 ## Insights

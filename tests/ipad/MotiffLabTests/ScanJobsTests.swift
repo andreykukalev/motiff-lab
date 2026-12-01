@@ -6,8 +6,8 @@ import XCTest
 /// on the device, the job kept on the device, and the words in both languages.
 @MainActor
 final class ScanJobsTests: XCTestCase {
-    private let english = UIText(language: "en")
-    private let russian = UIText(language: "ru")
+    let english = UIText(language: "en")
+    let russian = UIText(language: "ru")
     /// The experiment as it was before a test turned it on (`ScanSupport.jobsOn`).
     private var jobsBefore: String?
 
@@ -238,22 +238,22 @@ final class ScanJobsTests: XCTestCase {
 
     // MARK: - The requests, against a stub server
 
-    private let server = ScanSupport.server
-    private let notAPdf = Data("not a pdf".utf8)
+    let server = ScanSupport.server
+    let notAPdf = Data("not a pdf".utf8)
 
-    private var target: ScanTarget { ScanTarget(address: server, account: Account(options: nil), session: StubAPI.session()) }
+    var target: ScanTarget { ScanTarget(address: server, account: Account(options: nil), session: StubAPI.session()) }
 
-    private var jobServer: StubAPI.Answer {
+    var jobServer: StubAPI.Answer {
         ScanSupport.answer(200, #"{"engine": "homr", "version": "0.7.0", "engines": [{"engine": "homr", "secondsPerPage": 75}], "jobs": {"queue": 0, "workers": 1}}"#)
     }
 
-    private func status(_ state: String) -> StubAPI.Answer {
+    func status(_ state: String) -> StubAPI.Answer {
         let engine = state == "done" ? "read" : "reading"
         return ScanSupport.answer(200, #"{"id": "j1", "state": "\#(state)", "etaSeconds": 30, "pages": [{"page": 1, "engines": {"homr": "\#(engine)"}}, {"page": 2, "engines": {"homr": "\#(engine)"}}]}"#)
     }
 
     /// The job's result: page 1 read by homr with its report, page 2 read by none.
-    private var result: StubAPI.Answer {
+    var result: StubAPI.Answer {
         let reading: [String: Any] = ["state": "read", "version": "0.7.0", "musicxml": ScanSupport.page("C"), "report": ["page": 1, "measures": 1]]
         let pages: [[String: Any]] = [["page": 1, "engines": ["homr": reading]], ["page": 2, "engines": ["homr": ["state": "not_read"] as [String: Any]]]]
         let body = try? JSONSerialization.data(withJSONObject: ["id": "j1", "pages": pages] as [String: Any])
@@ -309,96 +309,6 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertEqual(problem, .unreachable(server), "said at once, not tried again by /recognise")
         XCTAssertEqual(ScanSupport.sent("GET", "health"), 1)
         XCTAssertEqual(StubAPI.requests.count, 1, "nothing else is sent")
-    }
-
-    // MARK: - The real cause, not «не отвечает» (v1.8 с-1, с-2)
-
-    /// A request that fails with `code` in place of an answer.
-    private func failing(_ code: URLError.Code) -> StubAPI.Answer {
-        var answer = ScanSupport.answer(200, "")
-        answer.failure = code
-        return answer
-    }
-
-    func testNoConnectionOnThisIPadIsSaidAsSuchNotAsAServerThatDoesNotAnswer() async {
-        StubAPI.reset()
-        let health = await ScanServer.health(server, session: StubAPI.session())
-        XCTAssertEqual(health.map(\.engine), .failure(.offline), "the stub fails as a missing connection does")
-        XCTAssertEqual(ScanServer.problem(URLError(.notConnectedToInternet), address: server), .offline)
-        XCTAssertEqual(ScanServer.problem(URLError(.cannotConnectToHost), address: server), .unreachable(server))
-        XCTAssertEqual(ScanServer.problem(URLError(.timedOut), address: server), .slow)
-        XCTAssertEqual(ScanProblem.offline.text(russian), "Нет связи с интернетом. Проверьте подключение и попробуйте ещё раз.")
-        XCTAssertEqual(ScanProblem.offline.text(english), "No internet connection. Check the connection and try again.")
-        XCTAssertEqual(ScanProblem.signInAgain.text(russian), "Войдите снова: вход на этом iPad истёк.")
-        XCTAssertEqual(ScanProblem.signInAgain.text(english), "Sign in again: the sign-in on this iPad has expired.")
-        XCTAssertFalse(ScanProblem.offline.failsOnlyItsPage, "every page after would meet it")
-        XCTAssertFalse(ScanProblem.signInAgain.failsOnlyItsPage)
-        XCTAssertEqual(ScanProblem.signInAgain.onPage(2, english), .signInAgain)
-    }
-
-    func testAServerWakingBehindItsGatewayIsAskedAgainNotTakenForNoScanServer() async {
-        StubAPI.reset(["http://scan.test/health": ScanSupport.answer(503, "upstream connect error")])
-        let awake = jobServer
-
-        let health = await ScanServer.health(server, session: StubAPI.session(), pause: { _ in StubAPI.answer(["http://scan.test/health": awake]) })
-
-        XCTAssertEqual(health.map(\.takesJobs), .success(true), "a 503 while it starts is not «not a scan server»")
-        XCTAssertEqual(ScanSupport.sent("GET", "health"), 2, "asked again once after the pause")
-    }
-
-    func testAnUploadTheRestartingServerDidNotTakeIsSentAgainButNotOneThatTimedOut() async {
-        StubAPI.reset(["POST http://scan.test/jobs": ScanSupport.answer(503, "{}")])
-        var pauses: [Double] = []
-
-        let sent = await ScanServer.submitJob(fileName: "a.pdf", data: notAPdf, pages: [1], to: target, pause: { seconds in
-            pauses.append(seconds)
-            StubAPI.answer(["POST http://scan.test/jobs": ScanSupport.answer(202, #"{"id": "j1"}"#)])
-        })
-
-        XCTAssertEqual(sent, .success("j1"))
-        XCTAssertEqual(pauses, [5])
-
-        StubAPI.reset(["POST http://scan.test/jobs": failing(.timedOut)])
-        let timedOut = await ScanServer.submitJob(fileName: "a.pdf", data: notAPdf, pages: [1], to: target, pause: { _ in XCTFail("not sent again") })
-
-        XCTAssertEqual(timedOut, .failure(.unreachable(server)))
-        XCTAssertEqual(ScanSupport.sent("POST", "jobs"), 1, "the server may have taken it: no second job")
-
-        StubAPI.reset(["POST http://scan.test/jobs": ScanSupport.answer(503, "{}")])
-        pauses = []
-        let asleep = await ScanServer.submitJob(fileName: "a.pdf", data: notAPdf, pages: [1], to: target, pause: { pauses.append($0) })
-
-        XCTAssertEqual(asleep, .failure(.unreachable(server)), "only after the asks again does it not answer")
-        XCTAssertEqual(pauses, [5, 10, 20, 40])
-    }
-
-    func testOneMissedFetchOfTheResultIsAskedAgainAndAServerThatStopsAnsweringMidJobIsWaking() async {
-        StubAPI.reset(["http://scan.test/jobs/j1": ScanSupport.answer(503, "")])
-        var heard: [String] = []
-        var pauses: [Double] = []
-
-        let outcome = await ScanServer.readByJob(
-            fileName: "a.pdf", data: notAPdf, pages: 2, to: target, job: ScanJobRecord(id: "j1", pages: [1, 2]), hear: { heard.append($0.state) },
-            pause: { seconds in
-                pauses.append(seconds)
-                switch pauses.count {
-                case 1: StubAPI.answer(["http://scan.test/jobs/j1": self.status("done"), "http://scan.test/jobs/j1/result": ScanSupport.answer(502, "")])
-                default: StubAPI.answer(["http://scan.test/jobs/j1/result": self.result])
-                }
-            }
-        )
-
-        guard case .success? = outcome else { return XCTFail("read: \(String(describing: outcome))") }
-        XCTAssertEqual(heard, ["waking", "done"], "a 503 while asking says the server wakes, until it answers")
-        XCTAssertEqual(pauses, [5, 5], "the state asked again after the 503, the result after its 502")
-        XCTAssertEqual(ScanSupport.sent("GET", "jobs/j1/result"), 2)
-
-        StubAPI.reset(["http://scan.test/jobs/j1": status("done"), "http://scan.test/jobs/j1/result": failing(.cannotConnectToHost)])
-        let gone = await ScanServer.readByJob(fileName: "a.pdf", data: notAPdf, pages: 2, to: target, job: ScanJobRecord(id: "j1", pages: [1, 2]), pause: { _ in })
-
-        guard case .failure(let problem)? = gone else { return XCTFail("gone: \(String(describing: gone))") }
-        XCTAssertEqual(problem, .unreachable(server), "«не отвечает» only after the asks again")
-        XCTAssertEqual(ScanSupport.sent("GET", "jobs/j1/result"), 1 + ScanJobs.mostMisses)
     }
 
     func testAServerSlowToAnswerIsSaidToBeWakingAndAQuickOneIsNot() async {

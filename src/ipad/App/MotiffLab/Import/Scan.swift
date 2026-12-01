@@ -153,16 +153,9 @@ final class ScanServer: ObservableObject {
                 else { return .failure(.notAScanServer) }
                 return .success(health)
             } catch {
-                return .failure(isOffline(error) ? .offline : .unreachable(address))
+                return .failure(Connection.isOffline(error) ? .offline : .unreachable(address))
             }
         }
-    }
-
-    /// Whether a request failed because this iPad has no connection now (none, or mobile data not allowed), rather than
-    /// because the server did not answer.
-    nonisolated static func isOffline(_ error: Error) -> Bool {
-        guard let code = (error as? URLError)?.code else { return false }
-        return [URLError.Code.notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff].contains(code)
     }
 
     /// Sends the PDF to be read: the MusicXML and engine, or why it could not be read. To the hosted server it goes with
@@ -237,15 +230,11 @@ final class ScanServer: ObservableObject {
     static func sign(_ request: inout URLRequest, address: URL, account: Account) async -> ScanProblem? {
         guard address == hosted(account) else { return nil }
         guard let options = account.options else { return .signIn }
-        switch await account.token(options.scanScope) {
-        case .token(let token):
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            account.addPlanChoice(to: &request)
-            return nil
-        case .signedOut: return .signIn
-        case .signInAgain: return .signInAgain
-        case .offline: return .offline
-        }
+        let outcome = await account.tokenUpdatingSignIn(options.scanScope)
+        guard let token = outcome.value else { return ScanProblem(token: outcome) }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        account.addPlanChoice(to: &request)
+        return nil
     }
 
     /// The multipart form the scan server takes: the fields, then the file, under a neutral name (`neutralName`).
@@ -282,7 +271,7 @@ final class ScanServer: ObservableObject {
 
     /// Why a request did not reach the server or was not answered in time: no connection here is said as such.
     nonisolated static func problem(_ error: Error, address: URL) -> ScanProblem {
-        if isOffline(error) { return .offline }
+        if Connection.isOffline(error) { return .offline }
         return (error as? URLError)?.code == .timedOut ? .slow : .unreachable(address)
     }
 }
@@ -313,6 +302,8 @@ enum ScanProblem: Error, Equatable {
     case signInAgain
     /// This iPad has no connection now (v1.8 с-2).
     case offline
+    /// The sign-in service gave no token now, though the sign-in stands (`AccessToken.unavailable`).
+    case signInUnavailable
     case needsPro
     /// Larger than the scan server reads; nothing was sent.
     case tooLarge
@@ -324,6 +315,18 @@ enum ScanProblem: Error, Equatable {
     /// A scan job no longer waited for: its batch was paused or stopped, or its panel closed; it is kept on the server.
     case stopped
 
+    /// Why a request to Motiff Lab's server cannot be signed, from what asking for the player's token came to; nil with a
+    /// token (v1.8 с-1).
+    init?(token: AccessToken) {
+        switch token {
+        case .token: return nil
+        case .signedOut: self = .signIn
+        case .signInAgain: self = .signInAgain
+        case .offline: self = .offline
+        case .unavailable: self = .signInUnavailable
+        }
+    }
+
     func text(_ text: UIText) -> String {
         switch self {
         // In the interface's language, as every problem here (v1.5 r-2b: these three were in English only).
@@ -333,6 +336,7 @@ enum ScanProblem: Error, Equatable {
         case .signIn: text["scan.signIn"]
         case .signInAgain: text["account.signInAgain"]
         case .offline: text["scan.offline"]
+        case .signInUnavailable: text["scan.signInUnavailable"]
         case .needsPro: text["scan.needsPro"]
         case .tooLarge: text["import.scanTooLarge"] + " " + text["import.scanTooLargeTip"]
         case .tooManyPages(let pages): text.format("scan.tooManyPages", String(pages), String(ScanParts.mostPages))
@@ -346,7 +350,7 @@ enum ScanProblem: Error, Equatable {
     var failsOnlyItsPage: Bool {
         switch self {
         case .server, .slow: true
-        case .notAScanServer, .unreachable, .signIn, .signInAgain, .offline, .needsPro, .tooLarge, .tooManyPages, .stopped: false
+        case .notAScanServer, .unreachable, .signIn, .signInAgain, .offline, .signInUnavailable, .needsPro, .tooLarge, .tooManyPages, .stopped: false
         }
     }
 

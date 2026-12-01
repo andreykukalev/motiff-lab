@@ -337,7 +337,7 @@ extension ScanServer {
         if let kept {
             job = kept
         } else {
-            switch await submitJob(fileName: fileName, data: data, pages: pages, to: target, pause: pause) {
+            switch await submitJob(fileName: fileName, data: data, pages: pages, to: target, wanted: wanted, pause: pause) {
             case .failure(let problem): return .failure(problem)
             case .success(let id):
                 job = ScanJobRecord(id: id, pages: pages)
@@ -347,10 +347,11 @@ extension ScanServer {
         return await waitForJob(job, to: target, hear: hear, wanted: wanted, ready: ready, pause: pause).map { read in (pages: read, job: job) }
     }
 
-    /// `POST /jobs` with the pages to read: the job's id, or why not. Sent again after a miss (no answer, a 429 or a 5xx: the
-    /// server restarting), `ScanJobs.mostMisses` times at most, but not after a timeout, when the server may have taken it.
+    /// `POST /jobs` with the pages to read: the job's id, or why not. Sent again, `ScanJobs.mostMisses` times at most while
+    /// `wanted`, only when nothing of it reached the server (`ScanJobAnswer.reachedNothing`): a job is not idempotent, and one
+    /// made twice is read twice. `.stopped` once `wanted` says no between the sends.
     static func submitJob(
-        fileName: String, data: Data, pages: [Int], to target: ScanTarget,
+        fileName: String, data: Data, pages: [Int], to target: ScanTarget, wanted: () -> Bool = { !Task.isCancelled },
         pause: (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
     ) async -> Result<String, ScanProblem> {
         guard data.count <= maxUploadBytes else { return .failure(.tooLarge) }
@@ -359,10 +360,10 @@ extension ScanServer {
         request.httpMethod = "POST"
         request.timeoutInterval = 120
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        if let refused = await target.sign(&request) { return .failure(refused) }
         request.httpBody = form([("pages", pages.map(String.init).joined(separator: ","))], fileName: fileName, data: data, boundary: boundary)
         let upload = request
-        let sent = await retried(pause: pause, again: { $0 != .unanswered(timedOut: true) }, call: { await send(upload, to: target) })
+        let sent = await retried(wanted: wanted, pause: pause, again: \.reachedNothing, call: { await signedSend(upload, to: target) })
+        if sent.isMiss, !wanted() { return .failure(.stopped) }
         switch answered(sent, to: target) {
         case .failure(let problem): return .failure(problem)
         case .success(let answer):
@@ -396,7 +397,7 @@ extension ScanServer {
                     let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
                     guard let status = object.flatMap({ ScanJobStatus($0) }) else { return .failure(.notAScanServer) }
                     hear(status)
-                    if status.finished { return await jobPages(job, to: target, ready: ready, pause: pause) }
+                    if status.finished { return await jobPages(job, to: target, wanted: wanted, ready: ready, pause: pause) }
                 }
             }
             await pause(ScanJobs.pause(misses: misses))
@@ -404,13 +405,13 @@ extension ScanServer {
         return .failure(.stopped)
     }
 
-    /// `GET /jobs/{id}/result`'s pages, once the app may take them, asked again after a miss as an upload is (v1.8 с-2: one
-    /// miss paused the batch); still a miss after `ScanJobs.mostMisses`, `.unreachable` (`.offline` without a connection),
-    /// which stops a batch with the job kept, to be asked again on «Продолжить».
-    private static func jobPages(_ job: ScanJobRecord, to target: ScanTarget, ready: () async -> Bool, pause: (Double) async -> Void) async -> Result<[[String: Any]], ScanProblem> {
+    /// `GET /jobs/{id}/result`'s pages, once the app may take them, asked again after any miss while `wanted` (v1.8 с-2: one
+    /// miss paused the batch); still a miss after `ScanJobs.mostMisses`, why (`.unreachable`, `.offline`, …), which stops a
+    /// batch with the job kept, to be asked again on «Продолжить»; `.stopped` once `wanted` or `ready` says no.
+    private static func jobPages(_ job: ScanJobRecord, to target: ScanTarget, wanted: () -> Bool, ready: () async -> Bool, pause: (Double) async -> Void) async -> Result<[[String: Any]], ScanProblem> {
         guard await ready() else { return .failure(.stopped) }
-        let answer = await retried(pause: pause, again: { _ in true }, call: { await jobCall(["jobs", job.id, "result"], to: target) })
-        if answer.isMiss { return .failure(answer == .offline ? .offline : .unreachable(target.address)) }
+        let answer = await retried(wanted: wanted, pause: pause, again: { _ in true }, call: { await jobCall(["jobs", job.id, "result"], to: target) })
+        if answer.isMiss, !wanted() { return .failure(.stopped) }
         switch answered(answer, to: target) {
         case .failure(let problem): return .failure(problem)
         case .success(let body):
@@ -425,8 +426,19 @@ extension ScanServer {
         var request = URLRequest(url: path.reduce(target.address) { $0.appendingPathComponent($1) })
         request.httpMethod = method
         request.timeoutInterval = 30
-        if let refused = await target.sign(&request) { return .refused(refused) }
-        return await send(request, to: target)
+        return await signedSend(request, to: target)
+    }
+
+    /// The request signed (`ScanTarget.sign`), then sent; when it cannot be signed, nothing is sent: no connection or a
+    /// sign-in service that did not answer is a miss, tried again, a sign-in needed is not.
+    private static func signedSend(_ request: URLRequest, to target: ScanTarget) async -> ScanJobAnswer {
+        var signed = request
+        switch await target.sign(&signed) {
+        case nil: return await send(signed, to: target)
+        case .offline?: return .offline
+        case .signInUnavailable?: return .unsent(.signInUnavailable)
+        case let refused?: return .refused(refused)
+        }
     }
 
     private static func send(_ request: URLRequest, to target: ScanTarget) async -> ScanJobAnswer {
@@ -434,19 +446,21 @@ extension ScanServer {
             let answer = try await target.session.data(for: request)
             return .answered(status: (answer.1 as? HTTPURLResponse)?.statusCode ?? 0, body: answer.0)
         } catch {
-            if isOffline(error) { return .offline }
-            return .unanswered(timedOut: (error as? URLError)?.code == .timedOut)
+            if Connection.isOffline(error) { return .offline }
+            let code = (error as? URLError)?.code
+            return code == .cannotFindHost || code == .cannotConnectToHost ? .unsent(.unreachable(target.address)) : .unanswered
         }
     }
 
-    /// `call`'s answer, sent again after each miss `again` allows, the pause growing as the state's asks do
+    /// `call`'s answer, sent again after each miss `again` allows while `wanted`, the pause growing as the state's asks do
     /// (`ScanJobs.pause`), `ScanJobs.mostMisses` times at most (v1.8 с-2).
-    private static func retried(pause: (Double) async -> Void, again: (ScanJobAnswer) -> Bool, call: () async -> ScanJobAnswer) async -> ScanJobAnswer {
+    private static func retried(wanted: () -> Bool, pause: (Double) async -> Void, again: (ScanJobAnswer) -> Bool, call: () async -> ScanJobAnswer) async -> ScanJobAnswer {
         var answer = await call()
         var misses = 0
-        while answer.isMiss, again(answer), misses < ScanJobs.mostMisses, !Task.isCancelled {
+        while answer.isMiss, again(answer), misses < ScanJobs.mostMisses, wanted() {
             misses += 1
             await pause(ScanJobs.pause(misses: misses))
+            guard wanted() else { break }
             answer = await call()
         }
         return answer
@@ -456,7 +470,7 @@ extension ScanServer {
     /// is a server that does not answer.
     private static func answered(_ answer: ScanJobAnswer, to target: ScanTarget) -> Result<Data, ScanProblem> {
         switch answer {
-        case .refused(let problem): return .failure(problem)
+        case .refused(let problem), .unsent(let problem): return .failure(problem)
         case .offline: return .failure(.offline)
         case .unanswered: return .failure(.unreachable(target.address))
         case .answered(let status, _) where ScanJobs.isWaking(status): return .failure(.unreachable(target.address))
@@ -474,19 +488,22 @@ private enum HealthAsked: Sendable {
 
 /// What a request on a scan job came to.
 enum ScanJobAnswer: Equatable {
-    /// Nothing was sent: the player has no token for Motiff Lab's server (`ScanServer.sign`).
+    /// Nothing was sent: the player must sign in (`ScanServer.sign`).
     case refused(ScanProblem)
-    /// This iPad has no connection now.
+    /// Nothing was sent: this iPad has no connection now.
     case offline
-    /// No answer, or none in time (`timedOut`).
-    case unanswered(timedOut: Bool)
+    /// Nothing reached the server, why: its host not found or not connected to, or the sign-in service gave no token.
+    case unsent(ScanProblem)
+    /// Sent, and no answer, or none in time: the server may have taken it.
+    case unanswered
     case answered(status: Int, body: Data)
 
-    /// The state is asked again after it, the pause growing: no connection, no answer, or the server busy or failing.
+    /// The state is asked again after it, the pause growing: no connection, nothing reached the server, no answer, or the
+    /// server busy or failing.
     var isMiss: Bool {
         switch self {
         case .refused: false
-        case .offline, .unanswered: true
+        case .offline, .unsent, .unanswered: true
         case .answered(let status, _): ScanJobs.isMiss(status)
         }
     }
@@ -494,9 +511,20 @@ enum ScanJobAnswer: Equatable {
     /// The server is asleep or restarting: no answer, or a gateway's 502, 503 or 504 (v1.8 с-2).
     var isWaking: Bool {
         switch self {
-        case .refused, .offline: false
+        case .refused, .offline, .unsent: false
         case .unanswered: true
         case .answered(let status, _): ScanJobs.isWaking(status)
+        }
+    }
+
+    /// Nothing of the request reached the server, so sending it again cannot make a job twice: no connection, the host not
+    /// reached, no token, the server busy (429) or its gateway with no server started behind it (502, 503). Not a 504, a
+    /// 500 or a connection lost: the server may have taken it.
+    var reachedNothing: Bool {
+        switch self {
+        case .offline, .unsent: true
+        case .refused, .unanswered: false
+        case .answered(let status, _): [429, 502, 503].contains(status)
         }
     }
 }
