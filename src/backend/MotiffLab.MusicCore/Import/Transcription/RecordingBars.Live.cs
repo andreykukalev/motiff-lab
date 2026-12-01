@@ -51,7 +51,24 @@ internal static partial class RecordingBars
         int[] sectionStarts = [.. firstBeats.Select(beat => beat * live.PerBeat)];
         var bars = new SectionBars(sections, sectionStarts, steps, lowest, live.PerBeat);
         (TimeSignature picked, bool? fits) = bars.Pick(signature, search.Hint?.Signature);
-        return new GridFound(new BarGrid(origin, (int)sixteenth, picked, bars.Starts(picked), beats, live.PerBeat), sections.Count, fits);
+        int[] starts = Pickup(bars.Starts(picked), search.Hint?.Pickup, (int)(picked.BarTicks / BarGrid.StepTicks));
+        return new GridFound(new BarGrid(origin, (int)sixteenth, picked, starts, beats, live.PerBeat), sections.Count, fits);
+    }
+
+    /// <summary>
+    /// The bar starts with the first downbeat after the pickup the player gave (decision record 0037, case 2), at most a bar
+    /// of <paramref name="size"/> 16ths after the first onset, and the later starts found where the downbeat moved; the
+    /// starts as found without one.
+    /// </summary>
+    private static int[] Pickup(int[] starts, int? pickup, int size)
+    {
+        if (pickup is not int given)
+        {
+            return starts;
+        }
+
+        int first = given % size;
+        return [first, .. starts.Skip(1).Where(start => start > first)];
     }
 
     /// <summary>For each onset, how long nothing sounded before it, in microseconds; 0 for the first.</summary>
@@ -232,7 +249,7 @@ internal static partial class RecordingBars
             if (BassBeat(lows) is { } period)
             {
                 long[] bass = TrackBass(local, lows, period, GridSearch.JumpRun, out jumped, _relock);
-                PerBeat = _steps ?? Divisions(Tick.Zero, local, bass, period);
+                PerBeat = _steps ?? Hinted(Divisions(Tick.Zero, local, bass, period), period);
                 FirstHasBass = true;
                 return bass;
             }
@@ -246,6 +263,39 @@ internal static partial class RecordingBars
 
             PerBeat = _steps ?? 2;
             return RecordingBars.Track(local, PerBeat * step, GridSearch.JumpRun, out jumped, _relock);
+        }
+
+        /// <summary>
+        /// The 16ths a beat of the bass is written as: the number found, or with a hinted tempo the one of it doubled or
+        /// halved whose 16th, the bass's <paramref name="period"/> divided by it, is nearest the hint's (decision record 0037,
+        /// case 2: the tempo counts on the bass's path too).
+        /// </summary>
+        private int Hinted(int found, long period)
+        {
+            if (_hint?.Sixteenth is not { } hinted)
+            {
+                return found;
+            }
+
+            int best = found;
+            for (int steps = found; steps >= BarGrid.FewestStepsPerBeat; steps /= 2)
+            {
+                best = Nearer(steps, best);
+                if (steps % 2 != 0)
+                {
+                    break;
+                }
+            }
+
+            for (int steps = found * 2; steps <= BarGrid.MostStepsPerBeat; steps *= 2)
+            {
+                best = Nearer(steps, best);
+            }
+
+            return best;
+
+            int Nearer(int steps, int than) => Off(steps) < Off(than) ? steps : than;
+            long Off(int steps) => Math.Max(period / steps, hinted) * 1000 / Math.Max(1, Math.Min(period / steps, hinted));
         }
 
         /// <summary>The 16ths searched: within 0.6 to 1.6 of a hinted 16th, else all.</summary>

@@ -133,6 +133,30 @@ public class BarGridLiveTests
     }
 
     [Fact]
+    public void A_tempo_entered_is_followed_on_the_bass_path_too()
+    {
+        // A bass on every quarter under eighths, a quarter at 100: the tempo a player enters, twice as fast, writes it so.
+        (int Step, int Length, int Pitch)[] played = [.. Enumerable.Range(0, 48).SelectMany(beat => new[] { (beat * 4, 4, 36), ((beat * 4) + 2, 2, 72 + (beat % 5)) })];
+        MidiImport bass = BarGridTests.Import(LivePlaying.Heard(LivePlaying.At(1_000_000, 150_000, played))).Midi!;
+
+        BarGrid found = RecordingBars.FindLive(bass, GridSearch.Live).Grid!;
+        BarGrid doubled = RecordingBars.FindLive(bass, GridSearch.Live with { Hint = new GridHint(null, 2 * found.QuarterNotesPerMinute) }).Grid!;
+
+        Assert.InRange(doubled.QuarterNotesPerMinute, (2 * found.QuarterNotesPerMinute) - 2, (2 * found.QuarterNotesPerMinute) + 2);
+    }
+
+    [Fact]
+    public void A_pickup_entered_is_taken_as_given()
+    {
+        MidiImport waltz = BarGridTests.Import(LivePlaying.Heard(LivePlaying.At(1_000_000, 150_000, BarGridTests.Waltz()))).Midi!;
+
+        BarGrid grid = RecordingBars.FindLive(waltz, GridSearch.Live with { Hint = new GridHint(null, null) { Pickup = 4 } }, new TimeSignature(3, 4)).Grid!;
+
+        Assert.Equal(4, grid.BarStarts[0]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GridHint(null, null) { Pickup = -1 });
+    }
+
+    [Fact]
     public void Too_few_notes_give_no_grid_and_finding_is_deterministic()
     {
         MidiImport few = BarGridTests.Import(LivePlaying.Heard(LivePlaying.At(1_000_000, 150_000, BarGridTests.Waltz().Take(8)))).Midi!;

@@ -15,8 +15,9 @@ MIDI files written by the transcription engines (decision records 0014 and 0016)
 How the cases are measured: `RecordingMeasureTests` keeps today's numbers in `../Golden/recording-measures.txt`, a ratchet
 like the quality baseline: a measure worse than recorded fails, one better fails too until the numbers are written again
 with `MOTIFF_UPDATE_SNAPSHOTS=1`, and a line no longer measured fails even then. Of the ways of writing measured,
-`a1-truth-grid` is an upper bound for A1: its bars and beats are laid from the exact beat map of the truth, not found
-from the Notes by з-3's algorithm, which gets a line of its own.
+`a1-truth-grid` is an upper bound for A1: its bars and beats are laid from the exact beat map of the truth; `a1` is
+з-3's frame found from the Notes (`Performance/RecordingFrame`, decision record 0037), whose notes count as in their bar
+by their bar numbers in the Notes; `a0-player` is the metre, tempo and pickup a player enters, without Notes.
 
 ## Making a case again
 

@@ -151,6 +151,13 @@ public sealed record BarGrid
         return signature;
     }
 
+    /// <summary>
+    /// Where the bars came from when they were taken from the piece's working Notes (decision record 0037): the Notes,
+    /// the anchors, the bars' numbers in the Notes and their key signatures; null for bars worked out from the playing
+    /// (0016). Not saved before project file format 20 (v1.8 item з-5).
+    /// </summary>
+    public GridReference? Reference { get; init; }
+
     /// <summary>True when the beats follow the playing rather than one tempo.</summary>
     public bool FollowsPlaying => Beats.Count > 1;
 
@@ -176,7 +183,8 @@ public sealed record BarGrid
         && StepsPerBeat == other.StepsPerBeat
         && BarStarts.SequenceEqual(other.BarStarts)
         && Beats.SequenceEqual(other.Beats)
-        && Meters.SequenceEqual(other.Meters);
+        && Meters.SequenceEqual(other.Meters)
+        && Equals(Reference, other.Reference);
 
     public override int GetHashCode() => HashCode.Combine(Origin, SixteenthMicroseconds, Signature, StepsPerBeat, BarStarts.Count, Beats.Count);
 
@@ -236,6 +244,11 @@ public sealed record BarGrid
     /// <summary>What was worked out, for the import report, in a language.</summary>
     public string Describe(Words words)
     {
+        if (Reference is { } reference)
+        {
+            return reference.Describe(words);
+        }
+
         if (words.IsRussian)
         {
             string темп = FollowsPlaying

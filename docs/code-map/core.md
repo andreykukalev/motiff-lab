@@ -5,14 +5,14 @@ through the facade; the API references it.
 
 ## Folders (`MotiffLab.MusicCore.<Folder>`, some with sub-namespaces)
 
-- `Time`: `Tick`, `TickSpan` (480 a quarter), `QuarterFraction`, `CanonicalTime`, `MidiTimeBase`, `MusicXmlDivisions`, `NoteValue` (named values, dots);
+- `Time`: `Tick`, `TickSpan` (480 a quarter), `QuarterFraction`, `CanonicalTime`, `MidiTimeBase`, `MusicXmlDivisions`, `NoteValue` (named values, dots), `Anchor` (a score tick sounding at a time of a recording: the alignment's, a performance's and a recording frame's, v1.8 з-3);
   the tempo model (`PlaybackTempo`, `TempoSource`, `TempoBeat`).
 - `Events`: `Note`, `Pitch`, `Hand`, `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
   pitch spelling (`NoteNaming`, `NoteNames`, `PitchSpeller`, `SpelledPitch`, `TransposedSpelling`, `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
   `StartChoice`, `SourceFormat`), what each reader returns (`MidiImport`, `MusicXmlImport` and their records,
   `ImportReport`), `KeySignature`, the written marks (`PhraseMarks`, `SlurMark`, `AccentMark`), the bars of a recording
-  (`BarGrid`, `GridMeter`; found and applied in `Import.Transcription`), `PageMap`, `Transcribed`, the player's
+  (`BarGrid`, `GridMeter`, `GridReference` and `GridBarNumber`: a grid taken from the piece's Notes, 0037; found and applied in `Import.Transcription`), `PageMap`, `Transcribed`, the player's
   `PieceMetadata` (`TitleOf`), `Bookmark` and `OriginalKind` (`OriginalKinds.FileKind`), where Notes came from
   (`NotesProvenance`, `ProvenanceSource`; `UnknownField` keeps a later build's field).
 - `Import`: the readers: MIDI, MusicXML, scans (`Scan`; `ScanMerge`: engines' readings per staff, bar levels, settled by the page: `ScanEvidence`, `ScanAssembly`, `ScanMerge.Staffing` reads a reading's clefs; `ScanMerge.Variants`: a Check bar's other readings and crop box, v1.3 i-2, put in by `corrections.variant`; `ScanMerge.Meter`: homr's time signatures over the agreement of the printed-meter engines that wrote one, #647), a page no engine read put in later by `ScanJoin.Insert` (v1.3 i-1b, `ScanPageInsert.Into`, `Project.CanInsertPage`, the bookmarks and resume points (v1.5 i-7), the phrases, ideas, motifs and marks (r-2b, notes by `NoteEditLog.IdsMovedOn`) moved on by its length by `FollowedWork.Inserted`; its corrections carried by `NoteEditLog.CarriedOver`, `NoteEditLog.Insert.cs`; facade `scan.insert`, `ScanRequest.Insert.cs`), `StaffPitch` (steps, clefs, key alterations, MIDI of a written note: MusicXML, Vector, Scan), recordings (`Transcription`: `RecordingBars`, `GridSearch`,
@@ -116,10 +116,20 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
 - `tests/backend/Unit/MotiffLab.MusicCore.Tests/<Folder>`, one folder per source folder; `Facade/` for calls,
   `Golden/` for saved project files of every version (`ProjectFileGoldenTests`, a later version in its `.Newer`), `<Folder>/Golden/*.txt` for what real
   pieces give (`TextGoldens`); all written again with `MOTIFF_UPDATE_SNAPSHOTS=1`.
+- A recording's notes written by the piece's Notes (decision record 0037, v1.8 з-3): `Performance/RecordingFrame` aligns
+  the notes heard with the Notes (`PerformanceAlignment`; the 12 transpositions when fewer than half match as written),
+  splits the anchors into runs that follow the Notes forward (a stretch of more than two bars without anchors, or music
+  skipped), aligns each long gap again against the Notes played before it (a repeat), and lays the Notes' bars as played
+  (`RecordingFrame.Bars`: bars of whole beats, inserted bars «12а», a stretch «вне опоры» on the 0016 tracker
+  `RecordingBars.Track`, the player's metre and pickup laying the bars again where they differ); the result is a `BarGrid`
+  with its `GridReference`, applied as any grid (`RecordingBars.Apply`, keys from the Notes). Below 50 % matched it
+  refuses with the reason and `RecordingFrame.Heard` falls back to `RecordingBars.Heard` with the player's entries
+  (`GridHint` with `Pickup`; its tempo also chooses the 16ths of a bass beat). Not on the facade yet (з-5), not saved.
 - How a recording's notes are written, measured (v1.8 з-1): `Import/Transcription/RecordingMeasure` (the plan's measures:
   downbeats on bar lines, bars and pickup, ×2 tempo, notes at their bar and beat, readability against the print, the
   guards), `RecordingTruth` (what was played: beats and deliberate deviations), `RecordingVariants` (now, A0, and
-  A1's upper bound, the truth grid laid from the exact beat map, not з-3's algorithm); `RecordingMeasureTests` keeps the
+  A1's upper bound, the truth grid laid from the exact beat map; `a0-player`, the player's metre, tempo and pickup;
+  `a1`, з-3's frame from the Notes; a frame's notes are in their bar by their numbers in the Notes); `RecordingMeasureTests` keeps the
   reference recordings' numbers as a ratchet (`Golden/recording-measures.txt`: worse fails, better fails until written
   again), `RealRecordingMeasures` measures Andrei's recordings from the project folder and `RecordingScoreDump` writes a
   score for `Fixtures/make_case.py`, both by hand (`ByHandFact`, skipped without their environment variables).
