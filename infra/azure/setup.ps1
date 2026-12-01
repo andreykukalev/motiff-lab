@@ -15,7 +15,8 @@
        its environment, identity and job storage, with the identity's roles on that storage);
     3. the sign-in tenant, Microsoft Entra External ID (free up to 50,000 monthly users), linked to rg-motifflab, with the
        app registrations Motiff Lab API (scopes Projects.ReadWrite and Scan) and Motiff Lab (the web app, and the iPad app
-       on its iOS redirect), and a sign-up and sign-in flow by email code. Google and Apple are added later, by hand (infra/README.md);
+       on its iOS redirect), and a sign-up and sign-in flow by email and password, a forgotten password reset by a code
+       sent by email. Google and Apple are added later, by hand (infra/README.md);
     4. the repository variables the workflows read (identifiers, not secrets): AZURE_* and AZURE_SERVICES_* (both this
        group now), WEB_HOST, COSMOS_ENDPOINT, AUTH_*, SCAN_URL and API_URL;
     5. then it runs the Scan server, API and CI workflows and waits for each. GitHub makes a new package private and has no
@@ -184,7 +185,7 @@ Write-MotiffInfo "  - resource group $ResourceGroup ($Location) with id-motiffla
 if ($createAccount) { Write-MotiffInfo "  - the serverless Cosmos DB account $OwnAccount in $ResourceGroup, with the $plan; $SharedGroup is left as it is" }
 else { Write-MotiffInfo "  - $plan in $CosmosAccount ($CosmosGroup), nothing else there changes" }
 Write-MotiffInfo "  - $(if ($tenant) { "the sign-in tenant $Domain is there already" } else { "the sign-in tenant $Domain.onmicrosoft.com (External ID, Europe, free up to 50,000 monthly users)" })"
-Write-MotiffInfo "In the sign-in tenant: app registrations '$ApiAppName' and '$WebAppName', and the flow '$FlowName' (email code)"
+Write-MotiffInfo "In the sign-in tenant: app registrations '$ApiAppName' and '$WebAppName', and the flow '$FlowName' (email and password)"
 Write-MotiffInfo "On ${Repository}: repository variables (identifiers, not secrets)$(if (-not $SkipDeploy) { ', then the Scan server, API and CI workflows' })"
 Write-MotiffInfo "Standing cost: none. The apps scale to zero, and $(if ($serverless) { 'the serverless database bills only its requests and storage' } else { 'the database stays in the free tier' })."
 Confirm-Step 'Go ahead?'
@@ -375,7 +376,7 @@ if ("$flows" -eq 'forbidden') {
   # The Azure CLI's sign-in may not be allowed to manage user flows in every tenant: then this one step is by hand.
   Write-MotiffWarn 'The Azure CLI may not create sign-in flows here. Make it in the Entra admin center, once (2 minutes):'
   Write-MotiffInfo "  1. https://entra.microsoft.com, switch to the tenant Motiff Lab ($tenantId) with the gear icon."
-  Write-MotiffInfo "  2. External Identities, User flows, New user flow: name '$FlowName', Email Accounts, Email one-time passcode, no attributes beyond email. Create."
+  Write-MotiffInfo "  2. External Identities, User flows, New user flow: name '$FlowName', Email Accounts, Email with password, no attributes beyond email. Create."
   Write-MotiffInfo "  3. Open the flow, Applications, Add application, '$WebAppName'."
   $null = Read-Host '    Press Enter when it is done'
 }
@@ -385,10 +386,10 @@ else {
     $flow = Invoke-MotiffGraph -Token $token -Method POST -Path '/identity/authenticationEventsFlows' -Body ([ordered]@{
         '@odata.type'                   = '#microsoft.graph.externalUsersSelfServiceSignUpEventsFlow'
         displayName                     = $FlowName
-        description                     = 'Sign up and sign in to Motiff Lab with a code sent by email.'
+        description                     = 'Sign up and sign in to Motiff Lab with an email and a password.'
         onAuthenticationMethodLoadStart = [ordered]@{
           '@odata.type'     = '#microsoft.graph.onAuthenticationMethodLoadStartExternalUsersSelfServiceSignUp'
-          identityProviders = @(@{ id = 'EmailOtpSignup-OAUTH' })
+          identityProviders = @(@{ id = 'EmailPassword-OAUTH' })
         }
         onInteractiveAuthFlowStart      = [ordered]@{
           '@odata.type'   = '#microsoft.graph.onInteractiveAuthFlowStartExternalUsersSelfServiceSignUp'
@@ -406,15 +407,19 @@ else {
       })
     Write-MotiffInfo 'Created it.'
   }
-  else { $flow = $flow[0] }
+  else {
+    $flow = $flow[0]
+    Set-MotiffPasswordSignIn -Token $token -Flow $flow
+  }
   $included = @(Get-MotiffGraphList -Token $token -Path "/identity/authenticationEventsFlows/$($flow.id)/conditions/applications/includeApplications")
   if (@($included | Where-Object { "$($_.appId)" -eq "$($web.appId)" }).Count -eq 0) {
     Invoke-MotiffGraph -Token $token -Method POST -Path "/identity/authenticationEventsFlows/$($flow.id)/conditions/applications/includeApplications" -Body @{
       '@odata.type' = '#microsoft.graph.authenticationConditionApplication'; appId = "$($web.appId)"
     } | Out-Null
   }
-  Write-MotiffInfo "'$WebAppName' signs players in with a code sent to their email."
+  Write-MotiffInfo "'$WebAppName' signs players in with their email and a password."
 }
+Set-MotiffPasswordReset -Token $token -TenantId $tenantId
 
 Write-MotiffStep 'GitHub variables for sign-in'
 Set-RepoVariable 'AUTH_AUTHORITY' "https://$Domain.ciamlogin.com/$tenantId/v2.0"
