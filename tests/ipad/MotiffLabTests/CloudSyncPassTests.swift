@@ -183,4 +183,25 @@ extension CloudSyncTests {
         let sent = try XCTUnwrap(facadeObject(MusicCore.call(piece: 0, "project.online", body))?["file"] as? String)
         XCTAssertEqual(SyncBases.load(id, records: records), sent)
     }
+
+    /// Spec library-on-call, the lead's decision 1: a pass runs with a piece open, and leaves the file of the piece on screen
+    /// (or being opened) as it is, here and online; the pass after the player has left it sends it.
+    func testAPassLeavesThePieceOnScreenAndTheNextSendsIt() async throws {
+        let id = "p_" + String(repeating: "s", count: 32)
+        try Data(try projectFile(id: id).utf8).write(to: folder.appendingPathComponent("Elise.motiff.json"))
+        StubAPI.reset([
+            try url("projects"): .init(status: 200, body: Data("[]".utf8)),
+            try "PUT " + url("projects/" + id): .init(status: 204, body: Data(), headers: ["ETag": "\"e1\""]),
+        ])
+        var pass = sync()
+        pass.inUse = { ["Elise.motiff.json"] }
+
+        _ = await pass.run()
+        XCTAssertTrue(try puts(to: id).isEmpty, "the piece on screen is not sent")
+        XCTAssertNil(SyncRecords.load(from: records)[id], "nor recorded")
+
+        pass.inUse = { [] }
+        _ = await pass.run()
+        XCTAssertEqual(try puts(to: id).count, 1, "sent once the player has left it")
+    }
 }

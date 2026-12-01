@@ -42,25 +42,26 @@ final class LibraryModelTests: XCTestCase {
         return picked
     }
 
-    func testAnotherTabStartsItsOwnOrderForgetsTheGroupAndIsKeptOnTheDevice() {
+    func testAnotherTabStartsFromAForgetsThePlaylistAndIsKeptOnTheDevice() {
         let library = model()
         XCTAssertEqual(library.tab, .all, "nothing kept yet")
-        library.picked = LibraryGroup(name: "Bach", count: 2)
         library.query = library.query.sorted(by: .composer).sorted(by: .composer)
         XCTAssertFalse(library.query.ascending)
 
-        library.tab = .recent
-        XCTAssertNil(library.picked, "the group picked belongs to the tab before")
-        XCTAssertEqual(library.query.sort, .recent, "Recent lists the last opened first")
+        library.tab = .playlists
+        XCTAssertEqual(library.query.sort, .title, "each tab starts from A")
         XCTAssertTrue(library.query.ascending)
-        XCTAssertEqual(defaults.string(forKey: LibraryModel.tabKey), "recent")
-        XCTAssertEqual(model().tab, .recent, "the tab shown last comes back")
+        XCTAssertEqual(defaults.string(forKey: LibraryModel.tabKey), "playlists")
+        XCTAssertEqual(model().tab, .playlists, "the tab shown last comes back")
+        library.picked = LibraryGroup(name: "Recital", count: 2, playlist: "list_r")
+        XCTAssertEqual(library.query.sort, .own, "a playlist opens in its own order")
+        library.tab = .playlists
+        XCTAssertEqual(library.picked?.playlist, "list_r", "the same tab again changes nothing")
+        library.tab = .all
+        XCTAssertNil(library.picked, "the playlist picked belongs to the tab before")
 
-        library.tab = .composers
-        XCTAssertEqual(library.query.sort, .title, "the other lists start from A")
-        library.picked = LibraryGroup(name: "Bach", count: 2)
-        library.tab = .composers
-        XCTAssertEqual(library.picked?.name, "Bach", "the same tab again changes nothing")
+        defaults.set("composers", forKey: LibraryModel.tabKey)
+        XCTAssertEqual(model().tab, .all, "a tab of an earlier build comes back as the pieces")
     }
 
     func testAPieceFromFilesBecomesAProjectFileOnTheShelfAndIsDeletedFromIt() async throws {
@@ -86,6 +87,42 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.entries.isEmpty)
         XCTAssertTrue(library.projects.isEmpty)
         XCTAssertTrue(library.summaries.isEmpty)
+    }
+
+    /// The app opens on the piece left last (spec library-on-call §1 and §3): the piece opened goes first among those opened
+    /// last, Back to the library keeps it, the next launch opens it again, the piece open is not among «Продолжить», and a
+    /// deleted piece, or one whose file has gone otherwise, leaves the list.
+    func testThePieceOpenedLastOpensAgainAndADeletedOneLeavesTheList() async throws {
+        let library = model()
+        await library.open(.success(try pickedFile()))
+        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        opened.append(piece.id)
+        let name = try XCTUnwrap(piece.file?.lastPathComponent)
+        XCTAssertEqual(library.recent.map(\.file), [name])
+        XCTAssertEqual(library.recent.first?.pdf, false, "shown as its notes")
+        XCTAssertTrue(library.continuing.isEmpty, "the piece open is not a card")
+        library.piece = nil
+        XCTAssertEqual(library.lastPiece?.file, name, "Back to the library keeps it")
+        XCTAssertEqual(library.continuing.map(\.entry.url.lastPathComponent), [name])
+
+        let next = model()
+        await next.reload()
+        XCTAssertEqual(next.lastPiece?.file, name, "kept on the device for the next launch")
+        let reopened = await next.reopenLast()
+        if let again = next.piece { opened.append(again.id) }
+        XCTAssertTrue(reopened, next.problem ?? "not opened")
+        XCTAssertEqual(next.piece?.file?.lastPathComponent, name)
+        next.piece = nil
+
+        let file = folder.appendingPathComponent(name)
+        await next.delete(file)
+        XCTAssertTrue(next.recent.isEmpty, "a deleted piece leaves the list")
+        XCTAssertNil(next.lastPiece)
+        let none = await next.reopenLast()
+        XCTAssertFalse(none, "nothing to open: the library shows")
+        try Data("{}".utf8).write(to: folder.appendingPathComponent("Other.motiff.json"))
+        await library.reload()
+        XCTAssertTrue(library.recent.isEmpty, "a file gone leaves the list as the library reads its folder")
     }
 
     func testAFailedDownloadSaysWhyAndLeavesTheLibraryAsItWas() async {

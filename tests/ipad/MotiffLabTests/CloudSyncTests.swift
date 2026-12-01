@@ -255,7 +255,9 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "nothing beside: the merge holds both sides' changes")
         let stays = await PieceSummary.read(here)
         XCTAssertEqual(stays?.tags, ["Online"])
-        XCTAssertNotNil(stays?.latest, "the resume point made here stays")
+        let kept = String(decoding: try JSONSerialization.data(withJSONObject: ["file": String(decoding: try Data(contentsOf: here), as: UTF8.self)]), as: UTF8.self)
+        let summary = facadeObject(MusicCore.call(piece: 0, "project.summary", kept))?["project"] as? [String: Any]
+        XCTAssertNotNil(summary?["latest"], "the resume point made here stays")
         let put = try XCTUnwrap(StubAPI.requests.firstIndex { $0.httpMethod == "PUT" })
         XCTAssertEqual(StubAPI.requests[put].value(forHTTPHeaderField: "If-Match"), "\"e2\"")
         let sent = await PieceSummary.read(StubAPI.bodies[put])

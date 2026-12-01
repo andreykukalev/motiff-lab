@@ -33,6 +33,8 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
                 GeometryReader { space in
                     room(space.size, landscape)
                 }
+                // Where the page lies, for the picture «Продолжить» keeps of it (spec library-on-call §3).
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { PieceRoom.frame = $0 }
                 // Above a hidden keyboard's bar (iPadOS's «RU» and Undo), never above the keyboard itself (v0.6.4,
                 // E-score-5), which the screen ignores.
                 if !bare {

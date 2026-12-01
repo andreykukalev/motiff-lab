@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The library's tabs (ux-prototype/v2/screens/lib-1-list.png): All pieces, Composers, Recent, Playlists and Sessions, and
-/// «Нет на этом iPad» while a piece saved online is not here (#479), the one shown underlined in the accent; on the lists of
-/// pieces, the Composer, Tag and Playlist filters as menus at the right.
+/// The library's tabs (ux-prototype/v2/screens/lib-1-list.png; spec library-on-call §3): «Пьесы» and «Плейлисты», the one
+/// shown underlined in the accent; on the list of pieces, the Composer, Tag and Playlist filters as menus at the right.
 struct LibraryTabs: View {
     @Binding var tab: LibraryTab
     @Binding var query: LibraryQuery
@@ -10,8 +9,6 @@ struct LibraryTabs: View {
     let tags: [String]
     let playlists: [String]
     let text: UIText
-    /// Whether a piece saved online is not on this iPad, for its tab.
-    var online = false
     /// «Выбрать» on a list of pieces (v1.7 p-4): pieces picked to go on a playlist; nil hides it.
     var select: (() -> Void)?
 
@@ -32,7 +29,7 @@ struct LibraryTabs: View {
     }
 
     private var tabs: some View {
-        ForEach(LibraryTab.tabs(online: online), id: \.self) { each in
+        ForEach(LibraryTab.allCases, id: \.self) { each in
             let on = each == tab
             Button {
                 tab = each
@@ -51,31 +48,25 @@ struct LibraryTabs: View {
         }
     }
 
-    /// The Composer, Tag and Playlist filters, on the lists of pieces only; «Без нот» on every tab of pieces.
-    @ViewBuilder
+    /// The Composer, Tag and Playlist filters, on the list of pieces only; «Без нот» on both tabs.
     private var filters: some View {
-        let lists = tab == .all || tab == .recent
-        let notes = tab != .online
-        if lists || notes {
-            HStack(spacing: CGFloat.ds("s-3")) {
-                if lists && !composers.isEmpty {
-                    LibraryFilter(caption: text["library.byComposer"], all: text["library.anyComposer"], values: composers, picked: $query.composer)
-                }
-                if lists && !tags.isEmpty {
-                    LibraryFilter(caption: text["library.byTag"], all: text["library.anyTag"], values: tags, picked: $query.tag)
-                }
-                if lists && !playlists.isEmpty {
-                    LibraryFilter(caption: text["library.byPlaylist"], all: text["library.anyPlaylist"], values: playlists, picked: $query.playlist)
-                }
-                if notes {
-                    Button(text["recognition.withoutNotes"]) { query.withoutNotes.toggle() }
-                        .buttonStyle(DSChipStyle(on: query.withoutNotes))
-                        .accessibilityAddTraits(query.withoutNotes ? .isSelected : [])
-                }
-                if let select {
-                    Button(text["library.select"], action: select)
-                        .buttonStyle(DSChipStyle())
-                }
+        let lists = tab == .all
+        return HStack(spacing: CGFloat.ds("s-3")) {
+            if lists && !composers.isEmpty {
+                LibraryFilter(caption: text["library.byComposer"], all: text["library.anyComposer"], values: composers, picked: $query.composer)
+            }
+            if lists && !tags.isEmpty {
+                LibraryFilter(caption: text["library.byTag"], all: text["library.anyTag"], values: tags, picked: $query.tag)
+            }
+            if lists && !playlists.isEmpty {
+                LibraryFilter(caption: text["library.byPlaylist"], all: text["library.anyPlaylist"], values: playlists, picked: $query.playlist)
+            }
+            Button(text["recognition.withoutNotes"]) { query.withoutNotes.toggle() }
+                .buttonStyle(DSChipStyle(on: query.withoutNotes))
+                .accessibilityAddTraits(query.withoutNotes ? .isSelected : [])
+            if let select {
+                Button(text["library.select"], action: select)
+                    .buttonStyle(DSChipStyle())
             }
         }
     }
@@ -87,11 +78,7 @@ struct LibraryTabs: View {
     static func label(_ tab: LibraryTab, _ text: UIText) -> String {
         switch tab {
         case .all: text["library.tabAll"]
-        case .composers: text["library.tabComposers"]
-        case .recent: text["library.tabRecent"]
         case .playlists: text["library.tabPlaylists"]
-        case .sessions: text["library.tabSessions"]
-        case .online: text["library.tabOnline"]
         }
     }
 }

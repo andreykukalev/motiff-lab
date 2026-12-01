@@ -11,17 +11,17 @@ final class LibraryShelfTests: XCTestCase {
     private let english = Locale(identifier: "en")
 
     private func entry(
-        _ title: String, _ composer: String? = nil, _ tags: [String] = [], on playlists: [String] = [], opened: Double = 0, session: Bool = false
+        _ title: String, _ composer: String? = nil, _ tags: [String] = [], on playlists: [String] = [], opened: Double = 0
     ) -> LibraryEntry {
         LibraryEntry(url: URL(fileURLWithPath: "/pieces/\(title).motiff.json"), project: "p_" + title, title: title, composer: composer, tags: tags,
-                     playlists: playlists, modified: Date(timeIntervalSince1970: opened), inSession: session)
+                     playlists: playlists, modified: Date(timeIntervalSince1970: opened))
     }
 
     private var shelf: [LibraryEntry] {
         [
-            entry("Waltz sketch", nil, ["Exam"], on: ["Recital"], opened: 5, session: true),
+            entry("Waltz sketch", nil, ["Exam"], on: ["Recital"], opened: 5),
             entry("Für Elise, opening", "Ludwig van Beethoven", on: ["Recital", "Разучиваю"], opened: 3),
-            entry("Ode to Joy, theme", "Ludwig van Beethoven", ["exam"], opened: 9, session: true),
+            entry("Ode to Joy, theme", "Ludwig van Beethoven", ["exam"], opened: 9),
             entry("Ёжик в тумане", "Норштейн", opened: 1),
             entry("Йога", opened: 2),
         ]
@@ -63,12 +63,43 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(LibraryQuery(sort: .title, ascending: false).sorted(by: .recent), LibraryQuery(sort: .recent))
     }
 
-    func testRecentListsTheLastOpenedAndSessionsThePiecesWithWork() {
-        XCTAssertEqual(LibraryShelf.pieces(of: .recent, shelf).map(\.title), ["Ode to Joy, theme", "Waltz sketch", "Für Elise, opening", "Йога", "Ёжик в тумане"])
-        let many = (0..<30).map { entry("Piece \($0)", opened: Double($0)) }
-        XCTAssertEqual(LibraryShelf.pieces(of: .recent, many).count, LibraryShelf.recentCount)
-        XCTAssertEqual(LibraryShelf.pieces(of: .sessions, shelf).map(\.title), ["Ode to Joy, theme", "Waltz sketch"])
-        XCTAssertEqual(LibraryShelf.pieces(of: .all, shelf), shelf)
+    /// «Продолжить» and the piece the app opens on (spec library-on-call §1, §3): the piece opened goes first, once; at most
+    /// nine are kept; the cards are those on the shelf, without the piece open, at most eight; a file gone leaves the list.
+    func testThePiecesOpenedLastAreKeptOnceTheLastFirst() {
+        let day = Date(timeIntervalSince1970: 86_400)
+        var list: [RecentPiece] = []
+        for name in ["Waltz sketch", "Йога", "Waltz sketch"] { list = RecentPieces.opening("\(name).motiff.json", pdf: false, at: day, in: list) }
+        XCTAssertEqual(list.map(\.file), ["Waltz sketch.motiff.json", "Йога.motiff.json"])
+        list = RecentPieces.opening("Йога.motiff.json", pdf: true, at: day.addingTimeInterval(60), in: list)
+        XCTAssertEqual(list.first, RecentPiece(file: "Йога.motiff.json", opened: day.addingTimeInterval(60), pdf: true), "in the view it showed last")
+        let many = (0..<12).reduce(into: [RecentPiece]()) { kept, index in kept = RecentPieces.opening("Piece \(index).motiff.json", pdf: false, at: day, in: kept) }
+        XCTAssertEqual(many.count, RecentPieces.kept)
+        XCTAssertEqual(many.first?.file, "Piece 11.motiff.json")
+
+        let opened = ["Ode to Joy, theme", "Gone", "Waltz sketch", "Für Elise, opening"].reduce(into: [RecentPiece]()) { kept, title in
+            kept = RecentPieces.opening("\(title).motiff.json", pdf: false, at: day, in: kept)
+        }
+        let cards = RecentPieces.continuing(opened, entries: shelf, open: URL(fileURLWithPath: "/pieces/Für Elise, opening.motiff.json"))
+        XCTAssertEqual(cards.map(\.entry.title), ["Waltz sketch", "Ode to Joy, theme"], "on the shelf, without the piece open")
+        XCTAssertEqual(RecentPieces.continuing(opened, entries: shelf, open: nil).count, 3)
+        let full = (0..<12).map { entry("Piece \($0)") }
+        XCTAssertEqual(RecentPieces.continuing(many, entries: full, open: nil).count, RecentPieces.shown)
+        XCTAssertEqual(RecentPieces.existing(opened, files: ["Waltz sketch.motiff.json"]).map(\.file), ["Waltz sketch.motiff.json"])
+    }
+
+    /// The list is kept on the device, one for each environment's folder (the lead's decision 2).
+    func testThePiecesOpenedLastAreKeptForEachFolder() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "LibraryShelfTests"))
+        defaults.removePersistentDomain(forName: "LibraryShelfTests")
+        defer { defaults.removePersistentDomain(forName: "LibraryShelfTests") }
+        let main = URL(fileURLWithPath: "/app/Documents", isDirectory: true)
+        let test = main.appendingPathComponent("Test", isDirectory: true)
+        let list = [RecentPiece(file: "A.motiff.json", opened: Date(timeIntervalSince1970: 0), pdf: false)]
+        RecentPieces.save(list, main, to: defaults)
+        XCTAssertEqual(RecentPieces.load(main, from: defaults), list)
+        XCTAssertEqual(RecentPieces.load(test, from: defaults), [], "Test keeps its own")
+        defaults.set(Data("not json".utf8), forKey: RecentPieces.key(test))
+        XCTAssertEqual(RecentPieces.load(test, from: defaults), [], "a list that cannot be read is none")
     }
 
     func testTheIndexLeadsToTheFirstTitleUnderOrAfterItsLetter() {
@@ -85,33 +116,27 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertNil(LibraryShelf.target("A", in: [], locale: english))
     }
 
-    func testTheComposersTabCountsEachComposersPiecesAndThoseWithoutOneLast() {
-        let rows = LibraryShelf.composerRows(shelf + [entry("Moonlight", "ludwig van beethoven")], locale: english)
-        XCTAssertEqual(rows, [
-            LibraryGroup(name: "Ludwig van Beethoven", count: 3),
-            LibraryGroup(name: "Норштейн", count: 1),
-            LibraryGroup(name: nil, count: 2),
-        ])
-        XCTAssertEqual(rows.map(\.initial), ["L", "Н", ""])
-        XCTAssertEqual(LibraryShelf.pieces(by: "LUDWIG VAN BEETHOVEN", shelf).map(\.title), ["Für Elise, opening", "Ode to Joy, theme"])
-        XCTAssertEqual(LibraryShelf.pieces(by: nil, shelf).map(\.title), ["Waltz sketch", "Йога"])
+    /// The panel's «По композитору» (spec library-on-call §2): each composer once whatever its letter case, in the language's
+    /// order, their pieces from A, and the pieces without one last.
+    func testByComposerGroupsThePiecesUnderTheirComposerAndThoseWithoutOneLast() {
+        let sections = LibraryShelf.byComposer(shelf + [entry("Moonlight", "ludwig van beethoven")], locale: english)
+        XCTAssertEqual(sections.map(\.composer), ["Ludwig van Beethoven", "Норштейн", nil])
+        XCTAssertEqual(sections[0].pieces.map(\.title), ["Für Elise, opening", "Moonlight", "Ode to Joy, theme"])
+        XCTAssertEqual(sections[2].pieces.map(\.title), ["Waltz sketch", "Йога"])
+        XCTAssertEqual(sections.map(\.id), ["Ludwig van Beethoven", "Норштейн", ""])
+        XCTAssertEqual(LibraryShelf.byComposer([], locale: english), [])
     }
 
-    func testEachTabShowsItsPiecesOrTheComposersUntilOneIsPicked() {
+    func testThePiecesTabListsThemSearchedFilteredAndOrdered() {
         let all = LibraryPage.of(shelf, LibraryQuery(), tab: .all, picked: nil, locale: english)
         XCTAssertEqual(all.pieces.map(\.title), ["Für Elise, opening", "Ode to Joy, theme", "Waltz sketch", "Ёжик в тумане", "Йога"])
         XCTAssertTrue(all.indexed)
-        XCTAssertFalse(LibraryPage.of(shelf, LibraryQuery(sort: .recent), tab: .recent, picked: nil, locale: english).indexed)
-        let composers = LibraryPage.of(shelf, LibraryQuery(composer: "Норштейн"), tab: .composers, picked: nil, locale: english)
-        XCTAssertEqual(composers.groups?.map(\.count), [2, 1, 2])
-        XCTAssertEqual(composers.initials, ["L", "Н", ""])
-        XCTAssertEqual(composers.id(at: 2), AnyHashable(""))
-        let picked = LibraryPage.of(shelf, LibraryQuery(search: "ode"), tab: .composers, picked: LibraryGroup(name: "Ludwig van Beethoven", count: 2), locale: english)
-        XCTAssertEqual(picked.pieces.map(\.title), ["Ode to Joy, theme"])
-        XCTAssertNil(picked.groups)
-        let sessions = LibraryPage.of(shelf, LibraryQuery(tag: "nothing"), tab: .sessions, picked: nil, locale: english)
-        XCTAssertEqual(sessions.pieces.map(\.title), ["Ode to Joy, theme", "Waltz sketch"])
-        XCTAssertTrue(LibraryPage.of([], LibraryQuery(), tab: .composers, picked: nil, locale: english).isEmpty)
+        XCTAssertNil(all.groups)
+        let recent = LibraryPage.of(shelf, LibraryQuery(sort: .recent), tab: .all, picked: nil, locale: english)
+        XCTAssertEqual(recent.pieces.map(\.title), ["Ode to Joy, theme", "Waltz sketch", "Für Elise, opening", "Йога", "Ёжик в тумане"], "«Недавние» by Opened")
+        XCTAssertFalse(recent.indexed)
+        XCTAssertEqual(LibraryPage.of(shelf, LibraryQuery(composer: "Норштейн"), tab: .all, picked: nil, locale: english).pieces.map(\.title), ["Ёжик в тумане"])
+        XCTAssertTrue(LibraryPage.of([], LibraryQuery(), tab: .all, picked: nil, locale: english).isEmpty)
     }
 
     /// The playlists of the library's playlists file (v1.7 p-4): an empty one too, with 0; a piece saved only online
@@ -138,18 +163,12 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(LibraryPage.of(shelf, LibraryQuery(sort: .own), tab: .playlists, picked: reordered, locale: english).pieces.map(\.title), ["Waltz sketch", "Für Elise, opening"])
         XCTAssertEqual(LibraryPage.of(shelf, LibraryQuery(), tab: .playlists, picked: reordered, locale: english).pieces.map(\.title), ["Für Elise, opening", "Waltz sketch"], "by title")
         XCTAssertTrue(LibraryPage.of([], LibraryQuery(), tab: .playlists, picked: nil, locale: english).isEmpty)
-        XCTAssertEqual(LibraryTab.allCases, [.all, .composers, .recent, .playlists, .sessions, .online])
+        XCTAssertEqual(LibraryTab.allCases, [.all, .playlists], "«Пьесы | Плейлисты» (spec library-on-call §3)")
     }
 
-    /// «Нет на этом iPad» (#479): a tab of its own after the others, shown only while a piece saved online is not here,
-    /// its projects searched as the pieces are and listed from A.
-    func testThePiecesSavedOnlineHaveTheirOwnTabWhileOneIsNotHere() {
-        XCTAssertEqual(LibraryTab.tabs(online: false), [.all, .composers, .recent, .playlists, .sessions])
-        XCTAssertEqual(LibraryTab.tabs(online: true), [.all, .composers, .recent, .playlists, .sessions, .online])
-        XCTAssertEqual(LibraryTab.online.shown(online: true), .online)
-        XCTAssertEqual(LibraryTab.online.shown(online: false), .all)
-        XCTAssertEqual(LibraryTab.recent.shown(online: false), .recent)
-        XCTAssertTrue(LibraryPage.of(shelf, LibraryQuery(), tab: .online, picked: nil, locale: english).isEmpty)
+    /// «Нет на этом iPad» (#479; a section at the end of the pieces since spec library-on-call §3): its projects searched as
+    /// the pieces are and listed from A.
+    func testThePiecesSavedOnlineAreSearchedAndListedFromA() {
         let online = [
             OnlineProject(id: "p_2", fileName: "Waltz sketch.mid"),
             OnlineProject(id: "p_1", fileName: "Für Elise.musicxml"),

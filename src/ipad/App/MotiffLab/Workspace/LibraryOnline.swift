@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// The library's projects online (0014, #335, version 0.2): one sync pass of the pieces here with the player's other
-/// devices and what it resolved, the projects saved online that are not here, their tab, Get it here, and a piece deleted
-/// here and online. Signed out, offline or when the API cannot be reached there are none, and nothing is said: the
+/// devices and what it resolved, the projects saved online that are not here, their section, Get it here, and a piece
+/// deleted here and online. Signed out, offline or when the API cannot be reached there are none, and nothing is said: the
 /// library is about the projects on this iPad.
 extension LibraryView {
-    /// The tab «Нет на этом iPad», while a project saved online is not here.
+    /// «Нет на этом iPad» at the end of the pieces, while a project saved online is not here.
     var onlineTab: OnlineTab? {
         guard !online.isEmpty else { return nil }
         return OnlineTab(projects: online) { project in Task { await getHere(project) } }
@@ -28,7 +28,10 @@ extension LibraryView {
             // The library's playlists file goes with the pieces (v1.7 p-4); the pieces' old playlists are moved into it
             // whenever they come, before or after a pass (`PlaylistsRecord.move`).
             let playlists = PlaylistsRecord.of(environment.projectsFolder)
-            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists) { made in
+            // The piece on screen and the one being opened are left to their screen (spec library-on-call, decision 1).
+            let library = library
+            let inUse: @MainActor () -> Set<String> = { Set([library.piece?.file?.lastPathComponent, RecognitionQueue.shared.open].compactMap { $0 }) }
+            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists, inUse: inUse) { made in
                 previous.replacingOccurrences(of: "%@", with: Self.when(made, language: language))
             }.run()
             syncing = false

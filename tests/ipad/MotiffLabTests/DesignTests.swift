@@ -51,8 +51,8 @@ final class DesignTests: XCTestCase {
     }
 
     func testCountsTakeTheLanguagesPluralForms() {
-        XCTAssertEqual(UIText(language: "en").count("library.ideas", 1), "1 idea")
-        XCTAssertEqual(UIText(language: "en").count("library.ideas", 3), "3 ideas")
+        XCTAssertEqual(UIText(language: "en").count("library.pieces", 1), "1 piece")
+        XCTAssertEqual(UIText(language: "en").count("library.pieces", 3), "3 pieces")
         XCTAssertEqual(UIText.pluralForm("ru", 1), "one")
         XCTAssertEqual(UIText.pluralForm("ru", 3), "few")
         XCTAssertEqual(UIText.pluralForm("ru", 12), "many")

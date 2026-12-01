@@ -89,22 +89,39 @@ struct WidthCap: Layout {
     }
 }
 
-/// The start of the bar on the score and on a PDF alike (#479 item 13): Back, the Contents at the left by the way back, as
-/// in a reader (testing item 21), and the title, which opens the Contents too and always shows (#582 item 2).
+/// The start of the bar on the score and on a PDF alike (#479 item 13): «Библиотека», the Contents at the left by it, as
+/// in a reader (testing item 21), and the title, which opens the Contents too and always shows (#582 item 2). On the piece
+/// the library opened, «Библиотека» opens the library's panel over the notes (spec library-on-call §2, `openLibrary`); on a
+/// view shown over the piece (other notes, a PDF linked in Files) Back closes that view, as before.
 struct BarLeading: View {
     let title: String
     @Binding var contentsOpen: Bool
     let text: UIText
     let back: () -> Void
     @Environment(\.barTitleCap) private var titleCap
+    @Environment(\.openLibrary) private var openLibrary
 
     var body: some View {
         HStack(spacing: CGFloat.ds("s-2")) {
-            Button(action: back) {
-                Icon(name: "back", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
+            if let openLibrary {
+                Button(action: openLibrary) {
+                    Text(text["nav.library"])
+                        .dsType(.label)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, CGFloat.ds("s-2"))
+                        .frame(height: 40)
+                }
+                .buttonStyle(BarActionStyle())
+                .accessibilityHint(text["nav.libraryHint"])
+            } else {
+                Button(action: back) {
+                    Icon(name: "back", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
+                }
+                .buttonStyle(BarActionStyle())
+                .accessibilityLabel(text["nav.back"])
             }
-            .buttonStyle(BarActionStyle())
-            .accessibilityLabel(text["nav.library"])
             Button {
                 contentsOpen.toggle()
             } label: {
@@ -126,6 +143,19 @@ struct BarLeading: View {
             .accessibilityLabel(text.format("contents.open", title))
             .accessibilityAddTraits(contentsOpen ? [.isHeader, .isSelected] : .isHeader)
         }
+    }
+}
+
+private struct OpenLibraryKey: EnvironmentKey {
+    static var defaultValue: (() -> Void)? { nil }
+}
+
+extension EnvironmentValues {
+    /// Opens the library's panel over the piece (spec library-on-call §2): given by the library to the piece it opened, nil on
+    /// a view shown over the piece, whose bar keeps Back.
+    var openLibrary: (() -> Void)? {
+        get { self[OpenLibraryKey.self] }
+        set { self[OpenLibraryKey.self] = newValue }
     }
 }
 
