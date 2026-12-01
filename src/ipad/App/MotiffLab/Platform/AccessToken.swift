@@ -28,14 +28,13 @@ enum AccessToken: Equatable, Sendable {
 
     /// MSAL's errors that only signing in again recovers from: interaction required, scopes declined.
     static let signInAgainCodes = [MSALError.interactionRequired.rawValue, MSALError.serverDeclinedScopes.rawValue]
-    static let msalDomain = MSALErrorDomain
 
     /// What a silent request that gave no token came to, from MSAL's error: interaction required, scopes declined or no
     /// error at all need the player to sign in again; no connection is `.offline` (`Connection`); anything else is
     /// `.unavailable`, tried again later.
     static func failure(_ error: Error?) -> AccessToken {
         guard let error = error as NSError? else { return .signInAgain }
-        if error.domain == msalDomain, signInAgainCodes.contains(error.code) { return .signInAgain }
+        if error.domain == MSALErrorDomain, signInAgainCodes.contains(error.code) { return .signInAgain }
         return Connection.isOffline(error) ? .offline : .unavailable
     }
 

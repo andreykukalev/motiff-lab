@@ -222,14 +222,21 @@ final class RecognitionQueue: ObservableObject {
         RecognitionStore.save(batch, in: root)
     }
 
-    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): the sign-in page, unless a token comes without it (the
-    /// player signed in again in Settings meanwhile; after a relaunch the account does not know yet that it expired, so it
-    /// asks), then the batch goes on once the sign-in holds.
+    /// «Войти» on a batch paused by an expired sign-in (v1.8 с-1): a token asked for first (the player may have signed in
+    /// again in Settings; after a relaunch the account does not know yet that it expired), the sign-in page only when the
+    /// sign-in is needed, then the batch goes on once it holds. No connection or a sign-in service that did not answer
+    /// pauses the batch with that reason instead, «Продолжить» trying again.
     func signInAgainThenResume() async {
         guard let account, batch?.stopped == "signInAgain" else { return }
-        var holds = false
-        if account.player != nil { holds = await account.tokenUpdatingSignIn(account.options?.scanScope ?? "").value != nil }
-        if !holds { await account.signIn() }
+        var answer = AccessToken.signedOut
+        if account.player != nil { answer = await account.tokenUpdatingSignIn(account.options?.scanScope ?? "") }
+        switch answer {
+        case .token: break
+        case .signInAgain, .signedOut: await account.signIn()
+        case .offline, .unavailable:
+            batch?.stopped = ScanProblem(token: answer).flatMap(Self.stop)
+            return RecognitionStore.save(batch, in: root)
+        }
         if account.player != nil, !account.signInExpired { resume() }
     }
 

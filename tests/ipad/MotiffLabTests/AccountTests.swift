@@ -92,12 +92,13 @@ final class AccountTests: XCTestCase {
     /// required»; that is «Войдите снова» with «Войти», never a server that did not answer. No connection, and any other
     /// error (MSAL's internal ones, the sign-in service failing), are said as such and leave the sign-in as it was.
     func testASilentTokenThatNeedsTheSignInAgainIsToldApartFromNoConnectionAndOtherErrors() async {
-        for code in AccessToken.signInAgainCodes {
-            XCTAssertEqual(AccessToken.failure(NSError(domain: AccessToken.msalDomain, code: code)), .signInAgain, "\(code)")
-        }
-        XCTAssertTrue(AccessToken.signInAgainCodes.contains(-50002), "MSALErrorInteractionRequired, as MSALError.h numbers it")
+        // MSAL's domain and codes as MSALError.m and MSALError.h name them (the tests do not import MSAL).
+        let msal = "MSALErrorDomain"
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50002)), .signInAgain, "MSALErrorInteractionRequired")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50003)), .signInAgain, "MSALErrorServerDeclinedScopes")
         XCTAssertEqual(AccessToken.failure(nil), .signInAgain)
-        XCTAssertEqual(AccessToken.failure(NSError(domain: AccessToken.msalDomain, code: -50000)), .unavailable, "MSALErrorInternal: not handled as a sign-in")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50000)), .unavailable, "MSALErrorInternal: not handled as a sign-in")
+        XCTAssertEqual(AccessToken.failure(NSError(domain: msal, code: -50006)), .unavailable, "MSALErrorServerError: tried again")
         XCTAssertEqual(AccessToken.failure(URLError(.notConnectedToInternet)), .offline, "MSAL passes the system's error on")
         XCTAssertEqual(AccessToken.failure(URLError(.timedOut)), .unavailable, "the sign-in service slow: tried again")
 
