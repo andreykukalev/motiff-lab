@@ -6,8 +6,8 @@ import XCTest
 /// on the device, the job kept on the device, and the words in both languages.
 @MainActor
 final class ScanJobsTests: XCTestCase {
-    private let english = UIText(language: "en")
-    private let russian = UIText(language: "ru")
+    let english = UIText(language: "en")
+    let russian = UIText(language: "ru")
     /// The experiment as it was before a test turned it on (`ScanSupport.jobsOn`).
     private var jobsBefore: String?
 
@@ -238,22 +238,22 @@ final class ScanJobsTests: XCTestCase {
 
     // MARK: - The requests, against a stub server
 
-    private let server = ScanSupport.server
-    private let notAPdf = Data("not a pdf".utf8)
+    let server = ScanSupport.server
+    let notAPdf = Data("not a pdf".utf8)
 
-    private var target: ScanTarget { ScanTarget(address: server, account: Account(options: nil), session: StubAPI.session()) }
+    var target: ScanTarget { ScanTarget(address: server, account: Account(options: nil), session: StubAPI.session()) }
 
-    private var jobServer: StubAPI.Answer {
+    var jobServer: StubAPI.Answer {
         ScanSupport.answer(200, #"{"engine": "homr", "version": "0.7.0", "engines": [{"engine": "homr", "secondsPerPage": 75}], "jobs": {"queue": 0, "workers": 1}}"#)
     }
 
-    private func status(_ state: String) -> StubAPI.Answer {
+    func status(_ state: String) -> StubAPI.Answer {
         let engine = state == "done" ? "read" : "reading"
         return ScanSupport.answer(200, #"{"id": "j1", "state": "\#(state)", "etaSeconds": 30, "pages": [{"page": 1, "engines": {"homr": "\#(engine)"}}, {"page": 2, "engines": {"homr": "\#(engine)"}}]}"#)
     }
 
     /// The job's result: page 1 read by homr with its report, page 2 read by none.
-    private var result: StubAPI.Answer {
+    var result: StubAPI.Answer {
         let reading: [String: Any] = ["state": "read", "version": "0.7.0", "musicxml": ScanSupport.page("C"), "report": ["page": 1, "measures": 1]]
         let pages: [[String: Any]] = [["page": 1, "engines": ["homr": reading]], ["page": 2, "engines": ["homr": ["state": "not_read"] as [String: Any]]]]
         let body = try? JSONSerialization.data(withJSONObject: ["id": "j1", "pages": pages] as [String: Any])
@@ -302,7 +302,7 @@ final class ScanJobsTests: XCTestCase {
         _ = await ScanServer.health(server, session: StubAPI.session())
         XCTAssertEqual(StubAPI.requests.first?.timeoutInterval, 120, "Motiff Lab's server took 80 s to wake from zero (2026-11-25)")
 
-        StubAPI.reset()
+        StubAPI.reset(["http://scan.test/health": failing(.timedOut)])
         let outcome = await ScanServer.readByJob(fileName: "a.pdf", data: notAPdf, pages: 2, to: target)
 
         guard case .failure(let problem)? = outcome else { return XCTFail("no answer: \(String(describing: outcome))") }

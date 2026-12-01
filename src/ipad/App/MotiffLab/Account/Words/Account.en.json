@@ -88,5 +88,6 @@
   "sync.inNotes": "notes and corrections",
   "sync.inDetails": "the piece's details and settings",
   "sync.inOther": "other things",
-  "account.deleteReadOnly": "The Main environment is read only in this test version: nothing online is deleted from here."
+  "account.deleteReadOnly": "The Main environment is read only in this test version: nothing online is deleted from here.",
+  "settings.planSignIn": "Known once you sign in again."
 }
