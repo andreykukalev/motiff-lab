@@ -1,5 +1,7 @@
 # Cuts a version (governance/README.md, "Versions"): when VERSION changes on develop (a test version) or main (a stable
-# version or a hotfix), it tags that commit v<VERSION>, then starts the iPad tests on the tag. Agents cannot
+# version or a hotfix), it checks the scan servers first (scan-check.yml: Test from develop, whose versions start in
+# Test; Test and Main from main), then tags that commit v<VERSION> and starts the iPad tests on the tag. A server that
+# gives no notes stops the tag: re-run the failed jobs once it does. Agents cannot
 # push tags from a cloud thread, so a version is a pull request that changes VERSION. A tag pushed with the workflow's
 # token starts no other workflow by itself, hence the explicit run. The browser tests belong to the archived web app
 # (docs/architecture/adr/0032-ipad-first-web-archived.md) and are not started; reactivating the web brings their run back.
@@ -20,7 +22,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Main's server takes new code, and the probe key, only with a release, so a test version is not held by it.
+  check:
+    uses: ./.github/workflows/scan-check.yml
+    with:
+      servers: ${{ github.ref_name == 'main' && '["Test", "Main"]' || '["Test"]' }}
+    secrets:
+      SCAN_PROBE_KEY: ${{ secrets.SCAN_PROBE_KEY }}
+
   tag:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

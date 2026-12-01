@@ -177,8 +177,17 @@ Limits are settings of the API: `Assistant:DailyRequests` (200 turns a day for e
 The live check of the scan servers (version 1.8) sends a one-page public-domain PDF (`src/backend/omr/tests/fixtures/probe/`) through the same job path as the iPad (`POST /jobs`, its status, its result, `DELETE`), with a probe key in the `Motiff-Probe` header in place of a player's sign-in (`src/backend/omr/app/probe.py`). A probe is nobody's: it reaches no player's jobs and no plan, sends at most 2 pages a job, and makes at most 10 jobs a day on each server, counted in the job storage, so a leaked key is no free scan service (exact within a copy of the server; copies counting at the same moment may each let one through, so at worst 10 a copy running, 40 with the 4 copies). Each probe job is a line in the server's log, refused probes at most one line a minute with how many more; never the key.
 
 1. `.\infra\azure\scan-probe.ps1` makes the key (32 random bytes) and sets it as the repository secret `SCAN_PROBE_KEY` through `gh`'s standard input, one key for both servers. Running it again changes nothing; `-Rotate` makes a new key, and `-Show` prints a key it makes. GitHub never gives a secret back, and the key never appears on a command line or in a file.
-2. The `Scan server` workflow passes the secret to `scan.bicep` (parameter `probeKey`), which puts it in the Container App as the secret `probe-key`, read as `PROBE_KEY`. That line is part of the live check's pull request, which changes `.github`, so Andrei merges it. Without the parameter, or with a key shorter than 32 characters, the server has no probe and answers `401` with `"code": "probe"`.
+2. The `Scan server` workflow passes the secret to `scan.bicep` (parameter `probeKey`), which puts it in the Container App as the secret `probe-key`, read as `PROBE_KEY`. Without the parameter, or with a key shorter than 32 characters, the server has no probe and answers `401` with `"code": "probe"`.
 3. A server takes a new key on its next deploy: re-run the `Scan server` workflow on `develop`, and on `main` with Andrei's approval.
+
+### The live check
+
+[`.github/workflows/scan-check.yml`](../.github/workflows/scan-check.yml) runs [`src/backend/omr/live_check.py`](../src/backend/omr/live_check.py) on the Test and Main scan servers of `src/ipad/App/MotiffLab/Account.json`, each in a job of its own: it wakes the server (`/health`, up to 4 minutes), makes a job of the probe's page with `SCAN_PROBE_KEY`, waits for it (15 minutes at most), reads the result, deletes the job, and passes when at least one engine read at least `minNotes` notes whose upper staff begins with `firstPitches` (`src/backend/omr/tests/fixtures/probe/expected.json`). A red job names the server and why: *address unreachable*, *probe refused* (no key on the server or in GitHub, or 10 probes that day), *no notes* or *wrong notes*, with what each engine read.
+
+- **Daily** at 05:17 UTC, from `main`'s copy of the workflow and of `Account.json`. GitHub e-mails a failed scheduled run to whoever last changed its schedule, so Andrei, who merges it; nothing else is notified.
+- **Before each tag:** the `Version` workflow runs it first and makes the tag only when it passes: from `develop` on Test (a test version starts in Test, and Main's server takes new code and the key only with a release), from `main` on both. When a server was down, *Re-run failed jobs* once it answers.
+- **By hand:** *Run workflow* on the Actions tab checks both.
+- Each run is one probe job a server, of the 10 a day the server takes.
 
 ## Changes later
 
