@@ -17,7 +17,7 @@
   "settings.accountTitle": "Sign in to Motiff Lab",
   "settings.accountWhy": "Keep your projects online as well as here, so they open on your other devices, and let Motiff Lab's server read sheet music and recordings for you.",
   "settings.createAccount": "Create an account",
-  "settings.signInHow": "No password: each time, a code comes to your email.",
+  "settings.signInHow": "With your email and a password. Forgot it? The sign-in page sets a new one with a code sent to your email.",
   "settings.signedIn": "Signed in",
   "online.signInFirst": "Sign in on Settings to save projects online. They are kept on this device meanwhile.",
   "settings.plan": "Plan",
