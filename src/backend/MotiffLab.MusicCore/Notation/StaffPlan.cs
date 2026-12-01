@@ -4,7 +4,7 @@ namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>
 /// One staff over the whole piece: its number, track, clef and hand, its notes, voices and triplet beats, the bars written
-/// as printed, and the piece numbers its notes' ids take.
+/// as printed, whether its notes are written as heard, and the piece numbers its notes' ids take.
 /// </summary>
 internal sealed record StaffPlan(int Number, int Track, Clef Clef, Hand? Hand, bool IsSplitInferred, ShownNote[] Notes)
 {
@@ -14,6 +14,9 @@ internal sealed record StaffPlan(int Number, int Track, Clef Clef, Hand? Hand, b
 
     /// <summary>The staff's beats written as triplets, in order.</summary>
     public TupletSpan[] Tuplets { get; init; } = [];
+
+    /// <summary>Notes heard in a recording, written for reading (<see cref="HeardRhythm"/>): their common syncopations take one value (<see cref="BarValues"/>).</summary>
+    public bool IsHeard { get; init; }
 
     /// <summary>The bars written as the score prints them («Как напечатано», <see cref="PrintedBars"/>), by bar index.</summary>
     public Dictionary<int, PrintedCell> Printed { get; set; } = [];

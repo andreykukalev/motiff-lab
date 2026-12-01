@@ -45,8 +45,8 @@ through the facade; the API references it.
   `SourcesSession.CarriedOver` on sources.notes.recognise).
 - The notation writer: `NotationGenerator` (`FromMidi`, `FromMusicXml`, `Generate`) composes `NotationPlan`
   (parts and bars: `WrittenBars`, `PartPlan`, `MeasurePlan`), `StaffVoices` (staves, clefs, voices), `TupletBeats`,
-  `HeardRhythm` and `HeardOnsets` (notes heard), `ControlPlan` (`ControlEvents` from `PlayingMarks`,
-  `TempoMarks`), `StaffLayout` with `BarValues`, `Beaming` and `BarAccidentals` (a staff in a bar,
+  `HeardRhythm` and `HeardOnsets` (notes heard; for reading the pedal holds a note on, `PlaybackPedal.Release`, v1.8 з-3а), `ControlPlan` (`ControlEvents` from `PlayingMarks`,
+  `TempoMarks`), `StaffLayout` with `BarValues` (a heard staff's common syncopations as one value: `ValueGrid.Beat`, never for rests), `Beaming` and `BarAccidentals` (a staff in a bar,
   `LayoutElements`), and `MeiWriter`. «Как напечатано»: `PrintedNotation` (the source record by note id) and
   `PrintedBars` (`PrintedCell`, `PrintedTuplets`) pick the bars of a staff written as printed, `PrintedLayout` lays them out;
   `StaffPlan.TakePiece` numbers the pieces of ids in both ways.

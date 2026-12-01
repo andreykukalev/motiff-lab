@@ -411,17 +411,19 @@ internal sealed partial class OpenPiece
             return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, bars: bars, ossias: ossias, tempos: played.Tempos, printed: printed);
         }
 
+        // For reading the pedal holds the notes it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".
+        TickSpan[] pedal = [.. played.Pedal.Select(held => held.Span)];
         if (readable && !reading)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, bars: bars, ossias: ossias, tempos: played.Tempos);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos);
         }
 
         if (readable)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos);
         }
 
-        return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), bars: bars, ossias: ossias, tempos: played.Tempos);
+        return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos);
     }
 
     /// <summary>The key signatures the score is written in: the piece's, or for notes heard without one the key worked out from them.</summary>

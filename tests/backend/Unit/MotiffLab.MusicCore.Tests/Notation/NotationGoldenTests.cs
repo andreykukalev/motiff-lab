@@ -84,8 +84,8 @@ public class NotationGoldenTests
 
         GeneratedNotation notation = golden switch
         {
-            "recording-readable" => NotationGenerator.Generate(notes, import.Meter, keys, end, golden, asHeard: true, tempos: played.Tempos),
-            "recording-reading-marks" => NotationGenerator.Generate(notes, import.Meter, keys, end, golden, asHeard: true, playedTempos: played.Tempos, marks: PlayedMarks.Significant, tempos: played.Tempos),
+            "recording-readable" => NotationGenerator.Generate(notes, import.Meter, keys, end, golden, asHeard: true, pedal: played.Pedal.Select(held => held.Span), tempos: played.Tempos),
+            "recording-reading-marks" => NotationGenerator.Generate(notes, import.Meter, keys, end, golden, asHeard: true, playedTempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), marks: PlayedMarks.Significant, tempos: played.Tempos),
             _ => NotationGenerator.Generate(notes, import.Meter, keys, end, golden, playedTempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), tempos: played.Tempos),
         };
 

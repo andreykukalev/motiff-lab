@@ -43,7 +43,7 @@ internal static class NotationPlan
         // Beats whose onsets fit three or six to the beat better than 16ths are written as triplets.
         List<StaffPlan> staves = [.. planned.Select(staff => staff with { Tuplets = TupletBeats.Find(staff.Notes, bars) })];
         var heard = new HeardCounts();
-        staves = Rhythm(staves, input, asHeard, heard);
+        staves = Rhythm(staves, input, asHeard, pedal, heard);
         if (printed is not null && !asHeard)
         {
             staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = PrintedBars.Plan(staff, written, printed));
@@ -89,13 +89,14 @@ internal static class NotationPlan
         return planned;
     }
 
-    /// <summary>The staves' notes written as heard (<see cref="HeardRhythm"/>), or on the 32nd grid with their triplets.</summary>
-    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, HeardCounts heard)
+    /// <summary>The staves' notes written as heard (<see cref="HeardRhythm"/>, held under the <paramref name="pedal"/>), or on the 32nd grid with their triplets.</summary>
+    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, IEnumerable<TickSpan>? pedal, HeardCounts heard)
     {
         if (asHeard)
         {
             HeardOnsets together = HeardOnsets.Of(input);
-            return [.. staves.Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together) })];
+            TickSpan[] held = [.. pedal ?? []];
+            return [.. staves.Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together, held), IsHeard = true })];
         }
 
         return [.. staves.Select(staff => staff with { Notes = TupletBeats.OnTuplets(staff.Notes, staff.Tuplets) })];

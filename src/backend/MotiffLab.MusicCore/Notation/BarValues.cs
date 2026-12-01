@@ -5,7 +5,8 @@ namespace MotiffLab.MusicCore.Notation;
 /// <summary>
 /// The note values a span of a bar is written in: each the longest that fits and starts on a multiple of its own length or
 /// of the pulse (the dotted quarter in compound meters), and does not cross the middle of a 4/4 or 12/8 bar unless it
-/// starts the bar; inside a triplet beat, three values in the time of two.
+/// starts the bar; inside a triplet beat, three values in the time of two. Notes heard in a recording, written for reading,
+/// also take a common syncopation as one value (<see cref="Syncopation"/>); rests never do.
 /// </summary>
 internal static class BarValues
 {
@@ -40,7 +41,7 @@ internal static class BarValues
         {
             long offset = position - grid.Origin;
             (long ticks, int dur, int dots) = s_values.FirstOrDefault(value => value.Ticks <= to - position
-                && offset % Math.Min(value.Ticks, grid.Pulse) == 0
+                && (offset % Math.Min(value.Ticks, grid.Pulse) == 0 || Syncopation(offset, value.Ticks, value.Dots, grid))
                 && (grid.Middle == 0 || offset == 0 || offset >= grid.Middle || offset + value.Ticks <= grid.Middle));
             if (ticks == 0)
             {
@@ -52,11 +53,39 @@ internal static class BarValues
         }
     }
 
+    /// <summary>
+    /// Whether a value is a common syncopation a reader takes in at a glance, written as one value rather than tied across
+    /// the beat (v1.8 з-3а; Elaine Gould, «Behind Bars», 2011, chapter «Meter», on syncopation: the beat and the half-bar
+    /// of 4/4 stay visible, except in these patterns). In simple meters, with b the beat: 16th–8th–16th (b/2 from b/4 into
+    /// the beat), 16th–dotted 8th (3b/4 from b/4, to the next beat), 8th–quarter–8th (b from b/2, across one beat) and
+    /// 8th–dotted quarter (3b/2 from b/2, to a beat). In compound meters only the 8th–quarter inside a dotted-quarter pulse
+    /// (2b from b, to the pulse's end); a value across the pulse stays tied. The middle of a 4/4 bar still holds.
+    /// </summary>
+    private static bool Syncopation(long offset, long ticks, int dots, ValueGrid grid)
+    {
+        long beat = grid.Beat;
+        if (beat == 0)
+        {
+            return false;
+        }
+
+        if (grid.Pulse != beat)
+        {
+            return dots == 0 && ticks == 2 * beat && offset % grid.Pulse == beat;
+        }
+
+        long into = offset % beat;
+        return dots == 0
+            ? (2 * ticks == beat && into == beat / 4) || (ticks == beat && into == beat / 2)
+            : (4 * ticks == 3 * beat && into == beat / 4) || (2 * ticks == 3 * beat && into == beat / 2);
+    }
+
+    /// <summary>Rests from one tick to another: never a syncopation.</summary>
     public static IEnumerable<Element> Fill(long from, long to, ValueGrid grid, bool space) =>
-        Decompose(from, to, grid).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space));
+        Decompose(from, to, grid with { Beat = 0 }).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space));
 
     public static IEnumerable<Element> Fill(long from, long to, ValueGrid grid, bool space, TupletSpan[] tuplets) =>
-        Pieces(from, to, grid, tuplets).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space) { Tuplet = value.Tuplet });
+        Pieces(from, to, grid with { Beat = 0 }, tuplets).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space) { Tuplet = value.Tuplet });
 
     /// <summary>
     /// Note values from one tick to another, as <see cref="Decompose"/> writes them, except inside a triplet

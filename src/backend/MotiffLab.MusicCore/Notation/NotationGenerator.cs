@@ -95,7 +95,8 @@ internal static class NotationGenerator
     /// onsets, and onsets within a 64th are one chord on every staff, as is a chord spread over a 32nd);
     /// a note shorter than a 32nd just before the next, or one that leads into a spread chord, as a grace note; and each note up to the next onset on its staff, so that the pedal or a key let
     /// go a little early does not write long ties, extra voices or short rests. A gap of a quarter or
-    /// more stays a rest; a chord is written with one length. The notes themselves keep their timing.
+    /// more stays a rest, unless the <paramref name="pedal"/> holds the note through it; a chord is written with one
+    /// length, and a common syncopation as one value (<see cref="BarValues"/>, v1.8 з-3а). The notes themselves keep their timing.
     /// </param>
     /// <param name="playedTempos">
     /// For notes heard in a recording, written as played: the tempo that follows the playing. When
@@ -105,8 +106,9 @@ internal static class NotationGenerator
     /// louder or softer, and slurs where the melody's keys were held into the next note.
     /// </param>
     /// <param name="pedal">
-    /// With <paramref name="playedTempos"/>: when the sustain pedal was held, written as "Ped." and
-    /// "*" under the bottom staff.
+    /// When the sustain pedal was held. With <paramref name="asHeard"/>, a note it holds is written on until the pedal comes
+    /// up or the next onset on its staff (v1.8 з-3а). With <paramref name="playedTempos"/> and all the marks, written as
+    /// "Ped." and "*" under the bottom staff.
     /// </param>
     /// <param name="bars">
     /// The bars to write, for an excerpt engraved on its own (decision record 0018, section 4; preparation item 10):

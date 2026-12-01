@@ -1,11 +1,13 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Playback;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>
 /// The rhythm notes heard in a recording are written in for reading (<see cref="NotationGenerator.Generate"/>'s
 /// <c>asHeard</c>, decision record 0016): onsets together as one chord, grace notes, onsets on the heard grid, and each
-/// chord held to the next onset on its staff or cut at it.
+/// chord held to the next onset on its staff, or as long as the pedal holds it (v1.8 з-3а), or cut at it.
 /// </summary>
 internal static class HeardRhythm
 {
@@ -14,7 +16,8 @@ internal static class HeardRhythm
     /// <summary>A staff's notes written as heard (see <see cref="NotationGenerator.Generate"/>'s <c>asHeard</c>).</summary>
     /// <param name="counts">Counts the notes held, cut and written as grace notes.</param>
     /// <param name="together">Where each note starts for writing, worked out over every staff (<see cref="HeardOnsets"/>).</param>
-    public static ShownNote[] AsHeard(ShownNote[] notes, HeardCounts counts, TupletSpan[] tuplets, HeardOnsets together)
+    /// <param name="pedal">When the sustain pedal was held, in order: a chord it holds sounds until it comes up.</param>
+    public static ShownNote[] AsHeard(ShownNote[] notes, HeardCounts counts, TupletSpan[] tuplets, HeardOnsets together, TickSpan[] pedal)
     {
         List<List<ShownNote>> chords = Chords(notes, together);
         bool[] grace = Graces(chords, together);
@@ -32,7 +35,7 @@ internal static class HeardRhythm
                 continue;
             }
 
-            long end = End(chords[i], onsets, i, next, tuplets, counts);
+            long end = End(chords[i], onsets, i, next, tuplets, pedal, counts);
             written.AddRange(chords[i].Select(note => new ShownNote(note.Note, onsets[i], end)));
         }
 
@@ -111,21 +114,28 @@ internal static class HeardRhythm
 
     /// <summary>
     /// Where a chord is written to end: with one length, that of its longest note, so that it stays one chord; at the
-    /// next onset when it would sound into it (cut) or stop less than <see cref="NotationGenerator.HeldGap"/> before it (held),
-    /// its notes counted in <paramref name="counts"/>.
+    /// next onset when it would sound into it (cut); held on while the pedal keeps it sounding (decision record 0016,
+    /// item 10), and up to the next onset when it stops, or the pedal comes up, less than
+    /// <see cref="NotationGenerator.HeldGap"/> before it (held), its notes counted in <paramref name="counts"/>.
     /// </summary>
-    private static long End(List<ShownNote> chord, long[] onsets, int i, int next, TupletSpan[] tuplets, HeardCounts counts)
+    private static long End(List<ShownNote> chord, long[] onsets, int i, int next, TupletSpan[] tuplets, TickSpan[] pedal, HeardCounts counts)
     {
-        long end = Math.Max(TupletBeats.SnapIn(chord.Max(note => note.Note.Span.End.Value), tuplets, NotationGenerator.HeardGrid), onsets[i] + TupletBeats.StepAt(onsets[i], tuplets));
+        long heard = chord.Max(note => note.Note.Span.End.Value);
+        long end = Math.Max(TupletBeats.SnapIn(heard, tuplets, NotationGenerator.HeardGrid), onsets[i] + TupletBeats.StepAt(onsets[i], tuplets));
         if (next >= 0 && end > onsets[next])
         {
             end = onsets[next];
             counts.Cut += chord.Count;
         }
-        else if (next >= 0 && onsets[next] - end < NotationGenerator.HeldGap && end < onsets[next])
+        else if (next >= 0 && end < onsets[next])
         {
-            end = onsets[next];
-            counts.Held += chord.Count;
+            long sounds = Math.Min(onsets[next], Math.Max(end, TupletBeats.SnapIn(PlaybackPedal.Release(pedal, heard), tuplets, NotationGenerator.HeardGrid)));
+            long held = onsets[next] - sounds < NotationGenerator.HeldGap ? onsets[next] : sounds;
+            if (held > end)
+            {
+                end = held;
+                counts.Held += chord.Count;
+            }
         }
 
         return end;
