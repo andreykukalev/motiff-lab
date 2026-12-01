@@ -52,7 +52,7 @@ struct UIText: Sendable {
         return result
     }
 
-    /// The text for a count, in the plural form the language takes: "library.ideas.one" or ".many" in English, and
+    /// The text for a count, in the plural form the language takes: "library.pieces.one" or ".many" in English, and
     /// ".one", ".few" or ".many" in Russian, as the web app's Text.Count does.
     func count(_ key: String, _ number: Int) -> String {
         format("\(key).\(Self.pluralForm(language, number))", String(number))
