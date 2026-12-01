@@ -47,6 +47,7 @@ struct AccountPanel: View {
             Spacer()
         }
         .accessibilityElement(children: .combine)
+        SignInAgainLine(account: account, text: text)
         // The profile (Andrei, 2026-11-06): the name and photo the player chose, kept with the account on any plan.
         if editing {
             ProfileEditor(account: account, text: text) { editing = false }
@@ -129,7 +130,7 @@ struct AccountPanel: View {
             Text(text["settings.plan"]).dsType(.label).foregroundStyle(Color.ds("ink-2"))
             Spacer()
             Text(planName).dsType(.label).foregroundStyle(account.plan?.isPro == true ? Color.ds("plum") : Color.ds("ink"))
-            if account.plan == nil && account.planFailed && !account.planAsking {
+            if account.plan == nil && account.planFailed && !account.planAsking && !account.signInExpired {
                 Button(text["settings.planRetry"]) { Task { await account.refreshPlan() } }
                     .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
             }
@@ -148,9 +149,32 @@ struct AccountPanel: View {
     }
 
     private var planName: String {
-        // "Did not answer" only after an ask failed; while asking (a cold start takes up to half a minute), «Проверяю…».
-        guard let plan = account.plan else { return text[account.planFailed && !account.planAsking ? "settings.planUnknown" : "settings.planChecking"] }
+        // "Did not answer" only after an ask failed; while asking (a cold start takes up to half a minute), «Проверяю…»; never
+        // while the sign-in has expired, which the line above says (v1.8 с-1).
+        guard let plan = account.plan else {
+            if account.signInExpired && !account.planAsking { return text["settings.planSignIn"] }
+            return text[account.planFailed && !account.planAsking ? "settings.planUnknown" : "settings.planChecking"]
+        }
         return plan.isPro ? text["settings.planPro"] : text["settings.planFree"]
+    }
+}
+
+/// «Войдите снова» (v1.8 с-1): the player is signed in on this iPad, but External ID ended the sign-in (`Account.signInExpired`),
+/// so nothing that needs it works until they sign in again; one line and «Войти», which opens the sign-in page for the same
+/// account. Nothing while the sign-in holds. Settings, the PDF's «Распознать ноты» and the recognition's lines show it.
+struct SignInAgainLine: View {
+    @ObservedObject var account: Account
+    let text: UIText
+
+    var body: some View {
+        if account.signInExpired {
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                Text(text["account.signInAgain"]).dsType(.caption).foregroundStyle(Color.ds("ink")).fixedSize(horizontal: false, vertical: true)
+                Button(text["settings.signIn"]) { Task { await account.signIn() } }
+                    .buttonStyle(DSButtonStyle(kind: .primary, compact: true))
+                    .disabled(account.busy)
+            }
+        }
     }
 }
 
