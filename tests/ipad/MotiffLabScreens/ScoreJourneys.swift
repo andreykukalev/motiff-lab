@@ -311,8 +311,11 @@ extension Walk {
         shot("50-sources", settle: 1)
         try press(button("Закрыть другие версии"), "Close Sources")
 
-        try press(button("Библиотека"), "Back to the library")
-        try need(button("Добавить пьесу"), "the library with the example's card")
+        try press(button("Библиотека"), "the library's panel over the notes")
+        try need(button("Добавить пьесу"), "the panel with «Продолжить» and the pieces")
         shot("04-library", settle: 2)
+        try press(button("Вся библиотека"), "the whole library")
+        try need(button("К нотам"), "the whole library, with the way back to the notes")
+        shot("05-library-all", settle: 2)
     }
 }

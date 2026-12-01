@@ -237,8 +237,7 @@ struct LineField: View {
     }
 }
 
-/// The Composers or Playlists tab: the library's composers or playlists from A, each with how many pieces it holds, and the
-/// pieces without a composer last; a tap shows its pieces. A playlist's long press offers «Переименовать» and «Удалить
+/// The Playlists tab: the library's playlists from A, each with how many pieces it holds; a tap shows its pieces. A playlist's long press offers «Переименовать» and «Удалить
 /// плейлист» (v1.7 p-4), VoiceOver the same as actions.
 struct GroupList: View {
     let rows: [LibraryGroup]

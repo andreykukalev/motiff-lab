@@ -103,20 +103,27 @@ final class Walk {
             launch(["-ml-screens-reset", "-ml-screens-open", file.path])
             try until("the PDF piece open", timeout: 60) { $0.screen == "pdf" && $0.ready }
         case .library:
+            // The app opens on the piece left last (spec library-on-call §1); «Библиотека» calls the library over it.
             launch([])
+            try need(button("Библиотека"), "the piece left last, open again", timeout: 60)
+            try press(button("Библиотека"), "the library over the piece")
             try need(button("Добавить пьесу"), "the library", timeout: 20)
         }
         state = start
     }
 
-    /// The example piece from the empty library, as a player first opens it: Add piece, then the example.
+    /// The example piece from the empty library, as a player first opens it: «Откройте первую пьесу» shows the ways in and
+    /// the example (spec library-on-call §4); Add piece holds the same.
     func openExample(shots: Bool) throws {
-        try need(button("Добавить пьесу"), "Add piece in the empty library", timeout: 20)
-        if shots { shot("02-library-empty") }
-        try press(button("Добавить пьесу"), "Add piece")
         let demo = button(beginning: "Попробовать демо")
-        try need(demo, "the example piece in Add piece")
-        if shots { shot("03-add-piece") }
+        try need(demo, "the example piece on the first-launch page", timeout: 20)
+        if shots {
+            shot("02-library-empty")
+            try press(button("Добавить пьесу"), "Add piece")
+            try need(button("Закрыть"), "the Add piece sheet")
+            shot("03-add-piece")
+            try press(button("Закрыть"), "Close Add piece")
+        }
         try press(demo, "the example piece")
         try until("the example piece's score drawn", timeout: 60) { $0.screen == "score" && $0.ready }
     }

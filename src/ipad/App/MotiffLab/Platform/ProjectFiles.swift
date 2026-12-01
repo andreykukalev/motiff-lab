@@ -131,10 +131,6 @@ struct PieceSummary: Equatable, Sendable {
     /// "imported", "scanned" or "transcribed".
     var origin: String
     var hasNotes: Bool
-    var ideas: Int
-    var checkBars: Int
-    /// The resume point worked from last, by its name when it has one.
-    var latest: Latest?
     /// The project's id, and when it was last opened (ISO 8601, as music-core writes it).
     var id: String?
     /// The ids the project was known by before it was re-keyed (project file 18, #317), for the playlists' sync (v1.7 p-3).
@@ -187,18 +183,11 @@ struct PieceSummary: Equatable, Sendable {
     /// The composer the player set in the library, if they did.
     var playersComposer: String? { composerFrom == "player" ? composer : nil }
 
-    struct Latest: Equatable, Sendable {
-        var name: String?
-    }
-
     /// The summary in a facade answer: {"project": {…}}.
     init?(answer: String) {
         guard let project = facadeObject(answer)?["project"] as? [String: Any] else { return nil }
         origin = project["origin"] as? String ?? "imported"
         hasNotes = project["hasNotes"] as? Bool ?? true
-        ideas = (project["ideas"] as? NSNumber)?.intValue ?? 0
-        checkBars = (project["checkBars"] as? NSNumber)?.intValue ?? 0
-        latest = (project["latest"] as? [String: Any]).map { Latest(name: $0["name"] as? String) }
         id = project["id"] as? String
         formerIds = project["formerIds"] as? [String] ?? []
         lastOpened = project["lastOpened"] as? String ?? ""

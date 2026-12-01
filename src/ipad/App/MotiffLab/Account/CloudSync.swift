@@ -86,7 +86,9 @@ enum SyncBases {
 /// goes online too, unless it changed online since (`markDeletedHere`, the 1.6 plan's decisions 14 and 26). A later
 /// build's copy (project file 18) is kept read-only and never sent: one online stays the piece and this iPad's goes
 /// beside as a new piece (decision 39), one here goes beside and the online copy takes the piece (decision 36). The
-/// library runs it when it opens, comes back to the screen, after a piece closes and on sign-in, never inside a piece.
+/// library runs it at launch, back in the app, after the piece on screen changes and on sign-in; since the app opens on a
+/// piece (spec library-on-call, the lead's decision 1) it runs with a piece open, and never touches the file of the piece
+/// on screen or being opened (`inUse`): the pass after the player has left it syncs it.
 /// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3); the
 /// playlists a copy fetched still names (an earlier build's `metadata.playlists`, which the file kept here no longer
 /// has) go into it (`PlaylistsRecord.move`, v1.7 p-4).
@@ -102,6 +104,9 @@ struct CloudSync {
     /// The library's playlists file (p-4's record): after the pieces the pass syncs it too (`PlaylistsSync`, v1.7 p-3); none
     /// until the library gives one.
     var playlists: (any PlaylistsFileStore)?
+    /// The project files (by name) of the piece on screen and the one being opened, asked for each piece as the pass reaches
+    /// it: their screen writes them, so the pass leaves them as they are, here and online.
+    var inUse: @MainActor () -> Set<String> = { [] }
     /// The title of a previous copy made at a time, "{0} (previous copy, 11/11/26, 20:40)", "{0}" standing for the piece's title.
     let copyTitle: (Date) -> String
 
@@ -147,6 +152,7 @@ struct CloudSync {
         var records = SyncRecords.load(from: recordsURL)
         var outcome = Outcome()
         for id in Set(here.keys).union(listed.keys).union(records.keys).sorted() {
+            if let local = here[id], await inUse().contains(local.url.lastPathComponent) { continue }
             await sync(id, here[id], listed[id], &records, &outcome, roomy: rows.count < Self.freeProjectsOnline)
             // A piece that is not synced (only a PDF) keeps no record.
             if records[id] == SyncRecord() { records[id] = nil }
@@ -388,6 +394,8 @@ struct CloudSync {
         var gone: [String] = []
         for group in groups {
             let members = group.compactMap { id in pieces.first { $0.id == id } }
+            let busy = await inUse()
+            guard !members.contains(where: { busy.contains($0.url.lastPathComponent) }) else { continue }
             let files = members.compactMap { try? String(contentsOf: $0.url, encoding: .utf8) }
             guard members.count > 1, files.count == members.count else { continue }
             let stay = members.indices.filter { Self.keptBeside(members[$0].id) }

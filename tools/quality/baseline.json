@@ -93,7 +93,6 @@
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Library/LibraryShelfView.swift","symbol":"Account: OnlineList","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Library/LibraryShelfView.swift","symbol":"Account: OnlineTab","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Library/LibraryShelfView.swift","symbol":"Import: LibraryMarks","why":"folder edge known when the check was added (B1b, #641)"},
-    {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Library/PieceCard.swift","symbol":"Sources: OriginalPlaceLabel","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Marks/Bookmarks.swift","symbol":"Insights: DnaMap","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Marks/Bookmarks.swift","symbol":"Workspace: ScoreController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Marks/Check.swift","symbol":"Import: JoinedPage","why":"folder edge known when the check was added (B1b, #641)"},

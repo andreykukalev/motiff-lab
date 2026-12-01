@@ -47,7 +47,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PageViewSettings.swift` (v1.7 e-3): «Вид страницы» kept on this iPad (`motiff.pageView.*`), its one owner
   `PageViewModel.shared`, concert mode too (e-7, its cover over the pages `ConcertCover.swift`); `PageTurnInput.swift` (e-4): the keys and gestures that turn both views' pages
   ([`workspace-paging.md`](workspace-paging.md)); `ScreenPage.swift` (e-6): the page «Ноты крупнее» lays the notes out
-  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)). `UIText.swift`:
+  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)); `PieceRoom.swift`: the
+  room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
+  library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
   `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`.
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.

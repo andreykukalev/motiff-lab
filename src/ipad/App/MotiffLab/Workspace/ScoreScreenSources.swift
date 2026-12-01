@@ -163,6 +163,8 @@ extension ScoreScreenContent {
         .heardOver(sources)
         .environmentObject(account)
         .environmentObject(settings)
+        // Its bar keeps Back, which closes it: the library opens from the piece under it (spec library-on-call §2).
+        .environment(\.openLibrary, nil)
         .onDisappear {
             if view.piece.draft == nil { ShownView.close(view.piece.id) }
         }

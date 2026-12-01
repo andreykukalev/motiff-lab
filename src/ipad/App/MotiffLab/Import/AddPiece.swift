@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 /// Add piece (0018 section 9): a file, photos of pages, a picture of a page or a recording, each added on the device and
 /// free (v1.1, finding 29: a recording too, recognised later in Sources); a folder is another way in. Every way in is a card
 /// that acts on a tap, and the sheet is as tall as its cards, so all of them are in view the moment it opens (v0.5.6, #533
-/// section 8).
+/// section 8). The same ways in are the first-launch page's (`AddPieceRoutes`, spec library-on-call §4).
 struct AddPieceSheet: View {
     let text: UIText
     /// A file to open, or the project file of a piece made here (photos, a picture, a recording).
@@ -15,16 +15,8 @@ struct AddPieceSheet: View {
 
     /// What «Открыть файл» takes (ADD-01): what the library opens, and a JPEG or PNG, a piece of one page.
     static let openable: [UTType] = OpenPiece.openable + PhotoPiece.images
-    @State private var choosing = false
-    @State private var photographing = false
-    @State private var choosingFolder = false
-    @State private var choosingRecording = false
-    /// A recording picked is being made a piece.
+    /// A recording picked is being made a piece: the sheet stays.
     @State private var adding = false
-    /// Why the recording picked made no piece.
-    @State private var problem: String?
-    /// Why the picture picked with «Открыть файл» made no piece.
-    @State private var unopened: String?
 
     var body: some View {
         ScrollView {
@@ -37,40 +29,65 @@ struct AddPieceSheet: View {
                     Spacer()
                     SheetCloseButton(text: text)
                 }
-                Button {
-                    choosing = true
-                } label: {
-                    AddRoute(icon: "file", title: text["library.openFile"], hint: text["library.openFileHintHere"])
-                }
-                .buttonStyle(.plain)
-                // On the button, not the sheet: the recording's chooser below has its own, and a second file importer on a
-                // view that holds another is not shown.
-                // A JPEG or PNG becomes a piece of one page here, as a photo of a page does, and opens as its project file.
-                .fileImporter(isPresented: $choosing, allowedContentTypes: Self.openable) { result in
-                    guard case .success(let url) = result, PhotoPiece.isImage(url) else { return picked(result) }
-                    Task { await openImage(url) }
-                }
-                if let unopened {
-                    problemLine(unopened)
-                }
-                if let folder {
-                    fromFolder(folder)
-                }
-                fromPhotos
-                fromRecording
-                Button(action: demo) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "play")
-                        Text(text["library.demo"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
+                AddPieceRoutes(text: text, picked: picked, demo: demo, folder: folder, adding: $adding)
             }
             .padding(CGFloat.ds("s-6"))
             .fittedSheet()
         }
         .background(Color.ds("surface").ignoresSafeArea())
         .interactiveDismissDisabled(adding)
+    }
+}
+
+/// The ways a piece comes in, as cards (Add piece and the first-launch page alike): «Открыть файл», «Добавить папку» where
+/// it is offered, «Фото страниц», «Из записи», then the example piece.
+struct AddPieceRoutes: View {
+    let text: UIText
+    let picked: (Result<URL, Error>) -> Void
+    let demo: () -> Void
+    var folder: ((Result<URL, Error>) -> Void)?
+    /// A recording picked is being made a piece.
+    @Binding var adding: Bool
+    @State private var choosing = false
+    @State private var photographing = false
+    @State private var choosingFolder = false
+    @State private var choosingRecording = false
+    /// Why the recording picked made no piece.
+    @State private var problem: String?
+    /// Why the picture picked with «Открыть файл» made no piece.
+    @State private var unopened: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
+            Button {
+                choosing = true
+            } label: {
+                AddRoute(icon: "file", title: text["library.openFile"], hint: text["library.openFileHintHere"])
+            }
+            .buttonStyle(.plain)
+            // On the button, not the sheet: the recording's chooser below has its own, and a second file importer on a
+            // view that holds another is not shown.
+            // A JPEG or PNG becomes a piece of one page here, as a photo of a page does, and opens as its project file.
+            .fileImporter(isPresented: $choosing, allowedContentTypes: AddPieceSheet.openable) { result in
+                guard case .success(let url) = result, PhotoPiece.isImage(url) else { return picked(result) }
+                Task { await openImage(url) }
+            }
+            if let unopened {
+                problemLine(unopened)
+            }
+            if let folder {
+                fromFolder(folder)
+            }
+            fromPhotos
+            fromRecording
+            Button(action: demo) {
+                HStack(spacing: CGFloat.ds("s-2")) {
+                    Icon(name: "play")
+                    Text(text["library.demo"])
+                }
+            }
+            .buttonStyle(DSButtonStyle(kind: .quiet))
+        }
         .fullScreenCover(isPresented: $photographing) {
             PhotoReviewScreen(text: text) { url in picked(.success(url)) }
         }

@@ -9,7 +9,14 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 - `LibraryView.swift`, `LibraryOnline.swift` (v1.6 i-11b; playlists v1.7 p-4: «Выбрать», the playlists' dialogs and
   controls, the playlists' quiet line `LibraryModel.playlistsNote`, the playlists file given to `CloudSync.playlists`): the library's screen ([`library.md`](library.md)): `LibraryModel`
   with the account, the imports, the Reference and `PieceScreen`; `LibraryOnline` syncs and lists the copies online, shows the pieces a pass resolved with a conflict
-  (`conflictLines`, E-sync-4) and deletes a piece here and online (`deleteHereAndOnline`).
+  (`conflictLines`, E-sync-4) and deletes a piece here and online (`deleteHereAndOnline`). Since the library on call (spec
+  `product/specs/library-on-call.md`) `LibraryView` is «Вся библиотека» with «К нотам», its sheets presented from outside
+  the stack so they show over a piece too, and a sync pass runs with a piece open, leaving its file (`CloudSync.inUse`).
+- `LibraryLaunch.swift`: the launch on the piece left last (`reopenLast` under `LaunchDesk`), the panel over the piece
+  (`panelLayer`, `openPanel` keeps the page's picture, `openLibrary` in the environment of `PieceScreen`), and
+  `replacingPiece`: a piece from the panel or Add piece takes the place of the one on screen, which goes first as Back
+  took it so its screen saves. `FirstPiecePage.swift`: «Откройте первую пьесу», Add piece's ways in
+  (`Import/AddPieceRoutes`) and the copies online while there is no piece.
 - `PieceScreen.swift`: the screen the library opens, by what the piece is: `PdfScreen`, `RecordingScreen`, else
   `ScoreScreen`; `reopen` opens the piece's own project file again in its place, `openFile` another (v1.2, collage).
   It follows `RecognitionQueue` and puts `Platform/BackgroundReading` in its screens' environment (1.3 hotfix), and
@@ -61,7 +68,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   (the page's web view, `prewarm` at launch).
 - `TopBar.swift`: the bar's layout over the score and over a PDF alike: the same start in both, then the pages, then
   each view's actions; where it is short the view's note goes first, then the pages, then the actions turn compact;
-  the top strip's row on every view (v1.7).
+  the top strip's row on every view (v1.7). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece
+  the library opened), else Back (a view shown over the piece).
 - `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width the
   screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip
-  (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.
+  (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`; it writes the room's frame to `Platform/PieceRoom`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.
