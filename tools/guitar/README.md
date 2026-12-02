@@ -17,7 +17,7 @@ Checked on 2026-12-02: `MuseScore_General_License.md` says "MuseScore_General.sf
 
 How Motiff Lab meets the terms:
 
-- **Notices with the files.** `LICENSE.txt` beside the samples carries every copyright notice of the source's licence file and the MIT permission notice; the app copies the whole folder, so the notice ships with the samples.
+- **Notices with the files.** `LICENSE.txt` beside the samples carries every acknowledgement and copyright notice of the source's licence file, word for word (those of instruments we do not use, the Temple Blocks and the Drumline Cymbals, too, as it asks for all of them in any derivative work), and the MIT permission notice; the app copies the whole folder, so the notice ships with the samples.
 - **Credit next to the files.** `guitar.json` names the source, the authors, the licence and a summary of changes.
 
 The samples are a recording of an instrument, not of any published music, so they raise no copyright question for the music players import.

@@ -64,7 +64,7 @@ taps stay `seek` (T12, Цикл off outside the selection). The rest: not record
 `playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
 of S3 and S7c).
 
-`Player.instrument` and each instrument's samples once read. The selection, Цикл and the lead-in (`Player`, written only from the model's
+`Player.instrument`, `sounding` (whose samples the engine has) and each instrument's samples once read. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). The rest: not recorded yet.
 
 ## Baseline entries that protect it

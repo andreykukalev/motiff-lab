@@ -7,6 +7,10 @@ Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17
 
 Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19
 
+Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002
+
+Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016
+
 Mono version:  Copyright (c) 2014-16 Michael Cowgill
 Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
 

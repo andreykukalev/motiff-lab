@@ -55,6 +55,8 @@ final class Player: ObservableObject {
     }
     /// Each instrument's samples once read, so a switch back sends them again without reading the files.
     private var samples: [Instrument: [SampleRegion]] = [:]
+    /// The instrument whose samples the engine was sent last, nil before the sound loads: what the notes sound with.
+    private(set) var sounding: Instrument?
     /// Which hands the piece's notes carry, and whether any was inferred, from music-core's playback score.
     @Published private(set) var handsHeld = HandsHeld()
     /// The beat lines of the piece in ticks, from music-core's playback score: what a selection by beats snaps to (#349).
@@ -112,6 +114,7 @@ final class Player: ObservableObject {
             }
             samples[sound] = regions
             renderer.send(.samples(regions))
+            sounding = sound
             renderer.send(.timeline(score.timeline))
             renderer.send(.rate(Double(tempo.percent) / 100))
             tempo.reading = score.tempo
@@ -399,12 +402,13 @@ final class Player: ObservableObject {
             do {
                 samples[chosen] = try await Task.detached(priority: .userInitiated) { try chosen.load() }.value
             } catch {
-                problem = UIText.current["playback.failed"]
+                if chosen == instrument && !shutDown { problem = UIText.current["playback.failed"] }
                 return
             }
         }
         guard chosen == instrument, !shutDown, let regions = samples[chosen] else { return }
         send(.samples(regions))
+        sounding = chosen
     }
 
     /// The `playback` request for the hands chosen: nothing for both, as before.

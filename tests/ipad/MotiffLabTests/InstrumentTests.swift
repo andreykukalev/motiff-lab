@@ -62,30 +62,70 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(Double(both / first), 1.5, accuracy: 1e-3, "the first note at 0.5 and the next at 0.25")
     }
 
-    /// The guitar chosen while the piece plays round a loop, then the piano again: the music plays on in its loop, and the
-    /// guitar's samples load without a problem.
-    func testAnInstrumentChosenWhilePlayingPlaysOnInTheLoop() async throws {
+    /// The kit's piece opened and a player for it; `chosen`, when given, is set while the sound loads. The caller shuts the
+    /// player down and closes the piece.
+    private func openPlayer(choosing chosen: Instrument? = nil) async throws -> (player: Player, piece: Int32) {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         let player = Player()
+        let loading = Task { await player.load(piece: piece.id) }
+        if let chosen { player.instrument = chosen }
+        await loading.value
+        return (player, piece.id)
+    }
+
+    /// The guitar chosen while the piece plays round a loop: the guitar sounds, and the music plays on in its loop.
+    func testTheGuitarChosenWhilePlayingSoundsAndThePieceLoopsOn() async throws {
+        let (player, piece) = try await openPlayer()
         defer {
             player.shutdown()
-            _ = MusicCore.close(piece: piece.id)
+            _ = MusicCore.close(piece: piece)
         }
-        await player.load(piece: piece.id)
         let loop = 0.0..<7680.0
         player.setLoop(loop)
         await until { player.state == .playing && player.tick > 480 }
+        let before = player.sounding
+        XCTAssertEqual(before, .piano, "the piano by default")
 
-        for instrument in [Instrument.guitar, .piano] {
-            player.instrument = instrument
-            try await Task.sleep(for: .milliseconds(500))
-            let state = player.state
-            let kept = player.loop
-            let problem = player.problem
-            XCTAssertEqual(state, .playing, "\(instrument): plays on")
-            XCTAssertEqual(kept, loop, "\(instrument): the loop kept")
-            XCTAssertNil(problem, "\(instrument): its samples loaded")
+        player.instrument = .guitar
+        await until { player.sounding == .guitar }
+        let sounding = player.sounding
+        let state = player.state
+        let kept = player.loop
+        let problem = player.problem
+        XCTAssertEqual(sounding, .guitar)
+        XCTAssertEqual(state, .playing, "plays on")
+        XCTAssertEqual(kept, loop, "the loop kept")
+        XCTAssertNil(problem, "the guitar's samples loaded")
+    }
+
+    /// The guitar chosen while the sound loads sounds once it has loaded.
+    func testTheGuitarChosenWhileTheSoundLoadsSounds() async throws {
+        let (player, piece) = try await openPlayer(choosing: .guitar)
+        defer {
+            player.shutdown()
+            _ = MusicCore.close(piece: piece)
         }
+        await until { player.sounding == .guitar }
+        let sounding = player.sounding
+        XCTAssertEqual(sounding, .guitar)
+    }
+
+    /// The guitar chosen and the piano again at once: the piano sounds, and the guitar read meanwhile never replaces it.
+    func testTheLastChoiceSoundsWhenTheChoicesComeQuickly() async throws {
+        let (player, piece) = try await openPlayer()
+        defer {
+            player.shutdown()
+            _ = MusicCore.close(piece: piece)
+        }
+        player.instrument = .guitar
+        // The guitar's samples start being read.
+        await Task.yield()
+        player.instrument = .piano
+        try await Task.sleep(for: .seconds(1))
+        let sounding = player.sounding
+        let problem = player.problem
+        XCTAssertEqual(sounding, .piano)
+        XCTAssertNil(problem)
     }
 }
