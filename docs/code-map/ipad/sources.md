@@ -82,5 +82,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 ## Baseline entries that protect it
 
 `VIEW-07`, a recording kept as an original until deleted (`Baseline/SourcesBaselineTests`); `VIEW-06`, a version's marker
-opens Sources (`Baseline/WorkspaceScenarioTests`); the drafts' (`DraftsBaselineTests`, `Drafts12BaselineTests`). Tests:
+opens Sources (`Baseline/WorkspaceScenarioTests`); the drafts' (`DraftsBaselineTests`, `Drafts12BaselineTests`); `REC-01` to `REC-05`, «Опора» and «Размер, темп, затакт»
+in «Распознать», the recording heard on the Notes' bars, the recording notes' ⓘ, the grey notes and the seams in Check
+(`Baseline/RecordingFrameBaselineTests`); `SIGN-02`, the sign-in line over a job running (`Baseline/SignInBaselineTests`). Tests:
 `SourcesModelTests`, `OriginalsTests`, `DraftsTests`; the baseline adds a version through `score.sourcesModel`.
