@@ -6,7 +6,8 @@ namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>
 /// The rhythm notes heard in a recording are written in for reading (<see cref="NotationGenerator.Generate"/>'s
-/// <c>asHeard</c>, decision record 0016): onsets together as one chord, grace notes, onsets on the heard grid, and each
+/// <c>asHeard</c>, decision record 0016): onsets together as one chord, grace notes, onsets on the heard grid or, for a
+/// recording written by the piece's Notes, on the places of their rhythm (<see cref="HeardPlaces"/>, v1.8 з-4), and each
 /// chord held to the next onset on its staff, or as long as the pedal holds it (v1.8 з-3а), or cut at it.
 /// </summary>
 internal static class HeardRhythm
@@ -17,11 +18,12 @@ internal static class HeardRhythm
     /// <param name="counts">Counts the notes held, cut and written as grace notes.</param>
     /// <param name="together">Where each note starts for writing, worked out over every staff (<see cref="HeardOnsets"/>).</param>
     /// <param name="pedal">When the sustain pedal was held, in order: a chord it holds sounds until it comes up.</param>
-    public static ShownNote[] AsHeard(ShownNote[] notes, HeardCounts counts, TupletSpan[] tuplets, HeardOnsets together, TickSpan[] pedal)
+    /// <param name="places">The rhythm of the piece's Notes the onsets are written by, where they have one; null for none.</param>
+    public static ShownNote[] AsHeard(ShownNote[] notes, HeardCounts counts, TupletSpan[] tuplets, HeardOnsets together, TickSpan[] pedal, HeardPlaces? places = null)
     {
         List<List<ShownNote>> chords = Chords(notes, together);
         bool[] grace = Graces(chords, together);
-        long[] onsets = Onsets(chords, grace, tuplets, together);
+        long[] onsets = Onsets(chords, grace, tuplets, together, places);
 
         var written = new List<ShownNote>(notes.Length);
         for (int i = 0; i < chords.Count; i++)
@@ -90,8 +92,11 @@ internal static class HeardRhythm
         return grace;
     }
 
-    /// <summary>Where each chord but a grace note is written to start: on the heard grid, or a 32nd, always after the one before.</summary>
-    private static long[] Onsets(List<List<ShownNote>> chords, bool[] grace, TupletSpan[] tuplets, HeardOnsets together)
+    /// <summary>
+    /// Where each chord but a grace note is written to start: at its place in the Notes' rhythm, else on the heard grid, or a
+    /// 32nd, always after the one before.
+    /// </summary>
+    private static long[] Onsets(List<List<ShownNote>> chords, bool[] grace, TupletSpan[] tuplets, HeardOnsets together, HeardPlaces? places)
     {
         long[] onsets = new long[chords.Count];
         long previous = -1;
@@ -103,7 +108,7 @@ internal static class HeardRhythm
             }
 
             long raw = together.Onset(chords[i][0].Note);
-            long onset = TupletBeats.SnapIn(raw, tuplets, NotationGenerator.HeardGrid);
+            long onset = places?.Place(raw) is long placed ? TupletBeats.SnapIn(placed, tuplets, Grid) : TupletBeats.SnapIn(raw, tuplets, NotationGenerator.HeardGrid);
             onset = onset > previous ? onset : TupletBeats.SnapIn(raw, tuplets, Grid);
             onset = onset > previous ? onset : previous + TupletBeats.StepAt(previous, tuplets);
             onsets[i] = previous = onset;

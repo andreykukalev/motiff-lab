@@ -126,7 +126,7 @@ internal static class RecordingMeasure
             Downbeats = (truth.Downbeats.Count(beat => OnBarLine(beat, written, clock)), truth.Downbeats.Count()),
             WrittenBars = written.Meter.BarsBefore(Last(written)).Count(),
             TruthBars = truth.Bars,
-            Pickup = (written.Meter.HasPickup ? written.Meter.BarAt(Tick.Zero).Span.Duration / Quarter : 0, truth.Pickup / Quarter),
+            Pickup = (PickupWritten(written) / Quarter, truth.Pickup / Quarter),
             TempoRatio = TempoRatio(truth, clock),
             Notes = Placed(truth, heard, played, written, notes),
             Written = NotationCounts.Of(Writing(written)),
@@ -134,7 +134,7 @@ internal static class RecordingMeasure
             ChangedPitches = heard.Notes.Count(note => notes.TryGetValue(note.Id, out Note? kept) && kept.Pitch != note.Pitch),
             AddedNotes = written.Notes.Count(note => heard.Notes.All(other => other.Id != note.Id)),
             LostNotes = heard.Notes.Count(note => !notes.ContainsKey(note.Id)),
-            Deviations = Kept(truth, heard, played, notes),
+            Deviations = Kept(truth, heard, played, notes, HeardPlaces.Of([.. written.Meter.BarsBefore(written.End)], written.Bars?.Reference?.Places)),
         };
     }
 
@@ -143,7 +143,24 @@ internal static class RecordingMeasure
     {
         KeyChange[] keys = MusicalKey.OfHeard(written.Notes) is { } key ? [new KeyChange(Tick.Zero, key.Fifths)] : [];
         PlaybackScore played = PlaybackScore.FromPiece(written);
-        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), recording: true).Mei;
+        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), recording: true,
+            places: written.Bars?.Reference?.Places).Mei;
+    }
+
+    /// <summary>
+    /// The pickup written, in ticks: the first bar when it is short; in a frame from the Notes that starts with a stretch
+    /// played freely, the Notes' bar «0», which the frame writes as a short bar where that stretch ends (decision record
+    /// 0037, section 3).
+    /// </summary>
+    private static long PickupWritten(ImportedPiece written)
+    {
+        if (written.Meter.HasPickup)
+        {
+            return written.Meter.BarAt(Tick.Zero).Span.Duration;
+        }
+
+        int index = written.Bars?.Reference?.Numbers.ToList().IndexOf(new GridBarNumber(0)) ?? -1;
+        return index > 0 ? written.Meter.GetBar(written.Meter.FirstBarNumber + index).Span.Duration : 0;
     }
 
     /// <summary>The piece's Notes written as the app writes them («Как напечатано»).</summary>
@@ -262,8 +279,10 @@ internal static class RecordingMeasure
         .Select(near => near.Note)
         .FirstOrDefault();
 
-    private static (int Kept, int Heard) Kept(RecordingTruth truth, ImportedPiece heard, HeardClock played, Dictionary<string, Note> notes)
+    /// <summary>The deviations heard and kept as played: an even pair judged where it is written, by the Notes' rhythm when it has <paramref name="places"/>.</summary>
+    private static (int Kept, int Heard) Kept(RecordingTruth truth, ImportedPiece heard, HeardClock played, Dictionary<string, Note> notes, HeardPlaces? places)
     {
+        long Written(Note note) => places?.Place(note.Span.Onset.Value) ?? note.Span.Onset.Value;
         int kept = 0, found = 0;
         foreach (TruthDeviation deviation in truth.Deviations)
         {
@@ -276,7 +295,7 @@ internal static class RecordingMeasure
                 && Near(heard, played, deviation.FirstAt, null) is { } first && notes.TryGetValue(first.Id, out Note? from) && notes.TryGetValue(second.Id, out Note? to))
             {
                 found++;
-                double quarters = (to.Span.Onset.Value - from.Span.Onset.Value) / Quarter;
+                double quarters = (Written(to) - Written(from)) / Quarter;
                 kept += Math.Abs(quarters - deviation.EvenQuarters) < Math.Abs(quarters - deviation.DottedQuarters) ? 1 : 0;
             }
         }

@@ -124,12 +124,18 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
   `RecordingBars.Track`, the player's metre and pickup laying the bars again where they differ); the result is a `BarGrid`
   with its `GridReference`, applied as any grid (`RecordingBars.Apply`, keys from the Notes). Below 50 % matched it
   refuses with the reason and `RecordingFrame.Heard` falls back to `RecordingBars.Heard` with the player's entries
-  (`GridHint` with `Pickup`; its tempo also chooses the 16ths of a bass beat). Not on the facade yet (з-5), not saved.
+  (`GridHint` with `Pickup`; its tempo also chooses the 16ths of a bass beat). With the frame (v1.8 з-4, 0037 section 7): each
+  written bar's rhythm in the Notes (`Pieces/BeatPlaces`, `GridReference.Places`: where notes start within a beat, the nearest
+  within an eighth of a beat), written by `Notation/HeardPlaces` («Для чтения», `NotationGenerator.Generate`'s `places`:
+  the onset's place, a triplet of the Notes as a triplet), the matched notes' hands (`FrameFound.Hands`, applied by
+  `RecordingFrame.Heard`), and the grey notes (`GridReference.Overtones`, `OvertonesLine`; the comparison's
+  `PerformanceComparison.IsLikelyArtefact`). Not on the facade yet (з-5), not saved.
 - How a recording's notes are written, measured (v1.8 з-1): `Import/Transcription/RecordingMeasure` (the plan's measures:
   downbeats on bar lines, bars and pickup, ×2 tempo, notes at their bar and beat, readability against the print, the
   guards), `RecordingTruth` (what was played: beats and deliberate deviations), `RecordingVariants` (now, A0, and
   A1's upper bound, the truth grid laid from the exact beat map; `a0-player`, the player's metre, tempo and pickup;
-  `a1`, з-3's frame from the Notes; a frame's notes are in their bar by their numbers in the Notes); `RecordingMeasureTests` keeps the
+  `a1`, з-3's frame from the Notes; `a2`, з-4's with the Notes' rhythm and hands; a frame's notes are in their bar by their
+  numbers in the Notes, its pickup the Notes' bar «0» after free playing); `RecordingMeasureTests` keeps the
   reference recordings' numbers as a ratchet (`Golden/recording-measures.txt`: worse fails, better fails until written
   again), `RealRecordingMeasures` measures Andrei's recordings from the project folder and `RecordingScoreDump` writes a
   score for `Fixtures/make_case.py`, both by hand (`ByHandFact`, skipped without their environment variables).

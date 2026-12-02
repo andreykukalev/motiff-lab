@@ -45,6 +45,19 @@ public sealed record GridReference
     /// <summary>True when the bars were laid by the metre or pickup the player entered, which differ from the Notes': only the beats are the Notes'.</summary>
     public bool BarsEntered { get; init; }
 
+    /// <summary>
+    /// Each written bar's rhythm in the Notes (<see cref="BeatPlaces"/>), as <see cref="Numbers"/> counts them; null for a bar
+    /// inserted, outside the Notes or laid by the player's metre, and none at all when the frame gives no rhythm.
+    /// </summary>
+    public IReadOnlyList<BeatPlaces?> Places { get; init; } = [];
+
+    /// <summary>
+    /// The notes heard that are likely overtones or other hearing errors (decision record 0037, section 7): in an anchored
+    /// group of the Notes that has no such pitch, and quiet or over a louder note as the comparison judges them. Written
+    /// grey, never removed; their ids.
+    /// </summary>
+    public IReadOnlyList<string> Overtones { get; init; } = [];
+
     /// <summary>Written bars outside the Notes: «вне опоры», on the recording's own grid.</summary>
     public int BarsOutside => Numbers.Count(number => number.Printed is null);
 
@@ -53,7 +66,8 @@ public sealed record GridReference
 
     public bool Equals(GridReference? other) =>
         other is not null && Source == other.Source && Anchors.SequenceEqual(other.Anchors) && Numbers.SequenceEqual(other.Numbers)
-        && MatchedPercent == other.MatchedPercent && Transposed == other.Transposed && Keys.SequenceEqual(other.Keys) && BarsEntered == other.BarsEntered;
+        && MatchedPercent == other.MatchedPercent && Transposed == other.Transposed && Keys.SequenceEqual(other.Keys) && BarsEntered == other.BarsEntered
+        && Places.SequenceEqual(other.Places) && Overtones.SequenceEqual(other.Overtones, StringComparer.Ordinal);
 
     public override int GetHashCode() => HashCode.Combine(Source, Anchors.Count, Numbers.Count, MatchedPercent, Transposed);
 
@@ -89,6 +103,11 @@ public sealed record GridReference
 
         return string.Join("; ", parts) + ".";
     }
+
+    /// <summary>The row of the notes' ⓘ that counts the grey notes, «Вероятных призвуков: 3 (серые)»; null when there are none.</summary>
+    public string? OvertonesLine(Words words) => Overtones.Count == 0
+        ? null
+        : words.T($"Likely overtones: {Overtones.Count} (grey)", $"Вероятных призвуков: {Overtones.Count} (серые)");
 
     /// <summary>«запись на полтона выше нот»: how far the recording sounds from the Notes.</summary>
     public static string TransposedText(int semitones, Words words)

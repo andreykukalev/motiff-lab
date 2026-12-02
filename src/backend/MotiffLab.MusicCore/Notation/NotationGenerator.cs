@@ -145,7 +145,13 @@ internal static class NotationGenerator
     /// <paramref name="pedal"/>, and a common syncopation written as one value (<see cref="BarValues"/>). A variation of
     /// heard notes is written as before.
     /// </param>
-    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false)
+    /// <param name="places">
+    /// With <paramref name="recording"/>, for a recording written by the piece's Notes (decision record 0037, section 7; v1.8
+    /// з-4): each bar's rhythm in the Notes, by bar from the first (<see cref="GridReference.Places"/>). An onset within an
+    /// eighth of a beat of a place of its bar is written there, a triplet of the Notes as a triplet; one played further from
+    /// all of them, and every onset of a bar without a rhythm, as heard.
+    /// </param>
+    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -168,7 +174,7 @@ internal static class NotationGenerator
             nextStaff += part.Staves.Count;
         }
 
-        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed, recording);
+        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed, recording, places);
         parts.Add(main);
 
         (List<MeasurePlan> measures, int markCount) = NotationPlan.PlanMeasures(written, keyChanges, parts, spelling, tempos, meter);

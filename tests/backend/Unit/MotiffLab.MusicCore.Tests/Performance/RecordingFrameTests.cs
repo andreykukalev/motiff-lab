@@ -54,6 +54,23 @@ public class RecordingFrameTests
         }
     }
 
+    /// <summary>Amazing Grace after ten seconds played freely, notes the Notes do not have.</summary>
+    private static ImportedPiece FreeIntro()
+    {
+        long seconds = TickAt(Heard(), 10);
+        return Played(Heard(), notes => [
+            .. Enumerable.Range(0, 25).Select(k => new Note
+            {
+                Id = $"free_{k}",
+                Pitch = new Pitch(new[] { 61, 63, 65, 68, 70 }[k % 5]),
+                Span = new TickSpan(new Tick(k * seconds / 25), seconds / 40),
+                Velocity = 60,
+                Track = 0,
+                Attribution = Attribution.Imported,
+            }),
+            .. notes.Select(note => note with { Span = Later(note.Span, seconds) })]);
+    }
+
     /// <summary>The second a bar of Amazing Grace was played at, from the truth.</summary>
     private static double BarAt(int bar) => RecordingTruth.Read(File.ReadAllText(Fixture("Transcription", "Fixtures", "transkun-amazing-grace-played.truth.json")))
         .Beats.First(beat => beat.Bar == bar && beat.Index == 0).Seconds;
@@ -114,18 +131,7 @@ public class RecordingFrameTests
     [Fact]
     public void Free_playing_before_the_Notes_is_outside_them_on_its_own_grid_at_the_tempo_entered()
     {
-        long seconds = TickAt(Heard(), 10);
-        ImportedPiece free = Played(Heard(), notes => [
-            .. Enumerable.Range(0, 25).Select(k => new Note
-            {
-                Id = $"free_{k}",
-                Pitch = new Pitch(new[] { 61, 63, 65, 68, 70 }[k % 5]),
-                Span = new TickSpan(new Tick(k * seconds / 25), seconds / 40),
-                Velocity = 60,
-                Track = 0,
-                Attribution = Attribution.Imported,
-            }),
-            .. notes.Select(note => note with { Span = Later(note.Span, seconds) })]);
+        ImportedPiece free = FreeIntro();
 
         (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(free, Grace(), "Amazing Grace");
         BarGrid slow = RecordingFrame.Find(free, Grace(), "Amazing Grace", new GridHint(null, 40)).Grid!;
@@ -187,6 +193,56 @@ public class RecordingFrameTests
         Assert.False(written.Meter.HasPickup);
         Assert.Equal(new TimeSignature(6, 8), written.Meter.BarAt(Tick.Zero).Signature);
         Assert.All(found.Grid.Reference.Numbers, number => Assert.Null(number.Printed));
+        Assert.All(found.Grid.Reference.Places, Assert.Null);
+    }
+
+    [Fact]
+    public void Each_bar_of_the_Notes_gives_its_rhythm_and_a_bar_outside_them_none()
+    {
+        ImportedPiece free = FreeIntro();
+
+        GridReference reference = RecordingFrame.Find(free, Grace(), "Amazing Grace").Grid!.Reference!;
+
+        Assert.Equal(reference.Numbers.Count, reference.Places.Count);
+        Assert.All(reference.Numbers.Zip(reference.Places), bar => Assert.Equal(bar.First is { Printed: not null, Inserted: 0 }, bar.Second is not null));
+        Bar first = Grace().Meter.GetBar(1);
+        Assert.Equal(BeatPlaces.Of(first, Grace().Notes), reference.Places[reference.Numbers.ToList().IndexOf(new GridBarNumber(1))]);
+        Assert.Equal(CanonicalTime.TicksPerQuarter, reference.Places.OfType<BeatPlaces>().First().Beat);
+    }
+
+    [Fact]
+    public void A_note_heard_that_matched_takes_the_hand_of_its_note_in_the_Notes_inferred_from_them()
+    {
+        // Every note of the Notes in the left hand, the melody too: the hands come from the Notes, not from the pitches.
+        ImportedPiece notes = Grace() with { Notes = [.. Grace().Notes.Select(note => note with { Hand = new Attributed<Hand>(Hand.Left, Attribution.Imported) })] };
+
+        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(Heard(), notes, "Amazing Grace");
+
+        Note[] matched = [.. written.Notes.Where(note => found.Hands.ContainsKey(note.Id))];
+        Assert.True(matched.Length * 10 >= written.Notes.Count * 9, $"{matched.Length} of {written.Notes.Count}");
+        Assert.Contains(matched, note => note.Pitch.MidiNumber >= 67);
+        Assert.All(matched, note => Assert.Equal(new Attributed<Hand>(Hand.Left, Attribution.Inferred(1)), note.Hand));
+    }
+
+    [Fact]
+    public void A_quiet_note_or_overtone_heard_where_the_Notes_have_no_such_pitch_is_grey_and_counted()
+    {
+        IReadOnlyDictionary<string, Attributed<Hand>> matched = RecordingFrame.Find(Heard(), Grace(), "Amazing Grace").Hands;
+        Note sung = Heard().Notes.Where(note => matched.ContainsKey(note.Id)).OrderBy(note => note.Span.Onset).ElementAt(20);
+        ImportedPiece heard = Played(Heard(), notes => [
+            .. notes,
+            sung with { Id = "overtone", Pitch = new Pitch(sung.Pitch.MidiNumber + 19), Velocity = 10 },
+            sung with { Id = "loud", Pitch = new Pitch(sung.Pitch.MidiNumber + 1), Velocity = 110 }]);
+
+        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace");
+
+        GridReference reference = found.Grid!.Reference!;
+        Assert.Contains("overtone", reference.Overtones);
+        Assert.DoesNotContain("loud", reference.Overtones);
+        Assert.Contains(written.Notes, note => note.Id == "overtone");
+        Assert.Equal($"Вероятных призвуков: {reference.Overtones.Count} (серые)", reference.OvertonesLine(Words.Russian));
+        Assert.Equal($"Likely overtones: {reference.Overtones.Count} (grey)", reference.OvertonesLine(Words.English));
+        Assert.Null(new GridReference("Notes", [], []).OvertonesLine(Words.Russian));
     }
 
     [Fact]

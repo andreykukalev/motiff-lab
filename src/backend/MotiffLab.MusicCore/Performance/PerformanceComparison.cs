@@ -78,7 +78,7 @@ internal sealed record PerformanceComparison(PerformanceAlignment Alignment, IRe
             List<Note> missing = [.. printedIn[b].Where(note => !matchOf.ContainsKey(note.Id))];
             List<string> notHeard = [.. missing.Where(note => note.Pitch.MidiNumber >= ReliableLowestPitch).Select(note => note.Id)];
             List<string> probablyNotHeard = [.. missing.Where(note => note.Pitch.MidiNumber < ReliableLowestPitch).Select(note => note.Id)];
-            List<PlacedNote> artefacts = [.. extraIn[b].Where(note => IsLikelyArtefact(note, playedById, inScore))];
+            List<PlacedNote> artefacts = [.. extraIn[b].Where(note => IsLikelyArtefact(playedById[note.Id], inScore))];
             List<PlacedNote> extra = [.. extraIn[b].Where(note => !artefacts.Contains(note))];
 
             int from = Math.Max(0, b - 1), to = Math.Min(bars.Count - 1, b + 1);
@@ -155,17 +155,21 @@ internal sealed record PerformanceComparison(PerformanceAlignment Alignment, IRe
         return (bars, printedIn, extraIn);
     }
 
-    private static bool IsLikelyArtefact(PlacedNote note, Dictionary<string, PlayedNote> byId, IReadOnlyList<PlayedNote> played)
+    /// <summary>
+    /// Whether a note heard is likely a hearing error rather than a note played: quieter than <see cref="QuietVelocity"/>, or an
+    /// octave, twelfth or two octaves over a louder note within <see cref="OvertoneWindowMicroseconds"/> (an overtone). The
+    /// comparison's rule; a recording's frame from its Notes greys the same notes (decision record 0037, section 7).
+    /// </summary>
+    internal static bool IsLikelyArtefact(PlayedNote note, IReadOnlyList<PlayedNote> played)
     {
         if (note.Velocity < QuietVelocity)
         {
             return true;
         }
 
-        PlayedNote self = byId[note.Id];
         return played.Any(other =>
             other.Id != note.Id
-            && Math.Abs(other.Onset - self.Onset) <= OvertoneWindowMicroseconds
+            && Math.Abs(other.Onset - note.Onset) <= OvertoneWindowMicroseconds
             && s_overtones.Contains(note.Pitch.MidiNumber - other.Pitch.MidiNumber)
             && other.Velocity > note.Velocity);
     }

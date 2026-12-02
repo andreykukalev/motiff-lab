@@ -10,6 +10,15 @@ namespace MotiffLab.MusicCore.Performance;
 /// <param name="RefusedAt">When the Notes were not applied, the share of the notes heard that matched them, in percent; null when they were.</param>
 internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
 {
+    /// <summary>The hand of each note heard that matched a note of the Notes, by its id: that note's, inferred from the Notes.</summary>
+    public IReadOnlyDictionary<string, Attributed<Hand>> Hands { get; init; } = new Dictionary<string, Attributed<Hand>>(StringComparer.Ordinal);
+
+    public bool Equals(FrameFound? other) =>
+        other is not null && Equals(Grid, other.Grid) && RefusedAt == other.RefusedAt && Hands.Count == other.Hands.Count
+        && Hands.All(pair => other.Hands.TryGetValue(pair.Key, out Attributed<Hand>? hand) && hand == pair.Value);
+
+    public override int GetHashCode() => HashCode.Combine(Grid, RefusedAt, Hands.Count);
+
     /// <summary>Why the Notes were not applied, «Совпало 18 % нот — ноты записаны по записи»; null when they were.</summary>
     public string? Refusal(Words words) => RefusedAt is int percent
         ? words.T($"{percent} % of the notes matched the Notes: the notes are written from the recording", $"Совпало {percent} % нот — ноты записаны по записи")
@@ -23,7 +32,8 @@ internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
 /// and metre changes, and their key signatures; a stretch of more than <see cref="MostBarsOutside"/> bars without anchors
 /// on its own grid (0016), «вне опоры»; bars the performer inserted numbered after the one before, «12а». The result is a
 /// <see cref="BarGrid"/> like any other, holding where it came from (<see cref="BarGrid.Reference"/>), so applying it moves
-/// no note in time and changes no pitch. Below <see cref="LeastMatchedPercent"/> % matched the Notes are not applied.
+/// no note in time and changes no pitch. With it (section 7, v1.8 з-4): each bar's rhythm in the Notes, the hand of each
+/// note heard that matched one of the Notes, and the notes heard that are likely overtones. Below <see cref="LeastMatchedPercent"/> % matched the Notes are not applied.
 /// Integer arithmetic, deterministic.
 /// </summary>
 internal static partial class RecordingFrame
@@ -41,7 +51,8 @@ internal static partial class RecordingFrame
     private static readonly int[] s_shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
 
     /// <summary>
-    /// The notes heard written on the frame from <paramref name="notes"/>, marked transcribed; when the Notes are not applied,
+    /// The notes heard written on the frame from <paramref name="notes"/>, marked transcribed, those that matched a note of the
+    /// Notes in its hand, inferred from them; when the Notes are not applied,
     /// on the bars found from the playing (0016) with what the player entered.
     /// </summary>
     /// <param name="source">The Notes' name, for the line of honesty.</param>
@@ -55,7 +66,8 @@ internal static partial class RecordingFrame
         FrameFound found = Find(heard, notes, source, entered);
         if (found.Grid is { } grid)
         {
-            return (found, Transcribed.Mark(grid.Apply(heard)));
+            ImportedPiece written = Transcribed.Mark(grid.Apply(heard));
+            return (found, written with { Notes = [.. written.Notes.Select(note => found.Hands.TryGetValue(note.Id, out Attributed<Hand>? hand) ? note with { Hand = hand } : note)] });
         }
 
         TimeSignature? metre = entered?.Signature is { } asked && BarGrid.Signatures.Contains(asked) ? asked : null;
@@ -79,7 +91,8 @@ internal static partial class RecordingFrame
 
         (int shift, Note[] printed, Anchor[] anchors) = Transposition(notes.Notes, played);
         List<Anchor[]> runs = Runs(anchors, printed, played, notes.Meter);
-        int percent = Matched(runs, printed, played) * 100 / played.Length;
+        Dictionary<int, Note?> groups = Groups(runs, printed, played);
+        int percent = groups.Values.Count(same => same is not null) * 100 / played.Length;
         if (percent < LeastMatchedPercent || runs.Count == 0 || Lay(runs, notes, played, entered) is not { } laid)
         {
             return new FrameFound(null, percent);
@@ -91,9 +104,22 @@ internal static partial class RecordingFrame
             Transposed = shift,
             Keys = shift == 0 ? laid.Keys : [],
             BarsEntered = laid.Entered,
+            Places = [.. laid.Bars.Select(bar => bar.Printed is { } inNotes ? BeatPlaces.Of(inNotes, notes.Notes) : null)],
+            Overtones = Overtones(groups, played),
         };
-        return new FrameFound(laid.Grid(clock, reference), null);
+        return new FrameFound(laid.Grid(clock, reference), null) { Hands = Hands(groups, played) };
     }
+
+    /// <summary>The notes heard in an anchored group that has no such pitch in the Notes which the comparison judges likely hearing errors, by id.</summary>
+    private static string[] Overtones(Dictionary<int, Note?> groups, PlayedNote[] played) => [.. groups
+        .Where(group => group.Value is null && PerformanceComparison.IsLikelyArtefact(played[group.Key], played))
+        .Select(group => played[group.Key].Id)
+        .Order(StringComparer.Ordinal)];
+
+    /// <summary>The hand of each note heard that matched a note of the Notes with a hand, by id: that hand, inferred from the Notes.</summary>
+    private static Dictionary<string, Attributed<Hand>> Hands(Dictionary<int, Note?> groups, PlayedNote[] played) => groups
+        .Where(group => group.Value?.Hand is not null)
+        .ToDictionary(group => played[group.Key].Id, group => new Attributed<Hand>(group.Value!.Hand!.Value, Attribution.Inferred(group.Value.Hand.Attribution.Confidence)), StringComparer.Ordinal);
 
     /// <summary>The Notes as written when they match at least half of the notes heard, else the transposition of them that matches most, nearest first.</summary>
     private static (int Shift, Note[] Printed, Anchor[] Anchors) Transposition(IReadOnlyList<Note> notes, PlayedNote[] played)
@@ -123,11 +149,18 @@ internal static partial class RecordingFrame
     }
 
     /// <summary>The notes heard that sound in an anchored group with a pitch the Notes have there.</summary>
-    private static int Matched(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played)
+    private static int Matched(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played) =>
+        Groups(runs, printed, played).Values.Count(same => same is not null);
+
+    /// <summary>
+    /// Each note heard that sounds in an anchored group, by its index in <paramref name="played"/>, with the note of the
+    /// Notes of its pitch there; null when the Notes have no such pitch in any group it sounds in.
+    /// </summary>
+    private static Dictionary<int, Note?> Groups(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played)
     {
-        ILookup<long, int> pitches = printed.ToLookup(note => note.Span.Onset.Value, note => note.Pitch.MidiNumber);
+        ILookup<long, Note> at = printed.ToLookup(note => note.Span.Onset.Value);
         long[] onsets = [.. played.Select(note => note.Onset)];
-        var counted = new HashSet<int>();
+        var groups = new Dictionary<int, Note?>();
         foreach (Anchor anchor in runs.SelectMany(run => run))
         {
             int found = Array.BinarySearch(onsets, anchor.Microseconds);
@@ -139,14 +172,15 @@ internal static partial class RecordingFrame
 
             for (; i < played.Length && played[i].Onset <= anchor.Microseconds + PerformanceAlignment.GroupWindowMicroseconds; i++)
             {
-                if (pitches[anchor.Score.Value].Contains(played[i].Pitch.MidiNumber))
+                Note? same = at[anchor.Score.Value].FirstOrDefault(note => note.Pitch.MidiNumber == played[i].Pitch.MidiNumber);
+                if (!groups.TryGetValue(i, out Note? had) || had is null)
                 {
-                    counted.Add(i);
+                    groups[i] = same;
                 }
             }
         }
 
-        return counted.Count;
+        return groups;
     }
 
     /// <summary>

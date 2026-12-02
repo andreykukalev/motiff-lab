@@ -53,7 +53,7 @@ public class RecordingMeasureTests
     /// <summary>
     /// The ways of writing the notes heard that are measured, by name; A0 and the truth grid in <paramref name="signature"/>
     /// when a grid can have it. "a1-truth-grid" is A1's upper bound, laid from the exact beat map; "a1" is з-3's frame from
-    /// the Notes, "a0-player" the player's metre, tempo and pickup.
+    /// the Notes, "a2" з-4's with their rhythm and hands, "a0-player" the player's metre, tempo and pickup.
     /// </summary>
     internal static IEnumerable<(string Variant, ImportedPiece Written)> Variants(ImportedPiece heard, RecordingTruth truth, ImportedPiece print, TimeSignature signature)
     {
@@ -66,6 +66,7 @@ public class RecordingMeasureTests
         }
 
         yield return ("a1", RecordingVariants.Frame(heard, print));
+        yield return ("a2", RecordingVariants.Rhythm(heard, print));
 
         if (RecordingVariants.TruthGrid(heard, truth, signature) is { } truthGrid)
         {
@@ -112,7 +113,7 @@ public class RecordingMeasureTests
         {
             Assert.Equal((0, 0, 0), (measures.ChangedPitches, measures.AddedNotes, measures.LostNotes));
             Assert.True(measures.Deviations.Heard > 0, $"{measures.Case}: the engine heard none of the deviations.");
-            Assert.True(measures.Variant != "a1" || measures.Deviations.Kept == measures.Deviations.Heard, measures.Line());
+            Assert.True(measures.Variant is not ("a1" or "a2") || measures.Deviations.Kept == measures.Deviations.Heard, measures.Line());
         }
     }
 
