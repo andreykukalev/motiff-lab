@@ -42,6 +42,9 @@ final class SourcesModel: ObservableObject {
     struct Engraved: Equatable {
         var even: Bool
         var appWrittenBars: Int?
+        /// The notes heard written grey, a recording's likely overtones on a frame from the piece's Notes (0037 section 7,
+        /// `Engraving.greyNotes`): tinted with the comparison's likely artefacts (`drawVersions`).
+        var greyNotes: [String] = []
 
         /// The view's note in the bar (concept «Как напечатано», section 2): «По записи источника, 4 такта записаны
         /// приложением»; nil when the app wrote no bar or the notes have no record.
@@ -78,11 +81,11 @@ final class SourcesModel: ObservableObject {
     }
 
     /// Another piece shown: none of the last one's versions, words, marker or sources; engraved as it opened.
-    func open(evenBars: Bool, appWrittenBars: Int? = nil) {
+    func open(evenBars: Bool, appWrittenBars: Int? = nil, greyNotes: [String] = []) {
         versions = VersionShelf()
         status = nil
         markerPick = nil
-        engraved = Engraved(even: evenBars, appWrittenBars: appWrittenBars)
+        engraved = Engraved(even: evenBars, appWrittenBars: appWrittenBars, greyNotes: greyNotes)
         info = SourcesInfo()
     }
 
@@ -236,12 +239,17 @@ final class SourcesModel: ObservableObject {
             guard let span = bar.span else { return nil }
             return ["bar": bar.bar, "tick": span.lowerBound, "text": bar.marker, "label": text.format("performance.markerLabel", String(bar.bar), name, bar.marker)]
         } + score.placeMarkers
-        let data: [String: Any] = [
-            "markers": markers, "unheard": differing.flatMap(\.notHeard), "artefacts": [String](),
-            "taken": score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : [],
-        ]
+        let taken: [Any] = score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : []
+        let data = Self.performanceData(markers: markers, unheard: differing.flatMap(\.notHeard), greyNotes: engraved.greyNotes, taken: taken)
         await score.scorePage.send(.performance, data)
         await score.versionsDrawn()
+    }
+
+    /// What the page draws over the notes (`PageCommand.performance`): the markers, the printed notes not heard, the grey
+    /// notes, which show whatever extra information shows as they are how the notes are written (0037 section 7), and the
+    /// bars taken.
+    nonisolated static func performanceData(markers: [[String: Any]], unheard: [String], greyNotes: [String], taken: [Any]) -> [String: Any] {
+        ["markers": markers, "unheard": unheard, "artefacts": greyNotes, "taken": taken]
     }
 
     /// ▶ As in the version, from a marker's popover: the bar as the version plays it.

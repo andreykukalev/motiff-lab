@@ -36,6 +36,10 @@ struct SourcesRecognisePanel: View {
     @Environment(\.backgroundReading) private var background
     /// With «Четыре движка», what the iPad reads itself, what goes to the server and about how long (v1.5 i-7).
     @State private var planned: String?
+    /// A recording's «Опора» and what the player entered (v1.8 з-6, 0037), chosen afresh each time the panel opens.
+    @State private var choice = FrameChoice()
+    /// What music-core offers for it (the `frame` call): the Notes that can be the frame and the metres to enter.
+    @State private var choices: RecordingFrameAnswer?
 
     private var text: UIText { row.text }
 
@@ -85,10 +89,14 @@ struct SourcesRecognisePanel: View {
                 Text(text["sources.sheet.readHeading"]).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
                 if row.isPro(original) { ProTag() }
             }
+            // «Войдите снова» with «Войти» while the sign-in has expired (v1.8 с-1; the sheet hands Account's line in).
+            if let signInAgain = row.signInAgain { signInAgain }
             if let blocker = offer.blocker {
                 SourcesCaption(words: blocker, colour: "ink-2")
             } else {
                 SourcesCaption(words: offer.line, colour: "ink-2")
+                // E-frame-4: held while the recording is with the server, as Send and Cancel are.
+                if original.isRecording { frameChoice.disabled(busy) }
                 if let planned { SourcesCaption(words: planned, colour: "ink-2") }
                 if let earlier {
                     SourcesCaption(words: text.format("sources.sheet.readKeeps", earlier.at.map { SourceLayers.shortDate($0, text) } ?? "", text.count("sources.sheet.edits", earlier.edits)), colour: "ink-2")
@@ -117,6 +125,24 @@ struct SourcesRecognisePanel: View {
         }
     }
 
+    /// A recording's «Опора ▾», on a piece with Notes that can be the frame, and «Размер, темп, затакт» (v1.8 з-6, 0037
+    /// section 1), as music-core offers them: what «Опора» is first is set once they are read (`FrameChoice.standard`), and
+    /// both go with Send.
+    private var frameChoice: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            if let offered = choices?.offered, !offered.isEmpty {
+                FrameReferencePicker(reference: $choice.reference, offered: offered, text: text)
+            }
+            FrameEntryFields(entry: $choice.entered, signatures: choices?.signatures ?? [], text: text)
+        }
+        // Shown again (the blocker's line gone), the player's pick stays: «Опора» is set only once it is first read.
+        .task(id: sources.piece) {
+            let first = choices == nil
+            choices = await PieceCore(piece: sources.piece).frame().value
+            if first { choice.reference = FrameChoice.standard(choices?.offered ?? []) }
+        }
+    }
+
     /// The scan server to ask how long an original takes before Send: only with «Четыре движка», for pages rather than a
     /// recording, with nothing blocking them and an address set; nil asks nothing (E-scan-5).
     static func timedBy(jobs: Bool, recording: Bool, blocked: Bool, address: URL?) -> URL? {
@@ -126,7 +152,7 @@ struct SourcesRecognisePanel: View {
     /// Send: the panel closes once the notes are in, else says why under the row.
     private func send() async {
         problems[original.id] = nil
-        if let problem = await sources.recognise(original, address: row.address, account: account) {
+        if let problem = await sources.recognise(original, address: row.address, account: account, frame: choice) {
             problems[original.id] = problem
         } else {
             recognising = nil

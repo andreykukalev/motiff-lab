@@ -178,5 +178,18 @@
   "drafts.newNotFound": "На записях нет этой музыки.",
   "drafts.newWithAssistantHint": "Создаёт черновик, добавляет найденное на записи вариантом к месту ① и открывает на нём ассистента. Pro.",
   "performance.markerLabel": "Такт {0} в версии «{1}»: {2}",
-  "performance.defaultName": "Версия"
+  "performance.defaultName": "Версия",
+  "frame.reference": "Опора",
+  "frame.referenceNone": "Без опоры",
+  "frame.referenceHint": "Ноты пьесы, по которым записать такты и ритм записи",
+  "frame.entered": "Размер, темп, затакт",
+  "frame.signature": "Размер",
+  "frame.notEntered": "не указан",
+  "frame.tempo": "Четвертей в минуту",
+  "frame.pickup": "Затакт",
+  "frame.pickupSixteenths.one": "{0} шестнадцатая",
+  "frame.pickupSixteenths.few": "{0} шестнадцатые",
+  "frame.pickupSixteenths.many": "{0} шестнадцатых",
+  "frame.toastByNotes": "Такты и ритм — по нотам «{0}»",
+  "frame.toastByRecording": "Такты и ритм — по записи"
 }

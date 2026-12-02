@@ -225,7 +225,7 @@ final class SourcesController: ObservableObject {
 
     /// The toast of what was just done: shown here, or, when the piece opens again in this screen's place (`reopening`,
     /// `reopen`), handed to the next screen (SourcesHandover), which shows it.
-    private func tell(_ done: SourcesToast, reopening: Bool) async {
+    func tell(_ done: SourcesToast, reopening: Bool) async {
         guard reopening, let file, let reopen else {
             toast = done
             return
@@ -247,10 +247,11 @@ final class SourcesController: ObservableObject {
     /// corrections, and the working notes stay as they are (`keepRecognised`); a piece with no notes yet takes them as its
     /// working notes and opens again on them (v1.1, finding 29). Answers why not, or nil once done; while another original
     /// is being recognised, which one (`readingOther`), and nothing is sent.
-    func recognise(_ original: SourceLayers.Original, address: URL?, account: Account) async -> String? {
+    /// A recording is heard with `frame`, what the player chose in the sheet (v1.8 з-6, 0037).
+    func recognise(_ original: SourceLayers.Original, address: URL?, account: Account, frame: FrameChoice = FrameChoice()) async -> String? {
         await setReading(original) {
             if original.isRecording {
-                switch await hearRecording(original, account: account, progress: { self.progress = $0 }) {
+                switch await hearRecording(original, account: account, frame: frame, progress: { self.progress = $0 }) {
                 case .failure(let refusal): return refusal.words
                 case .success(let heard): return await keepRecognised(.sourcesNotesHear, heard)
                 }
@@ -307,7 +308,9 @@ final class SourcesController: ObservableObject {
         fresh = id
         status = nil
         await save()
-        await tell(SourcesToast(text: Self.toastText(read.toast, adding: facadeObject(answer)?["carried"], facadeObject(answer)?["marked"])), reopening: first)
+        // A recording heard with the piece's Notes that did not match them says why its bars are its own (0037 section 3).
+        let refused = ((facadeObject(answer)?["frame"] as? [String: Any])?["refused"] as? String).map { ["text": $0] as [String: Any] }
+        await tell(SourcesToast(text: Self.toastText(read.toast, adding: facadeObject(answer)?["carried"], facadeObject(answer)?["marked"], refused)), reopening: first)
         return nil
     }
 
@@ -390,7 +393,7 @@ final class SourcesController: ObservableObject {
             }
             switch Engraver.engrave(piece: number, title: title, evenBars: evenBars) {
             case .success(let engraving):
-                var shown = OpenPiece(id: number, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars)
+                var shown = OpenPiece(id: number, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes)
                 shown.draft = draft
                 shown.shownOnly = true
                 return .success(shown)
@@ -455,7 +458,7 @@ final class SourcesController: ObservableObject {
         return facadeRequest(request)
     }
 
-    private func save() async {
+    func save() async {
         if let file { try? await ProjectFiles.save(piece: piece, to: file) }
     }
 

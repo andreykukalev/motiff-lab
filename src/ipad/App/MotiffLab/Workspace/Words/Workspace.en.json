@@ -293,5 +293,12 @@
   "nav.back": "Back",
   "library.toNotes": "Back to the notes",
   "library.firstTitle": "Open your first piece",
-  "library.firstWhat": "Notes, a PDF, photos of pages or a recording: the piece stays on this iPad."
+  "library.firstWhat": "Notes, a PDF, photos of pages or a recording: the piece stays on this iPad.",
+  "frame.title": "Recording notes",
+  "frame.bars": "Bars and rhythm",
+  "frame.byNotes": "by the Notes «{0}»",
+  "frame.byRecording": "by the recording",
+  "frame.noNotes": "The piece has no Notes to take the bars from.",
+  "frame.apply": "Apply",
+  "frame.writing": "Writing the notes again…"
 }

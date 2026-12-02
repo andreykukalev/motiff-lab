@@ -142,6 +142,19 @@ struct PieceCore: Sendable {
         await typed("corrections.variant", request)
     }
 
+    /// `frame` (v1.8 з-5, decision record 0037): how the bars of the working notes, when heard in a recording, were
+    /// written; "frame" null for notes not heard.
+    func frame(isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
+        await typed("frame", nil)
+    }
+
+    /// `sources.notes.frame` (0037): the recording's notes ("id") written again on the frame from the Notes "reference"
+    /// names, or by the recording with null, with what the player "entered"; music-core opens the piece again and answers
+    /// it with "frame". Notes with corrections answer `unavailable` with the reason for the player.
+    func writeFrame(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameWritten> {
+        await typed("sources.notes.frame", request)
+    }
+
     /// `largerNotes`: the piece's «Ноты крупнее» step (v1.7, contract 17); a piece with no notes answers `noNotes`.
     func largerNotes(isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
         await typed("largerNotes", nil)

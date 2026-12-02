@@ -81,8 +81,9 @@ extension SourcesController {
     /// The recording's sound, kept on this iPad, heard by Motiff Lab's scan server part by part (0014), for
     /// `sources.notes.hear`: the notes of the whole recording, their bars found as for a live performance ("tempo":
     /// "live"); the working notes' metre and tempo as the hint, none on a piece with no notes yet (v1.1, finding 29).
-    /// How the hearing goes is told to `progress`.
-    func hearRecording(_ original: SourceLayers.Original, account: Account, progress: (String) -> Void) async -> Result<Recognised, Refusal> {
+    /// How the hearing goes is told to `progress`. Since v1.8 (0037) with what the player chose in the sheet (`frame`): the
+    /// piece's Notes to take the bars from and what they entered.
+    func hearRecording(_ original: SourceLayers.Original, account: Account, frame: FrameChoice = FrameChoice(), progress: (String) -> Void) async -> Result<Recognised, Refusal> {
         guard let projectId, let url = OriginalSounds.file(project: projectId, original: original.id) else {
             return .failure(Refusal(words: text["sources.sheet.soundNotHere"]))
         }
@@ -91,7 +92,7 @@ extension SourcesController {
             return .failure(Refusal(words: problem.message))
         case .success(let heard):
             let hint = await gridHint()
-            let fields = Self.hearFields(heard, original: original.id, hint: hint, now: Self.now())
+            let fields = Self.hearFields(heard, original: original.id, hint: hint, now: Self.now(), frame: frame)
             // A metre music-core offers no grid for is refused: the notes heard are sent again without the hint.
             return .success(Recognised(fields: fields, dropped: hint == nil ? nil : "hint", toast: text["sources.sheet.toastHeard"]))
         }
@@ -99,14 +100,15 @@ extension SourcesController {
 
     /// The fields of `sources.notes.hear` for the whole recording heard: the transcription's ("tempo": "live"), the
     /// original's id, the time and, when there is one, the working notes' metre and tempo as the grid's "hint", so the
-    /// recording's bars come out in the piece's metre (v0.10 s-3).
-    nonisolated static func hearFields(_ heard: HeardRecording, original: String, hint: [String: Any]?, now: String) -> [String: Any] {
+    /// recording's bars come out in the piece's metre (v0.10 s-3); since v1.8 the "reference" and "entered" the player chose
+    /// (`FrameChoice.fields`), which come before the hint (0037 section 1).
+    nonisolated static func hearFields(_ heard: HeardRecording, original: String, hint: [String: Any]?, now: String, frame: FrameChoice = FrameChoice()) -> [String: Any] {
         var fields = heard.request
         fields["tempo"] = "live"
         fields["original"] = original
         fields["now"] = now
         if let hint { fields["hint"] = hint }
-        return fields
+        return fields.merging(frame.fields) { _, chosen in chosen }
     }
 
     /// The grid hint a recording is heard with: the working notes' metre and tempo (`hint`); none on a piece with no notes

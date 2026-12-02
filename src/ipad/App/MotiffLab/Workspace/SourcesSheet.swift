@@ -215,7 +215,8 @@ struct SourcesSheet: View {
             text: text, current: current, address: scanAddress, hosted: hosted, jobs: ScanServer.jobs, pick: pick,
             delete: { deleting = $0 }, deleteNotes: { deletingNotes = $0 },
             rename: versions == nil ? nil : { (notes: SourceLayers.Notes) in renaming = notes },
-            renameDraft: { renamingDraft = $0 }, deleteDraft: { deletingDraft = $0 }
+            renameDraft: { renamingDraft = $0 }, deleteDraft: { deletingDraft = $0 },
+            signInAgain: AnyView(SignInAgainLine(account: account, text: text))
         )
     }
 

@@ -6,6 +6,7 @@ using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -166,12 +167,23 @@ internal static class FrameRequest
 
     /// <summary>
     /// What the frame call answers beside "frame", also before Notes are heard in a recording, for «Опора ▾» and what the
-    /// player may enter: "offered" (as the frame's) and "signatures" (the metres a grid offers, "3/4", as "entered" takes them).
+    /// player may enter: "offered" (as the frame's) and "signatures" (the metres a grid offers, [{"signature": "3/4", as
+    /// "entered" takes it, "sixteenths": its bar in 16ths, which an entered pickup stays shorter than}]). Also on a piece
+    /// with no notes yet (<see cref="OpenDocument"/>), there with "frame" null.
     /// </summary>
     public static void Choices(Utf8JsonWriter json, Project project)
     {
         Offered(json, project, PieceViews.Of(project, HoldingDevice.Ipad));
-        JsonWrite.Texts(json, "signatures", [.. BarGrid.Signatures.Select(signature => signature.ToString())]);
+        json.WriteStartArray("signatures");
+        foreach (TimeSignature signature in BarGrid.Signatures)
+        {
+            json.WriteStartObject();
+            json.WriteString("signature", signature.ToString());
+            json.WriteNumber("sixteenths", signature.BarSixteenths);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     /// <summary>"offered": the Notes that can be the frame, [{"id", "name", "working"}], the working ones first: not a version, not heard in a recording.</summary>

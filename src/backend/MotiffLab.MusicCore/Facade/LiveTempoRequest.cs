@@ -44,11 +44,22 @@ internal static class LiveTempoRequest
     /// "quarterNotesPerMinute", "pickup" in 16ths}, each optional), which come before the piece's Notes and the guess; null
     /// when not sent or empty.
     /// </summary>
-    /// <remarks>Unlike the hint's, a tempo the player entered below 1 is a bad request: it would be kept in the project file.</remarks>
+    /// <remarks>
+    /// Unlike the hint's, a tempo the player entered below 1 is a bad request: it would be kept in the project file; so is a
+    /// pickup of a bar or longer (<see cref="BarOf"/>).
+    /// </remarks>
     public static GridHint? Entered(Request request) =>
         request.Has("entered") && HintOf(request.Object("entered")) is { } entered && entered != new GridHint(null, null)
-            ? entered.QuarterNotesPerMinute is < 1 ? throw FacadeException.BadRequest("\"quarterNotesPerMinute\" is 1 or more.") : entered
+            ? entered.QuarterNotesPerMinute is < 1 ? throw FacadeException.BadRequest("\"quarterNotesPerMinute\" is 1 or more.")
+            : entered.Pickup >= BarOf(entered.Signature) ? throw FacadeException.BadRequest($"\"pickup\" is shorter than a bar: less than {BarOf(entered.Signature)} 16ths.")
+            : entered
             : null;
+
+    /// <summary>
+    /// The bar a pickup the player enters must be shorter than, in 16ths: the metre they entered's, else the longest a grid
+    /// offers (v1.8 з-6; the frame call's "signatures" answer each one's "sixteenths").
+    /// </summary>
+    private static int BarOf(TimeSignature? signature) => (signature ?? BarGrid.Signatures.MaxBy(offered => offered.BarTicks)).BarSixteenths;
 
     /// <summary>
     /// {"signature", "quarterNotesPerMinute", "pickup"} as a hint; a tempo below 1 is no tempo to search by (<see cref="GridHint.Sixteenth"/>),

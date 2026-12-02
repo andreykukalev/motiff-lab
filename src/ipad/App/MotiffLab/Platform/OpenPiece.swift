@@ -12,6 +12,8 @@ struct OpenPiece: Identifiable, Sendable {
     /// The bars the app wrote itself as the piece was engraved when it opened (`Engraving.appWrittenBars`); the score as
     /// last engraved keeps its own (`SourcesModel.engraved`).
     var appWrittenBars: Int?
+    /// The notes heard written grey as it opened (`Engraving.greyNotes`, v1.8 з-6); kept as `appWrittenBars` is.
+    var greyNotes: [String] = []
     /// The project file in Documents that the piece is saved to (ProjectFiles).
     var file: URL?
     /// A PDF piece (0023): the pages as added and no notes, shown by PdfScreen; nothing is engraved.
@@ -90,7 +92,7 @@ struct OpenPiece: Identifiable, Sendable {
             case .success(let engraving):
                 ProbeCounts.shared.mark("engraved")
                 return .success(OpenPiece(
-                    id: piece, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, own: own, edits: edits,
+                    id: piece, title: title, pages: engraving.pages, timemap: engraving.timemap, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes, own: own, edits: edits,
                     layout: larger
                 ))
             case .failure(let error):

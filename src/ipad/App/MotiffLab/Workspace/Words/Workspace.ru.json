@@ -297,5 +297,12 @@
   "nav.back": "Назад",
   "library.toNotes": "К нотам",
   "library.firstTitle": "Откройте первую пьесу",
-  "library.firstWhat": "Ноты, PDF, фото страниц или запись: пьеса остаётся на этом iPad."
+  "library.firstWhat": "Ноты, PDF, фото страниц или запись: пьеса остаётся на этом iPad.",
+  "frame.title": "Ноты записи",
+  "frame.bars": "Такты и ритм",
+  "frame.byNotes": "по нотам «{0}»",
+  "frame.byRecording": "по записи",
+  "frame.noNotes": "В пьесе нет Нот, по которым записать такты.",
+  "frame.apply": "Применить",
+  "frame.writing": "Записываю ноты заново…"
 }

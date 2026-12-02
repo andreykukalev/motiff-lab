@@ -33,6 +33,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   `hearRecording` (progress told back), `hearFields`, `gridHint`, `hint`, `jobPlanLine`, `readingOther`; `Recognised`,
   `Refusal`, `noScanServer`, `toastText` (music-core's lines of the corrections carried, "carried", and of the marks
   «что не так» used, "marked", v1.6 c-14b3).
+- `SourcesFrame.swift` (v1.8 з-6, 0037): `writeFrame`, «Такты и ритм» on recording notes already recognised
+  (`sources.notes.frame`), saved, the piece opened again with an Undo toast (`frameToast`).
 - `SourcesHandover.swift`: `SourcesToast` and `SourcesHandover`, what the next screen of the same file is handed (the
   toast, the view, the switch, the recording).
 - `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createWithRecording`,
@@ -50,7 +52,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   `Picking`), `SourcesGroupCard`, `SourcesOriginalRow`, `SourcesNotesRow`, `SourcesDraftRow`, `SourcesCaption`.
 - `SourcesRecognise.swift`: `SourcesRecogniseButton` and `SourcesRecognisePanel` (`Offer`: what it needs, where it
   goes, Send; `pagesOffer`, the words for pages sent, also Check's marked reading's; `hearLine`, `timedBy`), Send →
-  `SourcesController.recognise`.
+  `SourcesController.recognise`; for a recording «Опора ▾» and «Размер, темп, затакт», and the account's «Войти» line
+  handed in (`SourcesRow.signInAgain`).
+- `RecordingFrameChoice.swift` (v1.8 з-6, 0037): `FrameEntry` (metre, tempo, pickup entered), `FrameChoice` (the
+  reference and the entries as sources.notes.hear's fields; `standard` among the Notes the `frame` call offers),
+  `FrameReferencePicker` (music-core's "offered"; «Без опоры» only in «Распознать»), `FrameEntryFields` (its
+  "signatures" and their bars in 16ths for the pickup); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
 - `SourcesDialogs.swift` (`SourcesDialogs`, `DraftDialogs`), `DeleteOriginalDialog.swift`, `OriginalsViews.swift`
   (`OriginalPlaceLabel`).
 - `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`), `SourcesButton`,

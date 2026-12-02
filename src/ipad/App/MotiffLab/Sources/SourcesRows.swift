@@ -24,6 +24,9 @@ struct SourcesRow {
     /// ⋯ → «Переименовать…» and «Удалить…» on a draft (v1.1).
     var renameDraft: (SourceLayers.Draft) -> Void = { _ in }
     var deleteDraft: (SourceLayers.Draft) -> Void = { _ in }
+    /// «Войдите снова» with «Войти» (the account's line, shown only while its sign-in has expired, v1.8 с-1) in the
+    /// recognise panel, where recognising stops for it; nil where the sheet has no account.
+    var signInAgain: AnyView?
 
     func view(_ id: String, in layers: SourceLayers) -> SourceLayers.ViewEntry? { layers.views.first { $0.id == id } }
 

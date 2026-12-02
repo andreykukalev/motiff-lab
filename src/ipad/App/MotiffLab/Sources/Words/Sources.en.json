@@ -162,5 +162,17 @@
   "drafts.newNotFound": "No recording has this music.",
   "drafts.newWithAssistantHint": "Makes the draft, puts the stretch found on the recording in as a variant of ① and opens the assistant there. Pro.",
   "performance.markerLabel": "Bar {0} in {1}: {2}",
-  "performance.defaultName": "Version"
+  "performance.defaultName": "Version",
+  "frame.reference": "Reference",
+  "frame.referenceNone": "No reference",
+  "frame.referenceHint": "The piece's Notes the recording's bars and rhythm are written by",
+  "frame.entered": "Metre, tempo, pickup",
+  "frame.signature": "Metre",
+  "frame.notEntered": "not entered",
+  "frame.tempo": "Quarters a minute",
+  "frame.pickup": "Pickup",
+  "frame.pickupSixteenths.one": "{0} sixteenth",
+  "frame.pickupSixteenths.many": "{0} sixteenths",
+  "frame.toastByNotes": "Bars and rhythm by the Notes «{0}»",
+  "frame.toastByRecording": "Bars and rhythm by the recording"
 }
