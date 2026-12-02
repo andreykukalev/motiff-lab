@@ -60,8 +60,7 @@ final class GuitarViewModel: ObservableObject {
     /// another change (the notation, the instrument), so it shows again once the plan allows it.
     @discardableResult
     func choose(_ next: GuitarChoice) -> Bool {
-        let asksPro = next.needsPro && (next.level, next.capo, next.strategy) != (choice.level, choice.capo, choice.strategy)
-        guard pro || !asksPro else {
+        guard pro || !next.asksPro(from: choice) else {
             proAsked = true
             return false
         }

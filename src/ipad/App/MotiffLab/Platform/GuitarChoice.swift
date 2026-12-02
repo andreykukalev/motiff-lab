@@ -4,7 +4,7 @@ import Foundation
 /// «Гитара в приложении» 1а/3а): the piano, or the guitar with its level, capo, notation and fingering. Kept on this iPad
 /// for each piece (`motiff.guitar.<project id>`), as the notes' view is kept (`ViewStates`), never in the project file or
 /// online: a guitar version is a view worked out from the notes (the version plan's decision 4). The Pro part (Andrei,
-/// 2026-12-02, 2б): every level but «Мелодия», a capo set by hand and «Внизу грифа» need Pro (`needsPro`); what is asked of
+/// 2026-12-02, 2б): every level but «Мелодия», a capo set by hand and «Ниже по грифу» need Pro (`asksPro`); what is asked of
 /// music-core is what the account allows (`allowed(pro:)`).
 struct GuitarChoice: Codable, Equatable, Sendable {
     enum Instrument: String, Codable, CaseIterable, Sendable {
@@ -38,8 +38,12 @@ struct GuitarChoice: Codable, Equatable, Sendable {
 
     var guitar: Bool { instrument == .guitar }
 
-    /// Whether the choice asks for Pro: a level but «Мелодия», a capo set by hand, «Внизу грифа».
-    var needsPro: Bool { level != .melody || capo != nil || strategy != .comfortable }
+    /// Whether the choice, made from `before`, asks for a Pro part: a level but «Мелодия», a capo set by hand or «Ниже по
+    /// грифу» newly chosen. A Pro part left as it was, or a free one chosen in its place, asks for nothing.
+    func asksPro(from before: GuitarChoice) -> Bool {
+        (level != before.level && level != .melody) || (capo != before.capo && capo != nil)
+            || (strategy != before.strategy && strategy != .comfortable)
+    }
 
     /// What the account allows of it: as chosen with Pro, else the free guitar view (the melody, the capo music-core
     /// chooses, comfortable), the instrument and the notation as chosen.

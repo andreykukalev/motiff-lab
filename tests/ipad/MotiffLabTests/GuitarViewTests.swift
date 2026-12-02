@@ -44,11 +44,18 @@ final class GuitarViewTests: XCTestCase {
     /// Pro the view is the free one, the instrument and the notation as chosen.
     func testTheProPartIsEveryLevelButTheMelodyTheCapoAndLowOnTheNeck() {
         let free = GuitarChoice(instrument: .guitar, display: .notes)
-        XCTAssertFalse(free.needsPro)
-        XCTAssertTrue(GuitarChoice(instrument: .guitar, level: .melodyAndBass).needsPro)
-        XCTAssertTrue(GuitarChoice(instrument: .guitar, level: .melodyAndChords).needsPro)
-        XCTAssertTrue(GuitarChoice(instrument: .guitar, capo: 0).needsPro, "no capo chosen by hand is a capo choice too")
-        XCTAssertTrue(GuitarChoice(instrument: .guitar, strategy: .low).needsPro)
+        XCTAssertFalse(free.asksPro(from: GuitarChoice()))
+        XCTAssertTrue(GuitarChoice(instrument: .guitar, level: .melodyAndBass).asksPro(from: free))
+        XCTAssertTrue(GuitarChoice(instrument: .guitar, level: .melodyAndChords).asksPro(from: free))
+        XCTAssertTrue(GuitarChoice(instrument: .guitar, capo: 0).asksPro(from: free), "no capo chosen by hand is a capo choice too")
+        XCTAssertTrue(GuitarChoice(instrument: .guitar, strategy: .low).asksPro(from: free))
+        let kept = GuitarChoice(instrument: .guitar, level: .melodyAndChords, capo: 3)
+        var auto = kept
+        auto.capo = nil
+        XCTAssertFalse(auto.asksPro(from: kept), "a free capo chosen in place of a Pro one")
+        var tab = kept
+        tab.display = .tab
+        XCTAssertFalse(tab.asksPro(from: kept), "a Pro part left as it was asks for nothing")
         let full = GuitarChoice(instrument: .guitar, level: .melodyAndChords, capo: 3, display: .notes, strategy: .low)
         XCTAssertEqual(full.allowed(pro: true), full)
         XCTAssertEqual(full.allowed(pro: false), free)
