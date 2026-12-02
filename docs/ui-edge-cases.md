@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-11-28, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-02, v1.8 з-6; before, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -259,6 +259,29 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   a file only in iCloud is downloaded first), and when it cannot be read the sheet's danger line says why in the same
   words («Файл не прочитался.», no connection, the file gone) · as `OriginalsController` does (lead's decision); before,
   it was read on the main thread, a file only in iCloud failed, and nothing was said · v1.6 i-13
+- `E-frame-1` · «Опора» (0037) when the working notes are themselves heard in a recording, or the reference Notes were
+  removed · in «Распознать» it starts at «Без опоры» (only working Notes that can be a frame are chosen by themselves);
+  in ⓘ switching «Такты и ритм» on takes the Notes the frame came from while they are in the piece, else the working
+  Notes, else the first offered · the ADR's case 3 names the working Notes; nothing else is chosen for the player
+  (`FrameChoice.standard`, `RecordingFrameInfo.reference`) · v1.8 з-6
+- `E-frame-2` · The tempo field left empty, typed as 0, or pasted with letters · empty or 0 is «not entered»; only
+  digits are kept, at most three · as an empty field of «Размер, темп, затакт» (0037: empty means not entered), and as
+  Tempo's number field keeps digits · v1.8 з-6
+- `E-frame-3` · A pickup as long as a bar or longer, or a shorter metre picked after a longer pickup · the stepper stops
+  a 16th short of a bar of the metre entered (4/4 with none), and a shorter metre shortens the pickup to fit · a pickup
+  is less than a bar; the stepper's ends as «Ноты крупнее»'s (`PageStepper`) · v1.8 з-6
+- `E-frame-4` · A second tap while the recording is with the server or its notes are written again · the choices,
+  Send, «Такты и ритм» and «Применить» are held until it ends · as Send and Cancel in the recognise panel (E-sources-1)
+  · v1.8 з-6
+- `E-frame-5` · «Такты и ритм» on recording notes of a piece with no Notes that can be a frame · the switch can only be
+  turned off; off, it is disabled and the line says the piece has no Notes to take the bars from · a control whose action
+  cannot work is disabled and says why (developer role, step 6) · v1.8 з-6
+- `E-frame-6` · What was entered changed in ⓘ · «Применить» shows only when it differs from what music-core keeps, and
+  is disabled while the reference Notes are removed (only switching changes those bars) · a change applied by an explicit
+  button, as the draft's length; nothing rewritten without the player asking · v1.8 з-6
+- `E-frame-7` · ⓘ on Notes shown over the piece (another version, other Notes, a draft) · no recording notes' part: only
+  the piece's own working notes are written again; make them working first · views shown over the piece change nothing
+  (`viewOnly`) · v1.8 з-6
 - `E-settings-1` · Two settings changed in a row in the Settings sheet (or a switch turned off and on again) before
   music-core has answered the first · each change waits for the one before it and starts from the values it kept, so
   every change is kept and a switch ends as last set; before, the second answer dropped the first change, and a switch

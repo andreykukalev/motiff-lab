@@ -16,7 +16,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`PageCommand`, `PageEvent`, `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
   values and `NoteEditorState`; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
-- Typed answers, naming no feature type: `PieceAnswers.swift` (`SelectionAnswer`, `PhrasesAnswer` with its anchors,
+- Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`frame`, `sources.notes.frame`, v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`, `PhrasesAnswer` with its anchors,
   `PlaybackAnswer`,
   `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
   `VersionHead`, `LargerNotesAnswer`), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the

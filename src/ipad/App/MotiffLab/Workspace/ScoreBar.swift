@@ -47,6 +47,8 @@ struct ScoreBar: View {
     var viewNote: String? = nil
     /// The bar's width, the screen's less the strip's margins (TopBar).
     var width: CGFloat = 0
+    /// The recording notes' part of the list (v1.8 з-6), over the rest, for the piece's own notes; nil for a view shown over it.
+    var recordingFrame: RecordingFrameInfo?
     /// «Вид страницы»'s menu, made by the screen (PageViewMenu).
     let pageView: PageViewMenu
     let back: () -> Void
@@ -127,7 +129,10 @@ struct ScoreBar: View {
             .buttonStyle(BarActionStyle(on: extraOpen))
             .accessibilityLabel(text["extra.list"])
             .popover(isPresented: $extraOpen) {
-                layers
+                VStack(alignment: .leading, spacing: 0) {
+                    if let recordingFrame { recordingFrame }
+                    layers
+                }
                     .padding(CGFloat.ds("s-4"))
                     .frame(width: 300, alignment: .leading)
                     .presentationCompactAdaptation(.popover)

@@ -42,6 +42,9 @@ final class SourcesModel: ObservableObject {
     struct Engraved: Equatable {
         var even: Bool
         var appWrittenBars: Int?
+        /// The notes heard written grey, a recording's likely overtones on a frame from the piece's Notes (0037 section 7,
+        /// `Engraving.greyNotes`): tinted with the comparison's likely artefacts (`drawVersions`).
+        var greyNotes: [String] = []
 
         /// The view's note in the bar (concept «Как напечатано», section 2): «По записи источника, 4 такта записаны
         /// приложением»; nil when the app wrote no bar or the notes have no record.
@@ -78,11 +81,11 @@ final class SourcesModel: ObservableObject {
     }
 
     /// Another piece shown: none of the last one's versions, words, marker or sources; engraved as it opened.
-    func open(evenBars: Bool, appWrittenBars: Int? = nil) {
+    func open(evenBars: Bool, appWrittenBars: Int? = nil, greyNotes: [String] = []) {
         versions = VersionShelf()
         status = nil
         markerPick = nil
-        engraved = Engraved(even: evenBars, appWrittenBars: appWrittenBars)
+        engraved = Engraved(even: evenBars, appWrittenBars: appWrittenBars, greyNotes: greyNotes)
         info = SourcesInfo()
     }
 
@@ -237,7 +240,8 @@ final class SourcesModel: ObservableObject {
             return ["bar": bar.bar, "tick": span.lowerBound, "text": bar.marker, "label": text.format("performance.markerLabel", String(bar.bar), name, bar.marker)]
         } + score.placeMarkers
         let data: [String: Any] = [
-            "markers": markers, "unheard": differing.flatMap(\.notHeard), "artefacts": [String](),
+            // The grey notes show whatever extra information shows: they are how the notes are written (0037 section 7).
+            "markers": markers, "unheard": differing.flatMap(\.notHeard), "artefacts": engraved.greyNotes,
             "taken": score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : [],
         ]
         await score.scorePage.send(.performance, data)

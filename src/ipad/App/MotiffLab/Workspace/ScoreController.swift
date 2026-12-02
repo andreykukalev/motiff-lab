@@ -260,7 +260,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             selectionModel.open(piece)
             largerNotes.open()
             rendered = false
-            sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars)
+            sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
         }
         self.dark = dark
@@ -461,7 +461,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .success(let engraving):
             // Its other view stays; where it opened does not, so the page stays where the player is.
             self.piece = OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: piece.file, other: piece.other, draft: piece.draft, shownOnly: piece.shownOnly)
-            sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars))
+            sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
             await render()
             await focusModel.engraveCard()
