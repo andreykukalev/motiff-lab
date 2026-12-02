@@ -260,10 +260,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   words («Файл не прочитался.», no connection, the file gone) · as `OriginalsController` does (lead's decision); before,
   it was read on the main thread, a file only in iCloud failed, and nothing was said · v1.6 i-13
 - `E-frame-1` · «Опора» (0037) when the working notes are themselves heard in a recording, or the reference Notes were
-  removed · in «Распознать» it starts at «Без опоры» (only working Notes that can be a frame are chosen by themselves);
-  in ⓘ switching «Такты и ритм» on takes the Notes the frame came from while they are in the piece, else the working
-  Notes, else the first offered · the ADR's case 3 names the working Notes; nothing else is chosen for the player
-  (`FrameChoice.standard`, `RecordingFrameInfo.reference`) · v1.8 з-6
+  removed · in «Распознать» it starts at the working Notes when they can be a frame, else at the first Notes music-core
+  offers (a PDF's or MusicXML), and at «Без опоры» only when the piece has none; in ⓘ switching «Такты и ритм» on takes
+  the Notes the frame came from while they are in the piece, else the same · the ADR's case 3 names the working Notes;
+  a piece's Notes are the better frame than a guess (lead's decision, з-6) · what music-core offers ("offered" of the
+  `frame` call), never a list of its own (`FrameChoice.standard`, `RecordingFrameInfo.reference`) · v1.8 з-6
 - `E-frame-2` · The tempo field left empty, typed as 0, or pasted with letters · empty or 0 is «not entered»; only
   digits are kept, at most three · as an empty field of «Размер, темп, затакт» (0037: empty means not entered), and as
   Tempo's number field keeps digits · v1.8 з-6

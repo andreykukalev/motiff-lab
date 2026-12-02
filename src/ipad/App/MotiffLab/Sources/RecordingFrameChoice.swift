@@ -12,9 +12,6 @@ struct FrameEntry: Equatable, Sendable {
     /// In 16ths, as music-core takes it.
     var pickup = 0
 
-    /// The metres music-core lays a recording's bars in (`BarGrid.Signatures`, the "signature" it accepts).
-    static let signatures = ["2/4", "3/4", "4/4", "3/8", "6/8"]
-
     init(signature: String? = nil, quarterNotesPerMinute: Int? = nil, pickup: Int = 0) {
         self.signature = signature
         self.quarterNotesPerMinute = quarterNotesPerMinute
@@ -56,20 +53,11 @@ struct FrameChoice: Equatable, Sendable {
     var reference: String?
     var entered = FrameEntry()
 
-    /// The Notes that can be the frame before a recording is heard: the piece's Notes that are not heard in a recording nor a
-    /// version, by the name the sheet shows them under, the working ones first (music-core's `frame` answers them as
-    /// "offered" only for Notes already heard, so the sheet lists them from the sources).
-    static func offered(_ layers: SourceLayers, text: UIText) -> [RecordingFrameAnswer.Frame.Offered] {
-        let all = layers.notes
-            .filter { $0.role != "version" && !$0.isHeard }
-            .map { RecordingFrameAnswer.Frame.Offered(id: $0.id, name: layers.title(of: $0, text), working: $0.isWorking) }
-        return all.filter(\.working) + all.filter { !$0.working }
-    }
-
-    /// What «Опора» is first (0037; lead's decision 2 of the 1.8 plan): the working Notes when they can be the frame;
-    /// none when the working notes are heard themselves or the piece has none (E-frame-1).
-    static func standard(_ offered: [RecordingFrameAnswer.Frame.Offered]) -> String? {
-        offered.first(where: \.working)?.id
+    /// What «Опора» is first among the Notes music-core offers (0037; lead's decisions 2 of the 1.8 plan and of з-6): the
+    /// working Notes when they can be the frame, else, the working notes heard in a recording themselves, the first Notes
+    /// offered (a PDF's or MusicXML); none («Без опоры») only when the piece has no Notes to offer (E-frame-1).
+    static func standard(_ offered: [RecordingFrameAnswer.Offered]) -> String? {
+        (offered.first(where: \.working) ?? offered.first)?.id
     }
 
     /// The fields sources.notes.hear takes beside the recording's: "reference" when Notes are chosen and "entered" when
@@ -85,7 +73,7 @@ struct FrameChoice: Equatable, Sendable {
 /// «Опора ▾»: the Notes to take the bars from, or «Без опоры».
 struct FrameReferencePicker: View {
     @Binding var reference: String?
-    let offered: [RecordingFrameAnswer.Frame.Offered]
+    let offered: [RecordingFrameAnswer.Offered]
     let text: UIText
 
     var body: some View {
@@ -123,6 +111,8 @@ struct FrameReferencePicker: View {
 /// «Размер, темп, затакт»: optional, folded until opened; empty fields mean nothing entered (0037 section 1, case 2).
 struct FrameEntryFields: View {
     @Binding var entry: FrameEntry
+    /// The metres music-core takes ("signatures" of the `frame` call).
+    let signatures: [String]
     let text: UIText
     @State private var open = false
     @State private var typed = ""
@@ -154,7 +144,7 @@ struct FrameEntryFields: View {
             Text(text["frame.signature"]).dsType(.label).foregroundStyle(Color.ds("ink-2"))
             Menu {
                 Button(text["frame.notEntered"]) { pick(nil) }
-                ForEach(FrameEntry.signatures, id: \.self) { metre in Button(metre) { pick(metre) } }
+                ForEach(signatures, id: \.self) { metre in Button(metre) { pick(metre) } }
             } label: {
                 HStack(spacing: CGFloat.ds("s-1")) {
                     Text(entry.signature ?? text["frame.notEntered"]).dsType(.label).foregroundStyle(Color.ds("ink"))

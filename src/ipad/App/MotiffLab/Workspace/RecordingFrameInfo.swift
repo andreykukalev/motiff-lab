@@ -9,6 +9,9 @@ struct RecordingFrameInfo: View {
     @ObservedObject var sources: SourcesController
     let text: UIText
     @State private var shown: RecordingFrameAnswer.Frame?
+    /// What music-core offers beside the frame: the Notes to take the bars from and the metres to enter.
+    @State private var offered: [RecordingFrameAnswer.Offered] = []
+    @State private var signatures: [String] = []
     /// The Notes «Такты и ритм» takes the bars from when switched on.
     @State private var reference: String?
     @State private var entry = FrameEntry()
@@ -25,17 +28,19 @@ struct RecordingFrameInfo: View {
     }
 
     private func read() async {
-        let read = await PieceCore(piece: sources.piece).frame().value?.frame
-        shown = read
-        entry = FrameEntry(read?.entered)
-        reference = read.flatMap { Self.reference(of: $0) }
+        let read = await PieceCore(piece: sources.piece).frame().value
+        shown = read?.frame
+        offered = read?.offered ?? []
+        signatures = read?.signatures ?? []
+        entry = FrameEntry(shown?.entered)
+        reference = shown.flatMap { Self.reference(of: $0, offered: offered) }
     }
 
-    /// The Notes switching on takes the bars from: the ones they came from while those are still in the piece, else the
-    /// working Notes, else the first offered (E-frame-1).
-    nonisolated static func reference(of frame: RecordingFrameAnswer.Frame) -> String? {
-        if let kept = frame.reference, !kept.removed, let id = kept.id, frame.offered.contains(where: { $0.id == id }) { return id }
-        return (frame.offered.first(where: \.working) ?? frame.offered.first)?.id
+    /// The Notes switching on takes the bars from: the ones they came from while those are still in the piece, else what
+    /// «Опора» is first (`FrameChoice.standard`, E-frame-1).
+    nonisolated static func reference(of frame: RecordingFrameAnswer.Frame, offered: [RecordingFrameAnswer.Offered]) -> String? {
+        if let kept = frame.reference, !kept.removed, let id = kept.id, offered.contains(where: { $0.id == id }) { return id }
+        return FrameChoice.standard(offered)
     }
 
     @ViewBuilder private func content(_ frame: RecordingFrameAnswer.Frame) -> some View {
@@ -53,11 +58,11 @@ struct RecordingFrameInfo: View {
         // E-frame-5: with no Notes to take the bars from, it can only be switched off.
         .disabled(writing || (!frame.applied && reference == nil))
         if !frame.applied && reference == nil { caption(text["frame.noNotes"], "ink-2") }
-        if frame.offered.count > 1 || (frame.applied && frame.reference?.removed == true && !frame.offered.isEmpty) {
-            FrameReferencePicker(reference: Binding(get: { reference }, set: { picked in pick(picked, in: frame) }), offered: frame.offered, text: text)
+        if offered.count > 1 || (frame.applied && frame.reference?.removed == true && !offered.isEmpty) {
+            FrameReferencePicker(reference: Binding(get: { reference }, set: { picked in pick(picked, in: frame) }), offered: offered, text: text)
                 .disabled(writing)
         }
-        FrameEntryFields(entry: $entry, text: text).disabled(writing)
+        FrameEntryFields(entry: $entry, signatures: signatures, text: text).disabled(writing)
         // E-frame-6: what was entered goes with the bars as they are; on a removed reference only switching changes them.
         if entry != FrameEntry(frame.entered) {
             Button(writing ? text["frame.writing"] : text["frame.apply"]) { write(frame, reference: frame.applied ? frame.reference?.id : nil) }

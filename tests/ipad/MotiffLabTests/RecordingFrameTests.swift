@@ -5,12 +5,12 @@ import XCTest
 /// темп, затакт» in «Распознать» as sources.notes.hear's fields, the recording notes' ⓘ over music-core's `frame`, the
 /// toast of sources.notes.frame and the grey notes from the notation answer.
 final class RecordingFrameTests: XCTestCase {
-    private func notes(_ id: String, role: String, op: String, name: String) -> SourceLayers.Notes {
-        SourceLayers.Notes(id: id, role: role, name: name, op: op, engine: nil, at: nil, original: nil, state: nil, edits: 0, taken: 0, hidden: false)
+    private func answer(_ json: String) throws -> RecordingFrameAnswer {
+        try XCTUnwrap(FacadeAnswer.decode(RecordingFrameAnswer.self, json, of: "frame"))
     }
 
     private func frame(_ json: String) throws -> RecordingFrameAnswer.Frame? {
-        try XCTUnwrap(FacadeAnswer.decode(RecordingFrameAnswer.self, json, of: "frame")).frame
+        try answer(json).frame
     }
 
     private let heardFrame = #"""
@@ -18,7 +18,8 @@ final class RecordingFrameTests: XCTestCase {
          "line": "The bars, metre and beats were inferred from the Notes «Henle», 181 anchors", "overtones": "Likely overtones: 2 (grey)",
          "artefacts": ["e7", "e9"], "refused": null, "entered": {"signature": null, "quarterNotesPerMinute": 66, "pickup": null},
          "offered": [{"id": "n_1", "name": "Henle", "working": true}, {"id": "n_3", "name": "Urtext", "working": false}]},
-         "offered": [], "signatures": ["2/4", "3/4"]}
+         "offered": [{"id": "n_1", "name": "Henle", "working": true}, {"id": "n_3", "name": "Urtext", "working": false}],
+         "signatures": ["2/4", "3/4", "4/4", "3/8", "6/8"]}
         """#
 
     func testNothingChosenSendsNoFieldAndTheChoiceSendsWhatTheFacadeTakes() {
@@ -51,22 +52,18 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertEqual(FrameEntry().longestPickup, 15, "E-frame-3: a 16th less than a bar of 4/4 with no metre entered")
         XCTAssertEqual(FrameEntry(signature: "3/8").longestPickup, 5)
         XCTAssertEqual(FrameEntry(signature: "6/8").longestPickup, 11)
-        XCTAssertTrue(FrameEntry.signatures.allSatisfy { FrameEntry(signature: $0).longestPickup > 0 })
+        XCTAssertTrue(try answer(heardFrame).signatures.allSatisfy { FrameEntry(signature: $0).longestPickup > 0 })
     }
 
-    func testTheSheetOffersThePiecesOwnNotesTheWorkingOnesFirst() {
-        var layers = SourceLayers()
-        layers.notes = [
-            notes("n_3", role: "other", op: "pdfRecognition", name: "Urtext"),
-            notes("n_1", role: "working", op: "import", name: "Henle"),
-            notes("n_2", role: "other", op: "audioRecognition", name: "Live"),
-            notes("n_4", role: "version", op: "import", name: "Cover"),
-        ]
-        let offered = FrameChoice.offered(layers, text: UIText(language: "en"))
-        XCTAssertEqual(offered.map(\.id), ["n_1", "n_3"], "never notes heard in a recording nor a version")
+    /// «Опора» lists what music-core offers, never a copy of its rule, and is first the working Notes, else the first offered.
+    func testOporaIsFirstTheWorkingNotesElseTheFirstOffered() throws {
+        let offered = try answer(heardFrame).offered
+        XCTAssertEqual(offered.map(\.id), ["n_1", "n_3"])
         XCTAssertEqual(FrameChoice.standard(offered), "n_1", "the working Notes first (lead's decision 2)")
-        layers.notes = [notes("n_2", role: "working", op: "audioRecognition", name: "Live"), notes("n_3", role: "other", op: "pdfRecognition", name: "Urtext")]
-        XCTAssertNil(FrameChoice.standard(FrameChoice.offered(layers, text: UIText(language: "en"))), "E-frame-1: heard working notes are no frame")
+        let heardWorking = try answer(#"{"frame": null, "offered": [{"id": "n_3", "name": "Urtext", "working": false}], "signatures": ["4/4"]}"#)
+        XCTAssertEqual(FrameChoice.standard(heardWorking.offered), "n_3", "E-frame-1: the working notes heard in a recording, the first Notes offered")
+        XCTAssertNil(FrameChoice.standard([]), "E-frame-1: no Notes to offer, «Без опоры»")
+        XCTAssertTrue(try answer(#"{"frame": null}"#).offered.isEmpty, "sources.notes.frame's answer has no choices")
     }
 
     func testTheInfoReadsTheFrameAsMusicCoreAnswersIt() throws {
@@ -75,10 +72,12 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertEqual(read.reference?.name, "Henle")
         XCTAssertEqual(read.artefacts, ["e7", "e9"])
         XCTAssertEqual(FrameEntry(read.entered), FrameEntry(quarterNotesPerMinute: 66))
-        XCTAssertEqual(RecordingFrameInfo.reference(of: read), "n_1", "switched on again with the Notes they came from")
+        let offered = try answer(heardFrame).offered
+        let other = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""id": "n_1", "name": "Henle", "removed""#, with: #""id": "n_3", "name": "Urtext", "removed""#)))
+        XCTAssertEqual(RecordingFrameInfo.reference(of: other, offered: offered), "n_3", "switched on again with the Notes they came from")
         XCTAssertNil(try frame(#"{"frame": null, "offered": [], "signatures": []}"#), "notes not heard: no frame")
         let removed = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""removed": false"#, with: #""removed": true"#)))
-        XCTAssertEqual(RecordingFrameInfo.reference(of: removed), "n_1", "E-frame-1: removed, the working Notes")
+        XCTAssertEqual(RecordingFrameInfo.reference(of: removed, offered: offered), "n_1", "E-frame-1: removed, the working Notes")
     }
 
     func testTheToastSaysWhoseBarsTheNotesHaveOrWhyNot() throws {
@@ -99,5 +98,7 @@ final class RecordingFrameTests: XCTestCase {
         let answer = await PieceCore(piece: number).frame()
         XCTAssertNotNil(answer.value, answer.text)
         XCTAssertNil(answer.value?.frame)
+        XCTAssertEqual(answer.value?.offered.first?.working, true, "the example's working Notes offered, also before any recording is heard")
+        XCTAssertEqual(answer.value?.signatures.contains("3/4"), true, "the metres music-core takes")
     }
 }

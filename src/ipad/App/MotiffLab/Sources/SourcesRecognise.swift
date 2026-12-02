@@ -38,6 +38,8 @@ struct SourcesRecognisePanel: View {
     @State private var planned: String?
     /// A recording's «Опора» and what the player entered (v1.8 з-6, 0037), chosen afresh each time the panel opens.
     @State private var choice = FrameChoice()
+    /// What music-core offers for it (the `frame` call): the Notes that can be the frame and the metres to enter.
+    @State private var choices: RecordingFrameAnswer?
 
     private var text: UIText { row.text }
 
@@ -124,14 +126,19 @@ struct SourcesRecognisePanel: View {
     }
 
     /// A recording's «Опора ▾», on a piece with Notes that can be the frame, and «Размер, темп, затакт» (v1.8 з-6, 0037
-    /// section 1): what they are first is set as the panel opens (`FrameChoice.standard`), and both go with Send.
-    @ViewBuilder private var frameChoice: some View {
-        let offered = FrameChoice.offered(sources.layers, text: text)
-        if !offered.isEmpty {
-            FrameReferencePicker(reference: $choice.reference, offered: offered, text: text)
-                .onAppear { choice.reference = FrameChoice.standard(offered) }
+    /// section 1), as music-core offers them: what «Опора» is first is set once they are read (`FrameChoice.standard`), and
+    /// both go with Send.
+    private var frameChoice: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            if let offered = choices?.offered, !offered.isEmpty {
+                FrameReferencePicker(reference: $choice.reference, offered: offered, text: text)
+            }
+            FrameEntryFields(entry: $choice.entered, signatures: choices?.signatures ?? [], text: text)
         }
-        FrameEntryFields(entry: $choice.entered, text: text)
+        .task(id: sources.piece) {
+            choices = await PieceCore(piece: sources.piece).frame().value
+            choice.reference = FrameChoice.standard(choices?.offered ?? [])
+        }
     }
 
     /// The scan server to ask how long an original takes before Send: only with «Четыре движка», for pages rather than a

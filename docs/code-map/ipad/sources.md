@@ -55,8 +55,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   `SourcesController.recognise`; for a recording «Опора ▾» and «Размер, темп, затакт», and the account's «Войти» line
   handed in (`SourcesRow.signInAgain`).
 - `RecordingFrameChoice.swift` (v1.8 з-6, 0037): `FrameEntry` (metre, tempo, pickup entered), `FrameChoice` (the
-  reference and the entries as sources.notes.hear's fields; `offered` from the layers before any recording is heard,
-  `standard`), `FrameReferencePicker`, `FrameEntryFields`; the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
+  reference and the entries as sources.notes.hear's fields; `standard` among the Notes the `frame` call offers),
+  `FrameReferencePicker` (music-core's "offered"), `FrameEntryFields` (its "signatures"); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
 - `SourcesDialogs.swift` (`SourcesDialogs`, `DraftDialogs`), `DeleteOriginalDialog.swift`, `OriginalsViews.swift`
   (`OriginalPlaceLabel`).
 - `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`), `SourcesButton`,
