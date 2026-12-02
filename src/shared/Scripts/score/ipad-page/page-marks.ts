@@ -44,7 +44,10 @@ export function checks({ flags }: Parameters<PageCommands["checks"]>[0]): number
     return document.querySelectorAll("body > .check-flag").length;
 }
 
-/** Gives the notes engraved in `root` with these ids, or a later piece of one tied over ("…-2"), the class; none lose it. */
+/**
+ * Gives the notes engraved in `root` with these ids, or a later piece of one tied over ("…-2"), or the same note on a
+ * guitar version's tablature ("tab-" and its id, ADR 0038), the class; none lose it.
+ */
 export function tint(root: ParentNode, timeline: ScoreTimeline | null, ids: ReadonlySet<string>, name: string): void {
     for (const old of root.querySelectorAll(`.${name}`)) {
         old.classList.remove(name);
@@ -53,7 +56,8 @@ export function tint(root: ParentNode, timeline: ScoreTimeline | null, ids: Read
         return;
     }
     for (const span of timeline.spans) {
-        if (ids.has(span.id) || ids.has(span.id.replace(/-\d+$/, ""))) {
+        const id = span.id.replace(/^tab-/, "");
+        if (ids.has(id) || ids.has(id.replace(/-\d+$/, ""))) {
             root.querySelector(`#${CSS.escape(span.id)}`)?.classList.add(name);
         }
     }

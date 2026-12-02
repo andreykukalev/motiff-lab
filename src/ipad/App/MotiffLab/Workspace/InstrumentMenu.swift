@@ -10,7 +10,7 @@ struct InstrumentButton: View {
     @State private var open = false
 
     var body: some View {
-        let word = text["guitar.instrument.\(menu.model.choice.instrument.rawValue)"]
+        let word = text["guitar.instrument.\(menu.model.allowed.instrument.rawValue)"]
         Button {
             open.toggle()
         } label: {
@@ -48,21 +48,21 @@ struct InstrumentMenu: View {
             Text(text["guitar.instrument"]).dsType(.title).foregroundStyle(Color.ds("ink"))
             SegmentedChoice(
                 options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
-                chosen: model.choice.instrument, label: text["guitar.instrument"]
+                chosen: model.allowed.instrument, label: text["guitar.instrument"]
             ) { change { $0.instrument = $1 }($0) }
-            if model.choice.guitar {
+            if model.allowed.guitar {
                 levels
                 capo
                 caption("guitar.display")
                 SegmentedChoice(
                     options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
-                    chosen: model.choice.display, label: text["guitar.display"]
+                    chosen: model.allowed.display, label: text["guitar.display"]
                 ) { change { $0.display = $1 }($0) }
                 caption("guitar.strategy")
                 HStack(spacing: CGFloat.ds("s-2")) {
                     SegmentedChoice(
                         options: GuitarChoice.Strategy.allCases.map { ($0, text["guitar.strategy.\($0.rawValue)"]) },
-                        chosen: model.choice.strategy, label: text["guitar.strategy"]
+                        chosen: model.allowed.strategy, label: text["guitar.strategy"]
                     ) { change { $0.strategy = $1 }($0) }
                     if !model.pro { ProTag() }
                 }
@@ -87,7 +87,7 @@ struct InstrumentMenu: View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             caption("guitar.level")
             ForEach(GuitarChoice.Level.allCases, id: \.self) { level in
-                let on = model.choice.level == level
+                let on = model.allowed.level == level
                 Button {
                     change { $0.level = $1 }(level)
                 } label: {
@@ -120,7 +120,7 @@ struct InstrumentMenu: View {
             caption("guitar.capoTitle")
             HStack(spacing: CGFloat.ds("s-2")) {
                 Menu {
-                    Picker(text["guitar.capoTitle"], selection: Binding(get: { model.choice.capo ?? -1 }, set: { fret in change { $0.capo = $1 }(fret < 0 ? nil : fret) })) {
+                    Picker(text["guitar.capoTitle"], selection: Binding(get: { model.allowed.capo ?? -1 }, set: { fret in change { $0.capo = $1 }(fret < 0 ? nil : fret) })) {
                         Text(autoCapo).tag(-1)
                         ForEach(0...GuitarChoice.maxCapo, id: \.self) { fret in
                             Text(fret == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String(fret))).tag(fret)
@@ -128,7 +128,7 @@ struct InstrumentMenu: View {
                     }
                 } label: {
                     HStack {
-                        Text(model.choice.capo.map { $0 == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String($0)) } ?? autoCapo)
+                        Text(model.allowed.capo.map { $0 == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String($0)) } ?? autoCapo)
                             .dsType(.label).foregroundStyle(Color.ds("ink"))
                         Spacer(minLength: 0)
                         Icon(name: "chevd", size: CGFloat.ds("icon-s"))
@@ -139,7 +139,7 @@ struct InstrumentMenu: View {
                 .accessibilityLabel(text["guitar.capoTitle"])
                 if !model.pro { ProTag() }
             }
-            if model.choice.capo == nil, let why = model.shown?.capoFact {
+            if model.allowed.capo == nil, let why = model.shown?.capoFact {
                 Text(why).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
             }
         }

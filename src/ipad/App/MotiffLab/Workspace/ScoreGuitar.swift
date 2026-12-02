@@ -19,8 +19,10 @@ final class GuitarViewModel: ObservableObject {
     /// The piece's project id, by which the choice is kept; nil where the guitar is not offered.
     private var key: String?
     private let defaults: UserDefaults
-    /// The versions laid out, by their request and options, the newest last.
+    /// The versions laid out, by their request and options, the newest last; those that could not be, with why, not
+    /// asked again until the notes change (as «Ноты крупнее» keeps its failures), so the problem line says it once.
     private var made: [(key: String, answer: GuitarViewAnswer, engraving: Engraving)] = []
+    private var failed: [String: EngraveError] = [:]
     private static let kept = 4
     /// The request of the version on the page, nil for the piano's notes: a render that shows another lands on the place.
     private var drawn: String?
@@ -50,13 +52,16 @@ final class GuitarViewModel: ObservableObject {
     /// The notes changed: each version is worked out again when next shown.
     func forgetLayouts() {
         made = []
+        failed = [:]
     }
 
-    /// The player's choice: kept for the piece at once. One that needs Pro on an account without it is not taken, and
-    /// `proAsked` says why; false then.
+    /// The player's choice: kept for the piece at once. One that asks for a Pro part on an account without it is not
+    /// taken, and `proAsked` says why; false then. A Pro part chosen while the account had Pro stays as it was through
+    /// another change (the notation, the instrument), so it shows again once the plan allows it.
     @discardableResult
     func choose(_ next: GuitarChoice) -> Bool {
-        guard pro || !next.needsPro else {
+        let asksPro = next.needsPro && (next.level, next.capo, next.strategy) != (choice.level, choice.capo, choice.strategy)
+        guard pro || !asksPro else {
             proAsked = true
             return false
         }
@@ -83,12 +88,20 @@ final class GuitarViewModel: ObservableObject {
     func engraving(_ request: String, options: String, of piece: Int32, text: UIText) async -> Result<(GuitarViewAnswer, Engraving), EngraveError> {
         let key = request + options
         if let kept = made.first(where: { $0.key == key }) { return .success((kept.answer, kept.engraving)) }
+        if let error = failed[key] { return .failure(error) }
         let asked = await PieceCore(piece: piece).guitarView(request)
-        guard let answer = asked.value else { return .failure(EngraveError(message: asked.message ?? text["guitar.notLaidOut"])) }
+        guard let answer = asked.value else {
+            let error = EngraveError(message: text["guitar.notLaidOut"])
+            failed[key] = error
+            return .failure(error)
+        }
         let laid = Engraver.guitar(options, legend: !answer.shapes.isEmpty)
         let mei = answer.mei
         let engraved = await MusicCore.run { Engraver.layOut(mei: mei, options: laid, text: text) }
-        guard case .success(let engraving) = engraved else { return engraved.map { (answer, $0) } }
+        guard case .success(let engraving) = engraved else {
+            if case .failure(let error) = engraved { failed[key] = error }
+            return engraved.map { (answer, $0) }
+        }
         made.append((key, answer, engraving))
         if made.count > Self.kept { made.removeFirst() }
         return .success((answer, engraving))
