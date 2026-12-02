@@ -134,7 +134,7 @@
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ViewStates.swift","symbol":"Selection: SelectionSpan","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Playback/PositionTransport.swift","symbol":"Workspace: ScoreController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/Reference.swift","symbol":"Insights: KeyCircle","why":"folder edge known when the check was added (B1b, #641)"},
-    {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/Reference.swift","symbol":"Playback: Piano","why":"folder edge known when the check was added (B1b, #641)"},
+    {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/Reference.swift","symbol":"Playback: Instrument","why":"the edge Playback: Piano known since B1b (#641), renamed when the piano loader became Instrument, which the guitar sound extends (v1.9 з-1, #908)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/Reference.swift","symbol":"Playback: PlaybackScore","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/Reference.swift","symbol":"Playback: Player","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Reference/ReferenceCard.swift","symbol":"Insights: CircleDrawing","why":"folder edge known when the check was added (B1b, #641)"},
