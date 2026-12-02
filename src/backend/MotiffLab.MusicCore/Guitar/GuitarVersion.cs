@@ -85,7 +85,8 @@ internal sealed partial record GuitarVersion(
 
     /// <summary>
     /// Each note once, where it is struck, with the other places it could take there; a held note the path lets go ends at
-    /// that onset. In time order, the melody before the bass. Returns the notes and how many were let go.
+    /// the first onset where the hand cannot hold it with what is played. In time order, the melody before the bass.
+    /// Returns the notes and how many were let go.
     /// </summary>
     private static (FrettedNote[] Notes, int Cut) Placed(IReadOnlyList<FretGroup> groups, IReadOnlyList<FretChoice> path, GuitarInstrument instrument, int capo)
     {
@@ -99,9 +100,14 @@ internal sealed partial record GuitarVersion(
                 placed.TryAdd(sounding[at].Id, new FrettedNote(sounding[at], path[index].Positions[at], Fretboard.Alternatives(path[index], at, instrument, capo)));
             }
 
+            // A note the path lets go rings on while the hand can hold it with what is played; it is cut only where it cannot.
             foreach (string held in groups[index].Held.Where(id => placed.ContainsKey(id) && !cuts.ContainsKey(id) && !sounding.Any(note => note.Id == id)))
             {
-                cuts[held] = groups[index].At;
+                FrettedNote note = placed[held];
+                if (!Fretboard.Playable([.. sounding, note.Line], [.. path[index].Positions, note.Position]))
+                {
+                    cuts[held] = groups[index].At;
+                }
             }
         }
 
@@ -114,16 +120,18 @@ internal sealed partial record GuitarVersion(
         return (notes, cuts.Count);
     }
 
-    /// <summary>The bars where the hand stretches <see cref="Fretboard.MaxStretch"/> frets, or jumps over four frets to a note less than a beat after the last.</summary>
+    /// <summary>The bars where the hand stretches <see cref="Fretboard.MaxStretch"/> frets, or jumps over four frets from where it last was to a note less than a beat after the last.</summary>
     private static IReadOnlyList<int> HardBars(IReadOnlyList<FretGroup> groups, IReadOnlyList<FretChoice> path, MeterMap meter)
     {
         var bars = new SortedSet<int>();
+        (int Low, int High)? hand = null;
         for (int index = 0; index < path.Count; index++)
         {
             Bar bar = meter.BarAt(groups[index].At);
             bool stretch = path[index].Stretch >= Fretboard.MaxStretch;
-            bool jump = index > 0 && Fretboard.Shift(path[index - 1], path[index]) > 4
+            bool jump = index > 0 && Fretboard.Shift(hand, path[index].Hand) > 4
                 && groups[index].At.Value - groups[index - 1].At.Value < bar.Signature.BeatTicks;
+            hand = path[index].Hand ?? hand;
             if (stretch || jump)
             {
                 bars.Add(bar.Number);

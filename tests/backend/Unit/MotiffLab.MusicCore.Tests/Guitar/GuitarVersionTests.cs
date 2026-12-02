@@ -127,12 +127,29 @@ public class GuitarVersionTests
     [Fact]
     public void Open_strings_do_not_move_the_hand()
     {
-        static FretChoice Way(params (int String, int Fret)[] positions) =>
-            new(new FretOption([], [], BassChoice.AsWritten, 0), [.. positions.Select(static position => new FretPosition(position.String, position.Fret))], 0);
+        static (int Low, int High)? Hand(params (int String, int Fret)[] positions) =>
+            Fretboard.HandOf([.. positions.Select(static position => new FretPosition(position.String, position.Fret))]);
 
-        Assert.Equal(0, Fretboard.Shift(Way((2, 4)), Way((5, 0), (4, 2), (2, 1))));
-        Assert.Equal(0, Fretboard.Shift(Way((2, 4)), Way((1, 0))));
-        Assert.Equal(4, Fretboard.Shift(Way((2, 1)), Way((3, 5), (2, 8))));
+        Assert.Equal(0, Fretboard.Shift(Hand((2, 4)), Hand((5, 0), (4, 2), (2, 1))));
+        Assert.Null(Hand((1, 0), (5, 0)));
+        Assert.Equal(4, Fretboard.Shift(Hand((2, 1)), Hand((3, 5), (2, 8))));
+    }
+
+    [Theory]
+    [InlineData("Comfortable")]
+    [InlineData("Low")]
+    public void A_bass_is_let_go_only_where_the_hand_cannot_hold_it(string strategy)
+    {
+        GuitarVersion version = Of("MelodyAndBass", strategy);
+
+        foreach (FrettedNote cut in version.Notes.Where(note => note.Line.Voice == GuitarVoice.Bass && note.Note.Span.End < version.Bass.Single(line => line.Id == note.Line.Id).Note.Span.End))
+        {
+            Tick at = cut.Note.Span.End;
+            FrettedNote[] sounding = [.. version.Notes.Where(note => note != cut && note.Note.Span.Onset <= at && at < note.Note.Span.End)];
+            Assert.False(
+                Fretboard.Playable([.. sounding.Select(note => note.Line), cut.Line], [.. sounding.Select(note => note.Position), cut.Position]),
+                $"{cut.Line.Id} is let go at {at.Value} though the hand could hold it");
+        }
     }
 
     [Fact]
@@ -160,7 +177,12 @@ public class GuitarVersionTests
 
         Assert.Equal(3, version.Capo);
         Assert.Contains(version.Facts(FurElise.Meter, Words.English), fact => fact.Id == "guitar.capo" && fact.Text.Contains("fret 3", StringComparison.Ordinal));
-        Assert.All(version.Notes, note => Assert.InRange(note.Position.Fret, 0, version.Instrument.Frets - 3));
+        Assert.All(version.Notes, note =>
+        {
+            Assert.InRange(note.Position.Fret, 0, version.Instrument.Frets - 3);
+            Assert.Equal(note.Line.Pitch, version.Instrument.PitchAt(note.Position, 3));
+            Assert.Equal(note.Line.Pitch, version.Instrument.Open(note.Position.String, 0) + 3 + note.Position.Fret);
+        });
     }
 
     [Fact]

@@ -88,12 +88,13 @@ internal static partial class MeiWriter
         }
     }
 
-    /// <summary>A chord struck: each note's fret on its string, its id with <see cref="FrettedNotation.TabIdPrefix"/>.</summary>
+    /// <summary>A chord struck (a group of one note or more): each note's fret on its string, its id with <see cref="FrettedNotation.TabIdPrefix"/>.</summary>
     private static void WriteTabGroup(XmlWriter xml, ChordPiece piece, FrettedNotation tab)
     {
         ShownNote[] notes = piece.Chord.Notes;
         xml.WriteStartElement("tabGrp", MeiNamespace);
-        WriteId(xml, FrettedNotation.TabIdPrefix + (notes.Length == 1 ? string.Empty : "c_") + notes[0].Note.Id, piece.Index);
+        // The group's id is never a note's: "tab-c_" and its first note's id, as a chord's on the staff.
+        WriteId(xml, FrettedNotation.TabIdPrefix + "c_" + notes[0].Note.Id, piece.Index);
         WriteDuration(xml, piece);
         if (tab.DurationSymbols)
         {

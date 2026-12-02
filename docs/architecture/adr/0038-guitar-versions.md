@@ -50,9 +50,10 @@ tuning is another `GuitarInstrument`, not new code.
 
 The notes struck together, with what is still held and the bass's choices, are laid on the fretboard by a Viterbi path over
 the positions each could take (`Fretboard.Lay`): every note on its own string, at most four fretted within a stretch of
-four frets, the melody on the highest string sounding, a held note kept where it is. The hand is placed by its fretted
-notes only (the frets its first finger can rest on and reach them all); open strings never move it, and it moves only by
-the frets it must. Two strategies weigh the path: «Удобно» (few shifts, open strings where they help, the hand in the
+four frets, the melody on the highest string sounding, a held note kept where it is and paid for once, where it is
+struck; a bass is let go early only where the hand cannot hold it with what is played. The hand is placed by its fretted
+notes only (the frets its first finger can rest on and reach them all); open strings never move it (it stays where it last
+was), and it moves only by the frets it must. Two strategies weigh the path: «Удобно» (few shifts, open strings where they help, the hand in the
 first positions, its first finger at the 4th fret or lower, unless the music asks for more) and «Внизу грифа» (as near
 the nut as the notes allow; Pro). For each note the answer gives the other places it could take at that moment, for the
 tap popover.
@@ -68,7 +69,7 @@ seventh left out, the capo and why, the highest fret and where, the bars hard fo
 ### 6. The notation
 
 The version is written as MEI that the bundled Verovio 6.3 engraves: a staff in the treble clef with an 8 below (the
-notes at their sounding pitch, shown an octave up) and/or tablature (`tabGrp` notes with `tab.course` and `tab.fret`),
+notes at their sounding pitch, shown an octave up) and/or tablature (`tabGrp` notes with `tab.course` and `tab.fret`; a group's id is `tab-c_` and its first note's, a note's `tab-` and its own),
 chord names as `harm type="inferred"`. With both, the tablature draws no note values (the staff above gives the rhythm);
 alone, it draws them (`tabDurSym`). A note's id is the piece's on the staff and takes `tab-` in the tablature.
 

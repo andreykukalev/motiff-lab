@@ -20,7 +20,10 @@ internal sealed record ChordSymbol(Tick At, string Text);
 /// <param name="Symbols">The chord names, at their onsets.</param>
 internal sealed record FrettedNotation(bool Notes, bool Tab, IReadOnlyDictionary<string, TabPlace> Places, IReadOnlyList<ChordSymbol> Symbols)
 {
-    /// <summary>The prefix of a note's id in the tablature: the note is written twice, on the staff and in the tablature.</summary>
+    /// <summary>
+    /// The prefix of a note's id in the tablature: the note is written twice, on the staff and in the tablature. A group
+    /// struck together takes "tab-c_" and its first note's id, so no two elements share an id.
+    /// </summary>
     public const string TabIdPrefix = "tab-";
 
     /// <summary>True when the tablature draws the note values: when there is no staff of notes above it.</summary>

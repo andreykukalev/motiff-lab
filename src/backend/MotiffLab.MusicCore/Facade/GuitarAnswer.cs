@@ -21,20 +21,8 @@ internal static class GuitarAnswer
     public static void Write(Utf8JsonWriter json, GuitarVersion version, GeneratedNotation notation, GuitarDisplay display, MeterMap meter, Words words)
     {
         json.WriteString("mei", notation.Mei);
-        Answer.Staves(json, notation.Staves);
+        Answer.StavesAndExcerpt(json, notation);
         bool Written(Tick at) => notation.Excerpt is not { } excerpt || meter.BarAt(at).Number is var bar && bar >= excerpt.FirstBar && bar <= excerpt.LastBar;
-        if (notation.Excerpt is { } range)
-        {
-            json.WriteStartObject("excerpt");
-            json.WriteNumber("firstBar", range.FirstBar);
-            json.WriteNumber("lastBar", range.LastBar);
-            json.WriteEndObject();
-        }
-        else
-        {
-            json.WriteNull("excerpt");
-        }
-
         json.WriteString("level", JsonWrite.Name(version.Request.Level));
         json.WriteString("strategy", JsonWrite.Name(version.Request.Strategy));
         json.WriteString("display", JsonWrite.Name(display));
