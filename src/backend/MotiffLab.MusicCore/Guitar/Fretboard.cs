@@ -33,9 +33,10 @@ internal sealed record FretChoice(FretOption Option, IReadOnlyList<FretPosition>
 /// Lays the guitar version on the fretboard (decision record 0038), the prototype's rules in hundredths: the onsets as a
 /// path (Viterbi), each onset's ways to play it the states. A way is playable when every note has its own string, at most
 /// four fretted notes span at most <see cref="MaxStretch"/> frets, and the melody is on a higher string than every other
-/// note sounding (so it rings on top). It costs for frets above the 7th and for a stretch over two frets, gains for open
-/// strings; «Удобно» costs for every fret the hand rests above the 4th, «Внизу грифа» for every fret. Moving the hand costs
-/// by the frets it must move (<see cref="Shift"/>: open strings do not place it; less for «Внизу грифа»), and more for a
+/// note sounding (so it rings on top). Each struck note's place costs for frets above the 7th and gains for an open string
+/// («Внизу грифа»: costs for every fret); a note held on was paid for where it was struck. A way costs for a stretch over two
+/// frets and, with «Удобно», for every fret the hand rests above the 4th. Moving the hand costs by the frets it must move
+/// from where it last was (<see cref="Shift"/>: open strings do not place it; less for «Внизу грифа»), and more for a
 /// jump over four; a held note played on another string costs most. At each onset the cheapest
 /// <see cref="Kept"/> ways go on. Integer costs, ties to the way found first: the same notes give the same path.
 /// </summary>
@@ -100,20 +101,22 @@ internal static class Fretboard
             return [];
         }
 
-        var best = new (long Total, int From)[states.Length][];
-        best[0] = [.. states[0].Select(static choice => ((long)choice.Cost, -1))];
+        // Each state keeps where the hand last was: an onset on open strings alone leaves it there.
+        var best = new (long Total, int From, (int Low, int High)? Hand)[states.Length][];
+        best[0] = [.. states[0].Select(static choice => ((long)choice.Cost, -1, choice.Hand))];
         for (int index = 1; index < states.Length; index++)
         {
             FretChoice[] before = states[index - 1];
             best[index] = [.. states[index].Select(choice =>
             {
-                (long Total, int From) cheapest = (long.MaxValue, -1);
+                (long Total, int From, (int Low, int High)? Hand) cheapest = (long.MaxValue, -1, null);
                 for (int from = 0; from < before.Length; from++)
                 {
-                    long total = best[index - 1][from].Total + choice.Cost + Move(before[from], choice, groups[index].Held, strategy);
+                    (long Total, int From, (int Low, int High)? Hand) was = best[index - 1][from];
+                    long total = was.Total + choice.Cost + Move(before[from], was.Hand, choice, groups[index].Held, strategy);
                     if (total < cheapest.Total)
                     {
-                        cheapest = (total, from);
+                        cheapest = (total, from, choice.Hand ?? was.Hand);
                     }
                 }
 
@@ -208,7 +211,7 @@ internal static class Fretboard
     private static FretChoice[] Candidates(FretGroup group, GuitarInstrument instrument, int capo, FingeringStrategy strategy)
     {
         FretChoice[] ways = [.. group.Options
-            .SelectMany(option => Ways(option, instrument, capo).Select(positions => new FretChoice(option, positions, Cost(positions, strategy) + option.Penalty)))
+            .SelectMany(option => Ways(option, instrument, capo).Select(positions => new FretChoice(option, positions, Cost(positions, option.Held.Count, strategy) + option.Penalty)))
             .Select((choice, order) => (Choice: choice, Order: order))
             .OrderBy(static entry => entry.Choice.Cost)
             .ThenBy(static entry => entry.Order)
@@ -236,7 +239,7 @@ internal static class Fretboard
     }
 
     /// <summary>Each note on its own string, at most four fretted within <see cref="MaxStretch"/> frets, the melody on the highest string.</summary>
-    private static bool Playable(IReadOnlyList<GuitarNote> sounding, IReadOnlyList<FretPosition> positions)
+    public static bool Playable(IReadOnlyList<GuitarNote> sounding, IReadOnlyList<FretPosition> positions)
     {
         if (positions.Select(static position => position.String).Distinct().Count() != positions.Count
             || positions.Count(static position => position.Fret > 0) > MaxFingers
@@ -249,10 +252,14 @@ internal static class Fretboard
         return melody < 0 || positions.Where((_, index) => index != melody).All(other => other.String > positions[melody].String);
     }
 
-    private static int Cost(IReadOnlyList<FretPosition> positions, FingeringStrategy strategy)
+    /// <summary>
+    /// What a way costs: each struck note's place (the <paramref name="held"/> notes first were paid for where they were
+    /// struck), the hand's position and its stretch with every note sounding.
+    /// </summary>
+    private static int Cost(IReadOnlyList<FretPosition> positions, int held, FingeringStrategy strategy)
     {
         int cost = 0;
-        foreach (FretPosition position in positions)
+        foreach (FretPosition position in positions.Skip(held))
         {
             cost += position.Fret > HighFret ? HighFretCost * (position.Fret - HighFret) : 0;
             cost -= position.Fret == 0 ? OpenGain : 0;
@@ -267,7 +274,8 @@ internal static class Fretboard
     /// What going from one way to the next costs: moving the hand, a held note on another place, a bass let go before its
     /// end; a held note that was not sounding, or sounds at another pitch, cannot follow (<see cref="Forbidden"/>).
     /// </summary>
-    private static long Move(FretChoice from, FretChoice to, IReadOnlyList<string> held, FingeringStrategy strategy)
+    /// <param name="hand">Where the hand was at <paramref name="from"/>, or last before it when it was all open strings.</param>
+    private static long Move(FretChoice from, (int Low, int High)? hand, FretChoice to, IReadOnlyList<string> held, FingeringStrategy strategy)
     {
         long cost = 0;
         IReadOnlyList<GuitarNote> before = from.Option.Sounding;
@@ -284,13 +292,13 @@ internal static class Fretboard
             cost += now < 0 ? (was >= 0 ? LetGoCost : 0) : from.Positions[was] != to.Positions[now] ? MovedHeldCost : 0;
         }
 
-        int frets = Shift(from, to);
+        int frets = Shift(hand, to.Hand);
         return cost + ((strategy == FingeringStrategy.Low ? 30 : 80) * frets) + (frets > Jump ? JumpCost : 0);
     }
 
-    /// <summary>The frets the hand moves from one way to the next: none while a place it can rest on reaches both, or either is all open strings.</summary>
-    public static int Shift(FretChoice from, FretChoice to) =>
-        from.Hand is { } a && to.Hand is { } b ? Math.Max(0, Math.Max(a.Low - b.High, b.Low - a.High)) : 0;
+    /// <summary>The frets the hand moves from where it was to where it must be: none while a place it can rest on reaches both, or for open strings alone.</summary>
+    public static int Shift((int Low, int High)? from, (int Low, int High)? to) =>
+        from is { } a && to is { } b ? Math.Max(0, Math.Max(a.Low - b.High, b.Low - a.High)) : 0;
 
     private static int IndexOf(IReadOnlyList<GuitarNote> notes, string id)
     {

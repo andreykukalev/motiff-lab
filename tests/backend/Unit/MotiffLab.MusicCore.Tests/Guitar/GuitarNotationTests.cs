@@ -22,7 +22,7 @@ public partial class GuitarNotationTests
         return version.Notation(FurElise.Meter, FurElise.Keys.Select(key => new KeyChange(key.At, key.Fifths)), FurElise.End, display, "Für Elise", s_firstBars);
     }
 
-    [GeneratedRegex("<tabGrp xml:id=\"tab-n_0003\" dur=\"16\"><note xml:id=\"tab-n_0003\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" />")]
+    [GeneratedRegex("<tabGrp xml:id=\"tab-c_n_0003\" dur=\"16\"><note xml:id=\"tab-n_0003\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" />")]
     private static partial Regex FirstNoteInTheTab();
 
     [Fact]
@@ -39,6 +39,23 @@ public partial class GuitarNotationTests
         Assert.Contains("<harm staff=\"1\" place=\"above\" tstamp=\"1\" type=\"inferred\"><rend fontstyle=\"italic\">Am</rend></harm>", notation.Mei, StringComparison.Ordinal);
         // Under the notes the tablature draws no note values: the rhythm is read from the notes.
         Assert.DoesNotContain("tabDurSym", notation.Mei, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("xml:id=\"([^\"]+)\"")]
+    private static partial Regex Ids();
+
+    [Theory]
+    [InlineData("MelodyAndChords", "Both")]
+    [InlineData("MelodyAndBass", "Both")]
+    [InlineData("MelodyAndBass", "Tab")]
+    public void No_two_elements_share_an_id(string level, string display)
+    {
+        GuitarVersion version = GuitarVersion.Of(FurElise.Notes, FurElise.Meter, FurEliseKey, new GuitarRequest(Enum.Parse<GuitarLevel>(level), null, FingeringStrategy.Comfortable));
+        string mei = version.Notation(FurElise.Meter, FurElise.Keys.Select(key => new KeyChange(key.At, key.Fifths)), FurElise.End, Enum.Parse<GuitarDisplay>(display)).Mei;
+        string[] ids = [.. Ids().Matches(mei).Select(match => match.Groups[1].Value)];
+
+        Assert.NotEmpty(ids);
+        Assert.Empty(ids.GroupBy(id => id).Where(group => group.Count() > 1).Select(group => group.Key));
     }
 
     [Fact]

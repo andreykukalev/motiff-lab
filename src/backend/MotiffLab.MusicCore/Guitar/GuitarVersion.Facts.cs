@@ -88,8 +88,8 @@ internal sealed partial record GuitarVersion
         yield return new GuitarFact(
             "guitar.bass",
             words.T(
-                $"The bass is the lowest note of each chord in each bar: {words.Count(played, "note", "notes", "нота", "ноты", "нот")}, in the guitar's lowest octave.",
-                $"Бас — нижняя нота каждого аккорда в такте: {words.Count(played, "note", "notes", "нота", "ноты", "нот")}, в нижней октаве гитары."),
+                $"The bass is the lowest note outside the melody struck in the first beat of each chord in each bar: {words.Count(played, "note", "notes", "нота", "ноты", "нот")}, in the guitar's lowest octave.",
+                $"Бас — нижняя нота вне мелодии, взятая в первую долю каждого аккорда в такте: {words.Count(played, "note", "notes", "нота", "ноты", "нот")}, в нижней октаве гитары."),
             []);
         var parts = new List<string>();
         if (Counts.BassUp > 0)
