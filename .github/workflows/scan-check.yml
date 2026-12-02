@@ -1,0 +1,49 @@
+# The live check of the hosted scan servers (version 1.8, infra/README.md, "The live check"): sends the probe's page
+# (src/backend/omr/tests/fixtures/probe) to the Test and Main scan servers of src/ipad/App/MotiffLab/Account.json through
+# the same job path as the iPad, with the probe key in place of a sign-in, and waits for its notes
+# (src/backend/omr/live_check.py). Once a day, by hand, and beside each version's tag (version.yml), which it does not stop. A failed run is red
+# and says per server why: address unreachable, probe refused, no notes or wrong notes. GitHub e-mails a failed
+# scheduled run to whoever last changed its schedule (Andrei, who merges .github); nothing else is notified.
+name: Scan servers live check
+run-name: ${{ format('Scan servers live check · {0}', github.event_name == 'schedule' && 'daily' || 'by hand') }}
+
+on:
+  schedule:
+    # A quiet hour; scheduled runs use the default branch's copy of this file and of Account.json.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      servers:
+        description: 'The servers to check, as a JSON list of Test and Main.'
+        type: string
+        default: '["Test", "Main"]'
+    secrets:
+      SCAN_PROBE_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.server }} scan server
+    runs-on: ubuntu-latest
+    # A server asleep wakes in up to 4 minutes, a page takes its four engines about 2½, the check waits 15 at most.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ${{ fromJSON(inputs.servers || '["Test", "Main"]') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Send the probe's page and wait for its notes
+        env:
+          SCAN_PROBE_KEY: ${{ secrets.SCAN_PROBE_KEY }}
+          SERVER: ${{ matrix.server }}
+        run: python src/backend/omr/live_check.py --server "$SERVER"

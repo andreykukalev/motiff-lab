@@ -157,6 +157,8 @@ jobs:
         if: steps.target.outputs.client-id != '' && steps.base.outputs.ready == 'true'
         env:
           RESOURCE_GROUP: ${{ steps.target.outputs.group }}
+          # The probe key for the live check (infra/README.md, "The probe key"); empty: the server has no probe.
+          SCAN_PROBE_KEY: ${{ secrets.SCAN_PROBE_KEY }}
         run: |
           url="$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
@@ -165,6 +167,6 @@ jobs:
             --parameters image="$IMAGE:${{ github.sha }}" \
               authAuthority="${{ vars.AUTH_AUTHORITY }}" authAudience="${{ vars.AUTH_AUDIENCE }}" \
               webHost="${{ vars.WEB_HOST || 'nice-smoke-0169fb403.6.azurestaticapps.net' }}" \
-              branch="${{ steps.target.outputs.branch }}" \
+              branch="${{ steps.target.outputs.branch }}" probeKey="$SCAN_PROBE_KEY" \
             --query properties.outputs.url.value --output tsv)"
           echo "Scan server (${{ steps.target.outputs.branch }}): $url" | tee -a "$GITHUB_STEP_SUMMARY"
