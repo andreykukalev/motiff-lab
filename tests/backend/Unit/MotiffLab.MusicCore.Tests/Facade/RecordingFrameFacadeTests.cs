@@ -205,4 +205,26 @@ public class RecordingFrameFacadeTests
         Assert.Equal(grey, Call(opened, "notation").GetProperty("artefacts").EnumerateArray().Select(id => id.GetString()!));
         Assert.False(Call(opened, "notation", """{"of": "variation"}""").TryGetProperty("artefacts", out _));
     }
+
+    /// <summary>
+    /// Before any recording is heard, the frame call still answers the Notes «Опора ▾» can offer and the metres the player may
+    /// enter, beside "frame" (lead, з-5): only the piece's own Notes, never notes heard in a recording.
+    /// </summary>
+    [Fact]
+    public void The_frame_call_answers_the_Notes_offered_and_the_metres_also_before_a_recording_is_heard()
+    {
+        JsonElement before = Call(WithRecording(), "frame");
+
+        Assert.Equal(JsonValueKind.Null, before.GetProperty("frame").ValueKind);
+        JsonElement offered = Assert.Single(before.GetProperty("offered").EnumerateArray());
+        Assert.Equal(("n_1", true), (offered.GetProperty("id").GetString(), offered.GetProperty("working").GetBoolean()));
+        Assert.False(string.IsNullOrEmpty(offered.GetProperty("name").GetString()));
+        Assert.Equal(["2/4", "3/4", "4/4", "3/8", "6/8"], before.GetProperty("signatures").EnumerateArray().Select(signature => signature.GetString()));
+
+        (MusicCoreFacade facade, _) = Heard("");
+        JsonElement after = Call(facade, "frame", """{"id": "n_2"}""");
+
+        Assert.Equal(after.GetProperty("frame").GetProperty("offered").ToString(), after.GetProperty("offered").ToString());
+        Assert.Equal(["n_1"], after.GetProperty("offered").EnumerateArray().Select(notes => notes.GetProperty("id").GetString()));
+    }
 }
