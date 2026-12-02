@@ -181,9 +181,12 @@ struct Pill: View {
     }
 
     /// Hands separately at the instrument (#328): both, right or left, two touches away. The hands are the ones music-core
-    /// gives the notes, and the menu says when they were worked out rather than read from the file.
+    /// gives the notes, and the menu says when they were worked out rather than read from the file. On a guitar version
+    /// (v1.9 и-1) its voices instead, where it has two («Мелодия и бас»).
     @ViewBuilder private var handsControls: some View {
-        if player.handsHeld.canSeparate {
+        if let guitar = player.guitar {
+            if guitar.level == .melodyAndBass { voicesControls }
+        } else if player.handsHeld.canSeparate {
             let label = text.format("pill.handsLabel", text[player.hands.labelKey])
             Menu {
                 Picker(label, selection: $player.hands) {
@@ -203,6 +206,24 @@ struct Pill: View {
             .accessibilityLabel(label)
             .accessibilityHint(player.handsHeld.inferred ? text["import.handsInferredWhy"] : "")
         }
+    }
+
+    /// «Голоса» (UX «Гитара в приложении» 1а): the guitar version's melody and bass, or one alone, as the hands are chosen.
+    private var voicesControls: some View {
+        let label = text.format("pill.voicesLabel", text[player.voices.labelKey])
+        return Menu {
+            Picker(label, selection: $player.voices) {
+                ForEach(GuitarVoices.allCases, id: \.self) { Text(text[$0.labelKey]).tag($0) }
+            }
+        } label: {
+            HStack(spacing: CGFloat.ds("s-1")) {
+                Icon(name: "layers")
+                Text(label)
+            }
+        }
+        .menuStyle(.button)
+        .buttonStyle(DSItemStyle(on: player.voices != .all))
+        .accessibilityLabel(label)
     }
 
     /// The phrase before or after without lifting it into focus (#328), with a selection out of Expand; not while a draft's

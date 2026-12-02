@@ -44,7 +44,16 @@ final class Player: ObservableObject {
     /// Which hands sound (#328): the piece's notes as music-core gives them for both hands or for one
     /// alone. A change applies at once, also while playing, and the loop and the place stay.
     @Published var hands = PlayerHands.both {
-        didSet { if oldValue != hands { Task { await applyHands() } } }
+        didSet { if oldValue != hands { Task { await applyNotes() } } }
+    }
+    /// The guitar version sounding in place of the piece's notes while the guitar view shows it (v1.9 и-1, `playback` "of":
+    /// "guitar"), nil for the piece's own; its voices apply, not the hands. A change applies at once, as the hands do.
+    @Published var guitar: GuitarPlay? {
+        didSet { if oldValue != guitar { Task { await applyNotes() } } }
+    }
+    /// Which of the guitar version's lines sounds (the pill's «Голоса»).
+    @Published var voices = GuitarVoices.all {
+        didSet { if oldValue != voices { Task { await applyNotes() } } }
     }
     /// The instrument every note the player plays sounds with: the piano, or the guitar a guitar version plays with
     /// (v1.9 з-1). A change applies at once, also while playing: the notes sounding ring on, the next ones take it, and the
@@ -102,7 +111,8 @@ final class Player: ObservableObject {
 
             let sound = instrument
             let reading = Task.detached(priority: .userInitiated) { try sound.load() }
-            let answer = await PieceCore(piece: piece).playback()
+            let asked = notesRequest
+            let answer = await PieceCore(piece: piece).playback(asked)
             let regions = try await reading.value
             guard !shutDown else {
                 keeper = nil
@@ -130,8 +140,9 @@ final class Player: ObservableObject {
             firstBarBeats = score.timeline.bars.first.map { Int($0.beatsPerBar) }
             Metronome.shared.attach(self)
             startPolling()
-            // Another instrument was chosen while the sound loaded: it sounds from now on.
+            // Another instrument, or other notes, were chosen while the sound loaded: they sound from now on.
             if instrument != sound { await applyInstrument() }
+            if notesRequest != asked { await applyNotes() }
         } catch {
             // The player reads why in their own language, not the engine's or music-core's English (v1.4 r-1b).
             problem = UIText.current["playback.failed"]
@@ -371,7 +382,7 @@ final class Player: ObservableObject {
     /// The piece's notes again after they changed, as when bars of another version are taken into the score or restored
     /// (0022): the timeline and the notes are sent anew, and whatever plays or loops carries on.
     func reload(piece: Int32) async {
-        let answer = await PieceCore(piece: piece).playback(Self.handsRequest(hands))
+        let answer = await PieceCore(piece: piece).playback(notesRequest)
         guard let score = answer.value.map(PlaybackScore.init) else { return }
         tempo.reading = score.tempo
         barNumbers = score.barNumbers
@@ -383,13 +394,13 @@ final class Player: ObservableObject {
         Metronome.shared.pieceChanged(self)
     }
 
-    /// The piece's notes for the hands chosen, in place of those that sounded: what plays or loops carries on (#328).
-    private func applyHands() async {
+    /// The piece's notes for the hands, or the guitar version's for the voices, in place of those that sounded (#328).
+    private func applyNotes() async {
         guard let piece else { return }
-        let chosen = hands
-        let answer = await PieceCore(piece: piece).playback(Self.handsRequest(chosen))
+        let chosen = notesRequest
+        let answer = await PieceCore(piece: piece).playback(chosen)
         // Another choice came while music-core answered: the newer one sends its own notes.
-        guard chosen == hands, let score = answer.value.map(PlaybackScore.init) else { return }
+        guard chosen == notesRequest, let score = answer.value.map(PlaybackScore.init) else { return }
         send(.source(id: Self.pieceSource, notes: score.notes))
     }
 
@@ -411,10 +422,6 @@ final class Player: ObservableObject {
         sounding = chosen
     }
 
-    /// The `playback` request for the hands chosen: nothing for both, as before.
-    nonisolated static func handsRequest(_ hands: PlayerHands) -> String? {
-        hands == .both ? nil : "{\"hands\": \"\(hands.rawValue)\"}"
-    }
 
     /// Stops the sound and the audio engine; the screen calls this when it closes.
     func shutdown() {

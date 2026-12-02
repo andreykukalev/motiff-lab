@@ -1,0 +1,160 @@
+import SwiftUI
+
+/// «Инструмент» in the top strip beside the Circle (version 1.9, и-1; UX «Гитара в приложении» 1а, the mockup «Гитара на
+/// пюпитре» g2): the instrument chosen, by its icon and word, neutral rather than cobalt, as the bar's other choices of
+/// how the score shows; it opens the menu under it. It shows what `GuitarViewModel` holds and calls the screen's choice.
+struct InstrumentButton: View {
+    let menu: InstrumentMenu
+    let text: UIText
+    var compact = false
+    @State private var open = false
+
+    var body: some View {
+        let word = text["guitar.instrument.\(menu.model.choice.instrument.rawValue)"]
+        Button {
+            open.toggle()
+        } label: {
+            HStack(spacing: CGFloat.ds("s-1")) {
+                Icon(name: "guitar", size: CGFloat.ds("icon-l"))
+                if !compact { Text(word).dsType(.label) }
+            }
+            .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
+            .frame(minWidth: 40, minHeight: 40)
+        }
+        .buttonStyle(BarActionStyle())
+        .accessibilityLabel(text.format("guitar.instrumentLabel", word))
+        .popover(isPresented: $open) {
+            ScrollView {
+                menu.padding(CGFloat.ds("s-4"))
+            }
+            .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
+/// The menu: «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
+/// fingering. A Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says
+/// why instead (the version plan's decision 2). The piece does not change: a line says so.
+struct InstrumentMenu: View {
+    @ObservedObject var model: GuitarViewModel
+    let text: UIText
+    /// The player's choice (`ScoreController.chooseGuitar`).
+    let choose: (GuitarChoice) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
+            Text(text["guitar.instrument"]).dsType(.title).foregroundStyle(Color.ds("ink"))
+            SegmentedChoice(
+                options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
+                chosen: model.choice.instrument, label: text["guitar.instrument"]
+            ) { change { $0.instrument = $1 }($0) }
+            if model.choice.guitar {
+                levels
+                capo
+                caption("guitar.display")
+                SegmentedChoice(
+                    options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
+                    chosen: model.choice.display, label: text["guitar.display"]
+                ) { change { $0.display = $1 }($0) }
+                caption("guitar.strategy")
+                HStack(spacing: CGFloat.ds("s-2")) {
+                    SegmentedChoice(
+                        options: GuitarChoice.Strategy.allCases.map { ($0, text["guitar.strategy.\($0.rawValue)"]) },
+                        chosen: model.choice.strategy, label: text["guitar.strategy"]
+                    ) { change { $0.strategy = $1 }($0) }
+                    if !model.pro { ProTag() }
+                }
+                if model.proAsked {
+                    Text(text["guitar.proPrompt"]).dsType(.caption).foregroundStyle(Color.ds("plum"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+                Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// «Что играть»: the three levels, each with what it plays; all but «Мелодия» Pro.
+    private var levels: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            caption("guitar.level")
+            ForEach(GuitarChoice.Level.allCases, id: \.self) { level in
+                let on = model.choice.level == level
+                Button {
+                    change { $0.level = $1 }(level)
+                } label: {
+                    HStack(alignment: .top, spacing: CGFloat.ds("s-2")) {
+                        // The kit's radio: a ring, the chosen one cobalt with its dot (selection is cobalt).
+                        ZStack {
+                            Circle().strokeBorder(on ? Color.ds("accent") : Color.ds("ink-3"), lineWidth: CGFloat.ds("stroke-icon"))
+                            if on { Circle().fill(Color.ds("accent")).padding(CGFloat.ds("s-1")) }
+                        }
+                        .frame(width: CGFloat.ds("icon-m"), height: CGFloat.ds("icon-m"))
+                        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                            Text(text["guitar.level.\(level.rawValue)"]).dsType(.label).foregroundStyle(Color.ds("ink"))
+                            Text(text["guitar.level.\(level.rawValue).hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        if level != .melody && !model.pro { ProTag() }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+
+    /// «Каподастр»: «Авто» with the fret music-core chose and why, none, or a fret (Pro).
+    private var capo: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            caption("guitar.capo")
+            HStack(spacing: CGFloat.ds("s-2")) {
+                Menu {
+                    Picker(text["guitar.capo"], selection: Binding(get: { model.choice.capo ?? -1 }, set: { fret in change { $0.capo = $1 }(fret < 0 ? nil : fret) })) {
+                        Text(autoCapo).tag(-1)
+                        ForEach(0...GuitarChoice.maxCapo, id: \.self) { fret in
+                            Text(fret == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String(fret))).tag(fret)
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(model.choice.capo.map { $0 == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String($0)) } ?? autoCapo)
+                            .dsType(.label).foregroundStyle(Color.ds("ink"))
+                        Spacer(minLength: 0)
+                        Icon(name: "chevd", size: CGFloat.ds("icon-s"))
+                    }
+                }
+                .menuStyle(.button)
+                .buttonStyle(DSItemStyle())
+                .accessibilityLabel(text["guitar.capo"])
+                if !model.pro { ProTag() }
+            }
+            if model.choice.capo == nil, let why = model.shown?.capoFact {
+                Text(why).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// «Авто», with the fret music-core chose for the version shown.
+    private var autoCapo: String {
+        guard let shown = model.shown, shown.capo.auto else { return text["guitar.capoAuto"] }
+        return text.format("guitar.capoAutoChosen", shown.capo.fret == 0 ? text["guitar.capoNone"] : text.format("guitar.capoFret", String(shown.capo.fret)))
+    }
+
+    /// The choice with one field changed, handed to the screen.
+    private func change<Value>(_ set: @escaping (inout GuitarChoice, Value) -> Void) -> (Value) -> Void {
+        { value in
+            var next = model.choice
+            set(&next, value)
+            choose(next)
+        }
+    }
+
+    private func caption(_ key: String) -> some View {
+        Text(text[key]).dsType(.overline).foregroundStyle(Color.ds("ink-2"))
+    }
+}

@@ -34,6 +34,12 @@ struct PieceCore: Sendable {
         await typed("playback", request)
     }
 
+    /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
+    /// title, worked out from its notes and never saved.
+    func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {
+        await typed("guitar.view", request)
+    }
+
     /// `roll`: the piano roll's data; the request's "naming" ("letters" or "syllables") spells the names, else the piece's
     /// language's.
     func roll(_ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RollAnswer> {

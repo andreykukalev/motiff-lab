@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// More, from the bar: Check for a piece with flags, Other versions, the layers of marks, what the app owes the piano and the engraving (CC BY 3.0 asks for the piano's
+/// More, from the bar: Check for a piece with flags, Other versions, the layers of marks, what the app owes the piano, the guitar (v1.9) and the engraving (CC BY 3.0 asks for the piano's
 /// credit wherever it plays), and what went wrong, if anything did. The layout, the PDF and the other tools come with later
 /// steps.
 struct MorePanel: View {
@@ -86,7 +86,7 @@ struct MorePanel: View {
     }
 
     private var credit: AttributedString {
-        let markdown = "\(text["credit.piano"]) [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) \(text["credit.by"]) Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), \(text["credit.shortened"]) \(text["credit.engraving"]) [Verovio](https://www.verovio.org) 6.3.0, [LGPL 3.0](https://www.gnu.org/licenses/lgpl-3.0.html), [\(text["credit.source"])](https://github.com/rism-digital/verovio/tree/version-6.3.0)."
+        let markdown = "\(text["credit.piano"]) [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) \(text["credit.by"]) Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), \(text["credit.shortened"]) \(text["credit.guitar"]) Steel String Guitar \(text["credit.from"]) [MuseScore_General](https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/), \(text["credit.samples"]) FluidR3, \(text["credit.authors"]) Frank Wen, Michael Cowgill, S. Christian Collins, [MIT](https://opensource.org/license/mit), \(text["credit.shortened"]) \(text["credit.engraving"]) [Verovio](https://www.verovio.org) 6.3.0, [LGPL 3.0](https://www.gnu.org/licenses/lgpl-3.0.html), [\(text["credit.source"])](https://github.com/rism-digital/verovio/tree/version-6.3.0)."
         return (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
     }
 }

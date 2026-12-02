@@ -1,0 +1,78 @@
+// The guitar view on the iPad's score page (version 1.9, и-1, ADR 0038): the pages are a guitar version's, engraved from
+// music-core's `guitar.view` like any notes, so the selection, the playheads and the paging work on them as on the piano's.
+// What the page adds: the chord legend under the first page's title (chord-legend.ts), the chords the engine is unsure of
+// marked «?» after their names, and `data-guitar`, under which Web/score.css hides the player's marks written on the
+// piano's notes (they would lie in the wrong places) and greys the chord names found from the notes.
+import { legendSvg } from "../chord-legend.js";
+import type { PageCommands } from "../page-contract.js";
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** The guitar view on or off, its legend (none: no chords) and which of its chords, counted in order, are uncertain. */
+export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommands["guitar"]>[0]): void {
+    document.body.toggleAttribute("data-guitar", on === true);
+    for (const old of document.querySelectorAll("#pages .chord-legend, #pages .harm-unsure")) {
+        old.remove();
+    }
+    if (on !== true) {
+        return;
+    }
+    if (legend !== null && legend !== undefined) {
+        drawLegend(legend);
+    }
+    markUncertain(chords ?? 0, uncertain ?? []);
+}
+
+/** The staff space of a staff: the distance between its first two lines, in its SVG's units; 0 when it has none. */
+function staffSpace(staff: Element): number {
+    const lines = [...staff.querySelectorAll(":scope > path")]
+        .map((path) => /^M\s*[\d.-]+\s+([\d.-]+)/.exec(path.getAttribute("d") ?? "")?.[1])
+        .filter((y): y is string => y !== undefined)
+        .map(Number);
+    return lines.length >= 2 ? Math.abs(lines[1]! - lines[0]!) : 0;
+}
+
+/** The legend between the first page's title and its first system, as wide as the system. */
+function drawLegend(legend: NonNullable<Parameters<PageCommands["guitar"]>[0]["legend"]>): void {
+    const page = document.querySelector("#pages > .page > svg");
+    const system = page?.querySelector("g.system");
+    const staff = system?.querySelector("g.staff");
+    if (!page || !(system instanceof SVGGraphicsElement) || !staff || !(system.parentNode instanceof SVGElement)) {
+        return;
+    }
+    const head = page.querySelector("g.pgHead");
+    const space = staffSpace(staff);
+    const systemBox = system.getBBox();
+    const top = head instanceof SVGGraphicsElement ? head.getBBox().y + head.getBBox().height + (space / 2) : 0;
+    const markup = legendSvg(legend, { x: systemBox.x, y: top, width: systemBox.width, height: systemBox.y - top - (space / 2), space });
+    if (markup === "" || space <= 0) {
+        return;
+    }
+    const holder = document.createElementNS(SVG, "g");
+    holder.innerHTML = markup;
+    const drawn = holder.firstElementChild;
+    if (drawn) {
+        system.parentNode.insertBefore(drawn, system);
+    }
+}
+
+/**
+ * The chords the engine is unsure of, by their place among all the chord names on the pages: a «?» after each name. Only
+ * when the pages hold every chord the answer named, so a name is never marked by another's place.
+ */
+function markUncertain(count: number, uncertain: number[]): void {
+    const names = [...document.querySelectorAll("#pages > .page > svg g.harm")];
+    if (names.length !== count) {
+        return;
+    }
+    for (const index of uncertain) {
+        const text = names[index]?.querySelector("text");
+        if (!text) {
+            continue;
+        }
+        const mark = document.createElementNS(SVG, "tspan");
+        mark.setAttribute("class", "harm-unsure");
+        mark.textContent = "?";
+        text.appendChild(mark);
+    }
+}

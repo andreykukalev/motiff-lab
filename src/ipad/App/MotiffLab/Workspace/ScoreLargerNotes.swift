@@ -174,12 +174,22 @@ extension ScoreController {
         scheduleRender(layoutOnly: true)
     }
 
-    /// What a render shows: the layout for the screen at the piece's step, else the A4 pages. It waits for a layout being
-    /// made, and lays out the newest step and shape once that is done, so steps pressed quickly show only the last
-    /// (E-score-18); one that cannot be made shows the A4 pages and says why, once.
+    /// What a render shows: the guitar version where the player chose the guitar (ScoreGuitar.swift), laid out as the
+    /// piano's notes would be; else the layout for the screen at the piece's step, else the A4 pages.
     func pagesToShow(_ piece: OpenPiece) async -> ShownPages {
         await largerNotes.read(piece)
         let even = DeviceSettings.shared.isOn("score.evenBars")
+        let options = largerNotes.options(page: screenPage, evenBars: even)
+        if let guitarPages = await guitarPages(piece, options: options.flatMap { largerNotes.hasFailed($0) ? nil : $0 }, evenBars: even) {
+            return guitarPages
+        }
+        return guitar.showing(await notesPages(piece, evenBars: even), answer: nil, request: nil)
+    }
+
+    /// The piano's notes: the layout for the screen at the piece's step, else the A4 pages. It waits for a layout being
+    /// made, and lays out the newest step and shape once that is done, so steps pressed quickly show only the last
+    /// (E-score-18); one that cannot be made shows the A4 pages and says why, once.
+    private func notesPages(_ piece: OpenPiece, evenBars even: Bool) async -> ShownPages {
         var wanted = largerNotes.options(page: screenPage, evenBars: even)
         while let options = wanted, !largerNotes.hasFailed(options) {
             let made = await largerNotes.engraving(options, of: piece)

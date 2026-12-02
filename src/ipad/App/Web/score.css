@@ -283,3 +283,14 @@ body[data-concert] :is(.sel-band, .sel-handle, .sel-beat, .sel-edge, .sel-ghost,
 body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight, .playing, .not-heard, .version-added, .version-artefact) {
   fill: var(--notation); stroke: var(--notation); color: var(--notation);
 }
+
+/* The guitar view (v1.9 и-1, ADR 0038, ipad-page/page-guitar.ts): the marks the player wrote on the piano's notes would lie
+   in the wrong places on the guitar's (UX «Гитара в приложении»), so the pen's strokes, the colouring and the margin notes
+   do not show. The chord names the engine found (harm type="inferred", in Verovio's italic) are grey, «?» after one it is
+   unsure of; the legend's names too, its diagrams in the notation's ink. */
+body[data-guitar] :is(#ink, #ahead .ink, button.marker, div.hl) { display: none; }
+.page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds) { fill: var(--ink-2); color: var(--ink-2); font-style: italic; }
+.page .chord-legend :is(.legend-fret, .legend-string) { stroke: var(--notation); stroke-width: 0.06; }
+.page .chord-legend .legend-fret.nut { stroke-width: 0.24; }
+.page .chord-legend :is(.legend-dot, .legend-mark) { fill: var(--notation); }
+.page .chord-legend .legend-open { fill: none; stroke: var(--notation); stroke-width: 0.08; }
