@@ -62,14 +62,19 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(Double(both / first), 1.5, accuracy: 1e-3, "the first note at 0.5 and the next at 0.25")
     }
 
-    /// The kit's piece opened and a player for it; `chosen`, when given, is set while the sound loads. The caller shuts the
-    /// player down and closes the piece.
+    /// The kit's piece opened and a player for it; `chosen`, when given, is set while the sound loads: after `load` has
+    /// taken the piano and waits for music-core and the samples. The caller shuts the player down and closes the piece.
     private func openPlayer(choosing chosen: Instrument? = nil) async throws -> (player: Player, piece: Int32) {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         let player = Player()
         let loading = Task { await player.load(piece: piece.id) }
-        if let chosen { player.instrument = chosen }
+        if let chosen {
+            // The test and `load` share the main actor: these yields let `load` start, take the instrument chosen then
+            // (the piano) and wait on music-core, which takes far longer, before the choice comes.
+            for _ in 0..<5 { await Task.yield() }
+            player.instrument = chosen
+        }
         await loading.value
         return (player, piece.id)
     }
@@ -99,7 +104,7 @@ final class InstrumentTests: XCTestCase {
         XCTAssertNil(problem, "the guitar's samples loaded")
     }
 
-    /// The guitar chosen while the sound loads sounds once it has loaded.
+    /// The guitar chosen while the sound loads, after `load` took the piano: the guitar sounds once it has loaded.
     func testTheGuitarChosenWhileTheSoundLoadsSounds() async throws {
         let (player, piece) = try await openPlayer(choosing: .guitar)
         defer {
