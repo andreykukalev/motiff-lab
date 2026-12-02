@@ -211,28 +211,18 @@ public class RecordingFrameTests
     }
 
     [Fact]
-    public void A_note_heard_that_matched_takes_the_hand_of_its_note_in_the_Notes_inferred_from_them()
-    {
-        // Every note of the Notes in the left hand, the melody too: the hands come from the Notes, not from the pitches.
-        ImportedPiece notes = Grace() with { Notes = [.. Grace().Notes.Select(note => note with { Hand = new Attributed<Hand>(Hand.Left, Attribution.Imported) })] };
-
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(Heard(), notes, "Amazing Grace");
-
-        Note[] matched = [.. written.Notes.Where(note => found.Hands.ContainsKey(note.Id))];
-        Assert.True(matched.Length * 10 >= written.Notes.Count * 9, $"{matched.Length} of {written.Notes.Count}");
-        Assert.Contains(matched, note => note.Pitch.MidiNumber >= 67);
-        Assert.All(matched, note => Assert.Equal(new Attributed<Hand>(Hand.Left, Attribution.Inferred(1)), note.Hand));
-    }
-
-    [Fact]
     public void A_quiet_note_or_overtone_heard_where_the_Notes_have_no_such_pitch_is_grey_and_counted()
     {
-        IReadOnlyDictionary<string, Attributed<Hand>> matched = RecordingFrame.Find(Heard(), Grace(), "Amazing Grace").Hands;
-        Note sung = Heard().Notes.Where(note => matched.ContainsKey(note.Id)).OrderBy(note => note.Span.Onset).ElementAt(20);
-        ImportedPiece heard = Played(Heard(), notes => [
-            .. notes,
-            sung with { Id = "overtone", Pitch = new Pitch(sung.Pitch.MidiNumber + 19), Velocity = 10 },
-            sung with { Id = "loud", Pitch = new Pitch(sung.Pitch.MidiNumber + 1), Velocity = 110 }]);
+        // Just after an anchor, in its group: an overtone of the note heard there; at another, a loud note the Notes do not have.
+        IReadOnlyList<Anchor> anchors = RecordingFrame.Find(Heard(), Grace(), "Amazing Grace").Grid!.Reference!.Anchors;
+        Note At(Anchor anchor, string id, int above, int velocity)
+        {
+            long at = TickAt(Heard(), anchor.Microseconds / 1e6);
+            Note sung = Heard().Notes.MinBy(note => Math.Abs(note.Span.Onset.Value - at))!;
+            return sung with { Id = id, Pitch = new Pitch(sung.Pitch.MidiNumber + above), Span = new TickSpan(new Tick(at + 10), sung.Span.Duration), Velocity = velocity };
+        }
+
+        ImportedPiece heard = Played(Heard(), notes => [.. notes, At(anchors[20], "overtone", 19, 10), At(anchors[40], "loud", 1, 110)]);
 
         (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace");
 

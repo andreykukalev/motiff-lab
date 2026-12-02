@@ -17,11 +17,15 @@ like the quality baseline: a measure worse than recorded fails, one better fails
 with `MOTIFF_UPDATE_SNAPSHOTS=1`, and a line no longer measured fails even then. Of the ways of writing measured,
 `a1-truth-grid` is an upper bound for A1: its bars and beats are laid from the exact beat map of the truth; `a1` is
 з-3's frame found from the Notes (`Performance/RecordingFrame`, decision record 0037), whose notes count as in their bar
-by their bar numbers in the Notes, its bars and beats only; `a2` is з-4's: the same frame with the Notes' rhythm and
-hands, as the app writes it (its even pair is judged where the rhythm writes it); `a0-player` is the metre, tempo and
+by their bar numbers in the Notes, its bars and beats only; `a2` is з-4's: the same frame with the rhythm of the Notes'
+bars, as the app writes it (its even pair is judged where the rhythm writes it), and must be no worse than `a1` on any
+measure; `a0-player` is the metre, tempo and
 pickup a player enters, without Notes. A frame that starts with free playing writes it as bars outside the Notes and the
 Notes' pickup as a short bar «0» after them, so its pickup is measured from that bar, not the first (v1.8 з-4: Für Elise's
 free arpeggio, `a1` pickup 0 → 0.5).
+Tuplets and 32nds are judged by their distance from the print's count (its count a bar times the bars written), not as
+fewer is better: writing the Notes' triplets and 32nds as printed is not worse (v1.8 з-4, a deliberate change of the
+definition; every other measure keeps its direction).
 A measure made deliberately stricter cannot be written by `MOTIFF_UPDATE_SNAPSHOTS=1` (it reads as worse): its new value
 is written into the golden by hand, with the reason in the pull request.
 

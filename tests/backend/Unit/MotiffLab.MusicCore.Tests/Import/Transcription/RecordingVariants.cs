@@ -12,7 +12,7 @@ namespace MotiffLab.MusicCore.Tests.Import.Transcription;
 /// without the piece's Notes and with the hint it sends from them; A0, the player's metre and tempo as the hint; and an
 /// upper bound for A1, the truth grid: bars and beats laid from the exact beat map of what was played (the prototype's
 /// grid), not from the Notes; A0 as the player enters it; A1, з-3's frame from the Notes (decision record 0037); and A2,
-/// з-4's: the frame with the Notes' rhythm and hands.
+/// з-4's: the frame with the rhythm of the Notes' bars.
 /// </summary>
 internal static class RecordingVariants
 {
@@ -53,13 +53,13 @@ internal static class RecordingVariants
 
     /// <summary>
     /// A1, з-3's frame: the bars and beats from the piece's Notes, aligned with the notes heard (<see cref="RecordingFrame"/>),
-    /// without the Notes' rhythm and hands of A2.
+    /// without the Notes' rhythm of A2.
     /// </summary>
     public static ImportedPiece Frame(ImportedPiece heard, ImportedPiece print) => RecordingFrame.Find(heard, print, "print").Grid is { Reference: { } reference } grid
         ? Transcribed.Mark((grid with { Reference = reference with { Places = [] } }).Apply(heard))
         : Rhythm(heard, print);
 
-    /// <summary>A2, з-4: the frame from the Notes with their rhythm and hands, as the app writes it (<see cref="RecordingFrame.Heard"/>).</summary>
+    /// <summary>A2, з-4: the frame from the Notes with the rhythm of their bars, as the app writes it (<see cref="RecordingFrame.Heard"/>).</summary>
     public static ImportedPiece Rhythm(ImportedPiece heard, ImportedPiece print) => RecordingFrame.Heard(heard, print, "print").Piece;
 
     /// <summary>
