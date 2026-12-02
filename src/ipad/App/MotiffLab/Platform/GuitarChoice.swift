@@ -21,7 +21,7 @@ struct GuitarChoice: Codable, Equatable, Sendable {
         case both, tab, notes
     }
 
-    /// `guitar.view`'s "strategy": «Удобно» or «Внизу грифа».
+    /// `guitar.view`'s "strategy": «Удобная» or «Ниже по грифу».
     enum Strategy: String, Codable, CaseIterable, Sendable {
         case comfortable, low
     }
