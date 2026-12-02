@@ -85,9 +85,10 @@ internal static class FrameRequest
         (byte[] midi, TranscriptionOrigin origin, NoteEditLog edits) = Recording(project, id);
         if (edits.Edits.Count > 0)
         {
+            // Carrying the corrections over to the new bars is a later item (lead, з-5); until then the bars stay.
             throw FacadeException.Unavailable(words.T(
-                "These notes have corrections, which are kept in the bars they were made on: the bars stay as they are.",
-                "В этих нотах есть правки, а они привязаны к тактам, в которых сделаны: такты остаются как есть."));
+                "The bars and rhythm cannot change here: you corrected these notes, and your corrections belong to the bars they were made in.",
+                "Такты и ритм здесь не поменять: в этих нотах есть ваши правки, а они привязаны к тактам, в которых сделаны."));
         }
 
         ImportedPiece heard = PieceImporter.Import("recording.mid", midi).Piece ?? throw new InvalidOperationException("The notes heard no longer import.");

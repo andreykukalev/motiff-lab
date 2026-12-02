@@ -331,10 +331,19 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
     public string Describe(Words words, TranscriptionOrigin? heard = null) => Reason switch
     {
         CheckReason.ReferenceLeft => words.T($"Seam of the reference: from bar {Bar} the bars follow the recording", $"Шов опоры: с такта {Bar} такты по записи"),
+        // The first stretch on the Notes after free playing is no return to them: «снова» only when one came before (lead, з-5).
+        CheckReason.ReferenceBack when FirstOnTheNotes(heard?.Bars) => words.T($"Reference: from bar {Bar} the bars follow the Notes", $"Опора: с такта {Bar} такты по нотам"),
         CheckReason.ReferenceBack => words.T($"Seam of the reference: from bar {Bar} the bars follow the Notes again", $"Шов опоры: с такта {Bar} снова по нотам"),
         CheckReason.ReferenceJump when JumpIn(heard?.Bars) is var (from, to) => words.T($"Jump in the Notes: bar {from.Text(words)} → {to.Text(words)}", $"Переход в нотах: такт {from.Text(words)} → {to.Text(words)}"),
         _ => Describe(Reason, words),
     };
+
+    /// <summary>Whether no written bar before this one followed the Notes, as the grid's frame numbers them; false without a frame.</summary>
+    private bool FirstOnTheNotes(BarGrid? bars)
+    {
+        int index = Bar - (bars is { HasPickup: true } ? 0 : 1);
+        return bars?.Reference is { } reference && index >= 1 && index <= reference.Numbers.Count && reference.Numbers.Take(index).All(number => number.Printed is null);
+    }
 
     /// <summary>The Notes' numbers of the written bar before this one and of this one, as the grid's frame numbers them from its first bar; null without a frame.</summary>
     private (GridBarNumber From, GridBarNumber To)? JumpIn(BarGrid? bars)

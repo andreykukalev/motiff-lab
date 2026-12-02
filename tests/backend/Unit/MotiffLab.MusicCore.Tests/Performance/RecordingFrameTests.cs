@@ -165,8 +165,13 @@ public class RecordingFrameTests
         CheckFlag back = Assert.Single(CheckFlag.FromTranscription(new TranscriptionOrigin("transkun", free.Grid), [], intro), flag => flag.Reason == CheckReason.ReferenceBack);
         IReadOnlyList<GridBarNumber> numbers = free.Grid!.Reference!.Numbers;
         Assert.Equal(intro.Meter.FirstBarNumber + numbers.TakeWhile(number => number.Printed is null).Count(), back.Bar);
-        Assert.Equal($"Шов опоры: с такта {back.Bar} снова по нотам", back.Describe(Words.Russian, new TranscriptionOrigin("transkun", free.Grid)));
-        Assert.Equal($"Seam of the reference: from bar {back.Bar} the bars follow the Notes again", back.Describe(Words.English));
+        // The first bars on the Notes after free playing come to them, not back to them.
+        Assert.Equal($"Опора: с такта {back.Bar} такты по нотам", back.Describe(Words.Russian, new TranscriptionOrigin("transkun", free.Grid)));
+        Assert.Equal($"Reference: from bar {back.Bar} the bars follow the Notes", back.Describe(Words.English, new TranscriptionOrigin("transkun", free.Grid)));
+        // After bars on the Notes, a stretch by the recording and the Notes again: «снова».
+        GridReference returned = new(free.Grid.Reference!.Source, [], [new GridBarNumber(1), new GridBarNumber(null), new GridBarNumber(null), new GridBarNumber(2)]);
+        CheckFlag returnFlag = new(4, CheckSource.Transcription, CheckReason.ReferenceBack, false);
+        Assert.Equal("Шов опоры: с такта 4 снова по нотам", returnFlag.Describe(Words.Russian, new TranscriptionOrigin("transkun", free.Grid with { Reference = returned })));
         Assert.Equal("Шов опоры", CheckFlag.NameOf(CheckReason.ReferenceBack, Words.Russian));
 
         CheckFlag[] jumps = [.. CheckFlag.FromTranscription(new TranscriptionOrigin("transkun", again.Grid), [], repeat).Where(flag => flag.Reason == CheckReason.ReferenceJump)];

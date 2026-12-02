@@ -2,9 +2,11 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
 
@@ -101,6 +103,23 @@ public class RecordingFrameFacadeTests
         Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_2"}"""));
         Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_1", "reference": null}"""));
         Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_2"}"""));
+    }
+
+    /// <summary>Notes heard with the player's corrections keep their bars, and the player is told why in their language (lead, з-5).</summary>
+    [Theory]
+    [InlineData("en", "The bars and rhythm cannot change here: you corrected these notes, and your corrections belong to the bars they were made in.")]
+    [InlineData("ru", "Такты и ритм здесь не поменять: в этих нотах есть ваши правки, а они привязаны к тактам, в которых сделаны.")]
+    public void Notes_heard_with_corrections_keep_their_bars_and_say_why(string language, string reason)
+    {
+        (MusicCoreFacade facade, _) = Heard("");
+        Project saved = Saved(facade);
+        OtherNotes heard = saved.Sources.Notes.Single();
+        Note note = new() { Id = "h1", Pitch = new Pitch(60), Span = new TickSpan(Tick.Zero, 480), Velocity = 60, Track = 0, Attribution = Attribution.Imported };
+        Project corrected = saved with { Sources = saved.Sources with { Notes = [heard with { Edits = new NoteEditLog([new NoteEdit(note.Id, NoteValues.Of(note), null)]) }] } };
+
+        FacadeException refused = Assert.Throws<FacadeException>(() => FrameRequest.Applied(corrected, Request.Parse("""{"id": "n_2", "reference": "n_1"}"""), Words.For(language)));
+
+        Assert.Equal(("unavailable", reason), (refused.Code, refused.Message));
     }
 
     [Fact]
