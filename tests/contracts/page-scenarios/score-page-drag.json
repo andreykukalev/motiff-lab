@@ -76,13 +76,13 @@
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 280
+          "dx": 320
         },
         {
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 60
+          "dx": 20
         }
       ],
       "note": "a finger drags page 1 to the left, across most of its width, and lifts"
@@ -286,13 +286,13 @@
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 280
+          "dx": 320
         },
         {
           "bar": 1,
           "x": 0,
           "y": 0.5,
-          "dx": 60
+          "dx": 20
         }
       ],
       "note": "while the music plays, a finger moves the row to page 2"
