@@ -93,6 +93,22 @@ public class HeardPlacesTests
         Assert.Equal(["16", "8", "16"], ById(mei, "a").Parent!.Descendants(s_mei + "note").Select(note => (string)note.Attribute("dur")!));
     }
 
+    /// <summary>
+    /// р-1 (Santiago bar 35): a triplet played where the Notes have 16ths. "b" is 40 ticks from the 16th's place, but "c"
+    /// follows it a triplet 16th later, so there "b" would last a 32nd, shorter than the bar has: the beat stays the triplet
+    /// as played, not 8.–32–32.
+    /// </summary>
+    [Fact]
+    public void An_onset_is_not_moved_to_a_place_that_leaves_its_own_chord_shorter_than_the_bar_has()
+    {
+        Note[] notes = [Note("a", 0, 300), Note("b", 320, 70), Note("c", 400, 70), Note("d", Quarter, 3 * Quarter)];
+
+        XDocument mei = Write(notes, [Places(0, 120, 240, 360)]);
+
+        Assert.Equal(s_mei + "tuplet", ById(mei, "b").Ancestors().First(element => element.Name.LocalName is "tuplet" or "layer").Name);
+        Assert.DoesNotContain(mei.Descendants(s_mei + "note"), note => (string?)note.Attribute("dur") == "32");
+    }
+
     [Fact]
     public void A_bar_without_places_and_an_even_pair_against_a_dotted_one_are_written_as_heard()
     {

@@ -8,10 +8,15 @@ namespace MotiffLab.MusicCore.Performance;
 /// <summary>What the piece's Notes gave a recording (decision record 0037): the frame, or why there is none.</summary>
 /// <param name="Grid">The bars and beats from the Notes, with how much matched and the transposition in its <see cref="BarGrid.Reference"/>; null when the Notes were not applied.</param>
 /// <param name="RefusedAt">When the Notes were not applied, the share of the notes heard that matched them, in percent; null when they were.</param>
-internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
+internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt, bool NotesRemoved = false)
 {
-    /// <summary>Why the Notes were not applied, «Совпало 18 % нот — ноты записаны по записи»; null when they were.</summary>
-    public string? Refusal(Words words) => RefusedAt is int percent
+    /// <summary>
+    /// Why the Notes were not applied, «Совпало 18 % нот — ноты записаны по записи», or that they left the piece while the
+    /// recording was being heard (<see cref="NotesRemoved"/>); null when they were.
+    /// </summary>
+    public string? Refusal(Words words) => NotesRemoved
+        ? words.T("The Notes chosen as the reference were removed from the piece: the notes are written from the recording", "Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи")
+        : RefusedAt is int percent
         ? words.T($"{percent} % of the notes matched the Notes: the notes are written from the recording", $"Совпало {percent} % нот — ноты записаны по записи")
         : null;
 }

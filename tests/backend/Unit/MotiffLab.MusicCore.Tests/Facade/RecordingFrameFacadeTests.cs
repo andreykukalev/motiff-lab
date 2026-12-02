@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
@@ -152,6 +153,29 @@ public class RecordingFrameFacadeTests
         Assert.True(frame.GetProperty("reference").GetProperty("removed").GetBoolean());
         Assert.EndsWith("The reference Notes were removed: the bars stay as they were.", frame.GetProperty("line").GetString(), StringComparison.Ordinal);
         Assert.Empty(frame.GetProperty("offered").EnumerateArray());
+    }
+
+    /// <summary>
+    /// The Notes chosen as the reference removed while the recording is with the server, minutes (р-1): the notes heard are
+    /// kept, written by the recording, and the answer says why (0037 section 3), never a bad request that loses the hearing.
+    /// So for sources.notes.frame, which the ⓘ sends with the Notes it last read.
+    /// </summary>
+    [Fact]
+    public void Notes_chosen_and_removed_while_the_recording_is_heard_leave_it_kept_and_written_by_the_recording()
+    {
+        (MusicCoreFacade facade, _) = Heard("");
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+        Call(facade, "sources.notes.remove", """{"id": "n_1"}""");
+        const string Why = "The Notes chosen as the reference were removed from the piece: the notes are written from the recording";
+
+        JsonElement heard = Call(facade, "sources.notes.hear", Hearing(""", "reference": "n_1", "entered": {"quarterNotesPerMinute": 66}""")).GetProperty("frame");
+        JsonElement again = Call(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_1"}""").GetProperty("frame");
+
+        Assert.Equal(("n_3", false, Why), (heard.GetProperty("id").GetString(), heard.GetProperty("applied").GetBoolean(), heard.GetProperty("refused").GetString()));
+        Assert.Equal(66, heard.GetProperty("entered").GetProperty("quarterNotesPerMinute").GetInt32());
+        Assert.Equal((false, Why), (again.GetProperty("applied").GetBoolean(), again.GetProperty("refused").GetString()));
+        Assert.Equal("n_3", Assert.Single(Saved(facade).Sources.Notes).Id);
+        Assert.Equal("Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи", new FrameFound(null, null, NotesRemoved: true).Refusal(Words.For("ru")));
     }
 
     [Fact]

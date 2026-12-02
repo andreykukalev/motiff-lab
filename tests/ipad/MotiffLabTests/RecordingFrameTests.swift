@@ -72,6 +72,17 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertNil(FrameChoice.standard([]), "E-frame-1: no Notes to offer, «Без опоры»")
     }
 
+    /// E-frame-10: the Notes picked removed while «Распознать» is open, «Опора» goes back to what it is first; a pick still
+    /// offered, «Без опоры» among them, stays (E-frame-9).
+    func testOporaPickedStaysWhileOfferedAndGoesBackOnceItsNotesAreRemoved() throws {
+        let offered = try answer(heardFrame).offered
+        XCTAssertEqual(FrameChoice.kept(nil, first: true, offered: offered), "n_1", "first read: what «Опора» is first")
+        XCTAssertEqual(FrameChoice.kept("n_3", first: false, offered: offered), "n_3", "a pick still offered stays")
+        XCTAssertNil(FrameChoice.kept(nil, first: false, offered: offered), "«Без опоры» picked stays")
+        XCTAssertEqual(FrameChoice.kept("n_3", first: false, offered: Array(offered.prefix(1))), "n_1", "the Notes picked removed")
+        XCTAssertNil(FrameChoice.kept("n_1", first: false, offered: []), "no Notes left: «Без опоры»")
+    }
+
     /// The facade writes "frame", "offered" and "signatures" always: an answer without one is broken, reported, not read.
     func testAFrameAnswerMissingAFieldIsReported() throws {
         var reported: [String] = []

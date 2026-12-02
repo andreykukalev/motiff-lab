@@ -62,7 +62,7 @@ public sealed record BarGrid
         }
 
         int[] starts = [.. barStarts];
-        if (starts.Length == 0 || starts[0] < 0 || starts[0] >= signature.BarTicks / StepTicks)
+        if (starts.Length == 0 || starts[0] < 0 || starts[0] >= signature.BarSixteenths)
         {
             throw new ArgumentException("The first downbeat must fall within the first bar.", nameof(barStarts));
         }
@@ -161,7 +161,7 @@ public sealed record BarGrid
     /// <summary>True when the beats follow the playing rather than one tempo.</summary>
     public bool FollowsPlaying => Beats.Count > 1;
 
-    public int StepsPerBar => (int)(Signature.BarTicks / StepTicks);
+    public int StepsPerBar => Signature.BarSixteenths;
 
     public int MicrosecondsPerQuarter => 4 * SixteenthMicroseconds;
 

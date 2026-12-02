@@ -135,11 +135,12 @@ struct SourcesRecognisePanel: View {
             }
             FrameEntryFields(entry: $choice.entered, signatures: choices?.signatures ?? [], text: text)
         }
-        // Shown again (the blocker's line gone), the player's pick stays: «Опора» is set only once it is first read.
-        .task(id: sources.piece) {
-            let first = choices == nil
-            choices = await PieceCore(piece: sources.piece).frame().value
-            if first { choice.reference = FrameChoice.standard(choices?.offered ?? []) }
+        // Shown again (the blocker's line gone), the player's pick stays: «Опора» is set only once it is first read
+        // (E-frame-9); read again when the piece's Notes change while the panel is open (E-frame-10).
+        .task(id: [String(sources.piece)] + sources.layers.notes.map(\.id)) {
+            let read = await PieceCore(piece: sources.piece).frame().value
+            choice.reference = FrameChoice.kept(choice.reference, first: choices == nil, offered: read?.offered ?? [])
+            choices = read
         }
     }
 

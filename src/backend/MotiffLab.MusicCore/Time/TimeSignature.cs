@@ -45,7 +45,10 @@ public readonly record struct TimeSignature
     /// <summary>Length of a complete bar in canonical ticks.</summary>
     public long BarTicks => BeatTicks * Numerator;
 
-    /// <summary>Length of a complete bar in 16ths, as a pickup the player enters is counted (v1.8 з-6).</summary>
+    /// <summary>
+    /// Length of a complete bar in 16ths, as a pickup the player enters is counted (v1.8 з-6) and a grid's bars are laid
+    /// (<c>Pieces.BarGrid.StepTicks</c> is the same 16th; `Time` sits below `Pieces` and cannot name it).
+    /// </summary>
     public int BarSixteenths => (int)(BarTicks / (CanonicalTime.TicksPerQuarter / 4));
 
     public override string ToString() => $"{Numerator}/{Denominator}";

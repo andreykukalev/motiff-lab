@@ -95,7 +95,7 @@ internal static partial class RecordingBars
         if (signature is { } wanted)
         {
             picked = wanted;
-            layout = Layout.Of(steps, lowest, (int)(wanted.BarTicks / BarGrid.StepTicks), perBeat);
+            layout = Layout.Of(steps, lowest, wanted.BarSixteenths, perBeat);
         }
         else
         {

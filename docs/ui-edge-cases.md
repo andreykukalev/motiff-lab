@@ -290,6 +290,14 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-frame-9` · The recognise panel's line of what blocks it comes and goes (another original read meanwhile) · the
   player's «Опора» stays; what it is first is set only when music-core's offer is first read · a choice the player made
   is not reset behind their back (HIG) · v1.8 з-6, review 1
+- `E-frame-10` · The Notes picked in «Опора» removed while «Распознать» is open, or while the recording is with the
+  server · the panel reads music-core's offer again when the piece's Notes change, and «Опора» goes back to what it is
+  first (E-frame-1) when the Notes picked are no longer offered; a recording already sent comes back written by the
+  recording, the toast saying «Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи» / «The Notes chosen as
+  the reference were removed from the piece: the notes are written from the recording» · nothing is lost without undo
+  and a control never shows what is gone (developer role, step 6); as Notes that match too little (0037 section 3);
+  before, the panel kept the removed Notes and music-core refused the notes heard (`badRequest`), losing minutes of
+  hearing · v1.8 р-1
 - `E-settings-1` · Two settings changed in a row in the Settings sheet (or a switch turned off and on again) before
   music-core has answered the first · each change waits for the one before it and starts from the values it kept, so
   every change is kept and a switch ends as last set; before, the second answer dropped the first change, and a switch
