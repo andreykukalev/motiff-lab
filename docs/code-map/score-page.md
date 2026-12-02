@@ -57,6 +57,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
+- `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written
+  on the piano's notes and greys the chord names found, `harm.inferred`), the chord legend (`chord-legend.ts`) between the
+  first page's title and its first system, «?» after the chords the engine is unsure of. A tablature's note is `tab-` and
+  the piece note's id: `page-marks.ts` `tint` tints both. Test: `page-guitar`.
 
 Modules import each other in a loop (layout ↔ marks ↔ selection, playheads ↔ card); none uses an import while it
 loads, and the objects with listeners are `let`s made by their `install…`.
