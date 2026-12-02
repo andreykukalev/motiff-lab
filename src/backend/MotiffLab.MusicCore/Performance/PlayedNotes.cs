@@ -18,7 +18,7 @@ internal static class PlayedNotes
     public static IReadOnlyList<PlayedNote> Of(MidiImport import, long startMicroseconds = 0)
     {
         ArgumentNullException.ThrowIfNull(import);
-        MidiTempoChange[] tempos = [.. import.Tempos.OrderBy(tempo => tempo.At)];
+        MidiTempoChange[] tempos = Ordered(import);
         return [.. import.Notes.Select(note =>
         {
             long onset = Microseconds(tempos, note.Span.Onset.Value);
@@ -26,13 +26,15 @@ internal static class PlayedNotes
         })];
     }
 
-    /// <summary>When the file's sustain pedal was held (<see cref="MidiImport.SustainPedal"/>), in microseconds as <see cref="FromMidi"/> times its notes.</summary>
-    public static IReadOnlyList<(long On, long Off)> Pedal(ReadOnlySpan<byte> midi, long startMicroseconds = 0)
+    /// <summary>When the file's sustain pedal was held (<see cref="MidiImport.SustainPedal"/>), in microseconds as <see cref="Of"/> times its notes.</summary>
+    public static IReadOnlyList<(long On, long Off)> Pedal(MidiImport import, long startMicroseconds = 0)
     {
-        MidiImport import = MidiImporter.Import(midi);
-        MidiTempoChange[] tempos = [.. import.Tempos.OrderBy(tempo => tempo.At)];
+        ArgumentNullException.ThrowIfNull(import);
+        MidiTempoChange[] tempos = Ordered(import);
         return [.. import.SustainPedal.Select(held => (startMicroseconds + Microseconds(tempos, held.Span.Onset.Value), startMicroseconds + Microseconds(tempos, held.Span.End.Value)))];
     }
+
+    private static MidiTempoChange[] Ordered(MidiImport import) => [.. import.Tempos.OrderBy(tempo => tempo.At)];
 
     /// <summary>The time of a tick through the tempo changes; a quarter at 120 a minute until the first.</summary>
     private static long Microseconds(MidiTempoChange[] tempos, long tick)

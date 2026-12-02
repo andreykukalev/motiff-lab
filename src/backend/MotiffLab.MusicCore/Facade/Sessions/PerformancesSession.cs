@@ -42,11 +42,14 @@ internal static class PerformancesSession
         return artefacts ? layer with { Added = added } : new([.. layer.Notes.Where(note => !likely.Contains(note.Id))], added, []);
     }
 
-    /// <summary>The version's sustain pedal in the score's time, through its anchors, for its layer written for reading (0037, section 6).</summary>
+    /// <summary>
+    /// The version's sustain pedal in the score's time, through its anchors, for its layer written for reading (0037, section
+    /// 6); a press that comes out empty (wholly before the score starts) is left out.
+    /// </summary>
     public static TickSpan[] Pedal(SavedPerformance performance)
     {
         PerformanceAlignment alignment = performance.Alignment();
-        return [.. PlayedNotes.Pedal(performance.Midi, performance.RecordingStart)
+        return [.. PlayedNotes.Pedal(MidiImporter.Import(performance.Midi), performance.RecordingStart)
             .Select(held => (On: alignment.TickAt(held.On), Off: alignment.TickAt(held.Off)))
             .Where(held => held.Off > held.On)
             .Select(held => TickSpan.FromBounds(held.On, held.Off))];

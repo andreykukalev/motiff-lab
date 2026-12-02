@@ -1,8 +1,15 @@
+using System.Text.Json;
 using System.Xml.Linq;
 
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Notation;
+using MotiffLab.MusicCore.Performance;
+using MotiffLab.MusicCore.Tests.Import.Transcription;
 using MotiffLab.MusicCore.Time;
+
+using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
 namespace MotiffLab.MusicCore.Tests.Notation;
 
@@ -129,5 +136,66 @@ public class ReadingRulesTests
         Assert.Equal(("4", null), ((string)ById(mei, "ossia-b").Attribute("dur")!, (string?)ById(mei, "ossia-b").Attribute("tie")));
         Assert.Equal("i", (string?)ById(mei, "ossia-c").Attribute("tie"));
         Assert.Equal(("8", "i"), ((string)ById(mei, "b").Attribute("dur")!, (string?)ById(mei, "b").Attribute("tie")));
+    }
+
+    [Fact]
+    public void Through_the_facade_the_piece_heard_takes_the_rules_and_a_variation_of_it_does_not()
+    {
+        // Eight bars at a quarter of 0.5 s: the bass on every beat, above it 8th–quarter–8th–half, the quarter across beat 2.
+        (int Step, int Length, int Pitch)[] bars = [.. Enumerable.Range(0, 8).SelectMany(bar => new (int, int, int)[]
+        {
+            (bar * 16, 4, 36), ((bar * 16) + 4, 4, 48), ((bar * 16) + 8, 4, 48), ((bar * 16) + 12, 4, 48),
+            (bar * 16, 2, 72), ((bar * 16) + 2, 4, 74), ((bar * 16) + 6, 2, 76), ((bar * 16) + 8, 8, 77),
+        })];
+        byte[] midi = LivePlaying.Heard(LivePlaying.At(1_000_000, 125_000, bars));
+        var facade = new MusicCoreFacade();
+        string open = $$$"""{"id": "p_sync", "now": "2026-12-02T12:00:00Z", "transcription": {"engine": "transkun", "milliseconds": 60000, "parts": [{"index": 0, "midi": "{{{Convert.ToBase64String(midi)}}}"}]}}""";
+        Assert.Equal(1, Json(facade.Open("Recital.m4a", [], open)).GetProperty("piece").GetInt32());
+        Call(facade, "select", """{"bars": {"first": 2, "last": 2}}""");
+        Call(facade, "try", """{"chip": "v1.halfTime"}""");
+
+        int Tied(string of) => XDocument.Parse(Call(facade, "notation", $$"""{"of": "{{of}}"}""").GetProperty("mei").GetString()!)
+            .Descendants(s_mei + "note").Count(note => (string?)note.Attribute("tie") == "i");
+        (int piece, int variation) = (Tied("piece"), Tied("variation"));
+
+        // The piece writes each syncopated quarter as one value; the variation, the same notes outside bar 2, ties them.
+        Assert.True(piece + 6 <= variation, $"tied notes: piece {piece}, variation {variation}");
+    }
+
+    [Fact]
+    public void Another_versions_pedal_comes_out_in_the_scores_ticks_through_its_anchors()
+    {
+        // 480 a quarter at 120 a minute: a press over 0–0.2 s, a note, a press over 0.75–1 s. The anchors play the
+        // score's tick 480 at 0.5 s and 4320 at 1.5 s, so the first press falls wholly before the score starts.
+        (long At, byte[] Event)[] events =
+        [
+            (0, [0xB0, 64, 127]), (192, [0xB0, 64, 0]), (240, [0x90, 60, 64]), (720, [0xB0, 64, 127]), (960, [0xB0, 64, 0]), (1000, [0x80, 60, 0]),
+        ];
+        var track = new List<byte>();
+        long last = 0;
+        foreach ((long at, byte[] message) in events)
+        {
+            track.AddRange(Vlq(at - last));
+            track.AddRange(message);
+            last = at;
+        }
+
+        track.AddRange([0, 0xFF, 0x2F, 0]);
+        byte[] midi = [.. "MThd"u8, 0, 0, 0, 6, 0, 0, 0, 1, 0x01, 0xE0, .. "MTrk"u8, 0, 0, (byte)(track.Count >> 8), (byte)track.Count, .. track];
+        var version = new SavedPerformance("perf_1", "Live", PerformanceSource.Recording, midi, 0, [new Anchor(new Tick(480), 500_000), new Anchor(new Tick(4320), 1_500_000)]);
+
+        Assert.Equal([TickSpan.FromBounds(new Tick(1440), new Tick(2400))], PerformancesSession.Pedal(version));
+    }
+
+    /// <summary>A MIDI variable-length quantity.</summary>
+    private static byte[] Vlq(long value)
+    {
+        var bytes = new List<byte> { (byte)(value & 0x7F) };
+        while ((value >>= 7) > 0)
+        {
+            bytes.Insert(0, (byte)((value & 0x7F) | 0x80));
+        }
+
+        return [.. bytes];
     }
 }
