@@ -20,10 +20,7 @@ internal sealed partial class OpenPiece
     /// </summary>
     private string GuitarView(Request request)
     {
-        var asked = new GuitarRequest(
-            request.Enum<GuitarLevel>("level") ?? GuitarLevel.Melody,
-            CapoOf(request),
-            request.Enum<FingeringStrategy>("strategy") ?? FingeringStrategy.Comfortable);
+        GuitarRequest asked = GuitarAsked(request);
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         string title = request.Text("title") ?? Path.GetFileNameWithoutExtension(Piece.FileName);
         BarRange? bars = ExcerptOf(request);
@@ -32,6 +29,12 @@ internal sealed partial class OpenPiece
         GeneratedNotation notation = version.Notation(Piece.Meter, NotationKeys(Transcribed.IsHeard(Piece)), Piece.End, display, title, bars);
         return Answer.Write(json => GuitarAnswer.Write(json, version, notation, display, Piece.Meter, Words));
     }
+
+    /// <summary>The guitar version "level", "capo" and "strategy" ask for, as <c>guitar.view</c> reads them (also <c>drafts.newGuitar</c>).</summary>
+    internal static GuitarRequest GuitarAsked(Request request) => new(
+        request.Enum<GuitarLevel>("level") ?? GuitarLevel.Melody,
+        CapoOf(request),
+        request.Enum<FingeringStrategy>("strategy") ?? FingeringStrategy.Comfortable);
 
     /// <summary>The capo asked for: a fret, or null for "auto" or none.</summary>
     private static int? CapoOf(Request request) => request.Element("capo") switch

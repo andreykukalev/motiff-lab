@@ -25,7 +25,7 @@ internal static class MergeRules
         ["workspace.marks.notes"] = ById,
         ["workspace.marks.highlights"] = ById,
         ["workspace.marks.fingering"] = static entry => Key(entry, "noteId"),
-        ["workspace.drafts"] = ById,
+        [DraftsPath] = ById,
         ["notes"] = ById,
         // The 1.6 plan's decision 16: a mark «что не так» by its kind, bar and staff.
         ["notes.scan.marks"] = static entry => $"{Field(entry, "kind")}|{Field(entry, "bar")}|{Field(entry, "staff")}",
@@ -59,7 +59,7 @@ internal static class MergeRules
     /// </summary>
     private static readonly HashSet<string> s_onProject = new(StringComparer.Ordinal)
     {
-        "workspace.drafts", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
+        DraftsPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
     };
 
     /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks).</summary>
@@ -67,6 +67,13 @@ internal static class MergeRules
 
     /// <summary>The lists whose entries' fields have rules of their own (<see cref="HasEntryFields"/>).</summary>
     public static IEnumerable<string> EntryLists => s_entryFields;
+
+    /// <summary>
+    /// The drafts, merged by id on the project (<see cref="SourcesMerge"/>): a draft changed on one side takes that side's; a
+    /// guitar draft both changed by «другая струна» alone, on other notes, keeps both journals' steps (version 1.9), so its
+    /// journal holds each side's steps under other numbers; any other draft changed on both sides is a conflict.
+    /// </summary>
+    internal const string DraftsPath = "workspace.drafts";
 
     /// <summary>The corrections of a Notes, compared note by note: all the corrections of one note together.</summary>
     internal const string EditsPath = "notes.edits";

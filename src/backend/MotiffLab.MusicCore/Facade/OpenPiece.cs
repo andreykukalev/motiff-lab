@@ -442,7 +442,7 @@ internal sealed partial class OpenPiece
     private IEnumerable<KeyChange> NotationKeys(bool heard) =>
         heard && Piece.Keys.Count == 0 && MusicalKey.OfHeard(Notes) is { } heardKey
             ? [new KeyChange(Tick.Zero, heardKey.Fifths)]
-            : Piece.Keys.Select(key => new KeyChange(key.At, Math.Clamp(key.Fifths, -7, 7)));
+            : Piece.Keys.Select(static key => key.Written);
 
     /// <summary>
     /// The piano roll's data (0018 section 4, within contract 4): the notes and bars packed as the roll reads them, and the

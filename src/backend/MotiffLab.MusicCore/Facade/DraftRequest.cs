@@ -157,11 +157,13 @@ internal static class DraftRequest
     /// "name", else «Черновик N», its one place the fragment, "now" its time; not yet in the piece. A request naming a
     /// "draft" is a bad request.
     /// </summary>
-    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request)
+    /// <param name="whole">«Сохранить для гитары» (version 1.9): with no "span" or "bars", the whole piece rather than the selection.</param>
+    /// <param name="name">The name a new draft takes when the request names none; «Черновик N» when null.</param>
+    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null)
     {
-        (Draft? draft, _, string? place, DraftVariant variant) = Fragment(owner.Project, from, request);
+        (Draft? draft, _, string? place, DraftVariant variant) = Fragment(owner.Project, from, request, whole);
         return draft is null
-            ? Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant)
+            ? Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? name ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant)
             : throw FacadeException.BadRequest("A new draft is asked for without \"draft\".");
     }
 
@@ -170,9 +172,9 @@ internal static class DraftRequest
     /// the draft "draft" (null for a new one), where "drop" puts it, the place it goes to (null on the shelf) and the variant,
     /// new ids from the facade's source.
     /// </summary>
-    private static (Draft? Draft, DraftDrop Drop, string? Place, DraftVariant Variant) Fragment(Project into, FragmentOrigin from, Request request)
+    private static (Draft? Draft, DraftDrop Drop, string? Place, DraftVariant Variant) Fragment(Project into, FragmentOrigin from, Request request, bool whole = false)
     {
-        (SourceMusic music, TickSpan span) = Selected(from.Open, request);
+        (SourceMusic music, TickSpan span) = Selected(from.Open, request, whole);
         DraftPart part = PartOf(request, DraftFragment.Parts(music.NotesIn(span.Onset, span.End)));
         DateTimeOffset now = request.Now();
         Draft? draft = request.Text("draft") is { } id ? into.FindDraft(id) ?? throw FacadeException.BadRequest($"There is no draft {id}.") : null;
@@ -443,7 +445,7 @@ internal static class DraftRequest
     }
 
     /// <summary>What <paramref name="make"/> gives; what the draft cannot make (no such place or variant, one put where it is) is a bad request.</summary>
-    private static T Refused<T>(Func<T> make)
+    internal static T Refused<T>(Func<T> make)
     {
         try
         {
@@ -455,7 +457,7 @@ internal static class DraftRequest
         }
     }
 
-    private static void Added(Utf8JsonWriter json, string draft, string? place, string? variant)
+    internal static void Added(Utf8JsonWriter json, string draft, string? place, string? variant)
     {
         json.WriteString("draft", draft);
         if (place is null)
@@ -473,14 +475,17 @@ internal static class DraftRequest
         }
     }
 
-    /// <summary>The music of the piece open and the span asked for: "span", "bars" {first, last} as select reads them, else the piece's selection.</summary>
-    private static (SourceMusic Music, TickSpan Span) Selected(OpenPiece open, Request request)
+    /// <summary>
+    /// The music of the piece open and the span asked for: "span", "bars" {first, last} as select reads them, else the whole
+    /// piece when <paramref name="whole"/>, else the piece's selection.
+    /// </summary>
+    private static (SourceMusic Music, TickSpan Span) Selected(OpenPiece open, Request request, bool whole = false)
     {
         ImportedPiece piece = open.Piece;
         Request bars = request.Object("bars");
         TickSpan span = request.Span("span")
             ?? (bars.Int("first") is { } first ? MotifSelector.Bars(piece.Meter, first, bars.Int("last") ?? first, piece.End) : (TickSpan?)null)
-            ?? open.Selection.Current?.Span
+            ?? (whole ? TickSpan.FromBounds(Tick.Zero, piece.End) : open.Selection.Current?.Span)
             ?? throw FacadeException.NoSelection();
         return (SourceMusic.OfPiece(piece, open.Notes), span);
     }

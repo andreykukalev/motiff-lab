@@ -75,7 +75,8 @@ internal static class GuitarDraft
     /// </summary>
     /// <exception cref="InvalidOperationException">Not a guitar draft.</exception>
     /// <exception cref="KeyNotFoundException">The version has no such note.</exception>
-    /// <exception cref="ArgumentException">A place the version does not list for the note: where it is, or one not playable with the notes sounding with it.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A place the version does not list for the note: not playable with the notes sounding with it.</exception>
+    /// <exception cref="ArgumentException">The place the note has already.</exception>
     public static Draft Moved(Draft draft, string note, FretPosition to, DateTimeOffset at)
     {
         FrettedNote placed = Of(draft).Version.Notes.FirstOrDefault(each => each.Note.Id == note) ?? throw new KeyNotFoundException($"The guitar draft has no note {note}.");
@@ -86,7 +87,7 @@ internal static class GuitarDraft
 
         if (!placed.Alternatives.Contains(to))
         {
-            throw new ArgumentException($"The note {note} can't be played on string {to.String}, fret {to.Fret} with the notes sounding with it.", nameof(to));
+            throw new ArgumentOutOfRangeException(nameof(to), to, $"The note {note} can't be played on string {to.String}, fret {to.Fret} with the notes sounding with it.");
         }
 
         string place = draft.Places.First(each => draft.ResultOf(each.Id).Music.Notes.Any(result => result.Id == note)).Id;

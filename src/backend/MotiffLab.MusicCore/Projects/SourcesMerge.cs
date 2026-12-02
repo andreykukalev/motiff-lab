@@ -93,10 +93,12 @@ internal static class SourcesMerge
                 continue;
             }
 
-            drafts.Add(theirs is not null && unchanged ? theirs : mine);
-            if (theirs is not null && !unchanged && Changed(mine, theirs, before))
+            bool both = theirs is not null && !unchanged && Changed(mine, theirs, before);
+            Draft? joined = both && before is not null ? Joined(mine, theirs!, before) : null;
+            drafts.Add(joined ?? (theirs is not null && unchanged ? theirs : mine));
+            if (both && joined is null)
             {
-                conflicts.Add(new MergeConflict("workspace.drafts", mine.Id));
+                conflicts.Add(new MergeConflict(MergeRules.DraftsPath, mine.Id));
             }
         }
 
@@ -104,6 +106,32 @@ internal static class SourcesMerge
         HashSet<string> inBase = @base is null ? [] : [.. @base.DraftIds];
         drafts.AddRange(loser.Drafts.Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)));
         return drafts.SequenceEqual(merged.Drafts) ? merged : merged with { Drafts = drafts };
+    }
+
+    /// <summary>
+    /// A guitar draft both copies changed since the base by «другая струна» alone (version 1.9, decision record 0038, section
+    /// 8), each on other notes: the base's journal with the steps of both, the winner's (<paramref name="mine"/>) under their
+    /// numbers and the other's numbered on after them. Null for any other change, or a note both put on a string: the draft
+    /// is then a conflict, as any draft changed on both sides.
+    /// </summary>
+    private static Draft? Joined(Draft mine, Draft theirs, Draft before)
+    {
+        IReadOnlyList<DraftString>? ours = mine.Guitar is null ? null : StringsAdded(mine, before);
+        IReadOnlyList<DraftString>? others = ours is null ? null : StringsAdded(theirs, before);
+        if (others is null || ours!.Any(step => others.Any(other => other.Note == step.Note)))
+        {
+            return null;
+        }
+
+        return others.Aggregate(mine, static (joined, step) => joined.With(next => new DraftString(next, step.At, step.Place, step.Note, step.Position) { Group = step.Group, Origin = step.Origin }));
+    }
+
+    /// <summary>The steps <paramref name="side"/> added to the base's journal when they are all «другая струна» and nothing else of the draft changed; else null.</summary>
+    private static IReadOnlyList<DraftString>? StringsAdded(Draft side, Draft before)
+    {
+        DraftStep[] added = [.. side.Steps.Where(step => step.Number >= before.Next)];
+        var kept = new Draft(side.Id, side.Name, side.CreatedAt, side.Places, side.Shelf, [.. side.Steps.Where(step => step.Number < before.Next)], before.Next) { Guitar = side.Guitar };
+        return added.All(static step => step is DraftString) && DraftsCodec.Same(kept, before) ? [.. added.Cast<DraftString>()] : null;
     }
 
     /// <summary>Whether the other copy's draft differs from this one's and from the base's: changed there too.</summary>
