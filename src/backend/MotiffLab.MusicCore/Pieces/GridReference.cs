@@ -10,7 +10,7 @@ namespace MotiffLab.MusicCore.Pieces;
 /// taken from them, how much of the recording matched and whether it sounds transposed. Everything here is inferred from
 /// the Notes and says so (<see cref="Describe"/>); the notes heard keep their pitch, time and sound. Held by the grid it
 /// shaped (<see cref="BarGrid.Reference"/>), so the bars, the beats and where they came from have one owner. Kept in the
-/// project file since format 20 ("transcription"."reference", v1.8 item з-5), never worked out again on opening (0037,
+/// project file since format 20 (the Notes entry's "frameReference", v1.8 item з-5), never worked out again on opening (0037,
 /// section 4): a better algorithm later does not move notes already written, and removing the Notes leaves them as they are.
 /// </summary>
 public sealed record GridReference

@@ -208,11 +208,11 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
         }
 
         // The seams of a frame from the Notes are facts of the frame, as the seams of the parts: every one is flagged.
-        if (piece.Bars?.Reference is { } reference)
+        if (piece.Bars is { Reference: { } reference } frame)
         {
             foreach (CheckReason seam in new[] { CheckReason.ReferenceLeft, CheckReason.ReferenceBack, CheckReason.ReferenceJump })
             {
-                Add(seam, ReferenceSeams(reference, seam).Select(index => piece.Meter.FirstBarNumber + index), always: true);
+                Add(seam, ReferenceSeams(reference, seam).Select(index => FirstFrameBar(frame) + index), always: true);
             }
         }
 
@@ -339,18 +339,22 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
     };
 
     /// <summary>Whether no written bar before this one followed the Notes, as the grid's frame numbers them; false without a frame.</summary>
-    private bool FirstOnTheNotes(BarGrid? bars)
-    {
-        int index = Bar - (bars is { HasPickup: true } ? 0 : 1);
-        return bars?.Reference is { } reference && index >= 1 && index <= reference.Numbers.Count && reference.Numbers.Take(index).All(number => number.Printed is null);
-    }
+    private bool FirstOnTheNotes(BarGrid? bars) =>
+        bars is { Reference: { } reference } && Bar - FirstFrameBar(bars) is var index && index >= 1 && index <= reference.Numbers.Count
+        && reference.Numbers.Take(index).All(number => number.Printed is null);
 
     /// <summary>The Notes' numbers of the written bar before this one and of this one, as the grid's frame numbers them from its first bar; null without a frame.</summary>
-    private (GridBarNumber From, GridBarNumber To)? JumpIn(BarGrid? bars)
-    {
-        int index = Bar - (bars is { HasPickup: true } ? 0 : 1);
-        return bars?.Reference is { } reference && index >= 1 && index < reference.Numbers.Count ? (reference.Numbers[index - 1], reference.Numbers[index]) : null;
-    }
+    private (GridBarNumber From, GridBarNumber To)? JumpIn(BarGrid? bars) =>
+        bars is { Reference: { } reference } && Bar - FirstFrameBar(bars) is var index && index >= 1 && index < reference.Numbers.Count
+            ? (reference.Numbers[index - 1], reference.Numbers[index])
+            : null;
+
+    /// <summary>
+    /// The written bar of index 0 in a frame's numbers (<see cref="GridReference.Numbers"/>, one a written bar from the
+    /// grid's first): 0 after the grid's pickup, else 1, as the meter the grid lays (<c>MeterMap.FirstBarNumber</c>). The
+    /// one rule between a seam's index and its flag's bar, both ways.
+    /// </summary>
+    private static int FirstFrameBar(BarGrid bars) => bars.HasPickup ? 0 : 1;
 
     /// <summary>
     /// Whether the flag doubts the notes themselves (their pitch, onset or length), so what is read from them rests on notes

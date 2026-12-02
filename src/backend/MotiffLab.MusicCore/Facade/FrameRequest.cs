@@ -160,6 +160,23 @@ internal static class FrameRequest
         JsonWrite.Texts(json, "artefacts", reference?.Overtones ?? []);
         Answer.OptionalText(json, "refused", found?.Refusal(words));
         Entered(json, origin.Entered);
+        Offered(json, project, views);
+        json.WriteEndObject();
+    }
+
+    /// <summary>
+    /// What the frame call answers beside "frame", also before Notes are heard in a recording, for «Опора ▾» and what the
+    /// player may enter: "offered" (as the frame's) and "signatures" (the metres a grid offers, "3/4", as "entered" takes them).
+    /// </summary>
+    public static void Choices(Utf8JsonWriter json, Project project)
+    {
+        Offered(json, project, PieceViews.Of(project, HoldingDevice.Ipad));
+        JsonWrite.Texts(json, "signatures", [.. BarGrid.Signatures.Select(signature => signature.ToString())]);
+    }
+
+    /// <summary>"offered": the Notes that can be the frame, [{"id", "name", "working"}], the working ones first: not a version, not heard in a recording.</summary>
+    private static void Offered(Utf8JsonWriter json, Project project, PieceViews views)
+    {
         json.WriteStartArray("offered");
         foreach (SourceNotes offered in views.Notes.Where(listed => listed.Role != NotesRole.Version && listed.Provenance.Op != NotesProvenance.AudioRecognition))
         {
@@ -171,7 +188,6 @@ internal static class FrameRequest
         }
 
         json.WriteEndArray();
-        json.WriteEndObject();
     }
 
     /// <summary>"entered" as the player entered it, each field when given; null for nothing entered.</summary>

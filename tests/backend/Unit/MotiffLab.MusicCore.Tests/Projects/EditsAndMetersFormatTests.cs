@@ -263,8 +263,8 @@ public class EditsAndMetersFormatTests
 
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.bars.meters"]);
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.sentFromMs"]);
-        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.reference"]);
-        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.entered"]);
+        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.frameReference"]);
+        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.frameEntered"]);
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.scan.pages"]);
         Assert.Equal(FieldClass.Bookkeeping, ProjectSync.Fields["workspace.editsOff"]);
         Assert.Equal(FieldClass.Player, ProjectSync.Fields["notes.edits"]);

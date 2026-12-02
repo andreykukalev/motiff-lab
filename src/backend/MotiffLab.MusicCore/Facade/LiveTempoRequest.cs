@@ -44,17 +44,22 @@ internal static class LiveTempoRequest
     /// "quarterNotesPerMinute", "pickup" in 16ths}, each optional), which come before the piece's Notes and the guess; null
     /// when not sent or empty.
     /// </summary>
+    /// <remarks>Unlike the hint's, a tempo the player entered below 1 is a bad request: it would be kept in the project file.</remarks>
     public static GridHint? Entered(Request request) =>
-        request.Has("entered") && HintOf(request.Object("entered")) is { } entered && entered != new GridHint(null, null) ? entered : null;
+        request.Has("entered") && HintOf(request.Object("entered")) is { } entered && entered != new GridHint(null, null)
+            ? entered.QuarterNotesPerMinute is < 1 ? throw FacadeException.BadRequest("\"quarterNotesPerMinute\" is 1 or more.") : entered
+            : null;
 
-    /// <summary>{"signature", "quarterNotesPerMinute", "pickup"} as a hint; a tempo below 1 or a negative pickup is a bad request.</summary>
+    /// <summary>
+    /// {"signature", "quarterNotesPerMinute", "pickup"} as a hint; a tempo below 1 is no tempo to search by (<see cref="GridHint.Sixteenth"/>),
+    /// as before v1.8, and a negative pickup a bad request.
+    /// </summary>
     private static GridHint HintOf(Request hint)
     {
-        int? tempo = hint.Int("quarterNotesPerMinute");
         int? pickup = hint.Int("pickup");
-        return tempo is < 1 || pickup is < 0
-            ? throw FacadeException.BadRequest("\"quarterNotesPerMinute\" is 1 or more and \"pickup\" 0 or more 16ths.")
-            : new GridHint(SignatureOf(hint.Text("signature")), tempo) { Pickup = pickup };
+        return pickup is < 0
+            ? throw FacadeException.BadRequest("\"pickup\" is 0 or more 16ths.")
+            : new GridHint(SignatureOf(hint.Text("signature")), hint.Int("quarterNotesPerMinute")) { Pickup = pickup };
     }
 
     /// <summary>One of the bars a grid offers, written as "3/4"; null when none is sent.</summary>

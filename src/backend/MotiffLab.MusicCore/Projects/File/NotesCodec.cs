@@ -27,7 +27,7 @@ internal static class NotesCodec
 {
     internal const string NotesList = "notes";
 
-    private static readonly HashSet<string> s_notesFields = new(StringComparer.Ordinal) { "id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance" };
+    private static readonly HashSet<string> s_notesFields = new(["id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance", .. ReferenceCodec.Fields], StringComparer.Ordinal);
 
     /// <summary>
     /// The working notes first, when the piece has notes, then the other Notes and the compared ones, each in the order
@@ -64,6 +64,7 @@ internal static class NotesCodec
         WriteCheck(json, project.Check, KeptUnknown(project.Unknown, "check", [], null, out _));
         WriteOrigin(json, project.Scan, project.Transcription);
         WritePageMap(json, project.ReadFrom, project.DocumentPages);
+        ReferenceCodec.WriteFrame(json, project.Transcription);
         WriteUnknownFields(json, project.UnknownFieldsAt(ProjectFile.NotesPath + project.NotesId));
         json.WriteEndObject();
     }
@@ -90,6 +91,7 @@ internal static class NotesCodec
             WriteMarks(json, notes.Marks);
         }
 
+        ReferenceCodec.WriteFrame(json, notes.Transcription);
         WriteUnknownFields(json, project.UnknownFieldsAt(ProjectFile.NotesPath + notes.Id));
         json.WriteEndObject();
     }
@@ -264,9 +266,9 @@ internal static class NotesCodec
         ScanOrigin? scan = entry.TryGetProperty("scan", out JsonElement read)
             ? ReadScanBlock(Expected(read, "scan"), EngineOf(provenance), from, provenance.At, unknowns.Tolerant)
             : null;
-        TranscriptionOrigin? heard = entry.TryGetProperty("transcription", out JsonElement transcription)
+        TranscriptionOrigin? heard = ReferenceCodec.WithFrameIn(entry.TryGetProperty("transcription", out JsonElement transcription)
             ? ReadHeard(Expected(transcription, "transcription"), ProjectFile.Version, EngineOf(provenance), from, provenance.At)
-            : null;
+            : null, entry);
         if (music.Length == 0 || (scan is not null && heard is not null))
         {
             throw Damaged(music.Length == 0 ? "music" : "origin");

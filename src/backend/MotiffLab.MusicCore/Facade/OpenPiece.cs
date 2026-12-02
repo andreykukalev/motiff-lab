@@ -293,8 +293,10 @@ internal sealed partial class OpenPiece
             : Ossia(source, heard, readable))];
         bool generated = heard || Project.ChangesNotes || bars is not null || ossias.Length > 0;
         GeneratedNotation notation;
+        IReadOnlyList<string>? grey = null;
         if (of == "piece")
         {
+            grey = GreyNotes;
             notation = generated
                 ? Generate(Notes, Piece.End, title, heard, readable, bars, ossias, reading, recording: true)
                 : Piece.MusicXml is { } xml ? NotationGenerator.FromMusicXml(xml, title, PlaybackScore.FromPiece(Piece).Tempos) : NotationGenerator.FromMidi(Piece.Midi!, title, tempos: PlaybackScore.FromPiece(Piece).Tempos);
@@ -310,10 +312,10 @@ internal sealed partial class OpenPiece
             throw FacadeException.BadRequest("\"of\" is \"piece\" or \"variation\".");
         }
 
-        return Answer.Write(json => Answer.Notation(json, notation, layers, GreyNotes));
+        return Answer.Write(json => Answer.Notation(json, notation, layers, grey));
     }
 
-    /// <summary>The notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
+    /// <summary>The piece's own notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
     private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
 
     /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
