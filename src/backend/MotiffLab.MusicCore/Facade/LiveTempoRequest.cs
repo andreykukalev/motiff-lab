@@ -10,7 +10,8 @@ namespace MotiffLab.MusicCore.Facade;
 /// How a recording's bars are worked out (version 0.5, «Темп живого исполнения», contract 12, fields added): a
 /// transcription's "tempo": "live" finds the beat afresh in each section (<see cref="RecordingBars.FindLive"/>), with "starts"
 /// (milliseconds of the recording where pieces begin) and a "hint" from a score of the piece ({"signature": "3/4",
-/// "quarterNotesPerMinute"}); without "tempo" the beat is found once, as before.
+/// "quarterNotesPerMinute", and since v1.8 "pickup" in 16ths}); without "tempo" the beat is found once, as before. Since
+/// v1.8 (decision record 0037, case 2) also what the player entered for the recording, "entered" (<see cref="Entered"/>).
 /// </summary>
 internal static class LiveTempoRequest
 {
@@ -34,8 +35,26 @@ internal static class LiveTempoRequest
         return new GridSearch
         {
             Starts = starts,
-            Hint = request.Has("hint") ? new GridHint(SignatureOf(hint.Text("signature")), hint.Int("quarterNotesPerMinute")) : null,
+            Hint = request.Has("hint") ? HintOf(hint) : null,
         };
+    }
+
+    /// <summary>
+    /// "entered": the metre, tempo and pickup the player entered for the recording ({"signature": "3/4",
+    /// "quarterNotesPerMinute", "pickup" in 16ths}, each optional), which come before the piece's Notes and the guess; null
+    /// when not sent or empty.
+    /// </summary>
+    public static GridHint? Entered(Request request) =>
+        request.Has("entered") && HintOf(request.Object("entered")) is { } entered && entered != new GridHint(null, null) ? entered : null;
+
+    /// <summary>{"signature", "quarterNotesPerMinute", "pickup"} as a hint; a tempo below 1 or a negative pickup is a bad request.</summary>
+    private static GridHint HintOf(Request hint)
+    {
+        int? tempo = hint.Int("quarterNotesPerMinute");
+        int? pickup = hint.Int("pickup");
+        return tempo is < 1 || pickup is < 0
+            ? throw FacadeException.BadRequest("\"quarterNotesPerMinute\" is 1 or more and \"pickup\" 0 or more 16ths.")
+            : new GridHint(SignatureOf(hint.Text("signature")), tempo) { Pickup = pickup };
     }
 
     /// <summary>One of the bars a grid offers, written as "3/4"; null when none is sent.</summary>

@@ -125,13 +125,13 @@ internal static class JsonRead
     /// <summary>The key under which a "damaged" reason names the enum whose value this build does not know.</summary>
     internal const string UnknownEnumKey = "MotiffLab.UnknownEnum";
 
-    /// <summary>Two whole numbers, as "pages" and "ms" hold them.</summary>
-    internal static (long First, long Last) Pair(JsonElement pair) =>
+    /// <summary>Two whole numbers, as "pages" and "ms" hold them; damage names <paramref name="what"/>.</summary>
+    internal static (long First, long Last) Pair(JsonElement pair, string what = "partOf") =>
         pair.ValueKind == JsonValueKind.Array && pair.GetArrayLength() == 2
         && pair[0].ValueKind == JsonValueKind.Number && pair[0].TryGetInt64(out long first)
         && pair[1].ValueKind == JsonValueKind.Number && pair[1].TryGetInt64(out long last)
             ? (first, last)
-            : throw Damaged("partOf");
+            : throw Damaged(what);
 
     internal static ProjectFileException Damaged(string what) =>
         new($"This project file is damaged: its {what} cannot be read.");

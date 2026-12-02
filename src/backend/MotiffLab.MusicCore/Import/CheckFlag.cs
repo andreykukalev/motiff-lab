@@ -82,6 +82,21 @@ public enum CheckReason
     /// engines' other readings.
     /// </summary>
     ReadAgain,
+
+    /// <summary>
+    /// A seam of the frame taken from the piece's Notes (decision record 0037, section 3; project file 20): from this bar
+    /// the bars follow the recording, «вне опоры» (transcription).
+    /// </summary>
+    ReferenceLeft,
+
+    /// <summary>A seam of the frame taken from the piece's Notes (0037; project file 20): from this bar the bars follow the Notes again (transcription).</summary>
+    ReferenceBack,
+
+    /// <summary>
+    /// The bars taken from the piece's Notes jump here (0037; project file 20): the performer repeated or skipped music, so
+    /// the Notes' bar numbers go back or forward (transcription).
+    /// </summary>
+    ReferenceJump,
 }
 
 /// <summary>
@@ -192,6 +207,15 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
                 .Select(bar => bar.Key));
         }
 
+        // The seams of a frame from the Notes are facts of the frame, as the seams of the parts: every one is flagged.
+        if (piece.Bars?.Reference is { } reference)
+        {
+            foreach (CheckReason seam in new[] { CheckReason.ReferenceLeft, CheckReason.ReferenceBack, CheckReason.ReferenceJump })
+            {
+                Add(seam, ReferenceSeams(reference, seam).Select(index => piece.Meter.FirstBarNumber + index), always: true);
+            }
+        }
+
         Add(CheckReason.DenseCluster, Clusters(notes).Select(BarOf));
 
         Add(CheckReason.HandsGuessed, notes
@@ -201,6 +225,30 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
             .Select(bar => bar.Key));
 
         return [.. flags.OrderBy(flag => flag.Bar).ThenBy(flag => flag.Reason)];
+    }
+
+    /// <summary>
+    /// The written bars, counted from the first (<see cref="GridReference.Numbers"/>), where a frame from the Notes has a seam
+    /// of the kind: the bars leave the Notes («вне опоры» after a bar of the Notes), come back to them, or go on in the Notes
+    /// from another bar than the next (a repeat or a skip; a bar the performer inserted is no jump).
+    /// </summary>
+    private static IEnumerable<int> ReferenceSeams(GridReference reference, CheckReason seam)
+    {
+        IReadOnlyList<GridBarNumber> numbers = reference.Numbers;
+        for (int i = 1; i < numbers.Count; i++)
+        {
+            (int? before, int? now) = (numbers[i - 1].Printed, numbers[i].Printed);
+            bool found = seam switch
+            {
+                CheckReason.ReferenceLeft => before is not null && now is null,
+                CheckReason.ReferenceBack => before is null && now is not null,
+                _ => before is not null && now is not null && numbers[i].Inserted == 0 && now != before + 1,
+            };
+            if (found)
+            {
+                yield return i;
+            }
+        }
     }
 
     /// <summary>Whether most of a bar's onsets sit off both the 16th and the triplet-8th grids.</summary>
@@ -276,8 +324,24 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
         return new Tick(at + ((microseconds - elapsed) * CanonicalTime.TicksPerQuarter / perQuarter));
     }
 
-    /// <summary>The reason as the Check layer says it, in the language.</summary>
-    public string Describe(Words words) => Describe(Reason, words);
+    /// <summary>
+    /// The reason as the Check layer says it, in the language; a seam of the frame from the Notes with its bar, and a jump with
+    /// the Notes' numbers either side when <paramref name="heard"/> (the transcription of the notes flagged, with its frame) is given.
+    /// </summary>
+    public string Describe(Words words, TranscriptionOrigin? heard = null) => Reason switch
+    {
+        CheckReason.ReferenceLeft => words.T($"Seam of the reference: from bar {Bar} the bars follow the recording", $"Шов опоры: с такта {Bar} такты по записи"),
+        CheckReason.ReferenceBack => words.T($"Seam of the reference: from bar {Bar} the bars follow the Notes again", $"Шов опоры: с такта {Bar} снова по нотам"),
+        CheckReason.ReferenceJump when JumpIn(heard?.Bars) is var (from, to) => words.T($"Jump in the Notes: bar {from.Text(words)} → {to.Text(words)}", $"Переход в нотах: такт {from.Text(words)} → {to.Text(words)}"),
+        _ => Describe(Reason, words),
+    };
+
+    /// <summary>The Notes' numbers of the written bar before this one and of this one, as the grid's frame numbers them from its first bar; null without a frame.</summary>
+    private (GridBarNumber From, GridBarNumber To)? JumpIn(BarGrid? bars)
+    {
+        int index = Bar - (bars is { HasPickup: true } ? 0 : 1);
+        return bars?.Reference is { } reference && index >= 1 && index < reference.Numbers.Count ? (reference.Numbers[index - 1], reference.Numbers[index]) : null;
+    }
 
     /// <summary>
     /// Whether the flag doubts the notes themselves (their pitch, onset or length), so what is read from them rests on notes
@@ -327,6 +391,9 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
         CheckReason.CorrectionUnfit => words.T(
             "Your correction on the earlier reading of these pages does not fit this reading: it reads the note neither as you found it nor as you corrected it. The earlier reading keeps the correction; compare the two in Sources.",
             "Ваше исправление не подошло к новому чтению: оно читает эту ноту не так, как вы её нашли, и не так, как исправили. Исправление осталось в прежнем чтении; сравните их в «Источниках»."),
+        CheckReason.ReferenceLeft => words.T("Seam of the reference: from here the bars follow the recording", "Шов опоры: отсюда такты по записи"),
+        CheckReason.ReferenceBack => words.T("Seam of the reference: from here the bars follow the Notes again", "Шов опоры: отсюда снова по нотам"),
+        CheckReason.ReferenceJump => words.T("Jump in the Notes: the bars go on from another bar of the Notes", "Переход в нотах: такты идут с другого такта нот"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown check reason."),
     };
 
@@ -351,6 +418,8 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
             CheckReason.HandsGuessed => words.T("Hands guessed", "Руки угаданы"),
             CheckReason.RecordingOctave => words.T("Recording: other octave", "Запись: другая октава"),
             CheckReason.RecordingBarLength => words.T("Recording: other bar length", "Запись: другая длина такта"),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.T("Seam of the reference", "Шов опоры"),
+            CheckReason.ReferenceJump => words.T("Jump in the Notes", "Переход в нотах"),
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown Check reason."),
         };
     }
@@ -388,6 +457,12 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
             CheckReason.ReadAgain => ScanBar.Describe(ScanFlag.ReadAgain, words),
             CheckReason.CorrectionUnfit => Describe(CheckReason.CorrectionUnfit, words),
             CheckReason.MarkUnfit => Describe(CheckReason.MarkUnfit, words),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.T(
+                "The bars here are where the recording leaves the Notes or comes back to them: a note at the seam may be in the wrong bar or beat.",
+                "Здесь запись уходит от нот или возвращается к ним: нота на шве могла попасть не в тот такт или долю."),
+            CheckReason.ReferenceJump => words.T(
+                "The performer repeats or skips music here, so the Notes' bar numbers jump: check that the bars before and after are the right ones.",
+                "Здесь исполнитель повторяет или пропускает музыку, и номера тактов нот перескакивают: проверьте, те ли такты до и после."),
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown Check reason."),
         };
     }

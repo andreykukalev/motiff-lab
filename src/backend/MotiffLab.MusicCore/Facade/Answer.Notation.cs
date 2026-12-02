@@ -8,9 +8,11 @@ namespace MotiffLab.MusicCore.Facade;
 /// <summary>The notes as written (0018): the engraving's MEI, its staves, the ossias and the counts of what was written as heard.</summary>
 internal static partial class Answer
 {
-    public static void Notation(Utf8JsonWriter json, GeneratedNotation notation, IReadOnlyList<PerformanceLayerNotes?>? versions = null)
+    /// <param name="artefacts">The ids of the notes heard written grey, the likely overtones of a frame from the Notes (0037, section 7): "artefacts", left out when none.</param>
+    public static void Notation(Utf8JsonWriter json, GeneratedNotation notation, IReadOnlyList<PerformanceLayerNotes?>? versions = null, IReadOnlyList<string>? artefacts = null)
     {
         json.WriteString("mei", notation.Mei);
+        JsonWrite.TextsIfAny(json, "artefacts", artefacts ?? []);
         Staves(json, notation.Staves);
         if (notation.Excerpt is { } excerpt)
         {

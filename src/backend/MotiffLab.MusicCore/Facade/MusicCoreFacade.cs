@@ -245,7 +245,27 @@ public sealed partial class MusicCoreFacade
     [
         new("sources.makeWorking", static (call, fields) => call.Facade.MakeWorking(call.Number, call.Piece, fields)),
         new("sources.notes.open", static (call, fields) => call.Facade.OpenNotes(call.Number, call.Piece, fields)),
+        new("sources.notes.frame", static (call, fields) => call.Facade.Frame(call.Number, call.Piece, fields)),
     ];
+
+    /// <summary>
+    /// «Такты и ритм» on a recording's notes already recognised (v1.8 з-5, 0037): written again on the frame from the
+    /// piece's Notes or by the recording (<see cref="FrameRequest.Applied"/>), the piece opened again on them as
+    /// sources.makeWorking does, since the working notes' bars may change. Answers as open does, with "frame".
+    /// </summary>
+    private string Frame(int number, OpenPiece open, Request fields)
+    {
+        string id = fields.Text("id") ?? open.Project.NotesId;
+        (Project changed, Performance.FrameFound? found) = FrameRequest.Applied(open.Project, fields, open.Words);
+        OpenPiece reopened = OpenPiece.Open(ProjectFile.Write(changed), open.Words, _ids, open.Corrections.Layer);
+        _pieces[number] = reopened;
+        return Answer.Write(json =>
+        {
+            json.WriteNumber("piece", number);
+            reopened.Summary(json);
+            FrameRequest.Write(json, reopened.Project, id, open.Words, found);
+        });
+    }
 
     /// <summary>
     /// «Открыть» on Notes that are not the working ones (version 0.6): "id", other Notes or a version, opened under a new

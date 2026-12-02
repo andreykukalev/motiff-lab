@@ -42,8 +42,9 @@ internal static partial class RecordingFrame
     private static readonly int[] s_shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
 
     /// <summary>
-    /// The notes heard written on the frame from <paramref name="notes"/>, marked transcribed; when the Notes are not applied,
-    /// on the bars found from the playing (0016) with what the player entered.
+    /// The notes heard written on the frame from <paramref name="notes"/>, marked transcribed, with the grid they are written
+    /// on; when the Notes are not applied, on the bars found from the playing (<see cref="Guessed"/>). The one order of
+    /// sources (0037, section 1): what the player entered, the Notes, the guess.
     /// </summary>
     /// <param name="source">The Notes' name, for the line of honesty.</param>
     /// <param name="entered">
@@ -51,17 +52,38 @@ internal static partial class RecordingFrame
     /// tempo there made Andrei's prototype «дикий»); the entered tempo is used for every stretch without anchors (Before,
     /// Between, Outside, After) instead of borrowing the neighbours' beat, and the entered meter and pickup lay the bars as now.
     /// </param>
-    public static (FrameFound Found, ImportedPiece Piece) Heard(ImportedPiece heard, ImportedPiece notes, string source, GridHint? entered = null)
+    /// <param name="search">How the beat is searched for when the Notes are not applied (live, the starts, the Notes' hint).</param>
+    public static (FrameFound Found, BarGrid? Bars, ImportedPiece Piece) Heard(ImportedPiece heard, ImportedPiece notes, string source, GridHint? entered = null, GridSearch? search = null)
     {
         FrameFound found = Find(heard, notes, source, entered);
         if (found.Grid is { } grid)
         {
-            return (found, Transcribed.Mark(grid.Apply(heard)));
+            return (found, grid, Transcribed.Mark(grid.Apply(heard)));
         }
 
+        (BarGrid? bars, ImportedPiece piece) = Guessed(heard, entered, search);
+        return (found, bars, piece);
+    }
+
+    /// <summary>
+    /// The notes heard on the bars found from the playing (0016, cases 1 and 2), marked transcribed: by
+    /// <paramref name="search"/>, its hint's tempo and pickup replaced by those the player entered, the metre the player
+    /// entered taken as given.
+    /// </summary>
+    public static (BarGrid? Bars, ImportedPiece Piece) Guessed(ImportedPiece heard, GridHint? entered, GridSearch? search = null)
+    {
         TimeSignature? metre = entered?.Signature is { } asked && BarGrid.Signatures.Contains(asked) ? asked : null;
-        var search = new GridSearch { Hint = entered is null ? null : entered with { Signature = null } };
-        return (found, RecordingBars.Heard(heard, search, metre).Piece);
+        if (entered is null)
+        {
+            return RecordingBars.Heard(heard, search);
+        }
+
+        GridHint hint = (search?.Hint ?? new GridHint(null, null)) with
+        {
+            QuarterNotesPerMinute = entered.QuarterNotesPerMinute ?? search?.Hint?.QuarterNotesPerMinute,
+            Pickup = entered.Pickup ?? search?.Hint?.Pickup,
+        };
+        return RecordingBars.Heard(heard, (search ?? new GridSearch()) with { Hint = hint }, metre);
     }
 
     /// <summary>The frame from the Notes for the notes heard, or why there is none.</summary>

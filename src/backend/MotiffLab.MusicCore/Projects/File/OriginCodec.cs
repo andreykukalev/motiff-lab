@@ -69,6 +69,16 @@ internal static class OriginCodec
         }
 
         WriteSentFrom(json, heard);
+        if (heard.Bars?.Reference is { } reference)
+        {
+            ReferenceCodec.WriteReference(json, reference);
+        }
+
+        if (heard.Entered is { } entered)
+        {
+            ReferenceCodec.WriteEntered(json, entered);
+        }
+
         json.WriteEndObject();
     }
 
@@ -268,7 +278,15 @@ internal static class OriginCodec
 
         try
         {
-            return new Import.Transcription.TranscriptionOrigin(engine, version >= 10 ? ReadBars(transcription, version) : null) { Seams = seams, From = from, At = at, SentFromMilliseconds = SentFromIn(transcription) };
+            BarGrid? bars = version >= 10 ? ReadBars(transcription, version) : null;
+            return new Import.Transcription.TranscriptionOrigin(engine, ReferenceCodec.WithReferenceIn(bars, transcription))
+            {
+                Seams = seams,
+                From = from,
+                At = at,
+                SentFromMilliseconds = SentFromIn(transcription),
+                Entered = ReferenceCodec.EnteredIn(transcription),
+            };
         }
         catch (ArgumentException)
         {
@@ -361,7 +379,7 @@ internal static class OriginCodec
     }
 
     /// <summary>A signature written as "7/8": any whole numbers a time signature can have; null otherwise.</summary>
-    private static TimeSignature? SignatureOf(string text)
+    internal static TimeSignature? SignatureOf(string text)
     {
         string[] parts = text.Split('/');
         if (parts.Length != 2

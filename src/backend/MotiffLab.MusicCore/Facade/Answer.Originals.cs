@@ -56,7 +56,8 @@ internal static partial class Answer
         json.WriteEndObject();
     }
 
-    private static void OptionalText(Utf8JsonWriter json, string name, string? value)
+    /// <summary>A text, or null when there is none.</summary>
+    internal static void OptionalText(Utf8JsonWriter json, string name, string? value)
     {
         if (value is null)
         {

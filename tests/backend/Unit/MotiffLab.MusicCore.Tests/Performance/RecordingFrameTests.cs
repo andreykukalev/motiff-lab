@@ -80,7 +80,7 @@ public class RecordingFrameTests
     {
         ImportedPiece heard = Heard();
 
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace (MusicXML)");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace (MusicXML)");
 
         GridReference reference = found.Grid!.Reference!;
         Assert.Null(found.Refusal(Words.Russian));
@@ -119,7 +119,7 @@ public class RecordingFrameTests
         ImportedPiece twice = Played(heard, notes => [.. notes.Select(note => note.Span.Onset.Value >= to ? note with { Span = Later(note.Span, by) } : note),
             .. notes.Where(note => note.Span.Onset.Value >= from && note.Span.Onset.Value < to).Select(note => note with { Id = note.Id + "x", Span = Later(note.Span, by) })]);
 
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(twice, Grace(), "Amazing Grace");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(twice, Grace(), "Amazing Grace");
 
         GridReference reference = found.Grid!.Reference!;
         Assert.Equal(1, reference.BarsInserted);
@@ -133,7 +133,7 @@ public class RecordingFrameTests
     {
         ImportedPiece free = FreeIntro();
 
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(free, Grace(), "Amazing Grace");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(free, Grace(), "Amazing Grace");
         BarGrid slow = RecordingFrame.Find(free, Grace(), "Amazing Grace", new GridHint(null, 40)).Grid!;
 
         Assert.True(found.Grid!.Reference!.BarsOutside >= 3, string.Join(" ", found.Grid.Reference.Numbers));
@@ -152,6 +152,32 @@ public class RecordingFrameTests
         Assert.True(reference.Numbers.Count(number => number == new GridBarNumber(12)) >= 2, string.Join(" ", reference.Numbers.Select(number => number.Text(Words.English))));
     }
 
+    /// <summary>
+    /// The seams of the frame are rows of «Проверить» (0037, section 7; v1.8 з-5), every one flagged: where the bars come to
+    /// the Notes after free playing, and where a repeat takes the Notes back, with the Notes' numbers either side.
+    /// </summary>
+    [Fact]
+    public void The_seams_of_the_frame_are_Check_rows_in_both_languages()
+    {
+        (FrameFound free, _, ImportedPiece intro) = RecordingFrame.Heard(FreeIntro(), Grace(), "Amazing Grace");
+        (FrameFound again, _, ImportedPiece repeat) = RecordingFrame.Heard(Heard("fur-elise"), Notes("MusicXml", "Fixtures", "FurElise.musicxml"), "Für Elise");
+
+        CheckFlag back = Assert.Single(CheckFlag.FromTranscription(new TranscriptionOrigin("transkun", free.Grid), [], intro), flag => flag.Reason == CheckReason.ReferenceBack);
+        IReadOnlyList<GridBarNumber> numbers = free.Grid!.Reference!.Numbers;
+        Assert.Equal(intro.Meter.FirstBarNumber + numbers.TakeWhile(number => number.Printed is null).Count(), back.Bar);
+        Assert.Equal($"Шов опоры: с такта {back.Bar} снова по нотам", back.Describe(Words.Russian, new TranscriptionOrigin("transkun", free.Grid)));
+        Assert.Equal($"Seam of the reference: from bar {back.Bar} the bars follow the Notes again", back.Describe(Words.English));
+        Assert.Equal("Шов опоры", CheckFlag.NameOf(CheckReason.ReferenceBack, Words.Russian));
+
+        CheckFlag[] jumps = [.. CheckFlag.FromTranscription(new TranscriptionOrigin("transkun", again.Grid), [], repeat).Where(flag => flag.Reason == CheckReason.ReferenceJump)];
+        Assert.NotEmpty(jumps);
+        IReadOnlyList<GridBarNumber> played = again.Grid!.Reference!.Numbers;
+        int at = jumps[0].Bar - repeat.Meter.FirstBarNumber;
+        Assert.True(played[at].Printed != played[at - 1].Printed + 1 && played[at].Inserted == 0);
+        Assert.Equal($"Переход в нотах: такт {played[at - 1].Text(Words.Russian)} → {played[at].Text(Words.Russian)}", jumps[0].Describe(Words.Russian, new TranscriptionOrigin("transkun", again.Grid)));
+        Assert.Equal($"Jump in the Notes: bar {played[at - 1].Text(Words.English)} → {played[at].Text(Words.English)}", jumps[0].Describe(Words.English, new TranscriptionOrigin("transkun", again.Grid)));
+    }
+
     [Fact]
     public void The_Notes_metre_changes_are_the_grids()
     {
@@ -165,7 +191,7 @@ public class RecordingFrameTests
     {
         ImportedPiece raised = Played(Heard(), notes => [.. notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 1) })]);
 
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(raised, Grace(), "Amazing Grace");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(raised, Grace(), "Amazing Grace");
 
         Assert.Equal(1, found.Grid!.Reference!.Transposed);
         Assert.Empty(found.Grid.Reference.Keys);
@@ -176,7 +202,7 @@ public class RecordingFrameTests
     [Fact]
     public void Notes_matching_less_than_half_are_not_applied_and_the_player_sees_why()
     {
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(Heard(), Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"), "Promenade");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(Heard(), Notes("Scan", "Fixtures", "copisteria-promenade-page-1.musicxml"), "Promenade");
 
         Assert.Null(found.Grid);
         Assert.True(found.RefusedAt < RecordingFrame.LeastMatchedPercent, $"{found.RefusedAt} %");
@@ -187,7 +213,7 @@ public class RecordingFrameTests
     [Fact]
     public void The_metre_and_pickup_the_player_entered_win_over_the_Notes()
     {
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(Heard(), Grace(), "Amazing Grace", new GridHint(new TimeSignature(6, 8), null) { Pickup = 0 });
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(Heard(), Grace(), "Amazing Grace", new GridHint(new TimeSignature(6, 8), null) { Pickup = 0 });
 
         Assert.True(found.Grid!.Reference!.BarsEntered);
         Assert.False(written.Meter.HasPickup);
@@ -226,7 +252,7 @@ public class RecordingFrameTests
         Note quiet = At(anchors[30], "quiet", 0, PerformanceComparison.QuietVelocity - 5);
         ImportedPiece heard = Played(Heard(), notes => [.. notes, At(anchors[20], "overtone", 19, 10), At(anchors[40], "loud", 1, 110), quiet]);
 
-        (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace");
+        (FrameFound found, _, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace");
 
         GridReference reference = found.Grid!.Reference!;
         Assert.Contains("overtone", reference.Overtones);

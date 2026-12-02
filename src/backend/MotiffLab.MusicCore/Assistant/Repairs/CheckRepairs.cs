@@ -78,6 +78,9 @@ internal static partial class CheckRepairs
             CheckReason.RecordingOctave => ([], w.T(
                 "The recording tells which hand sounds an octave away and which way; use «Fix from the recording» in Check.",
                 "Какая рука звучит на октаву иначе и в какую сторону, знает запись: используйте «Исправить по записи» в «Проверить».")),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack or CheckReason.ReferenceJump => ([], w.T(
+                "Corrections change notes, not the bars the Notes gave the recording: compare the bar with the recording, or write the bars by the recording in the notes' ⓘ.",
+                "Правки меняют ноты, но не такты, которые запись взяла из нот: сверьте такт с записью или запишите такты по записи в ⓘ нот.")),
             _ => throw new ArgumentOutOfRangeException(nameof(flag), flag.Reason, "Unknown Check reason."),
         };
         RepairOptions options = candidates.Count > 0 ? new RepairOptions(flag, [.. candidates.Take(MostCandidates)], null) : None(flag, none!);

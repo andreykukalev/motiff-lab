@@ -1,6 +1,6 @@
 # The facade contract
 
-**Status (2026-11-28, v1.7 p-2):** contract 17 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
+**Status (2026-12-02, v1.8 з-5):** contract 17 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
 flags below are written from the call registry (`CallRegistry`) by `FacadeCallsContractTests` and checked by it, as is
 `tests/contracts/facade-calls.json`; the history is kept by hand. A call is only added (decision 3): a change of what a
 call answers, or of the calls, adds its line to the history under the current number.
@@ -129,6 +129,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.undo` | piece |  |
 | `fingering.remove` | piece |  |
 | `fingering.set` | piece |  |
+| `frame` | piece | Showing |
 | `highlight.add` | piece |  |
 | `highlight.remove` | piece |  |
 | `idea.keep` | piece |  |
@@ -216,6 +217,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `sources.held` | piece |  |
 | `sources.layers` | piece, pdf, recording |  |
 | `sources.makeWorking` | piece |  |
+| `sources.notes.frame` | piece |  |
 | `sources.notes.hear` | piece, pdf, recording |  |
 | `sources.notes.open` | piece |  |
 | `sources.notes.recognise` | piece |  |
@@ -237,6 +239,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 ## History
 
 ### 17
+
+Also within 17 (version 1.8, з-5, decision record 0037, Andrei's go on the 1.8 plan, 2026-12-01): a recording's bars taken from the piece's Notes. sources.notes.hear takes "reference" (the id of the piece's Notes to take the bars from: the working ones or other Notes, never notes heard in a recording or a version; none for the bars guessed as before, 0016) and "entered" ({"signature", "quarterNotesPerMinute", "pickup" in 16ths}, each optional: what the player entered, which comes before the Notes and the guess; the signature is taken as given, the tempo and pickup go over the "hint"), and "hint" takes "pickup" too; it answers "frame" for the new Notes. frame ("id", the working notes by default; `Showing`) answers {"frame": null for Notes not heard in a recording, else {"id", "applied", "reference": {"id", "name", "removed"} or null, "line" (the line of honesty, «Такты, размер и доли выведены из нот «…», опорных точек: N; …», with «Опора удалена: такты остались как были.» once the Notes are removed; null when not applied), "overtones" («Вероятных призвуков: N (серые)», null for none), "artefacts" (the ids of the grey notes), "refused" (why the Notes asked for were not applied, «Совпало 18 % нот — ноты записаны по записи», only in the answer of the call that asked; null otherwise), "entered" ({"signature", "quarterNotesPerMinute", "pickup"}, each null when not entered; null for nothing), "offered" ([{"id", "name", "working"}], the Notes that can be the frame)}}. sources.notes.frame ("id", "reference": an id or null, "entered"? ({} for nothing; left out keeps what was entered), "tempo", "starts", "hint" as for sources.notes.hear, the beat found afresh in each section by default) writes a recording already recognised again on the frame from those Notes, or with null by the recording (0016), keeping the notes heard, their Check flags worked out again; Notes with corrections answer `unavailable` (a correction is kept in the bars it was made on), Notes not heard in a recording, a missing "reference" or one that cannot be the frame `badRequest`. It opens the piece again, as sources.makeWorking, and answers as open with "frame". notation of the piece's own notes heard on such a frame writes each bar with the Notes' rhythm (0037 section 7) and answers "artefacts" (the grey notes' ids, for the comparison's colour of a likely artefact; left out when none). check answers the seams of the frame as flags `referenceLeft` («Шов опоры: с такта N такты по записи»), `referenceBack` («Шов опоры: с такта N снова по нотам») and `referenceJump` («Переход в нотах: такт 23 → 10»), each named «Шов опоры» or «Переход в нотах». Calls, fields and reasons added; the project file is version 20 (`transcription.reference`, `transcription.entered`), `minReader` 18.
 
 Also within 17 (version 1.7, p-2, the score-reading spec 6, Andrei's decision 3 of the 1.7 plan): the library's playlists as a file of their own ([playlists-file.md](playlists-file.md), `motiff-lab-playlists` version 1), on piece 0, the file as its text in "file" (none: no playlists yet). playlists reads it by the rules; playlists.create ("name", "pieces"?), playlists.rename ("id", "name"), playlists.delete, playlists.add, playlists.remove ("id", "pieces"), playlists.move ("id", "pieces", "before"?), playlists.forget ("pieces") and playlists.rekey ("pieces": [{"id", "formerIds"}]) edit it; playlists.migrate ("file"?, "pieces": [{"id", "playlists"}] in the library's order) moves the pieces' playlists into it (none: makes it; since p-4's review 1 also into a file there, a piece at the end of a playlist of its name). Each answers {"file", "readOnly", "playlists": [{"id", "name", "pieces"}]}, create and rename also "id" and "taken" (a name another playlist has whatever the letter case changes nothing and answers that playlist). playlists.resolve ("here", "savedHere", "online", "savedOnline", "base"?, "pieces"?: the library's re-keyed pieces as playlists.rekey takes them, applied to the three copies first) merges two copies three-way and answers {"file", "upload", "merged", "readOnly", "conflicts": [{"in", "id"}]}, "in" one of "playlists.name", "playlists.pieces", "playlists" (a later build's copy kept without this device's changes) or an unknown field's path. A playlist not there answers `notFound`, an edit of a later build's file `readOnly`. Calls added; the project file stays version 19. Since p-4 (the iPad's library on the playlists file) project.save and every call that answers a project file write no `metadata.playlists` (read still, for playlists.migrate); project.metadata's and library.confirm's "playlists" stay in the open piece only, and parts.split's "playlist" is answered for the app to put the pieces on it. The settings catalogue no longer has `score.layout` (a dormant second model of the page layout, «Вид страницы» owns it, e-3).
 

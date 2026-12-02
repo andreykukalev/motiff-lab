@@ -39,6 +39,11 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 20 (version 1.8, decision record 0037) keeps where a recording's bars came from when they were taken from the piece's
+    /// Notes ("transcription"."reference": the Notes, their original's fingerprint, the anchors, the bar numbers and rhythm,
+    /// the grey notes) and the metre, tempo and pickup the player entered ("transcription"."entered"), and its Check flags
+    /// may name the seams of that frame (<c>CheckReason.ReferenceLeft</c>, <c>ReferenceBack</c>, <c>ReferenceJump</c>);
+    /// a file of 19 or earlier has none, and a build of 1.6 or 1.7 opens a file of 20 read-only ("minReader" stays 18);
     /// 19 (version 1.7, the score-reading spec 4.3) keeps the piece's «Ноты крупнее» step ("workspace"."largerNotes"); a
     /// file of 18 or earlier has none, and a build of 1.6 opens a file of 19 read-only ("minReader" stays 18);
     /// 18 (version 1.6, 0026 S6) writes "minReader", keeps the fields it does not know in every entity of the workspace's
@@ -74,7 +79,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 19;
+    public const int Version = 20;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
@@ -192,7 +197,7 @@ public static class ProjectFile
                 throw Damaged("minReader");
             }
 
-            // Versions 16 to 19 share a layout, and builds 0.6 to 1.0 wrote version 16 with the values they knew: an unknown
+            // Versions 16 to 20 share a layout, and builds 0.6 to 1.0 wrote version 16 with the values they knew: an unknown
             // value, setting or operation in any of them is read as in a file of today's version (0026 S6).
             var unknowns = new Unknowns(version >= LayersVersion);
             Project project = version >= LayersVersion ? ReadLayers(root, version, unknowns) : ReadEarlier(root, version, unknowns);

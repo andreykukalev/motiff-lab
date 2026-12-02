@@ -140,6 +140,9 @@ internal static class ProjectSync
         ["notes.transcription"] = FieldClass.Import,
         ["notes.transcription.bars.meters"] = FieldClass.Import,
         ["notes.transcription.sentFromMs"] = FieldClass.Import,
+        // Format 20 (0037): the frame from the Notes and what the player entered are how the notes heard were written, as the bars.
+        ["notes.transcription.reference"] = FieldClass.Import,
+        ["notes.transcription.entered"] = FieldClass.Import,
         ["notes.pageMap"] = FieldClass.Import,
         ["notes.performance"] = FieldClass.Player,
         // The marks on the score drawn while other Notes were the working ones, as workspace.marks.

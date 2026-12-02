@@ -120,16 +120,19 @@ internal sealed partial class OpenPiece
     public static OpenPiece Transcribe(string id, string fileName, Request heard, Words words, DateTimeOffset now, IdSource ids)
     {
         string name = Path.ChangeExtension(string.IsNullOrWhiteSpace(fileName) ? "recording" : fileName, ".mid");
-        (byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check) = Heard(name, heard, words);
+        (byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check, _) = Heard(name, heard, words);
         Project project = Project.Create(id, name, midi, now) with { Transcription = origin, Check = check };
         return Open(ProjectFile.Write(project), words, ids);
     }
 
     /// <summary>
     /// The notes heard in a recording sent in parts ("milliseconds", "parts", "levels", "engine", "sentFromMs", "tempo"),
-    /// joined, with the bars worked out from them, the transcription's origin and the Check flags it raises.
+    /// joined, with the bars worked out from them, the transcription's origin and the Check flags it raises; since v1.8
+    /// (0037) the bars from the piece's Notes "reference" names and what the player "entered" (<see cref="FrameRequest"/>),
+    /// with what the Notes gave (null when none were asked for).
     /// </summary>
-    internal static (byte[] Midi, TranscriptionOrigin Origin, IReadOnlyList<CheckFlag> Check) Heard(string name, Request heard, Words words)
+    /// <param name="project">The piece the recording is heard in; null for a new piece.</param>
+    internal static (byte[] Midi, TranscriptionOrigin Origin, IReadOnlyList<CheckFlag> Check, FrameFound? Found) Heard(string name, Request heard, Words words, Project? project = null)
     {
         byte[] midi = JoinedParts(heard);
         PieceImportResult result = PieceImporter.Import(name, midi);
@@ -141,19 +144,20 @@ internal sealed partial class OpenPiece
 
         long milliseconds = heard.Long("milliseconds")!.Value;
         IReadOnlyList<RecordingPart> plan = PlanOf(heard, milliseconds);
-        (BarGrid? bars, ImportedPiece piece) = RecordingBars.Heard(imported, LiveTempoRequest.Of(heard));
+        FrameRequest.Written written = FrameRequest.Write(imported, heard, project);
         long? sentFrom = heard.Long("sentFromMs");
         if (sentFrom is < 0)
         {
             throw FacadeException.BadRequest("\"sentFromMs\" is where the stretch sent starts in the recording file, 0 or later.");
         }
 
-        var origin = new TranscriptionOrigin(heard.Text("engine") ?? "unknown engine", bars)
+        var origin = new TranscriptionOrigin(heard.Text("engine") ?? "unknown engine", written.Bars)
         {
             Seams = plan.Count > 1 ? RecordingParts.Seams(plan) : [],
             SentFromMilliseconds = sentFrom,
+            Entered = written.Entered,
         };
-        return (midi, origin, CheckFlag.FromTranscription(origin, midi, piece));
+        return (midi, origin, CheckFlag.FromTranscription(origin, midi, written.Piece), written.Found);
     }
 
     /// <summary>
@@ -306,8 +310,11 @@ internal sealed partial class OpenPiece
             throw FacadeException.BadRequest("\"of\" is \"piece\" or \"variation\".");
         }
 
-        return Answer.Write(json => Answer.Notation(json, notation, layers));
+        return Answer.Write(json => Answer.Notation(json, notation, layers, GreyNotes));
     }
+
+    /// <summary>The notes heard written grey on a frame from the Notes, in the comparison's colour of a likely artefact (0037, section 7); none without one.</summary>
+    private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
 
     /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
     private BarRange? ExcerptOf(Request request)
@@ -414,14 +421,16 @@ internal sealed partial class OpenPiece
 
         // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".
         TickSpan[] pedal = [.. played.Pedal.Select(held => held.Span)];
+        // The piece's own notes heard on a frame from the Notes take their bars' rhythm (0037, section 7; v1.8 з-5).
+        IReadOnlyList<BeatPlaces?>? places = recording ? Piece.Bars?.Reference?.Places : null;
         if (readable && !reading)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos, recording: recording);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos, recording: recording, places: places);
         }
 
         if (readable)
         {
-            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos, recording: recording);
+            return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, asHeard: true, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, marks: PlayedMarks.Significant, tempos: played.Tempos, recording: recording, places: places);
         }
 
         return NotationGenerator.Generate(notes, Piece.Meter, keys, end, title, playedTempos: played.Tempos, pedal: pedal, bars: bars, ossias: ossias, tempos: played.Tempos);

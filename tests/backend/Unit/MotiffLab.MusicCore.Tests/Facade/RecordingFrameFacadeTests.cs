@@ -1,0 +1,142 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+
+namespace MotiffLab.MusicCore.Tests.Facade;
+
+/// <summary>
+/// A recording's bars taken from the piece's Notes on the facade (decision record 0037; v1.8 з-5): sources.notes.hear with
+/// "reference" and "entered", the "frame" of the notes' ⓘ, sources.notes.frame applying the Notes to a recording already
+/// recognised and switching them off, the frame kept in the project file (format 20), and its rhythm and grey notes on the
+/// page. On the reference recording of Für Elise (<c>Import/Transcription/Fixtures/README.md</c>), public domain.
+/// </summary>
+public class RecordingFrameFacadeTests
+{
+    private static byte[] Fixture(params string[] parts) => File.ReadAllBytes(Path.Combine([AppContext.BaseDirectory, "Import", .. parts]));
+
+    private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
+
+    private static JsonElement Call(MusicCoreFacade facade, string name, string? request = null)
+    {
+        JsonElement answer = Json(facade.Call(1, name, request));
+        Assert.False(answer.TryGetProperty("error", out JsonElement error), $"{name}: {error}");
+        return answer;
+    }
+
+    private static string Error(MusicCoreFacade facade, string name, string request) => Json(facade.Call(1, name, request)).GetProperty("error").GetString()!;
+
+    /// <summary>Für Elise opened from its MusicXML, its recording added and heard with the request's extra fields.</summary>
+    private static (MusicCoreFacade Facade, JsonElement Heard) Heard(string more)
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("fur-elise.musicxml", Fixture("MusicXml", "Fixtures", "FurElise.musicxml"), """{"language": "en"}"""));
+        Call(facade, "sources.original.add", """{"kind": "audio", "fileName": "Live.m4a", "kept": "device", "now": "2026-12-02T10:00:00Z"}""");
+        string midi = Convert.ToBase64String(Fixture("Transcription", "Fixtures", "transkun-fur-elise-played.mid"));
+        return (facade, Call(facade, "sources.notes.hear", $$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 200000, "parts": [{"index": 0, "midi": "{{midi}}"}], "tempo": "live", "now": "2026-12-02T10:01:00Z"{{more}}}"""));
+    }
+
+    private static Project Saved(MusicCoreFacade facade) => ProjectFile.Read(Encoding.UTF8.GetBytes(facade.Call(1, "project.save")));
+
+    [Fact]
+    public void A_recording_heard_with_the_pieces_Notes_is_written_on_their_frame_and_keeps_it_in_the_file()
+    {
+        (MusicCoreFacade facade, JsonElement heard) = Heard(""", "reference": "n_1", "entered": {"quarterNotesPerMinute": 66}""");
+
+        JsonElement frame = heard.GetProperty("frame");
+        Assert.Equal("n_2", frame.GetProperty("id").GetString());
+        Assert.True(frame.GetProperty("applied").GetBoolean());
+        Assert.Equal("n_1", frame.GetProperty("reference").GetProperty("id").GetString());
+        Assert.False(frame.GetProperty("reference").GetProperty("removed").GetBoolean());
+        Assert.StartsWith("The bars, metre and beats were inferred from the Notes «", frame.GetProperty("line").GetString(), StringComparison.Ordinal);
+        Assert.Equal(JsonValueKind.Null, frame.GetProperty("refused").ValueKind);
+        Assert.Equal(66, frame.GetProperty("entered").GetProperty("quarterNotesPerMinute").GetInt32());
+        Assert.Equal(JsonValueKind.Null, frame.GetProperty("entered").GetProperty("pickup").ValueKind);
+        // Only the piece's own Notes can be the frame: not the notes heard.
+        Assert.Equal(["n_1"], frame.GetProperty("offered").EnumerateArray().Select(offered => offered.GetProperty("id").GetString()));
+        Assert.Equal(frame.ToString(), Call(facade, "frame", """{"id": "n_2"}""").GetProperty("frame").ToString());
+
+        Project saved = Saved(facade);
+        TranscriptionOriginAssert(saved.Sources.Notes.Single().Transcription!, reference: true);
+        GridReference reference = saved.Sources.Notes.Single().Transcription!.Bars!.Reference!;
+        Assert.Equal("n_1", reference.Notes);
+        Assert.Equal(saved.FindOriginal(saved.WorkingProvenance.Original!.Original)!.Sha256, reference.Sha256);
+        Assert.NotEmpty(reference.Anchors);
+        Assert.NotEmpty(reference.Places);
+        // Kept, not worked out again: the file read and written again holds the same frame.
+        Assert.Equal(saved.Sources.Notes.Single(), ProjectFile.Read(ProjectFile.Write(saved)).Sources.Notes.Single());
+        JsonObject file = JsonNode.Parse(ProjectFile.Write(saved))!.AsObject();
+        JsonObject kept = file["notes"]![1]!["transcription"]!.AsObject();
+        Assert.Equal(["notes", "name", "anchors", "numbers", "matched"], kept["reference"]!.AsObject().Select(field => field.Key).Where(field => field != "sha256").Take(5));
+        Assert.Equal(66, kept["entered"]!["quarterNotesPerMinute"]!.GetValue<int>());
+    }
+
+    private static void TranscriptionOriginAssert(MotiffLab.MusicCore.Import.Transcription.TranscriptionOrigin origin, bool reference)
+    {
+        Assert.Equal(reference, origin.Bars?.Reference is not null);
+        Assert.Equal(66, origin.Entered!.QuarterNotesPerMinute);
+    }
+
+    [Fact]
+    public void The_frame_is_switched_off_and_applied_again_to_a_recording_already_recognised_with_what_was_entered_kept()
+    {
+        (MusicCoreFacade facade, JsonElement heard) = Heard(""", "reference": "n_1", "entered": {"quarterNotesPerMinute": 66}""");
+        IReadOnlyList<long> bars = Saved(facade).Sources.Notes.Single().Transcription!.Bars!.Beats;
+
+        JsonElement off = Call(facade, "sources.notes.frame", """{"id": "n_2", "reference": null}""").GetProperty("frame");
+
+        Assert.False(off.GetProperty("applied").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, off.GetProperty("line").ValueKind);
+        Assert.Equal(66, off.GetProperty("entered").GetProperty("quarterNotesPerMinute").GetInt32());
+        TranscriptionOriginAssert(Saved(facade).Sources.Notes.Single().Transcription!, reference: false);
+
+        JsonElement on = Call(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_1"}""").GetProperty("frame");
+
+        Assert.True(on.GetProperty("applied").GetBoolean());
+        Assert.Equal(heard.GetProperty("frame").GetProperty("line").GetString(), on.GetProperty("line").GetString());
+        Assert.Equal(bars, Saved(facade).Sources.Notes.Single().Transcription!.Bars!.Beats);
+        Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_2"}"""));
+        Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_1", "reference": null}"""));
+        Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_2"}"""));
+    }
+
+    [Fact]
+    public void Without_a_reference_the_bars_are_guessed_as_before_and_the_reference_Notes_removed_leave_the_frame_marked()
+    {
+        (MusicCoreFacade facade, JsonElement heard) = Heard("");
+
+        Assert.False(heard.GetProperty("frame").GetProperty("applied").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, heard.GetProperty("frame").GetProperty("entered").ValueKind);
+        Assert.Null(Saved(facade).Sources.Notes.Single().Transcription!.Bars?.Reference);
+
+        Call(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_1"}""");
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+        Call(facade, "sources.notes.remove", """{"id": "n_1"}""");
+        JsonElement frame = Call(facade, "frame").GetProperty("frame");
+
+        Assert.True(frame.GetProperty("reference").GetProperty("removed").GetBoolean());
+        Assert.EndsWith("The reference Notes were removed: the bars stay as they were.", frame.GetProperty("line").GetString(), StringComparison.Ordinal);
+        Assert.Empty(frame.GetProperty("offered").EnumerateArray());
+    }
+
+    [Fact]
+    public void The_frames_rhythm_and_grey_notes_reach_the_page()
+    {
+        (MusicCoreFacade facade, _) = Heard(""", "reference": "n_1" """);
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+        byte[] file = Encoding.UTF8.GetBytes(facade.Call(1, "project.save"));
+        JsonObject withoutRhythm = JsonNode.Parse(file)!.AsObject();
+        withoutRhythm["notes"]![0]!["transcription"]!["reference"]!.AsObject().Remove("places");
+        var plain = new MusicCoreFacade();
+        Json(plain.Open("piece" + ProjectFile.Extension, Encoding.UTF8.GetBytes(withoutRhythm.ToJsonString())));
+
+        JsonElement written = Call(facade, "notation");
+
+        Assert.NotEqual(Json(plain.Call(1, "notation")).GetProperty("mei").GetString(), written.GetProperty("mei").GetString());
+        IReadOnlyList<string> grey = ProjectFile.Read(file).Transcription!.Bars!.Reference!.Overtones;
+        Assert.Equal(grey, written.TryGetProperty("artefacts", out JsonElement artefacts) ? artefacts.EnumerateArray().Select(id => id.GetString()!) : []);
+    }
+}
