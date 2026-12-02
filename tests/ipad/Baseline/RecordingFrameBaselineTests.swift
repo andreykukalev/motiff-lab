@@ -72,10 +72,10 @@ final class RecordingFrameBaselineTests: XCTestCase {
         await sources.makeWorking(try XCTUnwrap(sources.layers.notes(heard)))
         _ = await sources.refresh()
         XCTAssertEqual(sources.layers.working, heard, "the notes heard are the working notes")
-        return (sources, notes, heard, try await frame(of: sources))
+        return (sources, notes, heard, try await frameAnswer(of: sources))
     }
 
-    private func frame(of sources: SourcesController) async throws -> RecordingFrameAnswer {
+    private func frameAnswer(of sources: SourcesController) async throws -> RecordingFrameAnswer {
         let answer = await PieceCore(piece: sources.piece).frame()
         return try XCTUnwrap(answer.value, answer.text)
     }
@@ -94,7 +94,7 @@ final class RecordingFrameBaselineTests: XCTestCase {
     func testREC01RecogniseOffersTheReferenceAndTheOptionalMetreTempoAndPickup() async throws {
         let (sources, recording, notes) = try await pieceWithRecording()
         XCTAssertTrue(sources.canRecognise(recording), "«Распознать» on the recording's row")
-        let offer = try await frame(of: sources)
+        let offer = try await frameAnswer(of: sources)
         XCTAssertNil(offer.frame, "nothing heard yet")
         XCTAssertEqual(offer.offered.map(\.id), [notes], "the piece's own Notes")
         XCTAssertEqual(FrameChoice.kept(nil, first: true, offered: offer.offered), notes, "«Опора» first the working Notes")
@@ -172,7 +172,7 @@ final class RecordingFrameBaselineTests: XCTestCase {
         XCTAssertNil(off, sources.status ?? "written by the recording")
         XCTAssertEqual(sources.toast?.text, sources.text["frame.toastByRecording"])
         XCTAssertNotNil(sources.toast?.undo, "the toast undoes it")
-        let afterOff = try await frame(of: sources)
+        let afterOff = try await frameAnswer(of: sources)
         let byRecording = try XCTUnwrap(afterOff.frame)
         XCTAssertFalse(byRecording.applied)
         XCTAssertNil(byRecording.line)
@@ -181,11 +181,11 @@ final class RecordingFrameBaselineTests: XCTestCase {
         let on = await sources.writeFrame(of: heard, reference: notes, entered: FrameEntry(byRecording.entered))
         XCTAssertNil(on, sources.status ?? "written on the Notes again")
         XCTAssertEqual(sources.toast?.text, sources.text.format("frame.toastByNotes", frame.reference?.name ?? ""))
-        let afterOn = try await frame(of: sources)
+        let afterOn = try await frameAnswer(of: sources)
         XCTAssertEqual(afterOn.frame?.line, frame.line, "the same bars as heard")
 
         await sources.remove(try XCTUnwrap(sources.layers.notes(notes)))
-        let removed = try await frame(of: sources)
+        let removed = try await frameAnswer(of: sources)
         let kept = try XCTUnwrap(removed.frame)
         XCTAssertTrue(kept.applied, "the bars stay as they were")
         XCTAssertEqual(kept.reference?.removed, true)
@@ -194,19 +194,40 @@ final class RecordingFrameBaselineTests: XCTestCase {
         XCTAssertNil(FrameChoice.kept(notes, first: false, offered: removed.offered), "E-frame-10: the Notes picked gone")
     }
 
-    /// REC-04: the grey notes are the ones music-core counts as likely overtones: the notation's "artefacts" are the frame's,
-    /// none on this performance (ⓘ's line then says nothing of them), and the ids reach the page's performance layer,
-    /// which draws them in the artefacts' grey.
+    /// REC-04: the grey notes are the ones music-core takes for likely overtones: the frame's, counted in ⓘ («Вероятных
+    /// призвуков: N (серые)»), are the notation's "artefacts" and reach the page's performance layer, which draws them in the
+    /// artefacts' grey; none, no line. This performance has none, so two of its notes are named overtones in its frame as the
+    /// project file keeps it (`frameReference.overtones`), as music-core's own test of it does.
     func testREC04TheGreyNotesAreMusicCoresLikelyOvertonesOnThePage() async throws {
         let (sources, _, _, read) = try await heardOnTheNotes()
-        let frame = try XCTUnwrap(read.frame)
+        XCTAssertNil(try XCTUnwrap(read.frame).overtones, "none counted: no line")
         let piece = sources.piece
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.notation) }
-        let notation = try XCTUnwrap(facadeObject(answer))
-        XCTAssertEqual(Engraving.greyNotes(in: notation), frame.artefacts, "drawn grey: what ⓘ counts")
-        XCTAssertNil(frame.overtones, "none counted: no line")
-        let page = SourcesModel.performanceData(markers: [], unheard: [], greyNotes: ["n-41", "n-77"], taken: [])
-        XCTAssertEqual(page["artefacts"] as? [String], ["n-41", "n-77"], "to the page's performance layer as its artefacts")
+        let heard = await MusicCore.run { PieceCore(piece: piece).send(.notation) }
+        let mei = try XCTUnwrap(facadeObject(heard)?["mei"] as? String)
+        let ids = try NSRegularExpression(pattern: #"<note xml:id="([^"]+)""#).matches(in: mei, range: NSRange(mei.startIndex..., in: mei))
+            .prefix(2).compactMap { Range($0.range(at: 1), in: mei).map { String(mei[$0]) } }
+        XCTAssertEqual(ids.count, 2)
+
+        let snapshot = await sources.snapshot()
+        let saved = try XCTUnwrap(snapshot, "the project file as saved")
+        var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any])
+        var notes = try XCTUnwrap(file["notes"] as? [[String: Any]])
+        var kept = try XCTUnwrap(notes[0]["frameReference"] as? [String: Any], "the working notes' frame")
+        kept["overtones"] = ids
+        notes[0]["frameReference"] = kept
+        file["notes"] = notes
+        let grey = try await OpenPiece.open(fileName: "piece.motiff.json", data: JSONSerialization.data(withJSONObject: file), language: "ru").get()
+        let greyPiece = grey.id
+        pieces.append(greyPiece)
+
+        let answer = await PieceCore(piece: greyPiece).frame()
+        let counted = try XCTUnwrap(answer.value?.frame, answer.text)
+        XCTAssertEqual(counted.artefacts, ids)
+        XCTAssertEqual(counted.overtones, "Вероятных призвуков: 2 (серые)", "ⓘ counts them")
+        let notation = await MusicCore.run { PieceCore(piece: greyPiece).send(.notation) }
+        XCTAssertEqual(Engraving.greyNotes(in: try XCTUnwrap(facadeObject(notation))), ids, "drawn grey: what ⓘ counts")
+        let page = SourcesModel.performanceData(markers: [], unheard: [], greyNotes: ids, taken: [])
+        XCTAssertEqual(page["artefacts"] as? [String], ids, "to the page's performance layer as its artefacts")
     }
 
     /// REC-05: where the bars come to the Notes after free playing and where the performance jumps in them, «Проверить» has
