@@ -517,22 +517,8 @@ final class PlaybackEngineTests: XCTestCase {
     }
 }
 
-/// The piano, the playback score from music-core, and the project files.
-final class PianoAndProjectTests: XCTestCase {
-    func testThePianoIsTheWebAppsThirtySamples() throws {
-        let regions = try Piano.load()
-        XCTAssertEqual(regions.count, 30)
-        XCTAssertEqual(regions.first?.pitch, 21)
-        XCTAssertEqual(regions.last?.pitch, 108)
-        for region in regions {
-            XCTAssertGreaterThan(region.data.count, Int(region.sampleRate), "sample \(region.pitch) is over a second long")
-            // Trimmed to the attack: the sound starts within its first 5 ms.
-            let peak = region.data.map(abs).max() ?? 0
-            let start = region.data.firstIndex { abs($0) > peak * 0.003 } ?? .max
-            XCTAssertLessThan(start, Int(region.sampleRate * 0.005), "sample \(region.pitch)")
-        }
-    }
-
+/// The playback score from music-core, and the project files; the instruments' samples are `InstrumentTests`.
+final class PlaybackScoreAndProjectTests: XCTestCase {
     func testTheExamplesPlaybackScoreComesFromMusicCore() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let answer = await MusicCore.run { () -> String in

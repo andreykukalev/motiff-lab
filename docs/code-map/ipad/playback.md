@@ -4,8 +4,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`Expand`, `FocusModel`, `Metronome`, `Piano`, `PlaybackEngine`, `PlaybackPosition`, `Player`, `PlayheadDrag`, `PositionTransport`,
-`Practice`, `Tempo` (`.swift`).
+`Expand`, `FocusModel`, `Instrument`, `Metronome`, `PlaybackEngine`, `PlaybackPosition`, `PlaybackScore`, `Player`, `PlayheadDrag`,
+`PositionTransport`, `Practice`, `Tempo` (`.swift`).
+
+- `Instrument.swift` (v1.9 з-1): the instruments the player sounds with, `piano` (Salamander, `tools/piano`) and `guitar`
+  (a steel-string acoustic, FluidR3's samples, MIT, `tools/guitar`), and `load`, which reads one's MP3 samples and
+  `<name>.json` from the folder the app copies from `src/shared/wwwroot/audio/<name>` and trims each to its attack.
+  Tests: `MotiffLabTests/InstrumentTests`.
+- `PlaybackScore.swift`: music-core's playback score (`playback`) as the player and the Reference read it.
 
 - `FocusModel.swift` (S3, ADR 0031 section 3): Expand's state (whether it is open, the way back, the card as a roll,
   its options and ossia, the version in focus) and the play range, reading `SelectionModel`; the views observe it (S7b,
@@ -30,10 +36,17 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   Play it cannot start is dropped). The app gone to the background or the headphones gone pause it as an interruption
   does (`EngineKeeper`, v1.4 a-1; the Reference's too); the metronome stops in the same cases, on its own too (its
   keeper, v1.5 a-2, answer 29), and one clicking with the piece stops before the pause unlocks it
-  (`Metronome.stopWithSystemPause`), not with the player's. A sound that cannot load is `problem`, `playback.failed` (ru, en). Tests:
-  `MotiffLabTests/PlayerHeardTests`, `PlayerInterruptionTests`.
+  (`Metronome.stopWithSystemPause`), not with the player's. A sound that cannot load is `problem`, `playback.failed` (ru, en). `instrument` (v1.9 з-1) is
+  what every note it plays sounds with, the piano by default: a change sends the engine that instrument's samples (read
+  once per player, the first time it is chosen), the notes sounding ring on with theirs and the next take the new; the
+  loop, the place and the transport stay. Tests: `MotiffLabTests/PlayerHeardTests`, `PlayerInterruptionTests`,
+  `InstrumentTests`.
 
 ## The contract others may rely on
+
+`Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
+back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The
+engine keeps one set of samples, the last sent (`EngineMessage.samples`).
 
 `FocusModel`: its state changes only through its methods (`enter`, `expandRoll`, `leave`, `showAsRoll`, `showOssia`,
 `engraveCard(options:)`, `updateVersion`, `updatePlayRange`); it opens only on a selection, on pages drawn and with the Pen
@@ -51,7 +64,7 @@ taps stay `seek` (T12, Цикл off outside the selection). The rest: not record
 `playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
 of S3 and S7c).
 
-The selection, Цикл and the lead-in (`Player`, written only from the model's
+`Player.instrument` and each instrument's samples once read. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). The rest: not recorded yet.
 
 ## Baseline entries that protect it

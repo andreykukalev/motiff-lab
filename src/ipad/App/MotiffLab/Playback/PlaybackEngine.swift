@@ -3,9 +3,9 @@ import Foundation
 // The playback engine for the audio thread (decision records 0019 section 2.1 and 0007): the one engine that runs; the
 // web app's AudioWorklet engine it was ported from is archived with the web (docs/web-archive.md). It owns
 // musical time: it advances a canonical tick position frame by frame through the tempo map, so loops wrap on the exact
-// frame, tempo changes apply at the exact tick, and the main thread cannot delay a note. It renders the sampled piano
-// and a synthesised metronome. The pedal is already in the notes' lengths: music-core's playback score holds a note
-// for as long as the pedal holds it.
+// frame, tempo changes apply at the exact tick, and the main thread cannot delay a note. It renders an instrument's samples
+// (those sent last: notes sounding ring on, the next take them) and a synthesised metronome. The pedal is already in the
+// notes' lengths: music-core's playback score holds a note for as long as the pedal holds it.
 //
 // It has no AVFoundation dependency, so the tests run it directly; `Player` runs it inside an AVAudioSourceNode.
 // It is not thread-safe: `Player` hands it messages on the audio thread, before each block.
@@ -17,7 +17,7 @@ enum TransportState: String, Sendable {
     case playing
 }
 
-/// A sample of the piano: the note it was recorded at, its tuning correction, and mono PCM from just before its attack.
+/// A sample of an instrument: the note it was recorded at, its tuning correction, and mono PCM from just before its attack.
 struct SampleRegion: Sendable {
     var pitch: Int
     var tuneCents: Double
