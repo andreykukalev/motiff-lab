@@ -28,9 +28,11 @@ internal sealed class HeardPlaces
 
     /// <summary>
     /// Where an onset is written: the nearest place of its bar's rhythm when it is within an eighth of a beat and can be
-    /// written, on the 32nd grid or a triplet within the bar; null for a bar without a rhythm or an onset played otherwise.
+    /// written, on the 32nd grid or a triplet within the bar (one of <paramref name="tuplets"/>, when given), and leaves the
+    /// chord before it, written at <paramref name="previous"/>, no shorter than the bar's shortest value; null for a bar
+    /// without a rhythm or an onset played otherwise.
     /// </summary>
-    public long? Place(long tick)
+    public long? Place(long tick, TupletSpan[]? tuplets = null, long previous = -1)
     {
         if (Rhythm(tick) is not (Bar bar, BeatPlaces rhythm) || rhythm.Nearest(tick - bar.Span.Onset.Value) is not long offset)
         {
@@ -38,21 +40,24 @@ internal sealed class HeardPlaces
         }
 
         long placed = bar.Span.Onset.Value + offset;
-        return placed % Grid == 0 || Tuplet(placed) is not null ? placed : null;
+        bool written = placed % Grid == 0
+            || (Tuplet(placed) is not null && (tuplets is null || tuplets.Any(span => span.Start <= placed && placed < span.End && (placed - span.Start) % span.Step == 0)));
+        return written && (previous < 0 || placed - previous >= rhythm.Shortest) ? placed : null;
     }
 
     /// <summary>
-    /// The staff's triplet beats with the Notes' rhythm: a beat where an onset is written on a triplet of the Notes is that
-    /// triplet; one found from the playing (<see cref="TupletBeats.Find"/>) stays unless an onset written by the Notes in it
+    /// The staff's triplet beats with the Notes' rhythm: a beat where two onsets or more are written on triplets of the
+    /// Notes off the 32nd grid is that triplet (a single onset near one stays as heard); one found from the playing (<see cref="TupletBeats.Find"/>) stays unless an onset written by the Notes in it
     /// is off its grid, or it meets one of the Notes'.
     /// </summary>
     public TupletSpan[] Tuplets(TupletSpan[] found, IEnumerable<long> onsets)
     {
-        long[] placed = [.. onsets.Select(Place).OfType<long>().Distinct()];
+        long[] placed = [.. onsets.Select(tick => Place(tick)).OfType<long>().Distinct()];
         TupletSpan[] printed = [.. placed
             .Select(Tuplet)
             .OfType<TupletSpan>()
             .GroupBy(span => span.Start)
+            .Where(beat => beat.Count() >= 2)
             .Select(beat => beat.MaxBy(span => span.Num))];
         return [.. found
             .Where(span => !printed.Any(other => other.Start < span.End && span.Start < other.End)

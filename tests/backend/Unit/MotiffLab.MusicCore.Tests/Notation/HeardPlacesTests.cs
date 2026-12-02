@@ -61,23 +61,36 @@ public class HeardPlacesTests
     }
 
     [Fact]
-    public void An_onset_near_a_triplet_of_the_Notes_is_written_as_the_triplet_and_one_played_otherwise_as_heard()
+    public void Two_onsets_near_triplets_of_the_Notes_are_written_as_the_triplet_and_one_alone_as_heard()
     {
-        // Beat 2 played as a quarter and a note late in the beat: as heard, an 8th and two 16ths' worth; by the Notes'
-        // triplet eighths, the last third of a triplet.
-        Note[] notes = [Note("a", 0, 470), Note("b", Quarter, 290), Note("c", Quarter + 300, 170), Note("d", 2 * Quarter, 2 * Quarter)];
+        // Beat 2: two onsets 45 ticks from the Notes' triplet eighths, too far for the triplets found from the playing.
+        Note[] two = [Note("a", 0, 470), Note("b", Quarter, 190), Note("c", Quarter + 205, 60), Note("d", Quarter + 275, 190), Note("e", 2 * Quarter, 2 * Quarter)];
+        Note[] one = [Note("a", 0, 470), Note("b", Quarter, 290), Note("d", Quarter + 300, 170), Note("e", 2 * Quarter, 2 * Quarter)];
 
-        XDocument heard = Write(notes, null);
-        XDocument triplets = Write(notes, [Places(0, 160, 320)]);
-        XDocument eighths = Write(notes, [Places(0, 240)]);
+        XDocument heard = Write(two, null);
+        XDocument triplets = Write(two, [Places(0, 160, 320)]);
 
         Assert.Empty(heard.Descendants(s_mei + "tuplet"));
         XElement tuplet = Assert.Single(triplets.Descendants(s_mei + "tuplet"));
-        Assert.Contains(tuplet.Descendants(), element => (string?)element.Attribute(s_xml + "id") == "c");
-        Assert.Equal(("4", "8"), ((string)ById(triplets, "b").Attribute("dur")!, (string)ById(triplets, "c").Attribute("dur")!));
+        Assert.Equal(["b", "c", "d"], tuplet.Descendants(s_mei + "note").Select(note => (string)note.Attribute(s_xml + "id")!));
+        Assert.All(tuplet.Descendants(s_mei + "note"), note => Assert.Equal("8", (string)note.Attribute("dur")!));
+        // A single onset near a triplet stays as heard.
+        Assert.Equal(Write(one, null).ToString(), Write(one, [Places(0, 160, 320)]).ToString());
         // 60 ticks past the 8th's place, an eighth of a beat: still at it.
+        XDocument eighths = Write(one, [Places(0, 240)]);
         Assert.Equal(["4", "8", "8", "2"], ById(eighths, "a").Parent!.Descendants(s_mei + "note").Select(note => (string)note.Attribute("dur")!));
-        Assert.Empty(eighths.Descendants(s_mei + "tuplet"));
+    }
+
+    [Fact]
+    public void An_onset_is_not_moved_to_a_place_that_writes_a_value_shorter_than_the_bar_has()
+    {
+        // The Notes' bar in quarters and eighths; "b" played clearly otherwise, on the 16th after "a". "c" is 60 ticks from the
+        // 8th's place, but there it would leave "b" a 16th long, shorter than the bar's 8ths: "c" is written as heard.
+        Note[] notes = [Note("a", 0, 110), Note("b", 130, 160), Note("c", 300, 170), Note("d", Quarter, 3 * Quarter)];
+
+        XDocument mei = Write(notes, [Places(0, 240)]);
+
+        Assert.Equal(["16", "8", "16"], ById(mei, "a").Parent!.Descendants(s_mei + "note").Select(note => (string)note.Attribute("dur")!));
     }
 
     [Fact]

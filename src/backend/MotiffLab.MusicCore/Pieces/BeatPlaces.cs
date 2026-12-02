@@ -16,13 +16,16 @@ public sealed record BeatPlaces
     /// <param name="beat">The beat of the bar's signature, in ticks.</param>
     /// <param name="shift">How far into its beat the bar starts, in ticks: a pickup starts part-way through a beat of a full bar.</param>
     /// <param name="offsets">Where notes start within a beat, in ticks from its start.</param>
-    public BeatPlaces(long beat, long shift, IEnumerable<long> offsets)
+    /// <param name="shortest">The shortest value the bar writes, in ticks: the least time from one onset to the next or to the bar's end.</param>
+    public BeatPlaces(long beat, long shift, IEnumerable<long> offsets, long shortest)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(shortest);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(beat);
         ArgumentNullException.ThrowIfNull(offsets);
         Beat = beat;
         Shift = ((shift % beat) + beat) % beat;
         Offsets = [.. offsets.Append(0).Select(offset => ((offset % beat) + beat) % beat).Distinct().Order()];
+        Shortest = shortest;
     }
 
     /// <summary>The beat of the bar's signature, in ticks.</summary>
@@ -34,6 +37,9 @@ public sealed record BeatPlaces
     /// <summary>Where notes start within a beat, in ticks from its start, in order, from 0.</summary>
     public IReadOnlyList<long> Offsets { get; }
 
+    /// <summary>The shortest value the bar writes, in ticks: a note heard is never written shorter by moving it to a place.</summary>
+    public long Shortest { get; }
+
     /// <summary>The places of a bar of the Notes: where each of its notes starts within its beat.</summary>
     /// <param name="bar">The bar of the Notes.</param>
     /// <param name="notes">The Notes' notes; those starting in the bar are read.</param>
@@ -41,9 +47,9 @@ public sealed record BeatPlaces
     {
         ArgumentNullException.ThrowIfNull(notes);
         long beat = bar.Signature.BeatTicks;
-        return new BeatPlaces(beat, bar.Span.Onset.Value - bar.Origin, notes
-            .Where(note => bar.Span.Contains(note.Span.Onset))
-            .Select(note => note.Span.Onset.Value - bar.Origin));
+        long[] onsets = [.. notes.Where(note => bar.Span.Contains(note.Span.Onset)).Select(note => note.Span.Onset.Value).Distinct().Order()];
+        long shortest = onsets.Append(bar.Span.End.Value).Zip(onsets.Prepend(bar.Span.Onset.Value), (next, onset) => next - onset).Where(gap => gap > 0).DefaultIfEmpty(beat).Min();
+        return new BeatPlaces(beat, bar.Span.Onset.Value - bar.Origin, onsets.Select(onset => onset - bar.Origin), shortest);
     }
 
     /// <summary>
@@ -59,7 +65,7 @@ public sealed record BeatPlaces
         return Math.Abs(nearest - within) * 8 <= Beat && placed >= 0 ? placed : null;
     }
 
-    public bool Equals(BeatPlaces? other) => other is not null && Beat == other.Beat && Shift == other.Shift && Offsets.SequenceEqual(other.Offsets);
+    public bool Equals(BeatPlaces? other) => other is not null && Beat == other.Beat && Shift == other.Shift && Offsets.SequenceEqual(other.Offsets) && Shortest == other.Shortest;
 
     public override int GetHashCode() => HashCode.Combine(Beat, Shift, Offsets.Count);
 }

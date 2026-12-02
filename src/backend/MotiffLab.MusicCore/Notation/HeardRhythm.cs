@@ -108,7 +108,7 @@ internal static class HeardRhythm
             }
 
             long raw = together.Onset(chords[i][0].Note);
-            long onset = places?.Place(raw) is long placed ? TupletBeats.SnapIn(placed, tuplets, Grid) : TupletBeats.SnapIn(raw, tuplets, NotationGenerator.HeardGrid);
+            long onset = places?.Place(raw, tuplets, previous) is long placed ? TupletBeats.SnapIn(placed, tuplets, Grid) : TupletBeats.SnapIn(raw, tuplets, NotationGenerator.HeardGrid);
             onset = onset > previous ? onset : TupletBeats.SnapIn(raw, tuplets, Grid);
             onset = onset > previous ? onset : previous + TupletBeats.StepAt(previous, tuplets);
             onsets[i] = previous = onset;
