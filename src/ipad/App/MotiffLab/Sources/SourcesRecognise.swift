@@ -91,10 +91,10 @@ struct SourcesRecognisePanel: View {
             }
             // «Войдите снова» with «Войти» while the sign-in has expired (v1.8 с-1; the sheet hands Account's line in).
             if let signInAgain = row.signInAgain { signInAgain }
-            if let blocker = offer.blocker {
-                SourcesCaption(words: blocker, colour: "ink-2")
-            } else {
-                SourcesCaption(words: offer.line, colour: "ink-2")
+            if let blocker = offer.blocker { SourcesCaption(words: blocker, colour: "ink-2") }
+            // E-sources-3: what blocks a new Send (signed out meanwhile) shows above the job still running, never instead of it.
+            if Self.showsSend(blocked: offer.blocker != nil, busy: busy) {
+                if !offer.line.isEmpty { SourcesCaption(words: offer.line, colour: "ink-2") }
                 // E-frame-4: held while the recording is with the server, as Send and Cancel are.
                 if original.isRecording { frameChoice.disabled(busy) }
                 if let planned { SourcesCaption(words: planned, colour: "ink-2") }
@@ -142,6 +142,12 @@ struct SourcesRecognisePanel: View {
             choice.reference = FrameChoice.kept(choice.reference, first: choices == nil, offered: read?.offered ?? [])
             choices = read
         }
+    }
+
+    /// Whether the panel shows Send, or the progress of this original's job on it: when nothing blocks a new Send, and while
+    /// this original's job runs whatever blocks the next one (E-sources-3: signed out during a hearing, its progress stays).
+    nonisolated static func showsSend(blocked: Bool, busy: Bool) -> Bool {
+        !blocked || busy
     }
 
     /// The scan server to ask how long an original takes before Send: only with «Четыре движка», for pages rather than a

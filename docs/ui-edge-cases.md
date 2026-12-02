@@ -254,6 +254,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   PDF (`setReading`): while it reads, Sources' Send of that PDF shows its progress and others wait, and while Sources
   recognises, the button in Check is off and says which original is being recognised; no second job, no quota charged
   twice
+- `E-sources-3` · Signed out (or the sign-in lost) while an original of the panel is with the server · the line of what
+  blocks a new Send («Войдите…», «Войдите снова» with «Войти») shows above the job, whose progress and held controls stay
+  until it ends; then only the line is left, and the job's own answer (a refusal, or the notes kept) is told as before ·
+  a running task's progress is not hidden by a state change it does not depend on (HIG: progress indicators); as
+  E-sources-1 keeps the running job's progress; before, the blocking line replaced the panel and the progress vanished
+  for the rest of the job · v1.8 р-1 (lead's decision)
 - `E-sources-2` · A file picked in Files from the Sources sheet (a PDF, a score's file, the same file as a deleted
   original) · read as a file picked for «Привязать оригинал» is (`LinkedFile.read`: coordinated, off the main thread, so
   a file only in iCloud is downloaded first), and when it cannot be read the sheet's danger line says why in the same

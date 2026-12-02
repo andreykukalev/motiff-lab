@@ -440,6 +440,15 @@ final class OriginalsTests: XCTestCase {
         XCTAssertTrue(UIText(language: "ru")["sources.sheet.hearHostedFirst"].contains("станут нотами этой пьесы"))
     }
 
+    /// E-sources-3: signed out while a recording is heard, the panel says so above the job's progress, which stays; once the
+    /// job ends only the blocking line is left, and Send waits for it.
+    func testWhatBlocksTheNextSendNeverHidesTheJobRunning() {
+        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: false, busy: false), "nothing blocks: Send")
+        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: true, busy: true), "signed out during the job: its progress stays")
+        XCTAssertFalse(SourcesRecognisePanel.showsSend(blocked: true, busy: false), "blocked and idle: only the line")
+        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: false, busy: true))
+    }
+
     /// The panel before Send says how long only when it can ask (v1.5 i-7, E-scan-5).
     @MainActor
     func testSourcesAsksHowLongOnlyForPagesWithNothingBlockingAndAnAddress() throws {
