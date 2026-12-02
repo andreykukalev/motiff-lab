@@ -95,7 +95,7 @@ final class GuitarViewModel: ObservableObject {
             failed[key] = error
             return .failure(error)
         }
-        let laid = Engraver.guitar(options, legend: !answer.shapes.isEmpty)
+        let laid = Engraver.guitar(options, legend: answer.hasLegend)
         let mei = answer.mei
         let engraved = await MusicCore.run { Engraver.layOut(mei: mei, options: laid, text: text) }
         guard case .success(let engraving) = engraved else {
@@ -128,14 +128,16 @@ final class GuitarViewModel: ObservableObject {
     nonisolated static let tabGroupPrefix = "tab-c_"
 
     /// What the page is told after each render: the view on or off, the legend with its caption in the interface's
-    /// words, how many chord names there are and which the engine is unsure of.
+    /// words, how many chord names there are and which the engine is unsure of. A capo with no chords (a level without
+    /// them, the capo set by hand) is said alone, «Каподастр: 3 лад», since the tablature's frets count from it (UX 1а).
     func page(_ text: UIText) -> [String: Any] {
         guard let shown else { return ["on": false] }
         var told: [String: Any] = ["on": true, "chords": shown.chords.count, "uncertain": shown.uncertain]
-        if !shown.shapes.isEmpty {
-            let capo = shown.capo.fret > 0 ? text.format("guitar.legendCapo", String(shown.capo.fret)) : text["guitar.legendNoCapo"]
+        if shown.hasLegend {
+            let fret = String(shown.capo.fret)
+            let capo = shown.capo.fret > 0 ? text.format("guitar.legendCapo", fret) : text["guitar.legendNoCapo"]
             told["legend"] = [
-                "caption": text.format("guitar.legendCaption", capo),
+                "caption": shown.shapes.isEmpty ? text.format("guitar.capoCaption", fret) : text.format("guitar.legendCaption", capo),
                 "shapes": shown.shapes.map { shape -> [String: Any] in
                     var drawn: [String: Any] = ["name": shape.name, "frets": shape.frets.map { $0.map { $0 as Any } ?? NSNull() }]
                     if let sounds = shown.sounds(shape) { drawn["sounds"] = sounds }

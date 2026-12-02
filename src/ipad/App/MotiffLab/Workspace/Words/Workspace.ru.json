@@ -329,6 +329,7 @@
   "guitar.legendCaption": "Аккорды найдены по нотам · {0}",
   "guitar.legendNoCapo": "каподастр не нужен",
   "guitar.legendCapo": "каподастр: {0} лад",
+  "guitar.capoCaption": "Каподастр: {0} лад",
   "guitar.display": "Запись",
   "guitar.display.both": "Ноты и табы",
   "guitar.display.tab": "Табы",

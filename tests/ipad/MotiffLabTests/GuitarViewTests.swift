@@ -139,6 +139,15 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual(capo.uncertain, [0])
         XCTAssertNil(answer.sounds(answer.shapes[0]), "no capo: it sounds as it is held")
 
+        // A capo with no chords («Мелодия», the capo set by hand) is said alone: the frets count from it.
+        let melody = GuitarViewAnswer(mei: "", capo: .init(fret: 3, auto: false), chords: [], shapes: [], facts: [])
+        XCTAssertTrue(melody.hasLegend)
+        XCTAssertFalse(GuitarViewAnswer(mei: "", capo: .init(fret: 0, auto: true), chords: [], shapes: [], facts: []).hasLegend)
+        _ = model.showing(pages, answer: melody, request: "b")
+        let alone = try XCTUnwrap(model.page(UIText(language: "en"))["legend"] as? [String: Any])
+        XCTAssertEqual(alone["caption"] as? String, "Capo on fret 3")
+        XCTAssertEqual((alone["shapes"] as? [Any])?.count, 0)
+
         XCTAssertTrue(model.showing(pages, answer: nil, request: nil).changed, "back to the piano's notes")
         XCTAssertEqual(model.page(UIText(language: "en"))["on"] as? Bool, false)
         XCTAssertNil(model.sounding, "the piano's notes sound with the piano")

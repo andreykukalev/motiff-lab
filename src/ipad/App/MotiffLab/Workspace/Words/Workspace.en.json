@@ -325,6 +325,7 @@
   "guitar.legendCaption": "Chords found from the notes · {0}",
   "guitar.legendNoCapo": "no capo needed",
   "guitar.legendCapo": "capo on fret {0}",
+  "guitar.capoCaption": "Capo on fret {0}",
   "guitar.display": "Notation",
   "guitar.display.both": "Notes and tab",
   "guitar.display.tab": "Tab",

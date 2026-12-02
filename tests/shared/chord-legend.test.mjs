@@ -67,4 +67,8 @@ test("the SVG names each shape once, marks open and muted strings, and says what
     assert.match(capo, /class="legend-sounds"[^>]*>= Bm</);
     assert.match(capo, /Capo 2 &amp; &lt;more&gt;/);
     assert.equal(legendSvg({ caption: "", shapes }, { x: 0, y: 0, width: 18000, height: 0, space: 180 }), "");
+
+    const alone = legendSvg({ caption: "Capo on fret 3", shapes: [] }, { x: 10, y: 20, width: 18000, height: 1700, space: 180 });
+    assert.match(alone, /^<g class="chord-legend" transform="translate\(10 20\) scale\(180\)"><text class="legend-caption"[^>]*>Capo on fret 3<\/text><\/g>$/);
+    assert.equal(legendSvg({ caption: "Capo on fret 3", shapes: [] }, { x: 0, y: 0, width: 18000, height: 100, space: 180 }), "", "no room, nothing");
 });

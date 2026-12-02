@@ -44,6 +44,9 @@ struct GuitarViewAnswer: Decodable, Sendable {
         return chord.symbol
     }
 
+    /// Whether the first page says something before the music: the chord shapes, or a capo the frets count from.
+    var hasLegend: Bool { !shapes.isEmpty || capo.fret > 0 }
+
     /// The indices, in time order, of the chords the engine is unsure of.
     var uncertain: [Int] { chords.indices.filter { chords[$0].uncertain } }
 }

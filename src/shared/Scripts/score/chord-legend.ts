@@ -129,9 +129,15 @@ function diagram(shape: ChordShape, sounds: boolean): string {
 
 /**
  * The legend as one SVG group for the box (its units the page's): the caption, then the diagrams in rows, left to right,
- * scaled by `legendLayout`. Empty when there is nothing to show or no room.
+ * scaled by `legendLayout`; with no shapes the caption alone. Empty when there is no room.
  */
 export function legendSvg(legend: ChordLegend, box: LegendBox): string {
+    const caption = `<text class="legend-caption" x="${BASE_LABEL}" y="${CAPTION - 0.8}" font-size="1.1">${escaped(legend.caption)}</text>`;
+    if (legend.shapes.length === 0) {
+        // The caption alone (a capo with no chords), at a staff space where it fits.
+        const fits = box.space > 0 && box.height >= CAPTION * box.space;
+        return fits ? `<g class="chord-legend" transform="translate(${box.x} ${box.y}) scale(${box.space})">${caption}</g>` : "";
+    }
     const sounds = legend.shapes.some((shape) => shape.sounds !== undefined);
     const fit = legendLayout(legend.shapes.length, sounds, box.width / box.space, box.height / box.space);
     if (fit.rows === 0 || fit.scale <= 0) {
@@ -145,6 +151,5 @@ export function legendSvg(legend: ChordLegend, box: LegendBox): string {
         const y = CAPTION + (row * (rowHeight(sounds) + ROW_GAP));
         return `<g transform="translate(${column * cell} ${y})">${diagram(shape, sounds)}</g>`;
     });
-    const caption = `<text class="legend-caption" x="${BASE_LABEL}" y="${CAPTION - 0.8}" font-size="1.1">${escaped(legend.caption)}</text>`;
     return `<g class="chord-legend" transform="translate(${box.x} ${box.y}) scale(${unit})">${caption}${cells.join("")}</g>`;
 }
