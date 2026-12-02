@@ -316,7 +316,7 @@
   "guitar.level.melodyAndBass.hint": "A bass note for each chord, on the low strings",
   "guitar.level.melodyAndChords": "Melody and chords",
   "guitar.level.melodyAndChords.hint": "Chord names over the notes, their shapes at the start",
-  "guitar.capo": "Capo",
+  "guitar.capoTitle": "Capo",
   "guitar.capoAuto": "Auto",
   "guitar.capoAutoChosen": "Auto: {0}",
   "guitar.capoNone": "none needed",
@@ -333,11 +333,9 @@
   "guitar.strategy.comfortable": "Easiest",
   "guitar.strategy.low": "Low on the neck",
   "guitar.proPrompt": "Melody and bass, Melody and chords, the capo and Low on the neck are part of Pro. The melody with tab and the guitar's sound is free.",
+  "guitar.signInPrompt": "Melody and bass, Melody and chords, the capo and Low on the neck are part of Pro and need an account. The melody with tab and the guitar's sound is free.",
   "guitar.viewOnly": "The piece does not change: this is a view of its notes, played on the guitar.",
   "guitar.notLaidOut": "The guitar version could not be laid out.",
   "guitar.noPen": "No pen in the guitar view: the marks belong to the piano's notes.",
-  "guitar.voices.all": "all",
-  "guitar.voices.melody": "melody",
-  "guitar.voices.bass": "bass",
   "pill.voicesLabel": "Voices: {0}"
 }

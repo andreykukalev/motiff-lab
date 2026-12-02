@@ -54,5 +54,8 @@
   "pill.cycleHint": "Turn it on and the position goes to the selection's start and the selection repeats; off, playback goes on through the piece.",
   "focus.cardLabel": "In focus: {0}",
   "focus.ossia": "Ossia · {0}",
-  "focus.version": "As in {0}"
+  "focus.version": "As in {0}",
+  "guitar.voices.all": "all",
+  "guitar.voices.melody": "melody",
+  "guitar.voices.bass": "bass"
 }

@@ -80,11 +80,3 @@ struct GuitarPlay: Equatable, Sendable {
         ["level": level.rawValue, "capo": capo.map { $0 as Any } ?? "auto", "strategy": strategy.rawValue]
     }
 }
-
-/// Which of a guitar version's lines sounds (the pill's «Голоса» in place of «Руки», UX 1а): both, or one alone.
-enum GuitarVoices: String, CaseIterable, Sendable {
-    case all, melody, bass
-
-    /// The pill's words for it.
-    var labelKey: String { "guitar.voices.\(rawValue)" }
-}

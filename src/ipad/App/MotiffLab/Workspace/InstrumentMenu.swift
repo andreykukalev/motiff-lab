@@ -41,6 +41,7 @@ struct InstrumentMenu: View {
     let text: UIText
     /// The player's choice (`ScoreController.chooseGuitar`).
     let choose: (GuitarChoice) -> Void
+    @EnvironmentObject private var account: Account
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
@@ -66,8 +67,13 @@ struct InstrumentMenu: View {
                     if !model.pro { ProTag() }
                 }
                 if model.proAsked {
-                    Text(text["guitar.proPrompt"]).dsType(.caption).foregroundStyle(Color.ds("plum"))
-                        .fixedSize(horizontal: false, vertical: true)
+                    // As scanning says it (`Import/Scan.swift`): signed out, that an account is needed; else that it is Pro.
+                    HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                        ProTag()
+                        Text(text[account.player == nil ? "guitar.signInPrompt" : "guitar.proPrompt"])
+                            .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
                 Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
@@ -111,10 +117,10 @@ struct InstrumentMenu: View {
     /// «Каподастр»: «Авто» with the fret music-core chose and why, none, or a fret (Pro).
     private var capo: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-            caption("guitar.capo")
+            caption("guitar.capoTitle")
             HStack(spacing: CGFloat.ds("s-2")) {
                 Menu {
-                    Picker(text["guitar.capo"], selection: Binding(get: { model.choice.capo ?? -1 }, set: { fret in change { $0.capo = $1 }(fret < 0 ? nil : fret) })) {
+                    Picker(text["guitar.capoTitle"], selection: Binding(get: { model.choice.capo ?? -1 }, set: { fret in change { $0.capo = $1 }(fret < 0 ? nil : fret) })) {
                         Text(autoCapo).tag(-1)
                         ForEach(0...GuitarChoice.maxCapo, id: \.self) { fret in
                             Text(fret == 0 ? text["guitar.noCapo"] : text.format("guitar.capoFret", String(fret))).tag(fret)
@@ -130,7 +136,7 @@ struct InstrumentMenu: View {
                 }
                 .menuStyle(.button)
                 .buttonStyle(DSItemStyle())
-                .accessibilityLabel(text["guitar.capo"])
+                .accessibilityLabel(text["guitar.capoTitle"])
                 if !model.pro { ProTag() }
             }
             if model.choice.capo == nil, let why = model.shown?.capoFact {

@@ -422,7 +422,6 @@ final class Player: ObservableObject {
         sounding = chosen
     }
 
-
     /// Stops the sound and the audio engine; the screen calls this when it closes.
     func shutdown() {
         shutDown = true

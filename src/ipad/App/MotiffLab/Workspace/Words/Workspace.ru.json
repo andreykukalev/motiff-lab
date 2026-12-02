@@ -320,7 +320,7 @@
   "guitar.level.melodyAndBass.hint": "Бас на каждый аккорд, на нижних струнах",
   "guitar.level.melodyAndChords": "Мелодия и аккорды",
   "guitar.level.melodyAndChords.hint": "Буквы аккордов над нотами, схемы в начале",
-  "guitar.capo": "Каподастр",
+  "guitar.capoTitle": "Каподастр",
   "guitar.capoAuto": "Авто",
   "guitar.capoAutoChosen": "Авто: {0}",
   "guitar.capoNone": "не нужен",
@@ -337,11 +337,9 @@
   "guitar.strategy.comfortable": "Удобная",
   "guitar.strategy.low": "Ниже по грифу",
   "guitar.proPrompt": "«Мелодия и бас», «Мелодия и аккорды», каподастр и «Ниже по грифу» входят в Pro. «Мелодия» с табами и звуком гитары бесплатна.",
+  "guitar.signInPrompt": "«Мелодия и бас», «Мелодия и аккорды», каподастр и «Ниже по грифу» входят в Pro, нужна учётная запись. «Мелодия» с табами и звуком гитары бесплатна.",
   "guitar.viewOnly": "Пьеса не меняется: это вид нот. Звучит гитара.",
   "guitar.notLaidOut": "Гитарную версию не удалось построить.",
   "guitar.noPen": "В гитарном виде пера нет: пометки сделаны на нотах фортепиано.",
-  "guitar.voices.all": "все",
-  "guitar.voices.melody": "мелодия",
-  "guitar.voices.bass": "бас",
   "pill.voicesLabel": "Голоса: {0}"
 }

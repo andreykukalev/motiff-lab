@@ -32,10 +32,11 @@ test("Verovio leaves room under the title for a row of diagrams with the caption
     const roomy = await firstStaff(legendRoom);
     const added = (roomy.top - plain.top) / plain.space;
     // Seventeen shapes, Für Elise's at «Мелодия и аккорды», across the A4 page's 100 staff spaces, in the room less the half
-    // staff space page-guitar.ts keeps above and below: in one row, as large as the width allows, the height no limit.
+    // staff space page-guitar.ts keeps above and below: in one row, as large as the width allows (one shape's cell in a
+    // seventeenth of it), the height no limit.
     const fit = legendLayout(17, false, 100, added - 1);
     assert.equal(fit.rows, 1);
-    assert.equal(fit.scale, legendLayout(17, false, 100, Infinity).scale, `the room added (${added} staff spaces) is not what shrinks the legend`);
+    assert.equal(fit.scale, legendLayout(1, false, 100 / 17, Infinity).scale, `the room added (${added} staff spaces) is not what shrinks the legend`);
     assert.ok(fit.scale > 0.8, "and the diagrams stay near a staff space");
 });
 
