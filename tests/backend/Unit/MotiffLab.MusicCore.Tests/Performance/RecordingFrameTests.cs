@@ -222,13 +222,16 @@ public class RecordingFrameTests
             return sung with { Id = id, Pitch = new Pitch(sung.Pitch.MidiNumber + above), Span = new TickSpan(new Tick(at + 10), sung.Span.Duration), Velocity = velocity };
         }
 
-        ImportedPiece heard = Played(Heard(), notes => [.. notes, At(anchors[20], "overtone", 19, 10), At(anchors[40], "loud", 1, 110)]);
+        // At a third anchor a note the Notes have there, heard quietly: matched, so not grey.
+        Note quiet = At(anchors[30], "quiet", 0, PerformanceComparison.QuietVelocity - 5);
+        ImportedPiece heard = Played(Heard(), notes => [.. notes, At(anchors[20], "overtone", 19, 10), At(anchors[40], "loud", 1, 110), quiet]);
 
         (FrameFound found, ImportedPiece written) = RecordingFrame.Heard(heard, Grace(), "Amazing Grace");
 
         GridReference reference = found.Grid!.Reference!;
         Assert.Contains("overtone", reference.Overtones);
         Assert.DoesNotContain("loud", reference.Overtones);
+        Assert.DoesNotContain("quiet", reference.Overtones);
         Assert.Contains(written.Notes, note => note.Id == "overtone");
         Assert.Equal($"Вероятных призвуков: {reference.Overtones.Count} (серые)", reference.OvertonesLine(Words.Russian));
         Assert.Equal($"Likely overtones: {reference.Overtones.Count} (grey)", reference.OvertonesLine(Words.English));

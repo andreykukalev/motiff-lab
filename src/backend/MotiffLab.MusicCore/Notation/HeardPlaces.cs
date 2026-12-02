@@ -47,12 +47,25 @@ internal sealed class HeardPlaces
 
     /// <summary>
     /// The staff's triplet beats with the Notes' rhythm: a beat where two onsets or more are written on triplets of the
-    /// Notes off the 32nd grid is that triplet (a single onset near one stays as heard); one found from the playing (<see cref="TupletBeats.Find"/>) stays unless an onset written by the Notes in it
-    /// is off its grid, or it meets one of the Notes'.
+    /// Notes off the 32nd grid is that triplet (a single onset near one stays as heard); one found from the
+    /// playing (<see cref="TupletBeats.Find"/>) stays unless an onset written by the Notes in it is off its grid, or it meets
+    /// one of the Notes'.
     /// </summary>
     public TupletSpan[] Tuplets(TupletSpan[] found, IEnumerable<long> onsets)
     {
-        long[] placed = [.. onsets.Select(tick => Place(tick)).OfType<long>().Distinct()];
+        // In order, each after the one before as written, so an onset the shortest value keeps as heard does not count.
+        var placed = new List<long>();
+        long previous = -1;
+        foreach (long tick in onsets.Distinct().Order())
+        {
+            long? at = Place(tick, previous: previous);
+            previous = at ?? NotationGenerator.SnapTo(tick, NotationGenerator.HeardGrid);
+            if (at is long written)
+            {
+                placed.Add(written);
+            }
+        }
+
         TupletSpan[] printed = [.. placed
             .Select(Tuplet)
             .OfType<TupletSpan>()
@@ -74,27 +87,18 @@ internal sealed class HeardPlaces
     }
 
     /// <summary>
-    /// The triplet beat a place off the 32nd grid is written in: three or six to a beat of a simple metre, as the generator
-    /// writes triplets (<see cref="TupletBeats"/>), the beat whole within its bar; null for any other place.
+    /// The triplet beat a place off the 32nd grid is written in: three or six to the beat, where its beat can hold one
+    /// (<see cref="TupletBeats.Beat"/>); null for any other place.
     /// </summary>
     private TupletSpan? Tuplet(long placed)
     {
-        if (placed % Grid == 0 || Rhythm(placed) is not (Bar bar, BeatPlaces rhythm) || BarValues.IsCompound(bar.Signature))
+        if (placed % Grid == 0 || Rhythm(placed) is not (Bar bar, BeatPlaces rhythm))
         {
             return null;
         }
 
-        long beat = rhythm.Beat, within = (placed - bar.Span.Onset.Value + rhythm.Shift) % beat, start = placed - within;
-        if (start < bar.Span.Onset.Value || start + beat > bar.Span.End.Value)
-        {
-            return null;
-        }
-
-        return (beat % 3, beat / 3 >= Grid && within % (beat / 3) == 0, beat % 6 == 0 && beat / 6 >= Grid && within % (beat / 6) == 0) switch
-        {
-            (0, true, _) => new TupletSpan(start, beat, 3, 2),
-            (0, _, true) => new TupletSpan(start, beat, 6, 4),
-            _ => null,
-        };
+        long within = (placed - bar.Span.Onset.Value + rhythm.Shift) % rhythm.Beat;
+        int num = rhythm.Beat % 6 != 0 ? 0 : within % (rhythm.Beat / 3) == 0 ? 3 : within % (rhythm.Beat / 6) == 0 ? 6 : 0;
+        return num == 0 ? null : TupletBeats.Beat(bar, placed, num);
     }
 }

@@ -10,7 +10,6 @@ namespace MotiffLab.MusicCore.Performance;
 /// <param name="RefusedAt">When the Notes were not applied, the share of the notes heard that matched them, in percent; null when they were.</param>
 internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
 {
-
     /// <summary>Why the Notes were not applied, «Совпало 18 % нот — ноты записаны по записи»; null when they were.</summary>
     public string? Refusal(Words words) => RefusedAt is int percent
         ? words.T($"{percent} % of the notes matched the Notes: the notes are written from the recording", $"Совпало {percent} % нот — ноты записаны по записи")

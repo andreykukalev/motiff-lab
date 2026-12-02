@@ -30,7 +30,7 @@ internal static class TupletBeats
         foreach (Bar bar in bars)
         {
             long beat = bar.Signature.BeatTicks;
-            if (BarValues.IsCompound(bar.Signature) || beat % 24 != 0)
+            if (!Holds(bar.Signature))
             {
                 continue;
             }
@@ -50,6 +50,23 @@ internal static class TupletBeats
             .Where(candidate => candidate.Onsets >= 3 || full.Contains(candidate.Span.Start - candidate.Span.Length) || full.Contains(candidate.Span.End))
             .Select(candidate => candidate.Span)];
     }
+
+    /// <summary>
+    /// The beat of <paramref name="bar"/> at a tick written as a triplet of three or six (<paramref name="num"/>), when the
+    /// beat can hold one: a whole beat of a simple metre (<see cref="Find"/>) whose triplet value is no shorter than a 32nd;
+    /// null otherwise.
+    /// </summary>
+    public static TupletSpan? Beat(Bar bar, long tick, int num)
+    {
+        long beat = bar.Signature.BeatTicks;
+        long start = bar.Origin + ((tick - bar.Origin) / beat * beat);
+        return Holds(bar.Signature) && beat / num >= Grid && start >= bar.Span.Onset.Value && start + beat <= bar.Span.End.Value
+            ? new TupletSpan(start, beat, num, num == 3 ? 2 : 4)
+            : null;
+    }
+
+    /// <summary>Whether beats of a signature can be written as triplets: a simple metre (6/8, 9/8, 12/8 already divide by three) with a beat of whole 24ths.</summary>
+    private static bool Holds(TimeSignature signature) => !BarValues.IsCompound(signature) && signature.BeatTicks % 24 == 0;
 
     /// <summary>
     /// A tick on its triplet beat's grid, or on <paramref name="grid"/> outside triplets; a tick just before a
