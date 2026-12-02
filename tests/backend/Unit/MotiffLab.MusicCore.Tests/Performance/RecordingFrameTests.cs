@@ -183,6 +183,25 @@ public class RecordingFrameTests
         Assert.Equal($"Jump in the Notes: bar {played[at - 1].Text(Words.English)} → {played[at].Text(Words.English)}", jumps[0].Describe(Words.English, new TranscriptionOrigin("transkun", again.Grid)));
     }
 
+    /// <summary>
+    /// A seam's bar and its index in the frame's numbers are one rule both ways (review of з-5): the grid's first bar is 0
+    /// after its pickup, else 1, as the meter it lays.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(4, 2)]
+    public void A_jumps_bar_is_its_place_in_the_frame_from_the_grids_first_bar(int pickup, int bar)
+    {
+        GridReference jumped = new("Notes", [], [new GridBarNumber(1), new GridBarNumber(2), new GridBarNumber(1)]);
+        var grid = new BarGrid(Tick.Zero, 125_000, TimeSignature.CommonTime, [pickup], null, 4) { Reference = jumped };
+
+        CheckFlag flag = new(bar, CheckSource.Transcription, CheckReason.ReferenceJump, false);
+
+        Assert.Equal("Переход в нотах: такт 2 → 1", flag.Describe(Words.Russian, new TranscriptionOrigin("transkun", grid)));
+        Assert.Equal("Переход в нотах: такты идут с другого такта нот", new CheckFlag(bar + 1, CheckSource.Transcription, CheckReason.ReferenceJump, false)
+            .Describe(Words.Russian, new TranscriptionOrigin("transkun", grid)));
+    }
+
     [Fact]
     public void The_Notes_metre_changes_are_the_grids()
     {

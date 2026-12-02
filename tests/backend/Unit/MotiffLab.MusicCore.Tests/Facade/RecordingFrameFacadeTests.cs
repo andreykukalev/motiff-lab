@@ -34,11 +34,24 @@ public class RecordingFrameFacadeTests
     /// <summary>Für Elise opened from its MusicXML, its recording added and heard with the request's extra fields.</summary>
     private static (MusicCoreFacade Facade, JsonElement Heard) Heard(string more)
     {
+        MusicCoreFacade facade = WithRecording();
+        return (facade, Call(facade, "sources.notes.hear", Hearing(more)));
+    }
+
+    /// <summary>Für Elise opened from its MusicXML with its recording added.</summary>
+    private static MusicCoreFacade WithRecording()
+    {
         var facade = new MusicCoreFacade();
         Json(facade.Open("fur-elise.musicxml", Fixture("MusicXml", "Fixtures", "FurElise.musicxml"), """{"language": "en"}"""));
         Call(facade, "sources.original.add", """{"kind": "audio", "fileName": "Live.m4a", "kept": "device", "now": "2026-12-02T10:00:00Z"}""");
+        return facade;
+    }
+
+    /// <summary>sources.notes.hear of the reference recording, with the request's extra fields.</summary>
+    private static string Hearing(string more)
+    {
         string midi = Convert.ToBase64String(Fixture("Transcription", "Fixtures", "transkun-fur-elise-played.mid"));
-        return (facade, Call(facade, "sources.notes.hear", $$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 200000, "parts": [{"index": 0, "midi": "{{midi}}"}], "tempo": "live", "now": "2026-12-02T10:01:00Z"{{more}}}"""));
+        return $$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 200000, "parts": [{"index": 0, "midi": "{{midi}}"}], "tempo": "live", "now": "2026-12-02T10:01:00Z"{{more}}}""";
     }
 
     private static Project Saved(MusicCoreFacade facade) => ProjectFile.Read(Encoding.UTF8.GetBytes(facade.Call(1, "project.save")));
@@ -71,9 +84,9 @@ public class RecordingFrameFacadeTests
         // Kept, not worked out again: the file read and written again holds the same frame.
         Assert.Equal(saved.Sources.Notes.Single(), ProjectFile.Read(ProjectFile.Write(saved)).Sources.Notes.Single());
         JsonObject file = JsonNode.Parse(ProjectFile.Write(saved))!.AsObject();
-        JsonObject kept = file["notes"]![1]!["transcription"]!.AsObject();
-        Assert.Equal(["notes", "name", "anchors", "numbers", "matched"], kept["reference"]!.AsObject().Select(field => field.Key).Where(field => field != "sha256").Take(5));
-        Assert.Equal(66, kept["entered"]!["quarterNotesPerMinute"]!.GetValue<int>());
+        JsonObject kept = file["notes"]![1]!.AsObject();
+        Assert.Equal(["notes", "name", "anchors", "numbers", "matched"], kept["frameReference"]!.AsObject().Select(field => field.Key).Where(field => field != "sha256").Take(5));
+        Assert.Equal(66, kept["frameEntered"]!["quarterNotesPerMinute"]!.GetValue<int>());
     }
 
     private static void TranscriptionOriginAssert(MotiffLab.MusicCore.Import.Transcription.TranscriptionOrigin origin, bool reference)
@@ -148,7 +161,7 @@ public class RecordingFrameFacadeTests
         Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
         byte[] file = Encoding.UTF8.GetBytes(facade.Call(1, "project.save"));
         JsonObject withoutRhythm = JsonNode.Parse(file)!.AsObject();
-        withoutRhythm["notes"]![0]!["transcription"]!["reference"]!.AsObject().Remove("places");
+        withoutRhythm["notes"]![0]!["frameReference"]!.AsObject().Remove("places");
         var plain = new MusicCoreFacade();
         Json(plain.Open("piece" + ProjectFile.Extension, Encoding.UTF8.GetBytes(withoutRhythm.ToJsonString())));
 
@@ -157,5 +170,39 @@ public class RecordingFrameFacadeTests
         Assert.NotEqual(Json(plain.Call(1, "notation")).GetProperty("mei").GetString(), written.GetProperty("mei").GetString());
         IReadOnlyList<string> grey = ProjectFile.Read(file).Transcription!.Bars!.Reference!.Overtones;
         Assert.Equal(grey, written.TryGetProperty("artefacts", out JsonElement artefacts) ? artefacts.EnumerateArray().Select(id => id.GetString()!) : []);
+    }
+
+    /// <summary>
+    /// A hint's tempo below 1 is no tempo to search by, as before v1.8; one the player entered is a bad request, as it
+    /// would be kept in the project file, and so is a negative pickup in either.
+    /// </summary>
+    [Fact]
+    public void A_hints_tempo_below_1_is_ignored_as_before_and_an_entered_one_refused()
+    {
+        (_, JsonElement hinted) = Heard(""", "hint": {"quarterNotesPerMinute": 0}""");
+
+        Assert.False(hinted.GetProperty("frame").GetProperty("applied").GetBoolean());
+        Assert.Equal("badRequest", Error(WithRecording(), "sources.notes.hear", Hearing(""", "entered": {"quarterNotesPerMinute": 0}""")));
+        Assert.Equal("badRequest", Error(WithRecording(), "sources.notes.hear", Hearing(""", "hint": {"pickup": -1}""")));
+        Assert.Equal("badRequest", Error(WithRecording(), "sources.notes.hear", Hearing(""", "entered": {"pickup": -1}""")));
+    }
+
+    /// <summary>The grey notes are the piece's own notes heard: notation of the variation in place answers none (review of з-5).</summary>
+    [Fact]
+    public void Only_the_pieces_own_notation_answers_the_grey_notes()
+    {
+        (MusicCoreFacade facade, _) = Heard(""", "reference": "n_1" """);
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+        byte[] saved = Encoding.UTF8.GetBytes(facade.Call(1, "project.save"));
+        string[] grey = [.. OpenedProject.Open(ProjectFile.Read(saved)).Notes.Take(2).Select(note => note.Id)];
+        JsonObject file = JsonNode.Parse(saved)!.AsObject();
+        file["notes"]![0]!["frameReference"]!["overtones"] = new JsonArray([.. grey.Select(id => JsonValue.Create(id))]);
+        var opened = new MusicCoreFacade();
+        Json(opened.Open("piece" + ProjectFile.Extension, Encoding.UTF8.GetBytes(file.ToJsonString())));
+        Call(opened, "select", """{"bars": {"first": 1, "last": 2}}""");
+        Call(opened, "try", """{"chip": "v1.halfTime"}""");
+
+        Assert.Equal(grey, Call(opened, "notation").GetProperty("artefacts").EnumerateArray().Select(id => id.GetString()!));
+        Assert.False(Call(opened, "notation", """{"of": "variation"}""").TryGetProperty("artefacts", out _));
     }
 }
