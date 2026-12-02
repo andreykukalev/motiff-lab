@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Guitar;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects.Drafts;
 using MotiffLab.MusicCore.Time;
@@ -30,6 +31,9 @@ internal static class DraftsCodec
         Leave,
         Transpose,
         Tempo,
+
+        /// <summary>«Другая струна» in a guitar draft (version 21).</summary>
+        String,
     }
 
     /// <summary>"drafts", the known drafts and the unknown ones where they stood; left out while the piece has none.</summary>
@@ -75,7 +79,7 @@ internal static class DraftsCodec
     }
 
     /// <summary>The fields of a draft this build reads; a file's others are kept (version 18).</summary>
-    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps" };
+    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar" };
 
     /// <param name="unknown">The fields of the draft this build did not know when it read it, written back after the others.</param>
     private static void WriteDraft(Utf8JsonWriter json, Draft draft, IReadOnlyList<UnknownField>? unknown = null)
@@ -114,7 +118,36 @@ internal static class DraftsCodec
         }
 
         json.WriteEndArray();
+        if (draft.Guitar is { } guitar)
+        {
+            WriteGuitar(json, guitar);
+        }
+
         WriteUnknownFields(json, unknown ?? []);
+        json.WriteEndObject();
+    }
+
+    /// <summary>"guitar" of a guitar draft (version 21): the instrument, the capo, the version asked for and each note's place as the engine chose it.</summary>
+    private static void WriteGuitar(Utf8JsonWriter json, DraftGuitar guitar)
+    {
+        json.WriteStartObject("guitar");
+        JsonWrite.Numbers(json, "tuning", guitar.Instrument.Strings);
+        json.WriteNumber("frets", guitar.Instrument.Frets);
+        json.WriteNumber("capo", guitar.Capo);
+        json.WriteBoolean("capoChosen", guitar.CapoChosen);
+        json.WriteString("level", JsonWrite.Name(guitar.Level));
+        json.WriteString("strategy", JsonWrite.Name(guitar.Strategy));
+        json.WriteStartArray("positions");
+        foreach (GuitarPlace place in guitar.Positions)
+        {
+            json.WriteStartObject();
+            json.WriteString("note", place.Note);
+            json.WriteNumber("string", place.Position.String);
+            json.WriteNumber("fret", place.Position.Fret);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
         json.WriteEndObject();
     }
 
@@ -182,7 +215,7 @@ internal static class DraftsCodec
         json.WriteStartObject();
         json.WriteNumber("number", step.Number);
         json.WriteString("at", step.At.ToString("O", CultureInfo.InvariantCulture));
-        json.WriteString("kind", step switch { DraftTake => "take", DraftLeave => "leave", DraftTranspose => "transpose", _ => "tempo" });
+        json.WriteString("kind", step switch { DraftTake => "take", DraftLeave => "leave", DraftTranspose => "transpose", DraftString => "string", _ => "tempo" });
         json.WriteString("place", step.Place);
         switch (step)
         {
@@ -226,6 +259,11 @@ internal static class DraftsCodec
             case DraftTempo tempo:
                 json.WriteNumber("quarterNotesPerMinute", tempo.QuarterNotesPerMinute);
                 break;
+            case DraftString moved:
+                json.WriteString("note", moved.Note);
+                json.WriteNumber("string", moved.Position.String);
+                json.WriteNumber("fret", moved.Position.Fret);
+                break;
         }
 
         if (step.Group is { } group)
@@ -262,12 +300,30 @@ internal static class DraftsCodec
             List<DraftPlace> places = [.. Elements(Property(draft, "places", JsonValueKind.Array), What).Select(ReadPlace)];
             List<DraftVariant> shelf = [.. Elements(Property(draft, "shelf", JsonValueKind.Array), What).Select(ReadVariant)];
             List<DraftStep> steps = [.. Elements(Property(draft, "steps", JsonValueKind.Array), What).Select(ReadStep)];
-            return new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next"));
+            DraftGuitar? guitar = draft.TryGetProperty("guitar", out JsonElement held) ? ReadGuitar(Expected(held, JsonValueKind.Object)) : null;
+            // «Другая струна» places a note of a guitar draft: in any other draft it is damage.
+            return guitar is null && steps.Any(static step => step is DraftString)
+                ? throw Damaged(What)
+                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar };
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException or OverflowException)
         {
             throw Damaged(What);
         }
+    }
+
+    private static DraftGuitar ReadGuitar(JsonElement guitar)
+    {
+        int[] tuning = [.. Elements(Property(guitar, "tuning", JsonValueKind.Array), What).Select(static pitch => pitch.ValueKind == JsonValueKind.Number && pitch.TryGetInt32(out int midi) ? midi : throw Damaged(What))];
+        GuitarPlace[] positions = [.. Elements(Property(guitar, "positions", JsonValueKind.Array), What)
+            .Select(static place => new GuitarPlace(Text(Expected(place, JsonValueKind.Object), "note"), new FretPosition(Integer(place, "string"), Integer(place, "fret"))))];
+        return new DraftGuitar(
+            new GuitarInstrument(tuning, Integer(guitar, "frets")),
+            Integer(guitar, "capo"),
+            Boolean(guitar, "capoChosen"),
+            LowerName<GuitarLevel>(guitar, "level"),
+            LowerName<FingeringStrategy>(guitar, "strategy"),
+            positions);
     }
 
     private static DraftPlace ReadPlace(JsonElement place)
@@ -325,6 +381,7 @@ internal static class DraftsCodec
                 Seam = step.TryGetProperty("seam", out _) && Boolean(step, "seam"),
             },
             StepKind.Transpose => new DraftTranspose(number, at, place, Integer(step, "semitones")),
+            StepKind.String => new DraftString(number, at, place, Text(step, "note"), new FretPosition(Integer(step, "string"), Integer(step, "fret"))),
             _ => new DraftTempo(number, at, place, Integer(step, "quarterNotesPerMinute")),
         };
         return read with

@@ -38,7 +38,7 @@ internal static class GuitarAnswer
         json.WriteNumber("shift", version.Melody.Shift);
         json.WriteBoolean("singleLine", version.Melody.SingleLine);
         json.WriteEndObject();
-        GuitarNotes(json, version.Notes.Where(note => Written(note.Note.Span.Onset)));
+        GuitarNotes(json, version.Notes.Where(note => Written(note.Note.Span.Onset)), version.Chosen);
         GuitarChords(json, version, [.. version.Chords.Where(chord => Written(chord.Span.Onset))], meter);
         json.WriteStartArray("facts");
         foreach (GuitarFact fact in version.Facts(meter, words))
@@ -59,8 +59,12 @@ internal static class GuitarAnswer
         json.WriteEndArray();
     }
 
-    /// <summary>"notes": each {"id", "voice", "pitch", "written", "onset", "end", "string", "fret", "provenance", "confidence", "alternatives" [{"string", "fret"}]}.</summary>
-    private static void GuitarNotes(Utf8JsonWriter json, IEnumerable<FrettedNote> notes)
+    /// <summary>
+    /// "notes": each {"id", "voice", "pitch", "written", "onset", "end", "string", "fret", "provenance", "confidence",
+    /// "alternatives" [{"string", "fret"}]}; in a guitar draft (<paramref name="chosen"/>) also "chosen": true where the
+    /// player put the note on that string, false where the engine did.
+    /// </summary>
+    private static void GuitarNotes(Utf8JsonWriter json, IEnumerable<FrettedNote> notes, IReadOnlySet<string>? chosen)
     {
         json.WriteStartArray("notes");
         foreach (FrettedNote note in notes)
@@ -74,6 +78,11 @@ internal static class GuitarAnswer
             json.WriteNumber("end", note.Note.Span.End.Value);
             json.WriteNumber("string", note.Position.String);
             json.WriteNumber("fret", note.Position.Fret);
+            if (chosen is not null)
+            {
+                json.WriteBoolean("chosen", chosen.Contains(note.Note.Id));
+            }
+
             Answer.Attribution(json, note.Note.Attribution);
             json.WriteStartArray("alternatives");
             foreach (FretPosition other in note.Alternatives)

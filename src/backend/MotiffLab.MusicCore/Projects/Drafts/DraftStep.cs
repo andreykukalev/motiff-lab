@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Guitar;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Projects.Drafts;
@@ -91,4 +92,16 @@ internal sealed record DraftTempo(int Number, DateTimeOffset At, string Place, i
     public int QuarterNotesPerMinute { get; } = Playback.PlayerTempo.IsValid(QuarterNotesPerMinute)
         ? QuarterNotesPerMinute
         : throw new ArgumentOutOfRangeException(nameof(QuarterNotesPerMinute), QuarterNotesPerMinute, "A tempo is 20 to 300 quarter notes a minute.");
+}
+
+/// <summary>
+/// «Другая струна» in a guitar draft (decision record 0038, section 8; project file 21): the note <paramref name="Note"/>,
+/// by its id in the draft, played at <paramref name="Position"/>, as the player chose. The rebuild of the place's notes
+/// does not read it: it places a note on the fretboard (<see cref="GuitarDraft"/>).
+/// </summary>
+internal sealed record DraftString(int Number, DateTimeOffset At, string Place, string Note, FretPosition Position) : DraftStep(Number, At, Place)
+{
+    public string Note { get; } = !string.IsNullOrWhiteSpace(Note) ? Note : throw new ArgumentException("«Другая струна» names its note.", nameof(Note));
+
+    public FretPosition Position { get; } = Position.String >= 1 && Position.Fret >= 0 ? Position : throw new ArgumentOutOfRangeException(nameof(Position), Position, "A string counts from 1 and a fret from 0.");
 }
