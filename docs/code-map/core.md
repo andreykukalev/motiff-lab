@@ -50,6 +50,16 @@ through the facade; the API references it.
   `LayoutElements`), and `MeiWriter`. «Как напечатано»: `PrintedNotation` (the source record by note id) and
   `PrintedBars` (`PrintedCell`, `PrintedTuplets`) pick the bars of a staff written as printed, `PrintedLayout` lays them out;
   `StaffPlan.TakePiece` numbers the pieces of ids in both ways.
+  A guitar's staves (0038): `FrettedNotation` (a staff in the treble clef an octave down, `Clef.Treble8`, and/or
+  tablature, `Clef.Tab`, each note's `TabPlace`, the `ChordSymbol`s), `Generate`'s `fretted`, written by `MeiWriter.Tab`
+  (`tabGrp` with `tab.course` and `tab.fret`, `harm type="inferred"`).
+- `Guitar` (version 1.9, я-1, decision record 0038): the guitar version, a view worked out from the notes and never saved.
+  `GuitarVersion.Of` (with `.Facts`, ids `guitar.*`, and `.Notation`) over `GuitarInstrument` (tuning, frets, capo;
+  `GuitarRequest`: level, capo, `FingeringStrategy`; `GuitarDisplay`), `GuitarLines` (the melody: `MotifTexture`'s top
+  voice in an octave, notes folded one by one; the bass: the lowest note struck a chord in a bar; `ArpeggioBars`),
+  `GuitarChords` (the harmony finder's chords at the lead sheet's pace, a seventh only passing notes carry named as its
+  triad), `ChordShapes` (open and movable shapes, `BestCapo`) and `Fretboard` (the notes at an onset with their bass
+  options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other places each note could take, `Alternatives`).
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
@@ -101,7 +111,7 @@ through the facade; the API references it.
   `Request` reads a call's JSON; `Answer*` write the answers by hand (NativeAOT), a file per feature (`Answer.cs` the shared
   shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna`, `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
   stroke, filter or key signature through `ProjectFile`; phrases: `OpenPiece.Phrases`,
-  `Answer.Phrases` (the marks); drafts:
+  `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; drafts:
   `Draft*Request` (`DraftRecordingRequest`: «Найти на записи», and since v1.5 a new draft's passage, `FindNew`, `WithStretch`; `DraftLengthRequest`; `DraftCarryRequest`), `MusicCoreFacade.Drafts` (v1.2 collage: another piece's `file`, `DraftRequest.AddTo`; assistant:
   `DraftAssistantRequest`), `ShownView`.
 
@@ -147,7 +157,7 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
 
 No two namespaces use each other, even round a loop, by `using`, code or `cref` (a comment names a higher one's
 type as text). Bottom up: `Time`, `Events`, `Motifs`, `Pieces`, `Import`, `Playback`, rules (`Analysis`,
-`Notation`…), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
+`Notation`…), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
 as its parent, missing that `Analysis` and `.Phrasing` use each other (`MotifFact`, `ReadKey`; `MotifAnalyzer`,
 `FormAnalyzer`, `PieceDna`).
 The root's classes (`Words`, `JsonWrite`) are called by their name, never through `using static`, which the check

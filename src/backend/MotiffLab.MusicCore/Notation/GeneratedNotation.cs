@@ -81,6 +81,12 @@ internal enum Clef
 {
     Treble,
     Bass,
+
+    /// <summary>The treble clef with an 8 below, the guitar's: the notes sound an octave lower than written (decision record 0038).</summary>
+    Treble8,
+
+    /// <summary>A guitar's tablature: six lines, a string each, the frets written on them (decision record 0038).</summary>
+    Tab,
 }
 
 /// <summary>Which marks of the playing a score of notes heard in a recording carries, with the tempo that follows the playing.</summary>

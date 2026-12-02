@@ -151,7 +151,11 @@ internal static class NotationGenerator
     /// eighth of a beat of a place of its bar is written there, a triplet of the Notes as a triplet; one played further from
     /// all of them, and every onset of a bar without a rhythm, as heard.
     /// </param>
-    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null)
+    /// <param name="fretted">
+    /// For a guitar version (decision record 0038): the notes on a staff in the treble clef an octave down and/or as
+    /// tablature, with chord names over the top staff, in place of a piano's staves (<see cref="FrettedNotation"/>).
+    /// </param>
+    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -174,10 +178,10 @@ internal static class NotationGenerator
             nextStaff += part.Staves.Count;
         }
 
-        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed, recording, places);
+        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed, recording, places, fretted);
         parts.Add(main);
 
-        (List<MeasurePlan> measures, int markCount) = NotationPlan.PlanMeasures(written, keyChanges, parts, spelling, tempos, meter);
+        (List<MeasurePlan> measures, int markCount) = NotationPlan.PlanMeasures(written, keyChanges, parts, spelling, tempos, meter, fretted?.Symbols);
 
         string mei = MeiWriter.Write(title ?? "Generated notation", parts, above, measures);
         return Counted(new GeneratedNotation(mei, main.StaffInfo, input.Length, main.Approximated, main.Shortened.Count, main.Heard.Held, main.Heard.Cut, main.Heard.Graces, asHeard), main) with

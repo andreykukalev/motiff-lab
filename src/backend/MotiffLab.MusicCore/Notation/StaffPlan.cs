@@ -21,6 +21,9 @@ internal sealed record StaffPlan(int Number, int Track, Clef Clef, Hand? Hand, b
     /// <summary>The bars written as the score prints them («Как напечатано», <see cref="PrintedBars"/>), by bar index.</summary>
     public Dictionary<int, PrintedCell> Printed { get; set; } = [];
 
+    /// <summary>For a tablature staff, the strings and frets its notes are played at; null for a staff of notes.</summary>
+    public FrettedNotation? Tab { get; init; }
+
     /// <summary>The ids of the notes written as printed in every bar written that they sound in.</summary>
     public HashSet<string> AsPrinted { get; set; } = [];
 

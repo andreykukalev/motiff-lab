@@ -11,7 +11,8 @@ namespace MotiffLab.MusicCore.Notation;
 internal static class NotationPlan
 {
     /// <summary>The bars written, each with its key, its parts' measures and its metronome marks over the original's top staff (the last part).</summary>
-    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter)
+    /// <param name="symbols">Chord names over the top staff (<see cref="FrettedNotation"/>); none when null.</param>
+    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null)
     {
         IReadOnlyList<TempoMark> tempoMarks = tempos is null ? [] : TempoMarks.Of(tempos, meter);
         var measures = new List<MeasurePlan>(written.Count);
@@ -22,7 +23,7 @@ internal static class NotationPlan
             int fifths = KeyAt(keyChanges, bar.Span.Onset);
             TempoMark[] inBar = [.. tempoMarks.Where(mark => bar.Span.Onset <= mark.At && mark.At < bar.Span.End)];
             markCount += inBar.Length;
-            measures.Add(new MeasurePlan(bar, fifths, [.. parts.Select(part => part.Measure(bar, index, fifths, spelling))]) { Tempos = inBar, TempoStaff = parts[^1].FirstStaff });
+            measures.Add(new MeasurePlan(bar, fifths, [.. parts.Select(part => part.Measure(bar, index, fifths, spelling))]) { Tempos = inBar, TempoStaff = parts[^1].FirstStaff, Symbols = [.. (symbols ?? []).Where(symbol => bar.Span.Contains(symbol.At))] });
         }
 
         return (measures, markCount);
@@ -36,12 +37,13 @@ internal static class NotationPlan
     /// <param name="printed">The notes' source record, for the bars written as the score prints them (<see cref="PrintedBars"/>); null for none.</param>
     /// <param name="recording">With <paramref name="asHeard"/>: a recording's own notes, which take the reading rules (<see cref="NotationGenerator.Generate"/>).</param>
     /// <param name="places">With <paramref name="recording"/>: each bar's rhythm in the piece's Notes (<see cref="NotationGenerator.Generate"/>).</param>
-    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null)
+    /// <param name="fretted">For a guitar version: its staves (<see cref="FrettedNotation.Staves"/>) in place of a piano's or a track's.</param>
+    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null)
     {
         Bar[] bars = written.Bars;
         var shown = input.Select(note => new ShownNote(note, NotationGenerator.Snap(note.Span.Onset.Value), NotationGenerator.Snap(note.Span.End.Value))).ToArray();
 
-        List<StaffPlan> planned = Shown(StaffVoices.PlanStaves(shown, firstStaff), written, firstStaff, ossia);
+        List<StaffPlan> planned = fretted is null ? Shown(StaffVoices.PlanStaves(shown, firstStaff), written, firstStaff, ossia) : fretted.Staves(shown, firstStaff);
 
         // Beats whose onsets fit three or six to the beat better than 16ths are written as triplets.
         List<StaffPlan> staves = [.. planned.Select(staff => staff with { Tuplets = TupletBeats.Find(staff.Notes, bars) })];

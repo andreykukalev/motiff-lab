@@ -10,9 +10,10 @@ namespace MotiffLab.MusicCore.Notation;
 /// <summary>
 /// Writes the planned notation as MEI 5.1 (<see cref="NotationGenerator"/>): the header, the staff groups (each ossia's
 /// with its label, at <see cref="NotationGenerator.OssiaScale"/>), and each bar's staves, layers and elements, then its
-/// words, dynamics, hairpins, slurs, fermatas, pedal marks and metronome marks.
+/// words, dynamics, hairpins, slurs, fermatas, pedal marks and metronome marks; a guitar's tablature and chord names in
+/// <c>MeiWriter.Tab.cs</c>.
 /// </summary>
-internal static class MeiWriter
+internal static partial class MeiWriter
 {
     private const string MeiNamespace = "http://www.music-encoding.org/ns/mei";
 
@@ -125,20 +126,20 @@ internal static class MeiWriter
         foreach (IGrouping<int, StaffPlan> track in staves.GroupBy(staff => staff.Track))
         {
             bool grand = track.Count() > 1;
+            bool tab = track.Any(staff => staff.Tab is not null);
             if (grand)
             {
+                // A piano's two staves are braced with the bar lines through; a guitar's notes and tablature bracketed, each with its own.
                 xml.WriteStartElement("staffGrp", MeiNamespace);
-                xml.WriteAttributeString("symbol", "brace");
-                xml.WriteAttributeString("bar.thru", "true");
+                xml.WriteAttributeString("symbol", tab ? "bracket" : "brace");
+                xml.WriteAttributeString("bar.thru", tab ? "false" : "true");
             }
 
             foreach (StaffPlan staff in track)
             {
                 xml.WriteStartElement("staffDef", MeiNamespace);
                 xml.WriteAttributeString("n", Number(staff.Number));
-                xml.WriteAttributeString("lines", "5");
-                xml.WriteAttributeString("clef.shape", staff.Clef == Clef.Treble ? "G" : "F");
-                xml.WriteAttributeString("clef.line", staff.Clef == Clef.Treble ? "2" : "4");
+                WriteClef(xml, staff.Clef);
                 if (scale is not null)
                 {
                     xml.WriteAttributeString("scale", scale);
@@ -181,7 +182,7 @@ internal static class MeiWriter
                     xml.WriteAttributeString("n", Number(layer + 1));
                     foreach (Element element in layers[layer])
                     {
-                        WriteElement(xml, element);
+                        WriteElement(xml, element, part.Staves[staff].Tab);
                     }
 
                     xml.WriteEndElement();
@@ -197,6 +198,7 @@ internal static class MeiWriter
         }
 
         WriteTempos(xml, measure);
+        WriteSymbols(xml, measure);
         xml.WriteEndElement();
     }
 
@@ -331,8 +333,15 @@ internal static class MeiWriter
         }
     }
 
-    private static void WriteElement(XmlWriter xml, Element element)
+    /// <summary>An element on a staff of notes, or in the tablature when <paramref name="tab"/> is given.</summary>
+    private static void WriteElement(XmlWriter xml, Element element, FrettedNotation? tab)
     {
+        if (tab is not null)
+        {
+            WriteTabElement(xml, element, tab);
+            return;
+        }
+
         switch (element)
         {
             case MeasureRest:
@@ -353,7 +362,7 @@ internal static class MeiWriter
                 xml.WriteAttributeString("num.format", "count");
                 foreach (Element inner in tuplet.Elements)
                 {
-                    WriteElement(xml, inner);
+                    WriteElement(xml, inner, null);
                 }
 
                 xml.WriteEndElement();
@@ -363,7 +372,7 @@ internal static class MeiWriter
                 xml.WriteStartElement("beam", MeiNamespace);
                 foreach (Element inner in beam.Elements)
                 {
-                    WriteElement(xml, inner);
+                    WriteElement(xml, inner, null);
                 }
 
                 xml.WriteEndElement();

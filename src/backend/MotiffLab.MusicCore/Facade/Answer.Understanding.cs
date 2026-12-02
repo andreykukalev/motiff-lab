@@ -71,7 +71,7 @@ internal static partial class Answer
     }
 
     /// <summary>A place a fact or the circle points to: {"label", "onset", "end", "noteIds"}, as an element of a list.</summary>
-    private static void PlaceOfFact(Utf8JsonWriter json, FactPlace place)
+    internal static void PlaceOfFact(Utf8JsonWriter json, FactPlace place)
     {
         json.WriteStartObject();
         json.WriteString("label", place.Label);

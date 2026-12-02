@@ -285,6 +285,10 @@ public partial class FacadeAnswersContractTests
         // The piano roll's data (step B7): the notes and bars packed as the roll reads them, with their names spelled for
         // the keys in the piece's language, as the roll asks it while the player chose no naming of their own.
         ["roll"] = [("roll", null)],
+        // The guitar version (version 1.9, я-1, decision record 0038): bars 1–4 with the melody and the chords, the capo
+        // chosen, notes over tablature: the MEI, each note's string and fret with the other places it could take, the chords
+        // with their shapes and the legend, and the facts.
+        ["guitar.view"] = [("guitar.view", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","display":"both","bars":{"first":1,"last":4}}""")],
         // A page sent as its readings by two engines (version 1.3, ADR 0035 section 5): the example's first page as homr and
         // copisteria read it, merged staff by staff; the page answers each bar's level and the engines that gave each staff.
         ["scan.join.readings"] = [("scan.join", """{"pages":[[{"engine":"homr 0.7.0","musicxml":"<homrPage>"},{"engine":"copisteria","musicxml":"<copisteriaPage>"}]]}""")],

@@ -68,7 +68,7 @@ internal static partial class Answer
         }
     }
 
-    private static void Staves(Utf8JsonWriter json, IReadOnlyList<NotationStaff> staves)
+    internal static void Staves(Utf8JsonWriter json, IReadOnlyList<NotationStaff> staves)
     {
         json.WriteStartArray("staves");
         foreach (NotationStaff staff in staves)
