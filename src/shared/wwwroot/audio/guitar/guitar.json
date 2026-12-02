@@ -1,0 +1,55 @@
+{
+  "name": "Steel String Guitar of MuseScore_General.sf3 0.2 (Motiff Lab cut)",
+  "author": "Frank Wen (FluidR3), Michael Cowgill (FluidR3Mono), S. Christian Collins (MuseScore_General)",
+  "license": "MIT",
+  "licenseFile": "LICENSE.txt",
+  "source": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+  "changes": "Bank 0 preset 25, the samples from E2 to E5; rendered with the preset's start offset, loop and volume decay, shortened with a 1 s fade-out, set to the piano's loudness, encoded as 96 kbit/s MP3. See tools/guitar/README.md.",
+  "samples": [
+    {
+      "pitch": 40,
+      "file": "040.mp3",
+      "tuneCents": 5
+    },
+    {
+      "pitch": 45,
+      "file": "045.mp3",
+      "tuneCents": -2
+    },
+    {
+      "pitch": 50,
+      "file": "050.mp3",
+      "tuneCents": 1
+    },
+    {
+      "pitch": 55,
+      "file": "055.mp3",
+      "tuneCents": -6
+    },
+    {
+      "pitch": 59,
+      "file": "059.mp3",
+      "tuneCents": 0
+    },
+    {
+      "pitch": 64,
+      "file": "064.mp3",
+      "tuneCents": -3
+    },
+    {
+      "pitch": 69,
+      "file": "069.mp3",
+      "tuneCents": -1
+    },
+    {
+      "pitch": 71,
+      "file": "071.mp3",
+      "tuneCents": -4
+    },
+    {
+      "pitch": 76,
+      "file": "076.mp3",
+      "tuneCents": -6
+    }
+  ]
+}

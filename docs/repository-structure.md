@@ -19,7 +19,7 @@ motiff-lab/
 │   │   └── build-version.sh      builds a version from its tag and installs it on the iPad (Andrei's Mac)
 │   └── shared/                   what the iPad bundles from the former web project; src/shared/README.md
 │       ├── Scripts/              TypeScript: score, roll, selection, layout, storage, playback (compiled to wwwroot/js)
-│       ├── wwwroot/              i18n (interface words), audio/piano, lib/verovio
+│       ├── wwwroot/              i18n (interface words), audio/piano and audio/guitar, lib/verovio
 │       ├── Playback/             FurElise.musicxml, the example piece
 │       └── MotiffLab.Shared.csproj, tsconfig.json, package.json, eslint.config.mjs
 ├── tests/
@@ -42,7 +42,7 @@ motiff-lab/
 ├── docs/                         specifications; architecture/adr/ holds the decision records
 ├── governance/                   how the work is run (agents' rules: Andrei merges)
 ├── infra/                        Azure (Bicep, scripts)
-├── tools/                        repository tools: quality, icons, piano, fur-elise, verovio, pencil-grain
+├── tools/                        repository tools: quality, icons, piano, guitar, fur-elise, verovio, pencil-grain
 ├── MotiffLab.slnx                the .NET solution: backend, shared, iPad core and their tests
 └── Directory.Build.props, global.json, .editorconfig, …
 ```
@@ -76,7 +76,7 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
 
 - `dotnet build MotiffLab.slnx` builds the backend, `src/shared` (its TypeScript to `src/shared/wwwroot/js`, not
   committed), `src/ipad/Core` and the backend tests. The solution does not list anything in `archive/`.
-- `src/ipad/App/project.yml` reads `../../shared/…` (compiled scripts, words, piano, example piece), `../../../design/kit`,
+- `src/ipad/App/project.yml` reads `../../shared/…` (compiled scripts, words, piano, guitar, example piece), `../../../design/kit`,
   `../../../tests/ipad` and `../../../tests/contracts`; `src/ipad/Core` references `../../backend/MotiffLab.MusicCore`.
   The page scenarios' replay (`PageScenarioTests.swift`) reads its files from the repository beside it, not the bundle.
 - CI runs the page scenarios after the build: `tests/pages/run.mjs` with `playwright-core` from `tests/pages/package.json`

@@ -79,6 +79,10 @@ targets:
       - path: ../../shared/wwwroot/audio/piano
         type: folder
         buildPhase: resources
+      # The guitar a guitar version plays with (tools/guitar): 9 MP3 samples, guitar.json and their licence.
+      - path: ../../shared/wwwroot/audio/guitar
+        type: folder
+        buildPhase: resources
       # Verovio's font data and licence (src/ipad/Verovio/build.sh), copied into the app as a folder.
       - path: ../build/verovio-data
         type: folder
