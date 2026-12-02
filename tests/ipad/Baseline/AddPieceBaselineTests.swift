@@ -16,8 +16,9 @@ final class AddPieceBaselineTests: XCTestCase {
     private var made: [URL] = []
     private let russian = UIText(language: "ru")
 
-    /// Four quarter notes, C D E F, at 120 a minute: what the scan server answers for two seconds of a recording.
-    private static let heardMidi = "TVRoZAAAAAYAAAABAeBNVHJrAAAALwD/UQMHoSAAkDxQg2CAPAAAkD5Qg2CAPgAAkEBQg2CAQAAAkEFQg2CAQQAA/y8A"
+    /// Four quarter notes, C D E F, at 120 a minute: what the scan server answers for two seconds of a recording (also
+    /// RecordingFrameBaselineTests' recording that matches nothing of Für Elise).
+    static let heardMidi = "TVRoZAAAAAYAAAABAeBNVHJrAAAALwD/UQMHoSAAkDxQg2CAPAAAkD5Qg2CAPgAAkEBQg2CAQAAAkEFQg2CAQQAA/y8A"
 
     override func tearDown() async throws {
         for piece in opened { MusicCore.close(piece: piece) }
