@@ -306,10 +306,13 @@ internal static class AssemblyCodec
 
         List<PlaybackTempo> tempos = [.. Property(music, "tempos", JsonValueKind.Array).EnumerateArray().Select(tempo =>
             new PlaybackTempo(new Tick(Long(tempo, "at")), Integer(tempo, "microsecondsPerQuarter"), tempoSources && tempo.TryGetProperty("source", out _) ? LowerName<TempoSource>(tempo, "source") : TempoSource.Assumed))];
-        List<KeySignature> keys = [.. Property(music, "keys", JsonValueKind.Array).EnumerateArray().Select(key =>
-            new KeySignature(new Tick(Long(key, "at")), Integer(key, "fifths"), key.TryGetProperty("mode", out _) ? LowerName<KeyMode>(key, "mode") : null))];
+        List<KeySignature> keys = [.. Property(music, "keys", JsonValueKind.Array).EnumerateArray().Select(ReadKeySignature)];
         return new SourceMusic(notes, bars, tempos, keys);
     }
+
+    /// <summary>A key signature <see cref="WriteKeySignature"/> wrote.</summary>
+    internal static KeySignature ReadKeySignature(JsonElement key) =>
+        new(new Tick(Long(key, "at")), Integer(key, "fifths"), key.TryGetProperty("mode", out _) ? LowerName<KeyMode>(key, "mode") : null);
 
     private static void WriteAttribution(Utf8JsonWriter json, string name, Attribution attribution)
     {

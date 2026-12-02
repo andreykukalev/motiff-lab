@@ -49,9 +49,16 @@ public sealed record TranscriptionOrigin(string Engine, BarGrid? Bars = null)
         init => field = value is < 0 ? throw new ArgumentOutOfRangeException(nameof(SentFromMilliseconds), value, "The stretch starts at 0 ms or later.") : value;
     }
 
+    /// <summary>
+    /// The metre, tempo and pickup the player entered for the recording (decision record 0037, case 2; project file 20,
+    /// "transcription"."entered"): they come before the piece's Notes and the guess, and are kept so the frame can be
+    /// applied or switched off later with them; null when the player entered none.
+    /// </summary>
+    internal GridHint? Entered { get; init; }
+
     public bool Equals(TranscriptionOrigin? other) =>
         other is not null && Engine == other.Engine && Equals(Bars, other.Bars) && Seams.SequenceEqual(other.Seams) && From == other.From && At == other.At
-        && SentFromMilliseconds == other.SentFromMilliseconds;
+        && SentFromMilliseconds == other.SentFromMilliseconds && Equals(Entered, other.Entered);
 
     public override int GetHashCode() => HashCode.Combine(Engine, Bars, Seams.Count);
 }

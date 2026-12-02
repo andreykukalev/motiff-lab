@@ -275,7 +275,7 @@ internal static partial class Answer
             json.WriteString("source", JsonWrite.Name(flag.Source));
             json.WriteString("reason", JsonWrite.Name(flag.Reason));
             json.WriteString("name", CheckFlag.NameOf(flag.Reason, words));
-            json.WriteString("text", flag.Describe(words));
+            json.WriteString("text", flag.Describe(words, project.Transcription));
             json.WriteBoolean("resolved", flag.Resolved);
             BarSpan(json, flag.Bar, meter, end);
             json.WriteEndObject();

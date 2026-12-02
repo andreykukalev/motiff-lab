@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Transcription;
+using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 
@@ -75,13 +76,14 @@ internal static class SourceRequest
     /// the stretch sent («Что распознать»), as for transcribe ("milliseconds", "parts", "levels", "engine", "sentFromMs",
     /// "tempo"), with "now". Other Notes beside the working ones, their provenance naming the stretch
     /// ("sentFromMs" to "sentFromMs" + "milliseconds"); on a piece with no notes (version 1.1, a PDF or a recording,
-    /// finding 29), the working notes, so the app opens the piece again as notes from the file it saves. Answers the
-    /// sources with their "id".
+    /// finding 29), the working notes, so the app opens the piece again as notes from the file it saves. Since v1.8 (0037)
+    /// "reference" names the piece's Notes to take the bars from and "entered" what the player entered. Answers the sources
+    /// with their "id" and "frame" (<see cref="FrameRequest.Write(Utf8JsonWriter, Project, string, Words, FrameFound?)"/>).
     /// </summary>
     private static string Hear(Request request, SourceOwner on)
     {
         Project project = on.Get();
-        (byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check) = OpenPiece.Heard(Path.ChangeExtension(project.FileName, ".mid"), request, on.Words);
+        (byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check, FrameFound? found) = OpenPiece.Heard(Path.ChangeExtension(project.FileName, ".mid"), request, on.Words, project);
         long from = request.Long("sentFromMs") ?? 0;
         (long, long) stretch = (from, from + request.Long("milliseconds")!.Value);
         string id = string.Empty;
@@ -96,7 +98,11 @@ internal static class SourceRequest
                 id = piece.HasNotes ? heard.Sources.Notes[^1].Id : heard.NotesId;
                 return heard;
             },
-            json => json.WriteString("id", id));
+            json =>
+            {
+                json.WriteString("id", id);
+                FrameRequest.Write(json, on.Get(), id, on.Words, found);
+            });
     }
 
     /// <summary>

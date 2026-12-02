@@ -18,7 +18,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class EditsAndMetersFormatTests
 {
-    private const string Golden = "v19-edits-meters.motiff.json";
+    private const string Golden = "v20-edits-meters.motiff.json";
 
     /// <summary>The same project as version 0.5 wrote it, in version 15.</summary>
     private const string Earlier = "v15-edits-meters.motiff.json";
@@ -80,7 +80,7 @@ public class EditsAndMetersFormatTests
 
     [Fact]
     public void The_file_written_is_the_golden_reads_back_unchanged_and_is_what_the_file_of_version_0_5_becomes() =>
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Heard()), [Earlier, Version16, "v17-edits-meters.motiff.json", "v18-edits-meters.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Heard()), [Earlier, Version16, "v17-edits-meters.motiff.json", "v18-edits-meters.motiff.json", "v19-edits-meters.motiff.json"]);
 
     [Fact]
     public void The_golden_holds_each_new_field_and_opens_with_its_bars_and_without_its_corrections()
@@ -242,7 +242,7 @@ public class EditsAndMetersFormatTests
     [Fact]
     public void Every_field_of_the_file_has_a_class_for_the_merge()
     {
-        string[] goldens = [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Golden"), "v1*.motiff.json")
+        string[] goldens = [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Golden"), "v*.motiff.json")
             .Select(path => Path.GetFileName(path)).Where(name => !name.Contains("-future", StringComparison.Ordinal))];
         Assert.Contains(Golden, goldens);
         Assert.Contains(Earlier, goldens);
@@ -263,6 +263,8 @@ public class EditsAndMetersFormatTests
 
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.bars.meters"]);
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.transcription.sentFromMs"]);
+        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.frameReference"]);
+        Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.frameEntered"]);
         Assert.Equal(FieldClass.Import, ProjectSync.Fields["notes.scan.pages"]);
         Assert.Equal(FieldClass.Bookkeeping, ProjectSync.Fields["workspace.editsOff"]);
         Assert.Equal(FieldClass.Player, ProjectSync.Fields["notes.edits"]);

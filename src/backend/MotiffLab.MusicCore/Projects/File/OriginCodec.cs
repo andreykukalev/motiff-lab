@@ -361,7 +361,7 @@ internal static class OriginCodec
     }
 
     /// <summary>A signature written as "7/8": any whole numbers a time signature can have; null otherwise.</summary>
-    private static TimeSignature? SignatureOf(string text)
+    internal static TimeSignature? SignatureOf(string text)
     {
         string[] parts = text.Split('/');
         if (parts.Length != 2

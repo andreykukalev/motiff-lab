@@ -9,8 +9,9 @@ namespace MotiffLab.MusicCore.Pieces;
 /// Notes, the anchors the recording was aligned with them by, each written bar's number in the Notes, the key signatures
 /// taken from them, how much of the recording matched and whether it sounds transposed. Everything here is inferred from
 /// the Notes and says so (<see cref="Describe"/>); the notes heard keep their pitch, time and sound. Held by the grid it
-/// shaped (<see cref="BarGrid.Reference"/>), so the bars, the beats and where they came from have one owner. In memory
-/// only until project file format 20 (v1.8 item з-5).
+/// shaped (<see cref="BarGrid.Reference"/>), so the bars, the beats and where they came from have one owner. Kept in the
+/// project file since format 20 (the Notes entry's "frameReference", v1.8 item з-5), never worked out again on opening (0037,
+/// section 4): a better algorithm later does not move notes already written, and removing the Notes leaves them as they are.
 /// </summary>
 public sealed record GridReference
 {
@@ -27,7 +28,14 @@ public sealed record GridReference
         Numbers = [.. numbers];
     }
 
+    /// <summary>The Notes' name as the player knew them when the frame was taken: the line of honesty names them so, even once they are removed.</summary>
     public string Source { get; }
+
+    /// <summary>The reference Notes' id among the piece's Notes; null for a frame taken from Notes outside a piece (the measure).</summary>
+    public string? Notes { get; init; }
+
+    /// <summary>The fingerprint of the original the reference Notes were made from; null when they name none.</summary>
+    public string? Sha256 { get; init; }
 
     public IReadOnlyList<Anchor> Anchors { get; }
 
@@ -65,7 +73,7 @@ public sealed record GridReference
     public int BarsInserted => Numbers.Count(number => number.Inserted > 0);
 
     public bool Equals(GridReference? other) =>
-        other is not null && Source == other.Source && Anchors.SequenceEqual(other.Anchors) && Numbers.SequenceEqual(other.Numbers)
+        other is not null && Source == other.Source && Notes == other.Notes && Sha256 == other.Sha256 && Anchors.SequenceEqual(other.Anchors) && Numbers.SequenceEqual(other.Numbers)
         && MatchedPercent == other.MatchedPercent && Transposed == other.Transposed && Keys.SequenceEqual(other.Keys) && BarsEntered == other.BarsEntered
         && Places.SequenceEqual(other.Places) && Overtones.SequenceEqual(other.Overtones, StringComparer.Ordinal);
 

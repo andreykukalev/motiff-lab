@@ -31,6 +31,11 @@ internal sealed partial class OpenPiece
             new("sources.relink", static (piece, request) => piece.RelinkDocument(request)),
             new("sources.held", static (piece, request) => piece.MarkHeld(request)),
             new("sources.notes.recognise", static (piece, request) => piece.RecogniseAgain(request)),
+            new("frame", static (piece, request) => Answer.Write(json =>
+            {
+                FrameRequest.Write(json, piece.Project, request.Text("id") ?? piece.Project.NotesId, piece.Words);
+                FrameRequest.Choices(json, piece.Project);
+            }), CallFlags.Showing),
         ];
     }
 
