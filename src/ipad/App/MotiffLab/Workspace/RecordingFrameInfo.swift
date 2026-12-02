@@ -11,7 +11,7 @@ struct RecordingFrameInfo: View {
     @State private var shown: RecordingFrameAnswer.Frame?
     /// What music-core offers beside the frame: the Notes to take the bars from and the metres to enter.
     @State private var offered: [RecordingFrameAnswer.Offered] = []
-    @State private var signatures: [String] = []
+    @State private var signatures: [RecordingFrameAnswer.Signature] = []
     /// The Notes «Такты и ритм» takes the bars from when switched on.
     @State private var reference: String?
     @State private var entry = FrameEntry()
@@ -59,7 +59,7 @@ struct RecordingFrameInfo: View {
         .disabled(writing || (!frame.applied && reference == nil))
         if !frame.applied && reference == nil { caption(text["frame.noNotes"], "ink-2") }
         if offered.count > 1 || (frame.applied && frame.reference?.removed == true && !offered.isEmpty) {
-            FrameReferencePicker(reference: Binding(get: { reference }, set: { picked in pick(picked, in: frame) }), offered: offered, text: text)
+            FrameReferencePicker(reference: Binding(get: { reference }, set: { picked in pick(picked, in: frame) }), offered: offered, offersNone: false, text: text)
                 .disabled(writing)
         }
         FrameEntryFields(entry: $entry, signatures: signatures, text: text).disabled(writing)

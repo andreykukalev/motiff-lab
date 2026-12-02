@@ -83,7 +83,7 @@
     { "name": "drafts.undo", "on": ["piece"] },
     { "name": "fingering.remove", "on": ["piece"] },
     { "name": "fingering.set", "on": ["piece"] },
-    { "name": "frame", "on": ["piece"] },
+    { "name": "frame", "on": ["piece", "pdf", "recording"] },
     { "name": "highlight.add", "on": ["piece"] },
     { "name": "highlight.remove", "on": ["piece"] },
     { "name": "idea.keep", "on": ["piece"] },

@@ -239,13 +239,17 @@ final class SourcesModel: ObservableObject {
             guard let span = bar.span else { return nil }
             return ["bar": bar.bar, "tick": span.lowerBound, "text": bar.marker, "label": text.format("performance.markerLabel", String(bar.bar), name, bar.marker)]
         } + score.placeMarkers
-        let data: [String: Any] = [
-            // The grey notes show whatever extra information shows: they are how the notes are written (0037 section 7).
-            "markers": markers, "unheard": differing.flatMap(\.notHeard), "artefacts": engraved.greyNotes,
-            "taken": score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : [],
-        ]
+        let taken: [Any] = score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : []
+        let data = Self.performanceData(markers: markers, unheard: differing.flatMap(\.notHeard), greyNotes: engraved.greyNotes, taken: taken)
         await score.scorePage.send(.performance, data)
         await score.versionsDrawn()
+    }
+
+    /// What the page draws over the notes (`PageCommand.performance`): the markers, the printed notes not heard, the grey
+    /// notes, which show whatever extra information shows as they are how the notes are written (0037 section 7), and the
+    /// bars taken.
+    nonisolated static func performanceData(markers: [[String: Any]], unheard: [String], greyNotes: [String], taken: [Any]) -> [String: Any] {
+        ["markers": markers, "unheard": unheard, "artefacts": greyNotes, "taken": taken]
     }
 
     /// ▶ As in the version, from a marker's popover: the bar as the version plays it.

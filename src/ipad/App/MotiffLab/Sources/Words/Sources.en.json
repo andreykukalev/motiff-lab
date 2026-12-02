@@ -171,7 +171,6 @@
   "frame.notEntered": "not entered",
   "frame.tempo": "Quarters a minute",
   "frame.pickup": "Pickup",
-  "frame.pickupNone": "none",
   "frame.pickupSixteenths.one": "{0} sixteenth",
   "frame.pickupSixteenths.many": "{0} sixteenths",
   "frame.toastByNotes": "Bars and rhythm by the Notes «{0}»",

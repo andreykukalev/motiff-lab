@@ -19,7 +19,8 @@ final class RecordingFrameTests: XCTestCase {
          "artefacts": ["e7", "e9"], "refused": null, "entered": {"signature": null, "quarterNotesPerMinute": 66, "pickup": null},
          "offered": [{"id": "n_1", "name": "Henle", "working": true}, {"id": "n_3", "name": "Urtext", "working": false}]},
          "offered": [{"id": "n_1", "name": "Henle", "working": true}, {"id": "n_3", "name": "Urtext", "working": false}],
-         "signatures": ["2/4", "3/4", "4/4", "3/8", "6/8"]}
+         "signatures": [{"signature": "2/4", "sixteenths": 8}, {"signature": "3/4", "sixteenths": 12}, {"signature": "4/4", "sixteenths": 16},
+                        {"signature": "3/8", "sixteenths": 6}, {"signature": "6/8", "sixteenths": 12}]}
         """#
 
     func testNothingChosenSendsNoFieldAndTheChoiceSendsWhatTheFacadeTakes() {
@@ -43,16 +44,22 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertNil(SourcesController.hearFields(heard, original: "src_rec", hint: nil, now: "").index(forKey: "reference"))
     }
 
-    func testTheTempoTypedAndThePickupStayInWhatTheFacadeTakes() {
+    func testTheTempoTypedStaysInWhatTheFacadeTakes() {
         XCTAssertEqual(FrameEntry.tempo(typed: "72"), 72)
         XCTAssertNil(FrameEntry.tempo(typed: ""), "E-frame-2: empty is not entered")
         XCTAssertNil(FrameEntry.tempo(typed: "0"), "E-frame-2: music-core takes 1 or more")
         XCTAssertEqual(FrameEntry.tempo(typed: "1a2"), 12, "digits only, as pasted")
         XCTAssertEqual(FrameEntry.tempo(typed: "12345"), 123, "three digits at most")
-        XCTAssertEqual(FrameEntry().longestPickup, 15, "E-frame-3: a 16th less than a bar of 4/4 with no metre entered")
-        XCTAssertEqual(FrameEntry(signature: "3/8").longestPickup, 5)
-        XCTAssertEqual(FrameEntry(signature: "6/8").longestPickup, 11)
-        XCTAssertTrue(try answer(heardFrame).signatures.allSatisfy { FrameEntry(signature: $0).longestPickup > 0 })
+    }
+
+    /// E-frame-3: the stepper stops a 16th short of the bar music-core gives the metre, never a rule of its own.
+    func testThePickupStaysShorterThanTheBarMusicCoreGives() throws {
+        let signatures = try answer(heardFrame).signatures
+        XCTAssertEqual(FrameEntry().longestPickup(in: signatures), 15, "no metre entered: a 16th short of the longest bar offered")
+        XCTAssertEqual(FrameEntry(signature: "3/8").longestPickup(in: signatures), 5)
+        XCTAssertEqual(FrameEntry(signature: "6/8").longestPickup(in: signatures), 11)
+        XCTAssertTrue(signatures.allSatisfy { FrameEntry(signature: $0.signature).longestPickup(in: signatures) > 0 })
+        XCTAssertEqual(FrameEntry().longestPickup(in: []), 0, "nothing offered: no pickup to enter")
     }
 
     /// «Опора» lists what music-core offers, never a copy of its rule, and is first the working Notes, else the first offered.
@@ -60,10 +67,40 @@ final class RecordingFrameTests: XCTestCase {
         let offered = try answer(heardFrame).offered
         XCTAssertEqual(offered.map(\.id), ["n_1", "n_3"])
         XCTAssertEqual(FrameChoice.standard(offered), "n_1", "the working Notes first (lead's decision 2)")
-        let heardWorking = try answer(#"{"frame": null, "offered": [{"id": "n_3", "name": "Urtext", "working": false}], "signatures": ["4/4"]}"#)
+        let heardWorking = try answer(#"{"frame": null, "offered": [{"id": "n_3", "name": "Urtext", "working": false}], "signatures": []}"#)
         XCTAssertEqual(FrameChoice.standard(heardWorking.offered), "n_3", "E-frame-1: the working notes heard in a recording, the first Notes offered")
         XCTAssertNil(FrameChoice.standard([]), "E-frame-1: no Notes to offer, «Без опоры»")
-        XCTAssertTrue(try answer(#"{"frame": null}"#).offered.isEmpty, "sources.notes.frame's answer has no choices")
+    }
+
+    /// The facade writes "frame", "offered" and "signatures" always: an answer without one is broken, reported, not read.
+    func testAFrameAnswerMissingAFieldIsReported() throws {
+        var reported: [String] = []
+        FacadeAnswer.broken = { reported.append($0) }
+        defer { FacadeAnswer.broken = FacadeAnswer.loud }
+        XCTAssertNil(FacadeAnswer.decode(RecordingFrameAnswer.self, #"{"frame": null, "offered": []}"#, of: "frame"))
+        XCTAssertNil(FacadeAnswer.decode(RecordingFrameAnswer.self, #"{"offered": [], "signatures": []}"#, of: "frame"))
+        XCTAssertEqual(reported.count, 2)
+        let written = try XCTUnwrap(FacadeAnswer.decode(RecordingFrameWritten.self, heardFrame, of: "sources.notes.frame"))
+        XCTAssertEqual(written.frame.reference?.name, "Henle", "sources.notes.frame's answer: the frame, with no choices")
+    }
+
+    /// E-frame-5: ⓘ lists no «Без опоры» (the switch off is it), so the Notes to switch on with are none only with none offered.
+    func testTheInfoOffersNoNoneAndHasNotesWheneverAnyAreOffered() throws {
+        let offered = try answer(heardFrame).offered
+        XCTAssertEqual(FrameReferencePicker.choices(offered, offersNone: false), ["n_1", "n_3"])
+        XCTAssertEqual(FrameReferencePicker.choices(offered, offersNone: true), ["n_1", "n_3", nil], "«Распознать» lists «Без опоры» last")
+        let off = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""applied": true"#, with: #""applied": false"#)))
+        XCTAssertNotNil(RecordingFrameInfo.reference(of: off, offered: offered))
+        XCTAssertNil(RecordingFrameInfo.reference(of: off, offered: []), "only a piece with no Notes to offer")
+    }
+
+    /// The notation answer's grey notes reach what the page draws over the notes (0037 section 7).
+    func testTheGreyNotesOfTheNotationAnswerReachThePerformanceLayer() {
+        let grey = Engraving.greyNotes(in: ["artefacts": ["e7", "e9"]])
+        XCTAssertEqual(grey, ["e7", "e9"])
+        XCTAssertEqual(Engraving.greyNotes(in: [:]), [], "left out when none")
+        let data = SourcesModel.performanceData(markers: [], unheard: [], greyNotes: grey, taken: [])
+        XCTAssertEqual(data["artefacts"] as? [String], ["e7", "e9"])
     }
 
     func testTheInfoReadsTheFrameAsMusicCoreAnswersIt() throws {
@@ -99,6 +136,6 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertNotNil(answer.value, answer.text)
         XCTAssertNil(answer.value?.frame)
         XCTAssertEqual(answer.value?.offered.first?.working, true, "the example's working Notes offered, also before any recording is heard")
-        XCTAssertEqual(answer.value?.signatures.contains("3/4"), true, "the metres music-core takes")
+        XCTAssertEqual(answer.value?.signatures.first { $0.signature == "3/4" }?.sixteenths, 12, "the metres music-core takes")
     }
 }

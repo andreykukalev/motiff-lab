@@ -187,7 +187,6 @@
   "frame.notEntered": "не указан",
   "frame.tempo": "Четвертей в минуту",
   "frame.pickup": "Затакт",
-  "frame.pickupNone": "нет",
   "frame.pickupSixteenths.one": "{0} шестнадцатая",
   "frame.pickupSixteenths.few": "{0} шестнадцатые",
   "frame.pickupSixteenths.many": "{0} шестнадцатых",

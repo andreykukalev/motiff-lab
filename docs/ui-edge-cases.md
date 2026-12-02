@@ -269,20 +269,27 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   digits are kept, at most three · as an empty field of «Размер, темп, затакт» (0037: empty means not entered), and as
   Tempo's number field keeps digits · v1.8 з-6
 - `E-frame-3` · A pickup as long as a bar or longer, or a shorter metre picked after a longer pickup · the stepper stops
-  a 16th short of a bar of the metre entered (4/4 with none), and a shorter metre shortens the pickup to fit · a pickup
-  is less than a bar; the stepper's ends as «Ноты крупнее»'s (`PageStepper`) · v1.8 з-6
+  a 16th short of the bar music-core gives the metre entered (the frame call's "signatures" "sixteenths"; the longest
+  offered with none), and a shorter metre shortens the pickup to fit; music-core refuses a longer one (`badRequest`) · a
+  pickup is less than a bar; the stepper's ends as «Ноты крупнее»'s (`PageStepper`) · v1.8 з-6, review 1
 - `E-frame-4` · A second tap while the recording is with the server or its notes are written again · the choices,
   Send, «Такты и ритм» and «Применить» are held until it ends · as Send and Cancel in the recognise panel (E-sources-1)
   · v1.8 з-6
 - `E-frame-5` · «Такты и ритм» on recording notes of a piece with no Notes that can be a frame · the switch can only be
-  turned off; off, it is disabled and the line says the piece has no Notes to take the bars from · a control whose action
-  cannot work is disabled and says why (developer role, step 6) · v1.8 з-6
+  turned off; off, it is disabled and the line says the piece has no Notes to take the bars from; ⓘ's «Опора ▾» lists no
+  «Без опоры» (the switch off is it), so that line shows only when no Notes are offered · a control whose action cannot
+  work is disabled and says why (developer role, step 6) · v1.8 з-6, review 1
 - `E-frame-6` · What was entered changed in ⓘ · «Применить» shows only when it differs from what music-core keeps, and
   is disabled while the reference Notes are removed (only switching changes those bars) · a change applied by an explicit
   button, as the draft's length; nothing rewritten without the player asking · v1.8 з-6
 - `E-frame-7` · ⓘ on Notes shown over the piece (another version, other Notes, a draft) · no recording notes' part: only
   the piece's own working notes are written again; make them working first · views shown over the piece change nothing
   (`viewOnly`) · v1.8 з-6
+- `E-frame-8` · No pickup in «Размер, темп, затакт» · the stepper reads «не указан» / «not entered», as an empty metre
+  or tempo, and nothing is sent for it · empty means not entered (0037 section 1) · v1.8 з-6, review 1
+- `E-frame-9` · The recognise panel's line of what blocks it comes and goes (another original read meanwhile) · the
+  player's «Опора» stays; what it is first is set only when music-core's offer is first read · a choice the player made
+  is not reset behind their back (HIG) · v1.8 з-6, review 1
 - `E-settings-1` · Two settings changed in a row in the Settings sheet (or a switch turned off and on again) before
   music-core has answered the first · each change waits for the one before it and starts from the values it kept, so
   every change is kept and a switch ends as last set; before, the second answer dropped the first change, and a switch

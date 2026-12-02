@@ -1,18 +1,16 @@
 import Foundation
 
-/// How the bars of the piece's Notes heard in a recording were written (decision record 0037; facade contract 17, v1.8 з-5):
-/// the "frame" of the `frame` call, also answered by sources.notes.frame (beside the open piece) and sources.notes.hear
-/// (beside the sources). Only music-core's answer: the app shows it in the recording notes' ⓘ and in «Распознать» and works
-/// out nothing from it.
+/// The `frame` call's answer (decision record 0037; facade contract 17, v1.8 з-5): how the bars of the piece's Notes heard in a
+/// recording were written, and what «Опора ▾» and «Размер, темп, затакт» offer, which the facade always writes, also on a
+/// piece with no notes yet; a field missing is reported (`FacadeAnswer.decode`). Only music-core's answer: the app shows it
+/// in the recording notes' ⓘ and in «Распознать» and works out nothing from it.
 struct RecordingFrameAnswer: Decodable, Sendable {
-    /// Null for Notes not heard in a recording.
+    /// Null for Notes not heard in a recording, and on a piece with no notes yet.
     let frame: Frame?
-    /// The `frame` call's, always, also before any Notes are heard (`FrameRequest.Choices`): the Notes that can be the frame,
-    /// the working ones first («Опора ▾»); none in sources.notes.frame's answer, which has no such field.
+    /// The Notes that can be the frame, the working ones first (`FrameRequest.Choices`).
     let offered: [Offered]
-    /// The `frame` call's, always: the metres the player may enter ("3/4"), as "entered" takes them; none in
-    /// sources.notes.frame's answer.
-    let signatures: [String]
+    /// The metres the player may enter, each with its bar in 16ths.
+    let signatures: [Signature]
 
     /// Notes of the piece that can be the frame: not a version, not heard in a recording.
     struct Offered: Decodable, Equatable, Identifiable, Sendable {
@@ -21,6 +19,11 @@ struct RecordingFrameAnswer: Decodable, Sendable {
         let working: Bool
     }
 
+    /// A metre as "entered" takes it ("3/4") and its bar in 16ths, which a pickup entered stays shorter than.
+    struct Signature: Decodable, Equatable, Sendable {
+        let signature: String
+        let sixteenths: Int
+    }
     struct Frame: Decodable, Equatable, Sendable {
         /// The Notes the frame was taken from, as the player knew them; `removed` once they are no longer in the piece.
         struct Reference: Decodable, Equatable, Sendable {
@@ -54,10 +57,16 @@ struct RecordingFrameAnswer: Decodable, Sendable {
 
     private enum CodingKeys: String, CodingKey { case frame, offered, signatures }
 
+    /// "frame" is written always, null or not: a missing one is a broken answer, as a missing "offered" or "signatures".
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
-        frame = try fields.decodeIfPresent(Frame.self, forKey: .frame)
-        offered = try fields.decodeIfPresent([Offered].self, forKey: .offered) ?? []
-        signatures = try fields.decodeIfPresent([String].self, forKey: .signatures) ?? []
+        frame = try fields.decode(Frame?.self, forKey: .frame)
+        offered = try fields.decode([Offered].self, forKey: .offered)
+        signatures = try fields.decode([Signature].self, forKey: .signatures)
     }
+}
+
+/// sources.notes.frame's answer beside the open piece: the frame the recording's notes were written again on.
+struct RecordingFrameWritten: Decodable, Sendable {
+    let frame: RecordingFrameAnswer.Frame
 }

@@ -219,12 +219,49 @@ public class RecordingFrameFacadeTests
         JsonElement offered = Assert.Single(before.GetProperty("offered").EnumerateArray());
         Assert.Equal(("n_1", true), (offered.GetProperty("id").GetString(), offered.GetProperty("working").GetBoolean()));
         Assert.False(string.IsNullOrEmpty(offered.GetProperty("name").GetString()));
-        Assert.Equal(["2/4", "3/4", "4/4", "3/8", "6/8"], before.GetProperty("signatures").EnumerateArray().Select(signature => signature.GetString()));
+        Assert.Equal(
+            [("2/4", 8), ("3/4", 12), ("4/4", 16), ("3/8", 6), ("6/8", 12)],
+            before.GetProperty("signatures").EnumerateArray().Select(signature => (signature.GetProperty("signature").GetString(), signature.GetProperty("sixteenths").GetInt32())));
 
         (MusicCoreFacade facade, _) = Heard("");
         JsonElement after = Call(facade, "frame", """{"id": "n_2"}""");
 
         Assert.Equal(after.GetProperty("frame").GetProperty("offered").ToString(), after.GetProperty("offered").ToString());
         Assert.Equal(["n_1"], after.GetProperty("offered").EnumerateArray().Select(notes => notes.GetProperty("id").GetString()));
+    }
+
+    /// <summary>
+    /// A piece that is only its recording, no notes yet, still answers the frame call (з-6 review 1, 0037 case 2): no frame, no
+    /// Notes to offer, and the metres the player may enter.
+    /// </summary>
+    [Fact]
+    public void A_piece_that_is_only_its_recording_answers_the_frame_call_with_the_metres()
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("Etude.m4a", [], """{"id": "p_rec", "now": "2026-12-02T10:00:00Z", "recording": {"durationMs": 60000}}"""));
+
+        JsonElement answer = Call(facade, "frame");
+
+        Assert.Equal(JsonValueKind.Null, answer.GetProperty("frame").ValueKind);
+        Assert.Empty(answer.GetProperty("offered").EnumerateArray());
+        Assert.Equal(12, answer.GetProperty("signatures").EnumerateArray().Single(signature => signature.GetProperty("signature").GetString() == "3/4").GetProperty("sixteenths").GetInt32());
+    }
+
+    /// <summary>A pickup the player enters is shorter than a bar: of the metre entered, else of the longest offered (з-6 review 1).</summary>
+    [Theory]
+    [InlineData(""" "signature": "3/4", "pickup": 12 """)]
+    [InlineData(""" "signature": "3/8", "pickup": 6 """)]
+    [InlineData(""" "pickup": 16 """)]
+    public void A_pickup_entered_of_a_bar_or_longer_is_refused(string entered)
+    {
+        Assert.Equal("badRequest", Error(WithRecording(), "sources.notes.hear", Hearing($$""", "entered": {{{entered}}}""")));
+    }
+
+    [Fact]
+    public void A_pickup_entered_a_16th_short_of_a_bar_is_taken()
+    {
+        (_, JsonElement heard) = Heard(""", "entered": {"signature": "3/4", "pickup": 11}""");
+
+        Assert.Equal(11, heard.GetProperty("frame").GetProperty("entered").GetProperty("pickup").GetInt32());
     }
 }

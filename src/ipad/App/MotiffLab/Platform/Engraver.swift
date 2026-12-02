@@ -137,7 +137,7 @@ final class Engraver {
                 artefacts: ossia["artefacts"] as? [String] ?? []
             )
         }
-        return .success(Engraving(pages: pages, timemap: engraver.timemap(), ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: answer["artefacts"] as? [String] ?? []))
+        return .success(Engraving(pages: pages, timemap: engraver.timemap(), ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
     }
 
     private static func jsonString(_ text: String) -> String {
@@ -170,6 +170,11 @@ struct Engraving: Sendable {
     /// The notation answer's "appWrittenBarCount" (facade contract 14): a count, or nil for its null.
     static func appWrittenBars(in answer: [String: Any]) -> Int? {
         (answer["appWrittenBarCount"] as? NSNumber)?.intValue
+    }
+
+    /// The notation answer's "artefacts" (facade contract 17, v1.8 з-5): the grey notes' ids, none when left out.
+    static func greyNotes(in answer: [String: Any]) -> [String] {
+        answer["artefacts"] as? [String] ?? []
     }
 }
 

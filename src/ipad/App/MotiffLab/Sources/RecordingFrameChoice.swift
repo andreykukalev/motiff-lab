@@ -34,11 +34,11 @@ struct FrameEntry: Equatable, Sendable {
         return fields
     }
 
-    /// The longest pickup: a 16th less than a bar of the metre entered, else of 4/4 (E-frame-3).
-    var longestPickup: Int {
-        let parts = (signature ?? "4/4").split(separator: "/").compactMap { Int($0) }
-        guard parts.count == 2, parts[1] > 0 else { return 15 }
-        return max(parts[0] * 16 / parts[1] - 1, 0)
+    /// The longest pickup the stepper offers: a 16th short of the bar music-core gives the metre entered, else of the
+    /// longest it offers, as it refuses a pickup of a bar or longer (E-frame-3).
+    func longestPickup(in signatures: [RecordingFrameAnswer.Signature]) -> Int {
+        let bar = signatures.first { $0.signature == signature }?.sixteenths ?? signatures.map(\.sixteenths).max() ?? 0
+        return max(bar - 1, 0)
     }
 
     /// The tempo typed: digits only, nil when empty or 0 (E-frame-2: not entered).
@@ -70,24 +70,23 @@ struct FrameChoice: Equatable, Sendable {
     }
 }
 
-/// «Опора ▾»: the Notes to take the bars from, or «Без опоры».
+/// «Опора ▾»: the Notes to take the bars from, or «Без опоры» where the bars can be by the recording instead.
 struct FrameReferencePicker: View {
     @Binding var reference: String?
     let offered: [RecordingFrameAnswer.Offered]
+    /// «Без опоры» listed: in «Распознать»; not in ⓘ, where «Такты и ритм» switched off is it.
+    var offersNone = true
     let text: UIText
 
     var body: some View {
         HStack(spacing: CGFloat.ds("s-2")) {
             Text(text["frame.reference"]).dsType(.label).foregroundStyle(Color.ds("ink-2"))
             Menu {
-                ForEach(offered) { notes in
-                    Button { reference = notes.id } label: {
-                        if reference == notes.id { Label(notes.name, image: "ic-check") } else { Text(notes.name) }
+                ForEach(Self.choices(offered, offersNone: offersNone), id: \.self) { id in
+                    if id == nil { Divider() }
+                    Button { reference = id } label: {
+                        if reference == id { Label(name(id), image: "ic-check") } else { Text(name(id)) }
                     }
-                }
-                Divider()
-                Button { reference = nil } label: {
-                    if reference == nil { Label(text["frame.referenceNone"], image: "ic-check") } else { Text(text["frame.referenceNone"]) }
                 }
             } label: {
                 HStack(spacing: CGFloat.ds("s-1")) {
@@ -103,8 +102,15 @@ struct FrameReferencePicker: View {
         }
     }
 
-    private var shown: String {
-        offered.first { $0.id == reference }?.name ?? text["frame.referenceNone"]
+    /// What the menu lists: the Notes offered, then «Без опоры» (nil) when it is offered; in ⓘ never nil (E-frame-5).
+    nonisolated static func choices(_ offered: [RecordingFrameAnswer.Offered], offersNone: Bool) -> [String?] {
+        offered.map(\.id) + (offersNone ? [nil] : [])
+    }
+
+    private var shown: String { name(reference) }
+
+    private func name(_ id: String?) -> String {
+        offered.first { $0.id == id }?.name ?? text["frame.referenceNone"]
     }
 }
 
@@ -112,7 +118,7 @@ struct FrameReferencePicker: View {
 struct FrameEntryFields: View {
     @Binding var entry: FrameEntry
     /// The metres music-core takes ("signatures" of the `frame` call).
-    let signatures: [String]
+    let signatures: [RecordingFrameAnswer.Signature]
     let text: UIText
     @State private var open = false
     @State private var typed = ""
@@ -122,9 +128,10 @@ struct FrameEntryFields: View {
             VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
                 signature
                 tempo
-                PageStepper(label: text["frame.pickup"], spoken: text["frame.pickup"], value: entry.pickup, range: 0...entry.longestPickup,
-                            shown: entry.pickup == 0 ? text["frame.pickupNone"] : text.count("frame.pickupSixteenths", entry.pickup)) { by in
-                    entry.pickup = min(max(entry.pickup + by, 0), entry.longestPickup)
+                PageStepper(label: text["frame.pickup"], spoken: text["frame.pickup"], value: entry.pickup, range: 0...entry.longestPickup(in: signatures),
+                            // E-frame-8: none is not entered, as an empty metre or tempo; it is sent so.
+                            shown: entry.pickup == 0 ? text["frame.notEntered"] : text.count("frame.pickupSixteenths", entry.pickup)) { by in
+                    entry.pickup = min(max(entry.pickup + by, 0), entry.longestPickup(in: signatures))
                 }
             }
             .padding(.top, CGFloat.ds("s-2"))
@@ -144,7 +151,7 @@ struct FrameEntryFields: View {
             Text(text["frame.signature"]).dsType(.label).foregroundStyle(Color.ds("ink-2"))
             Menu {
                 Button(text["frame.notEntered"]) { pick(nil) }
-                ForEach(signatures, id: \.self) { metre in Button(metre) { pick(metre) } }
+                ForEach(signatures, id: \.signature) { metre in Button(metre.signature) { pick(metre.signature) } }
             } label: {
                 HStack(spacing: CGFloat.ds("s-1")) {
                     Text(entry.signature ?? text["frame.notEntered"]).dsType(.label).foregroundStyle(Color.ds("ink"))
@@ -161,7 +168,7 @@ struct FrameEntryFields: View {
     /// E-frame-3: a shorter metre shortens a pickup longer than its bar allows.
     private func pick(_ metre: String?) {
         entry.signature = metre
-        entry.pickup = min(entry.pickup, entry.longestPickup)
+        entry.pickup = min(entry.pickup, entry.longestPickup(in: signatures))
     }
 
     private var tempo: some View {

@@ -151,7 +151,7 @@ struct PieceCore: Sendable {
     /// `sources.notes.frame` (0037): the recording's notes ("id") written again on the frame from the Notes "reference"
     /// names, or by the recording with null, with what the player "entered"; music-core opens the piece again and answers
     /// it with "frame". Notes with corrections answer `unavailable` with the reason for the player.
-    func writeFrame(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
+    func writeFrame(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameWritten> {
         await typed("sources.notes.frame", request)
     }
 
