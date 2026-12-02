@@ -1,0 +1,148 @@
+{
+  "format": "motiff-lab-project",
+  "version": 21,
+  "minReader": 18,
+  "id": "p_7d2e3f4a5b6c4d7e8f9a0b1c2d3e4f5a",
+  "fileName": "Take.mid",
+  "createdAt": "2026-12-02T10:00:00.0000000\u002B00:00",
+  "lastOpened": "2026-12-02T10:00:00.0000000\u002B00:00",
+  "originals": [],
+  "notes": [
+    {
+      "id": "n_1",
+      "provenance": {
+        "op": "audioRecognition",
+        "from": [],
+        "engine": "transkun 2"
+      },
+      "music": "TVRoZAAAAAYAAQACAeBNVHJrAAAAGwD/AwR0YWtlAP9YBAQCGAgA/1EDB6EgAP8vAE1UcmsAAAFwAP8DB1RyYWNrIDGHPpBIRgGQJEaBXIBIQCCQSUaBXIBJQBGQSkaBXIBKQBSQS0aBVIAkQAiAS0AGkCtGA5BMRoFdgExAGZBIRoFdgEhADpBJRoFdgElADZBKRoFdgEpAAoArQA+QJEYGkEhGgV2ASEAXkElGgV2ASUAHkEpGgV2ASkAlkEtGgU2AJEAQgEtAApBMRgGQK0aBXIBMQBeQSEaBXYBIQBmQSUaBXYBJQBaQSkaBUYArQAyASkAOkCRGDJBIRoFcgEhAFJBJRoFcgElAF5BKRoFcgEpACpBLRoFYgCRABYBLQAqQTEYKkCtGgVOATEAhkEhGgV2ASEAEkElGgV2ASUAdkEpGgV2ASkABgCtAFpAkRgGQSEaBXYBIQAGQSUaBXYBJQBuQSkaBXYBKQAqQS0aBXYBLQBKAJEABkCtGEJBMRoFdgExABJBIRoFdgEhAIpBJRoFdgElAB5BKRoFZgCtABIBKQAD/LwA=",
+      "edits": [],
+      "check": [],
+      "transcription": {
+        "bars": {
+          "origin": 960,
+          "sixteenthMicroseconds": 125000,
+          "signature": "4/4",
+          "barStarts": [
+            0
+          ],
+          "stepsPerBeat": 4,
+          "beats": []
+        }
+      },
+      "frameReference": {
+        "notes": "n_2",
+        "sha256": "9f2c4e6a8b0d1f3e5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f",
+        "name": "F\u00FCr Elise (MusicXML)",
+        "anchors": [
+          [
+            0,
+            1000000
+          ],
+          [
+            1920,
+            3000000
+          ]
+        ],
+        "numbers": [
+          null,
+          1,
+          2,
+          [
+            2,
+            1
+          ]
+        ],
+        "matched": 87,
+        "transposed": -1,
+        "barsEntered": true,
+        "keys": [
+          {
+            "at": 1920,
+            "fifths": -1,
+            "mode": "minor"
+          }
+        ],
+        "places": [
+          null,
+          {
+            "beat": 480,
+            "shift": 0,
+            "offsets": [
+              0,
+              240
+            ],
+            "shortest": 240
+          },
+          {
+            "beat": 480,
+            "shift": 0,
+            "offsets": [
+              0,
+              160,
+              320
+            ],
+            "shortest": 160
+          },
+          null
+        ],
+        "overtones": [
+          "n7",
+          "n12"
+        ]
+      },
+      "frameEntered": {
+        "signature": "3/4",
+        "quarterNotesPerMinute": 66,
+        "pickup": 2
+      }
+    }
+  ],
+  "workspace": {
+    "working": "n_1",
+    "motifs": [],
+    "variations": [],
+    "observations": [],
+    "phrases": {
+      "added": [],
+      "removed": [],
+      "short": {
+        "added": [],
+        "removed": []
+      },
+      "sentences": {
+        "added": [],
+        "removed": []
+      }
+    },
+    "marks": {
+      "ink": [],
+      "notes": [],
+      "highlights": [],
+      "fingering": []
+    },
+    "bookmarks": {
+      "categories": [
+        {
+          "id": "practise",
+          "ink": "Carmine"
+        },
+        {
+          "id": "performance",
+          "ink": "Forest"
+        },
+        {
+          "id": "structure",
+          "ink": "Graphite"
+        },
+        {
+          "id": "teacher",
+          "ink": "Ochre"
+        }
+      ],
+      "items": []
+    },
+    "resumePoints": [],
+    "settings": {}
+  }
+}

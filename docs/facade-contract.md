@@ -106,11 +106,14 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.context` | piece |  |
 | `drafts.findNewOnRecording` | piece |  |
 | `drafts.findOnRecording` | piece |  |
+| `drafts.guitar` | piece |  |
+| `drafts.guitarString` | piece |  |
 | `drafts.leave` | piece |  |
 | `drafts.leaveBridge` | piece |  |
 | `drafts.leaveSeam` | piece |  |
 | `drafts.length` | piece |  |
 | `drafts.movePlace` | piece |  |
+| `drafts.newGuitar` | piece |  |
 | `drafts.open` | piece |  |
 | `drafts.place` | piece |  |
 | `drafts.proposal` | piece |  |
