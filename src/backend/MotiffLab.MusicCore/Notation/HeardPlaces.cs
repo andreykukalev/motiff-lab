@@ -48,9 +48,11 @@ internal sealed class HeardPlaces
         return written && (previous < 0 || placed - previous >= rhythm.Shortest) && (next < 0 || Following(next, tuplets, placed) - placed >= rhythm.Shortest) ? placed : null;
     }
 
-    /// <summary>Where the onset heard after one written at <paramref name="previous"/> is written: at its place, else on the heard grid.</summary>
-    private long Following(long next, TupletSpan[]? tuplets, long previous) =>
-        Place(next, tuplets, previous) ?? NotationGenerator.SnapTo(next, NotationGenerator.HeardGrid);
+    /// <summary>Where the onset heard after one written at <paramref name="previous"/> is written: at its place, else as heard.</summary>
+    private long Following(long next, TupletSpan[]? tuplets, long previous) => Place(next, tuplets, previous) ?? AsHeard(next, tuplets);
+
+    /// <summary>Where an onset not at a place is written, as the writer snaps it (<see cref="HeardRhythm"/>): on its triplet's grid, else the heard grid.</summary>
+    private static long AsHeard(long tick, TupletSpan[]? tuplets) => TupletBeats.SnapIn(tick, tuplets ?? [], NotationGenerator.HeardGrid);
 
     /// <summary>
     /// The staff's triplet beats with the Notes' rhythm: a beat where two onsets or more are written on triplets of the
@@ -68,7 +70,7 @@ internal sealed class HeardPlaces
         {
             long tick = ordered[i];
             long? at = Place(tick, previous: previous, next: i + 1 < ordered.Length ? ordered[i + 1] : -1);
-            previous = at ?? NotationGenerator.SnapTo(tick, NotationGenerator.HeardGrid);
+            previous = at ?? AsHeard(tick, null);
             if (at is long written)
             {
                 placed.Add(written);
