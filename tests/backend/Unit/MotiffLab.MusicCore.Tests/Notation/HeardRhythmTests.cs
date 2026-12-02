@@ -11,7 +11,7 @@ public class HeardRhythmTests
     private static (ShownNote[] Written, HeardCounts Counts) AsHeard(params ShownNote[] notes)
     {
         var counts = new HeardCounts();
-        return (HeardRhythm.AsHeard(notes, counts, [], HeardOnsets.Of(notes.Select(note => note.Note))), counts);
+        return (HeardRhythm.AsHeard(notes, counts, [], HeardOnsets.Of(notes.Select(note => note.Note)), []), counts);
     }
 
     [Fact]

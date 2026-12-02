@@ -138,11 +138,12 @@ internal static class RecordingMeasure
         };
     }
 
-    /// <summary>The notes heard written as the app writes them «Для чтения»: as heard, readable, in the key heard.</summary>
+    /// <summary>The notes heard written as the app writes them «Для чтения»: as heard, readable, in the key heard, held under the pedal.</summary>
     public static string Writing(ImportedPiece written)
     {
         KeyChange[] keys = MusicalKey.OfHeard(written.Notes) is { } key ? [new KeyChange(Tick.Zero, key.Fifths)] : [];
-        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: PlaybackScore.FromPiece(written).Tempos).Mei;
+        PlaybackScore played = PlaybackScore.FromPiece(written);
+        return NotationGenerator.Generate(written.Notes, written.Meter, keys, written.End, "heard", asHeard: true, tempos: played.Tempos, pedal: played.Pedal.Select(held => held.Span), recording: true).Mei;
     }
 
     /// <summary>The piece's Notes written as the app writes them («Как напечатано»).</summary>

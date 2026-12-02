@@ -131,19 +131,7 @@ internal sealed class PlaybackScore
         for (int i = 0; i < notes.Length; i++)
         {
             PlaybackNote note = notes[i];
-            long release = note.Span.End.Value;
-            if (spans.TryGetValue(note.Track, out TickSpan[]? held))
-            {
-                foreach (TickSpan span in held)
-                {
-                    // Spans are in order; one lifted and pressed again at once still damps the sound.
-                    if (span.Onset.Value <= release && release < span.End.Value)
-                    {
-                        release = span.End.Value;
-                        break;
-                    }
-                }
-            }
+            long release = spans.TryGetValue(note.Track, out TickSpan[]? held) ? PlaybackPedal.Release(held, note.Span.End.Value) : note.Span.End.Value;
 
             long[] strikes = byKey[(note.Track, note.Pitch)];
             int next = Array.BinarySearch(strikes, note.Span.Onset.Value + 1);
@@ -294,7 +282,25 @@ internal sealed class PlaybackScore
 internal readonly record struct PlaybackNote(TickSpan Span, int Pitch, int Velocity, int Track);
 
 /// <summary>The sustain pedal held down over <paramref name="Span"/>, for the notes of <paramref name="Track"/>.</summary>
-internal readonly record struct PlaybackPedal(TickSpan Span, int Track);
+internal readonly record struct PlaybackPedal(TickSpan Span, int Track)
+{
+    /// <summary>
+    /// When a key let go at <paramref name="release"/> stops sounding under the pedal held over <paramref name="held"/>, in
+    /// order: when the press it was let go in comes up, or at once without one. One lifted and pressed again at once still damps it.
+    /// </summary>
+    public static long Release(IEnumerable<TickSpan> held, long release)
+    {
+        foreach (TickSpan span in held)
+        {
+            if (span.Onset.Value <= release && release < span.End.Value)
+            {
+                return span.End.Value;
+            }
+        }
+
+        return release;
+    }
+}
 
 /// <summary>A metronome beat; downbeats (beat 1 of a bar other than a pickup) are accented.</summary>
 internal readonly record struct PlaybackBeat(Tick At, bool IsDownbeat);

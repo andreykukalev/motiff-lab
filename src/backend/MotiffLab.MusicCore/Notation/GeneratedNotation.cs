@@ -12,7 +12,7 @@ namespace MotiffLab.MusicCore.Notation;
 /// <param name="NoteCount">Notes in the input.</param>
 /// <param name="ApproximatedNoteCount">Notes whose onset or end moved to the nearest 32nd note to be written.</param>
 /// <param name="ShortenedNoteCount">Notes written shorter than they are because more than four voices on one staff would have been needed.</param>
-/// <param name="LengthenedNoteCount">Notes written as heard that are held to the next note on their staff, because the gap was shorter than a quarter.</param>
+/// <param name="LengthenedNoteCount">Notes written as heard that are held on: to the next note on their staff when the gap was shorter than a quarter, or as long as the pedal kept them sounding.</param>
 /// <param name="CutNoteCount">Notes written as heard that end at the next note on their staff, where the pedal or a held key kept them sounding.</param>
 /// <param name="GraceNoteCount">Notes written as heard that are grace notes: shorter than a 32nd, just before the next.</param>
 /// <param name="WrittenAsHeard">True when the notes were written as heard: on a 16th grid, one line per staff where possible.</param>

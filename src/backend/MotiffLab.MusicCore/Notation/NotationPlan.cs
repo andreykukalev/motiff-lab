@@ -33,7 +33,8 @@ internal static class NotationPlan
     /// has only the staves that show notes in the bars written: a variation of the melody is one staff above the grand staff.
     /// </summary>
     /// <param name="printed">The notes' source record, for the bars written as the score prints them (<see cref="PrintedBars"/>); null for none.</param>
-    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null)
+    /// <param name="recording">With <paramref name="asHeard"/>: a recording's own notes, which take the reading rules (<see cref="NotationGenerator.Generate"/>).</param>
+    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false)
     {
         Bar[] bars = written.Bars;
         var shown = input.Select(note => new ShownNote(note, NotationGenerator.Snap(note.Span.Onset.Value), NotationGenerator.Snap(note.Span.End.Value))).ToArray();
@@ -43,7 +44,7 @@ internal static class NotationPlan
         // Beats whose onsets fit three or six to the beat better than 16ths are written as triplets.
         List<StaffPlan> staves = [.. planned.Select(staff => staff with { Tuplets = TupletBeats.Find(staff.Notes, bars) })];
         var heard = new HeardCounts();
-        staves = Rhythm(staves, input, asHeard, heard);
+        staves = Rhythm(staves, input, asHeard, recording, Within(pedal, bars[^1].Span.End), heard);
         if (printed is not null && !asHeard)
         {
             staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = PrintedBars.Plan(staff, written, printed));
@@ -89,17 +90,24 @@ internal static class NotationPlan
         return planned;
     }
 
-    /// <summary>The staves' notes written as heard (<see cref="HeardRhythm"/>), or on the 32nd grid with their triplets.</summary>
-    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, HeardCounts heard)
+    /// <summary>
+    /// The staves' notes written as heard (<see cref="HeardRhythm"/>), a recording's own (<paramref name="recording"/>)
+    /// held under the <paramref name="pedal"/>, or on the 32nd grid with their triplets.
+    /// </summary>
+    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, bool recording, TickSpan[] pedal, HeardCounts heard)
     {
         if (asHeard)
         {
             HeardOnsets together = HeardOnsets.Of(input);
-            return [.. staves.Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together) })];
+            return [.. staves.Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together, recording ? pedal : []), IsRecording = recording })];
         }
 
         return [.. staves.Select(staff => staff with { Notes = TupletBeats.OnTuplets(staff.Notes, staff.Tuplets) })];
     }
+
+    /// <summary>The pedal's presses up to <paramref name="end"/>, the end of the piece's bars, so no note is held past them.</summary>
+    private static TickSpan[] Within(IEnumerable<TickSpan>? pedal, Tick end) =>
+        [.. (pedal ?? []).Where(span => span.Onset < end).Select(span => span.End > end ? TickSpan.FromBounds(span.Onset, end) : span)];
 
     /// <summary>Gives each staff its voices (<see cref="StaffVoices"/>), its grace notes and its accents; returns the ids of the notes shortened.</summary>
     private static HashSet<string> GiveVoices(List<StaffPlan> staves, PlayingMarks? marks)

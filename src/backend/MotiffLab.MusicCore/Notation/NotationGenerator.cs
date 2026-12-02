@@ -95,7 +95,8 @@ internal static class NotationGenerator
     /// onsets, and onsets within a 64th are one chord on every staff, as is a chord spread over a 32nd);
     /// a note shorter than a 32nd just before the next, or one that leads into a spread chord, as a grace note; and each note up to the next onset on its staff, so that the pedal or a key let
     /// go a little early does not write long ties, extra voices or short rests. A gap of a quarter or
-    /// more stays a rest; a chord is written with one length. The notes themselves keep their timing.
+    /// more stays a rest; a chord is written with one length. A recording's own notes (<paramref name="recording"/>) also
+    /// take the reading rules. The notes themselves keep their timing.
     /// </param>
     /// <param name="playedTempos">
     /// For notes heard in a recording, written as played: the tempo that follows the playing. When
@@ -105,8 +106,9 @@ internal static class NotationGenerator
     /// louder or softer, and slurs where the melody's keys were held into the next note.
     /// </param>
     /// <param name="pedal">
-    /// With <paramref name="playedTempos"/>: when the sustain pedal was held, written as "Ped." and
-    /// "*" under the bottom staff.
+    /// When the sustain pedal was held. With <paramref name="recording"/>, a note it holds is written on until the pedal
+    /// comes up or the next onset on its staff. With <paramref name="playedTempos"/> and all the marks, written as "Ped."
+    /// and "*" under the bottom staff.
     /// </param>
     /// <param name="bars">
     /// The bars to write, for an excerpt engraved on its own (decision record 0018, section 4; preparation item 10):
@@ -137,7 +139,13 @@ internal static class NotationGenerator
     /// a staff of the original written as the score prints it, where the record fits (<see cref="PrintedBars"/>): voices,
     /// rests, note values with dots and ties, tuplets, stems and beams. Not for notes written as heard, or an ossia.
     /// </param>
-    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null)
+    /// <param name="recording">
+    /// With <paramref name="asHeard"/>: the notes are a recording's own (the piece's, or another version's), not a variation
+    /// of them, and take the reading rules of decision record 0037, section 6 (v1.8 з-3а): held under the
+    /// <paramref name="pedal"/>, and a common syncopation written as one value (<see cref="BarValues"/>). A variation of
+    /// heard notes is written as before.
+    /// </param>
+    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -155,12 +163,12 @@ internal static class NotationGenerator
         int nextStaff = 1;
         for (int index = 0; index < above.Length; index++)
         {
-            PartPlan part = NotationPlan.PlanPart(ossiaNotes[index], written, above[index].AsHeard, above[index].PlayedTempos, above[index].Pedal, nextStaff, ossia: true);
+            PartPlan part = NotationPlan.PlanPart(ossiaNotes[index], written, above[index].AsHeard, above[index].PlayedTempos, above[index].Pedal, nextStaff, ossia: true, recording: above[index].Recording);
             parts.Add(part);
             nextStaff += part.Staves.Count;
         }
 
-        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed);
+        PartPlan main = NotationPlan.PlanPart(input, written, asHeard, playedTempos, pedal, nextStaff, ossia: false, marks, printed, recording);
         parts.Add(main);
 
         (List<MeasurePlan> measures, int markCount) = NotationPlan.PlanMeasures(written, keyChanges, parts, spelling, tempos, meter);

@@ -34,6 +34,13 @@ The anchors are kept with the recording's notes, as 0016's grid and 0022's ancho
 ### 5. Measured
 Every change to how a recording's notes are written is judged by the measures of the v1.8 plan on the reference recordings, a ratchet that can only get better, and by hand on Andrei's recordings: the print's downbeats on bar lines, bars and pickup as printed, no tempo doubled or halved, notes at their bar and beat, readability against the print, and the guards: no pitch changed, no note added, every deliberate deviation written as played.
 
+### 6. The reading rules (v1.8 з-3а)
+In all three cases, for a recording's own notes written «Для чтения» only: the piece's notes heard, and another version written above them (with that version's own pedal, through its anchors). The sound, the notes' times and «Как сыграно» do not change, and nothing else takes them: not Notes from MusicXML, PDF or MIDI, and not a variation of heard notes, in place or as an ossia, which is written as before (lead's decision, review of з-3а).
+- **The pedal holds a note.** A chord whose keys are let go while the sustain pedal is down is written on until the pedal comes up (the last chord on a staff too, never past the last bar), as playback holds it (0016 item 10, `PlaybackPedal.Release`), and to the next onset on its staff when the pedal comes up less than a quarter before it, instead of a short value and a rest. The pedal is still not marked «Для чтения».
+- **Common syncopations take one value**, notes only, never rests (Elaine Gould, «Behind Bars», chapter «Meter», on syncopation: the beat and the half-bar of 4/4 stay visible except in these patterns). The patterns are relative to the beat of the signature, named here for a quarter beat: in simple meters 16th–8th–16th, 16th–dotted 8th, 8th–quarter–8th and 8th–dotted quarter, so in 2/2 the 8th–quarter–8th is a quarter–half–quarter at the half-note level, and 3/8 counts its eighth as the beat; in compound meters only the 8th–quarter inside a dotted-quarter pulse. The middle of a 4/4 or 12/8 bar still holds.
+
+On Santiago with the frame of section 2 (з-3 a1): 3 rests and 156 tied notes, against 138 and 181 without the rules and 26 and 151 in the print (the prototype: 3 and 148).
+
 ## Consequences
 - 0016 stands for the first case and for stretches «вне опоры»; its grid, which holds one metre, gets a frame that can carry the Notes' metre changes and bar numbers.
 - 0022 section 6 is built for recordings: the Notes help their recording. The other direction (a recording catching the Notes' misreadings) stays as 0022 says.

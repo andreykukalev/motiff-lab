@@ -47,6 +47,44 @@ public class BarValuesTests
     }
 
     [Fact]
+    public void Notes_heard_take_a_common_syncopation_as_one_value()
+    {
+        // v1.8 з-3а: with the beat given (notes heard, written for reading).
+        ValueGrid common = Grid(TimeSignature.CommonTime);
+        ValueGrid heard = common with { Beat = 480 };
+
+        Assert.Equal([(240L, 4, 0)], Values(240, 720, heard));
+        Assert.Equal([(240L, 4, 1)], Values(240, 960, heard));
+        Assert.Equal([(120L, 8, 0)], Values(120, 360, heard));
+        Assert.Equal([(120L, 8, 1)], Values(120, 480, heard));
+        Assert.Equal([(240L, 8, 0), (480L, 8, 0)], Values(240, 720, common));
+        Assert.Equal([(240L, 8, 0), (480L, 4, 0)], Values(240, 960, common));
+
+        // The middle of a 4/4 bar stays visible.
+        Assert.Equal([(720L, 8, 0), (960L, 8, 0)], Values(720, 1200, heard));
+    }
+
+    [Fact]
+    public void In_a_compound_bar_notes_heard_take_only_the_8th_quarter_inside_the_pulse()
+    {
+        ValueGrid sixEight = Grid(new TimeSignature(6, 8));
+        ValueGrid heard = sixEight with { Beat = 240 };
+
+        Assert.Equal([(240L, 4, 0)], Values(240, 720, heard));
+        Assert.Equal([(960L, 4, 0)], Values(960, 1440, heard));
+        Assert.Equal([(240L, 8, 0), (480L, 8, 0)], Values(240, 720, sixEight));
+    }
+
+    [Fact]
+    public void A_rest_is_never_syncopated()
+    {
+        ValueGrid heard = Grid(TimeSignature.CommonTime) with { Beat = 480 };
+
+        Assert.Equal([8, 8], BarValues.Fill(240, 720, heard, space: false).Cast<Rest>().Select(rest => rest.Dur));
+        Assert.Equal([8, 8], BarValues.Fill(240, 720, heard, space: false, []).Cast<Rest>().Select(rest => rest.Dur));
+    }
+
+    [Fact]
     public void A_pickup_counts_from_where_a_full_bar_would_start()
     {
         Assert.Equal([(1440L, 4, 0)], Values(1440, 1920, Grid(TimeSignature.CommonTime)));
