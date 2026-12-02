@@ -29,10 +29,11 @@ internal sealed class HeardPlaces
     /// <summary>
     /// Where an onset is written: the nearest place of its bar's rhythm when it is within an eighth of a beat and can be
     /// written, on the 32nd grid or a triplet within the bar (one of <paramref name="tuplets"/>, when given), and leaves the
-    /// chord before it, written at <paramref name="previous"/>, no shorter than the bar's shortest value; null for a bar
-    /// without a rhythm or an onset played otherwise.
+    /// chord before it, written at <paramref name="previous"/>, and its own chord, up to where the onset heard next
+    /// (<paramref name="next"/>) is written, no shorter than the bar's shortest value (lead's decision, з-4: the Notes'
+    /// places never make a value shorter than the bar has); null for a bar without a rhythm or an onset played otherwise.
     /// </summary>
-    public long? Place(long tick, TupletSpan[]? tuplets = null, long previous = -1)
+    public long? Place(long tick, TupletSpan[]? tuplets = null, long previous = -1, long next = -1)
     {
         if (Rhythm(tick) is not (Bar bar, BeatPlaces rhythm) || rhythm.Nearest(tick - bar.Span.Onset.Value) is not long offset)
         {
@@ -42,8 +43,16 @@ internal sealed class HeardPlaces
         long placed = bar.Span.Onset.Value + offset;
         bool written = placed % Grid == 0
             || (Tuplet(placed) is not null && (tuplets is null || tuplets.Any(span => span.Start <= placed && placed < span.End && (placed - span.Start) % span.Step == 0)));
-        return written && (previous < 0 || placed - previous >= rhythm.Shortest) ? placed : null;
+        // р-1: the chord placed is not left shorter either (Santiago bar 35: a triplet played, its first note on the Notes'
+        // 16th and the second on a 32nd, written 8.–32–32 instead of the triplet as played).
+        return written && (previous < 0 || placed - previous >= rhythm.Shortest) && (next < 0 || Following(next, tuplets, placed) - placed >= rhythm.Shortest) ? placed : null;
     }
+
+    /// <summary>Where the onset heard after one written at <paramref name="previous"/> is written: at its place, else as heard.</summary>
+    private long Following(long next, TupletSpan[]? tuplets, long previous) => Place(next, tuplets, previous) ?? AsHeard(next, tuplets);
+
+    /// <summary>Where an onset not at a place is written, as the writer snaps it (<see cref="HeardRhythm"/>): on its triplet's grid, else the heard grid.</summary>
+    private static long AsHeard(long tick, TupletSpan[]? tuplets) => TupletBeats.SnapIn(tick, tuplets ?? [], NotationGenerator.HeardGrid);
 
     /// <summary>
     /// The staff's triplet beats with the Notes' rhythm: a beat where two onsets or more are written on triplets of the
@@ -56,10 +65,12 @@ internal sealed class HeardPlaces
         // In order, each after the one before as written, so an onset the shortest value keeps as heard does not count.
         var placed = new List<long>();
         long previous = -1;
-        foreach (long tick in onsets.Distinct().Order())
+        long[] ordered = [.. onsets.Distinct().Order()];
+        for (int i = 0; i < ordered.Length; i++)
         {
-            long? at = Place(tick, previous: previous);
-            previous = at ?? NotationGenerator.SnapTo(tick, NotationGenerator.HeardGrid);
+            long tick = ordered[i];
+            long? at = Place(tick, previous: previous, next: i + 1 < ordered.Length ? ordered[i + 1] : -1);
+            previous = at ?? AsHeard(tick, null);
             if (at is long written)
             {
                 placed.Add(written);

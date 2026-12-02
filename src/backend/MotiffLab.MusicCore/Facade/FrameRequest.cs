@@ -31,10 +31,13 @@ internal static class FrameRequest
     /// <summary>The notes heard written on the frame from the Notes <paramref name="reference"/> names, else on the bars guessed by <paramref name="search"/>.</summary>
     private static Written Write(ImportedPiece heard, string? reference, GridHint? entered, GridSearch? search, Project? project)
     {
-        if (reference is null)
+        // р-1: the Notes chosen left the piece while the recording was with the server (minutes): the notes heard are kept,
+        // written by the recording, and the player told why, as when too few match (0037 section 3), never refused and lost.
+        bool removed = reference is not null && project is not null && PieceViews.Of(project, HoldingDevice.Ipad).Notes.All(listed => listed.Id != reference);
+        if (reference is null || removed)
         {
             (BarGrid? guessed, ImportedPiece piece) = RecordingFrame.Guessed(heard, entered, search);
-            return new Written(guessed, piece, null, entered);
+            return new Written(guessed, piece, removed ? new FrameFound(null, null, NotesRemoved: true) : null, entered);
         }
 
         (ImportedPiece notes, string name, string? sha256) = NotesOf(project ?? throw FacadeException.BadRequest("A new piece has no Notes to take the bars from: leave \"reference\" out."), reference);
@@ -46,12 +49,12 @@ internal static class FrameRequest
     /// <summary>
     /// The piece's Notes <paramref name="id"/> names as a frame is taken from them: their notes with their corrections, their
     /// name as the player knows them (theirs, else their original's, else the piece's) and their original's fingerprint.
-    /// Notes heard in a recording, and a version compared, are not a frame.
+    /// Notes heard in a recording, and a version compared, are not a frame; Notes no longer in the piece do not reach here.
     /// </summary>
     private static (ImportedPiece Notes, string Name, string? Sha256) NotesOf(Project project, string id)
     {
         SourceNotes listed = PieceViews.Of(project, HoldingDevice.Ipad).Notes.FirstOrDefault(notes => notes.Id == id && notes.Role != NotesRole.Version)
-            ?? throw FacadeException.BadRequest($"\"reference\" names the piece's Notes; there are none \"{id}\".");
+            ?? throw FacadeException.BadRequest($"\"reference\" names the piece's Notes, not a version: \"{id}\" is one.");
         if (listed.Provenance.Op == NotesProvenance.AudioRecognition)
         {
             throw FacadeException.BadRequest("\"reference\" names Notes of the piece, not notes heard in a recording.");

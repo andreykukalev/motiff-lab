@@ -60,6 +60,14 @@ struct FrameChoice: Equatable, Sendable {
         (offered.first(where: \.working) ?? offered.first)?.id
     }
 
+    /// «Опора» once music-core's offer is read again: what it is first on the first read; after, the player's pick while it
+    /// is still offered, «Без опоры» too (E-frame-9), and what it is first once the Notes picked left the piece (E-frame-10).
+    static func kept(_ picked: String?, first: Bool, offered: [RecordingFrameAnswer.Offered]) -> String? {
+        if first { return standard(offered) }
+        guard let picked, !offered.contains(where: { $0.id == picked }) else { return picked }
+        return standard(offered)
+    }
+
     /// The fields sources.notes.hear takes beside the recording's: "reference" when Notes are chosen and "entered" when
     /// anything is; none for «Без опоры» with nothing entered, the bars guessed as before (0016).
     var fields: [String: Any] {

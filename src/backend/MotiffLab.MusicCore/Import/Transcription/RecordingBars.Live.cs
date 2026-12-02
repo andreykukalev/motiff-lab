@@ -51,7 +51,7 @@ internal static partial class RecordingBars
         int[] sectionStarts = [.. firstBeats.Select(beat => beat * live.PerBeat)];
         var bars = new SectionBars(sections, sectionStarts, steps, lowest, live.PerBeat);
         (TimeSignature picked, bool? fits) = bars.Pick(signature, search.Hint?.Signature);
-        int[] starts = Pickup(bars.Starts(picked), search.Hint?.Pickup, (int)(picked.BarTicks / BarGrid.StepTicks));
+        int[] starts = Pickup(bars.Starts(picked), search.Hint?.Pickup, picked.BarSixteenths);
         return new GridFound(new BarGrid(origin, (int)sixteenth, picked, starts, beats, live.PerBeat), sections.Count, fits);
     }
 
@@ -354,7 +354,7 @@ internal static partial class RecordingBars
                 return (picked, null);
             }
 
-            int size = (int)(hinted.BarTicks / BarGrid.StepTicks);
+            int size = hinted.BarSixteenths;
             int at = Array.IndexOf(s_sizes, size);
             bool fits = at >= 0 && 4 * scores[at] >= 3 * best;
             return fits ? (hinted, true) : (picked, false);
@@ -363,7 +363,7 @@ internal static partial class RecordingBars
         /// <summary>In 16ths from the origin: each section's bar starts after its own first beat, in order.</summary>
         public int[] Starts(TimeSignature signature)
         {
-            int size = (int)(signature.BarTicks / BarGrid.StepTicks);
+            int size = signature.BarSixteenths;
             var all = new List<int>();
             for (int k = 0; k < sections.Count; k++)
             {

@@ -25,7 +25,7 @@ What is never taken: the notes heard keep their pitch, their time and their soun
 ### 3. Where the playing leaves the Notes
 - A stretch longer than two bars without anchors (a free intro, a cadenza, improvisation) is «вне опоры»: it keeps its own 0016 grid, and ⓘ says so.
 - Bars the performer inserts are numbered after the bar before them: «12а», «12б»; the other bars keep the print's numbers. Skipped bars and repeats are gaps of the alignment.
-- When fewer than half of the notes match, the Notes are not applied and the player sees why: «Совпало 18 % нот — ноты записаны по записи».
+- When fewer than half of the notes match, the Notes are not applied and the player sees why: «Совпало 18 % нот — ноты записаны по записи». A recording that plays the piece several times is anchored for one pass and the rest is «вне опоры» (or refused under half matched); alignment that knows the passes is a later item (lead's decision, v1.8 р-1).
 - A recording in another key is found by trying the 12 transpositions; the app says «запись на полтона выше нот» and transposes nothing silently.
 
 ### 4. Kept, not recomputed

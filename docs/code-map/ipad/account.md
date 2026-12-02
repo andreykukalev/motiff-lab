@@ -80,6 +80,7 @@ Delete marks one through `CloudSync.markDeletedHere`, which a pass under way kee
 
 ## Baseline entries that protect it
 
-UX baseline: `SET-01` (Settings), `SCAN-02` (the engine's choice in Account). Quality ratchet: the folder edges of
+UX baseline: `SET-01` (Settings), `SCAN-02` (the engine's choice in Account), `SIGN-01` («Войдите снова» with «Войти»,
+`Baseline/SignInBaselineTests`). Quality ratchet: the folder edges of
 `Account.swift`, `CloudSync.swift`, `OnlineProjects.swift`, `TestLibrary.swift` (none of the Settings files since v1.6
 i-14).
