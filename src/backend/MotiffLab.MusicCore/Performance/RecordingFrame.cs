@@ -23,7 +23,8 @@ internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt)
 /// and metre changes, and their key signatures; a stretch of more than <see cref="MostBarsOutside"/> bars without anchors
 /// on its own grid (0016), «вне опоры»; bars the performer inserted numbered after the one before, «12а». The result is a
 /// <see cref="BarGrid"/> like any other, holding where it came from (<see cref="BarGrid.Reference"/>), so applying it moves
-/// no note in time and changes no pitch. Below <see cref="LeastMatchedPercent"/> % matched the Notes are not applied.
+/// no note in time and changes no pitch. With it (section 7, v1.8 з-4): each bar's rhythm in the Notes and the notes heard
+/// that are likely overtones. Below <see cref="LeastMatchedPercent"/> % matched the Notes are not applied.
 /// Integer arithmetic, deterministic.
 /// </summary>
 internal static partial class RecordingFrame
@@ -79,7 +80,8 @@ internal static partial class RecordingFrame
 
         (int shift, Note[] printed, Anchor[] anchors) = Transposition(notes.Notes, played);
         List<Anchor[]> runs = Runs(anchors, printed, played, notes.Meter);
-        int percent = Matched(runs, printed, played) * 100 / played.Length;
+        Dictionary<int, Note?> groups = Groups(runs, printed, played);
+        int percent = groups.Values.Count(same => same is not null) * 100 / played.Length;
         if (percent < LeastMatchedPercent || runs.Count == 0 || Lay(runs, notes, played, entered) is not { } laid)
         {
             return new FrameFound(null, percent);
@@ -91,9 +93,17 @@ internal static partial class RecordingFrame
             Transposed = shift,
             Keys = shift == 0 ? laid.Keys : [],
             BarsEntered = laid.Entered,
+            Places = [.. laid.Bars.Select(bar => bar.Printed is { } inNotes ? BeatPlaces.Of(inNotes, notes.Notes) : null)],
+            Overtones = Overtones(groups, played),
         };
         return new FrameFound(laid.Grid(clock, reference), null);
     }
+
+    /// <summary>The notes heard in an anchored group that has no such pitch in the Notes which the comparison judges likely hearing errors, by id.</summary>
+    private static string[] Overtones(Dictionary<int, Note?> groups, PlayedNote[] played) => [.. groups
+        .Where(group => group.Value is null && PerformanceComparison.IsLikelyArtefact(played[group.Key], played))
+        .Select(group => played[group.Key].Id)
+        .Order(StringComparer.Ordinal)];
 
     /// <summary>The Notes as written when they match at least half of the notes heard, else the transposition of them that matches most, nearest first.</summary>
     private static (int Shift, Note[] Printed, Anchor[] Anchors) Transposition(IReadOnlyList<Note> notes, PlayedNote[] played)
@@ -123,11 +133,18 @@ internal static partial class RecordingFrame
     }
 
     /// <summary>The notes heard that sound in an anchored group with a pitch the Notes have there.</summary>
-    private static int Matched(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played)
+    private static int Matched(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played) =>
+        Groups(runs, printed, played).Values.Count(same => same is not null);
+
+    /// <summary>
+    /// Each note heard that sounds in an anchored group, by its index in <paramref name="played"/>, with the note of the
+    /// Notes of its pitch there; null when the Notes have no such pitch in any group it sounds in.
+    /// </summary>
+    private static Dictionary<int, Note?> Groups(IEnumerable<Anchor[]> runs, Note[] printed, PlayedNote[] played)
     {
-        ILookup<long, int> pitches = printed.ToLookup(note => note.Span.Onset.Value, note => note.Pitch.MidiNumber);
+        ILookup<long, Note> at = printed.ToLookup(note => note.Span.Onset.Value);
         long[] onsets = [.. played.Select(note => note.Onset)];
-        var counted = new HashSet<int>();
+        var groups = new Dictionary<int, Note?>();
         foreach (Anchor anchor in runs.SelectMany(run => run))
         {
             int found = Array.BinarySearch(onsets, anchor.Microseconds);
@@ -139,14 +156,15 @@ internal static partial class RecordingFrame
 
             for (; i < played.Length && played[i].Onset <= anchor.Microseconds + PerformanceAlignment.GroupWindowMicroseconds; i++)
             {
-                if (pitches[anchor.Score.Value].Contains(played[i].Pitch.MidiNumber))
+                Note? same = at[anchor.Score.Value].FirstOrDefault(note => note.Pitch.MidiNumber == played[i].Pitch.MidiNumber);
+                if (!groups.TryGetValue(i, out Note? had) || had is null)
                 {
-                    counted.Add(i);
+                    groups[i] = same;
                 }
             }
         }
 
-        return counted.Count;
+        return groups;
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ public class RecordingMeasureTests
     /// <summary>
     /// The ways of writing the notes heard that are measured, by name; A0 and the truth grid in <paramref name="signature"/>
     /// when a grid can have it. "a1-truth-grid" is A1's upper bound, laid from the exact beat map; "a1" is з-3's frame from
-    /// the Notes, "a0-player" the player's metre, tempo and pickup.
+    /// the Notes, "a2" з-4's with the rhythm of their bars, "a0-player" the player's metre, tempo and pickup.
     /// </summary>
     internal static IEnumerable<(string Variant, ImportedPiece Written)> Variants(ImportedPiece heard, RecordingTruth truth, ImportedPiece print, TimeSignature signature)
     {
@@ -66,6 +66,7 @@ public class RecordingMeasureTests
         }
 
         yield return ("a1", RecordingVariants.Frame(heard, print));
+        yield return ("a2", RecordingVariants.Rhythm(heard, print));
 
         if (RecordingVariants.TruthGrid(heard, truth, signature) is { } truthGrid)
         {
@@ -112,7 +113,19 @@ public class RecordingMeasureTests
         {
             Assert.Equal((0, 0, 0), (measures.ChangedPitches, measures.AddedNotes, measures.LostNotes));
             Assert.True(measures.Deviations.Heard > 0, $"{measures.Case}: the engine heard none of the deviations.");
-            Assert.True(measures.Variant != "a1" || measures.Deviations.Kept == measures.Deviations.Heard, measures.Line());
+            Assert.True(measures.Variant is not ("a1" or "a2") || measures.Deviations.Kept == measures.Deviations.Heard, measures.Line());
+        }
+    }
+
+    [Fact]
+    public void The_Notes_rhythm_is_no_worse_than_the_frame_alone_on_any_measure()
+    {
+        // v1.8 з-4: a2 against a1 on every case, tuplets and 32nds by their distance from the print's.
+        Dictionary<string, string> lines = Lines(string.Join('\n', Measured().Select(measures => measures.Line())));
+        foreach (string name in s_cases.Select(entry => entry.Name))
+        {
+            (string[] worse, _) = Compared(lines[$"{name} a1"], lines[$"{name} a2"]);
+            Assert.True(worse.Length == 0, $"{name} a2 is worse than a1: {string.Join(", ", worse)}.");
         }
     }
 
@@ -147,7 +160,7 @@ public class RecordingMeasureTests
                 continue;
             }
 
-            double change = Badness(name, value) - Badness(name, old);
+            double change = Badness(name, after) - Badness(name, before);
             if (change > 1e-9)
             {
                 worse.Add($"{name} {old} -> {value}");
@@ -164,16 +177,23 @@ public class RecordingMeasureTests
     private static Dictionary<string, string> Pairs(string measures) => measures.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Select(pair => pair.Split('=')).ToDictionary(pair => pair[0], pair => pair[1]);
 
-    /// <summary>How bad a measure is, lower better: a share found counts down, a count against the truth by its distance, a tempo by its octaves off.</summary>
-    private static double Badness(string name, string value)
+    /// <summary>
+    /// How bad a measure of a line is, lower better: a share found counts down, a count against the truth by its distance, a
+    /// tempo by its octaves off; tuplets and 32nds by their distance from the print's, its count a bar times the bars
+    /// written, since the Notes' triplets and 32nds written as the print writes them are no worse (v1.8 з-4); other counts up.
+    /// </summary>
+    private static double Badness(string name, Dictionary<string, string> measures)
     {
-        double[] parts = [.. value.Split('/').Select(part => double.Parse(part, CultureInfo.InvariantCulture))];
+        double[] parts = Parts(measures[name]);
         return name switch
         {
             "downbeats" or "inBar" or "onBeat" or "kept" => (parts[1] * 1000) - parts[0],
             "bars" or "pickup" => Math.Abs(parts[0] - parts[1]),
             "tempo" => Math.Abs(Math.Log2(parts[0])),
+            "tuplets" or "32nds" => Math.Abs(parts[0] - (Parts(measures["print"])[name == "tuplets" ? 3 : 4] * Parts(measures["bars"])[0])),
             _ => parts[0],
         };
     }
+
+    private static double[] Parts(string value) => [.. value.Split('/').Select(part => double.Parse(part, CultureInfo.InvariantCulture))];
 }

@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -34,7 +35,8 @@ internal static class NotationPlan
     /// </summary>
     /// <param name="printed">The notes' source record, for the bars written as the score prints them (<see cref="PrintedBars"/>); null for none.</param>
     /// <param name="recording">With <paramref name="asHeard"/>: a recording's own notes, which take the reading rules (<see cref="NotationGenerator.Generate"/>).</param>
-    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false)
+    /// <param name="places">With <paramref name="recording"/>: each bar's rhythm in the piece's Notes (<see cref="NotationGenerator.Generate"/>).</param>
+    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null)
     {
         Bar[] bars = written.Bars;
         var shown = input.Select(note => new ShownNote(note, NotationGenerator.Snap(note.Span.Onset.Value), NotationGenerator.Snap(note.Span.End.Value))).ToArray();
@@ -44,7 +46,7 @@ internal static class NotationPlan
         // Beats whose onsets fit three or six to the beat better than 16ths are written as triplets.
         List<StaffPlan> staves = [.. planned.Select(staff => staff with { Tuplets = TupletBeats.Find(staff.Notes, bars) })];
         var heard = new HeardCounts();
-        staves = Rhythm(staves, input, asHeard, recording, Within(pedal, bars[^1].Span.End), heard);
+        staves = Rhythm(staves, input, asHeard, recording ? HeardPlaces.Of(bars, places) : null, recording, Within(pedal, bars[^1].Span.End), heard);
         if (printed is not null && !asHeard)
         {
             staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = PrintedBars.Plan(staff, written, printed));
@@ -92,14 +94,17 @@ internal static class NotationPlan
 
     /// <summary>
     /// The staves' notes written as heard (<see cref="HeardRhythm"/>), a recording's own (<paramref name="recording"/>)
-    /// held under the <paramref name="pedal"/>, or on the 32nd grid with their triplets.
+    /// held under the <paramref name="pedal"/> and written by the rhythm of the piece's Notes where it has their
+    /// <paramref name="places"/>, or on the 32nd grid with their triplets.
     /// </summary>
-    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, bool recording, TickSpan[] pedal, HeardCounts heard)
+    private static List<StaffPlan> Rhythm(List<StaffPlan> staves, Note[] input, bool asHeard, HeardPlaces? places, bool recording, TickSpan[] pedal, HeardCounts heard)
     {
         if (asHeard)
         {
             HeardOnsets together = HeardOnsets.Of(input);
-            return [.. staves.Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together, recording ? pedal : []), IsRecording = recording })];
+            return [.. staves
+                .Select(staff => places is null ? staff : staff with { Tuplets = places.Tuplets(staff.Tuplets, staff.Notes.Select(note => together.Onset(note.Note))) })
+                .Select(staff => staff with { Notes = HeardRhythm.AsHeard(staff.Notes, heard, staff.Tuplets, together, recording ? pedal : [], places), IsRecording = recording })];
         }
 
         return [.. staves.Select(staff => staff with { Notes = TupletBeats.OnTuplets(staff.Notes, staff.Tuplets) })];
