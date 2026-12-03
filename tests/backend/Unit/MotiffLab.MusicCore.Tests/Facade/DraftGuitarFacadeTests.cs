@@ -1,6 +1,11 @@
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
+using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Export;
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Projects.Drafts;
 
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
@@ -35,6 +40,9 @@ public class DraftGuitarFacadeTests
         JsonElement to = note.GetProperty("alternatives")[0];
         return (note.GetProperty("id").GetString()!, to.GetProperty("string").GetInt32(), to.GetProperty("fret").GetInt32());
     }
+
+    /// <summary>The key signature the answer's MEI starts in.</summary>
+    private static string KeySignature(JsonElement answer) => Regex.Match(answer.GetProperty("mei").GetString()!, "keysig=\"([^\"]*)\"").Groups[1].Value;
 
     private static string Moving((string Note, int String, int Fret) to, string now = "2026-11-20T10:05:00Z") =>
         $$"""{"draft": "d_0001", "note": "{{to.Note}}", "string": {{to.String}}, "fret": {{to.Fret}}, "now": "{{now}}"}""";
@@ -85,6 +93,25 @@ public class DraftGuitarFacadeTests
             draft.GetProperty("notes").EnumerateArray().Select(note => note.GetProperty("id").GetString()));
         Assert.True(draft.GetProperty("notes").GetArrayLength() < Read(facade).GetProperty("notes").GetArrayLength());
         Assert.Equal("badRequest", Error(facade, "drafts.guitar", """{"draft": "d_0001", "bars": "selection"}"""));
+    }
+
+    [Fact]
+    public void A_guitar_draft_of_notes_heard_with_no_key_stated_is_written_in_the_key_guitar_view_writes()
+    {
+        // A recording heard as Für Elise a tone up: MIDI from the engine states no key signature, the notes have sharps.
+        var recorded = new MusicCoreFacade();
+        Json(recorded.Open("Etude.m4a", Encoding.ASCII.GetBytes("RIFF....WAVEfmt a take"), """{"id": "p_heard", "now": "2026-11-20T09:00:00Z", "language": "en", "recording": {"durationMs": 183500}}"""));
+        var piece = PieceImporter.Import("fur-elise.musicxml", Fixture("fur-elise-original.musicxml")).Piece!;
+        string midi = Convert.ToBase64String(MidiExporter.Export([.. piece.Notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 2) })], [], piece.Meter, "heard"));
+        Call(recorded, "sources.notes.hear", $$$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 60000, "parts": [{"index": 0, "midi": "{{{midi}}}"}], "now": "2026-11-20T09:10:00Z"}""");
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("p_heard.motiff.json", SavedFile(recorded), """{"language": "en"}"""));
+        string draft = Call(facade, "drafts.newGuitar", $$"""{{{Asked}}, "now": "2026-11-20T10:00:00Z"}""").GetProperty("draft").GetString()!;
+
+        string shown = KeySignature(Call(facade, "guitar.view", $$"""{{{Asked}}}"""));
+
+        Assert.NotEqual("0", shown);
+        Assert.Equal(shown, KeySignature(Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""")));
     }
 
     [Fact]

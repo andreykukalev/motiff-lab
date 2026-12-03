@@ -1,6 +1,8 @@
 using MotiffLab.MusicCore.Assembly;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Guitar;
 using MotiffLab.MusicCore.Notation;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Projects.Drafts;
 
@@ -30,9 +32,9 @@ internal static class DraftGuitarRequest
         {
             made = GuitarDraft.Start(started, asked, GuitarInstrument.Standard);
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            throw FacadeException.Unavailable(exception.Message);
+            throw FacadeException.Unavailable(owner.Words.T("The piece has no notes to play on the guitar.", "В пьесе нет нот, которые можно сыграть на гитаре."));
         }
 
         DraftPlace first = made.Places[0];
@@ -53,12 +55,15 @@ internal static class DraftGuitarRequest
         SourceMusic music = made.Score.Music;
         if (music.Notes.Count == 0)
         {
-            throw FacadeException.Unavailable($"The draft {draft.Name} has no notes to show yet.");
+            throw FacadeException.Unavailable(owner.Words.T($"The draft «{draft.Name}» has no notes to show yet.", $"В черновике «{draft.Name}» пока нет нот."));
         }
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         BarRange? bars = OpenPiece.ExcerptOf(request, music.Meter, music.End, selection: null);
-        GeneratedNotation notation = made.Version.Notation(music.Meter, music.Keys.Select(static key => key.Written), music.End, display, request.Text("title") ?? draft.Name, bars);
+        // Notes heard in a recording are written in the key that fits them where their source states none, as guitar.view writes them.
+        bool heard = draft.Places.All(static place => place.BaseVariant.Provenance.Op == NotesProvenance.AudioRecognition);
+        IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(heard, music.Keys, music.Notes);
+        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars);
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);

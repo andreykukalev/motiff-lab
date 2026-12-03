@@ -1,6 +1,5 @@
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Guitar;
 using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Notation;
@@ -24,8 +23,7 @@ internal sealed partial class OpenPiece
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         string title = request.Text("title") ?? Path.GetFileNameWithoutExtension(Piece.FileName);
         BarRange? bars = ExcerptOf(request);
-        MusicalKey key = PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key ?? MusicalKey.CMajor;
-        GuitarVersion version = GuitarVersion.Of(Notes, Piece.Meter, key, asked);
+        GuitarVersion version = GuitarVersion.Of(Notes, Piece.Meter, Piece.Keys, Piece.End, asked);
         GeneratedNotation notation = version.Notation(Piece.Meter, NotationKeys(Transcribed.IsHeard(Piece)), Piece.End, display, title, bars);
         return Answer.Write(json => GuitarAnswer.Write(json, version, notation, display, Piece.Meter, Words));
     }

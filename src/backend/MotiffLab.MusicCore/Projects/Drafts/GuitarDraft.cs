@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assembly;
 using MotiffLab.MusicCore.Guitar;
 
@@ -136,9 +135,6 @@ internal static class GuitarDraft
     }
 
     /// <summary>The engine's guitar version of a score, in the key it opens in.</summary>
-    private static GuitarVersion Engine(SourceMusic music, GuitarRequest request, GuitarInstrument instrument)
-    {
-        MusicalKey key = PieceDna.OpeningKey(music.Notes, music.Meter, music.Keys, music.End)?.Key ?? MusicalKey.CMajor;
-        return GuitarVersion.Of(music.Notes, music.Meter, key, request, instrument);
-    }
+    private static GuitarVersion Engine(SourceMusic music, GuitarRequest request, GuitarInstrument instrument) =>
+        GuitarVersion.Of(music.Notes, music.Meter, music.Keys, music.End, request, instrument);
 }

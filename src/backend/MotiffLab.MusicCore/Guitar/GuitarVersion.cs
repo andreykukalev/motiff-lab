@@ -1,5 +1,6 @@
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Guitar;
@@ -44,6 +45,16 @@ internal sealed partial record GuitarVersion(
 
     /// <summary>The key the chord shapes are spelled in: the piece's, as many semitones lower as the capo raises.</summary>
     public MusicalKey PlayedKey => MusicalKey.OnTonic(Key.TonicPitchClass - Capo + 12, Key.Mode);
+
+    /// <summary>
+    /// The guitar version of the notes in the key they open in (<see cref="PieceDna.OpeningKey"/>, C major when none is
+    /// found), on the standard guitar unless another <paramref name="instrument"/> is given: <c>guitar.view</c>'s and a
+    /// guitar draft's.
+    /// </summary>
+    /// <param name="keys">The key signatures the notes' source states.</param>
+    /// <param name="end">Where the notes' music ends.</param>
+    public static GuitarVersion Of(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, GuitarRequest request, GuitarInstrument? instrument = null) =>
+        Of(notes, meter, PieceDna.OpeningKey(notes, meter, keys, end)?.Key ?? MusicalKey.CMajor, request, instrument);
 
     /// <summary>The guitar version of the notes, on the standard guitar unless another <paramref name="instrument"/> is given.</summary>
     /// <param name="key">The piece's key: it spells the chords and tips the harmony finder's near ties.</param>

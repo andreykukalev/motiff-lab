@@ -446,10 +446,17 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>The key signatures the score is written in: the piece's, or for notes heard without one the key worked out from them.</summary>
-    private IEnumerable<KeyChange> NotationKeys(bool heard) =>
-        heard && Piece.Keys.Count == 0 && MusicalKey.OfHeard(Notes) is { } heardKey
+    private IEnumerable<KeyChange> NotationKeys(bool heard) => NotationKeys(heard, Piece.Keys, Notes);
+
+    /// <summary>
+    /// The keys the notation writes: for notes <paramref name="heard"/> in a recording whose source states no key, the key
+    /// that fits them (<see cref="MusicalKey.OfHeard"/>); else the <paramref name="keys"/> stated, with seven sharps or flats
+    /// at most (also <c>drafts.guitar</c>).
+    /// </summary>
+    internal static IEnumerable<KeyChange> NotationKeys(bool heard, IReadOnlyList<KeySignature> keys, IReadOnlyList<Note> notes) =>
+        heard && keys.Count == 0 && MusicalKey.OfHeard(notes) is { } heardKey
             ? [new KeyChange(Tick.Zero, heardKey.Fifths)]
-            : Piece.Keys.Select(static key => key.Written);
+            : keys.Select(static key => key.Written);
 
     /// <summary>
     /// The piano roll's data (0018 section 4, within contract 4): the notes and bars packed as the roll reads them, and the
