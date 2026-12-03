@@ -110,8 +110,9 @@ extension ScoreController {
     }
 
     /// The mark whose card shows moved on the page (`point`, its bottom left now: a scroll, or the page laid out again on a
-    /// rotation or in Split View): the card goes with it, a version's marker's, a phrase's number's or a draft's (r-1). The
-    /// page follows the mark tapped last, and one card at a mark shows at a time. False when no card shows at a mark.
+    /// rotation or in Split View): the card goes with it, a version's marker's, a phrase's number's, a draft's (r-1) or a
+    /// guitar version's note's or chord's (v1.9 и-3). The page follows the mark tapped last, and one card at a mark shows
+    /// at a time. False when no card shows at a mark.
     func moveCardAtMark(to point: CGPoint) -> Bool {
         var moved = false
         if let pick = sourcesModel.markerPick {
@@ -122,19 +123,20 @@ extension ScoreController {
             phraseMenu?.at = point
             moved = true
         }
-        let draftCards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point)]
-        return moved || draftCards.contains(true)
+        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), guitar.moveCard(to: point)]
+        return moved || cards.contains(true)
     }
 
     /// The mark whose card shows left the visible part of the page (`markAway`: a scroll, playback turning the page): its
-    /// card goes as a tap beside it would put it away, a version's marker's, a phrase's number's or a draft's; a seam's card
-    /// on the draft's map stays (v1.4 a-1, answer 14).
+    /// card goes as a tap beside it would put it away, a version's marker's, a phrase's number's, a draft's or a guitar
+    /// version's note's or chord's; a seam's card on the draft's map stays (v1.4 a-1, answer 14).
     func closeCardAtMark() {
         sourcesModel.pickMarker(nil)
         closePhraseMenu()
         draftModel.closeCard()
         if seamsModel.label != nil || seamsModel.picked?.at != nil { seamsModel.close() }
         anchorsModel.close()
+        guitar.closeCard()
     }
 
     /// A label tapped at `bar` (`left`, `bottom`: its bottom left on the page): in a draft's view the place that starts

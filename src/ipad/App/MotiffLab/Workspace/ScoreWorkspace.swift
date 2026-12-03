@@ -92,6 +92,10 @@ final class ScoreWorkspace: ObservableObject {
         insights.variationLeft = { [weak self] in self?.variationLeft() }
         insights.ideaKept = { [weak self] in self?.ideaKept() }
         insights.keepsIdeas = !piece.shownOnly
+        // How the guitar version on the page was made is the Insights stream's «Гитара» group (v1.9 и-3): as it is now, then
+        // each time it changes.
+        insights.showGuitar(score.guitar.shown?.facts ?? [])
+        score.guitar.factsShown = { [weak self] facts in self?.insights.showGuitar(facts) }
         wireRollSelection()
         wireRollPlayback()
         roll.noteEdited = { [weak self] edit in self?.noteEdited(edit) }

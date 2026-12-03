@@ -55,6 +55,20 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertNil(PageEvent.markAway.markHeight)
     }
 
+    /// v1.9 и-3: a guitar version's tablature note or chord name tapped names the piece's note or the chord's place among
+    /// the answer's chords, with where it is, for its card.
+    func testATabNoteOrAChordNameTappedCarriesItsPlace() {
+        let note = PageEvent.events(in: ["tabNote": "n_0003", "left": 120, "top": 400, "bottom": 416])
+        guard case let .tabNote(id, left, bottom, top)? = note.first else { return XCTFail("a tablature's note: \(note)") }
+        XCTAssertEqual(id, "n_0003")
+        XCTAssertEqual([left, bottom, top], [120, 416, 400])
+        XCTAssertEqual(note.first?.markHeight, 16)
+        let chord = PageEvent.events(in: ["chordName": 3, "left": 80, "top": 100, "bottom": 118])
+        guard case let .chordName(index, left2, bottom2, _)? = chord.first else { return XCTFail("a chord name: \(chord)") }
+        XCTAssertEqual(index, 3)
+        XCTAssertEqual([left2, bottom2], [80, 118])
+    }
+
     /// v1.7 e-5: the next page's top half over the page, in the document's pixels, and its going.
     func testTheHalfPageAheadCarriesWhereItIs() {
         guard case let .ahead(area)? = PageEvent.events(in: ["ahead": ["left": 40, "top": 16, "right": 740, "bottom": 516]]).first else {
