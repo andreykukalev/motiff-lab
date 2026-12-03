@@ -51,6 +51,13 @@ internal static partial class Answer
         json.WriteNumber("checkBars", project.Summary.CheckBars);
         json.WriteBoolean("hasNotes", project.HasNotes);
         json.WriteBoolean("document", project.Document is not null);
+        // Within contract 17 (version 1.9, и-4): the piece has a guitar draft, for the library's guitar badge and «Для гитары»;
+        // left out when it has none.
+        if (project.Drafts.Any(static draft => draft.Guitar is not null))
+        {
+            json.WriteBoolean("guitar", true);
+        }
+
         // Within contract 12 (version 0.3): the originals and where their bytes are, for the iPad's badges.
         Originals(json, project);
         // Within contract 12 (version 0.4): where a piece made with «Пьесы в файле» is in its collection.
