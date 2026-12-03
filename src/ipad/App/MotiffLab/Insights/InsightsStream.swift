@@ -17,6 +17,8 @@ struct InsightsStream: View {
     var phrases: PiecePhrases?
     /// «Привязать заново»; nil where the phrases cannot be changed (a view only shown, E-insights-5), which has no line.
     var reattach: (() -> Void)?
+    /// The guitar version's trials («Без каподастра», «Ниже по грифу», v1.9 и-4), under its facts; nil for none.
+    var trials: AnyView?
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
@@ -138,6 +140,7 @@ struct InsightsStream: View {
                 ForEach(facts) { fact in
                     FactRow(fact: fact, insights: insights, text: text)
                 }
+                if let trials { trials.padding(.top, CGFloat.ds("s-3")) }
             }
         }
     }

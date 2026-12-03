@@ -166,6 +166,8 @@ struct PieceSummary: Equatable, Sendable {
     /// A project a newer version of Motiff Lab saved, opened read-only (project file 18, 0026 S6): music-core refuses to
     /// save it, so nothing here writes it, and the score says so in one line.
     var readOnly = false
+    /// The piece has a guitar draft (v1.9 и-4, contract 17): the library's guitar badge and «Для гитары».
+    var guitar = false
 
     /// The title the player set in the library, if they did.
     var playersTitle: String? { titleFrom == "player" ? title : nil }
@@ -205,6 +207,7 @@ struct PieceSummary: Equatable, Sendable {
         partOf = PartOfEntry(project["partOf"])
         pieceKeys = project["pieceKeys"] as? [String] ?? []
         readOnly = project["readOnly"] as? Bool ?? false
+        guitar = project["guitar"] as? Bool ?? false
     }
 
     /// Reads a project file's summary through music-core; nil when the file cannot be read.

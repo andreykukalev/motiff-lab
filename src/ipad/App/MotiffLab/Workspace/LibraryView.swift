@@ -119,7 +119,7 @@ struct LibraryView: View {
                             searching = false
                             Task { await library.openProject(url) }
                         }
-                        LibraryShelfView(page: page, composers: library.composers, tags: library.tags, playlists: library.playlists, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
+                        LibraryShelfView(page: page, composers: library.composers, tags: library.tags, playlists: library.playlists, hasGuitar: library.entries.contains { $0.sources.contains(.guitar) }, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
                             searching = false
                             Task { await library.openProject(url) }
                         } edit: { entry in

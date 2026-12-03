@@ -289,6 +289,8 @@ body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight
    do not show. The chord names the engine found (harm type="inferred", in Verovio's italic) are grey, «?» after one it is
    unsure of; the legend's names too, its diagrams in the notation's ink. */
 body[data-guitar] :is(#ink, #ahead .ink, button.marker, div.hl) { display: none; }
+/* A note the player put on another string in a guitar draft (v1.9 и-4): plum, as a draft's step taken. */
+.page g.note.guitar-moved { fill: var(--plum); stroke: var(--plum); color: var(--plum); }
 .page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds) { fill: var(--ink-2); color: var(--ink-2); font-style: italic; }
 .page .chord-legend :is(.legend-fret, .legend-string) { stroke: var(--notation); stroke-width: 0.06; }
 .page .chord-legend .legend-fret.nut { stroke-width: 0.24; }

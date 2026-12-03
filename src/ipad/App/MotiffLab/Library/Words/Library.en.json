@@ -76,5 +76,7 @@
   "library.tabs": "Pieces or playlists",
   "library.orderRecent": "Recent",
   "library.continue": "Continue",
-  "library.continueHint": "Opens the piece where you stopped"
+  "library.continueHint": "Opens the piece where you stopped",
+  "library.source.guitar": "Guitar draft",
+  "library.forGuitar": "For guitar"
 }

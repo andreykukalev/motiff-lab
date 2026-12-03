@@ -84,6 +84,8 @@ extension PieceCore {
         case draftsAddFromRecording = "drafts.addFromRecording"
         case draftsResize = "drafts.resize"
         case draftsCarry = "drafts.carry"
+        case draftsNewGuitar = "drafts.newGuitar"
+        case draftsGuitarString = "drafts.guitarString"
         // The assistant's tools and context, on the piece or in a draft.
         case assistantCall = "assistant.call"
         case assistantContext = "assistant.context"

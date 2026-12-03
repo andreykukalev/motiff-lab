@@ -71,6 +71,81 @@ extension SourcesController {
         return true
     }
 
+    // MARK: - The guitar draft (v1.9 и-4, ADR 0038 section 8; UX «Гитара в приложении», «Черновики»)
+
+    /// «Сохранить для гитары» in «Инструмент»: a guitar draft of the whole piece that keeps the version `play` asks for
+    /// (`drafts.newGuitar`), named by music-core after its level, saved at once; its id, or nil, with why in `status`, when
+    /// music-core refused it (a piece with no notes for the guitar), or, `status` untouched, while another step is on its
+    /// way (`stepping`).
+    func saveForGuitar(_ play: GuitarPlay) async -> String? {
+        guard !stepping else { return nil }
+        stepping = true
+        defer { stepping = false }
+        var fields = play.fields
+        fields["now"] = Self.now()
+        return await change(.draftsNewGuitar, fields)?["draft"] as? String
+    }
+
+    /// «Поставить сюда» on a tablature note's card in the guitar draft `draft` (Pro): the note `note` (the draft's id) played
+    /// at `place`, a step of the draft's journal (`drafts.guitarString`), its toast's Undo `drafts.undo` (no redo, as every
+    /// draft step). A place music-core no longer finds playable is refused in its words, in `status`.
+    func placeGuitarNote(_ note: String, at place: GuitarViewAnswer.Position, of draft: String) async -> Bool {
+        let fields: [String: Any] = ["note": note, "string": place.string, "fret": place.fret]
+        return await draftStep(.draftsGuitarString, fields, of: draft, toast: text.format("drafts.toastString", String(place.string), String(place.fret)))
+    }
+
+    /// «Поставить сюда» on the piece's own guitar view (UX: «первая правка создаёт его сама и говорит об этом с
+    /// «Отменить»»): the piece's note `note` put at `place` in the latest guitar draft of the version shown (`version`,
+    /// `SourceLayers.latestGuitarDraft`), read with `drafts.guitar` for the note's id there; with none, or one no longer
+    /// holding the note, a new draft of `play` made first (the note's id its variant's and the note's). The toast says which
+    /// («Нота перенесена в черновик «…»» or «Создан черновик «…»»); its Undo takes the step back, the draft stays in Sources.
+    /// The draft's id, or nil with why in `status`.
+    func placeGuitarNoteFromPiece(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion) async -> String? {
+        guard !stepping else { return nil }
+        // E-drafts-4: one at a time, from the draft's reading on.
+        stepping = true
+        let at = "\(place.string)"
+        let fret = "\(place.fret)"
+        if let kept = layers.latestGuitarDraft(for: version) {
+            let read = await PieceCore(piece: piece).draftGuitar(facadeRequest(["draft": kept.id, "display": "tab"]))
+            switch Self.keptGuitarNote(read.value?.notes ?? [], note: note, at: place) {
+            case .there:
+                // The draft has it there already: the draft opens, no step.
+                stepping = false
+                return kept.id
+            case .move(let id):
+                stepping = false
+                let fields: [String: Any] = ["note": id, "string": place.string, "fret": place.fret]
+                return await draftStep(.draftsGuitarString, fields, of: kept.id, toast: text.format("drafts.toastStringKept", kept.name, at, fret)) ? kept.id : nil
+            case .absent:
+                break
+            }
+        }
+        var fields = play.fields
+        fields["now"] = Self.now()
+        let made = await change(.draftsNewGuitar, fields)
+        stepping = false
+        guard let draft = made?["draft"] as? String, let variant = made?["variant"] as? String else { return nil }
+        let name = layers.draft(draft)?.name ?? ""
+        let moved: [String: Any] = ["note": "\(variant).\(note)", "string": place.string, "fret": place.fret]
+        guard await draftStep(.draftsGuitarString, moved, of: draft, toast: text.format("drafts.toastStringNew", name, at, fret)) else {
+            // The step refused in the draft just made for it: the draft goes with it, nothing half made, and why stays said.
+            let why = status
+            await change(.draftsRemove, ["draft": draft])
+            status = why
+            return nil
+        }
+        return draft
+    }
+
+    /// Where the piece's note `note` stands in a kept guitar draft's notes (`drafts.guitar`), for «Поставить сюда» at `place`
+    /// from the piece's view: not there (a new draft is made), already at `place` (the draft opens, no step), or to move,
+    /// by its id in the draft. A place not among its alternatives is music-core's to refuse, in its words.
+    nonisolated static func keptGuitarNote(_ notes: [GuitarViewAnswer.Note], note: String, at place: GuitarViewAnswer.Position) -> KeptGuitarNote {
+        guard let kept = notes.first(where: { $0.id.hasSuffix(".\(note)") }) else { return .absent }
+        return kept.position == place ? .there : .move(kept.id)
+    }
+
     /// «Переименовать…» on a draft's row.
     func renameDraft(_ draft: SourceLayers.Draft, to name: String) async {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -91,7 +166,10 @@ extension SourcesController {
     /// shown (a draft with no places yet is unavailable).
     func openDraft(_ draft: SourceLayers.Draft, at tick: Double? = nil) async -> OpenPiece? {
         let answer = await PieceCore(piece: piece).openDraft(draft.id)
-        return await engraveShown(answer.text, title: draft.name, at: tick, draft: answer.value?.draft)
+        // A guitar draft's view shows it as `drafts.guitar` answers it (v1.9 и-4): its version goes with the view.
+        var shown = answer.value?.draft
+        shown?.guitar = draft.guitar
+        return await engraveShown(answer.text, title: draft.name, at: tick, draft: shown)
     }
 
     // MARK: - A place's приёмы (v1.1, ADR 0034 section 4, step 6)
@@ -304,4 +382,10 @@ extension SourcesController {
         toast = SourcesToast(text: telling ? Self.told(words, steps: dropped, bridges: bridges, text) : words, undo: .draftStep(draft))
         return true
     }
+}
+
+/// A piece's note in a kept guitar draft (`SourcesController.keptGuitarNote`).
+enum KeptGuitarNote: Equatable, Sendable {
+    case absent, there
+    case move(String)
 }

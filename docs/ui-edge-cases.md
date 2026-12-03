@@ -308,10 +308,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   its rings with it; the filter to «Гитара» goes with the last guitar fact; with no selection the group still shows (the
   facts are the whole piece's) · the stream's own rules (E-insights-8: what is shown belongs to what is on the page) ·
   v1.9 и-3; `GuitarInsightsTests.testTheVersionsFactsAreTheStreamsGuitarGroup`
-- `E-guitar-22` · «Поставить сюда» on a note's card before the guitar draft (и-4) · shown off, with the PRO tag; with Pro
-  the line says what it will do (save the note on that string to a guitar draft, the piece and the view unchanged), without
-  Pro the reason as «Инструмент» gives it (signed out: an account is needed); looking at the places is free · the Pro tags
-  of «Инструмент» (2б) · v1.9 и-3
+- `E-guitar-22` · «Поставить сюда» on a note's card without Pro · shown off, with the PRO tag and why (signed out: that an
+  account is needed), as «Инструмент» says it; with Pro it puts the note there in the guitar draft (E-guitar-26) ·
+  «Инструмент»'s Pro line, E-guitar-3 · v1.9 и-3, и-4; `GuitarInsightsTests`
 - `E-guitar-23` · A chord name tapped where the pages do not hold every chord the answer names, or a chord with no shape
   in the answer · no name is counted, so no tap opens a card (a name never stands for another; the «?» marks follow the
   same rule); a chord with no shape says so in its card · `markUncertain` (и-1) · v1.9 и-3; `page-guitar` (node)
@@ -320,6 +319,35 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand,
   concert mode · the card goes with the version it was opened on; Expand hides it as every card at a mark; concert mode
   puts it away with what the player opened · cards at a mark (v1.4 a-1), E-concert-1 · v1.9 и-3; `GuitarInsightsTests`
+- `E-guitar-26` · «Поставить сюда» on the piece's own guitar view (no guitar draft open) · the note goes into the latest
+  guitar draft made with the version shown (its level, fingering and capo; toast «Нота перенесена в черновик «…»»);
+  with none, or one no longer holding the note, a new draft of that version is made first (toast «Создан черновик «…» в
+  Источниках: нота на N-й струне, M лад»); the draft's view opens, and the toast's «Отменить» takes the step back
+  (`drafts.undo`), the draft staying in Sources, deleted there as any draft. Where the kept draft has the note at that
+  place already, it opens with no step; a place music-core refuses is said in its words, and a draft made only for a
+  refused step goes again. A second tap meanwhile does nothing and says nothing (`stepping`, from the draft's reading on;
+  `refused`) · UX «первая правка
+  создаёт его сама и говорит об этом с «Отменить»», E-drafts-4 · v1.9 и-4; `GuitarDraftTests`
+- `E-guitar-27` · «Поставить сюда» on a guitar draft's view · a step of that draft, the view opening again in its place
+  with the step's toast and Undo, as every draft step; a place music-core no longer finds playable is refused in its
+  words on the problem line; no redo (lead's decision, as every draft) · draft steps (v1.1) · v1.9 и-4
+- `E-guitar-28` · A guitar draft's view · shows the draft as `drafts.guitar` answers it, whatever the plan (saved content);
+  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; the
+  draft keeps its level, capo and fingering, said in a line; another version is another «Сохранить для гитары»), no
+  trials in Insights; it sounds as the draft's version (level, fingering, capo), «Голоса» applying; the notes the player
+  moved are plum on the staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum ·
+  v1.9 и-4; `GuitarDraftTests`, node `page-guitar`
+- `E-guitar-29` · «Сохранить для гитары» without Pro, or refused by music-core · without Pro nothing is made and the menu's
+  Pro line says why (signed out: an account is needed); a refusal (a piece with no notes for the guitar) is said on the
+  score's problem line in music-core's words · E-guitar-3, the Sources sheet's refusals · v1.9 и-4; `GuitarDraftTests`
+- `E-guitar-30` · Insights' trials «Без каподастра» / «Ниже по грифу» · offered only where they change something (a capo
+  used; «Удобная»), on the piece's own guitar view; Pro: refused without it, the line under them saying why; tried, the
+  version on the page and its sound change as by «Инструмент», kept for the piece, and «Как было» puts the choice before
+  back; a choice made in «Инструмент» meanwhile ends the trial (nothing to put back) · E-guitar-3, 4 · v1.9 и-4;
+  `GuitarDraftTests`
+- `E-guitar-31` · «Для гитары» in the library · offered once a piece has a guitar draft (music-core's summary), kept while
+  on; it narrows the pieces and the playlists' lines as «Без нот» does; the guitar's icon is the last of a line's sources ·
+  library filters (v0.5) · v1.9 и-4; `GuitarDraftTests`
 
 ## Roll
 

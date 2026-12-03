@@ -63,6 +63,23 @@ public class DraftGuitarFacadeTests
     }
 
     [Fact]
+    public void The_summary_says_the_piece_has_a_guitar_draft_for_the_library_and_only_then()
+    {
+        var plain = new MusicCoreFacade();
+        byte[] data = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"));
+        Json(plain.Open("FurElise.musicxml", data, """{"language": "ru", "id": "p_plain"}"""));
+        Call(plain, "drafts.add", """{"bars": {"first": 1, "last": 4}, "now": "2026-11-20T10:01:00Z"}""");
+        MusicCoreFacade facade = Saved(out _);
+
+        Assert.True(Summary(SavedFile(facade)).GetProperty("guitar").GetBoolean());
+        Assert.False(Summary(SavedFile(plain)).TryGetProperty("guitar", out _));
+    }
+
+    /// <summary>project.summary of a saved project file, as the library reads it.</summary>
+    private static JsonElement Summary(byte[] file) =>
+        Json(new MusicCoreFacade().Call(0, "project.summary", JsonSerializer.Serialize(new { file = Encoding.UTF8.GetString(file) }))).GetProperty("project");
+
+    [Fact]
     public void The_guitar_draft_reads_as_the_guitar_version_it_was_saved_from_with_no_place_chosen()
     {
         MusicCoreFacade facade = Saved(out _);

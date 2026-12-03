@@ -40,6 +40,12 @@ struct PieceCore: Sendable {
         await typed("guitar.view", request)
     }
 
+    /// `drafts.guitar`: a guitar draft (v1.9 я-2, и-4) as `guitar.view` answers a piece, its notes where the draft keeps
+    /// them; the request names the draft, the display and the title.
+    func draftGuitar(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {
+        await typed("drafts.guitar", request)
+    }
+
     /// `roll`: the piano roll's data; the request's "naming" ("letters" or "syllables") spells the names, else the piece's
     /// language's.
     func roll(_ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RollAnswer> {

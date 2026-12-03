@@ -17,6 +17,8 @@ struct InsightsSheet: View {
     let text: UIText
     /// «Привязать заново» on the line «Границы фраз изменились» (#318); nil on a view only shown (E-insights-5).
     let reattach: (() -> Void)?
+    /// The guitar version's trials (`GuitarTrialsRow`, v1.9 и-4); nil where none are offered.
+    var trials: AnyView?
     let close: () -> Void
     @EnvironmentObject private var assistant: AssistantController
 
@@ -46,7 +48,7 @@ struct InsightsSheet: View {
                     VStack(alignment: .leading, spacing: CGFloat.ds("s-6")) {
                         InsightsStream(
                             insights: insights, text: text, hasSelection: !(selectionModel.selection?.noteIds.isEmpty ?? true),
-                            noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach
+                            noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach, trials: trials
                         )
                         // The assistant is the stream's last voice: its foot leads to the assistant's panel (#582 item 17.1).
                         Button(text["padAssistant.open"] + " ›") { assistant.open(wholePiece: false, selection: selectionModel.selection) }

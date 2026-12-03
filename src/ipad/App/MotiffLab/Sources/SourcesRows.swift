@@ -218,7 +218,7 @@ struct SourcesDraftRow: View {
         let shownView = row.view(draft.id, in: sources.layers)
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             SourcesRowHead(
-                sources: sources, row: row, icon: SourceLayers.pictogram(op: "draft"), iconLabel: nil, title: draft.name, removed: false,
+                sources: sources, row: row, icon: draft.guitar == nil ? SourceLayers.pictogram(op: "draft") : "guitar", iconLabel: nil, title: draft.name, removed: false,
                 eye: shownView.map { (id: $0.id, hidden: $0.hidden) }, menu: AnyView(menu)
             )
             Text(Self.caption(draft, text))
@@ -232,7 +232,12 @@ struct SourcesDraftRow: View {
 
     /// The line under the draft's name: where its fragments came from, its places and, once there are приёмы, how many of
     /// them are taken, as music-core counts them: «из нот с PDF и записи · 2 места · взято 3 приёма из 4».
+    /// A guitar draft (v1.9 и-4) says its version instead of its places: «из нот · гитара: мелодия и бас · каподастр: 2 лад».
     static func caption(_ draft: SourceLayers.Draft, _ text: UIText) -> String {
+        if let guitar = draft.guitar {
+            let capo = guitar.capo > 0 ? text.format("drafts.guitarCapo", String(guitar.capo)) : text["drafts.guitarNoCapo"]
+            return [draft.caption, text["drafts.guitar.\(guitar.level.rawValue)"], capo].joined(separator: " · ")
+        }
         var parts = [draft.caption, text.count("drafts.places", draft.places)]
         if draft.techniques > 0 { parts.append(SourceLayers.counted("drafts.tally", draft.taken, String(draft.techniques), text: text)) }
         return parts.joined(separator: " · ")

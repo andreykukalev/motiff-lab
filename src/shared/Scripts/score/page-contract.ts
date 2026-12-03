@@ -224,8 +224,9 @@ export interface PageCommands {
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
     concert(chosen: { on: boolean }): void;
-    /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts). */
-    guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[] }): void;
+    /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
+     * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
+    guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

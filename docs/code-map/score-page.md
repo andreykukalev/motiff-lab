@@ -59,7 +59,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written
   on the piano's notes and greys the chord names found, `harm.inferred`), the chord legend (`chord-legend.ts`) between the
-  first page's title and its first system, «?» after the chords the engine is unsure of. `pieceNoteId`, the one reader of the
+  first page's title and its first system, «?» after the chords the engine is unsure of; in a guitar draft (и-4) the notes
+  the player moved plum (`markMoved`, `moved`, class `guitar-moved`). `pieceNoteId`, the one reader of the
   tablature's ids (`tab-` and the piece note's id, `tab-c_` a group): `page-marks.ts` `tint` tints both copies of a note,
   `page-selection.ts` `noteIdOf` posts the piece's note as `picked` (none for a group); `standsFor` (a note itself, a
   tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` rings. v1.9 и-3: each chord name

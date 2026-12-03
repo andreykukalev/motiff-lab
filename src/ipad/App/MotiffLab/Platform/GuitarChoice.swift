@@ -85,3 +85,28 @@ struct GuitarPlay: Equatable, Sendable {
         ["level": level.rawValue, "capo": capo.map { $0 as Any } ?? "auto", "strategy": strategy.rawValue]
     }
 }
+
+/// A trial of Insights' «Гитара» (UX «Гитара в приложении», «Инсайты»; v1.9 и-4): the version shown another way, tried on
+/// the page and taken back with «Как было». «Без каподастра» while a capo is used, «Ниже по грифу» while the fingering is
+/// «Удобная»; both are Pro, as the same choices in «Инструмент» (a capo set by hand, the second fingering).
+enum GuitarTrial: String, CaseIterable, Sendable {
+    case noCapo, lower
+
+    /// The trials offered for `capo` (the fret the version on the page uses) and what shows (`allowed`).
+    static func offered(capo: Int, _ allowed: GuitarChoice) -> [GuitarTrial] {
+        allCases.filter { trial in
+            switch trial {
+            case .noCapo: capo > 0
+            case .lower: allowed.strategy == .comfortable
+            }
+        }
+    }
+
+    /// The choice as the trial changes it.
+    func apply(_ choice: inout GuitarChoice) {
+        switch self {
+        case .noCapo: choice.capo = 0
+        case .lower: choice.strategy = .low
+        }
+    }
+}
