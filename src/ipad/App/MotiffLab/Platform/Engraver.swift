@@ -88,6 +88,20 @@ final class Engraver {
         }
     }
 
+    /// The room under the first page's title for a guitar version's chord legend (v1.9 и-1): `bottomMarginHeader` at the
+    /// most Verovio takes, in its units (half a staff space); tests/shared/chord-legend.test.mjs reads it.
+    static let legendRoom = 24
+
+    /// A guitar version's options (v1.9 и-1, ADR 0038): the page's `options` as they are, with room under the title for the
+    /// chord legend (`legendRoom`) when the version has one. The header shows on the first page only, so the others keep
+    /// their systems.
+    static func guitar(_ options: String, legend: Bool) -> String {
+        guard legend, var object = (try? JSONSerialization.jsonObject(with: Data(options.utf8))) as? [String: Any] else { return options }
+        object["bottomMarginHeader"] = legendRoom
+        guard let data = try? JSONSerialization.data(withJSONObject: object, options: .sortedKeys) else { return options }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     /// The A4 page's options with the spacing, and what `changed` changes of them.
     private static func options(evenBars: Bool, _ changed: ([String: Any]) -> [String: Any]) -> String {
         guard let options = (try? JSONSerialization.jsonObject(with: Data(a4Leland.utf8))) as? [String: Any],
@@ -123,12 +137,8 @@ final class Engraver {
         guard let mei = answer["mei"] as? String, !mei.isEmpty else {
             return .failure(EngraveError(message: answer["message"] as? String ?? text["opening.noNotation"]))
         }
-        let engraver = Engraver()
-        engraver.setOptions(options)
-        guard engraver.load(mei) else {
-            return .failure(EngraveError(message: text["opening.notLaidOut"]))
-        }
-        let pages = (1...max(engraver.pageCount, 1)).map { engraver.svg(page: $0) }
+        let laid = layOut(mei: mei, options: options, text: text)
+        guard case .success(let plain) = laid else { return laid }
         let ossias = (answer["ossias"] as? [[String: Any]] ?? []).map { ossia in
             Engraving.Ossia(
                 staves: (ossia["staves"] as? [[String: Any]] ?? []).compactMap { ($0["number"] as? NSNumber)?.intValue },
@@ -137,7 +147,19 @@ final class Engraver {
                 artefacts: ossia["artefacts"] as? [String] ?? []
             )
         }
-        return .success(Engraving(pages: pages, timemap: engraver.timemap(), ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
+        return .success(Engraving(pages: plain.pages, timemap: plain.timemap, ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
+    }
+
+    /// MEI music-core wrote laid out by Verovio with `options`: its pages and timemap (the notation's, and a guitar
+    /// version's, `guitar.view`). Call it through `MusicCore.run`. A failure is said in `text`'s language.
+    static func layOut(mei: String, options: String, text: UIText) -> Result<Engraving, EngraveError> {
+        let engraver = Engraver()
+        engraver.setOptions(options)
+        guard engraver.load(mei) else {
+            return .failure(EngraveError(message: text["opening.notLaidOut"]))
+        }
+        let pages = (1...max(engraver.pageCount, 1)).map { engraver.svg(page: $0) }
+        return .success(Engraving(pages: pages, timemap: engraver.timemap()))
     }
 
     private static func jsonString(_ text: String) -> String {

@@ -124,6 +124,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     @Published private(set) var pages = PagesInView()
     /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
     let largerNotes = LargerNotesModel()
+    /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (ScoreGuitar.swift).
+    let guitar = GuitarViewModel()
 
     /// While the piece plays and the playhead is out of sight, the tick the bar it is in starts at; nil while it shows (testing item 4).
     @Published private(set) var playheadAway: Double?
@@ -259,6 +261,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
             largerNotes.open()
+            guitar.open(piece.shownOnly ? nil : piece.own?.id)
             rendered = false
             sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
@@ -296,6 +299,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .cleared(let gesture):
             clearSelection(gesture: gesture)
         case let .picked(id, picked):
+            // The piece's note, a tablature's note already read as it by the page (page-guitar.ts `pieceNoteId`).
             selectNotes([id], gesture: picked["gesture"] as? String, replaces: Self.replaces(picked))
         case .zoomSelection(let box):
             zoomToSelection(box)
@@ -463,6 +467,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             self.piece = OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: piece.file, other: piece.other, draft: piece.draft, shownOnly: piece.shownOnly)
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
+            guitar.forgetLayouts()
             await render()
             await focusModel.engraveCard()
         case .failure(let error):

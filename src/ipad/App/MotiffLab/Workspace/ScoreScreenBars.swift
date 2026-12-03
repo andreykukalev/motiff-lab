@@ -21,7 +21,8 @@ extension ScoreScreenContent {
                          viewNote: sourcesModel.engraved.note(text), width: barWidth,
                          // E-frame-7: only the piece's own working notes; a view shown over the piece writes nothing.
                          recordingFrame: viewing == nil ? RecordingFrameInfo(sources: sources, text: text) : nil,
-                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() }) { if let underSwitch { underSwitch.close() } else { dismiss() } }
+                         pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() },
+                         instrument: guitar.offered ? InstrumentMenu(model: guitar, text: text) { [weak score] in score?.chooseGuitar($0) } : nil) { if let underSwitch { underSwitch.close() } else { dismiss() } }
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)

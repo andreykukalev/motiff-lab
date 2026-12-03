@@ -101,7 +101,7 @@ itself (`Words`):
 | 5 | `Import`, `Playback` |
 | 6 | `Analysis`, `Performance` |
 | 7 | `Notation`, `Variations`, `Invitations` |
-| 8 | `Experiments`, `Assembly` |
+| 8 | `Experiments`, `Assembly`, `Guitar` |
 | 9 | `Analytics`, `Projects` |
 | 10 | `Assistant` |
 | 11 | `Facade` |

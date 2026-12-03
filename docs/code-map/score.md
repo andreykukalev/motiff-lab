@@ -16,6 +16,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`), `staffFrames`, the page types and `Rect`. Parser:
   `svg-parse.ts`. `page-shape.ts` (v1.7 e-6, DOM-free): the pages' shape (`pageShape`, A4's or the screen's for
   «Ноты крупнее»), the Contents' pictures' height, `markPageShape` (`data-screen`, `--page-ratio` for `Web/score.css`).
+- `chord-legend.ts` (v1.9 и-1, ADR 0038, DOM-free): a guitar version's chord legend, each shape once as a small diagram
+  (× and ○, four frets, the fret it starts from, under a capo the chord it sounds) under a caption; `legendLayout` fits
+  it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
 - `score-geometry.ts`: `ScoreGeometry` places the pages read on screen and puts their bars in time (bars, systems,
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
   `tickInBar`, `bookmarkLevels`, `BRACKET_LIFT`, `BAND_PADDING`. Tests: `score-geometry`, `playhead-*`, `scrub-notes`.

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The bar over the score (ds.css `.bar`), the row of the top strip of «Пюпитр» (spec score-reading §3.2, v1.7 e-1): back to
 /// the library, the Contents, the title, which opens the Contents the way a reader opens a book at its contents, the
-/// switch of views and Sources, the pages in view; at the right the modes, ⓘ with its list, the Circle, Insights, «Вид
-/// страницы» and More.
+/// switch of views and Sources, the pages in view; at the right the modes, ⓘ with its list, the Circle, «Инструмент»,
+/// Insights, «Вид страницы» and More.
 /// It shows what it is handed and calls the actions it is handed, and holds no controller (v1.6 i-10): the layers list
 /// comes made, the modes get the mode and the Pen; where it stands is the screen's (`ScoreScreenContent.topStrip`).
 struct ScoreBar: View {
@@ -51,6 +51,8 @@ struct ScoreBar: View {
     var recordingFrame: RecordingFrameInfo?
     /// «Вид страницы»'s menu, made by the screen (PageViewMenu).
     let pageView: PageViewMenu
+    /// «Инструмент»'s menu (v1.9 и-1), made by the screen; nil where the guitar is not offered (a view shown over the piece).
+    var instrument: InstrumentMenu?
     let back: () -> Void
     /// The list of extra information under the ⓘ button's chevron.
     @State private var extraOpen = false
@@ -93,6 +95,8 @@ struct ScoreBar: View {
             .accessibilityLabel(text["reference.open"])
             .accessibilityHint(text["reference.openHint"])
         }
+        // The instrument the notes show for (v1.9 и-1), beside the Circle, as the UX doc places it.
+        if let instrument { InstrumentButton(menu: instrument, text: text, compact: compact) }
         Button {
             change(.toggle(.insights))
         } label: {

@@ -54,5 +54,8 @@
   "pill.cycleHint": "Включите — позиция перейдёт к началу выделения, и оно будет повторяться; выключите — воспроизведение пойдёт дальше по пьесе.",
   "focus.cardLabel": "В фокусе: {0}",
   "focus.ossia": "Оссия · {0}",
-  "focus.version": "Как в «{0}»"
+  "focus.version": "Как в «{0}»",
+  "guitar.voices.all": "все",
+  "guitar.voices.melody": "мелодия",
+  "guitar.voices.bass": "бас"
 }

@@ -21,6 +21,8 @@ struct SelectionMenu: View {
     let toDraft: (() -> Void)?
     /// On a view only to be shown (Notes or a draft over the piece, v1.1): only what works there (`offered`).
     let viewOnly: Bool
+    /// The guitar version on the page (v1.9 и-1): no Note there (`offered`).
+    let onGuitar: Bool
     @State private var more = false
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var settings: DeviceSettings
@@ -134,16 +136,18 @@ struct SelectionMenu: View {
     }
 
     /// The menu's items besides Expand, «Черновик», Hide and Clear: Note and Bookmark, Insights over notes, and More. On a
-    /// view only to be shown, none of them, as music-core refuses them there (v1.1).
+    /// view only to be shown, none of them, as music-core refuses them there (v1.1). On the guitar's notes no Note: margin
+    /// notes are the piano's notes' marks and hidden there, as the Pen is off there (E-guitar-10, v1.9 и-1).
     enum Item { case note, bookmark, insights, more }
 
-    static func offered(viewOnly: Bool, notes: Bool) -> [Item] {
+    static func offered(viewOnly: Bool, notes: Bool, guitar: Bool) -> [Item] {
         guard !viewOnly else { return [] }
-        return notes ? [.note, .bookmark, .insights, .more] : [.note, .bookmark, .more]
+        let items: [Item] = notes ? [.note, .bookmark, .insights, .more] : [.note, .bookmark, .more]
+        return guitar ? items.filter { $0 != .note } : items
     }
 
     private var actions: some View {
-        let offered = Self.offered(viewOnly: viewOnly, notes: !(selectionModel.selection?.noteIds.isEmpty ?? true))
+        let offered = Self.offered(viewOnly: viewOnly, notes: !(selectionModel.selection?.noteIds.isEmpty ?? true), guitar: onGuitar)
         return HStack(spacing: CGFloat.ds("s-1")) {
             // Where the selection starts and ends, by bar and beat.
             if let span = menuSpan {

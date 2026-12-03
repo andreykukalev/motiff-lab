@@ -28,6 +28,10 @@ const ICONS = {
   collapse: '<path d="M11 4v5h5M11 9l5.5-5.5M9 16v-5H4M9 11l-5.5 5.5"/>',
   info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.5"/>',
   layers: '<path d="M10 3l7 4-7 4-7-4z"/><path d="M3 11l7 4 7-4M3 14.5l7 4 7-4"/>',
+  // v1.9 «Гитара» (и-1), drawn in the kit's style for the mockups «Гитара на пюпитре»: the instrument.
+  guitar: '<path d="M11.4 8.6a2.9 2.9 0 0 0-4.1.5c-.4.6-1 1-1.7 1.1a3.5 3.5 0 1 0 4.2 4.2c.1-.7.5-1.3 1.1-1.7a2.9 2.9 0 0 0 .5-4.1z"/><circle cx="7.6" cy="12.4" r="1"/><path d="M10.6 9.4 16 4M15 2.8l2.2 2.2"/>',
+  // The piano, «Инструмент»'s other choice (v1.9 и-1): a keyboard of four white keys and three black ones.
+  piano: '<rect x="3" y="4.75" width="14" height="10.5" rx="1.5"/><path d="M6.5 11v4.25M10 11v4.25M13.5 11v4.25"/><path d="M6 4.75h1v5.5H6zM9.5 4.75h1v5.5h-1zM13 4.75h1v5.5h-1z" fill="currentColor"/>',
   trash: '<path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6"/>',
   export: '<path d="M10 13V4M6.5 7.5L10 4l3.5 3.5"/><path d="M4 12v3.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V12"/>',
   mic: '<rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M5 10a5 5 0 0 0 10 0M10 15v2"/>',

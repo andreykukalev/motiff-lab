@@ -478,9 +478,10 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// What plays: the piece, the variation heard, the variation in place or another version, with "hands" ("right" or
-    /// "left", #328 within contract 12) only that hand's notes, as the web app plays a hand alone. The answer says which
-    /// hands the piece's notes carry and whether any was inferred ("hands").
+    /// What plays: the piece, the variation heard, the variation in place, another version or the guitar version (0038,
+    /// "of": "guitar", see <see cref="GuitarNotes"/>), with "hands" ("right" or "left", #328 within contract 12) only that
+    /// hand's notes, as the web app plays a hand alone. The answer says which hands the piece's notes carry and whether any
+    /// was inferred ("hands").
     /// </summary>
     private string Playback(Request request)
     {
@@ -497,7 +498,8 @@ internal sealed partial class OpenPiece
             "heard" => Selection.Variation().Heard,
             "inPlace" => InPlace(Selection.Shown()),
             "version" => PerformancesSession.Layer(State, Printed, Performance(request), artefacts: false).Notes,
-            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\" or \"version\"."),
+            "guitar" => GuitarNotes(request),
+            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\" or \"guitar\"."),
         };
         if (hand is { } alone)
         {
@@ -507,7 +509,7 @@ internal sealed partial class OpenPiece
         PlaybackScore score = PlaybackScore.FromPiece(Piece);
         if (notes is not null)
         {
-            score = score.WithNotes(notes);
+            score = score.WithNotes(notes, pedalled: request.Text("of") != "guitar");
         }
 
         PlaybackHands hands = PlaybackHands.Of(Notes);
