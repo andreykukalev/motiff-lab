@@ -60,7 +60,7 @@ export const CORE_LAYERS = [
   ['Import', 'Playback'],
   ['Analysis', 'Performance'],
   ['Notation', 'Variations', 'Invitations'],
-  ['Experiments', 'Assembly'],
+  ['Experiments', 'Assembly', 'Guitar'],
   ['Analytics', 'Projects'],
   ['Assistant'],
   ['Facade'],
