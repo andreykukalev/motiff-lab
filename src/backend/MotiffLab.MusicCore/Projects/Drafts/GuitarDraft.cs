@@ -79,6 +79,38 @@ internal static class GuitarDraft
     /// <exception cref="ArgumentException">The place the note has already.</exception>
     public static Draft Moved(Draft draft, string note, FretPosition to, DateTimeOffset at)
     {
+        Listed(draft, note, to);
+        string place = draft.Places.First(each => draft.ResultOf(each.Id).Music.Notes.Any(result => result.Id == note)).Id;
+        return draft.With(next => new DraftString(next, at, place, note, to));
+    }
+
+    /// <summary>
+    /// The other copy's «другая струна» <paramref name="step"/> put in the journal after this copy's (the sync,
+    /// <see cref="SourcesMerge"/>): under the next number, with its time, group and origin, where the version as it stands
+    /// still lists its place for its note; null where the notes this copy placed leave it unplayable.
+    /// </summary>
+    public static Draft? Joined(Draft draft, DraftString step)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        try
+        {
+            Listed(draft, step.Note, step.Position);
+        }
+        catch (Exception exception) when (exception is ArgumentException or KeyNotFoundException)
+        {
+            return null;
+        }
+
+        return draft.With(next => new DraftString(next, step.At, step.Place, step.Note, step.Position) { Group = step.Group, Origin = step.Origin });
+    }
+
+    /// <summary>Checks that <paramref name="to"/> is one of the other places the version lists for the note <paramref name="note"/>.</summary>
+    /// <exception cref="InvalidOperationException">Not a guitar draft.</exception>
+    /// <exception cref="KeyNotFoundException">The version has no such note.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A place the version does not list for the note.</exception>
+    /// <exception cref="ArgumentException">The place the note has already.</exception>
+    private static void Listed(Draft draft, string note, FretPosition to)
+    {
         FrettedNote placed = Of(draft).Version.Notes.FirstOrDefault(each => each.Note.Id == note) ?? throw new KeyNotFoundException($"The guitar draft has no note {note}.");
         if (placed.Position == to)
         {
@@ -89,9 +121,6 @@ internal static class GuitarDraft
         {
             throw new ArgumentOutOfRangeException(nameof(to), to, $"The note {note} can't be played on string {to.String}, fret {to.Fret} with the notes sounding with it.");
         }
-
-        string place = draft.Places.First(each => draft.ResultOf(each.Id).Music.Notes.Any(result => result.Id == note)).Id;
-        return draft.With(next => new DraftString(next, at, place, note, to));
     }
 
     /// <summary>The name a new guitar draft takes: «Гитара · мелодия и аккорды», "Guitar · melody and chords".</summary>

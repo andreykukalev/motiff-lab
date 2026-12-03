@@ -111,19 +111,34 @@ internal static class SourcesMerge
     /// <summary>
     /// A guitar draft both copies changed since the base by «другая струна» alone (version 1.9, decision record 0038, section
     /// 8), each on other notes: the base's journal with the steps of both, the winner's (<paramref name="mine"/>) under their
-    /// numbers and the other's numbered on after them. Null for any other change, or a note both put on a string: the draft
-    /// is then a conflict, as any draft changed on both sides.
+    /// numbers and the other's numbered on after them, each still playable with the notes the winner placed
+    /// (<see cref="GuitarDraft.Joined"/>). Null for any other change, a note both put on a string, a step of the other's
+    /// grouped as one of the winner's (undone together), or one no longer playable: the draft is then a conflict, as any
+    /// draft changed on both sides.
     /// </summary>
     private static Draft? Joined(Draft mine, Draft theirs, Draft before)
     {
         IReadOnlyList<DraftString>? ours = mine.Guitar is null ? null : StringsAdded(mine, before);
         IReadOnlyList<DraftString>? others = ours is null ? null : StringsAdded(theirs, before);
-        if (others is null || ours!.Any(step => others.Any(other => other.Note == step.Note)))
+        if (others is null
+            || ours!.Any(step => others.Any(other => other.Note == step.Note))
+            || others.Any(other => other.Group is { } group && mine.Steps.Any(step => step.Group == group)))
         {
             return null;
         }
 
-        return others.Aggregate(mine, static (joined, step) => joined.With(next => new DraftString(next, step.At, step.Place, step.Note, step.Position) { Group = step.Group, Origin = step.Origin }));
+        Draft joined = mine;
+        foreach (DraftString step in others)
+        {
+            if (GuitarDraft.Joined(joined, step) is not { } next)
+            {
+                return null;
+            }
+
+            joined = next;
+        }
+
+        return joined;
     }
 
     /// <summary>The steps <paramref name="side"/> added to the base's journal when they are all «другая струна» and nothing else of the draft changed; else null.</summary>

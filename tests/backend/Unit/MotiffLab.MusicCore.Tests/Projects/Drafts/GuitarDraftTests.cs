@@ -51,7 +51,7 @@ public class GuitarDraftTests
         Draft other = Guitar();
 
         Assert.Equal(Written(one), Written(other));
-        Assert.Equal(Describe(GuitarDraft.Of(one).Version), Describe(GuitarDraft.Of(one).Version));
+        Assert.Equal(Describe(GuitarDraft.Of(one).Version), Describe(GuitarDraft.Of(other).Version));
     }
 
     [Fact]
@@ -137,6 +137,22 @@ public class GuitarDraftTests
         FretPosition other = note.Alternatives.Count > 1 ? note.Alternatives[1] : note.Position;
         Project mine = before.ChangeDraft("d_1", draft => GuitarDraft.Moved(draft, note.Note.Id, to, At.AddMinutes(2)));
         Project theirs = before.ChangeDraft("d_1", draft => other == note.Position ? draft.Renamed("Другое имя") : GuitarDraft.Moved(draft, note.Note.Id, other, At.AddMinutes(1)));
+
+        MergedProject merged = ProjectMerge.Merged(mine, theirs, before)!;
+
+        Assert.Equal(new MergeConflict("workspace.drafts", "d_1"), Assert.Single(merged.Conflicts));
+        Assert.Equal(Written(mine.Drafts[0]), Written(merged.Project.Drafts[0]));
+    }
+
+    [Fact]
+    public void Two_copies_whose_strings_cannot_be_played_together_are_a_conflict_the_copy_saved_last_wins()
+    {
+        // E4 G4 C5 E5 over C3, no capo: the first note up to the 9th fret of string 3 is listed with the bass where it is,
+        // and the bass to the 3rd fret of string 5 with the first note where it is, but not both: the hand cannot reach.
+        SourceMusic score = Score(2, _ => [64, 67, 72, 76]);
+        Project before = Piece(GuitarDraft.Start(Draft.Start("d_1", "Гитара · мелодия и бас", At, "pl_1", Variant("v_1", score, 1, 2)), s_bass with { Capo = 0 }, GuitarInstrument.Standard));
+        Project mine = before.ChangeDraft("d_1", draft => GuitarDraft.Moved(draft, "v_1.n0r0", new FretPosition(3, 9), At.AddMinutes(2)));
+        Project theirs = before.ChangeDraft("d_1", draft => GuitarDraft.Moved(draft, "v_1.n0l", new FretPosition(5, 3), At.AddMinutes(1)));
 
         MergedProject merged = ProjectMerge.Merged(mine, theirs, before)!;
 
