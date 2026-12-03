@@ -36,8 +36,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
   - `InsightsController.swift`: the stream's state and rules (below), its music-core calls (`understand`, `circle`,
     `try` then `playback` of `inPlace`, `idea.keep`, `variation.clear`, `ideas`), and the callbacks `ScoreWorkspace.wire()`
     hands in (`placeChosen`, `variationReady`, `variationLeft`, `scaleReady`, `scaleStop`; `ideaKept`: phrases read again).
+    Since v1.9 и-3 the guitar version's facts (`guitar`, `showGuitar`, told by the workspace from `GuitarViewModel`):
+    the «Гитара» lens (`Fact.guitarLens`, `Fact(guitar:)`), offered by `lenses`, listed by `guitarShown`.
   - `InsightsStream.swift`: the stream («Границы фраз изменились» with «Привязать заново» while anchors match no phrase,
-    the ideas on the selection's phrases, the chips, a step's refusal, Main, Details by lens); `FactRow.swift`: a
+    the ideas on the selection's phrases, the chips, a step's refusal, Main, «Как сделана гитарная версия», Details by
+    lens); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
@@ -48,7 +51,7 @@ Not recorded yet.
 
 ## The state it owns
 
-`InsightsController`: what music-core understood and for which selection, the lens filtered to (`filter`), the lenses
+`InsightsController`: what music-core understood and for which selection, the guitar version's facts (E-guitar-21), the lens filtered to (`filter`), the lenses
 opened under Details (`fold`), Evidence, the fact or place chosen, the open Try rows, the trial and the way being made,
 the circle and its row, the ideas kept (`ideas`: read by `load`, each Keep, and `loadIdeas` on the workspace's
 `phraseAnchorsChanged`, sheet open or not; none on a view only shown, `keepsIdeas`), and whether the scale sounds (`hearingAloneChanged`, the player's, which the workspace follows).
@@ -69,4 +72,4 @@ ratchet: `InsightsController.swift`'s two Playback edges (the piece with the var
 size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the stream's rules, E-insights-1 to 3 and 8), `PhraseAnchorsTests` (i-18),
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
-`DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`).
+`DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group).

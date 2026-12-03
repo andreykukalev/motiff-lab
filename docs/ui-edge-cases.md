@@ -297,6 +297,29 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   drawer is put away (its edits not saved, as Cancel), «Гриф» takes the drawer, and the roll, off screen, is told nothing;
   back on the piano the roll comes back in Navigate · the roll's drawer put away (#479 item 23), v1.4 b-1 · v1.9 и-2;
   `ScoreWorkspaceTests.testOnAGuitarVersionTheDrawerHoldsTheFretboardNotTheRoll`
+- `E-guitar-20` · A tablature's number tapped, in each mode · in Navigate (and the Pen's finger that does not write) the
+  note's card opens at it and the playhead stays (a tap on a mark names it and does nothing else); in Select the press
+  picks the note into the selection, as any note; the Pen's writing pointer writes; a group of the tablature (`tab-c_`)
+  and a staff note open nothing; the card follows the number on a scroll or a new layout and closes once a scroll takes
+  it out of sight · a card at a mark (r-1, v1.4 a-1), Select's picked note (v0.6.2) · v1.9 и-3; `page-guitar` (node),
+  `GuitarInsightsTests`
+- `E-guitar-21` · Insights open while the guitar version changes (level, capo, notation) or goes (the piano) · the
+  «Гитара» group shows the new version's facts; a guitar fact chosen that the new version no longer states is put away,
+  its rings with it; the filter to «Гитара» goes with the last guitar fact; with no selection the group still shows (the
+  facts are the whole piece's) · the stream's own rules (E-insights-8: what is shown belongs to what is on the page) ·
+  v1.9 и-3; `GuitarInsightsTests.testTheVersionsFactsAreTheStreamsGuitarGroup`
+- `E-guitar-22` · «Поставить сюда» on a note's card before the guitar draft (и-4) · shown off, with the PRO tag; with Pro
+  the line says what it will do (save the note on that string to a guitar draft, the piece and the view unchanged), without
+  Pro the reason as «Инструмент» gives it (signed out: an account is needed); looking at the places is free · the Pro tags
+  of «Инструмент» (2б) · v1.9 и-3
+- `E-guitar-23` · A chord name tapped where the pages do not hold every chord the answer names, or a chord with no shape
+  in the answer · no name is counted, so no tap opens a card (a name never stands for another; the «?» marks follow the
+  same rule); a chord with no shape says so in its card · `markUncertain` (и-1) · v1.9 и-3; `page-guitar` (node)
+- `E-guitar-24` · A guitar fact's places on «Только табы» · ringed on the tablature's numbers (the staff is not there);
+  on «Ноты и табы» both copies ring · the fact's rings (0018 section 6) · v1.9 и-3; `page-guitar` (node)
+- `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand ·
+  the card goes with the version it was opened on; Expand hides it as every card at a mark · cards at a mark (v1.4 a-1) ·
+  v1.9 и-3; `GuitarInsightsTests`
 
 ## Roll
 
