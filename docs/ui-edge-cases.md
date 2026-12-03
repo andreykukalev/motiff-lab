@@ -256,7 +256,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   comes back with that level · the pill's hands (#328) · v1.9 и-1; `GuitarViewTests`
 - `E-guitar-6` · The guitar version cannot be worked out or laid out · the piano's notes show and sound, the problem line
   says so once (not again on every render until the notes change), the choice stays · «Ноты крупнее»'s failures
-  (E-score-18) · v1.9 и-1
+  (E-score-18) · v1.9 и-1; `GuitarViewTests` (`hasFailed`, asked before the layout in `guitarPages`)
 - `E-guitar-7` · The instrument changed, or the level, capo, notation or fingering · laid out again landing on the page in
   view; whatever plays or loops carries on with the new notes and sound, the selection and the loop kept (the bars are
   the same) · «Ноты крупнее» (E-score-17), the hands (#328) · v1.9 и-1

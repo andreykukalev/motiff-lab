@@ -168,6 +168,24 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual((roomy["bottomMarginHeader"] as? NSNumber)?.intValue, Engraver.legendRoom)
     }
 
+    /// E-guitar-6: a version that cannot be worked out is known as failed, so a render does not ask for it again and the
+    /// problem line says so once (`guitarPages`); the notes changed, it is asked again.
+    func testAVersionThatFailedIsKnownUntilTheNotesChange() async throws {
+        let model = GuitarViewModel(defaults: defaults)
+        model.open("p1")
+        XCTAssertTrue(model.choose(GuitarChoice(instrument: .guitar)))
+        let request = try XCTUnwrap(model.request(title: "T"))
+        let a4 = Engraver.a4(evenBars: false)
+        XCTAssertFalse(model.hasFailed(request, options: a4))
+        let made = await model.engraving(request, options: a4, of: 99, text: UIText(language: "en"))
+        guard case .failure(let error) = made else { return XCTFail("no piece 99 to work out") }
+        XCTAssertEqual(error.message, UIText(language: "en")["guitar.notLaidOut"])
+        XCTAssertTrue(model.hasFailed(request, options: a4))
+        XCTAssertFalse(model.hasFailed(request, options: Engraver.a4(evenBars: true)), "another layout is its own")
+        model.forgetLayouts()
+        XCTAssertFalse(model.hasFailed(request, options: a4))
+    }
+
     /// Für Elise as a guitar version: laid out with the A4 options, its tablature's notes named by the piece's, made once
     /// and kept; what sounds is the same version's notes.
     func testARealPiecesGuitarVersionIsLaidOutAndKept() async throws {

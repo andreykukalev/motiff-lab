@@ -13,7 +13,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `playback` take. `Platform/GuitarAnswer.swift`: `GuitarViewAnswer` (MEI, capo, chords, shapes, facts).
 - `ScoreGuitar.swift`: `GuitarViewModel` (the controller's `guitar`): the choice, `pro` (the account's plan, the same as
   scanning's, `account.allows(.scan)`), `proAsked`, the version `shown`, the versions laid out by request and options (4
-  kept; failures kept until the notes change), `pieceNote` (a tab's note to the piece's note; a tab group none),
+  kept; failures kept until the notes change, `hasFailed` asked first so the problem line says it once), `pieceNote` (a tab's note to the piece's note; a tab group none),
   `page` (what `page-guitar.ts` is told). The controller's part: `chooseGuitar`, `allowGuitar`, `guitarPages` (what
   `pagesToShow` shows in place of the piano's notes, laid out with the same options, `Engraver.guitar` leaving room for
   the legend), `penRefusedOnGuitar`, `sendGuitarNow` (after each render). `ScoreWorkspace.guitarSounds`: the player

@@ -19,10 +19,10 @@ final class GuitarViewModel: ObservableObject {
     /// The piece's project id, by which the choice is kept; nil where the guitar is not offered.
     private var key: String?
     private let defaults: UserDefaults
-    /// The versions laid out, by their request and options, the newest last; those that could not be, with why, not
-    /// asked again until the notes change (as «Ноты крупнее» keeps its failures), so the problem line says it once.
+    /// The versions laid out, by their request and options, the newest last; those that could not be, not asked again
+    /// until the notes change (as «Ноты крупнее» keeps its failures), so the problem line says it once.
     private var made: [(key: String, answer: GuitarViewAnswer, engraving: Engraving)] = []
-    private var failed: [String: EngraveError] = [:]
+    private var failed: Set<String> = []
     private static let kept = 4
     /// The request of the version on the page, nil for the piano's notes: a render that shows another lands on the place.
     private var drawn: String?
@@ -52,7 +52,7 @@ final class GuitarViewModel: ObservableObject {
     /// The notes changed: each version is worked out again when next shown.
     func forgetLayouts() {
         made = []
-        failed = [:]
+        failed = []
     }
 
     /// The player's choice: kept for the piece at once. One that asks for a Pro part on an account without it is not
@@ -83,22 +83,26 @@ final class GuitarViewModel: ObservableObject {
         return facadeRequest(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new })
     }
 
-    /// The guitar version for `request` laid out with the page's `options` (and room for its legend), made once and kept.
+    /// Whether the version for `request` could not be worked out or laid out with `options` since the notes last changed.
+    func hasFailed(_ request: String, options: String) -> Bool {
+        failed.contains(request + options)
+    }
+
+    /// The guitar version for `request` laid out with the page's `options` (and room for its legend), made once and kept;
+    /// a failure is kept too (`hasFailed`).
     func engraving(_ request: String, options: String, of piece: Int32, text: UIText) async -> Result<(GuitarViewAnswer, Engraving), EngraveError> {
         let key = request + options
         if let kept = made.first(where: { $0.key == key }) { return .success((kept.answer, kept.engraving)) }
-        if let error = failed[key] { return .failure(error) }
         let asked = await PieceCore(piece: piece).guitarView(request)
         guard let answer = asked.value else {
-            let error = EngraveError(message: text["guitar.notLaidOut"])
-            failed[key] = error
-            return .failure(error)
+            failed.insert(key)
+            return .failure(EngraveError(message: text["guitar.notLaidOut"]))
         }
         let laid = Engraver.guitar(options, legend: answer.hasLegend)
         let mei = answer.mei
         let engraved = await MusicCore.run { Engraver.layOut(mei: mei, options: laid, text: text) }
         guard case .success(let engraving) = engraved else {
-            if case .failure(let error) = engraved { failed[key] = error }
+            failed.insert(key)
             return engraved.map { (answer, $0) }
         }
         made.append((key, answer, engraving))
@@ -177,10 +181,13 @@ extension ScoreController {
     }
 
     /// The guitar version's pages for a render, laid out as the piano's would be (A4, or for the screen at the piece's
-    /// «Ноты крупнее»); nil on the piano, or when it cannot be laid out, which the problem line says, so the piano's show.
+    /// «Ноты крупнее»); nil on the piano, or when it cannot be laid out, so the piano's show. The problem line says so once:
+    /// a failure already known is not asked again until the notes change (E-guitar-6), as `notesPages` does.
     func guitarPages(_ piece: OpenPiece, options: String?, evenBars: Bool) async -> ShownPages? {
         guard let request = guitar.request(title: piece.title) else { return nil }
-        let made = await guitar.engraving(request, options: options ?? Engraver.a4(evenBars: evenBars), of: piece.id, text: text)
+        let options = options ?? Engraver.a4(evenBars: evenBars)
+        guard !guitar.hasFailed(request, options: options) else { return nil }
+        let made = await guitar.engraving(request, options: options, of: piece.id, text: text)
         switch made {
         case let .success((answer, engraving)):
             return guitar.showing(largerNotes.showing(options, engraving), answer: answer, request: request)
