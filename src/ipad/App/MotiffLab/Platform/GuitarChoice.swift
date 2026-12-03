@@ -38,8 +38,9 @@ struct GuitarChoice: Codable, Equatable, Sendable {
 
     var guitar: Bool { instrument == .guitar }
 
-    /// Whether the choice, made from `before`, asks for a Pro part: a level but «Мелодия», a capo set by hand or «Ниже по
-    /// грифу» newly chosen. A Pro part left as it was, or a free one chosen in its place, asks for nothing.
+    /// Whether the choice, made from `before` (what shows, `GuitarViewModel.allowed`), asks for a Pro part: a level but
+    /// «Мелодия», a capo set by hand or «Ниже по грифу» newly chosen. A Pro part left as it was, or a free one chosen in its
+    /// place, asks for nothing.
     func asksPro(from before: GuitarChoice) -> Bool {
         (level != before.level && level != .melody) || (capo != before.capo && capo != nil)
             || (strategy != before.strategy && strategy != .comfortable)

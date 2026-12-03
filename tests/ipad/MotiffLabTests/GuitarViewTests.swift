@@ -62,25 +62,32 @@ final class GuitarViewTests: XCTestCase {
     }
 
     /// A Pro part asked for without Pro is not taken and the menu says why; with Pro it is, and kept through a change of the
-    /// notation once Pro is gone, so it shows again when the plan allows it; the page shows what is allowed.
+    /// notation once Pro is gone, so it shows again when the plan allows it; the page shows what is allowed. A Pro part kept
+    /// from before, which does not show without Pro, tapped again asks for Pro too (E-guitar-3, 4).
     func testAProChoiceIsRefusedWithoutProAndKeptThroughOtherChanges() {
         let model = GuitarViewModel(defaults: defaults)
         model.open("p1")
         XCTAssertTrue(model.offered)
-        XCTAssertTrue(model.choose(GuitarChoice(instrument: .guitar)))
-        XCTAssertFalse(model.choose(GuitarChoice(instrument: .guitar, level: .melodyAndChords)))
+        XCTAssertTrue(model.choose { $0.instrument = .guitar })
+        XCTAssertFalse(model.choose { $0.level = .melodyAndChords })
         XCTAssertTrue(model.proAsked)
         XCTAssertEqual(model.choice.level, .melody)
 
         model.allow(pro: true)
         XCTAssertFalse(model.proAsked)
-        XCTAssertTrue(model.choose(GuitarChoice(instrument: .guitar, level: .melodyAndChords)))
+        XCTAssertTrue(model.choose { $0.level = .melodyAndChords })
         model.allow(pro: false)
         XCTAssertEqual(model.allowed.level, .melody, "without Pro the free view shows")
-        var notation = model.choice
-        notation.display = .tab
-        XCTAssertTrue(model.choose(notation), "the notation is free, the level kept as it was chosen")
+        XCTAssertTrue(model.choose { $0.display = .tab }, "the notation is free, the level kept as it was chosen")
         XCTAssertFalse(model.proAsked)
+        XCTAssertEqual(model.choice.level, .melodyAndChords)
+        XCTAssertEqual(model.choice.display, .tab)
+
+        XCTAssertFalse(model.choose { $0.level = .melodyAndChords }, "the kept Pro level tapped again, not shown without Pro")
+        XCTAssertTrue(model.proAsked)
+        XCTAssertTrue(model.choose { $0.display = .tab }, "a free option tapped again asks for nothing")
+        XCTAssertFalse(model.proAsked)
+        XCTAssertTrue(model.choose { $0.capo = nil }, "the free capo, as it shows")
         XCTAssertEqual(model.choice.level, .melodyAndChords)
 
         let again = GuitarViewModel(defaults: defaults)
@@ -182,7 +189,7 @@ final class GuitarViewTests: XCTestCase {
     func testAVersionThatFailedIsKnownUntilTheNotesChange() async throws {
         let model = GuitarViewModel(defaults: defaults)
         model.open("p1")
-        XCTAssertTrue(model.choose(GuitarChoice(instrument: .guitar)))
+        XCTAssertTrue(model.choose { $0.instrument = .guitar })
         let request = try XCTUnwrap(model.request(title: "T"))
         let a4 = Engraver.a4(evenBars: false)
         XCTAssertFalse(model.hasFailed(request, options: a4))
@@ -204,7 +211,7 @@ final class GuitarViewTests: XCTestCase {
         let model = GuitarViewModel(defaults: defaults)
         model.open("elise")
         XCTAssertNil(model.request(title: example.title), "the piano asks nothing of guitar.view")
-        XCTAssertTrue(model.choose(GuitarChoice(instrument: .guitar)))
+        XCTAssertTrue(model.choose { $0.instrument = .guitar })
         let request = try XCTUnwrap(model.request(title: example.title))
         XCTAssertEqual(try fields(request)["display"] as? String, "both")
         let text = UIText(language: "en")

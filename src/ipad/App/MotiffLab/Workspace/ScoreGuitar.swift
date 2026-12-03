@@ -55,15 +55,21 @@ final class GuitarViewModel: ObservableObject {
         failed = []
     }
 
-    /// The player's choice: kept for the piece at once. One that asks for a Pro part on an account without it is not
-    /// taken, and `proAsked` says why; false then. A Pro part chosen while the account had Pro stays as it was through
-    /// another change (the notation, the instrument), so it shows again once the plan allows it.
+    /// The player's `change` of the choice (one field, as the menu makes it): kept for the piece at once. Made to what
+    /// shows (`allowed`), one that asks for a Pro part on an account without it is not taken, and `proAsked` says why; false
+    /// then: so a Pro part kept from before, which does not show without Pro, asks for Pro when tapped again (E-guitar-3).
+    /// A Pro part chosen while the account had Pro stays as it was through another change (the notation, the instrument),
+    /// so it shows again once the plan allows it (E-guitar-4).
     @discardableResult
-    func choose(_ next: GuitarChoice) -> Bool {
-        guard pro || !next.asksPro(from: choice) else {
+    func choose(_ change: (inout GuitarChoice) -> Void) -> Bool {
+        var asked = allowed
+        change(&asked)
+        guard pro || !asked.asksPro(from: allowed) else {
             proAsked = true
             return false
         }
+        var next = choice
+        change(&next)
         proAsked = false
         choice = next
         if let key { next.keep(key, in: defaults) }
@@ -157,9 +163,9 @@ extension ScoreController {
     /// The player's choice in «Инструмент» (`GuitarViewModel.choose`): what is allowed of it laid out again, landing on
     /// the page in view, as a new layout of «Ноты крупнее» does (E-score-17). The Pen goes off on the guitar's notes: the
     /// player's marks belong to the piano's.
-    func chooseGuitar(_ next: GuitarChoice) {
+    func chooseGuitar(_ change: (inout GuitarChoice) -> Void) {
         let before = guitar.allowed
-        guard guitar.choose(next), guitar.allowed != before else { return }
+        guard guitar.choose(change), guitar.allowed != before else { return }
         guitarChanged()
     }
 

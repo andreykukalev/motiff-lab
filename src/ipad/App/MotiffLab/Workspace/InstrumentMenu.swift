@@ -39,8 +39,8 @@ struct InstrumentButton: View {
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
     let text: UIText
-    /// The player's choice (`ScoreController.chooseGuitar`).
-    let choose: (GuitarChoice) -> Void
+    /// The player's change of the choice (`ScoreController.chooseGuitar`).
+    let choose: ((inout GuitarChoice) -> Void) -> Void
     @EnvironmentObject private var account: Account
 
     var body: some View {
@@ -151,13 +151,9 @@ struct InstrumentMenu: View {
         return text.format("guitar.capoAutoChosen", shown.capo.fret == 0 ? text["guitar.capoNone"] : text.format("guitar.capoFret", String(shown.capo.fret)))
     }
 
-    /// The choice with one field changed, handed to the screen.
+    /// One field of the choice changed, handed to the screen (`GuitarViewModel.choose` weighs it against what shows).
     private func change<Value>(_ set: @escaping (inout GuitarChoice, Value) -> Void) -> (Value) -> Void {
-        { value in
-            var next = model.choice
-            set(&next, value)
-            choose(next)
-        }
+        { value in choose { set(&$0, value) } }
     }
 
     private func caption(_ key: String) -> some View {

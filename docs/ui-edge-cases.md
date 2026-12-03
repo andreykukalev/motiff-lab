@@ -247,7 +247,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   bars, which the two share) · the UX doc's «Пометки… в гитарном виде не показываются» · v1.9 и-1; `page-guitar` test
 - `E-guitar-3` · A Pro item (a level but «Мелодия», a capo by hand, «Ниже по грифу») tapped without Pro · not applied, the
   menu keeps the free choice and says why under the choices: signed out, that an account is needed, else that it is Pro,
-  as scanning says it · the version plan's decision 2, scanning's pattern (`Scan.swift`) · v1.9 и-1; `GuitarViewTests`
+  as scanning says it; a Pro item kept from before (E-guitar-4), which does not show without Pro, tapped again says so
+  too, as it is weighed against what shows (`allowed`) · the version plan's decision 2, scanning's pattern (`Scan.swift`)
+  · v1.9 и-1; `GuitarViewTests`
 - `E-guitar-4` · A Pro choice made with Pro, and the plan gone (signed out, the plan not read yet on launch) · the free
   view shows (the menu shows it too) and the choice is kept: another change (the notation, the instrument) keeps it, and
   it shows again once the plan allows it · HIG: a setting not lost by a state the player did not choose · v1.9 и-1

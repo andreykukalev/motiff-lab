@@ -8,7 +8,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
 ## Swift
 
 - `Platform/GuitarChoice.swift`: `GuitarChoice`, the piece's choice (piano or guitar, level, capo, notation, fingering),
-  kept on this iPad by project id (`motiff.guitar.<id>`, as `ViewStates` keeps the views); `asksPro(from:)`, `allowed(pro:)`
+  kept on this iPad by project id (`motiff.guitar.<id>`, as `ViewStates` keeps the views); `asksPro(from:)` (weighed against what shows), `allowed(pro:)`
   (the free view: «Мелодия», the capo music-core chooses, «Удобная»). `GuitarPlay`: the fields `guitar.view` and
   `playback` take. `Platform/GuitarAnswer.swift`: `GuitarViewAnswer` (MEI, capo, chords, shapes, facts).
 - `ScoreGuitar.swift`: `GuitarViewModel` (the controller's `guitar`): the choice, `pro` (the account's plan, the same as
