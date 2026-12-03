@@ -144,13 +144,18 @@ internal static class Fretboard
     /// The other positions a note can take in the way chosen for the onset it is struck at, every other note staying where
     /// it is: the instrument's places for its pitch where the way stays playable, from the 1st string down.
     /// </summary>
-    public static IReadOnlyList<FretPosition> Alternatives(FretChoice choice, int index, GuitarInstrument instrument, int capo)
-    {
-        IReadOnlyList<GuitarNote> sounding = choice.Option.Sounding;
-        return [.. instrument.Positions(sounding[index].Pitch, capo)
-            .Where(position => position != choice.Positions[index])
-            .Where(position => Playable(sounding, [.. choice.Positions.Select((other, at) => at == index ? position : other)]))];
-    }
+    public static IReadOnlyList<FretPosition> Alternatives(FretChoice choice, int index, GuitarInstrument instrument, int capo) =>
+        Alternatives(choice.Option.Sounding, choice.Positions, index, instrument, capo);
+
+    /// <summary>
+    /// The other positions the note at <paramref name="index"/> of the notes <paramref name="sounding"/> together can take,
+    /// every other note staying at its place in <paramref name="positions"/>: the instrument's places for its pitch where the
+    /// notes stay playable, from the 1st string down.
+    /// </summary>
+    public static IReadOnlyList<FretPosition> Alternatives(IReadOnlyList<GuitarNote> sounding, IReadOnlyList<FretPosition> positions, int index, GuitarInstrument instrument, int capo) =>
+        [.. instrument.Positions(sounding[index].Pitch, capo)
+            .Where(position => position != positions[index])
+            .Where(position => Playable(sounding, [.. positions.Select((other, at) => at == index ? position : other)]))];
 
     /// <summary>
     /// Where the hand can be: the frets its first finger can rest on and still reach every fretted note, a finger a fret

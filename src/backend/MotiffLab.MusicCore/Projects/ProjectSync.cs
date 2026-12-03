@@ -181,7 +181,7 @@ internal static class ProjectSync
         ["workspace.bookmarks"] = FieldClass.Player,
         ["workspace.resumePoints"] = FieldClass.Player,
         ["workspace.assembly"] = FieldClass.Player,
-        ["workspace.drafts"] = FieldClass.Player,
+        [MergeRules.DraftsPath] = FieldClass.Player,
         ["workspace.settings"] = FieldClass.Player,
         ["workspace.hiddenViews"] = FieldClass.Player,
     };

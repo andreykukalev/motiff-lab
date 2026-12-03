@@ -49,6 +49,17 @@ internal sealed partial record GuitarVersion
         facts.AddRange(BassFacts(meter, words));
         facts.AddRange(ChordFacts(meter, words));
         facts.AddRange(HandFacts(meter, words));
+        if (Chosen is { Count: > 0 } chosen)
+        {
+            GuitarNote[] notes = [.. Notes.Where(note => chosen.Contains(note.Note.Id)).Select(static note => note.Line)];
+            facts.Add(new GuitarFact(
+                "guitar.chosen",
+                words.T(
+                    $"{words.Count(notes.Length, "note is", "notes are", "нота", "ноты", "нот")} on the string you chose: {BarList(notes, meter, words)}.",
+                    $"На струне, которую выбрали вы: {words.Count(notes.Length, "note is", "notes are", "нота", "ноты", "нот")}, {BarList(notes, meter, words)}."),
+                [FactPlace.Of(words.T("your string", "ваша струна"), notes.Select(static note => note.Note))]));
+        }
+
         return facts;
     }
 

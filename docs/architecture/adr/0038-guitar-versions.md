@@ -22,8 +22,8 @@ the melody is inside, and no rule finds it for sure.
 
 A guitar version is worked out from the piece's working Notes each time it is asked for (`Guitar.GuitarVersion.Of`), and
 nothing of it is saved: no project-file field, the format stays 20. The same notes, meter, key and request give the same
-version (pure, deterministic, integer costs). The player's own guitar version, kept and edited, is a draft that comes
-later with project file 21 (item я-2).
+version (pure, deterministic, integer costs). The player's own guitar version, kept and edited, is a draft with project
+file 21 (item я-2, section 8).
 
 ### 2. The instrument
 
@@ -79,9 +79,40 @@ Music-core works out every level for anyone who asks; which levels, capos and st
 app's to check against the account's plan (0025: on the device = free; the guitar's higher levels are Pro by product
 decision). The facade's call is `guitar.view` (contract 17, a call added).
 
+### 8. The guitar draft (project file 21, item я-2)
+
+«Сохранить для гитары» keeps the version the player likes as a draft (0034) of the whole piece, which the player then
+works on: `Projects.Drafts.GuitarDraft`, the draft's `DraftGuitar` (Andrei's answer 2 of the plan, 2026-12-02 22:37 UTC:
+format 21).
+
+- **What it keeps.** The instrument (the open strings and the frets), the capo and whether the engine chose it, the
+  level and the fingering asked for, and each note's string and fret as the engine chose them when the draft was made.
+  Its notes are an ordinary draft place whose base is a copy of the Notes it was saved from, with their provenance and
+  their original's fingerprint, so the draft stays whole when the Notes change or go.
+- **What it works out.** The version is worked out again from the draft's notes each time, with the capo kept, and each
+  note is laid where the draft keeps it (`GuitarVersion.Placed`): the draft's places win over the engine's, so a later
+  engine never moves a note the player kept; a place that no longer sounds the note falls back to the engine's. The
+  other places a note could take are found again with the notes sounding with it as they are now, and so are the
+  highest fret and the bars hard for the hand. Everything stays inferred.
+- **«Другая струна».** The player puts one note on another string as a step of the draft's journal (`DraftString`,
+  `kind` `string`), only at a place the version lists for it (playable with the notes sounding with it); any other is
+  refused and the draft does not change. The step is the player's (no `origin`); its note answers `chosen`, and a fact
+  (`guitar.chosen`) says how many notes are on the string the player chose and in which bars, nothing more. It is undone
+  as every draft step is, by `drafts.undo`; drafts have no redo, and neither has the guitar draft (the lead, 2026-12-03).
+- **Sync.** Drafts merge by id (0034); a guitar draft both copies changed by «другая струна» alone, on other notes,
+  keeps both journals' steps where each stays playable with the other's; any other change on both sides is the usual
+  draft conflict (`SourcesMerge`, `MergeCheck`).
+- **Older builds.** `minReader` stays 18: 1.6 to 1.8 open a file of version 21 read-only, keeping `guitar` as an
+  unknown field of the draft and a draft with a `string` step as an unknown one, so they show such a project and change
+  nothing of it.
+- **The facade** (contract 17, calls added): `drafts.newGuitar` (from the request `guitar.view` was asked with),
+  `drafts.guitar` (the draft's version as `guitar.view` answers a piece, with "chosen") and `drafts.guitarString`; the
+  draft list's entry says "guitar" {level, strategy, capo} for the Sources mark and the library. Which players may save
+  and change a guitar draft (Pro) is the app's to check.
+
 ## Consequences
 
-- No saved data changes; a later format (21) carries the player's own guitar draft.
+- `guitar.view` saves nothing; project file 21 carries the player's own guitar draft (section 8).
 - The harmony finder's readings show on the guitar's lead sheet as they are, odd ones too (an augmented or a sharp-spelled
   chord in Für Elise's episode); the chord's confidence and uncertainty are answered beside it.
 - Where the top voice is an accompaniment's figure, the melody may be wrong: said, not hidden.

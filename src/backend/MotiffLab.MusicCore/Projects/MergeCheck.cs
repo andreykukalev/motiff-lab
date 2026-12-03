@@ -110,11 +110,14 @@ internal static class MergeCheck
             return true;
         }
 
-        /// <summary>An entry held: a Notes or an original field by field (an original's description is the copy saved last's, its page marks each held), any other as it is.</summary>
+        /// <summary>
+        /// An entry held: a Notes or an original field by field (an original's description is the copy saved last's, its page
+        /// marks each held), a draft as it is or with its journal joined (<see cref="Journaled"/>), any other as it is.
+        /// </summary>
         private bool Entry(string path, JsonNode? entry, JsonNode? kept, JsonNode? before) =>
             MergeRules.HasEntryFields(path) && entry is JsonObject fields
                 ? fields.All(field => Node($"{path}.{field.Key}", field.Value, kept?[field.Key], before?[field.Key], MergeRules.Key(entry, "id")))
-                : JsonNode.DeepEquals(entry, kept);
+                : JsonNode.DeepEquals(entry, kept) || (path == MergeRules.DraftsPath && Journaled(entry, kept));
 
         /// <summary>Each note's corrections held as the side left them, or carried further along the same ones.</summary>
         private bool Edits(JsonArray? side, JsonArray? kept, JsonArray? before)
@@ -125,6 +128,48 @@ internal static class MergeCheck
             ILookup<string, string> was = Notes(before);
             return Notes(side).All(note => (hasBase && note.SequenceEqual(was[note.Key])) || Excused(MergeRules.EditsPath, note.Key)
                 || held[note.Key].Take(note.Count()).SequenceEqual(note));
+        }
+
+        /// <summary>
+        /// A guitar draft whose journal took the other copy's «другая струна» too (<see cref="MergeRules.DraftsPath"/>): every
+        /// field but the journal as it is, each of its steps in the kept journal under some number, and every other kept step a
+        /// «другая струна».
+        /// </summary>
+        private static bool Journaled(JsonNode? entry, JsonNode? kept)
+        {
+            static JsonObject Unjournaled(JsonObject draft)
+            {
+                JsonObject copy = draft.DeepClone().AsObject();
+                copy.Remove("steps");
+                copy.Remove("next");
+                return copy;
+            }
+
+            static List<JsonObject> Steps(JsonObject draft) => [.. (draft["steps"] as JsonArray ?? []).OfType<JsonObject>().Select(static step =>
+            {
+                JsonObject copy = step.DeepClone().AsObject();
+                copy.Remove("number");
+                return copy;
+            })];
+
+            if (entry is not JsonObject side || kept is not JsonObject held || !JsonNode.DeepEquals(Unjournaled(side), Unjournaled(held)))
+            {
+                return false;
+            }
+
+            List<JsonObject> rest = Steps(held);
+            foreach (JsonObject step in Steps(side))
+            {
+                int index = rest.FindIndex(each => JsonNode.DeepEquals(each, step));
+                if (index < 0)
+                {
+                    return false;
+                }
+
+                rest.RemoveAt(index);
+            }
+
+            return rest.All(static step => MergeRules.Key(step, "kind") == "string");
         }
 
         private bool Excused(string path, string? id) => excused.Any(conflict => conflict.In == path && (conflict.Id is null || conflict.Id == id));

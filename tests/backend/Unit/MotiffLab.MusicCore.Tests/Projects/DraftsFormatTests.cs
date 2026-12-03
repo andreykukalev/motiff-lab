@@ -19,7 +19,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class DraftsFormatTests
 {
-    private const string Golden = "v20-drafts.motiff.json";
+    private const string Golden = "v21-drafts.motiff.json";
 
     private const string CopyTitle = "{0} (previous copy)";
 
@@ -81,10 +81,20 @@ public class DraftsFormatTests
 
     private static byte[] Bytes(JsonNode node) => Encoding.UTF8.GetBytes(node.ToJsonString());
 
+    /// <summary>An unknown field in a draft (version 18, #315 criterion 1) is kept and written back after the known ones.</summary>
+    [Fact]
+    public void An_unknown_field_in_a_draft_is_kept_and_written_back()
+    {
+        JsonObject file = Node(GoldenFiles.Kept(Golden));
+        file["workspace"]!["drafts"]![1]!["future"] = new JsonObject { ["note"] = "A field a later version adds to a draft." };
+
+        Assert.True(JsonNode.DeepEquals(file, Node(ProjectFile.Write(ProjectFile.Read(Bytes(file))))), "the draft's unknown field is written back");
+    }
+
     [Fact]
     public void The_file_written_is_the_golden_of_version_17_and_reads_back_as_the_same_drafts()
     {
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(WithDrafts()), ["v17-drafts.motiff.json", "v18-drafts.motiff.json", "v19-drafts.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(WithDrafts()), ["v17-drafts.motiff.json", "v18-drafts.motiff.json", "v19-drafts.motiff.json", "v20-drafts.motiff.json"]);
 
         Project read = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.Equal(["d_1", "d_2"], read.Drafts.Select(draft => draft.Id));

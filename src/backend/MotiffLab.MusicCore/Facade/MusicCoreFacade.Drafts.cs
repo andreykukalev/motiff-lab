@@ -62,6 +62,9 @@ public sealed partial class MusicCoreFacade
         new("drafts.call", static (call, fields) => DraftAssistantRequest.Call(call.Owner, fields)),
         new("drafts.accept", static (call, fields) => DraftAssistantRequest.Accept(call.Owner, fields)),
         new("drafts.proposal", static (call, fields) => call.Facade.OpenProposal(call.OwnerNumber, call.Owner, fields)),
+        new("drafts.newGuitar", static (call, fields) => DraftGuitarRequest.New(call.Owner, call.Facade.Origin(call.Open), fields)),
+        new("drafts.guitar", static (call, fields) => DraftGuitarRequest.Read(call.Owner, fields)),
+        new("drafts.guitarString", static (call, fields) => DraftGuitarRequest.String(call.Owner, fields)),
     ];
 
     /// <summary>The piece whose drafts a call works on: "into", else the piece a view was opened from, else the piece itself; never one open only to be shown.</summary>
