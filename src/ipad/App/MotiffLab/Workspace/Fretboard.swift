@@ -33,8 +33,8 @@ final class Fretboard {
     /// each place once, and those of the `voices` heard sounding at `tick`, lit. Records the selection's places, worked out
     /// again only for another selection.
     func at(_ tick: Double, selection: ScoreSelection?, voices: GuitarVoices) -> FretboardFrame {
-        let places = places(of: selection)
-        let sounding = sounding(at: tick, voices: voices)
+        let places = self.places(of: selection)
+        let sounding = self.sounding(at: tick, voices: voices)
         let lit = Dictionary(grouping: sounding, by: \.position).mapValues { $0.map(\.id) }
         let spots = Set(places.keys).union(lit.keys)
             .sorted { ($0.string, $0.fret) < ($1.string, $1.fret) }
