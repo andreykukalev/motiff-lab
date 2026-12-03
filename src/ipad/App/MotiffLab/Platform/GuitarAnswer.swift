@@ -72,36 +72,6 @@ struct GuitarViewAnswer: Decodable, Sendable {
         static let standard = Instrument(tuning: [64, 59, 55, 50, 45, 40], frets: 20)
     }
 
-    /// Where a note is played: a string, from 1 (the highest) down, and a fret counted from the capo, 0 the open string.
-    struct Position: Decodable, Equatable, Hashable, Sendable {
-        let string: Int
-        let fret: Int
-    }
-
-    /// A note as the guitar version plays it: its id in the piece, its line ("melody" or "bass"), its time in ticks, its
-    /// place on the fretboard and the other places it could take there.
-    struct Note: Decodable, Equatable, Sendable {
-        let id: String
-        let voice: String
-        let pitch: Int
-        let onset: Double
-        let end: Double
-        let string: Int
-        let fret: Int
-        let alternatives: [Position]
-
-        var position: Position { Position(string: string, fret: fret) }
-    }
-
-    /// The open strings' MIDI numbers, the 1st string (the highest) first, and the highest fret from the nut.
-    struct Instrument: Decodable, Equatable, Sendable {
-        let tuning: [Int]
-        let frets: Int
-
-        /// A six-string guitar in standard tuning with 20 frets (`GuitarInstrument.Standard`).
-        static let standard = Instrument(tuning: [64, 59, 55, 50, 45, 40], frets: 20)
-    }
-
     let mei: String
     let capo: Capo
     let chords: [Chord]
