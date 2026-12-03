@@ -44,6 +44,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## The contract others may rely on
 
+`Player.guitar` (v1.9 и-1): the guitar version that sounds in place of the piece's notes (`GuitarPlay`, `playback` with
+"of": "guitar"), set by the guitar view with `instrument`; `voices` (`GuitarVoices` in `Practice.swift`, the pill's
+«Голоса») one of its lines, only at «Мелодия и бас»; `notesRequest` is the one `playback` request for the hands or the voices.
+
 `Player.instrument`: the one switch of sound. The guitar view sets it to `.guitar` while it shows a guitar version and
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The
 engine keeps one set of samples, the last sent (`EngineMessage.samples`).

@@ -19,7 +19,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`, `PhrasesAnswer` with its anchors,
   `PlaybackAnswer`,
   `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
-  `VersionHead`, `LargerNotesAnswer`), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
+  `VersionHead`, `LargerNotesAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
+  `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
+  `GuitarPlay`, what of it sounds), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
   letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (the version
   Expand is handed, v1.6 i-10b).
 - The piece. `OpenPiece.swift`: a piece opened in music-core, engraved, a PDF piece (`isDocument`), a recording only

@@ -10,6 +10,7 @@ import type { PageCheck, PageCommands, PageHighlight, PageNote } from "../page-c
 import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";
 import { type MarkFlag, placePerformance, placeTaken } from "./page-versions.js";
+import { pieceNoteId } from "./page-guitar.js";
 
 /** A margin note's marker sits this far right of the bar's top right corner and this far above it, as on the web. */
 export const NOTE_OFFSET_X = 4;
@@ -44,7 +45,10 @@ export function checks({ flags }: Parameters<PageCommands["checks"]>[0]): number
     return document.querySelectorAll("body > .check-flag").length;
 }
 
-/** Gives the notes engraved in `root` with these ids, or a later piece of one tied over ("…-2"), the class; none lose it. */
+/**
+ * Gives the notes engraved in `root` with these ids, or a later piece of one tied over ("…-2"), or the same note on a
+ * guitar version's tablature ("tab-" and its id, ADR 0038), the class; none lose it.
+ */
 export function tint(root: ParentNode, timeline: ScoreTimeline | null, ids: ReadonlySet<string>, name: string): void {
     for (const old of root.querySelectorAll(`.${name}`)) {
         old.classList.remove(name);
@@ -53,7 +57,8 @@ export function tint(root: ParentNode, timeline: ScoreTimeline | null, ids: Read
         return;
     }
     for (const span of timeline.spans) {
-        if (ids.has(span.id) || ids.has(span.id.replace(/-\d+$/, ""))) {
+        const id = pieceNoteId(span.id);
+        if (id !== null && (ids.has(id) || ids.has(id.replace(/-\d+$/, "")))) {
             root.querySelector(`#${CSS.escape(span.id)}`)?.classList.add(name);
         }
     }

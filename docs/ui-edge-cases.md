@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-02, v1.8 з-6; before, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-03, v1.9 и-1; before, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -235,6 +235,40 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a piece without a file, a save
   that failed, is another) · the version plan's decision 37 (leaving by the corner is for that screen only, decision 36)
   · v1.7 r-1; `LibraryModelTests`
+
+## Guitar view
+
+- `E-guitar-1` · The Pen asked for on the guitar's notes · turned off again at once with a notice («В гитарном виде пера
+  нет…»); choosing the guitar with the Pen on turns it off · the UX doc: the marks on the piano's notes are not shown on
+  the guitar's (they would lie in the wrong places), and the guitar's own marks come with its draft (я-2) · v1.9 и-1;
+  `ScoreGuitar.swift` `penRefusedOnGuitar`
+- `E-guitar-2` · The marks written on the piano's notes (the pen's strokes, the colouring, margin notes) in the guitar
+  view · hidden, not removed; back on the piano they show as they were; bookmarks, phrases and Check stay (they are by
+  bars, which the two share) · the UX doc's «Пометки… в гитарном виде не показываются» · v1.9 и-1; `page-guitar` test
+- `E-guitar-3` · A Pro item (a level but «Мелодия», a capo by hand, «Ниже по грифу») tapped without Pro · not applied, the
+  menu keeps the free choice and says why under the choices: signed out, that an account is needed, else that it is Pro,
+  as scanning says it; a Pro item kept from before (E-guitar-4), which does not show without Pro, tapped again says so
+  too, as it is weighed against what shows (`allowed`) · the version plan's decision 2, scanning's pattern (`Scan.swift`)
+  · v1.9 и-1; `GuitarViewTests`
+- `E-guitar-4` · A Pro choice made with Pro, and the plan gone (signed out, the plan not read yet on launch) · the free
+  view shows (the menu shows it too) and the choice is kept: another change (the notation, the instrument) keeps it, and
+  it shows again once the plan allows it · HIG: a setting not lost by a state the player did not choose · v1.9 и-1
+- `E-guitar-5` · «Голоса» at a level with one line («Мелодия», «Мелодия и аккорды») · not shown (nothing to separate), as
+  «Руки» is not where the notes carry one hand; a bass chosen at «Мелодия и бас» plays the melody at another level and
+  comes back with that level · the pill's hands (#328) · v1.9 и-1; `GuitarViewTests`
+- `E-guitar-6` · The guitar version cannot be worked out or laid out · the piano's notes show and sound, the problem line
+  says so once (not again on every render until the notes change), the choice stays · «Ноты крупнее»'s failures
+  (E-score-18) · v1.9 и-1; `GuitarViewTests` (`hasFailed`, asked before the layout in `guitarPages`)
+- `E-guitar-7` · The instrument changed, or the level, capo, notation or fingering · laid out again landing on the page in
+  view; whatever plays or loops carries on with the new notes and sound, the selection and the loop kept (the bars are
+  the same) · «Ноты крупнее» (E-score-17), the hands (#328) · v1.9 и-1
+- `E-guitar-8` · «Инструмент» on a view shown over the piece (other Notes, a draft, a version) · not offered: the choice is
+  the piece's own, kept by its project id · as «Ноты крупнее» on notes shown over the piece · v1.9 и-1
+- `E-guitar-9` · A tap on a tablature's group (not on a fret number) · nothing, as a tap beside a note; a tap on a number
+  picks the piece's note, tinted on the staff and the tab · the engine's ids (`tab-c_` is a group) · v1.9 и-1
+- `E-guitar-10` · The selection menu on the guitar's notes · no «Заметка»: a margin note's marker is the piano's notes' mark,
+  hidden in the guitar view (E-guitar-2), so a note written there would vanish; Bookmark, Insights and More stay · the
+  Pen's reason (E-guitar-1) · v1.9 и-1; `GuitarViewTests` (`SelectionMenu.offered`)
 
 ## Roll
 

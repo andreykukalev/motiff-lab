@@ -104,6 +104,8 @@ struct ScoreScreenContent: View {
     /// «Вид страницы», this iPad's for every piece (PageViewModel), and the piece's own «Ноты крупнее» (LargerNotesModel).
     @ObservedObject var pageViews: PageViewModel
     @ObservedObject var largerNotes: LargerNotesModel
+    /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (v1.9 и-1).
+    @ObservedObject var guitar: GuitarViewModel
     /// A view of the switch shown over the score: another PDF or photos as they are, other Notes, or a draft; nil while
     /// none is.
     @State var shownView: ShownView?
@@ -139,6 +141,7 @@ struct ScoreScreenContent: View {
         _checkModel = ObservedObject(wrappedValue: workspace.score.checkModel)
         _pageViews = ObservedObject(wrappedValue: PageViewModel.shared)
         _largerNotes = ObservedObject(wrappedValue: workspace.score.largerNotes)
+        _guitar = ObservedObject(wrappedValue: workspace.score.guitar)
     }
 
     /// Which panels are open (ScoreWorkspace.panels), as this body reads them.
@@ -182,6 +185,10 @@ struct ScoreScreenContent: View {
             workspace.concertChanged(on)
             if on { draftMap?.wrappedValue = nil }
         }
+        // The guitar version on the page sounds with the guitar, the piano's notes with the piano (v1.9 и-1); the guitar's
+        // Pro part follows the account's plan, the same as scanning's (the version plan's decision 2).
+        .onChange(of: guitar.sounding, initial: true) { _, play in workspace.guitarSounds(play) }
+        .onChange(of: account.allows(.scan), initial: true) { _, pro in score.allowGuitar(pro: pro) }
         // One thing at a time on the right: the assistant's panel or the Insights, Check and Other versions sheet.
         .onChange(of: assistant.panelOpen) { _, open in workspace.assistantPanelChanged(open) }
         .onChange(of: panels.sheetOpen) { _, open in
@@ -296,7 +303,7 @@ struct ScoreScreenContent: View {
     /// gives way to the drawer's head and the shelf, so Loop is not shown twice (#338).
     @ViewBuilder private var selectionMenu: some View {
         if selectionMenuOpen, let place = selectionModel.menuPlace {
-            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil)
+            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil, onGuitar: guitar.shown != nil)
                 .modifier(MenuDrag(score: score))
                 .offset(x: place.x, y: place.y)
         }

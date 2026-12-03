@@ -5,6 +5,7 @@
 // against this file and the page, and ScorePageContractTests against Swift; Swift reads the payloads by hand.
 import type { Handle } from "../playback/playback-model.js";
 import type { DragMessage } from "../playback/playhead-drag.js";
+import type { ChordLegend } from "./chord-legend.js";
 import type { CardOssia } from "./phrase-card.js";
 import type { BarBeatPlace } from "./phrase-drag.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
@@ -223,6 +224,8 @@ export interface PageCommands {
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
     concert(chosen: { on: boolean }): void;
+    /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts). */
+    guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[] }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
@@ -233,6 +236,7 @@ export interface PageEvents {
     /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */
     chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true };
     cleared: { gesture: string };
+    /** A note head tapped: the piece's note's id, a tied note's later piece and a tablature's note as their note. */
     picked: { id: string; how: SelectionChange; gesture: string };
     /** The selection's band, in the document's pixels; null for none. */
     zoomSelection: Rect | null;

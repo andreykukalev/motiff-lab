@@ -16,6 +16,35 @@ enum PlayerHands: String, CaseIterable, Sendable {
     }
 }
 
+/// Which of a guitar version's lines sounds (the pill's «Голоса» in place of «Руки», UX «Гитара в приложении» 1а): both,
+/// or one alone, as music-core gives that line's notes (`playback` with "of": "guitar" and "voice"). Only «Мелодия и бас»
+/// has two.
+enum GuitarVoices: String, CaseIterable, Sendable {
+    case all, melody, bass
+
+    /// The pill's words for it.
+    var labelKey: String { "guitar.voices.\(rawValue)" }
+}
+
+/// The `playback` requests for what the player chose to hear.
+extension Player {
+    /// The `playback` request for what is chosen now.
+    var notesRequest: String? { Self.notesRequest(hands: hands, guitar: guitar, voices: voices) }
+
+    /// The `playback` request for the hands chosen: nothing for both, as before.
+    nonisolated static func handsRequest(_ hands: PlayerHands) -> String? {
+        hands == .both ? nil : "{\"hands\": \"\(hands.rawValue)\"}"
+    }
+
+    /// The `playback` request for the guitar version and its voices (v1.9 и-1), else for the hands chosen. A level with one
+    /// line plays it whatever voice was chosen at «Мелодия и бас», so a bass chosen there never leaves the melody silent.
+    nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices) -> String? {
+        guard let guitar else { return handsRequest(hands) }
+        let voice = guitar.level == .melodyAndBass ? voices : .all
+        return facadeRequest(guitar.fields.merging(["of": "guitar", "voice": voice.rawValue]) { _, new in new })
+    }
+}
+
 /// Which hands the piece's notes carry, as music-core's `playback` answers ("hands"), and whether any was inferred, so
 /// the pill can say the hands are a reading of the notes rather than the file's.
 struct HandsHeld: Equatable, Sendable {

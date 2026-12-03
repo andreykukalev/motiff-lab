@@ -53,6 +53,8 @@ extension ScoreController {
 
     /// The bar's Pen turned on or off (PenModel.penOn): who writes and scrolls, the roll's rules and the page follow.
     func penTurned(_ on: Bool) {
+        // Not on the guitar's notes (ScoreGuitar.swift): turned off again at once, which comes back here.
+        if penRefusedOnGuitar(on) { return }
         applyInput()
         penChanged?(on)
         if shown { Task { await scorePage.send(.pen, on) } }

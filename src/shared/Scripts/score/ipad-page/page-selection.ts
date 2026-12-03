@@ -15,6 +15,7 @@ import { phraseMarksTop, showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
 import { besideView } from "./page-turning.js";
 import { onAheadChanged } from "./page-ahead.js";
+import { pieceNoteId } from "./page-guitar.js";
 
 /** The selection layer, made by `installSelection`. */
 export let selection: SelectionLayer;
@@ -95,7 +96,12 @@ export function installSelection(): void {
         selection: () => (chosen ? { start: chosen.start, end: chosen.end } : null),
         show: (range) => selection.showPlaced(range),
         chosen: (range, how, gesture) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, how, gesture } }),
-        picked: (id, how, gesture) => post({ picked: { id: noteIdOf(id), how, gesture } }),
+        picked: (id, how, gesture) => {
+            const note = noteIdOf(id);
+            if (note !== null) {
+                post({ picked: { id: note, how, gesture } });
+            }
+        },
         cleared: (gesture) => post({ cleared: { gesture } }),
         zoom: () => post({ zoomSelection: bandBox() }),
         view: () => scoreView(),
@@ -159,10 +165,17 @@ export function scoreView(): { top: number; bottom: number } {
     return { top: parseFloat(style.paddingTop) || 0, bottom: window.innerHeight - (parseFloat(style.paddingBottom) || 0) };
 }
 
-/** The note an engraved note head belongs to: a later piece of a tied note ("…-2") is the note's. */
-export function noteIdOf(id: string): string {
-    const base = id.replace(/-\d+$/, "");
-    return base !== id && state.timeline?.spans.some((span) => span.id === base) ? base : id;
+/**
+ * The piece's note an engraved note head belongs to: a later piece of a tied note ("…-2") is the note's, a guitar
+ * version's tablature note the piece's note it stands for (`pieceNoteId`); a group of the tablature none (null).
+ */
+export function noteIdOf(id: string): string | null {
+    const note = pieceNoteId(id);
+    if (note === null) {
+        return null;
+    }
+    const base = note.replace(/-\d+$/, "");
+    return base !== note && state.timeline?.spans.some((span) => pieceNoteId(span.id) === base) ? base : note;
 }
 
 /** The box round the selection's band, in the document's pixels; null for none. */

@@ -211,9 +211,10 @@ internal sealed class PlaybackScore
 
     /// <summary>
     /// The same timeline with other notes, for a second source such as a variation (S1-W5). The
-    /// end is kept, or extended if the new notes run past it.
+    /// end is kept, or extended if the new notes run past it. With <paramref name="pedalled"/> false the piece's pedal does
+    /// not hold them: an instrument with no pedal plays them as long as they are (a guitar version, 0038).
     /// </summary>
-    public PlaybackScore WithNotes(IEnumerable<Note> notes) => Create(notes, PieceTempos, Meter, End, Pedal).WithTempos(Tempos);
+    public PlaybackScore WithNotes(IEnumerable<Note> notes, bool pedalled = true) => Create(notes, PieceTempos, Meter, End, pedalled ? Pedal : null).WithTempos(Tempos);
 
     /// <summary>The same notes and timeline, running to <paramref name="end"/> when that is later than <see cref="End"/>.</summary>
     public PlaybackScore ExtendedTo(Tick end) => end > End ? Build([.. Notes], [.. Tempos], Meter, end, [.. Pedal], PieceTempos) : this;
