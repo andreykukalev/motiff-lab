@@ -14,6 +14,13 @@ final class GuitarViewModel: ObservableObject {
     @Published private(set) var pro = false
     /// The guitar version on the page; nil on the piano's notes, or when it could not be laid out.
     @Published private(set) var shown: GuitarViewAnswer?
+    /// «Гриф» for the version on the page (v1.9 и-2), made with it; nil with it.
+    private(set) var fretboard: Fretboard?
+    /// The card open at a tablature's note or a chord name tapped on the page (v1.9 и-3, GuitarCards.swift); nil for none.
+    @Published private(set) var card: GuitarCard?
+    /// The facts of the version on the page, told whenever they change (none on the piano's notes): Insights lists them
+    /// (`InsightsController.showGuitar`, wired by the workspace).
+    var factsShown: (@MainActor ([GuitarViewAnswer.Fact]) -> Void)?
     /// A Pro choice was asked of an account without Pro: the menu says why, until the next choice.
     @Published private(set) var proAsked = false
     /// The piece's project id, by which the choice is kept; nil where the guitar is not offered.
@@ -44,7 +51,8 @@ final class GuitarViewModel: ObservableObject {
         key = id
         choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
         proAsked = false
-        shown = nil
+        show(nil)
+        card = nil
         drawn = nil
         forgetLayouts()
     }
@@ -117,12 +125,55 @@ final class GuitarViewModel: ObservableObject {
     }
 
     /// The pages a render shows, the guitar version's (`answer` with its `request`) or the piano's (nil): changed too when
-    /// they are another version's than the page showed, so the render lands on the place kept as it changed.
+    /// they are another version's than the page showed, so the render lands on the place kept as it changed. The version
+    /// is shown (`show`: its facts told when they change), and a card at another version's note or chord goes.
     func showing(_ pages: ShownPages, answer: GuitarViewAnswer?, request: String?) -> ShownPages {
-        shown = answer
+        show(answer)
         let changed = request != drawn
         drawn = request
+        // A card at a note or a chord of another version (or of the piano's notes) goes.
+        if changed { card = nil }
         return ShownPages(pages: pages.pages, timemap: pages.timemap, screen: pages.screen, changed: pages.changed || changed)
+    }
+
+    /// A tablature's note tapped on the page (`id`, the piece's note it stands for; `point`, its bottom left): its card opens
+    /// there with its place and the others it could take. False when the version on the page has no such note.
+    @discardableResult
+    func pickNote(_ id: String, at point: CGPoint) -> Bool {
+        guard let note = shown?.notes.first(where: { $0.id == id }) else { return false }
+        card = GuitarCard(subject: .note(note), at: point)
+        return true
+    }
+
+    /// A chord name tapped (`index`, its place among the answer's chords; `point`, its bottom left): its card opens there
+    /// with the shape the hand holds and the chord it sounds. False when the version on the page has no such chord.
+    @discardableResult
+    func pickChord(_ index: Int, at point: CGPoint) -> Bool {
+        guard let shown, shown.chords.indices.contains(index) else { return false }
+        let chord = shown.chords[index]
+        card = GuitarCard(subject: .chord(chord, shape: shown.shapes.first(where: { $0.name == chord.shape }), capo: shown.capo.fret), at: point)
+        return true
+    }
+
+    /// The mark of the card open moved on the page (`point`, its bottom left now): the card goes with it. False with none.
+    func moveCard(to point: CGPoint) -> Bool {
+        guard card != nil else { return false }
+        card?.at = point
+        return true
+    }
+
+    /// The card at a note or a chord put away: a tap beside it, its mark gone from sight, another card opened.
+    func closeCard() {
+        card = nil
+    }
+
+    /// The version `answer` on the page, its «Гриф» made with it; its facts told (`factsShown`) when they are other ones.
+    private func show(_ answer: GuitarViewAnswer?) {
+        let before = shown?.facts ?? []
+        shown = answer
+        fretboard = answer.map(Fretboard.init)
+        let facts = answer?.facts ?? []
+        if facts != before { factsShown?(facts) }
     }
 
     /// What the page is told after each render: the view on or off, the legend with its caption in the interface's
@@ -137,7 +188,7 @@ final class GuitarViewModel: ObservableObject {
             told["legend"] = [
                 "caption": shown.shapes.isEmpty ? text.format("guitar.capoCaption", fret) : text.format("guitar.legendCaption", capo),
                 "shapes": shown.shapes.map { shape -> [String: Any] in
-                    var drawn: [String: Any] = ["name": shape.name, "frets": shape.frets.map { $0.map { $0 as Any } ?? NSNull() }]
+                    var drawn: [String: Any] = ["name": shape.name, "frets": shape.frets.map { $0.map { $0 as Any } ?? NSNull() }, "baseFret": shape.baseFret]
                     if let sounds = shown.sounds(shape) { drawn["sounds"] = sounds }
                     return drawn
                 },
@@ -198,6 +249,20 @@ extension ScoreController {
         penModel.penOn = false
         showNotice("guitar.noPen")
         return true
+    }
+
+    /// A guitar version's tablature note or chord name tapped on the page (v1.9 и-3): any card at a mark goes, and the
+    /// note's or the chord's opens at it (`GuitarViewModel.pickNote`, `pickChord`).
+    func pickOnGuitar(_ event: PageEvent) {
+        closeCardAtMark()
+        switch event {
+        case let .tabNote(id, left, bottom, _):
+            guitar.pickNote(id, at: CGPoint(x: left, y: bottom))
+        case let .chordName(index, left, bottom, _):
+            guitar.pickChord(index, at: CGPoint(x: left, y: bottom))
+        default:
+            break
+        }
     }
 
     /// The page told the guitar view after a render (`page-guitar.ts`).

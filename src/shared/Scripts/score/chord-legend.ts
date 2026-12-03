@@ -1,14 +1,17 @@
 // The chord legend of a guitar version (version 1.9, и-1; ADR 0038; UX «Гитара в приложении», the mockup «Гитара на
 // пюпитре» g1): over the first system of the first page, a caption that says the chords were found from the notes and
 // the capo, then each chord shape once, in the order the piece first plays it, as a small diagram: the name, × for a
-// string not played and ○ for an open one, four frets with the fingers' dots, the fret it starts from where it is not the
-// nut, and under a capo the chord it sounds. Pure: it lays the legend out in staff spaces and writes its SVG; the page puts
-// it into the first page (ipad-page/page-guitar.ts), in the room Verovio leaves under the title (Engraver.guitar).
+// string not played and ○ for an open one, four frets with the fingers' dots, the fret it starts from (music-core's
+// `baseFret`) where it is not the nut, and under a capo the chord it sounds. Pure: it lays the legend out in staff
+// spaces and writes its SVG; the page puts it into the first page (ipad-page/page-guitar.ts), in the room Verovio
+// leaves under the title (Engraver.guitar).
 
 /** A chord shape as music-core answers it (`guitar.view` "shapes"): its name and frets from string 6 to string 1, null not played. */
 export interface ChordShape {
     name: string;
     frets: (number | null)[];
+    /** The fret the diagram starts at, as music-core gives it: 1, the nut, or the lowest fret a finger holds. */
+    baseFret: number;
     /** The chord it sounds under the capo, when that is another; none without a capo. */
     sounds?: string;
 }
@@ -82,15 +85,6 @@ function escaped(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** The fret a diagram starts from: the nut (1) while every finger is within four frets of it, else its lowest fret. */
-export function baseFret(frets: (number | null)[]): number {
-    const fretted = frets.filter((fret): fret is number => fret !== null && fret > 0);
-    if (fretted.length === 0 || Math.max(...fretted) <= FRETS) {
-        return 1;
-    }
-    return Math.min(...fretted);
-}
-
 /** One diagram at (0, 0), its top left, in staff spaces. */
 function diagram(shape: ChordShape, sounds: boolean): string {
     const parts: string[] = [];
@@ -98,7 +92,7 @@ function diagram(shape: ChordShape, sounds: boolean): string {
     const middle = left + (GRID_WIDTH / 2);
     parts.push(`<text class="legend-name" x="${middle}" y="${NAME - 0.4}" text-anchor="middle" font-size="1.3">${escaped(shape.name)}</text>`);
     const top = NAME + MARKS;
-    const base = baseFret(shape.frets);
+    const base = shape.baseFret;
     shape.frets.slice(0, STRINGS).forEach((fret, index) => {
         const x = left + (index * STRING);
         if (fret === null) {

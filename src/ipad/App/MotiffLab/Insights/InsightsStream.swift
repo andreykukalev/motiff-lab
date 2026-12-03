@@ -4,8 +4,9 @@ import SwiftUI
 // controller's rules; the sheet around it (its head, what sounds, the assistant's foot) is Workspace/InsightsSheet.swift.
 
 /// The stream itself: «Границы фраз изменились» while phrase anchors match no phrase (#318), the ideas kept on the
-/// selection's phrases, filter chips, Main (the harmonic motion, the texture, the strongest of the rest), then Details,
-/// the other facts folded by lens with their count (testing item 14).
+/// selection's phrases, filter chips, Main (the harmonic motion, the texture, the strongest of the rest), on a guitar
+/// version how the engine made it (v1.9 и-3), then Details, the other facts folded by lens with their count (testing
+/// item 14).
 struct InsightsStream: View {
     @ObservedObject var insights: InsightsController
     let text: UIText
@@ -32,22 +33,22 @@ struct InsightsStream: View {
                     }
                 }
             }
-            if let understanding = insights.understanding {
-                let lenses = understanding.lensesShown
-                if lenses.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: CGFloat.ds("s-2")) {
-                            chip(text["insights.all"], on: insights.lens == nil) { insights.filter(nil) }
-                            ForEach(lenses, id: \.self) { lens in
-                                chip(lensLabel(lens), on: insights.lens == lens) { insights.filter(lens) }
-                            }
+            let lenses = insights.lenses
+            if lenses.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: CGFloat.ds("s-2")) {
+                        chip(text["insights.all"], on: insights.lens == nil) { insights.filter(nil) }
+                        ForEach(lenses, id: \.self) { lens in
+                            chip(lensLabel(lens), on: insights.lens == lens) { insights.filter(lens) }
                         }
                     }
-                    .padding(.bottom, CGFloat.ds("s-3"))
-                    .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(text["insights.filter"])
                 }
+                .padding(.bottom, CGFloat.ds("s-3"))
+                .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(text["insights.filter"])
+            }
+            if let understanding = insights.understanding {
                 if let problem = insights.problem {
                     // E-insights-1: a Try, Keep or On the circle that failed says why, as a stream not read does.
                     Text(problem).dsType(.label).foregroundStyle(Color.ds("danger"))
@@ -69,6 +70,7 @@ struct InsightsStream: View {
                         }
                     }
                 }
+                guitarGroup
                 let details = insights.detailsShown
                 if !details.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -117,10 +119,27 @@ struct InsightsStream: View {
             } else if !hasSelection {
                 caption(text[noNotes ? "insights.noNotes" : "insights.selectFirst"])
             }
+            if insights.understanding == nil {
+                // How the guitar version was made is the whole piece's: it shows with no selection read too.
+                guitarGroup
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["insights.stream"])
+    }
+
+    /// «Как сделана гитарная версия» (v1.9 и-3, the mockup g4): while a guitar version is on the page, the engine's facts
+    /// about it, after the selection's Main; a claim with places rings them on the score as any fact's.
+    @ViewBuilder private var guitarGroup: some View {
+        let facts = insights.guitarShown
+        if !facts.isEmpty {
+            group(text["insights.guitar"]) {
+                ForEach(facts) { fact in
+                    FactRow(fact: fact, insights: insights, text: text)
+                }
+            }
+        }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

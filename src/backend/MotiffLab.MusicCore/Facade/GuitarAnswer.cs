@@ -103,7 +103,8 @@ internal static class GuitarAnswer
     /// <summary>
     /// "chords": each {"onset", "end", "bar", "beat", "symbol" (as it sounds), "shape" (as the hand holds it under the capo),
     /// "simplified", "confidence", "uncertain"}; "shapes": the legend, each shape once in the order it first comes,
-    /// {"name", "frets" (string 6 to string 1, null for a string not played), "open", "easy"}.
+    /// {"name", "frets" (string 6 to string 1, null for a string not played), "baseFret" (the fret its diagram starts at),
+    /// "open", "easy"}.
     /// </summary>
     private static void GuitarChords(Utf8JsonWriter json, GuitarVersion version, GuitarChord[] chords, MeterMap meter)
     {
@@ -144,6 +145,7 @@ internal static class GuitarAnswer
             }
 
             json.WriteEndArray();
+            json.WriteNumber("baseFret", chord.Shape.BaseFret);
             json.WriteBoolean("open", chord.Shape.IsOpen);
             json.WriteBoolean("easy", chord.Shape.IsEasy);
             json.WriteEndObject();

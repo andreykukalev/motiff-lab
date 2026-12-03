@@ -74,6 +74,8 @@
     "leave",
     "cardLayout",
     "coloured",
+    "tabNote",
+    "chordName",
     "markMoved",
     "markAway",
     "ahead"

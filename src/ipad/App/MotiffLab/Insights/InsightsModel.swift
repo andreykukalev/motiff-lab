@@ -53,8 +53,28 @@ struct Fact: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// A fact about how the guitar version on the page was made (`guitar.view`, v1.9 и-3): in the stream's «Гитара» lens,
+    /// inferred (the engine's choice, never the notes'), with its places; music-core states no evidence or Try for it.
+    init(guitar fact: GuitarViewAnswer.Fact) {
+        id = fact.id
+        lens = Self.guitarLens
+        certainty = "inferred"
+        text = fact.text
+        brief = nil
+        basis = ""
+        doubt = nil
+        places = fact.places.map { Place(label: $0.label, onset: $0.onset, end: $0.end, noteIds: $0.noteIds) }
+        tries = []
+    }
+
+    /// The lens of the guitar version's facts: shown while a guitar version is on the page, after the selection's.
+    static let guitarLens = "guitar"
+
     /// What the stream shows (music-core's `MotifFact.Claim`): the brief, else the text.
     var claim: String { brief ?? text }
+
+    /// Whether Evidence has more to open than the claim says: the evidence, or the text the brief stands for.
+    var hasEvidence: Bool { !basis.isEmpty || brief != nil }
 }
 
 /// What music-core understood about the selection (facade `understand`): every fact (the motif's, the structure's, the

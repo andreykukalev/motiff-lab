@@ -269,6 +269,57 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-10` · The selection menu on the guitar's notes · no «Заметка»: a margin note's marker is the piano's notes' mark,
   hidden in the guitar view (E-guitar-2), so a note written there would vanish; Bookmark, Insights and More stay · the
   Pen's reason (E-guitar-1) · v1.9 и-1; `GuitarViewTests` (`SelectionMenu.offered`)
+- `E-guitar-11` · A tap on «Гриф» · on a lit place (a note sounding at the playhead) its notes become the selection, in
+  place of the one there was («Выделение заменено · Вернуть»), the same notes again changing nothing; on a place not lit
+  or beside the places nothing, as a tap beside a note (E-guitar-9); a tap lands within a fingertip (`h-touch`) of a
+  place's middle; VoiceOver offers «Выделить: …» for each lit place · the lead's brief (tap selects, the one selection);
+  the UX doc's «Касание точки звучит» is a question (sounding a note moves the playhead today) · v1.9 и-2;
+  `FretboardTests.testATapSelectsOnlyALitPlacesNotes` (`FretboardFrame.pick`)
+- `E-guitar-12` · The drawer open while the instrument changes · the same drawer stays open at its height, the roll in
+  it gives way to «Гриф» or comes back; the pill's drawer button takes the fretboard's icon and words on the guitar ·
+  the UX doc's «Кнопка ролла открывает «Гриф»» · v1.9 и-2
+- `E-guitar-13` · «Гриф» with nothing selected, or nothing sounding at the playhead · only what sounds shows (none
+  between the notes), and the line under the board says how it is read; with a selection its notes show all along ·
+  the UX doc («Гриф с нотами выделенной фразы, при игре загораются звучащие ноты») · v1.9 и-2; `FretboardTests`
+- `E-guitar-14` · A capo on «Гриф» · drawn on its fret, the frets behind it shaded and not numbered; every number on the
+  board and in its line counts from the capo, as the tablature's · a guitar's tablature · v1.9 и-2; `FretboardTests`
+- `E-guitar-15` · Several notes sounding together (melody and bass), or «Голоса» with one line · each lit, the line naming
+  them; a voice not heard is not lit · the pill's «Голоса» (E-guitar-5) · v1.9 и-2; `FretboardTests`
+- `E-guitar-16` · A place played by several notes of the selection, or a note of the selection the guitar version left
+  out (another voice at «Мелодия», a bass left out) · the place shows once, for all its notes; a note left out does not
+  show, and the head counts the places shown · the engine's version is what is played · v1.9 и-2; `FretboardTests`
+- `E-guitar-17` · «Гриф» on a narrow iPad (portrait) · the board fits the width with the frets it needs (12 at least,
+  the highest played and one beyond), the dots never wider than a fret or a string's gap, the tap still a fingertip ·
+  any iPad, no stylus · v1.9 и-2; `FretboardTests`
+- `E-guitar-18` · The selection menu with «Гриф» open · gives way to the drawer as with the roll; Clear selection (and
+  Escape) in the drawer's head · the roll's drawer (#338) · v1.9 и-2
+- `E-guitar-19` · The guitar chosen while the roll's note editor is open in the drawer · the editor closes as when the
+  drawer is put away (its edits not saved, as Cancel), «Гриф» takes the drawer, and the roll, off screen, is told nothing;
+  back on the piano the roll comes back in Navigate · the roll's drawer put away (#479 item 23), v1.4 b-1 · v1.9 и-2;
+  `ScoreWorkspaceTests.testOnAGuitarVersionTheDrawerHoldsTheFretboardNotTheRoll`
+- `E-guitar-20` · A tablature's number tapped, in each mode · in Navigate (and the Pen's finger that does not write) the
+  note's card opens at it and the playhead stays (a tap on a mark names it and does nothing else); in Select the press
+  picks the note into the selection, as any note; the Pen's writing pointer writes; a group of the tablature (`tab-c_`)
+  and a staff note open nothing; the card follows the number on a scroll or a new layout and closes once a scroll takes
+  it out of sight · a card at a mark (r-1, v1.4 a-1), Select's picked note (v0.6.2) · v1.9 и-3; `page-guitar` (node),
+  `GuitarInsightsTests`
+- `E-guitar-21` · Insights open while the guitar version changes (level, capo, notation) or goes (the piano) · the
+  «Гитара» group shows the new version's facts; a guitar fact chosen that the new version no longer states is put away,
+  its rings with it; the filter to «Гитара» goes with the last guitar fact; with no selection the group still shows (the
+  facts are the whole piece's) · the stream's own rules (E-insights-8: what is shown belongs to what is on the page) ·
+  v1.9 и-3; `GuitarInsightsTests.testTheVersionsFactsAreTheStreamsGuitarGroup`
+- `E-guitar-22` · «Поставить сюда» on a note's card before the guitar draft (и-4) · shown off, with the PRO tag; with Pro
+  the line says what it will do (save the note on that string to a guitar draft, the piece and the view unchanged), without
+  Pro the reason as «Инструмент» gives it (signed out: an account is needed); looking at the places is free · the Pro tags
+  of «Инструмент» (2б) · v1.9 и-3
+- `E-guitar-23` · A chord name tapped where the pages do not hold every chord the answer names, or a chord with no shape
+  in the answer · no name is counted, so no tap opens a card (a name never stands for another; the «?» marks follow the
+  same rule); a chord with no shape says so in its card · `markUncertain` (и-1) · v1.9 и-3; `page-guitar` (node)
+- `E-guitar-24` · A guitar fact's places on «Только табы» · ringed on the tablature's numbers (the staff is not there);
+  on «Ноты и табы» both copies ring · the fact's rings (0018 section 6) · v1.9 и-3; `page-guitar` (node)
+- `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand,
+  concert mode · the card goes with the version it was opened on; Expand hides it as every card at a mark; concert mode
+  puts it away with what the player opened · cards at a mark (v1.4 a-1), E-concert-1 · v1.9 и-3; `GuitarInsightsTests`
 
 ## Roll
 

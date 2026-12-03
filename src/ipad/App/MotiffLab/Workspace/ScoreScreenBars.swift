@@ -63,7 +63,7 @@ extension ScoreScreenContent {
     /// is where the music plays.
     var bottomShelf: some View {
         Pill(player: player, selectionModel: selectionModel, focusModel: focusModel, draftModel: score.draftModel, text: text, passage: score.expandPassage, step: { focusModel.step($0) }, setPieceTempo: setPieceTempo,
-             backTo: backToBar, back: { score.returnToPlayhead() }, rollOpen: panel(.roll), assistantOpen: assistant.panelOpen) {
+             backTo: backToBar, back: { score.returnToPlayhead() }, rollOpen: panel(.roll), fretboard: guitar.shown != nil, assistantOpen: assistant.panelOpen) {
             workspace.assistantPressed()
         }
     }

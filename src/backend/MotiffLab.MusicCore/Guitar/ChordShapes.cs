@@ -10,6 +10,22 @@ namespace MotiffLab.MusicCore.Guitar;
 /// <param name="IsEasy">An open shape without a barre: what the capo search looks for.</param>
 internal sealed record ChordShape(IReadOnlyList<int?> Frets, bool IsOpen, bool IsEasy)
 {
+    /// <summary>How many frets a chord diagram shows.</summary>
+    public const int DiagramFrets = 4;
+
+    /// <summary>
+    /// The fret a chord diagram starts at, as charts draw it: the nut (1) while every finger is within the diagram's four
+    /// frets of it, else the lowest fret a finger holds. The app's legend and its chord card both draw from it.
+    /// </summary>
+    public int BaseFret
+    {
+        get
+        {
+            int[] fretted = [.. Frets.OfType<int>().Where(fret => fret > 0)];
+            return fretted.Length == 0 || fretted.Max() <= DiagramFrets ? 1 : fretted.Min();
+        }
+    }
+
     public bool Equals(ChordShape? other) => other is not null && IsOpen == other.IsOpen && IsEasy == other.IsEasy && Frets.SequenceEqual(other.Frets);
 
     public override int GetHashCode() => HashCode.Combine(IsOpen, IsEasy, Frets.Count);
