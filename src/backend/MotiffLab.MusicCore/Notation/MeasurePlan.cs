@@ -10,6 +10,9 @@ internal sealed record MeasurePlan(Bar Bar, int Fifths, PartMeasure[] Parts)
 
     /// <summary>The MEI number of the original's top staff, which the marks stand over.</summary>
     public int TempoStaff { get; init; } = 1;
+
+    /// <summary>The chord names written over the top staff in the bar (<see cref="FrettedNotation"/>).</summary>
+    public ChordSymbol[] Symbols { get; init; } = [];
 }
 
 /// <summary>One part's staves in a bar, with the marks of the playing that start there.</summary>
@@ -27,4 +30,8 @@ internal sealed record PartMeasure(int FirstStaff, StaffMeasure[] Staves)
 }
 
 /// <summary>One staff in a bar: a layer of elements for each voice, empty where the voice has no note.</summary>
-internal sealed record StaffMeasure(List<List<Element>> Layers);
+internal sealed record StaffMeasure(List<List<Element>> Layers)
+{
+    /// <summary>For a tablature staff, the strings and frets its notes are played at (<see cref="StaffPlan.Tab"/>).</summary>
+    public FrettedNotation? Tab { get; init; }
+}

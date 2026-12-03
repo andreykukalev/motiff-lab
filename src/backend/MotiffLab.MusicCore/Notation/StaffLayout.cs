@@ -19,7 +19,7 @@ internal static class StaffLayout
             ? PrintedLayout.Layers(staff, cell, bar, grid, beamGroup)
             : Generated(staff, bar, grid, beamGroup);
         BarAccidentals.Write(layers, fifths, spelling);
-        return new StaffMeasure(layers);
+        return new StaffMeasure(layers) { Tab = staff.Tab };
     }
 
     /// <summary>The staff's voices in the bar as the generator writes them.</summary>

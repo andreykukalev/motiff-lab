@@ -1,0 +1,688 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "guitar.view",
+   "request": {
+    "level": "melodyAndChords",
+    "capo": "auto",
+    "strategy": "comfortable",
+    "display": "both",
+    "bars": {
+     "first": 1,
+     "last": 4
+    }
+   },
+   "answer": {
+    "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>FurElise</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"3\" meter.unit=\"8\" keysig=\"0\"><staffGrp><staffGrp symbol=\"bracket\" bar.thru=\"false\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" clef.dis=\"8\" clef.dis.place=\"below\" /><staffDef n=\"2\" lines=\"6\" notationtype=\"tab.guitar\" clef.shape=\"TAB\" clef.line=\"5\" /></staffGrp></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"n_0003\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"n_0004\" dur=\"16\" pname=\"d\" oct=\"4\" accid=\"s\" /><note xml:id=\"n_0005\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"n_0006\" dur=\"16\" pname=\"b\" oct=\"3\" /><note xml:id=\"n_0007\" dur=\"16\" pname=\"d\" oct=\"4\" accid=\"n\" /><note xml:id=\"n_0008\" dur=\"16\" pname=\"c\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><tabGrp xml:id=\"tab-c_n_0003\" dur=\"16\"><note xml:id=\"tab-n_0003\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0004\" dur=\"16\"><note xml:id=\"tab-n_0004\" pname=\"d\" oct=\"4\" accid.ges=\"s\" tab.course=\"2\" tab.fret=\"4\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0005\" dur=\"16\"><note xml:id=\"tab-n_0005\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0006\" dur=\"16\"><note xml:id=\"tab-n_0006\" pname=\"b\" oct=\"3\" tab.course=\"2\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0007\" dur=\"16\"><note xml:id=\"tab-n_0007\" pname=\"d\" oct=\"4\" tab.course=\"2\" tab.fret=\"3\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0008\" dur=\"16\"><note xml:id=\"tab-n_0008\" pname=\"c\" oct=\"4\" tab.course=\"2\" tab.fret=\"1\" /></tabGrp></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"n_0010\" dur=\"8\" pname=\"a\" oct=\"3\" /><rest dur=\"16\" /><beam><note xml:id=\"n_0013\" dur=\"16\" pname=\"c\" oct=\"4\" /><note xml:id=\"n_0014\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"n_0015\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><tabGrp xml:id=\"tab-c_n_0010\" dur=\"8\"><note xml:id=\"tab-n_0010\" pname=\"a\" oct=\"3\" tab.course=\"3\" tab.fret=\"2\" /></tabGrp><space dur=\"16\" /><tabGrp xml:id=\"tab-c_n_0013\" dur=\"16\"><note xml:id=\"tab-n_0013\" pname=\"c\" oct=\"4\" tab.course=\"2\" tab.fret=\"1\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0014\" dur=\"16\"><note xml:id=\"tab-n_0014\" pname=\"e\" oct=\"3\" tab.course=\"4\" tab.fret=\"2\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0015\" dur=\"16\"><note xml:id=\"tab-n_0015\" pname=\"a\" oct=\"3\" tab.course=\"3\" tab.fret=\"2\" /></tabGrp></layer></staff><harm staff=\"1\" place=\"above\" tstamp=\"1\" type=\"inferred\"><rend fontstyle=\"italic\">Am</rend></harm></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"n_0017\" dur=\"8\" pname=\"b\" oct=\"3\" /><rest dur=\"16\" /><beam><note xml:id=\"n_0020\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"n_0021\" dur=\"16\" pname=\"g\" oct=\"3\" accid=\"s\" /><note xml:id=\"n_0022\" dur=\"16\" pname=\"b\" oct=\"3\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><tabGrp xml:id=\"tab-c_n_0017\" dur=\"8\"><note xml:id=\"tab-n_0017\" pname=\"b\" oct=\"3\" tab.course=\"2\" tab.fret=\"0\" /></tabGrp><space dur=\"16\" /><tabGrp xml:id=\"tab-c_n_0020\" dur=\"16\"><note xml:id=\"tab-n_0020\" pname=\"e\" oct=\"3\" tab.course=\"4\" tab.fret=\"2\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0021\" dur=\"16\"><note xml:id=\"tab-n_0021\" pname=\"g\" oct=\"3\" accid.ges=\"s\" tab.course=\"3\" tab.fret=\"1\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0022\" dur=\"16\"><note xml:id=\"tab-n_0022\" pname=\"b\" oct=\"3\" tab.course=\"2\" tab.fret=\"0\" /></tabGrp></layer></staff><harm staff=\"1\" place=\"above\" tstamp=\"1\" type=\"inferred\"><rend fontstyle=\"italic\">E</rend></harm></measure><measure n=\"4\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"n_0024\" dur=\"8\" pname=\"c\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"n_0027\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"n_0028\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"n_0029\" dur=\"16\" pname=\"d\" oct=\"4\" accid=\"s\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><tabGrp xml:id=\"tab-c_n_0024\" dur=\"8\"><note xml:id=\"tab-n_0024\" pname=\"c\" oct=\"4\" tab.course=\"2\" tab.fret=\"1\" /></tabGrp><space dur=\"16\" /><tabGrp xml:id=\"tab-c_n_0027\" dur=\"16\"><note xml:id=\"tab-n_0027\" pname=\"e\" oct=\"3\" tab.course=\"4\" tab.fret=\"2\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0028\" dur=\"16\"><note xml:id=\"tab-n_0028\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_n_0029\" dur=\"16\"><note xml:id=\"tab-n_0029\" pname=\"d\" oct=\"4\" accid.ges=\"s\" tab.course=\"2\" tab.fret=\"4\" /></tabGrp></layer></staff><harm staff=\"1\" place=\"above\" tstamp=\"1\" type=\"inferred\"><rend fontstyle=\"italic\">Am</rend></harm></measure></section></score></mdiv></body></music></mei>",
+    "staves": [
+     {
+      "number": 1,
+      "track": 0,
+      "clef": "treble8",
+      "splitInferred": false
+     },
+     {
+      "number": 2,
+      "track": 0,
+      "clef": "tab",
+      "splitInferred": false
+     }
+    ],
+    "excerpt": {
+     "firstBar": 1,
+     "lastBar": 4
+    },
+    "level": "melodyAndChords",
+    "strategy": "comfortable",
+    "display": "both",
+    "instrument": {
+     "tuning": [
+      64,
+      59,
+      55,
+      50,
+      45,
+      40
+     ],
+     "frets": 20
+    },
+    "capo": {
+     "fret": 0,
+     "auto": true
+    },
+    "melody": {
+     "shift": -12,
+     "singleLine": false
+    },
+    "notes": [
+     {
+      "id": "n_0003",
+      "voice": "melody",
+      "pitch": 64,
+      "written": 76,
+      "onset": 240,
+      "end": 360,
+      "string": 1,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 2,
+        "fret": 5
+       },
+       {
+        "string": 3,
+        "fret": 9
+       },
+       {
+        "string": 4,
+        "fret": 14
+       },
+       {
+        "string": 5,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0004",
+      "voice": "melody",
+      "pitch": 63,
+      "written": 75,
+      "onset": 360,
+      "end": 480,
+      "string": 2,
+      "fret": 4,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 8
+       },
+       {
+        "string": 4,
+        "fret": 13
+       },
+       {
+        "string": 5,
+        "fret": 18
+       }
+      ]
+     },
+     {
+      "id": "n_0005",
+      "voice": "melody",
+      "pitch": 64,
+      "written": 76,
+      "onset": 480,
+      "end": 600,
+      "string": 1,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 2,
+        "fret": 5
+       },
+       {
+        "string": 3,
+        "fret": 9
+       },
+       {
+        "string": 4,
+        "fret": 14
+       },
+       {
+        "string": 5,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0006",
+      "voice": "melody",
+      "pitch": 59,
+      "written": 71,
+      "onset": 600,
+      "end": 720,
+      "string": 2,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 4
+       },
+       {
+        "string": 4,
+        "fret": 9
+       },
+       {
+        "string": 5,
+        "fret": 14
+       },
+       {
+        "string": 6,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0007",
+      "voice": "melody",
+      "pitch": 62,
+      "written": 74,
+      "onset": 720,
+      "end": 840,
+      "string": 2,
+      "fret": 3,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 7
+       },
+       {
+        "string": 4,
+        "fret": 12
+       },
+       {
+        "string": 5,
+        "fret": 17
+       }
+      ]
+     },
+     {
+      "id": "n_0008",
+      "voice": "melody",
+      "pitch": 60,
+      "written": 72,
+      "onset": 840,
+      "end": 960,
+      "string": 2,
+      "fret": 1,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 5
+       },
+       {
+        "string": 4,
+        "fret": 10
+       },
+       {
+        "string": 5,
+        "fret": 15
+       },
+       {
+        "string": 6,
+        "fret": 20
+       }
+      ]
+     },
+     {
+      "id": "n_0010",
+      "voice": "melody",
+      "pitch": 57,
+      "written": 69,
+      "onset": 960,
+      "end": 1200,
+      "string": 3,
+      "fret": 2,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 4,
+        "fret": 7
+       },
+       {
+        "string": 5,
+        "fret": 12
+       },
+       {
+        "string": 6,
+        "fret": 17
+       }
+      ]
+     },
+     {
+      "id": "n_0013",
+      "voice": "melody",
+      "pitch": 60,
+      "written": 60,
+      "onset": 1320,
+      "end": 1440,
+      "string": 2,
+      "fret": 1,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 5
+       },
+       {
+        "string": 4,
+        "fret": 10
+       },
+       {
+        "string": 5,
+        "fret": 15
+       },
+       {
+        "string": 6,
+        "fret": 20
+       }
+      ]
+     },
+     {
+      "id": "n_0014",
+      "voice": "melody",
+      "pitch": 52,
+      "written": 64,
+      "onset": 1440,
+      "end": 1560,
+      "string": 4,
+      "fret": 2,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 5,
+        "fret": 7
+       },
+       {
+        "string": 6,
+        "fret": 12
+       }
+      ]
+     },
+     {
+      "id": "n_0015",
+      "voice": "melody",
+      "pitch": 57,
+      "written": 69,
+      "onset": 1560,
+      "end": 1680,
+      "string": 3,
+      "fret": 2,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 4,
+        "fret": 7
+       },
+       {
+        "string": 5,
+        "fret": 12
+       },
+       {
+        "string": 6,
+        "fret": 17
+       }
+      ]
+     },
+     {
+      "id": "n_0017",
+      "voice": "melody",
+      "pitch": 59,
+      "written": 71,
+      "onset": 1680,
+      "end": 1920,
+      "string": 2,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 4
+       },
+       {
+        "string": 4,
+        "fret": 9
+       },
+       {
+        "string": 5,
+        "fret": 14
+       },
+       {
+        "string": 6,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0020",
+      "voice": "melody",
+      "pitch": 52,
+      "written": 64,
+      "onset": 2040,
+      "end": 2160,
+      "string": 4,
+      "fret": 2,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 5,
+        "fret": 7
+       },
+       {
+        "string": 6,
+        "fret": 12
+       }
+      ]
+     },
+     {
+      "id": "n_0021",
+      "voice": "melody",
+      "pitch": 56,
+      "written": 68,
+      "onset": 2160,
+      "end": 2280,
+      "string": 3,
+      "fret": 1,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 4,
+        "fret": 6
+       },
+       {
+        "string": 5,
+        "fret": 11
+       },
+       {
+        "string": 6,
+        "fret": 16
+       }
+      ]
+     },
+     {
+      "id": "n_0022",
+      "voice": "melody",
+      "pitch": 59,
+      "written": 71,
+      "onset": 2280,
+      "end": 2400,
+      "string": 2,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 4
+       },
+       {
+        "string": 4,
+        "fret": 9
+       },
+       {
+        "string": 5,
+        "fret": 14
+       },
+       {
+        "string": 6,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0024",
+      "voice": "melody",
+      "pitch": 60,
+      "written": 72,
+      "onset": 2400,
+      "end": 2640,
+      "string": 2,
+      "fret": 1,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 5
+       },
+       {
+        "string": 4,
+        "fret": 10
+       },
+       {
+        "string": 5,
+        "fret": 15
+       },
+       {
+        "string": 6,
+        "fret": 20
+       }
+      ]
+     },
+     {
+      "id": "n_0027",
+      "voice": "melody",
+      "pitch": 52,
+      "written": 64,
+      "onset": 2760,
+      "end": 2880,
+      "string": 4,
+      "fret": 2,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 5,
+        "fret": 7
+       },
+       {
+        "string": 6,
+        "fret": 12
+       }
+      ]
+     },
+     {
+      "id": "n_0028",
+      "voice": "melody",
+      "pitch": 64,
+      "written": 76,
+      "onset": 2880,
+      "end": 3000,
+      "string": 1,
+      "fret": 0,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 2,
+        "fret": 5
+       },
+       {
+        "string": 3,
+        "fret": 9
+       },
+       {
+        "string": 4,
+        "fret": 14
+       },
+       {
+        "string": 5,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "n_0029",
+      "voice": "melody",
+      "pitch": 63,
+      "written": 75,
+      "onset": 3000,
+      "end": 3120,
+      "string": 2,
+      "fret": 4,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 8
+       },
+       {
+        "string": 4,
+        "fret": 13
+       },
+       {
+        "string": 5,
+        "fret": 18
+       }
+      ]
+     }
+    ],
+    "chords": [
+     {
+      "onset": 960,
+      "end": 1680,
+      "bar": 2,
+      "beat": 1,
+      "symbol": "Am",
+      "shape": "Am",
+      "simplified": false,
+      "confidence": 76,
+      "uncertain": false
+     },
+     {
+      "onset": 1680,
+      "end": 2400,
+      "bar": 3,
+      "beat": 1,
+      "symbol": "E",
+      "shape": "E",
+      "simplified": false,
+      "confidence": 74,
+      "uncertain": false
+     },
+     {
+      "onset": 2400,
+      "end": 3120,
+      "bar": 4,
+      "beat": 1,
+      "symbol": "Am",
+      "shape": "Am",
+      "simplified": false,
+      "confidence": 76,
+      "uncertain": false
+     }
+    ],
+    "shapes": [
+     {
+      "name": "Am",
+      "frets": [
+       null,
+       0,
+       2,
+       2,
+       1,
+       0
+      ],
+      "open": true,
+      "easy": true
+     },
+     {
+      "name": "E",
+      "frets": [
+       0,
+       2,
+       2,
+       1,
+       0,
+       0
+      ],
+      "open": true,
+      "easy": true
+     }
+    ],
+    "facts": [
+     {
+      "id": "guitar.melody",
+      "text": "The melody is the top voice of the right hand: 463 notes, an octave lower than written.",
+      "places": []
+     },
+     {
+      "id": "guitar.folded",
+      "text": "20 notes are moved by another octave on their own to stay on the guitar: bars 2, 6, 17, 21, 41, 45 and 8 more.",
+      "places": [
+       {
+        "label": "moved by an octave",
+        "onset": 1320,
+        "end": 73920,
+        "noteIds": [
+         "n_0013",
+         "n_0040",
+         "n_0111",
+         "n_0138",
+         "n_0366",
+         "n_0393",
+         "n_0460",
+         "n_0487",
+         "n_0696",
+         "n_0697",
+         "n_0730",
+         "n_0731",
+         "n_0735",
+         "n_0736",
+         "n_0737",
+         "n_0741",
+         "n_0769",
+         "n_0796",
+         "n_0863",
+         "n_0890"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "guitar.chords",
+      "text": "75 chords found from the notes, 65 of them easy open shapes.",
+      "places": []
+     },
+     {
+      "id": "guitar.seventh",
+      "text": "In bars 14, 33, 52 and 96 the seventh is left out of the chord: only short passing and neighbour notes carry it.",
+      "places": []
+     },
+     {
+      "id": "guitar.capo",
+      "text": "No capo: 65 of 75 chords are easy open shapes as written.",
+      "places": []
+     },
+     {
+      "id": "guitar.highest",
+      "text": "The highest fret is 17, in bar 81.",
+      "places": [
+       {
+        "label": "bar 81",
+        "onset": 57840,
+        "end": 57920,
+        "noteIds": [
+         "n_0729"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

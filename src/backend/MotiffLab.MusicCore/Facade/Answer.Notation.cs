@@ -13,19 +13,7 @@ internal static partial class Answer
     {
         json.WriteString("mei", notation.Mei);
         JsonWrite.TextsIfAny(json, "artefacts", artefacts ?? []);
-        Staves(json, notation.Staves);
-        if (notation.Excerpt is { } excerpt)
-        {
-            json.WriteStartObject("excerpt");
-            json.WriteNumber("firstBar", excerpt.FirstBar);
-            json.WriteNumber("lastBar", excerpt.LastBar);
-            json.WriteEndObject();
-        }
-        else
-        {
-            json.WriteNull("excerpt");
-        }
-
+        StavesAndExcerpt(json, notation);
         json.WriteStartArray("ossias");
         int index = 0;
         foreach (GeneratedOssia ossia in notation.Ossias)
@@ -65,6 +53,23 @@ internal static partial class Answer
         else
         {
             json.WriteNull("appWrittenBarCount");
+        }
+    }
+
+    /// <summary>"staves" and "excerpt" (the bars written, {"firstBar", "lastBar"}; null for the whole piece), as notation and guitar.view answer them.</summary>
+    internal static void StavesAndExcerpt(Utf8JsonWriter json, GeneratedNotation notation)
+    {
+        Staves(json, notation.Staves);
+        if (notation.Excerpt is { } excerpt)
+        {
+            json.WriteStartObject("excerpt");
+            json.WriteNumber("firstBar", excerpt.FirstBar);
+            json.WriteNumber("lastBar", excerpt.LastBar);
+            json.WriteEndObject();
+        }
+        else
+        {
+            json.WriteNull("excerpt");
         }
     }
 
