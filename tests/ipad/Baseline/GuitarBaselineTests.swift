@@ -260,7 +260,7 @@ final class GuitarBaselineTests: GuitarBaselineCase {
     }
 
     /// GTR-07: on a guitar version the drawer holds «Гриф» in place of the roll, and the notes sounding at the playhead
-    /// light on their strings and frets; between notes nothing; a voice not heard does not light; back on the piano the
+    /// light on their strings and frets; when nothing sounds nothing lights; a voice not heard does not light; back on the piano the
     /// roll comes back.
     func testGTR07TheDrawerHoldsTheFretboardWhereTheNotesSoundingLight() async throws {
         let piece = try await elise()
@@ -282,9 +282,9 @@ final class GuitarBaselineTests: GuitarBaselineCase {
         XCTAssertTrue(frame.spots.contains { $0.position == bass.position && $0.notes.contains(bass.id) })
         XCTAssertEqual(Set(frame.sounding.map(\.id)), Set(answer.notes.filter { $0.onset <= bass.onset && bass.onset < $0.end }.map(\.id)))
         XCTAssertFalse(board.at(bass.onset, selection: nil, voices: .melody).sounding.contains { $0.voice == "bass" }, "a voice not heard does not light")
-        XCTAssertGreaterThan(try XCTUnwrap(answer.notes.first).onset, 0)
-        XCTAssertEqual(board.at(0, selection: nil, voices: .all).spots, [], "before the first note nothing")
-        XCTAssertEqual(board.at(0, selection: nil, voices: .all).line(russian), russian["fretboard.hint"])
+        let after = try XCTUnwrap(answer.notes.map(\.end).max())
+        XCTAssertEqual(board.at(after, selection: nil, voices: .all).spots, [], "after the last note nothing")
+        XCTAssertEqual(board.at(after, selection: nil, voices: .all).line(russian), russian["fretboard.hint"])
 
         _ = model.showing(pages, answer: nil, request: nil)
         workspace.guitarShownChanged(false, dark: false)
@@ -302,15 +302,17 @@ final class GuitarBaselineTests: GuitarBaselineCase {
         let board = try XCTUnwrap(model.fretboard)
         let notes = answer.notes.filter { $0.onset < 1680 }
         let selection = ScoreSelection(onset: 0, end: 1680, firstBar: 1, lastBar: 2, noteIds: notes.map(\.id) + ["no-such-note"])
-        let frame = board.at(0, selection: selection, voices: .all)
+        // At a moment nothing sounds (after the last note), so no spot is lit: a lit one names only the notes sounding.
+        let after = try XCTUnwrap(answer.notes.map(\.end).max())
+        let frame = board.at(after, selection: selection, voices: .all)
         XCTAssertEqual(Set(frame.spots.map(\.position)), Set(notes.map(\.position)), "every place of the selection's notes")
         XCTAssertEqual(frame.spots.count, Set(notes.map(\.position)).count, "each place once")
         XCTAssertEqual(frame.spots.flatMap(\.notes).sorted(), notes.map(\.id).sorted(), "each for all its notes; the one left out not shown")
-        XCTAssertFalse(frame.spots.contains(where: \.lit), "nothing sounds before the first note")
+        XCTAssertFalse(frame.spots.contains(where: \.lit), "nothing sounds after the last note")
         XCTAssertEqual(frame.place(selection: selection, russian), "такты 1–2 · \(russian.count("fretboard.positions", frame.spots.count)) · строй EADGBE, без каподастра")
 
         let one = try XCTUnwrap(notes.last)
-        let picked = board.at(0, selection: ScoreSelection(onset: 0, end: 1680, firstBar: 1, lastBar: 2, noteIds: notes.map(\.id), picked: [one.id]), voices: .all)
+        let picked = board.at(after, selection: ScoreSelection(onset: 0, end: 1680, firstBar: 1, lastBar: 2, noteIds: notes.map(\.id), picked: [one.id]), voices: .all)
         XCTAssertEqual(picked.spots, [FretboardFrame.Spot(position: one.position, lit: false, notes: [one.id])], "the notes picked")
     }
 
