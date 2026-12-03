@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 @testable import MotiffLab
 
@@ -173,6 +174,13 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual(Engraver.guitar(a4, legend: false), a4)
         let roomy = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.guitar(a4, legend: true).utf8)) as? [String: Any])
         XCTAssertEqual((roomy["bottomMarginHeader"] as? NSNumber)?.intValue, Engraver.legendRoom)
+    }
+
+    /// «Инструмент» shows the instrument on by its icon, the kit's image named as the instrument (UX 1а).
+    func testEachInstrumentHasItsIcon() {
+        for instrument in GuitarChoice.Instrument.allCases {
+            XCTAssertNotNil(UIImage(named: "ic-\(instrument.rawValue)"), instrument.rawValue)
+        }
     }
 
     /// E-guitar-10: on the guitar's notes the selection menu offers no Note, whose marker is the piano's notes' and hidden

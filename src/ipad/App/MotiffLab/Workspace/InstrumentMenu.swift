@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// «Инструмент» in the top strip beside the Circle (version 1.9, и-1; UX «Гитара в приложении» 1а, the mockup «Гитара на
-/// пюпитре» g2): the instrument chosen, by its icon and word, neutral rather than cobalt, as the bar's other choices of
-/// how the score shows; it opens the menu under it. It shows what `GuitarViewModel` holds and calls the screen's choice.
+/// пюпитре» g2): the instrument on, by its icon (the kit's `piano` or `guitar`, named as the instrument) and word, neutral
+/// rather than cobalt, as the bar's other choices of how the score shows; it opens the menu under it. It shows what
+/// `GuitarViewModel` holds and calls the screen's choice.
 struct InstrumentButton: View {
     let menu: InstrumentMenu
     let text: UIText
@@ -10,12 +11,13 @@ struct InstrumentButton: View {
     @State private var open = false
 
     var body: some View {
-        let word = text["guitar.instrument.\(menu.model.allowed.instrument.rawValue)"]
+        let instrument = menu.model.allowed.instrument
+        let word = text["guitar.instrument.\(instrument.rawValue)"]
         Button {
             open.toggle()
         } label: {
             HStack(spacing: CGFloat.ds("s-1")) {
-                Icon(name: "guitar", size: CGFloat.ds("icon-l"))
+                Icon(name: instrument.rawValue, size: CGFloat.ds("icon-l"))
                 if !compact { Text(word).dsType(.label) }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))

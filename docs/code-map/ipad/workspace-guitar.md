@@ -18,7 +18,8 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `pagesToShow` shows in place of the piano's notes, laid out with the same options, `Engraver.guitar` leaving room for
   the legend), `penRefusedOnGuitar`, `sendGuitarNow` (after each render). `ScoreWorkspace.guitarSounds`: the player
   follows the page (`Player.guitar`, `Player.instrument`).
-- `InstrumentMenu.swift`: `InstrumentButton` (neutral, `BarActionStyle`, beside the Circle in `ScoreBar`) and
+- `InstrumentMenu.swift`: `InstrumentButton` (neutral, `BarActionStyle`, beside the Circle in `ScoreBar`; the kit's `piano` or `guitar` icon for
+  the instrument on) and
   `InstrumentMenu` (the popover: «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
   the Pro line as scanning's). Shows `allowed`; offered on the piece's own notes only.
 - `Pill.swift`: «Голоса» in place of «Руки» at «Мелодия и бас»; none at one line. `MorePanel.swift`: the guitar's credit.
