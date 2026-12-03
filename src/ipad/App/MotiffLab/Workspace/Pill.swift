@@ -122,9 +122,10 @@ struct Pill: View {
     private func end(_ room: Room) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
             if room == .full {
-                // The roll in its drawer (finding 7); in Expand the bar's Notes | Piano roll shows the passage as a roll.
+                // The roll in its drawer (finding 7), «Гриф» on a guitar version (v1.9 и-2); in Expand the bar's Notes | Piano
+                // roll shows the passage as a roll.
                 if !focusModel.focused {
-                    iconItem("roll", text["bar.roll"], on: rollOpen) { rollOpen.toggle() }
+                    iconItem(drawer.icon, text[drawer.label], on: rollOpen) { rollOpen.toggle() }
                 }
             } else {
                 more(steps: room == .tight)
@@ -163,7 +164,7 @@ struct Pill: View {
             .disabled(!player.ready)
             if !focusModel.focused {
                 Toggle(isOn: $rollOpen) {
-                    Label(text["bar.roll"], image: "ic-roll")
+                    Label(text[drawer.label], image: "ic-\(drawer.icon)")
                 }
             }
         } label: {
@@ -224,6 +225,12 @@ struct Pill: View {
         .menuStyle(.button)
         .buttonStyle(DSItemStyle(on: player.voices != .all))
         .accessibilityLabel(label)
+    }
+
+    /// What the drawer button opens, its icon and its words: the piano roll, or «Гриф» while a guitar version sounds (UX
+    /// «Гитара в приложении» 1а, «Кнопка ролла открывает «Гриф»»).
+    private var drawer: (icon: String, label: String) {
+        player.guitar == nil ? ("roll", "bar.roll") : ("fretboard", "bar.fretboard")
     }
 
     /// The phrase before or after without lifting it into focus (#328), with a selection out of Expand; not while a draft's

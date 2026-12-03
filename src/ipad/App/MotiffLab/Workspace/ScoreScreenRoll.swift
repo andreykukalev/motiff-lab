@@ -1,20 +1,29 @@
 import SwiftUI
 
 /// The roll on the score's screen: its drawer (#511 section 7), the drawer's height (section 7.1), the span in its heading
-/// and the drawer's Expand.
+/// and the drawer's Expand. On the guitar version the same drawer holds «Гриф» (v1.9 и-2).
 extension ScoreScreenContent {
-    /// The roll's drawer from the bottom shelf while it is open, `height` tall (`drawerShare` of the `room` between the
-    /// strips, or following its handle).
+    /// The drawer from the bottom shelf while it is open, `height` tall (`drawerShare` of the `room` between the strips,
+    /// or following its handle): the roll, or «Гриф» while the guitar version shows.
     @ViewBuilder func rollDrawer(height: CGFloat, room: CGSize, landscape: Bool) -> some View {
         if panels[.roll] {
-            RollDrawer(roll: roll, score: score, selectionModel: selectionModel, text: text, span: rollSpan, expand: expandFromDrawer, resize: { dy, ended in
+            let close = { change(.close(.roll)) }
+            let shown = guitar.shown
+            DrawerFrame(label: text[shown == nil ? "bar.roll" : "fretboard.heading"], handleLabel: text[shown == nil ? "drawer.resize" : "fretboard.resize"], resize: { dy, ended in
                 resizeDrawer(by: dy, ended: ended, height: room.height, landscape: landscape)
             }, step: { direction in
                 stepDrawer(direction, landscape: landscape)
-            }, penOn: penModel.penOn, noteEditor: checkModel.noteEditor) { change(.close(.roll)) }
-                .frame(height: height)
-                .padding(.horizontal, CGFloat.ds("s-3"))
-                .transition(.move(edge: .bottom))
+            }, close: close) {
+                if let shown {
+                    FretboardDrawer(answer: shown, player: player, score: score, selectionModel: selectionModel, text: text, close: close)
+                } else {
+                    RollDrawer(roll: roll, score: score, selectionModel: selectionModel, text: text, span: rollSpan, expand: expandFromDrawer,
+                               penOn: penModel.penOn, noteEditor: checkModel.noteEditor, close: close)
+                }
+            }
+            .frame(height: height)
+            .padding(.horizontal, CGFloat.ds("s-3"))
+            .transition(.move(edge: .bottom))
         }
     }
 
