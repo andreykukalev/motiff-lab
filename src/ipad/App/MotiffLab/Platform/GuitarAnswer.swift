@@ -3,7 +3,8 @@ import Foundation
 /// `guitar.view` (ADR 0038, facade contract 17), what the guitar view reads of it: the MEI to engrave, the capo used and
 /// whether music-core chose it, the chords in time order (the shape over the staff, the chord it sounds, whether the
 /// engine is unsure), the shapes for the legend, each once, the facts in the piece's language, and for «Гриф» (и-2) the
-/// instrument and each note's place on it. What sounds is `playback`'s (`GuitarPlay`).
+/// instrument and each note's place on it. What sounds is `playback`'s (`GuitarPlay`). A guitar draft's (`drafts.guitar`,
+/// v1.9 и-4) answers the same, its notes' ids the draft's, each saying whether the player put it on its string (`chosen`).
 struct GuitarViewAnswer: Decodable, Sendable {
     struct Capo: Decodable, Equatable, Sendable {
         let fret: Int
@@ -59,6 +60,8 @@ struct GuitarViewAnswer: Decodable, Sendable {
         let string: Int
         let fret: Int
         let alternatives: [Position]
+        /// In a guitar draft (`drafts.guitar`), true where the player put the note on this string; nil in `guitar.view`.
+        var chosen: Bool? = nil
 
         var position: Position { Position(string: string, fret: fret) }
     }
@@ -80,6 +83,11 @@ struct GuitarViewAnswer: Decodable, Sendable {
     /// The notes in time order, each with its place (music-core writes them; a value made here may leave them out).
     var notes: [Note] = []
     var instrument = Instrument.standard
+    /// The guitar draft's id in `drafts.guitar`'s answer; nil in `guitar.view`'s.
+    var draft: String? = nil
+
+    /// The ids of the notes the player put on another string in a guitar draft: plum on the page (`GuitarViewModel.page`).
+    var moved: [String] { notes.filter { $0.chosen == true }.map(\.id) }
 
     /// The fact `guitar.capo` says (why this capo, or none), in the piece's language; nil when music-core said none.
     var capoFact: String? { facts.first { $0.id == "guitar.capo" }?.text }
@@ -95,4 +103,12 @@ struct GuitarViewAnswer: Decodable, Sendable {
 
     /// The indices, in time order, of the chords the engine is unsure of.
     var uncertain: [Int] { chords.indices.filter { chords[$0].uncertain } }
+}
+
+/// The guitar version a guitar draft keeps (v1.9 я-2, и-4; the drafts list's "guitar" in the sources and project.drafts):
+/// the level, the fingering and the capo it was saved with. A draft with none is not a guitar draft.
+struct GuitarDraftVersion: Decodable, Equatable, Sendable {
+    let level: GuitarChoice.Level
+    let strategy: GuitarChoice.Strategy
+    let capo: Int
 }

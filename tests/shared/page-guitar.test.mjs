@@ -88,3 +88,18 @@ test("a guitar fact's places ring the note on the staff and on the tablature, no
         globalThis.document = saved;
     }
 });
+
+test("in a guitar draft the notes the player moved are plum on the staff and on the tablature, the rest not (и-4)", async () => {
+    const { markMoved, MOVED } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-guitar.js");
+    const note = (id) => {
+        const names = new Set([MOVED]);
+        return { id, names, classList: { toggle: (name, on) => (on ? names.add(name) : names.delete(name)) } };
+    };
+    const notes = [note("v_1.n_1"), note("tab-v_1.n_1"), note("tab-c_v_1.n_1"), note("v_1.n_2"), note("tab-v_1.n_2")];
+    const root = { querySelectorAll: () => notes };
+    markMoved(root, ["v_1.n_1"]);
+    assert.deepEqual(notes.filter((each) => each.names.has(MOVED)).map((each) => each.id), ["v_1.n_1", "tab-v_1.n_1"]);
+    markMoved(root, []);
+    assert.deepEqual(notes.filter((each) => each.names.has(MOVED)), [], "none moved, none plum");
+    assert.match(css, /g\.note\.guitar-moved\s*\{[^}]*var\(--plum\)/);
+});

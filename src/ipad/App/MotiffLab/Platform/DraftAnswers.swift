@@ -114,6 +114,9 @@ struct DraftViewAnswer: Decodable, Sendable {
         let name: String
         let places: [Place]
         let shelf: [Shelved]
+        /// A guitar draft's version, from the sources' list as the view opens (v1.9 и-4, `SourcesController.openDraft`), so the
+        /// view shows it as `drafts.guitar` answers; nil for any other draft.
+        var guitar: GuitarDraftVersion? = nil
     }
 
     let piece: Int32

@@ -55,9 +55,11 @@ struct LibraryQuery: Equatable, Sendable {
     var playlist: String?
     /// «Без нот» (version 0.5): only the pieces that are only a PDF.
     var withoutNotes = false
+    /// «Для гитары» (v1.9 и-4; UX «Гитара в приложении», «Библиотека»): only the pieces with a guitar draft.
+    var forGuitar = false
 
     var narrows: Bool {
-        !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || composer != nil || tag != nil || playlist != nil || withoutNotes
+        !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || composer != nil || tag != nil || playlist != nil || withoutNotes || forGuitar
     }
 
     /// Search and filters cleared; the order stays.
@@ -133,7 +135,7 @@ struct LibraryPage: Equatable, Sendable {
             return LibraryPage(pieces: LibraryShelf.apply(entries, query, locale: locale), groups: nil, indexed: fromA)
         case .playlists:
             // The playlist is picked here, not by a filter; search still narrows.
-            let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, withoutNotes: query.withoutNotes), locale: locale)
+            let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, withoutNotes: query.withoutNotes, forGuitar: query.forGuitar), locale: locale)
             if let picked {
                 return LibraryPage(pieces: LibraryShelf.pieces(on: picked, searched, own: query.sort == .own), groups: nil, indexed: fromA)
             }
@@ -218,6 +220,7 @@ enum LibraryShelf {
                 && (query.tag.map { tag in entry.tags.contains { same($0, tag) } } ?? true)
                 && (query.playlist.map { playlist in entry.playlists.contains { same($0, playlist) } } ?? true)
                 && (!query.withoutNotes || entry.withoutNotes)
+                && (!query.forGuitar || entry.sources.contains(.guitar))
         }
     }
 
@@ -343,8 +346,9 @@ enum LibraryShelf {
 
 /// A kind of source a piece really has, in the order the library shows them (v0.5.6, #533 section 10): PDF, notes,
 /// recording, then the others. A new kind is one more case here, one more line in `of` and one more icon in `SourceIcons`.
+/// Since v1.9 и-4 a guitar draft is the last (UX «Гитара в приложении»: «маленький значок гитары»), read from the summary.
 enum LibrarySource: CaseIterable, Equatable, Sendable {
-    case pdf, notes, recording, photos, midi
+    case pdf, notes, recording, photos, midi, guitar
 
     /// The piece's sources from its summary (no change to the project file): only what is there, each once, in order. A
     /// recording heard into notes keeps no sound, so it shows its notes only; notes read from a PDF piece the library hides
@@ -364,6 +368,7 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
             default: break
             }
         }
+        if summary.guitar { has.insert(.guitar) }
         return allCases.filter(has.contains)
     }
 
@@ -375,6 +380,7 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
         case .recording: "mic"
         case .photos: "camera"
         case .midi: "roll"
+        case .guitar: "guitar"
         }
     }
 
@@ -386,6 +392,7 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
         case .recording: text["library.source.recording"]
         case .photos: text["library.source.photos"]
         case .midi: text["library.source.midi"]
+        case .guitar: text["library.source.guitar"]
         }
     }
 }

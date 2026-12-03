@@ -37,10 +37,13 @@ struct InstrumentButton: View {
 
 /// The menu: «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
 /// fingering. A Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says
-/// why instead (the version plan's decision 2). The piece does not change: a line says so.
+/// why instead (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro,
+/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
     let text: UIText
+    /// «Сохранить для гитары» (the screen's `saveForGuitar`, which weighs Pro).
+    let save: () -> Void
     /// The player's change of the choice (`ScoreController.chooseGuitar`).
     let choose: ((inout GuitarChoice) -> Void) -> Void
     @EnvironmentObject private var account: Account
@@ -80,6 +83,12 @@ struct InstrumentMenu: View {
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
                 Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: CGFloat.ds("s-2")) {
+                    Button(text["guitar.save"], action: save)
+                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                        .accessibilityHint(text["guitar.saveHint"])
+                    if !model.pro { ProTag() }
+                }
             }
         }
     }

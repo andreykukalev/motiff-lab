@@ -9,6 +9,8 @@ struct LibraryTabs: View {
     let tags: [String]
     let playlists: [String]
     let text: UIText
+    /// Some piece has a guitar draft: «Для гитары» is offered (v1.9 и-4); kept while it is on.
+    var hasGuitar = false
     /// «Выбрать» on a list of pieces (v1.7 p-4): pieces picked to go on a playlist; nil hides it.
     var select: (() -> Void)?
 
@@ -48,7 +50,7 @@ struct LibraryTabs: View {
         }
     }
 
-    /// The Composer, Tag and Playlist filters, on the list of pieces only; «Без нот» on both tabs.
+    /// The Composer, Tag and Playlist filters, on the list of pieces only; «Без нот» and «Для гитары» on both tabs.
     private var filters: some View {
         let lists = tab == .all
         return HStack(spacing: CGFloat.ds("s-3")) {
@@ -64,6 +66,11 @@ struct LibraryTabs: View {
             Button(text["recognition.withoutNotes"]) { query.withoutNotes.toggle() }
                 .buttonStyle(DSChipStyle(on: query.withoutNotes))
                 .accessibilityAddTraits(query.withoutNotes ? .isSelected : [])
+            if hasGuitar || query.forGuitar {
+                Button(text["library.forGuitar"]) { query.forGuitar.toggle() }
+                    .buttonStyle(DSChipStyle(on: query.forGuitar))
+                    .accessibilityAddTraits(query.forGuitar ? .isSelected : [])
+            }
             if let select {
                 Button(text["library.select"], action: select)
                     .buttonStyle(DSChipStyle())

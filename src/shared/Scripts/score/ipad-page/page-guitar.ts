@@ -4,7 +4,8 @@
 // marked «?» after their names, and `data-guitar`, under which Web/score.css hides the player's marks written on the
 // piano's notes (they would lie in the wrong places) and greys the chord names found from the notes. What a tap finds
 // there (и-3, page-taps.ts posts it): a tablature's note, for the other places it could take, and a chord name, by its
-// place among the answer's chords, for its shape.
+// place among the answer's chords, for its shape. In a guitar draft (и-4) the notes the player put on another string are
+// plum, as a draft's step taken (`markMoved`).
 import { legendSvg } from "../chord-legend.js";
 import type { PageCommands } from "../page-contract.js";
 
@@ -13,6 +14,8 @@ const SVG = "http://www.w3.org/2000/svg";
  * struck together "tab-c_" and its first note's. */
 const TAB = "tab-";
 const TAB_GROUP = "tab-c_";
+/** The class of a note the player put on another string in a guitar draft (Web/score.css: plum). */
+export const MOVED = "guitar-moved";
 
 /**
  * The piece's note an engraved note is: on the tablature the note it stands for, a group of the tablature none (null);
@@ -53,8 +56,9 @@ export function chordNameElement(index: number): Element | null {
 }
 
 /** The guitar view on or off, its legend (none: no chords) and which of its chords, counted in order, are uncertain. */
-export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommands["guitar"]>[0]): void {
+export function guitar({ on, legend, chords, uncertain, moved }: Parameters<PageCommands["guitar"]>[0]): void {
     document.body.toggleAttribute("data-guitar", on === true);
+    markMoved(document, on === true ? moved ?? [] : []);
     for (const old of document.querySelectorAll("#pages .chord-legend, #pages .harm-unsure")) {
         old.remove();
     }
@@ -79,6 +83,17 @@ export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommand
 function chordNames(count: number): Element[] {
     const names = [...document.querySelectorAll("#pages > .page > svg g.harm")];
     return names.length === count ? names : [];
+}
+
+/**
+ * The notes the player put on another string in a guitar draft (v1.9 и-4), `moved` by the draft's ids: each engraved
+ * note that stands for one, on the staff and on the tablature, gets `MOVED`; every other loses it.
+ */
+export function markMoved(root: ParentNode, moved: readonly string[]): void {
+    const ids = new Set(moved);
+    for (const note of root.querySelectorAll("#pages g.note")) {
+        note.classList.toggle(MOVED, ids.size > 0 && standsFor(note.id, ids));
+    }
 }
 
 /** The staff space of a staff: the distance between its first two lines, in its SVG's units; 0 when it has none. */

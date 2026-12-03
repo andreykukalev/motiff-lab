@@ -43,7 +43,8 @@ extension ScoreScreenContent {
         } else {
             InsightsSheet(
                 insights: insights, selectionModel: selectionModel, player: player, range: variationRange, text: text,
-                reattach: piece.shownOnly ? nil : { score.reattachPhrases() }
+                reattach: piece.shownOnly ? nil : { score.reattachPhrases() },
+                trials: guitar.offered && guitar.shown != nil ? AnyView(GuitarTrialsRow(score: score, guitar: guitar, text: text)) : nil
             ) { change(.close(.insights)) }
         }
     }

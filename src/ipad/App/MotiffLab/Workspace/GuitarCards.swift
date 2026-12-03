@@ -33,11 +33,14 @@ struct GuitarCardContent: View {
     /// Whether the account has the guitar's Pro part (`GuitarViewModel.pro`).
     let pro: Bool
     let text: UIText
+    /// «Поставить сюда» (v1.9 и-4): the note put at another place in the guitar draft (the screen's
+    /// `placeOnGuitar`); nil where nothing can be put.
+    var place: ((GuitarViewAnswer.Note, GuitarViewAnswer.Position) -> Void)?
 
     var body: some View {
         switch card.subject {
         case .note(let note):
-            GuitarNoteCard(note: note, bar: bar, pro: pro, text: text)
+            GuitarNoteCard(note: note, bar: bar, pro: pro, text: text, put: place.map { place in { place(note, $0) } })
         case let .chord(chord, shape, capo):
             GuitarChordCard(chord: chord, shape: shape, capo: capo, text: text)
         }
@@ -46,13 +49,15 @@ struct GuitarCardContent: View {
 
 /// A tablature's note tapped (UX: «Касание ноты в табе показывает другие позиции этой ноты»): its line and bar, where it
 /// is played now, and each other place music-core found for it; to look is free. «Поставить сюда» on each other place
-/// would save the note there in a guitar draft (Pro, 2б): the draft comes with item и-4, so for now the button is shown
-/// off, with the PRO tag and what it will do; without Pro, the reason as «Инструмент» gives it (E-guitar-22).
+/// saves the note there in the guitar draft (Pro, 2б; v1.9 и-4), the first one making the draft (`put`); without Pro it is
+/// off, with the PRO tag and the reason as «Инструмент» gives it (E-guitar-22).
 struct GuitarNoteCard: View {
     let note: GuitarViewAnswer.Note
     let bar: Int?
     let pro: Bool
     let text: UIText
+    /// The note put at a place (`GuitarCardContent.place`); nil: the button is off.
+    var put: ((GuitarViewAnswer.Position) -> Void)?
     @EnvironmentObject private var account: Account
 
     var body: some View {
@@ -70,7 +75,7 @@ struct GuitarNoteCard: View {
                 }
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                    ProTag()
+                    if !pro { ProTag() }
                     Text(text[reason])
                         .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                         .fixedSize(horizontal: false, vertical: true)
@@ -91,7 +96,7 @@ struct GuitarNoteCard: View {
         return bar.map { [line, text.format("guitar.noteCard.bar", String($0))].joined(separator: " · ") } ?? line
     }
 
-    /// A place on the neck: the one played now marked so, another with «Поставить сюда», off until the draft comes.
+    /// A place on the neck: the one played now marked so, another with «Поставить сюда», off without Pro.
     private func place(_ position: GuitarViewAnswer.Position, now: Bool) -> some View {
         HStack(spacing: CGFloat.ds("s-2")) {
             Circle()
@@ -104,9 +109,9 @@ struct GuitarNoteCard: View {
             if now {
                 Text(text["guitar.noteCard.now"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
             } else {
-                Button(text["guitar.placeHere"]) {}
+                Button(text["guitar.placeHere"]) { put?(position) }
                     .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                    .disabled(true)
+                    .disabled(!pro || put == nil)
                     .accessibilityHint(text[reason])
             }
         }

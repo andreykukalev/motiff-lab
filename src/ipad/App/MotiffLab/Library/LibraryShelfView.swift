@@ -8,6 +8,8 @@ struct LibraryShelfView: View {
     let composers: [String]
     let tags: [String]
     let playlists: [String]
+    /// Some piece has a guitar draft (v1.9 и-4): the filter «Для гитары» is offered.
+    var hasGuitar = false
     @Binding var tab: LibraryTab
     @Binding var query: LibraryQuery
     @Binding var picked: LibraryGroup?
@@ -32,7 +34,7 @@ struct LibraryShelfView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
             LibraryTabs(
-                tab: $tab, query: $query, composers: composers, tags: tags, playlists: playlists, text: text,
+                tab: $tab, query: $query, composers: composers, tags: tags, playlists: playlists, text: text, hasGuitar: hasGuitar,
                 select: page.groups == nil && !reordering ? playlistControls.select : nil
             )
             if tab == .playlists, let picked {

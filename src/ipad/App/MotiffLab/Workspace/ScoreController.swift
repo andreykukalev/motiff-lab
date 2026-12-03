@@ -261,7 +261,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
             largerNotes.open()
-            guitar.open(piece.shownOnly ? nil : piece.own?.id)
+            guitar.open(piece.shownOnly ? nil : piece.own?.id, draft: piece.draft)
             rendered = false
             sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()

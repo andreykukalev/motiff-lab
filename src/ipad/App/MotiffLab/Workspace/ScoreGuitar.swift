@@ -4,7 +4,9 @@ import SwiftUI
 /// «Инструмент» (`GuitarChoice`, kept on this iPad for the piece), what the account allows of it (Pro, 2б), and the guitar
 /// version on the page: music-core's `guitar.view` engraved by Verovio as the notes are, so the pages turn, the selection
 /// and the playheads work on it as on the piano's. Versions laid out are kept by their request and options until the notes
-/// change. Offered on the piece's own notes only (a project id to keep the choice by), not on a view shown over it.
+/// change. Offered on the piece's own notes only (a project id to keep the choice by), not on a view shown over it. On a
+/// guitar draft's view (v1.9 и-4) the version is the draft's, `drafts.guitar`, with the places the player chose, and its
+/// notes sound with the guitar as the draft keeps them.
 @MainActor
 final class GuitarViewModel: ObservableObject {
     /// The piece's choice, as the player made it.
@@ -23,6 +25,11 @@ final class GuitarViewModel: ObservableObject {
     var factsShown: (@MainActor ([GuitarViewAnswer.Fact]) -> Void)?
     /// A Pro choice was asked of an account without Pro: the menu says why, until the next choice.
     @Published private(set) var proAsked = false
+    /// The choice before a trial of Insights («Без каподастра», «Ниже по грифу», v1.9 и-4), which «Как было» puts back; nil
+    /// with no trial on.
+    @Published private(set) var tried: GuitarChoice?
+    /// The guitar draft on its view (v1.9 и-4): the version shown is `drafts.guitar`'s for it; nil on the piece's notes.
+    private(set) var draft: String?
     /// The piece's project id, by which the choice is kept; nil where the guitar is not offered.
     private var key: String?
     private let defaults: UserDefaults
@@ -38,19 +45,28 @@ final class GuitarViewModel: ObservableObject {
         self.defaults = defaults
     }
 
-    /// What the page shows and the player hears: the choice as the account allows it.
-    var allowed: GuitarChoice { choice.allowed(pro: pro) }
-    /// What sounds: the guitar version on the page, nil while the piano's notes show.
-    var sounding: GuitarPlay? { shown == nil ? nil : allowed.play }
+    /// What the page shows and the player hears: the choice as the account allows it; a guitar draft's version as it is
+    /// kept (saved content, shown whatever the plan).
+    var allowed: GuitarChoice { draft == nil ? choice.allowed(pro: pro) : choice }
+    /// What sounds: the guitar version on the page, nil while the piano's notes show; on a guitar draft's view the draft's
+    /// own notes, with the guitar.
+    var sounding: GuitarSound? { shown == nil ? nil : GuitarSound(play: draft == nil ? allowed.play : nil) }
     /// Whether «Инструмент» is offered: on the piece's own notes.
     var offered: Bool { key != nil }
 
     /// Another piece in the controller: its choice as this iPad kept it, by `id` (its project id); none, the piano and no
     /// choice (a view shown over the piece).
-    func open(_ id: String?) {
+    /// A guitar draft's view (`shownDraft` with its version) shows the draft for the guitar.
+    func open(_ id: String?, draft shownDraft: DraftViewAnswer.Draft? = nil) {
         key = id
-        choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
+        draft = shownDraft?.guitar == nil ? nil : shownDraft?.id
+        if let version = shownDraft?.guitar {
+            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, strategy: version.strategy)
+        } else {
+            choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
+        }
         proAsked = false
+        tried = nil
         show(nil)
         card = nil
         drawn = nil
@@ -79,9 +95,32 @@ final class GuitarViewModel: ObservableObject {
         var next = choice
         change(&next)
         proAsked = false
+        tried = nil
         choice = next
         if let key { next.keep(key, in: defaults) }
         return true
+    }
+
+    /// A trial of Insights tried on the page (v1.9 и-4): chosen as the menu would choose it (Pro weighed, `proAsked` saying
+    /// why not), the choice before it kept for «Как было». False when it was not taken.
+    func tryOut(_ trial: GuitarTrial) -> Bool {
+        let before = choice
+        guard choose(trial.apply) else { return false }
+        tried = before
+        return true
+    }
+
+    /// «Как было»: the choice before the trial, kept for the piece again.
+    func takeTrialBack() {
+        guard let before = tried else { return }
+        tried = nil
+        choice = before
+        if let key { before.keep(key, in: defaults) }
+    }
+
+    /// A Pro action («Сохранить для гитары») tapped without Pro: the menu says why, as for a Pro choice.
+    func refuseWithoutPro() {
+        proAsked = true
     }
 
     /// The account's plan read again.
@@ -90,9 +129,11 @@ final class GuitarViewModel: ObservableObject {
         if pro { proAsked = false }
     }
 
-    /// The `guitar.view` request for what is allowed, titled as the piece; nil on the piano.
+    /// The `guitar.view` request for what is allowed, titled as the piece; nil on the piano. On a guitar draft's view,
+    /// `drafts.guitar`'s: the draft, the notation and the title.
     func request(title: String) -> String? {
         let allowed = allowed
+        if let draft { return facadeRequest(["draft": draft, "display": allowed.display.rawValue, "title": title]) }
         guard let play = allowed.play else { return nil }
         return facadeRequest(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new })
     }
@@ -107,7 +148,8 @@ final class GuitarViewModel: ObservableObject {
     func engraving(_ request: String, options: String, of piece: Int32, text: UIText) async -> Result<(GuitarViewAnswer, Engraving), EngraveError> {
         let key = request + options
         if let kept = made.first(where: { $0.key == key }) { return .success((kept.answer, kept.engraving)) }
-        let asked = await PieceCore(piece: piece).guitarView(request)
+        let core = PieceCore(piece: piece)
+        let asked = draft == nil ? await core.guitarView(request) : await core.draftGuitar(request)
         guard let answer = asked.value else {
             failed.insert(key)
             return .failure(EngraveError(message: text["guitar.notLaidOut"]))
@@ -181,7 +223,8 @@ final class GuitarViewModel: ObservableObject {
     /// them, the capo set by hand) is said alone, «Каподастр: 3 лад», since the tablature's frets count from it (UX 1а).
     func page(_ text: UIText) -> [String: Any] {
         guard let shown else { return ["on": false] }
-        var told: [String: Any] = ["on": true, "chords": shown.chords.count, "uncertain": shown.uncertain]
+        // The notes the player put on another string in a guitar draft, plum as a draft's step taken (v1.9 и-4).
+        var told: [String: Any] = ["on": true, "chords": shown.chords.count, "uncertain": shown.uncertain, "moved": shown.moved]
         if shown.hasLegend {
             let fret = String(shown.capo.fret)
             let capo = shown.capo.fret > 0 ? text.format("guitar.legendCapo", fret) : text["guitar.legendNoCapo"]
@@ -213,6 +256,20 @@ extension ScoreController {
     func allowGuitar(pro: Bool) {
         let before = guitar.allowed
         guitar.allow(pro: pro)
+        if guitar.allowed != before { guitarChanged() }
+    }
+
+    /// A trial of Insights' «Гитара» (v1.9 и-4): the version shown as the trial asks, landing on the page in view.
+    func tryGuitar(_ trial: GuitarTrial) {
+        let before = guitar.allowed
+        guard guitar.tryOut(trial), guitar.allowed != before else { return }
+        guitarChanged()
+    }
+
+    /// «Как было» after a trial: the version shown before it.
+    func takeGuitarTrialBack() {
+        let before = guitar.allowed
+        guitar.takeTrialBack()
         if guitar.allowed != before { guitarChanged() }
     }
 
@@ -273,10 +330,11 @@ extension ScoreController {
 
 /// The workspace's part of the guitar view: the player follows the page.
 extension ScoreWorkspace {
-    /// The guitar version on the page sounds as music-core plays it, with the guitar (`Player.instrument`, v1.9 з-1); the
-    /// piano's notes with the piano. What plays or loops carries on.
-    func guitarSounds(_ play: GuitarPlay?) {
-        player.guitar = play
-        player.instrument = play == nil ? .piano : .guitar
+    /// The guitar version on the page sounds as music-core plays it, with the guitar (`Player.instrument`, v1.9 з-1); a
+    /// guitar draft's notes as they are, with the guitar (и-4); the piano's notes with the piano. What plays or loops
+    /// carries on.
+    func guitarSounds(_ sound: GuitarSound?) {
+        player.guitar = sound?.play
+        player.instrument = sound == nil ? .piano : .guitar
     }
 }

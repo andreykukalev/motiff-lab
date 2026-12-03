@@ -381,6 +381,8 @@ struct SourceLayersAnswer: Decodable, Sendable {
         let places: Int
         let shelf: Int
         let techniques: Techniques
+        /// A guitar draft's version (v1.9); nil for any other draft.
+        var guitar: GuitarDraftVersion? = nil
     }
 
     /// The working notes' id, null for a piece that is only its PDF.

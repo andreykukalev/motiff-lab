@@ -191,5 +191,12 @@
   "frame.pickupSixteenths.few": "{0} шестнадцатые",
   "frame.pickupSixteenths.many": "{0} шестнадцатых",
   "frame.toastByNotes": "Такты и ритм — по нотам «{0}»",
-  "frame.toastByRecording": "Такты и ритм — по записи"
+  "frame.toastByRecording": "Такты и ритм — по записи",
+  "drafts.guitar.melody": "гитара: мелодия",
+  "drafts.guitar.melodyAndBass": "гитара: мелодия и бас",
+  "drafts.guitar.melodyAndChords": "гитара: мелодия и аккорды",
+  "drafts.guitarCapo": "каподастр: {0} лад",
+  "drafts.guitarNoCapo": "без каподастра",
+  "drafts.toastString": "Нота на {0}-й струне, {1} лад",
+  "drafts.toastStringNew": "Создан черновик «{0}» в Источниках: нота на {1}-й струне, {2} лад"
 }

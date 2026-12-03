@@ -7,7 +7,7 @@ import SwiftUI
 /// information (Marks), as the screens compose the features, so it is Workspace's (W2.12, v1.6 i-14).
 struct SettingsSheet: View {
     enum SheetSection: String, CaseIterable, Hashable {
-        case guidance, score, layers, roll, appearance, account, about
+        case guidance, score, layers, roll, guitar, appearance, account, about
     }
 
     @ObservedObject var settings: DeviceSettings
@@ -156,6 +156,15 @@ struct SettingsSheet: View {
             switchRow("roll.noteNames", text["roll.noteNames"])
             choiceRow("notes.naming", text["settings.noteNaming"]) { text["settings.noteNaming.\($0)"] }
             choiceRow("roll.colour", text["roll.colourBy"]) { text["settings.rollColour.\($0)"] }
+        case .guitar:
+            // «Моя гитара» (UX «Гитара в приложении», «Настройки»; v1.9 и-4): the guitar the versions are made and sound for.
+            // One today, steel strings in standard tuning (Andrei, 2026-12-02): shown, not chosen; other tunings come later.
+            VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
+                fact(text["settings.guitar.kind"], text["settings.guitar.steel"])
+                fact(text["settings.guitar.tuning"], text["settings.guitar.standard"])
+                Text(text["settings.guitar.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .appearance:
             choiceRow("appearance.theme", text["settings.theme"], hint: text["settings.themeHint"]) { text["settings.theme.\($0)"] }
             // Русский or English, picked here (Andrei, 2026-11-15); until then the iPad's. The screens are built again in it.
@@ -182,6 +191,17 @@ struct SettingsSheet: View {
             // Which build this is and where it works (Andrei, 2026-11-13); in Test, clearing the test library.
             AboutPanel(account: account, text: text)
         }
+    }
+
+    /// A setting shown and not chosen: its name and its value.
+    private func fact(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-3")) {
+            Text(label).dsType(.label).foregroundStyle(Color.ds("ink"))
+            Spacer(minLength: CGFloat.ds("s-2"))
+            Text(value).dsType(.label).foregroundStyle(Color.ds("ink-2")).multilineTextAlignment(.trailing)
+        }
+        .frame(minHeight: CGFloat.ds("h-control"))
+        .accessibilityElement(children: .combine)
     }
 
     private func switchRow(_ id: String, _ label: String, on: String = "on", off: String = "off", hint: String? = nil) -> some View {
@@ -221,6 +241,7 @@ struct SettingsSheet: View {
         case .score: text["settings.section.score"]
         case .layers: text["settings.section.layers"]
         case .roll: text["settings.section.roll"]
+        case .guitar: text["settings.section.guitar"]
         case .appearance: text["settings.appearance"]
         case .account: text["settings.section.account"]
         case .about: text["settings.section.about"]

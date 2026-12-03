@@ -79,6 +79,8 @@ struct SourceLayers: Equatable, Sendable {
         /// How many of the приёмы of all its places are taken, and how many there are (v1.1 step 6).
         var taken = 0
         var techniques = 0
+        /// The guitar version a guitar draft keeps (v1.9 и-4); nil for any other draft.
+        var guitar: GuitarDraftVersion?
     }
 
     /// A view of the switch: an original as it is, Notes, a recording's sound, or a draft.
@@ -300,6 +302,6 @@ struct SourceLayers: Equatable, Sendable {
 extension SourceLayers.Draft {
     /// A draft as music-core lists it, in the piece's sources or, since v1.2, another piece's (`project.drafts`).
     init(_ answer: SourceLayersAnswer.Draft) {
-        self.init(id: answer.id, name: answer.name, caption: answer.caption, places: answer.places, shelf: answer.shelf, taken: answer.techniques.taken, techniques: answer.techniques.total)
+        self.init(id: answer.id, name: answer.name, caption: answer.caption, places: answer.places, shelf: answer.shelf, taken: answer.techniques.taken, techniques: answer.techniques.total, guitar: answer.guitar)
     }
 }

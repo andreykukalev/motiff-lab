@@ -71,6 +71,47 @@ extension SourcesController {
         return true
     }
 
+    // MARK: - The guitar draft (v1.9 и-4, ADR 0038 section 8; UX «Гитара в приложении», «Черновики»)
+
+    /// «Сохранить для гитары» in «Инструмент»: a guitar draft of the whole piece that keeps the version `play` asks for
+    /// (`drafts.newGuitar`), named by music-core after its level, saved at once; its id, or nil, with why in `status`, when
+    /// music-core refused it (a piece with no notes for the guitar), or, `status` untouched, while another step is on its
+    /// way (`stepping`).
+    func saveForGuitar(_ play: GuitarPlay) async -> String? {
+        guard !stepping else { return nil }
+        stepping = true
+        defer { stepping = false }
+        var fields = play.fields
+        fields["now"] = Self.now()
+        return await change(.draftsNewGuitar, fields)?["draft"] as? String
+    }
+
+    /// «Поставить сюда» on a tablature note's card in the guitar draft `draft` (Pro): the note `note` (the draft's id) played
+    /// at `place`, a step of the draft's journal (`drafts.guitarString`), its toast's Undo `drafts.undo` (no redo, as every
+    /// draft step). A place music-core no longer finds playable is refused in its words, in `status`.
+    func placeGuitarNote(_ note: String, at place: GuitarViewAnswer.Position, of draft: String) async -> Bool {
+        let fields: [String: Any] = ["note": note, "string": place.string, "fret": place.fret]
+        return await draftStep(.draftsGuitarString, fields, of: draft, toast: text.format("drafts.toastString", String(place.string), String(place.fret)))
+    }
+
+    /// The first «Поставить сюда» on the piece's own guitar view (UX: «первая правка создаёт его сама и говорит об этом с
+    /// «Отменить»»): the guitar draft of `play` made first, then the piece's note `note` put at `place` in it (the draft's
+    /// note is its variant's id and the note's), the toast naming the new draft; its Undo takes the step back, the draft
+    /// stays in Sources. The draft's id, or nil with why in `status`.
+    func placeGuitarNoteInNewDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay) async -> String? {
+        guard !stepping else { return nil }
+        stepping = true
+        var fields = play.fields
+        fields["now"] = Self.now()
+        let made = await change(.draftsNewGuitar, fields)
+        stepping = false
+        guard let draft = made?["draft"] as? String, let variant = made?["variant"] as? String else { return nil }
+        let name = layers.draft(draft)?.name ?? ""
+        let moved: [String: Any] = ["note": "\(variant).\(note)", "string": place.string, "fret": place.fret]
+        let words = text.format("drafts.toastStringNew", name, String(place.string), String(place.fret))
+        return await draftStep(.draftsGuitarString, moved, of: draft, toast: words) ? draft : nil
+    }
+
     /// «Переименовать…» on a draft's row.
     func renameDraft(_ draft: SourceLayers.Draft, to name: String) async {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -91,7 +132,10 @@ extension SourcesController {
     /// shown (a draft with no places yet is unavailable).
     func openDraft(_ draft: SourceLayers.Draft, at tick: Double? = nil) async -> OpenPiece? {
         let answer = await PieceCore(piece: piece).openDraft(draft.id)
-        return await engraveShown(answer.text, title: draft.name, at: tick, draft: answer.value?.draft)
+        // A guitar draft's view shows it as `drafts.guitar` answers it (v1.9 и-4): its version goes with the view.
+        var shown = answer.value?.draft
+        shown?.guitar = draft.guitar
+        return await engraveShown(answer.text, title: draft.name, at: tick, draft: shown)
     }
 
     // MARK: - A place's приёмы (v1.1, ADR 0034 section 4, step 6)
