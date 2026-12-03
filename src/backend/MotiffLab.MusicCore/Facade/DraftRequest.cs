@@ -131,13 +131,13 @@ internal static class DraftRequest
 
     /// <summary>
     /// The drafts of another piece's project file (version 1.2, collage): "project", its summary, as project.summary answers
-    /// it, and "drafts" as the piece's sources list them (<see cref="Answer.Drafts"/>), for the «В черновик» sheet's group of
+    /// it, and "drafts" as the piece's sources list them (<see cref="DraftsAnswer.Drafts"/>), for the «В черновик» sheet's group of
     /// that piece. Nothing is written: a file of version 16 stays as it is until a fragment is added.
     /// </summary>
     public static string Of(Project project, Words words) => Answer.Write(json =>
     {
         Answer.Project(json, "project", project);
-        Answer.Drafts(json, project, words);
+        DraftsAnswer.Drafts(json, project, words);
     });
 
     /// <summary>

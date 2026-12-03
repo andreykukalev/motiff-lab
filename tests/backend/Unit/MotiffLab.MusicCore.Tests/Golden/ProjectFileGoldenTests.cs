@@ -594,14 +594,4 @@ public partial class ProjectFileGoldenTests
         earlier["future"] = new JsonObject { ["note"] = "A field a later version adds." };
         Assert.Equal(Text(File(Worked)), Text(ProjectFile.Write(ProjectFile.Read(Bytes(earlier)))));
     }
-
-    /// <summary>An unknown field in a draft (version 18, #315 criterion 1) is kept and written back after the known ones.</summary>
-    [Fact]
-    public void An_unknown_field_in_a_draft_is_kept_and_written_back()
-    {
-        JsonObject file = Node(File("v21-drafts.motiff.json"));
-        file["workspace"]!["drafts"]![1]!["future"] = new JsonObject { ["note"] = "A field a later version adds to a draft." };
-
-        Assert.True(JsonNode.DeepEquals(file, Node(ProjectFile.Write(ProjectFile.Read(Bytes(file))))), "the draft's unknown field is written back");
-    }
 }

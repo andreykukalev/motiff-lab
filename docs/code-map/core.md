@@ -116,7 +116,7 @@ through the facade; the API references it.
   shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna`, `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
   stroke, filter or key signature through `ProjectFile`; phrases: `OpenPiece.Phrases`,
   `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
-  (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); drafts:
+  (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); the drafts list of the sources: `DraftsAnswer`; drafts:
   `Draft*Request` (`DraftRecordingRequest`: «Найти на записи», and since v1.5 a new draft's passage, `FindNew`, `WithStretch`; `DraftLengthRequest`; `DraftCarryRequest`), `MusicCoreFacade.Drafts` (v1.2 collage: another piece's `file`, `DraftRequest.AddTo`; assistant:
   `DraftAssistantRequest`), `ShownView`.
 

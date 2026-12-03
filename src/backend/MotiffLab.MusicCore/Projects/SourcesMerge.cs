@@ -82,30 +82,35 @@ internal static class SourcesMerge
     /// </summary>
     private static Project Drafts(Project merged, Project loser, Project? @base, List<MergeConflict> conflicts)
     {
-        List<Draft> drafts = [];
-        foreach (Draft mine in merged.Drafts)
-        {
-            Draft? theirs = loser.FindDraft(mine.Id);
-            Draft? before = @base?.FindDraft(mine.Id);
-            bool unchanged = before is not null && DraftsCodec.Same(before, mine);
-            if (theirs is null && unchanged && !Project.UnknownIds(loser.Unknown, Project.DraftsList).Contains(mine.Id, StringComparer.Ordinal))
-            {
-                continue;
-            }
-
-            bool both = theirs is not null && !unchanged && Changed(mine, theirs, before);
-            Draft? joined = both && before is not null ? Joined(mine, theirs!, before) : null;
-            drafts.Add(joined ?? (theirs is not null && unchanged ? theirs : mine));
-            if (both && joined is null)
-            {
-                conflicts.Add(new MergeConflict(MergeRules.DraftsPath, mine.Id));
-            }
-        }
-
+        List<Draft> drafts = [.. merged.Drafts.Select(mine => Kept(mine, loser, @base?.FindDraft(mine.Id), conflicts)).OfType<Draft>()];
         HashSet<string> known = [.. merged.DraftIds];
         HashSet<string> inBase = @base is null ? [] : [.. @base.DraftIds];
         drafts.AddRange(loser.Drafts.Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)));
         return drafts.SequenceEqual(merged.Drafts) ? merged : merged with { Drafts = drafts };
+    }
+
+    /// <summary>
+    /// The winner's draft <paramref name="mine"/> as the merge keeps it: null when the other copy removed it since the base
+    /// (<paramref name="before"/>), the other's when only that changed, joined when both changed a guitar draft's strings
+    /// alone (<see cref="Joined"/>), else the winner's, a conflict recorded when both changed it.
+    /// </summary>
+    private static Draft? Kept(Draft mine, Project loser, Draft? before, List<MergeConflict> conflicts)
+    {
+        Draft? theirs = loser.FindDraft(mine.Id);
+        bool unchanged = before is not null && DraftsCodec.Same(before, mine);
+        if (theirs is null && unchanged && !Project.UnknownIds(loser.Unknown, Project.DraftsList).Contains(mine.Id, StringComparer.Ordinal))
+        {
+            return null;
+        }
+
+        bool both = theirs is not null && !unchanged && Changed(mine, theirs, before);
+        Draft? joined = both && before is not null ? Joined(mine, theirs!, before) : null;
+        if (both && joined is null)
+        {
+            conflicts.Add(new MergeConflict(MergeRules.DraftsPath, mine.Id));
+        }
+
+        return joined ?? (theirs is not null && unchanged ? theirs : mine);
     }
 
     /// <summary>

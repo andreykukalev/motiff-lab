@@ -81,6 +81,16 @@ public class DraftsFormatTests
 
     private static byte[] Bytes(JsonNode node) => Encoding.UTF8.GetBytes(node.ToJsonString());
 
+    /// <summary>An unknown field in a draft (version 18, #315 criterion 1) is kept and written back after the known ones.</summary>
+    [Fact]
+    public void An_unknown_field_in_a_draft_is_kept_and_written_back()
+    {
+        JsonObject file = Node(GoldenFiles.Kept(Golden));
+        file["workspace"]!["drafts"]![1]!["future"] = new JsonObject { ["note"] = "A field a later version adds to a draft." };
+
+        Assert.True(JsonNode.DeepEquals(file, Node(ProjectFile.Write(ProjectFile.Read(Bytes(file))))), "the draft's unknown field is written back");
+    }
+
     [Fact]
     public void The_file_written_is_the_golden_of_version_17_and_reads_back_as_the_same_drafts()
     {

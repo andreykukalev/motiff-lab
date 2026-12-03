@@ -1,8 +1,6 @@
-using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Facade;
-using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Projects.Drafts;
 
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
@@ -41,7 +39,7 @@ public class DraftGuitarFacadeTests
     private static string Moving((string Note, int String, int Fret) to, string now = "2026-11-20T10:05:00Z") =>
         $$"""{"draft": "d_0001", "note": "{{to.Note}}", "string": {{to.String}}, "fret": {{to.Fret}}, "now": "{{now}}"}""";
 
-    private static Draft Kept(MusicCoreFacade facade) => ProjectFile.Read(Encoding.UTF8.GetBytes(facade.Call(1, "project.save"))).FindDraft("d_0001")!;
+    private static Draft Kept(MusicCoreFacade facade) => FacadeCalls.Saved(facade).FindDraft("d_0001")!;
 
     [Fact]
     public void Saving_for_the_guitar_makes_a_guitar_draft_named_by_its_level_that_the_sources_show()
@@ -118,7 +116,7 @@ public class DraftGuitarFacadeTests
         MusicCoreFacade facade = Saved(out _);
         Call(facade, "drafts.guitarString", Moving(Movable(Read(facade))));
         string before = Read(facade).GetProperty("notes").ToString();
-        byte[] file = Encoding.UTF8.GetBytes(facade.Call(1, "project.save"));
+        byte[] file = SavedFile(facade);
 
         var again = new MusicCoreFacade();
         Json(again.Open("p_guitar.motiff.json", file, """{"language": "ru"}"""));
