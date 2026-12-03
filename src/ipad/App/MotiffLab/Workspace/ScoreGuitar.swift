@@ -125,17 +125,6 @@ final class GuitarViewModel: ObservableObject {
         return ShownPages(pages: pages.pages, timemap: pages.timemap, screen: pages.screen, changed: pages.changed || changed)
     }
 
-    /// The piece's note a note tapped on the page is: on the tablature the note `tab-` + its id, a group of the tablature
-    /// (`tab-c_` + its first note's id) none; on the staff the id itself.
-    nonisolated static func pieceNote(_ id: String) -> String? {
-        if id.hasPrefix(tabGroupPrefix) { return nil }
-        return id.hasPrefix(tabPrefix) ? String(id.dropFirst(tabPrefix.count)) : id
-    }
-
-    /// The ids' prefixes in the tablature (`FrettedNotation.TabIdPrefix`, the group's `tab-c_`).
-    nonisolated static let tabPrefix = "tab-"
-    nonisolated static let tabGroupPrefix = "tab-c_"
-
     /// What the page is told after each render: the view on or off, the legend with its caption in the interface's
     /// words, how many chord names there are and which the engine is unsure of. A capo with no chords (a level without
     /// them, the capo set by hand) is said alone, «Каподастр: 3 лад», since the tablature's frets count from it (UX 1а).

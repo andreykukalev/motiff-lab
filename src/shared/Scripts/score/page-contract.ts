@@ -236,6 +236,7 @@ export interface PageEvents {
     /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */
     chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true };
     cleared: { gesture: string };
+    /** A note head tapped: the piece's note's id, a tied note's later piece and a tablature's note as their note. */
     picked: { id: string; how: SelectionChange; gesture: string };
     /** The selection's band, in the document's pixels; null for none. */
     zoomSelection: Rect | null;

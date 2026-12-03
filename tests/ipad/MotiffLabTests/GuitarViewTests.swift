@@ -4,8 +4,8 @@ import UIKit
 @testable import MotiffLab
 
 /// The guitar view on the score (version 1.9, и-1; ADR 0038; UX «Гитара в приложении» 1а/2б/3а): the piece's choice in
-/// «Инструмент» kept on this iPad, its Pro part, what is asked of music-core and what sounds, a tablature's note as the
-/// piece's note, what the page is told, and a real piece's guitar version laid out. The page's part:
+/// «Инструмент» kept on this iPad, its Pro part, what is asked of music-core and what sounds, what the page is told, and
+/// a real piece's guitar version laid out. The page's part (a tablature's note as the piece's note too):
 /// tests/shared/chord-legend.test.mjs and page-guitar.test.mjs; music-core's: GuitarPlaybackTests.
 @MainActor
 final class GuitarViewTests: XCTestCase {
@@ -116,14 +116,6 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual(melody["capo"] as? String, "auto")
         XCTAssertEqual(GuitarChoice(instrument: .guitar, level: .melodyAndBass).play, GuitarPlay(level: .melodyAndBass, capo: nil, strategy: .comfortable))
         XCTAssertNil(GuitarChoice().play, "the piano plays the piece's notes")
-    }
-
-    /// A note tapped on the tablature is the piece's note under its own id (`tab-` + id); a tapped group of the tablature
-    /// (`tab-c_` + its first note's id) is no note.
-    func testATablaturesNoteIsThePiecesNote() {
-        XCTAssertEqual(GuitarViewModel.pieceNote("tab-n_0003"), "n_0003")
-        XCTAssertEqual(GuitarViewModel.pieceNote("n_0003"), "n_0003")
-        XCTAssertNil(GuitarViewModel.pieceNote("tab-c_n_0003"))
     }
 
     /// music-core's answer reads; the page is told the view on, the legend with its caption in the interface's words, the

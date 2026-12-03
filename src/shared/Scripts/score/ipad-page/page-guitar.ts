@@ -7,6 +7,21 @@ import { legendSvg } from "../chord-legend.js";
 import type { PageCommands } from "../page-contract.js";
 
 const SVG = "http://www.w3.org/2000/svg";
+/** The tablature's ids (music-core's `FrettedNotation.TabIdPrefix`): a note's is "tab-" and the piece's note's id, a group's
+ * struck together "tab-c_" and its first note's. */
+const TAB = "tab-";
+const TAB_GROUP = "tab-c_";
+
+/**
+ * The piece's note an engraved note is: on the tablature the note it stands for, a group of the tablature none (null);
+ * on the staff the note itself. The one place the tablature's ids are read: what the page posts and what it tints.
+ */
+export function pieceNoteId(id: string): string | null {
+    if (id.startsWith(TAB_GROUP)) {
+        return null;
+    }
+    return id.startsWith(TAB) ? id.slice(TAB.length) : id;
+}
 
 /** The guitar view on or off, its legend (none: no chords) and which of its chords, counted in order, are uncertain. */
 export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommands["guitar"]>[0]): void {

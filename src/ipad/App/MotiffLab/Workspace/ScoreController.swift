@@ -299,9 +299,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case .cleared(let gesture):
             clearSelection(gesture: gesture)
         case let .picked(id, picked):
-            // A note of the guitar's tablature is the piece's note under its own id (`tab-` + id, ADR 0038).
-            guard let note = GuitarViewModel.pieceNote(id) else { break }
-            selectNotes([note], gesture: picked["gesture"] as? String, replaces: Self.replaces(picked))
+            // The piece's note, a tablature's note already read as it by the page (page-guitar.ts `pieceNoteId`).
+            selectNotes([id], gesture: picked["gesture"] as? String, replaces: Self.replaces(picked))
         case .zoomSelection(let box):
             zoomToSelection(box)
         case .tuplets(let groups):
