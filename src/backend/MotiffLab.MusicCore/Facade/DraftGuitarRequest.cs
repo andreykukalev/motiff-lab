@@ -42,8 +42,9 @@ internal static class DraftGuitarRequest
     /// <summary>
     /// <c>drafts.guitar</c>: the guitar draft "draft" as <c>guitar.view</c> answers a piece (<see cref="GuitarAnswer"/>), its
     /// version worked out from the draft's score with the draft's places over the engine's (<see cref="GuitarDraft.Of"/>),
-    /// "display" and "title" (the draft's name by default) as guitar.view reads them; with "draft", its id, and each note's
-    /// "chosen" (true where the player put it on that string). The notes' ids are the draft's, as drafts.open shows them.
+    /// "display", "title" (the draft's name by default) and "bars" {first, last} (of the draft's bars) as guitar.view reads
+    /// them; with "draft", its id, and each note's "chosen" (true where the player put it on that string). The notes' ids are
+    /// the draft's, as drafts.open shows them.
     /// </summary>
     public static string Read(OpenPiece owner, Request request)
     {
@@ -56,7 +57,8 @@ internal static class DraftGuitarRequest
         }
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
-        GeneratedNotation notation = made.Version.Notation(music.Meter, music.Keys.Select(static key => key.Written), music.End, display, request.Text("title") ?? draft.Name);
+        BarRange? bars = OpenPiece.ExcerptOf(request, music.Meter, music.End, selection: null);
+        GeneratedNotation notation = made.Version.Notation(music.Meter, music.Keys.Select(static key => key.Written), music.End, display, request.Text("title") ?? draft.Name, bars);
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);

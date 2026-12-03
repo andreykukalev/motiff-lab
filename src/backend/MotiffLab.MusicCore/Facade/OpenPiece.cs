@@ -319,7 +319,14 @@ internal sealed partial class OpenPiece
     private IReadOnlyList<string> GreyNotes => Piece.Bars?.Reference?.Overtones ?? [];
 
     /// <summary>The bars a request names in "bars" {first, last}, or "bars": "selection" for the selection's; null for the whole piece.</summary>
-    private BarRange? ExcerptOf(Request request)
+    private BarRange? ExcerptOf(Request request) => ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
+
+    /// <summary>
+    /// The bars a request names in "bars" {first, last} of music with <paramref name="meter"/> ending at
+    /// <paramref name="end"/>, or "bars": "selection" for <paramref name="selection"/>'s (a bad request without one); null
+    /// for the whole (also <c>drafts.guitar</c>).
+    /// </summary>
+    internal static BarRange? ExcerptOf(Request request, MeterMap meter, Tick end, Func<TickSpan>? selection)
     {
         if (!request.Has("bars"))
         {
@@ -328,19 +335,19 @@ internal sealed partial class OpenPiece
 
         if (request.Element("bars") is { ValueKind: JsonValueKind.String } named)
         {
-            if (named.GetString() != "selection")
+            if (named.GetString() != "selection" || selection is null)
             {
-                throw FacadeException.BadRequest("Send \"bars\" {first, last} or \"selection\".");
+                throw FacadeException.BadRequest(selection is null ? "Send \"bars\" {first, last}." : "Send \"bars\" {first, last} or \"selection\".");
             }
 
-            return BarRange.Of(Piece.Meter, Selection.Required().Span);
+            return BarRange.Of(meter, selection());
         }
 
         Request range = request.Object("bars");
         int first = range.Int("first") ?? throw FacadeException.BadRequest("Send \"bars\" {first, last} or \"selection\".");
         int last = range.Int("last") ?? first;
-        int lowest = Piece.Meter.FirstBarNumber;
-        int highest = Piece.Meter.BarAt(new Tick(Math.Max(0, Piece.End.Value - 1))).Number;
+        int lowest = meter.FirstBarNumber;
+        int highest = meter.BarAt(new Tick(Math.Max(0, end.Value - 1))).Number;
         if (first < lowest || last < first || last > highest)
         {
             throw FacadeException.BadRequest($"\"bars\" runs from {lowest} to {highest}, first before last.");

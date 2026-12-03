@@ -74,6 +74,22 @@ public class DraftGuitarFacadeTests
     }
 
     [Fact]
+    public void Bars_of_the_guitar_draft_read_as_guitar_view_reads_the_same_bars_of_the_piece()
+    {
+        MusicCoreFacade facade = Saved(out _);
+
+        JsonElement view = Call(facade, "guitar.view", $$"""{{{Asked}}, "bars": {"first": 2, "last": 3} }""");
+        JsonElement draft = Call(facade, "drafts.guitar", """{"draft": "d_0001", "bars": {"first": 2, "last": 3}}""");
+
+        Assert.Equal(view.GetProperty("excerpt").ToString(), draft.GetProperty("excerpt").ToString());
+        Assert.Equal(
+            view.GetProperty("notes").EnumerateArray().Select(note => "v_0001." + note.GetProperty("id").GetString()),
+            draft.GetProperty("notes").EnumerateArray().Select(note => note.GetProperty("id").GetString()));
+        Assert.True(draft.GetProperty("notes").GetArrayLength() < Read(facade).GetProperty("notes").GetArrayLength());
+        Assert.Equal("badRequest", Error(facade, "drafts.guitar", """{"draft": "d_0001", "bars": "selection"}"""));
+    }
+
+    [Fact]
     public void Another_string_is_saved_as_the_players_step_shown_chosen_with_its_fact_and_undone()
     {
         MusicCoreFacade facade = Saved(out _);
