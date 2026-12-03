@@ -267,7 +267,11 @@ export interface PageEvents {
     leave: true;
     cardLayout: Record<string, unknown>;
     coloured: TickRange;
-    /** The mark whose card Swift shows (a `performanceBar` or `phraseHeld`) moved: where it is now, in the web view's points (r-1). */
+    /** A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, with where it is (`MarkPlace`). */
+    tabNote: string;
+    /** A guitar version's chord name tapped: its place among the answer's chords, with where it is (`MarkPlace`). */
+    chordName: number;
+    /** The mark whose card Swift shows (a `performanceBar`, `phraseHeld`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;
     /** That mark has left the visible part of the page (playback turned the page): its card closes (v1.4 a-1). */
     markAway: true;
@@ -289,9 +293,9 @@ export interface MarkerTap extends MarkPlace {
     anchor?: string;
 }
 
-/** A message the page posts: one kind with what it carries; `performanceBar` and `phraseHeld` with where the mark is. */
+/** A message the page posts: one kind with what it carries; a mark whose card opens at it with where the mark is. */
 export type PageMessage = {
-    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "phraseHeld" ? MarkerTap : unknown);
+    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "phraseHeld" | "tabNote" | "chordName" ? MarkerTap : unknown);
 }[keyof PageEvents];
 
 declare global {

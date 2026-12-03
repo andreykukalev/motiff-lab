@@ -2,7 +2,9 @@
 // music-core's `guitar.view` like any notes, so the selection, the playheads and the paging work on them as on the piano's.
 // What the page adds: the chord legend under the first page's title (chord-legend.ts), the chords the engine is unsure of
 // marked «?» after their names, and `data-guitar`, under which Web/score.css hides the player's marks written on the
-// piano's notes (they would lie in the wrong places) and greys the chord names found from the notes.
+// piano's notes (they would lie in the wrong places) and greys the chord names found from the notes. What a tap finds
+// there (и-3, page-taps.ts posts it): a tablature's note, for the other places it could take, and a chord name, by its
+// place among the answer's chords, for its shape.
 import { legendSvg } from "../chord-legend.js";
 import type { PageCommands } from "../page-contract.js";
 
@@ -23,11 +25,41 @@ export function pieceNoteId(id: string): string | null {
     return id.startsWith(TAB) ? id.slice(TAB.length) : id;
 }
 
+/**
+ * Whether an engraved note is one of the piece's notes `ids`: the note itself, a later piece of a tied one ("…-2"), or the
+ * same note on the tablature. What the page tints (`tint`) and rings (`highlight`) is found so.
+ */
+export function standsFor(id: string, ids: ReadonlySet<string>): boolean {
+    const note = pieceNoteId(id);
+    return note !== null && (ids.has(note) || ids.has(note.replace(/-\d+$/, "")));
+}
+
+/** The tablature's note a tap landed on (v1.9 и-3): the piece's note it stands for and its engraved element; null elsewhere. */
+export function tabNoteAt(target: Element | null): { id: string; element: Element } | null {
+    const element = target?.closest(`g.note[id^="${TAB}"]`) ?? null;
+    const id = element === null ? null : pieceNoteId(element.id);
+    return element !== null && id !== null ? { id, element } : null;
+}
+
+/** The chord name a tap landed on, by its place among the answer's chords (`data-chord`, see `chordNames`); null elsewhere. */
+export function chordNameAt(target: Element | null): { index: number; element: Element } | null {
+    const element = target?.closest("g.harm[data-chord]") ?? null;
+    return element === null ? null : { index: Number(element.getAttribute("data-chord")), element };
+}
+
+/** The chord name drawn now at that place among the answer's chords; null when there is none (other pages). */
+export function chordNameElement(index: number): Element | null {
+    return document.querySelector(`#pages g.harm[data-chord="${index}"]`);
+}
+
 /** The guitar view on or off, its legend (none: no chords) and which of its chords, counted in order, are uncertain. */
 export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommands["guitar"]>[0]): void {
     document.body.toggleAttribute("data-guitar", on === true);
     for (const old of document.querySelectorAll("#pages .chord-legend, #pages .harm-unsure")) {
         old.remove();
+    }
+    for (const named of document.querySelectorAll("#pages g.harm[data-chord]")) {
+        named.removeAttribute("data-chord");
     }
     if (on !== true) {
         return;
@@ -35,7 +67,18 @@ export function guitar({ on, legend, chords, uncertain }: Parameters<PageCommand
     if (legend !== null && legend !== undefined) {
         drawLegend(legend);
     }
-    markUncertain(chords ?? 0, uncertain ?? []);
+    const names = chordNames(chords ?? 0);
+    names.forEach((name, index) => name.setAttribute("data-chord", String(index)));
+    markUncertain(names, uncertain ?? []);
+}
+
+/**
+ * The chord names on the pages in order, each the answer's chord at its place, so a tap names it (`data-chord`) and a «?»
+ * marks it; none unless the pages hold every chord the answer named (`count`), so a name never stands for another.
+ */
+function chordNames(count: number): Element[] {
+    const names = [...document.querySelectorAll("#pages > .page > svg g.harm")];
+    return names.length === count ? names : [];
 }
 
 /** The staff space of a staff: the distance between its first two lines, in its SVG's units; 0 when it has none. */
@@ -71,15 +114,8 @@ function drawLegend(legend: NonNullable<Parameters<PageCommands["guitar"]>[0]["l
     }
 }
 
-/**
- * The chords the engine is unsure of, by their place among all the chord names on the pages: a «?» after each name. Only
- * when the pages hold every chord the answer named, so a name is never marked by another's place.
- */
-function markUncertain(count: number, uncertain: number[]): void {
-    const names = [...document.querySelectorAll("#pages > .page > svg g.harm")];
-    if (names.length !== count) {
-        return;
-    }
+/** The chords the engine is unsure of, by their place among the chord names (`chordNames`): a «?» after each name. */
+function markUncertain(names: Element[], uncertain: number[]): void {
     for (const index of uncertain) {
         const text = names[index]?.querySelector("text");
         if (!text) {

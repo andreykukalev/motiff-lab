@@ -1,8 +1,9 @@
 // Taps on the iPad's score page, and who may make them. Who selects, taps or writes with a finger or the Pencil is
 // Swift's (`input`, InputRules.swift, #479 item 18), under the bar's mode (`mode`) and its Pen (`pen`). A tap on a mark over
 // the bars names it to Swift (a Check flag, a version's label, a margin note, a bookmark, a phrase's number or a section's
-// letter, a motif's comma on the card in focus); a tap on the music names its bar, or under the modes puts the playhead on
-// the beat under it; a tap never plays (#338).
+// letter, a guitar version's chord name, a motif's comma on the card in focus); a tap on the music names its bar, or under
+// the modes puts the playhead on the beat under it, but outside Select a guitar version's tablature note names the note
+// (v1.9 и-3); a tap never plays (#338).
 import { beatUnder, modeOf } from "../score-modes.js";
 import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
@@ -15,6 +16,7 @@ import { cardTapped } from "./page-card.js";
 import { phraseMarkSwallowsClick } from "./page-phrase-drag.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
+import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 
 /** How far above or below a bar's staves a tap still lands on that bar, in pixels. */
 const BAR_REACH = 24;
@@ -98,10 +100,18 @@ function barUnder(event: MouseEvent): ScoreBar | undefined {
 }
 
 /**
- * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, or a phrase's
- * number or a section's letter (v1.2), which Swift selects.
+ * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, a phrase's
+ * number or a section's letter (v1.2), which Swift selects, or a guitar version's chord name (v1.9 и-3), whose card opens
+ * at it.
  */
 function tapOnMark(target: Element | null): boolean {
+    const chord = chordNameAt(target);
+    if (chord) {
+        const place = windowPoint(chord.element.getBoundingClientRect());
+        post({ chordName: chord.index, ...place });
+        followMark(chord.element, () => chordNameElement(chord.index), place);
+        return true;
+    }
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
     if (phrase) {
         // The release of a hold or a drag of a phrase's number is no tap (page-phrase-drag.ts).
@@ -141,6 +151,19 @@ function tapOnMark(target: Element | null): boolean {
     return false;
 }
 
+/** A guitar version's tablature note tapped: the piece's note it stands for goes to Swift with where it is, and is followed. */
+function tapOnTabNote(target: Element): boolean {
+    const note = tabNoteAt(target);
+    if (note === null) {
+        return false;
+    }
+    const place = windowPoint(note.element.getBoundingClientRect());
+    post({ tabNote: note.id, ...place });
+    const engraved = note.element.id;
+    followMark(note.element, () => document.getElementById(engraved), place);
+    return true;
+}
+
 /** The label, number, diamond or anchor mark over a bar with these keys, as the page draws it now; null when it is gone. */
 function sameMarker({ bar, technique, seam, anchor }: DOMStringMap): Element | null {
     const key = (name: string, value: string | undefined) => (value === undefined ? `:not([data-${name}])` : `[data-${name}="${CSS.escape(value)}"]`);
@@ -177,6 +200,11 @@ export function listenTaps(): void {
         }
         // «По страницам»: a tap at the screen's edge turns the page (page-turning.ts); beyond the edge it is a tap as ever.
         if (edgeTapped(event)) {
+            return;
+        }
+        // A guitar version's tablature note names the note, its card opening at it (v1.9 и-3, E-guitar-20); in Select a
+        // press picks it into the selection as any note.
+        if (state.mode !== "select" && tapOnTabNote(target)) {
             return;
         }
         if (state.mode !== null) {
