@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-larger-notes.md`](workspace-larger-notes.md). v1.9 и-1, ADR
 0038, UX «Гитара в приложении» 1а/2б/3а: «Инструмент» in the top strip shows the piece's notes as a guitar version that
 music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is saved in the project. Edge cases:
-`docs/ui-edge-cases.md` E-guitar-1 to 25.
+`docs/ui-edge-cases.md` E-guitar-1 to 31.
 
 ## Swift
 
@@ -41,11 +41,22 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   any card at a mark closes, `GuitarViewModel.pickNote` / `pickChord` open `card` (`GuitarCard`, the mark's place; moved
   by `moveCardAtMark`, closed by `closeCardAtMark` and by another version). `GuitarCards.swift`: `GuitarCard`,
   `GuitarCardContent` in `ScoreScreen.cardAtMark` (`DraftCardAtMark`), `GuitarNoteCard` (the place, `alternatives`,
-  «Поставить сюда» off with the PRO tag until и-4), `GuitarChordCard` and `ChordDiagram` (from the shape's `baseFret`, music-core's, as the legend; drawn with
+  «Поставить сюда», Pro, `put`), `GuitarChordCard` and `ChordDiagram` (from the shape's `baseFret`, music-core's, as the legend; drawn with
   `FretboardBoard.swift`'s `GraphicsContext` helpers).
-  **For и-4:** «Поставить сюда» is `GuitarNoteCard.place(_:now:)`'s disabled button; enable it with Pro, call the
-  draft's `drafts.guitarString` (я-2) for `note.id` and the place, creating the guitar draft first («Первая правка
-  создаёт черновик сама» with Undo), then close the card and show the draft.
+
+- The guitar draft (v1.9 и-4, ADR 0038 section 8, E-guitar-26 to 31): `ScoreGuitarDraft.swift`:
+  `ScoreWorkspace.saveForGuitar` («Сохранить для гитары» in `InstrumentMenu`, `save`) and `placeInNewGuitarDraft` (the
+  first «Поставить сюда» on the piece's own view) make the draft through Sources (`SourcesController.saveForGuitar`,
+  `placeGuitarNoteInNewDraft`, [sources](sources.md)) and open it with `showDraft`; `ScoreScreenContent.saveForGuitar`
+  (Pro weighed: `GuitarViewModel.refuseWithoutPro`) and `guitarPlacing` (the card's `place`: on a guitar draft's view a
+  step, `placeGuitarNote`, then `reopen`). A guitar draft's view: `GuitarViewModel.open(_:draft:)` takes the draft's
+  version (`DraftViewAnswer.Draft.guitar`, set by `SourcesController.openDraft` from the sources' list) and asks
+  `drafts.guitar` (`PieceCore.draftGuitar`) instead of `guitar.view`; `sounding` is a `GuitarSound` (the draft's own
+  notes with the guitar, `play` nil); `page` tells `moved` (`GuitarViewAnswer.moved`, the notes `chosen` by the player),
+  plum on the page (`page-guitar.ts markMoved`). Insights' trials: `GuitarTrials.swift` `GuitarTrialsRow` (in the stream's
+  «Гитара» group through `InsightsSheet.trials`), `GuitarTrial` in `Platform/GuitarChoice.swift`,
+  `GuitarViewModel.tryOut`, `tried`, `takeTrialBack`, `ScoreController.tryGuitar`, `takeGuitarTrialBack`. Settings «Моя
+  гитара»: `SettingsSheet` section `guitar` (shown, not chosen).
 
 ## The page
 
@@ -54,7 +65,8 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/GuitarInsightsTests.swift` (Insights «Гитара», the cards, the diagram);
+`tests/ipad/MotiffLabTests/GuitarDraftTests.swift` (the draft's answers, its row, its view, the trials, the library's
+badge and filter); `tests/ipad/MotiffLabTests/GuitarInsightsTests.swift` (Insights «Гитара», the cards, the diagram);
 `tests/ipad/MotiffLabTests/FretboardTests.swift` («Гриф»: the places read, the lit notes, the capo, the words, the tap);
 `tests/ipad/MotiffLabTests/GuitarViewTests.swift` (the choice kept, the Pro part, the requests, the tab ids, the page
 told, the answer read, a real piece's guitar version laid out); node tests `chord-legend`, `page-guitar`; core

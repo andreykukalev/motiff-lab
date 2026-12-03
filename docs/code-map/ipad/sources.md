@@ -38,7 +38,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 - `SourcesHandover.swift`: `SourcesToast` and `SourcesHandover`, what the next screen of the same file is handed (the
   toast, the view, the switch, the recording).
 - `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createWithRecording`,
-  `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`); one at a time
+  `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`; v1.9 и-4 the guitar
+  draft: `saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteInNewDraft`, `drafts.newGuitar` and `drafts.guitarString`,
+  `openDraft` handing the view the draft's `guitar` version); one at a time
   (`stepping`, written only there); collage into another file's draft (`addedElsewhere`).
 - `OriginalsController.swift`, `Originals.swift` (`OriginalEntry`, `OriginalBadge`, `OriginalAway`, `OriginalLink`),
   `KeptCopies.swift`: where an original's bytes are, a link to it in Files checked by size and date, and «Привязать
@@ -49,7 +51,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 ## Views
 
 - `SourcesRows.swift`: `SourcesRow` (what the sheet hands the rows: the view shown, the scan server, the actions,
-  `Picking`), `SourcesGroupCard`, `SourcesOriginalRow`, `SourcesNotesRow`, `SourcesDraftRow`, `SourcesCaption`.
+  `Picking`), `SourcesGroupCard`, `SourcesOriginalRow`, `SourcesNotesRow`, `SourcesDraftRow` (a guitar draft with the
+  guitar's icon and its level and capo, v1.9 и-4), `SourcesCaption`.
 - `SourcesRecognise.swift`: `SourcesRecogniseButton` and `SourcesRecognisePanel` (`Offer`: what it needs, where it
   goes, Send; `pagesOffer`, the words for pages sent, also Check's marked reading's; `hearLine`, `timedBy`), Send →
   `SourcesController.recognise`; for a recording «Опора ▾» and «Размер, темп, затакт», and the account's «Войти» line

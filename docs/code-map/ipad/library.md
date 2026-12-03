@@ -30,7 +30,9 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   the left, portrait about three quarters wide; no edge swipe).
 - `LibraryShelfView.swift`: the tabs, then the list with «Нет на этом iPad» at its end, or the playlists; the empty
   states; `columns`, also the online shelf's (`Account/OnlineProjects`).
-- `LibraryTabs.swift`: `LibraryTabs`, `LibraryFilter`, `LibrarySearchField`, `LibraryIndex`: the ways to find a piece.
+- `LibraryTabs.swift`: `LibraryTabs`, `LibraryFilter`, `LibrarySearchField`, `LibraryIndex`: the ways to find a piece;
+  «Для гитары» (`LibraryQuery.forGuitar`, offered by `hasGuitar`, v1.9 и-4) beside «Без нот»; a piece with a guitar
+  draft has `LibrarySource.guitar` (from `PieceSummary.guitar`, music-core's summary), the last of its line's icons.
 - `LibraryList.swift`: `LibraryList`, `LibraryLine` (with picking to recognise), `SourceIcons`, `LineField`, `GroupList`.
 - `LibrarySwipe.swift`: a piece's actions: `LineSwipe` (the line's swipe) and `PieceActions` (the long press, Delete
   asking once more).

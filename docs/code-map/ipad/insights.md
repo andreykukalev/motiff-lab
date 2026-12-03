@@ -37,7 +37,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `try` then `playback` of `inPlace`, `idea.keep`, `variation.clear`, `ideas`), and the callbacks `ScoreWorkspace.wire()`
     hands in (`placeChosen`, `variationReady`, `variationLeft`, `scaleReady`, `scaleStop`; `ideaKept`: phrases read again).
     Since v1.9 и-3 the guitar version's facts (`guitar`, `showGuitar`, told by the workspace from `GuitarViewModel`):
-    the «Гитара» lens (`Fact.guitarLens`, `Fact(guitar:)`), offered by `lenses`, listed by `guitarShown`.
+    the «Гитара» lens (`Fact.guitarLens`, `Fact(guitar:)`), offered by `lenses`, listed by `guitarShown`; under its
+    facts the trials (v1.9 и-4), a view the workspace hands in (`InsightsStream.trials`, `Workspace/GuitarTrials.swift`).
   - `InsightsStream.swift`: the stream («Границы фраз изменились» with «Привязать заново» while anchors match no phrase,
     the ideas on the selection's phrases, the chips, a step's refusal, Main, «Как сделана гитарная версия», Details by
     lens); `FactRow.swift`: a
