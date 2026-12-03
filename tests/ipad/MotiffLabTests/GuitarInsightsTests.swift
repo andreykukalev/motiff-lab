@@ -134,6 +134,22 @@ final class GuitarInsightsTests: XCTestCase {
         XCTAssertEqual(fret, 2)
     }
 
+    /// The workspace hands Insights the version's facts as the page shows it and as it goes; concert mode puts a card at a
+    /// note away, as every card the player opened (E-concert-1, E-guitar-25).
+    func testTheWorkspaceTellsInsightsAndConcertModePutsTheCardAway() throws {
+        let answer = try elise()
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Für Elise", pages: [], timemap: ""))
+        workspace.wire()
+        _ = workspace.score.guitar.showing(pages, answer: answer, request: "a")
+        XCTAssertEqual(workspace.insights.guitar.map(\.id), answer.facts.map(\.id))
+        XCTAssertTrue(workspace.score.guitar.pickNote(try XCTUnwrap(answer.notes.first).id, at: .zero))
+        workspace.concertChanged(true)
+        XCTAssertNil(workspace.score.guitar.card)
+        workspace.concertChanged(false)
+        _ = workspace.score.guitar.showing(pages, answer: nil, request: nil)
+        XCTAssertEqual(workspace.insights.guitar, [])
+    }
+
     /// The card's diagram starts where the legend's does (chord-legend.ts `baseFret`, the same cases as
     /// tests/shared/chord-legend.test.mjs), and VoiceOver reads it string by string.
     func testTheChordDiagramStartsWhereTheLegendsDoesAndIsRead() {

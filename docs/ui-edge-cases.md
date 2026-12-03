@@ -317,9 +317,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   same rule); a chord with no shape says so in its card · `markUncertain` (и-1) · v1.9 и-3; `page-guitar` (node)
 - `E-guitar-24` · A guitar fact's places on «Только табы» · ringed on the tablature's numbers (the staff is not there);
   on «Ноты и табы» both copies ring · the fact's rings (0018 section 6) · v1.9 и-3; `page-guitar` (node)
-- `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand ·
-  the card goes with the version it was opened on; Expand hides it as every card at a mark · cards at a mark (v1.4 a-1) ·
-  v1.9 и-3; `GuitarInsightsTests`
+- `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand,
+  concert mode · the card goes with the version it was opened on; Expand hides it as every card at a mark; concert mode
+  puts it away with what the player opened · cards at a mark (v1.4 a-1), E-concert-1 · v1.9 и-3; `GuitarInsightsTests`
 
 ## Roll
 

@@ -125,7 +125,8 @@ final class GuitarViewModel: ObservableObject {
     }
 
     /// The pages a render shows, the guitar version's (`answer` with its `request`) or the piano's (nil): changed too when
-    /// they are another version's than the page showed, so the render lands on the place kept as it changed.
+    /// they are another version's than the page showed, so the render lands on the place kept as it changed. The version
+    /// is shown (`show`: its facts told when they change), and a card at another version's note or chord goes.
     func showing(_ pages: ShownPages, answer: GuitarViewAnswer?, request: String?) -> ShownPages {
         show(answer)
         let changed = request != drawn
