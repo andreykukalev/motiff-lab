@@ -348,6 +348,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             markTapped(event)
         case let .phraseHeld(number, left, bottom, _):
             holdPhrase(number, at: CGPoint(x: left, y: bottom))
+        case .tabNote, .chordName:
+            pickOnGuitar(event)
         case let .phraseMoved(from, to):
             movePhrase(from: from, to: to)
         case .playheadAway(let away):

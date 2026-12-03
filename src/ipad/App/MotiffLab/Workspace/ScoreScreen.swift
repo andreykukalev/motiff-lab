@@ -322,6 +322,11 @@ struct ScoreScreenContent: View {
             DraftCardAtMark(at: pick.at, mark: score.markHeight, covered: controls, close: { score.closePhraseMenu() }) {
                 PhraseMarkMenu(score: score, unit: unit, first: unit.number == selectionModel.phrases?.units.first?.number, text: text)
             }
+        } else if let card = guitar.card, !focusModel.focused {
+            // A guitar version's tablature note or chord name tapped (v1.9 и-3): its card under it (GuitarCards.swift).
+            DraftCardAtMark(at: card.at, mark: score.markHeight, covered: controls, close: { guitar.closeCard() }) {
+                GuitarCardContent(card: card, bar: card.onset.flatMap { player.barNumber(at: $0) }, pro: guitar.pro, text: text)
+            }
         } else if let draft = piece.draft, let owner = pieceUnder, !focusModel.focused {
             // A draft's приём number or seam's diamond tapped (v1.1): its card under it (DraftSeamCard.swift).
             DraftViewCards(score: score, seams: score.seamsModel, anchors: score.anchorsModel, player: player, owner: owner, draft: draft, text: text, covered: controls, reopen: reopen)

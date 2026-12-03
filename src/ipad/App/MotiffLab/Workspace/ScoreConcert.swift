@@ -33,6 +33,7 @@ extension ScoreWorkspace {
         assistant.close()
         score.closePhraseMenu()
         score.sourcesModel.pickMarker(nil)
+        score.guitar.closeCard()
         score.penModel.pencilPalette = nil
         if score.zoomed { score.restoreSize() }
         score.focusPage()

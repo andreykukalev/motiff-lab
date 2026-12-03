@@ -61,7 +61,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   on the piano's notes and greys the chord names found, `harm.inferred`), the chord legend (`chord-legend.ts`) between the
   first page's title and its first system, «?» after the chords the engine is unsure of. `pieceNoteId`, the one reader of the
   tablature's ids (`tab-` and the piece note's id, `tab-c_` a group): `page-marks.ts` `tint` tints both copies of a note,
-  `page-selection.ts` `noteIdOf` posts the piece's note as `picked` (none for a group). Test: `page-guitar`.
+  `page-selection.ts` `noteIdOf` posts the piece's note as `picked` (none for a group); `standsFor` (a note itself, a
+  tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` rings. v1.9 и-3: each chord name
+  is numbered by its place among the answer's chords (`data-chord`, only when the pages hold every one, as the «?»);
+  `tabNoteAt` and `chordNameAt` are what a tap finds, which `page-taps.ts` posts as `tabNote` (outside Select) and
+  `chordName` (a mark, any mode), with the place, followed (`page-mark-place.ts`). Test: `page-guitar`.
 
 Modules import each other in a loop (layout ↔ marks ↔ selection, playheads ↔ card); none uses an import while it
 loads, and the objects with listeners are `let`s made by their `install…`.

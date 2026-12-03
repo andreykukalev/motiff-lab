@@ -5,6 +5,7 @@ import { highlightedIds } from "../score-timeline.js";
 import type { PageCommands } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { showPlace } from "./page-turning.js";
+import { standsFor } from "./page-guitar.js";
 
 /** The notes ringed for the fact chosen. */
 let ringed = new Set<string>();
@@ -13,7 +14,8 @@ let ringed = new Set<string>();
  * The places of a fact chosen in the Insights stream, each { onset, end, noteIds }, as music-core gives them: their
  * engraved notes turn cobalt with a box round each notehead, and with `scroll` the first is brought into view. A place
  * without notes, such as a phrase or a silence, rings every note and rest in its stretch of time. Engraved ids are
- * music-core's, a tied note's later pieces with "-2", "-3", … (GeneratedNotation). Empty places clear the rings.
+ * music-core's, a tied note's later pieces with "-2", "-3", … (GeneratedNotation), and on a guitar version's tablature
+ * the note's with "tab-" (`standsFor`), so a guitar fact's places ring there too. Empty places clear the rings.
  * Returns how many notes are ringed.
  */
 export function highlight({ places, scroll }: Parameters<PageCommands["highlight"]>[0]): number {
@@ -30,7 +32,7 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
             ringing.add(id);
         }
         for (const span of timeline.spans) {
-            if (ids.has(span.id) || ids.has(span.id.replace(/-\d+$/, ""))) {
+            if (standsFor(span.id, ids)) {
                 ringing.add(span.id);
             }
         }

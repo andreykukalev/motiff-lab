@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-larger-notes.md`](workspace-larger-notes.md). v1.9 и-1, ADR
 0038, UX «Гитара в приложении» 1а/2б/3а: «Инструмент» in the top strip shows the piece's notes as a guitar version that
 music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is saved in the project. Edge cases:
-`docs/ui-edge-cases.md` E-guitar-1 to 19.
+`docs/ui-edge-cases.md` E-guitar-1 to 25.
 
 ## Swift
 
@@ -35,6 +35,18 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `FretboardDrawer.swift`: the head (name, place, Clear selection, «Свернуть»), the board, the line. The pill's button
   follows `shown` too (`Pill.fretboard`).
 
+- Insights «Гитара» and the cards (v1.9 и-3, E-guitar-20 to 25): `GuitarViewModel.show` tells the version's facts
+  as they change (`factsShown`, wired in `ScoreWorkspace.wire` to `InsightsController.showGuitar`, [insights](insights.md)).
+  A tablature's number or a chord name tapped (`PageEvent.tabNote`, `.chordName`) goes to `ScoreController.pickOnGuitar`:
+  any card at a mark closes, `GuitarViewModel.pickNote` / `pickChord` open `card` (`GuitarCard`, the mark's place; moved
+  by `moveCardAtMark`, closed by `closeCardAtMark` and by another version). `GuitarCards.swift`: `GuitarCard`,
+  `GuitarCardContent` in `ScoreScreen.cardAtMark` (`DraftCardAtMark`), `GuitarNoteCard` (the place, `alternatives`,
+  «Поставить сюда» off with the PRO tag until и-4), `GuitarChordCard` and `ChordDiagram` (from the shape's `baseFret`, music-core's, as the legend; drawn with
+  `FretboardBoard.swift`'s `GraphicsContext` helpers).
+  **For и-4:** «Поставить сюда» is `GuitarNoteCard.place(_:now:)`'s disabled button; enable it with Pro, call the
+  draft's `drafts.guitarString` (я-2) for `note.id` and the place, creating the guitar draft first («Первая правка
+  создаёт черновик сама» with Undo), then close the card and show the draft.
+
 ## The page
 
 `Scripts/score/chord-legend.ts`, `ipad-page/page-guitar.ts` ([score-page](../score-page.md)), `Web/score.css`
@@ -42,6 +54,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
 
 ## Tests
 
+`tests/ipad/MotiffLabTests/GuitarInsightsTests.swift` (Insights «Гитара», the cards, the diagram);
 `tests/ipad/MotiffLabTests/FretboardTests.swift` («Гриф»: the places read, the lit notes, the capo, the words, the tap);
 `tests/ipad/MotiffLabTests/GuitarViewTests.swift` (the choice kept, the Pro part, the requests, the tab ids, the page
 told, the answer read, a real piece's guitar version laid out); node tests `chord-legend`, `page-guitar`; core

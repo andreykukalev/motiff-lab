@@ -58,8 +58,8 @@ through the facade; the API references it.
   `GuitarRequest`: level, capo, `FingeringStrategy`; `GuitarDisplay`), `GuitarLines` (the melody: `MotifTexture`'s top
   voice in an octave, notes folded one by one; the bass: the lowest note struck a chord in a bar; `ArpeggioBars`),
   `GuitarChords` (the harmony finder's chords at the lead sheet's pace, a seventh only passing notes carry named as its
-  triad), `ChordShapes` (open and movable shapes, `BestCapo`) and `Fretboard` (the notes at an onset with their bass
-  options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other places each note could take, `Alternatives`).
+  triad), `ChordShapes` (open and movable shapes, `BestCapo`; `ChordShape.BaseFret`, where a diagram starts) and
+  `Fretboard` (the notes at an onset with their bass options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other places each note could take, `Alternatives`).
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in

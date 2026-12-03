@@ -6,7 +6,8 @@ import Foundation
 /// places are ringed on the score and lit on the roll, or one place of it. A fact's Try opens the ways music-core offers
 /// for it; a way sounds at once (facade `try`, then the piece with the variation in place, `playback` of `inPlace`), and
 /// the row that holds it can Keep it as an idea (`idea.keep`) or Leave it (`variation.clear`); the ideas kept (`ideas`)
-/// show at the stream's top on the phrase of their anchor (#318). Each state is written only
+/// show at the stream's top on the phrase of their anchor (#318). While a guitar version is on the page, how the engine
+/// made it is the stream's «Гитара» group (`guitar`, v1.9 и-3), its own lens. Each state is written only
 /// by its methods here; the views (InsightsStream.swift, FactRow.swift, KeyCircleCard.swift) show it and call
 /// them, and the score's workspace hands in the callbacks to the player. No view and no player belong here.
 @MainActor
@@ -25,6 +26,9 @@ final class InsightsController: ObservableObject {
     }
 
     @Published private(set) var understanding: Understanding?
+    /// The facts of the guitar version on the page, how the engine made it (`guitar.view`), whatever is selected; none on
+    /// the piano's notes. Told by the workspace as the version shown changes (`showGuitar`).
+    @Published private(set) var guitar: [Fact] = []
     @Published private(set) var loading = false
     @Published private(set) var problem: String?
     /// The lens the filter chips narrow the stream to; nil for all of them.
@@ -120,8 +124,21 @@ final class InsightsController: ObservableObject {
         if understanding == nil {
             problem = facadeObject(answer)?["message"] as? String
         }
-        if let lens, !(understanding?.lensesShown.contains(lens) ?? false) {
+        if let lens, !lenses.contains(lens) {
             self.lens = nil
+        }
+    }
+
+    /// The guitar version shown on the page changed (`facts`, its facts; none for the piano's notes): the «Гитара» group
+    /// lists them. A guitar fact chosen that the version no longer states is put away, its rings with it, and the filter
+    /// to «Гитара» goes once there is none (E-guitar-21).
+    func showGuitar(_ facts: [GuitarViewAnswer.Fact]) {
+        guitar = facts.map(Fact.init(guitar:))
+        if let chosen, chosen.fact.lens == Fact.guitarLens, !guitar.contains(chosen.fact) {
+            self.chosen = nil
+        }
+        if lens == Fact.guitarLens, guitar.isEmpty {
+            lens = nil
         }
     }
 
@@ -316,6 +333,17 @@ final class InsightsController: ObservableObject {
 
     func shows(_ fact: Fact) -> Bool {
         lens == nil || lens == fact.lens
+    }
+
+    /// The lenses the filter chips offer, in the stream's order: the selection's that have facts, then «Гитара» while a
+    /// guitar version shows.
+    var lenses: [String] {
+        (understanding?.lensesShown ?? []) + (guitar.isEmpty ? [] : [Fact.guitarLens])
+    }
+
+    /// The guitar version's facts the lens chosen shows, in music-core's order.
+    var guitarShown: [Fact] {
+        guitar.filter { shows($0) }
     }
 
     /// The facts under Main the lens chosen shows, in music-core's order.

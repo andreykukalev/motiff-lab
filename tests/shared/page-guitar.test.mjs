@@ -47,3 +47,44 @@ test("the guitar view hides the marks written on the piano's notes and greys the
     assert.deepEqual(hidden, ["#ink", "#ahead .ink", "button.marker", "div.hl"]);
     assert.match(css, /\.page g\.harm\.inferred[^{]*\{ fill: var\(--ink-2\); color: var\(--ink-2\); font-style: italic; \}/);
 });
+
+test("an engraved note stands for the piece's note: itself, a tied note's later piece, the tablature's, never a group (и-3)", async () => {
+    const { standsFor } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-guitar.js");
+    const ids = new Set(["n_1"]);
+    assert.deepEqual(["n_1", "n_1-2", "tab-n_1", "tab-c_n_1", "n_2", "tab-n_2"].filter((id) => standsFor(id, ids)), ["n_1", "n_1-2", "tab-n_1"]);
+});
+
+test("a tap finds the tablature's note it landed on, a group's none, and the chord name by its place (и-3)", async () => {
+    const { tabNoteAt, chordNameAt } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-guitar.js");
+    /** A target whose nearest ancestor matching a selector is `found` for the selectors that name it. */
+    const target = (found, selectorPart) => ({ closest: (selector) => (selector.includes(selectorPart) ? found : null) });
+    const tabNote = { id: "tab-n_0003" };
+    assert.deepEqual(tabNoteAt(target(tabNote, 'g.note[id^="tab-"]')), { id: "n_0003", element: tabNote });
+    assert.equal(tabNoteAt(target({ id: "tab-c_n_0003" }, 'g.note[id^="tab-"]')), null, "a group of the tablature names no note");
+    assert.equal(tabNoteAt(target(null, "g.note")), null, "a staff note or the white between: no tablature note");
+    assert.equal(tabNoteAt(null), null);
+    const name = { getAttribute: (key) => (key === "data-chord" ? "4" : null) };
+    assert.deepEqual(chordNameAt(target(name, "g.harm[data-chord]")), { index: 4, element: name });
+    assert.equal(chordNameAt(target(null, "g.harm")), null, "a name not counted (the pages do not hold every chord) is no tap");
+});
+
+test("a guitar fact's places ring the note on the staff and on the tablature, not a group (и-3)", async () => {
+    // Engraved notes with no box on screen: the ring's class is what is looked at, not the boxes drawn round them.
+    const engraved = () => ({ ...element(), closest: () => null, querySelector: () => null, getBoundingClientRect: () => ({ width: 0 }) });
+    const elements = new Map(["n_1", "tab-n_1", "tab-c_n_1", "n_2"].map((id) => [id, engraved()]));
+    const saved = globalThis.document;
+    globalThis.document = {
+        getElementById: (id) => elements.get(id) ?? null,
+        querySelector: () => null,
+        querySelectorAll: () => [],
+    };
+    try {
+        const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
+        const { highlight } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-rings.js");
+        state.timeline = { spans: [...elements.keys()].map((id) => ({ id, onset: 0, end: 240 })), rests: [] };
+        assert.equal(highlight({ places: [{ onset: 0, end: 240, noteIds: ["n_1"] }], scroll: false }), 2);
+        assert.deepEqual([...elements].filter(([, note]) => note.names.has("highlight")).map(([id]) => id), ["n_1", "tab-n_1"]);
+    } finally {
+        globalThis.document = saved;
+    }
+});

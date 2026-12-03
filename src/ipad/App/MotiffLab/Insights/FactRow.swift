@@ -4,7 +4,8 @@ import SwiftUI
 // InsightsController and calling its methods; the circle in a row is `KeyCircleCard` (KeyCircleCard.swift).
 
 /// A fact in the stream (ds.css `.fact`): the claim, which rings its places on the score; its certainty, how many places
-/// and Evidence, which opens in place; while it is chosen, its places as chips, each ringing only itself.
+/// and Evidence, which opens in place (none where music-core states nothing more, a guitar fact); while it is chosen, its
+/// places as chips, each ringing only itself.
 struct FactRow: View {
     let fact: Fact
     @ObservedObject var insights: InsightsController
@@ -43,13 +44,15 @@ struct FactRow: View {
                         .dsType(.caption)
                         .foregroundStyle(Color.ds("ink-2"))
                 }
-                Button {
-                    insights.toggleEvidence(fact)
-                } label: {
-                    Text(text["insights.evidence"]).dsType(.label).foregroundStyle(Color.ds("accent-hover"))
+                if fact.hasEvidence {
+                    Button {
+                        insights.toggleEvidence(fact)
+                    } label: {
+                        Text(text["insights.evidence"]).dsType(.label).foregroundStyle(Color.ds("accent-hover"))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(evidence ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(evidence ? .isSelected : [])
                 if InsightsController.opensCircle(fact) {
                     Button {
                         Task { await insights.toggleCircle(fact) }

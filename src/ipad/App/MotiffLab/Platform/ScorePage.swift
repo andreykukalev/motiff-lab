@@ -75,15 +75,15 @@ func pageScript(_ object: String, _ function: String, _ argument: Any?) -> (Stri
     return ("return \(object).\(function)(argument)", ["argument": argument])
 }
 
-/// What the page posts, each kind decoded in one place. A message carries one kind, `performanceBar` with its place (and a
-/// приём's number or a seam's diamond its key).
+/// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it
+/// (`performanceBar`, `phraseHeld`, `tabNote`, `chordName`) with its place (and a приём's number or a seam's diamond its key).
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, performanceBar, phraseMark, sectionMark, phraseHeld, phraseMoved, motifMark
         case place, heads, drag, blank
-        case leave, cardLayout, coloured, markMoved, markAway, ahead
+        case leave, cardLayout, coloured, tabNote, chordName, markMoved, markAway, ahead
     }
 
     case pages(first: Int, last: Int, count: Int)
@@ -129,7 +129,11 @@ enum PageEvent {
     case cardLayout([String: Any])
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
     case coloured(start: Double, end: Double)
-    /// The mark a card shows at (a `performanceBar` or a `phraseHeld`) moved on the page, a scroll or a new layout: where
+    /// A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, and where it is, for its card.
+    case tabNote(String, left: Double, bottom: Double, top: Double? = nil)
+    /// A guitar version's chord name tapped: its place among the answer's chords, and where it is, for its card.
+    case chordName(Int, left: Double, bottom: Double, top: Double? = nil)
+    /// The mark a card shows at (a `performanceBar`, a `phraseHeld`, a `tabNote` or a `chordName`) moved on the page, a scroll or a new layout: where
     /// its bottom left is now (r-1), and its top (v1.4 a-1).
     case markMoved(CGPoint, top: Double? = nil)
     /// That mark left the visible part of the page (playback turned the page, a scroll): its card closes (v1.4 a-1,
@@ -144,7 +148,8 @@ enum PageEvent {
     var markHeight: Double? {
         switch self {
         case let .performanceBar(_, _, bottom, top), let .techniqueNumber(_, _, bottom, top), let .seamDiamond(_, _, bottom, top),
-             let .anchorMark(_, _, bottom, top), let .phraseHeld(_, _, bottom, top):
+             let .anchorMark(_, _, bottom, top), let .phraseHeld(_, _, bottom, top), let .tabNote(_, _, bottom, top),
+             let .chordName(_, _, bottom, top):
             return top.map { max(0, bottom - $0) }
         case let .markMoved(point, top):
             return top.map { max(0, Double(point.y) - $0) }
@@ -160,6 +165,7 @@ enum PageEvent {
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
         selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
+            ?? guitarEvent(kind, message[kind.rawValue], message)
     }
 
     /// The selection and its menu, and the half page ahead, where no stroke begins either.
@@ -218,6 +224,20 @@ enum PageEvent {
         case .motifMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let motif = number(fields["motif"]) else { return nil }
             return .motifMark(phrase: Int(phrase), motif: Int(motif))
+        default:
+            return nil
+        }
+    }
+
+    /// A guitar version's tablature note or chord name tapped (v1.9 и-3), with where it is.
+    private static func guitarEvent(_ kind: Kind, _ value: Any?, _ message: [String: Any]) -> PageEvent? {
+        let left = number(message["left"]) ?? 0
+        let bottom = number(message["bottom"]) ?? 0
+        switch kind {
+        case .tabNote:
+            return (value as? String).map { .tabNote($0, left: left, bottom: bottom, top: number(message["top"])) }
+        case .chordName:
+            return number(value).map { .chordName(Int($0), left: left, bottom: bottom, top: number(message["top"])) }
         default:
             return nil
         }
