@@ -47,7 +47,7 @@ final class FretboardTests: XCTestCase {
     /// The selection's notes show on their places, each place once; the notes sounding at the playhead are lit, and a lit
     /// place stands for the notes sounding there; without a selection only those sounding show.
     func testTheSelectionsNotesShowAndThoseSoundingAreLit() {
-        let board = Fretboard(answer(), selection: selection(["a", "c", "d"]), at: 100, voices: .all)
+        let board = Fretboard(answer()).at(100, selection: selection(["a", "c", "d"]), voices: .all)
         XCTAssertEqual(board.spots, [
             .init(position: .init(string: 2, fret: 1), lit: true, notes: ["a"]),
             .init(position: .init(string: 3, fret: 2), lit: false, notes: ["d"]),
@@ -55,19 +55,19 @@ final class FretboardTests: XCTestCase {
         ])
         XCTAssertEqual(board.sounding.map(\.id), ["a", "b"], "the highest string first")
 
-        let later = Fretboard(answer(), selection: selection(["a", "c", "d"]), at: 1000, voices: .all)
+        let later = Fretboard(answer()).at(1000, selection: selection(["a", "c", "d"]), voices: .all)
         XCTAssertEqual(later.spots.map(\.lit), [false, false], "between the notes nothing sounds")
         XCTAssertEqual(later.spots.first?.notes, ["a", "c"], "a place played twice shows once, for both notes")
 
-        let none = Fretboard(answer(), selection: nil, at: 500, voices: .all)
+        let none = Fretboard(answer()).at(500, selection: nil, voices: .all)
         XCTAssertEqual(none.spots.map(\.notes), [["c"], ["b"]])
     }
 
     /// Notes picked are the selection's notes; a voice not heard («Голоса»: the melody alone) does not light.
     func testPickedNotesAndTheVoicesHeard() {
-        let picked = Fretboard(answer(), selection: selection(["d"], picked: true), at: 2000, voices: .all)
+        let picked = Fretboard(answer()).at(2000, selection: selection(["d"], picked: true), voices: .all)
         XCTAssertEqual(picked.spots, [.init(position: .init(string: 3, fret: 2), lit: true, notes: ["d"])])
-        let melody = Fretboard(answer(), selection: nil, at: 100, voices: .melody)
+        let melody = Fretboard(answer()).at(100, selection: nil, voices: .melody)
         XCTAssertEqual(melody.sounding.map(\.id), ["a"])
         XCTAssertEqual(GuitarVoices.bass.heard(at: .melodyAndBass), .bass)
         XCTAssertEqual(GuitarVoices.bass.heard(at: .melody), .all, "one line plays whatever was chosen at «Мелодия и бас»")
@@ -78,12 +78,12 @@ final class FretboardTests: XCTestCase {
     /// Twelve frets at least, the highest played and one beyond, within the instrument's; a place drawn from the nut with
     /// the capo; the strings named as players name them.
     func testTheFretsTheCapoAndTheStrings() {
-        XCTAssertEqual(Fretboard(answer(), selection: nil, at: 0, voices: .all).frets, Fretboard.least)
-        let capo = Fretboard(answer(capo: 3), selection: nil, at: 0, voices: .all)
+        XCTAssertEqual(Fretboard(answer()).at(0, selection: nil, voices: .all).frets, Fretboard.least)
+        let capo = Fretboard(answer(capo: 3)).at(0, selection: nil, voices: .all)
         XCTAssertEqual(capo.fromNut(.init(string: 2, fret: 1)), 4)
         var high = answer(capo: 7)
         high.notes.append(note("e", 0, 480, string: 1, fret: 13))
-        XCTAssertEqual(Fretboard(high, selection: nil, at: 0, voices: .all).frets, 20, "never past the instrument's frets")
+        XCTAssertEqual(Fretboard(high).at(0, selection: nil, voices: .all).frets, 20, "never past the instrument's frets")
         XCTAssertEqual(capo.tuningName, "EADGBE")
         XCTAssertEqual(capo.stringName(1), "e")
         XCTAssertEqual(capo.stringName(2), "B")
@@ -95,21 +95,21 @@ final class FretboardTests: XCTestCase {
     func testTheWords() {
         let en = UIText(language: "en")
         let ru = UIText(language: "ru")
-        let board = Fretboard(answer(), selection: selection(["a", "c", "d"]), at: 100, voices: .melody)
+        let board = Fretboard(answer()).at(100, selection: selection(["a", "c", "d"]), voices: .melody)
         XCTAssertEqual(board.place(selection: selection(["a", "c", "d"]), en), "bars 1–2 · 2 places · tuning EADGBE, no capo")
         XCTAssertEqual(board.place(selection: selection(["a", "c", "d"]), ru), "такты 1–2 · 2 позиции · строй EADGBE, без каподастра")
         XCTAssertEqual(board.line(en), "Sounding: string 2, fret 1. Also playable at: string 3, fret 6.")
         XCTAssertEqual(board.line(ru), "Звучит: 2-я струна, 1 лад. Ещё можно: 3-я струна, 6 лад.")
-        let together = Fretboard(answer(), selection: nil, at: 100, voices: .all)
+        let together = Fretboard(answer()).at(100, selection: nil, voices: .all)
         XCTAssertEqual(together.line(en), "Sounding together: string 2, fret 1; string 5, open.")
-        let capo = Fretboard(answer(capo: 2), selection: nil, at: 1500, voices: .all)
+        let capo = Fretboard(answer(capo: 2)).at(1500, selection: nil, voices: .all)
         XCTAssertEqual(capo.place(selection: nil, ru), "строй EADGBE, каподастр на 2 ладу")
         XCTAssertEqual(capo.line(en), en["fretboard.hint"])
     }
 
     /// A tap lands on the nearest place within a fingertip, never beside the places.
     func testATapLandsOnTheNearestPlace() throws {
-        let board = Fretboard(answer(), selection: selection(["a", "c", "d"]), at: 100, voices: .all)
+        let board = Fretboard(answer()).at(100, selection: selection(["a", "c", "d"]), voices: .all)
         let layout = FretboardLayout(size: CGSize(width: 1000, height: 220), strings: 6, frets: board.frets)
         let d = CGPoint(x: layout.x(2), y: layout.y(3))
         XCTAssertEqual(layout.spot(at: d, of: board)?.notes, ["d"])
@@ -120,5 +120,33 @@ final class FretboardTests: XCTestCase {
         XCTAssertNil(layout.spot(at: CGPoint(x: layout.x(10), y: layout.y(1)), of: board))
         XCTAssertGreaterThan(layout.x(3), layout.wire(2))
         XCTAssertLessThan(layout.x(3), layout.wire(3))
+    }
+
+    /// E-guitar-11: a tap selects only a lit place's notes, in place of the selection there is (with «Вернуть»); the notes
+    /// picked now, a place not lit, or no place select nothing.
+    func testATapSelectsOnlyALitPlacesNotes() throws {
+        let board = Fretboard(answer()).at(100, selection: selection(["a", "c", "d"]), voices: .all)
+        let lit = try XCTUnwrap(board.spots.first { $0.lit && $0.notes == ["a"] })
+        let unlit = try XCTUnwrap(board.spots.first { !$0.lit })
+        let alone = try XCTUnwrap(FretboardFrame.pick(lit, selection: nil))
+        XCTAssertEqual(alone.notes, ["a"])
+        XCTAssertFalse(alone.replaces, "nothing selected: nothing replaced")
+        let replacing = try XCTUnwrap(FretboardFrame.pick(lit, selection: selection(["a", "c", "d"])))
+        XCTAssertEqual(replacing.notes, ["a"])
+        XCTAssertTrue(replacing.replaces, "a new selection in place of the phrase, with «Вернуть»")
+        XCTAssertNil(FretboardFrame.pick(lit, selection: selection(["a"], picked: true)), "the same notes again change nothing")
+        XCTAssertNil(FretboardFrame.pick(unlit, selection: nil), "a place not lit")
+        XCTAssertNil(FretboardFrame.pick(nil, selection: nil), "beside the places")
+    }
+
+    /// One board for the version: another selection shows its own places, the playhead moved only what sounds; a note
+    /// ends where the next tick no longer sounds it, a long one is found under later onsets.
+    func testOneBoardFollowsTheSelectionAndThePlayhead() {
+        let board = Fretboard(answer())
+        XCTAssertEqual(board.at(100, selection: selection(["d"]), voices: .all).spots.map(\.notes), [["a"], ["d"], ["b"]])
+        XCTAssertEqual(board.at(100, selection: selection(["c"]), voices: .all).spots.map(\.notes), [["a"], ["b"]], "another selection")
+        XCTAssertEqual(board.at(900, selection: nil, voices: .all).sounding.map(\.id), ["c", "b"], "the bass held under c")
+        XCTAssertEqual(board.at(960, selection: nil, voices: .all).sounding.map(\.id), [], "both end at 960")
+        XCTAssertEqual(board.at(1920, selection: nil, voices: .all).sounding.map(\.id), ["d"])
     }
 }

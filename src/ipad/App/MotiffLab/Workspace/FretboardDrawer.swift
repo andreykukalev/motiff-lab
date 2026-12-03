@@ -6,7 +6,7 @@ import SwiftUI
 /// a line saying what sounds. It follows the playhead as the player moves it, playing, scrubbed or sought; a tap on a lit
 /// place selects its note on the score, through the one selection (`ScoreController.selectNotes`).
 struct FretboardDrawer: View {
-    let answer: GuitarViewAnswer
+    let fretboard: Fretboard
     @ObservedObject var player: Player
     @ObservedObject var score: ScoreController
     @ObservedObject var selectionModel: SelectionModel
@@ -14,16 +14,17 @@ struct FretboardDrawer: View {
     let close: () -> Void
 
     var body: some View {
-        let board = Fretboard(answer, selection: selectionModel.selection, at: player.tick, voices: player.guitarVoicesHeard ?? .all)
+        let board = fretboard.at(player.tick, selection: selectionModel.selection, voices: player.guitarVoicesHeard ?? .all)
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             head(board)
             FretboardBoard(board: board, pick: pick)
+                .equatable()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(text["fretboard.heading"])
                 .accessibilityValue(board.line(text))
                 .accessibilityActions {
                     ForEach(board.spots.filter(\.lit), id: \.position) { spot in
-                        Button(text.format("fretboard.select", Fretboard.words(spot.position, text))) { pick(spot) }
+                        Button(text.format("fretboard.select", FretboardFrame.words(spot.position, text))) { pick(spot) }
                     }
                 }
             Text(board.line(text))
@@ -36,7 +37,7 @@ struct FretboardDrawer: View {
 
     /// The head as the roll's (#521 18): the name first, the place in the room left, cut short rather than pushing a
     /// control, then Clear selection and «Свернуть».
-    private func head(_ board: Fretboard) -> some View {
+    private func head(_ board: FretboardFrame) -> some View {
         HStack(spacing: CGFloat.ds("s-2")) {
             Text(text["fretboard.heading"]).dsType(.bodyStrong).foregroundStyle(Color.ds("ink")).lineLimit(1).fixedSize()
             Text(board.place(selection: selectionModel.selection, text))
@@ -56,11 +57,9 @@ struct FretboardDrawer: View {
         }
     }
 
-    /// A lit place tapped: its notes become the selection, in place of the one there was (E-guitar-11); the same notes
-    /// picked again change nothing.
-    private func pick(_ spot: Fretboard.Spot) {
-        let selection = selectionModel.selection
-        guard selection?.picked != spot.notes else { return }
-        score.selectNotes(spot.notes, replaces: selection != nil)
+    /// A place tapped: what it selects (`FretboardFrame.pick`, E-guitar-11) becomes the selection.
+    private func pick(_ spot: FretboardFrame.Spot?) {
+        guard let picked = FretboardFrame.pick(spot, selection: selectionModel.selection) else { return }
+        score.selectNotes(picked.notes, replaces: picked.replaces)
     }
 }

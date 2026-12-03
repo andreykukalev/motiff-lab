@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-larger-notes.md`](workspace-larger-notes.md). v1.9 и-1, ADR
 0038, UX «Гитара в приложении» 1а/2б/3а: «Инструмент» in the top strip shows the piece's notes as a guitar version that
 music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is saved in the project. Edge cases:
-`docs/ui-edge-cases.md` E-guitar-1 to 18.
+`docs/ui-edge-cases.md` E-guitar-1 to 19.
 
 ## Swift
 
@@ -23,14 +23,17 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `InstrumentMenu` (the popover: «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
   the Pro line as scanning's). Shows `allowed`; offered on the piece's own notes only.
 - `Pill.swift`: «Голоса» in place of «Руки» at «Мелодия и бас»; none at one line; the drawer button with the
-  `fretboard` icon and «Гриф» while a guitar version sounds (`player.guitar`). `MorePanel.swift`: the guitar's credit.
-- «Гриф» (v1.9 и-2, E-guitar-11 to 18): `ScoreScreenRoll.rollDrawer` puts `FretboardDrawer` in the drawer's frame
-  (`Roll/DrawerFrame.swift`) in place of the roll while `guitar.shown`. `Fretboard.swift`: `Fretboard`, what the board
-  shows from `guitar.view`'s notes (`GuitarViewAnswer.notes`, `instrument`), the selection (picked, else its `noteIds`)
-  and `player.tick` in the voices heard (`GuitarVoices.heard`, `holds`, `Player.guitarVoicesHeard`), each place once, lit
-  while it sounds; its head and line in the interface's words. `FretboardBoard.swift`: `FretboardLayout` (where the
-  strings, frets and dots are, `spot(at:of:)` the tap) and `FretboardBoard`, the canvas. `FretboardDrawer.swift`: the
-  head (name, place, Clear selection, «Свернуть»), the board, the line; a lit place tapped → `ScoreController.selectNotes`.
+  `fretboard` icon and «Гриф» while a guitar version shows (`fretboard`, from `GuitarViewModel.shown`). `MorePanel.swift`: the guitar's credit.
+- «Гриф» (v1.9 и-2, E-guitar-11 to 19): `ScoreScreenRoll.rollDrawer` puts `FretboardDrawer` in the drawer's frame
+  (`Roll/DrawerFrame.swift`) in place of the roll while the version shows (`GuitarViewModel.fretboard`, made with
+  `shown`); the roll is then off screen (`ScoreWorkspace.rollInDrawer`, `guitarShownChanged`). `Fretboard.swift`:
+  `Fretboard`, one for the version (`guitar.view`'s notes and `instrument`): the frets drawn, the selection's places worked
+  out once per selection, and `at(tick, selection:, voices:)` finding only the notes sounding (`GuitarVoices.heard`,
+  `holds`, `Player.guitarVoicesHeard`); `FretboardFrame`, what shows at a moment (places once, lit while they sound),
+  its words and the tap's rule (`pick`). `FretboardBoard.swift`: `FretboardLayout` (where the strings, frets and dots
+  are, `spot(at:of:)`) and `FretboardBoard`, the canvas, equal by its frame so it is drawn again only when that changes.
+  `FretboardDrawer.swift`: the head (name, place, Clear selection, «Свернуть»), the board, the line. The pill's button
+  follows `shown` too (`Pill.fretboard`).
 
 ## The page
 

@@ -273,7 +273,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   place of the one there was («Выделение заменено · Вернуть»), the same notes again changing nothing; on a place not lit
   or beside the places nothing, as a tap beside a note (E-guitar-9); a tap lands within a fingertip (`h-touch`) of a
   place's middle; VoiceOver offers «Выделить: …» for each lit place · the lead's brief (tap selects, the one selection);
-  the UX doc's «Касание точки звучит» is a question (sounding a note moves the playhead today) · v1.9 и-2; `FretboardTests`
+  the UX doc's «Касание точки звучит» is a question (sounding a note moves the playhead today) · v1.9 и-2;
+  `FretboardTests.testATapSelectsOnlyALitPlacesNotes` (`FretboardFrame.pick`)
 - `E-guitar-12` · The drawer open while the instrument changes · the same drawer stays open at its height, the roll in
   it gives way to «Гриф» or comes back; the pill's drawer button takes the fretboard's icon and words on the guitar ·
   the UX doc's «Кнопка ролла открывает «Гриф»» · v1.9 и-2
@@ -292,6 +293,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   any iPad, no stylus · v1.9 и-2; `FretboardTests`
 - `E-guitar-18` · The selection menu with «Гриф» open · gives way to the drawer as with the roll; Clear selection (and
   Escape) in the drawer's head · the roll's drawer (#338) · v1.9 и-2
+- `E-guitar-19` · The guitar chosen while the roll's note editor is open in the drawer · the editor closes as when the
+  drawer is put away (its edits not saved, as Cancel), «Гриф» takes the drawer, and the roll, off screen, is told nothing;
+  back on the piano the roll comes back in Navigate · the roll's drawer put away (#479 item 23), v1.4 b-1 · v1.9 и-2;
+  `ScoreWorkspaceTests.testOnAGuitarVersionTheDrawerHoldsTheFretboardNotTheRoll`
 
 ## Roll
 

@@ -93,7 +93,7 @@ test("the piano roll's button is in the pill only", () => {
     const menu = view("SelectionMenu");
     // The pill's drawer button: the roll's, or «Гриф» on a guitar version (v1.9 и-2), which opens in the same drawer.
     assert.match(view("Pill"), /iconItem\(drawer\.icon, text\[drawer\.label\]/);
-    assert.match(view("Pill"), /\("roll", "bar\.roll"\) : \("fretboard", "bar\.fretboard"\)/);
+    assert.match(view("Pill"), /fretboard \? \("fretboard", "bar\.fretboard"\) : \("roll", "bar\.roll"\)/);
     const rollButton = /"roll"|bar\.roll|rollOpen|\(\.roll\)|\[\.roll\]/;
     assert.doesNotMatch(menu.slice(menu.indexOf("struct SelectionMenu"), menu.indexOf("struct ClearSelectionButton")), rollButton);
     assert.doesNotMatch(view("ScoreBar"), rollButton);

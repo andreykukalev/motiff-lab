@@ -8,14 +8,14 @@ extension ScoreScreenContent {
     @ViewBuilder func rollDrawer(height: CGFloat, room: CGSize, landscape: Bool) -> some View {
         if panels[.roll] {
             let close = { change(.close(.roll)) }
-            let shown = guitar.shown
-            DrawerFrame(label: text[shown == nil ? "bar.roll" : "fretboard.heading"], handleLabel: text[shown == nil ? "drawer.resize" : "fretboard.resize"], resize: { dy, ended in
+            let fretboard = guitar.fretboard
+            DrawerFrame(label: text[fretboard == nil ? "bar.roll" : "fretboard.heading"], handleLabel: text[fretboard == nil ? "drawer.resize" : "fretboard.resize"], resize: { dy, ended in
                 resizeDrawer(by: dy, ended: ended, height: room.height, landscape: landscape)
             }, step: { direction in
                 stepDrawer(direction, landscape: landscape)
             }, close: close) {
-                if let shown {
-                    FretboardDrawer(answer: shown, player: player, score: score, selectionModel: selectionModel, text: text, close: close)
+                if let fretboard {
+                    FretboardDrawer(fretboard: fretboard, player: player, score: score, selectionModel: selectionModel, text: text, close: close)
                 } else {
                     RollDrawer(roll: roll, score: score, selectionModel: selectionModel, text: text, span: rollSpan, expand: expandFromDrawer,
                                penOn: penModel.penOn, noteEditor: checkModel.noteEditor, close: close)

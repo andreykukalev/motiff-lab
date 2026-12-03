@@ -14,6 +14,8 @@ final class GuitarViewModel: ObservableObject {
     @Published private(set) var pro = false
     /// The guitar version on the page; nil on the piano's notes, or when it could not be laid out.
     @Published private(set) var shown: GuitarViewAnswer?
+    /// «Гриф» for the version on the page (v1.9 и-2), made with it; nil with it.
+    private(set) var fretboard: Fretboard?
     /// A Pro choice was asked of an account without Pro: the menu says why, until the next choice.
     @Published private(set) var proAsked = false
     /// The piece's project id, by which the choice is kept; nil where the guitar is not offered.
@@ -45,6 +47,7 @@ final class GuitarViewModel: ObservableObject {
         choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
         proAsked = false
         shown = nil
+        fretboard = nil
         drawn = nil
         forgetLayouts()
     }
@@ -120,6 +123,7 @@ final class GuitarViewModel: ObservableObject {
     /// they are another version's than the page showed, so the render lands on the place kept as it changed.
     func showing(_ pages: ShownPages, answer: GuitarViewAnswer?, request: String?) -> ShownPages {
         shown = answer
+        fretboard = answer.map(Fretboard.init)
         let changed = request != drawn
         drawn = request
         return ShownPages(pages: pages.pages, timemap: pages.timemap, screen: pages.screen, changed: pages.changed || changed)

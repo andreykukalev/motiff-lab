@@ -36,7 +36,7 @@ struct FretboardLayout: Equatable {
 
     /// The spot a tap at `point` lands on: the nearest whose middle is within a fingertip (`h-touch`), or within its dot
     /// where dots stand closer; nil beside them (E-guitar-11).
-    func spot(at point: CGPoint, of board: Fretboard) -> Fretboard.Spot? {
+    func spot(at point: CGPoint, of board: FretboardFrame) -> FretboardFrame.Spot? {
         let reach = max(radius, CGFloat.ds("h-touch") / 2)
         return board.spots
             .map { ($0, hypot(x(board.fromNut($0.position)) - point.x, y($0.position.string) - point.y)) }
@@ -45,12 +45,18 @@ struct FretboardLayout: Equatable {
     }
 }
 
-/// The board itself, drawn on a canvas from `Fretboard` with the kit's colours: the frets and the strings in the ink,
-/// the inlays, the capo where it is set with the frets behind it shaded, each place a note takes as a dot with its fret
-/// from the capo (the tablature's number), a note sounding filled with the accent.
-struct FretboardBoard: View {
-    let board: Fretboard
-    let pick: (Fretboard.Spot) -> Void
+/// The board itself, drawn on a canvas from `FretboardFrame` with the kit's colours: the frets and the strings in the
+/// ink, the inlays, the capo where it is set with the frets behind it shaded, each place a note takes as a dot with its
+/// fret from the capo (the tablature's number), a note sounding filled with the accent. Equal by its frame, so it is drawn
+/// again only when what it shows changes, not with every report of the playhead.
+struct FretboardBoard: View, Equatable {
+    let board: FretboardFrame
+    /// A tap, with the place it lands on (nil beside the places); what it selects is the drawer's.
+    let pick: (FretboardFrame.Spot?) -> Void
+
+    static func == (lhs: FretboardBoard, rhs: FretboardBoard) -> Bool {
+        lhs.board == rhs.board
+    }
 
     /// The frets with an inlay: one dot, or two at the octaves.
     private static let inlays = [3, 5, 7, 9, 15, 17, 19, 21]
@@ -61,9 +67,7 @@ struct FretboardBoard: View {
             let layout = FretboardLayout(size: area.size, strings: board.tuning.count, frets: board.frets)
             Canvas { context, _ in draw(in: &context, layout) }
                 .contentShape(Rectangle())
-                .onTapGesture { point in
-                    if let spot = layout.spot(at: point, of: board), spot.lit { pick(spot) }
-                }
+                .onTapGesture { point in pick(layout.spot(at: point, of: board)) }
         }
     }
 
@@ -85,7 +89,7 @@ struct FretboardBoard: View {
         }
         drawFrets(&context, layout, top: top, bottom: bottom)
         for string in 1...strings {
-            line(&context, from: CGPoint(x: layout.nut, y: layout.y(string)), to: CGPoint(x: layout.wire(board.frets), y: layout.y(string)), Color.ds("ink-2"), width: 0.8 + CGFloat(string) * 0.25)
+            line(&context, from: CGPoint(x: layout.nut, y: layout.y(string)), to: CGPoint(x: layout.wire(board.frets), y: layout.y(string)), Color.ds("ink-2"), width: CGFloat.ds("stroke-icon") * (0.5 + CGFloat(string) / 6))
             label(&context, board.stringName(string), at: CGPoint(x: FretboardLayout.names / 2, y: layout.y(string)), "ink-3")
         }
         if board.capo > 0 {
@@ -97,17 +101,17 @@ struct FretboardBoard: View {
             let middle = CGPoint(x: layout.x(board.fromNut(spot.position)), y: layout.y(spot.position.string))
             dot(&context, middle, radius: layout.radius, Color.ds(spot.lit ? "accent" : "surface-2"))
             context.stroke(Path(ellipseIn: CGRect(x: middle.x - layout.radius, y: middle.y - layout.radius, width: 2 * layout.radius, height: 2 * layout.radius)),
-                           with: .color(Color.ds(spot.lit ? "accent" : "ink-2")), lineWidth: 1.5)
+                           with: .color(Color.ds(spot.lit ? "accent" : "ink-2")), lineWidth: CGFloat.ds("stroke-icon"))
             label(&context, String(spot.position.fret), at: middle, spot.lit ? "on-accent" : "ink")
         }
     }
 
     /// The nut, the wires and their numbers, counted from the capo as the tablature counts them; none behind the capo.
     private func drawFrets(_ context: inout GraphicsContext, _ layout: FretboardLayout, top: CGFloat, bottom: CGFloat) {
-        line(&context, from: CGPoint(x: layout.nut, y: top), to: CGPoint(x: layout.nut, y: bottom), Color.ds("ink"), width: 4)
+        line(&context, from: CGPoint(x: layout.nut, y: top), to: CGPoint(x: layout.nut, y: bottom), Color.ds("ink"), width: CGFloat.ds("stroke-icon") * 2.5)
         guard board.frets > 0 else { return }
         for fret in 1...board.frets {
-            line(&context, from: CGPoint(x: layout.wire(fret), y: top), to: CGPoint(x: layout.wire(fret), y: bottom), Color.ds("hairline-strong"), width: 1.5)
+            line(&context, from: CGPoint(x: layout.wire(fret), y: top), to: CGPoint(x: layout.wire(fret), y: bottom), Color.ds("hairline-strong"), width: CGFloat.ds("stroke-icon"))
             if fret > board.capo {
                 label(&context, String(fret - board.capo), at: CGPoint(x: layout.x(fret), y: bottom + FretboardLayout.numbers / 2 + layout.radius / 2), "ink-3")
             }
