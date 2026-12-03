@@ -413,7 +413,7 @@ final class ReferencePiano {
                 self?.pause()
                 self?.ended?()
             }
-            let samples = try await Task.detached(priority: .userInitiated) { try Piano.load() }.value
+            let samples = try await Task.detached(priority: .userInitiated) { try Instrument.piano.load() }.value
             renderer.send(.samples(samples))
             self.renderer = renderer
             return renderer

@@ -46,6 +46,17 @@ final class Player: ObservableObject {
     @Published var hands = PlayerHands.both {
         didSet { if oldValue != hands { Task { await applyHands() } } }
     }
+    /// The instrument every note the player plays sounds with: the piano, or the guitar a guitar version plays with
+    /// (v1.9 з-1). A change applies at once, also while playing: the notes sounding ring on, the next ones take it, and the
+    /// loop and the place stay. Its samples are read the first time it is chosen; samples that cannot be read are
+    /// `problem`, and the sound stays as it was.
+    @Published var instrument = Instrument.piano {
+        didSet { if oldValue != instrument { Task { await applyInstrument() } } }
+    }
+    /// Each instrument's samples once read, so a switch back sends them again without reading the files.
+    private var samples: [Instrument: [SampleRegion]] = [:]
+    /// The instrument whose samples the engine was sent last, nil before the sound loads: what the notes sound with.
+    private(set) var sounding: Instrument?
     /// Which hands the piece's notes carry, and whether any was inferred, from music-core's playback score.
     @Published private(set) var handsHeld = HandsHeld()
     /// The beat lines of the piece in ticks, from music-core's playback score: what a selection by beats snaps to (#349).
@@ -67,8 +78,8 @@ final class Player: ObservableObject {
     /// notes were loading left a player clicking the metronome for a screen no longer there).
     private var shutDown = false
 
-    /// Starts the audio, loads the piano and the piece's playback score from music-core; the metronome follows its piece
-    /// tempo, kept under `key`.
+    /// Starts the audio, loads the instrument chosen and the piece's playback score from music-core; the metronome follows
+    /// its piece tempo, kept under `key`.
     func load(piece: Int32, key: String? = nil) async {
         do {
             let session = AVAudioSession.sharedInstance()
@@ -89,9 +100,10 @@ final class Player: ObservableObject {
             // starts again after an interruption, and after a route change.
             keeper = EngineKeeper(audio) { [weak self] in self?.interrupted() }
 
-            let piano = Task.detached(priority: .userInitiated) { try Piano.load() }
+            let sound = instrument
+            let reading = Task.detached(priority: .userInitiated) { try sound.load() }
             let answer = await PieceCore(piece: piece).playback()
-            let samples = try await piano.value
+            let regions = try await reading.value
             guard !shutDown else {
                 keeper = nil
                 audio.stop()
@@ -100,7 +112,9 @@ final class Player: ObservableObject {
             guard let score = answer.value.map(PlaybackScore.init) else {
                 throw PlayerError(message: answer.message ?? "music-core gave no playback score.")
             }
-            renderer.send(.samples(samples))
+            samples[sound] = regions
+            renderer.send(.samples(regions))
+            sounding = sound
             renderer.send(.timeline(score.timeline))
             renderer.send(.rate(Double(tempo.percent) / 100))
             tempo.reading = score.tempo
@@ -116,6 +130,8 @@ final class Player: ObservableObject {
             firstBarBeats = score.timeline.bars.first.map { Int($0.beatsPerBar) }
             Metronome.shared.attach(self)
             startPolling()
+            // Another instrument was chosen while the sound loaded: it sounds from now on.
+            if instrument != sound { await applyInstrument() }
         } catch {
             // The player reads why in their own language, not the engine's or music-core's English (v1.4 r-1b).
             problem = UIText.current["playback.failed"]
@@ -377,6 +393,24 @@ final class Player: ObservableObject {
         send(.source(id: Self.pieceSource, notes: score.notes))
     }
 
+    /// The chosen instrument's samples to the engine, read first if they never were; nothing before the sound has loaded
+    /// (`load` sends the instrument chosen by then) or once a newer choice came while they were read.
+    private func applyInstrument() async {
+        guard ready else { return }
+        let chosen = instrument
+        if samples[chosen] == nil {
+            do {
+                samples[chosen] = try await Task.detached(priority: .userInitiated) { try chosen.load() }.value
+            } catch {
+                if chosen == instrument && !shutDown { problem = UIText.current["playback.failed"] }
+                return
+            }
+        }
+        guard chosen == instrument, !shutDown, let regions = samples[chosen] else { return }
+        send(.samples(regions))
+        sounding = chosen
+    }
+
     /// The `playback` request for the hands chosen: nothing for both, as before.
     nonisolated static func handsRequest(_ hands: PlayerHands) -> String? {
         hands == .both ? nil : "{\"hands\": \"\(hands.rawValue)\"}"
@@ -555,39 +589,4 @@ final class Player: ObservableObject {
 
 struct PlayerError: Error {
     let message: String
-}
-
-/// music-core's playback score (`playback`): notes with the pedal already in their lengths, tempos, beats and bars.
-struct PlaybackScore: Sendable {
-    var notes: [PlaybackNote]
-    var timeline: PlaybackTimeline
-    /// Where each bar starts and the number it is printed with, in time order: "Back to playback · bar 12".
-    var barNumbers: [(start: Double, number: Int)] = []
-    /// Which hands the piece's notes carry, and whether any was inferred (#328).
-    var hands = HandsHeld()
-    /// Each beat's bar and beat, for writing a place as bar.beat (v0.5.2).
-    var barBeats = BarBeats()
-    /// The tempo at the start and where it comes from (v0.5.4, #511 section 17); nil from a music-core before it.
-    var tempo: TempoReading?
-
-    /// The score as music-core answers it (`PlaybackAnswer`); "hands" only `playback` writes.
-    init(_ answer: PlaybackAnswer) {
-        notes = answer.notes.map { PlaybackNote(onset: $0.onset, duration: $0.duration, pitch: $0.pitch, velocity: $0.velocity, track: $0.track) }
-        timeline = PlaybackTimeline(
-            tempos: answer.tempos.map { .init(at: $0.at, microsecondsPerQuarter: $0.microsecondsPerQuarter) },
-            beats: answer.beats.map { .init(at: $0.at, downbeat: $0.downbeat) },
-            bars: answer.bars.map { .init(start: $0.onset, beatTicks: $0.beatTicks, beatsPerBar: $0.beatsPerBar) },
-            end: answer.end
-        )
-        barNumbers = answer.bars.map { (start: $0.onset, number: $0.number) }
-        hands = HandsHeld(answer.hands)
-        barBeats = BarBeats.read(answer.beats)
-        tempo = TempoReading.read(answer.tempo, first: answer.tempos.first)
-    }
-
-    /// Every answer `Answer.Playback` writes, in its text (the reference's sounds); nil for a refusal or an answer that
-    /// cannot be read.
-    static func read(_ text: String) -> PlaybackScore? {
-        FacadeAnswer.decode(PlaybackAnswer.self, text, of: "playback").map(PlaybackScore.init)
-    }
 }
