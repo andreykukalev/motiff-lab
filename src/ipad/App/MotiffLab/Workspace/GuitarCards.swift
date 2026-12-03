@@ -17,13 +17,19 @@ struct GuitarCard: Equatable {
     let subject: Subject
     /// The mark's bottom left on the page: the card opens under it, or above it where there is no room.
     var at: CGPoint
+
+    /// When the note sounds, for its bar; nil for a chord.
+    var onset: Double? {
+        guard case .note(let note) = subject else { return nil }
+        return note.onset
+    }
 }
 
 /// The card's content, by its subject.
 struct GuitarCardContent: View {
     let card: GuitarCard
-    /// The printed number of the bar a time is in (`Player.barNumber`), for the note's head.
-    let bar: (Double) -> Int?
+    /// The printed number of the note's bar (`Player.barNumber` at `GuitarCard.onset`), for its head.
+    let bar: Int?
     /// Whether the account has the guitar's Pro part (`GuitarViewModel.pro`).
     let pro: Bool
     let text: UIText
@@ -31,7 +37,7 @@ struct GuitarCardContent: View {
     var body: some View {
         switch card.subject {
         case .note(let note):
-            GuitarNoteCard(note: note, bar: bar(note.onset), pro: pro, text: text)
+            GuitarNoteCard(note: note, bar: bar, pro: pro, text: text)
         case let .chord(chord, shape, capo):
             GuitarChordCard(chord: chord, shape: shape, capo: capo, text: text)
         }
