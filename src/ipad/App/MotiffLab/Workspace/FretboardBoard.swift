@@ -81,16 +81,16 @@ struct FretboardBoard: View, Equatable {
         }
         let inlay = Color.ds("hairline-strong")
         for fret in Self.inlays where fret <= board.frets {
-            dot(&context, CGPoint(x: layout.x(fret), y: (top + bottom) / 2), radius: layout.radius / 2.2, inlay)
+            context.dot(CGPoint(x: layout.x(fret), y: (top + bottom) / 2), radius: layout.radius / 2.2, inlay)
         }
         for fret in Self.octaves where fret <= board.frets {
-            dot(&context, CGPoint(x: layout.x(fret), y: top + (bottom - top) / 4), radius: layout.radius / 2.2, inlay)
-            dot(&context, CGPoint(x: layout.x(fret), y: bottom - (bottom - top) / 4), radius: layout.radius / 2.2, inlay)
+            context.dot(CGPoint(x: layout.x(fret), y: top + (bottom - top) / 4), radius: layout.radius / 2.2, inlay)
+            context.dot(CGPoint(x: layout.x(fret), y: bottom - (bottom - top) / 4), radius: layout.radius / 2.2, inlay)
         }
         drawFrets(&context, layout, top: top, bottom: bottom)
         for string in 1...strings {
-            line(&context, from: CGPoint(x: layout.nut, y: layout.y(string)), to: CGPoint(x: layout.wire(board.frets), y: layout.y(string)), Color.ds("ink-2"), width: CGFloat.ds("stroke-icon") * (0.5 + CGFloat(string) / 6))
-            label(&context, board.stringName(string), at: CGPoint(x: FretboardLayout.names / 2, y: layout.y(string)), "ink-3")
+            context.line(from: CGPoint(x: layout.nut, y: layout.y(string)), to: CGPoint(x: layout.wire(board.frets), y: layout.y(string)), Color.ds("ink-2"), width: CGFloat.ds("stroke-icon") * (0.5 + CGFloat(string) / 6))
+            context.label(board.stringName(string), at: CGPoint(x: FretboardLayout.names / 2, y: layout.y(string)), "ink-3")
         }
         if board.capo > 0 {
             let width = layout.radius * 1.2
@@ -99,37 +99,41 @@ struct FretboardBoard: View, Equatable {
         }
         for spot in board.spots {
             let middle = CGPoint(x: layout.x(board.fromNut(spot.position)), y: layout.y(spot.position.string))
-            dot(&context, middle, radius: layout.radius, Color.ds(spot.lit ? "accent" : "surface-2"))
+            context.dot(middle, radius: layout.radius, Color.ds(spot.lit ? "accent" : "surface-2"))
             context.stroke(Path(ellipseIn: CGRect(x: middle.x - layout.radius, y: middle.y - layout.radius, width: 2 * layout.radius, height: 2 * layout.radius)),
                            with: .color(Color.ds(spot.lit ? "accent" : "ink-2")), lineWidth: CGFloat.ds("stroke-icon"))
-            label(&context, String(spot.position.fret), at: middle, spot.lit ? "on-accent" : "ink")
+            context.label(String(spot.position.fret), at: middle, spot.lit ? "on-accent" : "ink")
         }
     }
 
     /// The nut, the wires and their numbers, counted from the capo as the tablature counts them; none behind the capo.
     private func drawFrets(_ context: inout GraphicsContext, _ layout: FretboardLayout, top: CGFloat, bottom: CGFloat) {
-        line(&context, from: CGPoint(x: layout.nut, y: top), to: CGPoint(x: layout.nut, y: bottom), Color.ds("ink"), width: CGFloat.ds("stroke-icon") * 2.5)
+        context.line(from: CGPoint(x: layout.nut, y: top), to: CGPoint(x: layout.nut, y: bottom), Color.ds("ink"), width: CGFloat.ds("stroke-icon") * 2.5)
         guard board.frets > 0 else { return }
         for fret in 1...board.frets {
-            line(&context, from: CGPoint(x: layout.wire(fret), y: top), to: CGPoint(x: layout.wire(fret), y: bottom), Color.ds("hairline-strong"), width: CGFloat.ds("stroke-icon"))
+            context.line(from: CGPoint(x: layout.wire(fret), y: top), to: CGPoint(x: layout.wire(fret), y: bottom), Color.ds("hairline-strong"), width: CGFloat.ds("stroke-icon"))
             if fret > board.capo {
-                label(&context, String(fret - board.capo), at: CGPoint(x: layout.x(fret), y: bottom + FretboardLayout.numbers / 2 + layout.radius / 2), "ink-3")
+                context.label(String(fret - board.capo), at: CGPoint(x: layout.x(fret), y: bottom + FretboardLayout.numbers / 2 + layout.radius / 2), "ink-3")
             }
         }
     }
+}
 
-    private func dot(_ context: inout GraphicsContext, _ middle: CGPoint, radius: CGFloat, _ colour: Color) {
-        context.fill(Path(ellipseIn: CGRect(x: middle.x - radius, y: middle.y - radius, width: 2 * radius, height: 2 * radius)), with: .color(colour))
+/// Drawing on a board's canvas, the one way «Гриф» and a chord's diagram (GuitarCards.swift) draw: a filled dot, a
+/// line, a word in the kit's caption type.
+extension GraphicsContext {
+    func dot(_ middle: CGPoint, radius: CGFloat, _ colour: Color) {
+        fill(Path(ellipseIn: CGRect(x: middle.x - radius, y: middle.y - radius, width: 2 * radius, height: 2 * radius)), with: .color(colour))
     }
 
-    private func line(_ context: inout GraphicsContext, from start: CGPoint, to end: CGPoint, _ colour: Color, width: CGFloat) {
+    func line(from start: CGPoint, to end: CGPoint, _ colour: Color, width: CGFloat) {
         var path = Path()
         path.move(to: start)
         path.addLine(to: end)
-        context.stroke(path, with: .color(colour), lineWidth: width)
+        stroke(path, with: .color(colour), lineWidth: width)
     }
 
-    private func label(_ context: inout GraphicsContext, _ words: String, at point: CGPoint, _ colour: String) {
-        context.draw(Text(words).font(DSType.caption.token.font).foregroundStyle(Color.ds(colour)), at: point)
+    func label(_ words: String, at point: CGPoint, _ colour: String) {
+        draw(Text(words).font(DSType.caption.token.font).foregroundStyle(Color.ds(colour)), at: point)
     }
 }

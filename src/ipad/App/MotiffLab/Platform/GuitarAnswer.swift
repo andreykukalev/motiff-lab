@@ -22,6 +22,8 @@ struct GuitarViewAnswer: Decodable, Sendable {
         let name: String
         /// String 6 to string 1, nil not played.
         let frets: [Int?]
+        /// The fret its diagram starts at, as music-core gives it: 1, the nut, or the lowest fret a finger holds.
+        var baseFret = 1
     }
 
     /// What the engine did to make the version, in the piece's language (inferred: the engine's, never the notes'), with the

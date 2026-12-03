@@ -253,7 +253,6 @@ enum PageEvent {
             return markerTap(value, message)
         case .phraseHeld:
             return number(value).map { .phraseHeld(Int($0), left: number(message["left"]) ?? 0, bottom: number(message["bottom"]) ?? 0, top: number(message["top"])) }
-
         case .phraseMoved:
             return fields.flatMap { moved in number(moved["from"]).flatMap { from in number(moved["to"]).map { .phraseMoved(from: from, to: $0) } } }
         case .playheadAway:

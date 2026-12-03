@@ -71,13 +71,18 @@ struct GuitarNoteCard: View {
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
                     ProTag()
-                    Text(text[pro ? "guitar.placeHere.draft" : account.player == nil ? "guitar.placeHere.signIn" : "guitar.placeHere.pro"])
+                    Text(text[reason])
                         .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// What «Поставить сюда» does, or why it is Pro (signed out: that an account is needed), as «Инструмент» says it.
+    private var reason: String {
+        pro ? "guitar.placeHere.draft" : account.player == nil ? "guitar.placeHere.signIn" : "guitar.placeHere.pro"
     }
 
     /// "Melody · bar 15", the line the note is in and its bar; the line alone before the bars are read.
@@ -102,7 +107,7 @@ struct GuitarNoteCard: View {
                 Button(text["guitar.placeHere"]) {}
                     .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
                     .disabled(true)
-                    .accessibilityHint(text[pro ? "guitar.placeHere.draft" : "guitar.placeHere.pro"])
+                    .accessibilityHint(text[reason])
             }
         }
         .frame(minHeight: CGFloat.ds("h-touch"))
@@ -132,7 +137,7 @@ struct GuitarChordCard: View {
             Text(text[chord.uncertain ? "guitar.chordCard.unsure" : "guitar.chordCard.found"])
                 .dsType(.caption).italic().foregroundStyle(Color.ds("ink-2"))
             if let shape {
-                ChordDiagram(frets: shape.frets)
+                ChordDiagram(shape: shape)
                     .frame(width: ChordDiagram.width, height: ChordDiagram.height)
                     .accessibilityElement()
                     .accessibilityLabel(ChordDiagram.words(shape.frets, text))
@@ -154,25 +159,16 @@ struct GuitarChordCard: View {
 }
 
 /// A chord shape's diagram as the legend draws it (Scripts/score/chord-legend.ts): six strings, string 6 at the left, four
-/// frets from the fret it starts at (`baseFret`, the legend's rule), × over a string not played, ○ over an open one, a
-/// dot for each finger; the nut thick where it starts at the nut, else the fret's number at the left.
+/// frets from the fret music-core says it starts at (`baseFret`), × over a string not played, ○ over an open one, a dot
+/// for each finger; the nut thick where it starts at the nut, else the fret's number at the left.
 struct ChordDiagram: View {
-    /// String 6 to string 1, nil not played.
-    let frets: [Int?]
+    let shape: GuitarViewAnswer.Shape
 
     static let strings = 6
     static let shown = 4
     static var gap: CGFloat { CGFloat.ds("s-5") }
     static var width: CGFloat { CGFloat(strings - 1) * gap + 2 * gap }
     static var height: CGFloat { CGFloat(shown) * gap + 2 * gap }
-
-    /// The fret the diagram starts at: the nut (1) while every finger is within four frets of it, else its lowest fret;
-    /// the same rule as the legend's `baseFret` (chord-legend.ts), so the card and the legend draw one shape alike.
-    static func baseFret(_ frets: [Int?]) -> Int {
-        let fretted = frets.compactMap { $0 }.filter { $0 > 0 }
-        guard let highest = fretted.max(), highest > shown, let lowest = fretted.min() else { return 1 }
-        return lowest
-    }
 
     /// What VoiceOver says for the diagram: each string from the 6th, not played, open or at its fret.
     static func words(_ frets: [Int?], _ text: UIText) -> String {
@@ -191,43 +187,31 @@ struct ChordDiagram: View {
         let gap = Self.gap
         let left = gap
         let top = gap
-        let base = Self.baseFret(frets)
+        let base = shape.baseFret
         let ink = Color.ds("ink")
         let line = CGFloat.ds("stroke-icon")
         for fret in 0...Self.shown {
             let y = top + CGFloat(fret) * gap
-            stroke(&context, CGPoint(x: left, y: y), CGPoint(x: left + CGFloat(Self.strings - 1) * gap, y: y), ink, fret == 0 && base == 1 ? line * 3 : line)
+            context.line(from: CGPoint(x: left, y: y), to: CGPoint(x: left + CGFloat(Self.strings - 1) * gap, y: y), ink, width: fret == 0 && base == 1 ? line * 3 : line)
         }
         for string in 0..<Self.strings {
             let x = left + CGFloat(string) * gap
-            stroke(&context, CGPoint(x: x, y: top), CGPoint(x: x, y: top + CGFloat(Self.shown) * gap), ink, line)
+            context.line(from: CGPoint(x: x, y: top), to: CGPoint(x: x, y: top + CGFloat(Self.shown) * gap), ink, width: line)
         }
         let radius = gap * 0.35
-        for (string, fret) in frets.prefix(Self.strings).enumerated() {
+        for (string, fret) in shape.frets.prefix(Self.strings).enumerated() {
             let x = left + CGFloat(string) * gap
             switch fret {
             case nil:
-                label(&context, "×", at: CGPoint(x: x, y: top - gap / 2))
+                context.label("×", at: CGPoint(x: x, y: top - gap / 2), "ink-2")
             case 0?:
                 context.stroke(Path(ellipseIn: CGRect(x: x - radius * 0.7, y: top - gap / 2 - radius * 0.7, width: radius * 1.4, height: radius * 1.4)), with: .color(ink), lineWidth: line)
             case let fret?:
-                let y = top + (CGFloat(fret - base) + 0.5) * gap
-                context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius)), with: .color(ink))
+                context.dot(CGPoint(x: x, y: top + (CGFloat(fret - base) + 0.5) * gap), radius: radius, ink)
             }
         }
         if base > 1 {
-            label(&context, String(base), at: CGPoint(x: left / 2 - CGFloat.ds("s-1"), y: top + gap / 2))
+            context.label(String(base), at: CGPoint(x: left / 2 - CGFloat.ds("s-1"), y: top + gap / 2), "ink-2")
         }
-    }
-
-    private func stroke(_ context: inout GraphicsContext, _ from: CGPoint, _ to: CGPoint, _ colour: Color, _ width: CGFloat) {
-        var path = Path()
-        path.move(to: from)
-        path.addLine(to: to)
-        context.stroke(path, with: .color(colour), lineWidth: width)
-    }
-
-    private func label(_ context: inout GraphicsContext, _ words: String, at point: CGPoint) {
-        context.draw(Text(words).font(DSType.caption.token.font).foregroundStyle(Color.ds("ink-2")), at: point)
     }
 }

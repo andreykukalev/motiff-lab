@@ -64,6 +64,15 @@ public class GuitarChordsTests
     }
 
     [Fact]
+    public void A_diagram_starts_at_the_nut_while_the_fingers_are_within_four_frets_else_at_the_lowest()
+    {
+        Assert.Equal(1, new ChordShape([null, 0, 2, 2, 1, 0], IsOpen: true, IsEasy: true).BaseFret);
+        Assert.Equal(1, new ChordShape([null, 2, 4, 4, 3, 2], IsOpen: true, IsEasy: false).BaseFret);
+        Assert.Equal(5, new ChordShape([null, 5, 8, 7, 7, null], IsOpen: false, IsEasy: false).BaseFret);
+        Assert.Equal(1, new ChordShape([null, null, null, null, null, null], IsOpen: false, IsEasy: false).BaseFret);
+    }
+
+    [Fact]
     public void Every_shape_sounds_only_the_chords_tones_with_its_root_and_third()
     {
         int[] strings = [.. GuitarInstrument.Standard.Strings.Reverse()];

@@ -41,7 +41,8 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   any card at a mark closes, `GuitarViewModel.pickNote` / `pickChord` open `card` (`GuitarCard`, the mark's place; moved
   by `moveCardAtMark`, closed by `closeCardAtMark` and by another version). `GuitarCards.swift`: `GuitarCard`,
   `GuitarCardContent` in `ScoreScreen.cardAtMark` (`DraftCardAtMark`), `GuitarNoteCard` (the place, `alternatives`,
-  «Поставить сюда» off with the PRO tag until и-4), `GuitarChordCard` and `ChordDiagram` (the legend's `baseFret` rule).
+  «Поставить сюда» off with the PRO tag until и-4), `GuitarChordCard` and `ChordDiagram` (from the shape's `baseFret`, music-core's, as the legend; drawn with
+  `FretboardBoard.swift`'s `GraphicsContext` helpers).
   **For и-4:** «Поставить сюда» is `GuitarNoteCard.place(_:now:)`'s disabled button; enable it with Pro, call the
   draft's `drafts.guitarString` (я-2) for `note.id` and the place, creating the guitar draft first («Первая правка
   создаёт черновик сама» with Undo), then close the card and show the draft.

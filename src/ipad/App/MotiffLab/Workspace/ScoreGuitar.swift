@@ -188,7 +188,7 @@ final class GuitarViewModel: ObservableObject {
             told["legend"] = [
                 "caption": shown.shapes.isEmpty ? text.format("guitar.capoCaption", fret) : text.format("guitar.legendCaption", capo),
                 "shapes": shown.shapes.map { shape -> [String: Any] in
-                    var drawn: [String: Any] = ["name": shape.name, "frets": shape.frets.map { $0.map { $0 as Any } ?? NSNull() }]
+                    var drawn: [String: Any] = ["name": shape.name, "frets": shape.frets.map { $0.map { $0 as Any } ?? NSNull() }, "baseFret": shape.baseFret]
                     if let sounds = shown.sounds(shape) { drawn["sounds"] = sounds }
                     return drawn
                 },

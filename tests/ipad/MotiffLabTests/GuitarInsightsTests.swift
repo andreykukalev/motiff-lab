@@ -150,12 +150,17 @@ final class GuitarInsightsTests: XCTestCase {
         XCTAssertEqual(workspace.insights.guitar, [])
     }
 
-    /// The card's diagram starts where the legend's does (chord-legend.ts `baseFret`, the same cases as
-    /// tests/shared/chord-legend.test.mjs), and VoiceOver reads it string by string.
-    func testTheChordDiagramStartsWhereTheLegendsDoesAndIsRead() {
-        XCTAssertEqual(ChordDiagram.baseFret([nil, 0, 2, 2, 1, 0]), 1)
-        XCTAssertEqual(ChordDiagram.baseFret([nil, 5, 8, 7, 7, nil]), 5)
-        XCTAssertEqual(ChordDiagram.baseFret([nil, nil, nil, nil, nil, nil]), 1)
+    /// The diagram starts where music-core says (`baseFret`, read with the shape and told the page's legend too), and
+    /// VoiceOver reads it string by string.
+    func testTheChordDiagramStartsWhereMusicCoreSaysAndIsRead() throws {
+        let answer = try elise()
+        XCTAssertEqual(answer.shapes.map(\.baseFret), [1, 1], "Für Elise's open shapes start at the nut")
+        let model = GuitarViewModel(defaults: defaults)
+        let high = GuitarViewAnswer(mei: "", capo: .init(fret: 0, auto: true), chords: [.init(symbol: "D", shape: "D", uncertain: false)],
+                                    shapes: [.init(name: "D", frets: [nil, 5, 7, 7, 7, 5], baseFret: 5)], facts: [])
+        _ = model.showing(pages, answer: high, request: "high")
+        let legend = try XCTUnwrap(model.page(UIText(language: "en"))["legend"] as? [String: Any])
+        XCTAssertEqual((legend["shapes"] as? [[String: Any]])?.first?["baseFret"] as? Int, 5, "the legend draws from the same fret")
         let words = ChordDiagram.words([nil, 0, 2, 2, 1, 0], UIText(language: "en"))
         XCTAssertEqual(words, "string 6 not played; string 5, open; string 4, fret 2; string 3, fret 2; string 2, fret 1; string 1, open")
     }
