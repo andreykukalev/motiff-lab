@@ -157,7 +157,7 @@ internal static class DraftRequest
     /// "name", else «Черновик N», its one place the fragment, "now" its time; not yet in the piece. A request naming a
     /// "draft" is a bad request.
     /// </summary>
-    /// <param name="whole">«Сохранить для гитары» (version 1.9): with no "span" or "bars", the whole piece rather than the selection.</param>
+    /// <param name="whole">«Сохранить для гитары» (version 1.9): the whole piece, as guitar.view works it out, whatever is selected.</param>
     /// <param name="name">The name a new draft takes when the request names none; «Черновик N» when null.</param>
     internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null)
     {
@@ -476,17 +476,19 @@ internal static class DraftRequest
     }
 
     /// <summary>
-    /// The music of the piece open and the span asked for: "span", "bars" {first, last} as select reads them, else the whole
-    /// piece when <paramref name="whole"/>, else the piece's selection.
+    /// The music of the piece open and the span asked for: the whole piece when <paramref name="whole"/>, else "span",
+    /// "bars" {first, last} as select reads them, else the piece's selection.
     /// </summary>
     private static (SourceMusic Music, TickSpan Span) Selected(OpenPiece open, Request request, bool whole = false)
     {
         ImportedPiece piece = open.Piece;
         Request bars = request.Object("bars");
-        TickSpan span = request.Span("span")
-            ?? (bars.Int("first") is { } first ? MotifSelector.Bars(piece.Meter, first, bars.Int("last") ?? first, piece.End) : (TickSpan?)null)
-            ?? (whole ? TickSpan.FromBounds(Tick.Zero, piece.End) : open.Selection.Current?.Span)
-            ?? throw FacadeException.NoSelection();
+        TickSpan span = whole
+            ? TickSpan.FromBounds(Tick.Zero, piece.End)
+            : request.Span("span")
+                ?? (bars.Int("first") is { } first ? MotifSelector.Bars(piece.Meter, first, bars.Int("last") ?? first, piece.End) : (TickSpan?)null)
+                ?? open.Selection.Current?.Span
+                ?? throw FacadeException.NoSelection();
         return (SourceMusic.OfPiece(piece, open.Notes), span);
     }
 

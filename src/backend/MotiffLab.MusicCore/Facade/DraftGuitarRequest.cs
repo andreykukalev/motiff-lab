@@ -15,11 +15,11 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class DraftGuitarRequest
 {
     /// <summary>
-    /// <c>drafts.newGuitar</c>, «Сохранить для гитары»: a new draft of the piece's notes the guitar view shows ("span" or
-    /// "bars" {first, last}, else the whole piece; "part" as drafts.add takes it) with the guitar version "level", "capo" and
-    /// "strategy" ask for, as <c>guitar.view</c> reads them, on the standard guitar, each note's place kept as the engine
-    /// chose it; "name", else «Гитара · мелодия и аккорды»; "now" its time. Answers the sources with "draft", "place" and
-    /// "variant", the ids. A selection with no notes for the guitar is unavailable.
+    /// <c>drafts.newGuitar</c>, «Сохранить для гитары»: a new draft of the whole piece, as <c>guitar.view</c> works its
+    /// version out from all the notes whatever bars it shows, with the guitar version "level", "capo" and "strategy" ask
+    /// for, as guitar.view reads them, on the standard guitar, each note's place kept where guitar.view puts it; "name", else
+    /// «Гитара · мелодия и аккорды»; "now" its time. Answers the sources with "draft", "place" and "variant", the ids. A piece
+    /// with no notes for the guitar is unavailable.
     /// </summary>
     public static string New(OpenPiece owner, FragmentOrigin from, Request request)
     {
