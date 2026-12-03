@@ -165,6 +165,7 @@ enum PageEvent {
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
         selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
+            ?? guitarEvent(kind, message[kind.rawValue], message)
     }
 
     /// The selection and its menu, and the half page ahead, where no stroke begins either.
@@ -228,6 +229,20 @@ enum PageEvent {
         }
     }
 
+    /// A guitar version's tablature note or chord name tapped (v1.9 и-3), with where it is.
+    private static func guitarEvent(_ kind: Kind, _ value: Any?, _ message: [String: Any]) -> PageEvent? {
+        let left = number(message["left"]) ?? 0
+        let bottom = number(message["bottom"]) ?? 0
+        switch kind {
+        case .tabNote:
+            return (value as? String).map { .tabNote($0, left: left, bottom: bottom, top: number(message["top"])) }
+        case .chordName:
+            return number(value).map { .chordName(Int($0), left: left, bottom: bottom, top: number(message["top"])) }
+        default:
+            return nil
+        }
+    }
+
     /// The pages, the version's markers on them, the playheads and Expand's card.
     private static func markEvent(_ kind: Kind, _ value: Any?, _ message: [String: Any]) -> PageEvent? {
         let fields = value as? [String: Any]
@@ -238,10 +253,7 @@ enum PageEvent {
             return markerTap(value, message)
         case .phraseHeld:
             return number(value).map { .phraseHeld(Int($0), left: number(message["left"]) ?? 0, bottom: number(message["bottom"]) ?? 0, top: number(message["top"])) }
-        case .tabNote:
-            return (value as? String).map { .tabNote($0, left: number(message["left"]) ?? 0, bottom: number(message["bottom"]) ?? 0, top: number(message["top"])) }
-        case .chordName:
-            return number(value).map { .chordName(Int($0), left: number(message["left"]) ?? 0, bottom: number(message["bottom"]) ?? 0, top: number(message["top"])) }
+
         case .phraseMoved:
             return fields.flatMap { moved in number(moved["from"]).flatMap { from in number(moved["to"]).map { .phraseMoved(from: from, to: $0) } } }
         case .playheadAway:

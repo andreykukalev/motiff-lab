@@ -100,18 +100,25 @@ function barUnder(event: MouseEvent): ScoreBar | undefined {
 }
 
 /**
- * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, a phrase's
- * number or a section's letter (v1.2), which Swift selects, or a guitar version's chord name (v1.9 и-3), whose card opens
- * at it.
+ * A guitar version's chord name tapped, a mark over the bars in any mode (v1.9 и-3): its place among the answer's chords
+ * goes to Swift with where it is, and is followed.
+ */
+function tapOnChordName(target: Element | null): boolean {
+    const chord = chordNameAt(target);
+    if (chord === null) {
+        return false;
+    }
+    const place = windowPoint(chord.element.getBoundingClientRect());
+    post({ chordName: chord.index, ...place });
+    followMark(chord.element, () => chordNameElement(chord.index), place);
+    return true;
+}
+
+/**
+ * A tap on a mark over the bars names it to Swift: a Check flag, a version's label, a margin note, a bookmark, or a phrase's
+ * number or a section's letter (v1.2), which Swift selects.
  */
 function tapOnMark(target: Element | null): boolean {
-    const chord = chordNameAt(target);
-    if (chord) {
-        const place = windowPoint(chord.element.getBoundingClientRect());
-        post({ chordName: chord.index, ...place });
-        followMark(chord.element, () => chordNameElement(chord.index), place);
-        return true;
-    }
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
     if (phrase) {
         // The release of a hold or a drag of a phrase's number is no tap (page-phrase-drag.ts).
@@ -187,7 +194,7 @@ export function listenTaps(): void {
             }
             return;
         }
-        if (tapOnMark(target)) {
+        if (tapOnChordName(target) || tapOnMark(target)) {
             return;
         }
         // A press on a playhead's handle is the handle's, a tap on it included: it never places the playhead or selects a bar.
