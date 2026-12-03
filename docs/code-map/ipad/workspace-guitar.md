@@ -71,3 +71,5 @@ badge and filter); `tests/ipad/MotiffLabTests/GuitarInsightsTests.swift` (Insigh
 `tests/ipad/MotiffLabTests/GuitarViewTests.swift` (the choice kept, the Pro part, the requests, the tab ids, the page
 told, the answer read, a real piece's guitar version laid out); node tests `chord-legend`, `page-guitar`; core
 `GuitarPlaybackTests`.
+UX baseline: `GTR-01` to `GTR-14` (`Baseline/GuitarBaselineTests`, its helpers in `GuitarBaselineCase` there) and `GTR-15`
+to `GTR-19`, the guitar draft (`Baseline/GuitarDraftBaselineTests`), over music-core on Für Elise.
