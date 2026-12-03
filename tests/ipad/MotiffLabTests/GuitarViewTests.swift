@@ -168,6 +168,15 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual((roomy["bottomMarginHeader"] as? NSNumber)?.intValue, Engraver.legendRoom)
     }
 
+    /// E-guitar-10: on the guitar's notes the selection menu offers no Note, whose marker is the piano's notes' and hidden
+    /// there; Bookmark, Insights and More stay (they are by bars, which the two share).
+    func testTheGuitarsSelectionMenuOffersNoNote() {
+        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: true, guitar: true), [.bookmark, .insights, .more])
+        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: false, guitar: true), [.bookmark, .more])
+        XCTAssertEqual(SelectionMenu.offered(viewOnly: true, notes: true, guitar: true), [])
+        XCTAssertTrue(SelectionMenu.offered(viewOnly: false, notes: true, guitar: false).contains(.note), "the piano's notes keep it")
+    }
+
     /// E-guitar-6: a version that cannot be worked out is known as failed, so a render does not ask for it again and the
     /// problem line says so once (`guitarPages`); the notes changed, it is asked again.
     func testAVersionThatFailedIsKnownUntilTheNotesChange() async throws {

@@ -264,6 +264,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the piece's own, kept by its project id · as «Ноты крупнее» on notes shown over the piece · v1.9 и-1
 - `E-guitar-9` · A tap on a tablature's group (not on a fret number) · nothing, as a tap beside a note; a tap on a number
   picks the piece's note, tinted on the staff and the tab · the engine's ids (`tab-c_` is a group) · v1.9 и-1
+- `E-guitar-10` · The selection menu on the guitar's notes · no «Заметка»: a margin note's marker is the piano's notes' mark,
+  hidden in the guitar view (E-guitar-2), so a note written there would vanish; Bookmark, Insights and More stay · the
+  Pen's reason (E-guitar-1) · v1.9 и-1; `GuitarViewTests` (`SelectionMenu.offered`)
 
 ## Roll
 

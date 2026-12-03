@@ -303,7 +303,7 @@ struct ScoreScreenContent: View {
     /// gives way to the drawer's head and the shelf, so Loop is not shown twice (#338).
     @ViewBuilder private var selectionMenu: some View {
         if selectionMenuOpen, let place = selectionModel.menuPlace {
-            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil)
+            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil, onGuitar: guitar.shown != nil)
                 .modifier(MenuDrag(score: score))
                 .offset(x: place.x, y: place.y)
         }
