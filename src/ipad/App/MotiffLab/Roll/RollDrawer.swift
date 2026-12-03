@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// The piano roll's drawer (ds.css `.drawer`, the web app's roll drawer): up from the bottom, 40% of the height in
-/// landscape and 30% in portrait until the player drags its handle (RollDrawerHeight, #511 section 7.1), with its head
-/// (its name, its mode switch and its settings, or the note editor's tools) over the roll and the zoom on each axis over
-/// the notes (#479 item 23).
+/// The piano roll in its drawer (`DrawerFrame`): its head (its name, its mode switch and its settings, or the note
+/// editor's tools) over the roll, and the zoom on each axis over the notes (#479 item 23).
 struct RollDrawer: View {
     @ObservedObject var roll: RollController
     @ObservedObject var score: ScoreController
@@ -14,16 +12,11 @@ struct RollDrawer: View {
     /// Expand: the selection in focus as a roll (testing item 12), only with a selection (#521 19.1); without one the screen
     /// says why.
     let expand: () -> Void
-    /// The handle dragged by a distance down (true when let go), and a step of its height up (+1) or down (−1).
-    let resize: (_ dy: CGFloat, _ ended: Bool) -> Void
-    let step: (_ direction: CGFloat) -> Void
     /// Whether the bar's Pen is on, from the screen that observes the pen (Roll may not read Ink's model).
     let penOn: Bool
     /// The note editor while it is open, from the screen that observes Check's model (Roll may not read Marks' model).
     let noteEditor: NoteEditorState?
     let close: () -> Void
-    /// Whether the press on the handle has moved past a tap, so it resizes rather than puts the drawer away.
-    @State private var handleMoved = false
 
     var body: some View {
         VStack(spacing: CGFloat.ds("s-2")) {
@@ -35,54 +28,6 @@ struct RollDrawer: View {
             }
             RollSurface(roll: roll, place: .drawer, text: text)
         }
-        .padding(.top, CGFloat.ds("s-5"))
-        .padding(.horizontal, CGFloat.ds("s-3"))
-        .padding(.bottom, CGFloat.ds("s-2"))
-        .background(Color.ds("surface"), in: UnevenRoundedRectangle(topLeadingRadius: CGFloat.ds("r-l"), topTrailingRadius: CGFloat.ds("r-l")))
-        .overlay(alignment: .top) { handle }
-        .dsShadow("shadow-sheet")
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(text["bar.roll"])
-    }
-
-    /// The handle over the top of the drawer (#511 section 7.1, the web's `.drawer > .grab`): dragged up the drawer grows,
-    /// down it shrinks, dragged nearly away it goes, and a tap puts it away. It is the drawer's own, over no score, so it
-    /// never takes a stroke of the Pencil or a selection; it reads the drag on the screen, as the drawer moves under it.
-    private var handle: some View {
-        Capsule().fill(Color.ds("hairline-strong")).frame(width: 36, height: 4)
-            .padding(.top, CGFloat.ds("s-2"))
-            .frame(width: CGFloat.ds("h-touch") * 3, height: CGFloat.ds("s-6"), alignment: .top)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                    .onChanged { drag in
-                        let dy = drag.translation.height
-                        if handleMoved || abs(dy) >= RollDrawerHeight.tapDistance {
-                            handleMoved = true
-                            resize(dy, false)
-                        }
-                    }
-                    .onEnded { drag in
-                        let moved = handleMoved
-                        handleMoved = false
-                        if moved {
-                            resize(drag.translation.height, true)
-                        } else {
-                            close()
-                        }
-                    }
-            )
-            .accessibilityElement()
-            .accessibilityLabel(text["drawer.resize"])
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { close() }
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: step(1)
-                case .decrement: step(-1)
-                @unknown default: break
-                }
-            }
     }
 
     /// One form of the head with the heads of both modes under it, unseen (#521 18.3): the wider of them decides whether the
@@ -161,22 +106,9 @@ struct RollDrawer: View {
             .accessibilityHidden(selectionPlace == nil)
     }
 
-    /// Clear selection in the head (the selection menu gives way to the drawer, #338): its room is kept without a selection,
-    /// so it appearing moves nothing (#521 18.4). Escape removes the selection too, on the head shown (`live`) and not on the unseen ones that measure it.
+    /// Clear selection in the head (the selection menu gives way to the drawer, #338).
     private func clearSelection(live: Bool) -> some View {
-        let shown = selectionModel.selection != nil
-        return Button {
-            score.clearSelection()
-        } label: {
-            Icon(name: StylusRules.RingControl.clearSelection.icon)
-        }
-        .buttonStyle(RollHeadStyle(round: true))
-        .keyboardShortcut(live && shown ? KeyboardShortcut(.escape, modifiers: []) : nil)
-        .disabled(!shown)
-        .opacity(shown ? 1 : 0)
-        .accessibilityHidden(!shown)
-        .accessibilityLabel(text["menu.clearSelection"])
-        .help(text["menu.clearSelection"])
+        DrawerClearSelection(shown: selectionModel.selection != nil, live: live, text: text) { score.clearSelection() }
     }
 
     /// Note names, the colour scheme and Expand, on the head's line: the two settings quiet, Expand a button (#521 18.1).

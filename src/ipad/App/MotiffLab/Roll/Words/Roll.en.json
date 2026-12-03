@@ -8,7 +8,6 @@
   "roll.failed": "The piano roll could not be shown. Put it away and open it again to try once more.",
   "roll.failedInFocus": "The piano roll could not be shown. Go back and open it again to try once more.",
   "roll.colourHint": "Colour the notes by the next grouping that tells them apart",
-  "drawer.resize": "Drag to make the piano roll taller or shorter; tap to put it away",
   "roll.heading": "Piano roll",
   "edit.begin": "Edit notes",
   "edit.beginHint": "Correct the notes on the roll: move, lengthen, add or take out notes. Nothing is kept until you save.",
@@ -49,6 +48,5 @@
   "rollZoom.timeInOneBar": "One bar already fills the roll",
   "rollZoom.timeOut": "More bars",
   "rollZoom.timeOutLeast": "The roll is at its least zoom",
-  "roll.collapse": "Collapse",
   "roll.collapseHint": "Puts the piano roll down; the roll button at the bottom brings it back."
 }

@@ -24,6 +24,17 @@ enum GuitarVoices: String, CaseIterable, Sendable {
 
     /// The pill's words for it.
     var labelKey: String { "guitar.voices.\(rawValue)" }
+
+    /// What is heard of it at `level`: as chosen at «Мелодия и бас»; at a level with one line that line whatever voice was
+    /// chosen there, so a bass chosen at «Мелодия и бас» never leaves the melody silent.
+    func heard(at level: GuitarChoice.Level) -> GuitarVoices {
+        level == .melodyAndBass ? self : .all
+    }
+
+    /// Whether a note of `voice` ("melody" or "bass", as music-core names a guitar note's line) is heard.
+    func holds(_ voice: String) -> Bool {
+        self == .all || rawValue == voice
+    }
 }
 
 /// The `playback` requests for what the player chose to hear.
@@ -36,13 +47,14 @@ extension Player {
         hands == .both ? nil : "{\"hands\": \"\(hands.rawValue)\"}"
     }
 
-    /// The `playback` request for the guitar version and its voices (v1.9 и-1), else for the hands chosen. A level with one
-    /// line plays it whatever voice was chosen at «Мелодия и бас», so a bass chosen there never leaves the melody silent.
+    /// The `playback` request for the guitar version and the voices heard at its level (v1.9 и-1), else for the hands chosen.
     nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices) -> String? {
         guard let guitar else { return handsRequest(hands) }
-        let voice = guitar.level == .melodyAndBass ? voices : .all
-        return facadeRequest(guitar.fields.merging(["of": "guitar", "voice": voice.rawValue]) { _, new in new })
+        return facadeRequest(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new })
     }
+
+    /// The guitar version's voices heard now; nil on the piano's notes.
+    var guitarVoicesHeard: GuitarVoices? { guitar.map { voices.heard(at: $0.level) } }
 }
 
 /// Which hands the piece's notes carry, as music-core's `playback` answers ("hands"), and whether any was inferred, so

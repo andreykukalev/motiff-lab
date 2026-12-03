@@ -82,13 +82,35 @@ extension ScoreWorkspace {
     func rollDrawerChanged(_ open: Bool, dark: Bool) {
         apply(.roll(open))
         if open {
-            roll.show(piece, dark: dark)
-            roll.showSelection(score.selectionModel.selection, loop: player.loop)
-        } else if panels.rollEditsGoWithDrawer {
-            // Edits are kept only by Save: the drawer put away with the editor open leaves them, as Cancel does.
-            // Expand takes the editor into the roll in focus, with its draft (#479 item 23).
-            score.checkModel.cancelNoteEdit()
+            showRollInDrawer(dark: dark)
+        } else {
+            rollEditsGo()
         }
+    }
+
+    /// The guitar version shown or gone with the drawer open (the reaction on `score.guitar.shown != nil`, v1.9 и-2):
+    /// «Гриф» takes the roll's place, and the roll's note editor goes with it as when the drawer is put away (E-guitar-19);
+    /// back on the piano's notes the roll comes back, loaded and shown.
+    func guitarShownChanged(_ on: Bool, dark: Bool) {
+        guard panels[.roll] else { return }
+        if on {
+            rollEditsGo()
+        } else {
+            showRollInDrawer(dark: dark)
+        }
+    }
+
+    /// The roll loaded in its drawer and shown the selection, while the drawer holds it (`rollInDrawer`).
+    private func showRollInDrawer(dark: Bool) {
+        guard rollInDrawer else { return }
+        roll.show(piece, dark: dark)
+        roll.showSelection(score.selectionModel.selection, loop: player.loop)
+    }
+
+    /// The roll leaving its drawer: edits are kept only by Save, so the editor open leaves them, as Cancel does. Expand
+    /// takes the editor into the roll in focus, with its draft (#479 item 23).
+    private func rollEditsGo() {
+        if panels.rollEditsGoWithDrawer { score.checkModel.cancelNoteEdit() }
     }
 
     /// A bar checked, or to check again: the facts on its notes say so, or no longer do (#352). The reaction on
@@ -177,7 +199,11 @@ extension ScoreWorkspace {
 /// the selection and the player share.
 extension ScoreWorkspace {
     /// Where the roll is on screen: in its drawer, or over the card in focus; the one place its web view is in (#495 BUG-01).
-    var rollPlace: RollPlace? { RollPlace.shown(drawerOpen: panels[.roll], focused: score.focusModel.focused, focusRoll: score.focusModel.asRoll) }
+    var rollPlace: RollPlace? { RollPlace.shown(drawerOpen: rollInDrawer, focused: score.focusModel.focused, focusRoll: score.focusModel.asRoll) }
+
+    /// Whether the drawer holds the roll: open, and the piano's notes shown; on a guitar version it holds «Гриф» (v1.9 и-2),
+    /// and the roll, off screen, is told nothing (v1.4 b-1).
+    var rollInDrawer: Bool { panels[.roll] && score.guitar.shown == nil }
 
     /// Whether the roll is on screen.
     var rollShown: Bool { rollPlace != nil }
