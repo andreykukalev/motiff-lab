@@ -42,6 +42,8 @@
 
 
   "bar.roll": "Piano roll",
+  "bar.fretboard": "Fretboard",
+  "roll.collapse": "Collapse",
   "bar.insights": "Insights",
   "bar.more": "More",
   "bar.close": "Close",

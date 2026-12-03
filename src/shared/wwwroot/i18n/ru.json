@@ -42,6 +42,8 @@
 
 
   "bar.roll": "Фортепианный ролл",
+  "bar.fretboard": "Гриф",
+  "roll.collapse": "Свернуть",
   "bar.insights": "Инсайты",
   "bar.more": "Ещё",
   "bar.close": "Закрыть",

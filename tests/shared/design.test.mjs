@@ -91,7 +91,9 @@ test("the selection menu's Note has a note's icon, never the assistant's look", 
 test("the piano roll's button is in the pill only", () => {
     const view = (name) => read(`src/ipad/App/MotiffLab/Workspace/${name}.swift`).toString();
     const menu = view("SelectionMenu");
-    assert.match(view("Pill"), /iconItem\("roll", text\["bar\.roll"\]/);
+    // The pill's drawer button: the roll's, or «Гриф» on a guitar version (v1.9 и-2), which opens in the same drawer.
+    assert.match(view("Pill"), /iconItem\(drawer\.icon, text\[drawer\.label\]/);
+    assert.match(view("Pill"), /\("roll", "bar\.roll"\) : \("fretboard", "bar\.fretboard"\)/);
     const rollButton = /"roll"|bar\.roll|rollOpen|\(\.roll\)|\[\.roll\]/;
     assert.doesNotMatch(menu.slice(menu.indexOf("struct SelectionMenu"), menu.indexOf("struct ClearSelectionButton")), rollButton);
     assert.doesNotMatch(view("ScoreBar"), rollButton);
