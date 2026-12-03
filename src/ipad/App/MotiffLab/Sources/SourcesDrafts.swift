@@ -106,16 +106,20 @@ extension SourcesController {
         stepping = true
         let at = "\(place.string)"
         let fret = "\(place.fret)"
-        let kept = layers.latestGuitarDraft(for: version)
-        var found: String?
-        if let kept {
+        if let kept = layers.latestGuitarDraft(for: version) {
             let read = await PieceCore(piece: piece).draftGuitar(facadeRequest(["draft": kept.id, "display": "tab"]))
-            found = read.value?.notes.first { $0.id.hasSuffix(".\(note)") }?.id
-        }
-        if let kept, let found {
-            stepping = false
-            let fields: [String: Any] = ["note": found, "string": place.string, "fret": place.fret]
-            return await draftStep(.draftsGuitarString, fields, of: kept.id, toast: text.format("drafts.toastStringKept", kept.name, at, fret)) ? kept.id : nil
+            switch Self.keptGuitarNote(read.value?.notes ?? [], note: note, at: place) {
+            case .there:
+                // The draft has it there already: the draft opens, no step.
+                stepping = false
+                return kept.id
+            case .move(let id):
+                stepping = false
+                let fields: [String: Any] = ["note": id, "string": place.string, "fret": place.fret]
+                return await draftStep(.draftsGuitarString, fields, of: kept.id, toast: text.format("drafts.toastStringKept", kept.name, at, fret)) ? kept.id : nil
+            case .absent:
+                break
+            }
         }
         var fields = play.fields
         fields["now"] = Self.now()
@@ -124,7 +128,22 @@ extension SourcesController {
         guard let draft = made?["draft"] as? String, let variant = made?["variant"] as? String else { return nil }
         let name = layers.draft(draft)?.name ?? ""
         let moved: [String: Any] = ["note": "\(variant).\(note)", "string": place.string, "fret": place.fret]
-        return await draftStep(.draftsGuitarString, moved, of: draft, toast: text.format("drafts.toastStringNew", name, at, fret)) ? draft : nil
+        guard await draftStep(.draftsGuitarString, moved, of: draft, toast: text.format("drafts.toastStringNew", name, at, fret)) else {
+            // The step refused in the draft just made for it: the draft goes with it, nothing half made, and why stays said.
+            let why = status
+            await change(.draftsRemove, ["draft": draft])
+            status = why
+            return nil
+        }
+        return draft
+    }
+
+    /// Where the piece's note `note` stands in a kept guitar draft's notes (`drafts.guitar`), for «Поставить сюда» at `place`
+    /// from the piece's view: not there (a new draft is made), already at `place` (the draft opens, no step), or to move,
+    /// by its id in the draft. A place not among its alternatives is music-core's to refuse, in its words.
+    nonisolated static func keptGuitarNote(_ notes: [GuitarViewAnswer.Note], note: String, at place: GuitarViewAnswer.Position) -> KeptGuitarNote {
+        guard let kept = notes.first(where: { $0.id.hasSuffix(".\(note)") }) else { return .absent }
+        return kept.position == place ? .there : .move(kept.id)
     }
 
     /// «Переименовать…» on a draft's row.
@@ -363,4 +382,10 @@ extension SourcesController {
         toast = SourcesToast(text: telling ? Self.told(words, steps: dropped, bridges: bridges, text) : words, undo: .draftStep(draft))
         return true
     }
+}
+
+/// A piece's note in a kept guitar draft (`SourcesController.keptGuitarNote`).
+enum KeptGuitarNote: Equatable, Sendable {
+    case absent, there
+    case move(String)
 }

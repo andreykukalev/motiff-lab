@@ -86,12 +86,6 @@ struct GuitarPlay: Equatable, Sendable {
     }
 }
 
-/// What sounds on a guitar view (v1.9 и-4): the version `play` asks of music-core (`playback` "of": "guitar"), or nil for
-/// the notes on the page as they are, a guitar draft's, which music-core keeps at the guitar's pitches.
-struct GuitarSound: Equatable, Sendable {
-    let play: GuitarPlay?
-}
-
 /// A trial of Insights' «Гитара» (UX «Гитара в приложении», «Инсайты»; v1.9 и-4): the version shown another way, tried on
 /// the page and taken back with «Как было». «Без каподастра» while a capo is used, «Ниже по грифу» while the fingering is
 /// «Удобная»; both are Pro, as the same choices in «Инструмент» (a capo set by hand, the second fingering).

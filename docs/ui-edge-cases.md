@@ -323,8 +323,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   guitar draft made with the version shown (its level, fingering and capo; toast «Нота перенесена в черновик «…»»);
   with none, or one no longer holding the note, a new draft of that version is made first (toast «Создан черновик «…» в
   Источниках: нота на N-й струне, M лад»); the draft's view opens, and the toast's «Отменить» takes the step back
-  (`drafts.undo`), the draft staying in Sources, deleted there as any draft. A second tap meanwhile does nothing
-  (`stepping`, from the draft's reading on) · UX «первая правка
+  (`drafts.undo`), the draft staying in Sources, deleted there as any draft. Where the kept draft has the note at that
+  place already, it opens with no step; a place music-core refuses is said in its words, and a draft made only for a
+  refused step goes again. A second tap meanwhile does nothing and says nothing (`stepping`, from the draft's reading on;
+  `refused`) · UX «первая правка
   создаёт его сама и говорит об этом с «Отменить»», E-drafts-4 · v1.9 и-4; `GuitarDraftTests`
 - `E-guitar-27` · «Поставить сюда» on a guitar draft's view · a step of that draft, the view opening again in its place
   with the step's toast and Undo, as every draft step; a place music-core no longer finds playable is refused in its
@@ -332,9 +334,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-28` · A guitar draft's view · shows the draft as `drafts.guitar` answers it, whatever the plan (saved content);
   «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; the
   draft keeps its level, capo and fingering, said in a line; another version is another «Сохранить для гитары»), no
-  trials in Insights; its notes sound with the guitar as the draft keeps them; the notes the player moved are plum on the
-  staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum · v1.9 и-4; `GuitarDraftTests`,
-  node `page-guitar`
+  trials in Insights; it sounds as the draft's version (level, fingering, capo), «Голоса» applying; the notes the player
+  moved are plum on the staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum ·
+  v1.9 и-4; `GuitarDraftTests`, node `page-guitar`
 - `E-guitar-29` · «Сохранить для гитары» without Pro, or refused by music-core · without Pro nothing is made and the menu's
   Pro line says why (signed out: an account is needed); a refusal (a piece with no notes for the guitar) is said on the
   score's problem line in music-core's words · E-guitar-3, the Sources sheet's refusals · v1.9 и-4; `GuitarDraftTests`

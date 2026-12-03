@@ -62,7 +62,8 @@ final class GuitarDraftTests: XCTestCase {
         let answers = try FacadeAnswerFixturesTests.answers("drafts.guitar")
         let after = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[3].text, of: "drafts.guitar"))
         _ = model.showing(ShownPages(pages: [], timemap: "[]", screen: false, changed: false), answer: after, request: request)
-        XCTAssertEqual(model.sounding, GuitarSound(play: nil), "the draft's notes, with the guitar")
+        XCTAssertEqual(model.sounding, GuitarPlay(level: .melodyAndChords, capo: 0, strategy: .comfortable),
+                       "the draft's version sounds, its capo explicit, so «Голоса» apply")
         XCTAssertEqual(model.version, version, "the version shown as a draft keeps it")
         XCTAssertEqual(model.page(UIText(language: "en"))["moved"] as? [String], ["v_0001.n_0003"])
 
@@ -92,6 +93,19 @@ final class GuitarDraftTests: XCTestCase {
         XCTAssertEqual(layers.latestGuitarDraft(for: other)?.id, "d_0004")
         XCTAssertNil(layers.latestGuitarDraft(for: GuitarDraftVersion(level: .melodyAndChords, strategy: .comfortable, capo: 2)), "none: a new one")
         XCTAssertNil(SourceLayers().latestGuitarDraft(for: version))
+    }
+
+    /// «Поставить сюда» from the piece's view into a kept draft (reviewer, round 1): the piece's note found by its id in the
+    /// draft; where the draft has it at the place already, no step (music-core would refuse it as a bad request); a note
+    /// the draft does not hold makes a new draft.
+    func testANoteFromThePieceIsMovedOnlyWhereTheDraftDoesNotHaveItThere() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("drafts.guitar")
+        let notes = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "drafts.guitar")).notes
+        let kept = try XCTUnwrap(notes.first { $0.id == "v_0001.n_0003" })
+        let other = try XCTUnwrap(kept.alternatives.first)
+        XCTAssertEqual(SourcesController.keptGuitarNote(notes, note: "n_0003", at: kept.position), .there)
+        XCTAssertEqual(SourcesController.keptGuitarNote(notes, note: "n_0003", at: other), .move("v_0001.n_0003"))
+        XCTAssertEqual(SourcesController.keptGuitarNote(notes, note: "n_9999", at: other), .absent)
     }
 
     /// Insights' trials (UX «Кнопки-пробы»): «Без каподастра» while a capo is used, «Ниже по грифу» while the fingering is

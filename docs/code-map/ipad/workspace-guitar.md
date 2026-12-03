@@ -51,8 +51,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   (Pro weighed: `GuitarViewModel.refuseWithoutPro`) and `guitarPlacing` (the card's `place`: on a guitar draft's view a
   step, `placeGuitarNote`, then `reopen`). A guitar draft's view: `GuitarViewModel.open(_:draft:)` takes the draft's
   version (`DraftViewAnswer.Draft.guitar`, set by `SourcesController.openDraft` from the sources' list) and asks
-  `drafts.guitar` (`PieceCore.draftGuitar`) instead of `guitar.view`; `sounding` is a `GuitarSound` (the draft's own
-  notes with the guitar, `play` nil); `page` tells `moved` (`GuitarViewAnswer.moved`, the notes `chosen` by the player),
+  `drafts.guitar` (`PieceCore.draftGuitar`) instead of `guitar.view`; `sounding` is the draft's version (`allowed.play`, its capo explicit); `page` tells `moved` (`GuitarViewAnswer.moved`, the notes `chosen` by the player),
   plum on the page (`page-guitar.ts markMoved`). On a guitar draft's view «Инструмент» offers only «Запись» (`InstrumentMenu.display`, the same control; kept when the
   view opens again after a step). Insights' trials: `GuitarTrials.swift` `GuitarTrialsRow` (in the stream's
   «Гитара» group through `InsightsSheet.trials`), `GuitarTrial` in `Platform/GuitarChoice.swift`,

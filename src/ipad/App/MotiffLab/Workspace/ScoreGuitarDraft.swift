@@ -9,7 +9,8 @@ extension ScoreWorkspace {
     func saveForGuitar(show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let play = score.guitar.allowed.play else { return }
         guard let draft = await sources.saveForGuitar(play) else {
-            score.showProblem(sources.status)
+            // A tap not sent while another step runs says nothing (`refused`).
+            if sources.refused(false) { score.showProblem(sources.status) }
             return
         }
         await showDraft(draft, show: show)
@@ -19,7 +20,7 @@ extension ScoreWorkspace {
     /// shown (`version`), else in a new one of `play`, opened with the toast that says which and undoes the step.
     func placeInGuitarDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion, show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let draft = await sources.placeGuitarNoteFromPiece(note, at: place, play: play, version: version) else {
-            score.showProblem(sources.status)
+            if sources.refused(false) { score.showProblem(sources.status) }
             return
         }
         await showDraft(draft, show: show)
@@ -34,10 +35,11 @@ extension ScoreScreenContent {
         Task { await workspace.saveForGuitar { switchShown(to: $0) } }
     }
 
-    /// «Поставить сюда» on a tablature note's card (Pro; the card offers it only then): on a guitar draft's view a step of
+    /// «Поставить сюда» on a tablature note's card (Pro, weighed here too; the card offers it only then): on a guitar draft's view a step of
     /// that draft, the view opening again in its place with the step's toast; on the piece's own guitar view a step of
     /// the latest draft of the version shown, else of a new one, opened. The card goes either way.
     func guitarPlacing(_ note: GuitarViewAnswer.Note, at place: GuitarViewAnswer.Position) {
+        guard guitar.pro else { return guitar.refuseWithoutPro() }
         guitar.closeCard()
         if let draft = guitar.draft, let owner = pieceUnder {
             Task {

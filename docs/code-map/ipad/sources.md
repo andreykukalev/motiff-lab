@@ -39,7 +39,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   toast, the view, the switch, the recording).
 - `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createWithRecording`,
   `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`; v1.9 и-4 the guitar
-  draft: `saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteFromPiece`, `drafts.newGuitar` and `drafts.guitarString`,
+  draft: `saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteFromPiece` (where the kept draft has the note: `keptGuitarNote`, `KeptGuitarNote`), `drafts.newGuitar` and `drafts.guitarString`,
   `openDraft` handing the view the draft's `guitar` version); one at a time
   (`stepping`, written only there); collage into another file's draft (`addedElsewhere`).
 - `OriginalsController.swift`, `Originals.swift` (`OriginalEntry`, `OriginalBadge`, `OriginalAway`, `OriginalLink`),

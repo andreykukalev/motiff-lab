@@ -5,8 +5,8 @@ import SwiftUI
 /// version on the page: music-core's `guitar.view` engraved by Verovio as the notes are, so the pages turn, the selection
 /// and the playheads work on it as on the piano's. Versions laid out are kept by their request and options until the notes
 /// change. Offered on the piece's own notes only (a project id to keep the choice by), not on a view shown over it. On a
-/// guitar draft's view (v1.9 и-4) the version is the draft's, `drafts.guitar`, with the places the player chose, and its
-/// notes sound with the guitar as the draft keeps them.
+/// guitar draft's view (v1.9 и-4) the version is the draft's, `drafts.guitar`, with the places the player chose, and it
+/// sounds as the draft's version.
 @MainActor
 final class GuitarViewModel: ObservableObject {
     /// The piece's choice, as the player made it.
@@ -49,8 +49,8 @@ final class GuitarViewModel: ObservableObject {
     /// kept (saved content, shown whatever the plan).
     var allowed: GuitarChoice { draft == nil ? choice.allowed(pro: pro) : choice }
     /// What sounds: the guitar version on the page, nil while the piano's notes show; on a guitar draft's view the draft's
-    /// own notes, with the guitar.
-    var sounding: GuitarSound? { shown == nil ? nil : GuitarSound(play: draft == nil ? allowed.play : nil) }
+    /// version (its level, fingering and capo; a string chosen never changes a pitch), so «Голоса» apply there too.
+    var sounding: GuitarPlay? { shown == nil ? nil : allowed.play }
     /// The version on the page as a guitar draft keeps it (its level, fingering and the capo it uses), for the draft a note
     /// moved goes into (`SourceLayers.latestGuitarDraft`); nil on the piano's notes.
     var version: GuitarDraftVersion? {
@@ -339,11 +339,10 @@ extension ScoreController {
 
 /// The workspace's part of the guitar view: the player follows the page.
 extension ScoreWorkspace {
-    /// The guitar version on the page sounds as music-core plays it, with the guitar (`Player.instrument`, v1.9 з-1); a
-    /// guitar draft's notes as they are, with the guitar (и-4); the piano's notes with the piano. What plays or loops
-    /// carries on.
-    func guitarSounds(_ sound: GuitarSound?) {
-        player.guitar = sound?.play
-        player.instrument = sound == nil ? .piano : .guitar
+    /// The guitar version on the page sounds as music-core plays it, with the guitar (`Player.instrument`, v1.9 з-1); the
+    /// piano's notes with the piano. What plays or loops carries on.
+    func guitarSounds(_ play: GuitarPlay?) {
+        player.guitar = play
+        player.instrument = play == nil ? .piano : .guitar
     }
 }
