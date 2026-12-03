@@ -39,6 +39,11 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 21 (version 1.9, decision record 0038, section 8) keeps a guitar draft: a draft with "guitar" (the instrument, the
+    /// capo, the level and fingering asked for, each note's string and fret as the engine chose them) and the player's
+    /// «другая струна» as steps of its journal (kind "string"); a file of 20 or earlier has none, and a build of 1.6 to 1.8
+    /// opens a file of 21 read-only ("minReader" stays 18), shows a guitar draft as a draft of its notes, keeps "guitar" as
+    /// its unknown field and a draft with a "string" step whole as an unknown one;
     /// 20 (version 1.8, decision record 0037) keeps where a recording's bars came from when they were taken from the piece's
     /// Notes ("frameReference" on the Notes entry: the Notes, their original's fingerprint, the anchors, the bar numbers and
     /// rhythm, the grey notes) and the metre, tempo and pickup the player entered ("frameEntered"), and its Check flags may
@@ -81,7 +86,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 20;
+    public const int Version = 21;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
@@ -199,7 +204,7 @@ public static class ProjectFile
                 throw Damaged("minReader");
             }
 
-            // Versions 16 to 20 share a layout, and builds 0.6 to 1.0 wrote version 16 with the values they knew: an unknown
+            // Versions 16 to 21 share a layout, and builds 0.6 to 1.0 wrote version 16 with the values they knew: an unknown
             // value, setting or operation in any of them is read as in a file of today's version (0026 S6).
             var unknowns = new Unknowns(version >= LayersVersion);
             Project project = version >= LayersVersion ? ReadLayers(root, version, unknowns) : ReadEarlier(root, version, unknowns);

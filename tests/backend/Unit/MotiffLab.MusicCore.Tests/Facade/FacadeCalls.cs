@@ -1,9 +1,11 @@
+using System.Text;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Export;
 using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
 
@@ -32,6 +34,12 @@ internal static class FacadeCalls
         Assert.False(answer.TryGetProperty("error", out JsonElement error), $"{name}: {error} {answer}");
         return answer;
     }
+
+    /// <summary>The project file piece 1 saves.</summary>
+    public static byte[] SavedFile(MusicCoreFacade facade) => Encoding.UTF8.GetBytes(facade.Call(1, "project.save"));
+
+    /// <summary>The project file piece 1 saves, read back.</summary>
+    public static Project Saved(MusicCoreFacade facade) => ProjectFile.Read(SavedFile(facade));
 
     /// <summary>The error of a call that must fail.</summary>
     public static string Error(MusicCoreFacade facade, string name, string? request = null)

@@ -1,5 +1,6 @@
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Guitar;
@@ -45,6 +46,16 @@ internal sealed partial record GuitarVersion(
     /// <summary>The key the chord shapes are spelled in: the piece's, as many semitones lower as the capo raises.</summary>
     public MusicalKey PlayedKey => MusicalKey.OnTonic(Key.TonicPitchClass - Capo + 12, Key.Mode);
 
+    /// <summary>
+    /// The guitar version of the notes in the key they open in (<see cref="PieceDna.OpeningKey"/>, C major when none is
+    /// found), on the standard guitar unless another <paramref name="instrument"/> is given: <c>guitar.view</c>'s and a
+    /// guitar draft's.
+    /// </summary>
+    /// <param name="keys">The key signatures the notes' source states.</param>
+    /// <param name="end">Where the notes' music ends.</param>
+    public static GuitarVersion Of(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<KeySignature> keys, Tick end, GuitarRequest request, GuitarInstrument? instrument = null) =>
+        Of(notes, meter, PieceDna.OpeningKey(notes, meter, keys, end)?.Key ?? MusicalKey.CMajor, request, instrument);
+
     /// <summary>The guitar version of the notes, on the standard guitar unless another <paramref name="instrument"/> is given.</summary>
     /// <param name="key">The piece's key: it spells the chords and tips the harmony finder's near ties.</param>
     public static GuitarVersion Of(IReadOnlyList<Note> notes, MeterMap meter, MusicalKey key, GuitarRequest request, GuitarInstrument? instrument = null)
@@ -78,7 +89,7 @@ internal sealed partial record GuitarVersion(
             cut,
             highest?.Position.Fret ?? 0,
             highest,
-            HardBars(groups, path, meter),
+            HardBars([.. groups.Select((group, index) => (group.At, path[index].Positions))], meter),
             arpeggios);
         return new GuitarVersion(request, guitar, capo, key, melody, bass, placed, chords, counts);
     }
@@ -120,18 +131,22 @@ internal sealed partial record GuitarVersion(
         return (notes, cuts.Count);
     }
 
-    /// <summary>The bars where the hand stretches <see cref="Fretboard.MaxStretch"/> frets, or jumps over four frets from where it last was to a note less than a beat after the last.</summary>
-    private static IReadOnlyList<int> HardBars(IReadOnlyList<FretGroup> groups, IReadOnlyList<FretChoice> path, MeterMap meter)
+    /// <summary>
+    /// The bars where the hand stretches <see cref="Fretboard.MaxStretch"/> frets, or jumps over four frets from where it last
+    /// was to a note less than a beat after the last: each onset in time order with the positions of the notes sounding there.
+    /// </summary>
+    private static IReadOnlyList<int> HardBars(IReadOnlyList<(Tick At, IReadOnlyList<FretPosition> Positions)> onsets, MeterMap meter)
     {
         var bars = new SortedSet<int>();
         (int Low, int High)? hand = null;
-        for (int index = 0; index < path.Count; index++)
+        for (int index = 0; index < onsets.Count; index++)
         {
-            Bar bar = meter.BarAt(groups[index].At);
-            bool stretch = path[index].Stretch >= Fretboard.MaxStretch;
-            bool jump = index > 0 && Fretboard.Shift(hand, path[index].Hand) > 4
-                && groups[index].At.Value - groups[index - 1].At.Value < bar.Signature.BeatTicks;
-            hand = path[index].Hand ?? hand;
+            Bar bar = meter.BarAt(onsets[index].At);
+            (int Low, int High)? now = Fretboard.HandOf(onsets[index].Positions);
+            bool stretch = Fretboard.StretchOf(onsets[index].Positions) >= Fretboard.MaxStretch;
+            bool jump = index > 0 && Fretboard.Shift(hand, now) > 4
+                && onsets[index].At.Value - onsets[index - 1].At.Value < bar.Signature.BeatTicks;
+            hand = now ?? hand;
             if (stretch || jump)
             {
                 bars.Add(bar.Number);

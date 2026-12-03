@@ -59,24 +59,29 @@ through the facade; the API references it.
   voice in an octave, notes folded one by one; the bass: the lowest note struck a chord in a bar; `ArpeggioBars`),
   `GuitarChords` (the harmony finder's chords at the lead sheet's pace, a seventh only passing notes carry named as its
   triad), `ChordShapes` (open and movable shapes, `BestCapo`; `ChordShape.BaseFret`, where a diagram starts) and
-  `Fretboard` (the notes at an onset with their bass options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other places each note could take, `Alternatives`).
+  `Fretboard` (the notes at an onset with their bass options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other
+  places each note could take, `Alternatives`); `GuitarVersion.Placed` lays a guitar draft's notes where the draft keeps
+  them (`Chosen`: the player's, v1.9 я-2).
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
   ticks follows the music by bars, `FollowedWork` over `ReadingMatch`, v1.5 c-11b); originals
   (`PieceOriginals`, also the provenance the data shows), parts, `ProjectSync` (its `Resolve` merges two copies per
   entity by `ProjectMerge` over the file's JSON, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
-  `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a), `PieceDetails`, `PieceOrigin`;
+  `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
   `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
-  read-only since version 18; version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the piece's «Ноты крупнее» step `Project.LargerNotes`, its
+  read-only since version 18; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the piece's «Ноты крупнее» step `Project.LargerNotes`, its
   rule in `LargerNotes`: 0 to 10 steps of 10 %, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
   keeps the unknown fields of workspace entities, `Legacy`); `ScanOrigin` keeps the PDF pages no engine read (`Unread`,
   `ReadPages`); `Projects.Drafts`: `Draft*`, `PlaceResult`,
   `PlaceTechniques`, `VariantRecording`, `DraftSeams` (with the register), `DraftBridges` (bridge candidates at a
   seam), `DraftAnchors` (anchors the player confirms), `OnRecording` (the stretch of a recording that is a place's
   music, «Найти на записи»), `PlaceLength` (a place's base cut again over other bars), `TechniqueCarry` (a приём carried
-  into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost).
+  into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost);
+  the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
+  the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and
+  the step `DraftString`.
 - `Assistant` (its tools; the digest `FactsDigest`, `.Piece`, `.Draft`; the template's `NearestFacts`; `.Drafts`, in a
   draft: `DraftScope`, `DraftTools`, `DraftProposal`), `Analytics`
   (`AnalyticsCatalogue`), `Settings` (`SettingsCatalogue`), `Accounts`, `Invitations`, `Assembly`, `Export`;
@@ -111,7 +116,8 @@ through the facade; the API references it.
   `Request` reads a call's JSON; `Answer*` write the answers by hand (NativeAOT), a file per feature (`Answer.cs` the shared
   shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna`, `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
   stroke, filter or key signature through `ProjectFile`; phrases: `OpenPiece.Phrases`,
-  `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; drafts:
+  `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
+  (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); the drafts list of the sources: `DraftsAnswer`; drafts:
   `Draft*Request` (`DraftRecordingRequest`: «Найти на записи», and since v1.5 a new draft's passage, `FindNew`, `WithStretch`; `DraftLengthRequest`; `DraftCarryRequest`), `MusicCoreFacade.Drafts` (v1.2 collage: another piece's `file`, `DraftRequest.AddTo`; assistant:
   `DraftAssistantRequest`), `ShownView`.
 

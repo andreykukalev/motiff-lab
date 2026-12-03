@@ -1,6 +1,5 @@
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Guitar;
 using MotiffLab.MusicCore.Import.Transcription;
@@ -29,6 +28,12 @@ internal sealed partial class OpenPiece
         return Answer.Write(json => GuitarAnswer.Write(json, version, notation, display, Piece.Meter, Words));
     }
 
+    /// <summary>The guitar version "level", "capo" and "strategy" ask for, as <c>guitar.view</c> reads them (also <c>drafts.newGuitar</c>).</summary>
+    internal static GuitarRequest GuitarAsked(Request request) => new(
+        request.Enum<GuitarLevel>("level") ?? GuitarLevel.Melody,
+        CapoOf(request),
+        request.Enum<FingeringStrategy>("strategy") ?? FingeringStrategy.Comfortable);
+
     /// <summary>
     /// The guitar version's notes as the guitar plays them, for <c>playback</c> with "of": "guitar" (version 1.9, и-1, within
     /// contract 17): "level", "capo" and "strategy" as <c>guitar.view</c> takes them, so what sounds is what the view shows;
@@ -46,16 +51,8 @@ internal sealed partial class OpenPiece
         return GuitarVersionOf(request).Notes.Where(note => voice is null || note.Line.Voice == voice).Select(static note => note.Note);
     }
 
-    /// <summary>The guitar version the request's "level", "capo" and "strategy" ask for, of the piece's notes in its opening key.</summary>
-    private GuitarVersion GuitarVersionOf(Request request)
-    {
-        var asked = new GuitarRequest(
-            request.Enum<GuitarLevel>("level") ?? GuitarLevel.Melody,
-            CapoOf(request),
-            request.Enum<FingeringStrategy>("strategy") ?? FingeringStrategy.Comfortable);
-        MusicalKey key = PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key ?? MusicalKey.CMajor;
-        return GuitarVersion.Of(Notes, Piece.Meter, key, asked);
-    }
+    /// <summary>The guitar version the request's "level", "capo" and "strategy" ask for, of the piece's notes.</summary>
+    private GuitarVersion GuitarVersionOf(Request request) => GuitarVersion.Of(Notes, Piece.Meter, Piece.Keys, Piece.End, GuitarAsked(request));
 
     /// <summary>The capo asked for: a fret, or null for "auto" or none.</summary>
     private static int? CapoOf(Request request) => request.Element("capo") switch

@@ -16,8 +16,8 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LinkedOriginalsFormatTests
 {
-    private const string LinkedGolden = "v20-linked-pdf.motiff.json";
-    private const string FolderGolden = "v20-folder-notes.motiff.json";
+    private const string LinkedGolden = "v21-linked-pdf.motiff.json";
+    private const string FolderGolden = "v21-folder-notes.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 11, 12, 18, 0, 0, TimeSpan.Zero);
 
@@ -57,7 +57,7 @@ public class LinkedOriginalsFormatTests
     [InlineData(FolderGolden)]
     public void The_files_written_are_the_goldens_and_what_the_files_of_version_0_5_become(string golden)
     {
-        GoldenFiles.AssertIs(golden, ProjectFile.Write(golden == LinkedGolden ? Linked() : FromFolder()), [golden.Replace("v20-", "v15-", StringComparison.Ordinal), golden.Replace("v20-", "v16-", StringComparison.Ordinal), golden.Replace("v20-", "v17-", StringComparison.Ordinal), golden.Replace("v20-", "v18-", StringComparison.Ordinal), golden.Replace("v20-", "v19-", StringComparison.Ordinal)]);
+        GoldenFiles.AssertIs(golden, ProjectFile.Write(golden == LinkedGolden ? Linked() : FromFolder()), [golden.Replace("v21-", "v15-", StringComparison.Ordinal), golden.Replace("v21-", "v16-", StringComparison.Ordinal), golden.Replace("v21-", "v17-", StringComparison.Ordinal), golden.Replace("v21-", "v18-", StringComparison.Ordinal), golden.Replace("v21-", "v19-", StringComparison.Ordinal), golden.Replace("v21-", "v20-", StringComparison.Ordinal)]);
     }
 
     [Fact]

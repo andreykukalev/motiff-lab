@@ -289,6 +289,18 @@ public partial class FacadeAnswersContractTests
         // chosen, notes over tablature: the MEI, each note's string and fret with the other places it could take, the chords
         // with their shapes and the legend, and the facts.
         ["guitar.view"] = [("guitar.view", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","display":"both","bars":{"first":1,"last":4}}""")],
+        // The guitar draft (version 1.9, я-2, decision record 0038 section 8, project file 21): «Сохранить для гитары» with
+        // the guitar version shown (the sources with the draft's "guitar"), its bars 1–4 read with the draft's places, the
+        // first E on the 5th fret of string 2 («другая струна», the player's step), bar 1 read with it chosen and its fact,
+        // and the step undone by drafts.undo.
+        ["drafts.guitar"] =
+        [
+            ("drafts.newGuitar", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","now":"2026-11-20T10:00:00Z"}"""),
+            ("drafts.guitar", """{"draft":"d_0001","display":"both","bars":{"first":1,"last":4}}"""),
+            ("drafts.guitarString", """{"draft":"d_0001","note":"v_0001.n_0003","string":2,"fret":5,"now":"2026-11-20T10:05:00Z"}"""),
+            ("drafts.guitar", """{"draft":"d_0001","display":"tab","bars":{"first":1,"last":1}}"""),
+            ("drafts.undo", """{"draft":"d_0001"}"""),
+        ],
         // A page sent as its readings by two engines (version 1.3, ADR 0035 section 5): the example's first page as homr and
         // copisteria read it, merged staff by staff; the page answers each bar's level and the engines that gave each staff.
         ["scan.join.readings"] = [("scan.join", """{"pages":[[{"engine":"homr 0.7.0","musicxml":"<homrPage>"},{"engine":"copisteria","musicxml":"<copisteriaPage>"}]]}""")],
