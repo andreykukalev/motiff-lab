@@ -10,7 +10,7 @@ import UIKit
 final class FretboardTests: XCTestCase {
     private typealias Note = GuitarViewAnswer.Note
 
-    private func note(_ id: String, _ voice: String = "melody", _ onset: Double, _ end: Double, string: Int, fret: Int,
+    private func note(_ id: String, _ onset: Double, _ end: Double, voice: String = "melody", string: Int, fret: Int,
                       alternatives: [GuitarViewAnswer.Position] = []) -> Note {
         Note(id: id, voice: voice, pitch: 60, onset: onset, end: end, string: string, fret: fret, alternatives: alternatives)
     }
@@ -19,7 +19,7 @@ final class FretboardTests: XCTestCase {
     private func answer(capo: Int = 0) -> GuitarViewAnswer {
         GuitarViewAnswer(mei: "", capo: .init(fret: capo, auto: false), chords: [], shapes: [], facts: [], notes: [
             note("a", 0, 480, string: 2, fret: 1, alternatives: [.init(string: 3, fret: 6)]),
-            note("b", "bass", 0, 960, string: 5, fret: 0),
+            note("b", 0, 960, voice: "bass", string: 5, fret: 0),
             note("c", 480, 960, string: 2, fret: 1),
             note("d", 1920, 2400, string: 3, fret: 2),
         ])
