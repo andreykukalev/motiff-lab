@@ -45,15 +45,16 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `FretboardBoard.swift`'s `GraphicsContext` helpers).
 
 - The guitar draft (v1.9 и-4, ADR 0038 section 8, E-guitar-26 to 31): `ScoreGuitarDraft.swift`:
-  `ScoreWorkspace.saveForGuitar` («Сохранить для гитары» in `InstrumentMenu`, `save`) and `placeInNewGuitarDraft` (the
-  first «Поставить сюда» on the piece's own view) make the draft through Sources (`SourcesController.saveForGuitar`,
-  `placeGuitarNoteInNewDraft`, [sources](sources.md)) and open it with `showDraft`; `ScoreScreenContent.saveForGuitar`
+  `ScoreWorkspace.saveForGuitar` («Сохранить для гитары» in `InstrumentMenu`, `save`) and `placeInGuitarDraft` («Поставить сюда» on the
+  piece's own view: the latest draft of the version shown, `GuitarViewModel.version`, `SourceLayers.latestGuitarDraft`, else a new one) make the draft through Sources (`SourcesController.saveForGuitar`,
+  `placeGuitarNoteFromPiece`, [sources](sources.md)) and open it with `showDraft`; `ScoreScreenContent.saveForGuitar`
   (Pro weighed: `GuitarViewModel.refuseWithoutPro`) and `guitarPlacing` (the card's `place`: on a guitar draft's view a
   step, `placeGuitarNote`, then `reopen`). A guitar draft's view: `GuitarViewModel.open(_:draft:)` takes the draft's
   version (`DraftViewAnswer.Draft.guitar`, set by `SourcesController.openDraft` from the sources' list) and asks
   `drafts.guitar` (`PieceCore.draftGuitar`) instead of `guitar.view`; `sounding` is a `GuitarSound` (the draft's own
   notes with the guitar, `play` nil); `page` tells `moved` (`GuitarViewAnswer.moved`, the notes `chosen` by the player),
-  plum on the page (`page-guitar.ts markMoved`). Insights' trials: `GuitarTrials.swift` `GuitarTrialsRow` (in the stream's
+  plum on the page (`page-guitar.ts markMoved`). On a guitar draft's view «Инструмент» offers only «Запись» (`InstrumentMenu.display`, the same control; kept when the
+  view opens again after a step). Insights' trials: `GuitarTrials.swift` `GuitarTrialsRow` (in the stream's
   «Гитара» group through `InsightsSheet.trials`), `GuitarTrial` in `Platform/GuitarChoice.swift`,
   `GuitarViewModel.tryOut`, `tried`, `takeTrialBack`, `ScoreController.tryGuitar`, `takeGuitarTrialBack`. Settings «Моя
   гитара»: `SettingsSheet` section `guitar` (shown, not chosen).

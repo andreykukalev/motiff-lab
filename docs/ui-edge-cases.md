@@ -319,16 +319,19 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-25` · A note's or a chord's card and another version (Инструмент changed), the piano, another piece, Expand,
   concert mode · the card goes with the version it was opened on; Expand hides it as every card at a mark; concert mode
   puts it away with what the player opened · cards at a mark (v1.4 a-1), E-concert-1 · v1.9 и-3; `GuitarInsightsTests`
-- `E-guitar-26` · The first «Поставить сюда» on the piece's own guitar view (no guitar draft open) · the guitar draft of
-  the version shown is made, the note put at the place in it, and the draft's view opens with the toast «Создан черновик
-  «…» в Источниках: нота на N-й струне, M лад» and «Отменить», which takes the step back (`drafts.undo`); the draft stays
-  in Sources, deleted there as any draft. A second tap meanwhile makes no second draft (`stepping`) · UX «первая правка
+- `E-guitar-26` · «Поставить сюда» on the piece's own guitar view (no guitar draft open) · the note goes into the latest
+  guitar draft made with the version shown (its level, fingering and capo; toast «Нота перенесена в черновик «…»»);
+  with none, or one no longer holding the note, a new draft of that version is made first (toast «Создан черновик «…» в
+  Источниках: нота на N-й струне, M лад»); the draft's view opens, and the toast's «Отменить» takes the step back
+  (`drafts.undo`), the draft staying in Sources, deleted there as any draft. A second tap meanwhile does nothing
+  (`stepping`, from the draft's reading on) · UX «первая правка
   создаёт его сама и говорит об этом с «Отменить»», E-drafts-4 · v1.9 и-4; `GuitarDraftTests`
 - `E-guitar-27` · «Поставить сюда» on a guitar draft's view · a step of that draft, the view opening again in its place
   with the step's toast and Undo, as every draft step; a place music-core no longer finds playable is refused in its
   words on the problem line; no redo (lead's decision, as every draft) · draft steps (v1.1) · v1.9 и-4
 - `E-guitar-28` · A guitar draft's view · shows the draft as `drafts.guitar` answers it, whatever the plan (saved content);
-  no «Инструмент» (the draft keeps its level, capo and fingering; another one is another «Сохранить для гитары»), no
+  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; the
+  draft keeps its level, capo and fingering, said in a line; another version is another «Сохранить для гитары»), no
   trials in Insights; its notes sound with the guitar as the draft keeps them; the notes the player moved are plum on the
   staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum · v1.9 и-4; `GuitarDraftTests`,
   node `page-guitar`

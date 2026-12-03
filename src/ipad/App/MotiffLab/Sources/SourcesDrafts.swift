@@ -94,13 +94,29 @@ extension SourcesController {
         return await draftStep(.draftsGuitarString, fields, of: draft, toast: text.format("drafts.toastString", String(place.string), String(place.fret)))
     }
 
-    /// The first «Поставить сюда» on the piece's own guitar view (UX: «первая правка создаёт его сама и говорит об этом с
-    /// «Отменить»»): the guitar draft of `play` made first, then the piece's note `note` put at `place` in it (the draft's
-    /// note is its variant's id and the note's), the toast naming the new draft; its Undo takes the step back, the draft
-    /// stays in Sources. The draft's id, or nil with why in `status`.
-    func placeGuitarNoteInNewDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay) async -> String? {
+    /// «Поставить сюда» on the piece's own guitar view (UX: «первая правка создаёт его сама и говорит об этом с
+    /// «Отменить»»): the piece's note `note` put at `place` in the latest guitar draft of the version shown (`version`,
+    /// `SourceLayers.latestGuitarDraft`), read with `drafts.guitar` for the note's id there; with none, or one no longer
+    /// holding the note, a new draft of `play` made first (the note's id its variant's and the note's). The toast says which
+    /// («Нота перенесена в черновик «…»» or «Создан черновик «…»»); its Undo takes the step back, the draft stays in Sources.
+    /// The draft's id, or nil with why in `status`.
+    func placeGuitarNoteFromPiece(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion) async -> String? {
         guard !stepping else { return nil }
+        // E-drafts-4: one at a time, from the draft's reading on.
         stepping = true
+        let at = "\(place.string)"
+        let fret = "\(place.fret)"
+        let kept = layers.latestGuitarDraft(for: version)
+        var found: String?
+        if let kept {
+            let read = await PieceCore(piece: piece).draftGuitar(facadeRequest(["draft": kept.id, "display": "tab"]))
+            found = read.value?.notes.first { $0.id.hasSuffix(".\(note)") }?.id
+        }
+        if let kept, let found {
+            stepping = false
+            let fields: [String: Any] = ["note": found, "string": place.string, "fret": place.fret]
+            return await draftStep(.draftsGuitarString, fields, of: kept.id, toast: text.format("drafts.toastStringKept", kept.name, at, fret)) ? kept.id : nil
+        }
         var fields = play.fields
         fields["now"] = Self.now()
         let made = await change(.draftsNewGuitar, fields)
@@ -108,8 +124,7 @@ extension SourcesController {
         guard let draft = made?["draft"] as? String, let variant = made?["variant"] as? String else { return nil }
         let name = layers.draft(draft)?.name ?? ""
         let moved: [String: Any] = ["note": "\(variant).\(note)", "string": place.string, "fret": place.fret]
-        let words = text.format("drafts.toastStringNew", name, String(place.string), String(place.fret))
-        return await draftStep(.draftsGuitarString, moved, of: draft, toast: words) ? draft : nil
+        return await draftStep(.draftsGuitarString, moved, of: draft, toast: text.format("drafts.toastStringNew", name, at, fret)) ? draft : nil
     }
 
     /// «Переименовать…» on a draft's row.

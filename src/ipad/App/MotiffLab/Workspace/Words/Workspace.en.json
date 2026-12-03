@@ -381,5 +381,6 @@
   "settings.guitar.steel": "Acoustic, steel strings",
   "settings.guitar.tuning": "Tuning",
   "settings.guitar.standard": "Standard (E A D G B E)",
-  "settings.guitar.hint": "Guitar versions are laid out and sound for this guitar. Other guitars and tunings come later."
+  "settings.guitar.hint": "Guitar versions are laid out and sound for this guitar. Other guitars and tunings come later.",
+  "guitar.draftKeeps": "The level, capo and fingering are as the draft keeps them."
 }

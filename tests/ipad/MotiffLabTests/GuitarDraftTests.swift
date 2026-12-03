@@ -52,7 +52,7 @@ final class GuitarDraftTests: XCTestCase {
         let model = GuitarViewModel(defaults: defaults)
         model.open(nil, draft: DraftViewAnswer.Draft(id: "d_0001", name: "Guitar", places: [], shelf: [], guitar: version))
         XCTAssertEqual(model.draft, "d_0001")
-        XCTAssertFalse(model.offered)
+        XCTAssertTrue(model.offered, "«Инструмент» for the notation alone")
         XCTAssertEqual(model.allowed.level, .melodyAndChords, "a saved draft shows as kept, Pro or not")
         let request = try XCTUnwrap(model.request(title: "T"))
         let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(request.utf8)) as? [String: Any])
@@ -63,11 +63,35 @@ final class GuitarDraftTests: XCTestCase {
         let after = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[3].text, of: "drafts.guitar"))
         _ = model.showing(ShownPages(pages: [], timemap: "[]", screen: false, changed: false), answer: after, request: request)
         XCTAssertEqual(model.sounding, GuitarSound(play: nil), "the draft's notes, with the guitar")
+        XCTAssertEqual(model.version, version, "the version shown as a draft keeps it")
         XCTAssertEqual(model.page(UIText(language: "en"))["moved"] as? [String], ["v_0001.n_0003"])
+
+        XCTAssertTrue(model.choose { $0.display = .tab })
+        model.open(nil, draft: DraftViewAnswer.Draft(id: "d_0001", name: "Guitar", places: [], shelf: [], guitar: version))
+        XCTAssertEqual(model.allowed.display, .tab, "the same draft opened again after a step keeps its notation")
+        let tab = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(model.request(title: "T")).utf8)) as? [String: Any])
+        XCTAssertEqual(tab["display"] as? String, "tab")
 
         model.open(nil, draft: DraftViewAnswer.Draft(id: "d_0002", name: "Draft", places: [], shelf: []))
         XCTAssertNil(model.draft, "another draft is no guitar draft")
         XCTAssertFalse(model.allowed.guitar)
+    }
+
+    /// A note moved on the piece's own guitar view goes into the latest guitar draft of the version shown, else into a new
+    /// one (lead's review of и-4): drafts of another version or no guitar draft are passed over.
+    func testANoteMovedGoesIntoTheLatestDraftOfTheVersionShown() {
+        let other = GuitarDraftVersion(level: .melody, strategy: .comfortable, capo: 0)
+        var layers = SourceLayers()
+        layers.drafts = [
+            SourceLayers.Draft(id: "d_0001", name: "G1", caption: "", places: 1, shelf: 0, guitar: version),
+            SourceLayers.Draft(id: "d_0002", name: "Piano", caption: "", places: 1, shelf: 0),
+            SourceLayers.Draft(id: "d_0003", name: "G2", caption: "", places: 1, shelf: 0, guitar: version),
+            SourceLayers.Draft(id: "d_0004", name: "G3", caption: "", places: 1, shelf: 0, guitar: other),
+        ]
+        XCTAssertEqual(layers.latestGuitarDraft(for: version)?.id, "d_0003")
+        XCTAssertEqual(layers.latestGuitarDraft(for: other)?.id, "d_0004")
+        XCTAssertNil(layers.latestGuitarDraft(for: GuitarDraftVersion(level: .melodyAndChords, strategy: .comfortable, capo: 2)), "none: a new one")
+        XCTAssertNil(SourceLayers().latestGuitarDraft(for: version))
     }
 
     /// Insights' trials (UX «Кнопки-пробы»): «Без каподастра» while a capo is used, «Ниже по грифу» while the fingering is

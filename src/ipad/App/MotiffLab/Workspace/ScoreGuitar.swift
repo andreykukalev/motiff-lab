@@ -51,17 +51,26 @@ final class GuitarViewModel: ObservableObject {
     /// What sounds: the guitar version on the page, nil while the piano's notes show; on a guitar draft's view the draft's
     /// own notes, with the guitar.
     var sounding: GuitarSound? { shown == nil ? nil : GuitarSound(play: draft == nil ? allowed.play : nil) }
-    /// Whether «Инструмент» is offered: on the piece's own notes.
-    var offered: Bool { key != nil }
+    /// The version on the page as a guitar draft keeps it (its level, fingering and the capo it uses), for the draft a note
+    /// moved goes into (`SourceLayers.latestGuitarDraft`); nil on the piano's notes.
+    var version: GuitarDraftVersion? {
+        guard let shown, allowed.guitar else { return nil }
+        return GuitarDraftVersion(level: allowed.level, strategy: allowed.strategy, capo: shown.capo.fret)
+    }
+
+    /// Whether «Инструмент» is offered: on the piece's own notes, and on a guitar draft's view for its notation alone.
+    var offered: Bool { key != nil || draft != nil }
 
     /// Another piece in the controller: its choice as this iPad kept it, by `id` (its project id); none, the piano and no
     /// choice (a view shown over the piece).
     /// A guitar draft's view (`shownDraft` with its version) shows the draft for the guitar.
     func open(_ id: String?, draft shownDraft: DraftViewAnswer.Draft? = nil) {
         key = id
+        // The same draft opened again after a step keeps the notation chosen on its view.
+        let display = shownDraft?.id != nil && shownDraft?.id == draft ? choice.display : .both
         draft = shownDraft?.guitar == nil ? nil : shownDraft?.id
         if let version = shownDraft?.guitar {
-            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, strategy: version.strategy)
+            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, display: display, strategy: version.strategy)
         } else {
             choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
         }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The guitar draft from the score (v1.9 и-4, ADR 0038 section 8; UX «Гитара в приложении», «Черновики»): «Сохранить для
 /// гитары» in «Инструмент» and «Поставить сюда» on a tablature note's card make or change the piece's guitar draft through
-/// Sources (`SourcesController.saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteInNewDraft`), then show it as every
+/// Sources (`SourcesController.saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteFromPiece`), then show it as every
 /// draft is shown, on its own screen over the piece (`showDraft`). Pro, as the version plan's decision 2 says.
 extension ScoreWorkspace {
     /// «Сохранить для гитары»: the guitar draft of the version shown, opened; why not, on the score's problem line.
@@ -15,10 +15,10 @@ extension ScoreWorkspace {
         await showDraft(draft, show: show)
     }
 
-    /// The first «Поставить сюда» on the piece's own guitar view: the draft made with the note `note` at `place`, opened
-    /// with the toast that says so and undoes the step.
-    func placeInNewGuitarDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, show: (ScoreScreenContent.ShownView) -> Void) async {
-        guard let draft = await sources.placeGuitarNoteInNewDraft(note, at: place, play: play) else {
+    /// «Поставить сюда» on the piece's own guitar view: the note `note` at `place` in the latest guitar draft of the version
+    /// shown (`version`), else in a new one of `play`, opened with the toast that says which and undoes the step.
+    func placeInGuitarDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion, show: (ScoreScreenContent.ShownView) -> Void) async {
+        guard let draft = await sources.placeGuitarNoteFromPiece(note, at: place, play: play, version: version) else {
             score.showProblem(sources.status)
             return
         }
@@ -35,8 +35,8 @@ extension ScoreScreenContent {
     }
 
     /// «Поставить сюда» on a tablature note's card (Pro; the card offers it only then): on a guitar draft's view a step of
-    /// that draft, the view opening again in its place with the step's toast; on the piece's own guitar view the draft
-    /// made first and opened. The card goes either way.
+    /// that draft, the view opening again in its place with the step's toast; on the piece's own guitar view a step of
+    /// the latest draft of the version shown, else of a new one, opened. The card goes either way.
     func guitarPlacing(_ note: GuitarViewAnswer.Note, at place: GuitarViewAnswer.Position) {
         guitar.closeCard()
         if let draft = guitar.draft, let owner = pieceUnder {
@@ -48,8 +48,8 @@ extension ScoreScreenContent {
                 }
                 await owner.reopening { await reopen?(.tick(note.onset)) }
             }
-        } else if guitar.draft == nil, let play = guitar.allowed.play {
-            Task { await workspace.placeInNewGuitarDraft(note.id, at: place, play: play) { switchShown(to: $0) } }
+        } else if guitar.draft == nil, let play = guitar.allowed.play, let version = guitar.version {
+            Task { await workspace.placeInGuitarDraft(note.id, at: place, play: play, version: version) { switchShown(to: $0) } }
         }
     }
 }

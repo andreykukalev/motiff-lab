@@ -38,7 +38,8 @@ struct InstrumentButton: View {
 /// The menu: «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
 /// fingering. A Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says
 /// why instead (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro,
-/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it.
+/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation
+/// is chosen (the draft keeps its level, capo and fingering), with the same control.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
     let text: UIText
@@ -51,46 +52,62 @@ struct InstrumentMenu: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             Text(text["guitar.instrument"]).dsType(.title).foregroundStyle(Color.ds("ink"))
-            SegmentedChoice(
-                options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
-                chosen: model.allowed.instrument, label: text["guitar.instrument"]
-            ) { change { $0.instrument = $1 }($0) }
-            if model.allowed.guitar {
-                levels
-                capo
-                caption("guitar.display")
-                SegmentedChoice(
-                    options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
-                    chosen: model.allowed.display, label: text["guitar.display"]
-                ) { change { $0.display = $1 }($0) }
-                caption("guitar.strategy")
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    SegmentedChoice(
-                        options: GuitarChoice.Strategy.allCases.map { ($0, text["guitar.strategy.\($0.rawValue)"]) },
-                        chosen: model.allowed.strategy, label: text["guitar.strategy"]
-                    ) { change { $0.strategy = $1 }($0) }
-                    if !model.pro { ProTag() }
-                }
-                if model.proAsked {
-                    // As scanning says it (`Import/Scan.swift`): signed out, that an account is needed; else that it is Pro.
-                    HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                        ProTag()
-                        Text(text[account.player == nil ? "guitar.signInPrompt" : "guitar.proPrompt"])
-                            .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Rectangle().fill(Color.ds("hairline")).frame(height: 1)
-                Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+            if model.draft != nil {
+                display
+                Text(text["guitar.draftKeeps"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Button(text["guitar.save"], action: save)
-                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                        .accessibilityHint(text["guitar.saveHint"])
-                    if !model.pro { ProTag() }
-                }
+            } else {
+                piece
             }
         }
+    }
+
+    /// The piece's own guitar view: the instrument, what to play, the capo, the notation, the fingering, saving.
+    @ViewBuilder private var piece: some View {
+        SegmentedChoice(
+            options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
+            chosen: model.allowed.instrument, label: text["guitar.instrument"]
+        ) { change { $0.instrument = $1 }($0) }
+        if model.allowed.guitar {
+            levels
+            capo
+            display
+            caption("guitar.strategy")
+            HStack(spacing: CGFloat.ds("s-2")) {
+                SegmentedChoice(
+                    options: GuitarChoice.Strategy.allCases.map { ($0, text["guitar.strategy.\($0.rawValue)"]) },
+                    chosen: model.allowed.strategy, label: text["guitar.strategy"]
+                ) { change { $0.strategy = $1 }($0) }
+                if !model.pro { ProTag() }
+            }
+            if model.proAsked {
+                // As scanning says it (`Import/Scan.swift`): signed out, that an account is needed; else that it is Pro.
+                HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                    ProTag()
+                    Text(text[account.player == nil ? "guitar.signInPrompt" : "guitar.proPrompt"])
+                        .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+            Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: CGFloat.ds("s-2")) {
+                Button(text["guitar.save"], action: save)
+                    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                    .accessibilityHint(text["guitar.saveHint"])
+                if !model.pro { ProTag() }
+            }
+        }
+    }
+
+    /// «Запись»: the notes over the tablature, the tablature alone, the notes alone (free).
+    @ViewBuilder private var display: some View {
+        caption("guitar.display")
+        SegmentedChoice(
+            options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
+            chosen: model.allowed.display, label: text["guitar.display"]
+        ) { change { $0.display = $1 }($0) }
     }
 
     /// «Что играть»: the three levels, each with what it plays; all but «Мелодия» Pro.

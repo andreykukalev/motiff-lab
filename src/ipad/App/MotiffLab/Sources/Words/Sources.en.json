@@ -181,5 +181,6 @@
   "drafts.guitarCapo": "capo on fret {0}",
   "drafts.guitarNoCapo": "no capo",
   "drafts.toastString": "Note on string {0}, fret {1}",
-  "drafts.toastStringNew": "Made the draft «{0}» in Sources: note on string {1}, fret {2}"
+  "drafts.toastStringNew": "Made the draft «{0}» in Sources: note on string {1}, fret {2}",
+  "drafts.toastStringKept": "Note moved in the draft «{0}»: string {1}, fret {2}"
 }
