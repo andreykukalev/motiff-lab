@@ -227,6 +227,29 @@ final class ScoreWorkspaceTests: XCTestCase {
         XCTAssertTrue(workspace.rollShown)
     }
 
+    /// On a guitar version the drawer holds «Гриф» (v1.9 и-2): the roll is off screen, told nothing (v1.4 b-1), and its note
+    /// editor goes as when the drawer is put away (E-guitar-19); back on the piano's notes the roll is in the drawer again.
+    func testOnAGuitarVersionTheDrawerHoldsTheFretboardNotTheRoll() {
+        let workspace = make()
+        workspace.change(.open(.roll))
+        workspace.score.checkModel.beginNoteEdit()
+        XCTAssertNotNil(workspace.score.checkModel.noteEditor)
+        let pages = ShownPages(pages: [], timemap: "[]", screen: false, changed: false)
+        let version = GuitarViewAnswer(mei: "", capo: .init(fret: 0, auto: true), chords: [], shapes: [], facts: [])
+        _ = workspace.score.guitar.showing(pages, answer: version, request: "a")
+        workspace.guitarShownChanged(true, dark: false)
+        XCTAssertFalse(workspace.rollInDrawer)
+        XCTAssertNil(workspace.rollPlace, "the roll is not on screen behind «Гриф»")
+        XCTAssertFalse(workspace.rollShown)
+        XCTAssertNil(workspace.score.checkModel.noteEditor, "the roll's editor goes with it")
+        _ = workspace.score.guitar.showing(pages, answer: nil, request: nil)
+        workspace.guitarShownChanged(false, dark: false)
+        XCTAssertEqual(workspace.rollPlace, .drawer, "back on the piano the roll is in the drawer")
+        workspace.change(.close(.roll))
+        _ = workspace.score.guitar.showing(pages, answer: version, request: "a")
+        XCTAssertNil(workspace.rollPlace)
+    }
+
     /// In focus the other version is there to hear in the variation's place, when it sounds in the phrase; it goes as the
     /// focus does, and a variation the player tried is not taken for it.
     func testTheVersionInFocusSoundsInTheVariationsPlace() {

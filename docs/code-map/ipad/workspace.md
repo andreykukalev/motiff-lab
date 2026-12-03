@@ -47,7 +47,8 @@ them, and the order inside each:
 1. `watching`: `panels[.contents]` (`.contents`, then `contents.cancel()`); `focusModel.focused` (`focusChanged`:
    `.expand(true)` first going in, `.expand(false)` last coming out, after the player's hold);
    `focused && asRoll` (`focusRollChanged`: `.rollOnCard`, then the roll); `panels[.roll]`
-   (`rollDrawerChanged`: `.roll`, then `roll.show` or `cancelNoteEdit`); `panels[.insights]` (`.insights`, then load or
+   (`rollDrawerChanged`: `.roll`, then `roll.show` while the drawer holds the roll, or `cancelNoteEdit`); `guitar.shown != nil`
+   (`guitarShownChanged`, with the drawer open: `cancelNoteEdit` as «Гриф» takes the roll's place, or `roll.show`); `panels[.insights]` (`.insights`, then load or
    `clearChoice`).
 2. `checking`: `placeFromMoreOpen` (`.placeFromMore`); `panels[.check]` (`score.checkModel.drawerOpen`, then `.check`);
    `panels[.versions]` (`.versions`, with Expand as it is now); `otherPlaceOpen(focused:)` (`.otherPlace`).
