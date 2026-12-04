@@ -243,7 +243,9 @@ final class FingeringTests: XCTestCase {
     /// Every engraving of the notes is counted as it begins, so a suggestion engraved meanwhile is not drawn over the
     /// notes as they were (`showFingers`, v1.10 review).
     func testEachEngravingOfTheNotesIsCountedAsItBegins() async {
-        let score = ScoreWorkspace(piece: OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")).score
+        // The controller takes its piece as the screen's web view shows it (`ScoreWebView` → `show`), not from the workspace.
+        let score = ScoreController()
+        score.show(OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]"), dark: false)
         XCTAssertEqual(score.notesEngravings, 0)
         await score.engraveScore()
         XCTAssertEqual(score.notesEngravings, 1, "counted though music-core has no such piece")
