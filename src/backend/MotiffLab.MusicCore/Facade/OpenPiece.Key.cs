@@ -63,32 +63,42 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// The key the piece is written in: the key it opens in (<see cref="PieceDna.OpeningKey"/>) where its source states a key
-    /// signature; null where it states none, so no key is made up.
+    /// The key the score is written in, as the page shows it: the key the piece opens in (<see cref="PieceDna.OpeningKey"/>)
+    /// where its source states a key signature (<c>Inferred</c> where the mode is read from the notes); for notes heard with
+    /// none, the key the app worked out and the notation writes (<see cref="WorkedOutKey"/>, <c>WorkedOut</c>); null where
+    /// the score writes no key signature, so no key is named the page does not show.
     /// </summary>
-    private DnaKey? WrittenKey => Piece.Keys.Count == 0 ? null : PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End);
+    private (MusicalKey Key, bool Inferred, bool WorkedOut)? WrittenKey =>
+        Piece.Keys.Count > 0
+            ? PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End) is { } opening ? (opening.Key, opening.Inferred, false) : null
+            : WorkedOutKey(Transcribed.IsHeard(Piece), Piece.Keys, Notes) is { } heard ? (heard, true, true) : null;
 
-    /// <summary>The key the piece is in once moved by <paramref name="semitones"/>; null where the piece states no key.</summary>
+    /// <summary>The key the piece is in once moved by <paramref name="semitones"/>; null where the score writes no key signature.</summary>
     internal MusicalKey? KeyMovedBy(int semitones) =>
         WrittenKey?.Key is { } key ? new MusicalKey(Transposition.Moved(key.Fifths, semitones), key.Mode) : null;
 
     /// <summary>
     /// notation's "key" (version 1.10): {"semitones"; "original" and "shown", each {"fifths", "mode", "name"} with the
-    /// original's "inferred" (its mode read from the notes), both null where the piece states no key; "written", the line
-    /// «Пьеса написана в ля миноре», "The piece is written in A minor", or that it states no key; "circle", the twelve keys
+    /// original's "inferred" (its mode read from the notes, or the whole key worked out by the app for notes heard with no
+    /// key stated), both null where the score writes no key signature; "written", the line «Пьеса написана в ля миноре»,
+    /// "The piece is written in A minor", «Тональность определена приложением: ля минор» for a key worked out, or that the
+    /// piece states no key; "circle", the twelve keys
     /// of the original's mode by their fifths, each {"fifths", "name", "semitones"}: the move from the original the nearer
     /// way (<see cref="Transposition.Semitones"/>), so a tap on the circle sends it as it is; empty with no key}.
     /// </summary>
     private void KeyAnswer(Utf8JsonWriter json, int semitones)
     {
-        DnaKey? original = WrittenKey;
+        (MusicalKey Key, bool Inferred, bool WorkedOut)? original = WrittenKey;
         json.WriteStartObject("key");
         json.WriteNumber("semitones", semitones);
         Key(json, "original", original?.Key, original?.Inferred);
         Key(json, "shown", KeyMovedBy(semitones), null);
-        json.WriteString("written", original is { Key: var key }
-            ? Words.T($"The piece is written {key.InKeyIn(Words)}", $"Пьеса написана {key.InKeyIn(Words)}")
-            : Words.T("The piece states no key", "Тональность в пьесе не указана"));
+        json.WriteString("written", original switch
+        {
+            { WorkedOut: true, Key: var key } => Words.T($"Key worked out by the app: {key.NameIn(Words)}", $"Тональность определена приложением: {key.NameIn(Words)}"),
+            { Key: var key } => Words.T($"The piece is written {key.InKeyIn(Words)}", $"Пьеса написана {key.InKeyIn(Words)}"),
+            null => Words.T("The piece states no key", "Тональность в пьесе не указана"),
+        });
         json.WriteStartArray("circle");
         if (original?.Key is { } from)
         {

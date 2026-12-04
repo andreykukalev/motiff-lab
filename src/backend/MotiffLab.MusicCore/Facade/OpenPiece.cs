@@ -475,9 +475,13 @@ internal sealed partial class OpenPiece
     /// at most (also <c>drafts.guitar</c>).
     /// </summary>
     internal static IEnumerable<KeyChange> NotationKeys(bool heard, IReadOnlyList<KeySignature> keys, IReadOnlyList<Note> notes) =>
-        heard && keys.Count == 0 && MusicalKey.OfHeard(notes) is { } heardKey
+        WorkedOutKey(heard, keys, notes) is { } heardKey
             ? [new KeyChange(Tick.Zero, heardKey.Fifths)]
             : keys.Select(static key => key.Written);
+
+    /// <summary>The key the notation writes for notes <paramref name="heard"/> in a recording whose source states none (<see cref="MusicalKey.OfHeard"/>); null otherwise.</summary>
+    internal static MusicalKey? WorkedOutKey(bool heard, IReadOnlyList<KeySignature> keys, IReadOnlyList<Note> notes) =>
+        heard && keys.Count == 0 ? MusicalKey.OfHeard(notes) : null;
 
     /// <summary>
     /// The piano roll's data (0018 section 4, within contract 4): the notes and bars packed as the roll reads them, and the

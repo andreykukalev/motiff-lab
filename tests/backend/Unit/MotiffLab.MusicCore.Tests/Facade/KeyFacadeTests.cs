@@ -85,6 +85,40 @@ public class KeyFacadeTests
         Assert.Equal(0, key.GetProperty("circle").GetArrayLength());
     }
 
+    [Theory]
+    [InlineData(-2, "Guitar · melody · in G minor")]
+    [InlineData(12, "Guitar · melody · an octave up")]
+    [InlineData(0, "Guitar · melody")]
+    public void A_guitar_draft_in_another_key_says_it_as_a_draft_in_that_key_does(int semitones, string name)
+    {
+        JsonElement added = Call(FurElise("en"), "drafts.newGuitar", $$"""{"semitones": {{semitones}}, "now": "2026-12-04T10:00:00Z"}""");
+
+        Assert.Equal(name, added.GetProperty("drafts")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void Notes_heard_with_no_key_stated_name_the_key_the_app_worked_out_and_the_score_writes()
+    {
+        // A recording heard as Für Elise a tone up: MIDI from the engine states no key signature.
+        var recorded = new MusicCoreFacade();
+        Json(recorded.Open("Etude.m4a", System.Text.Encoding.ASCII.GetBytes("RIFF....WAVEfmt a take"), """{"id": "p_heard", "now": "2026-11-20T09:00:00Z", "language": "ru", "recording": {"durationMs": 183500}}"""));
+        ImportedPiece piece = PieceImporter.Import("fur-elise.musicxml", Fixture("fur-elise-original.musicxml")).Piece!;
+        string midi = Convert.ToBase64String(MidiExporter.Export([.. piece.Notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 2) })], [], piece.Meter, "heard"));
+        Call(recorded, "sources.notes.hear", $$$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 60000, "parts": [{"index": 0, "midi": "{{{midi}}}"}], "now": "2026-11-20T09:10:00Z"}""");
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("p_heard.motiff.json", SavedFile(recorded), """{"language": "ru"}"""));
+
+        JsonElement answer = Call(facade, "notation", """{"semitones": 1}""");
+
+        JsonElement key = answer.GetProperty("key");
+        JsonElement original = key.GetProperty("original");
+        Assert.True(original.GetProperty("inferred").GetBoolean());
+        Assert.Equal($"Тональность определена приложением: {original.GetProperty("name").GetString()}", key.GetProperty("written").GetString());
+        Assert.Equal(12, key.GetProperty("circle").GetArrayLength());
+        int shown = key.GetProperty("shown").GetProperty("fifths").GetInt32();
+        Assert.Equal(shown == 0 ? "0" : $"{Math.Abs(shown)}{(shown > 0 ? "s" : "f")}", KeySignature(answer));
+    }
+
     [Fact]
     public void Playback_and_the_roll_move_the_same_notes_and_the_roll_names_them_as_the_score_writes_them()
     {
@@ -164,8 +198,10 @@ public class KeyFacadeTests
         const string Asked = """ "level": "melodyAndChords", "capo": "auto", "semitones": 3 """;
         JsonElement view = Call(facade, "guitar.view", $$"""{{{Asked}}}""");
 
-        Call(facade, "drafts.newGuitar", $$"""{{{Asked}}, "now": "2026-12-04T10:00:00Z"}""");
+        JsonElement added = Call(facade, "drafts.newGuitar", $$"""{{{Asked}}, "now": "2026-12-04T10:00:00Z"}""");
         JsonElement draft = Call(facade, "drafts.guitar", """{"draft": "d_0001"}""");
+
+        Assert.Equal("Гитара · мелодия и аккорды · в до миноре", added.GetProperty("drafts")[0].GetProperty("name").GetString());
 
         Draft kept = Saved(facade).FindDraft("d_0001")!;
         Assert.NotNull(kept.Guitar);

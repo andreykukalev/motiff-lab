@@ -129,15 +129,25 @@ internal static class DraftLabels
     /// </summary>
     public static string InKey(MusicalKey? key, int semitones, Words words)
     {
+        string where = MovedTo(key, semitones, words);
+        return char.ToUpperInvariant(where[0]) + where[1..];
+    }
+
+    /// <summary>
+    /// Where a draft of the piece moved by <paramref name="semitones"/> is, within a name: «в до миноре», "in C minor";
+    /// «+3 полутона» where the piece shows no key; «на октаву выше», "an octave down", as the key stays. A new draft in
+    /// another key (<see cref="InKey"/>) and a guitar draft saved in one (<see cref="GuitarDraft.Name"/>) both say it so.
+    /// </summary>
+    public static string MovedTo(MusicalKey? key, int semitones, Words words)
+    {
         if (Math.Abs(semitones) == 12)
         {
-            return semitones > 0 ? words.T("An octave up", "На октаву выше") : words.T("An octave down", "На октаву ниже");
+            return semitones > 0 ? words.T("an octave up", "на октаву выше") : words.T("an octave down", "на октаву ниже");
         }
 
         if (key is { } moved)
         {
-            string name = moved.InKeyIn(words);
-            return char.ToUpperInvariant(name[0]) + name[1..];
+            return moved.InKeyIn(words);
         }
 
         string by = $"{(semitones > 0 ? "+" : "−")}{Math.Abs(semitones)}";

@@ -21,13 +21,16 @@ internal static class DraftGuitarRequest
     /// version out from all the notes whatever bars it shows, with the guitar version "level", "capo" and "strategy" ask
     /// for, as guitar.view reads them, on the standard guitar, each note's place kept where guitar.view puts it; "name", else
     /// «Гитара · мелодия и аккорды»; "now" its time; "semitones" (version 1.10) the piece in another key, as guitar.view
-    /// takes it, kept as a transposition step of the draft's journal the version is worked out over. Answers the sources
+    /// takes it, kept as a transposition step of the draft's journal the version is worked out over, the name saying where
+    /// («Гитара · мелодия · в до миноре»). Answers the sources
     /// with "draft", "place" and "variant", the ids. A piece with no notes for the guitar is unavailable.
     /// </summary>
     public static string New(OpenPiece owner, FragmentOrigin from, Request request)
     {
         GuitarRequest asked = OpenPiece.GuitarAsked(request);
-        Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words), semitones: OpenPiece.SemitonesOf(request));
+        int semitones = OpenPiece.SemitonesOf(request);
+        string? movedTo = semitones == 0 ? null : DraftLabels.MovedTo(from.Open.KeyMovedBy(semitones), semitones, owner.Words);
+        Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words, movedTo), semitones: semitones);
         Draft made;
         try
         {

@@ -122,8 +122,12 @@ internal static class GuitarDraft
         }
     }
 
-    /// <summary>The name a new guitar draft takes: «Гитара · мелодия и аккорды», "Guitar · melody and chords".</summary>
-    public static string Name(GuitarLevel level, Words words)
+    /// <summary>
+    /// The name a new guitar draft takes: «Гитара · мелодия и аккорды», "Guitar · melody and chords"; saved in another key
+    /// (version 1.10), where it is said as a draft in that key says it, «Гитара · мелодия · в до миноре» (<see cref="DraftLabels.MovedTo"/>).
+    /// </summary>
+    /// <param name="movedTo">Where the piece was moved, <see cref="DraftLabels.MovedTo"/>'s words; null as written.</param>
+    public static string Name(GuitarLevel level, Words words, string? movedTo = null)
     {
         string what = level switch
         {
@@ -131,7 +135,8 @@ internal static class GuitarDraft
             GuitarLevel.MelodyAndChords => words.T("melody and chords", "мелодия и аккорды"),
             _ => words.T("melody", "мелодия"),
         };
-        return words.T($"Guitar · {what}", $"Гитара · {what}");
+        string name = words.T($"Guitar · {what}", $"Гитара · {what}");
+        return movedTo is null ? name : $"{name} · {movedTo}";
     }
 
     /// <summary>The engine's guitar version of a score, in the key it opens in.</summary>
