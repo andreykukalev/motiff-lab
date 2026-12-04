@@ -144,23 +144,7 @@ internal static class FingeringAnswer
             }
 
             json.WriteEndArray();
-            json.WriteStartArray("facts");
-            foreach (FingeringFact fact in suggestion.Facts(strategy, meter, words))
-            {
-                json.WriteStartObject();
-                json.WriteString("id", fact.Id);
-                json.WriteString("text", fact.Text);
-                json.WriteStartArray("places");
-                foreach (FactPlace place in fact.Places)
-                {
-                    Answer.PlaceOfFact(json, place);
-                }
-
-                json.WriteEndArray();
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
+            GuitarAnswer.Facts(json, suggestion.Facts(strategy, notes, meter, words).Select(static fact => (fact.Id, fact.Text, fact.Places)));
             json.WriteEndObject();
         }
 

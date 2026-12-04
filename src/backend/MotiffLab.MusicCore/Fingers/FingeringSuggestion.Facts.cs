@@ -74,8 +74,10 @@ internal sealed partial record FingeringSuggestion
     /// shifts (<c>.shifts</c>), the widest stretch (<c>.stretch</c>), the awkward places (<c>.awkward</c>), the player's
     /// fingers kept (<c>.own</c>); each with the notes it is about.
     /// </summary>
-    public IReadOnlyList<FingeringFact> Facts(StrategyFingering strategy, MeterMap meter, Words words)
+    public IReadOnlyList<FingeringFact> Facts(StrategyFingering strategy, IReadOnlyList<Note> notes, MeterMap meter, Words words)
     {
+        Dictionary<string, Note> byId = notes.ToDictionary(static note => note.Id, StringComparer.Ordinal);
+        FactPlace Place(string label, IEnumerable<string> ids) => FactPlace.Of(label, ids.Select(id => byId[id]));
         ArgumentNullException.ThrowIfNull(strategy);
         IReadOnlyList<FingerEvent> events = strategy.Events;
         var facts = new List<FingeringFact>();
@@ -87,7 +89,7 @@ internal sealed partial record FingeringSuggestion
                 words.T(
                     $"The thumb passes under or a finger crosses over it {passings.Length} {(passings.Length == 1 ? "time" : "times")}: {Bars(passings, meter, words)}.",
                     $"Подкладывание первого пальца или перекладывание через него: {words.Count(passings.Length, "time", "times", "раз", "раза", "раз")}, {Bars(passings, meter, words)}."),
-                [.. passings.Select(paid => Place(paid, paid.Rule == FingerRule.ThumbUnder ? words.T("thumb-under", "подкладывание") : words.T("crossing over the thumb", "перекладывание")))]));
+                [.. passings.Select(paid => Place(paid.Rule == FingerRule.ThumbUnder ? words.T("thumb-under", "подкладывание") : words.T("crossing over the thumb", "перекладывание"), paid.NoteIds))]));
         }
 
         FingerEvent[] shifts = Shifts(events);
@@ -98,7 +100,7 @@ internal sealed partial record FingeringSuggestion
                 words.T(
                     $"The hand moves to another position {shifts.Length} {(shifts.Length == 1 ? "time" : "times")}: {Bars(shifts, meter, words)}.",
                     $"Рука меняет позицию: {words.Count(shifts.Length, "time", "times", "раз", "раза", "раз")}, {Bars(shifts, meter, words)}."),
-                [.. shifts.Select(paid => Place(paid, words.T("position shift", "смена позиции")))]));
+                [.. shifts.Select(paid => Place(words.T("position shift", "смена позиции"), paid.NoteIds))]));
         }
 
         if (Widest(events) is { } widest)
@@ -107,7 +109,7 @@ internal sealed partial record FingeringSuggestion
             facts.Add(new FingeringFact(
                 "fingering.stretch",
                 words.T($"The widest stretch is {words.IntervalBy(widest.Size)}, in bar {bar}.", $"Самая большая растяжка — на {words.IntervalBy(widest.Size)}, в такте {bar}."),
-                [Place(widest, words.T("stretch", "растяжка"))]));
+                [Place(words.T("stretch", "растяжка"), widest.NoteIds)]));
         }
 
         FingeringStep[] awkward = [.. strategy.Hands.SelectMany(static hand => hand.Steps).Where(static step => step.Cost >= Awkward).OrderBy(static step => step.At)];
@@ -119,7 +121,7 @@ internal sealed partial record FingeringSuggestion
                 words.T(
                     $"Awkward even this way: {words.Bars(words.BarRuns(bars, NamedBars), bars.Length == 1)}.",
                     $"Неудобно даже так: {words.Bars(words.BarRuns(bars, NamedBars), bars.Length == 1)}."),
-                [.. awkward.Select(step => new FactPlace(words.T("awkward", "неудобно"), TickSpan.FromBounds(step.At, step.At), step.NoteIds))]));
+                [.. awkward.Select(step => Place(words.T("awkward", "неудобно"), step.NoteIds))]));
         }
 
         string[] own = [.. strategy.Fingers.Keys.Where(Own.Contains)];
@@ -150,7 +152,4 @@ internal sealed partial record FingeringSuggestion
         string numbers = words.BarRuns(bars, NamedBars);
         return brief ? words.T(bars.Length == 1 ? $"bar {numbers}" : $"bars {numbers}", $"т. {numbers}") : words.Bars(numbers, bars.Length == 1);
     }
-
-    private static FactPlace Place(FingerEvent paid, string label) =>
-        new(label, TickSpan.FromBounds(paid.At, paid.At), paid.NoteIds);
 }

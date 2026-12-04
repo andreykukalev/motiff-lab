@@ -53,6 +53,7 @@ through the facade; the API references it.
   A guitar's staves (0038): `FrettedNotation` (a staff in the treble clef an octave down, `Clef.Treble8`, and/or
   tablature, `Clef.Tab`, each note's `TabPlace`, the `ChordSymbol`s), `Generate`'s `fretted`, written by `MeiWriter.Tab`
   (`tabGrp` with `tab.course` and `tab.fret`, `harm type="inferred"`).
+- `Fingers` (version 1.10, decision record 0039): the piano fingering, a view never saved. `CheapestPath` (the Viterbi over groups with a carried value, shared with `Guitar.Fretboard.Lay`), `PianoFingering` (one hand: groups, ways in key order, the player's fingers fixed, `Step` and the rules), `FingerSpans` (Parncutt 1997 by `HandSize`), `FingerRules` (`FingerRule`, `FingerWeights` per `PianoStrategy`, `FingerCosts`), `FingeringSuggestion` (both hands, strategies that differ, hands inferred, confidence; `.Facts`: `fingering.*`). Facade `fingering.suggest` in `OpenPiece.Fingering` (`FingeringAnswer`); `fingering.set` "fingers" (`MarksSession.WithFingers`); `<fing>` by `MeiWriter.WriteFingers` from `WrittenFinger`.
 - `Guitar` (version 1.9, я-1, decision record 0038): the guitar version, a view worked out from the notes and never saved.
   `GuitarVersion.Of` (with `.Facts`, ids `guitar.*`, and `.Notation`) over `GuitarInstrument` (tuning, frets, capo;
   `GuitarRequest`: level, capo, `FingeringStrategy`; `GuitarDisplay`), `GuitarLines` (the melody: `MotifTexture`'s top
@@ -163,7 +164,7 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
 
 No two namespaces use each other, even round a loop, by `using`, code or `cref` (a comment names a higher one's
 type as text). Bottom up: `Time`, `Events`, `Motifs`, `Pieces`, `Import`, `Playback`, rules (`Analysis`,
-`Notation`…), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
+`Notation`…), `Fingers` (layer of `Notation`), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation` and takes `Fingers.CheapestPath`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
 as its parent, missing that `Analysis` and `.Phrasing` use each other (`MotifFact`, `ReadKey`; `MotifAnalyzer`,
 `FormAnalyzer`, `PieceDna`).
 The root's classes (`Words`, `JsonWrite`) are called by their name, never through `using static`, which the check

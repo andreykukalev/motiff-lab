@@ -1,0 +1,42 @@
+# 0039 · Piano fingering: a view worked out per request, inferred throughout, one path with the guitar
+
+Status: proposed (version 1.10, item fingering-core), 2026-12-04. Andrei's go of 2026-12-04 00:50 UTC on the 1.10 plan
+(«На все вопросы да»; scope «а»: both hands, single notes and chords up to five per hand). Spec: product `specs/fingering.md`.
+
+## Decision
+
+1. **A view, never saved.** `fingering.suggest` works the fingers out from the passage's notes each time (module
+   `Fingers`, `FingeringSuggestion.Of`). Nothing is stored until the player keeps it as their own fingering with
+   `fingering.set`'s "fingers" (the existing `Marks.Fingering`, one change, one undo). Project file stays 21.
+2. **Inferred throughout.** Every suggested finger is `inferred` with a confidence (0.8 where all strategies agree, 0.6
+   where they differ, at most 0.5 where the note's hand was inferred); the player's own are `userEdited`. A note without a
+   hand takes its staff's (below middle C the left where the notes reach both clefs), and the answer says so. Notes never change.
+3. **The model.** Per hand, the notes struck together (within 30 ticks) are a group; a single note may take any finger, a
+   chord takes fingers in the order of its keys from the thumb's side (right hand's thumb lowest, left hand's highest);
+   more than five keys leave the inner ones unfingered. The player's fingers are fixed. Spans per finger pair after
+   Parncutt, Sloboda, Clarke, Raekallio, Desain (1997), table 1, scaled by hand size (large as published, medium 0.9,
+   small 0.8 of the comfortable and practical widths). A finger holding a sounding key is busy.
+4. **Named rules** (`FingerRule`): stretch beyond comfortable, spread beyond relaxed, cramped, position shift (next key out
+   of practical reach), thumb-under and crossing over the thumb (cheaper with the thumb on white and the finger on black,
+   dearer under the second finger), crossing of other fingers, weak finger 4 on a white key, 3-4-5 runs, thumb or 5 on a
+   black key beside white ones, the same finger on another key, a repeated key with another finger at a fast tempo
+   (< 0.18 s), a busy finger, and consistency (a pitch class taking another finger than the last time).
+5. **Strategies are weight sets** (`FingerWeights`): «fewerShifts» (stretch cheap, shifts and passings dear),
+   «positions» (stretch dear, shifts cheap), «phrases» (as fewerShifts, but a shift, passing or same finger costs a tenth
+   at a phrase start or after a 16th's rest). A strategy whose fingers equal an earlier one's is answered once ("same").
+6. **One path.** The cheapest path over groups (Viterbi with a carried value) is `Fingers.CheapestPath`, moved out of
+   `Guitar.Fretboard.Lay`; both engines use it; the guitar's answers are unchanged. `Fingers` is layer 7, under `Guitar`.
+7. **Facts** (`fingering.passings`, `.shifts`, `.stretch`, `.awkward`, `.own`) and the trade-off line state only what the
+   chosen path paid, in Russian and English.
+8. **Notation.** `notation` writes `<fing>` for the player's fingers and, with "suggestedFingers", the shown suggestion
+   with `type="suggested"` (Verovio adds it to the SVG class: plum on the page).
+
+## Later
+
+Tempo and articulation beyond repeated keys; hand anatomy (finger lengths); glissando, crossed hands and redistributing
+notes between hands; handwritten digits; fingers in the roll; several guitar strategies.
+
+## Consequences
+
+Quality measured in the item note (scales, arpeggios, Für Elise timing); the rules' weights are a ratchet in
+`FingeringQualityTests`.

@@ -165,7 +165,7 @@ internal static class PianoFingering
         }
     }
 
-    /// <summary>What a way costs on its own: each pair of its keys as a chord, the thumb on a black key, the weak fourth finger alone on a white key.</summary>
+    /// <summary>What a way costs on its own: each pair of its keys as a chord, the thumb on a black key, the weak fourth finger on a white key.</summary>
     private static void Own(Way way, FingerWeights weights, HandSize size, FingerCosts costs)
     {
         Group group = way.Group;
@@ -173,7 +173,17 @@ internal static class PianoFingering
         {
             for (int high = low + 1; high < way.Fingers.Length; high++)
             {
-                Together(new Key(way.Fingers[low], group.Sides[low], group.Notes[low].Id), new Key(way.Fingers[high], group.Sides[high], group.Notes[high].Id), group.At, weights, size, costs);
+                // The player's fingers may go against the keys' order, or give two keys one finger.
+                var one = new Key(way.Fingers[low], group.Sides[low], group.Notes[low].Id);
+                var other = new Key(way.Fingers[high], group.Sides[high], group.Notes[high].Id);
+                if (one.Finger == other.Finger)
+                {
+                    costs.Add(FingerRule.Busy, FingerWeights.Busy, group.At, 0, one.Id, other.Id);
+                }
+                else
+                {
+                    Together(one.Finger < other.Finger ? one : other, one.Finger < other.Finger ? other : one, group.At, weights, size, costs);
+                }
             }
 
             if (way.Fingers[low] == 1 && group.Black[low])
@@ -182,9 +192,10 @@ internal static class PianoFingering
             }
         }
 
-        if (way.Fingers is [4] && !group.Black[0])
+        int weak = Array.IndexOf(way.Fingers, 4);
+        if (weak >= 0 && !group.Black[weak])
         {
-            costs.Add(FingerRule.WeakFinger, FingerWeights.Weak, group.At, 0, group.Notes[0].Id);
+            costs.Add(FingerRule.WeakFinger, FingerWeights.Weak, group.At, 0, group.Notes[weak].Id);
         }
     }
 
@@ -199,56 +210,14 @@ internal static class PianoFingering
     {
         Group group = to.Group;
         long start = costs.Total;
-        Key[] sounding = [.. held.Held.Where(key => key.End > group.At)];
-        for (int at = 0; at < to.Fingers.Length; at++)
-        {
-            var key = new Key(to.Fingers[at], group.Sides[at], group.Notes[at].Id);
-            foreach (Key hold in sounding)
-            {
-                if (hold.Finger == key.Finger)
-                {
-                    costs.Add(FingerRule.Busy, FingerWeights.Busy, group.At, 0, hold.Id, key.Id);
-                }
-                else
-                {
-                    (Key low, Key high) = hold.Finger < key.Finger ? (hold, key) : (key, hold);
-                    Together(low, high, group.At, weights, context.Size, costs);
-                }
-            }
-        }
-
+        Key[] sounding = Holding(held, to, weights, context.Size, costs);
         bool rest = sounding.Length == 0 && held.Held.Max(static key => key.End.Value) <= group.At.Value - Rest;
         bool boundary = weights.AtBoundaries && (rest || context.PhraseStarts.Any(start => start > from.Group.At && start <= group.At));
         bool fast = FingerWeights.Fast(group.At.Value - from.Group.At.Value, MicrosecondsPerQuarter(context.Tempos, group.At));
         Key[] struck = [.. from.Fingers.Select((finger, at) => new Key(finger, from.Group.Sides[at], from.Group.Notes[at].Id, from.Group.Notes[at].Span.End, from.Group.Black[at]))
             .Where(key => key.End <= group.At)];
         Key[] next = [.. to.Fingers.Select((finger, at) => new Key(finger, group.Sides[at], group.Notes[at].Id, group.Notes[at].Span.End, group.Black[at]))];
-        if (struck.Length <= 1 && next.Length == 1)
-        {
-            foreach (Key before in struck)
-            {
-                Sequence(before, next[0], group.At, weights, context.Size, boundary, fast, costs);
-            }
-        }
-        else
-        {
-            // Between chords each rule's points over every pair are shared by the larger group's keys.
-            var pairs = new FingerCosts(recording: true);
-            foreach (Key before in struck)
-            {
-                foreach (Key key in next)
-                {
-                    Sequence(before, key, group.At, weights, context.Size, boundary, fast, pairs);
-                }
-            }
-
-            int shared = Math.Max(struck.Length, next.Length);
-            foreach (IGrouping<FingerRule, FingerEvent> rule in pairs.Events.GroupBy(static paid => paid.Rule))
-            {
-                FingerEvent one = rule.First();
-                costs.Add(rule.Key, rule.Sum(static paid => (long)paid.Cost) / shared, one.At, rule.Max(static paid => paid.Size), [.. one.NoteIds]);
-            }
-        }
+        Pairs(struck, next, group.At, weights, context.Size, boundary, fast, costs);
 
         for (int at = 0; at < to.Fingers.Length; at++)
         {
@@ -263,6 +232,61 @@ internal static class PianoFingering
         }
 
         return costs.Total - start;
+    }
+
+    /// <summary>The keys the hand still holds at <paramref name="to"/>: a held key's finger is busy, and the new keys must fit the hand with it.</summary>
+    private static Key[] Holding(Carry held, Way to, FingerWeights weights, HandSize size, FingerCosts costs)
+    {
+        Group group = to.Group;
+        Key[] sounding = [.. held.Held.Where(key => key.End > group.At)];
+        for (int at = 0; at < to.Fingers.Length; at++)
+        {
+            var key = new Key(to.Fingers[at], group.Sides[at], group.Notes[at].Id);
+            foreach (Key hold in sounding)
+            {
+                if (hold.Finger == key.Finger)
+                {
+                    costs.Add(FingerRule.Busy, FingerWeights.Busy, group.At, 0, hold.Id, key.Id);
+                }
+                else
+                {
+                    (Key low, Key high) = hold.Finger < key.Finger ? (hold, key) : (key, hold);
+                    Together(low, high, group.At, weights, size, costs);
+                }
+            }
+        }
+
+        return sounding;
+    }
+
+    /// <summary>Each key let go with each next key (<see cref="Sequence"/>); between chords each rule's points shared by the larger group's keys.</summary>
+    private static void Pairs(Key[] struck, Key[] next, Tick at, FingerWeights weights, HandSize size, bool boundary, bool fast, FingerCosts costs)
+    {
+        if (struck.Length <= 1 && next.Length == 1)
+        {
+            foreach (Key before in struck)
+            {
+                Sequence(before, next[0], at, weights, size, boundary, fast, costs);
+            }
+
+            return;
+        }
+
+        var pairs = new FingerCosts(recording: true);
+        foreach (Key before in struck)
+        {
+            foreach (Key key in next)
+            {
+                Sequence(before, key, at, weights, size, boundary, fast, pairs);
+            }
+        }
+
+        int shared = Math.Max(struck.Length, next.Length);
+        foreach (IGrouping<FingerRule, FingerEvent> rule in pairs.Events.GroupBy(static paid => paid.Rule))
+        {
+            FingerEvent one = rule.First();
+            costs.Add(rule.Key, rule.Sum(static paid => (long)paid.Cost) / shared, one.At, rule.Max(static paid => paid.Size), [.. one.NoteIds]);
+        }
     }
 
     /// <summary>Two keys held by two fingers at once, the lower finger first: their span (stretch, spread, cramped) and whether the fingers cross.</summary>

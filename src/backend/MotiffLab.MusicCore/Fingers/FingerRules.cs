@@ -39,7 +39,7 @@ internal enum FingerRule
     /// <summary>Two fingers other than the thumb cross, or a chord's fingers go against its keys.</summary>
     Crossing,
 
-    /// <summary>The weak fourth finger on its own on a white key (on a black key, raised, it is not weak).</summary>
+    /// <summary>The weak fourth finger on a white key (on a black key, raised, it is not weak).</summary>
     WeakFinger,
 
     /// <summary>The fingers 3, 4 and 5 one after another, either way.</summary>
@@ -78,7 +78,7 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
     /// <summary>Two fingers other than the thumb crossing.</summary>
     public const int Crossing = 30;
 
-    /// <summary>The weak fourth finger on its own.</summary>
+    /// <summary>The weak fourth finger on a white key.</summary>
     public const int Weak = 1;
 
     /// <summary>The fingers 3, 4 and 5 one after another.</summary>
