@@ -131,6 +131,38 @@ public class DraftGuitarFacadeTests
         Assert.Equal(shown, KeySignature(Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""")));
     }
 
+    /// <summary>
+    /// Four bars a scan server read (detected notes, MusicXML) with no key signature stated: D major's notes, F♯ and C♯ in
+    /// them, so the key that fits them has two sharps.
+    /// </summary>
+    private static byte[] ScannedWithNoKey()
+    {
+        (string Step, int Alter, int Octave)[] notes =
+        [
+            ("D", 0, 4), ("F", 1, 4), ("A", 0, 4), ("D", 0, 5), ("F", 1, 4), ("A", 0, 4), ("C", 1, 5), ("E", 0, 5),
+            ("G", 0, 4), ("B", 0, 4), ("D", 0, 5), ("F", 1, 5), ("A", 0, 4), ("C", 1, 5), ("E", 0, 5), ("D", 0, 5),
+        ];
+        static string Note((string Step, int Alter, int Octave) note) =>
+            $"<note><pitch><step>{note.Step}</step>{(note.Alter == 0 ? "" : $"<alter>{note.Alter}</alter>")}<octave>{note.Octave}</octave></pitch><duration>1</duration><type>quarter</type></note>";
+        string measures = string.Concat(notes.Chunk(4).Select((bar, index) =>
+            $"<measure number=\"{index + 1}\">{(index == 0 ? "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>" : "")}{string.Concat(bar.Select(Note))}</measure>"));
+        return Encoding.UTF8.GetBytes($"<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">{measures}</part></score-partwise>");
+    }
+
+    [Fact]
+    public void A_guitar_draft_of_scanned_notes_with_no_key_stated_is_written_in_the_key_its_draft_page_writes()
+    {
+        MusicCoreFacade facade = DraftsFacadeTests.Opened(musicXml: ScannedWithNoKey());
+        string draft = Call(facade, "drafts.newGuitar", """{"now": "2026-11-20T10:00:00Z"}""").GetProperty("draft").GetString()!;
+        int page = Call(facade, "drafts.open", $$"""{"draft": "{{draft}}"}""").GetProperty("piece").GetInt32();
+
+        string onPage = KeySignature(Json(facade.Call(page, "notation", "{}")));
+
+        // The draft page counts notes a scan read as heard, so it writes the key that fits them; drafts.guitar the same.
+        Assert.Equal("2s", onPage);
+        Assert.Equal(onPage, KeySignature(Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""")));
+    }
+
     [Fact]
     public void A_note_moved_to_another_string_takes_the_finger_of_its_new_place_and_the_fingers_are_written_when_asked()
     {

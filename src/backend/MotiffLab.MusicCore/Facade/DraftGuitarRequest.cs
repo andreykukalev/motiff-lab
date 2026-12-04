@@ -63,9 +63,9 @@ internal static class DraftGuitarRequest
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         BarRange? bars = OpenPiece.ExcerptOf(request, music.Meter, music.End, selection: null);
-        // Notes heard in a recording are written in the key that fits them where their source states none, as guitar.view writes them.
-        bool heard = draft.Places.All(static place => place.BaseVariant.Provenance.Op == NotesProvenance.AudioRecognition);
-        IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(heard, music.Keys, music.Notes);
+        // Notes an engine heard or read are written in the key that fits them where their source states none, as the
+        // draft's page writes them (drafts.open: its notes all detected, Transcribed.AreHeard).
+        IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes);
         GuitarFingering fingering = made.Version.Fingering();
         bool fingers = OpenPiece.FingersAsked(request);
         GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars, made.Score.Spelling, fingers ? fingering : null);
