@@ -44,7 +44,7 @@ test("a tablature's note is the piece's note, a group of the tablature none", as
 
 test("the guitar view hides the marks written on the piano's notes and greys the chord names the engine found", () => {
     const hidden = css.match(/body\[data-guitar\] :is\(([^)]*)\) \{ display: none; \}/)?.[1].split(",").map((selector) => selector.trim());
-    assert.deepEqual(hidden, ["#ink", "#ahead .ink", "button.marker", "div.hl"]);
+    assert.deepEqual(hidden, ["button.marker", "div.hl"], "the pen's strokes are hidden by the one rule for notes not written (page-ink inkHidden)");
     assert.match(css, /\.page g\.harm\.inferred[^{]*\{ fill: var\(--ink-2\); color: var\(--ink-2\); font-style: italic; \}/);
 });
 

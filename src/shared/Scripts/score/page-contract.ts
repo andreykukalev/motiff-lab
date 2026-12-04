@@ -227,6 +227,9 @@ export interface PageCommands {
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
+    /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
+     * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
+    inkHidden(chosen: { on: boolean }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

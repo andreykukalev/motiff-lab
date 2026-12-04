@@ -126,10 +126,10 @@ final class ReferenceTests: XCTestCase {
         let size = CGSize(width: 236, height: 236)
 
         // Straight up from the centre: C major outside, A minor inside; straight right: A major (position 3).
-        XCTAssertEqual(ReferenceSheet.place(at: CGPoint(x: 118, y: 118 - 84), in: size)?.position, 0)
-        XCTAssertEqual(ReferenceSheet.place(at: CGPoint(x: 118, y: 118 - 84), in: size)?.minor, false)
-        XCTAssertEqual(ReferenceSheet.place(at: CGPoint(x: 118, y: 118 - 50), in: size)?.minor, true)
-        XCTAssertEqual(ReferenceSheet.place(at: CGPoint(x: 118 + 84, y: 118), in: size)?.position, 3)
-        XCTAssertNil(ReferenceSheet.place(at: CGPoint(x: 118, y: 118), in: size))
+        XCTAssertEqual(CircleDrawing.place(at: CGPoint(x: 118, y: 118 - 84), in: size)?.position, 0)
+        XCTAssertEqual(CircleDrawing.place(at: CGPoint(x: 118, y: 118 - 84), in: size)?.minor, false)
+        XCTAssertEqual(CircleDrawing.place(at: CGPoint(x: 118, y: 118 - 50), in: size)?.minor, true)
+        XCTAssertEqual(CircleDrawing.place(at: CGPoint(x: 118 + 84, y: 118), in: size)?.position, 3)
+        XCTAssertNil(CircleDrawing.place(at: CGPoint(x: 118, y: 118), in: size))
     }
 }
