@@ -5,8 +5,8 @@ import XCTest
 /// «Другая тональность» on the iPad (version 1.10, spec «Другая тональность»; ScoreKey.swift, KeyMenuRow.swift): the key
 /// kept for each piece on this iPad, what every call that shows or plays the Notes is asked with, the badge, what
 /// «Тональность» reads of music-core, the PDF's way to the Notes, the Pen and the note editor on a moved view, the row on a
-/// draft's view, «Сохранить в этой тональности», concert mode, a recording and «ДНК». The page's part: tests/shared/page-ink-hidden.test.mjs; music-core's:
-/// KeyFacadeTests.
+/// draft's view, «Сохранить в этой тональности», concert mode, a recording, «ДНК» and the Reference. The page's part:
+/// tests/shared/page-ink-hidden.test.mjs; music-core's: KeyFacadeTests.
 @MainActor
 final class KeyViewTests: XCTestCase {
     /// A device of its own for each test, emptied after it.
@@ -127,25 +127,40 @@ final class KeyViewTests: XCTestCase {
         XCTAssertEqual(sounds.notes.map(\.pitch), asWritten.notes.map { $0.pitch + 3 }, "the same notes, three semitones up")
     }
 
-    /// Concert mode follows the key chosen (spec «Другая тональность» 3, E-key-15): its pages are the same render as the
-    /// working mode's, the notes moved and laid out as the key shown's layout, never the written pages.
+    /// Concert mode follows the key chosen (spec «Другая тональность» 3, E-key-15): the render it draws, the page told
+    /// concert mode, is of the notes moved (C minor's flats in every key signature), the key shown's layout, never the
+    /// written pages.
     func testConcertModeShowsThePagesInTheKeyChosen() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
         let score = ScoreController()
+        let page = RecordingScorePage()
+        var drawn: [String]?
+        var concert: Bool?
+        page.called = { command, argument in
+            let fields = argument as? [String: Any]
+            if command == .show { drawn = fields?["pages"] as? [String] }
+            if command == .concert { concert = fields?["on"] as? Bool }
+        }
+        score.scorePage = page
+        score.show(piece, dark: false)
         let id = "key-view-tests-\(UUID().uuidString)"
         addTeardownBlock { UserDefaults.standard.removeObject(forKey: KeyChoice.key(id)) }
         score.keyModel.open(id)
         XCTAssertTrue(score.keyModel.choose(3))
         score.showConcert(true)
-        XCTAssertTrue(score.concertWanted)
+        await score.render()
 
-        let shown = await score.pagesToShow(piece)
-        XCTAssertNotEqual(shown.pages, piece.pages, "not the written pages")
+        XCTAssertEqual(concert, true, "drawn in concert mode")
+        let pages = try XCTUnwrap(drawn)
+        func keyAccidentals(_ pages: [String]) -> Int {
+            pages.map { $0.components(separatedBy: "class=\"keyAccid\"").count - 1 }.reduce(0, +)
+        }
+        XCTAssertGreaterThan(keyAccidentals(pages), keyAccidentals(piece.pages), "C minor's three flats, not A minor's none")
         let a4 = Engraver.a4(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
         let moved = try await score.largerNotes.engraving(a4, of: piece, semitones: 3).get()
-        XCTAssertEqual(shown.pages, moved.pages, "the layout of the notes three semitones up")
+        XCTAssertEqual(pages, moved.pages, "the layout of the notes three semitones up")
     }
 
     /// A piece's recording plays as recorded (spec «Другая тональность» 4, E-key-14): a key chosen moves what the player
@@ -181,7 +196,9 @@ final class KeyViewTests: XCTestCase {
         XCTAssertEqual(model.shownName, "C minor")
 
         XCTAssertNil(facadeObject(DnaMap.request)?["semitones"], "the map is never asked moved")
-        let map = try XCTUnwrap(DnaMap(answer: MusicCore.call(piece: piece.id, "dna", DnaMap.request)))
+        let id = piece.id
+        let answer = await MusicCore.run { PieceCore(piece: id).send(.dna, DnaMap.request) }
+        let map = try XCTUnwrap(DnaMap(answer: answer))
         XCTAssertEqual(map.keys.first?.label, "A minor", "the written key")
         let note = model.factsNote(UIText(language: "en"))
         XCTAssertEqual(note, "Facts are in the original key (A minor)")
