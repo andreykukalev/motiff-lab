@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Fingers;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Guitar;
@@ -92,52 +93,20 @@ internal static class Fretboard
             return new FretGroup(onset.Key, [.. held.Select(static note => note.Id)], Options(held, struck, lowest));
         })];
 
-    /// <summary>The cheapest path through the onsets: one way to play each.</summary>
+    /// <summary>
+    /// The cheapest path through the onsets, one way to play each (<see cref="CheapestPath"/>): each way carries where the
+    /// hand last was, so an onset on open strings alone leaves it there.
+    /// </summary>
     public static IReadOnlyList<FretChoice> Lay(IReadOnlyList<FretGroup> groups, GuitarInstrument instrument, int capo, FingeringStrategy strategy)
     {
         FretChoice[][] states = [.. groups.Select(group => Candidates(group, instrument, capo, strategy))];
-        if (states.Length == 0)
-        {
-            return [];
-        }
-
-        // Each state keeps where the hand last was: an onset on open strings alone leaves it there.
-        var best = new (long Total, int From, (int Low, int High)? Hand)[states.Length][];
-        best[0] = [.. states[0].Select(static choice => ((long)choice.Cost, -1, choice.Hand))];
-        for (int index = 1; index < states.Length; index++)
-        {
-            FretChoice[] before = states[index - 1];
-            best[index] = [.. states[index].Select(choice =>
-            {
-                (long Total, int From, (int Low, int High)? Hand) cheapest = (long.MaxValue, -1, null);
-                for (int from = 0; from < before.Length; from++)
-                {
-                    (long Total, int From, (int Low, int High)? Hand) was = best[index - 1][from];
-                    long total = was.Total + choice.Cost + Move(before[from], was.Hand, choice, groups[index].Held, strategy);
-                    if (total < cheapest.Total)
-                    {
-                        cheapest = (total, from, choice.Hand ?? was.Hand);
-                    }
-                }
-
-                return cheapest;
-            })];
-        }
-
-        var path = new FretChoice[states.Length];
-        int at = 0;
-        for (int index = 1; index < best[^1].Length; index++)
-        {
-            at = best[^1][index].Total < best[^1][at].Total ? index : at;
-        }
-
-        for (int index = states.Length - 1; index >= 0; index--)
-        {
-            path[index] = states[index][at];
-            at = best[index][at].From;
-        }
-
-        return path;
+        int[] path = CheapestPath.Through<FretChoice, (int Low, int High)?>(
+            states,
+            static choice => choice.Cost,
+            static choice => choice.Hand,
+            (index, from, hand, to) => Move(from, hand, to, groups[index].Held, strategy),
+            static (hand, choice) => choice.Hand ?? hand);
+        return [.. path.Select((at, index) => states[index][at])];
     }
 
     /// <summary>
