@@ -18,14 +18,22 @@ Status: proposed (version 1.10, item fingering-core), 2026-12-04. Andrei's go of
    small 0.8 of the comfortable and practical widths). A finger holding a sounding key is busy.
 4. **Named rules** (`FingerRule`): stretch beyond comfortable, spread beyond relaxed, cramped, position shift (next key out
    of practical reach), thumb-under and crossing over the thumb (cheaper with the thumb on white and the finger on black,
-   dearer under the second finger), crossing of other fingers, weak finger 4 on a white key, 3-4-5 runs, thumb or 5 on a
+   dearer under the second finger and a little under the fourth), a wide passing (wider than comfortable, alike in every
+   strategy, up to two semitones beyond practical; wider, the hand shifts), crossing of other fingers, weak finger 4 on a white key, 3-4-5 runs, thumb or 5 on a
    black key beside white ones, the same finger on another key, a key struck again with the same finger at a fast tempo
-   (< 0.18 s; fast repeats change fingers, 3-2-1; slow ones may keep one), a busy finger, and consistency (a pitch class taking another finger than the last time).
+   (< 0.18 s; fast repeats change fingers, 3-2-1; slow ones may keep one), a busy finger, consistency (a pitch class taking another finger than the last time), and
+   the stable thumb (on a white-key tonic, the thumb on a white key other than the tonic, subdominant or dominant: the
+   methods turn the hand on the primary degrees; the tonic is the piece's opening key, moved with "semitones").
 5. **Strategies are weight sets** (`FingerWeights`): «fewerShifts» (stretch cheap, shifts and passings dear),
    «positions» (stretch dear, shifts cheap), «phrases» (as fewerShifts, but a shift, passing or same finger costs a tenth
    at a phrase start or after a 16th's rest). A strategy whose fingers equal an earlier one's is answered once ("same").
+   A passage's ends are scored as they are (no virtual neighbour continuing the run): the methods start the left hand on
+   5 and end the right on 5 because the run stops there; a virtual neighbour, measured, broke most of the scales.
 6. **One path.** The cheapest path over groups (Viterbi with a carried value) is `Fingers.CheapestPath`, moved out of
    `Guitar.Fretboard.Lay`; both engines use it; the guitar's answers are unchanged. `Fingers` is layer 7, under `Guitar`.
+   The piano keeps the two cheapest ways to reach each way (`keep`), for what a key costs depends on the fingers the notes
+   took before (consistency): a run dearer at its start and cheaper later (3-4 in F sharp minor) is not lost. The guitar
+   keeps one.
 7. **Facts** (`fingering.passings`, `.shifts`, `.stretch`, `.awkward`, `.own`) and the trade-off line state only what the
    chosen path paid, in Russian and English.
 8. **Notation.** `notation` writes `<fing>` for the player's fingers and, with "suggestedFingers", the shown suggestion

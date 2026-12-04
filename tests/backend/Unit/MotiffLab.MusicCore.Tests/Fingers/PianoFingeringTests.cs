@@ -34,6 +34,7 @@ public class PianoFingeringTests
     [InlineData(nameof(FingerRule.Shift), new[] { 60, 84 }, new[] { 1, 5 })]
     [InlineData(nameof(FingerRule.ThumbUnder), new[] { 64, 65 }, new[] { 3, 1 })]
     [InlineData(nameof(FingerRule.CrossOver), new[] { 65, 64 }, new[] { 1, 3 })]
+    [InlineData(nameof(FingerRule.WidePassing), new[] { 67, 72 }, new[] { 3, 1 })]
     [InlineData(nameof(FingerRule.Crossing), new[] { 64, 62 }, new[] { 2, 3 })]
     [InlineData(nameof(FingerRule.WeakFinger), new[] { 60, 65 }, new[] { 1, 4 })]
     [InlineData(nameof(FingerRule.ThreeFourFive), new[] { 60, 62, 64 }, new[] { 3, 4, 5 })]
@@ -66,6 +67,56 @@ public class PianoFingeringTests
         Assert.NotEqual(fast.Fingers["n0"], fast.Fingers["n1"]);
         Assert.NotEqual(fast.Fingers["n1"], fast.Fingers["n2"]);
         Assert.Single(new[] { "n0", "n1", "n2" }.Select(id => slow.Fingers[id]).Distinct());
+    }
+
+    [Fact]
+    public void A_passing_wider_than_practical_by_two_semitones_at_most_is_wide_and_wider_still_shifts()
+    {
+        Assert.True(Paid(Line([67, 72], [3, 1]), FingerRule.WidePassing));
+        Assert.False(Paid(Line([67, 72], [3, 1]), FingerRule.Shift));
+        Assert.True(Paid(Line([60, 67], [3, 1]), FingerRule.Shift));
+    }
+
+    [Fact]
+    public void A_wide_passing_costs_alike_in_every_strategy_so_an_arpeggio_passes_the_thumb_rather_than_shifts()
+    {
+        Assert.All(Enum.GetValues<PianoStrategy>(), strategy => Assert.Equal(
+            Line([67, 72], [3, 1], strategy: strategy).Events.Where(static paid => paid.Rule == FingerRule.WidePassing).Sum(static paid => paid.Cost),
+            Line([67, 72], [3, 1]).Events.Where(static paid => paid.Rule == FingerRule.WidePassing).Sum(static paid => paid.Cost)));
+        Assert.All(new[] { PianoStrategy.FewerShifts, PianoStrategy.Positions }, strategy => Assert.Equal(
+            [1, 2, 3, 1, 2, 3, 5],
+            FingeringFixtures.FingersOf(FingeringFixtures.Line([60, 64, 67, 72, 76, 79, 84], Hand.Right), Hand.Right, strategy)));
+    }
+
+    [Fact]
+    public void A_fourth_finger_crossing_the_thumb_costs_more_than_the_third()
+    {
+        FingerWeights weights = FingerWeights.Of(PianoStrategy.FewerShifts);
+
+        Assert.True(weights.Passing(4, thumbBlack: false, fingerBlack: true) > weights.Passing(3, thumbBlack: false, fingerBlack: true));
+    }
+
+    [Theory]
+    [InlineData(0, 64, true)]
+    [InlineData(0, 65, false)]
+    [InlineData(0, 67, false)]
+    [InlineData(0, 60, false)]
+    [InlineData(1, 65, false)]
+    public void On_a_white_key_tonic_the_thumb_keeps_to_the_primary_degrees(int tonic, int pitch, bool paid)
+    {
+        Note[] note = [NotationParts.Note("n0", pitch, 0, Eighth, hand: Hand.Right)];
+        HandFingering fingering = PianoFingering.Of(note, Hand.Right, PianoStrategy.FewerShifts, FingeringContext.Plain with { Tonic = tonic, Fixed = new Dictionary<string, int> { ["n0"] = 1 } });
+
+        Assert.Equal(paid, Paid(fingering, FingerRule.StableThumb));
+    }
+
+    [Fact]
+    public void A_minor_scale_starts_on_the_finger_its_pattern_needs()
+    {
+        // F sharp harmonic minor, right hand: 3-4 at the start as in every octave (a path dearer at first, cheaper later).
+        int[] up = [66, 68, 69, 71, 73, 74, 77, 78];
+
+        Assert.Equal([3, 4, 1, 2, 3, 1, 2, 3], FingeringFixtures.FingersOf(FingeringFixtures.Line([.. up, .. up[1..].Select(static pitch => pitch + 12)], Hand.Right), Hand.Right).Take(8));
     }
 
     [Fact]

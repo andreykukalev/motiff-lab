@@ -17,12 +17,18 @@ internal static class CheapestPath
     /// <param name="carried">What a first way carries on.</param>
     /// <param name="move">What going to the way of group <c>index</c> costs from a way of the group before, with what that way carries.</param>
     /// <param name="carry">What a way carries on, reached from a way that carried the first value.</param>
+    /// <param name="keep">
+    /// How many of the cheapest ways to reach each way it keeps, each with what it carries: one where a move depends only on
+    /// the way before (the guitar); more where it depends on what was carried from further back (the piano's fingers each
+    /// note took last), so a path dearer at first but cheaper later is not lost.
+    /// </param>
     public static int[] Through<TWay, TCarry>(
         IReadOnlyList<IReadOnlyList<TWay>> ways,
         Func<TWay, long> cost,
         Func<TWay, TCarry> carried,
         Func<int, TWay, TCarry, TWay, long> move,
-        Func<TCarry, TWay, TCarry> carry)
+        Func<TCarry, TWay, TCarry> carry,
+        int keep = 1)
     {
         ArgumentNullException.ThrowIfNull(ways);
         if (ways.Count == 0)
@@ -30,42 +36,77 @@ internal static class CheapestPath
             return [];
         }
 
-        var best = new (long Total, int From, TCarry Carried)[ways.Count][];
-        best[0] = [.. ways[0].Select(way => (cost(way), -1, carried(way)))];
+        var best = new Arrival<TCarry>[ways.Count][][];
+        best[0] = [.. ways[0].Select(way => new[] { new Arrival<TCarry>(cost(way), -1, -1, carried(way)) })];
         for (int index = 1; index < ways.Count; index++)
         {
             IReadOnlyList<TWay> before = ways[index - 1];
-            (long Total, int From, TCarry Carried)[] reached = best[index - 1];
-            best[index] = [.. ways[index].Select(way =>
-            {
-                (long Total, int From, TCarry Carried) cheapest = (long.MaxValue, -1, default!);
-                long own = cost(way);
-                for (int from = 0; from < before.Count; from++)
-                {
-                    long total = reached[from].Total + own + move(index, before[from], reached[from].Carried, way);
-                    if (total < cheapest.Total)
-                    {
-                        cheapest = (total, from, carry(reached[from].Carried, way));
-                    }
-                }
-
-                return cheapest;
-            })];
+            Arrival<TCarry>[][] reached = best[index - 1];
+            int group = index;
+            best[index] = [.. ways[index].Select(way => Arrive(group, before, reached, way, cost(way), move, carry, keep))];
         }
 
         int[] path = new int[ways.Count];
         int at = 0;
         for (int index = 1; index < best[^1].Length; index++)
         {
-            at = best[^1][index].Total < best[^1][at].Total ? index : at;
+            at = best[^1][index][0].Total < best[^1][at][0].Total ? index : at;
         }
 
+        int kept = 0;
         for (int index = ways.Count - 1; index >= 0; index--)
         {
             path[index] = at;
-            at = best[index][at].From;
+            Arrival<TCarry> arrival = best[index][at][kept];
+            (at, kept) = (arrival.From, arrival.Rank);
         }
 
         return path;
     }
+
+    /// <summary>The <paramref name="keep"/> cheapest ways to reach <paramref name="way"/>, cheapest first, ties to the one found first.</summary>
+    private static Arrival<TCarry>[] Arrive<TWay, TCarry>(
+        int index,
+        IReadOnlyList<TWay> before,
+        Arrival<TCarry>[][] reached,
+        TWay way,
+        long own,
+        Func<int, TWay, TCarry, TWay, long> move,
+        Func<TCarry, TWay, TCarry> carry,
+        int keep)
+    {
+        var kept = new (long Total, int From, int Rank)[keep];
+        int count = 0;
+        for (int from = 0; from < before.Count; from++)
+        {
+            for (int rank = 0; rank < reached[from].Length; rank++)
+            {
+                long total = reached[from][rank].Total + own + move(index, before[from], reached[from][rank].Carried, way);
+                int at = count;
+                while (at > 0 && total < kept[at - 1].Total)
+                {
+                    at--;
+                }
+
+                if (at < keep)
+                {
+                    Array.Copy(kept, at, kept, at + 1, Math.Min(count, keep - 1) - at);
+                    kept[at] = (total, from, rank);
+                    count = Math.Min(count + 1, keep);
+                }
+            }
+        }
+
+        var arrivals = new Arrival<TCarry>[count];
+        for (int at = 0; at < count; at++)
+        {
+            (long total, int from, int rank) = kept[at];
+            arrivals[at] = new Arrival<TCarry>(total, from, rank, carry(reached[from][rank].Carried, way));
+        }
+
+        return arrivals;
+    }
+
+    /// <summary>One way to reach a way: the total so far, the way before and which of its arrivals, and what it carries on.</summary>
+    private readonly record struct Arrival<TCarry>(long Total, int From, int Rank, TCarry Carried);
 }

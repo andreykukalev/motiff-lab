@@ -51,6 +51,14 @@ internal sealed partial class OpenPiece
 
         Note[] notes = [.. Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)
             .Select(note => semitones == 0 ? note : note with { Pitch = Transposition.Moved(note.Pitch, semitones) })];
+        Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(semitones), hand);
+        return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
+    }
+
+    /// <summary>The player's own fingers on the passage's <paramref name="notes"/>, with those the request sends as "fixed" over them.</summary>
+    private Dictionary<string, int> Own(Request request, Note[] notes)
+    {
         HashSet<string> ids = [.. notes.Select(static note => note.Id)];
         Dictionary<string, int> own = Project.Marks.Fingering.Where(finger => ids.Contains(finger.NoteId)).ToDictionary(static finger => finger.NoteId, static finger => finger.Finger, StringComparer.Ordinal);
         foreach ((string noteId, int finger) in Fingers(request, "fixed"))
@@ -58,10 +66,12 @@ internal sealed partial class OpenPiece
             own[ids.Contains(noteId) ? noteId : throw FacadeException.BadRequest($"\"fixed\" names {noteId}, which is not a note of the passage.")] = finger;
         }
 
-        Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
-        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, own, size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, hand);
-        return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
+        return own;
     }
+
+    /// <summary>The pitch class of the piece's opening key's tonic, moved by <paramref name="semitones"/>; none where no key is found.</summary>
+    private int? Tonic(int semitones) =>
+        PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key.TonicPitchClass is int tonic ? (tonic + semitones + 12) % 12 : null;
 
     /// <summary>A list of {"noteId", "finger"} (1 to 5) the request sends as <paramref name="name"/>; none when it sends none.</summary>
     internal static IEnumerable<(string NoteId, int Finger)> Fingers(Request request, string name) =>

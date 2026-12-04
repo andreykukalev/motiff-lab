@@ -36,6 +36,13 @@ internal enum FingerRule
     /// <summary>A finger crosses over the thumb.</summary>
     CrossOver,
 
+    /// <summary>
+    /// The thumb passing, or a finger crossing over it, wider than comfortable for the two fingers, alike in every strategy
+    /// (the thumb turns under the hand, it does not stretch it); wider than practical by more than
+    /// <see cref="FingerWeights.Reach"/>, the hand shifts instead.
+    /// </summary>
+    WidePassing,
+
     /// <summary>Two fingers other than the thumb cross, or a chord's fingers go against its keys.</summary>
     Crossing,
 
@@ -62,6 +69,12 @@ internal enum FingerRule
 
     /// <summary>A key taken with another finger than the last time its note came (the same pitch in any octave).</summary>
     Consistency,
+
+    /// <summary>
+    /// In a passage on a white-key tonic, the thumb on a white key other than the tonic, the subdominant or the dominant:
+    /// the methods turn the hand on the scale's primary degrees.
+    /// </summary>
+    StableThumb,
 }
 
 /// <summary>
@@ -91,7 +104,16 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
     public const int Repeat = 3;
 
     /// <summary>A key taken with another finger than the last time its note came.</summary>
-    public const int Consistency = 1;
+    public const int Consistency = 2;
+
+    /// <summary>A passing wider than comfortable, a semitone.</summary>
+    public const int Wide = 2;
+
+    /// <summary>How many semitones beyond the practical span the thumb still passes (it turns under the hand) before the hand shifts.</summary>
+    public const int Reach = 2;
+
+    /// <summary>The thumb off the primary degrees of a white-key tonic.</summary>
+    public const int Stable = 4;
 
     /// <summary>A finger still holding a key cannot play another.</summary>
     public const long Busy = 1_000_000;
@@ -104,7 +126,7 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
 
     public static FingerWeights Of(PianoStrategy strategy) => strategy switch
     {
-        PianoStrategy.Positions => new(Stretch: 8, Spread: 2, Cramped: 2, Shift: 4, Pass: 6, EasyPass: 3, SameFinger: 10, AtBoundaries: false),
+        PianoStrategy.Positions => new(Stretch: 8, Spread: 2, Cramped: 2, Shift: 6, Pass: 6, EasyPass: 3, SameFinger: 10, AtBoundaries: false),
         PianoStrategy.Phrases => new(Stretch: 2, Spread: 1, Cramped: 2, Shift: 12, Pass: 10, EasyPass: 6, SameFinger: 14, AtBoundaries: true),
         _ => new(Stretch: 2, Spread: 1, Cramped: 2, Shift: 12, Pass: 10, EasyPass: 6, SameFinger: 14, AtBoundaries: false),
     };
@@ -118,7 +140,7 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
         (!thumbBlack && fingerBlack ? EasyPass : Pass) + finger switch
         {
             2 => SecondFingerPass,
-            4 when !fingerBlack => 1,
+            4 => 1,
             _ => 0,
         };
 

@@ -42,9 +42,10 @@ internal sealed partial record FingeringSuggestion(
     /// The fingering of <paramref name="notes"/> under each of <paramref name="strategies"/> (in their order), with the
     /// player's <paramref name="own"/> fingers fixed. A note's hand is its own; a note without one takes the hand its staff
     /// shows (below middle C the left, where the notes reach both clefs; else one hand, the right unless most are below), and
-    /// the hands are then inferred. With <paramref name="only"/>, that hand's notes alone are fingered.
+    /// the hands are then inferred. The <paramref name="tonic"/> (a pitch class), when known, keeps the thumb on the primary
+    /// degrees (<see cref="FingerRule.StableThumb"/>). With <paramref name="only"/>, that hand's notes alone are fingered.
     /// </summary>
-    public static FingeringSuggestion Of(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, int> own, HandSize size, IReadOnlyList<Tick> phraseStarts, IReadOnlyList<PlaybackTempo> tempos, IReadOnlyList<PianoStrategy> strategies, Hand? only = null)
+    public static FingeringSuggestion Of(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, int> own, HandSize size, IReadOnlyList<Tick> phraseStarts, IReadOnlyList<PlaybackTempo> tempos, IReadOnlyList<PianoStrategy> strategies, int? tonic = null, Hand? only = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(strategies);
@@ -55,7 +56,7 @@ internal sealed partial record FingeringSuggestion(
             note => note.Hand?.Value ?? (!split ? whole : note.Pitch.MidiNumber >= MiddleC ? Hand.Right : Hand.Left),
             StringComparer.Ordinal);
         bool inferred = notes.Any(static note => note.Hand is not { } hand || hand.Attribution.Provenance is Provenance.Inferred or Provenance.Detected);
-        var context = new FingeringContext(size, own, phraseStarts, tempos);
+        var context = new FingeringContext(size, own, phraseStarts, tempos, tonic);
         var answered = new List<StrategyFingering>();
         foreach (PianoStrategy strategy in strategies)
         {
