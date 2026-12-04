@@ -19,12 +19,15 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
   `penTurned`), `noteEditRefusal` (`CheckScore`), `semitonesShown` (`FocusScore`: Expand's card, a version heard in focus),
   `sendInkHiddenNow` (page `inkHidden` after each render). Workspace: `keyShown` (from the screen's reaction on
   `keyModel.shown`: `Player.semitones`, `RollController.semitones`), `saveInKey` (`SourcesController.saveInKey`,
-  `drafts.newInKey`, toast `.draftMade` whose Undo is `drafts.remove`, `DraftStepToast` closes the view).
+  `drafts.newInKey`; `madeToast`, shared with «Сохранить для гитары»: `.draftMade`, whose Undo is `drafts.remove`,
+  `DraftStepToast` closes the view).
 - Pages: `pagesToShow` → `notesPages(semitones:)`; `LargerNotesModel` keeps layouts by options and semitones
   (`engraving`, `hasFailed`, `showing` counts a key change as a new layout so the render lands in place);
   `movedA4Pages`; `Engraver.engrave` / `engraveCard(semitones:)`; `GuitarViewModel.request(title:semitones:)`.
-- `KeyMenuRow.swift`: the row (the key shown, «−½» «+½», the line, the twelve keys of the mode in the circle's order as a
-  grid of three, the original outlined in ink, the shown cobalt; «Как написано», «Сохранить в этой тональности»).
+- `KeyMenuRow.swift`: the row (the key shown by name, «−½» «+½», the line, the circle of fifths on `CircleDrawing` with
+  the Reference's short labels, `KeyViewModel.circle` from `reference.key` on piece 0: the original as its `PieceMark` in
+  ink, the shown key cobalt, a tap through `CircleDrawing.picked` / `place(at:in:)`, the Reference's too; «Как написано»,
+  «Сохранить в этой тональности»).
   `InstrumentMenu.swift`: the row first on the piece's notes; `KeyBadge` plum on `InstrumentButton`. `save` and
   `saveInKey` nil on the PDF.
 - PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` keeps the

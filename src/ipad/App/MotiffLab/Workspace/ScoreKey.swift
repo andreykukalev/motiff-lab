@@ -13,6 +13,9 @@ final class KeyViewModel: ObservableObject {
     /// notation's "key" for the key shown, as last read (`read`); nil before, where not offered, and for a piece music-core
     /// writes no notation for.
     @Published private(set) var answer: NotationKeyAnswer.Answer?
+    /// The circle of fifths with its short labels («C», «a», «F♯»), as the Reference draws it (`reference.key` on piece 0
+    /// with no key chosen): the row's circle is drawn on it. Read once, with the first answer.
+    @Published private(set) var circle: KeyCircle?
     /// The piece's project id, by which the choice is kept; nil where the key is not offered.
     private var project: String?
     private let defaults: UserDefaults
@@ -53,6 +56,10 @@ final class KeyViewModel: ObservableObject {
         guard offered else { return }
         let asked = shown
         let read = await PieceCore(piece: piece).notationKey(asked).value?.key
+        if circle == nil, read?.circle.isEmpty == false {
+            let body = facadeRequest(["language": UIText.current.language, "naming": DeviceSettings.shared["notes.naming"]])
+            circle = ReferenceAnswer(answer: await MusicCore.run { PieceCore.sendWithoutPiece(.referenceKey, body) })?.circle
+        }
         guard asked == shown else { return }
         answer = read
     }

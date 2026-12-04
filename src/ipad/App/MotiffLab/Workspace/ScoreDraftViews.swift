@@ -256,7 +256,7 @@ struct DraftAssemblyPill: View {
 
 /// The toast of the step just taken on a draft's view, with its Undo (`drafts.undo`), which opens the view again; it is the
 /// owner's Sources toast, so it stays as the view opens again. The toast of a draft just made from the piece (v1.10,
-/// «Сохранить в этой тональности») stands here too: its «Отменить» takes the draft away and the view closes (`close`).
+/// «Сохранить для гитары», «Сохранить в этой тональности») stands here too: its «Отменить» takes the draft away and the view closes (`close`).
 struct DraftStepToast: View {
     @ObservedObject var owner: SourcesController
     let score: ScoreController

@@ -74,7 +74,8 @@ extension SourcesController {
     // MARK: - The guitar draft (v1.9 и-4, ADR 0038 section 8; UX «Гитара в приложении», «Черновики»)
 
     /// «Сохранить для гитары» in «Инструмент»: a guitar draft of the whole piece that keeps the version `play` asks for
-    /// (`drafts.newGuitar`), named by music-core after its level, saved at once; its id, or nil, with why in `status`, when
+    /// (`drafts.newGuitar`), named by music-core after its level, saved at once, with the toast whose «Отменить» takes it
+    /// away (`madeToast`, the 1.10 lead's decision 1); its id, or nil, with why in `status`, when
     /// music-core refused it (a piece with no notes for the guitar), or, `status` untouched, while another step is on its
     /// way (`stepping`). In another key (`semitones`, v1.10) the draft keeps the move, its name saying the key.
     func saveForGuitar(_ play: GuitarPlay, semitones: Int = 0) async -> String? {
@@ -83,19 +84,27 @@ extension SourcesController {
         defer { stepping = false }
         var fields = KeyChoice.fields(play.fields, moved: semitones)
         fields["now"] = Self.now()
-        return await change(.draftsNewGuitar, fields)?["draft"] as? String
+        guard let draft = await change(.draftsNewGuitar, fields)?["draft"] as? String else { return nil }
+        madeToast(draft)
+        return draft
+    }
+
+    /// The toast of a draft just made from the piece («Сохранить для гитары», «Сохранить в этой тональности»): «Создан
+    /// черновик «…»», its «Отменить» taking the draft away (`draftMade`), as both saves do.
+    private func madeToast(_ draft: String) {
+        toast = SourcesToast(text: text.format("drafts.toastMade", layers.draft(draft)?.name ?? ""), undo: .draftMade(draft))
     }
 
     /// «Сохранить в этой тональности» in «Инструмент» (v1.10): a draft of the whole piece moved `semitones` from the written
     /// notes (`drafts.newInKey`), named by music-core after its key, saved at once, with the toast whose «Отменить» takes it
-    /// away (`draftMade`); its id, or nil, with why in `status`, when music-core refused it, or, `status` untouched, while
+    /// away (`madeToast`); its id, or nil, with why in `status`, when music-core refused it, or, `status` untouched, while
     /// another step is on its way (`stepping`). Free: a draft made on the device.
     func saveInKey(_ semitones: Int) async -> String? {
         guard !stepping else { return nil }
         stepping = true
         defer { stepping = false }
         guard let draft = await change(.draftsNewInKey, ["semitones": semitones, "now": Self.now()])?["draft"] as? String else { return nil }
-        toast = SourcesToast(text: text.format("drafts.toastMadeInKey", layers.draft(draft)?.name ?? ""), undo: .draftMade(draft))
+        madeToast(draft)
         return draft
     }
 

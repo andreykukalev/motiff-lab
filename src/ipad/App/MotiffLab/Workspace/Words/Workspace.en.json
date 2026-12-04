@@ -390,7 +390,6 @@
   "key.upLabel": "A semitone up",
   "key.asWritten": "As written",
   "key.circle": "Around the circle of fifths",
-  "key.originalHint": "The key the piece is written in",
   "key.save": "Save in this key",
   "key.saveHint": "Saves the piece in this key as a draft in Sources and opens it.",
   "key.viewOnly": "The piece does not change: the notes, the sound and the roll show in another key.",

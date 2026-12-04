@@ -1,10 +1,9 @@
 import SwiftUI
 
 /// «Тональность», the first row of «Инструмент» for the piano and the guitar alike (v1.10, spec «Другая тональность» 1,
-/// 5, 6): the key shown, how the piece is written, «−½» and «+½» (an octave either way at most), the twelve keys of the
-/// original's mode in the order of the circle of fifths (the original outlined in ink, the one shown chosen in cobalt; a
-/// tap moves the piece there the nearer way, by the semitones music-core gives each), «Как написано» and «Сохранить в этой
-/// тональности». A piece that states no key: the steps and «Как написано», with the line that says so. On the PDF the
+/// 5, 6): the key shown by name, how the piece is written, «−½» and «+½» (an octave either way at most), the circle of
+/// fifths (the original outlined in ink, the one shown in cobalt; a tap moves the piece there the nearer way, by the
+/// semitones music-core gives each key of the original's mode), «Как написано» and «Сохранить в этой тональности». A piece that states no key: the steps and «Как написано», with the line that says so. On the PDF the
 /// notes are not open, so nothing is read: the steps and «Как написано», and a change opens the Notes (`save` nil).
 struct KeyMenuRow: View {
     @ObservedObject var model: KeyViewModel
@@ -27,7 +26,7 @@ struct KeyMenuRow: View {
             if let answer = model.answer {
                 Text(answer.written).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
-                if !answer.circle.isEmpty { keys(answer) }
+                if !answer.circle.isEmpty, let bare = model.circle { circle(answer, on: bare) }
             }
             Button(text["key.asWritten"]) { choose(0) }
                 .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
@@ -57,33 +56,34 @@ struct KeyMenuRow: View {
             .accessibilityLabel(text[label])
     }
 
-    /// The twelve keys of the original's mode as the circle of fifths runs, three to a row: the original outlined, the one
-    /// shown chosen (once the answer is the key shown's).
-    private func keys(_ answer: NotationKeyAnswer.Answer) -> some View {
-        let shown = answer.semitones == model.shown ? answer.shown.map { NotationKeyAnswer.CircleKey.position(fifths: $0.fifths) } : nil
-        let original = answer.original.map { NotationKeyAnswer.CircleKey.position(fifths: $0.fifths) }
-        let columns = Array(repeating: GridItem(.flexible(), spacing: CGFloat.ds("s-1")), count: 3)
-        return VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-            Text(text["key.circle"]).dsType(.overline).foregroundStyle(Color.ds("ink-2"))
-            LazyVGrid(columns: columns, alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                ForEach(answer.circle, id: \.fifths) { key in
-                    let on = key.position == shown
-                    Button {
-                        choose(key.semitones)
-                    } label: {
-                        Text(key.name).dsType(.caption).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(DSItemStyle(on: on, outline: .rounded))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: CGFloat.ds("r-s"))
-                            .strokeBorder(Color.ds("ink"), lineWidth: CGFloat.ds("stroke-icon"))
-                            .opacity(key.position == original ? 1 : 0)
-                            .allowsHitTesting(false)
-                    }
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                    .accessibilityHint(key.position == original ? text["key.originalHint"] : "")
-                }
-            }
+    /// The circle of fifths on the Reference's drawing (`CircleDrawing`, its short labels): the original outlined in ink,
+    /// dotted when the app worked it out, the key shown in cobalt (once the answer is the key shown's). A tap on a place, on
+    /// either ring, moves the piece to that place's key of the original's mode, by the semitones music-core gives it; the
+    /// mode never changes. VoiceOver steps round it.
+    private func circle(_ answer: NotationKeyAnswer.Answer, on bare: KeyCircle) -> some View {
+        let minor = answer.original?.mode == "minor"
+        var drawn = bare
+        drawn.position = answer.semitones == model.shown ? answer.shown.map { NotationKeyAnswer.CircleKey.position(fifths: $0.fifths) } ?? -1 : -1
+        drawn.minor = minor
+        drawn.certainty = "detected"
+        drawn.runnerUpPosition = nil
+        drawn.neighbourPositions = []
+        drawn.chords = []
+        let original = answer.original.map {
+            CircleDrawing.PieceMark(position: NotationKeyAnswer.CircleKey.position(fifths: $0.fifths), minor: minor, inferred: $0.inferred ?? false)
+        }
+        let shownAt = drawn.position
+        return CircleDrawing(circle: drawn, chosen: nil, piece: original) { position, _ in
+            if let key = answer.circle.first(where: { $0.position == position }) { choose(key.semitones) }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement()
+        .accessibilityLabel(text["key.circle"])
+        .accessibilityValue(model.shownName ?? "")
+        .accessibilityAdjustableAction { direction in
+            let next = ((shownAt < 0 ? 0 : shownAt) + (direction == .increment ? 1 : 11)) % 12
+            if let key = answer.circle.first(where: { $0.position == next }) { choose(key.semitones) }
         }
     }
 }

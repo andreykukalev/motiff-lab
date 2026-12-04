@@ -183,5 +183,5 @@
   "drafts.toastString": "Note on string {0}, fret {1}",
   "drafts.toastStringNew": "Made the draft «{0}» in Sources: note on string {1}, fret {2}",
   "drafts.toastStringKept": "Note moved in the draft «{0}»: string {1}, fret {2}",
-  "drafts.toastMadeInKey": "Draft «{0}» made"
+  "drafts.toastMade": "Draft «{0}» made"
 }

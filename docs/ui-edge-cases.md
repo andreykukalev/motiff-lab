@@ -366,16 +366,17 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-key-5` · the PDF · «Инструмент» shows only while the piece has Notes whose project is known (`OtherView.project`); the
   PDF is a picture, so any change is kept for the Notes and opens them; «Сохранить…» is not offered there; nothing is read
   of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`
-- `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on the circle sends that key's semitones as music-core gives
-  them (the nearer way); «Как написано» disabled as written · v1.10; `KeyViewTests`
+- `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on either ring of the circle (the Reference's drawing, short
+  labels) sends that place's key of the original's mode, its semitones as music-core gives them (the nearer way; the mode
+  never changes); VoiceOver steps round it; «Как написано» disabled as written · v1.10; `KeyViewTests`, `ReferenceTests`
 - `E-key-7` · the key changed while the roll's note editor is open · refused with «Сначала сохраните или отмените правку
   нот»; the note editor on a moved view refused with «Ноты правятся в оригинальной тональности…», as an edit would write the
   moved pitch into the written notes · padEdits.offNotice · v1.10; `KeyViewTests`
 - `E-key-8` · the moved pages cannot be laid out · the written notes show and the problem line says why, once (kept failed
   until the notes change), as «Ноты крупнее» · E-score-18 · v1.10
-- `E-key-9` · «Сохранить в этой тональности» tapped twice, or while another Sources step runs · one draft (`stepping`); the
-  draft opens with «Создан черновик «В до миноре»» and «Отменить» takes the draft away and closes its view (its creating
-  step is not undone inside it, the 1.10 plan) · E-drafts-4 · v1.10; `KeyViewTests`
+- `E-key-9` · «Сохранить в этой тональности» (and «Сохранить для гитары», the lead's decision 1) tapped twice, or while another
+  Sources step runs · one draft (`stepping`); the draft opens with «Создан черновик «…»» and «Отменить» takes the draft
+  away and closes its view (its creating step is not undone inside it, the 1.10 plan) · E-drafts-4 · v1.10; `KeyViewTests`
 - `E-key-10` · «Сохранить для гитары» and «Поставить сюда» on a moved guitar view · the guitar draft keeps the move
   (`drafts.newGuitar` with semitones, named «… · в до миноре»); «Поставить сюда» makes a new draft rather than taking the
   latest one, whose key its row does not say · v1.9 и-4 · v1.10

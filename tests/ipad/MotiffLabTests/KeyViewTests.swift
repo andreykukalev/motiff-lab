@@ -111,6 +111,7 @@ final class KeyViewTests: XCTestCase {
         await model.read(on: piece.id)
         XCTAssertEqual(model.answer?.original?.name, "A minor")
         XCTAssertEqual(model.shownName, "A minor")
+        XCTAssertEqual(model.circle?.sectors.count, 12, "the circle drawn as the Reference's, with its short labels")
         XCTAssertNil(model.factsNote(UIText(language: "en")), "as written, no line")
         XCTAssertTrue(model.choose(3))
         XCTAssertNil(model.shownName, "the answer read is the other key's")
@@ -147,8 +148,8 @@ final class KeyViewTests: XCTestCase {
         XCTAssertFalse(score.penRefused(false), "turning it off is never refused")
     }
 
-    /// «Сохранить в этой тональности»: a draft of the whole piece in the key shown, named by it, its toast's «Отменить»
-    /// taking the draft away.
+    /// «Сохранить в этой тональности» and «Сохранить для гитары»: a draft of the whole piece in the key shown, named by
+    /// it, its toast's «Отменить» taking the draft away.
     func testSavingInTheKeyMakesADraftTheToastTakesAway() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
@@ -163,5 +164,12 @@ final class KeyViewTests: XCTestCase {
         await sources.undo()
         XCTAssertNil(sources.layers.draft(draft), "«Отменить» takes the draft away")
         XCTAssertNil(sources.toast)
+
+        // «Сохранить для гитары» the same way (the 1.10 lead's decision 1), its draft keeping the key shown.
+        let guitar = try XCTUnwrap(await sources.saveForGuitar(GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), semitones: 3), "\(sources.status ?? "")")
+        XCTAssertEqual(sources.layers.draft(guitar)?.name.hasSuffix("in C minor"), true, "named with the key")
+        XCTAssertEqual(sources.toast?.undo, .draftMade(guitar))
+        await sources.undo()
+        XCTAssertNil(sources.layers.draft(guitar))
     }
 }

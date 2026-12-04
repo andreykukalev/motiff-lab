@@ -195,13 +195,9 @@ struct ReferenceSheet: View {
     /// The circle; a tap on a key opens its card, and VoiceOver's swipes up and down step round it.
     private func circle(_ answer: ReferenceAnswer) -> some View {
         let piece = answer.pieceKey.map { CircleDrawing.PieceMark(position: $0.position, minor: $0.minor, inferred: $0.inferred) }
-        return GeometryReader { box in
-            CircleDrawing(circle: answer.circle, chosen: nil, piece: piece)
-                .contentShape(Rectangle())
-                .onTapGesture { location in
-                    guard let place = Self.place(at: location, in: box.size), let sector = answer.sectors.first(where: { $0.position == place.position }) else { return }
-                    Task { await load(sector.fifths, minor: place.minor) }
-                }
+        return CircleDrawing(circle: answer.circle, chosen: nil, piece: piece) { position, minor in
+            guard let sector = answer.sectors.first(where: { $0.position == position }) else { return }
+            Task { await load(sector.fifths, minor: minor) }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
@@ -264,19 +260,6 @@ struct ReferenceSheet: View {
         } else if mode == "explorer", reference.progression == nil {
             await reference.loadExplorer(language: text.language, naming: naming)
         }
-    }
-
-    /// The place and ring under a tap, in CircleDrawing's units (236 across, the minors between 36 and 66 from the centre,
-    /// the majors between 66 and 100); nil outside the rings.
-    static func place(at point: CGPoint, in size: CGSize) -> (position: Int, minor: Bool)? {
-        guard size.width > 0 else { return nil }
-        let unit = size.width / 236
-        let dx = Double((point.x - size.width / 2) / unit), dy = Double((point.y - size.height / 2) / unit)
-        let radius = (dx * dx + dy * dy).squareRoot()
-        guard radius >= 36, radius <= 100 else { return nil }
-        var degrees = atan2(dx, -dy) * 180 / .pi
-        if degrees < 0 { degrees += 360 }
-        return (Int((degrees + 15) / 30) % 12, radius < 66)
     }
 }
 
