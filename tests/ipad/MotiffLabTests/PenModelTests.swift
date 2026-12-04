@@ -201,6 +201,23 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(score.changes, [], "no call of the ink")
     }
 
+    /// The toast's «Отменить» after «Оставить» takes back that change while it is the Pen's last step, and nothing once
+    /// another step came after it.
+    func testTheKeptFingersAreUndoneOnlyWhileTheyAreTheLastStep() async {
+        let (model, score) = made()
+        let kept = FingerChange(setting: ["n_1": 3], from: [:])
+        let later = FingerChange(setting: ["n_2": 4], from: [:])
+        model.recordFingers(kept)
+        model.recordFingers(later)
+        model.undo(fingers: kept)
+        let undone = expectation(description: "undone")
+        score.changed = { if score.fingered.count == 1 { undone.fulfill() } }
+        model.undo(fingers: later)
+        await fulfillment(of: [undone], timeout: 5)
+        XCTAssertEqual(score.fingered, [later.reversed], "the first call took nothing back: it was not the last step")
+        XCTAssertTrue(model.canUndo, "the kept change is still a step")
+    }
+
     func testAStrokeWrittenWithTheEraserIsNotKept() async {
         let (model, score) = made()
         model.pen.choose(.eraser)

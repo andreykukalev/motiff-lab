@@ -185,6 +185,8 @@ struct InkHistory {
     private(set) var undone: [InkStep] = []
 
     var canUndo: Bool { !done.isEmpty }
+    /// The step Undo would take back.
+    var last: InkStep? { done.last }
     var canRedo: Bool { !undone.isEmpty }
 
     mutating func record(_ step: InkStep) {

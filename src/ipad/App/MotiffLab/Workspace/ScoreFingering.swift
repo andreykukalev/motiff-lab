@@ -77,6 +77,15 @@ final class FingeringModel: ObservableObject {
     /// music-core's words when it refused the passage, until the next call.
     @Published private(set) var problem: String?
     @Published private(set) var pad: Pad?
+    /// The toast after «Оставить», with «Отменить», for a while (`SelectionModel.toastSeconds`, as the selection's); nil
+    /// while none shows.
+    @Published private(set) var kept: Kept?
+
+    /// A suggestion just kept: the change it made, which the toast's «Отменить» takes back.
+    struct Kept: Equatable {
+        let change: FingerChange
+        var id = UUID()
+    }
     /// The facts of the way shown, told as they change (none once the card closes): Insights' «Как подобрана аппликатура»
     /// (`InsightsController.showFingering`, wired by the workspace).
     var factsShown: (@MainActor ([PlacedFact]) -> Void)?
@@ -202,6 +211,22 @@ final class FingeringModel: ObservableObject {
         return .own(FingerChange(setting: [pad.noteId: finger], from: own))
     }
 
+    /// Shows the toast after «Оставить» for a while.
+    func showKept(_ change: FingerChange) {
+        let shown = Kept(change: change)
+        kept = shown
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(SelectionModel.toastSeconds))
+            if self?.kept == shown { self?.kept = nil }
+        }
+    }
+
+    /// The toast put away (✕, or its «Отменить»): the change it showed, nil with none.
+    func closeKept() -> FingerChange? {
+        defer { kept = nil }
+        return kept?.change
+    }
+
     /// The mark the pad shows at moved on the page; false with no pad.
     func movePad(to point: CGPoint) -> Bool {
         guard pad != nil else { return false }
@@ -253,19 +278,37 @@ extension ScoreController {
         let ask = fingering.ask(for: passage)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(ask.request)
         guard self.piece?.id == piece.id, fingering.answered(answer, to: ask, text: text) else { return }
-        await engraveScore()
+        await showFingers()
+    }
+
+    /// The suggestion shown changed, the notes did not: the A4 pages engraved with its fingers, or those made with them
+    /// before (`LargerNotesModel` keeps layouts by their fingers), and drawn; nothing when the fingers engraved are the same
+    /// (another way that fingers the passage alike).
+    func showFingers() async {
+        guard let piece else { return }
+        let fingers = fingersEngraved
+        guard fingers != piece.fingers else { return }
+        let even = DeviceSettings.shared.isOn("score.evenBars")
+        switch await largerNotes.engraving(Engraver.a4(evenBars: even), of: piece, fingers: fingers) {
+        case .success(let engraving):
+            guard self.piece?.id == piece.id else { return }
+            self.piece = piece.engraved(engraving, fingers: fingers)
+            await render()
+        case .failure(let error):
+            showProblem(error.message)
+        }
     }
 
     /// Another way chosen on the card: its fingers engraved.
     func chooseFingering(_ strategy: String) {
         guard fingering.choose(strategy) else { return }
-        Task { await engraveScore() }
+        Task { await showFingers() }
     }
 
     /// «Убрать» on the card, another selection, or a view where it no longer belongs: the plum digits go.
     func closeFingering() {
         guard fingering.close() else { return }
-        Task { await engraveScore() }
+        Task { await showFingers() }
     }
 
     /// «Оставить»: the fingers shown become the player's own, one change of the marks and one step of the Pen's history;
@@ -274,7 +317,15 @@ extension ScoreController {
         let own = ownFingersShown
         guard let change = fingering.keep(own: own) else { return }
         _ = fingering.close()
+        // Its toast carries «Отменить»: the Pen's Undo, which shows only with the Pen on (E-fingering-12).
+        fingering.showKept(change)
         Task { await keepFingers(change) }
+    }
+
+    /// «Отменить» on the toast after «Оставить»: the Pen's Undo of that step, while it is still the Pen's last.
+    func undoKeptFingering() {
+        guard let kept = fingering.closeKept() else { return }
+        penModel.undo(fingers: kept)
     }
 
     /// The selection moved off the passage the card is open for: the card closes (E-fingering-5).

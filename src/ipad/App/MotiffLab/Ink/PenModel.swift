@@ -78,8 +78,19 @@ final class PenModel: ObservableObject, PenHolder {
     /// whole, the pieces it left taken away and the marks it cut kept again (BUG-05), and the colours a step changed are
     /// as they were before it, a colour it pushed out or joined included (v1.4 i-5).
     func undo() {
+        undoStep(only: nil)
+    }
+
+    /// Takes back the step that made `fingers`, a change of the player's fingers, while it is still the last (the toast
+    /// after a suggestion kept, v1.10, whose «Отменить» works with the Pen off); nothing otherwise.
+    func undo(fingers: FingerChange) {
+        undoStep(only: fingers)
+    }
+
+    private func undoStep(only fingers: FingerChange?) {
         inkQueue.then { [weak self] in
-            guard let self, let score = self.score, let piece = score.pieceId, let last = self.steps.undo() else { return }
+            guard let self, let score = self.score, let piece = score.pieceId, fingers == nil || self.steps.last?.fingers == fingers,
+                  let last = self.steps.undo() else { return }
             self.inkStepsChanged()
             // A change of the fingers is a step of its own (v1.10): the fingers as they were.
             if !last.fingers.isEmpty { return await score.changeFingers(last.fingers.reversed) }

@@ -475,8 +475,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
         switch engraved {
         case .success(let engraving):
-            // Its other view stays; where it opened does not, so the page stays where the player is.
-            self.piece = OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: piece.file, other: piece.other, draft: piece.draft, shownOnly: piece.shownOnly, fingers: fingers)
+            self.piece = piece.engraved(engraving, fingers: fingers)
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
             guitar.forgetLayouts()

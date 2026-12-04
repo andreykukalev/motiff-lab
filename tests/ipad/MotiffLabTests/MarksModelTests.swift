@@ -145,6 +145,38 @@ final class MarksModelTests: XCTestCase {
         XCTAssertEqual(model.hiddenLayers, [], "no layer of the piece changes")
     }
 
+    /// «Скрыть все пометки» hides the player's fingering too, without writing its own switch; showing them all again brings
+    /// it back as it was: shown if it was, hidden if the player had hidden it (v1.10).
+    func testHidingAllMarksHidesTheFingeringAndShowingThemRestoresItsOwnState() async {
+        let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
+        defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
+        UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
+        let (model, _) = made()
+        func pageHidesFingering() async -> Bool {
+            let sent = score.page.sent.count
+            await model.applyLayers()
+            let hidden = score.page.sent.dropFirst(sent).compactMap { ($0.argument as? [String: Any])?["hidden"] as? [String] }
+            return hidden.last?.contains("fingering") ?? false
+        }
+        for ownHidden in [false, true] {
+            model.showFingering(!ownHidden)
+            model.showLayers(model.pieceLayers, false)
+            XCTAssertTrue(model.allMarksHidden)
+            XCTAssertFalse(model.fingeringShown)
+            let hiddenWithAll = await pageHidesFingering()
+            XCTAssertTrue(hiddenWithAll, "hidden with all the marks")
+            XCTAssertEqual(model.fingeringHidden, ownHidden, "its own switch is not written")
+            model.showLayers(model.pieceLayers, true)
+            XCTAssertFalse(model.allMarksHidden)
+            XCTAssertEqual(model.fingeringShown, !ownHidden)
+            let hiddenAfter = await pageHidesFingering()
+            XCTAssertEqual(hiddenAfter, ownHidden, "back as it was")
+        }
+        model.showLayers(["ink"], false)
+        XCTAssertFalse(model.allMarksHidden, "one layer hidden is not all of them")
+        XCTAssertEqual(model.fingeringShown, !model.fingeringHidden)
+    }
+
     func testTheMarksShownAreWhatMusicCoreAnswered() async {
         let (model, _) = made()
         let highlights: [[String: Any]] = [

@@ -75,7 +75,7 @@ again with the selection it gave lifts into focus, but with the Pen on.
 `EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the note being written (`noteDraft`), the
 layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
 `motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read) and the player's fingering
-(`fingeringHidden`, `motiff.fingering.hidden`, v1.10), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
+(`fingeringHidden`, `motiff.fingering.hidden`, v1.10; hidden with all the marks too, `fingeringShown`), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
 
 ## Baseline entries that protect it
 

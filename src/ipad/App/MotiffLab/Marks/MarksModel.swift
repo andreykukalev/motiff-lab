@@ -239,6 +239,13 @@ final class MarksModel: ObservableObject {
     /// The layers of the player's marks.
     var pieceLayers: [String] { Self.layers }
 
+    /// «Скрыть все пометки»: every layer of the player's marks hidden.
+    var allMarksHidden: Bool { Self.layers.allSatisfy(hiddenLayers.contains) }
+
+    /// Whether the player's fingering shows: «Аппликатура» on, and the player's marks not all hidden; their own switch
+    /// stays as it was, so showing them all again brings it back as it was (v1.10).
+    var fingeringShown: Bool { !fingeringHidden && !allMarksHidden }
+
     /// The kinds of extra information this piece has: the differences and taken bars with a version (`hasVersions`, from
     /// the screen that observes SourcesModel), Check with flags (`hasFlags`, Check's).
     func pieceExtra(hasVersions: Bool, hasFlags: Bool) -> [String] {
@@ -298,14 +305,14 @@ final class MarksModel: ObservableObject {
         Task { await applyLayers() }
     }
 
-    /// What the page hides: the layers hidden, Check while neither extra information nor the Check drawer shows it, and
-    /// the phrases' marks and the player's fingering while the player hid them.
+    /// What the page hides: the layers hidden, Check while neither extra information nor the Check drawer shows it, the
+    /// phrases' marks while the player hid them, and the player's fingering while it does not show (`fingeringShown`).
     func applyLayers() async {
         guard let score, score.shown else { return }
         var hidden = Self.layers.filter(hiddenLayers.contains)
         if !extraShown("check") && !score.checkDrawerOpen { hidden.append("check") }
         if phraseMarksHidden { hidden.append("phrases") }
-        if fingeringHidden { hidden.append("fingering") }
+        if !fingeringShown { hidden.append("fingering") }
         await score.scorePage.send(.layers, ["hidden": hidden, "slate": score.slate])
     }
 

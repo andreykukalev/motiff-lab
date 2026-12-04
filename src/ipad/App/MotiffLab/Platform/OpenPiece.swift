@@ -46,6 +46,12 @@ struct OpenPiece: Identifiable, Sendable {
     /// a layout made again for the screen is engraved with them too.
     var fingers: [FingerPick] = []
 
+    /// The piece engraved again: `engraving`'s pages, with the suggested `fingers` they show; its other view and draft
+    /// stay, where it opened does not, so the page stays where the player is.
+    func engraved(_ engraving: Engraving, fingers: [FingerPick]) -> OpenPiece {
+        OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: file, other: other, draft: draft, shownOnly: shownOnly, fingers: fingers)
+    }
+
     /// Opens the file in music-core in the interface's language and engraves it, titled as given, else as music-core names
     /// it (the player's title, a MusicXML score's work title, the file's name); a PDF,
     /// or a PDF piece's project file, opens as a PDF piece with nothing to engrave, and the project file of a piece that is

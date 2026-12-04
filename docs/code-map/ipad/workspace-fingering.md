@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 fingering-ipad, ADR
 0039, `product/specs/fingering.md` items 1–9: the player's digits on the page, the 1–5 pad, «Аппликатура» in the
 selection's menu with its card, Insights «Как подобрана аппликатура», «Моя рука». Free (on the device). Edge cases:
-`docs/ui-edge-cases.md` E-fingering-1 to 11.
+`docs/ui-edge-cases.md` E-fingering-1 to 14.
 
 ## Swift
 
@@ -15,17 +15,20 @@ selection's menu with its card, Insights «Как подобрана аппли�
   notes, `Keeping`: keeps, draft, shownOnly, otherKey, and the semitones), the `suggestion` (answer, way chosen, fingers
   `fixed`), `pad`, `asking`/`problem`; pure rules: `request`, `ask`/`answered` (an older call left), `choose`
   (a way; a pad's finger: `PadChoice.askAgain` in the passage, `.own(FingerChange)` elsewhere), `shown`/`differ` (the
-  plum digits, not where the player's own show), `keep`, `close`; `factsShown` to Insights. The controller's part:
-  `suggestFingering`, `chooseFingering`, `keepFingering`, `closeFingering`, `fingeringFollows` (the selection),
+  plum digits, not where the player's own show), `keep`, `close`, `kept`/`showKept`/`closeKept` (the toast after
+  «Оставить»); `factsShown` to Insights. The controller's part: `suggestFingering`, `showFingers` (the A4 pages with the
+  suggestion's fingers, through `LargerNotesModel.engraving`; nothing when they are the same), `chooseFingering`,
+  `keepFingering`, `undoKeptFingering` (`PenModel.undo(fingers:)`), `closeFingering`, `fingeringFollows` (the selection),
   `pickFinger`, `chooseOnPad`, `changeFingers` (`PenScore`: `fingering.remove`s then one `fingering.set` "fingers", the
   notes engraved again, the file saved), `sendFingeringNow` (after each render and the Pen), `fingersEngraved`,
   `handChanged`, `fingeringKeeping`, `ownFingersShown`, `semitonesShown` (0 until key-ipad's merges).
 - `FingeringCard.swift`: `FingeringCard` (in `SelectionMenu` where the menu was: the ways with their lines, the honesty
-  lines in plum, «Оставить» or the line why, «Убрать»), `FingerPad` (in `ScoreScreen.cardAtMark`, `DraftCardAtMark`).
-- Elsewhere: `OpenPiece.fingers` and `Engraver.engrave(fingers:)` ("suggestedFingers"; `engraveScore` and
-  `LargerNotesModel.engraving`); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.recordFingers`
+  lines in plum, «Оставить» or the line why, «Убрать»), `FingerPad` (in `ScoreScreen.cardAtMark`, `DraftCardAtMark`),
+  `FingeringKeptToast` (`UndoToast`, in `ScoreScreenContent.toastsOverSelection`).
+- Elsewhere: `OpenPiece.fingers`, `OpenPiece.engraved` and `Engraver.engrave(fingers:)` ("suggestedFingers";
+  `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `layoutKey`: options and fingers); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.recordFingers`
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` (`LayersList`'s
-  «Аппликатура», kept on the device, the page's layer "fingering"); `InsightsController.showFingering`
+  «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
   (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionMenu.offersFingering`.
 
 ## The page
@@ -42,5 +45,6 @@ selection's menu with its card, Insights «Как подобрана аппли�
 
 ## Tests
 
-`FingeringTests` (answer, request, ways, keep, pad, marks, tap, menu, Insights, hand), `PenModelTests` (Undo/Redo of
-fingers), `MarksModelTests` (the layer), node `page-fingering`.
+`FingeringTests` (answer, request, ways, keep, the toast, layouts kept, pad, marks, tap, menu, Insights, hand),
+`PenModelTests` (Undo/Redo of fingers, the toast's Undo), `MarksModelTests` (the layer, with «Скрыть все пометки»), node
+`page-fingering`.

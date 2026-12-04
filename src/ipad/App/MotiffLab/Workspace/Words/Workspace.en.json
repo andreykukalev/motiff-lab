@@ -389,6 +389,7 @@
   "fingering.strategy.positions": "By positions",
   "fingering.strategy.phrases": "By phrases",
   "fingering.keep": "Keep",
+  "fingering.kept": "Fingering kept",
   "fingering.remove": "Remove",
   "fingering.asking": "Working out the fingers…",
   "fingering.notWorkedOut": "The fingers for this passage could not be worked out.",

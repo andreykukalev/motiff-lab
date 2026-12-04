@@ -21,7 +21,7 @@ final class LargerNotesModel: ObservableObject {
     private(set) var layout = 0
     /// Where the pages land once a new layout shows, kept from the page in view as the layout changed (E-score-17).
     var landing: Double?
-    /// The layouts made, by their options, the newest last; `kept` of them: a step in both orientations and the one
+    /// The layouts made, by their options and the suggested fingers they show (`layoutKey`), the newest last; `kept` of them: a step in both orientations and the one
     /// before. Options that could not be laid out are not tried again (`failed`) until the notes change.
     private var made: [(options: String, engraving: Engraving)] = []
     private var failed: Set<String> = []
@@ -85,23 +85,31 @@ final class LargerNotesModel: ObservableObject {
         failed.contains(options)
     }
 
-    /// The layout for `options`, made once on the core's thread and kept; a failure is kept too.
-    func engraving(_ options: String, of piece: OpenPiece) async -> Result<Engraving, EngraveError> {
-        if let kept = made.first(where: { $0.options == options }) { return .success(kept.engraving) }
+    /// The layout for `options` with a fingering suggestion's `fingers` (v1.10; the piece's own, `OpenPiece.fingers`, by
+    /// default), made once on the core's thread and kept by both, so a way shown again is not engraved again; a failure is
+    /// kept too, by its options.
+    func engraving(_ options: String, of piece: OpenPiece, fingers: [FingerPick]? = nil) async -> Result<Engraving, EngraveError> {
+        let fingers = fingers ?? piece.fingers
+        let key = Self.layoutKey(options, fingers: fingers)
+        if let kept = made.first(where: { $0.options == key }) { return .success(kept.engraving) }
         let id = piece.id
         let title = piece.title
-        let fingers = piece.fingers
         let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options, fingers: fingers) }
         switch engraved {
-        case .success(let engraving): keep(options, engraving)
+        case .success(let engraving): keep(key, engraving)
         case .failure: failed.insert(options)
         }
         return engraved
     }
 
-    private func keep(_ options: String, _ engraving: Engraving) {
-        made.removeAll { $0.options == options }
-        made.append((options, engraving))
+    /// What a layout is kept by: its options, and the suggested fingers it shows where there are any.
+    static func layoutKey(_ options: String, fingers: [FingerPick]) -> String {
+        fingers.isEmpty ? options : options + " " + fingers.map { "\($0.noteId)=\($0.finger)" }.joined(separator: ",")
+    }
+
+    private func keep(_ key: String, _ engraving: Engraving) {
+        made.removeAll { $0.options == key }
+        made.append((key, engraving))
         if made.count > Self.kept { made.removeFirst() }
     }
 

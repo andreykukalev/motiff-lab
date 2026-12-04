@@ -384,6 +384,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
 - `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
   engraved without it · the guitar's fingers are the guitar's · v1.10 (`sendFingeringNow`)
+- `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
+  with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
+  the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
+  the lead's 2026-12-04 · v1.10; `FingeringTests`, `PenModelTests`
+- `E-fingering-13` · «Скрыть все пометки» · the player's digits are hidden too, «Аппликатура» dimmed with its own switch
+  as it was; «Показать все» brings them back only if that switch was on · a «hide all» that leaves a layer showing,
+  the lead's 2026-12-04 · v1.10; `MarksModelTests`
+- `E-fingering-14` · Another way switched to that fingers the passage alike, or a way shown again · no engraving: the
+  same fingers are not engraved again, and a way shown before is taken from `LargerNotesModel`'s layouts kept by their
+  options and fingers (`layoutKey`, 4 kept) · the lead's 2026-12-04 · v1.10 (`showFingers`); `FingeringTests`
 
 ## Roll
 

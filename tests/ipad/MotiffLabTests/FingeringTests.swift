@@ -136,6 +136,30 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(FingeringModel.Keeping.otherKey.why, "fingering.otherKey")
     }
 
+    /// The toast after «Оставить» shows the change kept; ✕ or «Отменить» puts it away and hands the change over once.
+    func testTheToastAfterKeepHoldsTheChangeItCanTakeBack() throws {
+        let (model, _) = try shown()
+        let change = try XCTUnwrap(model.keep(own: [:]))
+        XCTAssertNil(model.kept)
+        model.showKept(change)
+        XCTAssertEqual(model.kept?.change, change)
+        XCTAssertEqual(model.closeKept(), change)
+        XCTAssertNil(model.kept)
+        XCTAssertNil(model.closeKept(), "put away: nothing to take back")
+        XCTAssertFalse(UIText.current["fingering.kept"].isEmpty)
+    }
+
+    /// A way shown again is not engraved again: the larger notes' layouts are kept by their options and the fingers shown.
+    func testLayoutsAreKeptByTheirOptionsAndTheSuggestedFingers() {
+        let options = Engraver.a4(evenBars: false)
+        XCTAssertEqual(LargerNotesModel.layoutKey(options, fingers: []), options, "no suggestion: the options alone")
+        let one = [FingerPick(noteId: "n_1", finger: 1), FingerPick(noteId: "n_2", finger: 3)]
+        let other = [FingerPick(noteId: "n_1", finger: 2), FingerPick(noteId: "n_2", finger: 3)]
+        XCTAssertEqual(LargerNotesModel.layoutKey(options, fingers: one), LargerNotesModel.layoutKey(options, fingers: one))
+        XCTAssertNotEqual(LargerNotesModel.layoutKey(options, fingers: one), LargerNotesModel.layoutKey(options, fingers: other))
+        XCTAssertNotEqual(LargerNotesModel.layoutKey(options, fingers: one), options)
+    }
+
     /// The pad: on a note of the passage a finger is fixed and the rest asked again around it (the request carries it),
     /// «Убрать» lets it go; elsewhere the player's own finger is changed, where the player may finger here at all.
     func testThePadFixesAFingerInThePassageAndChangesTheOwnElsewhere() throws {

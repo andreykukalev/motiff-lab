@@ -125,3 +125,18 @@ struct FingerPad: View {
         .accessibilityLabel(text["fingering.pad"])
     }
 }
+
+/// The toast after «Оставить» (`FingeringModel.kept`), the score's UndoToast: «Аппликатура оставлена» with «Отменить»,
+/// which takes the step back with the Pen off as well (E-fingering-12); ✕ puts it away.
+struct FingeringKeptToast: View {
+    @ObservedObject var fingering: FingeringModel
+    let score: ScoreController
+    let text: UIText
+
+    var body: some View {
+        if fingering.kept != nil {
+            UndoToast(words: text["fingering.kept"], text: text, undo: { score.undoKeptFingering() }, close: { _ = fingering.closeKept() })
+                .transition(.opacity)
+        }
+    }
+}

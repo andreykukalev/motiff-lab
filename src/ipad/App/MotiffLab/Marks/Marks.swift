@@ -202,15 +202,16 @@ struct LayersList: View {
                     .foregroundStyle(Color.ds("ink"))
                     .tint(Color.ds("accent"))
             }
-            // The player's fingering (v1.10): shown by default, kept on this device as the phrases' marks.
+            let allHidden = marksModel.allMarksHidden
+            // The player's fingering (v1.10): shown by default, kept on this device as the phrases' marks; hidden with all
+            // the marks, its own switch kept for when they show again.
             Toggle(text["fingering.layer"], isOn: Binding(get: { !marksModel.fingeringHidden }, set: { marksModel.showFingering($0) }))
                 .dsType(.label)
                 .foregroundStyle(Color.ds("ink"))
                 .tint(Color.ds("accent"))
-            let layers = marksModel.pieceLayers
-            let allHidden = layers.allSatisfy { marksModel.hiddenLayers.contains($0) }
+                .disabled(allHidden)
             Button(allHidden ? text["layers.showAll"] : text["layers.hideAll"]) {
-                marksModel.showLayers(layers, allHidden)
+                marksModel.showLayers(marksModel.pieceLayers, allHidden)
             }
             .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
         }
