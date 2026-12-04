@@ -230,6 +230,9 @@ export interface PageCommands {
     /** Piano fingering (v1.10, ADR 0039; page-fingering.ts): whether a tap on a notehead names its note (a suggestion open, the
      * Pen on), and the notes whose digits the suggestion's ways give differently, `differ`. */
     fingering(shown: { notes: boolean; differ?: string[] }): void;
+    /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
+     * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
+    inkHidden(chosen: { on: boolean }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

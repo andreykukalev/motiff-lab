@@ -46,7 +46,8 @@
     "turn",
     "concert",
     "guitar",
-    "fingering"
+    "fingering",
+    "inkHidden"
   ],
   "events": [
     "pages",

@@ -405,5 +405,21 @@
   "settings.hand.small": "Small (an octave with effort)",
   "settings.hand.medium": "Medium (an octave)",
   "settings.hand.large": "Large (a ninth and more)",
-  "settings.hand.hint": "Fingering suggestions choose stretches for this hand."
+  "settings.hand.hint": "Fingering suggestions choose stretches for this hand.",
+  "key.title": "Key",
+  "key.down": "−½",
+  "key.up": "+½",
+  "key.downLabel": "A semitone down",
+  "key.upLabel": "A semitone up",
+  "key.asWritten": "As written",
+  "key.circle": "Around the circle of fifths",
+  "key.save": "Save in this key",
+  "key.saveHint": "Saves the piece in this key as a draft in Sources and opens it.",
+  "key.viewOnly": "The piece does not change: the notes, the sound and the roll show in another key.",
+  "key.instrumentLabel": "Instrument: {0}, moved by {1}",
+  "key.noPen": "Pen marks go on the original key or in a saved draft.",
+  "key.noEdit": "Notes are edited in the original key: choose «As written» first.",
+  "key.whileEditing": "Save or cancel the note edit first.",
+  "key.factsOriginal": "Facts are in the original key ({0})",
+  "key.factsOriginalNoKey": "Facts are in the original key"
 }

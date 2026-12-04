@@ -343,6 +343,9 @@ final class SourcesController: ObservableObject {
         case .draftStep(let draft):
             // Only the draft changes: its view, when shown, opens again itself (`SourcesToastView`'s `then`).
             await change(.draftsUndo, ["draft": draft])
+        case .draftMade(let draft):
+            // The draft goes; its view, when shown, closes itself (`DraftStepToast`).
+            await change(.draftsRemove, ["draft": draft])
         }
     }
 

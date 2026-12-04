@@ -128,6 +128,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let guitar = GuitarViewModel()
     /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
     let fingering = FingeringModel()
+    /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
+    let keyModel = KeyViewModel()
 
     /// While the piece plays and the playhead is out of sight, the tick the bar it is in starts at; nil while it shows (testing item 4).
     @Published private(set) var playheadAway: Double?
@@ -265,6 +267,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             largerNotes.open()
             guitar.open(piece.shownOnly ? nil : piece.own?.id, draft: piece.draft)
             fingering.open()
+            keyModel.open(piece.shownOnly ? nil : piece.own?.id)
+            Task { await readKey() }
             rendered = false
             sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()

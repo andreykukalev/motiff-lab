@@ -254,9 +254,6 @@ extension ScoreController {
         return semitonesShown == 0 ? .keeps : .otherKey
     }
 
-    /// The semitones the Notes are shown moved by: 0 until «Другая тональность» on the iPad (v1.10 key-ipad) names them.
-    var semitonesShown: Int { 0 }
-
     /// The player's own fingers on the page: none in another key (music-core leaves them out, the plan's decision 5).
     var ownFingersShown: [String: Int] {
         semitonesShown == 0 ? marksModel.marks.fingers : [:]

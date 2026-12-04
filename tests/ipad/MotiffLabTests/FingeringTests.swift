@@ -149,15 +149,32 @@ final class FingeringTests: XCTestCase {
         XCTAssertFalse(UIText.current["fingering.kept"].isEmpty)
     }
 
-    /// A way shown again is not engraved again: the larger notes' layouts are kept by their options and the fingers shown.
-    func testLayoutsAreKeptByTheirOptionsAndTheSuggestedFingers() {
+    /// A way shown again is not engraved again: the layouts are kept by their options, the semitones and the fingers shown.
+    func testLayoutsAreKeptByTheirOptionsSemitonesAndTheSuggestedFingers() {
         let options = Engraver.a4(evenBars: false)
-        XCTAssertEqual(LargerNotesModel.layoutKey(options, fingers: []), options, "no suggestion: the options alone")
+        XCTAssertEqual(LargerNotesModel.made(options, 0), options, "as written, no suggestion: the options alone")
         let one = [FingerPick(noteId: "n_1", finger: 1), FingerPick(noteId: "n_2", finger: 3)]
         let other = [FingerPick(noteId: "n_1", finger: 2), FingerPick(noteId: "n_2", finger: 3)]
-        XCTAssertEqual(LargerNotesModel.layoutKey(options, fingers: one), LargerNotesModel.layoutKey(options, fingers: one))
-        XCTAssertNotEqual(LargerNotesModel.layoutKey(options, fingers: one), LargerNotesModel.layoutKey(options, fingers: other))
-        XCTAssertNotEqual(LargerNotesModel.layoutKey(options, fingers: one), options)
+        XCTAssertEqual(LargerNotesModel.made(options, 0, fingers: one), LargerNotesModel.made(options, 0, fingers: one))
+        XCTAssertNotEqual(LargerNotesModel.made(options, 0, fingers: one), LargerNotesModel.made(options, 0, fingers: other))
+        XCTAssertNotEqual(LargerNotesModel.made(options, 0, fingers: one), options)
+        XCTAssertNotEqual(LargerNotesModel.made(options, 3, fingers: one), LargerNotesModel.made(options, 0, fingers: one), "another key")
+    }
+
+    /// In another key the suggestion is engraved in the same notation request as the notes moved: "semitones" and
+    /// "suggestedFingers" together, the digit plum on the moved pages (v1.10, key-ipad merged).
+    func testTheSuggestionIsEngravedInTheKeyShownInOneRequest() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let moved = FingeringModel.Passage(onset: 0, end: 1920, notes: [], keeping: .otherKey, semitones: 3)
+        let answer = await PieceCore(piece: piece.id).fingeringSuggest(facadeRequest(FingeringModel.request(moved, hand: .medium, fixed: [:])))
+        let finger = try XCTUnwrap(answer.value?.strategies.first?.fingers.first)
+        let pick = FingerPick(noteId: finger.noteId, finger: finger.finger)
+        let engraving = try Engraver.engrave(piece: piece.id, title: example.title, semitones: 3, fingers: [pick]).get()
+        let written = try Engraver.engrave(piece: piece.id, title: example.title, fingers: [pick]).get()
+        XCTAssertNotEqual(engraving.pages, written.pages, "the notes moved")
+        XCTAssertTrue(engraving.pages.joined().contains("fing-\(pick.noteId)"), "the suggested digit on the moved pages")
     }
 
     /// The pad: on a note of the passage a finger is fixed and the rest asked again around it (the request carries it),

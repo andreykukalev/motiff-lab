@@ -70,6 +70,9 @@ final class InsightsController: ObservableObject {
     var placeChosen: (@MainActor (Double) -> Void)?
     /// A way tried: the piece with the variation in place, to hear at once, and where the variation ends.
     var variationReady: (@MainActor (_ notes: [PlaybackNote], _ end: Double) -> Void)?
+    /// How many semitones from the written notes the notes sound (v1.10, the score's `KeyViewModel.shown`, wired by the
+    /// workspace): a way tried sounds in the key shown, as the card's ossia shows it; nil, as written.
+    var keyShown: (@MainActor () -> Int)?
     /// The variation left: the original sounds again.
     var variationLeft: (@MainActor () -> Void)?
     /// Hear the scale on the circle: the scale's notes, played once where they sound.
@@ -295,7 +298,7 @@ final class InsightsController: ObservableObject {
             guard let onset = (note["onset"] as? NSNumber)?.doubleValue, let duration = (note["duration"] as? NSNumber)?.doubleValue else { return nil }
             return onset + duration
         }
-        let heard = await PieceCore(piece: piece).playback(#"{"of": "inPlace"}"#)
+        let heard = await heardInPlace(on: piece)
         // E-insights-2: the selection moved on, or the variation was left, while music-core made it; it belongs to the
         // passage it was tried on (as `load` leaves a trial): it goes, and nothing sounds or shows it. `starting` is not
         // left on meanwhile, so no way shows as busy; it is cleared here, not on exit, as the next way may set it.
@@ -312,6 +315,22 @@ final class InsightsController: ObservableObject {
         trial = Trial(factId: fact.id, way: way, explanation: result["explanation"] as? String ?? "", end: ends.max() ?? 0)
         tryOpen.remove(fact.id)
         variationReady?(score.notes, ends.max() ?? 0)
+    }
+
+    /// The piece with the variation in place as it sounds, in the key shown (`keyShown`).
+    private func heardInPlace(on piece: Int32) async -> PieceCore.Answer<PlaybackAnswer> {
+        await PieceCore(piece: piece).playback(facadeRequest(KeyChoice.fields(["of": "inPlace"], moved: keyShown?() ?? 0)))
+    }
+
+    /// The way being tried as it sounds now, read again after the key shown changed (v1.10, E-key-12): the variation's notes
+    /// for the player to take in place of those that sounded, so it plays on from where it is; nil with no trial, or when
+    /// music-core answers nothing.
+    func trialHeardAgain() async -> [PlaybackNote]? {
+        guard trial != nil else { return nil }
+        let generation = generation
+        let heard = await heardInPlace(on: piece)
+        guard trial != nil, self.generation == generation else { return nil }
+        return heard.value.map(PlaybackScore.init)?.notes
     }
 
     /// Keeps the variation being tried as an idea, named after its way and filed with its fact (`idea.keep`).

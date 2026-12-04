@@ -21,12 +21,12 @@ selection's menu with its card, Insights «Как подобрана аппли�
   `keepFingering`, `undoKeptFingering` (`PenModel.undo(fingers:)`), `closeFingering`, `fingeringFollows` (the selection),
   `pickFinger`, `chooseOnPad`, `changeFingers` (`PenScore`: `fingering.remove`s then one `fingering.set` "fingers", the
   notes engraved again, the file saved), `sendFingeringNow` (after each render and the Pen), `fingersEngraved`,
-  `handChanged`, `fingeringKeeping`, `ownFingersShown`, `semitonesShown` (0 until key-ipad's merges).
+  `handChanged`, `fingeringKeeping`, `ownFingersShown` (none in another key); the key shown is `semitonesShown` (`ScoreKey.swift`).
 - `FingeringCard.swift`: `FingeringCard` (in `SelectionMenu` where the menu was: the ways with their lines, the honesty
   lines in plum, «Оставить» or the line why, «Убрать»), `FingerPad` (in `ScoreScreen.cardAtMark`, `DraftCardAtMark`),
   `FingeringKeptToast` (`UndoToast`, in `ScoreScreenContent.toastsOverSelection`).
 - Elsewhere: `OpenPiece.fingers`, `OpenPiece.engraved` and `Engraver.engrave(fingers:)` ("suggestedFingers";
-  `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `layoutKey`: options and fingers); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.recordFingers`
+  `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `made`: options, semitones and fingers; one notation request carries "semitones" and "suggestedFingers"); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.recordFingers`
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` (`LayersList`'s
   «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
   (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionMenu.offersFingering`.
