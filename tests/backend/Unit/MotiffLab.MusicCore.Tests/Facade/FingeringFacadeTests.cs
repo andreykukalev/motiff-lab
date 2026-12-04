@@ -117,4 +117,18 @@ public class FingeringFacadeTests
         Assert.Equal(Fingers(asWritten.GetProperty("strategies")[0]).Keys, Fingers(moved.GetProperty("strategies")[0]).Keys);
         Assert.NotEqual(Fingers(asWritten.GetProperty("strategies")[0]), Fingers(moved.GetProperty("strategies")[0]));
     }
+
+    [Fact]
+    public void In_another_key_the_notation_leaves_the_players_own_fingers_out_and_writes_a_suggestion_shown()
+    {
+        MusicCoreFacade facade = Elise();
+        Call(facade, "fingering.set", """{"fingers": [{"noteId": "n_0003", "finger": 4}, {"noteId": "n_0004", "finger": 3}]}""");
+
+        string written = Call(facade, "notation", "{}").GetProperty("mei").GetString()!;
+        string moved = Call(facade, "notation", """{"semitones": 2, "suggestedFingers": [{"noteId": "n_0004", "finger": 2}]}""").GetProperty("mei").GetString()!;
+
+        Assert.Equal(2, written.Split("<fing ").Length - 1);
+        Assert.DoesNotContain("fing-n_0003", moved, StringComparison.Ordinal);
+        Assert.Contains("""<fing xml:id="fing-n_0004" startid="#n_0004" staff="1" place="above" type="suggested">2</fing>""", moved, StringComparison.Ordinal);
+    }
 }

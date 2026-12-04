@@ -4911,7 +4911,84 @@
     "slurCount": 0,
     "pedalCount": 0,
     "writtenAsHeard": false,
-    "appWrittenBarCount": 0
+    "appWrittenBarCount": 0,
+    "key": {
+     "semitones": 0,
+     "original": {
+      "fifths": 0,
+      "mode": "minor",
+      "name": "A minor",
+      "inferred": false
+     },
+     "shown": {
+      "fifths": 0,
+      "mode": "minor",
+      "name": "A minor"
+     },
+     "written": "The piece is written in A minor",
+     "circle": [
+      {
+       "fifths": -6,
+       "name": "E♭ minor",
+       "semitones": -6
+      },
+      {
+       "fifths": -5,
+       "name": "B♭ minor",
+       "semitones": 1
+      },
+      {
+       "fifths": -4,
+       "name": "F minor",
+       "semitones": -4
+      },
+      {
+       "fifths": -3,
+       "name": "C minor",
+       "semitones": 3
+      },
+      {
+       "fifths": -2,
+       "name": "G minor",
+       "semitones": -2
+      },
+      {
+       "fifths": -1,
+       "name": "D minor",
+       "semitones": 5
+      },
+      {
+       "fifths": 0,
+       "name": "A minor",
+       "semitones": 0
+      },
+      {
+       "fifths": 1,
+       "name": "E minor",
+       "semitones": -5
+      },
+      {
+       "fifths": 2,
+       "name": "B minor",
+       "semitones": 2
+      },
+      {
+       "fifths": 3,
+       "name": "F♯ minor",
+       "semitones": -3
+      },
+      {
+       "fifths": 4,
+       "name": "C♯ minor",
+       "semitones": 4
+      },
+      {
+       "fifths": 5,
+       "name": "G♯ minor",
+       "semitones": -1
+      }
+     ]
+    }
    }
   },
   {

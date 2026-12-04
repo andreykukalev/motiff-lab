@@ -8,7 +8,8 @@ through the facade; the API references it.
 - `Time`: `Tick`, `TickSpan` (480 a quarter), `QuarterFraction`, `CanonicalTime`, `MidiTimeBase`, `MusicXmlDivisions`, `NoteValue` (named values, dots), `Anchor` (a score tick sounding at a time of a recording: the alignment's, a performance's and a recording frame's, v1.8 з-3);
   the tempo model (`PlaybackTempo`, `TempoSource`, `TempoBeat`).
 - `Events`: `Note`, `Pitch`, `Hand`, `StaffHands` (the hand a note's staff shows, one rule for the staves and the fingering), `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
-  pitch spelling (`NoteNaming`, `NoteNames`, `PitchSpeller`, `SpelledPitch`, `TransposedSpelling`, `KeyChange`).
+  pitch spelling (`NoteNaming`, `NoteNames`, `PitchSpeller`, `SpelledPitch`, `TransposedSpelling`: moved notes by the
+  interval's letters, each section by its own semitones, an extra octave kept off the letter; `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
   `StartChoice`, `SourceFormat`), what each reader returns (`MidiImport`, `MusicXmlImport` and their records,
   `ImportReport`), `KeySignature`, the written marks (`PhraseMarks`, `SlurMark`, `AccentMark`), the bars of a recording
@@ -21,7 +22,8 @@ through the facade; the API references it.
   `.Writing`: how each note is written, `WrittenNotes`, `Spaces`);
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
 - `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
-  the opening or the sentences, #365), the circle of fifths; an analyser's measuring apart from its fact sentences
+  the opening or the sentences, #365), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
+  keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
   `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules
   as data, `GroupReason`, chosen by `After`) and `SentenceMap.Facts` (`GroupBasis` words them); `HarmonyAnalyzer`: the chord model and finder in `Harmony.cs` with
@@ -110,6 +112,11 @@ through the facade; the API references it.
   bookmarks, a bookmark's default title by its bars, each answering the project it makes, the time taken as `now`); its
   adapter `OpenPiece.Marks` (`Calls.Marks`; the resume points, ideas, settings and Check stay in `OpenPiece.Project`);
   «Ноты крупнее»: `largerNotes`, `largerNotes.set` in `OpenPiece.LargerNotes` (listed in `Calls.Project`);
+  «Другая тональность» (v1.10): `OpenPiece.Key` reads "semitones" once (`SemitonesOf`, `InKey`: a `KeyView` of the notes,
+  keys and spelling moved by `Transposition.By`) for notation, playback, roll and guitar.view, and answers notation's
+  "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the
+  whole-piece draft in a key is `drafts.newInKey` (`DraftRequest.NewInKey`: `Started(whole, semitones)`, a `transpose`
+  step, named by `DraftLabels.InKey`), as drafts.newGuitar with "semitones";
   the playlists on piece 0: `PlaylistsRequest` (`playlists.*`, its `Calls` in `CallRegistry.WithoutPiece`; ids from `MusicCoreFacade.Ids`);
   the time of a call is read once, `Request.Now` («now», else the clock) and `Request.SentNow` (project.save), by the
   adapters only (D15); the one exception is sync.online's «now», read as its other times are (`SyncRequest.Time`);

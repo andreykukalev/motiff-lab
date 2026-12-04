@@ -43,16 +43,10 @@ internal sealed partial class OpenPiece
         };
         IReadOnlyList<PianoStrategy> strategies = request.Text("strategy") is null or "all" ? Enum.GetValues<PianoStrategy>() : [request.Enum<PianoStrategy>("strategy")!.Value];
         HandSize size = request.Enum<HandSize>("handSize") ?? HandSize.Medium;
-        int semitones = request.Int("semitones") ?? 0;
-        if (semitones is < -12 or > 12)
-        {
-            throw FacadeException.BadRequest("\"semitones\" is from -12 to 12.");
-        }
-
-        Note[] piece = [.. Notes.Select(note => semitones == 0 ? note : note with { Pitch = Transposition.Moved(note.Pitch, semitones) })];
-        Note[] notes = [.. piece.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
+        KeyView view = InKey(request);
+        Note[] notes = [.. view.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
         Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
-        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(semitones), hand, piece);
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(view), hand, view.Notes);
         return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
     }
 
@@ -69,11 +63,8 @@ internal sealed partial class OpenPiece
         return own;
     }
 
-    /// <summary>The pitch class of the piece's opening key's tonic, moved by <paramref name="semitones"/>; none where no key is found.</summary>
-    private int? Tonic(int semitones) =>
-        PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key.TonicPitchClass is int tonic
-            ? Transposition.Moved(new Pitch(StaffHands.MiddleC + tonic), semitones).PitchClass
-            : null;
+    /// <summary>The pitch class of the tonic of the key the page writes the <paramref name="view"/> in; none where it writes no key.</summary>
+    private int? Tonic(KeyView view) => WrittenKey is { } written ? MovedBy(written, view.Semitones, view.Notes).TonicPitchClass : null;
 
     /// <summary>A list of {"noteId", "finger"} (1 to 5) the request sends as <paramref name="name"/>; none when it sends none.</summary>
     internal static IEnumerable<(string NoteId, int Finger)> Fingers(Request request, string name) =>
@@ -86,10 +77,11 @@ internal sealed partial class OpenPiece
         });
 
     /// <summary>
-    /// The fingers <c>notation</c> writes by the piece's notes: the player's own, and those of a suggestion shown, sent as
-    /// "suggestedFingers" [{"noteId", "finger"}] (a note with a finger of the player's own keeps it).
+    /// The fingers <c>notation</c> writes by the piece's notes: the player's <paramref name="own"/> (left out in another key:
+    /// they were given for the written one, plan decision 5), and those of a suggestion shown, sent as "suggestedFingers"
+    /// [{"noteId", "finger"}] (a note with a finger of the player's own keeps it).
     /// </summary>
-    private Dictionary<string, WrittenFinger> WrittenFingers(Request request)
+    private Dictionary<string, WrittenFinger> WrittenFingers(Request request, bool own)
     {
         var written = new Dictionary<string, WrittenFinger>(StringComparer.Ordinal);
         foreach ((string noteId, int finger) in Fingers(request, "suggestedFingers"))
@@ -97,7 +89,7 @@ internal sealed partial class OpenPiece
             written[noteId] = new WrittenFinger(finger, Suggested: true);
         }
 
-        foreach (Projects.Fingering finger in Project.Marks.Fingering)
+        foreach (Projects.Fingering finger in own ? Project.Marks.Fingering : [])
         {
             written[finger.NoteId] = new WrittenFinger(finger.Finger, Suggested: false);
         }

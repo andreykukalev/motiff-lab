@@ -304,6 +304,15 @@ public partial class FacadeAnswersContractTests
             ("drafts.guitar", """{"draft":"d_0001","display":"tab","bars":{"first":1,"last":1}}"""),
             ("drafts.undo", """{"draft":"d_0001"}"""),
         ],
+        // The piece in another key (version 1.10, «Другая тональность»): bars 1–2 written in C minor with the key shown and
+        // the original and the circle, the guitar version's tablature of bars 1–2 in it with the capo chosen again, and
+        // «Сохранить в этой тональности»: a draft of the whole piece named by its key (the sources).
+        ["key"] =
+        [
+            ("notation", """{"semitones":3,"bars":{"first":1,"last":2}}"""),
+            ("guitar.view", """{"level":"melodyAndChords","capo":"auto","display":"tab","semitones":3,"bars":{"first":1,"last":2}}"""),
+            ("drafts.newInKey", """{"semitones":3,"now":"2026-12-04T10:00:00Z"}"""),
+        ],
         // A page sent as its readings by two engines (version 1.3, ADR 0035 section 5): the example's first page as homr and
         // copisteria read it, merged staff by staff; the page answers each bar's level and the engines that gave each staff.
         ["scan.join.readings"] = [("scan.join", """{"pages":[[{"engine":"homr 0.7.0","musicxml":"<homrPage>"},{"engine":"copisteria","musicxml":"<copisteriaPage>"}]]}""")],
