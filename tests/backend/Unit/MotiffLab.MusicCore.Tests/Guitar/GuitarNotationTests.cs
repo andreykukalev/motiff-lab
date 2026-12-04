@@ -132,6 +132,20 @@ public partial class GuitarNotationTests
     }
 
     [Fact]
+    public void Bars_of_guitar_view_answer_the_fingers_of_the_whole_piece()
+    {
+        var facade = new MusicCoreFacade();
+        facade.Open("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml")), """{"language":"en"}""");
+        Dictionary<string, int> whole = FacadeCalls.Call(facade, "guitar.view", """{"level":"melodyAndBass"}""").GetProperty("notes").EnumerateArray()
+            .ToDictionary(static note => note.GetProperty("id").GetString()!, static note => note.GetProperty("finger").GetInt32());
+
+        JsonElement bars = FacadeCalls.Call(facade, "guitar.view", """{"level":"melodyAndBass","bars":{"first":3,"last":4}}""").GetProperty("notes");
+
+        Assert.NotEqual(0, bars.GetArrayLength());
+        Assert.All(bars.EnumerateArray(), note => Assert.Equal(whole[note.GetProperty("id").GetString()!], note.GetProperty("finger").GetInt32()));
+    }
+
+    [Fact]
     public void The_tablature_alone_draws_the_note_values_and_the_notes_alone_no_tablature()
     {
         GeneratedNotation tab = Written(GuitarLevel.MelodyAndBass, GuitarDisplay.Tab);

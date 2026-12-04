@@ -1144,10 +1144,10 @@
        },
        {
         "label": "position at fret 7",
-        "onset": 9480,
+        "onset": 9360,
         "end": 9600,
         "noteIds": [
-         "n_0090"
+         "n_0089"
         ]
        },
        {
@@ -1168,10 +1168,10 @@
        },
        {
         "label": "position at fret 4",
-        "onset": 10440,
-        "end": 10560,
+        "onset": 10200,
+        "end": 11520,
         "noteIds": [
-         "n_0098"
+         "n_0096"
         ]
        },
        {
@@ -1233,10 +1233,11 @@
        },
        {
         "label": "position at fret 3",
-        "onset": 25260,
-        "end": 25320,
+        "onset": 25200,
+        "end": 25920,
         "noteIds": [
-         "n_0331"
+         "n_0328",
+         "n_0330"
         ]
        },
        {
@@ -1257,10 +1258,10 @@
        },
        {
         "label": "position at fret 7",
-        "onset": 36840,
+        "onset": 36720,
         "end": 36960,
         "noteIds": [
-         "n_0439"
+         "n_0438"
         ]
        },
        {
@@ -1281,10 +1282,10 @@
        },
        {
         "label": "position at fret 4",
-        "onset": 37800,
-        "end": 37920,
+        "onset": 37560,
+        "end": 38880,
         "noteIds": [
-         "n_0447"
+         "n_0445"
         ]
        },
        {
@@ -1410,10 +1411,10 @@
        },
        {
         "label": "position at fret 7",
-        "onset": 68520,
+        "onset": 68400,
         "end": 68640,
         "noteIds": [
-         "n_0842"
+         "n_0841"
         ]
        },
        {
@@ -1434,10 +1435,10 @@
        },
        {
         "label": "position at fret 4",
-        "onset": 69480,
-        "end": 69600,
+        "onset": 69240,
+        "end": 70560,
         "noteIds": [
-         "n_0850"
+         "n_0848"
         ]
        },
        {

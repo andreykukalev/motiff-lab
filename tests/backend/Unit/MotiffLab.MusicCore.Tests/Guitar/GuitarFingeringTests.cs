@@ -87,6 +87,70 @@ public class GuitarFingeringTests
         Assert.Equal([3, 1, 3], [fingering.Fingers["bass"], fingering.Fingers["n0"], fingering.Fingers["n1"]]);
     }
 
+    [Fact]
+    public void Where_the_hand_must_move_under_a_held_bass_it_moves_where_the_bass_was_struck()
+    {
+        // The 9th fret puts the hand at the 6th; the bass struck on the 6th is held over the 4th fret, which the 6th
+        // position does not reach: the hand moves to the 4th as the bass is struck, so the bass takes the 3rd finger.
+        FrettedNote[] notes =
+        [
+            Fretted("m0", 0, Eighth, 1, 9),
+            Fretted("bass", Eighth, 2 * Eighth, 5, 6, GuitarVoice.Bass),
+            Fretted("open", Eighth, Eighth, 1, 0),
+            Fretted("m2", 2 * Eighth, Eighth, 2, 4),
+        ];
+
+        GuitarFingering fingering = GuitarFingering.Of(notes);
+
+        Assert.Equal([new HandPosition(Tick.Zero, 6), new HandPosition(new Tick(Eighth), 4)], fingering.Positions);
+        Assert.Equal([4, 3, 0, 1], Fingers(fingering, notes));
+    }
+
+    [Fact]
+    public void Where_no_position_holds_a_held_note_it_changes_finger_as_little_as_the_order_needs()
+    {
+        // The 5th and 8th frets at once, the 8th held while the 9th is struck: no position reaches all three, and the 8th
+        // cannot keep the fourth finger under the 9th: it takes the third from the start, the 9th the fourth.
+        FrettedNote[] notes = [Fretted("low", 0, Eighth, 3, 5), Fretted("held", 0, 2 * Eighth, 2, 8), Fretted("top", Eighth, Eighth, 1, 9)];
+
+        Assert.Equal([1, 3, 4], Fingers(GuitarFingering.Of(notes), notes));
+    }
+
+    [Theory]
+    [MemberData(nameof(GuitarVersionTests.Requests), MemberType = typeof(GuitarVersionTests))]
+    public void At_every_onset_of_fur_elise_a_higher_fret_takes_a_higher_finger_held_notes_too(string level, string strategy)
+    {
+        GuitarVersion version = GuitarVersion.Of(FurElise.Notes, FurElise.Meter, FurEliseKey, new GuitarRequest(Enum.Parse<GuitarLevel>(level), null, Enum.Parse<FingeringStrategy>(strategy)));
+        IReadOnlyDictionary<string, int> fingers = version.Fingering().Fingers;
+
+        string[] clashes = [.. version.Notes.Select(static note => note.Note.Span.Onset).Distinct().SelectMany(at =>
+        {
+            FrettedNote[] sounding = [.. version.Notes
+                .Where(note => note.Position.Fret > 0 && (note.Note.Span.Onset == at || (note.Note.Span.Onset < at && at < note.Note.Span.End)))
+                .OrderBy(static note => note.Position.Fret)];
+            return sounding.Zip(sounding.Skip(1))
+                .Where(pair => pair.First.Position.Fret < pair.Second.Position.Fret && fingers[pair.First.Note.Id] >= fingers[pair.Second.Note.Id])
+                .Select(pair => $"{at.Value}: {pair.First.Note.Id} fret {pair.First.Position.Fret} finger {fingers[pair.First.Note.Id]}, {pair.Second.Note.Id} fret {pair.Second.Position.Fret} finger {fingers[pair.Second.Note.Id]}");
+        })];
+
+        Assert.Empty(clashes);
+    }
+
+    [Fact]
+    public void Fur_elises_bass_held_in_bars_15_and_16_is_fingered_in_the_position_the_hand_moves_to()
+    {
+        GuitarVersion version = GuitarVersion.Of(FurElise.Notes, FurElise.Meter, FurEliseKey, new GuitarRequest(GuitarLevel.MelodyAndBass, null, FingeringStrategy.Comfortable));
+        GuitarFingering fingering = version.Fingering();
+
+        // The bass on the 6th fret of string 5, struck at 10200 and held to 11520, under the melody on the 4th, 5th and 7th
+        // frets: the hand is at the 4th from the bass on.
+        Assert.Contains(new HandPosition(new Tick(10200), 4), fingering.Positions);
+        Assert.Equal(new FretPosition(5, 6), version.Notes.Single(note => note.Note.Id == "n_0096").Position);
+        Assert.Equal(3, fingering.Fingers["n_0096"]);
+        Assert.All(version.Notes.Where(note => note.Note.Span.Onset.Value is > 10200 and < 11520 && note.Position.Fret > 0), note =>
+            Assert.Equal(note.Position.Fret - 4 + 1, fingering.Fingers[note.Note.Id]));
+    }
+
     [Theory]
     [MemberData(nameof(GuitarVersionTests.Requests), MemberType = typeof(GuitarVersionTests))]
     public void Every_note_of_fur_elise_has_a_finger_within_the_hand_and_open_strings_none(string level, string strategy)

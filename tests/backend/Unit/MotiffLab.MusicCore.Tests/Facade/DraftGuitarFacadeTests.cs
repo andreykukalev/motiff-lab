@@ -185,6 +185,20 @@ public class DraftGuitarFacadeTests
     }
 
     [Fact]
+    public void Bars_of_the_guitar_draft_answer_the_fingers_of_the_whole_draft_and_fingers_is_true_or_false()
+    {
+        MusicCoreFacade facade = Saved(out _);
+        Dictionary<string, int> whole = Read(facade).GetProperty("notes").EnumerateArray()
+            .ToDictionary(static note => note.GetProperty("id").GetString()!, static note => note.GetProperty("finger").GetInt32());
+
+        JsonElement bars = Call(facade, "drafts.guitar", """{"draft": "d_0001", "bars": {"first": 3, "last": 4}}""").GetProperty("notes");
+
+        Assert.NotEqual(0, bars.GetArrayLength());
+        Assert.All(bars.EnumerateArray(), note => Assert.Equal(whole[note.GetProperty("id").GetString()!], note.GetProperty("finger").GetInt32()));
+        Assert.Equal("badRequest", Error(facade, "drafts.guitar", """{"draft": "d_0001", "fingers": "yes"}"""));
+    }
+
+    [Fact]
     public void Another_string_is_saved_as_the_players_step_shown_chosen_with_its_fact_and_undone()
     {
         MusicCoreFacade facade = Saved(out _);

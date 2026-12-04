@@ -117,9 +117,12 @@ rules (free at «Мелодия»). They are derived from the places the engine 
 again and never saved (`Guitar.GuitarFingering`): at each onset the hand may rest where its first finger reaches every
 fretted note sounding (`Fretboard.HandOf`); its position (the first finger's fret) stays while the onsets allow it, open
 strings never move it, and at the first fretted note and wherever it must move the first finger goes to the lowest fret
-the hand then plays (the highest fret all the onsets up to the next move allow). A fretted note's finger is its fret less
-the position and one; beyond the four frets (a stretch) the fourth, the lower frets a finger less each; notes at one
-fret one finger (a barre); a held note keeps its finger and a note struck above it takes a higher one; an open string 0.
+the hand then plays (the highest fret all the onsets up to the next move allow); where it must move while notes struck
+earlier are held, it moves where they were struck, when one position from there reaches. At every onset the frets
+sounding, held and struck, take fingers in their order (a higher fret a higher finger, one fret one finger: a barre),
+each nearest its own: a struck note's is its fret less the position and one (the fourth beyond the four frets, a
+stretch), a held note's the one it has, changed only where the order leaves no other way and then as little as it can,
+still in order with every note it sounded with (review of the item, 2026-12-04). An open string is 0.
 `guitar.view` and `drafts.guitar` answer each note's "finger"; with "fingers" the notation writes them as the app's
 (`<fing type="suggested">`, over the melody and under the bass: on the staff every note's, an open string's 0 too, as the
 spec writes it (the lead, 2026-12-04); in the tablature by its `tab-` id, a fretted note's only, the 0 there being the fret) and the facts add `guitar.positions` (the position changes by bar, the frets of the first finger).
