@@ -46,15 +46,16 @@ internal sealed partial record FingeringSuggestion(
         Dictionary<string, Hand> hands = StaffHands.Of(piece ?? notes);
         bool inferred = notes.Any(static note => note.Hand is not { } hand || hand.Attribution.Provenance is Provenance.Inferred or Provenance.Detected);
         var context = new FingeringContext(size, own, phraseStarts, tempos, tonic);
+        HandFingering[][] byHand = [.. new[] { Hand.Right, Hand.Left }
+            .Where(hand => only is null || hand == only)
+            .Select(hand => (Hand: hand, Notes: notes.Where(note => hands[note.Id] == hand).ToArray()))
+            .Where(static hand => hand.Notes.Length > 0)
+            .Select(hand => PianoFingering.Of(hand.Notes, hand.Hand, strategies, context))];
         var answered = new List<StrategyFingering>();
-        foreach (PianoStrategy strategy in strategies)
+        for (int index = 0; index < strategies.Count; index++)
         {
-            HandFingering[] fingered = [.. new[] { Hand.Right, Hand.Left }
-                .Where(hand => only is null || hand == only)
-                .Select(hand => (Hand: hand, Notes: notes.Where(note => hands[note.Id] == hand).ToArray()))
-                .Where(static hand => hand.Notes.Length > 0)
-                .Select(hand => PianoFingering.Of(hand.Notes, hand.Hand, strategy, context))];
-            var fingering = new StrategyFingering(strategy, [], fingered);
+            PianoStrategy strategy = strategies[index];
+            var fingering = new StrategyFingering(strategy, [], [.. byHand.Select(hand => hand[index])]);
             int same = answered.FindIndex(other => other.Fingers.Count == fingering.Fingers.Count && other.Fingers.All(pair => fingering.Fingers.GetValueOrDefault(pair.Key) == pair.Value));
             if (same >= 0)
             {

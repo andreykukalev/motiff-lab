@@ -77,7 +77,7 @@ internal static class FingeringFixtures
     /// <summary>The fingers a hand's line gets, in its order.</summary>
     public static int[] FingersOf(Note[] line, Hand hand, PianoStrategy strategy = PianoStrategy.FewerShifts, FingeringContext? context = null)
     {
-        HandFingering fingering = PianoFingering.Of(line, hand, strategy, context ?? FingeringContext.Plain);
+        HandFingering fingering = PianoFingering.Of(line, hand, [strategy], context ?? FingeringContext.Plain)[0];
         return [.. line.Select(note => fingering.Fingers[note.Id])];
     }
 
