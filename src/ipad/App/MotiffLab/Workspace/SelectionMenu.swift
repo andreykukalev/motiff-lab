@@ -23,6 +23,8 @@ struct SelectionMenu: View {
     let viewOnly: Bool
     /// The guitar version on the page (v1.9 и-1): no Note there (`offered`).
     let onGuitar: Bool
+    /// Piano fingering (v1.10): its card in place of the menu while a suggestion is open for the selection.
+    @ObservedObject var fingering: FingeringModel
     @State private var more = false
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var settings: DeviceSettings
@@ -47,6 +49,9 @@ struct SelectionMenu: View {
                 .padding(.horizontal, CGFloat.ds("s-4"))
                 .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-l")))
                 .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-l")).strokeBorder(Color.ds("hairline")))
+            } else if fingering.passage != nil, selectionModel.selection != nil {
+                // The fingering suggestion at the selection where the menu was (v1.10, the fingering spec item 3).
+                FingeringCard(fingering: fingering, text: text, choose: { score.chooseFingering($0) }, keep: { score.keepFingering() }, close: { score.closeFingering() })
             } else if assistant.here != nil, selectionModel.selection != nil {
                 // The assistant at the selection where the menu was (#582 items 17.2 and 17.4).
                 AssistantHereCard(assistant: assistant, score: score, selectionModel: selectionModel, text: text, ask: askHere) { offer in
@@ -140,6 +145,12 @@ struct SelectionMenu: View {
     /// notes are the piano's notes' marks and hidden there, as the Pen is off there (E-guitar-10, v1.9 и-1).
     enum Item { case note, bookmark, insights, more }
 
+    /// Whether «Аппликатура» is offered (v1.10): over notes on the piano's, a view only shown and a draft included (there
+    /// the suggestion is only shown, `FingeringModel.Keeping`); a guitar version's fingers are the guitar's.
+    static func offersFingering(notes: Bool, guitar: Bool) -> Bool {
+        notes && !guitar
+    }
+
     static func offered(viewOnly: Bool, notes: Bool, guitar: Bool) -> [Item] {
         guard !viewOnly else { return [] }
         let items: [Item] = notes ? [.note, .bookmark, .insights, .more] : [.note, .bookmark, .more]
@@ -147,7 +158,8 @@ struct SelectionMenu: View {
     }
 
     private var actions: some View {
-        let offered = Self.offered(viewOnly: viewOnly, notes: !(selectionModel.selection?.noteIds.isEmpty ?? true), guitar: onGuitar)
+        let notes = !(selectionModel.selection?.noteIds.isEmpty ?? true)
+        let offered = Self.offered(viewOnly: viewOnly, notes: notes, guitar: onGuitar)
         return HStack(spacing: CGFloat.ds("s-1")) {
             // Where the selection starts and ends, by bar and beat.
             if let span = menuSpan {
@@ -184,6 +196,11 @@ struct SelectionMenu: View {
             // The passage into a draft (v1.1): a fragment of these notes, which stay as they are.
             if let toDraft {
                 iconItem("assemble", text["menu.draft"], on: false, action: toDraft)
+            }
+            // The fingers for the passage, both hands (v1.10): its card opens here.
+            if Self.offersFingering(notes: notes, guitar: onGuitar) {
+                Button(text["fingering.menu"]) { score.suggestFingering() }
+                    .buttonStyle(DSChipStyle())
             }
             ItemDivider()
             if offered.contains(.insights) {

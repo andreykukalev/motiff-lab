@@ -27,6 +27,9 @@ protocol PenScore: AnyObject {
     /// Makes a change of the highlights: a step's, reversed for the Pen's Undo and as it was for its Redo (v1.4 i-5). The
     /// answer is drawn unless `draws` is false, when the step's ink calls come after it and the last of them draws.
     func recolour(_ change: Recolouring, draws: Bool) async
+    /// Sets the player's own fingers as the change says, kept in the project, and draws them (v1.10): a step's, reversed for
+    /// the Pen's Undo and as it was for its Redo.
+    func changeFingers(_ change: FingerChange) async
 }
 
 /// The score's pen (ADR 0031 section 3, S6): the pen's state as last chosen on this device, the bar's Pen, the pencil
@@ -78,6 +81,8 @@ final class PenModel: ObservableObject, PenHolder {
         inkQueue.then { [weak self] in
             guard let self, let score = self.score, let piece = score.pieceId, let last = self.steps.undo() else { return }
             self.inkStepsChanged()
+            // A change of the fingers is a step of its own (v1.10): the fingers as they were.
+            if !last.fingers.isEmpty { return await score.changeFingers(last.fingers.reversed) }
             // The colours first, then the ink, whose last call draws both: the step is drawn once.
             await score.recolour(last.colouring.reversed, draws: !last.changesInk)
             await last.undo(remove: PieceCore.Call.inkRemove, add: .inkAdd) { call, request, draws in
@@ -92,11 +97,18 @@ final class PenModel: ObservableObject, PenHolder {
         inkQueue.then { [weak self] in
             guard let self, let score = self.score, let piece = score.pieceId, let step = self.steps.redo() else { return }
             self.inkStepsChanged()
+            if !step.fingers.isEmpty { return await score.changeFingers(step.fingers) }
             await score.recolour(step.colouring, draws: !step.changesInk)
             await step.redo(remove: PieceCore.Call.inkRemove, add: .inkAdd) { call, request, draws in
                 await score.changeMarks(piece, call, request, draws: draws)
             }
         }
+    }
+
+    /// A change of the player's own fingers made (v1.10: a digit set or taken away with the pad, a suggestion kept): one step
+    /// of the Pen's history, which its Undo takes back and its Redo does again.
+    func recordFingers(_ change: FingerChange) {
+        inkQueue.then { [weak self] in self?.record(InkStep(fingers: change)) }
     }
 
     /// Keeps a step that changed something in the Pen's history, and Undo and Redo follow.

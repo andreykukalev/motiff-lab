@@ -92,6 +92,14 @@ final class PenModelTests: XCTestCase {
             }
             changed?()
         }
+
+        /// The changes of the player's fingers Undo and Redo sent (v1.10).
+        private(set) var fingered: [FingerChange] = []
+
+        func changeFingers(_ change: FingerChange) async {
+            fingered.append(change)
+            changed?()
+        }
     }
 
     private var kept: PenState?
@@ -167,6 +175,30 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(score.changes[2], FakeScore.Change(piece: 7, call: "ink.add", request: facadeRequest(["strokes": [score.page.anchored]]), draws: true))
         XCTAssertTrue(model.canUndo)
         XCTAssertFalse(model.canRedo)
+    }
+
+    /// A digit set with the pad or a suggestion kept (v1.10) is one step of the Pen's history: Undo puts the fingers back as
+    /// they were (none where there was none), Redo sets them again; a change that changed nothing is no step.
+    func testUndoPutsTheFingersBackAndRedoSetsThemAgain() async {
+        let (model, score) = made()
+        let change = FingerChange(setting: ["n_1": 3, "n_2": 1, "n_3": nil], from: ["n_2": 2, "n_3": 4, "n_9": 5])
+        XCTAssertEqual(change.removed, ["n_3"])
+        XCTAssertEqual(change.set, [FingerPick(noteId: "n_1", finger: 3), FingerPick(noteId: "n_2", finger: 1)])
+        model.recordFingers(FingerChange(setting: ["n_1": 2], from: ["n_1": 2]))
+        model.recordFingers(change)
+        let undone = expectation(description: "undone")
+        score.changed = { if score.fingered.count == 1 { undone.fulfill() } }
+        model.undo()
+        await fulfillment(of: [undone], timeout: 5)
+        XCTAssertEqual(score.fingered[0].set, [FingerPick(noteId: "n_2", finger: 2), FingerPick(noteId: "n_3", finger: 4)])
+        XCTAssertEqual(score.fingered[0].removed, ["n_1"], "n_1 had no finger before")
+        XCTAssertFalse(model.canUndo, "the change that changed nothing was no step")
+        let redone = expectation(description: "redone")
+        score.changed = { if score.fingered.count == 2 { redone.fulfill() } }
+        model.redo()
+        await fulfillment(of: [redone], timeout: 5)
+        XCTAssertEqual(score.fingered[1], change)
+        XCTAssertEqual(score.changes, [], "no call of the ink")
     }
 
     func testAStrokeWrittenWithTheEraserIsNotKept() async {

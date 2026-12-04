@@ -126,6 +126,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let largerNotes = LargerNotesModel()
     /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (ScoreGuitar.swift).
     let guitar = GuitarViewModel()
+    /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
+    let fingering = FingeringModel()
 
     /// While the piece plays and the playhead is out of sight, the tick the bar it is in starts at; nil while it shows (testing item 4).
     @Published private(set) var playheadAway: Double?
@@ -262,6 +264,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             selectionModel.open(piece)
             largerNotes.open()
             guitar.open(piece.shownOnly ? nil : piece.own?.id, draft: piece.draft)
+            fingering.open()
             rendered = false
             sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
@@ -350,6 +353,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             holdPhrase(number, at: CGPoint(x: left, y: bottom))
         case .tabNote, .chordName:
             pickOnGuitar(event)
+        case let .finger(id, left, bottom, _):
+            pickFinger(id, at: CGPoint(x: left, y: bottom))
         case let .phraseMoved(from, to):
             movePhrase(from: from, to: to)
         case .playheadAway(let away):
@@ -452,6 +457,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// marks.
     func notesDidChange() async {
         focusModel.forgetVersionNotes()
+        // A suggestion was for the notes as they were: their ids may have changed (E-fingering-6).
+        _ = fingering.close()
         notesChanged?()
         await engraveScore()
     }
@@ -462,11 +469,13 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even) }
+        // A fingering suggestion shown is engraved with the notes, plum (ScoreFingering.swift).
+        let fingers = fingersEngraved
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
         switch engraved {
         case .success(let engraving):
             // Its other view stays; where it opened does not, so the page stays where the player is.
-            self.piece = OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: piece.file, other: piece.other, draft: piece.draft, shownOnly: piece.shownOnly)
+            self.piece = OpenPiece(id: id, title: title, pages: engraving.pages, timemap: engraving.timemap, file: piece.file, other: piece.other, draft: piece.draft, shownOnly: piece.shownOnly, fingers: fingers)
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
             guitar.forgetLayouts()

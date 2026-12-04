@@ -73,6 +73,7 @@ struct InsightsStream: View {
                     }
                 }
                 guitarGroup
+                fingeringGroup
                 let details = insights.detailsShown
                 if !details.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -122,8 +123,10 @@ struct InsightsStream: View {
                 caption(text[noNotes ? "insights.noNotes" : "insights.selectFirst"])
             }
             if insights.understanding == nil {
-                // How the guitar version was made is the whole piece's: it shows with no selection read too.
+                // How the guitar version was made is the whole piece's: it shows with no selection read too; so does how the
+                // fingering shown was chosen.
                 guitarGroup
+                fingeringGroup
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,13 +137,23 @@ struct InsightsStream: View {
     /// «Как сделана гитарная версия» (v1.9 и-3, the mockup g4): while a guitar version is on the page, the engine's facts
     /// about it, after the selection's Main; a claim with places rings them on the score as any fact's.
     @ViewBuilder private var guitarGroup: some View {
-        let facts = insights.guitarShown
+        placedGroup(text["insights.guitar"], insights.guitarShown, under: trials)
+    }
+
+    /// «Как подобрана аппликатура» (v1.10, the fingering spec item 5): while a suggestion is on the page, how its way was
+    /// chosen (passings, shifts, the widest stretch, awkward places), each place ringed on the score as any fact's.
+    @ViewBuilder private var fingeringGroup: some View {
+        placedGroup(text["insights.fingering"], insights.fingeringShown, under: nil)
+    }
+
+    /// An engine's facts as a group of the stream, with what goes under them.
+    @ViewBuilder private func placedGroup(_ title: String, _ facts: [Fact], under: AnyView?) -> some View {
         if !facts.isEmpty {
-            group(text["insights.guitar"]) {
+            group(title) {
                 ForEach(facts) { fact in
                     FactRow(fact: fact, insights: insights, text: text)
                 }
-                if let trials { trials.padding(.top, CGFloat.ds("s-3")) }
+                if let under { under.padding(.top, CGFloat.ds("s-3")) }
             }
         }
     }

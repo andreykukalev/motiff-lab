@@ -29,19 +29,7 @@ struct GuitarViewAnswer: Decodable, Sendable {
 
     /// What the engine did to make the version, in the piece's language (inferred: the engine's, never the notes'), with the
     /// places it names: notes moved by an octave, the highest fret (и-3, Insights «Гитара»).
-    struct Fact: Decodable, Equatable, Sendable {
-        /// A place a fact names: its label, its span in ticks and the piece's notes there.
-        struct Place: Decodable, Equatable, Sendable {
-            let label: String
-            let onset: Double
-            let end: Double
-            let noteIds: [String]
-        }
-
-        let id: String
-        let text: String
-        var places: [Place] = []
-    }
+    typealias Fact = PlacedFact
 
     /// Where a note is played: a string, from 1 (the highest) down, and a fret counted from the capo, 0 the open string.
     struct Position: Decodable, Equatable, Hashable, Sendable {

@@ -115,9 +115,11 @@ final class Engraver {
 
     /// The pages of a piece's notation as SVG with Verovio's timemap: music-core writes the MEI (`notation`), Verovio
     /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
-    /// With `evenBars`, the bars take room by their length (Settings · Notes). A failure is said in `text`'s language.
-    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, text: UIText = .current) -> Result<Engraving, EngraveError> {
-        layOut(piece: piece, request: "{\"title\": \(jsonString(title))}", options: options ?? a4(evenBars: evenBars), text: text)
+    /// With `evenBars`, the bars take room by their length (Settings · Notes); with `fingers`, a fingering suggestion shown,
+    /// engraved plum (v1.10). A failure is said in `text`'s language.
+    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, fingers: [FingerPick] = [], text: UIText = .current) -> Result<Engraving, EngraveError> {
+        let request = fingers.isEmpty ? "{\"title\": \(jsonString(title))}" : facadeRequest(["title": title, "suggestedFingers": fingers.map(\.fields)])
+        return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), text: text)
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt

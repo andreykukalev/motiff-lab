@@ -90,7 +90,8 @@ final class LargerNotesModel: ObservableObject {
         if let kept = made.first(where: { $0.options == options }) { return .success(kept.engraving) }
         let id = piece.id
         let title = piece.title
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options) }
+        let fingers = piece.fingers
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options, fingers: fingers) }
         switch engraved {
         case .success(let engraving): keep(options, engraving)
         case .failure: failed.insert(options)

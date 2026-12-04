@@ -66,6 +66,9 @@ final class MarksModel: ObservableObject {
     /// Where this device keeps the phrases' marks hidden (the phrases spec, v1.2): a choice of the device for every piece,
     /// shown by default. It replaces «Не показывать» of the Phrases menu, whose key is not read.
     static let phraseMarksHiddenKey = "motiff.phraseMarks.hidden"
+    /// Where this device keeps the player's fingering hidden (v1.10, «Аппликатура» among the player's marks): a choice of the
+    /// device for every piece, shown by default, as the phrases' marks.
+    static let fingeringHiddenKey = "motiff.fingering.hidden"
 
     @Published private(set) var markCount = 0
     /// The margin notes, highlights and inked bars, as music-core answered the last mark call.
@@ -77,6 +80,10 @@ final class MarksModel: ObservableObject {
     /// «Фразы» off in the list of extra information: the phrases' marks are not drawn, on this device.
     @Published private(set) var phraseMarksHidden = UserDefaults.standard.bool(forKey: MarksModel.phraseMarksHiddenKey) {
         didSet { UserDefaults.standard.set(phraseMarksHidden, forKey: Self.phraseMarksHiddenKey) }
+    }
+    /// «Аппликатура» off among the player's marks: their digits are not drawn, on this device (a suggestion's still are).
+    @Published private(set) var fingeringHidden = UserDefaults.standard.bool(forKey: MarksModel.fingeringHiddenKey) {
+        didSet { UserDefaults.standard.set(fingeringHidden, forKey: Self.fingeringHiddenKey) }
     }
     /// The piece's own settings, by id, as the project keeps them: the Settings sheet lists them, to clear in one tap.
     @Published private(set) var pieceOverrides: [String: String] = [:]
@@ -285,13 +292,20 @@ final class MarksModel: ObservableObject {
         Task { await applyLayers() }
     }
 
+    /// The player's fingering shown or hidden («Аппликатура» among their marks), kept on this device.
+    func showFingering(_ on: Bool) {
+        fingeringHidden = !on
+        Task { await applyLayers() }
+    }
+
     /// What the page hides: the layers hidden, Check while neither extra information nor the Check drawer shows it, and
-    /// the phrases' marks while the player hid them.
+    /// the phrases' marks and the player's fingering while the player hid them.
     func applyLayers() async {
         guard let score, score.shown else { return }
         var hidden = Self.layers.filter(hiddenLayers.contains)
         if !extraShown("check") && !score.checkDrawerOpen { hidden.append("check") }
         if phraseMarksHidden { hidden.append("phrases") }
+        if fingeringHidden { hidden.append("fingering") }
         await score.scorePage.send(.layers, ["hidden": hidden, "slate": score.slate])
     }
 

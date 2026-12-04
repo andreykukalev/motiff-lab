@@ -57,7 +57,13 @@ extension ScoreController {
         if penRefusedOnGuitar(on) { return }
         applyInput()
         penChanged?(on)
-        if shown { Task { await scorePage.send(.pen, on) } }
+        if shown {
+            Task {
+                await scorePage.send(.pen, on)
+                // With the Pen on a notehead opens the fingering's pad (v1.10).
+                await sendFingeringNow()
+            }
+        }
         sendMode()
     }
 

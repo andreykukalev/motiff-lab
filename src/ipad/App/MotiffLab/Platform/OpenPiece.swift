@@ -42,6 +42,9 @@ struct OpenPiece: Identifiable, Sendable {
     /// The options its pages were laid out with for the screen («Ноты крупнее» above 100 %, `Engraver.larger`), so a piece
     /// opened at a step is engraved once; nil for the A4 pages.
     var layout: String?
+    /// The fingers of a suggestion shown that the pages were engraved with, plum (`notation`'s "suggestedFingers", v1.10);
+    /// a layout made again for the screen is engraved with them too.
+    var fingers: [FingerPick] = []
 
     /// Opens the file in music-core in the interface's language and engraves it, titled as given, else as music-core names
     /// it (the player's title, a MusicXML score's work title, the file's name); a PDF,
