@@ -115,19 +115,22 @@ final class Engraver {
 
     /// The pages of a piece's notation as SVG with Verovio's timemap: music-core writes the MEI (`notation`), Verovio
     /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
-    /// With `evenBars`, the bars take room by their length (Settings · Notes). A failure is said in `text`'s language.
-    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, text: UIText = .current) -> Result<Engraving, EngraveError> {
-        layOut(piece: piece, request: "{\"title\": \(jsonString(title))}", options: options ?? a4(evenBars: evenBars), text: text)
+    /// With `evenBars`, the bars take room by their length (Settings · Notes); with `semitones`, the notes moved that far
+    /// from the written ones (the key shown, v1.10). A failure is said in `text`'s language.
+    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, text: UIText = .current) -> Result<Engraving, EngraveError> {
+        let request = semitones == 0 ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(["title": title], moved: semitones))
+        return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), text: text)
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt
     /// (`notation` with `bars`, 0021) and Verovio lays it out with the card's options, which the score page gives as
     /// the web app's phrase card has them (Scripts/score/phrase-card.ts, `cardLayout`). Call it through `MusicCore.run`.
     /// With `ossia` the variation being tried is engraved above the original, bar for bar (0021); with `version` instead,
-    /// another version of the piece as the performer has it (0022, section 5).
-    static func engraveCard(piece: Int32, firstBar: Int, lastBar: Int, options: String, ossia: Bool = false, version: String? = nil) -> Result<Engraving, EngraveError> {
+    /// another version of the piece as the performer has it (0022, section 5). With `semitones`, all moved as the pages are.
+    static func engraveCard(piece: Int32, firstBar: Int, lastBar: Int, options: String, ossia: Bool = false, version: String? = nil, semitones: Int = 0) -> Result<Engraving, EngraveError> {
         let above = ossia ? ", \"ossia\": \"variation\"" : version.map { ", \"ossia\": \(jsonString($0))" } ?? ""
-        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)}", options: options, text: .current)
+        let moved = semitones == 0 ? "" : ", \"semitones\": \(semitones)"
+        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", options: options, text: .current)
     }
 
     private static func layOut(piece: Int32, request: String, options: String, text: UIText) -> Result<Engraving, EngraveError> {

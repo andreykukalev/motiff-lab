@@ -34,7 +34,7 @@ internal sealed record FingeringStep(Tick At, IReadOnlyList<string> NoteIds, lon
 /// <see cref="FingerRule"/>, their weights the strategy's (<see cref="FingerWeights"/>). Pure: the same notes, hand,
 /// context and strategy give the same fingers.
 /// </summary>
-internal static class PianoFingering
+internal static partial class PianoFingering
 {
     /// <summary>The most fingers of a hand.</summary>
     public const int Fingers = 5;
@@ -47,25 +47,48 @@ internal static class PianoFingering
 
     private static readonly int[][][] s_ways = [.. Enumerable.Range(0, Fingers + 1).Select(static count => Ascending(count).ToArray())];
 
-    /// <summary>The fingering of <paramref name="hand"/>'s <paramref name="notes"/> under <paramref name="strategy"/>.</summary>
-    public static HandFingering Of(IReadOnlyList<Note> notes, Hand hand, PianoStrategy strategy, FingeringContext context)
+    /// <summary>
+    /// The fingering of <paramref name="hand"/>'s <paramref name="notes"/> under each of <paramref name="strategies"/>, in
+    /// their order. The groups, their ways and what lies between them are the same under every strategy, so they are worked
+    /// out once; each strategy only weighs them.
+    /// </summary>
+    public static HandFingering[] Of(IReadOnlyList<Note> notes, Hand hand, IReadOnlyList<PianoStrategy> strategies, FingeringContext context)
     {
         ArgumentNullException.ThrowIfNull(notes);
+        ArgumentNullException.ThrowIfNull(strategies);
         ArgumentNullException.ThrowIfNull(context);
         Group[] groups = Groups(notes, hand);
-        FingerWeights weights = FingerWeights.Of(strategy);
-        Way[][] ways = [.. groups.Select(group => WaysOf(group, weights, context))];
+        Way[][] ways = [.. groups.Select(group => WaysOf(group, context))];
         Moment[] moments = [.. groups.Select((group, index) => index == 0 ? default : Moment.Of(groups[index - 1].At, group.At, context))];
-        if (ways.Length == 0)
+        return [.. strategies.Select(strategy => Of(groups, ways, moments, hand, strategy, context))];
+    }
+
+    /// <summary>The fingering of the <paramref name="groups"/> under <paramref name="strategy"/>: each way's own cost weighed, then the cheapest path.</summary>
+    private static HandFingering Of(Group[] groups, Way[][] unweighed, Moment[] moments, Hand hand, PianoStrategy strategy, FingeringContext context)
+    {
+        FingerWeights weights = FingerWeights.Of(strategy);
+        if (unweighed.Length == 0)
         {
             return new HandFingering(hand, strategy, new Dictionary<string, int>(), [], 0, [], []);
         }
 
+        var own = new FingerCosts(recording: false);
+        Way[][] ways = [.. unweighed.Select(group => group.Select(way =>
+        {
+            long before = own.Total;
+            Own(way.Group, way.Fingers, weights, context, own);
+            return way with { Cost = own.Total - before };
+        }).ToArray())];
+
+        // The search sums alone, in one FingerCosts; what the keys let go and struck cost between two ways is the same whatever
+        // was carried, so it is worked out once for each pair of ways (and boundary) and kept (PairCosts).
+        var search = new FingerCosts(recording: false);
+        var known = new PairCosts();
         int[] path = CheapestPath.Through<Way, Carry>(
             ways,
             static way => way.Cost,
             static way => Carry.Of(way),
-            (index, from, carried, to) => Step(from, carried, to, moments[index], weights, context, new FingerCosts(recording: false)),
+            (index, from, carried, to) => Step(from, carried, to, moments[index], weights, context, search, known.At(index)),
             static (carried, way) => carried.Then(way),
             Kept);
 
@@ -73,19 +96,19 @@ internal static class PianoFingering
         var costs = new FingerCosts(recording: true);
         var steps = new List<FingeringStep>(groups.Length);
         var fingers = new Dictionary<string, int>(StringComparer.Ordinal);
-        Carry? before = null;
+        Carry before = default;
         Way? previous = null;
         for (int index = 0; index < path.Length; index++)
         {
             Way way = ways[index][path[index]];
             long start = costs.Total;
-            Own(way, weights, context, costs);
+            Own(way.Group, way.Fingers, weights, context, costs);
             if (previous is not null)
             {
-                Step(previous, before!, way, moments[index], weights, context, costs);
+                Step(previous, before, way, moments[index], weights, context, costs, known: null);
             }
 
-            before = before is null ? Carry.Of(way) : before.Then(way);
+            before = previous is null ? Carry.Of(way) : before.Then(way);
             previous = way;
             steps.Add(new FingeringStep(way.Group.At, [.. way.Group.Notes.Select(static note => note.Id)], costs.Total - start));
             for (int at = 0; at < way.Fingers.Length; at++)
@@ -116,9 +139,9 @@ internal static class PianoFingering
                 last++;
             }
 
-            Note[] struck = [.. ordered[first..(last + 1)].OrderBy(note => Side(note.Pitch.MidiNumber, hand)).ThenBy(static note => note.Id, StringComparer.Ordinal)];
+            Note[] struck = last == first ? [ordered[first]] : [.. ordered[first..(last + 1)].OrderBy(note => Side(note.Pitch.MidiNumber, hand)).ThenBy(static note => note.Id, StringComparer.Ordinal)];
             Note[] played = struck.Length <= Fingers ? struck : [.. struck.Take(Fingers - 1), struck[^1]];
-            groups.Add(new Group(ordered[first].Span.Onset, played, [.. struck.Except(played)], [.. played.Select(note => Side(note.Pitch.MidiNumber, hand))], [.. played.Select(static note => IsBlack(note.Pitch))], [.. played.Select(static note => note.Pitch.PitchClass)]));
+            groups.Add(new Group(ordered[first].Span.Onset, played, struck == played ? [] : [.. struck.Except(played)], [.. played.Select(note => Side(note.Pitch.MidiNumber, hand))], [.. played.Select(static note => IsBlack(note.Pitch))], [.. played.Select(static note => note.Pitch.PitchClass)]));
             first = last + 1;
         }
 
@@ -136,23 +159,18 @@ internal static class PianoFingering
     /// A group's ways: its fingers in the order of its keys, those the player fixed kept. Where the player's fingers go
     /// against the keys' order, every way is taken with them in place, so the player's fingers always stand.
     /// </summary>
-    private static Way[] WaysOf(Group group, FingerWeights weights, FingeringContext context)
+    private static Way[] WaysOf(Group group, FingeringContext context)
     {
         int?[] fixedFingers = [.. group.Notes.Select(note => context.Fixed.TryGetValue(note.Id, out int finger) ? finger : (int?)null)];
         int[][] all = s_ways[group.Notes.Length];
-        int[][] kept = [.. all.Where(fingers => fingers.Select((finger, at) => fixedFingers[at] is not { } given || given == finger).All(static fits => fits))];
+        int[][] kept = fixedFingers.All(static given => given is null) ? all
+            : [.. all.Where(fingers => fingers.Select((finger, at) => fixedFingers[at] is not { } given || given == finger).All(static fits => fits))];
         if (kept.Length == 0)
         {
             kept = [.. all.Select(fingers => fingers.Select((finger, at) => fixedFingers[at] ?? finger).ToArray()).DistinctBy(static fingers => string.Join(',', fingers))];
         }
 
-        return [.. kept.Select(fingers =>
-        {
-            var way = new Way(group, fingers, 0);
-            var costs = new FingerCosts(recording: false);
-            Own(way, weights, context, costs);
-            return way with { Cost = costs.Total };
-        })];
+        return [.. kept.Select((fingers, index) => new Way(group, fingers, 0, index))];
     }
 
     /// <summary>Every way to give <paramref name="count"/> keys fingers 1 to 5 in their order, the lowest fingers first.</summary>
@@ -177,17 +195,16 @@ internal static class PianoFingering
     /// What a way costs on its own: each pair of its keys as a chord, the thumb on a black key, the weak fourth finger on a
     /// white key, and a single note's thumb off the primary degrees of a white-key tonic.
     /// </summary>
-    private static void Own(Way way, FingerWeights weights, FingeringContext context, FingerCosts costs)
+    private static void Own(Group group, int[] fingers, FingerWeights weights, FingeringContext context, FingerCosts costs)
     {
         HandSize size = context.Size;
-        Group group = way.Group;
-        for (int low = 0; low < way.Fingers.Length; low++)
+        for (int low = 0; low < fingers.Length; low++)
         {
-            for (int high = low + 1; high < way.Fingers.Length; high++)
+            for (int high = low + 1; high < fingers.Length; high++)
             {
                 // The player's fingers may go against the keys' order, or give two keys one finger.
-                var one = new Key(way.Fingers[low], group.Sides[low], group.Notes[low].Id);
-                var other = new Key(way.Fingers[high], group.Sides[high], group.Notes[high].Id);
+                var one = new Key(fingers[low], group.Sides[low], group.Notes[low].Id);
+                var other = new Key(fingers[high], group.Sides[high], group.Notes[high].Id);
                 if (one.Finger == other.Finger)
                 {
                     costs.Add(FingerRule.Busy, FingerWeights.Busy, group.At, 0, one.Id, other.Id);
@@ -198,18 +215,18 @@ internal static class PianoFingering
                 }
             }
 
-            if (way.Fingers[low] == 1 && group.Black[low])
+            if (fingers[low] == 1 && group.Black[low])
             {
                 costs.Add(FingerRule.ThumbOnBlack, FingerWeights.ThumbBlack, group.At, 0, group.Notes[low].Id);
             }
         }
 
-        int weak = Array.IndexOf(way.Fingers, 4);
+        int weak = Array.IndexOf(fingers, 4);
         if (weak >= 0 && !group.Black[weak])
         {
             costs.Add(FingerRule.WeakFinger, FingerWeights.Weak, group.At, 0, group.Notes[weak].Id);
         }
-        if (way.Fingers is [1] && context.Tonic is { } tonic && !IsBlack(tonic) && !group.Black[0] && ((group.Classes[0] - tonic + 12) % 12) is not (0 or 5 or 7))
+        if (fingers is [1] && context.Tonic is { } tonic && !IsBlack(tonic) && !group.Black[0] && ((group.Classes[0] - tonic + 12) % 12) is not (0 or 5 or 7))
         {
             costs.Add(FingerRule.StableThumb, FingerWeights.Stable, group.At, 0, group.Notes[0].Id);
         }
@@ -220,21 +237,27 @@ internal static class PianoFingering
     /// holds (<paramref name="held"/>): a held key's finger is busy and the new keys must fit the hand with it
     /// (<see cref="Together"/>); each key struck at <paramref name="from"/> and let go, with each new key, a step
     /// (<see cref="Sequence"/>), the sum over the pairs shared by the larger group's keys; the fingers 3, 4 and 5 in a run;
-    /// and the thumb or the fifth finger on a black key beside a white one.
+    /// and the thumb or the fifth finger on a black key beside a white one. The pairs' cost is taken from
+    /// <paramref name="known"/> where it was worked out before (the search; null when recording the chosen way's events).
     /// </summary>
-    private static long Step(Way from, Carry held, Way to, Moment moment, FingerWeights weights, FingeringContext context, FingerCosts costs)
+    private static long Step(Way from, Carry held, Way to, Moment moment, FingerWeights weights, FingeringContext context, FingerCosts costs, PairCosts? known)
     {
         Group group = to.Group;
         long start = costs.Total;
-        Key[] sounding = Holding(held, to, weights, context.Size, costs);
-        bool rest = sounding.Length == 0 && held.Held.Max(static key => key.End.Value) <= group.At.Value - Rest;
+        bool rest = Holding(held, to, weights, context.Size, costs);
         bool boundary = weights.AtBoundaries && (rest || moment.PhraseStart);
-        Key[] struck = Array.FindAll(from.Keys, key => key.End <= group.At);
-        Pairs(struck, to.Keys, group.At, weights, context.Size, boundary, moment.Fast, costs);
+        long pairs = known is null ? -1 : known.Of(from, to, boundary);
+        if (pairs < 0)
+        {
+            long before = costs.Total;
+            Pairs(Keys(from.Keys, group.At, sounding: false), to.Keys, group.At, weights, context.Size, boundary, moment.Fast, costs);
+            known?.Keep(from, to, boundary, costs.Total - before);
+            pairs = 0;
+        }
 
         for (int at = 0; at < to.Fingers.Length; at++)
         {
-            int was = held.Classes[group.Classes[at]];
+            int was = held.Finger(group.Classes[at]);
             if (was != 0 && was != to.Fingers[at])
             {
                 costs.Add(FingerRule.Consistency, FingerWeights.Consistency, group.At, 0, group.Notes[at].Id);
@@ -247,19 +270,35 @@ internal static class PianoFingering
             costs.Add(FingerRule.ThreeFourFive, FingerWeights.Run, group.At, 0, group.Notes[0].Id);
         }
 
-        return costs.Total - start;
+        return costs.Total - start + pairs;
     }
 
-    /// <summary>The keys the hand still holds at <paramref name="to"/>: a held key's finger is busy, and the new keys must fit the hand with it.</summary>
-    private static Key[] Holding(Carry held, Way to, FingerWeights weights, HandSize size, FingerCosts costs)
+    /// <summary>
+    /// The keys the hand still holds at <paramref name="to"/>: a held key's finger is busy, and the new keys must fit the hand
+    /// with it. Answers whether the hand rested before <paramref name="to"/>: nothing held, the last key let go a 16th
+    /// (<see cref="Rest"/>) or more before it.
+    /// </summary>
+    private static bool Holding(Carry held, Way to, FingerWeights weights, HandSize size, FingerCosts costs)
     {
         Group group = to.Group;
-        Key[] sounding = [.. held.Held.Where(key => key.End > group.At)];
-        for (int at = 0; at < to.Fingers.Length; at++)
+        long last = long.MinValue;
+        bool sounding = false;
+        foreach (Key hold in held.Held)
+        {
+            last = Math.Max(last, hold.End.Value);
+            sounding |= hold.End > group.At;
+        }
+
+        for (int at = 0; sounding && at < to.Fingers.Length; at++)
         {
             var key = new Key(to.Fingers[at], group.Sides[at], group.Notes[at].Id);
-            foreach (Key hold in sounding)
+            foreach (Key hold in held.Held)
             {
+                if (hold.End <= group.At)
+                {
+                    continue;
+                }
+
                 if (hold.Finger == key.Finger)
                 {
                     costs.Add(FingerRule.Busy, FingerWeights.Busy, group.At, 0, hold.Id, key.Id);
@@ -272,10 +311,13 @@ internal static class PianoFingering
             }
         }
 
-        return sounding;
+        return !sounding && last <= group.At.Value - Rest;
     }
 
-    /// <summary>Each key let go with each next key (<see cref="Sequence"/>); between chords each rule's points shared by the larger group's keys.</summary>
+    /// <summary>
+    /// Each key let go with each next key (<see cref="Sequence"/>); between chords each rule's points shared by the larger
+    /// group's keys, rounded down: the search sums them by rule, the chosen way records them as events.
+    /// </summary>
     private static void Pairs(Key[] struck, Key[] next, Tick at, FingerWeights weights, HandSize size, bool boundary, bool fast, FingerCosts costs)
     {
         if (struck.Length <= 1 && next.Length == 1)
@@ -288,7 +330,7 @@ internal static class PianoFingering
             return;
         }
 
-        var pairs = new FingerCosts(recording: true);
+        FingerCosts pairs = costs.Recording ? new FingerCosts(recording: true) : costs.Shares();
         foreach (Key before in struck)
         {
             foreach (Key key in next)
@@ -298,6 +340,12 @@ internal static class PianoFingering
         }
 
         int shared = Math.Max(struck.Length, next.Length);
+        if (!costs.Recording)
+        {
+            costs.AddShares(pairs, shared);
+            return;
+        }
+
         foreach (IGrouping<FingerRule, FingerEvent> rule in pairs.Events.GroupBy(static paid => paid.Rule))
         {
             FingerEvent one = rule.First();
@@ -450,9 +498,22 @@ internal static class PianoFingering
     private sealed record Group(Tick At, Note[] Notes, Note[] Extra, int[] Sides, bool[] Black, int[] Classes);
 
     /// <summary>A way to play a group: a finger for each of its notes, and what it costs on its own; its keys under their fingers.</summary>
-    private sealed record Way(Group Group, int[] Fingers, long Cost)
+    /// <param name="Cost">What it costs on its own under the strategy weighing it, 0 before (<see cref="Own"/>).</param>
+    /// <param name="Index">Its place among its group's ways.</param>
+    private sealed record Way(Group Group, int[] Fingers, long Cost, int Index)
     {
-        public Key[] Keys { get; } = [.. Fingers.Select((finger, at) => new Key(finger, Group.Sides[at], Group.Notes[at].Id, Group.Notes[at].Span.End, Group.Black[at]))];
+        public Key[] Keys { get; } = KeysOf(Group, Fingers);
+
+        private static Key[] KeysOf(Group group, int[] fingers)
+        {
+            var keys = new Key[fingers.Length];
+            for (int at = 0; at < keys.Length; at++)
+            {
+                keys[at] = new Key(fingers[at], group.Sides[at], group.Notes[at].Id, group.Notes[at].Span.End, group.Black[at]);
+            }
+
+            return keys;
+        }
     }
 
     /// <summary>What a group's onset is from the group before: struck fast after it, or a phrase starting between them.</summary>
@@ -461,27 +522,5 @@ internal static class PianoFingering
         public static Moment Of(Tick before, Tick at, FingeringContext context) => new(
             FingerWeights.Fast(at.Value - before.Value, MicrosecondsPerQuarter(context.Tempos, at)),
             context.PhraseStarts.Any(start => start > before && start <= at));
-    }
-
-    /// <summary>A key under a finger: from the thumb's side, its note, until when it sounds, and its colour.</summary>
-    private readonly record struct Key(int Finger, int Side, string Id, Tick End = default, bool Black = false);
-
-    /// <summary>What the path carries to a way: the keys the hand still holds, and the single finger of the way before it, if it was one note.</summary>
-    /// <param name="Classes">The finger each pitch class was played with last, 0 for none yet.</param>
-    private sealed record Carry(Key[] Held, int? Last, int? Before, int[] Classes)
-    {
-        public static Carry Of(Way way) => new(way.Keys, way.Fingers is [int one] ? one : null, null, Played(new int[12], way));
-
-        public Carry Then(Way way) => new([.. Held.Where(key => key.End > way.Group.At), .. way.Keys], way.Fingers is [int one] ? one : null, Last, Played([.. Classes], way));
-
-        private static int[] Played(int[] classes, Way way)
-        {
-            for (int at = 0; at < way.Fingers.Length; at++)
-            {
-                classes[way.Group.Classes[at]] = way.Fingers[at];
-            }
-
-            return classes;
-        }
     }
 }

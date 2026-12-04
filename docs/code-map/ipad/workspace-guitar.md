@@ -8,7 +8,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
 ## Swift
 
 - `Platform/GuitarChoice.swift`: `GuitarChoice`, the piece's choice (piano or guitar, level, capo, notation, fingering),
-  kept on this iPad by project id (`motiff.guitar.<id>`, as `ViewStates` keeps the views); `asksPro(from:)` (weighed against what shows), `allowed(pro:)`
+  kept on this iPad by project id (`PieceChoice`, `motiff.guitar.<id>`); `asksPro(from:)` (weighed against what shows), `allowed(pro:)`
   (the free view: «Мелодия», the capo music-core chooses, «Удобная»). `GuitarPlay`: the fields `guitar.view` and
   `playback` take. `Platform/GuitarAnswer.swift`: `GuitarViewAnswer` (MEI, capo, chords, shapes, facts; for «Гриф» the notes' places and the instrument).
 - `ScoreGuitar.swift`: `GuitarViewModel` (the controller's `guitar`): the choice, `pro` (the account's plan, the same as
@@ -16,7 +16,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   kept; failures kept until the notes change, `hasFailed` asked first so the problem line says it once),
   `page` (what `page-guitar.ts` is told). The controller's part: `chooseGuitar`, `allowGuitar`, `guitarPages` (what
   `pagesToShow` shows in place of the piano's notes, laid out with the same options, `Engraver.guitar` leaving room for
-  the legend), `penRefusedOnGuitar`, `sendGuitarNow` (after each render). `ScoreWorkspace.guitarSounds`: the player
+  the legend), the Pen refused by `penRefusal` (one rule with another key, [key](workspace-key.md)), `sendGuitarNow` (after each render). `ScoreWorkspace.guitarSounds`: the player
   follows the page (`Player.guitar`, `Player.instrument`).
 - `InstrumentMenu.swift`: `InstrumentButton` (neutral, `BarActionStyle`, beside the Circle in `ScoreBar`; the kit's `piano` or `guitar` icon for
   the instrument on) and

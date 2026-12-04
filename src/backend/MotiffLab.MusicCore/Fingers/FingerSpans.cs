@@ -18,7 +18,16 @@ internal enum HandSize
 /// fingers counted from the thumb, the keys from the thumb's side: up for the right hand, down for the left): practical,
 /// comfortable and relaxed, at the narrow and the wide end. A negative distance is a finger crossing over the thumb.
 /// </summary>
-internal readonly record struct FingerSpan(int MinPractical, int MinComfortable, int MinRelaxed, int MaxRelaxed, int MaxComfortable, int MaxPractical);
+/// <remarks>Fields, not properties: the search reads them millions of times, and unoptimized (Debug) code calls a property each time.</remarks>
+internal readonly struct FingerSpan(int minPractical, int minComfortable, int minRelaxed, int maxRelaxed, int maxComfortable, int maxPractical)
+{
+    public readonly int MinPractical = minPractical;
+    public readonly int MinComfortable = minComfortable;
+    public readonly int MinRelaxed = minRelaxed;
+    public readonly int MaxRelaxed = maxRelaxed;
+    public readonly int MaxComfortable = maxComfortable;
+    public readonly int MaxPractical = maxPractical;
+}
 
 /// <summary>
 /// The span table of Parncutt, Sloboda, Clarke, Raekallio and Desain, «An ergonomic model of keyboard fingering for
@@ -68,6 +77,6 @@ internal static class FingerSpans
             _ => 10,
         };
         int Scaled(int width) => Math.Max(span.MaxRelaxed, ((width * tenths) + 5) / 10);
-        return span with { MaxComfortable = Scaled(span.MaxComfortable), MaxPractical = Math.Max(Scaled(span.MaxPractical), Scaled(span.MaxComfortable)) };
+        return new FingerSpan(span.MinPractical, span.MinComfortable, span.MinRelaxed, span.MaxRelaxed, Scaled(span.MaxComfortable), Math.Max(Scaled(span.MaxPractical), Scaled(span.MaxComfortable)));
     }
 }

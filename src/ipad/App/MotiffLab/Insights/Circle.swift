@@ -99,6 +99,9 @@ struct CircleDrawing: View {
     var functions = false
     /// The key the open piece starts in (the Reference), outlined in ink, dotted when it is assumed.
     var piece: PieceMark?
+    /// A tap on a place of the rings: its position and whether on the minors' ring (`place(at:in:)`); nil where the circle
+    /// takes no taps (Insights, Piece DNA), so a tap goes on to what holds it.
+    var picked: ((_ position: Int, _ minor: Bool) -> Void)?
 
     /// A key outlined on the circle: its place, its ring and whether it is assumed.
     struct PieceMark: Equatable {
@@ -139,7 +142,29 @@ struct CircleDrawing: View {
                     label(String(entry.chord.number), at: at, size: 8 * unit, weight: 600, colour: functions || !on ? "paper" : "on-accent")
                 }
             }
+            .overlay {
+                if let picked {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { location in
+                            if let place = Self.place(at: location, in: size.size) { picked(place.position, place.minor) }
+                        }
+                }
+            }
         }
+    }
+
+    /// The place and ring under a tap, in the drawing's units (236 across, the minors between 36 and 66 from the centre,
+    /// the majors between 66 and 100); nil outside the rings.
+    static func place(at point: CGPoint, in size: CGSize) -> (position: Int, minor: Bool)? {
+        guard size.width > 0 else { return nil }
+        let unit = size.width / 236
+        let dx = Double((point.x - size.width / 2) / unit), dy = Double((point.y - size.height / 2) / unit)
+        let radius = (dx * dx + dy * dy).squareRoot()
+        guard radius >= 36, radius <= 100 else { return nil }
+        var degrees = atan2(dx, -dy) * 180 / .pi
+        if degrees < 0 { degrees += 360 }
+        return (Int((degrees + 15) / 30) % 12, radius < 66)
     }
 
     @ViewBuilder private func ring(_ position: Int, minor: Bool, unit: CGFloat, centre: CGPoint) -> some View {

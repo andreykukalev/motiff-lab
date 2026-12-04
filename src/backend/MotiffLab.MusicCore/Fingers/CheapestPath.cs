@@ -15,7 +15,7 @@ internal static class CheapestPath
     /// <param name="ways">Each group's ways, in order; a group with none has no path.</param>
     /// <param name="cost">What a way costs on its own.</param>
     /// <param name="carried">What a first way carries on.</param>
-    /// <param name="move">What going to the way of group <c>index</c> costs from a way of the group before, with what that way carries.</param>
+    /// <param name="move">What going to the way of group <c>index</c> costs from a way of the group before, with what that way carries: 0 or more.</param>
     /// <param name="carry">What a way carries on, reached from a way that carried the first value.</param>
     /// <param name="keep">
     /// How many of the cheapest ways to reach each way it keeps, each with what it carries: one where a move depends only on
@@ -64,7 +64,11 @@ internal static class CheapestPath
         return path;
     }
 
-    /// <summary>The <paramref name="keep"/> cheapest ways to reach <paramref name="way"/>, cheapest first, ties to the one found first.</summary>
+    /// <summary>
+    /// The <paramref name="keep"/> cheapest ways to reach <paramref name="way"/>, cheapest first, ties to the one found first.
+    /// A move costs 0 or more, so an arrival already as dear as the last one kept, and those after it (dearer still), cannot
+    /// be kept: their moves are not asked for.
+    /// </summary>
     private static Arrival<TCarry>[] Arrive<TWay, TCarry>(
         int index,
         IReadOnlyList<TWay> before,
@@ -75,12 +79,17 @@ internal static class CheapestPath
         Func<TCarry, TWay, TCarry> carry,
         int keep)
     {
-        var kept = new (long Total, int From, int Rank)[keep];
+        Span<(long Total, int From, int Rank)> kept = stackalloc (long Total, int From, int Rank)[keep];
         int count = 0;
         for (int from = 0; from < before.Count; from++)
         {
             for (int rank = 0; rank < reached[from].Length; rank++)
             {
+                if (count == keep && reached[from][rank].Total + own >= kept[keep - 1].Total)
+                {
+                    break;
+                }
+
                 long total = reached[from][rank].Total + own + move(index, before[from], reached[from][rank].Carried, way);
                 int at = count;
                 while (at > 0 && total < kept[at - 1].Total)
@@ -90,7 +99,7 @@ internal static class CheapestPath
 
                 if (at < keep)
                 {
-                    Array.Copy(kept, at, kept, at + 1, Math.Min(count, keep - 1) - at);
+                    kept[at..Math.Min(count, keep - 1)].CopyTo(kept[(at + 1)..]);
                     kept[at] = (total, from, rank);
                     count = Math.Min(count + 1, keep);
                 }

@@ -19,6 +19,9 @@ struct InsightsSheet: View {
     let reattach: (() -> Void)?
     /// The guitar version's trials (`GuitarTrialsRow`, v1.9 и-4); nil where none are offered.
     var trials: AnyView?
+    /// While the notes show in another key (v1.10), the line on top of the stream that its facts are the written key's
+    /// («Факты — в оригинальной тональности (ля минор)»); nil as written.
+    var keyNote: String?
     let close: () -> Void
     @EnvironmentObject private var assistant: AssistantController
 
@@ -46,6 +49,10 @@ struct InsightsSheet: View {
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: CGFloat.ds("s-6")) {
+                        if let keyNote {
+                            Text(keyNote).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         InsightsStream(
                             insights: insights, text: text, hasSelection: !(selectionModel.selection?.noteIds.isEmpty ?? true),
                             noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach, trials: trials

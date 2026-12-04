@@ -106,6 +106,8 @@ struct ScoreScreenContent: View {
     @ObservedObject var largerNotes: LargerNotesModel
     /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (v1.9 и-1).
     @ObservedObject var guitar: GuitarViewModel
+    /// «Тональность»: the key the piece's notes show and sound in (v1.10).
+    @ObservedObject var keyModel: KeyViewModel
     /// A view of the switch shown over the score: another PDF or photos as they are, other Notes, or a draft; nil while
     /// none is.
     @State var shownView: ShownView?
@@ -142,6 +144,7 @@ struct ScoreScreenContent: View {
         _pageViews = ObservedObject(wrappedValue: PageViewModel.shared)
         _largerNotes = ObservedObject(wrappedValue: workspace.score.largerNotes)
         _guitar = ObservedObject(wrappedValue: workspace.score.guitar)
+        _keyModel = ObservedObject(wrappedValue: workspace.score.keyModel)
     }
 
     /// Which panels are open (ScoreWorkspace.panels), as this body reads them.
@@ -188,6 +191,8 @@ struct ScoreScreenContent: View {
         // The guitar version on the page sounds with the guitar, the piano's notes with the piano (v1.9 и-1); the guitar's
         // Pro part follows the account's plan, the same as scanning's (the version plan's decision 2).
         .onChange(of: guitar.sounding, initial: true) { _, play in workspace.guitarSounds(play) }
+        // The key shown (v1.10): the player and the roll take the notes moved, from where they are.
+        .onChange(of: keyModel.shown, initial: true) { _, semitones in workspace.keyShown(semitones) }
         .onChange(of: account.allows(.scan), initial: true) { _, pro in score.allowGuitar(pro: pro) }
         // One thing at a time on the right: the assistant's panel or the Insights, Check and Other versions sheet.
         .onChange(of: assistant.panelOpen) { _, open in workspace.assistantPanelChanged(open) }
@@ -370,7 +375,7 @@ struct ScoreScreenContent: View {
             .overlay(alignment: .bottom) {
                 // A step just taken on a draft's view, with its Undo (v1.1), where the Sources toast stands, beside the map.
                 if piece.draft != nil, let owner = pieceUnder, !concert {
-                    DraftStepToast(owner: owner, score: score, text: text, reopen: reopen)
+                    DraftStepToast(owner: owner, score: score, text: text, reopen: reopen) { if let underSwitch { underSwitch.close() } else { dismiss() } }
                         .padding(.bottom, Self.footBottom(covered: covered))
                         .padding(.trailing, Self.footTrailing(sheet: sheet, side: 0))
                 }

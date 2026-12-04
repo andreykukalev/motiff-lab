@@ -21,6 +21,7 @@ final class PdfNotesTests: XCTestCase {
         let own = try summary(#"{"id": "p_1", "hasNotes": true, "document": true, "documentPages": [0, 7680]}"#)
         // The library has no line for the file under this URL: the PDF view showed only «PDF» then.
         let other = try XCTUnwrap(OtherView.of(file, own: own, in: [:]), "the PDF of a piece with notes offers its notes")
+        XCTAssertEqual(other.project, "p_1", "the PDF's «Инструмент» keeps the choice for these Notes (v1.10)")
         XCTAssertEqual(other.file, file, "the same file in its other view")
         XCTAssertEqual(other.pages.start(of: 2), 7680)
         var stale = own
