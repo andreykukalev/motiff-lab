@@ -43,6 +43,12 @@ internal sealed partial record GuitarVersion(
     /// <summary>The confidence of a melody note in a bar that reads as a broken chord: the top voice there may not be the melody.</summary>
     public const double ArpeggioConfidence = 0.5;
 
+    /// <summary>
+    /// The left hand's fingers of the notes as they are laid (version 1.10, <see cref="GuitarFingering"/>), worked out
+    /// each time from <see cref="Notes"/>: the engine's places, or a guitar draft's.
+    /// </summary>
+    public GuitarFingering Fingering() => GuitarFingering.Of(Notes);
+
     /// <summary>The key the chord shapes are spelled in: the piece's, as many semitones lower as the capo raises.</summary>
     public MusicalKey PlayedKey => MusicalKey.OnTonic(Key.TonicPitchClass - Capo + 12, Key.Mode);
 

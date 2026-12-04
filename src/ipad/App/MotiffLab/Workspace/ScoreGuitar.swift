@@ -70,13 +70,14 @@ final class GuitarViewModel: ObservableObject {
         let display = shownDraft?.id != nil && shownDraft?.id == draft ? choice.display : .both
         draft = shownDraft?.guitar == nil ? nil : shownDraft?.id
         if let version = shownDraft?.guitar {
-            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, display: display, strategy: version.strategy)
+            // «Пальцы» as on the view it opens from, the piece's guitar view or the draft's before a step (E-fingering-19).
+            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, display: display, strategy: version.strategy, fingers: choice.fingers)
         } else {
             choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
         }
         proAsked = false
         tried = nil
-        show(nil)
+        show(nil, fingers: false)
         card = nil
         drawn = nil
         forgetLayouts()
@@ -140,12 +141,15 @@ final class GuitarViewModel: ObservableObject {
 
     /// The `guitar.view` request for what is allowed, titled as the piece, the notes `semitones` from the written ones (the
     /// key shown, v1.10); nil on the piano. On a guitar draft's view, `drafts.guitar`'s: the draft, the notation and the
-    /// title (a draft keeps its own key).
+    /// title (a draft keeps its own key). Either with "fingers" while «Пальцы» is on (v1.10), so a request without them
+    /// stays as before.
     func request(title: String, semitones: Int = 0) -> String? {
         let allowed = allowed
-        if let draft { return facadeRequest(["draft": draft, "display": allowed.display.rawValue, "title": title]) }
+        var view: [String: Any] = ["display": allowed.display.rawValue, "title": title]
+        if allowed.fingers { view["fingers"] = true }
+        if let draft { return facadeRequest(view.merging(["draft": draft]) { _, new in new }) }
         guard let play = allowed.play else { return nil }
-        return facadeRequest(KeyChoice.fields(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new }, moved: semitones))
+        return facadeRequest(KeyChoice.fields(play.fields.merging(view) { _, new in new }, moved: semitones))
     }
 
     /// Whether the version for `request` could not be worked out or laid out with `options` since the notes last changed.
@@ -180,7 +184,10 @@ final class GuitarViewModel: ObservableObject {
     /// they are another version's than the page showed, so the render lands on the place kept as it changed. The version
     /// is shown (`show`: its facts told when they change), and a card at another version's note or chord goes.
     func showing(_ pages: ShownPages, answer: GuitarViewAnswer?, request: String?) -> ShownPages {
-        show(answer)
+        // «Пальцы» as this version was asked with them (`request`, made by `request(title:semitones:)`), not as the switch
+        // stands now: the board matches the page.
+        let fingers = request.flatMap(facadeObject)?["fingers"] as? Bool
+        show(answer, fingers: fingers == true)
         let changed = request != drawn
         drawn = request
         // A card at a note or a chord of another version (or of the piano's notes) goes.
@@ -219,11 +226,13 @@ final class GuitarViewModel: ObservableObject {
         card = nil
     }
 
-    /// The version `answer` on the page, its «Гриф» made with it; its facts told (`factsShown`) when they are other ones.
-    private func show(_ answer: GuitarViewAnswer?) {
+    /// The version `answer` on the page, its «Гриф» made with it, showing the fingers as the request it was asked with said
+    /// «Пальцы» (v1.10: the choice's, its one owner, on a draft's view too, read from that request so the board and the
+    /// page always match while a render for a newer choice is on its way); its facts told (`factsShown`) when they change.
+    private func show(_ answer: GuitarViewAnswer?, fingers: Bool) {
         let before = shown?.facts ?? []
         shown = answer
-        fretboard = answer.map(Fretboard.init)
+        fretboard = answer.map { Fretboard($0, fingers: fingers) }
         let facts = answer?.facts ?? []
         if facts != before { factsShown?(facts) }
     }

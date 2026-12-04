@@ -9,8 +9,6 @@ namespace MotiffLab.MusicCore.Notation;
 /// </summary>
 internal static class StaffVoices
 {
-    private const int MiddleC = 60;
-
     /// <summary>The staves for the notes, numbered from <paramref name="firstStaff"/> down.</summary>
     public static List<StaffPlan> PlanStaves(ShownNote[] notes, int firstStaff)
     {
@@ -26,12 +24,9 @@ internal static class StaffVoices
         {
             ShownNote[] trackNotes = [.. notes.Where(note => note.Note.Track == track)];
             bool hasHands = trackNotes.Any(note => note.Note.Hand is not null);
-            bool spansBothClefs = trackNotes.Any(note => note.Note.Pitch.MidiNumber < MiddleC - 5)
-                && trackNotes.Any(note => note.Note.Pitch.MidiNumber > MiddleC + 5);
-
-            if (hasHands || (tracks.Length == 1 && spansBothClefs))
+            if (StaffHands.OnTwoStaves([.. trackNotes.Select(static note => note.Note)], tracks.Length))
             {
-                static bool IsRight(ShownNote note) => note.Note.Hand?.Value is { } hand ? hand == Hand.Right : note.Note.Pitch.MidiNumber >= MiddleC;
+                static bool IsRight(ShownNote note) => StaffHands.OnTwoStaves(note.Note) == Hand.Right;
                 ShownNote[] right = [.. trackNotes.Where(IsRight)];
                 ShownNote[] left = [.. trackNotes.Where(note => !IsRight(note))];
                 staves.Add(new StaffPlan(firstStaff + staves.Count, track, ClefFor(right, Clef.Treble), Hand.Right, !hasHands, right));
@@ -54,9 +49,12 @@ internal static class StaffVoices
     /// </summary>
     public static Clef ClefFor(ShownNote[] notes, Clef usual)
     {
-        int high = notes.Count(note => note.Note.Pitch.MidiNumber >= MiddleC);
-        int low = notes.Length - high;
-        return high > low ? Clef.Treble : low > high ? Clef.Bass : usual;
+        return StaffHands.MostlyHigh(notes.Select(static note => note.Note)) switch
+        {
+            true => Clef.Treble,
+            false => Clef.Bass,
+            null => usual,
+        };
     }
 
     /// <summary>Chords in voices that never overlap, the highest voice first; adds the id of each note it shortens to <paramref name="shortened"/>.</summary>

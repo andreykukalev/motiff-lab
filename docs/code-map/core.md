@@ -7,7 +7,7 @@ through the facade; the API references it.
 
 - `Time`: `Tick`, `TickSpan` (480 a quarter), `QuarterFraction`, `CanonicalTime`, `MidiTimeBase`, `MusicXmlDivisions`, `NoteValue` (named values, dots), `Anchor` (a score tick sounding at a time of a recording: the alignment's, a performance's and a recording frame's, v1.8 з-3);
   the tempo model (`PlaybackTempo`, `TempoSource`, `TempoBeat`).
-- `Events`: `Note`, `Pitch`, `Hand`, `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
+- `Events`: `Note`, `Pitch`, `Hand`, `StaffHands` (the hand a note's staff shows, one rule for the staves and the fingering), `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
   pitch spelling (`NoteNaming`, `NoteNames`, `PitchSpeller`, `SpelledPitch`, `TransposedSpelling`: moved notes by the
   interval's letters, each section by its own semitones, an extra octave kept off the letter; `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
@@ -21,7 +21,7 @@ through the facade; the API references it.
   The MusicXML reader: `MusicXmlImporter` (file checks, part list) walks each part with `PartReader` (`PartFacts`;
   `.Writing`: how each note is written, `WrittenNotes`, `Spaces`);
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
-- `Analysis`: facts (`MotifFact`, `FactRanking`), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
+- `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
   the opening or the sentences, #365), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
   keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
@@ -55,6 +55,7 @@ through the facade; the API references it.
   A guitar's staves (0038): `FrettedNotation` (a staff in the treble clef an octave down, `Clef.Treble8`, and/or
   tablature, `Clef.Tab`, each note's `TabPlace`, the `ChordSymbol`s), `Generate`'s `fretted`, written by `MeiWriter.Tab`
   (`tabGrp` with `tab.course` and `tab.fret`, `harm type="inferred"`).
+- `Fingers` (version 1.10, decision record 0039): the piano fingering, a view never saved. `CheapestPath` (the Viterbi over groups with a carried value, shared with `Guitar.Fretboard.Lay`), `PianoFingering` (one hand under every strategy asked: groups, ways in key order and the player's fingers fixed worked out once, each strategy weighing them; `Step` and the rules; `.Search`: the keys, what a path carries, the pair costs kept per group), `FingerSpans` (Parncutt 1997 by `HandSize`), `FingerRules` (`FingerRule`, `FingerWeights` per `PianoStrategy`, `FingerCosts`), `FingeringSuggestion` (both hands, strategies that differ, hands inferred, confidence; `.Facts`: `fingering.*`). Facade `fingering.suggest` in `OpenPiece.Fingering` (`FingeringAnswer`); `fingering.set` "fingers" (`MarksSession.WithFingers`); `<fing>` by `MeiWriter.WriteFingers` from `WrittenFinger`.
 - `Guitar` (version 1.9, я-1, decision record 0038): the guitar version, a view worked out from the notes and never saved.
   `GuitarVersion.Of` (with `.Facts`, ids `guitar.*`, and `.Notation`) over `GuitarInstrument` (tuning, frets, capo;
   `GuitarRequest`: level, capo, `FingeringStrategy`; `GuitarDisplay`), `GuitarLines` (the melody: `MotifTexture`'s top
@@ -63,7 +64,10 @@ through the facade; the API references it.
   triad), `ChordShapes` (open and movable shapes, `BestCapo`; `ChordShape.BaseFret`, where a diagram starts) and
   `Fretboard` (the notes at an onset with their bass options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other
   places each note could take, `Alternatives`); `GuitarVersion.Placed` lays a guitar draft's notes where the draft keeps
-  them (`Chosen`: the player's, v1.9 я-2).
+  them (`Chosen`: the player's, v1.9 я-2); `GuitarFingering` (v1.10, 0038 section 9): the left hand's finger of each note
+  and the hand's positions, derived from the places by `GuitarVersion.Fingering()`, written as `<fing>` by
+  `GuitarVersion.Notation`'s `fingering` (`WrittenFinger.Below` for the bass; `MeiWriter.WriteFingers` in the tablature
+  by `tab-` ids), told by `guitar.positions`.
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
@@ -170,7 +174,7 @@ Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.
 
 No two namespaces use each other, even round a loop, by `using`, code or `cref` (a comment names a higher one's
 type as text). Bottom up: `Time`, `Events`, `Motifs`, `Pieces`, `Import`, `Playback`, rules (`Analysis`,
-`Notation`…), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
+`Notation`…), `Fingers` (layer of `Notation`), `Experiments`, `Assembly` and `Guitar` (which writes through `Notation` and takes `Fingers.CheapestPath`), `Projects`, `Assistant`, `Facade`; kept by `dependencies` (`CORE_LAYERS`), which counts a sub-namespace
 as its parent, missing that `Analysis` and `.Phrasing` use each other (`MotifFact`, `ReadKey`; `MotifAnalyzer`,
 `FormAnalyzer`, `PieceDna`).
 The root's classes (`Words`, `JsonWrite`) are called by their name, never through `using static`, which the check

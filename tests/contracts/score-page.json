@@ -46,6 +46,7 @@
     "turn",
     "concert",
     "guitar",
+    "fingering",
     "inkHidden"
   ],
   "events": [
@@ -77,6 +78,7 @@
     "coloured",
     "tabNote",
     "chordName",
+    "finger",
     "markMoved",
     "markAway",
     "ahead"

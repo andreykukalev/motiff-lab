@@ -185,7 +185,14 @@ body.hide-notes :is(button.marker, div.hl),
 body.hide-bookmarks button.bmb,
 body.hide-analysis .ring,
 body.hide-check button.check-flag,
-body.hide-phrases :is(.phrase-ink, button.phrase-mark) { display: none; }
+body.hide-phrases :is(.phrase-ink, button.phrase-mark),
+body.hide-fingering .page g.fing:not(.suggested) { display: none; }
+
+/* Piano fingering (v1.10, ADR 0039; 02-design-system «Fingering»): the player's digits graphite, as the pencil; a suggestion
+   shown plum, what the app composed; the digit of a note the suggestion's ways finger differently underlined. */
+.page g.fing { fill: var(--ink-graphite); color: var(--ink-graphite); }
+.page g.fing.suggested { fill: var(--plum); color: var(--plum); }
+.page g.fing.fing-differ text { text-decoration: underline; }
 
 /* The selection: a cobalt band over the selected bars on each system, and round handles on the first and last barline. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--accent-tint); border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; }

@@ -97,6 +97,9 @@ final class ScoreWorkspace: ObservableObject {
         // each time it changes.
         insights.showGuitar(score.guitar.shown?.facts ?? [])
         score.guitar.factsShown = { [weak self] facts in self?.insights.showGuitar(facts) }
+        // How the fingering suggestion shown was chosen is the stream's «Аппликатура» group (v1.10).
+        insights.showFingering(score.fingering.suggestion?.way?.facts ?? [])
+        score.fingering.factsShown = { [weak self] facts in self?.insights.showFingering(facts) }
         wireRollSelection()
         wireRollPlayback()
         roll.noteEdited = { [weak self] edit in self?.noteEdited(edit) }

@@ -203,6 +203,37 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertFalse(model.hasFailed(options))
     }
 
+    /// A layout that failed with a fingering suggestion's digits is kept failed by them, like the layouts, so the plain
+    /// layout is still tried (v1.10).
+    func testAFailureIsKeptByTheFingersToo() async {
+        let model = LargerNotesModel()
+        let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
+        let options = Engraver.a4(evenBars: false)
+        let fingers = [FingerPick(noteId: "n_1", finger: 2)]
+        guard case .failure = await model.engraving(options, of: gone, semitones: 3, fingers: fingers) else { return XCTFail("no piece 9999") }
+        XCTAssertTrue(model.hasFailed(options, semitones: 3, fingers: fingers))
+        XCTAssertFalse(model.hasFailed(options, semitones: 3), "the same key without the suggestion is tried")
+        XCTAssertFalse(model.hasFailed(options))
+    }
+
+    /// A layout made while the notes changed (the layouts forgotten meanwhile) is for the notes as they were: not kept, so
+    /// it is never shown again from the layouts kept (v1.10 review).
+    func testALayoutMadeWhileTheNotesChangedIsNotKept() async {
+        let model = LargerNotesModel()
+        let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
+        let options = Engraver.a4(evenBars: false)
+        // The core's thread held, so the layout is still being made when the notes change.
+        let gate = DispatchSemaphore(value: 0)
+        let held = Task { await MusicCore.run { gate.wait() } }
+        let making = Task { await model.engraving(options, of: gone) }
+        for _ in 0..<5 { await Task.yield() }
+        model.forgetLayouts()
+        gate.signal()
+        await held.value
+        guard case .failure = await making.value else { return XCTFail("no piece 9999") }
+        XCTAssertFalse(model.hasFailed(options), "made for the notes before the change: not kept")
+    }
+
     /// A piece opened at a step is laid out for the screen at once, not on A4 first (`OpenPiece.open` with the room
     /// known), and its layout is the one kept for the screen, not made again; at step 0, the A4 pages.
     func testAPieceOpenedAtAStepIsEngravedOnceForTheScreen() async throws {

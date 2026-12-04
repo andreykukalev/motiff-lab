@@ -101,7 +101,7 @@ public class GuitarChordsTests
 
         Assert.Equal([first, first + 1, first + 2], version.Counts.ArpeggioBars);
         Assert.All(version.Melody.Notes, note => Assert.Equal(GuitarVersion.ArpeggioConfidence, note.Note.Attribution.Confidence));
-        GuitarFact fact = Assert.Single(version.Facts(MeterMap.Default, Words.English), fact => fact.Id == "guitar.arpeggio");
+        PlacedFact fact = Assert.Single(version.Facts(MeterMap.Default, Words.English), fact => fact.Id == "guitar.arpeggio");
         Assert.Equal(24, fact.Places[0].NoteIds.Count);
     }
 

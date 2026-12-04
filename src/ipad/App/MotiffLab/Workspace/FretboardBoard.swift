@@ -47,8 +47,9 @@ struct FretboardLayout: Equatable {
 
 /// The board itself, drawn on a canvas from `FretboardFrame` with the kit's colours: the frets and the strings in the
 /// ink, the inlays, the capo where it is set with the frets behind it shaded, each place a note takes as a dot with its
-/// fret from the capo (the tablature's number), a note sounding filled with the accent. Equal by its frame, so it is drawn
-/// again only when what it shows changes, not with every report of the playhead.
+/// fret from the capo (the tablature's number) or with «Пальцы» its finger (`FretboardFrame.label`), a note sounding
+/// filled with the accent. Equal by its frame, so it is drawn again only when what it shows changes, not with every
+/// report of the playhead.
 struct FretboardBoard: View, Equatable {
     let board: FretboardFrame
     /// A tap, with the place it lands on (nil beside the places); what it selects is the drawer's.
@@ -102,7 +103,7 @@ struct FretboardBoard: View, Equatable {
             context.dot(middle, radius: layout.radius, Color.ds(spot.lit ? "accent" : "surface-2"))
             context.stroke(Path(ellipseIn: CGRect(x: middle.x - layout.radius, y: middle.y - layout.radius, width: 2 * layout.radius, height: 2 * layout.radius)),
                            with: .color(Color.ds(spot.lit ? "accent" : "ink-2")), lineWidth: CGFloat.ds("stroke-icon"))
-            context.label(String(spot.position.fret), at: middle, spot.lit ? "on-accent" : "ink")
+            context.label(board.label(spot), at: middle, spot.lit ? "on-accent" : "ink")
         }
     }
 

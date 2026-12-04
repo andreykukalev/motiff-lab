@@ -110,6 +110,24 @@ format 21).
   draft list's entry says "guitar" {level, strategy, capo} for the Sources mark and the library. Which players may save
   and change a guitar draft (Pro) is the app's to check.
 
+### 9. The left hand's fingers (version 1.10, item guitar-fingers-core)
+
+Andrei's answer 3 of the 1.10 plan (2026-12-04 00:50 UTC): the guitar shows left-hand fingers, under the guitar's Pro
+rules (free at «Мелодия»). They are derived from the places the engine laid (or a guitar draft keeps), never searched
+again and never saved (`Guitar.GuitarFingering`): at each onset the hand may rest where its first finger reaches every
+fretted note sounding (`Fretboard.HandOf`); its position (the first finger's fret) stays while the onsets allow it, open
+strings never move it, and at the first fretted note and wherever it must move the first finger goes to the lowest fret
+the hand then plays (the highest fret all the onsets up to the next move allow); where it must move while notes struck
+earlier are held, it moves where they were struck, when one position from there reaches. At every onset the frets
+sounding, held and struck, take fingers in their order (a higher fret a higher finger, one fret one finger: a barre),
+each nearest its own: a struck note's is its fret less the position and one (the fourth beyond the four frets, a
+stretch), a held note's the one it has, changed only where the order leaves no other way and then as little as it can,
+still in order with every note it sounded with (review of the item, 2026-12-04). An open string is 0.
+`guitar.view` and `drafts.guitar` answer each note's "finger"; with "fingers" the notation writes them as the app's
+(`<fing type="suggested">`, over the melody and under the bass: on the staff every note's, an open string's 0 too, as the
+spec writes it (the lead, 2026-12-04); in the tablature by its `tab-` id, a fretted note's only, the 0 there being the fret) and the facts add `guitar.positions` (the position changes by bar, the frets of the first finger).
+One fingering follows the layout chosen («Удобно» or «Внизу грифа»); several fingering strategies for the guitar are later.
+
 ## Consequences
 
 - `guitar.view` saves nothing; project file 21 carries the player's own guitar draft (section 8).

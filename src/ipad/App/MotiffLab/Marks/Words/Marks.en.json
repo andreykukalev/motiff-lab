@@ -159,5 +159,6 @@
   "whatsWrong.removeHint": "Removes this mark; the notes stay as they are.",
   "whatsWrong.title": "Marked as wrong",
   "whatsWrong.listHint": "What you marked is taken in when the marked pages are read again; until then the notes stay as they are.",
-  "whatsWrong.markedNotice": "Marked. Read the marked pages again in Check."
+  "whatsWrong.markedNotice": "Marked. Read the marked pages again in Check.",
+  "fingering.layer": "Fingering"
 }
