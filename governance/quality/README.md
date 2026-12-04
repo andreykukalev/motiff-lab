@@ -100,7 +100,7 @@ itself (`Words`):
 | 4 | `Pieces` |
 | 5 | `Import`, `Playback` |
 | 6 | `Analysis`, `Performance` |
-| 7 | `Notation`, `Variations`, `Invitations` |
+| 7 | `Notation`, `Variations`, `Invitations`, `Fingers` |
 | 8 | `Experiments`, `Assembly`, `Guitar` |
 | 9 | `Analytics`, `Projects` |
 | 10 | `Assistant` |
