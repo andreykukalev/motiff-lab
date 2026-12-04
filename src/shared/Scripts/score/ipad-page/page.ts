@@ -25,6 +25,7 @@ import { firstTickOn, lineAt, outline, placeAt, reveal, showPage, showTick } fro
 import { listenTurning, pageView, turn } from "./page-turning.js";
 import { concert } from "./page-concert.js";
 import { guitar } from "./page-guitar.js";
+import { fingering } from "./page-fingering.js";
 
 // The page's own listeners first, then the layers', each pointer's press reaching them in this order.
 listenPointerKind();
@@ -41,5 +42,5 @@ installCard();
 listenHandScroll();
 listenTurning();
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, fingering } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

@@ -227,6 +227,9 @@ export interface PageCommands {
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
+    /** Piano fingering (v1.10, ADR 0039; page-fingering.ts): whether a tap on a notehead names its note (a suggestion open, the
+     * Pen on), and the notes whose digits the suggestion's ways give differently, `differ`. */
+    fingering(shown: { notes: boolean; differ?: string[] }): void;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
@@ -272,6 +275,8 @@ export interface PageEvents {
     tabNote: string;
     /** A guitar version's chord name tapped: its place among the answer's chords, with where it is (`MarkPlace`). */
     chordName: number;
+    /** A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, with where it is (`MarkPlace`). */
+    finger: string;
     /** The mark whose card Swift shows (a `performanceBar`, `phraseHeld`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;
     /** That mark has left the visible part of the page (playback turned the page): its card closes (v1.4 a-1). */
@@ -296,7 +301,7 @@ export interface MarkerTap extends MarkPlace {
 
 /** A message the page posts: one kind with what it carries; a mark whose card opens at it with where the mark is. */
 export type PageMessage = {
-    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "phraseHeld" | "tabNote" | "chordName" ? MarkerTap : unknown);
+    [Kind in keyof PageEvents]: { [Key in Kind]: PageEvents[Kind] } & (Kind extends "performanceBar" | "phraseHeld" | "tabNote" | "chordName" | "finger" ? MarkerTap : unknown);
 }[keyof PageEvents];
 
 declare global {
