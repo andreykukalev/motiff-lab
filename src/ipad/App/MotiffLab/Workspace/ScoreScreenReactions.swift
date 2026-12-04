@@ -62,7 +62,8 @@ extension ScoreScreenContent {
                             // The map gives way to the score with the assistant beside it, on the whole piece.
                             dna = nil
                             assistant.open(wholePiece: true, selection: selectionModel.selection)
-                        }
+                        },
+                        keyNote: keyModel.factsNote(text)
                     )
                 }
             }
@@ -117,10 +118,8 @@ extension ScoreScreenContent {
         guard !dnaOpening else { return }
         dnaOpening = true
         let id = piece.id
-        // «Идеи по смыслу» (#582 item 15): the ideas by what they are in the music.
-        let request = #"{"ideas":"musical"}"#
         Task {
-            let answer = await MusicCore.run { PieceCore(piece: id).send(.dna, request) }
+            let answer = await MusicCore.run { PieceCore(piece: id).send(.dna, DnaMap.request) }
             dnaOpening = false
             guard let map = DnaMap(answer: answer) else { return }
             dnaFromMore = fromMore
