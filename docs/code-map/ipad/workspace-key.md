@@ -45,3 +45,4 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
 `tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the requests, the answer decoded, a
 real piece read and moved, the Pen and the note editor refused, the draft and its toast); `PdfNotesTests` (the Notes'
 project); node `page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`.
+UX baseline: `KEY-01` to `KEY-06` (`Baseline/KeyBaselineTests`, over music-core on Für Elise in Russian).
