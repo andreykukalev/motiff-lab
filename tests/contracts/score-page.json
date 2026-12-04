@@ -45,7 +45,8 @@
     "pageView",
     "turn",
     "concert",
-    "guitar"
+    "guitar",
+    "inkHidden"
   ],
   "events": [
     "pages",

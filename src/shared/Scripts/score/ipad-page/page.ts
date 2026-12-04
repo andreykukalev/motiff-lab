@@ -8,6 +8,7 @@
 import type { PageCommands } from "../page-contract.js";
 import { frames, inView, inset, layout, listenResize, listenScroll, show } from "./page-layout.js";
 import { anchor, draw, erase, eraseAlongPath, rub, rubEnd } from "./page-ink.js";
+import { inkHidden } from "./page-ink-hidden.js";
 import { bookmarks } from "./page-bookmarks.js";
 import { checks, layers, notes } from "./page-marks.js";
 import { showVersion } from "./page-versions.js";
@@ -41,5 +42,5 @@ installCard();
 listenHandScroll();
 listenTurning();
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks, performance: showVersion, phraseMarks, layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

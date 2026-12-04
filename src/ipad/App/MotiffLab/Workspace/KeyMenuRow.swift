@@ -73,7 +73,7 @@ struct KeyMenuRow: View {
                     } label: {
                         Text(key.name).dsType(.caption).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(DSItemStyle(on: on))
+                    .buttonStyle(DSItemStyle(on: on, outline: .rounded))
                     .overlay {
                         RoundedRectangle(cornerRadius: CGFloat.ds("r-s"))
                             .strokeBorder(Color.ds("ink"), lineWidth: CGFloat.ds("stroke-icon"))

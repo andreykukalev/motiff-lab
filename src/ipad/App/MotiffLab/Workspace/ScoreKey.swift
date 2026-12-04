@@ -57,6 +57,13 @@ final class KeyViewModel: ObservableObject {
         answer = read
     }
 
+    /// Insights' line while the notes are moved (decision 3 of the 1.10 plan): the facts describe the piece as written,
+    /// named by its key once read; nil as written.
+    func factsNote(_ text: UIText) -> String? {
+        guard moved else { return nil }
+        return answer?.original.map { text.format("key.factsOriginal", $0.name) } ?? text["key.factsOriginalNoKey"]
+    }
+
     /// The name of the key shown, once read for it; nil before, and where the piece states no key.
     var shownName: String? {
         guard let answer, answer.semitones == shown else { return nil }
@@ -137,5 +144,13 @@ extension ScoreWorkspace {
             return
         }
         await showDraft(draft, show: show)
+    }
+}
+
+/// The screen's part: «Сохранить в этой тональности» where it is tapped.
+extension ScoreScreenContent {
+    /// «Сохранить в этой тональности» (v1.10, free): the draft in the key shown, opened over the piece.
+    func saveInKey() {
+        Task { await workspace.saveInKey { switchShown(to: $0) } }
     }
 }

@@ -76,12 +76,12 @@ extension SourcesController {
     /// «Сохранить для гитары» in «Инструмент»: a guitar draft of the whole piece that keeps the version `play` asks for
     /// (`drafts.newGuitar`), named by music-core after its level, saved at once; its id, or nil, with why in `status`, when
     /// music-core refused it (a piece with no notes for the guitar), or, `status` untouched, while another step is on its
-    /// way (`stepping`).
-    func saveForGuitar(_ play: GuitarPlay) async -> String? {
+    /// way (`stepping`). In another key (`semitones`, v1.10) the draft keeps the move, its name saying the key.
+    func saveForGuitar(_ play: GuitarPlay, semitones: Int = 0) async -> String? {
         guard !stepping else { return nil }
         stepping = true
         defer { stepping = false }
-        var fields = play.fields
+        var fields = KeyChoice.fields(play.fields, moved: semitones)
         fields["now"] = Self.now()
         return await change(.draftsNewGuitar, fields)?["draft"] as? String
     }
@@ -112,14 +112,15 @@ extension SourcesController {
     /// `SourceLayers.latestGuitarDraft`), read with `drafts.guitar` for the note's id there; with none, or one no longer
     /// holding the note, a new draft of `play` made first (the note's id its variant's and the note's). The toast says which
     /// («Нота перенесена в черновик «…»» or «Создан черновик «…»»); its Undo takes the step back, the draft stays in Sources.
-    /// The draft's id, or nil with why in `status`.
-    func placeGuitarNoteFromPiece(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion) async -> String? {
+    /// The draft's id, or nil with why in `status`. In another key (`semitones`, v1.10) the new draft keeps the move; a kept
+    /// draft is not taken then, as its list row does not say its key (E-key-10).
+    func placeGuitarNoteFromPiece(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion, semitones: Int = 0) async -> String? {
         guard !stepping else { return nil }
         // E-drafts-4: one at a time, from the draft's reading on.
         stepping = true
         let at = "\(place.string)"
         let fret = "\(place.fret)"
-        if let kept = layers.latestGuitarDraft(for: version) {
+        if semitones == 0, let kept = layers.latestGuitarDraft(for: version) {
             let read = await PieceCore(piece: piece).draftGuitar(facadeRequest(["draft": kept.id, "display": "tab"]))
             switch Self.keptGuitarNote(read.value?.notes ?? [], note: note, at: place) {
             case .there:
@@ -134,7 +135,7 @@ extension SourcesController {
                 break
             }
         }
-        var fields = play.fields
+        var fields = KeyChoice.fields(play.fields, moved: semitones)
         fields["now"] = Self.now()
         let made = await change(.draftsNewGuitar, fields)
         stepping = false
