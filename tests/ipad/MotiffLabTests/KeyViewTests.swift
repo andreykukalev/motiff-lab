@@ -158,7 +158,8 @@ final class KeyViewTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let sources = SourcesController()
         await sources.load(piece: piece.id, file: file)
-        let draft = try XCTUnwrap(await sources.saveInKey(3), "\(sources.status ?? "")")
+        let made = await sources.saveInKey(3)
+        let draft = try XCTUnwrap(made, "\(sources.status ?? "")")
         XCTAssertEqual(sources.layers.draft(draft)?.name, "In C minor")
         XCTAssertEqual(sources.toast?.undo, .draftMade(draft))
         await sources.undo()
@@ -166,7 +167,8 @@ final class KeyViewTests: XCTestCase {
         XCTAssertNil(sources.toast)
 
         // «Сохранить для гитары» the same way (the 1.10 lead's decision 1), its draft keeping the key shown.
-        let guitar = try XCTUnwrap(await sources.saveForGuitar(GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), semitones: 3), "\(sources.status ?? "")")
+        let savedForGuitar = await sources.saveForGuitar(GuitarPlay(level: .melody, capo: nil, strategy: .comfortable), semitones: 3)
+        let guitar = try XCTUnwrap(savedForGuitar, "\(sources.status ?? "")")
         XCTAssertEqual(sources.layers.draft(guitar)?.name.hasSuffix("in C minor"), true, "named with the key")
         XCTAssertEqual(sources.toast?.undo, .draftMade(guitar))
         await sources.undo()
