@@ -50,10 +50,22 @@ public class PianoFingeringTests
     }
 
     [Fact]
-    public void A_key_struck_again_with_another_finger_costs_only_fast()
+    public void A_key_struck_again_fast_with_the_same_finger_costs_and_slow_it_does_not()
     {
-        Assert.True(Paid(Line([60, 60], [3, 2], step: 60), FingerRule.RepeatChange));
-        Assert.False(Paid(Line([60, 60], [3, 2], step: 960), FingerRule.RepeatChange));
+        Assert.True(Paid(Line([60, 60], [2, 2], step: 60), FingerRule.FastRepeat));
+        Assert.False(Paid(Line([60, 60], [2, 2], step: 960), FingerRule.FastRepeat));
+        Assert.False(Paid(Line([60, 60], [3, 2], step: 60), FingerRule.FastRepeat));
+    }
+
+    [Fact]
+    public void Fast_repeats_change_fingers_and_slow_repeats_keep_one()
+    {
+        HandFingering fast = Line([64, 64, 64], step: 60);
+        HandFingering slow = Line([64, 64, 64], step: 960);
+
+        Assert.NotEqual(fast.Fingers["n0"], fast.Fingers["n1"]);
+        Assert.NotEqual(fast.Fingers["n1"], fast.Fingers["n2"]);
+        Assert.Single(new[] { "n0", "n1", "n2" }.Select(id => slow.Fingers[id]).Distinct());
     }
 
     [Fact]

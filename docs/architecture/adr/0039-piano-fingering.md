@@ -19,8 +19,8 @@ Status: proposed (version 1.10, item fingering-core), 2026-12-04. Andrei's go of
 4. **Named rules** (`FingerRule`): stretch beyond comfortable, spread beyond relaxed, cramped, position shift (next key out
    of practical reach), thumb-under and crossing over the thumb (cheaper with the thumb on white and the finger on black,
    dearer under the second finger), crossing of other fingers, weak finger 4 on a white key, 3-4-5 runs, thumb or 5 on a
-   black key beside white ones, the same finger on another key, a repeated key with another finger at a fast tempo
-   (< 0.18 s), a busy finger, and consistency (a pitch class taking another finger than the last time).
+   black key beside white ones, the same finger on another key, a key struck again with the same finger at a fast tempo
+   (< 0.18 s; fast repeats change fingers, 3-2-1; slow ones may keep one), a busy finger, and consistency (a pitch class taking another finger than the last time).
 5. **Strategies are weight sets** (`FingerWeights`): «fewerShifts» (stretch cheap, shifts and passings dear),
    «positions» (stretch dear, shifts cheap), «phrases» (as fewerShifts, but a shift, passing or same finger costs a tenth
    at a phrase start or after a 16th's rest). A strategy whose fingers equal an earlier one's is answered once ("same").

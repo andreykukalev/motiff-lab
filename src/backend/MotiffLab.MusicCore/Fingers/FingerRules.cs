@@ -54,8 +54,8 @@ internal enum FingerRule
     /// <summary>The same finger on another key next.</summary>
     SameFinger,
 
-    /// <summary>A key struck again at once with another finger, at a fast tempo.</summary>
-    RepeatChange,
+    /// <summary>A key struck again at once with the same finger, at a fast tempo: fast repeats change fingers (3-2-1); slow ones need not.</summary>
+    FastRepeat,
 
     /// <summary>A finger still holding a key asked to play another.</summary>
     Busy,
@@ -87,7 +87,7 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
     /// <summary>The thumb on a black key; each white key beside it one more.</summary>
     public const int ThumbBlack = 3;
 
-    /// <summary>A key struck again at once with another finger at a fast tempo.</summary>
+    /// <summary>A key struck again at once with the same finger at a fast tempo.</summary>
     public const int Repeat = 3;
 
     /// <summary>A key taken with another finger than the last time its note came.</summary>
@@ -99,7 +99,7 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
     /// <summary>What a shift, a passing or the same finger costs at a boundary with «По фразам»: a tenth.</summary>
     public const int Relief = 10;
 
-    /// <summary>Notes closer than this are fast for <see cref="FingerRule.RepeatChange"/>: 0.18 s.</summary>
+    /// <summary>Notes closer than this are fast for <see cref="FingerRule.FastRepeat"/>: 0.18 s.</summary>
     public const int FastMicroseconds = 180_000;
 
     public static FingerWeights Of(PianoStrategy strategy) => strategy switch

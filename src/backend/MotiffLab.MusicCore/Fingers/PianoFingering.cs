@@ -303,8 +303,8 @@ internal static class PianoFingering
     }
 
     /// <summary>
-    /// A key <paramref name="before"/> let go and the next key <paramref name="next"/>: the same finger on another key, a key
-    /// struck again with another finger at a fast tempo, the thumb passing under or a finger crossing over it, two other
+    /// A key <paramref name="before"/> let go and the next key <paramref name="next"/>: the same finger on another key or on
+    /// the same key struck again at a fast tempo (another finger on a key struck again is free), the thumb passing under or a finger crossing over it, two other
     /// fingers crossing, or the span of the two fingers (with a shift where the next key is out of the hand's reach).
     /// </summary>
     private static void Sequence(Key before, Key next, Tick at, FingerWeights weights, HandSize size, bool boundary, bool fast, FingerCosts costs)
@@ -316,12 +316,12 @@ internal static class PianoFingering
             {
                 costs.Add(FingerRule.SameFinger, Relieved(weights.SameFinger), at, Math.Abs(next.Side - before.Side), before.Id, next.Id);
             }
+            else if (fast)
+            {
+                costs.Add(FingerRule.FastRepeat, FingerWeights.Repeat, at, 0, before.Id, next.Id);
+            }
         }
-        else if (before.Side == next.Side)
-        {
-            costs.Add(FingerRule.RepeatChange, fast ? FingerWeights.Repeat : 0, at, 0, before.Id, next.Id);
-        }
-        else
+        else if (before.Side != next.Side)
         {
             (Key low, Key high) = before.Finger < next.Finger ? (before, next) : (next, before);
             int apart = high.Side - low.Side;
