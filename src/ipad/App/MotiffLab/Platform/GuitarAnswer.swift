@@ -3,8 +3,9 @@ import Foundation
 /// `guitar.view` (ADR 0038, facade contract 17), what the guitar view reads of it: the MEI to engrave, the capo used and
 /// whether music-core chose it, the chords in time order (the shape over the staff, the chord it sounds, whether the
 /// engine is unsure), the shapes for the legend, each once, the facts in the piece's language, and for «Гриф» (и-2) the
-/// instrument and each note's place on it. What sounds is `playback`'s (`GuitarPlay`). A guitar draft's (`drafts.guitar`,
-/// v1.9 и-4) answers the same, its notes' ids the draft's, each saying whether the player put it on its string (`chosen`).
+/// instrument and each note's place and finger (v1.10) on it. What sounds is `playback`'s (`GuitarPlay`). A guitar
+/// draft's (`drafts.guitar`, v1.9 и-4) answers the same, its notes' ids the draft's, each saying whether the player put it
+/// on its string (`chosen`).
 struct GuitarViewAnswer: Decodable, Sendable {
     struct Capo: Decodable, Equatable, Sendable {
         let fret: Int
@@ -50,6 +51,9 @@ struct GuitarViewAnswer: Decodable, Sendable {
         let alternatives: [Position]
         /// In a guitar draft (`drafts.guitar`), true where the player put the note on this string; nil in `guitar.view`.
         var chosen: Bool? = nil
+        /// The left hand's finger (v1.10, ADR 0038 section 9): 1 to 4, 0 on an open string; music-core answers it always
+        /// (a value made here may leave it out).
+        var finger: Int? = nil
 
         var position: Position { Position(string: string, fret: fret) }
     }
@@ -76,6 +80,10 @@ struct GuitarViewAnswer: Decodable, Sendable {
 
     /// The ids of the notes the player put on another string in a guitar draft: plum on the page (`GuitarViewModel.page`).
     var moved: [String] { notes.filter { $0.chosen == true }.map(\.id) }
+
+    /// Whether the version was asked with "fingers" («Пальцы», v1.10): its notation carries them, and music-core adds the
+    /// fact `guitar.positions` then and only then (facade contract 17), so «Гриф» shows them with the same version.
+    var fingered: Bool { facts.contains { $0.id == "guitar.positions" } }
 
     /// The fact `guitar.capo` says (why this capo, or none), in the piece's language; nil when music-core said none.
     var capoFact: String? { facts.first { $0.id == "guitar.capo" }?.text }

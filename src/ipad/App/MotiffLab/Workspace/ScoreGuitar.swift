@@ -70,7 +70,8 @@ final class GuitarViewModel: ObservableObject {
         let display = shownDraft?.id != nil && shownDraft?.id == draft ? choice.display : .both
         draft = shownDraft?.guitar == nil ? nil : shownDraft?.id
         if let version = shownDraft?.guitar {
-            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, display: display, strategy: version.strategy)
+            // «Пальцы» as on the view it opens from, the piece's guitar view or the draft's before a step (E-fingering-19).
+            choice = GuitarChoice(instrument: .guitar, level: version.level, capo: version.capo, display: display, strategy: version.strategy, fingers: choice.fingers)
         } else {
             choice = id.map { GuitarChoice.saved($0, in: defaults) } ?? GuitarChoice()
         }
@@ -140,12 +141,15 @@ final class GuitarViewModel: ObservableObject {
 
     /// The `guitar.view` request for what is allowed, titled as the piece, the notes `semitones` from the written ones (the
     /// key shown, v1.10); nil on the piano. On a guitar draft's view, `drafts.guitar`'s: the draft, the notation and the
-    /// title (a draft keeps its own key).
+    /// title (a draft keeps its own key). Either with "fingers" while «Пальцы» is on (v1.10), so a request without them
+    /// stays as before.
     func request(title: String, semitones: Int = 0) -> String? {
         let allowed = allowed
-        if let draft { return facadeRequest(["draft": draft, "display": allowed.display.rawValue, "title": title]) }
+        var view: [String: Any] = ["display": allowed.display.rawValue, "title": title]
+        if allowed.fingers { view["fingers"] = true }
+        if let draft { return facadeRequest(view.merging(["draft": draft]) { _, new in new }) }
         guard let play = allowed.play else { return nil }
-        return facadeRequest(KeyChoice.fields(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new }, moved: semitones))
+        return facadeRequest(KeyChoice.fields(play.fields.merging(view) { _, new in new }, moved: semitones))
     }
 
     /// Whether the version for `request` could not be worked out or laid out with `options` since the notes last changed.

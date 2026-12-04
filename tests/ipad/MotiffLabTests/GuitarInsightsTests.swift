@@ -85,6 +85,26 @@ final class GuitarInsightsTests: XCTestCase {
         XCTAssertEqual(told.last, [])
     }
 
+    /// «Пальцы» (v1.10): the version asked with them states `guitar.positions` (where and how often the hand moves), which
+    /// the «Гитара» group lists with its places as any of the version's facts; «Пальцы» off, the fact goes, its rings with it.
+    func testThePositionsFactShowsWithTheFingers() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("guitar.view")
+        let plain = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[0].text, of: "guitar.view"))
+        let fingers = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "guitar.view"))
+        let insights = InsightsController()
+        let model = GuitarViewModel(defaults: defaults)
+        model.factsShown = { insights.showGuitar($0) }
+        _ = model.showing(pages, answer: fingers, request: "fingers")
+        let positions = try XCTUnwrap(insights.guitar.first { $0.id == "guitar.positions" })
+        XCTAssertEqual(positions.certainty, "inferred", "the engine's, never the notes'")
+        XCTAssertFalse(positions.places.isEmpty, "the places where the hand moves, each ringed")
+        insights.choose(positions)
+        XCTAssertEqual(insights.chosen?.places, positions.places)
+        _ = model.showing(pages, answer: plain, request: "plain")
+        XCTAssertFalse(insights.guitar.contains { $0.id == "guitar.positions" })
+        XCTAssertNil(insights.chosen, "its rings go with it")
+    }
+
     /// A tablature's note tapped opens its card at it with its place and the others music-core found; a note the version
     /// does not play opens none; the card follows its mark, and goes with the version (another version, the piano's
     /// notes, another piece).

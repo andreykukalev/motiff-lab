@@ -3,7 +3,8 @@
 // graphite, a suggestion shown plum (`type="suggested"`, which Verovio adds to the class; Web/score.css). What the page
 // adds: a tap on a digit names its note to Swift (page-taps.ts posts `finger`), and so does a tap on a notehead while
 // Swift asks for it (a suggestion open or the Pen on: `notes`), for the 1–5 pad; and the digits of the notes where the
-// suggestion's ways give different fingers are marked (`DIFFER`).
+// suggestion's ways give different fingers are marked (`DIFFER`). A guitar version's fingers (v1.10) are engraved the same
+// way, plum as a suggestion's, and take no tap.
 import type { PageCommands } from "../page-contract.js";
 import { pieceNoteId } from "./page-guitar.js";
 import { noteIdOf } from "./page-selection.js";
@@ -16,8 +17,14 @@ export const DIFFER = "fing-differ";
 /** Whether a tap on a notehead names its note to Swift, for the pad (`fingering`). */
 let notesTake = false;
 
-/** The digit a tap landed on: the note it fingers and the engraved digit; null elsewhere. */
+/**
+ * The digit a tap landed on: the note it fingers and the engraved digit; null elsewhere, and on a guitar version, whose
+ * left-hand fingers (v1.10, «Пальцы») are the app's with no pad: a tap there is a tap on the music (E-fingering-16).
+ */
 export function fingerAt(target: Element | null): { id: string; element: Element } | null {
+    if (target?.closest("body[data-guitar]")) {
+        return null;
+    }
     const element = target?.closest(`g.fing[id^="${FING}"]`) ?? null;
     return element === null ? null : { id: element.id.slice(FING.length), element };
 }
