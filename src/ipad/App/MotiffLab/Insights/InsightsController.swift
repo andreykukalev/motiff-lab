@@ -29,6 +29,9 @@ final class InsightsController: ObservableObject {
     /// The facts of the guitar version on the page, how the engine made it (`guitar.view`), whatever is selected; none on
     /// the piano's notes. Told by the workspace as the version shown changes (`showGuitar`).
     @Published private(set) var guitar: [Fact] = []
+    /// The facts of the fingering suggestion on the page, how its way was chosen (`fingering.suggest`, v1.10); none while
+    /// none shows. Told by the workspace as the way shown changes (`showFingering`).
+    @Published private(set) var fingering: [Fact] = []
     @Published private(set) var loading = false
     @Published private(set) var problem: String?
     /// The lens the filter chips narrow the stream to; nil for all of them.
@@ -135,12 +138,25 @@ final class InsightsController: ObservableObject {
     /// The guitar version shown on the page changed (`facts`, its facts; none for the piano's notes): the «Гитара» group
     /// lists them. A guitar fact chosen that the version no longer states is put away, its rings with it, and the filter
     /// to «Гитара» goes once there is none (E-guitar-21).
-    func showGuitar(_ facts: [GuitarViewAnswer.Fact]) {
-        guitar = facts.map(Fact.init(guitar:))
-        if let chosen, chosen.fact.lens == Fact.guitarLens, !guitar.contains(chosen.fact) {
+    func showGuitar(_ facts: [PlacedFact]) {
+        guitar = facts.map { Fact(placed: $0, lens: Fact.guitarLens) }
+        placedFactsChanged(guitar, in: Fact.guitarLens)
+    }
+
+    /// The fingering suggestion shown on the page changed (`facts`, its way's; none once it closes): the «Аппликатура» group
+    /// lists them, as the guitar's (v1.10).
+    func showFingering(_ facts: [PlacedFact]) {
+        fingering = facts.map { Fact(placed: $0, lens: Fact.fingeringLens) }
+        placedFactsChanged(fingering, in: Fact.fingeringLens)
+    }
+
+    /// An engine's facts in `shown` changed: one chosen that they no longer state is put away, its rings with it, and the
+    /// filter to that lens goes once there is none.
+    private func placedFactsChanged(_ facts: [Fact], in shown: String) {
+        if let chosen, chosen.fact.lens == shown, !facts.contains(chosen.fact) {
             self.chosen = nil
         }
-        if lens == Fact.guitarLens, guitar.isEmpty {
+        if lens == shown, facts.isEmpty {
             lens = nil
         }
     }
@@ -355,9 +371,14 @@ final class InsightsController: ObservableObject {
     }
 
     /// The lenses the filter chips offer, in the stream's order: the selection's that have facts, then «Гитара» while a
-    /// guitar version shows.
+    /// guitar version shows and «Аппликатура» while a fingering suggestion does.
     var lenses: [String] {
-        (understanding?.lensesShown ?? []) + (guitar.isEmpty ? [] : [Fact.guitarLens])
+        (understanding?.lensesShown ?? []) + (guitar.isEmpty ? [] : [Fact.guitarLens]) + (fingering.isEmpty ? [] : [Fact.fingeringLens])
+    }
+
+    /// The fingering suggestion's facts the lens chosen shows, in music-core's order.
+    var fingeringShown: [Fact] {
+        fingering.filter { shows($0) }
     }
 
     /// The guitar version's facts the lens chosen shows, in music-core's order.

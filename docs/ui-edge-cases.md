@@ -349,6 +349,58 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   on; it narrows the pieces and the playlists' lines as «Без нот» does; the guitar's icon is the last of a line's sources ·
   library filters (v0.5) · v1.9 и-4; `GuitarDraftTests`
 
+## Piano fingering
+
+Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): the suggestion's card at the selection, the
+1–5 pad, the player's digits; `docs/code-map/ipad/workspace-fingering.md`.
+
+- `E-fingering-1` · A selection with no notes of one hand · the card shows what music-core answered for the other hand
+  alone; nothing is invented for the empty one · the engine's answer is the card's (0013) · v1.10; `FingeringTests`
+- `E-fingering-2` · Chords only, or a chord of more than five keys in a hand · the chords' fingers as music-core answers
+  them; the notes left without a finger are counted in a line of the card («Без цифр: N нот…»), never given one · ADR 0039
+  section 2 · v1.10
+- `E-fingering-3` · A very long passage (the whole piece) · the card says «Подбираю пальцы…» while music-core works; the
+  ways are dimmed and «Оставить» off until it answers; an answer to an older call (the hand changed, a finger fixed
+  meanwhile) is left · one step at a time (E-insights-3) · v1.10; `FingeringTests` (`answered`, older call)
+- `E-fingering-4` · A digit edited while the piece plays · the digit is set (or fixed in the suggestion) and the notes are
+  engraved again; playback carries on, the notes themselves never change · notes corrected while playing (E-score-17's
+  landing) · v1.10
+- `E-fingering-5` · The selection changed with the card open · the card closes and the plum digits go (the suggestion
+  belongs to the passage it was asked for); the same span selected again keeps it · a note or a bookmark being made
+  (`selectionChanged`) · v1.10 (`fingeringFollows`)
+- `E-fingering-6` · The notes corrected while a suggestion shows (a note's id may change) · the suggestion closes; the
+  player's own finger goes with its note as music-core merges it by id · ADR 0039, the marks merged by note id · v1.10
+  (`notesDidChange`)
+- `E-fingering-7` · A digit from the other iPad · shown when the piece's marks come again from the merged project file;
+  nothing on this iPad decides between two digits (music-core's merge by note id) · sync (0014) · v1.10
+- `E-fingering-8` · A tap on a digit or a notehead · a digit opens the pad in any mode; a notehead only while a suggestion
+  is open or the Pen is on, and only by a pointer that does not write (with the Pen on an iPad without a stylus one finger
+  writes: the pad opens from a digit there) · the bar's tool decides (#479 item 18) · v1.10; `page-fingering` node test
+- `E-fingering-9` · «Оставить» or a pad's choice twice in quick succession · each change is one step of the Pen's
+  history, sent in its queue; a choice that changes nothing (the same finger) is no step · the Pen's Undo (BUG-05) · v1.10;
+  `PenModelTests`, `FingeringTests`
+- `E-fingering-10` · A draft, notes only shown over the piece, another key · the suggestion shows with its ways; in place of
+  «Оставить» a line says why (a draft keeps no marks yet; the piece's own notes; «Сохранить в этой тональности» first);
+  the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
+- `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
+  engraved without it · the guitar's fingers are the guitar's · v1.10 (`sendFingeringNow`)
+- `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
+  with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
+  the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
+  the lead's 2026-12-04 · v1.10; `FingeringTests`, `PenModelTests`
+- `E-fingering-13` · «Скрыть все пометки» · the player's digits are hidden too, «Аппликатура» dimmed with its own switch
+  as it was; «Показать все» brings them back only if that switch was on · a «hide all» that leaves a layer showing,
+  the lead's 2026-12-04 · v1.10; `MarksModelTests`
+- `E-fingering-14` · Another way switched to that fingers the passage alike, or a way shown again · no engraving: the
+  same fingers are not engraved again, and a way shown before is taken from `LargerNotesModel`'s layouts kept by their
+  options, semitones and fingers (`made`, 4 kept); only the layout shown is engraved (A4, for the screen, another key);
+  one that failed with the digits is kept failed by them, the plain layout still tried · the lead's 2026-12-04 · v1.10
+  (`showFingers`); `FingeringTests`, `LargerNotesTests`
+- `E-fingering-15` · The notes change while a suggestion is being engraved, or the card closes meanwhile · the suggestion
+  is not drawn over the notes as they were (`notesEngravings`, counted as `engraveScore` begins), and a layout made for
+  them is not kept (`LargerNotesModel` forgets it); the notes' own render shows the suggestion as it is then · the second
+  review, 2026-12-04 · v1.10; `FingeringTests`, `LargerNotesTests`
+
 ## Another key
 
 - `E-key-1` · the key changed while playing, in a loop, with a selection or with «Гриф» open · the sound carries on from the

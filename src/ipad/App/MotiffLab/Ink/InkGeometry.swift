@@ -118,12 +118,14 @@ struct InkStep {
     var strokes: [[String: Any]] = []
     /// The highlights it changed (the score's colour bars and its eraser, finding 31); none on a PDF's pages.
     var colouring = Recolouring()
+    /// The player's own fingers it changed (v1.10: the pad, «Оставить»); none for the pen's strokes and colours.
+    var fingers = FingerChange()
 
     /// Whether the step added or took strokes, so its Undo and Redo make a call of the ink, whose last one draws.
     var changesInk: Bool { !added.isEmpty || !removed.isEmpty }
 
     /// Whether the step changed nothing: a press of the eraser that met no mark and no colour.
-    var isEmpty: Bool { !changesInk && colouring.isEmpty }
+    var isEmpty: Bool { !changesInk && colouring.isEmpty && fingers.isEmpty }
 
     /// Takes the step back through `change(call, request, draws)`: the strokes it added go, then the strokes it took come
     /// back, the answer drawn only at the last call, so a press of the eraser comes back whole at once.
@@ -143,6 +145,43 @@ struct InkStep {
     }
 }
 
+/// A change of the player's own fingering (v1.10, the fingering spec items 2–4): the notes it touched, each with its finger
+/// before and after (none where the note had none), so the Pen's Undo puts the fingers back and Redo sets them again.
+struct FingerChange: Equatable, Sendable {
+    var before: [String: Int] = [:]
+    var after: [String: Int] = [:]
+    var notes: Set<String> = []
+
+    /// The fingers `after` given the notes, which had `fingers` before (the player's own, by note id).
+    init(setting after: [String: Int?], from fingers: [String: Int]) {
+        notes = Set(after.keys)
+        self.before = fingers.filter { after.keys.contains($0.key) }
+        self.after = after.compactMapValues { $0 }
+    }
+
+    init() {}
+
+    var isEmpty: Bool { notes.isEmpty || before == after }
+
+    /// The change taken back: the fingers as they were before it.
+    var reversed: FingerChange {
+        var back = self
+        back.before = after
+        back.after = before
+        return back
+    }
+
+    /// What it asks for, by note: the finger after, nil where it takes the finger away; made again against the fingers as
+    /// they are when its turn comes (`PenModel.setFingers`).
+    var setting: [String: Int?] { Dictionary(uniqueKeysWithValues: notes.map { ($0, after[$0]) }) }
+
+    /// The notes whose finger the change takes away, in order.
+    var removed: [String] { notes.subtracting(after.keys).sorted() }
+
+    /// The fingers it sets, in note order: one `fingering.set` with "fingers", one change of the marks.
+    var set: [FingerPick] { after.sorted { $0.key < $1.key }.map { FingerPick(noteId: $0.key, finger: $0.value) } }
+}
+
 /// The Pen's own history on the score (#521 9) and on a PDF's pages (#533 9): its steps for Undo and the steps undone for Redo, apart from the
 /// selection's; on the score its colours' steps too (v1.4 i-5). A new step drops what Redo had; switching tools keeps both.
 struct InkHistory {
@@ -150,6 +189,8 @@ struct InkHistory {
     private(set) var undone: [InkStep] = []
 
     var canUndo: Bool { !done.isEmpty }
+    /// The step Undo would take back.
+    var last: InkStep? { done.last }
     var canRedo: Bool { !undone.isEmpty }
 
     mutating func record(_ step: InkStep) {

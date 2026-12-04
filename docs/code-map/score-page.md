@@ -57,6 +57,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
+- `page-fingering.ts` (v1.10, ADR 0039): `fingering` (whether a notehead's tap names its note, for the pad; the digits
+  where the suggestion's ways differ, `fing-differ`); `fingerAt` (a digit, `fing-` and the note's id) and `fingerNoteAt`,
+  which `page-taps.ts` posts as `finger`, followed. The digits themselves are Verovio's (`g.fing`, `.suggested`). Test:
+  `page-fingering`.
 - `page-ink-hidden.ts`: `inkHidden` (v1.10: `data-ink-hidden` hides the pen's strokes, not deleted, while the notes shown
   are not the written ones, a guitar version or another key; Swift's `ScoreController.penRefusal`). Test: `page-ink-hidden`.
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written

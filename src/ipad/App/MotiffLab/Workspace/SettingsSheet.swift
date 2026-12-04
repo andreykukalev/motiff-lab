@@ -7,7 +7,7 @@ import SwiftUI
 /// information (Marks), as the screens compose the features, so it is Workspace's (W2.12, v1.6 i-14).
 struct SettingsSheet: View {
     enum SheetSection: String, CaseIterable, Hashable {
-        case guidance, score, layers, roll, guitar, appearance, account, about
+        case guidance, score, layers, roll, guitar, hand, appearance, account, about
     }
 
     @ObservedObject var settings: DeviceSettings
@@ -19,6 +19,8 @@ struct SettingsSheet: View {
     /// "‹ More" when opened from More: puts the sheet away and opens More again (testing item 20); nil from elsewhere.
     var back: (label: String, action: () -> Void)?
     @State var section = SheetSection.guidance
+    /// «Моя рука» (v1.10), this iPad's (`HandSize`): the piece's fingering suggestion is worked out for it.
+    @AppStorage(HandSize.key) private var hand = HandSize.medium.rawValue
     @Environment(\.dismiss) private var dismiss
 
     private static let presets = ["learning", "practising", "clean"]
@@ -165,6 +167,17 @@ struct SettingsSheet: View {
                 Text(text["settings.guitar.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
             }
+        case .hand:
+            // «Моя рука» (the fingering spec, item 7): the stretches a suggestion allows; «Средняя» until chosen.
+            VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                ForEach(HandSize.allCases, id: \.self) { size in
+                    Button(text["settings.hand.\(size.rawValue)"]) { hand = size.rawValue }
+                        .buttonStyle(DSItemStyle(on: HandSize(rawValue: hand) ?? .medium == size, outline: .rounded))
+                        .accessibilityAddTraits(HandSize(rawValue: hand) ?? .medium == size ? .isSelected : [])
+                }
+                Text(text["settings.hand.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .appearance:
             choiceRow("appearance.theme", text["settings.theme"], hint: text["settings.themeHint"]) { text["settings.theme.\($0)"] }
             // Русский or English, picked here (Andrei, 2026-11-15); until then the iPad's. The screens are built again in it.
@@ -242,6 +255,7 @@ struct SettingsSheet: View {
         case .layers: text["settings.section.layers"]
         case .roll: text["settings.section.roll"]
         case .guitar: text["settings.section.guitar"]
+        case .hand: text["settings.section.hand"]
         case .appearance: text["settings.appearance"]
         case .account: text["settings.section.account"]
         case .about: text["settings.section.about"]

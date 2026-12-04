@@ -12,7 +12,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, showPage, showTick
     case firstTickOn, placeAt, lineAt, reveal, notes, checks, performance, phraseMarks, layers, playing, returnToPlayhead
-    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, inkHidden
+    case mode, playheads, writing, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).
@@ -83,7 +83,7 @@ enum PageEvent {
         case pages, menu, chosen, cleared, picked, zoomSelection, tuplets, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, performanceBar, phraseMark, sectionMark, phraseHeld, phraseMoved, motifMark
         case place, heads, drag, blank
-        case leave, cardLayout, coloured, tabNote, chordName, markMoved, markAway, ahead
+        case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
 
     case pages(first: Int, last: Int, count: Int)
@@ -133,6 +133,9 @@ enum PageEvent {
     case tabNote(String, left: Double, bottom: Double, top: Double? = nil)
     /// A guitar version's chord name tapped: its place among the answer's chords, and where it is, for its card.
     case chordName(Int, left: Double, bottom: Double, top: Double? = nil)
+    /// A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, and where it is,
+    /// for the 1–5 pad.
+    case finger(String, left: Double, bottom: Double, top: Double? = nil)
     /// The mark a card shows at (a `performanceBar`, a `phraseHeld`, a `tabNote` or a `chordName`) moved on the page, a scroll or a new layout: where
     /// its bottom left is now (r-1), and its top (v1.4 a-1).
     case markMoved(CGPoint, top: Double? = nil)
@@ -149,7 +152,7 @@ enum PageEvent {
         switch self {
         case let .performanceBar(_, _, bottom, top), let .techniqueNumber(_, _, bottom, top), let .seamDiamond(_, _, bottom, top),
              let .anchorMark(_, _, bottom, top), let .phraseHeld(_, _, bottom, top), let .tabNote(_, _, bottom, top),
-             let .chordName(_, _, bottom, top):
+             let .chordName(_, _, bottom, top), let .finger(_, _, bottom, top):
             return top.map { max(0, bottom - $0) }
         case let .markMoved(point, top):
             return top.map { max(0, Double(point.y) - $0) }
@@ -229,7 +232,8 @@ enum PageEvent {
         }
     }
 
-    /// A guitar version's tablature note or chord name tapped (v1.9 и-3), with where it is.
+    /// A guitar version's tablature note or chord name tapped (v1.9 и-3), or a digit of the fingering or a notehead (v1.10),
+    /// with where it is.
     private static func guitarEvent(_ kind: Kind, _ value: Any?, _ message: [String: Any]) -> PageEvent? {
         let left = number(message["left"]) ?? 0
         let bottom = number(message["bottom"]) ?? 0
@@ -238,6 +242,8 @@ enum PageEvent {
             return (value as? String).map { .tabNote($0, left: left, bottom: bottom, top: number(message["top"])) }
         case .chordName:
             return number(value).map { .chordName(Int($0), left: left, bottom: bottom, top: number(message["top"])) }
+        case .finger:
+            return (value as? String).map { .finger($0, left: left, bottom: bottom, top: number(message["top"])) }
         default:
             return nil
         }

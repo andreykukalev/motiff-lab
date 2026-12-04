@@ -116,9 +116,11 @@ final class Engraver {
     /// The pages of a piece's notation as SVG with Verovio's timemap: music-core writes the MEI (`notation`), Verovio
     /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
     /// With `evenBars`, the bars take room by their length (Settings · Notes); with `semitones`, the notes moved that far
-    /// from the written ones (the key shown, v1.10). A failure is said in `text`'s language.
-    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, text: UIText = .current) -> Result<Engraving, EngraveError> {
-        let request = semitones == 0 ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(["title": title], moved: semitones))
+    /// from the written ones (the key shown, v1.10); with `fingers`, a fingering suggestion shown, engraved plum (v1.10),
+    /// in the same request. A failure is said in `text`'s language.
+    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, fingers: [FingerPick] = [], text: UIText = .current) -> Result<Engraving, EngraveError> {
+        let shown: [String: Any] = fingers.isEmpty ? ["title": title] : ["title": title, "suggestedFingers": fingers.map(\.fields)]
+        let request = semitones == 0 && fingers.isEmpty ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(shown, moved: semitones))
         return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), text: text)
     }
 

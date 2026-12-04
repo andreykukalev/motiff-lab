@@ -92,6 +92,16 @@ final class PenModelTests: XCTestCase {
             }
             changed?()
         }
+
+        /// The changes of the player's fingers made, undone and redone (v1.10), and the fingers as they leave the marks.
+        private(set) var fingered: [FingerChange] = []
+        var ownFingers: [String: Int] = [:]
+
+        func changeFingers(_ change: FingerChange) async {
+            fingered.append(change)
+            for note in change.notes { ownFingers[note] = change.after[note] }
+            changed?()
+        }
     }
 
     private var kept: PenState?
@@ -167,6 +177,83 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(score.changes[2], FakeScore.Change(piece: 7, call: "ink.add", request: facadeRequest(["strokes": [score.page.anchored]]), draws: true))
         XCTAssertTrue(model.canUndo)
         XCTAssertFalse(model.canRedo)
+    }
+
+    /// The fingers set through the Pen's queue, the change `then` gets once it is set.
+    private func setFingers(_ wanted: FingerChange, on model: PenModel) async -> FingerChange {
+        let done = expectation(description: "set")
+        var change = FingerChange()
+        model.setFingers(wanted) {
+            change = $0 ?? FingerChange()
+            done.fulfill()
+        }
+        await fulfillment(of: [done], timeout: 5)
+        return change
+    }
+
+    /// A digit set with the pad or a suggestion kept (v1.10) is one step of the Pen's history: Undo puts the fingers back as
+    /// they were (none where there was none), Redo sets them again; a change that changes nothing is no step.
+    func testUndoPutsTheFingersBackAndRedoSetsThemAgain() async {
+        let (model, score) = made()
+        score.ownFingers = ["n_2": 2, "n_3": 4, "n_9": 5]
+        let change = FingerChange(setting: ["n_1": 3, "n_2": 1, "n_3": nil], from: ["n_2": 2, "n_3": 4, "n_9": 5])
+        XCTAssertEqual(change.removed, ["n_3"])
+        XCTAssertEqual(change.set, [FingerPick(noteId: "n_1", finger: 3), FingerPick(noteId: "n_2", finger: 1)])
+        let same = expectation(description: "nothing to change")
+        model.setFingers(FingerChange(setting: ["n_9": 5], from: [:])) {
+            XCTAssertNil($0, "the same finger is no change: nil, so the score still tells its page")
+            same.fulfill()
+        }
+        let result = await setFingers(change, on: model)
+        await fulfillment(of: [same], timeout: 5)
+        XCTAssertEqual(result, change)
+        XCTAssertEqual(score.fingered, [change])
+        let undone = expectation(description: "undone")
+        score.changed = { if score.fingered.count == 2 { undone.fulfill() } }
+        model.undo()
+        await fulfillment(of: [undone], timeout: 5)
+        XCTAssertEqual(score.fingered[1].set, [FingerPick(noteId: "n_2", finger: 2), FingerPick(noteId: "n_3", finger: 4)])
+        XCTAssertEqual(score.fingered[1].removed, ["n_1"], "n_1 had no finger before")
+        XCTAssertFalse(model.canUndo, "the change that changed nothing was no step")
+        let redone = expectation(description: "redone")
+        score.changed = { if score.fingered.count == 3 { redone.fulfill() } }
+        model.redo()
+        await fulfillment(of: [redone], timeout: 5)
+        XCTAssertEqual(score.fingered[2], change)
+        XCTAssertEqual(score.changes, [], "no call of the ink")
+    }
+
+    /// Two picks on the pad in quick succession: each is made in the queue against the fingers the one before left, not
+    /// those of the tap, so Undo takes them back one at a time (E-fingering-9).
+    func testQuickChangesOfTheFingersAreMadeAgainstWhatTheOneBeforeLeft() async {
+        let (model, score) = made()
+        let tapped: [String: Int] = [:]
+        model.setFingers(FingerChange(setting: ["n_1": 3], from: tapped)) { _ in }
+        let second = await setFingers(FingerChange(setting: ["n_1": 4], from: tapped), on: model)
+        XCTAssertEqual(second.before, ["n_1": 3], "made against the first change, not the fingers at the tap")
+        XCTAssertEqual(score.ownFingers, ["n_1": 4])
+        let undone = expectation(description: "undone")
+        score.changed = { if score.fingered.count == 3 { undone.fulfill() } }
+        model.undo()
+        await fulfillment(of: [undone], timeout: 5)
+        XCTAssertEqual(score.ownFingers, ["n_1": 3], "one step back: the first pick's finger")
+        XCTAssertTrue(model.canUndo)
+    }
+
+    /// The toast's «Отменить» after «Оставить» takes back that change while it is the Pen's last step, and nothing once
+    /// another step came after it.
+    func testTheKeptFingersAreUndoneOnlyWhileTheyAreTheLastStep() async {
+        let (model, score) = made()
+        let kept = await setFingers(FingerChange(setting: ["n_1": 3], from: [:]), on: model)
+        let later = await setFingers(FingerChange(setting: ["n_2": 4], from: [:]), on: model)
+        model.undo(fingers: kept)
+        let undone = expectation(description: "undone")
+        score.changed = { if score.fingered.count == 3 { undone.fulfill() } }
+        model.undo(fingers: later)
+        await fulfillment(of: [undone], timeout: 5)
+        XCTAssertEqual(score.fingered.last, later.reversed, "the first call took nothing back: it was not the last step")
+        XCTAssertEqual(score.ownFingers, ["n_1": 3])
+        XCTAssertTrue(model.canUndo, "the kept change is still a step")
     }
 
     func testAStrokeWrittenWithTheEraserIsNotKept() async {
