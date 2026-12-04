@@ -28,6 +28,9 @@ struct PageMap: Equatable, Sendable {
 struct OtherView: Equatable, Sendable {
     let file: URL
     let pages: PageMap
+    /// The other view's project id, by which this iPad keeps how its notes show (`PieceChoice`): the PDF's «Инструмент»
+    /// keeps a choice for the Notes it opens (v1.10); nil where it is not known.
+    var project: String?
 
     /// The other view of the project at `file`: for a piece with notes and a PDF, the same file in its other view; for notes
     /// read from a PDF piece, that PDF piece; for a PDF piece, the notes read from it most recently opened. Nil when there is
@@ -36,21 +39,21 @@ struct OtherView: Equatable, Sendable {
     /// only «PDF» where the library had no line for the file under that URL); the summaries find the other piece of a pair.
     static func of(_ file: URL, own: PieceSummary? = nil, in summaries: [URL: PieceSummary]) -> OtherView? {
         if let own, own.hasNotes && own.document {
-            return OtherView(file: file, pages: PageMap(starts: own.documentPages))
+            return OtherView(file: file, pages: PageMap(starts: own.documentPages), project: own.id)
         }
         guard let summary = summaries[file] ?? own else { return nil }
         if summary.hasNotes && summary.document {
-            return OtherView(file: file, pages: PageMap(starts: summary.documentPages))
+            return OtherView(file: file, pages: PageMap(starts: summary.documentPages), project: summary.id)
         }
         if let pdf = summary.readFrom {
             guard let found = summaries.first(where: { $0.value.id == pdf && !$0.value.hasNotes }) else { return nil }
-            return OtherView(file: found.key, pages: PageMap(starts: summary.readFromPages))
+            return OtherView(file: found.key, pages: PageMap(starts: summary.readFromPages), project: found.value.id)
         }
         guard !summary.hasNotes, let id = summary.id else { return nil }
         let notes = summaries
             .filter { $0.value.readFrom == id && $0.value.hasNotes }
             .max { $0.value.lastOpened < $1.value.lastOpened }
-        return notes.map { OtherView(file: $0.key, pages: PageMap(starts: $0.value.readFromPages)) }
+        return notes.map { OtherView(file: $0.key, pages: PageMap(starts: $0.value.readFromPages), project: $0.value.id) }
     }
 }
 

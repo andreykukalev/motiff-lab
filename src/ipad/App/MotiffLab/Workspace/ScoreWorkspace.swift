@@ -89,6 +89,7 @@ final class ScoreWorkspace: ObservableObject {
         insights.scaleReady = { [weak self] notes, range in self?.scaleReady(notes, over: range) }
         insights.scaleStop = { [weak self] in self?.scaleStop() }
         insights.variationReady = { [weak self] notes, end in self?.variationReady(notes, end: end) }
+        insights.keyShown = { [weak self] in self?.score.keyModel.shown ?? 0 }
         insights.variationLeft = { [weak self] in self?.variationLeft() }
         insights.ideaKept = { [weak self] in self?.ideaKept() }
         insights.keepsIdeas = !piece.shownOnly

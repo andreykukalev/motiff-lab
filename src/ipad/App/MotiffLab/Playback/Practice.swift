@@ -40,17 +40,21 @@ enum GuitarVoices: String, CaseIterable, Sendable {
 /// The `playback` requests for what the player chose to hear.
 extension Player {
     /// The `playback` request for what is chosen now.
-    var notesRequest: String? { Self.notesRequest(hands: hands, guitar: guitar, voices: voices) }
+    var notesRequest: String? { Self.notesRequest(hands: hands, guitar: guitar, voices: voices, semitones: semitones) }
 
     /// The `playback` request for the hands chosen: nothing for both, as before.
     nonisolated static func handsRequest(_ hands: PlayerHands) -> String? {
         hands == .both ? nil : "{\"hands\": \"\(hands.rawValue)\"}"
     }
 
-    /// The `playback` request for the guitar version and the voices heard at its level (v1.9 и-1), else for the hands chosen.
-    nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices) -> String? {
-        guard let guitar else { return handsRequest(hands) }
-        return facadeRequest(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new })
+    /// The `playback` request for the guitar version and the voices heard at its level (v1.9 и-1), else for the hands chosen;
+    /// either `semitones` from the written notes (the key shown, v1.10).
+    nonisolated static func notesRequest(hands: PlayerHands, guitar: GuitarPlay?, voices: GuitarVoices, semitones: Int = 0) -> String? {
+        if let guitar {
+            return facadeRequest(KeyChoice.fields(guitar.fields.merging(["of": "guitar", "voice": voices.heard(at: guitar.level).rawValue]) { _, new in new }, moved: semitones))
+        }
+        guard semitones != 0 else { return handsRequest(hands) }
+        return facadeRequest(KeyChoice.fields(hands == .both ? [:] : ["hands": hands.rawValue], moved: semitones))
     }
 
     /// The guitar version's voices heard now; nil on the piano's notes.

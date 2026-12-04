@@ -142,6 +142,7 @@ extension PdfScreen {
             }
         }
         PaletteDivider()
+        instrumentButton
         Button {
             referenceOpen = true
         } label: {
@@ -164,6 +165,22 @@ extension PdfScreen {
         .accessibilityLabel(text["bar.more"])
         .popover(isPresented: $more) {
             PdfMore(pdf: pdf, text: text)
+        }
+    }
+
+    /// «Инструмент» on the PDF (v1.10, spec «Другая тональность» 6, E-key-5): offered while the piece has Notes whose
+    /// choice is known by their project id (`OtherView.project`), with «Тональность» and the instrument as on the Notes;
+    /// the PDF is a picture, so any change is kept for the Notes and opens them, where it applies. No Notes, no button.
+    @ViewBuilder private var instrumentButton: some View {
+        if let toNotes, notesInstrument.offered {
+            InstrumentButton(
+                menu: InstrumentMenu(
+                    model: notesInstrument, key: notesKey, text: text, save: nil, saveInKey: nil,
+                    choose: { change in if notesInstrument.choose(change) { toNotes() } },
+                    chooseKey: { semitones in if notesKey.choose(semitones) { toNotes() } }
+                ),
+                text: text
+            )
         }
     }
 

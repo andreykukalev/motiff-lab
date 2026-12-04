@@ -57,6 +57,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
+- `page-ink-hidden.ts`: `inkHidden` (v1.10: `data-ink-hidden` hides the pen's strokes, not deleted, while the notes shown
+  are not the written ones, a guitar version or another key; Swift's `ScoreController.penRefusal`). Test: `page-ink-hidden`.
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written
   on the piano's notes and greys the chord names found, `harm.inferred`), the chord legend (`chord-legend.ts`) between the
   first page's title and its first system, «?» after the chords the engine is unsure of; in a guitar draft (и-4) the notes
