@@ -41,15 +41,19 @@ test("a tap on a digit names the note it fingers, by the digit's id", async () =
 
 test("a notehead names its note only while Swift asks for them, a tied note's later piece the note, never a tablature's", async () => {
     const { fingerNoteAt, fingering } = await page();
+    const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
     const head = { id: "n_0004" };
     globalThis.document = { querySelectorAll: () => [] };
+    state.timeline = { spans: [{ id: "n_0004", onset: 0, end: 480 }, { id: "draft-3", onset: 480, end: 960 }], rests: [] };
     fingering({ notes: false });
     assert.equal(fingerNoteAt(target(head, "g.note")), null, "no suggestion open, no Pen: a tap on a note is a tap on the music");
     fingering({ notes: true });
     assert.deepEqual(fingerNoteAt(target(head, "g.note")), { id: "n_0004", element: head });
     assert.equal(fingerNoteAt(target({ id: "n_0004-2" }, "g.note"))?.id, "n_0004");
+    assert.equal(fingerNoteAt(target({ id: "draft-3" }, "g.note"))?.id, "draft-3", "a draft's note is itself, not «draft»");
     assert.equal(fingerNoteAt(target({ id: "tab-n_0004" }, "g.note")), null);
     fingering({ notes: false });
+    state.timeline = null;
 });
 
 test("the digits of the notes the ways finger differently are marked, every other loses the mark", async () => {

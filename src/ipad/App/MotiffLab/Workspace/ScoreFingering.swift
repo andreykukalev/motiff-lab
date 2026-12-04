@@ -99,10 +99,9 @@ final class FingeringModel: ObservableObject {
     /// `fingering.suggest`'s fields for a passage: its span, the hand this iPad keeps, the fingers fixed and the semitones
     /// shown; both hands and every way, music-core's defaults.
     static func request(_ passage: Passage, hand: HandSize, fixed: [String: Int]) -> [String: Any] {
-        var fields: [String: Any] = ["span": ["onset": passage.onset, "end": passage.end], "handSize": hand.rawValue]
+        var fields: [String: Any] = ["span": ["onset": Int(passage.onset), "end": Int(passage.end)], "handSize": hand.rawValue]
         if !fixed.isEmpty { fields["fixed"] = fixed.sorted { $0.key < $1.key }.map { FingerPick(noteId: $0.key, finger: $0.value).fields } }
-        if passage.semitones != 0 { fields["semitones"] = passage.semitones }
-        return fields
+        return KeyChoice.fields(fields, moved: passage.semitones)
     }
 
     /// Another piece, or a view shown over it: nothing of the last one's.
@@ -176,11 +175,13 @@ final class FingeringModel: ObservableObject {
         return (suggestion?.answer.differ ?? []).filter(drawn.contains)
     }
 
-    /// «Оставить»: the fingers shown as the player's own (`own` before), one change; nil where it does not keep here.
+    /// «Оставить»: the fingers shown as the player's own (`own` before), one change; nil where it does not keep here or
+    /// would change nothing (every digit shown the player's already), which turns «Оставить» off.
     func keep(own: [String: Int]) -> FingerChange? {
         guard passage?.keeping == .keeps, suggestion != nil else { return nil }
         let fingers = Dictionary(shown(own: own).map { ($0.noteId, Optional($0.finger)) }) { first, _ in first }
-        return FingerChange(setting: fingers, from: own)
+        let change = FingerChange(setting: fingers, from: own)
+        return change.isEmpty ? nil : change
     }
 
     /// A digit or a notehead tapped (`id`, at `point`): the pad opens there, on a note of the suggestion's passage, or one
@@ -197,16 +198,16 @@ final class FingeringModel: ObservableObject {
     }
 
     /// A finger (1–5) or «Убрать» (nil) chosen on the pad, which closes: in the suggestion's passage a finger is fixed (or
-    /// a fixed one let go) and the rest asked again; elsewhere, and for the player's own finger taken away, a change of
-    /// their own fingering (`own`, theirs now). Nil when nothing changes.
+    /// a fixed one let go) and the rest asked again; on a note with the player's own finger (which the suggestion leaves
+    /// as it is, `shown`), and elsewhere, a change of their own fingering (`own`, theirs now). Nil when nothing changes.
     func choose(_ finger: Int?, own: [String: Int]) -> PadChoice? {
         guard let pad else { return nil }
         self.pad = nil
-        if passage?.notes.contains(pad.noteId) == true, suggestion != nil, finger != nil || suggestion?.fixed[pad.noteId] != nil {
+        if pad.own == nil, passage?.notes.contains(pad.noteId) == true, suggestion != nil, finger != nil || suggestion?.fixed[pad.noteId] != nil {
             suggestion?.fixed[pad.noteId] = finger
             return .askAgain
         }
-        // Outside it: another finger than the player's own, or their own taken away.
+        // The player's own, or outside it: another finger than the player's own, or their own taken away.
         guard finger.map({ $0 != pad.own }) ?? (pad.own != nil) else { return nil }
         return .own(FingerChange(setting: [pad.noteId: finger], from: own))
     }
@@ -254,9 +255,12 @@ extension ScoreController {
         return semitonesShown == 0 ? .keeps : .otherKey
     }
 
+    /// The player's own fingers as the marks have them (`PenScore`: a change of them is made against these).
+    var ownFingers: [String: Int] { marksModel.marks.fingers }
+
     /// The player's own fingers on the page: none in another key (music-core leaves them out, the plan's decision 5).
     var ownFingersShown: [String: Int] {
-        semitonesShown == 0 ? marksModel.marks.fingers : [:]
+        semitonesShown == 0 ? ownFingers : [:]
     }
 
     /// «Аппликатура» in the selection's menu: the card opens at the selection and music-core works the fingers out for its
@@ -280,11 +284,12 @@ extension ScoreController {
 
     /// The suggestion shown changed, the notes did not: the A4 pages engraved with its fingers, or those made with them
     /// before (`LargerNotesModel` keeps layouts by their fingers), and drawn; nothing when the fingers engraved are the same
-    /// (another way that fingers the passage alike).
+    /// (another way that fingers the passage alike), but the page told what it takes (`sendFingeringNow`), as a render
+    /// tells it.
     func showFingers() async {
         guard let piece else { return }
         let fingers = fingersEngraved
-        guard fingers != piece.fingers else { return }
+        guard fingers != piece.fingers else { return await sendFingeringNow() }
         let even = DeviceSettings.shared.isOn("score.evenBars")
         switch await largerNotes.engraving(Engraver.a4(evenBars: even), of: piece, fingers: fingers) {
         case .success(let engraving):
@@ -293,6 +298,7 @@ extension ScoreController {
             await render()
         case .failure(let error):
             showProblem(error.message)
+            await sendFingeringNow()
         }
     }
 
@@ -302,21 +308,21 @@ extension ScoreController {
         Task { await showFingers() }
     }
 
-    /// «Убрать» on the card, another selection, or a view where it no longer belongs: the plum digits go.
+    /// «Убрать» on the card, another selection, or a view where it no longer belongs: the plum digits go, and the page no
+    /// longer takes a notehead's tap for the pad, whether a suggestion showed or not (still asking, refused).
     func closeFingering() {
-        guard fingering.close() else { return }
-        Task { await showFingers() }
+        let shown = fingering.close()
+        Task { if shown { await showFingers() } else { await sendFingeringNow() } }
     }
 
-    /// «Оставить»: the fingers shown become the player's own, one change of the marks and one step of the Pen's history;
-    /// they are engraved graphite.
+    /// «Оставить» (off while it would change nothing): the fingers shown become the player's own, one change of the marks
+    /// and one step of the Pen's history, made in the Pen's queue; they are engraved graphite (`changeFingers`, whose
+    /// render tells the page), and the toast says so.
     func keepFingering() {
-        let own = ownFingersShown
-        guard let change = fingering.keep(own: own) else { return }
+        guard let change = fingering.keep(own: ownFingersShown) else { return }
         _ = fingering.close()
         // Its toast carries «Отменить»: the Pen's Undo, which shows only with the Pen on (E-fingering-12).
-        fingering.showKept(change)
-        Task { await keepFingers(change) }
+        penModel.setFingers(change) { [weak self] made in self?.fingering.showKept(made) }
     }
 
     /// «Отменить» on the toast after «Оставить»: the Pen's Undo of that step, while it is still the Pen's last.
@@ -346,21 +352,14 @@ extension ScoreController {
         case .askAgain:
             if let passage = fingering.passage { Task { await askFingering(passage) } }
         case .own(let change):
-            Task {
-                await keepFingers(change)
+            penModel.setFingers(change) { [weak self] made in
                 // The player's own fingers in the passage are its conditions too.
-                if let passage = fingering.passage, !change.notes.isDisjoint(with: passage.notes) { await askFingering(passage) }
+                guard let self, let passage = self.fingering.passage, !made.notes.isDisjoint(with: passage.notes) else { return }
+                Task { await self.askFingering(passage) }
             }
         case nil:
             break
         }
-    }
-
-    /// A change of the player's own fingering made here: one step of the Pen's history, then made.
-    private func keepFingers(_ change: FingerChange) async {
-        guard !change.isEmpty else { return }
-        penModel.recordFingers(change)
-        await changeFingers(change)
     }
 
     /// Sets the player's own fingers as `change` says (`fingering.remove` for each finger taken away, then one

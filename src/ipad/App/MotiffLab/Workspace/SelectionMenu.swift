@@ -51,7 +51,7 @@ struct SelectionMenu: View {
                 .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-l")).strokeBorder(Color.ds("hairline")))
             } else if fingering.passage != nil, selectionModel.selection != nil {
                 // The fingering suggestion at the selection where the menu was (v1.10, the fingering spec item 3).
-                FingeringCard(fingering: fingering, text: text, choose: { score.chooseFingering($0) }, keep: { score.keepFingering() }, close: { score.closeFingering() })
+                FingeringCard(fingering: fingering, text: text, own: score.ownFingersShown, choose: { score.chooseFingering($0) }, keep: { score.keepFingering() }, close: { score.closeFingering() })
             } else if assistant.here != nil, selectionModel.selection != nil {
                 // The assistant at the selection where the menu was (#582 items 17.2 and 17.4).
                 AssistantHereCard(assistant: assistant, score: score, selectionModel: selectionModel, text: text, ask: askHere) { offer in

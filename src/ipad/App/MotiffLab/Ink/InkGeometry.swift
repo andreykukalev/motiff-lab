@@ -171,6 +171,10 @@ struct FingerChange: Equatable, Sendable {
         return back
     }
 
+    /// What it asks for, by note: the finger after, nil where it takes the finger away; made again against the fingers as
+    /// they are when its turn comes (`PenModel.setFingers`).
+    var setting: [String: Int?] { Dictionary(uniqueKeysWithValues: notes.map { ($0, after[$0]) }) }
+
     /// The notes whose finger the change takes away, in order.
     var removed: [String] { notes.subtracting(after.keys).sorted() }
 

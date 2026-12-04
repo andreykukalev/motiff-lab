@@ -6,6 +6,7 @@
 // suggestion's ways give different fingers are marked (`DIFFER`).
 import type { PageCommands } from "../page-contract.js";
 import { pieceNoteId } from "./page-guitar.js";
+import { noteIdOf } from "./page-selection.js";
 
 /** The id of a digit Verovio engraved: "fing-" and the note's id (music-core's notation). */
 const FING = "fing-";
@@ -27,16 +28,14 @@ export function fingerElement(id: string): Element | null {
 }
 
 /**
- * The notehead a tap landed on while Swift asks for notes (a suggestion open, the Pen on): the piece's note (a tied
- * note's later piece standing for the note), and its engraved element; null elsewhere, on a tablature, or while it does
- * not ask.
+ * The notehead a tap landed on while Swift asks for notes (a suggestion open, the Pen on): the piece's note as the
+ * selection names it (`noteIdOf`: a tied note's later piece stands for the note, a draft's "draft-3" is itself), and its
+ * engraved element; null elsewhere, on a tablature, or while it does not ask.
  */
 export function fingerNoteAt(target: Element | null): { id: string; element: Element } | null {
     const element = notesTake ? target?.closest("g.note") ?? null : null;
-    if (element === null || pieceNoteId(element.id) !== element.id) {
-        return null;
-    }
-    return { id: element.id.replace(/-\d+$/, ""), element };
+    const id = element === null || pieceNoteId(element.id) !== element.id ? null : noteIdOf(element.id);
+    return element === null || id === null ? null : { id, element };
 }
 
 /** What Swift tells the page after each render and as it changes: whether a notehead takes a tap, and where the ways differ. */

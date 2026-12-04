@@ -14,7 +14,7 @@ selection's menu with its card, Insights «Как подобрана аппли�
 - `ScoreFingering.swift`: `FingeringModel` (the controller's `fingering`): the `passage` the card is open for (span,
   notes, `Keeping`: keeps, draft, shownOnly, otherKey, and the semitones), the `suggestion` (answer, way chosen, fingers
   `fixed`), `pad`, `asking`/`problem`; pure rules: `request`, `ask`/`answered` (an older call left), `choose`
-  (a way; a pad's finger: `PadChoice.askAgain` in the passage, `.own(FingerChange)` elsewhere), `shown`/`differ` (the
+  (a way; a pad's finger: `PadChoice.askAgain` in the passage, `.own(FingerChange)` on the player's own finger and elsewhere), `shown`/`differ` (the
   plum digits, not where the player's own show), `keep`, `close`, `kept`/`showKept`/`closeKept` (the toast after
   «Оставить»); `factsShown` to Insights. The controller's part: `suggestFingering`, `showFingers` (the A4 pages with the
   suggestion's fingers, through `LargerNotesModel.engraving`; nothing when they are the same), `chooseFingering`,
@@ -26,7 +26,7 @@ selection's menu with its card, Insights «Как подобрана аппли�
   lines in plum, «Оставить» or the line why, «Убрать»), `FingerPad` (in `ScoreScreen.cardAtMark`, `DraftCardAtMark`),
   `FingeringKeptToast` (`UndoToast`, in `ScoreScreenContent.toastsOverSelection`).
 - Elsewhere: `OpenPiece.fingers`, `OpenPiece.engraved` and `Engraver.engrave(fingers:)` ("suggestedFingers";
-  `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `made`: options, semitones and fingers; one notation request carries "semitones" and "suggestedFingers"); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.recordFingers`
+  `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `made`: options, semitones and fingers; one notation request carries "semitones" and "suggestedFingers"); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers` (made in the queue against `PenScore.ownFingers`, as `colour`)
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` (`LayersList`'s
   «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
   (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionMenu.offersFingering`.

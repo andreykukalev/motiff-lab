@@ -7,6 +7,8 @@ import SwiftUI
 struct FingeringCard: View {
     @ObservedObject var fingering: FingeringModel
     let text: UIText
+    /// The player's own fingers on the page: «Оставить» is off while it would change nothing.
+    let own: [String: Int]
     let choose: (String) -> Void
     let keep: () -> Void
     let close: () -> Void
@@ -84,7 +86,7 @@ struct FingeringCard: View {
                 if fingering.passage?.keeping == .keeps {
                     Button(text["fingering.keep"], action: keep)
                         .buttonStyle(DSButtonStyle(kind: .primary, compact: true))
-                        .disabled(fingering.asking || fingering.suggestion?.way == nil)
+                        .disabled(fingering.asking || fingering.keep(own: own) == nil)
                 }
                 Button(text["fingering.remove"], action: close)
                     .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
@@ -119,8 +121,8 @@ struct FingerPad: View {
         }
         .padding(.horizontal, CGFloat.ds("s-2"))
         .padding(.vertical, CGFloat.ds("s-1"))
-        .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.ds("hairline")))
+        .background(Color.ds("surface-2"), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.ds("hairline")))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["fingering.pad"])
     }

@@ -27,6 +27,8 @@ protocol PenScore: AnyObject {
     /// Makes a change of the highlights: a step's, reversed for the Pen's Undo and as it was for its Redo (v1.4 i-5). The
     /// answer is drawn unless `draws` is false, when the step's ink calls come after it and the last of them draws.
     func recolour(_ change: Recolouring, draws: Bool) async
+    /// The player's own fingers as the marks have them now, by note id (v1.10).
+    var ownFingers: [String: Int] { get }
     /// Sets the player's own fingers as the change says, kept in the project, and draws them (v1.10): a step's, reversed for
     /// the Pen's Undo and as it was for its Redo.
     func changeFingers(_ change: FingerChange) async
@@ -116,10 +118,19 @@ final class PenModel: ObservableObject, PenHolder {
         }
     }
 
-    /// A change of the player's own fingers made (v1.10: a digit set or taken away with the pad, a suggestion kept): one step
-    /// of the Pen's history, which its Undo takes back and its Redo does again.
-    func recordFingers(_ change: FingerChange) {
-        inkQueue.then { [weak self] in self?.record(InkStep(fingers: change)) }
+    /// The player's own fingers changed as `wanted` asks (v1.10: «Оставить», the pad), in the queue's turn so the change is
+    /// made against the fingers as the change before left them (as `colour`), kept as one step of the Pen's history, which
+    /// its Undo takes back and its Redo does again, and set; `then` gets the change once it is set. Nothing when it would
+    /// change nothing.
+    func setFingers(_ wanted: FingerChange, then made: @escaping @MainActor (FingerChange) -> Void) {
+        inkQueue.then { [weak self] in
+            guard let self, let score = self.score else { return }
+            let change = FingerChange(setting: wanted.setting, from: score.ownFingers)
+            guard !change.isEmpty else { return }
+            self.record(InkStep(fingers: change))
+            await score.changeFingers(change)
+            made(change)
+        }
     }
 
     /// Keeps a step that changed something in the Pen's history, and Undo and Redo follow.
