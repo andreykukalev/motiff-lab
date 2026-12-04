@@ -63,7 +63,8 @@ internal static class PianoRollData
     /// its side, named in words ("octave 4", "первая октава"), one per MIDI octave from −1 to 9. The voices the file says
     /// are upper and lower are named so (<see cref="VoiceNames"/>, #330).
     /// </remarks>
-    public static RollNames Names(IReadOnlyList<Note> notes, IReadOnlyList<KeyChange> keys, NoteNaming naming, Words words)
+    /// <param name="spelling">For notes moved to another key (version 1.10): each note's name as the score writes it; the rows stay the keys'.</param>
+    public static RollNames Names(IReadOnlyList<Note> notes, IReadOnlyList<KeyChange> keys, NoteNaming naming, Words words, TransposedSpelling? spelling = null)
     {
         KeyChange[] ordered = [.. keys.OrderBy(key => key.At)];
         int FifthsAt(Tick at)
@@ -82,7 +83,9 @@ internal static class PianoRollData
             return fifths;
         }
 
-        string[] Spell(bool octave) => [.. notes.Select(note => NoteNames.Name(note.Pitch.MidiNumber, FifthsAt(note.Span.Onset), naming, octave))];
+        string[] Spell(bool octave) => [.. notes.Select(note => spelling is null
+            ? NoteNames.Name(note.Pitch.MidiNumber, FifthsAt(note.Span.Onset), naming, octave)
+            : NoteNames.Name(spelling.Spell(note, FifthsAt(note.Span.Onset)), naming, octave))];
         KeyChange[] rows = ordered.Length == 0 ? [new KeyChange(Tick.Zero, 0)] : ordered;
         string[][] Rows(bool octave) =>
             [.. rows.Select(key => Enumerable.Range(0, Pitch.MaxMidiNumber + 1).Select(pitch => NoteNames.Name(pitch, key.Fifths, naming, octave)).ToArray())];

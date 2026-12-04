@@ -123,6 +123,38 @@ internal static class DraftLabels
     }
 
     /// <summary>
+    /// The name of a draft of the whole piece moved by <paramref name="semitones"/> (version 1.10, «Сохранить в этой
+    /// тональности»): by the key it is in now, «В до миноре», "In C minor"; by the semitones where the piece states no key,
+    /// «+3 полутона», "−2 semitones"; an octave by its direction, «На октаву выше», "An octave down", as the key stays.
+    /// </summary>
+    public static string InKey(MusicalKey? key, int semitones, Words words)
+    {
+        string where = MovedTo(key, semitones, words);
+        return char.ToUpperInvariant(where[0]) + where[1..];
+    }
+
+    /// <summary>
+    /// Where a draft of the piece moved by <paramref name="semitones"/> is, within a name: «в до миноре», "in C minor";
+    /// «+3 полутона» where the piece states no key (none, or only one the app worked out); «на октаву выше», "an octave down", as the key stays. A new draft in
+    /// another key (<see cref="InKey"/>) and a guitar draft saved in one (<see cref="GuitarDraft.Name"/>) both say it so.
+    /// </summary>
+    public static string MovedTo(MusicalKey? key, int semitones, Words words)
+    {
+        if (Math.Abs(semitones) == 12)
+        {
+            return semitones > 0 ? words.T("an octave up", "на октаву выше") : words.T("an octave down", "на октаву ниже");
+        }
+
+        if (key is { } moved)
+        {
+            return moved.InKeyIn(words);
+        }
+
+        string by = $"{(semitones > 0 ? "+" : "−")}{Math.Abs(semitones)}";
+        return $"{by} {words.Noun(Math.Abs(semitones), "semitone", "semitones", "полутон", "полутона", "полутонов")}";
+    }
+
+    /// <summary>
     /// The offer to transpose the place at <paramref name="index"/> (from 0) to <paramref name="key"/>: «② в соль мажор», "② to
     /// G major"; «② в тональность ①», "② into ①'s key", where the key has no mode to name it by.
     /// </summary>

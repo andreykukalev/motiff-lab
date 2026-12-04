@@ -63,6 +63,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.accept", static (call, fields) => DraftAssistantRequest.Accept(call.Owner, fields)),
         new("drafts.proposal", static (call, fields) => call.Facade.OpenProposal(call.OwnerNumber, call.Owner, fields)),
         new("drafts.newGuitar", static (call, fields) => DraftGuitarRequest.New(call.Owner, call.Facade.Origin(call.Open), fields)),
+        new("drafts.newInKey", static (call, fields) => DraftRequest.NewInKey(call.Owner, call.Facade.Origin(call.Open), fields)),
         new("drafts.guitar", static (call, fields) => DraftGuitarRequest.Read(call.Owner, fields)),
         new("drafts.guitarString", static (call, fields) => DraftGuitarRequest.String(call.Owner, fields)),
     ];
@@ -111,7 +112,8 @@ public sealed partial class MusicCoreFacade
     /// summary is that of the score as an imported MIDI ("origin" imported, kind midi), as a version's view is: where the
     /// draft came from is in "draft" (its places' labels), never in those fields. A draft with no notes yet is unavailable.
     /// With "variant" (version 1.1, the iPad's step 6), that variant's own music alone, answered with "variant", its id, in
-    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks.
+    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks. Notes its places moved
+    /// to another key are written as the notes they were (<see cref="DraftMusic.Spelling"/>, version 1.10).
     /// </summary>
     private string OpenDraft(int number, OpenPiece owner, Request fields)
     {
@@ -122,6 +124,7 @@ public sealed partial class MusicCoreFacade
             owner,
             () => owner.Project.ViewOfDraft(id, variant),
             new ShownView(number, id, Draft: true),
+            variant is null && draft is not null ? DraftMusic.SpellingOf(draft) : null,
             json =>
             {
                 if (variant is null)
@@ -143,7 +146,7 @@ public sealed partial class MusicCoreFacade
     private string OpenProposal(int number, OpenPiece owner, Request fields)
     {
         Draft after = DraftAssistantRequest.Proposal(owner, fields).After;
-        return OpenShown(owner, () => owner.Project.ChangeDraft(after.Id, _ => after).ViewOfDraft(after.Id), new ShownView(number, after.Id, Draft: true), json => DraftRequest.View(json, after, owner.Words));
+        return OpenShown(owner, () => owner.Project.ChangeDraft(after.Id, _ => after).ViewOfDraft(after.Id), new ShownView(number, after.Id, Draft: true), DraftMusic.SpellingOf(after), json => DraftRequest.View(json, after, owner.Words));
     }
 
     /// <summary>The piece open to work on whose id is <paramref name="projectId"/>, as a variant from another piece names it; null when none is.</summary>

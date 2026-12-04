@@ -505,7 +505,7 @@ A **step** names its place and changes only it. Steps are applied in number orde
   { "number": 4, "at": "…", "kind": "transpose", "place": "pl_2", "semitones": -3 },
   { "number": 5, "at": "…", "kind": "tempo", "place": "pl_2", "quarterNotesPerMinute": 92 },
   { "number": 6, "at": "…", "kind": "leave", "place": "pl_2", "seam": true,   // the seam before the place is kept as it is
-    "group": "g_…", "origin": "assistant" }       // optional on any step: accepted with others as one; who proposed it
+    "group": "g_…", "origin": "assistant" }       // optional on any step: accepted with others as one; who proposed it ("assistant"; "draft" on the transpose step a draft in another key is made with, version 1.10)
 ]
 ```
 

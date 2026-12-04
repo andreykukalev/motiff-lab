@@ -33,7 +33,14 @@ internal static class Transcribed
     public static bool IsHeard(ImportedPiece piece)
     {
         ArgumentNullException.ThrowIfNull(piece);
-        return piece.Midi is not null && piece.Notes.Count > 0 && piece.Notes.All(note => note.Attribution.Provenance == Provenance.Detected);
+        return piece.Midi is not null && AreHeard(piece.Notes);
+    }
+
+    /// <summary>Whether notes were all heard (or read) by an engine, marked detected: a draft place's base heard in a recording (version 1.10).</summary>
+    public static bool AreHeard(IReadOnlyList<Note> notes)
+    {
+        ArgumentNullException.ThrowIfNull(notes);
+        return notes.Count > 0 && notes.All(note => note.Attribution.Provenance == Provenance.Detected);
     }
 
     /// <summary>The piece with its notes marked as transcribed (<see cref="Mark(IReadOnlyList{Note})"/>).</summary>
