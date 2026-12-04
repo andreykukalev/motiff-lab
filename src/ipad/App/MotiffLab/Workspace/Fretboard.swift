@@ -3,7 +3,8 @@ import Foundation
 /// «Гриф» for one guitar version (version 1.9, и-2; UX «Гитара в приложении» 3а, the mockup g3-fretboard): its instrument
 /// and capo, the frets drawn, and its notes on their strings and frets as music-core placed them (`guitar.view` "notes").
 /// Made once as the version shows (`GuitarViewModel.showing`); the selection's places are worked out once for each
-/// selection, and for each position of the playhead only the notes sounding there are found (`at`).
+/// selection, and for each position of the playhead only the notes sounding there are found (`at`). With «Пальцы» (v1.10)
+/// each place shows the left hand's finger in place of its fret.
 final class Fretboard {
     /// The open strings, the 1st string (the highest) first.
     let tuning: [Int]
@@ -12,21 +13,31 @@ final class Fretboard {
     /// The frets drawn from the nut: the highest the version plays and a fret beyond, at least `least`, within the
     /// instrument's, so the board keeps its frets through playback.
     let frets: Int
+    /// «Пальцы» on (`GuitarChoice.fingers`, as `GuitarViewModel` made the board): the places show the fingers.
+    let fingered: Bool
     /// The notes by their onsets, and the longest, so the notes sounding at a tick are looked for among a few.
     private let notes: [GuitarViewAnswer.Note]
     private let longest: Double
     /// The selection the places were last worked out for, and its notes' places, each with its notes.
-    private var selected: (selection: ScoreSelection?, places: [GuitarViewAnswer.Position: [String]]) = (nil, [:])
+    private var selected: (selection: ScoreSelection?, places: [GuitarViewAnswer.Position: Place]) = (nil, [:])
+
+    /// A place the selection's notes are played at: the notes, and the finger they all take there (nil where they differ).
+    private struct Place {
+        let ids: [String]
+        let finger: Int?
+    }
 
     /// The fewest frets drawn: the twelfth's double dot always shows.
     static let least = 12
 
-    init(_ answer: GuitarViewAnswer) {
+    /// The board for `answer`, its places showing the notes' fingers (music-core's "finger") with `fingers`.
+    init(_ answer: GuitarViewAnswer, fingers: Bool = false) {
         tuning = answer.instrument.tuning
         capo = answer.capo.fret
         frets = min(answer.instrument.frets, max(Self.least, answer.capo.fret + (answer.notes.map(\.fret).max() ?? 0) + 1))
         notes = answer.notes.sorted { $0.onset < $1.onset }
         longest = answer.notes.map { $0.end - $0.onset }.max() ?? 0
+        fingered = fingers
     }
 
     /// What the board shows at `tick`: the notes of `selection` (those picked, else the ones music-core says it holds),
@@ -38,17 +49,26 @@ final class Fretboard {
         let lit = Dictionary(grouping: sounding, by: \.position).mapValues { $0.map(\.id) }
         let spots = Set(places.keys).union(lit.keys)
             .sorted { ($0.string, $0.fret) < ($1.string, $1.fret) }
-            .map { FretboardFrame.Spot(position: $0, lit: lit[$0] != nil, notes: lit[$0] ?? places[$0, default: []]) }
-        return FretboardFrame(tuning: tuning, capo: capo, frets: frets, spots: spots, sounding: sounding)
+            .map { position -> FretboardFrame.Spot in
+                let sounds = lit[position]
+                let notes = sounds ?? places[position]?.ids ?? []
+                // While lit, the finger sounding there; else the one the selection's notes take there (E-fingering-17).
+                let finger = sounds == nil ? places[position]?.finger : sounding.first(where: { $0.position == position })?.finger
+                let shown = fingered ? finger : nil
+                return FretboardFrame.Spot(position: position, lit: sounds != nil, notes: notes, finger: shown)
+            }
+        return FretboardFrame(tuning: tuning, capo: capo, frets: frets, spots: spots, sounding: sounding, fingered: fingered)
     }
 
-    /// The places of the selection's notes, kept for the selection until another comes.
-    private func places(of selection: ScoreSelection?) -> [GuitarViewAnswer.Position: [String]] {
+    /// The places of the selection's notes, kept for the selection until another comes, each with the finger its notes
+    /// take there: nil where the hand plays it with other fingers at other times (E-fingering-17).
+    private func places(of selection: ScoreSelection?) -> [GuitarViewAnswer.Position: Place] {
         if selected.selection == selection { return selected.places }
         let ids = Set(selection.map { $0.picked ?? $0.noteIds } ?? [])
-        var places: [GuitarViewAnswer.Position: [String]] = [:]
-        for note in notes where ids.contains(note.id) && !(places[note.position]?.contains(note.id) ?? false) {
-            places[note.position, default: []].append(note.id)
+        var places: [GuitarViewAnswer.Position: Place] = [:]
+        for note in notes where ids.contains(note.id) && !(places[note.position]?.ids.contains(note.id) ?? false) {
+            let place = places[note.position]
+            places[note.position] = Place(ids: (place?.ids ?? []) + [note.id], finger: place == nil || place?.finger == note.finger ? note.finger : nil)
         }
         selected = (selection, places)
         return places
@@ -84,6 +104,9 @@ struct FretboardFrame: Equatable {
         let lit: Bool
         /// The piece's notes it stands for: the ones sounding there while lit, else the selection's played there.
         let notes: [String]
+        /// The left hand's finger there with «Пальцы» (v1.10): the sounding note's while lit, else the one finger the
+        /// selection's notes take there; nil without «Пальцы» or where they take different fingers.
+        var finger: Int? = nil
     }
 
     let tuning: [Int]
@@ -92,6 +115,15 @@ struct FretboardFrame: Equatable {
     let spots: [Spot]
     /// The notes sounding at the playhead, in the voices heard, the highest string first.
     let sounding: [GuitarViewAnswer.Note]
+    /// «Пальцы» on (v1.10): the places show the fingers, and the line names them.
+    var fingered = false
+
+    /// What a place's dot says: its fret from the capo (the tablature's number); with «Пальцы» its finger, 0 on an open
+    /// string as on the staff, nothing where the selection's notes there take different fingers (E-fingering-17).
+    func label(_ spot: Spot) -> String {
+        guard fingered else { return String(spot.position.fret) }
+        return spot.finger.map { String($0) } ?? ""
+    }
 
     /// The fret from the nut a place is played at: its fret from the capo, and the capo.
     func fromNut(_ position: GuitarViewAnswer.Position) -> Int {
@@ -139,11 +171,19 @@ extension FretboardFrame {
     func line(_ text: UIText) -> String {
         guard let first = sounding.first else { return text["fretboard.hint"] }
         guard sounding.count == 1 else {
-            return text.format("fretboard.soundTogether", sounding.map { Self.words($0.position, text) }.joined(separator: "; "))
+            return text.format("fretboard.soundTogether", sounding.map { named($0, text) }.joined(separator: "; "))
         }
-        let here = Self.words(first.position, text)
+        let here = named(first, text)
         guard !first.alternatives.isEmpty else { return text.format("fretboard.sounds", here) }
         return text.format("fretboard.soundsAlso", here, first.alternatives.map { Self.words($0, text) }.joined(separator: "; "))
+    }
+
+    /// A note sounding as the line names it: its place, and with «Пальцы» its finger where one presses the string
+    /// ("string 2, fret 1, finger 1"), so VoiceOver says what the dots show.
+    private func named(_ note: GuitarViewAnswer.Note, _ text: UIText) -> String {
+        let place = Self.words(note.position, text)
+        guard fingered, let finger = note.finger, finger > 0 else { return place }
+        return text.format("fretboard.finger", place, String(finger))
     }
 
     /// "string 2, fret 1", or "string 1, open", the fret counted from the capo.

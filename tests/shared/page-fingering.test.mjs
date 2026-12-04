@@ -39,6 +39,14 @@ test("a tap on a digit names the note it fingers, by the digit's id", async () =
     assert.equal(fingerAt(null), null);
 });
 
+test("a guitar version's digit names no note: the app's left-hand fingers take no pad (E-fingering-16)", async () => {
+    const { fingerAt } = await page();
+    const digit = { id: "fing-tab-n_0004" };
+    const onGuitar = { closest: (selector) => (selector === "body[data-guitar]" ? {} : selector.includes("g.fing") ? digit : null) };
+    assert.equal(fingerAt(onGuitar), null, "a tap there is a tap on the music");
+    assert.deepEqual(fingerAt(target(digit, "g.fing")), { id: "tab-n_0004", element: digit }, "off the guitar view the digit is a mark");
+});
+
 test("a notehead names its note only while Swift asks for them, a tied note's later piece the note, never a tablature's", async () => {
     const { fingerNoteAt, fingering } = await page();
     const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");

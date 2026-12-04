@@ -332,7 +332,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   with the step's toast and Undo, as every draft step; a place music-core no longer finds playable is refused in its
   words on the problem line; no redo (lead's decision, as every draft) · draft steps (v1.1) · v1.9 и-4
 - `E-guitar-28` · A guitar draft's view · shows the draft as `drafts.guitar` answers it, whatever the plan (saved content);
-  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; the
+  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; since
+  v1.10 with «Пальцы», E-fingering-19; the
   draft keeps its level, capo and fingering, said in a line; another version is another «Сохранить для гитары»), no
   trials in Insights; it sounds as the draft's version (level, fingering, capo), «Голоса» applying; the notes the player
   moved are plum on the staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum ·
@@ -352,7 +353,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 ## Piano fingering
 
 Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): the suggestion's card at the selection, the
-1–5 pad, the player's digits; `docs/code-map/ipad/workspace-fingering.md`.
+1–5 pad, the player's digits; the guitar's left-hand fingers (guitar-fingers-ipad, E-fingering-16 to 20);
+`docs/code-map/ipad/workspace-fingering.md`, `workspace-guitar.md`.
 
 - `E-fingering-1` · A selection with no notes of one hand · the card shows what music-core answered for the other hand
   alone; nothing is invented for the empty one · the engine's answer is the card's (0013) · v1.10; `FingeringTests`
@@ -400,6 +402,22 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   is not drawn over the notes as they were (`notesEngravings`, counted as `engraveScore` begins), and a layout made for
   them is not kept (`LargerNotesModel` forgets it); the notes' own render shows the suggestion as it is then · the second
   review, 2026-12-04 · v1.10; `FingeringTests`, `LargerNotesTests`
+- `E-fingering-16` · A tap on a guitar version's finger (v1.10 «Пальцы», on the staff or the tablature) · no pad: the
+  fingers are the app's, shown only; the tap is a tap on the music (the bar, the playhead) as on paper beside it · the
+  spec's guitar item 10 (a switch to show them, no editing) · v1.10 guitar-fingers-ipad; `page-fingering` (node)
+- `E-fingering-17` · A place on «Гриф» the selection plays with different fingers at different times · its dot shows no
+  digit (one number would be false for some of its notes); lit, it shows the finger sounding, and the line names it
+  («2-я струна, 1 лад, палец 2»), so VoiceOver says what the dots show · a chord diagram's one finger per dot ·
+  v1.10 guitar-fingers-ipad; `FretboardTests`
+- `E-fingering-18` · A guitar choice kept on this iPad before 1.10 (no «Пальцы» in it) · read as it was, «Пальцы» off;
+  never the piano for a missing field · `PieceChoice.saved` · v1.10 guitar-fingers-ipad; `GuitarViewTests`
+- `E-fingering-19` · «Пальцы» on a guitar draft's view · offered with «Запись» (a way to show the draft, not what it
+  keeps), as on the view it was opened from; switched there, the piece's own choice stays as it was · the draft's
+  «Запись» (E-guitar-28) · v1.10 guitar-fingers-ipad; `GuitarViewTests`
+- `E-fingering-20` · «Пальцы» switched while the guitar version plays, or with a card or a guitar fact chosen · the
+  version is laid out again and lands on the page in view; what sounds does not change, so playback and Цикл carry on;
+  a card at a mark and a fact the new version no longer states (`guitar.positions`) go, as for any other version ·
+  E-score-17, E-guitar-21, E-guitar-25 · v1.10 guitar-fingers-ipad; `GuitarViewTests`, `GuitarInsightsTests`
 
 ## Another key
 

@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 fingering-ipad, ADR
 0039, `product/specs/fingering.md` items 1–9: the player's digits on the page, the 1–5 pad, «Аппликатура» in the
 selection's menu with its card, Insights «Как подобрана аппликатура», «Моя рука». Free (on the device). Edge cases:
-`docs/ui-edge-cases.md` E-fingering-1 to 15.
+`docs/ui-edge-cases.md` E-fingering-1 to 20.
 
 ## Swift
 
@@ -32,6 +32,20 @@ selection's menu with its card, Insights «Как подобрана аппли�
   «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
   (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionMenu.offersFingering`.
 
+## The guitar's left-hand fingers (v1.10 guitar-fingers-ipad, spec item 10, ADR 0038 section 9)
+
+- «Пальцы» is `GuitarChoice.fingers` (kept per piece with the guitar's choice; free: `allowed(pro:)` keeps it, `asksPro`
+  ignores it, `play` leaves it out; a choice kept before 1.10 decodes with it off), a `Toggle` in `InstrumentMenu`
+  under «Аппликатура» and on a guitar draft's view beside «Запись» (`GuitarViewModel.open` carries it into the draft's
+  view). `GuitarViewModel.request` adds "fingers": true to `guitar.view` (with "semitones", one request) and
+  `drafts.guitar`; the versions kept by request keep both layouts.
+- music-core writes the digits (`<fing type="suggested">`, plum by `g.fing.suggested`); `fingerAt` takes no tap on
+  them under `data-guitar` (E-fingering-16). `GuitarViewAnswer.Note.finger` is the data; `GuitarViewModel.showing` makes
+  `Fretboard(answer, fingers:)` with the «Пальцы» the shown version's request carried (the choice's, its one owner, a
+  draft's view too; so board and page match), which puts them in the dots
+  (`FretboardFrame.Spot.finger`, `label`, the line's `named`; E-fingering-17). `guitar.positions` reaches Insights
+  «Гитара» with the version's facts (`GuitarViewModel.factsShown`).
+
 ## The page
 
 `ipad-page/page-fingering.ts` (`fingering`: heads take a tap, `differ`; `fingerAt`, `fingerNoteAt`), `page-taps.ts`
@@ -46,6 +60,8 @@ selection's menu with its card, Insights «Как подобрана аппли�
 
 ## Tests
 
-`FingeringTests` (answer, request, ways, keep, the toast, layouts kept, pad, marks, tap, menu, Insights, hand),
+`FingeringTests` (answer, request, ways, keep, the toast, layouts kept, pad, marks, tap, menu, Insights, hand);
+the guitar's: `GuitarViewTests` (kept, free, request), `FretboardTests` (the dots, the answers), `GuitarInsightsTests`
+(`guitar.positions`),
 `PenModelTests` (Undo/Redo of fingers, the toast's Undo), `MarksModelTests` (the layer, with «Скрыть все пометки»), node
 `page-fingering`.

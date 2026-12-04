@@ -5,14 +5,15 @@ import UIKit
 
 /// «Гриф» (version 1.9, и-2; UX «Гитара в приложении» 1а/3а, the mockup g3-fretboard): music-core's places read, the
 /// selection's notes and those sounding at the playhead on their strings and frets (each place once, lit while it
-/// sounds), the frets drawn and the capo, the words it says in both languages, and where a tap lands.
+/// sounds), the frets drawn and the capo, the words it says in both languages, where a tap lands, and with «Пальцы» (v1.10)
+/// the left hand's fingers on the dots.
 @MainActor
 final class FretboardTests: XCTestCase {
     private typealias Note = GuitarViewAnswer.Note
 
     private func note(_ id: String, _ onset: Double, _ end: Double, voice: String = "melody", string: Int, fret: Int,
-                      alternatives: [GuitarViewAnswer.Position] = []) -> Note {
-        Note(id: id, voice: voice, pitch: 60, onset: onset, end: end, string: string, fret: fret, alternatives: alternatives)
+                      alternatives: [GuitarViewAnswer.Position] = [], finger: Int? = nil) -> Note {
+        Note(id: id, voice: voice, pitch: 60, onset: onset, end: end, string: string, fret: fret, alternatives: alternatives, finger: finger)
     }
 
     /// Bar 1: a (2nd string, fret 1) over the bass b (5th, open); then c at a's place; bar 2: d (3rd string, fret 2).
@@ -148,5 +149,51 @@ final class FretboardTests: XCTestCase {
         XCTAssertEqual(board.at(900, selection: nil, voices: .all).sounding.map(\.id), ["c", "b"], "the bass held under c")
         XCTAssertEqual(board.at(960, selection: nil, voices: .all).sounding.map(\.id), [], "both end at 960")
         XCTAssertEqual(board.at(1920, selection: nil, voices: .all).sounding.map(\.id), ["d"])
+    }
+
+    /// «Пальцы» (v1.10): a board made with them shows each place's finger (music-core's "finger") in its dot, 0 on an open
+    /// string as on the staff; a place the selection plays with two fingers shows none (E-fingering-17), while lit the
+    /// finger sounding; the line names it. Without «Пальцы» the dots keep the frets, whatever the answer states.
+    func testWithFingersTheDotsShowTheLeftHandsFingers() {
+        let positions = PlacedFact(id: "guitar.positions", text: "The left hand stays in the first position.")
+        let fingered = GuitarViewAnswer(mei: "", capo: .init(fret: 0, auto: false), chords: [], shapes: [], facts: [positions], notes: [
+            note("a", 0, 480, string: 2, fret: 1, alternatives: [.init(string: 3, fret: 6)], finger: 1),
+            note("b", 0, 960, voice: "bass", string: 5, fret: 0, finger: 0),
+            note("c", 480, 960, string: 2, fret: 1, finger: 2),
+            note("d", 1920, 2400, string: 3, fret: 2, finger: 2),
+        ])
+        let board = Fretboard(fingered, fingers: true)
+        let between = board.at(1000, selection: selection(["a", "b", "c", "d"]), voices: .all)
+        XCTAssertEqual(between.spots.map(\.finger), [nil, 2, 0], "a and c share a place with two fingers; d's 2; the open string's 0")
+        XCTAssertEqual(between.spots.map { between.label($0) }, ["", "2", "0"])
+        let playing = board.at(500, selection: selection(["a", "b", "c", "d"]), voices: .all)
+        XCTAssertEqual(playing.spots.first, FretboardFrame.Spot(position: .init(string: 2, fret: 1), lit: true, notes: ["c"], finger: 2), "lit: the finger sounding")
+        XCTAssertEqual(playing.line(UIText(language: "en")), "Sounding together: string 2, fret 1, finger 2; string 5, open.")
+        let alone = board.at(100, selection: nil, voices: .melody)
+        XCTAssertEqual(alone.line(UIText(language: "ru")), "Звучит: 2-я струна, 1 лад, палец 1. Ещё можно: 3-я струна, 6 лад.")
+
+        let frets = Fretboard(fingered).at(1000, selection: selection(["a", "b", "c", "d"]), voices: .all)
+        XCTAssertEqual(frets.spots.map(\.finger), [nil, nil, nil], "«Пальцы» off: the answer's fingers and facts do not decide")
+        XCTAssertEqual(frets.spots.map { frets.label($0) }, ["1", "2", "0"], "the frets, as before 1.10")
+        XCTAssertEqual(Fretboard(fingered).at(100, selection: nil, voices: .melody).line(UIText(language: "en")),
+                       "Sounding: string 2, fret 1. Also playable at: string 3, fret 6.")
+    }
+
+    /// music-core's answers carry each note's finger, asked with "fingers" or not (fixtures: guitar.view bars 1–4
+    /// without, bars 1–2 with; drafts.guitar's view with).
+    func testTheAnswersCarryEachNotesFinger() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("guitar.view")
+        let plain = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[0].text, of: "guitar.view"))
+        XCTAssertEqual(plain.notes.first?.finger, 0, "Für Elise's first E on the open string")
+        let fingers = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "guitar.view"))
+        XCTAssertEqual(answers[1].request?["fingers"] as? Bool, true)
+        XCTAssertEqual(fingers.notes.first { $0.id == "n_0004" }?.finger, 4)
+        XCTAssertTrue(fingers.notes.allSatisfy { (0...4).contains($0.finger ?? -1) }, "1 to 4, 0 open")
+        let draft = try XCTUnwrap(FacadeAnswerFixturesTests.answers("drafts.guitar").last)
+        XCTAssertEqual(draft.request?["fingers"] as? Bool, true)
+        let fingered = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, draft.text, of: "drafts.guitar"))
+        XCTAssertTrue(fingered.notes.allSatisfy { $0.finger != nil }, "a draft's notes carry theirs too")
+        let lit = Fretboard(fingers, fingers: true).at(400, selection: nil, voices: .all)
+        XCTAssertEqual(lit.spots.map { lit.label($0) }, ["4"], "n_0004 on the 2nd string's 4th fret, the 4th finger")
     }
 }

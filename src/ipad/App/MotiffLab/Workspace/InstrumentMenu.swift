@@ -38,11 +38,12 @@ struct InstrumentButton: View {
     }
 }
 
-/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
-/// fingering. A Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says
-/// why instead (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro,
-/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation
-/// is chosen (the draft keeps its level, capo and fingering), with the same control.
+/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the
+/// guitar what to play (the three levels), the capo, the notation and the fingering with its «Пальцы» (v1.10, free). A
+/// Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says why instead
+/// (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro, v1.9 и-4)
+/// keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation and
+/// «Пальцы» are chosen (the draft keeps its level, capo and fingering), with the same controls.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
     /// «Тональность» (v1.10).
@@ -63,6 +64,7 @@ struct InstrumentMenu: View {
             Text(text["guitar.instrument"]).dsType(.title).foregroundStyle(Color.ds("ink"))
             if model.draft != nil {
                 display
+                fingers
                 Text(text["guitar.draftKeeps"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -75,7 +77,7 @@ struct InstrumentMenu: View {
         }
     }
 
-    /// The piece's own guitar view: the instrument, what to play, the capo, the notation, the fingering, saving.
+    /// The piece's own guitar view: the instrument, what to play, the capo, the notation, the fingering and «Пальцы», saving.
     @ViewBuilder private var piece: some View {
         SegmentedChoice(
             options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
@@ -93,6 +95,7 @@ struct InstrumentMenu: View {
                 ) { change { $0.strategy = $1 }($0) }
                 if !model.pro { ProTag() }
             }
+            fingers
             if model.proAsked {
                 // As scanning says it (`Import/Scan.swift`): signed out, that an account is needed; else that it is Pro.
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
@@ -123,6 +126,16 @@ struct InstrumentMenu: View {
             options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
             chosen: model.allowed.display, label: text["guitar.display"]
         ) { change { $0.display = $1 }($0) }
+    }
+
+    /// «Пальцы» in «Аппликатура» (v1.10, the fingering spec item 10): the left hand's fingers by the notes and on «Гриф»;
+    /// free, as the notation is. On a guitar draft's view too: a way of showing it, not what the draft keeps.
+    private var fingers: some View {
+        Toggle(text["guitar.fingers"], isOn: Binding(get: { model.allowed.fingers }, set: { on in change { $0.fingers = $1 }(on) }))
+            .dsType(.label)
+            .foregroundStyle(Color.ds("ink"))
+            .tint(Color.ds("accent"))
+            .accessibilityHint(text["guitar.fingersHint"])
     }
 
     /// «Что играть»: the three levels, each with what it plays; all but «Мелодия» Pro.
