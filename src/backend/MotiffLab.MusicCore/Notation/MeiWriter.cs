@@ -212,7 +212,7 @@ internal static partial class MeiWriter
     /// piece, over a note of the right hand's staff and under one of the left's (on a staff of its own track, by the
     /// finger's <see cref="WrittenFinger.Below"/>, else the note's hand), <c>type="suggested"</c> for one the app suggests.
     /// In a guitar's tablature (version 1.10) by the note's fret, its id with <see cref="FrettedNotation.TabIdPrefix"/>;
-    /// a grace note has none there.
+    /// a grace note has none there, nor an open string (a finger 0: the tablature's 0 is its fret).
     /// </summary>
     private static void WriteFingers(XmlWriter xml, PartMeasure part, IReadOnlyDictionary<string, WrittenFinger> fingers)
     {
@@ -223,7 +223,7 @@ internal static partial class MeiWriter
             {
                 foreach (ShownNote shown in piece.Chord.Notes)
                 {
-                    if (fingers.TryGetValue(shown.Note.Id, out WrittenFinger finger))
+                    if (fingers.TryGetValue(shown.Note.Id, out WrittenFinger finger) && (prefix.Length == 0 || finger.Finger > 0))
                     {
                         string id = XmlConvert.EncodeLocalName(prefix + shown.Note.Id)!;
                         xml.WriteStartElement("fing", MeiNamespace);

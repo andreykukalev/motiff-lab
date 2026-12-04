@@ -85,7 +85,10 @@ public partial class GuitarNotationTests
         (string Note, string Staff, string Place, string Finger)[] fings = Fingers(mei);
         Assert.Empty(ids.GroupBy(id => id).Where(group => group.Count() > 1).Select(group => group.Key));
         Assert.Equal(mei.Split("<fing ").Length - 1, fings.Length);
-        Assert.Equal(version.Notes.Count(note => note.Position.Fret > 0) * staves, fings.Length);
+        // On the staff every note's, an open string's 0 too (the spec); in the tablature only a fretted note's.
+        int tabs = display == "Notes" ? 0 : 1;
+        Assert.Equal((version.Notes.Count * (staves - tabs)) + (version.Notes.Count(note => note.Position.Fret > 0) * tabs), fings.Length);
+        Assert.DoesNotContain(fings, fing => fing.Note.StartsWith(FrettedNotation.TabIdPrefix, StringComparison.Ordinal) && fing.Finger == "0");
         Assert.All(fings, fing => Assert.Contains(fing.Note, ids));
         Assert.DoesNotContain("<fing", version.Notation(FurElise.Meter, [], FurElise.End, Enum.Parse<GuitarDisplay>(display)).Mei, StringComparison.Ordinal);
     }
@@ -120,6 +123,9 @@ public partial class GuitarNotationTests
         Assert.DoesNotContain("<fing", plain.GetProperty("mei").GetString(), StringComparison.Ordinal);
         Assert.Contains("<fing xml:id=\"fing-n_0004\" startid=\"#n_0004\" staff=\"1\" place=\"above\" type=\"suggested\">4</fing>", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
         Assert.Contains("startid=\"#tab-n_0004\"", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
+        // The open E: «0» on the staff, nothing more in the tablature, whose 0 is its fret.
+        Assert.Contains("<fing xml:id=\"fing-n_0003\" startid=\"#n_0003\" staff=\"1\" place=\"above\" type=\"suggested\">0</fing>", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("startid=\"#tab-n_0003\"", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
         Assert.DoesNotContain(plain.GetProperty("facts").EnumerateArray(), fact => fact.GetProperty("id").GetString() == "guitar.positions");
         Assert.Contains(fingered.GetProperty("facts").EnumerateArray(), fact => fact.GetProperty("id").GetString() == "guitar.positions");
         Assert.Equal("badRequest", FacadeCalls.Error(facade, "guitar.view", """{"fingers":"yes"}"""));
