@@ -187,7 +187,7 @@ internal static class DraftRequest
             throw FacadeException.BadRequest($"\"semitones\" is from −{OpenPiece.MaxSemitones} to {OpenPiece.MaxSemitones} and not 0: the draft is the piece in another key.");
         }
 
-        return New(owner, request, Started(owner, from, request, whole: true, name: DraftLabels.InKey(from.Open.KeyMovedBy(semitones), semitones, owner.Words), semitones));
+        return New(owner, request, Started(owner, from, request, whole: true, name: DraftLabels.InKey(from.Open.StatedKeyMovedBy(semitones), semitones, owner.Words), semitones));
     }
 
     /// <summary>A new draft <paramref name="made"/> put in the piece; answers the sources with "draft", "place" and "variant", its first place's.</summary>

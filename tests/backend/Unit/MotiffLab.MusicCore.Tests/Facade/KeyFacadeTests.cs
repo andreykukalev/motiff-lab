@@ -99,16 +99,7 @@ public class KeyFacadeTests
     [Fact]
     public void Notes_heard_with_no_key_stated_name_the_key_the_app_worked_out_and_the_score_writes()
     {
-        // A recording heard as Für Elise a tone up: MIDI from the engine states no key signature.
-        var recorded = new MusicCoreFacade();
-        Json(recorded.Open("Etude.m4a", System.Text.Encoding.ASCII.GetBytes("RIFF....WAVEfmt a take"), """{"id": "p_heard", "now": "2026-11-20T09:00:00Z", "language": "ru", "recording": {"durationMs": 183500}}"""));
-        ImportedPiece piece = PieceImporter.Import("fur-elise.musicxml", Fixture("fur-elise-original.musicxml")).Piece!;
-        string midi = Convert.ToBase64String(MidiExporter.Export([.. piece.Notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 2) })], [], piece.Meter, "heard"));
-        Call(recorded, "sources.notes.hear", $$$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 60000, "parts": [{"index": 0, "midi": "{{{midi}}}"}], "now": "2026-11-20T09:10:00Z"}""");
-        var facade = new MusicCoreFacade();
-        Json(facade.Open("p_heard.motiff.json", SavedFile(recorded), """{"language": "ru"}"""));
-
-        JsonElement answer = Call(facade, "notation", """{"semitones": 1}""");
+        JsonElement answer = Call(Heard(), "notation", """{"semitones": 1}""");
 
         JsonElement key = answer.GetProperty("key");
         JsonElement original = key.GetProperty("original");
@@ -117,6 +108,31 @@ public class KeyFacadeTests
         Assert.Equal(12, key.GetProperty("circle").GetArrayLength());
         int shown = key.GetProperty("shown").GetProperty("fifths").GetInt32();
         Assert.Equal(shown == 0 ? "0" : $"{Math.Abs(shown)}{(shown > 0 ? "s" : "f")}", KeySignature(answer));
+    }
+
+    [Fact]
+    public void Drafts_of_notes_heard_with_no_key_stated_are_named_by_their_semitones_not_by_a_key_their_page_does_not_show()
+    {
+        MusicCoreFacade facade = Heard();
+
+        JsonElement inKey = Call(facade, "drafts.newInKey", """{"semitones": 3, "now": "2026-12-04T10:00:00Z"}""");
+        JsonElement guitar = Call(facade, "drafts.newGuitar", """{"semitones": 12, "now": "2026-12-04T10:01:00Z"}""");
+
+        Assert.Equal("+3 полутона", inKey.GetProperty("drafts")[0].GetProperty("name").GetString());
+        Assert.Equal("Гитара · мелодия · на октаву выше", guitar.GetProperty("drafts")[1].GetProperty("name").GetString());
+    }
+
+    /// <summary>A recording heard as Für Elise a tone up, open in Russian: MIDI from the engine states no key signature.</summary>
+    private static MusicCoreFacade Heard()
+    {
+        var recorded = new MusicCoreFacade();
+        Json(recorded.Open("Etude.m4a", System.Text.Encoding.ASCII.GetBytes("RIFF....WAVEfmt a take"), """{"id": "p_heard", "now": "2026-11-20T09:00:00Z", "language": "ru", "recording": {"durationMs": 183500}}"""));
+        ImportedPiece piece = PieceImporter.Import("fur-elise.musicxml", Fixture("fur-elise-original.musicxml")).Piece!;
+        string midi = Convert.ToBase64String(MidiExporter.Export([.. piece.Notes.Select(note => note with { Pitch = new Pitch(note.Pitch.MidiNumber + 2) })], [], piece.Meter, "heard"));
+        Call(recorded, "sources.notes.hear", $$$"""{"original": "src_rec", "engine": "transkun", "milliseconds": 60000, "parts": [{"index": 0, "midi": "{{{midi}}}"}], "now": "2026-11-20T09:10:00Z"}""");
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("p_heard.motiff.json", SavedFile(recorded), """{"language": "ru"}"""));
+        return facade;
     }
 
     [Fact]

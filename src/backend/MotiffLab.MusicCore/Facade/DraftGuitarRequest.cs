@@ -29,7 +29,7 @@ internal static class DraftGuitarRequest
     {
         GuitarRequest asked = OpenPiece.GuitarAsked(request);
         int semitones = OpenPiece.SemitonesOf(request);
-        string? movedTo = semitones == 0 ? null : DraftLabels.MovedTo(from.Open.KeyMovedBy(semitones), semitones, owner.Words);
+        string? movedTo = semitones == 0 ? null : DraftLabels.MovedTo(from.Open.StatedKeyMovedBy(semitones), semitones, owner.Words);
         Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words, movedTo), semitones: semitones);
         Draft made;
         try

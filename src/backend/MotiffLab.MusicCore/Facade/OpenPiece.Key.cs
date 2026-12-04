@@ -74,8 +74,15 @@ internal sealed partial class OpenPiece
             : WorkedOutKey(Transcribed.IsHeard(Piece), Piece.Keys, Notes) is { } heard ? (heard, true, true) : null;
 
     /// <summary>The key the piece is in once moved by <paramref name="semitones"/>; null where the score writes no key signature.</summary>
-    internal MusicalKey? KeyMovedBy(int semitones) =>
-        WrittenKey?.Key is { } key ? new MusicalKey(Transposition.Moved(key.Fifths, semitones), key.Mode) : null;
+    private MusicalKey? KeyMovedBy(int semitones) => WrittenKey is { Key: var key } ? Moved(key, semitones) : null;
+
+    /// <summary>
+    /// The key a draft of the piece moved by <paramref name="semitones"/> is named by: the one its source states, moved; null
+    /// for a key the app worked out, which the draft's page does not show, so the draft is named by its semitones.
+    /// </summary>
+    internal MusicalKey? StatedKeyMovedBy(int semitones) => WrittenKey is { WorkedOut: false, Key: var key } ? Moved(key, semitones) : null;
+
+    private static MusicalKey Moved(MusicalKey key, int semitones) => new(Transposition.Moved(key.Fifths, semitones), key.Mode);
 
     /// <summary>
     /// notation's "key" (version 1.10): {"semitones"; "original" and "shown", each {"fifths", "mode", "name"} with the
