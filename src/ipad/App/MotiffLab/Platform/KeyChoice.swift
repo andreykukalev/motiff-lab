@@ -51,7 +51,10 @@ struct NotationKeyAnswer: Decodable, Sendable, Equatable {
 
         /// Its place on the circle of fifths, as music-core's `KeyCircle.PositionOf` counts it: 0 at the top for C major and
         /// A minor, clockwise by fifths.
-        var position: Int { (fifths % 12 + 12) % 12 }
+        var position: Int { Self.position(fifths: fifths) }
+
+        /// The place on the circle of a key with `fifths`, the shown and the original keys' too.
+        static func position(fifths: Int) -> Int { (fifths % 12 + 12) % 12 }
     }
 
     struct Answer: Decodable, Sendable, Equatable {

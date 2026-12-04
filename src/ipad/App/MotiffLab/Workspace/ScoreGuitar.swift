@@ -138,13 +138,14 @@ final class GuitarViewModel: ObservableObject {
         if pro { proAsked = false }
     }
 
-    /// The `guitar.view` request for what is allowed, titled as the piece; nil on the piano. On a guitar draft's view,
-    /// `drafts.guitar`'s: the draft, the notation and the title.
-    func request(title: String) -> String? {
+    /// The `guitar.view` request for what is allowed, titled as the piece, the notes `semitones` from the written ones (the
+    /// key shown, v1.10); nil on the piano. On a guitar draft's view, `drafts.guitar`'s: the draft, the notation and the
+    /// title (a draft keeps its own key).
+    func request(title: String, semitones: Int = 0) -> String? {
         let allowed = allowed
         if let draft { return facadeRequest(["draft": draft, "display": allowed.display.rawValue, "title": title]) }
         guard let play = allowed.play else { return nil }
-        return facadeRequest(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new })
+        return facadeRequest(KeyChoice.fields(play.fields.merging(["display": allowed.display.rawValue, "title": title]) { _, new in new }, moved: semitones))
     }
 
     /// Whether the version for `request` could not be worked out or laid out with `options` since the notes last changed.
@@ -253,37 +254,38 @@ final class GuitarViewModel: ObservableObject {
 /// ScoreController's part of the guitar view: the choice applied, the pages a render shows for it, and the page told.
 extension ScoreController {
     /// The player's choice in «Инструмент» (`GuitarViewModel.choose`): what is allowed of it laid out again, landing on
-    /// the page in view, as a new layout of «Ноты крупнее» does (E-score-17). The Pen goes off on the guitar's notes: the
-    /// player's marks belong to the piano's.
+    /// the page in view, as a new layout of «Ноты крупнее» does (E-score-17).
     func chooseGuitar(_ change: (inout GuitarChoice) -> Void) {
         let before = guitar.allowed
         guard guitar.choose(change), guitar.allowed != before else { return }
-        guitarChanged()
+        notesShownChanged()
     }
 
     /// The account's plan read again: what it allows of the choice shows.
     func allowGuitar(pro: Bool) {
         let before = guitar.allowed
         guitar.allow(pro: pro)
-        if guitar.allowed != before { guitarChanged() }
+        if guitar.allowed != before { notesShownChanged() }
     }
 
     /// A trial of Insights' «Гитара» (v1.9 и-4): the version shown as the trial asks, landing on the page in view.
     func tryGuitar(_ trial: GuitarTrial) {
         let before = guitar.allowed
         guard guitar.tryOut(trial), guitar.allowed != before else { return }
-        guitarChanged()
+        notesShownChanged()
     }
 
     /// «Как было» after a trial: the version shown before it.
     func takeGuitarTrialBack() {
         let before = guitar.allowed
         guitar.takeTrialBack()
-        if guitar.allowed != before { guitarChanged() }
+        if guitar.allowed != before { notesShownChanged() }
     }
 
-    private func guitarChanged() {
-        if guitar.allowed.guitar && penModel.penOn { penModel.penOn = false }
+    /// The notes shown changed, another instrument or key (v1.10): laid out again, landing on the page in view. The Pen goes
+    /// off on notes that are not the written ones (`penRefusal`): the player's marks belong to those.
+    func notesShownChanged() {
+        if (guitar.allowed.guitar || keyModel.moved) && penModel.penOn { penModel.penOn = false }
         guard shown, let piece else { return }
         Task {
             largerNotes.landing = await firstTick(onPage: pages.first)
@@ -296,7 +298,7 @@ extension ScoreController {
     /// «Ноты крупнее»); nil on the piano, or when it cannot be laid out, so the piano's show. The problem line says so once:
     /// a failure already known is not asked again until the notes change (E-guitar-6), as `notesPages` does.
     func guitarPages(_ piece: OpenPiece, options: String?, evenBars: Bool) async -> ShownPages? {
-        guard let request = guitar.request(title: piece.title) else { return nil }
+        guard let request = guitar.request(title: piece.title, semitones: keyModel.shown) else { return nil }
         let options = options ?? Engraver.a4(evenBars: evenBars)
         guard !guitar.hasFailed(request, options: options) else { return nil }
         let made = await guitar.engraving(request, options: options, of: piece.id, text: text)
@@ -307,14 +309,6 @@ extension ScoreController {
             showProblem(error.message)
             return nil
         }
-    }
-
-    /// The Pen asked for on the guitar's notes: refused, with a word why (the marks are the piano's notes'; UX 1а).
-    func penRefusedOnGuitar(_ on: Bool) -> Bool {
-        guard on, guitar.shown != nil else { return false }
-        penModel.penOn = false
-        showNotice("guitar.noPen")
-        return true
     }
 
     /// A guitar version's tablature note or chord name tapped on the page (v1.9 и-3): any card at a mark goes, and the

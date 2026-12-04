@@ -8,6 +8,9 @@ struct SourcesToast: Identifiable, Equatable {
         /// The last step of this draft undone (`drafts.undo`, v1.1): a приём, a hand or a span taken or left, a seam's offer
         /// taken or the seam left, or, while the piece is open, a change of its places (a new base, a variant put or moved).
         case draftStep(String)
+        /// The draft just made from the piece («Сохранить в этой тональности», v1.10) taken away again (`drafts.remove`):
+        /// its creating transposition is part of it, so the draft goes rather than a step (the 1.10 plan's journal).
+        case draftMade(String)
     }
 
     let id = UUID()

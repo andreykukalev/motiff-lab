@@ -22,6 +22,13 @@ protocol CheckScore: AnyObject {
     func showNotice(_ key: String)
     /// What went wrong, in the screen's problem line; nil for nothing.
     func showProblem(_ message: String?)
+    /// Why the roll's notes cannot be edited on the notes shown now, a notice's key (v1.10: the piece in another key);
+    /// nil where they can.
+    var noteEditRefusal: String? { get }
+}
+
+extension CheckScore {
+    var noteEditRefusal: String? { nil }
 }
 
 /// Check of the notes read (ADR 0031 section 3, S6, v1.6 i-8): the bars a scan or a transcription is unsure of as
@@ -361,6 +368,10 @@ final class CheckModel: ObservableObject {
     func beginNoteEdit() {
         guard editsOn else {
             score?.showNotice("padEdits.offNotice")
+            return
+        }
+        if let why = score?.noteEditRefusal {
+            score?.showNotice(why)
             return
         }
         noteEditor = NoteEditorState()

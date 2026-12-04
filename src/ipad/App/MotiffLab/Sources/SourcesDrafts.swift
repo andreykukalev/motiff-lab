@@ -86,6 +86,19 @@ extension SourcesController {
         return await change(.draftsNewGuitar, fields)?["draft"] as? String
     }
 
+    /// «Сохранить в этой тональности» in «Инструмент» (v1.10): a draft of the whole piece moved `semitones` from the written
+    /// notes (`drafts.newInKey`), named by music-core after its key, saved at once, with the toast whose «Отменить» takes it
+    /// away (`draftMade`); its id, or nil, with why in `status`, when music-core refused it, or, `status` untouched, while
+    /// another step is on its way (`stepping`). Free: a draft made on the device.
+    func saveInKey(_ semitones: Int) async -> String? {
+        guard !stepping else { return nil }
+        stepping = true
+        defer { stepping = false }
+        guard let draft = await change(.draftsNewInKey, ["semitones": semitones, "now": Self.now()])?["draft"] as? String else { return nil }
+        toast = SourcesToast(text: text.format("drafts.toastMadeInKey", layers.draft(draft)?.name ?? ""), undo: .draftMade(draft))
+        return draft
+    }
+
     /// «Поставить сюда» on a tablature note's card in the guitar draft `draft` (Pro): the note `note` (the draft's id) played
     /// at `place`, a step of the draft's journal (`drafts.guitarString`), its toast's Undo `drafts.undo` (no redo, as every
     /// draft step). A place music-core no longer finds playable is refused in its words, in `status`.
