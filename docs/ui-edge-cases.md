@@ -349,6 +349,42 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   on; it narrows the pieces and the playlists' lines as «Без нот» does; the guitar's icon is the last of a line's sources ·
   library filters (v0.5) · v1.9 и-4; `GuitarDraftTests`
 
+## Another key
+
+- `E-key-1` · the key changed while playing, in a loop, with a selection or with «Гриф» open · the sound carries on from the
+  same place in the new key (`Player.semitones` sends the notes moved, as the hands do), the loop, the selection, the
+  phrases and the bookmarks stay (the notes keep their ids), the page lands where it was, the roll and «Гриф» follow ·
+  hands and voices changed mid-play (#328, E-guitar) · v1.10 key-ipad; `KeyViewTests`
+- `E-key-2` · the Pen on a moved view · refused with «Пометки пером — в оригинальной тональности или в сохранённом
+  черновике»; the strokes hidden, not deleted, and back with «Как написано»; highlights and margin notes stay (bars do not
+  move); one rule with the guitar's (`ScoreController.penRefusal`, page `inkHidden`) · E-guitar Pen · v1.10; `KeyViewTests`,
+  `page-ink-hidden`
+- `E-key-3` · a draft's view · no «Тональность» row (the draft keeps its own key; music-core refuses semitones there); on a
+  guitar draft «Инструмент» offers only «Запись» as before · drafts' views shown over the piece · v1.10; `KeyViewTests`
+- `E-key-4` · a piece that states no key · the steps and «Как написано» with «Тональность в пьесе не указана», no circle; the
+  badge and the button's words say the move («+3») · the core's "key": null · v1.10
+- `E-key-5` · the PDF · «Инструмент» shows only while the piece has Notes whose project is known (`OtherView.project`); the
+  PDF is a picture, so any change is kept for the Notes and opens them; «Сохранить…» is not offered there; nothing is read
+  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`
+- `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on the circle sends that key's semitones as music-core gives
+  them (the nearer way); «Как написано» disabled as written · v1.10; `KeyViewTests`
+- `E-key-7` · the key changed while the roll's note editor is open · refused with «Сначала сохраните или отмените правку
+  нот»; the note editor on a moved view refused with «Ноты правятся в оригинальной тональности…», as an edit would write the
+  moved pitch into the written notes · padEdits.offNotice · v1.10; `KeyViewTests`
+- `E-key-8` · the moved pages cannot be laid out · the written notes show and the problem line says why, once (kept failed
+  until the notes change), as «Ноты крупнее» · E-score-18 · v1.10
+- `E-key-9` · «Сохранить в этой тональности» tapped twice, or while another Sources step runs · one draft (`stepping`); the
+  draft opens with «Создан черновик «В до миноре»» and «Отменить» takes the draft away and closes its view (its creating
+  step is not undone inside it, the 1.10 plan) · E-drafts-4 · v1.10; `KeyViewTests`
+- `E-key-10` · «Сохранить для гитары» and «Поставить сюда» on a moved guitar view · the guitar draft keeps the move
+  (`drafts.newGuitar` with semitones, named «… · в до миноре»); «Поставить сюда» makes a new draft rather than taking the
+  latest one, whose key its row does not say · v1.9 и-4 · v1.10
+- `E-key-11` · Insights while moved · one line on top of the stream, «Факты — в оригинальной тональности (ля минор)»; the
+  facts are the written key's (decision 3) · v1.10; `KeyViewTests`
+- `E-key-12` · Expand's card and a version heard in focus while moved · in the key shown, as the pages (`FocusScore.semitonesShown`) · v1.10
+- `E-key-13` · very high or low notes · music-core moves a note that would leave the MIDI range an octave less; the app
+  shows what it answers · core key · v1.10
+
 ## Roll
 
 ## Menus, sheets and popovers

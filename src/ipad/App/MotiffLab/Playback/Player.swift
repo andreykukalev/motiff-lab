@@ -51,11 +51,8 @@ final class Player: ObservableObject {
     @Published var guitar: GuitarPlay? {
         didSet { if oldValue != guitar { Task { await applyNotes() } } }
     }
-    /// How many semitones from the written notes the piece's notes sound (the key shown, v1.10, `KeyViewModel.shown` as the
-    /// screen tells it): a change applies at once, as the hands do, from the same place, and the loop stays.
-    @Published var semitones = 0 {
-        didSet { if oldValue != semitones { Task { await applyNotes() } } }
-    }
+    /// The semitones the notes sound from the written ones (v1.10, `KeyViewModel.shown`): applied at once, as the hands.
+    @Published var semitones = 0 { didSet { if oldValue != semitones { Task { await applyNotes() } } } }
     /// Which of the guitar version's lines sounds (the pill's «Голоса»).
     @Published var voices = GuitarVoices.all {
         didSet { if oldValue != voices { Task { await applyNotes() } } }

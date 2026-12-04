@@ -85,7 +85,11 @@ extension ScoreController {
         }
         guard keyModel.choose(semitones) else { return }
         notesShownChanged()
-        Task { await readKey() }
+        Task {
+            await readKey()
+            // Expand's card, open, shows its bars in the new key too.
+            await focusModel.engraveCard()
+        }
     }
 
     /// What music-core names the key shown, read again for the piece on the page.

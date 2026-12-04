@@ -9,22 +9,17 @@ import XCTest
 /// KeyFacadeTests.
 @MainActor
 final class KeyViewTests: XCTestCase {
-    private var defaults: UserDefaults!
-    private let suite = "KeyViewTests"
+    /// A device of its own for each test, emptied after it.
+    private lazy var defaults: UserDefaults = {
+        let name = "KeyViewTests.\(UUID().uuidString)"
+        let device = UserDefaults(suiteName: name) ?? .standard
+        addTeardownBlock { device.removePersistentDomain(forName: name) }
+        return device
+    }()
 
-    override func setUp() {
-        super.setUp()
-        defaults = UserDefaults(suiteName: suite)
-        defaults.removePersistentDomain(forName: suite)
-    }
-
-    override func tearDown() {
-        defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
-    }
-
+    /// A request's fields, as music-core reads them.
     private func fields(_ request: String?) throws -> [String: Any] {
-        try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(request).utf8)) as? [String: Any])
+        try XCTUnwrap(facadeObject(try XCTUnwrap(request)))
     }
 
     /// Each piece keeps its own key on this iPad (`motiff.key.<id>`), beside its instrument; a view with no project id (a
