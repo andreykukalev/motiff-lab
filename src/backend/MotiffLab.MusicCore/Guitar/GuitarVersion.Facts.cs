@@ -4,11 +4,6 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Guitar;
 
-/// <summary>One fact of how a guitar version was made, with the places it names (the Insights group «Гитара»).</summary>
-/// <param name="Id">Stable for the kind of fact, "guitar.capo".</param>
-/// <param name="Text">What was done, in a sentence: only what the version shows.</param>
-internal sealed record GuitarFact(string Id, string Text, IReadOnlyList<FactPlace> Places);
-
 /// <summary>The facts of a guitar version, in Russian or English: what the engine did, never more than the version shows.</summary>
 internal sealed partial record GuitarVersion
 {
@@ -16,19 +11,20 @@ internal sealed partial record GuitarVersion
     private const int NamedBars = 6;
 
     /// <summary>The facts in the order Insights shows them: the melody, its octaves, the bass, the chords and capo, then the hand.</summary>
-    public IReadOnlyList<GuitarFact> Facts(MeterMap meter, Words words)
+    /// <param name="fingering">The left hand's fingers shown (version 1.10): with them, where the hand moves (<c>guitar.positions</c>).</param>
+    public IReadOnlyList<PlacedFact> Facts(MeterMap meter, Words words, GuitarFingering? fingering = null)
     {
         ArgumentNullException.ThrowIfNull(meter);
-        var facts = new List<GuitarFact>();
+        var facts = new List<PlacedFact>();
         if (Melody.Notes.Count == 0)
         {
             return facts;
         }
 
-        facts.Add(new GuitarFact("guitar.melody", MelodyText(words), []));
+        facts.Add(new PlacedFact("guitar.melody", MelodyText(words), []));
         if (Melody.Folded is { Count: > 0 } folded)
         {
-            facts.Add(new GuitarFact(
+            facts.Add(new PlacedFact(
                 "guitar.folded",
                 words.T(
                     $"{words.Count(folded.Count, "note is", "notes are", "нота перенесена", "ноты перенесены", "нот перенесены")} moved by another octave on their own to stay on the guitar: {BarList(folded, meter, words)}.",
@@ -38,7 +34,7 @@ internal sealed partial record GuitarVersion
 
         if (Counts.ArpeggioBars.Count > 0)
         {
-            facts.Add(new GuitarFact(
+            facts.Add(new PlacedFact(
                 "guitar.arpeggio",
                 Words.Capitalize(words.T(
                     $"{InBars(Counts.ArpeggioBars, words)} the top voice moves through the notes of the chord: the melody may lie inside it.",
@@ -49,10 +45,15 @@ internal sealed partial record GuitarVersion
         facts.AddRange(BassFacts(meter, words));
         facts.AddRange(ChordFacts(meter, words));
         facts.AddRange(HandFacts(meter, words));
+        if (fingering is { Positions.Count: > 0 })
+        {
+            facts.Add(PositionsFact(fingering.Positions, meter, words));
+        }
+
         if (Chosen is { Count: > 0 } chosen)
         {
             GuitarNote[] notes = [.. Notes.Where(note => chosen.Contains(note.Note.Id)).Select(static note => note.Line)];
-            facts.Add(new GuitarFact(
+            facts.Add(new PlacedFact(
                 "guitar.chosen",
                 words.T(
                     $"{words.Count(notes.Length, "note is", "notes are", "нота", "ноты", "нот")} on the string you chose: {BarList(notes, meter, words)}.",
@@ -88,7 +89,7 @@ internal sealed partial record GuitarVersion
             $"Мелодия — верхний голос{(hands ? " правой руки" : "")}: {words.Count(count, "note", "notes", "нота", "ноты", "нот")}, {octaves}.");
     }
 
-    private IEnumerable<GuitarFact> BassFacts(MeterMap meter, Words words)
+    private IEnumerable<PlacedFact> BassFacts(MeterMap meter, Words words)
     {
         if (Request.Level != GuitarLevel.MelodyAndBass)
         {
@@ -96,7 +97,7 @@ internal sealed partial record GuitarVersion
         }
 
         int played = Notes.Count(static note => note.Line.Voice == GuitarVoice.Bass);
-        yield return new GuitarFact(
+        yield return new PlacedFact(
             "guitar.bass",
             words.T(
                 $"The bass is the lowest note outside the melody struck in the first beat of each chord in each bar: {words.Count(played, "note", "notes", "нота", "ноты", "нот")}, in the guitar's lowest octave.",
@@ -121,7 +122,7 @@ internal sealed partial record GuitarVersion
         if (parts.Count > 0)
         {
             Note[] moved = [.. Notes.Where(note => note.Line.Voice == GuitarVoice.Bass && Bass.Any(line => line.Id == note.Line.Id && (line.Pitch != note.Line.Pitch || line.Note.Span != note.Note.Span))).Select(static note => note.Note)];
-            yield return new GuitarFact(
+            yield return new PlacedFact(
                 "guitar.bassMoved",
                 words.T(
                     $"The bass is {words.Joined(parts)}, where it does not fit the hand with the melody.",
@@ -130,12 +131,12 @@ internal sealed partial record GuitarVersion
         }
     }
 
-    private IEnumerable<GuitarFact> ChordFacts(MeterMap meter, Words words)
+    private IEnumerable<PlacedFact> ChordFacts(MeterMap meter, Words words)
     {
         if (Request.Level == GuitarLevel.MelodyAndChords && Chords.Count > 0)
         {
             int easy = Chords.Count(static chord => chord.Shape.IsEasy);
-            yield return new GuitarFact(
+            yield return new PlacedFact(
                 "guitar.chords",
                 words.T(
                     $"{words.Count(Chords.Count, "chord", "chords", "аккорд", "аккорда", "аккордов")} found from the notes, {easy} of them easy open shapes.",
@@ -145,7 +146,7 @@ internal sealed partial record GuitarVersion
             if (simplified.Length > 0)
             {
                 int[] bars = [.. simplified.Select(chord => meter.BarAt(chord.Span.Onset).Number).Distinct()];
-                yield return new GuitarFact(
+                yield return new PlacedFact(
                     "guitar.seventh",
                     Words.Capitalize(words.T(
                         $"{InBars(bars, words)} the seventh is left out of the chord: only short passing and neighbour notes carry it.",
@@ -156,7 +157,7 @@ internal sealed partial record GuitarVersion
 
         if (CapoText(words) is { } capo)
         {
-            yield return new GuitarFact("guitar.capo", capo, []);
+            yield return new PlacedFact("guitar.capo", capo, []);
         }
     }
 
@@ -182,12 +183,12 @@ internal sealed partial record GuitarVersion
             : words.T($"Capo on fret {Capo}, as chosen: the frets count from the capo.", $"Каподастр на {Capo} ладу, как выбрано: лады считаются от него.");
     }
 
-    private IEnumerable<GuitarFact> HandFacts(MeterMap meter, Words words)
+    private IEnumerable<PlacedFact> HandFacts(MeterMap meter, Words words)
     {
         if (Counts.HighestAt is { } highest)
         {
             int bar = meter.BarAt(highest.Note.Span.Onset).Number;
-            yield return new GuitarFact(
+            yield return new PlacedFact(
                 "guitar.highest",
                 words.T($"The highest fret is {Counts.HighestFret}, in bar {bar}.", $"Самый высокий лад — {Counts.HighestFret}, в такте {bar}."),
                 [FactPlace.Of(words.Bars(bar, bar), [highest.Note])]);
@@ -195,13 +196,41 @@ internal sealed partial record GuitarVersion
 
         if (Counts.HardBars.Count > 0)
         {
-            yield return new GuitarFact(
+            yield return new PlacedFact(
                 "guitar.hard",
                 words.T(
                     $"Hard for the hand: {words.Bars(BarNumbers(Counts.HardBars, words), Counts.HardBars.Count == 1)} (a stretch of four frets, or a jump of the hand within a beat).",
                     $"Неудобно руке: {words.Bars(BarNumbers(Counts.HardBars, words), Counts.HardBars.Count == 1)} (растяжка на четыре лада или скачок руки за долю)."),
                 [.. Counts.HardBars.Select(bar => new FactPlace(words.Bars(bar, bar), BarSpan(meter, bar), [.. Notes.Where(note => meter.BarAt(note.Note.Span.Onset).Number == bar).Select(static note => note.Note.Id)]))]);
         }
+    }
+
+    /// <summary>
+    /// Where the left hand plays (version 1.10, <see cref="GuitarFingering"/>): the frets its first finger rests at and the
+    /// bars where it moves to another position, each move a place with the notes struck there.
+    /// </summary>
+    private PlacedFact PositionsFact(IReadOnlyList<HandPosition> positions, MeterMap meter, Words words)
+    {
+        int lowest = positions.Min(static position => position.Fret);
+        int highest = positions.Max(static position => position.Fret);
+        HandPosition[] moves = [.. positions.Skip(1)];
+        if (moves.Length == 0)
+        {
+            return new PlacedFact(
+                "guitar.positions",
+                words.T($"The left hand stays in one position, its first finger at fret {lowest}.", $"Левая рука не меняет позицию: первый палец на {lowest} ладу."),
+                []);
+        }
+
+        int[] bars = [.. moves.Select(move => meter.BarAt(move.At).Number).Distinct()];
+        return new PlacedFact(
+            "guitar.positions",
+            words.T(
+                $"The left hand changes position {words.Times(moves.Length)} {InBars(bars, words)}; its first finger rests from fret {lowest} to fret {highest}.",
+                $"Левая рука меняет позицию {words.Times(moves.Length)} {InBars(bars, words)}; первый палец — от {lowest} до {highest} лада."),
+            [.. moves.Select(move => FactPlace.Of(
+                words.T($"position at fret {move.Fret}", $"позиция на {move.Fret} ладу"),
+                Notes.Where(note => note.Note.Span.Onset == move.At).Select(static note => note.Note)))]);
     }
 
     /// <summary>"bars 34–36 and 40"; "такты 34–36 и 40": the bars the notes start in.</summary>
@@ -215,11 +244,7 @@ internal sealed partial record GuitarVersion
     private static string InBars(IReadOnlyList<int> bars, Words words) => words.InBars(BarNumbers(bars, words), bars.Count == 1);
 
     /// <summary>"34–36, 40 and 2 more": the runs of bars, cut after <see cref="NamedBars"/>.</summary>
-    private static string BarNumbers(IReadOnlyList<int> bars, Words words)
-    {
-        string[] runs = [.. Words.Runs([.. bars.Order()]).Select(static run => Words.Range(run.First, run.Last))];
-        return runs.Length <= NamedBars ? words.Joined(runs) : words.Listed(runs, NamedBars, ", ", " ");
-    }
+    private static string BarNumbers(IReadOnlyList<int> bars, Words words) => words.BarRuns(bars, NamedBars);
 
     private static TickSpan BarSpan(MeterMap meter, int bar) => meter.GetBar(bar).Span;
 }

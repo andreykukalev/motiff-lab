@@ -106,6 +106,10 @@ struct ScoreScreenContent: View {
     @ObservedObject var largerNotes: LargerNotesModel
     /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (v1.9 и-1).
     @ObservedObject var guitar: GuitarViewModel
+    /// Piano fingering: the suggestion's card and the pad (v1.10, ScoreFingering.swift).
+    @ObservedObject var fingering: FingeringModel
+    /// «Моя рука» as this iPad keeps it (Settings): an open suggestion follows a change.
+    @AppStorage(HandSize.key) private var handKept = HandSize.medium.rawValue
     /// «Тональность»: the key the piece's notes show and sound in (v1.10).
     @ObservedObject var keyModel: KeyViewModel
     /// A view of the switch shown over the score: another PDF or photos as they are, other Notes, or a draft; nil while
@@ -144,6 +148,7 @@ struct ScoreScreenContent: View {
         _pageViews = ObservedObject(wrappedValue: PageViewModel.shared)
         _largerNotes = ObservedObject(wrappedValue: workspace.score.largerNotes)
         _guitar = ObservedObject(wrappedValue: workspace.score.guitar)
+        _fingering = ObservedObject(wrappedValue: workspace.score.fingering)
         _keyModel = ObservedObject(wrappedValue: workspace.score.keyModel)
     }
 
@@ -194,6 +199,8 @@ struct ScoreScreenContent: View {
         // The key shown (v1.10): the player and the roll take the notes moved, from where they are.
         .onChange(of: keyModel.shown, initial: true) { _, semitones in workspace.keyShown(semitones) }
         .onChange(of: account.allows(.scan), initial: true) { _, pro in score.allowGuitar(pro: pro) }
+        // «Моя рука» changed in Settings: an open fingering suggestion is worked out again for it (v1.10).
+        .onChange(of: handKept) { score.handChanged() }
         // One thing at a time on the right: the assistant's panel or the Insights, Check and Other versions sheet.
         .onChange(of: assistant.panelOpen) { _, open in workspace.assistantPanelChanged(open) }
         .onChange(of: panels.sheetOpen) { _, open in
@@ -308,7 +315,7 @@ struct ScoreScreenContent: View {
     /// gives way to the drawer's head and the shelf, so Loop is not shown twice (#338).
     @ViewBuilder private var selectionMenu: some View {
         if selectionMenuOpen, let place = selectionModel.menuPlace {
-            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil, onGuitar: guitar.shown != nil)
+            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil, onGuitar: guitar.shown != nil, fingering: fingering)
                 .modifier(MenuDrag(score: score))
                 .offset(x: place.x, y: place.y)
         }
@@ -331,6 +338,11 @@ struct ScoreScreenContent: View {
             // A guitar version's tablature note or chord name tapped (v1.9 и-3): its card under it (GuitarCards.swift).
             DraftCardAtMark(at: card.at, mark: score.markHeight, covered: controls, close: { guitar.closeCard() }) {
                 GuitarCardContent(card: card, bar: card.onset.flatMap { player.barNumber(at: $0) }, pro: guitar.pro, text: text, place: guitarPlacing)
+            }
+        } else if let pad = fingering.pad, !focusModel.focused {
+            // A digit of the fingering or a notehead tapped (v1.10): the 1–5 pad under it (FingeringCard.swift).
+            DraftCardAtMark(at: pad.at, mark: score.markHeight, covered: controls, close: { fingering.closePad() }) {
+                FingerPad(pad: pad, text: text) { score.chooseOnPad($0) }
             }
         } else if let draft = piece.draft, let owner = pieceUnder, !focusModel.focused {
             // A draft's приём number or seam's diamond tapped (v1.1): its card under it (DraftSeamCard.swift).

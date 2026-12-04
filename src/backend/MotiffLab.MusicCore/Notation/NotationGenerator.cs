@@ -63,10 +63,10 @@ internal static class NotationGenerator
     /// <summary>Notation for a MIDI import, with its key signatures.</summary>
     /// <param name="asHeard">See <see cref="Generate"/>.</param>
     /// <param name="tempos">The tempo marked on the score, as <see cref="Generate"/> takes it.</param>
-    public static GeneratedNotation FromMidi(MidiImport import, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? tempos = null)
+    public static GeneratedNotation FromMidi(MidiImport import, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? tempos = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
     {
         ArgumentNullException.ThrowIfNull(import);
-        return Generate(import.Notes, import.Meter, import.KeySignatures.Select(key => new KeyChange(key.At, Math.Clamp(key.Sharps, -7, 7))), import.End, title, asHeard, tempos: tempos);
+        return Generate(import.Notes, import.Meter, import.KeySignatures.Select(key => new KeyChange(key.At, Math.Clamp(key.Sharps, -7, 7))), import.End, title, asHeard, tempos: tempos, fingers: fingers);
     }
 
     /// <summary>
@@ -74,14 +74,15 @@ internal static class NotationGenerator
     /// generated elsewhere. Key signatures come from the first part.
     /// </summary>
     /// <param name="tempos">The tempo marked on the score, as <see cref="Generate"/> takes it.</param>
-    public static GeneratedNotation FromMusicXml(MusicXmlImport import, string? title = null, IReadOnlyList<PlaybackTempo>? tempos = null)
+    /// <param name="fingers">The fingers written by the notes, as <see cref="Generate"/> takes them.</param>
+    public static GeneratedNotation FromMusicXml(MusicXmlImport import, string? title = null, IReadOnlyList<PlaybackTempo>? tempos = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
     {
         ArgumentNullException.ThrowIfNull(import);
         int firstTrack = import.KeySignatures.Count == 0 ? 0 : import.KeySignatures.Min(key => key.Track);
         IEnumerable<KeyChange> keys = import.KeySignatures
             .Where(key => key.Track == firstTrack)
             .Select(key => new KeyChange(key.At, Math.Clamp(key.Fifths, -7, 7)));
-        return Generate(import.Notes, import.Meter, keys, import.End, title, tempos: tempos, printed: PrintedNotation.Of(import));
+        return Generate(import.Notes, import.Meter, keys, import.End, title, tempos: tempos, printed: PrintedNotation.Of(import), fingers: fingers);
     }
 
     /// <param name="notes">The notes to write, in any order.</param>
@@ -155,7 +156,11 @@ internal static class NotationGenerator
     /// For a guitar version (decision record 0038): the notes on a staff in the treble clef an octave down and/or as
     /// tablature, with chord names over the top staff, in place of a piano's staves (<see cref="FrettedNotation"/>).
     /// </param>
-    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null)
+    /// <param name="fingers">
+    /// The fingers written by the original's notes, by note id (decision record 0039): the player's own and those the app
+    /// suggests (<see cref="WrittenFinger"/>), each once, by the first piece of a tied note; none on an ossia.
+    /// </param>
+    public static GeneratedNotation Generate(IEnumerable<Note> notes, MeterMap meter, IEnumerable<KeyChange> keys, Tick end, string? title = null, bool asHeard = false, IReadOnlyList<PlaybackTempo>? playedTempos = null, IEnumerable<TickSpan>? pedal = null, BarRange? bars = null, IReadOnlyList<NotationOssia>? ossias = null, PlayedMarks marks = PlayedMarks.All, TransposedSpelling? spelling = null, IReadOnlyList<PlaybackTempo>? tempos = null, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(meter);
@@ -183,7 +188,7 @@ internal static class NotationGenerator
 
         (List<MeasurePlan> measures, int markCount) = NotationPlan.PlanMeasures(written, keyChanges, parts, spelling, tempos, meter, fretted?.Symbols);
 
-        string mei = MeiWriter.Write(title ?? "Generated notation", parts, above, measures);
+        string mei = MeiWriter.Write(title ?? "Generated notation", parts, above, measures, fingers);
         return Counted(new GeneratedNotation(mei, main.StaffInfo, input.Length, main.Approximated, main.Shortened.Count, main.Heard.Held, main.Heard.Cut, main.Heard.Graces, asHeard), main) with
         {
             TempoMarkCount = markCount,

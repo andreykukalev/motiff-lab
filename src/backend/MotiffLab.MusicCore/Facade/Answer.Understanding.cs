@@ -70,6 +70,28 @@ internal static partial class Answer
         json.WriteEndArray();
     }
 
+    /// <summary>"facts": each {"id", "text", "places"}, as the guitar's and the fingering's answers write them.</summary>
+    internal static void PlacedFacts(Utf8JsonWriter json, IEnumerable<PlacedFact> facts)
+    {
+        json.WriteStartArray("facts");
+        foreach (PlacedFact fact in facts)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", fact.Id);
+            json.WriteString("text", fact.Text);
+            json.WriteStartArray("places");
+            foreach (FactPlace place in fact.Places)
+            {
+                PlaceOfFact(json, place);
+            }
+
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
     /// <summary>A place a fact or the circle points to: {"label", "onset", "end", "noteIds"}, as an element of a list.</summary>
     internal static void PlaceOfFact(Utf8JsonWriter json, FactPlace place)
     {

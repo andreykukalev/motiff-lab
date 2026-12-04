@@ -7,7 +7,8 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
 
 ## Swift
 
-- `Platform/GuitarChoice.swift`: `GuitarChoice`, the piece's choice (piano or guitar, level, capo, notation, fingering),
+- `Platform/GuitarChoice.swift`: `GuitarChoice`, the piece's choice (piano or guitar, level, capo, notation, fingering,
+  «Пальцы»: [fingering](workspace-fingering.md)),
   kept on this iPad by project id (`PieceChoice`, `motiff.guitar.<id>`); `asksPro(from:)` (weighed against what shows), `allowed(pro:)`
   (the free view: «Мелодия», the capo music-core chooses, «Удобная»). `GuitarPlay`: the fields `guitar.view` and
   `playback` take. `Platform/GuitarAnswer.swift`: `GuitarViewAnswer` (MEI, capo, chords, shapes, facts; for «Гриф» the notes' places and the instrument).

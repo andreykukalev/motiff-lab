@@ -10,7 +10,7 @@ namespace MotiffLab.MusicCore.Notation;
 /// <summary>
 /// Writes the planned notation as MEI 5.1 (<see cref="NotationGenerator"/>): the header, the staff groups (each ossia's
 /// with its label, at <see cref="NotationGenerator.OssiaScale"/>), and each bar's staves, layers and elements, then its
-/// words, dynamics, hairpins, slurs, fermatas, pedal marks and metronome marks; a guitar's tablature and chord names in
+/// words, dynamics, hairpins, slurs, fermatas, pedal marks, metronome marks and fingers; a guitar's tablature and chord names in
 /// <c>MeiWriter.Tab.cs</c>.
 /// </summary>
 internal static partial class MeiWriter
@@ -32,7 +32,7 @@ internal static partial class MeiWriter
     private static readonly string[] s_stepNames = ["c", "d", "e", "f", "g", "a", "b"];
 
     /// <summary>The MEI document: the header with the title, the staves of the ossias and the original, and the bars written.</summary>
-    public static string Write(string title, List<PartPlan> parts, NotationOssia[] ossias, List<MeasurePlan> measures)
+    public static string Write(string title, List<PartPlan> parts, NotationOssia[] ossias, List<MeasurePlan> measures, IReadOnlyDictionary<string, WrittenFinger>? fingers = null)
     {
         // A StringBuilder would make the writer declare UTF-16; the document is handed on as UTF-8 text.
         var builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -97,7 +97,7 @@ internal static partial class MeiWriter
                     xml.WriteEndElement();
                 }
 
-                WriteMeasure(xml, measure);
+                WriteMeasure(xml, measure, fingers);
                 previous = measure;
             }
 
@@ -155,7 +155,7 @@ internal static partial class MeiWriter
         }
     }
 
-    private static void WriteMeasure(XmlWriter xml, MeasurePlan measure)
+    private static void WriteMeasure(XmlWriter xml, MeasurePlan measure, IReadOnlyDictionary<string, WrittenFinger>? fingers)
     {
         xml.WriteStartElement("measure", MeiNamespace);
         xml.WriteAttributeString("n", Number(measure.Bar.Number));
@@ -199,8 +199,60 @@ internal static partial class MeiWriter
 
         WriteTempos(xml, measure);
         WriteSymbols(xml, measure);
+        if (fingers is { Count: > 0 })
+        {
+            WriteFingers(xml, measure.Parts[^1], fingers);
+        }
+
         xml.WriteEndElement();
     }
+
+    /// <summary>
+    /// The fingers of the original's notes struck in the bar (decision record 0039): a <c>fing</c> by each note's first
+    /// piece, over a note of the right hand's staff and under one of the left's (on a staff of its own track, by the
+    /// finger's <see cref="WrittenFinger.Below"/>, else the note's hand), <c>type="suggested"</c> for one the app suggests.
+    /// In a guitar's tablature (version 1.10) by the note's fret, its id with <see cref="FrettedNotation.TabIdPrefix"/>;
+    /// a grace note has none there, nor an open string (a finger 0: the tablature's 0 is its fret).
+    /// </summary>
+    private static void WriteFingers(XmlWriter xml, PartMeasure part, IReadOnlyDictionary<string, WrittenFinger> fingers)
+    {
+        for (int staff = 0; staff < part.Staves.Length; staff++)
+        {
+            string prefix = part.Staves[staff].Tab is null ? "" : FrettedNotation.TabIdPrefix;
+            foreach (ChordPiece piece in part.Staves[staff].Layers.SelectMany(static layer => layer).SelectMany(Pieces).Where(piece => piece.Index == 0 && (prefix.Length == 0 || !piece.IsGrace)))
+            {
+                foreach (ShownNote shown in piece.Chord.Notes)
+                {
+                    if (fingers.TryGetValue(shown.Note.Id, out WrittenFinger finger) && (prefix.Length == 0 || finger.Finger > 0))
+                    {
+                        string id = XmlConvert.EncodeLocalName(prefix + shown.Note.Id)!;
+                        xml.WriteStartElement("fing", MeiNamespace);
+                        xml.WriteAttributeString("xml", "id", null, "fing-" + id);
+                        xml.WriteAttributeString("startid", "#" + id);
+                        xml.WriteAttributeString("staff", Number(part.FirstStaff + staff));
+                        bool below = part.Staves[staff].Hand is { } hand ? hand == Hand.Left : finger.Below ?? (shown.Note.Hand?.Value == Hand.Left);
+                        xml.WriteAttributeString("place", below ? "below" : "above");
+                        if (finger.Suggested)
+                        {
+                            xml.WriteAttributeString("type", "suggested");
+                        }
+
+                        xml.WriteString(Number(finger.Finger));
+                        xml.WriteEndElement();
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>The notes and chords an element writes, within beams and tuplets.</summary>
+    private static IEnumerable<ChordPiece> Pieces(Element element) => element switch
+    {
+        ChordPiece piece => [piece],
+        Beamed beam => beam.Elements.SelectMany(Pieces),
+        TupletGroup tuplet => tuplet.Elements.SelectMany(Pieces),
+        _ => [],
+    };
 
     /// <summary>
     /// The bar's metronome marks over the original's top staff, as Verovio writes a MusicXML metronome: the SMuFL quarter

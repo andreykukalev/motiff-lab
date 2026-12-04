@@ -53,11 +53,12 @@ struct Fact: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// A fact about how the guitar version on the page was made (`guitar.view`, v1.9 и-3): in the stream's «Гитара» lens,
-    /// inferred (the engine's choice, never the notes'), with its places; music-core states no evidence or Try for it.
-    init(guitar fact: GuitarViewAnswer.Fact) {
+    /// A fact about what an engine worked out for the page, in its `lens`: how the guitar version was made (`guitar.view`,
+    /// v1.9 и-3, «Гитара») or how the fingering shown was chosen (`fingering.suggest`, v1.10, «Аппликатура»); inferred (the
+    /// engine's choice, never the notes'), with its places; music-core states no evidence or Try for it.
+    init(placed fact: PlacedFact, lens: String) {
         id = fact.id
-        lens = Self.guitarLens
+        self.lens = lens
         certainty = "inferred"
         text = fact.text
         brief = nil
@@ -69,6 +70,8 @@ struct Fact: Identifiable, Equatable, Sendable {
 
     /// The lens of the guitar version's facts: shown while a guitar version is on the page, after the selection's.
     static let guitarLens = "guitar"
+    /// The lens of a fingering suggestion's facts: shown while the suggestion is on the page (v1.10).
+    static let fingeringLens = "fingering"
 
     /// What the stream shows (music-core's `MotifFact.Claim`): the brief, else the text.
     var claim: String { brief ?? text }

@@ -115,9 +115,18 @@ internal sealed partial class OpenPiece
         return KeepMarks(MarksSession.WithHighlight(State, span, notes, request.Enum<InkColour>("colour")));
     }
 
-    /// <summary>"noteId" and "finger", 1 to 5.</summary>
+    /// <summary>
+    /// "noteId" and "finger", 1 to 5; or "fingers" [{"noteId", "finger"}], a fingering kept whole (a suggestion's
+    /// «Оставить», decision record 0039): one change of the marks, so one undo.
+    /// </summary>
     private string SetFingering(Request request)
     {
+        if (request.Has("fingers"))
+        {
+            (string NoteId, int Finger)[] fingers = [.. Fingers(request, "fingers")];
+            return KeepMarks(MarksSession.WithFingers(State, fingers.Length > 0 ? fingers : throw FacadeException.BadRequest("\"fingers\" lists at least one {noteId, finger}.")));
+        }
+
         string noteId = request.Required("noteId");
         int finger = request.Int("finger") ?? throw FacadeException.BadRequest("The fingering needs \"finger\", 1 to 5.");
         return KeepMarks(MarksSession.WithFingering(State, noteId, finger));

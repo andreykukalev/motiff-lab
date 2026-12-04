@@ -57,6 +57,13 @@ public readonly partial record struct Words
     internal string BarsPrepositional(string numbers, bool one) =>
         one ? T($"bar {numbers}", $"такте {numbers}") : T($"bars {numbers}", $"тактах {numbers}");
 
+    /// <summary>"34–36, 40 and 2 more": the bars in runs, in order, the list cut after <paramref name="max"/> runs (the guitar's and the fingering's facts).</summary>
+    internal string BarRuns(IReadOnlyList<int> bars, int max)
+    {
+        string[] runs = [.. Runs([.. bars.Distinct().Order()]).Select(static run => Range(run.First, run.Last))];
+        return runs.Length <= max ? Joined(runs) : Listed(runs, max, ", ", " ");
+    }
+
     /// <summary>"bar 15", "bars 15–16"; "такта 15", "тактов 15–16": the Russian in the genitive.</summary>
     internal string BarsGenitive(int first, int last) =>
         first == last ? T($"bar {first}", $"такта {first}") : T($"bars {first}–{last}", $"тактов {first}–{last}");

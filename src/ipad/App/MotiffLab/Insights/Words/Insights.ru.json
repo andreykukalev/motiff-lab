@@ -128,5 +128,7 @@
   "insights.ideas": "Идеи",
   "insights.ideaPhrase": "фраза {0}",
   "insights.phrasesChanged": "Границы фраз изменились: часть идей и мест продолжения осталась без своей фразы.",
-  "insights.reattach": "Привязать заново"
+  "insights.reattach": "Привязать заново",
+  "term.lens.fingering": "Аппликатура",
+  "insights.fingering": "Как подобрана аппликатура"
 }
