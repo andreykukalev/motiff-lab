@@ -135,14 +135,26 @@ public class KeyFacadeTests
             JsonElement view = Call(facade, "notation", $$"""{"semitones": {{semitones}}}""");
             string id = Call(facade, "drafts.newInKey", $$"""{"semitones": {{semitones}}, "now": "2026-12-04T10:00:00Z"}""").GetProperty("draft").GetString()!;
             int shown = Call(facade, "drafts.open", $$"""{"draft": "{{id}}"}""").GetProperty("piece").GetInt32();
+            JsonElement drafted = Json(facade.Call(shown, "notation"));
 
-            Assert.True(Letters(view).SetEquals(Letters(Json(facade.Call(shown, "notation")))), $"{semitones}: {string.Join(" ", Letters(view))} | {string.Join(" ", Letters(Json(facade.Call(shown, "notation"))))}");
+            Assert.Equal((semitones, KeySignature(view)), (semitones, KeySignature(drafted)));
+            Assert.Equal((semitones, KeySignature(view)), (semitones, Signature(view.GetProperty("key").GetProperty("shown").GetProperty("fifths").GetInt32())));
+            Assert.True(Letters(view).SetEquals(Letters(drafted)), $"{semitones}: {string.Join(" ", Letters(view))} | {string.Join(" ", Letters(drafted))}");
+            Assert.True(Spelled(view).SetEquals(Spelled(drafted)), $"{semitones}: {string.Join(" ", Spelled(view))} | {string.Join(" ", Spelled(drafted))}");
         }
 
-        const string Asked = """ "level": "melody", "semitones": -1 """;
-        JsonElement guitar = Call(facade, "guitar.view", $$"""{{{Asked}}}""");
-        string draft = Call(facade, "drafts.newGuitar", $$"""{{{Asked}}, "now": "2026-12-04T10:00:00Z"}""").GetProperty("draft").GetString()!;
-        Assert.Equal(Letters(guitar), Letters(Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""")));
+        foreach (int semitones in new[] { -1, 2 })
+        {
+            string asked = $$""" "level": "melody", "semitones": {{semitones}} """;
+            JsonElement guitar = Call(facade, "guitar.view", $$"""{{{asked}}}""");
+            string draft = Call(facade, "drafts.newGuitar", $$"""{{{asked}}, "now": "2026-12-04T10:00:00Z"}""").GetProperty("draft").GetString()!;
+            JsonElement drafted = Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""");
+
+            Assert.Equal(KeySignature(guitar), KeySignature(drafted));
+            Assert.Equal(Letters(guitar), Letters(drafted));
+        }
+
+        static string Signature(int fifths) => fifths == 0 ? "0" : $"{Math.Abs(fifths)}{(fifths > 0 ? "s" : "f")}";
     }
 
     [Fact]

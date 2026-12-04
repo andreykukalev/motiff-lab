@@ -60,7 +60,7 @@ internal sealed partial class OpenPiece
                 "У черновика своя тональность: переносите его место своим шагом."));
         }
 
-        TransposedPiece moved = Transposition.By(Notes, written, semitones);
+        TransposedPiece moved = Transposition.By(Notes, Piece.Keys, semitones, Transcribed.IsHeard(Piece));
         KeySignature[] keys = [.. Piece.Keys.Select(key => key with { Fifths = Transposition.Moved(key.Fifths, semitones) })];
         return new KeyView(semitones, moved.Notes, keys, moved.Keys, moved.Spelling);
     }
@@ -85,6 +85,16 @@ internal sealed partial class OpenPiece
     private static MusicalKey Moved(MusicalKey key, int semitones) => new(Transposition.Moved(key.Fifths, semitones), key.Mode);
 
     /// <summary>
+    /// The <paramref name="original"/> key as the page writes it once the notes move by <paramref name="semitones"/>: a key
+    /// stated, moved (<see cref="Moved(MusicalKey, int)"/>); a key worked out, worked out again for the notes moved
+    /// (<paramref name="moved"/> where the caller has them), as <see cref="Transposition.WrittenIn"/> writes them.
+    /// </summary>
+    private MusicalKey MovedBy((MusicalKey Key, bool Inferred, bool WorkedOut) original, int semitones, IReadOnlyList<Note>? moved = null) =>
+        original.WorkedOut
+            ? MusicalKey.OfHeard(moved ?? [.. Transposition.Moved(Notes, semitones)]) ?? Moved(original.Key, semitones)
+            : Moved(original.Key, semitones);
+
+    /// <summary>
     /// notation's "key" (version 1.10): {"semitones"; "original" and "shown", each {"fifths", "mode", "name"} with the
     /// original's "inferred" (its mode read from the notes, or the whole key worked out by the app for notes heard with no
     /// key stated), both null where the score writes no key signature; "written", the line «Пьеса написана в ля миноре»,
@@ -93,13 +103,13 @@ internal sealed partial class OpenPiece
     /// of the original's mode by their fifths, each {"fifths", "name", "semitones"}: the move from the original the nearer
     /// way (<see cref="Transposition.Semitones"/>), so a tap on the circle sends it as it is; empty with no key}.
     /// </summary>
-    private void KeyAnswer(Utf8JsonWriter json, int semitones)
+    private void KeyAnswer(Utf8JsonWriter json, KeyView view)
     {
         (MusicalKey Key, bool Inferred, bool WorkedOut)? original = WrittenKey;
         json.WriteStartObject("key");
-        json.WriteNumber("semitones", semitones);
+        json.WriteNumber("semitones", view.Semitones);
         Key(json, "original", original?.Key, original?.Inferred);
-        Key(json, "shown", original is { Key: var opening } ? Moved(opening, semitones) : null, null);
+        Key(json, "shown", original is { } from ? MovedBy(from, view.Semitones, view.Notes) : null, null);
         json.WriteString("written", original switch
         {
             { WorkedOut: true, Key: var key } => Words.T($"Key worked out by the app: {key.NameIn(Words)}", $"Тональность определена приложением: {key.NameIn(Words)}"),
@@ -107,10 +117,10 @@ internal sealed partial class OpenPiece
             null => Words.T("The piece states no key", "Тональность в пьесе не указана"),
         });
         json.WriteStartArray("circle");
-        if (original?.Key is { } from)
+        if (original is not null)
         {
             foreach ((MusicalKey each, int by) in Enumerable.Range(-KeysOnTheCircle / 2, KeysOnTheCircle)
-                .Select(by => (new MusicalKey(Transposition.Moved(from.Fifths, by), from.Mode), by))
+                .Select(by => (MovedBy(original.Value, by), by))
                 .OrderBy(static moved => moved.Item1.Fifths))
             {
                 json.WriteStartObject();

@@ -307,7 +307,7 @@ internal sealed partial class OpenPiece
         return Answer.Write(json =>
         {
             Answer.Notation(json, notation, layers, grey);
-            KeyAnswer(json, view.Semitones);
+            KeyAnswer(json, view);
         });
     }
 

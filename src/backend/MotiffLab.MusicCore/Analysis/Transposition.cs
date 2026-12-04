@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
@@ -40,6 +41,36 @@ internal static class Transposition
     /// would leave the MIDI range moves an octave less (<see cref="Moved(Pitch, int)"/>).
     /// </summary>
     public static TransposedPiece By(IReadOnlyList<Note> notes, IEnumerable<KeyChange> keys, int semitones) => Moving(notes, keys, semitones, FifthsBy(semitones));
+
+    /// <summary>
+    /// The piece's <paramref name="notes"/> with the key signatures its source states (<paramref name="keys"/>) moved by
+    /// <paramref name="semitones"/>, as <see cref="By(IReadOnlyList{Note}, IEnumerable{KeyChange}, int)"/> moves them; for notes
+    /// <paramref name="heard"/> in a recording with none stated, written in the key worked out for the moved notes
+    /// (<see cref="WrittenIn"/>), the one their page writes, from the key worked out for them before.
+    /// </summary>
+    public static TransposedPiece By(IReadOnlyList<Note> notes, IReadOnlyList<KeySignature> keys, int semitones, bool heard)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (MusicalKey.WorkedOut(heard, keys, notes) is not { } from)
+        {
+            return By(notes, keys.Select(static key => key.Written), semitones);
+        }
+
+        IReadOnlyList<Note> moved = [.. Moved(notes, semitones)];
+        (Tick At, int Original, int Written, int Semitones)[] sections =
+            [.. WrittenIn([(Tick.Zero, from.Fifths, Moved(from.Fifths, semitones), semitones)], MusicalKey.WorkedOut(heard, keys, moved))];
+        return new TransposedPiece(semitones, moved, [new KeyChange(Tick.Zero, sections[0].Written)], Spelling(sections));
+    }
+
+    /// <summary>
+    /// The <paramref name="sections"/> of notes heard with no key stated written in the key worked out for them as they are
+    /// now (<paramref name="workedOut"/>, <see cref="MusicalKey.WorkedOut"/>), the key their page writes, not the one worked
+    /// out before moved by the interval (D♭ major, not C♯): the view in another key and a draft write the same signature
+    /// and letters; unchanged where no key was worked out.
+    /// </summary>
+    public static IEnumerable<(Tick At, int Original, int Written, int Semitones)> WrittenIn(
+        IEnumerable<(Tick At, int Original, int Written, int Semitones)> sections, MusicalKey? workedOut) =>
+        workedOut is { } key ? sections.Select(section => section with { Written = key.Fifths }) : sections;
 
     private static TransposedPiece Moving(IReadOnlyList<Note> notes, IEnumerable<KeyChange> keys, int semitones, int fifths)
     {

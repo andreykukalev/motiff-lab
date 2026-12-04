@@ -22,7 +22,9 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
 {
     /// <summary>
     /// How the notes of places moved to another key are written (version 1.10): as the notes they were, by the interval's
-    /// letters (<see cref="Transposition.Spelling"/>), so a draft in C minor writes Für Elise's D♯ as F♯; null when no place moved.
+    /// letters (<see cref="Transposition.Spelling"/>), so a draft in C minor writes Für Elise's D♯ as F♯; notes heard with no
+    /// key stated in the key worked out for the draft's notes, the one its page writes (<see cref="Transposition.WrittenIn"/>);
+    /// null when no place moved.
     /// </summary>
     public TransposedSpelling? Spelling { get; private init; }
 
@@ -72,7 +74,9 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
             music.NumberOf((index + 1 < spans.Count ? spans[index + 1].FirstIndex : bars.Count) - 1),
             span.Key))])
         {
-            Spelling = spelled.Any(static section => section.Semitones != 0) ? Transposition.Spelling(spelled) : null,
+            Spelling = spelled.Any(static section => section.Semitones != 0)
+                ? Transposition.Spelling(Transposition.WrittenIn(spelled, MusicalKey.WorkedOut(Transcribed.AreHeard(notes), keys, notes)))
+                : null,
         };
     }
 }

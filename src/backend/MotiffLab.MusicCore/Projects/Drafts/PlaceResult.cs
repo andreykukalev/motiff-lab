@@ -26,8 +26,9 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
     /// <summary>
     /// How the place's notes are written (version 1.10): from each of its key signatures on, in the place's ticks, the
     /// signature of its base, the one it has now and how far the steps moved its notes, as <see cref="Transposition.Spelling"/>
-    /// takes them; for a place that states no key, one at its start in the key its page writes: the one worked out for notes
-    /// heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major.
+    /// takes them; for a place that states no key, one at its start from the key its base's page writes: the one worked out
+    /// for notes heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major (the draft writes notes heard in the
+    /// key worked out for them as moved, <see cref="DraftMusic.Spelling"/>).
     /// </summary>
     public IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Spelled { get; private init; } = [];
 
@@ -62,8 +63,8 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
         private IReadOnlyList<KeySignature> _keys = place.BaseVariant.Music.Keys;
 
         /// <summary>
-        /// <see cref="PlaceResult.Spelled"/>: a place that states no key is written in the key its page writes, the one worked
-        /// out for its base's notes where they were heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major.
+        /// <see cref="PlaceResult.Spelled"/>: a place that states no key was written in the key its base's page writes, the one
+        /// worked out for its base's notes where they were heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major.
         /// </summary>
         private IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Spelled()
         {
