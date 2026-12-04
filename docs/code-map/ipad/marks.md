@@ -74,7 +74,8 @@ again with the selection it gave lifts into focus, but with the Pen on.
 `CheckModel`: the Check shelf (with the marks «что не так» music-core keeps), where the bars start while there are marks, the drawer open, the scan's review and crops, the variant chosen, the bar listed to correct,
 `EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the note being written (`noteDraft`), the
 layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
-`motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
+`motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read) and the player's fingering
+(`fingeringHidden`, `motiff.fingering.hidden`, v1.10), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
 
 ## Baseline entries that protect it
 

@@ -347,14 +347,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         switch event {
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
-        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark:
+        case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark, .finger:
             markTapped(event)
         case let .phraseHeld(number, left, bottom, _):
             holdPhrase(number, at: CGPoint(x: left, y: bottom))
         case .tabNote, .chordName:
             pickOnGuitar(event)
-        case let .finger(id, left, bottom, _):
-            pickFinger(id, at: CGPoint(x: left, y: bottom))
         case let .phraseMoved(from, to):
             movePhrase(from: from, to: to)
         case .playheadAway(let away):
@@ -395,7 +393,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// A mark on the score tapped: a bookmark goes there, a margin note opens, a Check flag shows its bar, a version's or a
     /// draft's marker opens its card, a phrase's number, a section's letter or a motif's comma selects it
-    /// (ScorePhraseMarks.swift).
+    /// (ScorePhraseMarks.swift), a digit of the fingering opens the pad.
     private func markTapped(_ event: PageEvent) {
         switch event {
         case .bookmark(let id):
@@ -411,6 +409,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pickSection(id)
         case let .motifMark(phrase, motif):
             pickMotif(motif, of: phrase)
+        case let .finger(id, left, bottom, _):
+            // A digit of the fingering or a notehead (v1.10): the 1–5 pad at it (ScoreFingering.swift).
+            pickFinger(id, at: CGPoint(x: left, y: bottom))
         default:
             pickMarker(event)
         }

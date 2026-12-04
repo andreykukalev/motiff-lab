@@ -126,6 +126,25 @@ final class MarksModelTests: XCTestCase {
         XCTAssertEqual(made().0.hiddenLayers, [], "no layer of the piece changes")
     }
 
+    /// «Аппликатура» among the player's marks (v1.10): shown by default, hidden it stays hidden on this device for every
+    /// piece, and the page hides the player's digits (the layer "fingering").
+    func testHiddenFingeringIsKeptOnTheDeviceAndHiddenOnThePage() async {
+        let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
+        defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
+        UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
+        XCTAssertFalse(made().0.fingeringHidden, "shown by default")
+        let (model, _) = made()
+        model.showFingering(false)
+        XCTAssertTrue(made().0.fingeringHidden, "the next screen finds it hidden")
+        let sent = score.page.sent.count
+        await model.applyLayers()
+        let hidden = score.page.sent.dropFirst(sent).compactMap { ($0.argument as? [String: Any])?["hidden"] as? [String] }
+        XCTAssertTrue(hidden.last?.contains("fingering") ?? false)
+        model.showFingering(true)
+        XCTAssertFalse(made().0.fingeringHidden)
+        XCTAssertEqual(model.hiddenLayers, [], "no layer of the piece changes")
+    }
+
     func testTheMarksShownAreWhatMusicCoreAnswered() async {
         let (model, _) = made()
         let highlights: [[String: Any]] = [

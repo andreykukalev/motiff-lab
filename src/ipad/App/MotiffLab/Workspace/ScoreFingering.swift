@@ -103,7 +103,7 @@ final class FingeringModel: ObservableObject {
 
     /// The card opens for `passage` (another passage drops the fingers fixed for the last one) and the call to ask:
     /// with the fingers fixed so far, for the hand kept on this iPad now.
-    func asking(for passage: Passage) -> Ask {
+    func ask(for passage: Passage) -> Ask {
         if self.passage != passage {
             suggestion = nil
             pad = nil
@@ -163,8 +163,8 @@ final class FingeringModel: ObservableObject {
 
     /// The notes of the digits shown whose finger the ways give differently.
     func differ(own: [String: Int]) -> [String] {
-        let shown = Set(shown(own: own).map(\.noteId))
-        return (suggestion?.answer.differ ?? []).filter(shown.contains)
+        let drawn = Set(shown(own: own).map(\.noteId))
+        return (suggestion?.answer.differ ?? []).filter(drawn.contains)
     }
 
     /// «Оставить»: the fingers shown as the player's own (`own` before), one change; nil where it does not keep here.
@@ -250,7 +250,7 @@ extension ScoreController {
     /// suggestion shown changed.
     private func askFingering(_ passage: FingeringModel.Passage) async {
         guard let piece else { return }
-        let ask = fingering.asking(for: passage)
+        let ask = fingering.ask(for: passage)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(ask.request)
         guard self.piece?.id == piece.id, fingering.answered(answer, to: ask, text: text) else { return }
         await engraveScore()
