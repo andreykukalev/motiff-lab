@@ -11,7 +11,8 @@ internal sealed partial record GuitarVersion
     private const int NamedBars = 6;
 
     /// <summary>The facts in the order Insights shows them: the melody, its octaves, the bass, the chords and capo, then the hand.</summary>
-    public IReadOnlyList<PlacedFact> Facts(MeterMap meter, Words words)
+    /// <param name="fingering">The left hand's fingers shown (version 1.10): with them, where the hand moves (<c>guitar.positions</c>).</param>
+    public IReadOnlyList<PlacedFact> Facts(MeterMap meter, Words words, GuitarFingering? fingering = null)
     {
         ArgumentNullException.ThrowIfNull(meter);
         var facts = new List<PlacedFact>();
@@ -44,6 +45,11 @@ internal sealed partial record GuitarVersion
         facts.AddRange(BassFacts(meter, words));
         facts.AddRange(ChordFacts(meter, words));
         facts.AddRange(HandFacts(meter, words));
+        if (fingering is { Positions.Count: > 0 })
+        {
+            facts.Add(PositionsFact(fingering.Positions, meter, words));
+        }
+
         if (Chosen is { Count: > 0 } chosen)
         {
             GuitarNote[] notes = [.. Notes.Where(note => chosen.Contains(note.Note.Id)).Select(static note => note.Line)];
@@ -197,6 +203,34 @@ internal sealed partial record GuitarVersion
                     $"Неудобно руке: {words.Bars(BarNumbers(Counts.HardBars, words), Counts.HardBars.Count == 1)} (растяжка на четыре лада или скачок руки за долю)."),
                 [.. Counts.HardBars.Select(bar => new FactPlace(words.Bars(bar, bar), BarSpan(meter, bar), [.. Notes.Where(note => meter.BarAt(note.Note.Span.Onset).Number == bar).Select(static note => note.Note.Id)]))]);
         }
+    }
+
+    /// <summary>
+    /// Where the left hand plays (version 1.10, <see cref="GuitarFingering"/>): the frets its first finger rests at and the
+    /// bars where it moves to another position, each move a place with the notes struck there.
+    /// </summary>
+    private PlacedFact PositionsFact(IReadOnlyList<HandPosition> positions, MeterMap meter, Words words)
+    {
+        int lowest = positions.Min(static position => position.Fret);
+        int highest = positions.Max(static position => position.Fret);
+        HandPosition[] moves = [.. positions.Skip(1)];
+        if (moves.Length == 0)
+        {
+            return new PlacedFact(
+                "guitar.positions",
+                words.T($"The left hand stays in one position, its first finger at fret {lowest}.", $"Левая рука не меняет позицию: первый палец на {lowest} ладу."),
+                []);
+        }
+
+        int[] bars = [.. moves.Select(move => meter.BarAt(move.At).Number).Distinct()];
+        return new PlacedFact(
+            "guitar.positions",
+            words.T(
+                $"The left hand changes position {words.Times(moves.Length)} {InBars(bars, words)}; its first finger rests from fret {lowest} to fret {highest}.",
+                $"Левая рука меняет позицию {words.Times(moves.Length)} {InBars(bars, words)}; первый палец — от {lowest} до {highest} лада."),
+            [.. moves.Select(move => FactPlace.Of(
+                words.T($"position at fret {move.Fret}", $"позиция на {move.Fret} ладу"),
+                Notes.Where(note => note.Note.Span.Onset == move.At).Select(static note => note.Note)))]);
     }
 
     /// <summary>"bars 34–36 and 40"; "такты 34–36 и 40": the bars the notes start in.</summary>

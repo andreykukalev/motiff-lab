@@ -182,6 +182,7 @@
       "end": 360,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -208,6 +209,7 @@
       "end": 480,
       "string": 2,
       "fret": 4,
+      "finger": 4,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -230,6 +232,7 @@
       "end": 600,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -256,6 +259,7 @@
       "end": 720,
       "string": 2,
       "fret": 0,
+      "finger": 0,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -282,6 +286,7 @@
       "end": 840,
       "string": 2,
       "fret": 3,
+      "finger": 3,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -308,6 +313,7 @@
       "end": 960,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -334,6 +340,7 @@
       "end": 1200,
       "string": 3,
       "fret": 2,
+      "finger": 2,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -360,6 +367,7 @@
       "end": 1440,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -386,6 +394,7 @@
       "end": 1560,
       "string": 4,
       "fret": 2,
+      "finger": 2,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
@@ -408,6 +417,7 @@
       "end": 1680,
       "string": 3,
       "fret": 2,
+      "finger": 2,
       "provenance": "inferred",
       "confidence": 0.8,
       "alternatives": [
