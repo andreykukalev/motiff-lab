@@ -7,7 +7,7 @@ through the facade; the API references it.
 
 - `Time`: `Tick`, `TickSpan` (480 a quarter), `QuarterFraction`, `CanonicalTime`, `MidiTimeBase`, `MusicXmlDivisions`, `NoteValue` (named values, dots), `Anchor` (a score tick sounding at a time of a recording: the alignment's, a performance's and a recording frame's, v1.8 з-3);
   the tempo model (`PlaybackTempo`, `TempoSource`, `TempoBeat`).
-- `Events`: `Note`, `Pitch`, `Hand`, `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
+- `Events`: `Note`, `Pitch`, `Hand`, `StaffHands` (the hand a note's staff shows, one rule for the staves and the fingering), `KeyMode`, `Provenance`, `Attribution`, the player's corrections (`NoteEditLog`);
   pitch spelling (`NoteNaming`, `NoteNames`, `PitchSpeller`, `SpelledPitch`, `TransposedSpelling`, `KeyChange`).
 - `Pieces`: the piece as imported: `ImportedPiece` (`ImportedTrack`, `TrackHands`,
   `StartChoice`, `SourceFormat`), what each reader returns (`MidiImport`, `MusicXmlImport` and their records,
@@ -20,7 +20,7 @@ through the facade; the API references it.
   The MusicXML reader: `MusicXmlImporter` (file checks, part list) walks each part with `PartReader` (`PartFacts`;
   `.Writing`: how each note is written, `WrittenNotes`, `Spaces`);
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
-- `Analysis`: facts (`MotifFact`, `FactRanking`), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
+- `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
   the opening or the sentences, #365), the circle of fifths; an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
   `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules

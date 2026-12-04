@@ -32,29 +32,18 @@ internal sealed partial record FingeringSuggestion(
     public IReadOnlyList<string> Differ { get; } = [.. Strategies.SelectMany(static strategy => strategy.Fingers.Keys).Distinct(StringComparer.Ordinal)
         .Where(id => Strategies.Select(strategy => strategy.Fingers.GetValueOrDefault(id)).Distinct().Count() > 1)];
 
-    /// <summary>Below middle C a note with no hand is the left hand's, as the score's staves split such notes.</summary>
-    public const int MiddleC = 60;
-
-    /// <summary>A part within this of middle C on both sides is one hand's.</summary>
-    private const int OneStaff = 5;
-
     /// <summary>
     /// The fingering of <paramref name="notes"/> under each of <paramref name="strategies"/> (in their order), with the
-    /// player's <paramref name="own"/> fingers fixed. A note's hand is its own; a note without one takes the hand its staff
-    /// shows (below middle C the left, where the notes reach both clefs; else one hand, the right unless most are below), and
-    /// the hands are then inferred. The <paramref name="tonic"/> (a pitch class), when known, keeps the thumb on the primary
+    /// player's <paramref name="own"/> fingers fixed. A note's hand is the one its staff shows (<see cref="StaffHands"/>,
+    /// over the whole <paramref name="piece"/>'s notes, the passage's where none is given): its own, else the hands are
+    /// inferred. The <paramref name="tonic"/> (a pitch class), when known, keeps the thumb on the primary
     /// degrees (<see cref="FingerRule.StableThumb"/>). With <paramref name="only"/>, that hand's notes alone are fingered.
     /// </summary>
-    public static FingeringSuggestion Of(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, int> own, HandSize size, IReadOnlyList<Tick> phraseStarts, IReadOnlyList<PlaybackTempo> tempos, IReadOnlyList<PianoStrategy> strategies, int? tonic = null, Hand? only = null)
+    public static FingeringSuggestion Of(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, int> own, HandSize size, IReadOnlyList<Tick> phraseStarts, IReadOnlyList<PlaybackTempo> tempos, IReadOnlyList<PianoStrategy> strategies, int? tonic = null, Hand? only = null, IReadOnlyList<Note>? piece = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(strategies);
-        bool split = notes.Any(static note => note.Pitch.MidiNumber < MiddleC - OneStaff) && notes.Any(static note => note.Pitch.MidiNumber > MiddleC + OneStaff);
-        Hand whole = notes.Count(static note => note.Pitch.MidiNumber >= MiddleC) * 2 >= notes.Count ? Hand.Right : Hand.Left;
-        Dictionary<string, Hand> hands = notes.ToDictionary(
-            static note => note.Id,
-            note => note.Hand?.Value ?? (!split ? whole : note.Pitch.MidiNumber >= MiddleC ? Hand.Right : Hand.Left),
-            StringComparer.Ordinal);
+        Dictionary<string, Hand> hands = StaffHands.Of(piece ?? notes);
         bool inferred = notes.Any(static note => note.Hand is not { } hand || hand.Attribution.Provenance is Provenance.Inferred or Provenance.Detected);
         var context = new FingeringContext(size, own, phraseStarts, tempos, tonic);
         var answered = new List<StrategyFingering>();

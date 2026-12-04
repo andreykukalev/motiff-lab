@@ -209,7 +209,8 @@ internal static partial class MeiWriter
 
     /// <summary>
     /// The fingers of the original's notes struck in the bar (decision record 0039): a <c>fing</c> by each note's first
-    /// piece, over a note of the right hand and under one of the left, <c>type="suggested"</c> for one the app suggests.
+    /// piece, over a note of the right hand's staff and under one of the left's (on a staff of its own track, by the note's
+    /// hand), <c>type="suggested"</c> for one the app suggests.
     /// </summary>
     private static void WriteFingers(XmlWriter xml, PartMeasure part, IReadOnlyDictionary<string, WrittenFinger> fingers)
     {
@@ -226,7 +227,7 @@ internal static partial class MeiWriter
                         xml.WriteAttributeString("xml", "id", null, "fing-" + id);
                         xml.WriteAttributeString("startid", "#" + id);
                         xml.WriteAttributeString("staff", Number(part.FirstStaff + staff));
-                        xml.WriteAttributeString("place", shown.Note.Hand?.Value == Hand.Left ? "below" : "above");
+                        xml.WriteAttributeString("place", (part.Staves[staff].Hand ?? shown.Note.Hand?.Value) == Hand.Left ? "below" : "above");
                         if (finger.Suggested)
                         {
                             xml.WriteAttributeString("type", "suggested");

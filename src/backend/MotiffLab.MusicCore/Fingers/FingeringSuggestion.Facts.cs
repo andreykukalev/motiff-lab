@@ -4,11 +4,6 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Fingers;
 
-/// <summary>One fact of how a fingering was chosen (the Insights group «Как подобрана аппликатура»), with the places it names.</summary>
-/// <param name="Id">Stable for the kind of fact, "fingering.passings".</param>
-/// <param name="Text">What the chosen way does, in a sentence: only what the engine computed.</param>
-internal sealed record FingeringFact(string Id, string Text, IReadOnlyList<FactPlace> Places);
-
 /// <summary>The trade-off line and the facts of each strategy, in Russian or English, from what the engine computed alone.</summary>
 internal sealed partial record FingeringSuggestion
 {
@@ -74,17 +69,17 @@ internal sealed partial record FingeringSuggestion
     /// shifts (<c>.shifts</c>), the widest stretch (<c>.stretch</c>), the awkward places (<c>.awkward</c>), the player's
     /// fingers kept (<c>.own</c>); each with the notes it is about.
     /// </summary>
-    public IReadOnlyList<FingeringFact> Facts(StrategyFingering strategy, IReadOnlyList<Note> notes, MeterMap meter, Words words)
+    public IReadOnlyList<PlacedFact> Facts(StrategyFingering strategy, IReadOnlyList<Note> notes, MeterMap meter, Words words)
     {
         Dictionary<string, Note> byId = notes.ToDictionary(static note => note.Id, StringComparer.Ordinal);
         FactPlace Place(string label, IEnumerable<string> ids) => FactPlace.Of(label, ids.Select(id => byId[id]));
         ArgumentNullException.ThrowIfNull(strategy);
         IReadOnlyList<FingerEvent> events = strategy.Events;
-        var facts = new List<FingeringFact>();
+        var facts = new List<PlacedFact>();
         FingerEvent[] passings = [.. events.Where(static paid => paid.Rule is FingerRule.ThumbUnder or FingerRule.CrossOver)];
         if (passings.Length > 0)
         {
-            facts.Add(new FingeringFact(
+            facts.Add(new PlacedFact(
                 "fingering.passings",
                 words.T(
                     $"The thumb passes under or a finger crosses over it {passings.Length} {(passings.Length == 1 ? "time" : "times")}: {Bars(passings, meter, words)}.",
@@ -95,7 +90,7 @@ internal sealed partial record FingeringSuggestion
         FingerEvent[] shifts = Shifts(events);
         if (shifts.Length > 0)
         {
-            facts.Add(new FingeringFact(
+            facts.Add(new PlacedFact(
                 "fingering.shifts",
                 words.T(
                     $"The hand moves to another position {shifts.Length} {(shifts.Length == 1 ? "time" : "times")}: {Bars(shifts, meter, words)}.",
@@ -106,7 +101,7 @@ internal sealed partial record FingeringSuggestion
         if (Widest(events) is { } widest)
         {
             int bar = meter.BarAt(widest.At).Number;
-            facts.Add(new FingeringFact(
+            facts.Add(new PlacedFact(
                 "fingering.stretch",
                 words.T($"The widest stretch is {words.IntervalBy(widest.Size)}, in bar {bar}.", $"Самая большая растяжка — на {words.IntervalBy(widest.Size)}, в такте {bar}."),
                 [Place(words.T("stretch", "растяжка"), widest.NoteIds)]));
@@ -116,7 +111,7 @@ internal sealed partial record FingeringSuggestion
         if (awkward.Length > 0)
         {
             int[] bars = [.. awkward.Select(step => meter.BarAt(step.At).Number).Distinct()];
-            facts.Add(new FingeringFact(
+            facts.Add(new PlacedFact(
                 "fingering.awkward",
                 words.T(
                     $"Awkward even this way: {words.Bars(words.BarRuns(bars, NamedBars), bars.Length == 1)}.",
@@ -127,7 +122,7 @@ internal sealed partial record FingeringSuggestion
         string[] own = [.. strategy.Fingers.Keys.Where(Own.Contains)];
         if (own.Length > 0)
         {
-            facts.Add(new FingeringFact(
+            facts.Add(new PlacedFact(
                 "fingering.own",
                 words.T(
                     $"Your fingers on {own.Length} {(own.Length == 1 ? "note are" : "notes are")} kept; the rest is worked out around them.",

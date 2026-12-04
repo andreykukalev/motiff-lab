@@ -40,29 +40,7 @@ internal static class GuitarAnswer
         json.WriteEndObject();
         GuitarNotes(json, version.Notes.Where(note => Written(note.Note.Span.Onset)), version.Chosen);
         GuitarChords(json, version, [.. version.Chords.Where(chord => Written(chord.Span.Onset))], meter);
-        Facts(json, version.Facts(meter, words).Select(static fact => (fact.Id, fact.Text, fact.Places)));
-    }
-
-    /// <summary>"facts": each {"id", "text", "places"}, as the guitar's and the fingering's answers write them.</summary>
-    internal static void Facts(Utf8JsonWriter json, IEnumerable<(string Id, string Text, IReadOnlyList<FactPlace> Places)> facts)
-    {
-        json.WriteStartArray("facts");
-        foreach ((string id, string text, IReadOnlyList<FactPlace> places) in facts)
-        {
-            json.WriteStartObject();
-            json.WriteString("id", id);
-            json.WriteString("text", text);
-            json.WriteStartArray("places");
-            foreach (FactPlace place in places)
-            {
-                Answer.PlaceOfFact(json, place);
-            }
-
-            json.WriteEndArray();
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
+        Answer.PlacedFacts(json, version.Facts(meter, words));
     }
 
     /// <summary>

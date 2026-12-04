@@ -49,10 +49,10 @@ internal sealed partial class OpenPiece
             throw FacadeException.BadRequest("\"semitones\" is from -12 to 12.");
         }
 
-        Note[] notes = [.. Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)
-            .Select(note => semitones == 0 ? note : note with { Pitch = Transposition.Moved(note.Pitch, semitones) })];
+        Note[] piece = [.. Notes.Select(note => semitones == 0 ? note : note with { Pitch = Transposition.Moved(note.Pitch, semitones) })];
+        Note[] notes = [.. piece.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
         Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
-        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(semitones), hand);
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(semitones), hand, piece);
         return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
     }
 
@@ -71,7 +71,9 @@ internal sealed partial class OpenPiece
 
     /// <summary>The pitch class of the piece's opening key's tonic, moved by <paramref name="semitones"/>; none where no key is found.</summary>
     private int? Tonic(int semitones) =>
-        PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key.TonicPitchClass is int tonic ? (tonic + semitones + 12) % 12 : null;
+        PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End)?.Key.TonicPitchClass is int tonic
+            ? Transposition.Moved(new Pitch(StaffHands.MiddleC + tonic), semitones).PitchClass
+            : null;
 
     /// <summary>A list of {"noteId", "finger"} (1 to 5) the request sends as <paramref name="name"/>; none when it sends none.</summary>
     internal static IEnumerable<(string NoteId, int Finger)> Fingers(Request request, string name) =>
@@ -154,7 +156,7 @@ internal static class FingeringAnswer
             }
 
             json.WriteEndArray();
-            GuitarAnswer.Facts(json, suggestion.Facts(strategy, notes, meter, words).Select(static fact => (fact.Id, fact.Text, fact.Places)));
+            Answer.PlacedFacts(json, suggestion.Facts(strategy, notes, meter, words));
             json.WriteEndObject();
         }
 
