@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 key-ipad, spec
 «Другая тональность», ADR 0027 section 10: «Инструмент» · «Тональность» shows and plays the piece's notes moved by a
 number of semitones that music-core works out per call ("semitones", facade 17). Nothing is saved in the project. Edge
-cases: `docs/ui-edge-cases.md` E-key-1 to 13.
+cases: `docs/ui-edge-cases.md` E-key-1 to 17.
 
 ## Swift
 
@@ -13,7 +13,8 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
   `badge` «+3»/«−2»); `NotationKeyAnswer`, notation's "key" (original, shown, written, circle; `CircleKey.position`).
   `PieceCore.notationKey` asks it of bar 1.
 - `ScoreKey.swift`: `KeyViewModel` (the controller's `keyModel`), the one owner: `choice`, `offered` (a project id: the
-  piece's own notes, never a draft's view), `shown` (what every call sends), `answer`, `read`, `factsNote` (Insights' line).
+  piece's own notes, never a draft's view), `shown` (what every call sends), `answer`, `read`, `factsNote` (Insights' line, «ДНК»'s and the Reference's: `DnaScreen.keyNote`, `ReferenceSheet.keyNote`; the map itself is asked with
+  `DnaMap.request`, never moved).
   Controller: `chooseKey` (refused while the roll's note editor is open; `notesShownChanged`, shared with the guitar, lays
   out again and turns the Pen off), `penRefusal` / `penRefused` (one rule for notes not written: guitar or key; used by
   `penTurned`), `noteEditRefusal` (`CheckScore`), `semitonesShown` (`FocusScore`: Expand's card, a version heard in focus; `chooseKey` engraves the card and reads the version again),
@@ -43,6 +44,7 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
 ## Tests
 
 `tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the requests, the answer decoded, a
-real piece read and moved, the Pen and the note editor refused, the draft and its toast); `PdfNotesTests` (the Notes'
+real piece read and moved, the Pen and the note editor refused, the draft and its toast, concert mode's pages, the
+recording as recorded, «ДНК» and the Reference in the written key); `PdfNotesTests` (the Notes'
 project); node `page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`.
 UX baseline: `KEY-01` to `KEY-06` (`Baseline/KeyBaselineTests`, over music-core on Für Elise in Russian).

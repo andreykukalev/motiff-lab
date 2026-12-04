@@ -457,6 +457,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   version and the trial again, which play on from where they are · v1.10; `FocusModelTests`, `InsightsControllerTests`
 - `E-key-13` · very high or low notes · music-core moves a note that would leave the MIDI range an octave less; the app
   shows what it answers · core key · v1.10
+- `E-key-14` · a piece from a recording in another key · its Notes (heard ones too) show and sound moved; the recording's
+  own sound (`RecordingListening`, «Исполнение», «Как на записи») plays as recorded and goes on through a key change, as
+  nothing sends it semitones · spec 4 «Запись» · v1.10 robustness; `KeyViewTests`, core `KeyFacadeTests`
+- `E-key-15` · concert mode in another key · the pages are the moved layout (the same render as «Пюпитр»:
+  `pagesToShow`); nothing plays as it comes on (E-concert-1), and Play afterwards sounds moved (`Player.semitones`); a PDF
+  in concert mode stays the picture (E-key-5) · spec 3 · v1.10 robustness; `KeyViewTests`
+- `E-key-16` · «ДНК» while moved · the map stays the written key's (`DnaMap.request` sends no semitones) and says so under
+  its summary with Insights' line «Факты — в оригинальной тональности (ля минор)»; its Play sounds moved, as the score's ·
+  spec 4 «Инсайты и ДНК» · v1.10 robustness; `KeyViewTests`
+- `E-key-17` · the Reference («Справочник») over the piece while moved · it names the written key (`reference.key` asked with no
+  semitones) and says so under the circle with the same line as Insights and «ДНК»; none from the library or a PDF · the
+  1.10 lead's decision · v1.10 robustness; `KeyViewTests`
 
 ## Roll
 
