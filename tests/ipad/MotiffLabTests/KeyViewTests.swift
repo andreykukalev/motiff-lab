@@ -192,6 +192,26 @@ final class KeyViewTests: XCTestCase {
         XCTAssertEqual(screen.keyNote, note, "the map says its facts are the written key's")
     }
 
+    /// The Reference over the piece while moved (the 1.10 lead's decision, E-key-17): it names the written key, as asked
+    /// with no semitones, and says so in Insights' line; from the library it has none.
+    func testTheReferenceNamesTheWrittenKeyAndSaysSoWhileMoved() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let model = KeyViewModel(defaults: defaults)
+        model.open("elise")
+        XCTAssertTrue(model.choose(3))
+        await model.read(on: piece.id)
+
+        let reference = ReferenceController(piece: piece.id)
+        await reference.load(language: "en", naming: "letters")
+        XCTAssertEqual(reference.answer?.pieceKey?.name, "A minor", "the written key")
+        let note = model.factsNote(UIText(language: "en"))
+        XCTAssertEqual(note, "Facts are in the original key (A minor)")
+        XCTAssertEqual(ReferenceSheet(text: UIText(language: "en"), settings: DeviceSettings.shared, piece: piece.id, keyNote: note).keyNote, note)
+        XCTAssertNil(ReferenceSheet(text: UIText(language: "en"), settings: DeviceSettings.shared).keyNote, "from the library, no line")
+    }
+
     /// The Pen and the roll's note editor on the piece in another key: refused with the line why, the ink hidden; the one rule
     /// for notes that are not the written ones, the guitar's too.
     func testThePenAndTheNoteEditorAreRefusedInAnotherKey() {

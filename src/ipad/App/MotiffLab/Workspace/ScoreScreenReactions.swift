@@ -84,7 +84,7 @@ extension ScoreScreenContent {
                 }
             }
             .sheet(isPresented: panel(.reference)) {
-                ReferenceSheet(text: text, settings: settings, piece: piece.id)
+                ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text))
             }
             .sheet(isPresented: panel(.settings)) {
                 SettingsSheet(settings: settings, account: account, text: text, pieceOverrides: marksModel.pieceOverrides, clearPiece: { marksModel.clearOverrides() },

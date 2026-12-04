@@ -396,6 +396,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-key-16` · «ДНК» while moved · the map stays the written key's (`DnaMap.request` sends no semitones) and says so under
   its summary with Insights' line «Факты — в оригинальной тональности (ля минор)»; its Play sounds moved, as the score's ·
   spec 4 «Инсайты и ДНК» · v1.10 robustness; `KeyViewTests`
+- `E-key-17` · the Reference («Справочник») over the piece while moved · it names the written key (`reference.key` asked with no
+  semitones) and says so under the circle with the same line as Insights and «ДНК»; none from the library or a PDF · the
+  1.10 lead's decision · v1.10 robustness; `KeyViewTests`
 
 ## Roll
 
