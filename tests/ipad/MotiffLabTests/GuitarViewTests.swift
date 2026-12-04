@@ -119,7 +119,6 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertEqual(moved["level"] as? String, "melody")
         XCTAssertEqual(GuitarChoice(instrument: .guitar, level: .melodyAndChords, fingers: true).allowed(pro: false), GuitarChoice(instrument: .guitar, fingers: true))
         XCTAssertFalse(GuitarChoice(instrument: .guitar, fingers: true).asksPro(from: GuitarChoice(instrument: .guitar)))
-        XCTAssertEqual(GuitarChoice(instrument: .guitar, fingers: true).play, GuitarChoice(instrument: .guitar).play, "the sound stays: playback carries on (E-fingering-20)")
 
         let again = GuitarViewModel(defaults: defaults)
         again.open("p1")
@@ -135,8 +134,10 @@ final class GuitarViewTests: XCTestCase {
     }
 
     /// «Гриф» shows the fingers as «Пальцы» says, the choice being their one owner (lead, 2026-12-04), on the piece's view
-    /// and on a guitar draft's: not by what the answer happens to state; the notes' fingers are the answer's data.
-    func testTheFretboardShowsTheFingersAsTheSwitchSays() throws {
+    /// and on a guitar draft's, as the version on the page was asked with them: a render asked before the switch moved
+    /// lands with a board that matches its page, never by what the answer happens to state; the notes' fingers are the
+    /// answer's data.
+    func testTheFretboardShowsTheFingersTheVersionWasAskedWith() throws {
         let answers = try FacadeAnswerFixturesTests.answers("guitar.view")
         let fingered = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "guitar.view"))
         let plain = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[0].text, of: "guitar.view"))
@@ -144,20 +145,45 @@ final class GuitarViewTests: XCTestCase {
         let model = GuitarViewModel(defaults: defaults)
         model.open("p1")
         XCTAssertTrue(model.choose { $0.instrument = .guitar })
-        _ = model.showing(pages, answer: fingered, request: "a")
-        XCTAssertEqual(model.fretboard?.fingered, false, "«Пальцы» off, though this answer was asked with them")
+        let off = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: fingered, request: off)
+        XCTAssertEqual(model.fretboard?.fingered, false, "«Пальцы» off, though this answer states the positions")
         XCTAssertTrue(model.choose { $0.fingers = true })
-        _ = model.showing(pages, answer: plain, request: "b")
-        XCTAssertEqual(model.fretboard?.fingered, true, "«Пальцы» on: the notes' fingers, whatever the facts state")
+        let on = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: plain, request: off)
+        XCTAssertEqual(model.fretboard?.fingered, false, "a render asked before the switch moved: the board as its page")
+        _ = model.showing(pages, answer: plain, request: on)
+        XCTAssertEqual(model.fretboard?.fingered, true, "the version asked with «Пальцы», whatever its facts state")
         let board = try XCTUnwrap(model.fretboard).at(400, selection: nil, voices: .all)
         XCTAssertEqual(board.spots.map { board.label($0) }, ["4"], "n_0004's finger, from the answer's data")
 
         model.open(nil, draft: DraftViewAnswer.Draft(id: "d_0001", name: "Guitar", places: [], shelf: [], guitar: GuitarDraftVersion(level: .melody, strategy: .comfortable, capo: 0)))
-        _ = model.showing(pages, answer: plain, request: "c")
+        let draftOn = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: plain, request: draftOn)
         XCTAssertEqual(model.fretboard?.fingered, true, "a draft's view: its «Пальцы», taken from the piece's view")
         XCTAssertTrue(model.choose { $0.fingers = false })
-        _ = model.showing(pages, answer: plain, request: "c")
+        let draftOff = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: plain, request: draftOff)
         XCTAssertEqual(model.fretboard?.fingered, false)
+    }
+
+    /// E-fingering-20: «Пальцы» switched while the guitar version shows changes only what shows: the version laid out
+    /// again sounds as the one before, so playback and Цикл carry on.
+    func testTheFingersSwitchedLeaveWhatSounds() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("guitar.view")
+        let plain = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[0].text, of: "guitar.view"))
+        let fingered = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "guitar.view"))
+        let pages = ShownPages(pages: [], timemap: "[]", screen: false, changed: false)
+        let model = GuitarViewModel(defaults: defaults)
+        model.open("p1")
+        XCTAssertTrue(model.choose { $0.instrument = .guitar })
+        let off = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: plain, request: off)
+        let before = try XCTUnwrap(model.sounding)
+        XCTAssertTrue(model.choose { $0.fingers = true })
+        let on = try XCTUnwrap(model.request(title: "T"))
+        _ = model.showing(pages, answer: fingered, request: on)
+        XCTAssertEqual(model.sounding, before)
     }
 
     /// What sounds: the hands on the piano; on the guitar the version the page shows and one voice, which only «Мелодия и

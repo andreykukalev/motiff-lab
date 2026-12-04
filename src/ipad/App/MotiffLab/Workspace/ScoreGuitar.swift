@@ -77,7 +77,7 @@ final class GuitarViewModel: ObservableObject {
         }
         proAsked = false
         tried = nil
-        show(nil)
+        show(nil, fingers: false)
         card = nil
         drawn = nil
         forgetLayouts()
@@ -184,7 +184,10 @@ final class GuitarViewModel: ObservableObject {
     /// they are another version's than the page showed, so the render lands on the place kept as it changed. The version
     /// is shown (`show`: its facts told when they change), and a card at another version's note or chord goes.
     func showing(_ pages: ShownPages, answer: GuitarViewAnswer?, request: String?) -> ShownPages {
-        show(answer)
+        // «Пальцы» as this version was asked with them (`request`, made by `request(title:semitones:)`), not as the switch
+        // stands now: the board matches the page.
+        let fingers = request.flatMap(facadeObject)?["fingers"] as? Bool
+        show(answer, fingers: fingers == true)
         let changed = request != drawn
         drawn = request
         // A card at a note or a chord of another version (or of the piano's notes) goes.
@@ -223,12 +226,12 @@ final class GuitarViewModel: ObservableObject {
         card = nil
     }
 
-    /// The version `answer` on the page, its «Гриф» made with it, showing fingers as «Пальцы» says (the choice, its one
-    /// owner, on a draft's view too; v1.10); its facts told (`factsShown`) when they are other ones.
-    private func show(_ answer: GuitarViewAnswer?) {
+    /// The version `answer` on the page, its «Гриф» made with it, showing the fingers as the request it was asked with said
+    /// «Пальцы» (v1.10: the choice's, its one owner, on a draft's view too, read from that request so the board and the
+    /// page always match while a render for a newer choice is on its way); its facts told (`factsShown`) when they change.
+    private func show(_ answer: GuitarViewAnswer?, fingers: Bool) {
         let before = shown?.facts ?? []
         shown = answer
-        let fingers = allowed.fingers
         fretboard = answer.map { Fretboard($0, fingers: fingers) }
         let facts = answer?.facts ?? []
         if facts != before { factsShown?(facts) }

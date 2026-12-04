@@ -40,8 +40,9 @@ selection's menu with its card, Insights «Как подобрана аппли�
   view). `GuitarViewModel.request` adds "fingers": true to `guitar.view` (with "semitones", one request) and
   `drafts.guitar`; the versions kept by request keep both layouts.
 - music-core writes the digits (`<fing type="suggested">`, plum by `g.fing.suggested`); `fingerAt` takes no tap on
-  them under `data-guitar` (E-fingering-16). `GuitarViewAnswer.Note.finger` is the data; `GuitarViewModel.show` makes
-  `Fretboard(answer, fingers:)` from the choice's «Пальцы» (its one owner, a draft's view too), which puts them in the dots
+  them under `data-guitar` (E-fingering-16). `GuitarViewAnswer.Note.finger` is the data; `GuitarViewModel.showing` makes
+  `Fretboard(answer, fingers:)` with the «Пальцы» the shown version's request carried (the choice's, its one owner, a
+  draft's view too; so board and page match), which puts them in the dots
   (`FretboardFrame.Spot.finger`, `label`, the line's `named`; E-fingering-17). `guitar.positions` reaches Insights
   «Гитара» with the version's facts (`GuitarViewModel.factsShown`).
 

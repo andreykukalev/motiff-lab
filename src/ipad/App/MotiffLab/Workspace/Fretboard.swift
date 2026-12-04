@@ -51,8 +51,11 @@ final class Fretboard {
             .sorted { ($0.string, $0.fret) < ($1.string, $1.fret) }
             .map { position -> FretboardFrame.Spot in
                 let sounds = lit[position]
+                let notes = sounds ?? places[position]?.ids ?? []
+                // While lit, the finger sounding there; else the one the selection's notes take there (E-fingering-17).
                 let finger = sounds == nil ? places[position]?.finger : sounding.first(where: { $0.position == position })?.finger
-                return FretboardFrame.Spot(position: position, lit: sounds != nil, notes: sounds ?? places[position]?.ids ?? [], finger: fingered ? finger : nil)
+                let shown = fingered ? finger : nil
+                return FretboardFrame.Spot(position: position, lit: sounds != nil, notes: notes, finger: shown)
             }
         return FretboardFrame(tuning: tuning, capo: capo, frets: frets, spots: spots, sounding: sounding, fingered: fingered)
     }

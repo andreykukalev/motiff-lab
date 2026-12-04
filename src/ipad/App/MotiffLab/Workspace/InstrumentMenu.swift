@@ -38,11 +38,12 @@ struct InstrumentButton: View {
     }
 }
 
-/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
-/// fingering with its «Пальцы» (v1.10, free). A Pro choice on an account without Pro carries the plum PRO tag and, chosen,
-/// is not applied: the menu says why instead (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro,
-/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation
-/// and «Пальцы» are chosen (the draft keeps its level, capo and fingering), with the same controls.
+/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the
+/// guitar what to play (the three levels), the capo, the notation and the fingering with its «Пальцы» (v1.10, free). A
+/// Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says why instead
+/// (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro, v1.9 и-4)
+/// keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation and
+/// «Пальцы» are chosen (the draft keeps its level, capo and fingering), with the same controls.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
     /// «Тональность» (v1.10).
