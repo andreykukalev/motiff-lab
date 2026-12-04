@@ -29,7 +29,7 @@ internal sealed partial class OpenPiece
     /// ("both", the default; "right"; "left"), "strategy" ("all", the default; "fewerShifts"; "positions"; "phrases"),
     /// "handSize" ("small"; "medium", the default; "large"), "fixed" (the fingers the player gave notes of the passage while
     /// the suggestion is shown, [{"noteId", "finger"}], over their own fingering) and "semitones" (−12 to 12: worked out on
-    /// the notes moved so far, as the transposed view shows them).
+    /// the notes moved so far, as the transposed view shows them, the player's own fingers left out).
     /// </summary>
     private string SuggestFingering(Request request)
     {
@@ -46,15 +46,19 @@ internal sealed partial class OpenPiece
         KeyView view = InKey(request);
         Note[] notes = [.. view.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
         Tick[] phrases = [.. Phrases.Phrases.Select(static phrase => phrase.Span.Onset)];
-        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(view), hand, view.Notes);
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, Own(request, notes, view.Semitones == 0), size, phrases, PlaybackScore.FromPiece(Piece).Tempos, strategies, Tonic(view), hand, view.Notes);
         return Answer.Write(json => FingeringAnswer.Write(json, suggestion, notes, hand, Piece.Meter, Words));
     }
 
-    /// <summary>The player's own fingers on the passage's <paramref name="notes"/>, with those the request sends as "fixed" over them.</summary>
-    private Dictionary<string, int> Own(Request request, Note[] notes)
+    /// <summary>
+    /// The player's own fingers on the passage's <paramref name="notes"/> where they are for the key shown
+    /// (<paramref name="written"/>: in another key they belong to the written one and are left out, plan decision 5), with
+    /// those the request sends as "fixed" over them, which hold in any key.
+    /// </summary>
+    private Dictionary<string, int> Own(Request request, Note[] notes, bool written)
     {
         HashSet<string> ids = [.. notes.Select(static note => note.Id)];
-        Dictionary<string, int> own = Project.Marks.Fingering.Where(finger => ids.Contains(finger.NoteId)).ToDictionary(static finger => finger.NoteId, static finger => finger.Finger, StringComparer.Ordinal);
+        Dictionary<string, int> own = Project.Marks.Fingering.Where(finger => written && ids.Contains(finger.NoteId)).ToDictionary(static finger => finger.NoteId, static finger => finger.Finger, StringComparer.Ordinal);
         foreach ((string noteId, int finger) in Fingers(request, "fixed"))
         {
             own[ids.Contains(noteId) ? noteId : throw FacadeException.BadRequest($"\"fixed\" names {noteId}, which is not a note of the passage.")] = finger;

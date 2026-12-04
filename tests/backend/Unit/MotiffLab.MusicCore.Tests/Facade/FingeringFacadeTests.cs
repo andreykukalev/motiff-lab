@@ -131,4 +131,24 @@ public class FingeringFacadeTests
         Assert.DoesNotContain("fing-n_0003", moved, StringComparison.Ordinal);
         Assert.Contains("""<fing xml:id="fing-n_0004" startid="#n_0004" staff="1" place="above" type="suggested">2</fing>""", moved, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void In_another_key_the_suggestion_holds_only_the_fingers_the_request_fixes()
+    {
+        MusicCoreFacade facade = Elise();
+        Call(facade, "fingering.set", """{"fingers": [{"noteId": "n_0003", "finger": 1}]}""");
+
+        Dictionary<string, (int Finger, bool Own)> written = Own(Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 2}, "strategy": "fewerShifts"}"""));
+        Dictionary<string, (int Finger, bool Own)> moved = Own(Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 2}, "strategy": "fewerShifts", "semitones": 2}"""));
+        Dictionary<string, (int Finger, bool Own)> fixedMoved = Own(Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 2}, "strategy": "fewerShifts", "semitones": 2, "fixed": [{"noteId": "n_0003", "finger": 1}]}"""));
+
+        Assert.Equal((1, true), written["n_0003"]);
+        Assert.False(moved["n_0003"].Own);
+        Assert.NotEqual(1, moved["n_0003"].Finger);
+        Assert.Equal((1, true), fixedMoved["n_0003"]);
+    }
+
+    private static Dictionary<string, (int Finger, bool Own)> Own(JsonElement answer) =>
+        answer.GetProperty("strategies")[0].GetProperty("fingers").EnumerateArray()
+            .ToDictionary(static finger => finger.GetProperty("noteId").GetString()!, static finger => (finger.GetProperty("finger").GetInt32(), finger.GetProperty("own").GetBoolean()));
 }

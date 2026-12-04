@@ -40,8 +40,9 @@ Status: proposed (version 1.10, item fingering-core), 2026-12-04. Andrei's go of
    chosen path paid, in Russian and English.
 8. **Notation.** `notation` writes `<fing>` for the player's fingers and, with "suggestedFingers", the shown suggestion
    with `type="suggested"` (Verovio adds it to the SVG class: plum on the page), over the right hand's staff and under
-   the left's. In another key ("semitones" ≠ 0) the player's own fingers are left out: they were given for the written
-   key (plan decision 5); a suggestion shown is for the notes moved and is written.
+   the left's. In another key ("semitones" ≠ 0) the player's own fingers are left out, from the notation and as the
+   suggestion's constraints: they were given for the written key (plan decision 5); "fixed" fingers sent with the request
+   still hold, and a suggestion shown is for the notes moved and is written.
 9. **Drafts.** In 1.10 a draft shows a suggestion only, with no «Оставить»: a draft keeps no marks without a project
    format change (lead, 2026-12-04).
 
