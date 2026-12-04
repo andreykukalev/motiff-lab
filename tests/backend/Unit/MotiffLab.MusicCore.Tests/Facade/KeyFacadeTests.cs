@@ -173,6 +173,25 @@ public class KeyFacadeTests
         Assert.Equal(before, facade.Call(1, "project.save"));
     }
 
+    [Theory]
+    [InlineData("drafts.newInKey")]
+    [InlineData("drafts.newGuitar")]
+    public void The_transposition_a_draft_was_made_with_is_not_undone_inside_it_and_a_later_one_is(string call)
+    {
+        MusicCoreFacade facade = FurElise();
+        Call(facade, call, """{"semitones": 3, "now": "2026-12-04T10:00:00Z"}""");
+
+        Assert.Equal("unavailable", Error(facade, "drafts.undo", """{"draft": "d_0001"}"""));
+        Call(facade, "drafts.transpose", """{"draft": "d_0001", "place": "pl_0001", "semitones": 2, "now": "2026-12-04T10:05:00Z"}""");
+        JsonElement undone = Call(facade, "drafts.undo", """{"draft": "d_0001"}""");
+
+        Assert.Equal([2], undone.GetProperty("undone").EnumerateArray().Select(step => step.GetInt32()));
+        DraftStep made = Assert.Single(Saved(facade).FindDraft("d_0001")!.Steps);
+        Assert.Equal(3, Assert.IsType<DraftTranspose>(made).Semitones);
+        Assert.True(Draft.MadeWith(made));
+        Assert.Equal("unavailable", Error(facade, "drafts.undo", """{"draft": "d_0001"}"""));
+    }
+
     /// <summary>A recording heard as Für Elise a tone up, open in Russian: MIDI from the engine states no key signature.</summary>
     private static MusicCoreFacade Heard()
     {

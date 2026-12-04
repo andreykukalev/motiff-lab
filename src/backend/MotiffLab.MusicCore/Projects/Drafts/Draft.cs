@@ -209,14 +209,26 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
 
     /// <summary>
     /// Undo: the last step of the journal goes, and with it every step accepted together with it (its group). The numbers
-    /// count on, so a step undone never lends its number to another.
+    /// count on, so a step undone never lends its number to another. The transposition the draft was made with is not
+    /// undone (<see cref="MadeWith"/>): taking the draft back is removing it.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The journal is empty.</exception>
+    /// <exception cref="InvalidOperationException">The journal has no step but the one the draft was made with.</exception>
     public Draft Undone()
     {
-        DraftStep last = Steps.MaxBy(static step => step.Number) ?? throw new InvalidOperationException("The draft has no step to undo.");
+        DraftStep last = Steps.Where(static step => !MadeWith(step)).MaxBy(static step => step.Number) ?? throw new InvalidOperationException("The draft has no step to undo.");
         return Changed(Places, Shelf, [.. Steps.Where(step => step.Number != last.Number && (last.Group is null || step.Group != last.Group))]);
     }
+
+    /// <summary>The <see cref="DraftStep.Origin"/> of the transposition a draft is made with (<see cref="MadeWith"/>): the draft's own, not the player's.</summary>
+    public const string MadeWithOrigin = "draft";
+
+    /// <summary>
+    /// Whether <paramref name="step"/> is the transposition the draft was made with (version 1.10, the lead's decision): a
+    /// draft of the whole piece in another key («Сохранить в этой тональности», or for the guitar with "semitones") starts
+    /// its journal with it, its origin <see cref="MadeWithOrigin"/>; it is part of the draft, not a step undone inside it.
+    /// The transpositions the player adds are ordinary steps.
+    /// </summary>
+    public static bool MadeWith(DraftStep step) => step is DraftTranspose { Origin: MadeWithOrigin };
 
     /// <summary>The steps of the journal that name the place, in number order.</summary>
     public IReadOnlyList<DraftStep> StepsOf(string placeId) => [.. Steps.Where(step => step.Place == placeId).OrderBy(static step => step.Number)];

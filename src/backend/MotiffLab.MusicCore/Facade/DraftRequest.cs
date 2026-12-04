@@ -159,7 +159,7 @@ internal static class DraftRequest
     /// </summary>
     /// <param name="whole">«Сохранить для гитары» (version 1.9) and «Сохранить в этой тональности» (1.10): the whole piece, as guitar.view and notation work it out, whatever is selected.</param>
     /// <param name="name">The name a new draft takes when the request names none; «Черновик N» when null.</param>
-    /// <param name="semitones">The piece in another key (version 1.10): its place moved by a transposition step of the journal, as drafts.transpose moves one.</param>
+    /// <param name="semitones">The piece in another key (version 1.10): its place moved by a transposition step of the journal, as drafts.transpose moves one, made when the draft is, so part of it (<see cref="Draft.MadeWith"/>).</param>
     internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null, int semitones = 0)
     {
         (Draft? draft, _, string? place, DraftVariant variant) = Fragment(owner.Project, from, request, whole);
@@ -169,7 +169,7 @@ internal static class DraftRequest
         }
 
         Draft started = Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? name ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant);
-        return semitones == 0 ? started : DraftSeams.Transpose(started, place!, semitones, variant.AddedAt);
+        return semitones == 0 ? started : started.With(next => new DraftTranspose(next, variant.AddedAt, place!, semitones) { Origin = Draft.MadeWithOrigin });
     }
 
     /// <summary>
