@@ -33,10 +33,6 @@ protocol FocusScore: AnyObject {
     var semitonesShown: Int { get }
 }
 
-extension FocusScore {
-    var semitonesShown: Int { 0 }
-}
-
 /// Expand and what plays for the selection (ADR 0031 section 3, S3): where Expand was opened from (#521 17), whether the
 /// card shows the phrase as a roll (testing item 12), the card's options as the page gives them, the variation tried as
 /// the card's ossia, the version shown for the phrase in focus (0022 section 5), and the span Play and Loop take for the

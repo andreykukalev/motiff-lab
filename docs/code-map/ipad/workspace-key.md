@@ -16,9 +16,10 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
   piece's own notes, never a draft's view), `shown` (what every call sends), `answer`, `read`, `factsNote` (Insights' line).
   Controller: `chooseKey` (refused while the roll's note editor is open; `notesShownChanged`, shared with the guitar, lays
   out again and turns the Pen off), `penRefusal` / `penRefused` (one rule for notes not written: guitar or key; used by
-  `penTurned`), `noteEditRefusal` (`CheckScore`), `semitonesShown` (`FocusScore`: Expand's card, a version heard in focus),
+  `penTurned`), `noteEditRefusal` (`CheckScore`), `semitonesShown` (`FocusScore`: Expand's card, a version heard in focus; `chooseKey` engraves the card and reads the version again),
   `sendInkHiddenNow` (page `inkHidden` after each render). Workspace: `keyShown` (from the screen's reaction on
-  `keyModel.shown`: `Player.semitones`, `RollController.semitones`), `saveInKey` (`SourcesController.saveInKey`,
+  `keyModel.shown`: `Player.semitones`, `RollController.semitones`, a way tried in Insights heard again,
+  `InsightsController.trialHeardAgain`; `InsightsController.keyShown` reads the key for `{"of": "inPlace"}`), `saveInKey` (`SourcesController.saveInKey`,
   `drafts.newInKey`; `madeToast`, shared with «Сохранить для гитары»: `.draftMade`, whose Undo is `drafts.remove`,
   `DraftStepToast` closes the view).
 - Pages: `pagesToShow` → `notesPages(semitones:)`; `LargerNotesModel` keeps layouts by options and semitones
@@ -28,7 +29,7 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 13.
   the Reference's short labels, `KeyViewModel.circle` from `reference.key` on piece 0: the original as its `PieceMark` in
   ink, the shown key cobalt, a tap through `CircleDrawing.picked` / `place(at:in:)`, the Reference's too; «Как написано»,
   «Сохранить в этой тональности»).
-  `InstrumentMenu.swift`: the row first on the piece's notes; `KeyBadge` plum on `InstrumentButton`. `save` and
+  `InstrumentMenu.swift`: the row first on the piece's notes; the move as a plum `Tag` (`.saved`) on `InstrumentButton`. `save` and
   `saveInKey` nil on the PDF.
 - PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` keeps the
   change and calls `toNotes`.

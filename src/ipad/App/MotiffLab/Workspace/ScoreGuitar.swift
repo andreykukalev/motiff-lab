@@ -285,6 +285,7 @@ extension ScoreController {
     /// The notes shown changed, another instrument or key (v1.10): laid out again, landing on the page in view. The Pen goes
     /// off on notes that are not the written ones (`penRefusal`): the player's marks belong to those.
     func notesShownChanged() {
+        // `penRefusal` reads the version on the page, which the render sets only after this: the choice says it now.
         if (guitar.allowed.guitar || keyModel.moved) && penModel.penOn { penModel.penOn = false }
         guard shown, let piece else { return }
         Task {

@@ -94,6 +94,27 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertFalse(insights.trialFilteredOut)
     }
 
+    /// A way tried sounds in the key shown (v1.10), as the card's ossia shows it, and again in a key chosen while it is tried.
+    func testAWayTriedSoundsInTheKeyShown() async throws {
+        let (insights, _) = try await loaded()
+        let understanding = try XCTUnwrap(insights.understanding)
+        let fact = try XCTUnwrap(understanding.facts.first { !$0.tries.isEmpty })
+        var semitones = 0
+        insights.keyShown = { semitones }
+        var heard: [PlaybackNote] = []
+        insights.variationReady = { notes, _ in heard = notes }
+        XCTAssertNil(await insights.trialHeardAgain(), "nothing tried, nothing to hear again")
+        await insights.tryWay(try XCTUnwrap(fact.tries.first), of: fact)
+        let written = heard
+        XCTAssertFalse(written.isEmpty, "\(insights.problem ?? "")")
+        semitones = 3
+        let moved = try XCTUnwrap(await insights.trialHeardAgain())
+        XCTAssertEqual(moved.map(\.pitch), written.map { $0.pitch + 3 }, "the trial sounds three semitones up")
+        XCTAssertEqual(moved.map(\.onset), written.map(\.onset), "from the same places")
+        await insights.leave()
+        XCTAssertNil(await insights.trialHeardAgain())
+    }
+
     /// E-insights-1: a step that fails says why while the facts are shown, and the next step takes the words away.
     func testAStepThatFailsSaysWhyUntilTheNextStep() async throws {
         let (insights, _) = try await loaded()

@@ -27,10 +27,6 @@ protocol CheckScore: AnyObject {
     var noteEditRefusal: String? { get }
 }
 
-extension CheckScore {
-    var noteEditRefusal: String? { nil }
-}
-
 /// Check of the notes read (ADR 0031 section 3, S6, v1.6 i-8): the bars a scan or a transcription is unsure of as
 /// music-core answered the last Check call, whether the Check drawer is open, what this iPad kept of the working notes'
 /// scan (its bars' variants and crops) and the variant chosen last, Fix notes on a bar (`corrections`), «Мои правки»

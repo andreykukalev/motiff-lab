@@ -21,7 +21,7 @@ struct InstrumentButton: View {
             HStack(spacing: CGFloat.ds("s-1")) {
                 Icon(name: instrument.rawValue, size: CGFloat.ds("icon-l"))
                 if !compact { Text(word).dsType(.label) }
-                if let moved { KeyBadge(words: moved) }
+                if let moved { Tag(text: moved, kind: .saved).accessibilityHidden(true) }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
             .frame(minWidth: 40, minHeight: 40)
@@ -35,21 +35,6 @@ struct InstrumentButton: View {
             .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
             .presentationCompactAdaptation(.popover)
         }
-    }
-}
-
-/// The move of the key shown on «Инструмент» (v1.10): «+3», «−2», plum on its tint as what the app composed.
-struct KeyBadge: View {
-    let words: String
-
-    var body: some View {
-        Text(words)
-            .dsType(.caption)
-            .fontWeight(.semibold)
-            .foregroundStyle(Color.ds("plum"))
-            .padding(.horizontal, CGFloat.ds("s-1"))
-            .background(Color.ds("plum-tint"), in: Capsule())
-            .accessibilityHidden(true)
     }
 }
 

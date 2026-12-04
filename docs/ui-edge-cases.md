@@ -241,7 +241,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-1` · The Pen asked for on the guitar's notes · turned off again at once with a notice («В гитарном виде пера
   нет…»); choosing the guitar with the Pen on turns it off · the UX doc: the marks on the piano's notes are not shown on
   the guitar's (they would lie in the wrong places), and the guitar's own marks come with its draft (я-2) · v1.9 и-1;
-  `ScoreGuitar.swift` `penRefusedOnGuitar`
+  `ScoreKey.swift` `penRefusal` (one rule with another key, E-key-2)
 - `E-guitar-2` · The marks written on the piano's notes (the pen's strokes, the colouring, margin notes) in the guitar
   view · hidden, not removed; back on the piano they show as they were; bookmarks, phrases and Check stay (they are by
   bars, which the two share) · the UX doc's «Пометки… в гитарном виде не показываются» · v1.9 и-1; `page-guitar` test
@@ -382,7 +382,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   latest one, whose key its row does not say · v1.9 и-4 · v1.10
 - `E-key-11` · Insights while moved · one line on top of the stream, «Факты — в оригинальной тональности (ля минор)»; the
   facts are the written key's (decision 3) · v1.10; `KeyViewTests`
-- `E-key-12` · Expand's card and a version heard in focus while moved · in the key shown, as the pages (`FocusScore.semitonesShown`) · v1.10
+- `E-key-12` · Expand's card, a version heard in focus and a way tried in Insights while moved · in the key shown, as the
+  pages (`FocusScore.semitonesShown`, `InsightsController.keyShown`); a key chosen meanwhile engraves the card and reads the
+  version and the trial again, which play on from where they are · v1.10; `FocusModelTests`, `InsightsControllerTests`
 - `E-key-13` · very high or low notes · music-core moves a note that would leave the MIDI range an octave less; the app
   shows what it answers · core key · v1.10
 

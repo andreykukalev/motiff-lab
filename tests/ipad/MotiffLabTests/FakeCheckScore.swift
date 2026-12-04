@@ -5,6 +5,8 @@
 @MainActor
 final class FakeCheckScore: CheckScore {
     var pieceId: Int32?
+    /// Why the roll's notes cannot be edited now (another key); nil where they can.
+    var noteEditRefusal: String?
     private(set) var asked: [String] = []
     private(set) var shown: [Range<Double>] = []
     private(set) var selected: [ClosedRange<Int>] = []

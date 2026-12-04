@@ -94,8 +94,9 @@ extension ScoreController {
         notesShownChanged()
         Task {
             await readKey()
-            // Expand's card, open, shows its bars in the new key too.
+            // Expand's card, open, shows its bars in the new key too, and the version in focus sounds in it.
             await focusModel.engraveCard()
+            await focusModel.updateVersion()
         }
     }
 
@@ -142,6 +143,11 @@ extension ScoreWorkspace {
     func keyShown(_ semitones: Int) {
         player.semitones = semitones
         roll.semitones = semitones
+        // A way tried in Insights sounds on in the new key, from where it is, as the piece's notes do.
+        Task { [weak self] in
+            guard let notes = await self?.insights.trialHeardAgain() else { return }
+            self?.player.setVariation(notes)
+        }
     }
 
     /// «Сохранить в этой тональности»: a draft of the whole piece in the key shown (`drafts.newInKey`), opened, its toast's
