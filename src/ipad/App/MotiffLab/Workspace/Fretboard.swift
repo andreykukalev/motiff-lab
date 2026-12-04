@@ -13,7 +13,7 @@ final class Fretboard {
     /// The frets drawn from the nut: the highest the version plays and a fret beyond, at least `least`, within the
     /// instrument's, so the board keeps its frets through playback.
     let frets: Int
-    /// Whether the version shows the left hand's fingers (`GuitarViewAnswer.fingered`): the places show them.
+    /// «Пальцы» on (`GuitarChoice.fingers`, as `GuitarViewModel` made the board): the places show the fingers.
     let fingered: Bool
     /// The notes by their onsets, and the longest, so the notes sounding at a tick are looked for among a few.
     private let notes: [GuitarViewAnswer.Note]
@@ -30,13 +30,14 @@ final class Fretboard {
     /// The fewest frets drawn: the twelfth's double dot always shows.
     static let least = 12
 
-    init(_ answer: GuitarViewAnswer) {
+    /// The board for `answer`, its places showing the notes' fingers (music-core's "finger") with `fingers`.
+    init(_ answer: GuitarViewAnswer, fingers: Bool = false) {
         tuning = answer.instrument.tuning
         capo = answer.capo.fret
         frets = min(answer.instrument.frets, max(Self.least, answer.capo.fret + (answer.notes.map(\.fret).max() ?? 0) + 1))
         notes = answer.notes.sorted { $0.onset < $1.onset }
         longest = answer.notes.map { $0.end - $0.onset }.max() ?? 0
-        fingered = answer.fingered
+        fingered = fingers
     }
 
     /// What the board shows at `tick`: the notes of `selection` (those picked, else the ones music-core says it holds),

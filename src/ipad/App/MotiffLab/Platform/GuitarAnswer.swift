@@ -81,10 +81,6 @@ struct GuitarViewAnswer: Decodable, Sendable {
     /// The ids of the notes the player put on another string in a guitar draft: plum on the page (`GuitarViewModel.page`).
     var moved: [String] { notes.filter { $0.chosen == true }.map(\.id) }
 
-    /// Whether the version was asked with "fingers" («Пальцы», v1.10): its notation carries them, and music-core adds the
-    /// fact `guitar.positions` then and only then (facade contract 17), so «Гриф» shows them with the same version.
-    var fingered: Bool { facts.contains { $0.id == "guitar.positions" } }
-
     /// The fact `guitar.capo` says (why this capo, or none), in the piece's language; nil when music-core said none.
     var capoFact: String? { facts.first { $0.id == "guitar.capo" }?.text }
 

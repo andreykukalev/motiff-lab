@@ -223,11 +223,13 @@ final class GuitarViewModel: ObservableObject {
         card = nil
     }
 
-    /// The version `answer` on the page, its «Гриф» made with it; its facts told (`factsShown`) when they are other ones.
+    /// The version `answer` on the page, its «Гриф» made with it, showing fingers as «Пальцы» says (the choice, its one
+    /// owner, on a draft's view too; v1.10); its facts told (`factsShown`) when they are other ones.
     private func show(_ answer: GuitarViewAnswer?) {
         let before = shown?.facts ?? []
         shown = answer
-        fretboard = answer.map(Fretboard.init)
+        let fingers = allowed.fingers
+        fretboard = answer.map { Fretboard($0, fingers: fingers) }
         let facts = answer?.facts ?? []
         if facts != before { factsShown?(facts) }
     }

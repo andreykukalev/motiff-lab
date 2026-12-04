@@ -134,6 +134,32 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertTrue(GuitarChoice.saved("p1", in: defaults).fingers, "a draft's view keeps nothing for the piece")
     }
 
+    /// «Гриф» shows the fingers as «Пальцы» says, the choice being their one owner (lead, 2026-12-04), on the piece's view
+    /// and on a guitar draft's: not by what the answer happens to state; the notes' fingers are the answer's data.
+    func testTheFretboardShowsTheFingersAsTheSwitchSays() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("guitar.view")
+        let fingered = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[1].text, of: "guitar.view"))
+        let plain = try XCTUnwrap(FacadeAnswer.decode(GuitarViewAnswer.self, answers[0].text, of: "guitar.view"))
+        let pages = ShownPages(pages: [], timemap: "[]", screen: false, changed: false)
+        let model = GuitarViewModel(defaults: defaults)
+        model.open("p1")
+        XCTAssertTrue(model.choose { $0.instrument = .guitar })
+        _ = model.showing(pages, answer: fingered, request: "a")
+        XCTAssertEqual(model.fretboard?.fingered, false, "«Пальцы» off, though this answer was asked with them")
+        XCTAssertTrue(model.choose { $0.fingers = true })
+        _ = model.showing(pages, answer: plain, request: "b")
+        XCTAssertEqual(model.fretboard?.fingered, true, "«Пальцы» on: the notes' fingers, whatever the facts state")
+        let board = try XCTUnwrap(model.fretboard).at(400, selection: nil, voices: .all)
+        XCTAssertEqual(board.spots.map { board.label($0) }, ["4"], "n_0004's finger, from the answer's data")
+
+        model.open(nil, draft: DraftViewAnswer.Draft(id: "d_0001", name: "Guitar", places: [], shelf: [], guitar: GuitarDraftVersion(level: .melody, strategy: .comfortable, capo: 0)))
+        _ = model.showing(pages, answer: plain, request: "c")
+        XCTAssertEqual(model.fretboard?.fingered, true, "a draft's view: its «Пальцы», taken from the piece's view")
+        XCTAssertTrue(model.choose { $0.fingers = false })
+        _ = model.showing(pages, answer: plain, request: "c")
+        XCTAssertEqual(model.fretboard?.fingered, false)
+    }
+
     /// What sounds: the hands on the piano; on the guitar the version the page shows and one voice, which only «Мелодия и
     /// бас» has two of, so a bass chosen there never leaves the melody silent at another level.
     func testThePlaybackRequestIsTheHandsOrTheGuitarVersionsVoices() throws {
@@ -256,13 +282,12 @@ final class GuitarViewTests: XCTestCase {
         XCTAssertTrue(engraving.pages[0].contains("tab-"), "the tablature's notes are named by the piece's")
         let again = try await model.engraving(request, options: Engraver.a4(evenBars: false), of: piece.id, text: text).get()
         XCTAssertEqual(again.1.pages, engraving.pages, "kept, not made again")
-        XCTAssertFalse(answer.fingered)
 
         // «Пальцы» (v1.10): another version, its fingers engraved as a suggestion's (the page's plum, Web/score.css).
         XCTAssertTrue(model.choose { $0.fingers = true })
         let fingered = try XCTUnwrap(model.request(title: example.title))
         let (withFingers, laid) = try await model.engraving(fingered, options: Engraver.a4(evenBars: false), of: piece.id, text: text).get()
-        XCTAssertTrue(withFingers.fingered)
+        XCTAssertTrue(withFingers.facts.contains { $0.id == "guitar.positions" }, "the hand's positions stated with them")
         XCTAssertTrue(laid.pages[0].contains("fing suggested"), "Verovio's class for type=\"suggested\"")
 
         let play = try XCTUnwrap(model.allowed.play)
