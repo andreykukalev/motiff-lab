@@ -289,6 +289,9 @@ public partial class FacadeAnswersContractTests
         // chosen, notes over tablature: the MEI, each note's string and fret with the other places it could take, the chords
         // with their shapes and the legend, and the facts.
         ["guitar.view"] = [("guitar.view", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","display":"both","bars":{"first":1,"last":4}}""")],
+        // The suggested piano fingering (version 1.10, fingering-core, decision record 0039): bars 1–4, both hands, every
+        // strategy (those giving the same fingers answered once), each note's finger inferred with its confidence, the facts.
+        ["fingering.suggest"] = [("fingering.suggest", """{"bars":{"first":1,"last":4}}""")],
         // The guitar draft (version 1.9, я-2, decision record 0038 section 8, project file 21): «Сохранить для гитары» with
         // the guitar version shown (the sources with the draft's "guitar"), its bars 1–4 read with the draft's places, the
         // first E on the 5th fret of string 2 («другая струна», the player's step), bar 1 read with it chosen and its fact,

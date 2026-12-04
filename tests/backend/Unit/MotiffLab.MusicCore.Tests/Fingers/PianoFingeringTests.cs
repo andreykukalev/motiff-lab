@@ -120,6 +120,21 @@ public class PianoFingeringTests
     }
 
     [Fact]
+    public void Odd_passages_still_give_every_note_a_finger_or_say_it_has_none()
+    {
+        Assert.Empty(Line([]).Fingers);
+        Assert.Single(Line([60]).Fingers);
+        Assert.Equal(2, Line([0, 127], hand: Hand.Left).Fingers.Count);
+        Assert.Equal(3, Chord([60, 60, 60]).Fingers.Count);
+        HandFingering oneFinger = Chord([60, 72], [1, 1]);
+        Assert.Equal([1, 1], new[] { oneFinger.Fingers["n0"], oneFinger.Fingers["n1"] });
+
+        HandFingering ten = PianoFingering.Of([.. Enumerable.Range(0, 10).Select(static at => NotationParts.Note($"c{at}", 36 + (at * 2), 0, Eighth, hand: Hand.Left))], Hand.Left, PianoStrategy.Phrases, FingeringContext.Plain);
+        Assert.Equal(5, ten.Fingers.Count);
+        Assert.Equal(5, ten.Unfingered.Count);
+    }
+
+    [Fact]
     public void A_finger_holding_a_key_is_busy()
     {
         Note held = NotationParts.Note("held", 60, 0, 4 * Eighth, hand: Hand.Right);
