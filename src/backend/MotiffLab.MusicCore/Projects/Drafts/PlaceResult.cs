@@ -26,7 +26,8 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
     /// <summary>
     /// How the place's notes are written (version 1.10): from each of its key signatures on, in the place's ticks, the
     /// signature of its base, the one it has now and how far the steps moved its notes, as <see cref="Transposition.Spelling"/>
-    /// takes them; one at its start in C major for a place that states no key.
+    /// takes them; for a place that states no key, one at its start in the key its page writes: the one worked out for notes
+    /// heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major.
     /// </summary>
     public IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Spelled { get; private init; } = [];
 
@@ -60,6 +61,22 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
         private IReadOnlyList<PlaybackTempo> _tempos = place.BaseVariant.Music.Tempos;
         private IReadOnlyList<KeySignature> _keys = place.BaseVariant.Music.Keys;
 
+        /// <summary>
+        /// <see cref="PlaceResult.Spelled"/>: a place that states no key is written in the key its page writes, the one worked
+        /// out for its base's notes where they were heard in a recording (<see cref="MusicalKey.WorkedOut"/>), else C major.
+        /// </summary>
+        private IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Spelled()
+        {
+            if (_keys.Count > 0)
+            {
+                return [.. _keys.Select((key, index) => (key.At, _original[index], key.Fifths, _semitones))];
+            }
+
+            IReadOnlyList<Note> notes = place.BaseVariant.Music.Notes;
+            int unstated = MusicalKey.WorkedOut(Transcribed.AreHeard(notes), place.BaseVariant.Music.Keys, notes)?.Fifths ?? 0;
+            return [(Tick.Zero, unstated, Transposition.Moved(unstated, _semitones), _semitones)];
+        }
+
         /// <summary>The fifths of each of <see cref="_keys"/> as the base has them: the steps move a key's time or its fifths, never add or remove one.</summary>
         private readonly int[] _original = [.. place.BaseVariant.Music.Keys.Select(static key => key.Fifths)];
 
@@ -85,9 +102,7 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
             _outcomes)
         {
             Inserted = [.. _inserted],
-            Spelled = _keys.Count == 0
-                ? [(Tick.Zero, 0, Transposition.Moved(0, _semitones), _semitones)]
-                : [.. _keys.Select((key, index) => (key.At, _original[index], key.Fifths, _semitones))],
+            Spelled = Spelled(),
         };
 
         /// <summary>The base notes taken out and the variant's notes put in at the place the alignment with the base gives them; the id it lost, else null.</summary>

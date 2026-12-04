@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
@@ -95,6 +96,16 @@ public readonly record struct MusicalKey
         1 => "♯",
         _ => "",
     };
+
+    /// <summary>
+    /// The key the notation writes for notes <paramref name="heard"/> in a recording whose source states none
+    /// (<see cref="OfHeard"/>); null otherwise: the score page's, notation's "key" and a draft place's spelling (version 1.10).
+    /// </summary>
+    public static MusicalKey? WorkedOut(bool heard, IReadOnlyList<KeySignature> keys, IReadOnlyList<Note> notes)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        return heard && keys.Count == 0 ? OfHeard(notes) : null;
+    }
 
     /// <summary>
     /// The key to write notes heard in a recording in, which the engine does not give: the major or

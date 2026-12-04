@@ -302,7 +302,7 @@ public partial class FacadeAnswersContractTests
             ("drafts.undo", """{"draft":"d_0001"}"""),
         ],
         // The piece in another key (version 1.10, «Другая тональность»): bars 1–2 written in C minor with the key shown and
-        // the original, the roll's names there, the guitar version's bars 1–2 in it with the capo chosen again, and
+        // the original and the circle, the guitar version's tablature of bars 1–2 in it with the capo chosen again, and
         // «Сохранить в этой тональности»: a draft of the whole piece named by its key (the sources).
         ["key"] =
         [

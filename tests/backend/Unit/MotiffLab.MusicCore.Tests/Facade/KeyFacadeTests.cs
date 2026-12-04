@@ -43,6 +43,9 @@ public class KeyFacadeTests
         [.. XDocument.Parse(answer.GetProperty("mei").GetString()!).Descendants(s_mei + "note")
             .Select(note => $"{(string?)note.Attribute("pname")}{(string?)note.Attribute("accid") ?? (string?)note.Attribute("accid.ges")}")];
 
+    /// <summary>The notes as they sound by their letters: letter and accidental, a natural as no accidental, whatever the key signature.</summary>
+    private static HashSet<string> Letters(JsonElement answer) => [.. Spelled(answer).Select(name => name.TrimEnd('n'))];
+
     private static string KeySignature(JsonElement answer) =>
         (string)XDocument.Parse(answer.GetProperty("mei").GetString()!).Descendants(s_mei + "scoreDef").First().Attribute("keysig")!;
 
@@ -120,6 +123,54 @@ public class KeyFacadeTests
 
         Assert.Equal("+3 полутона", inKey.GetProperty("drafts")[0].GetProperty("name").GetString());
         Assert.Equal("Гитара · мелодия · на октаву выше", guitar.GetProperty("drafts")[1].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void A_draft_of_notes_heard_with_no_key_stated_writes_every_move_as_the_view_writes_it()
+    {
+        MusicCoreFacade facade = Heard();
+
+        foreach (int semitones in Enumerable.Range(-12, 25).Where(semitones => semitones != 0))
+        {
+            JsonElement view = Call(facade, "notation", $$"""{"semitones": {{semitones}}}""");
+            string id = Call(facade, "drafts.newInKey", $$"""{"semitones": {{semitones}}, "now": "2026-12-04T10:00:00Z"}""").GetProperty("draft").GetString()!;
+            int shown = Call(facade, "drafts.open", $$"""{"draft": "{{id}}"}""").GetProperty("piece").GetInt32();
+
+            Assert.True(Letters(view).SetEquals(Letters(Json(facade.Call(shown, "notation")))), $"{semitones}: {string.Join(" ", Letters(view))} | {string.Join(" ", Letters(Json(facade.Call(shown, "notation"))))}");
+        }
+
+        const string Asked = """ "level": "melody", "semitones": -1 """;
+        JsonElement guitar = Call(facade, "guitar.view", $$"""{{{Asked}}}""");
+        string draft = Call(facade, "drafts.newGuitar", $$"""{{{Asked}}, "now": "2026-12-04T10:00:00Z"}""").GetProperty("draft").GetString()!;
+        Assert.Equal(Letters(guitar), Letters(Call(facade, "drafts.guitar", $$"""{"draft": "{{draft}}"}""")));
+    }
+
+    [Fact]
+    public void A_draft_with_no_transposition_open_to_be_shown_refuses_another_key()
+    {
+        MusicCoreFacade facade = FurElise();
+        Call(facade, "drafts.newGuitar", """{"now": "2026-12-04T10:00:00Z"}""");
+        Call(facade, "drafts.add", """{"bars": {"first": 1, "last": 4}, "now": "2026-12-04T10:01:00Z"}""");
+
+        foreach (string draft in new[] { "d_0001", "d_0002" })
+        {
+            int shown = Call(facade, "drafts.open", $$"""{"draft": "{{draft}}"}""").GetProperty("piece").GetInt32();
+
+            Assert.Equal("unavailable", Json(facade.Call(shown, "notation", """{"semitones": 2}""")).GetProperty("error").GetString());
+            Assert.False(Json(facade.Call(shown, "notation")).TryGetProperty("error", out _));
+        }
+    }
+
+    [Fact]
+    public void A_draft_in_another_key_is_undone_in_one_step_as_the_app_undoes_a_new_draft()
+    {
+        MusicCoreFacade facade = FurElise();
+        string before = facade.Call(1, "project.save");
+        Call(facade, "drafts.newInKey", """{"semitones": 3, "now": "2026-12-04T10:00:00Z"}""");
+
+        Call(facade, "drafts.remove", """{"draft": "d_0001"}""");
+
+        Assert.Equal(before, facade.Call(1, "project.save"));
     }
 
     /// <summary>A recording heard as Für Elise a tone up, open in Russian: MIDI from the engine states no key signature.</summary>

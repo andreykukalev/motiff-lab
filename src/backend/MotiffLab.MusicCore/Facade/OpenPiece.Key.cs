@@ -26,6 +26,9 @@ internal sealed partial class OpenPiece
     /// <summary>The farthest the notes move either way: an octave.</summary>
     public const int MaxSemitones = 12;
 
+    /// <summary>The keys of one mode on the circle of fifths, each a semitone from the next.</summary>
+    private const int KeysOnTheCircle = 12;
+
     /// <summary>
     /// How a draft opened to be shown writes the notes its places moved (<see cref="Projects.Drafts.DraftMusic.Spelling"/>);
     /// null for anything else.
@@ -50,7 +53,7 @@ internal sealed partial class OpenPiece
             return new KeyView(0, Notes, Piece.Keys, written, ShownSpelling);
         }
 
-        if (ShownSpelling is not null)
+        if (ShownFrom is { Draft: true })
         {
             throw FacadeException.Unavailable(Words.T(
                 "A draft keeps its own key: move a place of it with its own transposition.",
@@ -65,16 +68,13 @@ internal sealed partial class OpenPiece
     /// <summary>
     /// The key the score is written in, as the page shows it: the key the piece opens in (<see cref="PieceDna.OpeningKey"/>)
     /// where its source states a key signature (<c>Inferred</c> where the mode is read from the notes); for notes heard with
-    /// none, the key the app worked out and the notation writes (<see cref="WorkedOutKey"/>, <c>WorkedOut</c>); null where
+    /// none, the key the app worked out and the notation writes (<see cref="MusicalKey.WorkedOut"/>, <c>WorkedOut</c>); null where
     /// the score writes no key signature, so no key is named the page does not show.
     /// </summary>
     private (MusicalKey Key, bool Inferred, bool WorkedOut)? WrittenKey =>
         Piece.Keys.Count > 0
             ? PieceDna.OpeningKey(Notes, Piece.Meter, Piece.Keys, Piece.End) is { } opening ? (opening.Key, opening.Inferred, false) : null
-            : WorkedOutKey(Transcribed.IsHeard(Piece), Piece.Keys, Notes) is { } heard ? (heard, true, true) : null;
-
-    /// <summary>The key the piece is in once moved by <paramref name="semitones"/>; null where the score writes no key signature.</summary>
-    private MusicalKey? KeyMovedBy(int semitones) => WrittenKey is { Key: var key } ? Moved(key, semitones) : null;
+            : MusicalKey.WorkedOut(Transcribed.IsHeard(Piece), Piece.Keys, Notes) is { } heard ? (heard, true, true) : null;
 
     /// <summary>
     /// The key a draft of the piece moved by <paramref name="semitones"/> is named by: the one its source states, moved; null
@@ -99,7 +99,7 @@ internal sealed partial class OpenPiece
         json.WriteStartObject("key");
         json.WriteNumber("semitones", semitones);
         Key(json, "original", original?.Key, original?.Inferred);
-        Key(json, "shown", KeyMovedBy(semitones), null);
+        Key(json, "shown", original is { Key: var opening } ? Moved(opening, semitones) : null, null);
         json.WriteString("written", original switch
         {
             { WorkedOut: true, Key: var key } => Words.T($"Key worked out by the app: {key.NameIn(Words)}", $"Тональность определена приложением: {key.NameIn(Words)}"),
@@ -109,7 +109,7 @@ internal sealed partial class OpenPiece
         json.WriteStartArray("circle");
         if (original?.Key is { } from)
         {
-            foreach ((MusicalKey each, int by) in Enumerable.Range(-6, MaxSemitones)
+            foreach ((MusicalKey each, int by) in Enumerable.Range(-KeysOnTheCircle / 2, KeysOnTheCircle)
                 .Select(by => (new MusicalKey(Transposition.Moved(from.Fifths, by), from.Mode), by))
                 .OrderBy(static moved => moved.Item1.Fifths))
             {
