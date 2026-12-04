@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Fingers;
 using MotiffLab.MusicCore.Tests.Notation;
@@ -218,6 +219,18 @@ public class PianoFingeringTests
 
         Assert.True(inside.Cost > atPhrase.Cost);
         Assert.Equal(inside.Cost, fewer.Cost);
+    }
+
+    [Fact]
+    public void A_passing_at_a_phrase_start_costs_nothing_by_phrases_and_is_still_told()
+    {
+        Note[] notes = [NotationParts.Note("n0", 70, 0, Eighth, hand: Hand.Right), NotationParts.Note("n1", 72, Eighth, Eighth, hand: Hand.Right)];
+        FingeringSuggestion suggestion = FingeringSuggestion.Of(notes, new Dictionary<string, int> { ["n0"] = 3, ["n1"] = 1 }, HandSize.Medium, [new Tick(Eighth)], [], [PianoStrategy.Phrases]);
+        StrategyFingering phrases = Assert.Single(suggestion.Strategies);
+
+        Assert.Contains(phrases.Events, static paid => paid.Rule == FingerRule.ThumbUnder && paid.Cost == 0);
+        Assert.Contains(suggestion.Facts(phrases, notes, MeterMap.Default, Words.English), static fact => fact.Id == "fingering.passings");
+        Assert.DoesNotContain("No thumb passings", FingeringSuggestion.Summary(phrases, MeterMap.Default, Words.English), StringComparison.Ordinal);
     }
 
     [Fact]

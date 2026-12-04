@@ -128,7 +128,9 @@ internal static class PianoFingering
     /// <summary>A key's place from the thumb's side: its pitch for the right hand, the pitch turned round for the left.</summary>
     private static int Side(int pitch, Hand hand) => hand == Hand.Right ? pitch : -pitch;
 
-    public static bool IsBlack(Pitch pitch) => pitch.PitchClass is 1 or 3 or 6 or 8 or 10;
+    public static bool IsBlack(Pitch pitch) => IsBlack(pitch.PitchClass);
+
+    private static bool IsBlack(int pitchClass) => pitchClass is 1 or 3 or 6 or 8 or 10;
 
     /// <summary>
     /// A group's ways: its fingers in the order of its keys, those the player fixed kept. Where the player's fingers go
@@ -207,7 +209,7 @@ internal static class PianoFingering
         {
             costs.Add(FingerRule.WeakFinger, FingerWeights.Weak, group.At, 0, group.Notes[weak].Id);
         }
-        if (way.Fingers is [1] && context.Tonic is { } tonic && tonic is not (1 or 3 or 6 or 8 or 10) && !group.Black[0] && ((group.Classes[0] - tonic + 12) % 12) is not (0 or 5 or 7))
+        if (way.Fingers is [1] && context.Tonic is { } tonic && !IsBlack(tonic) && !group.Black[0] && ((group.Classes[0] - tonic + 12) % 12) is not (0 or 5 or 7))
         {
             costs.Add(FingerRule.StableThumb, FingerWeights.Stable, group.At, 0, group.Notes[0].Id);
         }
@@ -233,7 +235,10 @@ internal static class PianoFingering
         for (int at = 0; at < to.Fingers.Length; at++)
         {
             int was = held.Classes[group.Classes[at]];
-            costs.Add(FingerRule.Consistency, was != 0 && was != to.Fingers[at] ? FingerWeights.Consistency : 0, group.At, 0, group.Notes[at].Id);
+            if (was != 0 && was != to.Fingers[at])
+            {
+                costs.Add(FingerRule.Consistency, FingerWeights.Consistency, group.At, 0, group.Notes[at].Id);
+            }
         }
 
         if (from.Fingers is [int middle] && to.Fingers is [int last] && held.Before is { } first
@@ -364,8 +369,8 @@ internal static class PianoFingering
     }
 
     /// <summary>
-    /// The span of two fingers <paramref name="apart"/> semitones from the thumb's side: a stretch beyond comfortable, a
-    /// spread beyond relaxed, cramped under relaxed (a passing's own cost aside). Beyond practical, two keys held together
+    /// The span of two fingers <paramref name="apart"/> (at least 1) semitones from the thumb's side: a stretch beyond
+    /// comfortable, a spread beyond relaxed, cramped under relaxed (a passing's span is <see cref="Sequence"/>'s). Beyond practical, two keys held together
     /// cost <see cref="FingerWeights.Impossible"/> a semitone more; two keys one after another answer
     /// <see cref="FingerRule.Shift"/>, for the hand moves.
     /// </summary>
@@ -387,7 +392,11 @@ internal static class PianoFingering
         if (apart > span.MaxComfortable)
         {
             costs.Add(FingerRule.Stretch, weights.Stretch * (apart - span.MaxComfortable), at, apart, low.Id, high.Id);
-            costs.Add(FingerRule.Spread, weights.Spread * (span.MaxComfortable - span.MaxRelaxed), at, apart, low.Id, high.Id);
+            if (span.MaxComfortable > span.MaxRelaxed)
+            {
+                costs.Add(FingerRule.Spread, weights.Spread * (span.MaxComfortable - span.MaxRelaxed), at, apart, low.Id, high.Id);
+            }
+
             return FingerRule.Stretch;
         }
 
@@ -397,13 +406,7 @@ internal static class PianoFingering
             return FingerRule.Spread;
         }
 
-        if (apart < span.MinComfortable)
-        {
-            costs.Add(FingerRule.Stretch, weights.Stretch * (span.MinComfortable - apart), at, -apart, low.Id, high.Id);
-            return FingerRule.Stretch;
-        }
-
-        if (apart >= 1 && apart < span.MinRelaxed)
+        if (apart < span.MinRelaxed)
         {
             costs.Add(FingerRule.Cramped, weights.Cramped * (span.MinRelaxed - apart), at, apart, low.Id, high.Id);
             return FingerRule.Cramped;

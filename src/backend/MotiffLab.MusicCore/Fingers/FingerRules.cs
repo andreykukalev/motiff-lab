@@ -156,8 +156,9 @@ internal sealed record FingerWeights(int Stretch, int Spread, int Cramped, int S
 internal sealed record FingerEvent(FingerRule Rule, int Cost, Tick At, IReadOnlyList<string> NoteIds, int Size);
 
 /// <summary>
-/// The points a step of the search adds up, and, when asked to (<see cref="Recording"/>), each rule that paid them, for the
-/// facts: the search sums alone, the chosen way is costed again with its events.
+/// The points a step of the search adds up, and, when recording, each rule that paid them, for the facts: the search sums
+/// alone, the chosen way is costed again with its events. A rule broken is an event even where it costs nothing (a passing
+/// at a phrase's start with «По фразам», a chord's share rounded down), so the facts still name it.
 /// </summary>
 internal sealed class FingerCosts(bool recording)
 {
@@ -165,18 +166,12 @@ internal sealed class FingerCosts(bool recording)
 
     public long Total { get; private set; }
 
-    public bool Recording => _events is not null;
-
     public IReadOnlyList<FingerEvent> Events => _events ?? [];
 
-    /// <summary>Adds <paramref name="cost"/> for <paramref name="rule"/>, and records it when recording.</summary>
+    /// <summary>Adds <paramref name="cost"/> (0 or more) for <paramref name="rule"/> broken, and records it when recording.</summary>
     public void Add(FingerRule rule, long cost, Tick at, int size, params string[] noteIds)
     {
-        if (cost <= 0)
-        {
-            return;
-        }
-
+        ArgumentOutOfRangeException.ThrowIfNegative(cost);
         Total += cost;
         _events?.Add(new FingerEvent(rule, (int)Math.Min(cost, int.MaxValue), at, noteIds, size));
     }
