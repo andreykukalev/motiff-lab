@@ -132,6 +132,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.undo` | piece |  |
 | `fingering.remove` | piece |  |
 | `fingering.set` | piece |  |
+| `fingering.suggest` | piece | Showing |
 | `frame` | piece, pdf, recording | Showing |
 | `guitar.view` | piece | Showing, OpenFirst |
 | `highlight.add` | piece |  |
@@ -243,6 +244,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 ## History
 
 ### 17
+
+Also within 17 (version 1.10, fingering-core, decision record 0039): the piano fingering. fingering.suggest (`Showing`) answers the fingers the app suggests for a passage, worked out from its notes each time and never saved. It takes the passage as the marks do ("span" {onset, end}, "bars" {first, last} or "phrase"; else the selection, `badRequest` without one; the notes struck in it), "hand" ("both", the default; "right"; "left"), "strategy" ("all", the default; "fewerShifts"; "positions"; "phrases"), "handSize" ("small"; "medium", the default; "large"), "fixed" ([{"noteId", "finger"}]: fingers the player gave notes of the passage while the suggestion is shown, kept as they are with the player's own fingering, a note outside the passage or a finger other than 1–5 `badRequest`) and "semitones" (−12 to 12, 0 by default: worked out on the notes moved, as the transposed view shows them; another value `badRequest`). A note's hand is its own; a note with none takes the staff's (below middle C the left where the notes reach both clefs, else one hand), and "handsInferred" is then true. It answers {"hand", "handSize", "handsInferred", "basis" (who chose the fingers for which hand, in the player's language), "handsNote" (that the hands were worked out by the app, or null), "strategies" ([{"strategy", "same" (the strategies that came out the same, answered once), "summary" (the trade-off line), "fingers" ([{"noteId", "finger" (1–5), "hand", "own" (the player's), "provenance" ("inferred", "userEdited" for the player's), "confidence"}]), "facts" ([{"id" (`fingering.passings`, `.shifts`, `.stretch`, `.awkward`, `.own`), "text", "places"}])}]), "differ" (the notes the strategies answered give different fingers), "unfingered" (notes of a chord of more than five in a hand)}. fingering.set also takes "fingers" ([{"noteId", "finger"}], at least one) in place of "noteId" and "finger": all written as one change of the marks (a suggestion kept, one undo), and answers the marks. notation of the piece writes a `fing` by each note with a finger of the player's own (over the right hand's notes, under the left's; `xml:id` "fing-" and the note's id), and takes "suggestedFingers" ([{"noteId", "finger"}]): the fingers of a suggestion shown, written with `type="suggested"` (Verovio adds it to the class), a note with a finger of the player's own keeping it. Calls and fields added; the project file stays version 21.
 
 Also within 17 (version 1.9, и-3, decision record 0038): each of guitar.view's "shapes" carries "baseFret", the fret its chord diagram starts at (1, the nut, while every finger is within four frets of it, else the lowest fret a finger holds), which the app's legend and chord card draw from. A field added.
 

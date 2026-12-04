@@ -64,6 +64,10 @@ internal static class MarksSession
     /// <summary>The project with <paramref name="finger"/> (1 to 5) written on the note <paramref name="noteId"/>, in place of any finger there.</summary>
     public static Project WithFingering(SessionPiece piece, string noteId, int finger) => Marked(piece, marks => marks.SetFingering(new Fingering(noteId, finger)));
 
+    /// <summary>The project with each of <paramref name="fingers"/> written on its note in place of any finger there, as one change.</summary>
+    public static Project WithFingers(SessionPiece piece, IReadOnlyList<(string NoteId, int Finger)> fingers) =>
+        Marked(piece, marks => fingers.Aggregate(marks, static (kept, finger) => kept.SetFingering(new Fingering(finger.NoteId, finger.Finger))));
+
     /// <summary>The project without a finger on the note <paramref name="noteId"/>; nothing changes when there was none.</summary>
     public static Project WithoutFingering(SessionPiece piece, string noteId) => Marked(piece, marks => marks.RemoveFingering(noteId));
 

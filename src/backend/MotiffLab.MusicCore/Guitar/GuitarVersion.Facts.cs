@@ -215,11 +215,7 @@ internal sealed partial record GuitarVersion
     private static string InBars(IReadOnlyList<int> bars, Words words) => words.InBars(BarNumbers(bars, words), bars.Count == 1);
 
     /// <summary>"34–36, 40 and 2 more": the runs of bars, cut after <see cref="NamedBars"/>.</summary>
-    private static string BarNumbers(IReadOnlyList<int> bars, Words words)
-    {
-        string[] runs = [.. Words.Runs([.. bars.Order()]).Select(static run => Words.Range(run.First, run.Last))];
-        return runs.Length <= NamedBars ? words.Joined(runs) : words.Listed(runs, NamedBars, ", ", " ");
-    }
+    private static string BarNumbers(IReadOnlyList<int> bars, Words words) => words.BarRuns(bars, NamedBars);
 
     private static TickSpan BarSpan(MeterMap meter, int bar) => meter.GetBar(bar).Span;
 }

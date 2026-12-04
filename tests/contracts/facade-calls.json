@@ -86,6 +86,7 @@
     { "name": "drafts.undo", "on": ["piece"] },
     { "name": "fingering.remove", "on": ["piece"] },
     { "name": "fingering.set", "on": ["piece"] },
+    { "name": "fingering.suggest", "on": ["piece"] },
     { "name": "frame", "on": ["piece", "pdf", "recording"] },
     { "name": "guitar.view", "on": ["piece"] },
     { "name": "highlight.add", "on": ["piece"] },
