@@ -393,7 +393,14 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   the lead's 2026-12-04 · v1.10; `MarksModelTests`
 - `E-fingering-14` · Another way switched to that fingers the passage alike, or a way shown again · no engraving: the
   same fingers are not engraved again, and a way shown before is taken from `LargerNotesModel`'s layouts kept by their
-  options, semitones and fingers (`made`, 4 kept) · the lead's 2026-12-04 · v1.10 (`showFingers`); `FingeringTests`
+  options, semitones and fingers (`made`, 4 kept); only the layout shown is engraved (A4, for the screen, another key);
+  one that failed with the digits is kept failed by them, the plain layout still tried · the lead's 2026-12-04 · v1.10
+  (`showFingers`); `FingeringTests`, `LargerNotesTests`
+- `E-fingering-15` · The notes change while a suggestion is being engraved, or the card closes meanwhile · the suggestion
+  is not drawn over the notes as they were (`notesEngravings`, counted as `engraveScore` begins), and a layout made for
+  them is not kept (`LargerNotesModel` forgets it); the notes' own render shows the suggestion as it is then · the second
+  review, 2026-12-04 · v1.10; `FingeringTests`, `LargerNotesTests`
+
 ## Another key
 
 - `E-key-1` · the key changed while playing, in a loop, with a selection or with «Гриф» open · the sound carries on from the

@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 fingering-ipad, ADR
 0039, `product/specs/fingering.md` items 1–9: the player's digits on the page, the 1–5 pad, «Аппликатура» in the
 selection's menu with its card, Insights «Как подобрана аппликатура», «Моя рука». Free (on the device). Edge cases:
-`docs/ui-edge-cases.md` E-fingering-1 to 14.
+`docs/ui-edge-cases.md` E-fingering-1 to 15.
 
 ## Swift
 
@@ -16,8 +16,9 @@ selection's menu with its card, Insights «Как подобрана аппли�
   `fixed`), `pad`, `asking`/`problem`; pure rules: `request`, `ask`/`answered` (an older call left), `choose`
   (a way; a pad's finger: `PadChoice.askAgain` in the passage, `.own(FingerChange)` on the player's own finger and elsewhere), `shown`/`differ` (the
   plum digits, not where the player's own show), `keep`, `close`, `kept`/`showKept`/`closeKept` (the toast after
-  «Оставить»); `factsShown` to Insights. The controller's part: `suggestFingering`, `showFingers` (the A4 pages with the
-  suggestion's fingers, through `LargerNotesModel.engraving`; nothing when they are the same), `chooseFingering`,
+  «Оставить»); `factsShown` to Insights. The controller's part: `suggestFingering`, `showFingers` (only the layout shown
+  engraved with the suggestion's fingers, through `LargerNotesModel.engraving`; nothing when the pages shown carry the
+  same, `LargerNotesModel.shownFingers`; not drawn once `notesEngravings` moved on), `chooseFingering`,
   `keepFingering`, `undoKeptFingering` (`PenModel.undo(fingers:)`), `closeFingering`, `fingeringFollows` (the selection),
   `pickFinger`, `chooseOnPad`, `changeFingers` (`PenScore`: `fingering.remove`s then one `fingering.set` "fingers", the
   notes engraved again, the file saved), `sendFingeringNow` (after each render and the Pen), `fingersEngraved`,

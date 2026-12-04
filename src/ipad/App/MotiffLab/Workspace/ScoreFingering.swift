@@ -282,24 +282,25 @@ extension ScoreController {
         await showFingers()
     }
 
-    /// The suggestion shown changed, the notes did not: the A4 pages engraved with its fingers, or those made with them
-    /// before (`LargerNotesModel` keeps layouts by their fingers), and drawn; nothing when the fingers engraved are the same
-    /// (another way that fingers the passage alike), but the page told what it takes (`sendFingeringNow`), as a render
-    /// tells it.
+    /// The suggestion shown changed, the notes did not: the pages the screen shows (A4, a layout for the screen, another
+    /// key) engraved with its fingers, or taken from those kept (`LargerNotesModel`, by options, semitones and fingers),
+    /// and drawn; only what is shown is engraved. Nothing is engraved when the pages shown carry the same fingers (another
+    /// way that fingers the passage alike) or show a guitar version, but the page is told what it takes
+    /// (`sendFingeringNow`); nothing is drawn when the notes began to be engraved again meanwhile (their render shows the
+    /// suggestion as it is then) or another suggestion came.
     func showFingers() async {
         guard let piece else { return }
         let fingers = fingersEngraved
-        guard fingers != piece.fingers else { return await sendFingeringNow() }
-        let even = DeviceSettings.shared.isOn("score.evenBars")
-        switch await largerNotes.engraving(Engraver.a4(evenBars: even), of: piece, fingers: fingers) {
-        case .success(let engraving):
-            guard self.piece?.id == piece.id else { return }
-            self.piece = piece.engraved(engraving, fingers: fingers)
-            await render()
-        case .failure(let error):
+        guard fingers != largerNotes.shownFingers, guitar.shown == nil else { return await sendFingeringNow() }
+        let engravings = notesEngravings
+        let options = largerNotes.shown ?? Engraver.a4(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
+        let made = await largerNotes.engraving(options, of: piece, semitones: keyModel.shown, fingers: fingers)
+        guard self.piece?.id == piece.id, notesEngravings == engravings, fingersEngraved == fingers else { return }
+        if case .failure(let error) = made {
             showProblem(error.message)
-            await sendFingeringNow()
+            return await sendFingeringNow()
         }
+        await render()
     }
 
     /// Another way chosen on the card: its fingers engraved.
@@ -322,7 +323,15 @@ extension ScoreController {
         guard let change = fingering.keep(own: ownFingersShown) else { return }
         _ = fingering.close()
         // Its toast carries «Отменить»: the Pen's Undo, which shows only with the Pen on (E-fingering-12).
-        penModel.setFingers(change) { [weak self] made in self?.fingering.showKept(made) }
+        penModel.setFingers(change) { [weak self] made in
+            guard let self else { return }
+            // Nothing changed in the queue's turn (a change before it set the same): the plum digits still go.
+            guard let made else {
+                Task { await self.showFingers() }
+                return
+            }
+            self.fingering.showKept(made)
+        }
     }
 
     /// «Отменить» on the toast after «Оставить»: the Pen's Undo of that step, while it is still the Pen's last.
@@ -353,8 +362,14 @@ extension ScoreController {
             if let passage = fingering.passage { Task { await askFingering(passage) } }
         case .own(let change):
             penModel.setFingers(change) { [weak self] made in
+                guard let self else { return }
+                // Nothing changed in the queue's turn: the page is told what it takes, as after a render.
+                guard let made else {
+                    Task { await self.sendFingeringNow() }
+                    return
+                }
                 // The player's own fingers in the passage are its conditions too.
-                guard let self, let passage = self.fingering.passage, !made.notes.isDisjoint(with: passage.notes) else { return }
+                guard let passage = self.fingering.passage, !made.notes.isDisjoint(with: passage.notes) else { return }
                 Task { await self.askFingering(passage) }
             }
         case nil:

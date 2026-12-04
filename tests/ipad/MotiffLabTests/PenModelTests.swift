@@ -184,7 +184,7 @@ final class PenModelTests: XCTestCase {
         let done = expectation(description: "set")
         var change = FingerChange()
         model.setFingers(wanted) {
-            change = $0
+            change = $0 ?? FingerChange()
             done.fulfill()
         }
         await fulfillment(of: [done], timeout: 5)
@@ -199,8 +199,13 @@ final class PenModelTests: XCTestCase {
         let change = FingerChange(setting: ["n_1": 3, "n_2": 1, "n_3": nil], from: ["n_2": 2, "n_3": 4, "n_9": 5])
         XCTAssertEqual(change.removed, ["n_3"])
         XCTAssertEqual(change.set, [FingerPick(noteId: "n_1", finger: 3), FingerPick(noteId: "n_2", finger: 1)])
-        model.setFingers(FingerChange(setting: ["n_9": 5], from: [:])) { _ in XCTFail("the same finger is no change") }
+        let same = expectation(description: "nothing to change")
+        model.setFingers(FingerChange(setting: ["n_9": 5], from: [:])) {
+            XCTAssertNil($0, "the same finger is no change: nil, so the score still tells its page")
+            same.fulfill()
+        }
         let result = await setFingers(change, on: model)
+        await fulfillment(of: [same], timeout: 5)
         XCTAssertEqual(result, change)
         XCTAssertEqual(score.fingered, [change])
         let undone = expectation(description: "undone")

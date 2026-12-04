@@ -128,6 +128,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let guitar = GuitarViewModel()
     /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
     let fingering = FingeringModel()
+    /// How many times the notes began to be engraved again (`engraveScore`): a suggestion engraved meanwhile is for the
+    /// notes as they were, and is not drawn (`showFingers`).
+    private(set) var notesEngravings = 0
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
@@ -471,6 +474,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
+        notesEngravings += 1
         let id = piece.id
         let title = piece.title
         let even = DeviceSettings.shared.isOn("score.evenBars")

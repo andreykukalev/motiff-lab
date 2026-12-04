@@ -120,13 +120,13 @@ final class PenModel: ObservableObject, PenHolder {
 
     /// The player's own fingers changed as `wanted` asks (v1.10: «Оставить», the pad), in the queue's turn so the change is
     /// made against the fingers as the change before left them (as `colour`), kept as one step of the Pen's history, which
-    /// its Undo takes back and its Redo does again, and set; `then` gets the change once it is set. Nothing when it would
-    /// change nothing.
-    func setFingers(_ wanted: FingerChange, then made: @escaping @MainActor (FingerChange) -> Void) {
+    /// its Undo takes back and its Redo does again, and set; `then` gets the change once it is set, or nil when it would
+    /// change nothing then (no step, nothing set), so the score still tells its page.
+    func setFingers(_ wanted: FingerChange, then made: @escaping @MainActor (FingerChange?) -> Void) {
         inkQueue.then { [weak self] in
             guard let self, let score = self.score else { return }
             let change = FingerChange(setting: wanted.setting, from: score.ownFingers)
-            guard !change.isEmpty else { return }
+            guard !change.isEmpty else { return made(nil) }
             self.record(InkStep(fingers: change))
             await score.changeFingers(change)
             made(change)
