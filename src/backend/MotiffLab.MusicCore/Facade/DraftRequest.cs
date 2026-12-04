@@ -157,14 +157,44 @@ internal static class DraftRequest
     /// "name", else «Черновик N», its one place the fragment, "now" its time; not yet in the piece. A request naming a
     /// "draft" is a bad request.
     /// </summary>
-    /// <param name="whole">«Сохранить для гитары» (version 1.9): the whole piece, as guitar.view works it out, whatever is selected.</param>
+    /// <param name="whole">«Сохранить для гитары» (version 1.9) and «Сохранить в этой тональности» (1.10): the whole piece, as guitar.view and notation work it out, whatever is selected.</param>
     /// <param name="name">The name a new draft takes when the request names none; «Черновик N» when null.</param>
-    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null)
+    /// <param name="semitones">The piece in another key (version 1.10): its place moved by a transposition step of the journal, as drafts.transpose moves one.</param>
+    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null, int semitones = 0)
     {
         (Draft? draft, _, string? place, DraftVariant variant) = Fragment(owner.Project, from, request, whole);
-        return draft is null
-            ? Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? name ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant)
-            : throw FacadeException.BadRequest("A new draft is asked for without \"draft\".");
+        if (draft is not null)
+        {
+            throw FacadeException.BadRequest("A new draft is asked for without \"draft\".");
+        }
+
+        Draft started = Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? name ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant);
+        return semitones == 0 ? started : DraftSeams.Transpose(started, place!, semitones, variant.AddedAt);
+    }
+
+    /// <summary>
+    /// <c>drafts.newInKey</c>, «Сохранить в этой тональности» (version 1.10, within contract 17): a new draft of the whole
+    /// piece moved by "semitones" (−12 to 12, not 0), as notation shows it with them: the piece's notes as its first place's
+    /// base and a transposition step of the journal (<see cref="DraftTranspose"/>), made in one change; named by the key
+    /// it is in, «В до миноре», by the semitones where the piece states no key (<see cref="DraftLabels.InKey"/>), else
+    /// "name"; "now" its time. Answers the sources with "draft", "place" and "variant", as drafts.newGuitar does.
+    /// </summary>
+    public static string NewInKey(OpenPiece owner, FragmentOrigin from, Request request)
+    {
+        int semitones = OpenPiece.SemitonesOf(request);
+        if (semitones == 0)
+        {
+            throw FacadeException.BadRequest($"\"semitones\" is from −{OpenPiece.MaxSemitones} to {OpenPiece.MaxSemitones} and not 0: the draft is the piece in another key.");
+        }
+
+        return New(owner, request, Started(owner, from, request, whole: true, name: DraftLabels.InKey(from.Open.KeyMovedBy(semitones), semitones, owner.Words), semitones));
+    }
+
+    /// <summary>A new draft <paramref name="made"/> put in the piece; answers the sources with "draft", "place" and "variant", its first place's.</summary>
+    internal static string New(OpenPiece owner, Request request, Draft made)
+    {
+        DraftPlace first = made.Places[0];
+        return owner.Changed(request, piece => piece.WithNewDraft(made), json => Added(json, made.Id, first.Id, first.Base));
     }
 
     /// <summary>

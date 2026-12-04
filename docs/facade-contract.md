@@ -1,6 +1,6 @@
 # The facade contract
 
-**Status (2026-12-03, v1.9 я-2):** contract 17 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
+**Status (2026-12-04, v1.10 key-core):** contract 17 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
 flags below are written from the call registry (`CallRegistry`) by `FacadeCallsContractTests` and checked by it, as is
 `tests/contracts/facade-calls.json`; the history is kept by hand. A call is only added (decision 3): a change of what a
 call answers, or of the calls, adds its line to the history under the current number.
@@ -114,6 +114,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.length` | piece |  |
 | `drafts.movePlace` | piece |  |
 | `drafts.newGuitar` | piece |  |
+| `drafts.newInKey` | piece |  |
 | `drafts.open` | piece |  |
 | `drafts.place` | piece |  |
 | `drafts.proposal` | piece |  |
@@ -243,6 +244,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 ## History
 
 ### 17
+
+Also within 17 (version 1.10, key-core, «Другая тональность», decision record 0027 section 10, the 1.10 plan): notation, playback (every "of", "guitar" too), roll, guitar.view and drafts.newGuitar take "semitones" (a whole number from −12 to 12, 0 the default: as written; anything else `badRequest`, the message naming the range). Whatever the call shows or plays moves by them through one rule (`Transposition.By`): the notes, a variation, the ossias and another version alike, their ids, times, hands and provenance unchanged, a note that would leave the MIDI range an octave less; every key signature moves by the interval's fifths (a tritone the way the semitones go; a piece that states none keeps none), and the moved notes are written as the original ones were, moved by the interval's letters (`TransposedSpelling`: Für Elise's D♯ is F♯ in C minor; the roll's names alike). guitar.view and playback with "of": "guitar" work the version out from the moved notes, so the capo «auto» is chosen again. notation answers "key" {"semitones"; "original" and "shown", each {"fifths", "mode", "name"} in the player's language and the original's "inferred" (its mode read from the notes), both null where the piece states no key signature (no key is made up); "written", «Пьеса написана в ля миноре», "The piece is written in A minor", or «Тональность в пьесе не указана», "The piece states no key"; "circle", the twelve keys of the original's mode ordered by fifths, each {"fifths", "name", "semitones" (from the original the nearer way, −6 to 5, as `Transposition.Semitones` counts them, so the app sends them as they are)}, empty with no key}. A draft open to be shown writes the notes its places moved as they were written (drafts.open, drafts.proposal and drafts.guitar; before, by the key signature alone: G♭ for F♯) and refuses "semitones" other than 0 as `unavailable`: a draft keeps its own key. drafts.newInKey («Сохранить в этой тональности», `piece`) takes "semitones" (not 0, else `badRequest`), "name" and "now" and makes, in one change, a draft of the whole piece whatever is selected: the Notes shown as its place's base and a `transpose` step of its journal by the semitones (as drafts.transpose adds one), named by the key it is in («В до миноре», "In C minor"), by the semitones where the piece states no key («−2 полутона»), and «На октаву выше» / "An octave down" for ±12; it answers the sources with "draft", "place" and "variant", as drafts.newGuitar does. drafts.newGuitar with "semitones" keeps the move the same way, a `transpose` step its version is worked out over. A call and fields added; the project file stays version 21.
 
 Also within 17 (version 1.9, и-3, decision record 0038): each of guitar.view's "shapes" carries "baseFret", the fret its chord diagram starts at (1, the nut, while every finger is within four frets of it, else the lowest fret a finger holds), which the app's legend and chord card draw from. A field added.
 

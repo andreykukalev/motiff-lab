@@ -14,7 +14,8 @@ internal sealed partial record GuitarVersion
     /// <param name="keys">The piece's key signatures.</param>
     /// <param name="end">The end of the piece.</param>
     /// <param name="bars">The bars to write, for an excerpt; the whole piece when null.</param>
-    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null)
+    /// <param name="spelling">For notes moved to another key (version 1.10): written as the piece's notes were (<see cref="TransposedSpelling"/>).</param>
+    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null)
     {
         ArgumentNullException.ThrowIfNull(meter);
         var fretted = new FrettedNotation(
@@ -22,6 +23,6 @@ internal sealed partial record GuitarVersion
             display != GuitarDisplay.Notes,
             Notes.ToDictionary(static note => note.Note.Id, static note => new TabPlace(note.Position.String, note.Position.Fret), StringComparer.Ordinal),
             [.. Chords.Select(chord => new ChordSymbol(chord.Span.Onset, chord.Played.Symbol(PlayedKey)))]);
-        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, fretted: fretted);
+        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, spelling: spelling, fretted: fretted);
     }
 }

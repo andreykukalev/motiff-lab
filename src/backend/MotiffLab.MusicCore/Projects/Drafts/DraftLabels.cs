@@ -123,6 +123,28 @@ internal static class DraftLabels
     }
 
     /// <summary>
+    /// The name of a draft of the whole piece moved by <paramref name="semitones"/> (version 1.10, «Сохранить в этой
+    /// тональности»): by the key it is in now, «В до миноре», "In C minor"; by the semitones where the piece states no key,
+    /// «+3 полутона», "−2 semitones"; an octave by its direction, «На октаву выше», "An octave down", as the key stays.
+    /// </summary>
+    public static string InKey(MusicalKey? key, int semitones, Words words)
+    {
+        if (Math.Abs(semitones) == 12)
+        {
+            return semitones > 0 ? words.T("An octave up", "На октаву выше") : words.T("An octave down", "На октаву ниже");
+        }
+
+        if (key is { } moved)
+        {
+            string name = moved.InKeyIn(words);
+            return char.ToUpperInvariant(name[0]) + name[1..];
+        }
+
+        string by = $"{(semitones > 0 ? "+" : "−")}{Math.Abs(semitones)}";
+        return $"{by} {words.Noun(Math.Abs(semitones), "semitone", "semitones", "полутон", "полутона", "полутонов")}";
+    }
+
+    /// <summary>
     /// The offer to transpose the place at <paramref name="index"/> (from 0) to <paramref name="key"/>: «② в соль мажор», "② to
     /// G major"; «② в тональность ①», "② into ①'s key", where the key has no mode to name it by.
     /// </summary>

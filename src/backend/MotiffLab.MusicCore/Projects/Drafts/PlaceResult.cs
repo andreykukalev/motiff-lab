@@ -23,6 +23,13 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
     /// <summary>The bars put in, in order: where, in the place's ticks as they were then, and how long.</summary>
     private IReadOnlyList<(Tick At, long Duration)> Inserted { get; init; } = [];
 
+    /// <summary>
+    /// How the place's notes are written (version 1.10): from each of its key signatures on, in the place's ticks, the
+    /// signature of its base, the one it has now and how far the steps moved its notes, as <see cref="Transposition.Spelling"/>
+    /// takes them; one at its start in C major for a place that states no key.
+    /// </summary>
+    public IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Spelled { get; private init; } = [];
+
     /// <summary>A tick of the place's base where it is in the result: moved on by the bars put in before it, each at the place's ticks of its time.</summary>
     public Tick InResult(Tick tick) => AfterInserts(Inserted, tick);
 
@@ -53,6 +60,9 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
         private IReadOnlyList<PlaybackTempo> _tempos = place.BaseVariant.Music.Tempos;
         private IReadOnlyList<KeySignature> _keys = place.BaseVariant.Music.Keys;
 
+        /// <summary>The fifths of each of <see cref="_keys"/> as the base has them: the steps move a key's time or its fifths, never add or remove one.</summary>
+        private readonly int[] _original = [.. place.BaseVariant.Music.Keys.Select(static key => key.Fifths)];
+
         /// <summary>How far the steps so far transposed the place: a variant's notes put in after them come in the place's key.</summary>
         private int _semitones;
 
@@ -73,7 +83,12 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
             new SourceMusic([.. _notes.OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)], _bars, _tempos, _keys),
             _origins,
             _outcomes)
-        { Inserted = [.. _inserted] };
+        {
+            Inserted = [.. _inserted],
+            Spelled = _keys.Count == 0
+                ? [(Tick.Zero, 0, Transposition.Moved(0, _semitones), _semitones)]
+                : [.. _keys.Select((key, index) => (key.At, _original[index], key.Fifths, _semitones))],
+        };
 
         /// <summary>The base notes taken out and the variant's notes put in at the place the alignment with the base gives them; the id it lost, else null.</summary>
         private string? Take(DraftTake take)
@@ -137,7 +152,7 @@ public sealed record PlaceResult(SourceMusic Music, IReadOnlyDictionary<string, 
         /// </summary>
         private string? Transpose(int semitones)
         {
-            _notes = [.. _notes.Select(note => note with { Pitch = Transposition.Moved(note.Pitch, semitones) })];
+            _notes = [.. Transposition.Moved(_notes, semitones)];
             _keys = [.. _keys.Select(key => key with { Fifths = Transposition.Moved(key.Fifths, semitones) })];
             _semitones += semitones;
             return null;

@@ -55,6 +55,9 @@ public readonly record struct MusicalKey
         return $"{s_russianSteps[tonic.Step]}{accidental} {(Mode == KeyMode.Major ? "мажор" : "минор")}";
     }
 
+    /// <summary>The key after "in": "in A minor"; «в ля миноре», «в ми-бемоль мажоре» (version 1.10, «Пьеса написана в ля миноре»).</summary>
+    public string InKeyIn(Words words) => words.T($"in {Name}", $"в {NameIn(words)}е");
+
     /// <summary>The key with the same signature and the other mode.</summary>
     public MusicalKey Relative => new(Fifths, Mode == KeyMode.Major ? KeyMode.Minor : KeyMode.Major);
 

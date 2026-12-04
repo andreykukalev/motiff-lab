@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assembly;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
@@ -19,6 +20,15 @@ internal sealed record DraftPlaceSpan(string Place, TickSpan Span, int FirstBar,
 /// </summary>
 internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpan> Places)
 {
+    /// <summary>
+    /// How the notes of places moved to another key are written (version 1.10): as the notes they were, by the interval's
+    /// letters (<see cref="Transposition.Spelling"/>), so a draft in C minor writes Für Elise's D♯ as F♯; null when no place moved.
+    /// </summary>
+    public TransposedSpelling? Spelling { get; private init; }
+
+    /// <summary>The draft's <see cref="Spelling"/>, its places rebuilt only when a step of its journal moves one to another key.</summary>
+    public static TransposedSpelling? SpellingOf(Draft draft) => draft.Steps.Any(static step => step is DraftTranspose) ? Of(draft).Spelling : null;
+
     public static DraftMusic Of(Draft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -27,11 +37,14 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
         List<PlaybackTempo> tempos = [];
         List<KeySignature> keys = [];
         List<(string Place, TickSpan Span, int FirstIndex, KeySignature? Key)> spans = [];
+        List<(Tick At, int Original, int Written, int Semitones)> spelled = [];
         long offset = 0;
         foreach (DraftPlace place in draft.Places)
         {
-            SourceMusic result = draft.ResultOf(place.Id).Music;
+            PlaceResult placed = draft.ResultOf(place.Id);
+            SourceMusic result = placed.Music;
             Tick start = new(offset);
+            spelled.AddRange(placed.Spelled.Select(section => section with { At = section.At.Offset(offset) }));
             notes.AddRange(result.Notes.Select(note => note with { Span = new TickSpan(note.Span.Onset.Offset(offset), note.Span.Duration) }));
             KeySignature? own = result.Keys.FirstOrDefault(static key => key.At == Tick.Zero);
             spans.Add((place.Id, new TickSpan(start, Math.Max(1, result.End.Value)), bars.Count, own));
@@ -57,6 +70,9 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
             span.Span,
             music.NumberOf(span.FirstIndex),
             music.NumberOf((index + 1 < spans.Count ? spans[index + 1].FirstIndex : bars.Count) - 1),
-            span.Key))]);
+            span.Key))])
+        {
+            Spelling = spelled.Any(static section => section.Semitones != 0) ? Transposition.Spelling(spelled) : null,
+        };
     }
 }
