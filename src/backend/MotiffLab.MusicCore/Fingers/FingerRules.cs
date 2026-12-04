@@ -160,19 +160,58 @@ internal sealed record FingerEvent(FingerRule Rule, int Cost, Tick At, IReadOnly
 /// alone, the chosen way is costed again with its events. A rule broken is an event even where it costs nothing (a passing
 /// at a phrase's start with «По фразам», a chord's share rounded down), so the facts still name it.
 /// </summary>
-internal sealed class FingerCosts(bool recording)
+internal sealed class FingerCosts(bool recording, bool byRule = false)
 {
+    private static readonly int s_rules = Enum.GetValues<FingerRule>().Length;
+
     private readonly List<FingerEvent>? _events = recording ? [] : null;
 
+    /// <summary>Each rule's points, by rule, when asked to: the search's chord pairs (<see cref="AddShares"/>).</summary>
+    private readonly long[]? _byRule = byRule ? new long[s_rules] : null;
+
+    private FingerCosts? _shares;
+
     public long Total { get; private set; }
+
+    public bool Recording => _events is not null;
 
     public IReadOnlyList<FingerEvent> Events => _events ?? [];
 
     /// <summary>Adds <paramref name="cost"/> (0 or more) for <paramref name="rule"/> broken, and records it when recording.</summary>
-    public void Add(FingerRule rule, long cost, Tick at, int size, params string[] noteIds)
+    public void Add(FingerRule rule, long cost, Tick at, int size, params ReadOnlySpan<string> noteIds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(cost);
         Total += cost;
-        _events?.Add(new FingerEvent(rule, (int)Math.Min(cost, int.MaxValue), at, noteIds, size));
+        if (_byRule is not null)
+        {
+            _byRule[(int)rule] += cost;
+        }
+
+        _events?.Add(new FingerEvent(rule, (int)Math.Min(cost, int.MaxValue), at, noteIds.ToArray(), size));
+    }
+
+    /// <summary>
+    /// An empty set of costs counted by rule, for a chord's pairs (<see cref="AddShares"/>): the same one each time it is asked
+    /// for, cleared, so the search allocates it once.
+    /// </summary>
+    public FingerCosts Shares()
+    {
+        _shares ??= new FingerCosts(recording: false, byRule: true);
+        _shares.Total = 0;
+        Array.Clear(_shares._byRule!);
+        return _shares;
+    }
+
+    /// <summary>
+    /// Adds each rule's points of <paramref name="pairs"/> (counted by rule) shared by <paramref name="shared"/> keys, each
+    /// rounded down, as a chord's pairs cost: the search's sum alone, the same as the events a recording adds.
+    /// </summary>
+    public void AddShares(FingerCosts pairs, int shared)
+    {
+        ArgumentNullException.ThrowIfNull(pairs);
+        foreach (long points in pairs._byRule!)
+        {
+            Total += points / shared;
+        }
     }
 }

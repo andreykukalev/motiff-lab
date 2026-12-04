@@ -16,14 +16,14 @@ public class PianoFingeringTests
     {
         Note[] notes = [.. pitches.Select((pitch, index) => NotationParts.Note($"n{index}", pitch, index * step, step, hand: hand))];
         var fixedFingers = (fingers ?? []).Select((finger, index) => (Id: $"n{index}", Finger: finger)).Where(static pair => pair.Finger > 0).ToDictionary(static pair => pair.Id, static pair => pair.Finger);
-        return PianoFingering.Of(notes, hand, strategy, new FingeringContext(size, fixedFingers, phrases ?? [], tempos ?? []));
+        return PianoFingering.Of(notes, hand, [strategy], new FingeringContext(size, fixedFingers, phrases ?? [], tempos ?? []))[0];
     }
 
     private static HandFingering Chord(int[] pitches, int[]? fingers = null, HandSize size = HandSize.Medium)
     {
         Note[] notes = [.. pitches.Select((pitch, index) => NotationParts.Note($"n{index}", pitch, 0, Eighth, hand: Hand.Right))];
         var fixedFingers = (fingers ?? []).Select((finger, index) => (Id: $"n{index}", Finger: finger)).Where(static pair => pair.Finger > 0).ToDictionary(static pair => pair.Id, static pair => pair.Finger);
-        return PianoFingering.Of(notes, Hand.Right, PianoStrategy.FewerShifts, FingeringContext.Plain with { Size = size, Fixed = fixedFingers });
+        return PianoFingering.Of(notes, Hand.Right, [PianoStrategy.FewerShifts], FingeringContext.Plain with { Size = size, Fixed = fixedFingers })[0];
     }
 
     private static bool Paid(HandFingering fingering, FingerRule rule) => fingering.Events.Any(paid => paid.Rule == rule);
@@ -106,7 +106,7 @@ public class PianoFingeringTests
     public void On_a_white_key_tonic_the_thumb_keeps_to_the_primary_degrees(int tonic, int pitch, bool paid)
     {
         Note[] note = [NotationParts.Note("n0", pitch, 0, Eighth, hand: Hand.Right)];
-        HandFingering fingering = PianoFingering.Of(note, Hand.Right, PianoStrategy.FewerShifts, FingeringContext.Plain with { Tonic = tonic, Fixed = new Dictionary<string, int> { ["n0"] = 1 } });
+        HandFingering fingering = PianoFingering.Of(note, Hand.Right, [PianoStrategy.FewerShifts], FingeringContext.Plain with { Tonic = tonic, Fixed = new Dictionary<string, int> { ["n0"] = 1 } })[0];
 
         Assert.Equal(paid, Paid(fingering, FingerRule.StableThumb));
     }
@@ -130,7 +130,7 @@ public class PianoFingeringTests
         HandFingering oneFinger = Chord([60, 72], [1, 1]);
         Assert.Equal([1, 1], new[] { oneFinger.Fingers["n0"], oneFinger.Fingers["n1"] });
 
-        HandFingering ten = PianoFingering.Of([.. Enumerable.Range(0, 10).Select(static at => NotationParts.Note($"c{at}", 36 + (at * 2), 0, Eighth, hand: Hand.Left))], Hand.Left, PianoStrategy.Phrases, FingeringContext.Plain);
+        HandFingering ten = PianoFingering.Of([.. Enumerable.Range(0, 10).Select(static at => NotationParts.Note($"c{at}", 36 + (at * 2), 0, Eighth, hand: Hand.Left))], Hand.Left, [PianoStrategy.Phrases], FingeringContext.Plain)[0];
         Assert.Equal(5, ten.Fingers.Count);
         Assert.Equal(5, ten.Unfingered.Count);
     }
@@ -140,8 +140,8 @@ public class PianoFingeringTests
     {
         Note held = NotationParts.Note("held", 60, 0, 4 * Eighth, hand: Hand.Right);
         Note next = NotationParts.Note("next", 67, Eighth, Eighth, hand: Hand.Right);
-        HandFingering free = PianoFingering.Of([held, next], Hand.Right, PianoStrategy.FewerShifts, FingeringContext.Plain);
-        HandFingering forced = PianoFingering.Of([held, next], Hand.Right, PianoStrategy.FewerShifts, FingeringContext.Plain with { Fixed = new Dictionary<string, int> { ["held"] = 1, ["next"] = 1 } });
+        HandFingering free = PianoFingering.Of([held, next], Hand.Right, [PianoStrategy.FewerShifts], FingeringContext.Plain)[0];
+        HandFingering forced = PianoFingering.Of([held, next], Hand.Right, [PianoStrategy.FewerShifts], FingeringContext.Plain with { Fixed = new Dictionary<string, int> { ["held"] = 1, ["next"] = 1 } })[0];
 
         Assert.NotEqual(free.Fingers["held"], free.Fingers["next"]);
         Assert.True(Paid(forced, FingerRule.Busy));
@@ -156,7 +156,7 @@ public class PianoFingeringTests
 
         HandFingering chord = Chord([60, 64, 67]);
         Assert.Equal([1, 3, 5], new[] { "n0", "n1", "n2" }.Select(id => chord.Fingers[id]));
-        HandFingering left = PianoFingering.Of([.. new[] { 48, 52, 55 }.Select((pitch, index) => NotationParts.Note($"n{index}", pitch, 0, Eighth, hand: Hand.Left))], Hand.Left, PianoStrategy.FewerShifts, FingeringContext.Plain);
+        HandFingering left = PianoFingering.Of([.. new[] { 48, 52, 55 }.Select((pitch, index) => NotationParts.Note($"n{index}", pitch, 0, Eighth, hand: Hand.Left))], Hand.Left, [PianoStrategy.FewerShifts], FingeringContext.Plain)[0];
         Assert.Equal([5, 3, 1], new[] { "n0", "n1", "n2" }.Select(id => left.Fingers[id]));
     }
 
@@ -203,8 +203,8 @@ public class PianoFingeringTests
     {
         Note[] elise = [.. GuitarFixtures().Notes.Where(static note => note.Hand?.Value == Hand.Right)];
 
-        HandFingering first = PianoFingering.Of(elise, Hand.Right, PianoStrategy.Phrases, FingeringContext.Plain);
-        HandFingering second = PianoFingering.Of(elise, Hand.Right, PianoStrategy.Phrases, FingeringContext.Plain);
+        HandFingering first = PianoFingering.Of(elise, Hand.Right, [PianoStrategy.Phrases], FingeringContext.Plain)[0];
+        HandFingering second = PianoFingering.Of(elise, Hand.Right, [PianoStrategy.Phrases], FingeringContext.Plain)[0];
 
         Assert.Equal(first.Fingers, second.Fingers);
         Assert.Equal(first.Events.Select(static paid => (paid.Rule, paid.Cost, paid.At, string.Join(',', paid.NoteIds))), second.Events.Select(static paid => (paid.Rule, paid.Cost, paid.At, string.Join(',', paid.NoteIds))));
