@@ -181,7 +181,7 @@ extension ScoreController {
     private func layOutAgain() async {
         guard shown, let piece else { return }
         let wanted = largerNotes.options(page: screenPage, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
-        guard wanted != largerNotes.shown, !(wanted.map(largerNotes.hasFailed) ?? false) else { return }
+        guard wanted != largerNotes.shown, !(wanted.map { largerNotes.hasFailed($0, semitones: keyModel.shown) } ?? false) else { return }
         largerNotes.landing = await firstTick(onPage: pages.first)
         guard self.piece?.id == piece.id else { return }
         scheduleRender(layoutOnly: true)
