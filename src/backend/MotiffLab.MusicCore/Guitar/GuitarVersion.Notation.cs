@@ -15,7 +15,11 @@ internal sealed partial record GuitarVersion
     /// <param name="end">The end of the piece.</param>
     /// <param name="bars">The bars to write, for an excerpt; the whole piece when null.</param>
     /// <param name="spelling">For notes moved to another key (version 1.10): written as the piece's notes were (<see cref="TransposedSpelling"/>).</param>
-    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null)
+    /// <param name="fingering">
+    /// The left hand's fingers to write (version 1.10, <see cref="Fingering"/>), on the staff and in the tablature: each
+    /// fretted note's, the app's (suggested), over the melody and under the bass; none for an open string. None when null.
+    /// </param>
+    public GeneratedNotation Notation(MeterMap meter, IEnumerable<KeyChange> keys, Tick end, GuitarDisplay display, string? title = null, BarRange? bars = null, TransposedSpelling? spelling = null, GuitarFingering? fingering = null)
     {
         ArgumentNullException.ThrowIfNull(meter);
         var fretted = new FrettedNotation(
@@ -23,6 +27,9 @@ internal sealed partial record GuitarVersion
             display != GuitarDisplay.Notes,
             Notes.ToDictionary(static note => note.Note.Id, static note => new TabPlace(note.Position.String, note.Position.Fret), StringComparer.Ordinal),
             [.. Chords.Select(chord => new ChordSymbol(chord.Span.Onset, chord.Played.Symbol(PlayedKey)))]);
-        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, spelling: spelling, fretted: fretted);
+        Dictionary<string, WrittenFinger>? fingers = fingering is null ? null : Notes
+            .Where(note => fingering.Fingers.GetValueOrDefault(note.Note.Id) > 0)
+            .ToDictionary(static note => note.Note.Id, note => new WrittenFinger(fingering.Fingers[note.Note.Id], Suggested: true, Below: note.Line.Voice == GuitarVoice.Bass), StringComparer.Ordinal);
+        return NotationGenerator.Generate(Notes.Select(static note => note.Note), meter, keys, end, title, bars: bars, spelling: spelling, fretted: fretted, fingers: fingers);
     }
 }

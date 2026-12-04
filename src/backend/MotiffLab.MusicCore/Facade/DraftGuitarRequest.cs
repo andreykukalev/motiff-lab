@@ -47,9 +47,9 @@ internal static class DraftGuitarRequest
     /// <summary>
     /// <c>drafts.guitar</c>: the guitar draft "draft" as <c>guitar.view</c> answers a piece (<see cref="GuitarAnswer"/>), its
     /// version worked out from the draft's score with the draft's places over the engine's (<see cref="GuitarDraft.Of"/>),
-    /// "display", "title" (the draft's name by default) and "bars" {first, last} (of the draft's bars) as guitar.view reads
-    /// them; with "draft", its id, and each note's "chosen" (true where the player put it on that string). The notes' ids are
-    /// the draft's, as drafts.open shows them.
+    /// "display", "title" (the draft's name by default), "bars" {first, last} (of the draft's bars) and "fingers" as
+    /// guitar.view reads them; with "draft", its id, and each note's "chosen" (true where the player put it on that string),
+    /// its finger from where the draft keeps it. The notes' ids are the draft's, as drafts.open shows them.
     /// </summary>
     public static string Read(OpenPiece owner, Request request)
     {
@@ -66,11 +66,13 @@ internal static class DraftGuitarRequest
         // Notes heard in a recording are written in the key that fits them where their source states none, as guitar.view writes them.
         bool heard = draft.Places.All(static place => place.BaseVariant.Provenance.Op == NotesProvenance.AudioRecognition);
         IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(heard, music.Keys, music.Notes);
-        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars, made.Score.Spelling);
+        GuitarFingering fingering = made.Version.Fingering();
+        bool fingers = OpenPiece.FingersAsked(request);
+        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars, made.Score.Spelling, fingers ? fingering : null);
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);
-            GuitarAnswer.Write(json, made.Version, notation, display, music.Meter, owner.Words);
+            GuitarAnswer.Write(json, made.Version, fingering, fingers, notation, display, music.Meter, owner.Words);
         });
     }
 

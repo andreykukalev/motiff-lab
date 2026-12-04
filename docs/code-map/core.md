@@ -64,7 +64,10 @@ through the facade; the API references it.
   triad), `ChordShapes` (open and movable shapes, `BestCapo`; `ChordShape.BaseFret`, where a diagram starts) and
   `Fretboard` (the notes at an onset with their bass options, `FretGroup`, laid by a Viterbi path, `Lay`, with the other
   places each note could take, `Alternatives`); `GuitarVersion.Placed` lays a guitar draft's notes where the draft keeps
-  them (`Chosen`: the player's, v1.9 я-2).
+  them (`Chosen`: the player's, v1.9 я-2); `GuitarFingering` (v1.10, 0038 section 9): the left hand's finger of each note
+  and the hand's positions, derived from the places by `GuitarVersion.Fingering()`, written as `<fing>` by
+  `GuitarVersion.Notation`'s `fingering` (`WrittenFinger.Below` for the bass; `MeiWriter.WriteFingers` in the tablature
+  by `tab-` ids), told by `guitar.positions`.
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the phrase anchors `ph_` (#318: `PhraseAnchor`, `Project.Anchors`, `ProjectAnchors`: an idea and a resume point in phrase focus attached on keeping, carried by the player's boundary edits, `AnchorsFollowed`, told when they no longer match and attached again, `Reattached`; put back by a phrases step's Undo and Redo from the `AnchorState` the open piece keeps per step, `OpenPiece.Phrases`; ids by `IdSource.Hashed`); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in

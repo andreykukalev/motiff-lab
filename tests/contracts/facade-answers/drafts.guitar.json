@@ -152,6 +152,7 @@
       "end": 360,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -183,6 +184,7 @@
       "end": 480,
       "string": 2,
       "fret": 4,
+      "finger": 4,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -210,6 +212,7 @@
       "end": 600,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -241,6 +244,7 @@
       "end": 720,
       "string": 2,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -272,6 +276,7 @@
       "end": 840,
       "string": 2,
       "fret": 3,
+      "finger": 3,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -299,6 +304,7 @@
       "end": 960,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -330,6 +336,7 @@
       "end": 1200,
       "string": 3,
       "fret": 2,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -357,6 +364,7 @@
       "end": 1440,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -388,6 +396,7 @@
       "end": 1560,
       "string": 4,
       "fret": 2,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -411,6 +420,7 @@
       "end": 1680,
       "string": 3,
       "fret": 2,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -438,6 +448,7 @@
       "end": 1920,
       "string": 2,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -469,6 +480,7 @@
       "end": 2160,
       "string": 4,
       "fret": 2,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -492,6 +504,7 @@
       "end": 2280,
       "string": 3,
       "fret": 1,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -519,6 +532,7 @@
       "end": 2400,
       "string": 2,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -550,6 +564,7 @@
       "end": 2640,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -581,6 +596,7 @@
       "end": 2880,
       "string": 4,
       "fret": 2,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -604,6 +620,7 @@
       "end": 3000,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -635,6 +652,7 @@
       "end": 3120,
       "string": 2,
       "fret": 4,
+      "finger": 4,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -935,6 +953,7 @@
       "end": 360,
       "string": 2,
       "fret": 5,
+      "finger": 3,
       "chosen": true,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -966,6 +985,7 @@
       "end": 480,
       "string": 2,
       "fret": 4,
+      "finger": 2,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -993,6 +1013,7 @@
       "end": 600,
       "string": 1,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -1024,6 +1045,7 @@
       "end": 720,
       "string": 2,
       "fret": 0,
+      "finger": 0,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -1055,6 +1077,7 @@
       "end": 840,
       "string": 2,
       "fret": 3,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -1082,6 +1105,7 @@
       "end": 960,
       "string": 2,
       "fret": 1,
+      "finger": 1,
       "chosen": false,
       "provenance": "inferred",
       "confidence": 0.8,
@@ -1274,6 +1298,573 @@
        "strategy": "comfortable",
        "capo": 0
       }
+     }
+    ]
+   }
+  },
+  {
+   "call": "drafts.guitar",
+   "request": {
+    "draft": "d_0001",
+    "display": "both",
+    "fingers": true,
+    "bars": {
+     "first": 1,
+     "last": 1
+    }
+   },
+   "answer": {
+    "draft": "d_0001",
+    "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Guitar · melody and chords</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"3\" meter.unit=\"8\" keysig=\"0\"><staffGrp><staffGrp symbol=\"bracket\" bar.thru=\"false\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" clef.dis=\"8\" clef.dis.place=\"below\" /><staffDef n=\"2\" lines=\"6\" notationtype=\"tab.guitar\" clef.shape=\"TAB\" clef.line=\"5\" /></staffGrp></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"v_0001.n_0003\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"v_0001.n_0004\" dur=\"16\" pname=\"d\" oct=\"4\" accid=\"s\" /><note xml:id=\"v_0001.n_0005\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"v_0001.n_0006\" dur=\"16\" pname=\"b\" oct=\"3\" /><note xml:id=\"v_0001.n_0007\" dur=\"16\" pname=\"d\" oct=\"4\" accid=\"n\" /><note xml:id=\"v_0001.n_0008\" dur=\"16\" pname=\"c\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><tabGrp xml:id=\"tab-c_v_0001.n_0003\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0003\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_v_0001.n_0004\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0004\" pname=\"d\" oct=\"4\" accid.ges=\"s\" tab.course=\"2\" tab.fret=\"4\" /></tabGrp><tabGrp xml:id=\"tab-c_v_0001.n_0005\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0005\" pname=\"e\" oct=\"4\" tab.course=\"1\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_v_0001.n_0006\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0006\" pname=\"b\" oct=\"3\" tab.course=\"2\" tab.fret=\"0\" /></tabGrp><tabGrp xml:id=\"tab-c_v_0001.n_0007\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0007\" pname=\"d\" oct=\"4\" tab.course=\"2\" tab.fret=\"3\" /></tabGrp><tabGrp xml:id=\"tab-c_v_0001.n_0008\" dur=\"16\"><note xml:id=\"tab-v_0001.n_0008\" pname=\"c\" oct=\"4\" tab.course=\"2\" tab.fret=\"1\" /></tabGrp></layer></staff><fing xml:id=\"fing-v_0001.n_0004\" startid=\"#v_0001.n_0004\" staff=\"1\" place=\"above\" type=\"suggested\">4</fing><fing xml:id=\"fing-v_0001.n_0007\" startid=\"#v_0001.n_0007\" staff=\"1\" place=\"above\" type=\"suggested\">3</fing><fing xml:id=\"fing-v_0001.n_0008\" startid=\"#v_0001.n_0008\" staff=\"1\" place=\"above\" type=\"suggested\">1</fing><fing xml:id=\"fing-tab-v_0001.n_0004\" startid=\"#tab-v_0001.n_0004\" staff=\"2\" place=\"above\" type=\"suggested\">4</fing><fing xml:id=\"fing-tab-v_0001.n_0007\" startid=\"#tab-v_0001.n_0007\" staff=\"2\" place=\"above\" type=\"suggested\">3</fing><fing xml:id=\"fing-tab-v_0001.n_0008\" startid=\"#tab-v_0001.n_0008\" staff=\"2\" place=\"above\" type=\"suggested\">1</fing></measure></section></score></mdiv></body></music></mei>",
+    "staves": [
+     {
+      "number": 1,
+      "track": 0,
+      "clef": "treble8",
+      "splitInferred": false
+     },
+     {
+      "number": 2,
+      "track": 0,
+      "clef": "tab",
+      "splitInferred": false
+     }
+    ],
+    "excerpt": {
+     "firstBar": 1,
+     "lastBar": 1
+    },
+    "level": "melodyAndChords",
+    "strategy": "comfortable",
+    "display": "both",
+    "instrument": {
+     "tuning": [
+      64,
+      59,
+      55,
+      50,
+      45,
+      40
+     ],
+     "frets": 20
+    },
+    "capo": {
+     "fret": 0,
+     "auto": true
+    },
+    "melody": {
+     "shift": -12,
+     "singleLine": false
+    },
+    "notes": [
+     {
+      "id": "v_0001.n_0003",
+      "voice": "melody",
+      "pitch": 64,
+      "written": 76,
+      "onset": 240,
+      "end": 360,
+      "string": 1,
+      "fret": 0,
+      "finger": 0,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 2,
+        "fret": 5
+       },
+       {
+        "string": 3,
+        "fret": 9
+       },
+       {
+        "string": 4,
+        "fret": 14
+       },
+       {
+        "string": 5,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "v_0001.n_0004",
+      "voice": "melody",
+      "pitch": 63,
+      "written": 75,
+      "onset": 360,
+      "end": 480,
+      "string": 2,
+      "fret": 4,
+      "finger": 4,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 8
+       },
+       {
+        "string": 4,
+        "fret": 13
+       },
+       {
+        "string": 5,
+        "fret": 18
+       }
+      ]
+     },
+     {
+      "id": "v_0001.n_0005",
+      "voice": "melody",
+      "pitch": 64,
+      "written": 76,
+      "onset": 480,
+      "end": 600,
+      "string": 1,
+      "fret": 0,
+      "finger": 0,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 2,
+        "fret": 5
+       },
+       {
+        "string": 3,
+        "fret": 9
+       },
+       {
+        "string": 4,
+        "fret": 14
+       },
+       {
+        "string": 5,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "v_0001.n_0006",
+      "voice": "melody",
+      "pitch": 59,
+      "written": 71,
+      "onset": 600,
+      "end": 720,
+      "string": 2,
+      "fret": 0,
+      "finger": 0,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 4
+       },
+       {
+        "string": 4,
+        "fret": 9
+       },
+       {
+        "string": 5,
+        "fret": 14
+       },
+       {
+        "string": 6,
+        "fret": 19
+       }
+      ]
+     },
+     {
+      "id": "v_0001.n_0007",
+      "voice": "melody",
+      "pitch": 62,
+      "written": 74,
+      "onset": 720,
+      "end": 840,
+      "string": 2,
+      "fret": 3,
+      "finger": 3,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 7
+       },
+       {
+        "string": 4,
+        "fret": 12
+       },
+       {
+        "string": 5,
+        "fret": 17
+       }
+      ]
+     },
+     {
+      "id": "v_0001.n_0008",
+      "voice": "melody",
+      "pitch": 60,
+      "written": 72,
+      "onset": 840,
+      "end": 960,
+      "string": 2,
+      "fret": 1,
+      "finger": 1,
+      "chosen": false,
+      "provenance": "inferred",
+      "confidence": 0.8,
+      "alternatives": [
+       {
+        "string": 3,
+        "fret": 5
+       },
+       {
+        "string": 4,
+        "fret": 10
+       },
+       {
+        "string": 5,
+        "fret": 15
+       },
+       {
+        "string": 6,
+        "fret": 20
+       }
+      ]
+     }
+    ],
+    "chords": [],
+    "shapes": [],
+    "facts": [
+     {
+      "id": "guitar.melody",
+      "text": "The melody is the top voice of the right hand: 463 notes, an octave lower than written.",
+      "places": []
+     },
+     {
+      "id": "guitar.folded",
+      "text": "20 notes are moved by another octave on their own to stay on the guitar: bars 2, 6, 17, 21, 41, 45 and 8 more.",
+      "places": [
+       {
+        "label": "moved by an octave",
+        "onset": 1320,
+        "end": 73920,
+        "noteIds": [
+         "v_0001.n_0013",
+         "v_0001.n_0040",
+         "v_0001.n_0111",
+         "v_0001.n_0138",
+         "v_0001.n_0366",
+         "v_0001.n_0393",
+         "v_0001.n_0460",
+         "v_0001.n_0487",
+         "v_0001.n_0696",
+         "v_0001.n_0697",
+         "v_0001.n_0730",
+         "v_0001.n_0731",
+         "v_0001.n_0735",
+         "v_0001.n_0736",
+         "v_0001.n_0737",
+         "v_0001.n_0741",
+         "v_0001.n_0769",
+         "v_0001.n_0796",
+         "v_0001.n_0863",
+         "v_0001.n_0890"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "guitar.chords",
+      "text": "75 chords found from the notes, 65 of them easy open shapes.",
+      "places": []
+     },
+     {
+      "id": "guitar.seventh",
+      "text": "In bars 14, 33, 52 and 96 the seventh is left out of the chord: only short passing and neighbour notes carry it.",
+      "places": []
+     },
+     {
+      "id": "guitar.capo",
+      "text": "No capo: 65 of 75 chords are easy open shapes as written.",
+      "places": []
+     },
+     {
+      "id": "guitar.highest",
+      "text": "The highest fret is 17, in bar 81.",
+      "places": [
+       {
+        "label": "bar 81",
+        "onset": 57840,
+        "end": 57920,
+        "noteIds": [
+         "v_0001.n_0729"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "guitar.positions",
+      "text": "The left hand changes position 31 times in bars 13–15, 26–27, 33, 35, 51–53, 80–83 and 1 more; its first finger rests from fret 1 to fret 17.",
+      "places": [
+       {
+        "label": "position at fret 5",
+        "onset": 9120,
+        "end": 9240,
+        "noteIds": [
+         "v_0001.n_0087"
+        ]
+       },
+       {
+        "label": "position at fret 9",
+        "onset": 9480,
+        "end": 9600,
+        "noteIds": [
+         "v_0001.n_0090"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 9960,
+        "end": 10080,
+        "noteIds": [
+         "v_0001.n_0094"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 10440,
+        "end": 10560,
+        "noteIds": [
+         "v_0001.n_0098"
+        ]
+       },
+       {
+        "label": "position at fret 3",
+        "onset": 18480,
+        "end": 18660,
+        "noteIds": [
+         "v_0001.n_0189"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 18960,
+        "end": 19080,
+        "noteIds": [
+         "v_0001.n_0199"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 23040,
+        "end": 23100,
+        "noteIds": [
+         "v_0001.n_0273"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 23340,
+        "end": 23400,
+        "noteIds": [
+         "v_0001.n_0280"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 24480,
+        "end": 24540,
+        "noteIds": [
+         "v_0001.n_0312"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 24780,
+        "end": 24840,
+        "noteIds": [
+         "v_0001.n_0319"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 36480,
+        "end": 36600,
+        "noteIds": [
+         "v_0001.n_0436"
+        ]
+       },
+       {
+        "label": "position at fret 9",
+        "onset": 36840,
+        "end": 36960,
+        "noteIds": [
+         "v_0001.n_0439"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 37320,
+        "end": 37440,
+        "noteIds": [
+         "v_0001.n_0443"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 37800,
+        "end": 37920,
+        "noteIds": [
+         "v_0001.n_0447"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 56960,
+        "end": 57040,
+        "noteIds": [
+         "v_0001.n_0712"
+        ]
+       },
+       {
+        "label": "position at fret 10",
+        "onset": 57280,
+        "end": 57360,
+        "noteIds": [
+         "v_0001.n_0716"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 57440,
+        "end": 57520,
+        "noteIds": [
+         "v_0001.n_0721"
+        ]
+       },
+       {
+        "label": "position at fret 12",
+        "onset": 57760,
+        "end": 57840,
+        "noteIds": [
+         "v_0001.n_0728"
+        ]
+       },
+       {
+        "label": "position at fret 17",
+        "onset": 57840,
+        "end": 57920,
+        "noteIds": [
+         "v_0001.n_0729"
+        ]
+       },
+       {
+        "label": "position at fret 10",
+        "onset": 57920,
+        "end": 58000,
+        "noteIds": [
+         "v_0001.n_0730"
+        ]
+       },
+       {
+        "label": "position at fret 7",
+        "onset": 58160,
+        "end": 58240,
+        "noteIds": [
+         "v_0001.n_0736"
+        ]
+       },
+       {
+        "label": "position at fret 11",
+        "onset": 58320,
+        "end": 58400,
+        "noteIds": [
+         "v_0001.n_0741"
+        ]
+       },
+       {
+        "label": "position at fret 14",
+        "onset": 58400,
+        "end": 58480,
+        "noteIds": [
+         "v_0001.n_0742"
+        ]
+       },
+       {
+        "label": "position at fret 10",
+        "onset": 58720,
+        "end": 58800,
+        "noteIds": [
+         "v_0001.n_0746"
+        ]
+       },
+       {
+        "label": "position at fret 6",
+        "onset": 59040,
+        "end": 59120,
+        "noteIds": [
+         "v_0001.n_0750"
+        ]
+       },
+       {
+        "label": "position at fret 2",
+        "onset": 59360,
+        "end": 59440,
+        "noteIds": [
+         "v_0001.n_0754"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 59680,
+        "end": 59760,
+        "noteIds": [
+         "v_0001.n_0758"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 68160,
+        "end": 68280,
+        "noteIds": [
+         "v_0001.n_0839"
+        ]
+       },
+       {
+        "label": "position at fret 9",
+        "onset": 68520,
+        "end": 68640,
+        "noteIds": [
+         "v_0001.n_0842"
+        ]
+       },
+       {
+        "label": "position at fret 5",
+        "onset": 69000,
+        "end": 69120,
+        "noteIds": [
+         "v_0001.n_0846"
+        ]
+       },
+       {
+        "label": "position at fret 1",
+        "onset": 69480,
+        "end": 69600,
+        "noteIds": [
+         "v_0001.n_0850"
+        ]
+       }
+      ]
      }
     ]
    }

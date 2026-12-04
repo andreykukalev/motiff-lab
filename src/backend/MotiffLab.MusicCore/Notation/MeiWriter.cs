@@ -209,25 +209,29 @@ internal static partial class MeiWriter
 
     /// <summary>
     /// The fingers of the original's notes struck in the bar (decision record 0039): a <c>fing</c> by each note's first
-    /// piece, over a note of the right hand's staff and under one of the left's (on a staff of its own track, by the note's
-    /// hand), <c>type="suggested"</c> for one the app suggests.
+    /// piece, over a note of the right hand's staff and under one of the left's (on a staff of its own track, by the
+    /// finger's <see cref="WrittenFinger.Below"/>, else the note's hand), <c>type="suggested"</c> for one the app suggests.
+    /// In a guitar's tablature (version 1.10) by the note's fret, its id with <see cref="FrettedNotation.TabIdPrefix"/>;
+    /// a grace note has none there.
     /// </summary>
     private static void WriteFingers(XmlWriter xml, PartMeasure part, IReadOnlyDictionary<string, WrittenFinger> fingers)
     {
         for (int staff = 0; staff < part.Staves.Length; staff++)
         {
-            foreach (ChordPiece piece in part.Staves[staff].Layers.SelectMany(static layer => layer).SelectMany(Pieces).Where(static piece => piece.Index == 0))
+            string prefix = part.Staves[staff].Tab is null ? "" : FrettedNotation.TabIdPrefix;
+            foreach (ChordPiece piece in part.Staves[staff].Layers.SelectMany(static layer => layer).SelectMany(Pieces).Where(piece => piece.Index == 0 && (prefix.Length == 0 || !piece.IsGrace)))
             {
                 foreach (ShownNote shown in piece.Chord.Notes)
                 {
                     if (fingers.TryGetValue(shown.Note.Id, out WrittenFinger finger))
                     {
-                        string id = XmlConvert.EncodeLocalName(shown.Note.Id)!;
+                        string id = XmlConvert.EncodeLocalName(prefix + shown.Note.Id)!;
                         xml.WriteStartElement("fing", MeiNamespace);
                         xml.WriteAttributeString("xml", "id", null, "fing-" + id);
                         xml.WriteAttributeString("startid", "#" + id);
                         xml.WriteAttributeString("staff", Number(part.FirstStaff + staff));
-                        xml.WriteAttributeString("place", (part.Staves[staff].Hand ?? shown.Note.Hand?.Value) == Hand.Left ? "below" : "above");
+                        bool below = part.Staves[staff].Hand is { } hand ? hand == Hand.Left : finger.Below ?? (shown.Note.Hand?.Value == Hand.Left);
+                        xml.WriteAttributeString("place", below ? "below" : "above");
                         if (finger.Suggested)
                         {
                             xml.WriteAttributeString("type", "suggested");

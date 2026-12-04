@@ -132,6 +132,27 @@ public class DraftGuitarFacadeTests
     }
 
     [Fact]
+    public void A_note_moved_to_another_string_takes_the_finger_of_its_new_place_and_the_fingers_are_written_when_asked()
+    {
+        MusicCoreFacade facade = Saved(out _);
+        JsonElement open = Read(facade).GetProperty("notes").EnumerateArray().First(note =>
+            note.GetProperty("fret").GetInt32() == 0 && note.GetProperty("alternatives").EnumerateArray().Any(to => to.GetProperty("fret").GetInt32() > 0));
+        string id = open.GetProperty("id").GetString()!;
+        JsonElement to = open.GetProperty("alternatives").EnumerateArray().First(each => each.GetProperty("fret").GetInt32() > 0);
+        Assert.Equal(0, open.GetProperty("finger").GetInt32());
+        Assert.DoesNotContain("<fing", Read(facade).GetProperty("mei").GetString(), StringComparison.Ordinal);
+
+        Call(facade, "drafts.guitarString", Moving((id, to.GetProperty("string").GetInt32(), to.GetProperty("fret").GetInt32())));
+
+        JsonElement fingered = Call(facade, "drafts.guitar", """{"draft": "d_0001", "fingers": true}""");
+        JsonElement moved = fingered.GetProperty("notes").EnumerateArray().Single(note => note.GetProperty("id").GetString() == id);
+        int finger = moved.GetProperty("finger").GetInt32();
+        Assert.InRange(finger, 1, 4);
+        Assert.Contains($"startid=\"#{id}\" staff=\"1\" place=\"above\" type=\"suggested\">{finger}</fing>", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
+        Assert.Contains($"startid=\"#tab-{id}\"", fingered.GetProperty("mei").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Another_string_is_saved_as_the_players_step_shown_chosen_with_its_fact_and_undone()
     {
         MusicCoreFacade facade = Saved(out _);

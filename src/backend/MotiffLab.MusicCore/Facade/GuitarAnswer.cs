@@ -17,8 +17,10 @@ internal static class GuitarAnswer
     /// {"mei", "staves", "excerpt", "level", "strategy", "display", "instrument" {"tuning", "frets"}, "capo" {"fret", "auto"},
     /// "melody" {"shift", "singleLine"}, "notes", "chords", "shapes", "facts"}. The notes and chords are those of the bars
     /// written; a note's id is its id in the piece, and in the tablature it takes <see cref="FrettedNotation.TabIdPrefix"/>.
+    /// With the <paramref name="fingers"/> shown (version 1.10) the facts tell where the hand moves.
     /// </summary>
-    public static void Write(Utf8JsonWriter json, GuitarVersion version, GeneratedNotation notation, GuitarDisplay display, MeterMap meter, Words words)
+    /// <param name="fingering">The left hand's fingers of the version's notes (<see cref="GuitarVersion.Fingering"/>).</param>
+    public static void Write(Utf8JsonWriter json, GuitarVersion version, GuitarFingering fingering, bool fingers, GeneratedNotation notation, GuitarDisplay display, MeterMap meter, Words words)
     {
         json.WriteString("mei", notation.Mei);
         Answer.StavesAndExcerpt(json, notation);
@@ -38,17 +40,18 @@ internal static class GuitarAnswer
         json.WriteNumber("shift", version.Melody.Shift);
         json.WriteBoolean("singleLine", version.Melody.SingleLine);
         json.WriteEndObject();
-        GuitarNotes(json, version.Notes.Where(note => Written(note.Note.Span.Onset)), version.Chosen);
+        GuitarNotes(json, version.Notes.Where(note => Written(note.Note.Span.Onset)), fingering, version.Chosen);
         GuitarChords(json, version, [.. version.Chords.Where(chord => Written(chord.Span.Onset))], meter);
-        Answer.PlacedFacts(json, version.Facts(meter, words));
+        Answer.PlacedFacts(json, version.Facts(meter, words, fingers ? fingering : null));
     }
 
     /// <summary>
-    /// "notes": each {"id", "voice", "pitch", "written", "onset", "end", "string", "fret", "provenance", "confidence",
-    /// "alternatives" [{"string", "fret"}]}; in a guitar draft (<paramref name="chosen"/>) also "chosen": true where the
-    /// player put the note on that string, false where the engine did.
+    /// "notes": each {"id", "voice", "pitch", "written", "onset", "end", "string", "fret", "finger" (the left hand's, 1 to 4,
+    /// 0 for an open string; version 1.10), "provenance", "confidence", "alternatives" [{"string", "fret"}]}; in a guitar
+    /// draft (<paramref name="chosen"/>) also "chosen": true where the player put the note on that string, false where the
+    /// engine did.
     /// </summary>
-    private static void GuitarNotes(Utf8JsonWriter json, IEnumerable<FrettedNote> notes, IReadOnlySet<string>? chosen)
+    private static void GuitarNotes(Utf8JsonWriter json, IEnumerable<FrettedNote> notes, GuitarFingering fingering, IReadOnlySet<string>? chosen)
     {
         json.WriteStartArray("notes");
         foreach (FrettedNote note in notes)
@@ -62,6 +65,7 @@ internal static class GuitarAnswer
             json.WriteNumber("end", note.Note.Span.End.Value);
             json.WriteNumber("string", note.Position.String);
             json.WriteNumber("fret", note.Position.Fret);
+            json.WriteNumber("finger", fingering.Fingers[note.Note.Id]);
             if (chosen is not null)
             {
                 json.WriteBoolean("chosen", chosen.Contains(note.Note.Id));
