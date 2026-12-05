@@ -112,8 +112,8 @@ Andrei, 2026-11-26).
   real iPad and music-core's cache (the pull request ran the tests on its merge commit); the tests run on
   every version tag (`v*`, with the asserting walk of the screens) and by hand; the walk and the switch tests also run
   nightly on `develop` when it changed, once that schedule is on `main`. A failing walk fails its run. By hand, tick
-  Walk for the asserting walk (a few minutes); Screenshots, the pictures for the mockups, holds the only Mac for about
-  half an hour and every pull request's iPad run queues behind it, so start it only when the pictures are needed. For
+  Walk for the asserting walk (a few minutes); Screenshots, the pictures for the mockups, holds the only Mac for about an
+  hour and every pull request's iPad run queues behind it, so start it only when the pictures are needed. For
   `src/ipad/App`, fix the expectations in `tests/ipad/MotiffLabTests` in the same commit.
 - When Andrei's Mac is off, iPad runs wait for it in the queue, and so do the pull requests that need them: Andrei
   deletes the repository variable `IPAD_RUNNER` (Settings → Secrets and variables → Actions → Variables), cancels the
