@@ -15,7 +15,7 @@
   "profile.photoTooLarge": "This photo is too large.",
   "profile.photoUnreadable": "This file isn't a picture that can be read.",
   "settings.accountTitle": "Sign in to Motiff Lab",
-  "settings.accountWhy": "Keep your projects online as well as here, so they open on your other devices, and let Motiff Lab's server read sheet music and recordings for you.",
+  "settings.accountWhy": "Keep your projects online as well as here, so they open on your other devices, and let Motiff Lab's scan server read sheet music and recordings for you.",
   "settings.createAccount": "Create an account",
   "settings.signInHow": "With your email and a password. Forgot it? The sign-in page sets a new one with a code sent to your email.",
   "settings.signedIn": "Signed in",

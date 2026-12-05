@@ -63,3 +63,15 @@ test("every text allowed a never-said word still says one, so the list keeps no 
     const needless = [...ALLOWED.keys()].filter((key) => !texts.some(([language, at, text]) => at === key && breaks(language, text).length));
     assert.deepEqual(needless, []);
 });
+
+/** The texts that name Motiff Lab's own server, which saves projects online and relays the assistant (docs/glossary.md). */
+const MOTIFF_SERVER_TEXTS = new Set([
+    "mentor.consentWhere", "mentor.sentNote", "drafts.assistantSentNote", "settings.planUnknown", "account.deleteMessage",
+]);
+const namesMotiffServer = (text) => /сервер\S*\s+Motiff Lab|Motiff Lab(?:'s)? server/i.test(text);
+
+test("only the saving and assistant texts name Motiff Lab's server; scanning says the scan server", () => {
+    const named = texts.filter(([, , text]) => namesMotiffServer(text)).map(([language, key]) => `${language} ${key}`);
+    const expected = [...MOTIFF_SERVER_TEXTS].flatMap((key) => ["en", "ru"].map((language) => `${language} ${key}`));
+    assert.deepEqual(named.sort(), expected.sort(), "«сервер распознавания Motiff Lab» / \"Motiff Lab's scan server\" where a file is read");
+});

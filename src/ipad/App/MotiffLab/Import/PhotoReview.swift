@@ -269,7 +269,7 @@ enum PhotoPiece {
         let fileName = title + ".pdf"
         let opened = await MusicCore.run { MusicCore.open(fileName: fileName, data: pdf, request: request) }
         guard let object = facadeObject(opened), let piece = (object["piece"] as? NSNumber)?.int32Value, piece > 0 else {
-            return .failure(ProjectError(message: facadeObject(opened)?["message"] as? String ?? "music-core did not open the pages."))
+            return .failure(ProjectError(message: FacadeAnswer.problem(opened)))
         }
         return await ProjectFiles.saveNew(piece: piece, title: title)
     }

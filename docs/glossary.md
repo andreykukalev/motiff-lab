@@ -24,7 +24,7 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | What the notes were made from | Источники | Sources | слои (for Sources) | One of them is an «оригинал» / "original": a PDF, scan, recording or file |
 | The views of one piece | ноты, PDF, запись | notes, PDF, recording | | The switch between them reads «Показать» / "Show" to VoiceOver, not «Вид» |
 | What the app found about the music | Инсайты | Insights | «Понять», «Исследовать»; EN Understand, Explore | One stream, no tabs |
-| The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server" |
+| The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server", which relays to the AI (below) |
 | How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
 | The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct |
 
@@ -40,7 +40,8 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar, and the key shown |
 | The top bar's last menu | Ещё | More | | The selection's own is «Ещё…» on the shelf |
 | The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11 |
-| The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |
+| The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Motiff Lab's hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", never the bare «сервер Motiff Lab». Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |
+| The server that saves projects online and relays a question to the AI | сервер Motiff Lab | Motiff Lab's server | API | Not the scan server: one phrase names one server. Only the saving, account and assistant texts name it (`tests/shared/glossary.test.mjs`) |
 
 ## Words for the hands
 

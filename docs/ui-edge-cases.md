@@ -912,7 +912,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   works on the iPad (`roll-editor.ts` reads Shift with the arrows); a mouse's click or hover is never said · the
   glossary's «Words for the hands» · v1.11 words
 - `E-words-4` · A problem line with no words from music-core · «Приложение не получило ответа.» / "The app got no answer."
-  (`parts.pdf.failedNoWord`), never the module's name · the glossary's internal words · v1.11 words
+  (`parts.pdf.failedNoWord`, through `FacadeAnswer.problem`: joining photographed pages, opening them as a piece, changing
+  a project's details), never the module's name · the glossary's internal words · v1.11 words
 - `E-words-5` · Where the scan server is named · in what a file goes to (the privacy lines), what failed, and Settings,
-  where the player sets it and picks its engines; English says "scan server" everywhere, as Settings' field · one name
-  per concept · v1.11 words
+  where the player sets it and picks its engines; English says "scan server" everywhere, as Settings' field; Motiff Lab's
+  hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", and the bare «сервер Motiff Lab» /
+  "Motiff Lab's server" is only the one that saves projects and relays the assistant · one name per concept, one server
+  per phrase · v1.11 words

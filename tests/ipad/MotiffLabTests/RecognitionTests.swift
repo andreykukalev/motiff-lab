@@ -2,7 +2,7 @@ import XCTest
 @testable import MotiffLab
 
 /// «Распознать ноты» for several pieces (version 0.5): the PDF-only pieces are picked and filtered as «Без нот», the batch
-/// is kept after each piece and carried on after a relaunch, and Motiff Lab's server reads at most 1000 pages a day for a
+/// is kept after each piece and carried on after a relaunch, and Motiff Lab's scan server reads at most 1000 pages a day for a
 /// player, counted on this device.
 @MainActor
 final class RecognitionTests: XCTestCase {
@@ -154,7 +154,7 @@ final class RecognitionTests: XCTestCase {
         XCTAssertEqual(english["recognition.whereHosted"], "The PDFs go to Motiff Lab's scan server, which deletes them once read.")
         XCTAssertEqual(russian["recognition.whereHosted"], "PDF уйдут на сервер распознавания Motiff Lab, который удалит их после чтения.")
         XCTAssertEqual(english.format("recognition.todayLine", "3", "1000"), "3 of the 1000 pages a day on Motiff Lab's scan server")
-        XCTAssertEqual(russian.format("recognition.todayLine", "3", "1000"), "3 из 1000 страниц дневного лимита на сервере Motiff Lab")
+        XCTAssertEqual(russian.format("recognition.todayLine", "3", "1000"), "3 из 1000 страниц дневного лимита на сервере распознавания Motiff Lab")
         XCTAssertEqual(english["recognition.whatLine"], "The notes go into these same pieces. The PDFs and the marks on them stay as they are.")
         XCTAssertEqual(english.format("recognition.finished", "2", "3"), "Notes recognised: 2 of 3")
         XCTAssertEqual(english["recognition.failMissing"], "The piece is no longer in the library")

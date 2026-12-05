@@ -5,9 +5,9 @@
   "bars.range": "bars {0}–{1}",
 
   "settings.signIn": "Sign in",
-  "scan.signInPrompt": "Scanning runs on Motiff Lab's server, with nothing to install, and needs an account.",
+  "scan.signInPrompt": "Scanning runs on Motiff Lab's scan server, with nothing to install, and needs an account.",
 
-  "scan.proPrompt": "Scanning runs on Motiff Lab's server and is part of Pro. Opening a MusicXML or MIDI file stays free.",
+  "scan.proPrompt": "Scanning runs on Motiff Lab's scan server and is part of Pro. Opening a MusicXML or MIDI file stays free.",
   "recognition.busy": "«{0}» is being recognised. A new recognition starts once it is done, or once you stop it in the library.",
 
   "account.title": "Your account",
@@ -106,7 +106,7 @@
   "roll.js.overviewHint": "Zoom out to about 16 bars round the playhead; the selection stays",
   "roll.js.playhead": "Playhead",
   "roll.js.playheadAt": "Bar {0}, beat {1}",
-  "roll.expandNeedsSelection": "Select a passage first, then open it in Focus",
+  "roll.expandNeedsSelection": "Select a passage first, then tap Focus",
 
   "pdf.unreadable": "This PDF could not be read. Try saving it again from the app it came from.",
   "sources.title": "Sources",
