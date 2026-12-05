@@ -23,7 +23,7 @@ extension Walk {
         guard try sourcesInMore("on the score") else { throw miss("Sources is not in the score's More") }
         try need(button(beginning: "Играть с"), "the pill's Play")
         // The piano roll and the assistant are the pill's (Andrei's 0.8 test, findings 7 and 8).
-        try need(button("Фортепианный ролл"), "the piano roll in the pill")
+        try need(button("Ролл"), "the piano roll in the pill")
         try need(button("Ассистент"), "the assistant in the pill")
         try pageBetweenStrips()
         shot("10-score", settle: 1.5)
@@ -165,14 +165,15 @@ extension Walk {
         return was[1] == shown[1] && abs(was[0] - shown[0]) <= 1
     }
 
-    /// Expand in the roll drawer's head, or in its More where the head is narrow.
+    /// Expand («Фокус») in the roll drawer's head, or in its More where the head is narrow; the shelf's «Фокус» of the
+    /// selection has the same word, so the head's is found by its id and More's inside the menu.
     private func expandFromDrawer() throws {
-        let expand = button("Развернуть")
+        let expand = button(id: "ml-roll-focus")
         if expand.exists && expand.isHittable {
             try press(expand, "Expand in the roll drawer")
         } else {
             try press(button(id: "ml-screens-roll-more"), "the roll drawer's More")
-            try press(button("Развернуть"), "Expand in the roll drawer's More")
+            try press(app.collectionViews.buttons["Фокус"].firstMatch, "Expand in the roll drawer's More")
         }
     }
 

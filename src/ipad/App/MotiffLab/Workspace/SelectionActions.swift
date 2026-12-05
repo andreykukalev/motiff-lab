@@ -113,12 +113,13 @@ struct SelectionActions: View {
         }
     }
 
-    /// Each action's kit icon: Focus's `expand`, Draft's `assemble`, the fingering's `hands`, Insights' `insight`.
+    /// Each action's kit icon: Focus's `expand`, Draft's `assemble`, the fingering's `fingering` (not «Руки»' `hands`,
+    /// v1.11), Insights' `insight`.
     private func icon(_ action: Action) -> String {
         switch action {
         case .focus: "expand"
         case .draft: "assemble"
-        case .fingering: "hands"
+        case .fingering: "fingering"
         case .insights: "insight"
         }
     }

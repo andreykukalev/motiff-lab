@@ -17,7 +17,7 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
   the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
   with `edgeTaps` (the PDF) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
-- `PageViewMenu.swift`: `ViewButton` («Вид», v1.11: the `scroll` icon and its word in `ScoreBar` and the PDF's bar,
+- `PageViewMenu.swift`: `ViewButton` («Вид», v1.11: the `eye` icon (words item; Navigate keeps `scroll`) and its word in `ScoreBar` and the PDF's bar,
   its menu «Вид страницы» and, on the notes, the layers ⓘ held) and
   `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам», dimmed above 100 %, E-score-19; «Вернуть
   размер» dimmed at the chosen size; the row «Ноты крупнее», `LargerNotesChoice` in a `PageStepper`, on the notes only).

@@ -158,7 +158,7 @@ struct SourcesViewMenu: View {
             if views.contains(where: { $0.group == nil }) { Divider().overlay(Color.ds("hairline")) }
             Button(action: openSources) {
                 HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "layers")
+                    Icon(name: "sources")
                     Text(text["sources.title"]).dsType(.bodyStrong)
                     Spacer(minLength: CGFloat.ds("s-2"))
                     if layers.hiddenCount > 0 {

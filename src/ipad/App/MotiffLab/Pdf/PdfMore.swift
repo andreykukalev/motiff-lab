@@ -13,7 +13,7 @@ struct PdfMore: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             if let openSources {
-                MoreItem(icon: "mic", word: text["sources.title"], action: openSources)
+                MoreItem(icon: "sources", word: text["sources.title"], action: openSources)
             }
             MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
                 .accessibilityHint(text["reference.openHint"])

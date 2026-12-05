@@ -1,0 +1,58 @@
+# The player's glossary
+
+**Status (2026-12-05, v1.11 plan item 4, the lead's decision 8):** current. New; replaces nothing.
+
+One name for one concept, in Russian and in English, for every text the iPad shows: buttons, menus, hints, VoiceOver,
+messages, the assistant's fixed texts. A new text uses these words; a word in «Never say» does not appear on the screen
+(`tests/shared/glossary.test.mjs` checks the interface texts for the words of that column that their spelling alone tells apart, with the allowed places named there).
+Each choice is what the screens said most in v1.10, the kit's names (`design/kit/docs/01-ux-concept.md`,
+`02-design-system.md`) and the UI assessment of 2026-12-05 («Слишком много названий»). Icons: `docs/ui-conventions.md`.
+
+## Things on the screen
+
+| Concept | RU | EN | Never say | Note |
+|---|---|---|---|---|
+| The notes the app reads and plays, under the player's hands | ноты | notes, the score | партитура | «Ноты» in the view switch; the score is the selection surface |
+| The roll of notes as bars of time and pitch | ролл («Ролл» as a heading) | piano roll | пиано-ролл, фортепианный ролл; EN pianoroll | The kit's EN name; RU short, as the screens said it most. In the bottom shelf only (Andrei, 0.8 finding 7) |
+| The line that shows where playback is | указатель | playhead | курсор, плейхед, курсор воспроизведения; EN cursor | The kit's EN «playhead»; «указатель» was the most used RU word |
+| The music the player marked out | выделение (выделить) | selection (select) | фрагмент | The music inside it is «отрывок» / "passage" |
+| A phrase, as music-core finds or the player starts it | фраза | phrase | | «Вся фраза» / "Whole phrase" |
+| A place in the notes | такт 7, доля 2; такты 7–10; затакт | bar 7, beat 2; bars 7–10; pickup | 7.2 or 0.3 for a place; EN measure | The lead's decision 7; `BarBeat.words`, `barsText` |
+| Playing a passage again and again | Цикл | Loop | петля, повтор | |
+| The passage large, alone on the screen | Фокус | Focus | Развернуть; EN Expand (as a button) | From the selection's actions and the roll's head; back with «К странице» or «Свернуть» |
+| The player's own version of a piece | черновик | draft | | Not «версия», which is the guitar version or another version of the notes. A draft's «места», «варианты», «приёмы» are its own words (ADR 0034) |
+| What the notes were made from | Источники | Sources | слои (for Sources) | One of them is an «оригинал» / "original": a PDF, scan, recording or file |
+| The views of one piece | ноты, PDF, запись | notes, PDF, recording | | The switch between them reads «Показать» / "Show" to VoiceOver, not «Вид» |
+| What the app found about the music | Инсайты | Insights | «Понять», «Исследовать»; EN Understand, Explore | One stream, no tabs |
+| The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server" |
+| How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
+| The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct |
+
+## Controls and modes
+
+| Concept | RU | EN | Never say | Note |
+|---|---|---|---|---|
+| The modes of the score | Навигация, Выделение, Перо | Navigate, Select, Pen | | One mode button in the top bar; the roll has its own «Навигация | Правка нот» |
+| The pen's tools | Карандаш, Маркер, Закрасить такты, Ластик | Pencil, Highlighter, Colour bars, Eraser | | |
+| The top bar's menu of how the page shows | Вид | View | | «Вид страницы» and the layers |
+| How the pages turn and how large they are | Вид страницы | Page view | | «По страницам» / «Лентой» |
+| Only the pages, nothing else on the screen | концертный режим | concert mode | | |
+| The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar, and the key shown |
+| The top bar's last menu | Ещё | More | | The selection's own is «Ещё…» on the shelf |
+| The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11 |
+| The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |
+
+## Words for the hands
+
+| Concept | RU | EN | Never say | Note |
+|---|---|---|---|---|
+| A short touch | коснитесь; нажмите (a button) | tap | щёлкните, щелчок; EN click | |
+| Moving a finger or the Pencil | проведите, потяните, ведите | drag, swipe | наведите; EN hover | |
+| A finger held | удерживайте | hold | | |
+| A keyboard's keys | the key's name (Пробел, Esc, ← →, Shift with an arrow) | the same | Shift-click, «Shift и щелчок» | Only where the key works on the iPad (a hardware keyboard), and only in hints |
+
+## Internal words, never on the screen
+
+music-core, facade, API, homr, copisteria, Verovio, MSAL, JSON, a key or file name. A message that has none of the
+app's own words says what happened in the player's words («Приложение не получило ответа.»). Settings' section where the
+player sets the scan server and picks its engines may name them, plainly.

@@ -10,6 +10,5 @@ final class ModesTests: XCTestCase {
         XCTAssertEqual(InteractionMode.allCases.map(\.key), ["h", "s", "e", "p"])
         XCTAssertEqual(InteractionMode.allCases.map(\.icon), ["scroll", "select", "editnote", "pen"])
         XCTAssertEqual(InteractionMode.edit.label, "mode.edit")
-        XCTAssertEqual(InteractionMode.navigate.hint, "mode.navigateHint")
     }
 }

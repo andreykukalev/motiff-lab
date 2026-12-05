@@ -71,7 +71,7 @@ test("colours from the tokens are read, made translucent and mixed for the canva
 
 
 // Andrei, 2026-11-18: the selection menu's Note looked like a speech bubble and read as the assistant. It is a note sheet
-// (`memo`), unlike the bubble, the assistant's (the pill's «Ассистент», v0.9 finding 8), and Insights' magnifier
+// (`memo`), unlike the bubble, the assistant's (the pill's «Ассистент», v0.9 finding 8), and Insights' light bulb
 // (`insight`, `search`) and the pages (`pages`, `file`).
 test("the selection menu's Note has a note's icon, never the assistant's look", () => {
     const icons = readIcons();
@@ -180,4 +180,24 @@ test("every − and + that steps a number on the iPad steps on while held, off a
         "Playback/Metronome.swift:−", "Playback/Metronome.swift:+",
         "Playback/Tempo.swift:stepButton",
     ], "the scan finds every stepper; a new one is listed here");
+});
+
+// v1.11 plan item 4: one icon to one meaning. Before it «Вид» drew the mode Navigate's `scroll`, Piece DNA and Settings
+// the tempo's `dial`, Sources the microphone or the layers, Fingering the hands of «Руки», the question about the piece
+// Insights' icon, and Insights a magnifier like Search's.
+test("the iPad's controls that meant different things draw different icons", () => {
+    const icons = readIcons();
+    const names = ["insight", "search", "note", "dna", "settings", "dial", "sources", "mic", "layers", "fingering", "hands", "eye", "scroll"];
+    assert.equal(new Set(names.map((name) => icons[name])).size, names.length, "each its own drawing");
+    const swift = (path) => read(`src/ipad/App/MotiffLab/${path}`).toString();
+    const more = swift("Workspace/MorePanel.swift");
+    const icon = (word) => new RegExp(String.raw`MoreItem\(icon: "(\w+)", word: text\["${word.replace(".", "\\.")}"\]`).exec(more)?.[1];
+    assert.deepEqual(["sources.title", "dna.title", "ask.aboutPiece", "settings.all"].map(icon), ["sources", "dna", "note", "settings"]);
+    for (const path of ["Pdf/PdfMore.swift", "Workspace/RecordingScreen.swift"]) {
+        assert.match(swift(path), /MoreItem\(icon: "sources", word: text\["sources\.title"\]/, path);
+    }
+    assert.match(swift("Sources/SourcesSwitch.swift"), /Icon\(name: "sources"\)\s*Text\(text\["sources\.title"\]\)/);
+    assert.match(swift("Workspace/PageViewMenu.swift"), /struct ViewButton[\s\S]*?Icon\(name: "eye"/, "«Вид» is not the mode Navigate's scroll");
+    assert.match(swift("Workspace/SelectionActions.swift"), /case \.fingering: "fingering"/, "Fingering is not «Руки»");
+    assert.match(swift("Insights/DnaScreen.swift"), /barButton\("note", text\["ask\.aboutPiece"\]\)/, "the question is the assistant's");
 });

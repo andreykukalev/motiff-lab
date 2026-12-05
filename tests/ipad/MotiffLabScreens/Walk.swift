@@ -209,7 +209,7 @@ final class Walk {
 
     /// The piano roll in the pill: on it while it has room, else in its «⋯» (finding 22), which this opens.
     func pillRoll() -> XCUIElement {
-        let roll = button("Фортепианный ролл")
+        let roll = button("Ролл")
         let more = button(id: "ml-pill-more")
         if !roll.exists && more.exists {
             more.tap()

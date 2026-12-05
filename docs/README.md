@@ -17,6 +17,7 @@ Product concept and specification for Motiff Lab, exported from the shared speci
 | [08-central-product-model.md](08-central-product-model.md) | **Current product frame:** the piece and the work session, the phrase as the unit of work, the three ways of working (practise, understand, experiment), putting the piece together, and the first complete workflow mapped to issues |
 | [ux-baseline.md](ux-baseline.md) | The behaviour Andrei approved, entry by entry (id, behaviour, where he approved it, status, the test that protects it), and how the list changes; changed only with his label `protected-scenarios-ok` |
 | [ui-conventions.md](ui-conventions.md) | Working rules for the redesigned UI (0018): the score page, the selection, the Insights stream, marks, the library and its sheets, localization |
+| [glossary.md](glossary.md) | The player's glossary (v1.11): one name per concept in Russian and English, the words never said on screen |
 | [ui-edge-cases.md](ui-edge-cases.md) | The agents' register of edge cases no spec defines, decided by a common pattern (a miss, a tap outside, a cancelled gesture); never approved behaviour |
 | [guidelines.md](guidelines.md) | Code guidelines: the official sources and the project rules a linter cannot check (the pull request reviewer's checklist) |
 | [repository-structure.md](repository-structure.md) | Where everything lives: the folder tree, where new code and tests go, how the builds find shared files, and the table of the 2026-11-16 moves |

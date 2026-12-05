@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// «Вид» in the top strip (v1.11, plan item 1; «Вид страницы» alone since v1.7 e-3, ADR 0036 section 3, spec score-reading
-/// §4): the kit's `scroll` (a page with arrows) and its word, the icon alone where the bar is short, opens one menu under
-/// it: «Вид страницы» (how the pages turn, their size, concert mode) and, on the notes, what shows over them: the
-/// recording notes' part (v1.8 з-6) and the list of extra information and the player's layers, which ⓘ and its list held
-/// before (the lead's decision 3: the layers live here alone, More no longer repeats them). The piano roll is the
-/// shelf's (the lead's decision 2). It holds no controller: the screen hands it the menu and the layers made.
+/// «Вид» in the top strip (v1.11, plan item 1; «Вид страницы» alone since v1.7 e-3, ADR 0036 section 3, spec
+/// score-reading §4): the kit's `eye` (what shows; v1.11 words, as Navigate keeps `scroll`) and its word, the icon
+/// alone where the bar is short, opens one menu under it: «Вид страницы» (how the pages turn, their size, concert mode)
+/// and, on the notes, what shows over them: the recording notes' part (v1.8 з-6) and the list of extra information and
+/// the player's layers, which ⓘ and its list held before (the lead's decision 3: the layers live here alone, More no
+/// longer repeats them). The piano roll is the shelf's (the lead's decision 2). It holds no controller: the screen
+/// hands it the menu and the layers made.
 struct ViewButton<Layers: View>: View {
     let menu: PageViewMenu
     let text: UIText
@@ -21,7 +22,7 @@ struct ViewButton<Layers: View>: View {
             open.toggle()
         } label: {
             HStack(spacing: CGFloat.ds("s-1")) {
-                Icon(name: "scroll", size: CGFloat.ds("icon-l"))
+                Icon(name: "eye", size: CGFloat.ds("icon-l"))
                 if !compact { Text(text["bar.view"]).dsType(.label).lineLimit(1).fixedSize() }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))

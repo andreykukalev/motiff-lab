@@ -220,7 +220,7 @@ struct DraftAssistantLabel: View {
 
     var body: some View {
         HStack(spacing: CGFloat.ds("s-1")) {
-            Icon(name: "insight", size: CGFloat.ds("icon-s"))
+            Icon(name: "note", size: CGFloat.ds("icon-s"))
             Text(text["drafts.withAssistant"]).dsType(.label)
             ProTag()
         }

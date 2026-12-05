@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-05, v1.11 top-bar and bottom-shelf; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-05, v1.11 top-bar, bottom-shelf and words; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -899,3 +899,20 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-1** · Another conversation, or a new one, opened while a question is on its way: the question shows only
   under the conversation it was asked in (a new one's too, kept with its answer), and its answer joins that one without
   opening it again. Pattern: nothing pulls the player back (ChatFollow); a stale answer never shown elsewhere. v1.6 r-3.
+
+## Words
+
+- `E-words-1` · The roll's Expand and the selection's Focus both open the passage in Focus · both say «Фокус» / "Focus"
+  (the roll's head and its More, the shelf's action), each with the `expand` icon; the screens walk tells the roll's
+  apart by `ml-roll-focus` · one name per concept (`docs/glossary.md`, the plan's «Фокус, а не «Развернуть»») · v1.11 words
+- `E-words-2` · The view switch and the bar's «Вид» read the same to VoiceOver · the switch's group is «Показать» / "Show"
+  (`pdf.views`), its items PDF, Ноты, запись, черновик as before · as a segmented control names what it chooses, Apple
+  HIG · v1.11 words
+- `E-words-3` · A hint for a hardware keyboard's key («Shift со стрелками ← →» in the roll's editor) · kept where the key
+  works on the iPad (`roll-editor.ts` reads Shift with the arrows); a mouse's click or hover is never said · the
+  glossary's «Words for the hands» · v1.11 words
+- `E-words-4` · A problem line with no words from music-core · «Приложение не получило ответа.» / "The app got no answer."
+  (`parts.pdf.failedNoWord`), never the module's name · the glossary's internal words · v1.11 words
+- `E-words-5` · Where the scan server is named · in what a file goes to (the privacy lines), what failed, and Settings,
+  where the player sets it and picks its engines; English says "scan server" everywhere, as Settings' field · one name
+  per concept · v1.11 words

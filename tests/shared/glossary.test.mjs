@@ -1,0 +1,65 @@
+// The player's glossary (docs/glossary.md, v1.11 plan item 4): no interface text the iPad bundles, in Russian or in
+// English, says a word of its «Never say» column that its spelling alone tells apart: a second name for the roll, the
+// playhead or Focus, a mouse's word, or an internal one. A text that must keep such a word is listed with why.
+//   node --test tests/shared
+
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const swiftDir = new URL("../../src/ipad/App/MotiffLab/", import.meta.url);
+const shared = new URL("../../src/shared/wwwroot/i18n/", import.meta.url);
+const read = (url) => JSON.parse(readFileSync(url, "utf8"));
+const folderFiles = readdirSync(swiftDir, { recursive: true }).filter((file) => /\.(?:en|ru)\.json$/.test(file));
+/** Every interface text as [language, key, text], the shared pair's and each feature folder's. */
+const texts = ["en", "ru"].flatMap((language) => [
+    new URL(`${language}.json`, shared),
+    ...folderFiles.filter((file) => file.endsWith(`.${language}.json`)).map((file) => new URL(file, swiftDir)),
+].flatMap((url) => Object.entries(read(url)).map(([key, text]) => [language, key, text])));
+
+/** The words never said, as the glossary's column names them, each with the glossary's word instead. */
+const NEVER = {
+    ru: [
+        [/пиано-ролл|фортепианн\S* ролл/i, "«ролл»"],
+        [/курсор|плейхед/i, "«указатель»"],
+        [/разверн/i, "«Фокус»"],
+        [/щёлк|щелк|щелч|наведите/i, "«коснитесь», «проведите»"],
+        [/меню выделения/i, "the selection's actions in the bottom shelf"],
+        [/«Понять»|«Исследовать»/, "«Инсайты»"],
+        [/фрагмент/i, "«отрывок», «выделение»"],
+        [/пальцовк/i, "«аппликатура»"],
+        [/партитур/i, "«ноты»"],
+    ],
+    en: [
+        [/piano-roll|pianoroll/i, "piano roll"],
+        [/\bcursor/i, "playhead"],
+        [/\bexpand/i, "Focus"],
+        [/\bclick(?:ed|ing)?\b|\bhover/i, "tap, drag"],
+        [/selection menu/i, "the selection's actions"],
+        [/\bUnderstand\b/, "Insights"],
+        [/recognition server/i, "scan server"],
+        [/\bmeasures?\b/i, "bar"],
+    ],
+    both: [[/music-core|\bAPI\b|\bfacade\b|\bhomr\b|copisteria/i, "the player's words: the app, Motiff Lab's server"]],
+};
+/** Texts that keep such a word, with why. */
+const ALLOWED = new Map([
+    ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
+    ["settings.scanEngineHint", "Settings, where the player picks the scan server's engines, names them (docs/glossary.md)"],
+]);
+
+const breaks = (language, text) =>
+    [...NEVER[language], ...NEVER.both].filter(([word]) => word.test(text)).map(([word, instead]) => `${word} → ${instead}`);
+
+test("no interface text says a word the player's glossary never says", () => {
+    assert.ok(texts.length > 3000, `only ${texts.length} texts found: the files moved`);
+    const said = texts
+        .filter(([, key]) => !ALLOWED.has(key))
+        .flatMap(([language, key, text]) => breaks(language, text).map((word) => `${language} ${key}: ${word}`));
+    assert.deepEqual(said, [], "say the glossary's word (docs/glossary.md), or list the text in ALLOWED with why");
+});
+
+test("every text allowed a never-said word still says one, so the list keeps no text that no longer needs it", () => {
+    const needless = [...ALLOWED.keys()].filter((key) => !texts.some(([language, at, text]) => at === key && breaks(language, text).length));
+    assert.deepEqual(needless, []);
+});

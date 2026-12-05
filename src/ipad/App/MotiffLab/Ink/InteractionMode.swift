@@ -27,9 +27,8 @@ enum InteractionMode: String, CaseIterable, Sendable {
         }
     }
 
-    /// Its name and its hint in the web app's words.
+    /// Its name in the web app's words; the bar's hints are `ModeButton`'s, in the iPad's (`modePad.*Hint`).
     var label: String { "mode.\(rawValue)" }
-    var hint: String { "mode.\(rawValue)Hint" }
 
     /// The modes in the iPad's bar: Edit notes is not one of them, as notes are edited only in the piano roll, which has
     /// its own Navigate and Edit notes (RollMode, #479 item 23). The web keeps all four.
