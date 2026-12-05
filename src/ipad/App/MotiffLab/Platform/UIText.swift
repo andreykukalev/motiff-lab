@@ -98,6 +98,21 @@ struct UIText: Sendable {
     }
 }
 
+/// A place: the bar's printed number (0 for a pickup, as music-core numbers it) and the beat as a selection counts it.
+struct BarBeat: Equatable, Sendable {
+    var bar: Int
+    var beat: Int
+
+    /// bar.beat, "16.2": the short form the roll's heading and a phrase boundary's «Вернуть найденную» still show.
+    var text: String { "\(bar).\(beat)" }
+
+    /// The place in words, the one way the app says a place (v1.11 plan item 3, the lead's decision 7): «такт 7, доля 2»,
+    /// in a pickup «затакт, доля 2», never "0.2".
+    func words(_ text: UIText) -> String {
+        bar == 0 ? text.format("bars.pickupBeat", String(beat)) : text.format("notes.at", String(bar), String(beat))
+    }
+}
+
 /// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
 /// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3).
 func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {

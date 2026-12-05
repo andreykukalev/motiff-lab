@@ -56,7 +56,5 @@
   "focus.version": "Как в «{0}»",
   "guitar.voices.all": "все",
   "guitar.voices.melody": "мелодия",
-  "guitar.voices.bass": "бас",
-  "bars.pickupBeat": "затакт, доля {0}",
-  "notes.at": "такт {0}, доля {1}"
+  "guitar.voices.bass": "бас"
 }

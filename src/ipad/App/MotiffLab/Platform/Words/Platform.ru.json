@@ -10,5 +10,7 @@
   "concert.hintScroll": "Прокрутите, чтобы читать дальше",
   "concert.exit": "Выйти из концертного режима",
   "bars.pickup": "затакт",
-  "bars.fromPickup": "затакт – такт {0}"
+  "bars.fromPickup": "затакт – такт {0}",
+  "bars.pickupBeat": "затакт, доля {0}",
+  "notes.at": "такт {0}, доля {1}"
 }

@@ -291,21 +291,6 @@ enum TransportStep: Equatable {
     case scrubEnd
 }
 
-/// A place: the bar's printed number (0 for a pickup, as music-core numbers it) and the beat as a selection counts it.
-struct BarBeat: Equatable, Sendable {
-    var bar: Int
-    var beat: Int
-
-    /// bar.beat, "16.2": the short form the roll's heading and a phrase boundary's «Вернуть найденную» still show.
-    var text: String { "\(bar).\(beat)" }
-
-    /// The place in words, the one way the app says a place (v1.11 plan item 3, the lead's decision 7): «такт 7, доля 2»,
-    /// in a pickup «затакт, доля 2», never "0.2".
-    func words(_ text: UIText) -> String {
-        bar == 0 ? text.format("bars.pickupBeat", String(beat)) : text.format("notes.at", String(bar), String(beat))
-    }
-}
-
 /// The piece's beats with their bar and beat, from music-core's playback score (its beats' "bar" and "beat", v0.5.2): what
 /// writes the position and the selection's span as bar.beat. Empty before the score is read, and for an older answer.
 struct BarBeats: Equatable, Sendable {
