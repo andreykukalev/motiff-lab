@@ -265,10 +265,10 @@ final class GuitarViewTests: XCTestCase {
     /// E-guitar-10: on the guitar's notes the selection menu offers no Note, whose marker is the piano's notes' and hidden
     /// there; Bookmark, Insights and More stay (they are by bars, which the two share).
     func testTheGuitarsSelectionMenuOffersNoNote() {
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: true, guitar: true), [.bookmark, .insights, .more])
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: false, guitar: true), [.bookmark, .more])
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: true, notes: true, guitar: true), [])
-        XCTAssertTrue(SelectionMenu.offered(viewOnly: false, notes: true, guitar: false).contains(.note), "the piano's notes keep it")
+        XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: true, guitar: true), [.bookmark, .insights, .more])
+        XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: false, guitar: true), [.bookmark, .more])
+        XCTAssertEqual(SelectionActions.offered(viewOnly: true, notes: true, guitar: true), [])
+        XCTAssertTrue(SelectionActions.offered(viewOnly: false, notes: true, guitar: false).contains(.note), "the piano's notes keep it")
     }
 
     /// E-guitar-6: a version that cannot be worked out is known as failed, so a render does not ask for it again and the

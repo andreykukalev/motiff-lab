@@ -26,7 +26,6 @@
   "correct.removed": "Removed: {0}. Revert brings a note back:",
   "correct.noteAt": "{0} at {1}",
   "correct.revertAt": "Revert {0} at {1}",
-  "notes.at": "bar {0}, beat {1}",
   "notes.atOffset": "bar {0}, beat {1} + {2}",
   "scanCheck.looksRight": "Looks right",
   "scanCheck.again": "Check again",

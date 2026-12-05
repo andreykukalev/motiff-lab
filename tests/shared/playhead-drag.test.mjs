@@ -6,8 +6,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DRAG_GRID, PlayheadDrag, barOf, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
-import { knobHeadAt, laneDragTick, laneHeadAt, lineTakesHead, reachedFrom } from "../../src/shared/wwwroot/js/roll/roll-head-drag.js";
+import { DRAG_GRID, PlayheadDrag, barOf, lineTakesHead, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
+import { knobHeadAt, laneDragTick, laneHeadAt, reachedFrom } from "../../src/shared/wwwroot/js/roll/roll-head-drag.js";
 import { playheadKnobs } from "../../src/shared/wwwroot/js/roll/roll-modes.js";
 import { placeInBar, tickInBar } from "../../src/shared/wwwroot/js/score/score-geometry.js";
 import { ScoreGrab, scoreDragTick } from "../../src/shared/wwwroot/js/score/playhead-grab.js";
@@ -107,7 +107,7 @@ test("on the roll the stylus in Select takes the playhead by its marker in the s
     assert.equal(laneHeadAt(210, 200, outside, true), "black", "a finger and the other modes still take it down its line");
 });
 
-test("only the stylus in the stylus mode, selecting by its place, leaves the roll's playhead line to the frame (Andrei, 2026-11-17, INK-01)", () => {
+test("only the stylus in the stylus mode, selecting by its place, leaves the playhead line to the frame, on the roll and the score (Andrei, 2026-11-17, INK-01)", () => {
     assert.equal(lineTakesHead("pen", true, true), false, "«Только Apple Pencil» on, Select: the stylus draws a frame on the line");
     assert.equal(lineTakesHead("pen", false, true), true, "«Только Apple Pencil» off: no stylus mode, the Pencil takes the line as a finger");
     assert.equal(lineTakesHead("pen", true, false), true, "the stylus in Navigate, or with the place rule off, takes the line");
@@ -295,6 +295,44 @@ test("a press on a score handle is the handle's alone: captured, never passed on
     dot.fire("pointermove", pointer(dot, { x: 300, pointerId: 2 }));
     dot.fire("lostpointercapture", pointer(dot, { pointerId: 2 }));
     assert.deepEqual(sent.slice(3).map((message) => message.phase), ["grab", "move", "release"], "a lost pointer lets the playhead go");
+    delete globalThis.HTMLElement;
+});
+
+test("a press on a handle let go where it was taken is a tap at its point; the click after a drag is none (v1.11, E-shelf-5)", () => {
+    globalThis.HTMLElement = FakeElement;
+    const geometry = fakeGeometry();
+    const sent = [];
+    const tapped = [];
+    const grab = new ScoreGrab({
+        geometry: () => geometry,
+        onsetOf: () => undefined,
+        selection: () => null,
+        takes: () => true,
+        point: (event) => ({ x: event.x, y: event.y }),
+        moved: () => {},
+        tapped: (handle, event) => tapped.push([handle, event.x]),
+    }, new PlayheadDrag((message) => sent.push(message), (run) => run()));
+    const line = new FakeElement();
+    grab.begin("black", pointer(line, { x: 175, type: "pointerdown" }));
+    line.fire("pointermove", pointer(line, { x: 177 }));
+    line.fire("pointerup", pointer(line, { x: 177, type: "pointerup" }));
+    assert.deepEqual(sent, [], "a tap moves nothing");
+    assert.deepEqual(tapped, [["black", 177]], "the page takes it as a tap where it was let go, 15 px beside the line as anywhere");
+    assert.equal(grab.swallowsClick(), false, "its click is a tap on the score, before v1.11 dropped on the handle's 44 px strip");
+
+    grab.begin("black", pointer(line, { x: 175, type: "pointerdown" }));
+    line.fire("pointermove", pointer(line, { x: 300 }));
+    line.fire("pointerup", pointer(line, { x: 300, type: "pointerup" }));
+    assert.deepEqual(tapped, [["black", 177]], "a drag is no tap");
+    assert.equal(grab.swallowsClick(), true, "the click it brings is no tap on the score");
+    assert.equal(grab.swallowsClick(), false, "once");
+
+    grab.begin("black", pointer(line, { x: 175, type: "pointerdown" }));
+    line.fire("pointermove", pointer(line, { x: 300 }));
+    line.fire("pointerup", pointer(line, { x: 300, type: "pointerup" }));
+    grab.begin("black", pointer(line, { x: 175, type: "pointerdown" }));
+    assert.equal(grab.swallowsClick(), false, "a drag that brought no click (a finger) swallows no later press's");
+    line.fire("pointerup", pointer(line, { x: 175, type: "pointerup" }));
     delete globalThis.HTMLElement;
 });
 

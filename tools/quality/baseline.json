@@ -157,7 +157,6 @@
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/PlaceSelection.swift","symbol":"Roll: RollController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/PlaceSelection.swift","symbol":"Workspace: ScoreController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/SelectionTools.swift","symbol":"Ink: InteractionMode","why":"folder edge known when the check was added (B1b, #641)"},
-    {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/SelectionTools.swift","symbol":"Ink: PaletteSurface","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/SelectionTools.swift","symbol":"Ink: PenPalette","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/SelectionTools.swift","symbol":"Ink: PencilGesture","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Selection/SelectionTools.swift","symbol":"Ink: RollInput","why":"folder edge known when the check was added (B1b, #641)"},

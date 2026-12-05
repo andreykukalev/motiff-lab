@@ -144,11 +144,11 @@
             {
               "handle": "black",
               "x": 107,
-              "y": 667
+              "y": 581
             }
           ]
         },
-        "note": "the passage on two systems in the card; only the card's playhead shows, its dot under the first system"
+        "note": "the passage on two systems in the card; only the card's playhead shows, its line across the first system"
       }
     },
     {
@@ -248,11 +248,11 @@
             {
               "handle": "black",
               "x": 964,
-              "y": 885
+              "y": 792
             }
           ]
         },
-        "note": "its dot under the last system stays in the card, which ends 35 px below it: the card keeps 72 px under the last bar's bottom line and 82 over the first bar's top line (finding 3 of the 0.8 test; until 0.9, 36 and 46, and the card ended at 878, above the dot)"
+        "note": "its line across the last system (728 to 856) stays in the card, which ends at 920, 64 px below the line's foot: the card keeps 72 px under the last bar's bottom line and 82 over the first bar's top line (finding 3 of the 0.8 test; until 0.9, 36 and 46, and the card ended at 878, above the dot the playhead had then)"
       }
     },
     {

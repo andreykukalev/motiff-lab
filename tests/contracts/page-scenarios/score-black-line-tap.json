@@ -1,0 +1,333 @@
+{
+  "id": "score-black-line-tap",
+  "protects": [
+    "SEL-02",
+    "PLAY-05"
+  ],
+  "says": "A tap 15 px beside the black line, on its strip, places the playhead in Navigate and selects in Select as the same tap does with the line away; a drag of the line brings no tap.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": "$fixture.pages",
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the app shows the engraved pages (ScoreController.render)"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "pen": {
+          "select": "now",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "places": true,
+        "stylus": true
+      },
+      "note": "InputRules.page in Select, the iPad used with a stylus"
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "beats",
+      "with": {
+        "lines": "$fixture.beats"
+      },
+      "note": "the piece's beat lines (SelectionTools.setBeatLines)"
+    },
+    {
+      "call": "menuSize",
+      "with": {
+        "width": 420,
+        "height": 44
+      }
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false,
+        "follow": false
+      }
+    },
+    {
+      "expect": {
+        "marks": {
+          "grips": [
+            {
+              "handle": "black",
+              "x": 347,
+              "y": 237
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "grip": "black",
+          "dx": 15
+        }
+      ],
+      "click": true,
+      "note": "Navigate: a finger taps 15 px right of the line, on its strip"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": [
+              {
+                "place": {
+                  "start": 960,
+                  "end": 1200
+                }
+              }
+            ]
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "messages": []
+          }
+        ]
+      },
+      "note": "a tap on the strip: no drag, a tap at its point"
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "select"
+      }
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black",
+          "dx": 15
+        }
+      ],
+      "click": true,
+      "note": "Select: the stylus taps there"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "place",
+            "bar",
+            "blank",
+            "chosen",
+            "picked"
+          ],
+          "messages": [
+            {
+              "chosen": {
+                "start": 960,
+                "end": 1680,
+                "how": "create"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 3000,
+        "playing": false,
+        "follow": false
+      }
+    },
+    {
+      "expect": {
+        "marks": {
+          "grips": [
+            {
+              "handle": "black",
+              "x": 677,
+              "y": 237
+            }
+          ]
+        },
+        "note": "control: the line away"
+      }
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "grip": "black",
+          "dx": -315
+        }
+      ],
+      "click": true,
+      "note": "the same point, 362/237, without the line"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": [
+              {
+                "place": {
+                  "start": 960,
+                  "end": 1200
+                }
+              }
+            ]
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "messages": []
+          }
+        ]
+      }
+    },
+    {
+      "call": "select",
+      "with": null
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "select"
+      }
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black",
+          "dx": -315
+        }
+      ],
+      "click": true
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "place",
+            "bar",
+            "blank",
+            "chosen",
+            "picked"
+          ],
+          "messages": [
+            {
+              "chosen": {
+                "start": 960,
+                "end": 1680,
+                "how": "create"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "grip": "black"
+        },
+        {
+          "grip": "black",
+          "dx": 200
+        }
+      ],
+      "click": true,
+      "note": "a drag of the line, and a click after it"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": []
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "includes": [
+              {
+                "drag": {
+                  "phase": "grab",
+                  "handle": "black"
+                }
+              },
+              {
+                "drag": {
+                  "phase": "release",
+                  "handle": "black"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "note": "a drag brings no tap"
+    }
+  ]
+}

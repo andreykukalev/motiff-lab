@@ -414,8 +414,8 @@
             const box = boxOf(handle);
             return { x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };
         }),
-        // The playheads' handles: the black dot under its bar, the cobalt knob of the line inside the selection.
-        grips: () => [["black", ".gtrack .dot"], ["blue", ".ph-sel .knob"]].flatMap(([handle, selector]) => [...document.querySelectorAll(selector)].filter(shown).map((grip) => {
+        // The playheads' handles: the black line itself, the cobalt knob of the line inside the selection.
+        grips: () => [["black", ".ph-black"], ["blue", ".ph-sel .knob"]].flatMap(([handle, selector]) => [...document.querySelectorAll(selector)].filter(shown).map((grip) => {
             const box = boxOf(grip);
             return { handle, x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };
         })),

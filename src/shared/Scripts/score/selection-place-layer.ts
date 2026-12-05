@@ -145,6 +145,15 @@ export class PlaceLayer {
         return onEdgeHandle(edgeHandles(bandBoxes(this.root)), at.x, at.y);
     }
 
+    /**
+     * A press another layer took and let go where it was taken (the black playhead's line, a strip a fingertip wide, v1.11
+     * E-shelf-5): this layer's tap at its point, as if the press had come here; its click is swallowed as a tap's is.
+     */
+    tapped(event: PointerEvent): void {
+        this.onDown(event);
+        this.onUp(event);
+    }
+
     /** Whether a gesture of this layer holds the pointer now. */
     active(): boolean {
         const phase = this.drag?.gesture.phase;

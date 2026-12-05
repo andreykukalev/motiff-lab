@@ -26,7 +26,6 @@
   "correct.removed": "Убраны: {0}. «Вернуть» возвращает ноту:",
   "correct.noteAt": "{0}, {1}",
   "correct.revertAt": "Вернуть {0}, {1}",
-  "notes.at": "такт {0}, доля {1}",
   "notes.atOffset": "такт {0}, доля {1} + {2}",
   "scanCheck.looksRight": "Верно",
   "scanCheck.again": "Проверить снова",

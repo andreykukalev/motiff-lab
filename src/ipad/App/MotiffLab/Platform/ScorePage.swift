@@ -75,6 +75,13 @@ func pageScript(_ object: String, _ function: String, _ argument: Any?) -> (Stri
     return ("return \(object).\(function)(argument)", ["argument": argument])
 }
 
+/// A playhead's handle as the page reports it (`heads`, Scripts/score/playheads.ts `Grip`): the black line from its top to
+/// its bottom, itself its handle (v1.11); the cobalt knob a point, its top and its bottom the same.
+struct HeadGrip: Equatable, Sendable {
+    var top: CGPoint
+    var bottom: CGPoint
+}
+
 /// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it
 /// (`performanceBar`, `phraseHeld`, `tabNote`, `chordName`) with its place (and a приём's number or a seam's diamond its key).
 enum PageEvent {
@@ -122,7 +129,7 @@ enum PageEvent {
     /// both from 1.
     case motifMark(phrase: Int, motif: Int)
     case place(start: Double, end: Double)
-    case heads([CGPoint])
+    case heads([HeadGrip])
     case drag(PlayheadGesture)
     case blank
     case leave
@@ -266,7 +273,7 @@ enum PageEvent {
         case .place:
             return span(fields).map { .place(start: $0.start, end: $0.end) }
         case .heads:
-            return (value as? [[String: Any]]).map { .heads(points($0)) }
+            return (value as? [[String: Any]]).map { .heads(grips($0)) }
         case .drag:
             return PlayheadGesture(message: value).map { .drag($0) }
         case .blank:
@@ -303,5 +310,14 @@ enum PageEvent {
 
     private static func points(_ spots: [[String: Any]]) -> [CGPoint] {
         spots.compactMap { spot in number(spot["x"]).map { CGPoint(x: $0, y: number(spot["y"]) ?? 0) } }
+    }
+
+    /// The playheads' handles, each from its top to its bottom; a handle without them is the point at its centre.
+    private static func grips(_ spots: [[String: Any]]) -> [HeadGrip] {
+        spots.compactMap { spot in
+            guard let x = number(spot["x"]) else { return nil }
+            let y = number(spot["y"]) ?? 0
+            return HeadGrip(top: CGPoint(x: x, y: number(spot["top"]) ?? y), bottom: CGPoint(x: x, y: number(spot["bottom"]) ?? y))
+        }
     }
 }

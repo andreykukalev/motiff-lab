@@ -215,7 +215,7 @@ struct NoteCorrections: Equatable, Sendable {
 
         /// "bar 3, beat 2" or "bar 3, beat 2 + a 16th".
         func text(_ text: UIText) -> String {
-            offset.map { text.format("notes.atOffset", String(bar), String(beat), $0) } ?? text.format("notes.at", String(bar), String(beat))
+            offset.map { text.format("notes.atOffset", String(bar), String(beat), $0) } ?? BarBeat(bar: bar, beat: beat).words(text)
         }
     }
 

@@ -162,7 +162,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The selection's handles, in the document's pixels, as the page last reported them: the Pencil does not write there.
     private var handleSpots: [CGPoint] = []
     /// The playheads' handles, in the document's pixels, as the page last reported them: a finger there takes the handle.
-    private var headSpots: [CGPoint] = []
+    private var headSpots: [HeadGrip] = []
     /// The next page's top half over the page, in the document's pixels, as the page last reported it: no stroke begins there.
     private(set) var aheadArea: CGRect?
     let text = UIText.current

@@ -9,10 +9,10 @@ import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead, ScoreGeometry } from "../score-geometry.js";
 import { pressPlaces } from "../../playback/playhead-press.js";
 import { viewOf } from "../../playback/playback-model.js";
-import { PlayheadDrag } from "../../playback/playhead-drag.js";
+import { PlayheadDrag, lineTakesHead } from "../../playback/playhead-drag.js";
 import type { PageCommands, PagePlayheads } from "../page-contract.js";
 import { READING_LINE_PX, documentPoint, pointerRules, post, state } from "./page-state.js";
-import { places, selection } from "./page-selection.js";
+import { places, placesOn, selection } from "./page-selection.js";
 import { cardGrabs, cardHeads, drawCardHeads } from "./page-card.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
@@ -31,19 +31,17 @@ export function playheadAt(tick: number): Playhead | undefined {
 }
 
 /**
- * The two playheads of the playback model, drawn as the web app's score view draws its playheads: the black track under
- * the bar at the position, always, and with a selection the cobalt line at the position held to it.
+ * The two playheads of the playback model, drawn as the web app's score view draws its playheads: the black line across
+ * the staves at the position, always, and with a selection the cobalt line at the position held to it.
  */
 const heads = new ScorePlayheadMarks(document.body, {
     at: playheadAt,
-    lineBottom: (bar) => state.geometry?.lineInkBottom(bar.system) ?? bar.bottom,
     // A playhead's handle at the selection's edge is taken first; only on the edge's own handle the edge wins and the press
     // goes on to the place layer (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; since v0.6.3 the whole edge won).
     grab: (handle, event) => {
-        if (!places.handleAt(event)) {
-            // A touch on the playhead: «По страницам» follows the music again, a turn by hand no longer holds (E-score-21).
+        // A touch on the playhead: «По страницам» follows the music again, a turn by hand no longer holds (E-score-21).
+        if (!places.handleAt(event) && grabs.begin(handle, event)) {
             followTurnsAgain();
-            grabs.begin(handle, event);
         }
     },
 });
@@ -52,15 +50,25 @@ const heads = new ScorePlayheadMarks(document.body, {
  * The playheads dragged by their handles (#495 UX-08 and UX-10, Scripts/score/playhead-grab.ts): the black one inside the
  * bar it stood in, the blue one inside the selection, on the sixteenth grid. Swift is told the handle taken, its places
  * once a frame and its letting go (`drag`), and runs the playback model. A finger always takes a handle; the Pencil does,
- * except where it writes (the Pen): there it writes, as the design has it.
+ * except where it writes (the Pen): there it writes, as the design has it. On the black line the stylus in Select selects,
+ * as on the roll (lineTakesHead, Andrei's 0.7 answer 5; v1.11, E-shelf-5): its press goes on to the place layer beneath.
  */
 export const grabs = new ScoreGrab({
     geometry: () => state.geometry,
     onsetOf: (id) => state.timeline?.onsetOf(id),
     selection: () => state.heads?.selection ?? null,
-    takes: (pointerType) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen)),
+    takes: (pointerType, handle) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
+        && (handle !== "black" || lineTakesHead(pointerType, state.input?.stylus === true, placesOn())),
     point: (event) => documentPoint(event),
     moved: () => reportPlace(drawHeads(), !heard.playing),
+    // A tap on the black line's strip is a tap at its point (E-shelf-5): in Select the place layer's (a finger's; the stylus
+    // never took the line there), which its press never reached; elsewhere its click's (page-taps.ts). A tap on the cobalt
+    // knob stays the knob's.
+    tapped: (handle, event) => {
+        if (handle === "black") {
+            places.tapped(event);
+        }
+    },
 }, new PlayheadDrag((message) => post({ drag: message })));
 
 /** The long press on the music, made by `installPlayheads`. */
@@ -156,8 +164,10 @@ function reportGrips(): void {
         return;
     }
     gripsAt = performance.now();
-    const grips = state.heads === null || state.focus ? [] : heads.grips().map(({ handle, x, y }) => ({ handle, x: x + window.scrollX, y: y + window.scrollY }));
-    const key = grips.map(({ handle, x, y }) => `${handle} ${Math.round(x / 2)} ${Math.round(y / 2)}`).join(",");
+    const [across, down] = [window.scrollX, window.scrollY];
+    const shown = state.heads === null || state.focus ? [] : heads.grips();
+    const grips = shown.map((grip) => ({ ...grip, x: grip.x + across, y: grip.y + down, top: grip.top + down, bottom: grip.bottom + down }));
+    const key = grips.map(({ handle, x, top, bottom }) => `${handle} ${Math.round(x / 2)} ${Math.round(top / 2)} ${Math.round(bottom / 2)}`).join(",");
     if (key !== gripsReported) {
         gripsReported = key;
         post({ heads: grips });

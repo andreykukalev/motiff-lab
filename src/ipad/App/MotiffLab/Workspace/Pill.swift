@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// The pill, since v1.7 e-1 the bottom shelf of «Пюпитр» (spec score-reading §3.2): at the left Play with the place, the
-/// chip back to the playing while the page is scrolled away from it, with a selection Цикл with its span and the phrase's
-/// ‹ ›; in the middle the tempo, the hands and the metronome; at the right
-/// the piano roll and the assistant, where the hand looks for them (Andrei's 0.8 test, findings 7 and 8). Its controls show
-/// their icons alone, their words for VoiceOver and the pointer's tip (v0.10, finding 22); what shows a value keeps it: the
-/// place, Цикл's span, the tempo and the hands, which say the mode. Where it has no room, the tempo, the metronome and the
-/// roll go into «⋯» (Andrei's answer A), then the phrase's steps; the chip back to the playing stays beside Play. Every
-/// control takes a fingertip (`h-touch`, the shelf's `itemReach`). It shows
-/// what it is handed and calls the actions it is handed; the shelf it lies on is the screen's
-/// (`ScoreScreenContent.bottomShelf`).
+/// The pill, since v1.7 e-1 the bottom shelf of «Пюпитр» (spec score-reading §3.2): at the left end Undo and Redo
+/// (`ShelfHistory`, v1.11, the lead's decision 4), then Play with the place in words («такт 7, доля 2»), the chip back to
+/// the playing while the page is scrolled away from it, with a selection Цикл with its bars and the phrase's ‹ ›; in the
+/// middle the tempo, the hands and the metronome; at the right the piano roll and the assistant, where the hand looks for
+/// them (Andrei's 0.8 test, findings 7 and 8). With a selection the middle holds the hands and the selection's actions,
+/// each its icon and its word (`SelectionActions`, v1.11, the lead's decision 6: they were the menu over the next system),
+/// beside the tempo and the metronome where the shelf has room for all. Its other controls show their icons alone, their
+/// words for VoiceOver and the pointer's tip (v0.10, finding 22); what shows a value keeps it: the place, Цикл's bars, the
+/// tempo and the hands, which say the mode. Where it has no room, the tempo, the metronome and the roll go into «⋯»
+/// (Andrei's answer A), then the phrase's steps, then the selection's actions one by one into its «Ещё…» (E-shelf-2), and
+/// last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the chip back to the playing
+/// stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It shows what it is handed and
+/// calls the actions it is handed; the shelf it lies on is the screen's (`ScoreScreenContent.bottomShelf`).
 struct Pill: View {
     @ObservedObject var player: Player
     @ObservedObject var selectionModel: SelectionModel
@@ -34,6 +37,11 @@ struct Pill: View {
     let fretboard: Bool
     /// Whether the assistant's panel is open: its button is lit.
     let assistantOpen: Bool
+    /// Undo and Redo of the tool in force, at the left end.
+    let history: ShelfHistory
+    /// The selection's actions while the selection has them (a selection out of focus, the roll's drawer closed, as the
+    /// menu over it was); nil otherwise, and the shelf is as without a selection.
+    let selection: SelectionActions?
     /// The assistant's button: its panel with the conversation it had, or closed (ScoreWorkspace.assistantPressed).
     let assistantPressed: () -> Void
 
@@ -42,18 +50,38 @@ struct Pill: View {
 
     /// How much of the pill has room on it (finding 22): all of it; all but the tempo, the metronome and the roll, which go
     /// into «⋯»; and with less still, the phrase's steps go there too. The chip back to the playing stays in each (E-score-7).
-    private enum Room { case full, compact, tight }
+    enum Room { case full, compact, tight }
+
+    /// One way to lay the shelf out: its room, how many of the selection's actions stand on it (nil: no selection), and
+    /// whether the place and Цикл are short (`PositionTransport.short`).
+    struct Fit: Hashable {
+        var room: Room
+        var actions: Int?
+        var short = false
+    }
+
+    /// The layouts tried, roomiest first. Without a selection: full, compact, tight. With one, the same rooms with every
+    /// action beside them (a wide landscape shelf keeps the tempo, the metronome and the roll), then tight with one action
+    /// fewer at a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6).
+    static func fits(actions count: Int?) -> [Fit] {
+        let rooms: [Room] = [.full, .compact, .tight]
+        guard let count else { return rooms.map { Fit(room: $0) } + [Fit(room: .tight, short: true)] }
+        let fewer = stride(from: count - 1, through: 0, by: -1).map { Fit(room: .tight, actions: $0) }
+        return rooms.map { Fit(room: $0, actions: count) } + fewer + [Fit(room: .tight, actions: 0, short: true)]
+    }
 
     var body: some View {
-        // As built while it fits; with no room (a narrow Split View, say), the tempo, the metronome and the roll go into
-        // «⋯» and play, the place, Цикл and the hands stay (finding 22, Andrei's answer A of 2026-11-19 09:55 UTC), then the
-        // phrase's steps too; the chip back to the playing never goes (E-score-7). SwiftUI measures: the first that fits the width the shelf
-        // gives, else the last.
+        // As built while it fits; with no room (a narrow Split View, portrait with a selection, a large text size), the
+        // tempo, the metronome and the roll go into «⋯» and play, the place, Цикл and the hands stay (finding 22, Andrei's
+        // answer A of 2026-11-19 09:55 UTC), then the phrase's steps too, then the selection's actions, and last the place
+        // and Цикл go short; Undo, Redo and the chip back to the playing never go (E-score-7, E-shelf-1, E-shelf-6).
+        // SwiftUI measures: the first that fits the width the shelf gives, else the last.
         ViewThatFits(in: .horizontal) {
-            items(.full)
-            items(.compact)
-            items(.tight)
+            ForEach(Self.fits(actions: selection?.count), id: \.self) { items($0) }
         }
+        // A bar's type stops growing at the largest of the standard sizes, as the iPad's own bars do; at the accessibility
+        // sizes the place and Цикл show large on a long press (Apple HIG, the large content viewer; E-shelf-6).
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: CGFloat.ds("h-touch"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["transport.label"])
@@ -61,24 +89,26 @@ struct Pill: View {
 
     /// The three groups across the shelf: the left and the right at the shelf's ends, the middle centred between them
     /// (where one end is wider than its half, the middle gives way to it and never covers it).
-    private func items(_ room: Room) -> some View {
+    private func items(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-4")) {
-            start(room).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            middle(room).fixedSize()
-            end(room).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
+            start(fit).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
+            middle(fit.room, actions: fit.actions.flatMap { shown in selection?.showing(shown) }).fixedSize()
+            end(fit.room).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
-    /// Play with the place and Цикл, which wait for the player, the chip back to the playing in every room (the one target
-    /// that matters while playing, E-score-7), and the phrase's steps while there is room for them.
-    private func start(_ room: Room) -> some View {
+    /// Undo and Redo, Play with the place and Цикл, which wait for the player, the chip back to the playing in every room
+    /// (the one target that matters while playing, E-score-7), and the phrase's steps while there is room for them.
+    private func start(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
+            history
+            ItemDivider()
             // The playback model (v0.5.2, #495 UX-10): one Play, cobalt or ink by the place, and Цикл with the span; in
             // Expand the same Play over its passage, which always loops (v0.6.4, spec 8).
-            PositionTransport(player: player, passage: passage, text: text)
+            PositionTransport(player: player, passage: passage, text: text, short: fit.short)
                 .disabled(!player.ready)
             backChip
-            if room != .tight {
+            if fit.room != .tight {
                 stepButtons.disabled(!player.ready)
             }
         }
@@ -91,7 +121,7 @@ struct Pill: View {
             Button(action: back) {
                 HStack(spacing: CGFloat.ds("s-1")) {
                     Icon(name: "play", size: CGFloat.ds("icon-s"))
-                    Text(text.format("transport.backToPlay", String(backTo))).dsType(.label).lineLimit(1)
+                    Text(text.format("transport.backToPlay", barsText(backTo, backTo, text))).dsType(.label).lineLimit(1)
                 }
                 .foregroundStyle(Color.ds("accent"))
             }
@@ -100,24 +130,31 @@ struct Pill: View {
         }
     }
 
-    /// The tempo, the hands and the metronome; without room the hands alone, the rest in «⋯».
-    private func middle(_ room: Room) -> some View {
+    /// The tempo, the hands and the metronome; without room the hands alone, the rest in «⋯»; with a selection the
+    /// selection's actions after them, which do not wait for the player.
+    private func middle(_ room: Room, actions: SelectionActions?) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
-            if room == .full {
-                // The tempo observes only itself (#511 section 17), so it opens and changes while playing.
-                TempoControl(tempo: player.tempo, text: text, setPiece: setPieceTempo)
-                    .equatable()
+            HStack(spacing: CGFloat.ds("s-1")) {
+                if room == .full {
+                    // The tempo observes only itself (#511 section 17), so it opens and changes while playing.
+                    TempoControl(tempo: player.tempo, text: text, setPiece: setPieceTempo)
+                        .equatable()
+                }
+                handsControls
+                if room == .full {
+                    ItemDivider()
+                    // The metronome clicks at once, with or without Play; held, a slide sets its tempo (#521 section 15). Its
+                    // icon alone, as the roll's and the assistant's (finding 22).
+                    iconItem("metronome", text["transport.metronome"], on: metronome.running) { metronome.toggle() }
+                        .modifier(MetronomeHold(metronome: metronome, text: text) { metronome.toggle() })
+                }
             }
-            handsControls
-            if room == .full {
+            .disabled(!player.ready)
+            if let actions {
                 ItemDivider()
-                // The metronome clicks at once, with or without Play; held, a slide sets its tempo (#521 section 15). Its icon
-                // alone, as the roll's and the assistant's (finding 22).
-                iconItem("metronome", text["transport.metronome"], on: metronome.running) { metronome.toggle() }
-                    .modifier(MetronomeHold(metronome: metronome, text: text) { metronome.toggle() })
+                actions
             }
         }
-        .disabled(!player.ready)
     }
 
     /// The roll and the assistant, with «⋯» before them where the shelf has no room.

@@ -179,8 +179,8 @@ final class GuitarBaselineTests: GuitarBaselineCase {
         XCTAssertEqual(GuitarVoices.allCases.map { russian[$0.labelKey] }, ["все", "мелодия", "бас"])
     }
 
-    /// GTR-04: on the guitar's notes the Pen goes off with a word why, and is refused there again; the selection menu
-    /// offers no «Заметка» (its marker is the piano's notes'); Bookmark, Insights and More stay.
+    /// GTR-04: on the guitar's notes the Pen goes off with a word why, and is refused there again; the selection's actions
+    /// offer no «Заметка» (its marker is the piano's notes'); Bookmark, Insights and More stay.
     func testGTR04NoPenAndNoNoteOnTheGuitarsNotes() async throws {
         let piece = try await elise()
         let workspace = ScoreWorkspace(piece: OpenPiece(id: piece.id, title: piece.title, pages: [], timemap: ""))
@@ -194,8 +194,8 @@ final class GuitarBaselineTests: GuitarBaselineCase {
         XCTAssertFalse(score.penModel.penOn, "refused on the guitar's notes")
         XCTAssertEqual(score.notice?.key, "guitar.noPen")
         XCTAssertEqual(russian["guitar.noPen"], "В гитарном виде пера нет: пометки сделаны на нотах фортепиано.")
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: true, guitar: true), [.bookmark, .insights, .more])
-        XCTAssertTrue(SelectionMenu.offered(viewOnly: false, notes: true, guitar: false).contains(.note), "the piano's notes keep it")
+        XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: true, guitar: true), [.bookmark, .insights, .more])
+        XCTAssertTrue(SelectionActions.offered(viewOnly: false, notes: true, guitar: false).contains(.note), "the piano's notes keep it")
     }
 
     /// GTR-05 (2б): «Мелодия» with the tablature, the sound and the notation is free; the other levels, a capo set by hand

@@ -118,9 +118,10 @@ struct InputRules: Equatable, Sendable {
         !writes(pointer)
     }
 
-    /// Whether a press of the pointer on a playhead's handle (the black dot, the cobalt knob) takes it (#511 4.1): a finger
+    /// Whether a press of the pointer on a playhead's handle (the black line, the cobalt knob) takes it (#511 4.1): a finger
     /// always does; the stylus only where it does not write, so with the Pen it writes over the handles as everywhere. The
-    /// playheads are playback, not the selection: they move in Navigate too (#543 2.3).
+    /// playheads are playback, not the selection: they move in Navigate too (#543 2.3). On the black line the page also lets
+    /// the stylus in Select select, as on the roll (`page["stylus"]`, playhead-drag.ts lineTakesHead, v1.11 E-shelf-5).
     func takesPlayheads(_ pointer: Pointer) -> Bool {
         pointer == .finger || !writes(pointer)
     }
@@ -141,7 +142,9 @@ struct InputRules: Equatable, Sendable {
 
     /// What the score page is told (`motiff.input`): for "touch" and "pen", how a press selects, whether a tap acts, whether
     /// a press on a selection handle takes it, whether a long press puts the black playhead (`hold`) and whether it colours
-    /// bars (`colour`), and the colour they are coloured in (`colour`) while a pointer does.
+    /// bars (`colour`), and the colour they are coloured in (`colour`) while a pointer does; and whether the iPad is used
+    /// with a stylus (`stylus`): then the stylus in Select selects on the black playhead's line, which a finger takes
+    /// (v1.11, E-shelf-5; the roll's rule, Andrei's 0.7 answer 5).
     var page: [String: Any] {
         var rules: [String: Any] = [:]
         for pointer in Pointer.allCases {
@@ -154,6 +157,7 @@ struct InputRules: Equatable, Sendable {
         // Selection by the place of the touch (v0.6.2, #601; Select's only way since v0.6.3): the page decides by where a
         // press lands in Select, never by how long it is held (Scripts/selection/selection-places.ts).
         rules["places"] = surface == .notes
+        rules["stylus"] = stylus
         return rules
     }
 
@@ -163,7 +167,19 @@ struct InputRules: Equatable, Sendable {
     /// Whether a touch at `point` lands on one of the handles centred at `spots`, within `handleReach`: the pen's gesture
     /// and the swipes that turn the pages leave it to the handle.
     static func reaches(_ spots: [CGPoint], _ point: CGPoint) -> Bool {
-        spots.contains { hypot($0.x - point.x, $0.y - point.y) <= handleReach }
+        reaches(grips: spots.map { HeadGrip(top: $0, bottom: $0) }, point)
+    }
+
+    /// Whether a touch at `point` lands within `handleReach` of a playhead's handle anywhere along it: the black line from
+    /// its top to its bottom, so a finger anywhere down the line drags it with the Pen on (v1.11, E-shelf-5); the knob at
+    /// its centre.
+    static func reaches(grips: [HeadGrip], _ point: CGPoint) -> Bool {
+        grips.contains { grip in
+            let along = CGVector(dx: grip.bottom.x - grip.top.x, dy: grip.bottom.y - grip.top.y)
+            let length = along.dx * along.dx + along.dy * along.dy
+            let share = length == 0 ? 0 : min(1, max(0, ((point.x - grip.top.x) * along.dx + (point.y - grip.top.y) * along.dy) / length))
+            return hypot(point.x - grip.top.x - share * along.dx, point.y - grip.top.y - share * along.dy) <= handleReach
+        }
     }
 }
 

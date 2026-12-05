@@ -3,13 +3,13 @@
 // (`webkit.messageHandlers.score`, Swift's PageEvent.Kind) with what each carries. The page (score/ipad-page) is typed
 // against it. The names are tests/contracts/score-page.json, which tests/shared/score-page-contract.test.mjs checks
 // against this file and the page, and ScorePageContractTests against Swift; Swift reads the payloads by hand.
-import type { Handle } from "../playback/playback-model.js";
 import type { DragMessage } from "../playback/playhead-drag.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { CardOssia } from "./phrase-card.js";
 import type { BarBeatPlace } from "./phrase-drag.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
+import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { GridSpan } from "../selection/selection-grid.js";
@@ -50,12 +50,16 @@ export interface PointerRules {
     colour?: boolean;
 }
 
-/** The rules for a finger ("touch") and the Pencil ("pen"), the pen's colour while it colours bars, and the place rule. */
+/**
+ * The rules for a finger ("touch") and the Pencil ("pen"), the pen's colour while it colours bars, the place rule, and whether
+ * the iPad is used with a stylus («Только Apple Pencil», INK-01: then the stylus in Select selects on the black line).
+ */
 export interface InputRules {
     touch?: PointerRules;
     pen?: PointerRules;
     colour?: string;
     places?: boolean;
+    stylus?: boolean;
 }
 
 /**
@@ -268,7 +272,7 @@ export interface PageEvents {
     /** A motif's comma tapped on the card in focus: its phrase's number and the motif's place in it, from 1. */
     motifMark: { phrase: number; motif: number };
     place: TickRange;
-    heads: { handle: Handle; x: number; y: number }[];
+    heads: Grip[];
     drag: DragMessage;
     blank: true;
     leave: true;

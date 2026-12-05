@@ -442,3 +442,19 @@ final class Walk {
         print("SCREEN-BUTTONS \(tag) \(journey): \(labels.joined(separator: " | "))")
     }
 }
+
+/// The bottom shelf (v1.11 bottom-shelf): the selection's actions, which stand on it by their words while it has room.
+extension Walk {
+    /// «Ещё…» of the selection's actions on the shelf.
+    var selectionMore: XCUIElement { button(id: "ml-selection-more") }
+
+    /// A selection's action by its word (Фокус, Черновик, Аппликатура, Инсайты, Заметка, Закладка, Спросить): on the shelf
+    /// while it has room, else in the selection's «Ещё…», which this opens (E-shelf-2).
+    func selectionAction(_ word: String) throws -> XCUIElement {
+        let action = button(word)
+        if !action.exists {
+            try press(selectionMore, "the selection's «Ещё…» on the shelf, for «\(word)»")
+        }
+        return action
+    }
+}

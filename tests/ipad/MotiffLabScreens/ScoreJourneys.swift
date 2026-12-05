@@ -53,13 +53,13 @@ extension Walk {
     func selectLoopAndChange() throws {
         try choosePhrase()
         try until("Цикл on with the first selection, as it is from the launch") { $0.on("cycle") }
-        try need(button("Фокус"), "the selection menu")
-        try need(button(beginning: "Цикл "), "the pill's Цикл with the selection's span")
+        try need(selectionMore, "the selection's actions on the shelf (v1.11)")
+        try need(button(beginning: "Цикл "), "the pill's Цикл with the selection's bars")
         shot("13-selection-menu")
-        try press(button("Ещё для выделения"), "the selection menu's More")
-        try need(button("Спросить"), "Ask in the selection menu's More")
+        try press(selectionMore, "the selection's «Ещё…» on the shelf")
+        try need(button("Спросить"), "Ask in the selection's «Ещё…»")
         shot("14-selection-menu-more")
-        try press(button("Ещё для выделения"), "the selection menu's More again")
+        try dismissPopover()
 
         try play("on the selection")
         let looping = try until("playing inside the selection") { $0.playing && $0.insideRange }
@@ -96,8 +96,8 @@ extension Walk {
 
     /// ROLL-01, PLAY-03: the roll's drawer keeps its zoom when the selection changes and through Expand; Expand from the
     /// drawer shows the passage as a roll, Play there plays it round and round, and Collapse gives the drawer back; Expand
-    /// from the selection menu opens in the view used last, the roll (Andrei, 2026-11-17), and in the notes it plays inside
-    /// the passage. PLAY-01 (the card's playhead dragged by its dot) is not walked: the dot is drawn in the page, and the
+    /// from the selection's actions opens in the view used last, the roll (Andrei, 2026-11-17), and in the notes it plays inside
+    /// the passage. PLAY-01 (the card's playhead dragged by its line) is not walked: the line is drawn in the page, and the
     /// probe does not say where.
     func rollAndExpand() throws {
         try choosePhrase()
@@ -121,10 +121,10 @@ extension Walk {
         try press(button("Свернуть"), "Collapse on the roll's head")
         try until("the roll drawer put away") { $0["roll"] == "none" }
 
-        try press(button("Фокус"), "Expand in the selection menu")
-        // Expand opened from the selection menu shows the view Expand was in last, here the roll chosen from the drawer, not
+        try press(selectionAction("Фокус"), "Focus among the selection's actions on the shelf")
+        // Expand opened from the selection's actions shows the view Expand was in last, here the roll chosen from the drawer, not
         // always the notes (PLAY-03, Andrei, 2026-11-17).
-        try until("Expand from the selection menu in the view it was in last, the roll", timeout: 8) { $0.on("focus") && $0["as"] == "roll" }
+        try until("Expand from the selection's actions in the view it was in last, the roll", timeout: 8) { $0.on("focus") && $0["as"] == "roll" }
         try press(button("Ноты"), "Notes in Expand's bar")
         try until("Expand from the notes", timeout: 8) { $0.on("focus") && $0["as"] == "notes" }
         try need(button("К странице"), "Back to the page in Expand's bar")
@@ -288,7 +288,7 @@ extension Walk {
         try dismissPopover()
 
         try choosePhrase()
-        try press(button("Закладка"), "Bookmark in the selection menu")
+        try press(selectionAction("Закладка"), "Bookmark in the selection's «Ещё…»")
         try need(button("Готово"), "the new bookmark's card")
         shot("22-bookmark-card", settle: 1)
         try press(button("Готово"), "Done on the bookmark's card")

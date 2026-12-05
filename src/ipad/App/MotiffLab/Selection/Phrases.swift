@@ -162,10 +162,4 @@ struct ScoreSelection: Equatable, Sendable {
             firstBeat: answer.firstBeat, lastBeat: answer.lastBeat, hand: answer.filter.hand
         )
     }
-
-    /// "Bar 5, beat 2 → bar 8, beat 3", for a selection by beats (#349); nil without the beats.
-    func beatSpan(_ text: UIText) -> String? {
-        guard let firstBeat, let lastBeat else { return nil }
-        return text.format("selection.beatSpan", String(firstBar), String(firstBeat), String(lastBar), String(lastBeat))
-    }
 }

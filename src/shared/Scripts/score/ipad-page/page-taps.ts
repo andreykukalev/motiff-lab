@@ -9,11 +9,12 @@ import { beatUnder, modeOf } from "../score-modes.js";
 import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
+import { BLACK_CLASS } from "../playheads.js";
 import { documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
-import { press } from "./page-playheads.js";
-import { cardTapped } from "./page-card.js";
+import { grabs, press } from "./page-playheads.js";
+import { cardGrabs, cardTapped } from "./page-card.js";
 import { phraseMarkSwallowsClick } from "./page-phrase-drag.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { edgeTapped } from "./page-turning.js";
@@ -197,12 +198,31 @@ function sameMarker({ bar, technique, seam, anchor }: DOMStringMap): Element | n
 }
 
 /**
+ * What a click is on. The black playhead's line takes a press down a strip a fingertip wide (E-shelf-5): the click that ends
+ * a drag of it is no tap (undefined), and a tap on the strip is a tap on what lies beneath it, as if the line were not there.
+ */
+function tapTarget(event: MouseEvent): Element | null | undefined {
+    const target = event.target instanceof Element ? event.target : null;
+    const line = target?.closest(`.${BLACK_CLASS}`);
+    if (line === null || line === undefined) {
+        return target;
+    }
+    if ((line.closest("#focus") === null ? grabs : cardGrabs).swallowsClick()) {
+        return undefined;
+    }
+    return document.elementsFromPoint(event.clientX, event.clientY).find((element) => !line.contains(element)) ?? null;
+}
+
+/**
  * Listens for a tap on the score: a tap anywhere in a bar, on a note or between them, names that bar to Swift, which
  * selects it when nothing is selected. A tap never plays (#338): the music starts only with Play or Loop.
  */
 export function listenTaps(): void {
     document.body.addEventListener("click", (event) => {
-        const target = event.target instanceof Element ? event.target : null;
+        const target = tapTarget(event);
+        if (target === undefined) {
+            return;
+        }
         if (target?.closest("#focus")) {
             // A motif's comma on the card names the motif to Swift, which selects it (the phrases spec, decision 2).
             const motif = target.closest<HTMLElement>("button.phrase-mark[data-motif]");
@@ -216,7 +236,7 @@ export function listenTaps(): void {
         if (tapOnChordName(target) || tapOnMark(target) || tapOnFinger(target, false)) {
             return;
         }
-        // A press on a playhead's handle is the handle's, a tap on it included: it never places the playhead or selects a bar.
+        // A press on the cobalt knob is the knob's, a tap on it included: it never places the playhead or selects a bar.
         // The release of a long press that put the playhead is no tap on a beat (#543 3.1).
         const pressed = press.swallowsClick();
         const placed = places.swallowsClick();

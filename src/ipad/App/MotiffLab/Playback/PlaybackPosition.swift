@@ -291,14 +291,6 @@ enum TransportStep: Equatable {
     case scrubEnd
 }
 
-/// A place written as bar.beat: "16.2" is bar 16, beat 2, the bar's printed number and the beat as a selection counts it.
-struct BarBeat: Equatable, Sendable {
-    var bar: Int
-    var beat: Int
-
-    var text: String { "\(bar).\(beat)" }
-}
-
 /// The piece's beats with their bar and beat, from music-core's playback score (its beats' "bar" and "beat", v0.5.2): what
 /// writes the position and the selection's span as bar.beat. Empty before the score is read, and for an older answer.
 struct BarBeats: Equatable, Sendable {
@@ -327,8 +319,27 @@ struct BarBeats: Equatable, Sendable {
 
     /// The selection's span: the beat it starts in and the last beat that starts inside it, as "9.1" and "12.3".
     func span(_ selection: Range<Double>) -> (first: String, last: String)? {
+        ends(selection).map { ($0.first.text, $0.last.text) }
+    }
+
+    /// The bars a span lies in, in words (v1.11 plan item 3): «такты 7–10», «такт 7», «затакт» (`barsText`).
+    func bars(_ selection: Range<Double>, _ text: UIText) -> String? {
+        ends(selection).map { barsText($0.first.bar, $0.last.bar, text) }
+    }
+
+    /// What the shelf's place can read at its widest in this piece, its longest bar and beat numbers in words and the
+    /// pickup's (with `short`, the bar alone, `BarBeat.barWords`): held hidden under the place, so the shelf never changes
+    /// size as the place moves. Each number as many eights as it has digits (the place's digits are monospaced).
+    func widest(_ text: UIText, short: Bool = false) -> [String] {
+        let eights = { (number: Int) in Int(String(repeating: "8", count: String(number).count)) ?? number }
+        let beat = eights(marks.map(\.place.beat).max() ?? 8)
+        return [BarBeat(bar: eights(marks.last?.place.bar ?? 88), beat: beat), BarBeat(bar: 0, beat: beat)].map { short ? $0.barWords(text) : $0.words(text) }
+    }
+
+    /// The beat a span starts in and the last beat that starts inside it.
+    private func ends(_ selection: Range<Double>) -> (first: BarBeat, last: BarBeat)? {
         guard let first = at(selection.lowerBound), let last = at(max(selection.lowerBound, selection.upperBound - 1)) else { return nil }
-        return (first.text, last.text)
+        return (first, last)
     }
 
     /// The beats of music-core's playback answer, each with its "at", "bar" and "beat"; a beat without its bar and beat is

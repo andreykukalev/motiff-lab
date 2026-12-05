@@ -67,11 +67,11 @@ extension Walk {
         try dismissPopover()
     }
 
-    /// Piano fingering on a selection (v1.10): «Аппликатура» in the selection menu opens its card where the menu was, with
-    /// the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
+    /// Piano fingering on a selection (v1.10): «Аппликатура» among the selection's actions on the shelf (v1.11) opens its
+    /// card at the selection, with the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
     func fingeringSuggestion() throws {
         try choosePhrase()
-        try press(button("Аппликатура"), "«Аппликатура» in the selection menu")
+        try press(selectionAction("Аппликатура"), "«Аппликатура» among the selection's actions on the shelf")
         let keep = button("Оставить")
         try enabled(keep, "the fingering card's «Оставить», a suggestion worked out", timeout: 30)
         shot("68-fingering", settle: 2)
@@ -80,13 +80,13 @@ extension Walk {
         try clearSelection()
     }
 
-    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» in the selection menu, the «В черновик» sheet and
+    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the «В черновик» sheet and
     /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its More); back to the piece's
     /// notes by «Ноты». The probe then still reads the draft's view, whose controller has gone: this journey is the last
     /// on the example piece, and the next one launches the app again.
     func draftMadeAndOpened() throws {
         try choosePhrase()
-        try press(button("Черновик"), "«Черновик» in the selection menu")
+        try press(selectionAction("Черновик"), "«Черновик» among the selection's actions on the shelf")
         let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Создать", "Добавить"])).firstMatch
         try enabled(add, "the «В черновик» sheet's «Создать», the sheet read", timeout: 20)
         shot("69-draft-sheet", settle: 1)

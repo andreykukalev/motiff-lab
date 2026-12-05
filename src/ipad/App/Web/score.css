@@ -236,8 +236,8 @@ button.sel-handle.dragging { background: var(--accent); }
 @keyframes card-lift { from { transform: scale(0.96); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #focus .veil, #focus .card { animation: none; } }
 /* Room for the step buttons inside the card's edges; a long phrase scrolls inside the card. Under the last system the room
-   for the black playhead's track, its gap under the ink and its dot (playheads.ts trackOf), and as much over the first, so
-   the playhead stays in the card at the last bars and the notes stand in its middle (finding 3 of the 0.8 test). */
+   --playhead-gap leaves (once for the black playhead's track, which is a line across the staves since v1.11), and as much
+   over the first, so the notes stand in its middle with the same margin above and below (finding 3 of the 0.8 test). */
 #focus .card-score { position: relative; flex: 1; min-width: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; margin: 0 var(--s-3); padding-block: calc(var(--playhead-gap) + var(--s-3)); box-sizing: border-box; min-height: 120px; }
 #focus .card-score .card-page svg { display: block; width: 100%; height: auto; color: var(--notation); fill: currentColor; }
 #focus .card-score .card-page svg use { fill: currentColor; }
@@ -256,36 +256,35 @@ button.sel-handle.dragging { background: var(--accent); }
 #focus .ossia-frame { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--plum); border-radius: var(--r-xs); pointer-events: none; }
 #focus .ossia-frame .overline { position: absolute; left: var(--s-3); top: -8px; max-width: calc(100% - 2 * var(--s-3)); padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--paper); color: var(--plum); font: var(--t-overline); letter-spacing: 0.06em; text-transform: uppercase; }
 
-/* The playheads of version 0.5 (once the experiment Two playheads and modes; Scripts/score/playheads.ts; #479 items 19 and 25), as
-   the web app draws them. One playback position: outside the selection a short track under the system that plays, as wide as
-   its bar, filled up to the place, with a dot, solid while playing and hollow when it stands, in the notation's dark ink;
-   inside the selection the selection's cobalt line with a knob. No bar fades. */
-.gtrack { position: absolute; left: 0; top: 0; z-index: 2; height: 2px; border-radius: var(--r-xs); will-change: transform; background: color-mix(in srgb, var(--notation) 24%, transparent); pointer-events: none; }
-.gtrack .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: color-mix(in srgb, var(--notation) 62%, var(--paper)); }
-.gtrack .dot { position: absolute; left: 0; top: 50%; width: var(--s-3); height: var(--s-3); margin: calc(var(--s-3) / -2) 0 0 calc(var(--s-3) / -2); border-radius: 50%; background: var(--notation); box-shadow: 0 0 0 2px var(--paper); }
-.gtrack.stop .dot { background: var(--paper); box-shadow: inset 0 0 0 2px var(--notation), 0 0 0 2px var(--paper); }
+/* The playheads of version 0.5 (once the experiment Two playheads and modes; Scripts/score/playheads.ts; #479 items 19 and 25).
+   One playback position: outside the selection the kit's playhead (02-design-system: a 2 px line through both staves with a
+   paper halo, a step beyond them) in the notation's ink, quieter while the piece stands and in full ink while it plays or
+   is held (v1.11, plan item 2: in place of the track and its dot under the system, which read as a slider between the
+   systems, E-shelf-5); inside the selection the selection's cobalt line with a knob, over the black one where they meet. No
+   bar fades. */
+.ph-black { position: absolute; left: 0; top: 0; z-index: 2; width: 2px; margin-top: calc(-1 * var(--s-2)); padding: var(--s-2) 0; box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--notation); box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper) 60%, transparent); pointer-events: none; transition: background var(--t-fast) var(--ease); }
+.ph-black.stop:not(.held) { background: color-mix(in srgb, var(--notation) 45%, var(--paper)); }
 /* The cobalt line is placed across the staves and reaches beyond them here (#495 UX-07): above by the band's step, a gap and
    its knob, so the knob stands clear of the top staff line and of the selection's band, the same at every zoom; below by a
    step. The knob is the roll's tab (piano-roll.ts KNOB_*: square top, rounded foot) hanging from the line's top, never a
    disc: resting at the selection's start it stood on the band's top-left corner and read as a corner handle beside the
    band's hollow edge handles (v0.6.4, spec 5/6). */
-.ph-sel { --ph-lift: calc(var(--s-2) + var(--s-1) + var(--s-4)); position: absolute; left: 0; top: 0; z-index: 2; width: 2px; margin-top: calc(-1 * var(--ph-lift)); padding: var(--ph-lift) 0 var(--s-2); box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--accent); pointer-events: none; }
+.ph-sel { --ph-lift: calc(var(--s-2) + var(--s-1) + var(--s-4)); position: absolute; left: 0; top: 0; z-index: 3; width: 2px; margin-top: calc(-1 * var(--ph-lift)); padding: var(--ph-lift) 0 var(--s-2); box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--accent); pointer-events: none; }
 .ph-sel .knob { position: absolute; left: 50%; top: 0; width: var(--s-3); height: var(--s-4); border-radius: 0 0 var(--r-xs) var(--r-xs); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-2); transform: translateX(-50%); }
-/* The black playhead held (v0.5.7, #543 5, as the web app's app.css .ph-held): a line in the notation's ink across the staves
-   while the player holds its dot or a long press on the notes; let go, it fades. */
-.ph-held { position: absolute; left: 0; top: 0; z-index: 2; width: 2px; margin-top: calc(-1 * var(--s-2)); padding: var(--s-2) 0; box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--notation); pointer-events: none; opacity: 0; transition: opacity var(--t-fast) var(--ease); }
-.ph-held.held { opacity: 1; transition: none; }
-/* The playheads' handles (#495 UX-08): the black dot and the cobalt knob take the pen or a finger within a touch target,
-   and the page does not scroll from there, so a drag moves the playhead and selects no bar. */
-:is(.gtrack .dot, .ph-sel .knob).grip { pointer-events: auto; touch-action: none; }
-:is(.gtrack .dot, .ph-sel .knob).grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--h-touch); height: var(--h-touch); border-radius: 50%; transform: translate(-50%, -50%); }
+/* The playheads' handles (#495 UX-08): the black line itself and the cobalt knob take the pen or a finger within a touch
+   target, and the page does not scroll from there, so a drag moves the playhead and selects no bar. The black line's is a
+   strip down its whole length a fingertip wide (--h-touch, the reach InputRules gives a finger round the line with the
+   Pen, E-shelf-5), the line drawn as the kit's; the knob's a fingertip's disc. */
+:is(.ph-black, .ph-sel .knob).grip { pointer-events: auto; touch-action: none; }
+.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--h-touch); transform: translateX(-50%); }
+.ph-sel .knob.grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--h-touch); height: var(--h-touch); border-radius: 50%; transform: translate(-50%, -50%); }
 /* Under the modes the notes sounding stay in the notation's ink, drawn heavier: cobalt is the selection's colour only. */
 body[data-mode] .page :is(g.note, g.chord).playing { fill: var(--notation); stroke: var(--notation); color: var(--notation); }
 
 /* Concert mode (0036 section 4, ipad-page/page-concert.ts): only the pages and the player's marks, the pen's strokes
    (#ink), the colouring (.hl) and the bookmarks (.bmb); the notes in the notation's colour. */
 body[data-concert] :is(.sel-band, .sel-handle, .sel-beat, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .ring,
-  .playhead, .play-bar, .gtrack, .ph-sel, .ph-held, .phrase-ink, .phrase-mark, .phrase-drag, .check-flag, .perf-marker,
+  .playhead, .play-bar, .ph-black, .ph-sel, .phrase-ink, .phrase-mark, .phrase-drag, .check-flag, .perf-marker,
   .taken-bar, .marker, #focus) { display: none; }
 body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight, .playing, .not-heard, .version-added, .version-artefact) {
   fill: var(--notation); stroke: var(--notation); color: var(--notation);

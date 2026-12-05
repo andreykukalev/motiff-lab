@@ -290,9 +290,19 @@ final class FingeringTests: XCTestCase {
 
     /// «Аппликатура» in the selection's menu: over notes, a view only shown and a draft included; not on a guitar version.
     func testTheMenuOffersFingeringOverThePianosNotes() {
-        XCTAssertTrue(SelectionMenu.offersFingering(notes: true, guitar: false))
-        XCTAssertFalse(SelectionMenu.offersFingering(notes: false, guitar: false))
-        XCTAssertFalse(SelectionMenu.offersFingering(notes: true, guitar: true), "the guitar's fingers are the guitar's")
+        XCTAssertTrue(SelectionActions.offersFingering(notes: true, guitar: false))
+        XCTAssertFalse(SelectionActions.offersFingering(notes: false, guitar: false))
+        XCTAssertFalse(SelectionActions.offersFingering(notes: true, guitar: true), "the guitar's fingers are the guitar's")
+    }
+
+    /// The selection's actions on the shelf (v1.11, the lead's decision 6), in the order they give way to «Ещё…» from the
+    /// last: Фокус (not while the Pen writes), Черновик, Аппликатура, Инсайты (over notes only); on a view only shown no
+    /// Insights.
+    func testTheShelfHoldsTheSelectionsActionsInTheirOrder() {
+        let offered = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
+        XCTAssertEqual(SelectionActions.actions(offered: offered, penOn: false, draft: true, fingering: true), [.focus, .draft, .fingering, .insights])
+        XCTAssertEqual(SelectionActions.actions(offered: offered, penOn: true, draft: false, fingering: true), [.fingering, .insights])
+        XCTAssertEqual(SelectionActions.actions(offered: [], penOn: false, draft: true, fingering: true), [.focus, .draft, .fingering])
     }
 
     /// Insights' «Как подобрана аппликатура»: the way's facts under their own lens while the suggestion shows, inferred,

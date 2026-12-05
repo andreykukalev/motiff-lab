@@ -49,9 +49,9 @@ extension PdfScreen {
     }
 
     /// The bottom shelf's content, as the notes' (`ScoreScreenContent.bottomShelf`), always there so the pages never move (E-pdf-3):
-    /// in its middle, where the notes' shelf has it, the metronome, the notes' same item (`Pill`). It starts the metronome
-    /// at once with its pill for the beats and the tapped tempo, which stands in its place until it is put away; held, a
-    /// slide sets its tempo (#521 section 15).
+    /// in its middle, where the notes' shelf has it, the metronome, with its word, since the shelf holds nothing else
+    /// (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for the beats and the tapped tempo,
+    /// which stands in its place until it is put away; held, a slide sets its tempo (#521 section 15).
     var shelf: some View {
         ZStack {
             if metronomeOpen {
@@ -61,7 +61,7 @@ extension PdfScreen {
                 }
                 .transition(.opacity)
             } else {
-                iconItem("metronome", text["transport.metronome"], on: metronome.running, action: toggleMetronome)
+                wordItem("metronome", text["transport.metronome"], on: metronome.running, action: toggleMetronome)
                     .modifier(MetronomeHold(metronome: metronome, text: text, toggle: toggleMetronome))
                     .transition(.opacity)
             }

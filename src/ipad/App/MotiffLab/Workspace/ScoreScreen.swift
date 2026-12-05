@@ -237,8 +237,9 @@ struct ScoreScreenContent: View {
         panels.binding(panel, change: change)
     }
 
-    /// Whether the selection's menu is open: a selection, outside Expand, the roll's drawer closed.
-    private var selectionMenuOpen: Bool {
+    /// Whether the selection's actions are on the shelf, and its cards may open at it: a selection, outside Expand, the
+    /// roll's drawer closed (whose head has the selection's own tools), not in concert mode.
+    var selectionActionsShown: Bool {
         selectionModel.selection != nil && !focusModel.focused && !panels[.roll] && !concert
     }
 
@@ -286,9 +287,9 @@ struct ScoreScreenContent: View {
             .onChange(of: room, initial: true) { score.screenShaped() }
             // While a field has the keyboard, a press on the score only puts it away (TypingFocus, v0.6.4).
             .padding(.trailing, side).overlay { TypingShield() }
-            .overlay(alignment: .topLeading) { selectionMenu }
+            .overlay(alignment: .topLeading) { selectionCard }
             // Put away, the menu forgets where the player dragged it (#582 item 7).
-            .onChange(of: selectionMenuOpen) { _, open in workspace.selectionMenuChanged(open) }
+            .onChange(of: selectionActionsShown) { _, open in workspace.selectionMenuChanged(open) }
             // Concert mode shows no card and no toast over the pages (spec §5).
             .overlay(alignment: .topLeading) { if !concert { cardAtMark(covered: controls) } }
             .overlay(alignment: .bottom) {
@@ -311,11 +312,11 @@ struct ScoreScreenContent: View {
             .ignoresSafeArea(.keyboard)
     }
 
-    /// The menu over the selection, where the page places it (the web app's menuPlace). While the roll's drawer is open it
-    /// gives way to the drawer's head and the shelf, so Loop is not shown twice (#338).
-    @ViewBuilder private var selectionMenu: some View {
-        if selectionMenuOpen, let place = selectionModel.menuPlace {
-            SelectionMenu(score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player, contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() }, viewOnly: viewing != nil, onGuitar: guitar.shown != nil, fingering: fingering)
+    /// The card the selection's actions open at the selection, where the page places it (the web app's menuPlace); nothing
+    /// while none is open (`SelectionCard`). While the roll's drawer is open it gives way to the drawer's head (#338).
+    @ViewBuilder private var selectionCard: some View {
+        if selectionActionsShown, let place = selectionModel.menuPlace {
+            SelectionCard(score: score, selectionModel: selectionModel, marksModel: marksModel, player: player, contents: contents, text: text, fingering: fingering)
                 .modifier(MenuDrag(score: score))
                 .offset(x: place.x, y: place.y)
         }

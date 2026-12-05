@@ -72,6 +72,17 @@ export function barOf(bars: readonly Span[], tick: number): Span | undefined {
 }
 
 /**
+ * Whether a press of this pointer type takes the black playhead down its line, on the roll (laneHeadAt's `line`) and on the
+ * score (the line itself its handle, v1.11): every pointer but the stylus in the stylus mode (`stylus`, the iPad's «Только
+ * Apple Pencil» on, INK-01) while Select reads it by its place (`selects`), which selects there as anywhere (Andrei,
+ * 2026-11-17, answer 5; the score since v1.11, E-shelf-5). With the setting off there is no stylus mode: the Pencil goes as
+ * a finger and takes the line too.
+ */
+export function lineTakesHead(pointerType: string, stylus: boolean, selects: boolean): boolean {
+    return pointerType !== "pen" || !stylus || !selects;
+}
+
+/**
  * What a view tells its host about a drag, in order: the handle taken, the places it goes to, and its letting go. A long
  * press puts the playhead down first (`place`, #582 item 12): it goes there without sounding what it jumped over.
  */

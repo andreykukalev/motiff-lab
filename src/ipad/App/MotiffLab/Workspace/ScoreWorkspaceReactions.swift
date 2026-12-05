@@ -8,7 +8,7 @@ import SwiftUI
 extension ScoreWorkspace {
     // MARK: - layers
 
-    /// Put away, the menu forgets where the player dragged it (#582 item 7). The reaction on `selectionMenuOpen`.
+    /// Put away, the menu forgets where the player dragged it (#582 item 7). The reaction on `selectionActionsShown`.
     func selectionMenuChanged(_ open: Bool) {
         score.menuShown(open)
     }

@@ -15,8 +15,9 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// A popover under an item of a strip (the bar's mode, «Вид», «Инструмент», the switch of views, More, the Contents):
-    /// the strip's fingertip reach (`itemReach`) is its items' own, so the popover's rows keep their size (E-bar-10).
+    /// A popover under an item of a strip (the bar's mode, «Вид», «Инструмент», the switch of views, More, the Contents,
+    /// the shelf's tempo): the strip's fingertip reach (`itemReach`) is its items' own, so the popover's rows keep their
+    /// size (E-bar-10).
     func stripPopover<Content: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> some View {
         popover(isPresented: isPresented) {
             content().environment(\.itemReach, 0)

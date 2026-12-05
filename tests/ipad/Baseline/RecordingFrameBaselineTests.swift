@@ -2,15 +2,16 @@ import XCTest
 
 @testable import MotiffLab
 
-/// A recording's notes written by the piece's Notes, as 1.8 built them (docs/ux-baseline.md, REC-01 to REC-05; the plan of
-/// 1.8 Andrei said «да» to on 2026-12-01 17:45 UTC, decision record 0037, the lead's decisions in docs/ui-edge-cases.md
-/// E-frame-1 to E-frame-10): «Опора ▾» and «Размер, темп, затакт» in «Распознать», the recording heard on the bars of the
-/// Notes or told why not, the recording notes' part of ⓘ, the grey overtones and the frame's seams in «Проверить». Für
-/// Elise as the app bundles it, in Russian, with a recording added in Sources and heard as the scan server answers:
-/// Transkun's notes of a performance of that print (music-core's fixture `transkun-fur-elise-played.mid`, public domain,
-/// with a free arpeggio before the pickup and a repeat skipped) or four quarter notes that match nothing (VIEW-09's).
-/// Taken through the Sources sheet's controller and the calls «Распознать» and ⓘ make, over the real music-core; the
-/// sheet's and the popover's look, and the scan server, are the device's.
+/// A recording's notes written by the piece's Notes, as 1.8 built them (docs/ux-baseline.md, REC-01 to REC-05; the plan
+/// of 1.8 Andrei said «да» to on 2026-12-01 17:45 UTC, decision record 0037, the lead's decisions in
+/// docs/ui-edge-cases.md E-frame-1 to E-frame-10): «Опора ▾» and «Размер, темп, затакт» in «Распознать», the recording
+/// heard on the bars of the Notes or told why not, the recording notes' part of «Вид» (ⓘ's until 1.11), the grey
+/// overtones and the frame's seams in «Проверить». Für Elise as the app bundles it, in Russian, with a recording added
+/// in Sources and heard as the scan server answers: Transkun's notes of a performance of that print (music-core's
+/// fixture `transkun-fur-elise-played.mid`, public domain, with a free arpeggio before the pickup and a repeat skipped)
+/// or four quarter notes that match nothing (VIEW-09's). Taken through the Sources sheet's controller and the calls
+/// «Распознать» and «Вид» make, over the real music-core; the sheet's and the popover's look, and the scan server, are
+/// the device's.
 @MainActor
 final class RecordingFrameBaselineTests: XCTestCase {
     private var pieces: [Int32] = []
@@ -63,7 +64,7 @@ final class RecordingFrameBaselineTests: XCTestCase {
         return try XCTUnwrap(sources.fresh, "new Notes under the recording")
     }
 
-    /// The performance heard with «Опора» on the piece's Notes and a tempo entered, then made the working notes, as ⓘ
+    /// The performance heard with «Опора» on the piece's Notes and a tempo entered, then made the working notes, as «Вид»
     /// shows them: what the `frame` call answers for them.
     private func heardOnTheNotes() async throws -> (sources: SourcesController, notes: String, heard: String, frame: RecordingFrameAnswer) {
         let (sources, recording, notes) = try await pieceWithRecording()
@@ -147,13 +148,13 @@ final class RecordingFrameBaselineTests: XCTestCase {
         XCTAssertEqual(sources.toast?.text, sources.text["sources.sheet.toastHeard"] + " · Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи")
     }
 
-    /// REC-03: ⓘ on working notes heard on the Notes' bars: «Ноты записи», the line of honesty, «Такты и ритм» by the Notes;
+    /// REC-03: «Вид» on working notes heard on the Notes' bars: «Ноты записи», the line of honesty, «Такты и ритм» by the Notes;
     /// its «Опора» lists no «Без опоры» (switched off is that, E-frame-5); switched off and on again, the notes are written
     /// again with a toast that undoes it, what was entered kept; with the Notes removed the line says «Опора удалена» and
     /// the bars stay, and «Опора» has nothing left to offer (E-frame-10).
     func testREC03TheInfoTellsWhoseBarsTheNotesHaveAndSwitchesThem() async throws {
         let (sources, notes, heard, read) = try await heardOnTheNotes()
-        let frame = try XCTUnwrap(read.frame, "notes heard in a recording have their part in ⓘ")
+        let frame = try XCTUnwrap(read.frame, "notes heard in a recording have their part in «Вид»")
         XCTAssertEqual(frame.id, heard)
         XCTAssertTrue(frame.applied)
         XCTAssertEqual(frame.reference?.id, notes)
@@ -161,7 +162,7 @@ final class RecordingFrameBaselineTests: XCTestCase {
         XCTAssertEqual(frame.entered?.quarterNotesPerMinute, 66, "what was entered, kept")
         XCTAssertEqual(RecordingFrameInfo.reference(of: frame, offered: read.offered), notes)
         XCTAssertEqual(FrameChoice.standard(read.offered), notes, "E-frame-1: working notes heard, the first Notes offered")
-        XCTAssertFalse(FrameReferencePicker.choices(read.offered, offersNone: false).contains(nil), "no «Без опоры» in ⓘ")
+        XCTAssertFalse(FrameReferencePicker.choices(read.offered, offersNone: false).contains(nil), "no «Без опоры» in «Вид»")
         let russian = UIText(language: "ru")
         XCTAssertEqual(russian["frame.title"], "Ноты записи")
         XCTAssertEqual(russian["frame.bars"], "Такты и ритм")
@@ -194,7 +195,7 @@ final class RecordingFrameBaselineTests: XCTestCase {
         XCTAssertNil(FrameChoice.kept(notes, first: false, offered: removed.offered), "E-frame-10: the Notes picked gone")
     }
 
-    /// REC-04: the grey notes are the ones music-core takes for likely overtones: the frame's, counted in ⓘ («Вероятных
+    /// REC-04: the grey notes are the ones music-core takes for likely overtones: the frame's, counted in «Вид» («Вероятных
     /// призвуков: N (серые)»), are the notation's "artefacts" and reach the page's performance layer, which draws them in the
     /// artefacts' grey; none, no line. This performance has none, so two of its notes are named overtones in its frame as the
     /// project file keeps it (`frameReference.overtones`), as music-core's own test of it does.
@@ -223,9 +224,9 @@ final class RecordingFrameBaselineTests: XCTestCase {
         let answer = await PieceCore(piece: greyPiece).frame()
         let counted = try XCTUnwrap(answer.value?.frame, answer.text)
         XCTAssertEqual(counted.artefacts, ids)
-        XCTAssertEqual(counted.overtones, "Вероятных призвуков: 2 (серые)", "ⓘ counts them")
+        XCTAssertEqual(counted.overtones, "Вероятных призвуков: 2 (серые)", "«Вид» counts them")
         let notation = await MusicCore.run { PieceCore(piece: greyPiece).send(.notation) }
-        XCTAssertEqual(Engraving.greyNotes(in: try XCTUnwrap(facadeObject(notation))), ids, "drawn grey: what ⓘ counts")
+        XCTAssertEqual(Engraving.greyNotes(in: try XCTUnwrap(facadeObject(notation))), ids, "drawn grey: what «Вид» counts")
         let page = SourcesModel.performanceData(markers: [], unheard: [], greyNotes: ids, taken: [])
         XCTAssertEqual(page["artefacts"] as? [String], ids, "to the page's performance layer as its artefacts")
     }

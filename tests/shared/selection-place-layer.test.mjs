@@ -375,3 +375,87 @@ test("an edge let go is where a press takes it again before the owner answers, n
     assert.deepEqual(said.filter((step) => step.chosen).at(-1).chosen, { start: BAR, end: 2 * BAR + 1440 });
     layer.settle();
 });
+
+test("in Select the stylus on the black playhead's line selects, a finger takes the line; in Navigate the stylus takes it (v1.11, E-shelf-5)", async () => {
+    const { ScoreGrab } = await import("../../src/shared/wwwroot/js/score/playhead-grab.js");
+    const { PlayheadDrag, lineTakesHead } = await import("../../src/shared/wwwroot/js/playback/playhead-drag.js");
+    /** The black line, itself its handle: its listeners and the pointer's capture. */
+    class Line {
+        constructor() {
+            this.listeners = new Map();
+            this.captured = new Set();
+        }
+        addEventListener(name, listener) {
+            this.listeners.set(name, [...(this.listeners.get(name) ?? []), listener]);
+        }
+        removeEventListener(name, listener) {
+            this.listeners.set(name, (this.listeners.get(name) ?? []).filter((one) => one !== listener));
+        }
+        setPointerCapture(id) {
+            this.captured.add(id);
+        }
+        hasPointerCapture(id) {
+            return this.captured.has(id);
+        }
+        releasePointerCapture(id) {
+            this.captured.delete(id);
+        }
+        fire(name, event) {
+            for (const listener of this.listeners.get(name) ?? []) {
+                listener(event);
+            }
+        }
+    }
+    globalThis.HTMLElement = Line;
+    const { root, said, layer } = page({ selection: null });
+    let selects = true;
+    // The score's grab as page-playheads.ts makes it, the iPad used with a stylus: the black line by lineTakesHead.
+    const grab = new ScoreGrab({
+        geometry: () => geometry,
+        onsetOf: () => undefined,
+        selection: () => null,
+        takes: (type, handle) => handle !== "black" || lineTakesHead(type, true, selects),
+        point: (event) => ({ x: event.clientX, y: event.clientY }),
+        moved: () => {},
+    }, new PlayheadDrag(() => {}, (run) => run()));
+    const line = new Line();
+    let time = 0;
+    const event = (type, x, pointerType) => {
+        const made = { type, pointerId: 1, pointerType, isPrimary: true, button: 0, clientX: x, clientY: 140, target: null, currentTarget: line, timeStamp: (time += 100), stopped: false };
+        made.stopPropagation = () => { made.stopped = true; };
+        made.preventDefault = () => {};
+        return made;
+    };
+    // A press 15 px beside the line at 645, on its strip: the line's grab first, then the page's root unless it was stopped.
+    const press = (pointerType) => {
+        const down = event("pointerdown", 660, pointerType);
+        grab.begin("black", down);
+        if (!down.stopped) {
+            root.listeners.pointerdown(down);
+        }
+        return down;
+    };
+
+    const stylus = press("pen");
+    assert.equal(stylus.stopped, false, "the stylus' press goes on to the place layer beneath the line");
+    assert.equal(grab.held, null, "the playhead is not taken");
+    root.listeners.pointermove(event("pointermove", 860, "pen"));
+    assert.equal(layer.active(), true, "the stroke draws a selection");
+    root.listeners.pointerup(event("pointerup", 860, "pen"));
+    assert.deepEqual(said.find((step) => step.chosen)?.chosen, { start: 2 * BAR, end: 4 * BAR }, "from the line's strip as from anywhere");
+
+    said.length = 0;
+    const finger = press("touch");
+    assert.equal(finger.stopped, true, "a finger takes the line, so the page's stroke never starts");
+    assert.equal(grab.held, "black");
+    line.fire("pointerup", event("pointerup", 660, "touch"));
+    assert.equal(grab.held, null);
+    assert.deepEqual(said, [], "nothing selected");
+
+    selects = false;
+    const navigate = press("pen");
+    assert.equal(navigate.stopped, true, "in Navigate the stylus takes the line as before");
+    assert.equal(grab.held, "black");
+    line.fire("pointerup", event("pointerup", 660, "pen"));
+    delete globalThis.HTMLElement;
+});

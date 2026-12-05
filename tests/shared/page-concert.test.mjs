@@ -17,7 +17,7 @@ function hiddenInConcert() {
 
 test("concert mode hides the selection, the playheads, the phrase marks, the analysis, Check, the versions and Expand", () => {
     const hidden = hiddenInConcert();
-    for (const mark of [".sel-band", ".sel-handle", ".playhead", ".gtrack", ".ph-sel", ".phrase-ink", ".phrase-mark", ".ring", ".check-flag", ".perf-marker", ".marker", "#focus"]) {
+    for (const mark of [".sel-band", ".sel-handle", ".playhead", ".ph-black", ".ph-sel", ".phrase-ink", ".phrase-mark", ".ring", ".check-flag", ".perf-marker", ".marker", "#focus"]) {
         assert.ok(hidden.includes(mark), `${mark} is not shown in concert mode`);
     }
 });

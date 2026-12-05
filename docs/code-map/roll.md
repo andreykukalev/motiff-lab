@@ -64,5 +64,6 @@ the handles are drawn on the canvas, so they check what the roll posts.
 - Moving picked notes is the note editor's draft (`corrections.*`); nothing new is saved in the project file.
 - In Navigate the stylus moves the roll; in Edit notes a tap on empty space adds a note; a finger beside a stylus moves it.
 - With the lanes the stylus in Select takes the playhead by its handle in the strip alone and draws a frame down its line
-  (`lineTakesHead`, `laneHeadAt`'s `line`, Andrei 2026-11-17, `roll-sel-on-playhead`); a finger, Navigate and the Pencil
+  (`lineTakesHead` in `playback/playhead-drag.ts`, the score's black line's rule too, `laneHeadAt`'s `line`, Andrei
+  2026-11-17, `roll-sel-on-playhead`); a finger, Navigate and the Pencil
   without the stylus mode (`placeStylus` false, «Только Apple Pencil» off) take it down the line too.

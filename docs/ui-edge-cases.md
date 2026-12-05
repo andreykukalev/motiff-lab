@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-05, v1.11 top-bar; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-05, v1.11 top-bar and bottom-shelf; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -187,6 +187,61 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast
   stands a gap above the shelf and its panel over the lower half of the room · the notes' shelf (spec §3.2, rule 6: the
   tools of play at the edge, near the hands) · v1.7 e-2
+
+## Bottom shelf
+
+Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
+
+- `E-shelf-1` · Undo and Redo at the shelf's left end act on the tool in force, as ⌘Z (`ScoreController.undoOwner`: the
+  selection in Select, the ink with the Pen, the roll's note edits in Edit notes) and stand there in every mode, grey
+  where it has nothing to take back, in Navigate and in focus too, so Play never shifts as the mode changes; they are the
+  one Undo and Redo on the score (the lead's decision): the Pen's palette has none there, the stylus menu's act as these
+  (`ringModes` reads `canUndoKey`), and they go live as the roll's note editor opens (the shelf observes the roll); on a
+  PDF's pages, whose shelf has no history, the pen's palette keeps its pair · a toolbar item dimmed rather than removed
+  while it does not apply (Apple HIG, toolbars) · v1.11 bottom-shelf
+- `E-shelf-2` · Where the shelf runs out of width with a selection (portrait, iPad mini, a narrow Split View, a large text
+  size) · with room for all (a wide landscape shelf) the actions stand beside the tempo, the metronome and the roll;
+  with less these go into «⋯», then the phrase's ‹ ›, then the selection's actions one by one into its «Ещё…» from the
+  last: Инсайты first (the bar has it too), then Аппликатура, Черновик, Фокус; Undo, Redo, Play with the place, the chip
+  back, Цикл, the hands, «Ещё…» and Clear selection always stay, and no word is cut (`Pill.fits`) · items that do not
+  fit a toolbar go into its overflow menu (Apple HIG, toolbars) · v1.11 bottom-shelf
+- `E-shelf-3` · The place in a pickup and the shelf's width · the pickup (bar 0, as music-core numbers it) is «затакт,
+  доля 2», bars from it «затакт – такт 3», the chip back «К месту игры · затакт»; the place holds the width of this
+  piece's widest place (its longest bar and beat numbers, and the pickup's), so the shelf never changes size as the
+  place moves · as the place's «888.88» held it before (#511 8.2) · v1.11 bottom-shelf
+- `E-shelf-4` · The cards the selection's actions open (Заметка, Закладка, Аппликатура, Спросить) and the phrase an edit
+  changed open at the selection as they did, and are dragged aside as before; with none open nothing lies at the
+  selection; while the roll's drawer is open the actions leave the shelf, as the menu gave way to the drawer's head, and
+  the shelf is as without a selection; on a view only to be shown «Ещё…» goes where it holds nothing · a contextual
+  toolbar that replaces the floating menu (Apple HIG, toolbars: the bottom toolbar shows the selection's actions) ·
+  v1.11 bottom-shelf
+- `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: drawn as
+  the kit's 2 px line, its touch strip is a fingertip (`--h-touch`) wide down its whole length. Who takes the strip is
+  the roll's rule (`lineTakesHead`, Andrei's 0.7 answer 5; the lead, 2026-12-05, after the baseline writer found the
+  score selecting no more from beside the line): a finger in every mode, so the playhead stays draggable without a
+  stylus; the stylus in Navigate; not the stylus in Select with «Только Apple Pencil» on (InputRules' `stylus`, sent to
+  the page), whose press goes on to the place layer beneath and selects as anywhere (SEL-02); without the stylus mode the
+  Pencil goes as a finger. On the card in Expand nothing selects, so every pointer takes it. Only a drag is the line's:
+  a press on the strip that never moved past the tap's slop (`TAP_SLOP`, 4 px) is a tap at its point, as if the line
+  were not there (in Navigate it places the playhead on the beat, in Select it selects the note or the bar;
+  `ScoreGrab.swallowsClick` and `tapped`, `page-taps.ts` `tapTarget`, `PlaceLayer.tapped`), on the card in Expand too;
+  where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
+  one, the strip the black one; with the Pen on and no stylus a finger within 22 pt of any point of the line, its top
+  and bottom reported by the page (`Grip`, `HeadGrip`), drags it rather than writes (`InputRules.reaches(grips:)`), the
+  knob within 22 pt of its centre · a thin draggable line with a hit slop wider than it is drawn, at least 44 pt
+  (Apple HIG, hit targets); the stylus' tool decides over the strip, as on the roll · v1.11 bottom-shelf
+- `E-shelf-6` · The largest text sizes (the accessibility sizes) and the tightest shelf (the heading place, Undo and Redo,
+  Цикл, the hands, «Ещё…») · the shelf's type grows with Dynamic Type up to the largest standard size and no further, its
+  height kept; at the accessibility sizes a long press on Play, Цикл or an action with its word shows it large (the
+  large content viewer); where even the tightest layout has no room, the place shows its bar alone («такт 7»,
+  «затакт»), held at the piece's widest bar, and Цикл its icon alone, both with their whole words for VoiceOver · bars
+  keep their size and offer the large content viewer (Apple HIG, Dynamic Type and toolbars); icons alone with the word
+  for VoiceOver, as the shelf's other controls (finding 22) · v1.11 bottom-shelf
+- `E-shelf-7` · The PDF's shelf, which holds the metronome alone · the metronome there shows its icon and its word
+  («Метроном», «Metronome», on the label type, `wordItem`) and no place, since the PDF's pages have no bars to tell; its
+  pill stands in its place while open, as before · a shelf with room labels its items (the lead's decision 6, the readable
+  shelf); the notes' shelf keeps the metronome's icon alone beside the tempo and the hands, where room is short
+  (finding 22) · v1.11 bottom-shelf
 
 ## Concert mode
 

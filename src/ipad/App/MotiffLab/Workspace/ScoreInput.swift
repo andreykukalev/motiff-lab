@@ -86,6 +86,15 @@ extension ScoreController {
         return spots.map { webView.scrollView.convert(CGPoint(x: $0.x * zoom, y: $0.y * zoom), to: webView) }
     }
 
+    /// The playheads' handles, given in the document's pixels, where they are on the screen now, in the web view's
+    /// coordinates.
+    func inView(_ grips: [HeadGrip]) -> [HeadGrip] {
+        grips.map { grip in
+            let ends = inView([grip.top, grip.bottom])
+            return HeadGrip(top: ends[0], bottom: ends[1])
+        }
+    }
+
     /// An area given in the document's pixels, where it is on the screen now, in the web view's coordinates.
     func inView(_ area: CGRect) -> CGRect {
         let corners = inView([area.origin, CGPoint(x: area.maxX, y: area.maxY)])

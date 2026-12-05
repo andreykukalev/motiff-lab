@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The pen palette under the bar while the Pen is on (ds.css `.pen-palette`), on the score and on a PDF's pages, redrawn as a
 /// whole for version 0.5.6 (#533 9; the web app's Score/PenPalette.razor is the same): one card in two rows. The first stays
-/// put whatever the tool: the three tools, each its own kit icon, one chosen; Undo and Redo; what the surface adds (the
-/// score's layers) and the cross that puts the tools away. Under a hairline the second holds the chosen tool's settings,
+/// put whatever the tool: the three tools, each its own kit icon, one chosen; what the surface adds (the score's layers; the
+/// PDF's Undo and Redo, which on the score are the bottom shelf's since v1.11, `ShelfHistory`, E-shelf-1) and the cross
+/// that puts the tools away. Under a hairline the second holds the chosen tool's settings,
 /// grouped: colour, then thickness (PenToolSettings). The card keeps one size, so nothing moves under the finger. The
 /// Pencil writes with the chosen tool; a double tap on it switches as the iPad's settings say.
 struct PenPaletteView<Holder: PenHolder, Extra: View>: View {
@@ -23,8 +24,6 @@ struct PenPaletteView<Holder: PenHolder, Extra: View>: View {
             HStack(spacing: CGFloat.ds("s-1")) {
                 PenToolChoice(holder: holder, text: text)
                 Spacer(minLength: CGFloat.ds("s-2"))
-                PenHistory(holder: holder, text: text)
-                PaletteDivider()
                 extra()
                 PenClose(holder: holder, text: text)
             }
@@ -46,13 +45,8 @@ struct PenPaletteView<Holder: PenHolder, Extra: View>: View {
     }
 }
 
-extension PenPaletteView where Extra == EmptyView {
-    init(holder: Holder, text: UIText) {
-        self.init(holder: holder, text: text) { EmptyView() }
-    }
-}
-
-/// The score's pen palette: the tools, their settings, Undo and Redo, the layers of marks and the cross.
+/// The score's pen palette: the tools, their settings, the layers of marks and the cross. The ink's Undo and Redo are the
+/// bottom shelf's, the one place for them on the score (v1.11, `ShelfHistory`, E-shelf-1).
 struct PenPalette: View {
     @ObservedObject var score: ScoreController
     let text: UIText
@@ -68,13 +62,17 @@ struct PenPalette: View {
     }
 }
 
-/// The pen's palette on a PDF (the score's PenPalette, 0023): the tools, their settings, Undo and Redo and the cross.
+/// The pen's palette on a PDF (the score's PenPalette, 0023): the tools, their settings, Undo and Redo and the cross. The
+/// PDF's shelf has no history of its own, so the pen's Undo and Redo stay on its palette.
 struct PdfPenPalette: View {
     @ObservedObject var pdf: PdfController
     let text: UIText
 
     var body: some View {
-        PenPaletteView(holder: pdf, text: text)
+        PenPaletteView(holder: pdf, text: text) {
+            PenHistory(holder: pdf, text: text)
+            PaletteDivider()
+        }
     }
 }
 
