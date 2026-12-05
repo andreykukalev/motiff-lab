@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { edgeOf, playheadsOf, trackOf } from "../../src/shared/wwwroot/js/score/playheads.js";
+import { edgeOf, playheadsOf } from "../../src/shared/wwwroot/js/score/playheads.js";
 import { viewOf } from "../../src/shared/wwwroot/js/playback/playback-model.js";
 
 test("both apps draw both playheads of the playback model: black at the position, blue held to the selection (#495 UX-10)", () => {
@@ -30,14 +30,6 @@ test("the blue playhead standing at a bar line stands at the right edge of the s
     const midBar = { x: 180, top: 50, bottom: 150, bar: last };
     assert.deepEqual(edgeOf(midBar, beforeEnd, 1440), midBar, "an end inside a bar stays where it lies");
     assert.deepEqual(edgeOf(undefined, beforeEnd, 1920), { x: 300, top: 50, bottom: 150, bar: last }, "the piece's end");
-});
-
-test("the track runs under the lowest ink of its line, across its bar, filled up to the place (#479 item 19)", () => {
-    const bar = { left: 100, right: 300, top: 50, bottom: 150 };
-    assert.deepEqual(trackOf({ x: 160, top: 60, bottom: 140, bar }, 180, 10), { left: 103, top: 190, width: 194, filled: 57 });
-    assert.equal(trackOf({ x: 160, top: 60, bottom: 140, bar }, 100, 10).top, 150, "never over the staves");
-    assert.equal(trackOf({ x: 90, top: 60, bottom: 140, bar }, 180, 10).filled, 0);
-    assert.equal(trackOf({ x: 400, top: 60, bottom: 140, bar }, 180, 10).filled, 194);
 });
 
 /** The few parts of the DOM the playheads' marks use. */
@@ -76,31 +68,34 @@ class FakeMark {
     }
 }
 
-test("held, the black playhead stands as a line across the staves at its place, and let go the line fades (#543 5)", async () => {
+test("the black playhead is a line across the staves at its place, itself its handle, with no track or dot between the systems (v1.11)", async () => {
     globalThis.document = { createElement: () => new FakeMark(), documentElement: {} };
-    // The track's gap under its line is the token --playhead-gap (#582 item 11).
-    globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => (name === "--playhead-gap" ? " 24px" : "") });
     try {
-        const { ScorePlayheadMarks, CURSOR_CLASS, HELD_CLASS } = await import("../../src/shared/wwwroot/js/score/playheads.js");
+        const { ScorePlayheadMarks, BLACK_CLASS, HELD_CLASS, STOP_CLASS } = await import("../../src/shared/wwwroot/js/score/playheads.js");
         const host = new FakeMark();
         const bar = { left: 100, right: 300, top: 50, bottom: 150, system: 0 };
-        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }), lineBottom: () => 150 });
-        const cursor = () => host.children.find((child) => child.className.split(" ").includes(CURSOR_CLASS));
+        const grabbed = [];
+        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }), grab: (handle) => grabbed.push(handle) });
+        const black = () => host.children.find((child) => child.className.split(" ").includes(BLACK_CLASS));
         marks.place({ global: 480, selection: null, globalPlays: false });
-        assert.equal(cursor(), undefined, "hidden by default: the score is read without it");
-        marks.place({ global: 480, selection: null, globalPlays: false, held: true });
-        assert.ok(cursor().classList.contains(HELD_CLASS));
-        assert.equal(cursor().style.transform, "translate(147px, 60px)", "at the place, from the top staff");
-        assert.equal(cursor().style.height, "80px", "across the staves");
+        assert.equal(black().hidden, false, "it always shows where the music is");
+        assert.equal(black().style.transform, "translate(147px, 60px)", "at the place, from the top staff");
+        assert.equal(black().style.height, "80px", "across the staves");
+        assert.ok(black().classList.contains(STOP_CLASS), "quieter while the piece stands");
+        assert.equal(black().classList.contains(HELD_CLASS), false);
+        assert.deepEqual(host.children.map((child) => child.className.split(" ")[0]), [BLACK_CLASS], "no track and no dot under the system");
         marks.place({ global: 1440, selection: null, globalPlays: true, held: true });
-        assert.equal(cursor().style.transform, "translate(243px, 60px)", "it follows the pen, playing or not");
+        assert.equal(black().style.transform, "translate(243px, 60px)", "it follows the pen, playing or not");
+        assert.ok(black().classList.contains(HELD_CLASS), "held, in full ink");
+        assert.equal(black().classList.contains(STOP_CLASS), false, "playing, in full ink");
         marks.place({ global: 1440, selection: null, globalPlays: true });
-        assert.equal(cursor().classList.contains(HELD_CLASS), false, "let go, it fades where it was");
-        assert.equal(cursor().style.transform, "translate(243px, 60px)");
-        const track = host.children.find((child) => child.className.split(" ").includes("gtrack"));
-        assert.equal(track.style.transform, "translate(103px, 174px)", "the track runs --playhead-gap under the line's lowest ink");
+        assert.equal(black().classList.contains(HELD_CLASS), false, "let go, it stays where it was");
+        assert.ok(black().classList.contains("grip"), "the line itself takes the pen or a finger");
+        black().listeners.pointerdown({});
+        assert.deepEqual(grabbed, ["black"]);
+        marks.place({ global: null, selection: null, globalPlays: false });
+        assert.equal(black().hidden, true, "no place, no line");
     } finally {
         delete globalThis.document;
-        delete globalThis.getComputedStyle;
     }
 });

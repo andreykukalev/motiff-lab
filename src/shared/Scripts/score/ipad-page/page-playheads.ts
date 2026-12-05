@@ -31,12 +31,11 @@ export function playheadAt(tick: number): Playhead | undefined {
 }
 
 /**
- * The two playheads of the playback model, drawn as the web app's score view draws its playheads: the black track under
- * the bar at the position, always, and with a selection the cobalt line at the position held to it.
+ * The two playheads of the playback model, drawn as the web app's score view draws its playheads: the black line across
+ * the staves at the position, always, and with a selection the cobalt line at the position held to it.
  */
 const heads = new ScorePlayheadMarks(document.body, {
     at: playheadAt,
-    lineBottom: (bar) => state.geometry?.lineInkBottom(bar.system) ?? bar.bottom,
     // A playhead's handle at the selection's edge is taken first; only on the edge's own handle the edge wins and the press
     // goes on to the place layer (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; since v0.6.3 the whole edge won).
     grab: (handle, event) => {

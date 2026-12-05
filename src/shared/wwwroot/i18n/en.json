@@ -3,9 +3,6 @@
 
   "bars.one": "bar {0}",
   "bars.range": "bars {0}–{1}",
-  "bars.pickup": "pickup",
-  "bars.fromPickup": "pickup – bar {0}",
-  "bars.pickupBeat": "pickup, beat {0}",
 
   "settings.signIn": "Sign in",
   "scan.signInPrompt": "Scanning runs on Motiff Lab's server, with nothing to install, and needs an account.",

@@ -8,5 +8,7 @@
   "concert.label": "Concert mode",
   "concert.hint": "A tap on the right half turns forward, on the left half back",
   "concert.hintScroll": "Scroll to read on",
-  "concert.exit": "Exit concert mode"
+  "concert.exit": "Exit concert mode",
+  "bars.pickup": "pickup",
+  "bars.fromPickup": "pickup – bar {0}"
 }

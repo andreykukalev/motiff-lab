@@ -1,35 +1,31 @@
 // The playheads of version 0.5 on the score (once the experiment Two playheads and modes, Settings · Experimental; product spec
-// two-playheads, as the mockup v0.5.2 settled it, #479 item 19). The place in the piece is variant A: a short track under
-// the system that plays, only as wide as the bar, filled up to the place, with a dot on it, in the notation's dark ink;
-// the dot is solid while the piece plays and hollow when it stands. Nothing covers the notes and no bar fades. The
-// selection's playhead is a cobalt line with a knob inside the selection's band: cobalt is the selection's colour only.
+// two-playheads, as the mockup v0.5.2 settled it, #479 item 19). The place in the piece is the kit's playhead (02-design-system:
+// a 2 px line through both staves, a step beyond them), in the notation's dark ink, quieter while the piece stands; since
+// v1.11 (plan item 2, the lead's decision 5) it replaces variant A's track under the system with its dot, which read as a
+// slider left between the systems. No bar fades. The selection's playhead is a cobalt line with a knob inside the
+// selection's band: cobalt is the selection's colour only.
 // Both apps draw both playheads of the playback model (v0.5.2, #495 UX-10, Scripts/playback/playback-model.ts, viewOf and
 // playheadsOf), from the model the player holds: the black track at the position, always,
 // and with a selection the cobalt line at the position held to it, standing at the selection's end once playback passed it.
-// In both apps the black dot and the cobalt knob are handles the pen, a finger or the mouse drags (#495 UX-08,
-// playhead-grab.ts). The line spans the staves; the stylesheet reaches it beyond them, its knob clear of the top staff line
-// (#495 UX-07).
+// The black line itself and the cobalt knob are handles the pen, a finger or the mouse drags (#495 UX-08, playhead-grab.ts).
+// The lines span the staves; the stylesheet reaches them beyond, the cobalt knob clear of the top staff line (#495 UX-07).
 
 import type { Handle } from "../playback/playback-model.js";
-import { token } from "../layout/tokens.js";
 import type { Rect } from "./page-reader.js";
-import type { Playhead, ScoreBar, ScoreGeometry } from "./score-geometry.js";
+import type { Playhead, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
 
 /** Where each playhead goes this frame, in ticks; null hides it. */
 export interface PlayheadPlaces {
     global: number | null;
     selection: number | null;
-    /** Whether the piece plays from the global place: its dot is solid. */
+    /** Whether the piece plays from the global place: its line is in full ink, quieter while it stands. */
     globalPlays: boolean;
     /** Whether the selection's playhead stands at the selection's end: it is drawn at the band's right edge (edgeOf). */
     selectionAtEnd?: boolean;
     /** The playhead the score follows and reports out of sight; by default the one that plays. */
     follow?: "global" | "selection";
-    /**
-     * Whether the player holds the black playhead (its dot, or a long press on the notes): then a black line stands across
-     * the staves at its place, and fades when it is let go (v0.5.7, #543 5, the lead's decision 4).
-     */
+    /** Whether the player holds the black playhead (its line, or a long press on the notes): its line is in full ink. */
     held?: boolean;
     /**
      * The selection's band as it is drawn, system by system (the iPad's page, v0.6.3, #608 item 3): the blue playhead is
@@ -106,31 +102,16 @@ export function bandOf(geometry: ScoreGeometry, beats: Pick<ScoreBeats, "cutEdge
     return runs;
 }
 
-/** The black line across the staves while the black playhead is held, and its class while it shows. */
-export const CURSOR_CLASS = "ph-held";
+/** The black playhead's line, its class while it is held and while the piece stands. */
+export const BLACK_CLASS = "ph-black";
 export const HELD_CLASS = "held";
-
-/** The track keeps this far from the bar lines at each side, in pixels. */
-const TRACK_INSET = 3;
-
-/**
- * Where the track goes for a place: across its bar, `gap` pixels under the lowest ink of its system (the token
- * --playhead-gap, far enough that it never reads as another staff line, #582 item 11), and how far it is filled.
- */
-export function trackOf(at: Playhead, lineBottom: number, gap: number): { left: number; top: number; width: number; filled: number } {
-    const left = at.bar.left + TRACK_INSET;
-    const width = Math.max(0, at.bar.right - at.bar.left - 2 * TRACK_INSET);
-    const top = Math.max(at.bottom, lineBottom) + gap;
-    return { left, top, width, filled: Math.min(width, Math.max(0, at.x - left)) };
-}
+export const STOP_CLASS = "stop";
 
 /** What the playheads need from the score view. */
 export interface PlayheadsHost {
     /** Where a tick sounds on screen: across its bar and the system's staves. */
     at(tick: number): Playhead | undefined;
-    /** The lowest ink of the system a bar is on, so the track runs under every note of the line. */
-    lineBottom(bar: ScoreBar): number;
-    /** A press on a playhead's handle (the black dot, the cobalt knob); without it the handles take no press. */
+    /** A press on a playhead's handle (the black line, the cobalt knob); without it the handles take no press. */
     grab?(handle: Handle, event: PointerEvent): void;
 }
 
@@ -143,12 +124,9 @@ export interface Grip {
 
 /** The playheads drawn over one score. */
 export class ScorePlayheadMarks {
-    private track: { element: HTMLElement; fill: HTMLElement; dot: HTMLElement } | null = null;
+    /** The black playhead's line across the staves, itself its handle. */
+    private black: HTMLElement | null = null;
     private line: HTMLElement | null = null;
-    /** The black line across the staves while the black playhead is held. */
-    private cursor: HTMLElement | null = null;
-    /** How far the track runs under its line (--playhead-gap), read once it is first drawn. */
-    private gap: number | null = null;
 
     constructor(
         private readonly host: HTMLElement,
@@ -159,8 +137,7 @@ export class ScorePlayheadMarks {
     place(places: PlayheadPlaces): Playhead | undefined {
         const global = places.global === null ? undefined : this.owner.at(places.global);
         const selection = this.selectionAt(places);
-        this.placeGlobal(global, places.globalPlays);
-        this.placeCursor(global, places.held === true);
+        this.placeGlobal(global, places.globalPlays, places.held === true);
         this.placeSelection(selection);
         const follow = places.follow ?? (places.globalPlays || places.selection === null ? "global" : "selection");
         return follow === "global" ? global : selection;
@@ -176,14 +153,14 @@ export class ScorePlayheadMarks {
     }
 
     hide(): void {
-        this.cursor?.classList.remove(HELD_CLASS);
-        hideAll(this.track?.element ?? null, this.line, this.cursor);
+        this.black?.classList.remove(HELD_CLASS);
+        hideAll(this.black, this.line);
     }
 
     /** The handles shown, with their centres in the client's pixels, for the iPad to leave a touch there to them. */
     grips(): Grip[] {
         const shown: [Handle, Element | null | undefined, HTMLElement | null][] = [
-            ["black", this.track?.dot, this.track?.element ?? null],
+            ["black", this.black, this.black],
             ["blue", this.line?.firstElementChild, this.line],
         ];
         const grips: Grip[] = [];
@@ -198,38 +175,23 @@ export class ScorePlayheadMarks {
 
     dispose(): void {
         this.hide();
-        this.track?.element.remove();
+        this.black?.remove();
         this.line?.remove();
-        this.cursor?.remove();
     }
 
-    private placeGlobal(at: Playhead | undefined, plays: boolean): void {
+    /** The black line at the place across its system's staves: in full ink while the piece plays or the line is held. */
+    private placeGlobal(at: Playhead | undefined, plays: boolean, held: boolean): void {
         if (at === undefined) {
-            hideAll(this.track?.element ?? null);
+            this.black?.classList.remove(HELD_CLASS);
+            hideAll(this.black);
             return;
         }
-        const track = (this.track ??= trackMark(this.grabber("black")));
-        this.gap ??= Number.parseFloat(token("playhead-gap")) || 0;
-        const place = trackOf(at, this.owner.lineBottom(at.bar), this.gap);
-        show(this.host, track.element);
-        transform(track.element, place.left, place.top);
-        size(track.element, place.width, null);
-        size(track.fill, place.filled, null);
-        transform(track.dot, place.filled, 0);
-        track.element.classList.toggle("stop", !plays);
-    }
-
-    /** The held black playhead's line follows its place; let go, it stays where it was and fades (the stylesheet's --t-fast). */
-    private placeCursor(at: Playhead | undefined, held: boolean): void {
-        if (!held || at === undefined) {
-            this.cursor?.classList.remove(HELD_CLASS);
-            return;
-        }
-        const cursor = (this.cursor ??= mark(CURSOR_CLASS));
-        show(this.host, cursor);
-        transform(cursor, at.x - 1, at.top);
-        size(cursor, null, at.bottom - at.top);
-        cursor.classList.add(HELD_CLASS);
+        const black = (this.black ??= blackMark(this.grabber("black")));
+        show(this.host, black);
+        transform(black, at.x - 1, at.top);
+        height(black, at.bottom - at.top);
+        black.classList.toggle(STOP_CLASS, !plays);
+        black.classList.toggle(HELD_CLASS, held);
     }
 
     private placeSelection(at: Playhead | undefined): void {
@@ -240,7 +202,7 @@ export class ScorePlayheadMarks {
         const line = (this.line ??= lineMark(this.grabber("blue")));
         show(this.host, line);
         transform(line, at.x - 1, at.top);
-        size(line, null, at.bottom - at.top);
+        height(line, at.bottom - at.top);
     }
 
     /** What a press on a handle does: the host's grab, or nothing when the host takes none. */
@@ -250,16 +212,11 @@ export class ScorePlayheadMarks {
     }
 }
 
-/** The track with its fill and its dot, the dot a handle when the host grabs. */
-function trackMark(grab: ((event: PointerEvent) => void) | null): { element: HTMLElement; fill: HTMLElement; dot: HTMLElement } {
-    const element = mark("gtrack");
-    const fill = mark("fill");
-    const dot = mark("dot");
-    fill.hidden = false;
-    dot.hidden = false;
-    grip(dot, grab);
-    element.append(fill, dot);
-    return { element, fill, dot };
+/** The black playhead's line, itself the handle when the host grabs. */
+function blackMark(grab: ((event: PointerEvent) => void) | null): HTMLElement {
+    const line = mark(BLACK_CLASS);
+    grip(line, grab);
+    return line;
 }
 
 /** Makes a mark a handle that takes a press; the iPad's score.css gives it a touch target and keeps the page still there. */
@@ -311,17 +268,9 @@ function transform(element: HTMLElement, x: number, y: number): void {
     }
 }
 
-function size(element: HTMLElement, width: number | null, height: number | null): void {
-    if (width !== null) {
-        const w = `${width}px`;
-        if (element.style.width !== w) {
-            element.style.width = w;
-        }
-    }
-    if (height !== null) {
-        const h = `${height}px`;
-        if (element.style.height !== h) {
-            element.style.height = h;
-        }
+function height(element: HTMLElement, pixels: number): void {
+    const value = `${pixels}px`;
+    if (element.style.height !== value) {
+        element.style.height = value;
     }
 }

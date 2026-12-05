@@ -156,7 +156,7 @@ test("given the band, the score draws the blue line inside it; without it, as be
     try {
         const bar = { left: 100, right: 300, top: 50, bottom: 150, system: 0, tick: 0, end: 1920 };
         const host = new FakeMark();
-        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }), lineBottom: () => 150 });
+        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }) });
         const line = () => host.children.find((child) => child.className === "ph-sel");
         const selection = { start: 0, end: 1440 };
         const playing = playheadsOf(viewOf({ selection, loop: true, tick: 1430, transport: "playing" }), selection);

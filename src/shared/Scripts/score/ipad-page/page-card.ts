@@ -42,16 +42,14 @@ export const cardScore = focusLayer.querySelector(".card-score") as HTMLElement;
 export const card: { timeline: ScoreTimeline | null; offset: number; width: number; ossias: PageOssia[]; pages: PageGeometry[]; geometry: ScoreGeometry | null } = { timeline: null, offset: 0, width: 0, ossias: [], pages: [], geometry: null };
 
 /**
- * The black playhead on the card in Expand (v0.6.4, spec 8): the page's track under the system with its dot
- * (Scripts/score/playheads.ts), at the position held inside the passage, Expand's selection that always loops (Swift's
+ * The black playhead on the card in Expand (v0.6.4, spec 8): the page's line across the staves (Scripts/score/playheads.ts), at the position held inside the passage, Expand's selection that always loops (Swift's
  * ExpandRules.held: the playback model's place kept to the passage), so where the music is while it is inside and at the
- * passage's start while it is not. Its dot is dragged by the Pencil or a finger as on the page (playhead-grab.ts), inside the
+ * passage's start while it is not. Its line is dragged by the Pencil or a finger as on the page (playhead-grab.ts), inside the
  * passage on the sixteenth grid, the notes passed sounding; Swift keeps it inside (Player.handle(_:within:)). The card's
  * ticks count from its first bar, `card.offset` in the piece.
  */
 export const cardHeads = new ScorePlayheadMarks(cardScore, {
     at: (tick) => cardPlayhead(tick),
-    lineBottom: (bar) => card.geometry?.lineInkBottom(bar.system) ?? bar.bottom,
     grab: (_handle, event) => cardGrabs.begin("blue", event),
 });
 

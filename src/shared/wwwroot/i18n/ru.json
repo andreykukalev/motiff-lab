@@ -3,9 +3,6 @@
 
   "bars.one": "такт {0}",
   "bars.range": "такты {0}–{1}",
-  "bars.pickup": "затакт",
-  "bars.fromPickup": "затакт – такт {0}",
-  "bars.pickupBeat": "затакт, доля {0}",
 
   "settings.signIn": "Войти",
   "scan.signInPrompt": "Распознавание работает на сервере Motiff Lab, ничего не нужно устанавливать, но нужна учётная запись.",
