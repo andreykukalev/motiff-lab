@@ -217,9 +217,48 @@ final class Walk {
         return roll
     }
 
-    /// The piece's title in the bar, which opens the Contents.
+    /// The piece's title in the bar, which opens the Contents (since v1.11 the bar's one way to them).
     var title: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ENDSWITH 'открыть оглавление'")).firstMatch
+    }
+
+    // MARK: - The bar (v1.11, plan item 1: one mode button, «Вид», Sources in More)
+
+    /// The mode in the bar (ModeButton): «Режим», the chosen mode its value, the modes in its menu.
+    var modeButton: XCUIElement { button(id: "ml-bar-mode") }
+
+    /// «Вид» in the bar (ViewButton): «Вид страницы» and, on the notes, the extra information and the player's layers.
+    var viewButton: XCUIElement { button(id: "ml-bar-view") }
+
+    /// A mode chosen as a player chooses it: the bar's mode button, then the mode's row in its menu («Навигация»,
+    /// «Выделение», «Перо»), which closes the menu.
+    func chooseMode(_ mode: String) throws {
+        try press(modeButton, "the mode in the bar")
+        let row = button(mode)
+        try press(row, "«\(mode)» in the mode's menu")
+        try gone(row, "the mode's menu after «\(mode)»")
+    }
+
+    /// «Вид» opened from the bar, with «Вид страницы»'s part at its top.
+    func openView() throws {
+        try press(viewButton, "«Вид» in the bar")
+        try need(app.staticTexts["Вид страницы"], "«Вид страницы» in «Вид»")
+    }
+
+    /// Sources opened from More in the bar (the notes, the PDF and the recording alike): its sheet.
+    func openSources(_ view: String) throws {
+        try press(more, "More in the bar \(view)")
+        try press(button("Источники"), "Sources in More \(view)")
+        try need(button("Закрыть другие версии"), "the Sources sheet \(view)")
+    }
+
+    /// Whether More in the bar offers Sources (not on a view shown over the piece): More opened, looked in and closed.
+    func sourcesInMore(_ view: String) throws -> Bool {
+        try press(more, "More in the bar \(view)")
+        try need(button("Все настройки"), "More open \(view)")
+        let there = button("Источники").exists
+        try dismissPopover()
+        return there
     }
 
     /// The control is there within `timeout`, or the journey stops here. A control a step has just shown is there at
@@ -260,12 +299,13 @@ final class Walk {
         throw miss("\(what) is there but cannot be pressed where it stands")
     }
 
-    /// A control that shows itself chosen (a tool in the pen's palette) pressed, and chosen once it is.
-    func choose(_ element: XCUIElement, _ what: String) throws {
+    /// A control that shows itself chosen (a tool in the pen's palette, a view in the bar's switch) pressed, and chosen
+    /// within `timeout` once it is.
+    func choose(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 3) throws {
         try press(element, what)
         let start = Date()
         while !element.isSelected {
-            guard Date().timeIntervalSince(start) < 3 else { throw miss("\(what) is not shown chosen after its press") }
+            guard Date().timeIntervalSince(start) < timeout else { throw miss("\(what) is not shown chosen after its press") }
             pause(0.25)
         }
     }
@@ -318,7 +358,7 @@ final class Walk {
     @discardableResult
     func choosePhrase() throws -> Probe {
         if probe()?["mode"] != "select" {
-            try press(button("Выделение"), "Select in the bar's modes")
+            try chooseMode("Выделение")
             try until("Select chosen") { $0["mode"] == "select" }
         }
         let before = probe()?["sel"]
