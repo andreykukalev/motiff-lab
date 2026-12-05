@@ -14,6 +14,7 @@ struct SourcesViewSwitch: View {
     let pick: (SourceLayers.ViewEntry) -> Void
     let openSources: () -> Void
     @State private var menuOpen = false
+    @Environment(\.itemReach) private var reach
 
     var body: some View {
         let views = layers.shownViews
@@ -79,7 +80,9 @@ struct SourcesViewSwitch: View {
             .frame(height: CGFloat.ds("h-compact"))
             .background(menuOpen ? Color.ds("accent-tint-strong") : Color.ds("surface"), in: Capsule())
             .overlay(Capsule().strokeBorder(Color.ds("hairline")))
-            .contentShape(Capsule())
+            // In the bar the touch takes a whole fingertip round the capsule (`itemReach`, v1.11), as its other targets.
+            .frame(minHeight: reach)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -222,26 +225,6 @@ struct SourcesViewMenu: View {
             return [layers.title(of: notes, text), date].compactMap { $0 }.joined(separator: " · ")
         }
         return [notes.engine, date].compactMap { $0 }.joined(separator: " · ")
-    }
-}
-
-/// The Sources button after the switch: the layers icon, as the bar's other actions, tinted while the sheet is open, and
-/// «Источники» for VoiceOver and the pointer (#582 item 2: with its word it took the room the title needs on the score).
-/// It stays when there is no switch.
-struct SourcesButton: View {
-    let open: Bool
-    let text: UIText
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Icon(name: "layers", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
-        }
-        .buttonStyle(BarActionStyle(on: open))
-        .fixedSize()
-        .help(text["sources.title"])
-        .accessibilityLabel(text["sources.title"])
-        .accessibilityAddTraits(open ? .isSelected : [])
     }
 }
 

@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// More, from the bar: Check for a piece with flags, Other versions, the layers of marks, what the app owes the piano, the guitar (v1.9) and the engraving (CC BY 3.0 asks for the piano's
-/// credit wherever it plays), and what went wrong, if anything did. The layout, the PDF and the other tools come with later
-/// steps.
+/// More, from the bar: Check for a piece with flags, Sources, Piece DNA, the question about the piece and the Circle (in the
+/// bar until v1.11, plan item 1), «Мои правки», Settings, what the app owes the piano, the guitar (v1.9) and the engraving
+/// (CC BY 3.0 asks for the piano's credit wherever it plays), and what went wrong, if anything did. The layers of marks
+/// are «Вид»'s alone since v1.11 (the lead's decision 3).
 struct MorePanel: View {
     /// Check, for More's way to it and «Мои правки».
     @ObservedObject var checkModel: CheckModel
-    /// The list of extra information and the player's layers, made by the screen (`ScoreBar.layers`).
-    let layers: LayersList
     let text: UIText
     let problem: String?
     let openCheck: () -> Void
@@ -16,6 +15,8 @@ struct MorePanel: View {
     let openSettings: () -> Void
     let openDna: () -> Void
     let askAboutPiece: () -> Void
+    /// The Reference's circle of fifths; nil where there is none.
+    let openReference: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
@@ -59,14 +60,23 @@ struct MorePanel: View {
                 }
             }
             .buttonStyle(DSButtonStyle(kind: .quiet))
+            // The Circle, the circle with a sharp: the circle of fifths and the keys.
+            if let openReference {
+                Button(action: openReference) {
+                    HStack(spacing: CGFloat.ds("s-2")) {
+                        Icon(name: "keysig")
+                        Text(text["reference.open"])
+                    }
+                }
+                .buttonStyle(DSButtonStyle(kind: .quiet))
+                .accessibilityHint(text["reference.openHint"])
+            }
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             // «Мои правки» (version 0.5): the player's corrections laid over the notes or left out, once there are some.
             if checkModel.editsLayer?.shows == true {
                 EditsLayerSection(checkModel: checkModel, text: text)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
-            layers
-            Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Button(action: openSettings) {
                 HStack(spacing: CGFloat.ds("s-2")) {
                     Icon(name: "dial")
