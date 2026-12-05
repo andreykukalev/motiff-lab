@@ -147,16 +147,10 @@ struct RecordingScreen: View {
         .buttonStyle(BarActionStyle(on: moreOpen))
         .accessibilityLabel(text["bar.more"])
         .popover(isPresented: $moreOpen) {
-            Button {
+            MoreItem(icon: "mic", word: text["sources.title"]) {
                 moreOpen = false
                 sourcesOpen = true
-            } label: {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "mic")
-                    Text(text["sources.title"])
-                }
             }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
             .padding(CGFloat.ds("s-4"))
             .presentationCompactAdaptation(.popover)
         }

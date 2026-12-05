@@ -26,50 +26,21 @@ struct MorePanel: View {
                     .foregroundStyle(Color.ds("danger"))
             }
             if checkModel.check.hasEntries {
-                Button(action: openCheck) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "check")
-                        Text(checkModel.check.open > 0 ? text.count("check.toReview", checkModel.check.openBars.count) : text["check.title"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
+                let word = checkModel.check.open > 0 ? text.count("check.toReview", checkModel.check.openBars.count) : text["check.title"]
+                MoreItem(icon: "check", word: word, action: openCheck)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
             // The piece's sources (0030): its originals and the notes read from them.
             if let openVersions {
-                Button(action: openVersions) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "mic")
-                        Text(text["sources.title"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
+                MoreItem(icon: "mic", word: text["sources.title"], action: openVersions)
             }
             // Piece DNA, the map of the whole piece, and the assistant on the whole piece (testing items 22, 23).
-            Button(action: openDna) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "dial")
-                    Text(text["dna.title"])
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
-            Button(action: askAboutPiece) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "insight")
-                    Text(text["ask.aboutPiece"])
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
+            MoreItem(icon: "dial", word: text["dna.title"], action: openDna)
+            MoreItem(icon: "insight", word: text["ask.aboutPiece"], action: askAboutPiece)
             // The Circle, the circle with a sharp: the circle of fifths and the keys.
             if let openReference {
-                Button(action: openReference) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "keysig")
-                        Text(text["reference.open"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
-                .accessibilityHint(text["reference.openHint"])
+                MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
+                    .accessibilityHint(text["reference.openHint"])
             }
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             // «Мои правки» (version 0.5): the player's corrections laid over the notes or left out, once there are some.
@@ -77,13 +48,7 @@ struct MorePanel: View {
                 EditsLayerSection(checkModel: checkModel, text: text)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
-            Button(action: openSettings) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "dial")
-                    Text(text["settings.all"])
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
+            MoreItem(icon: "dial", word: text["settings.all"], action: openSettings)
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Text(credit)
                 .dsType(.caption)

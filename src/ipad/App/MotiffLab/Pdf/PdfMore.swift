@@ -13,9 +13,9 @@ struct PdfMore: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             if let openSources {
-                item("mic", text["sources.title"], action: openSources)
+                MoreItem(icon: "mic", word: text["sources.title"], action: openSources)
             }
-            item("keysig", text["reference.open"], action: openReference)
+            MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
                 .accessibilityHint(text["reference.openHint"])
             if let url = pdf.shareable {
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
@@ -31,16 +31,5 @@ struct PdfMore: View {
         .padding(CGFloat.ds("s-4"))
         .frame(width: 320, alignment: .leading)
         .background(Color.ds("surface"))
-    }
-
-    /// A row as the notes' More has it: the icon and the word.
-    private func item(_ icon: String, _ word: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: CGFloat.ds("s-2")) {
-                Icon(name: icon)
-                Text(word)
-            }
-        }
-        .buttonStyle(DSButtonStyle(kind: .quiet))
     }
 }
