@@ -40,11 +40,11 @@ struct PositionTransport: View {
                     .background(Color.ds(cobalt ? "accent" : "ink"), in: Circle())
                 // The widest place this piece has holds the width, so the shelf never changes size as the place moves.
                 ZStack(alignment: .leading) {
-                    ForEach(player.barBeats.widest(text), id: \.self) { Text($0).hidden() }
-                    Text(place).foregroundStyle(Color.ds(cobalt ? "accent" : "ink"))
+                    ForEach(player.barBeats.widest(text), id: \.self) { Text($0).monospacedDigit().hidden() }
+                    Text(place).monospacedDigit().foregroundStyle(Color.ds(cobalt ? "accent" : "ink"))
                 }
-                .dsType(.bodyStrong)
-                .monospacedDigit()
+                // The kit's heading type, semibold as the place was, so it reads at the instrument (v1.11 plan item 3).
+                .dsType(.heading)
                 .lineLimit(1)
                 .padding(.trailing, CGFloat.ds("s-2"))
             }
