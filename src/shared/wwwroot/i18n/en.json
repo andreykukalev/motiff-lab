@@ -58,6 +58,11 @@
   "roll.colour.voice": "Colour: voices",
 
   "bar.contents": "Contents",
+  "bar.view": "View",
+  "bar.viewHint": "Page view, extra information and your marks",
+  "reference.open": "Circle",
+  "reference.openHint": "Circle of fifths and keys",
+  "mode.label": "Mode",
   "contents.page": "p. {0}",
   "layers.title": "Layers",
   "layers.ink": "Ink",

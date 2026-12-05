@@ -17,7 +17,7 @@ composes the features, as the score's does). The pen on the PDF's pages is `Ink/
 - `PdfPaging.swift` (v1.7 e-4): «Вид страницы» on the pages, by the notes' rules and choice: `PdfTurn` (the rules as
   numbers), `BarPdfView`'s and `PdfController`'s parts ([`workspace-paging.md`](workspace-paging.md), «The PDF»).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,
-  Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`, `PdfNotesSwitch` (PDF | Notes).
+  Sources and the Circle (from the bar, v1.11), Download the PDF. `PdfNotes.swift`: `PageMap`, `OtherView`, `Landing`, `PdfNotesSwitch` (PDF | Notes).
 - `PieceParts.swift`: «Пьесы в этом файле» as values and requests (`PartRows`, `PiecesLayer`, `PartsSplit`,
   `PieceFamily`). `PieceSplitter.swift`: `PieceSplitter`, the sheet's model, made from values (the rows, the family):
   «Предложить», «Подтвердить пьесы» and «Разделить на пьесы», which answers the pieces made and puts them on the

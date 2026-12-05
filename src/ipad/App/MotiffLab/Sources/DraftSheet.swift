@@ -288,23 +288,7 @@ struct DraftSheet<AssistLabel: View>: View {
 
     /// A choice: its words and a line under them, tinted with a check when it is the one chosen.
     private func row(_ words: String, _ line: String?, on: Bool, pick: @escaping () -> Void) -> some View {
-        Button(action: pick) {
-            HStack(spacing: CGFloat.ds("s-3")) {
-                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                    Text(words).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
-                    if let line { Text(line).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if on { Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("accent")) }
-            }
-            .padding(.horizontal, CGFloat.ds("s-3"))
-            .padding(.vertical, CGFloat.ds("s-2"))
-            .frame(minHeight: CGFloat.ds("h-touch"))
-            .background(on ? Color.ds("accent-tint") : .clear, in: RoundedRectangle(cornerRadius: CGFloat.ds("r-s")))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        CheckedMenuRow(icon: nil, name: words, detail: line, on: on, action: pick)
     }
 
     /// The sheet as music-core answers it for `part` (its default, all, at first), the draft chosen kept.

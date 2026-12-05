@@ -58,9 +58,11 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
   Piece DNA by `openDna`, the linked PDF, the Reference, Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
-  elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked: Back, Contents, the title, the switch,
-  the pages, the modes, ⓘ and its list with the recording notes' part over it, `RecordingFrameInfo.swift`, v1.8 з-6, the Circle, Insights, More); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл, ‹ › | the tempo, the
-  hands, the metronome, or with a selection the hands and `SelectionActions` | the roll, the assistant; `fits`: full, compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
+  elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
+  the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page
+  view, the recording notes' part, `RecordingFrameInfo.swift`, v1.8 з-6, and the layers), «Инструмент», Insights, More with
+  Sources, Piece DNA, Ask and the Circle); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл, ‹ › | the tempo, the
+  hands, the metronome, or with a selection the hands and `SelectionActions` | the roll, the assistant; `fits`: full, compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover by `stripPopover`); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
   `ShelfHistory.swift` (the shelf's Undo and Redo, the score's one pair: `ScoreController.undoKey`, `canUndoKey`, observing the roll for Edit notes, v1.11); `SelectionActions.swift` (the selection's actions on the shelf with their words and its «Ещё…», `ClearSelectionButton`; `offered`, `offersFingering`, `actions`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
   ([`insights.md`](insights.md)); `SourcesSheet.swift` ([`sources.md`](sources.md), v1.6 i-13); `SettingsSheet.swift`
@@ -68,7 +70,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   (the page's web view, `prewarm` at launch).
 - `TopBar.swift`: the bar's layout over the score and over a PDF alike: the same start in both, then the pages, then
   each view's actions; where it is short the view's note goes first, then the pages, then the actions turn compact;
-  the top strip's row on every view (v1.7). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece
+  the top strip's row on every view (v1.7); every target a fingertip (`itemReach`, `BarIcon`, v1.11); `BarMoreButton` (More on every view), `BarMenuScroll` («Вид»'s and «Инструмент»'s popover, as tall as its content). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece
   the library opened), else Back (a view shown over the piece).
 - `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width the
   screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip

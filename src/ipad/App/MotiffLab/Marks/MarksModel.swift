@@ -266,11 +266,6 @@ final class MarksModel: ObservableObject {
         !hiddenLayers.contains("extra") && !hiddenLayers.contains(item)
     }
 
-    /// The ⓘ button: extra information on or off, kept with the piece.
-    func toggleExtra() {
-        showLayers(["extra"], hiddenLayers.contains("extra"))
-    }
-
     /// Layers of marks shown or hidden as the piece's own choice, kept with the piece; the page hides them and draws the
     /// versions again.
     func showLayers(_ layers: [String], _ on: Bool) {

@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// More, from the bar: Check for a piece with flags, Other versions, the layers of marks, what the app owes the piano, the guitar (v1.9) and the engraving (CC BY 3.0 asks for the piano's
-/// credit wherever it plays), and what went wrong, if anything did. The layout, the PDF and the other tools come with later
-/// steps.
+/// More, from the bar: Check for a piece with flags, Sources, Piece DNA, the question about the piece and the Circle (in the
+/// bar until v1.11, plan item 1), «Мои правки», Settings, what the app owes the piano, the guitar (v1.9) and the engraving
+/// (CC BY 3.0 asks for the piano's credit wherever it plays), and what went wrong, if anything did. The layers of marks
+/// are «Вид»'s alone since v1.11 (the lead's decision 3).
 struct MorePanel: View {
     /// Check, for More's way to it and «Мои правки».
     @ObservedObject var checkModel: CheckModel
-    /// The list of extra information and the player's layers, made by the screen (`ScoreBar.layers`).
-    let layers: LayersList
     let text: UIText
     let problem: String?
     let openCheck: () -> Void
@@ -16,6 +15,8 @@ struct MorePanel: View {
     let openSettings: () -> Void
     let openDna: () -> Void
     let askAboutPiece: () -> Void
+    /// The Reference's circle of fifths; nil where there is none.
+    let openReference: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
@@ -25,55 +26,29 @@ struct MorePanel: View {
                     .foregroundStyle(Color.ds("danger"))
             }
             if checkModel.check.hasEntries {
-                Button(action: openCheck) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "check")
-                        Text(checkModel.check.open > 0 ? text.count("check.toReview", checkModel.check.openBars.count) : text["check.title"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
+                let word = checkModel.check.open > 0 ? text.count("check.toReview", checkModel.check.openBars.count) : text["check.title"]
+                MoreItem(icon: "check", word: word, action: openCheck)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
             // The piece's sources (0030): its originals and the notes read from them.
             if let openVersions {
-                Button(action: openVersions) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Icon(name: "mic")
-                        Text(text["sources.title"])
-                    }
-                }
-                .buttonStyle(DSButtonStyle(kind: .quiet))
+                MoreItem(icon: "mic", word: text["sources.title"], action: openVersions)
             }
             // Piece DNA, the map of the whole piece, and the assistant on the whole piece (testing items 22, 23).
-            Button(action: openDna) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "dial")
-                    Text(text["dna.title"])
-                }
+            MoreItem(icon: "dial", word: text["dna.title"], action: openDna)
+            MoreItem(icon: "insight", word: text["ask.aboutPiece"], action: askAboutPiece)
+            // The Circle, the circle with a sharp: the circle of fifths and the keys.
+            if let openReference {
+                MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
+                    .accessibilityHint(text["reference.openHint"])
             }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
-            Button(action: askAboutPiece) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "insight")
-                    Text(text["ask.aboutPiece"])
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             // «Мои правки» (version 0.5): the player's corrections laid over the notes or left out, once there are some.
             if checkModel.editsLayer?.shows == true {
                 EditsLayerSection(checkModel: checkModel, text: text)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
-            layers
-            Rectangle().fill(Color.ds("hairline")).frame(height: 1)
-            Button(action: openSettings) {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "dial")
-                    Text(text["settings.all"])
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .quiet))
+            MoreItem(icon: "dial", word: text["settings.all"], action: openSettings)
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Text(credit)
                 .dsType(.caption)

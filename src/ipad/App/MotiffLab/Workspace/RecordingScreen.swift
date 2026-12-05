@@ -4,7 +4,8 @@ import SwiftUI
 /// recording's waveform across the room between the strips of «Пюпитр» (spec score-reading §2, v1.7 e-2) with the play
 /// cursor, a tap putting the sound there, and on the bottom shelf the same small player as over the notes and the PDF
 /// (`RecordingViewCapsule`), where the notes' shelf has Play. Nothing is trimmed or edited. The top strip holds the score's
-/// bar (Back, the Contents, the title, Sources); in Sources «Распознать · Pro» on the recording's row hears its notes, which
+/// bar (Back, the title, which opens the Contents, and More with Sources, where the notes' bar has them, v1.11 plan item 1);
+/// in Sources «Распознать · Pro» on the recording's row hears its notes, which
 /// become the piece's working notes under the recording, and the piece then opens again as notes, its switch with
 /// «Ноты», as a PDF piece does.
 struct RecordingScreen: View {
@@ -15,6 +16,7 @@ struct RecordingScreen: View {
     @StateObject private var originals = OriginalsController()
     @State private var sourcesOpen = false
     @State private var contentsOpen = false
+    @State private var moreOpen = false
     @State private var wave: RecordingWave?
     /// The waveform was read, or could not be.
     @State private var waveRead = false
@@ -114,11 +116,12 @@ struct RecordingScreen: View {
         }
     }
 
-    /// The score's bar: Back, the Contents and the title, then Sources, where the recording is recognised.
+    /// The score's bar: Back and the title, which opens the Contents, then More with Sources, where the recording is
+    /// recognised: the places the notes' bar gives them (VIEW-04).
     private func bar(width: CGFloat) -> some View {
         TopBar(width: width, pages: nil) {
             BarLeading(title: piece.title, contentsOpen: $contentsOpen, text: text) { dismiss() }
-                .popover(isPresented: $contentsOpen) {
+                .stripPopover(isPresented: $contentsOpen) {
                     Text(text["recording.noContents"])
                         .dsType(.caption)
                         .foregroundStyle(Color.ds("ink-2"))
@@ -127,11 +130,22 @@ struct RecordingScreen: View {
                         .frame(width: ScoreScreen.contentsWidth, alignment: .leading)
                         .background(Color.ds("surface"))
                 }
-            SourcesButton(open: sourcesOpen, text: text) { sourcesOpen.toggle() }
         } actions: {
-            EmptyView()
+            more
         } compact: {
-            EmptyView()
+            more
+        }
+    }
+
+    /// More, at the bar's end as on the notes: Sources (E-bar-4).
+    private var more: some View {
+        BarMoreButton(open: $moreOpen, text: text) {
+            MoreItem(icon: "mic", word: text["sources.title"]) {
+                moreOpen = false
+                sourcesOpen = true
+            }
+            .padding(CGFloat.ds("s-4"))
+            .presentationCompactAdaptation(.popover)
         }
     }
 

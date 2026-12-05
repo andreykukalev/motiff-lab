@@ -1,13 +1,15 @@
 import SwiftUI
 
-/// The bar over the score and over a PDF alike (#479 item 13; 0.6.1 #582 item 2): the same start in both views (Back, the
-/// Contents, the title and the switch of views with Sources), then the pages in view, then each view's own actions at the
-/// right. The start never gives way: the title shows whole up to a share of the bar (BarFit), on the same width in both
+/// The bar over the score and over a PDF alike (#479 item 13; 0.6.1 #582 item 2): the same start in both views (Back and
+/// the title, which opens the Contents, then the switch of views), then the pages in view, then each view's own actions at
+/// the right. The start never gives way: the title shows whole up to a share of the bar (BarFit), on the same width in both
 /// views, so switching views moves nothing there. What gives way where the bar is short is the rest, in this order: the
 /// view's note goes (whole, v1.4), then the pages in view (whole, never cut to an ellipsis), then the actions take their
 /// compact form, then they scroll sideways. Before 0.6.1 the score's longer row of actions squeezed the title to nothing
 /// and cut the pages to a lone «…». Since v1.7 («Пюпитр», e-1, e-2) it is the top strip's row on every view, on the strip's
-/// surface (`Strips`), no capsule of its own.
+/// surface (`Strips`), no capsule of its own. Since v1.11 («Спокойный экран», plan item 1) every target in it takes a
+/// whole fingertip (`itemReach` = `h-touch`, as the bottom shelf's), its tint as large as ever (`h-control`, ds.css
+/// `.bar .act`).
 struct TopBar<Leading: View, Actions: View, Compact: View>: View {
     /// The bar's width: the screen's, less the strip's margins (`DockedStrip.margin`).
     let width: CGFloat
@@ -38,7 +40,9 @@ struct TopBar<Leading: View, Actions: View, Compact: View>: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, CGFloat.ds("s-2"))
-        .frame(height: CGFloat.ds("h-touch"))
+        // A fingertip high, and higher with a larger Dynamic Type, so a word never runs out of the strip (E-bar-6).
+        .frame(minHeight: CGFloat.ds("h-touch"))
+        .environment(\.itemReach, CGFloat.ds("h-touch"))  // E-bar-10
     }
 
     private func rest(note: String? = nil, pages: String?, @ViewBuilder _ actions: () -> some View) -> some View {
@@ -89,8 +93,9 @@ struct WidthCap: Layout {
     }
 }
 
-/// The start of the bar on the score and on a PDF alike (#479 item 13): «Библиотека», the Contents at the left by it, as
-/// in a reader (testing item 21), and the title, which opens the Contents too and always shows (#582 item 2). On the piece
+/// The start of the bar on the score, the PDF and the recording alike (#479 item 13): «Библиотека» and the title, which
+/// opens the Contents the way a reader opens a book at its contents and always shows (#582 item 2; since v1.11 the one
+/// way to the Contents in the bar, its icon gone: kit 01-ux-concept «The Contents drawer»). On the piece
 /// the library opened, «Библиотека» opens the library's panel over the notes (spec library-on-call §2, `openLibrary`); on a
 /// view shown over the piece (other notes, a PDF linked in Files) Back closes that view, as before.
 struct BarLeading: View {
@@ -111,13 +116,13 @@ struct BarLeading: View {
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, CGFloat.ds("s-2"))
-                        .frame(height: 40)
+                        .frame(minHeight: CGFloat.ds("h-control"))
                 }
                 .buttonStyle(BarActionStyle())
                 .accessibilityHint(text["nav.libraryHint"])
             } else {
                 Button(action: back) {
-                    Icon(name: "back", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
+                    BarIcon(name: "back")
                 }
                 .buttonStyle(BarActionStyle())
                 .accessibilityLabel(text["nav.back"])
@@ -125,19 +130,11 @@ struct BarLeading: View {
             Button {
                 contentsOpen.toggle()
             } label: {
-                Icon(name: "pages", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
-            }
-            .buttonStyle(BarActionStyle(on: contentsOpen))
-            .accessibilityLabel(text["bar.contents"])
-            .accessibilityAddTraits(contentsOpen ? .isSelected : [])
-            Button {
-                contentsOpen.toggle()
-            } label: {
                 WidthCap(cap: titleCap) {
                     Text(title).barTitle(on: contentsOpen)
                 }
                 .padding(.horizontal, CGFloat.ds("s-2"))
-                .frame(height: 40)
+                .frame(minHeight: CGFloat.ds("h-control"))
             }
             .buttonStyle(BarActionStyle(on: contentsOpen))
             .accessibilityLabel(text.format("contents.open", title))
@@ -171,5 +168,49 @@ struct BarPages: View {
             .lineLimit(1)
             .fixedSize()
             .padding(.leading, CGFloat.ds("s-2"))
+    }
+}
+
+/// An action's icon in the bar (ds.css `.bar .act`): the kit's 24 pt icon on its `h-control` square, the tint's size; the
+/// touch round it is the bar's fingertip (`itemReach`).
+struct BarIcon: View {
+    let name: String
+
+    var body: some View {
+        Icon(name: name, size: CGFloat.ds("icon-l")).frame(width: CGFloat.ds("h-control"), height: CGFloat.ds("h-control"))
+    }
+}
+
+/// More at the bar's end, on the notes, the PDF and the recording alike (VIEW-04): the kit's `more`, tinted while its
+/// popover is open, and the popover under it.
+struct BarMoreButton<Content: View>: View {
+    @Binding var open: Bool
+    let text: UIText
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Button {
+            open.toggle()
+        } label: {
+            BarIcon(name: "more")
+        }
+        .buttonStyle(BarActionStyle(on: open))
+        .accessibilityLabel(text["bar.more"])
+        .stripPopover(isPresented: $open, content: content)
+    }
+}
+
+/// A bar menu's content in its popover («Вид», «Инструмент»): the popover's width, as tall as what it holds, and scrolling
+/// only where the screen is shorter than that (a larger Dynamic Type, an iPad mini on its side); a popover in Split View too.
+struct BarMenuScroll<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            content()
+            ScrollView { content() }
+        }
+        .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
+        .presentationCompactAdaptation(.popover)
     }
 }

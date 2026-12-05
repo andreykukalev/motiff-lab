@@ -307,22 +307,11 @@ private struct ControlShapeKey: EnvironmentKey {
     static let defaultValue = ControlShape.rounded
 }
 
-private struct ItemReachKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
-}
-
 extension EnvironmentValues {
     /// The outline the controls inside a container take for their tint (ControlShape).
     var controlShape: ControlShape {
         get { self[ControlShapeKey.self] }
         set { self[ControlShapeKey.self] = newValue }
-    }
-
-    /// How tall an item's touch reaches at least (`DSItemStyle`, `BarActionStyle`), its tint as tall as ever: the bottom
-    /// shelf's fingertip (`h-touch`, set by `DockedStrip`, v1.7 e-1, e-2); 0 elsewhere, the item's own height.
-    var itemReach: CGFloat {
-        get { self[ItemReachKey.self] }
-        set { self[ItemReachKey.self] = newValue }
     }
 }
 

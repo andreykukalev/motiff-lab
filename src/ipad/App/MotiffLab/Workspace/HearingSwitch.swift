@@ -24,12 +24,7 @@ struct HearingSwitch: View {
                 option(.alternate, "focus.alternate", hint: text["compare.alternateHint"])
             }
         }
-        .padding(2)
-        .frame(height: CGFloat.ds("h-compact"))
-        .background(Color.ds("surface"), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.ds("hairline")))
-        .fixedSize()
-        .accessibilityElement(children: .contain)
+        .modifier(SegmentedCapsule())
         .accessibilityLabel(text["focus.listen"])
     }
 

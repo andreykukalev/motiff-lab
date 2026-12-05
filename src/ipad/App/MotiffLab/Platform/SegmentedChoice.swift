@@ -34,27 +34,45 @@ struct SegmentedChoice<Value: Hashable>: View {
     }
 }
 
-/// An option of a segmented choice (ds.css `.seg button`): the chosen one on the accent's strong tint.
+/// An option of a segmented choice (ds.css `.seg button`): the chosen one on the accent's strong tint. Where a fingertip is
+/// asked (`itemReach`, the top bar since v1.11), the option's touch takes the whole reach while its tint keeps the capsule's
+/// inner height (SegmentedCapsule).
 struct SegmentFill: ViewModifier {
     let on: Bool
+    @Environment(\.itemReach) private var reach
 
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, CGFloat.ds("s-3"))
             .frame(maxHeight: .infinity)
-            .background(on ? Color.ds("accent-tint-strong") : .clear, in: Capsule())
-            .contentShape(Capsule())
+            .background {
+                Capsule().fill(on ? Color.ds("accent-tint-strong") : .clear)
+                    .frame(maxHeight: reach > 0 ? SegmentedCapsule.inner : .infinity)
+            }
+            .contentShape(reach > 0 ? AnyShape(Rectangle()) : AnyShape(Capsule()))
     }
 }
 
-/// The capsule a segmented choice sits in (ds.css `.seg`), at the width of its options.
+/// The capsule a segmented choice sits in (ds.css `.seg`), at the width of its options, `h-compact` high. Where a fingertip
+/// is asked (`itemReach`) the options stand the reach high round it, so each takes a whole fingertip (spec §3.2: targets of
+/// at least 44 pt) and the capsule looks as it always did.
 struct SegmentedCapsule: ViewModifier {
+    /// The room between the capsule's edge and the chosen option's tint.
+    static let inset: CGFloat = 2
+    /// The chosen option's tint's height inside the capsule.
+    static var inner: CGFloat { CGFloat.ds("h-compact") - 2 * inset }
+    @Environment(\.itemReach) private var reach
+
     func body(content: Content) -> some View {
         content
-            .padding(2)
-            .frame(height: CGFloat.ds("h-compact"))
-            .background(Color.ds("surface"), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.ds("hairline")))
+            .padding(.horizontal, Self.inset)
+            .padding(.vertical, reach > 0 ? 0 : Self.inset)
+            .frame(height: max(reach, CGFloat.ds("h-compact")))
+            .background {
+                Capsule().fill(Color.ds("surface"))
+                    .overlay(Capsule().strokeBorder(Color.ds("hairline")))
+                    .frame(height: CGFloat.ds("h-compact"))
+            }
             .fixedSize()
             .accessibilityElement(children: .contain)
     }

@@ -1,19 +1,18 @@
 import SwiftUI
 
 /// The PDF screen's strips (v1.7 e-2, as the notes' `ScoreScreenBars`): the bar, the top strip's row, with the way back,
-/// the Contents, the switch of views or the PDF tag, Recognise notes, the bookmark, the modes, the Reference, «Вид страницы»
-/// and More; what
-/// hangs under the top strip; the bottom shelf with the metronome.
+/// the title (the Contents), the switch of views or the PDF tag, Recognise notes, the mode, «Вид», «Инструмент», the
+/// bookmark and More (v1.11, plan item 1: the notes' places, the bookmark in Insights' place); what hangs under the top
+/// strip; the bottom shelf with the metronome.
 extension PdfScreen {
     /// `landscape`: the screen's shape, for «Вид страницы».
     func bar(width: CGFloat, landscape: Bool) -> some View {
         TopBar(width: width, pages: pageText) {
             barLeading
             if let sourceLayers, toNotes != nil || withoutNotes {
-                // The switch of all the piece's views and Sources after it (version 0.6), as on the score; a PDF alone has none.
+                // The switch of all the piece's views (version 0.6), as on the score; a PDF alone has none. Sources is in More.
                 if sourceLayers.shownViews.count < 2 { Tag(text: text["pdf.title"], kind: .assumed) }
                 SourcesViewSwitch(layers: sourceLayers, current: PdfScreen.documentView, text: text, pick: pickView, openSources: openSources)
-                SourcesButton(open: sourcesOpen, text: text, action: openSources)
             } else if let toNotes {
                 PdfNotesSwitch(onPdf: true, text: text, other: toNotes)
             } else {
@@ -23,10 +22,10 @@ extension PdfScreen {
             if linked { Tag(text: readOnlyNote ?? text["originals.linkFiles"], kind: .assumed) }
         } actions: {
             readNotesButton(compact: false)
-            barActions(landscape: landscape)
+            barActions(landscape: landscape, compact: false)
         } compact: {
             readNotesButton(compact: true)
-            barActions(landscape: landscape)
+            barActions(landscape: landscape, compact: true)
         }
     }
 
@@ -50,9 +49,9 @@ extension PdfScreen {
     }
 
     /// The bottom shelf's content, as the notes' (`ScoreScreenContent.bottomShelf`), always there so the pages never move (E-pdf-3):
-    /// in its middle, where the notes' shelf has it, the metronome, the notes' same item (`Pill`). It starts the metronome
-    /// at once with its pill for the beats and the tapped tempo, which stands in its place until it is put away; held, a
-    /// slide sets its tempo (#521 section 15).
+    /// in its middle, where the notes' shelf has it, the metronome, with its word, since the shelf holds nothing else
+    /// (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for the beats and the tapped tempo,
+    /// which stands in its place until it is put away; held, a slide sets its tempo (#521 section 15).
     var shelf: some View {
         ZStack {
             if metronomeOpen {
@@ -62,7 +61,7 @@ extension PdfScreen {
                 }
                 .transition(.opacity)
             } else {
-                iconItem("metronome", text["transport.metronome"], on: metronome.running, action: toggleMetronome)
+                wordItem("metronome", text["transport.metronome"], on: metronome.running, action: toggleMetronome)
                     .modifier(MetronomeHold(metronome: metronome, text: text, toggle: toggleMetronome))
                     .transition(.opacity)
             }
@@ -93,7 +92,7 @@ extension PdfScreen {
                     if hosted { Tag(text: "Pro", kind: .saved) }
                 }
                 .padding(.horizontal, CGFloat.ds("s-2"))
-                .frame(height: CGFloat.ds("h-control"))
+                .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
             }
             .buttonStyle(BarActionStyle(on: readingOpen))
             .disabled(pdf.original == nil)
@@ -102,10 +101,10 @@ extension PdfScreen {
         }
     }
 
-    /// Back, the Contents and the title, which opens them too, as on the score.
+    /// Back and the title, which opens the Contents, as on the score.
     private var barLeading: some View {
         BarLeading(title: piece.title, contentsOpen: $contentsOpen, text: text) { dismiss() }
-            .popover(isPresented: $contentsOpen) {
+            .stripPopover(isPresented: $contentsOpen) {
                 PdfContents(pdf: pdf, text: text, parts: openParts) { page in
                     contentsOpen = false
                     pdf.go(to: page)
@@ -118,60 +117,49 @@ extension PdfScreen {
         metronomeOpen = metronome.running
     }
 
-    /// Bookmark the page, then how the pages are used (the modes, or the Pen before them), then the Circle, «Вид страницы»
-    /// and More: the modes, the Circle, «Вид страницы» and More where the score's bar has them (the approved mockup v0.5.2,
-    /// #479 item 21; spec score-reading §3.2). The metronome is the shelf's since v1.7 e-2.
-    @ViewBuilder private func barActions(landscape: Bool) -> some View {
+    /// The notes' actions in their places (v1.11, plan item 1, VIEW-04): how the pages are used (the mode: Navigate or the
+    /// Pen; nothing on a PDF's pages is selected or edited), «Вид» (the notes' «Вид страницы», v1.7 e-4), «Инструмент», then
+    /// the bookmark for the page where the notes have Insights, which a picture has none of, and More (Sources, the Circle,
+    /// Download). The metronome is the shelf's since v1.7 e-2. A PDF linked in Files takes no pen or bookmark.
+    @ViewBuilder private func barActions(landscape: Bool, compact: Bool) -> some View {
         if !linked {
+            ModeButton(chosen: pdf.penOn ? .pen : .navigate, text: text, unavailable: [.select], compact: compact) { mode in
+                if mode == .pen && !pdf.penOn { pdf.pen.writeOnChoosing() }
+                pdf.penOn = mode == .pen
+            }
+        }
+        ViewButton(
+            menu: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [pdf] in pdf.zoomed }) { [pdf] in pdf.restoreSize() },
+            text: text, compact: compact
+        )
+        instrumentButton(compact: compact)
+        if !linked {
+            // E-bar-1: in Insights' place, so the rest stand where the notes' bar has them.
             Button {
                 Task { await pdf.toggleBookmark() }
             } label: {
-                Icon(name: "bookmark", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
+                BarIcon(name: "bookmark")
             }
             .buttonStyle(BarActionStyle(on: pdf.currentBookmark != nil))
             .disabled(pdf.page == 0)
             .accessibilityLabel(text["pdf.bookmarkPage"])
             .accessibilityAddTraits(pdf.currentBookmark != nil ? .isSelected : [])
         }
-        if !linked {
-            PaletteDivider()
-            // The score's modes: nothing on a PDF's pages is selected or edited, so only Navigate and Pen choose.
-            ModeCapsule(chosen: pdf.penOn ? .pen : .navigate, text: text, unavailable: [.select]) { mode in
-                if mode == .pen && !pdf.penOn { pdf.pen.writeOnChoosing() }
-                pdf.penOn = mode == .pen
-            }
-        }
-        PaletteDivider()
-        instrumentButton
-        Button {
-            referenceOpen = true
-        } label: {
-            Icon(name: "keysig", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
-        }
-        .buttonStyle(BarActionStyle(on: referenceOpen))
-        .accessibilityLabel(text["reference.open"])
-        .accessibilityHint(text["reference.openHint"])
-        // How the pages turn and their size, the notes' same menu and choice (spec score-reading §4, v1.7 e-4).
-        PageViewButton(
-            menu: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [pdf] in pdf.zoomed }) { [pdf] in pdf.restoreSize() },
-            text: text, open: $pageViewOpen
-        )
-        Button {
-            more.toggle()
-        } label: {
-            Icon(name: "more", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
-        }
-        .buttonStyle(BarActionStyle(on: more))
-        .accessibilityLabel(text["bar.more"])
-        .popover(isPresented: $more) {
-            PdfMore(pdf: pdf, text: text)
+        BarMoreButton(open: $more, text: text) {
+            PdfMore(pdf: pdf, text: text, openSources: sourceLayers == nil ? nil : {
+                more = false
+                sourcesOpen = true
+            }, openReference: {
+                more = false
+                referenceOpen = true
+            })
         }
     }
 
     /// «Инструмент» on the PDF (v1.10, spec «Другая тональность» 6, E-key-5): offered while the piece has Notes whose
     /// choice is known by their project id (`OtherView.project`), with «Тональность» and the instrument as on the Notes;
     /// the PDF is a picture, so any change is kept for the Notes and opens them, where it applies. No Notes, no button.
-    @ViewBuilder private var instrumentButton: some View {
+    @ViewBuilder private func instrumentButton(compact: Bool) -> some View {
         if let toNotes, notesInstrument.offered {
             InstrumentButton(
                 menu: InstrumentMenu(
@@ -179,7 +167,7 @@ extension PdfScreen {
                     choose: { change in if notesInstrument.choose(change) { toNotes() } },
                     chooseKey: { semitones in if notesKey.choose(semitones) { toNotes() } }
                 ),
-                text: text
+                text: text, compact: compact
             )
         }
     }

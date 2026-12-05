@@ -5,18 +5,17 @@ import XCTest
 /// from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
 /// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
 extension Walk {
-    /// «Вид страницы» (v1.7 e-3): its menu, the pages as one strip («Лентой») and «По страницам» again; then concert mode
-    /// (e-7): only the pages, left by the corner held, and turned off by the whole library's label (it stays on for the
-    /// next piece until then), back to the notes.
+    /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам»
+    /// again; then concert mode (e-7): only the pages, left by the corner held, and turned off by the whole library's label
+    /// (it stays on for the next piece until then), back to the notes.
     func pageViewAndConcert() throws {
-        let pageView = button("Вид страницы")
-        try press(pageView, "«Вид страницы» in the bar")
+        try openView()
         try need(button("Концертный режим"), "«Концертный режим» in the «Вид страницы» menu")
         shot("60-page-view")
         try press(option("Лентой", of: "Листание", at: 1), "«Лентой» in «Вид страницы»")
         try dismissPopover()
         shot("61-page-view-strip", settle: 1.5)
-        try press(pageView, "«Вид страницы» again")
+        try openView()
         try press(option("По страницам", of: "Листание", at: 0), "«По страницам» in «Вид страницы»")
         try press(button("Концертный режим"), "«Концертный режим» in «Вид страницы»")
         // No strips in concert mode (Strips `bare`): the bar's Back goes with them.
@@ -68,8 +67,8 @@ extension Walk {
         try dismissPopover()
     }
 
-    /// Piano fingering on a selection (v1.10): «Аппликатура» in the selection menu opens its card where the menu was, with
-    /// the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
+    /// Piano fingering on a selection (v1.10): «Аппликатура» among the selection's actions on the shelf (v1.11) opens its
+    /// card at the selection, with the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
     func fingeringSuggestion() throws {
         try choosePhrase()
         try press(selectionAction("Аппликатура"), "«Аппликатура» among the selection's actions on the shelf")
@@ -81,8 +80,8 @@ extension Walk {
         try clearSelection()
     }
 
-    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» in the selection menu, the «В черновик» sheet and
-    /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its bar); back to the piece's
+    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the «В черновик» sheet and
+    /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its More); back to the piece's
     /// notes by «Ноты». The probe then still reads the draft's view, whose controller has gone: this journey is the last
     /// on the example piece, and the next one launches the app again.
     func draftMadeAndOpened() throws {
@@ -97,19 +96,19 @@ extension Walk {
         let piece = probe()?.int("piece")
         try press(button("Черновик 1"), "the new draft in the bar's switch")
         try until("the draft's view drawn", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
-        try gone(button("Источники"), "Sources in the bar, which a view over the piece has not")
         shot("70-draft-view", settle: 2)
-        try press(notesSwitch, "«Ноты» in the bar's switch")
-        try need(button("Источники"), "Sources in the bar, back on the piece's own notes", timeout: 30)
+        if try sourcesInMore("on the draft's view") { throw miss("Sources in More on the draft's view, which a view over the piece has not") }
+        // The probe goes on reading the draft's view: the switch shows the piece's own notes chosen once they are back.
+        try choose(notesSwitch, "«Ноты» in the bar's switch", timeout: 30)
         shot("71-draft-back", settle: 2)
+        guard try sourcesInMore("back on the piece's own notes") else { throw miss("no Sources in More back on the piece's own notes") }
     }
 
     /// A piece that is only its recording (v1.1, finding 29): its waveform between the strips with the small player, and
-    /// Sources with the recording's row. Nothing is recognised: the sheet is closed again.
+    /// Sources from the bar's More with the recording's row. Nothing is recognised: the sheet is closed again.
     func recordingScreen() throws {
         shot("72-recording", settle: 2)
-        try press(button("Источники"), "Sources in the recording's bar")
-        try need(button("Закрыть другие версии"), "the Sources sheet on the recording")
+        try openSources("on the recording")
         shot("73-recording-sources", settle: 1)
         try press(button("Закрыть другие версии"), "Close Sources")
     }
