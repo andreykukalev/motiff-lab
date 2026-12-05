@@ -78,11 +78,12 @@ test("the selection menu's Note has a note's icon, never the assistant's look", 
     assert.ok("memo" in icons);
     assert.equal(new Set(["memo", "note", "insight", "search", "pages", "file"].map((name) => icons[name])).size, 6, "each its own drawing");
     const workspace = "src/ipad/App/MotiffLab/Workspace/";
-    const file = read(workspace + "SelectionMenu.swift").toString();
-    const menu = file.slice(file.indexOf("struct SelectionMenu"), file.indexOf("struct ClearSelectionButton"));
-    assert.match(menu, /iconItem\("memo", text\["menu\.note"\]/);
-    assert.doesNotMatch(menu, /Item\("note"/);
-    assert.match(menu, /iconItem\("memo", text\["menu\.note"\][\s\S]*?iconItem\("bookmark", text\["menu\.bookmark"\]/, "Note before Bookmark, as the kit's menu");
+    // The selection's actions are the shelf's since v1.11 (the lead's decision 6), Note and Bookmark in their «Ещё…».
+    const file = read(workspace + "SelectionActions.swift").toString();
+    const menu = file.slice(file.indexOf("struct SelectionActions"), file.indexOf("struct ClearSelectionButton"));
+    assert.match(menu, /Label\(text\["menu\.note"\], image: "ic-memo"\)/);
+    assert.doesNotMatch(menu, /"ic-note"|Item\("note"/);
+    assert.match(menu, /text\["menu\.note"\], image: "ic-memo"[\s\S]*?text\["menu\.bookmark"\], image: "ic-bookmark"/, "Note before Bookmark, as the kit's menu");
     assert.match(read(workspace + "Pill.swift").toString(), /iconItem\("note", text\["pill\.assistant"\]/, "the bubble is the assistant's");
 });
 
@@ -90,12 +91,13 @@ test("the selection menu's Note has a note's icon, never the assistant's look", 
 // selection menu's.
 test("the piano roll's button is in the pill only", () => {
     const view = (name) => read(`src/ipad/App/MotiffLab/Workspace/${name}.swift`).toString();
-    const menu = view("SelectionMenu");
+    const menu = view("SelectionActions");
     // The pill's drawer button: the roll's, or «Гриф» on a guitar version (v1.9 и-2), which opens in the same drawer.
     assert.match(view("Pill"), /iconItem\(drawer\.icon, text\[drawer\.label\]/);
     assert.match(view("Pill"), /fretboard \? \("fretboard", "bar\.fretboard"\) : \("roll", "bar\.roll"\)/);
     const rollButton = /"roll"|bar\.roll|rollOpen|\(\.roll\)|\[\.roll\]/;
-    assert.doesNotMatch(menu.slice(menu.indexOf("struct SelectionMenu"), menu.indexOf("struct ClearSelectionButton")), rollButton);
+    assert.doesNotMatch(menu.slice(menu.indexOf("struct SelectionActions"), menu.indexOf("struct ClearSelectionButton")), rollButton);
+    assert.doesNotMatch(view("SelectionCard"), rollButton);
     assert.doesNotMatch(view("ScoreBar"), rollButton);
     // Nor what the screen hangs under the bar (ScoreScreenBars' `bars`); its transport hands the pill the drawer.
     const bars = view("ScoreScreenBars");

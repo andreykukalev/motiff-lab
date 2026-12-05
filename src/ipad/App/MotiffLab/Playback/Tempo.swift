@@ -192,7 +192,9 @@ struct TempoControl: View, Equatable {
             open.toggle()
         } label: {
             HStack(spacing: 6) {
-                Icon(name: "tempo")
+                // The dial (docs/ui-conventions.md): the kit's `tempo`, a triangle with a stroke, read as a warning beside
+                // the metronome's own triangle (v1.11 plan item 3).
+                Icon(name: "dial")
                 // The widest it can read, «♩ = 888 · 888 %», holds the width, as the place's «888.88» does: a pace or a tempo
                 // set in its popover never changes the pill's size, so the pill keeps its room and the popover stays.
                 Text(verbatim: widest)
@@ -227,7 +229,7 @@ struct TempoMenuItem: View {
 
     var body: some View {
         Button(action: open) {
-            Label(tempo.spoken(text), image: "ic-tempo")
+            Label(tempo.spoken(text), image: "ic-dial")
         }
     }
 }

@@ -98,7 +98,11 @@ struct UIText: Sendable {
     }
 }
 
-/// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too).
+/// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
+/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3).
 func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {
-    first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
+    if first == 0 {
+        return last == 0 ? text["bars.pickup"] : text.format("bars.fromPickup", String(last))
+    }
+    return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
 }

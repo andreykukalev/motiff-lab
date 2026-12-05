@@ -290,9 +290,9 @@ final class FingeringTests: XCTestCase {
 
     /// «Аппликатура» in the selection's menu: over notes, a view only shown and a draft included; not on a guitar version.
     func testTheMenuOffersFingeringOverThePianosNotes() {
-        XCTAssertTrue(SelectionMenu.offersFingering(notes: true, guitar: false))
-        XCTAssertFalse(SelectionMenu.offersFingering(notes: false, guitar: false))
-        XCTAssertFalse(SelectionMenu.offersFingering(notes: true, guitar: true), "the guitar's fingers are the guitar's")
+        XCTAssertTrue(SelectionActions.offersFingering(notes: true, guitar: false))
+        XCTAssertFalse(SelectionActions.offersFingering(notes: false, guitar: false))
+        XCTAssertFalse(SelectionActions.offersFingering(notes: true, guitar: true), "the guitar's fingers are the guitar's")
     }
 
     /// Insights' «Как подобрана аппликатура»: the way's facts under their own lens while the suggestion shows, inferred,

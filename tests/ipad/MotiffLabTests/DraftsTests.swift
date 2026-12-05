@@ -479,9 +479,9 @@ final class DraftsTests: XCTestCase {
     /// On a view only to be shown (Notes or a draft over the piece) the selection menu offers no Note, Bookmark, Insights or
     /// More, which music-core refuses there; elsewhere all of them, Insights only over notes.
     func testAViewOnlyMenuOffersOnlyWhatWorksThere() {
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: true, notes: true, guitar: false), [])
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: true, guitar: false), [.note, .bookmark, .insights, .more])
-        XCTAssertEqual(SelectionMenu.offered(viewOnly: false, notes: false, guitar: false), [.note, .bookmark, .more])
+        XCTAssertEqual(SelectionActions.offered(viewOnly: true, notes: true, guitar: false), [])
+        XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: true, guitar: false), [.note, .bookmark, .insights, .more])
+        XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: false, guitar: false), [.note, .bookmark, .more])
     }
 
     /// Another piece's draft (v1.2, collage, the plan's answer 5): only a new place at the end or the shelf, whatever this

@@ -259,18 +259,6 @@ struct LineSample: View {
     }
 }
 
-/// The surface of the pen palette's rows (ds.css `.pen-palette`): a capsule on the raised surface with a hairline.
-struct PaletteSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, CGFloat.ds("s-2"))
-            .padding(.vertical, CGFloat.ds("s-1"))
-            .background(Color.ds("surface-2"), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.ds("hairline")))
-            .dsShadow("shadow-menu")
-    }
-}
-
 /// The cross at the end of the pen palette: it puts the tools away, as the bar's Pen does.
 struct PenClose<Holder: PenHolder>: View {
     @ObservedObject var holder: Holder

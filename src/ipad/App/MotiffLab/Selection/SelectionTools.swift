@@ -122,7 +122,7 @@ extension ScoreController {
         ExpandRules.undoOwner(focused: focusModel.focused, otherwise: StylusRules.undoOwner(penOn: penModel.penOn, mode: mode, rollEditing: rollEditing?() ?? false))
     }
 
-    /// ⌘Z: Undo of the tool in force; nothing in Navigate.
+    /// ⌘Z and the shelf's Undo (v1.11, the lead's decision 4): Undo of the tool in force; nothing in Navigate.
     func undoKey() {
         switch undoOwner {
         case .ink: penModel.undo()
@@ -132,12 +132,31 @@ extension ScoreController {
         }
     }
 
-    /// ⇧⌘Z: Redo of the tool in force; the note edits have none, nor has Navigate.
+    /// ⇧⌘Z and the shelf's Redo: Redo of the tool in force; the note edits have none, nor has Navigate.
     func redoKey() {
         switch undoOwner {
         case .ink: penModel.redo()
         case .selection: redoSelection()
         case .noteEdits, .nothing: break
+        }
+    }
+
+    /// Whether `undoKey` has something to take back: the shelf's Undo is grey in place without (as Select's row was).
+    var canUndoKey: Bool {
+        switch undoOwner {
+        case .ink: penModel.canUndo
+        case .selection: selectionModel.steps.canUndo
+        case .noteEdits: checkModel.noteEditor?.canUndo == true
+        case .nothing: false
+        }
+    }
+
+    /// Whether `redoKey` has something to do again.
+    var canRedoKey: Bool {
+        switch undoOwner {
+        case .ink: penModel.canRedo
+        case .selection: selectionModel.steps.canRedo
+        case .noteEdits, .nothing: false
         }
     }
 
@@ -159,12 +178,10 @@ extension RollController {
     }
 }
 
-/// The options of the mode in force under the bar (#511 4.2, option B): the pen palette while the Pen is on, Select's row
-/// in Select; Navigate has none.
+/// The options of the mode in force under the bar (#511 4.2, option B): the pen palette while the Pen is on; Select and
+/// Navigate have none (Select's Undo and Redo are the shelf's since v1.11, `ShelfHistory`).
 struct ModeOptions: View {
     @ObservedObject var score: ScoreController
-    /// Handed on to Select's row, which shows the selection's Undo and Redo.
-    let selectionModel: SelectionModel
     let text: UIText
     /// Whether the piece has other versions, from the screen that observes them: the layers list offers their marks.
     let hasVersions: Bool
@@ -177,33 +194,7 @@ struct ModeOptions: View {
         if penOn {
             PenPalette(score: score, text: text, hasVersions: hasVersions, marksHidden: marksHidden)
                 .transition(.opacity.combined(with: .move(edge: .top)))
-        } else if score.mode == .select {
-            SelectionOptionsRow(score: score, selectionModel: selectionModel, text: text).transition(.opacity)
         }
-    }
-}
-
-/// Select's options under the bar (#511 4.2, option B): the selection's Undo and Redo, grey in place when there is
-/// nothing to take back. Navigate has none. «По тактам / По долям» went in v0.6.4 (Andrei, 19:53Z: one selection).
-struct SelectionOptionsRow: View {
-    @ObservedObject var score: ScoreController
-    @ObservedObject var selectionModel: SelectionModel
-    let text: UIText
-
-    var body: some View {
-        HStack(spacing: CGFloat.ds("s-1")) {
-            Button { score.undoSelection() } label: { Icon(name: "undo", size: CGFloat.ds("icon-s")) }
-                .buttonStyle(DSIconItemStyle())
-                .disabled(!selectionModel.steps.canUndo)
-                .accessibilityLabel(text["selection.undo"])
-            Button { score.redoSelection() } label: { Icon(name: "undo", size: CGFloat.ds("icon-s")).scaleEffect(x: -1, y: 1) }
-                .buttonStyle(DSIconItemStyle())
-                .disabled(!selectionModel.steps.canRedo)
-                .accessibilityLabel(text["selection.redo"])
-        }
-        .modifier(PaletteSurface())
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(text["selection.options"])
     }
 }
 
