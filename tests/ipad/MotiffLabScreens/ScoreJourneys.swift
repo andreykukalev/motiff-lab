@@ -211,6 +211,10 @@ extension Walk {
     /// INK-01, the half the simulator sees: with the Pen a stroke writes and the page stands; the eraser drawn over it takes
     /// it away. The simulator has no stylus and runs with «Только Apple Pencil» off, where every pointer acts as a finger and
     /// a finger writes with the Pen (InputRules), as INK-01 says; «a finger scrolls» holds with the setting on, on the device.
+    /// A stroke is kept in the Pen's queue, after the page anchors it and music-core adds it (PenModel.keep): it is waited
+    /// for as work, not as a control just shown. The screenshot run 47529724477 stopped here in light landscape and portrait
+    /// with the stroke drawn and Undo still off (not yet in the Pen's history) at the 5 s that `until` waits by default;
+    /// the probe's `undo` now says which half a miss stopped in.
     func penAndEraser() throws {
         try placePlayheadAside()
         try press(button("Перо"), "the Pen in the bar's modes")
@@ -219,7 +223,7 @@ extension Walk {
         let from = CGVector(dx: 0.30, dy: 0.42)
         let to = CGVector(dx: 0.36, dy: 0.62)
         stroke(from: from, to: to)
-        let written = try until("a stroke written with the Pen (the black playhead at \(before.tick) before it)") {
+        let written = try until("a stroke written with the Pen and kept (the black playhead at \(before.tick) before it)", timeout: 20) {
             ($0.int("ink") ?? 0) > (before.int("ink") ?? 0)
         }
         guard written["scroll"] == before["scroll"] else {
@@ -228,7 +232,7 @@ extension Walk {
         shot("28-pen-palette")
         try choose(button("Ластик"), "the eraser in the pen's palette")
         stroke(from: from, to: to)
-        try until("the stroke erased") { ($0.int("ink") ?? 0) < (written.int("ink") ?? 0) }
+        try until("the stroke erased", timeout: 20) { ($0.int("ink") ?? 0) < (written.int("ink") ?? 0) }
         try press(button("Убрать карандаш"), "Put the pen away")
         try until("the Pen off") { !$0.on("pen") }
     }
