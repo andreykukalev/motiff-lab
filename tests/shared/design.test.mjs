@@ -102,6 +102,28 @@ test("the piano roll's button is in the pill only", () => {
     assert.doesNotMatch(bars.slice(bars.indexOf("func bars("), bars.indexOf("func askAboutPiece(")), rollButton);
 });
 
+// Version 1.11 «Спокойный экран», plan item 1 and the lead's decisions 1–3: the top bar holds at most eight targets, each a
+// fingertip (`--h-touch`, the kit's minimum hit area): at the right the mode as one button, «Вид» (the page view and the
+// layers ⓘ held), «Инструмент», Insights and More, in that order; the layers live in «Вид» alone, so More no longer
+// repeats them, and the Circle, Sources and the Contents' icon left the bar (More, the title).
+test("the top bar: eight targets at most, each a fingertip, the layers in «Вид» alone", () => {
+    const view = (name) => read(`src/ipad/App/MotiffLab/Workspace/${name}.swift`).toString();
+    assert.match(view("TopBar"), /\.environment\(\\\.itemReach, CGFloat\.ds\("h-touch"\)\)/, "the bar asks a fingertip of every target");
+    const bar = view("ScoreBar");
+    const actions = bar.slice(bar.indexOf("private func actions("), bar.indexOf("private var more:"));
+    const order = ["ModeGroup(", "ViewButton(", "InstrumentButton(", "text[\"bar.insights\"]", "more"];
+    const places = order.map((part) => actions.lastIndexOf(part));
+    assert.ok(places.every((place, index) => place > (places[index - 1] ?? -1)), `the actions in the lead's order: ${order.join(", ")}`);
+    assert.match(actions, /ViewButton\(menu: pageView[\s\S]*?layers/, "«Вид» holds the layers");
+    assert.doesNotMatch(bar, /SourcesButton|toggleExtra|"keysig"|"info"|"pages"|PageViewButton/, "no Sources, ⓘ, Circle or Contents icon in the bar");
+    const more = view("MorePanel");
+    assert.doesNotMatch(more, /: LayersList|\blayers\n/, "More does not repeat the layers");
+    assert.match(more, /text\["reference\.open"\]/, "the Circle is in More");
+    for (const name of ["ScoreBar", "TopBar", "PdfScreenBar", "PageViewMenu", "ModeButton", "InstrumentMenu", "RecordingScreen", "FocusBar"]) {
+        assert.doesNotMatch(view(name), /(width|height|minWidth|minHeight): 40\b/, `${name}: the bar's sizes are tokens`);
+    }
+});
+
 // Andrei's answer 15 of 1.4 (2026-11-26 10:16 UTC, built in 1.5): a − or + that steps a number repeats while held, faster
 // the longer it is held, as the platform's steppers do (SwiftUI's `buttonRepeatBehavior`), so a place of a 300-bar piece is
 // not 300 taps; each is off at its bound, which ends a hold there. Every button whose label is a − or + on the iPad, and
