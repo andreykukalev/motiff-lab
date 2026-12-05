@@ -69,7 +69,7 @@ public class GuitarDraftTests
         Assert.Equal([note.Note.Id], version.Chosen!);
         // The place the engine chose is one of the other places now.
         Assert.Contains(note.Position, version.Notes.Single(each => each.Note.Id == note.Note.Id).Alternatives);
-        GuitarFact chosen = Assert.Single(version.Facts(GuitarDraft.Of(moved).Score.Music.Meter, Words.English), fact => fact.Id == "guitar.chosen");
+        PlacedFact chosen = Assert.Single(version.Facts(GuitarDraft.Of(moved).Score.Music.Meter, Words.English), fact => fact.Id == "guitar.chosen");
         Assert.Equal("1 note is on the string you chose: bar 1.", chosen.Text);
         Assert.Equal(note.Position, GuitarDraft.Of(moved.Undone()).Version.Notes.Single(each => each.Note.Id == note.Note.Id).Position);
     }

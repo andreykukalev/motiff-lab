@@ -28,6 +28,9 @@ protocol FocusScore: AnyObject {
     func reveal(_ tick: Double) async
     /// What went wrong, in the screen's problem line; nil for nothing.
     func showProblem(_ message: String?)
+    /// How many semitones from the written notes the pages show them (the key shown, v1.10): the card and a version heard
+    /// in focus move as far.
+    var semitonesShown: Int { get }
 }
 
 /// Expand and what plays for the selection (ADR 0031 section 3, S3): where Expand was opened from (#521 17), whether the
@@ -79,7 +82,7 @@ final class FocusModel: ObservableObject {
     /// The name of the variation being tried, which the card in focus shows as an ossia above the phrase; nil for none.
     private var ossia: String?
     /// The version's notes as music-core gives them to play (`playback` of `version`), for the version they are of.
-    private var versionPlayback: (id: String, notes: [PlaybackNote])?
+    private var versionPlayback: (id: String, semitones: Int, notes: [PlaybackNote])?
     /// The score Expand lifts its passages from, set by the root once it is made.
     weak var score: FocusScore?
     private let text = UIText.current
@@ -96,12 +99,13 @@ final class FocusModel: ObservableObject {
     /// The notes of the version (`id`) in the piece in the score's time, as music-core gives them to play, kept until the
     /// notes change (`forgetVersionNotes`); nil when another version's were read meanwhile.
     func versionNotes(of id: String, in piece: Int32) async -> [PlaybackNote]? {
-        if versionPlayback?.id != id {
-            let request = facadeRequest(["of": "version", "id": id])
+        let semitones = score?.semitonesShown ?? 0
+        if versionPlayback?.id != id || versionPlayback?.semitones != semitones {
+            let request = facadeRequest(KeyChoice.fields(["of": "version", "id": id], moved: semitones))
             let answer = await PieceCore(piece: piece).playback(request)
-            versionPlayback = (id, answer.value.map(PlaybackScore.init)?.notes ?? [])
+            versionPlayback = (id, semitones, answer.value.map(PlaybackScore.init)?.notes ?? [])
         }
-        return versionPlayback?.id == id ? versionPlayback?.notes : nil
+        return versionPlayback?.id == id && versionPlayback?.semitones == semitones ? versionPlayback?.notes : nil
     }
 
     /// The notes changed, or another piece is shown: a version's notes are read again when next heard.
@@ -211,8 +215,9 @@ final class FocusModel: ObservableObject {
         let withOssia = name != nil
         // Without a variation, another version of the piece stands above as the performer has it (0022, section 5).
         let other = withOssia ? nil : score.versionShown
+        let semitones = score.semitonesShown
         let engraved = await MusicCore.run {
-            Engraver.engraveCard(piece: piece, firstBar: first, lastBar: last, options: options, ossia: withOssia, version: other?.id)
+            Engraver.engraveCard(piece: piece, firstBar: first, lastBar: last, options: options, ossia: withOssia, version: other?.id, semitones: semitones)
         }
         // Stepped on, left, or the variation or the version changed while it engraved: the newer call shows its own.
         guard focused, selection.selection == selected, ossia == name, withOssia || score.versionShown == other else { return }

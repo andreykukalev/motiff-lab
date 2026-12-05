@@ -185,7 +185,14 @@ body.hide-notes :is(button.marker, div.hl),
 body.hide-bookmarks button.bmb,
 body.hide-analysis .ring,
 body.hide-check button.check-flag,
-body.hide-phrases :is(.phrase-ink, button.phrase-mark) { display: none; }
+body.hide-phrases :is(.phrase-ink, button.phrase-mark),
+body.hide-fingering .page g.fing:not(.suggested) { display: none; }
+
+/* Piano fingering (v1.10, ADR 0039; 02-design-system «Fingering»): the player's digits graphite, as the pencil; a suggestion
+   shown plum, what the app composed; the digit of a note the suggestion's ways finger differently underlined. */
+.page g.fing { fill: var(--ink-graphite); color: var(--ink-graphite); }
+.page g.fing.suggested { fill: var(--plum); color: var(--plum); }
+.page g.fing.fing-differ text { text-decoration: underline; }
 
 /* The selection: a cobalt band over the selected bars on each system, and round handles on the first and last barline. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--accent-tint); border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; }
@@ -284,11 +291,14 @@ body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight
   fill: var(--notation); stroke: var(--notation); color: var(--notation);
 }
 
+/* Notes that are not the written ones (v1.10: a guitar version, the piece in another key; ipad-page/page-ink-hidden.ts):
+   the pen's strokes lie over the written notes, so they do not show; they stay kept. */
+body[data-ink-hidden] :is(#ink, #ahead .ink) { display: none; }
 /* The guitar view (v1.9 и-1, ADR 0038, ipad-page/page-guitar.ts): the marks the player wrote on the piano's notes would lie
-   in the wrong places on the guitar's (UX «Гитара в приложении»), so the pen's strokes, the colouring and the margin notes
-   do not show. The chord names the engine found (harm type="inferred", in Verovio's italic) are grey, «?» after one it is
+   in the wrong places on the guitar's (UX «Гитара в приложении»), so the colouring and the margin notes do not show
+   either (the pen's strokes: `data-ink-hidden`). The chord names the engine found (harm type="inferred", in Verovio's italic) are grey, «?» after one it is
    unsure of; the legend's names too, its diagrams in the notation's ink. */
-body[data-guitar] :is(#ink, #ahead .ink, button.marker, div.hl) { display: none; }
+body[data-guitar] :is(button.marker, div.hl) { display: none; }
 /* A note the player put on another string in a guitar draft (v1.9 и-4): plum, as a draft's step taken. */
 .page g.note.guitar-moved { fill: var(--plum); stroke: var(--plum); color: var(--plum); }
 .page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds) { fill: var(--ink-2); color: var(--ink-2); font-style: italic; }

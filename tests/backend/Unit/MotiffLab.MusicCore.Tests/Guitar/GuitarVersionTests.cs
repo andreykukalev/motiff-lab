@@ -189,8 +189,8 @@ public class GuitarVersionTests
     public void The_facts_say_what_was_done_in_russian_and_english()
     {
         GuitarVersion version = Of(GuitarLevel.MelodyAndChords);
-        GuitarFact[] english = [.. version.Facts(FurElise.Meter, Words.English)];
-        GuitarFact[] russian = [.. version.Facts(FurElise.Meter, Words.Russian)];
+        PlacedFact[] english = [.. version.Facts(FurElise.Meter, Words.English)];
+        PlacedFact[] russian = [.. version.Facts(FurElise.Meter, Words.Russian)];
 
         Assert.Equal(english.Select(fact => fact.Id), russian.Select(fact => fact.Id));
         Assert.Equal(["guitar.melody", "guitar.folded", "guitar.chords", "guitar.seventh", "guitar.capo", "guitar.highest"], english.Select(fact => fact.Id).Take(6));

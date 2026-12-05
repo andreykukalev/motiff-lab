@@ -25,12 +25,14 @@ struct HighlightMark: Identifiable, Equatable, Sendable {
 }
 
 /// What the piece's marks hold beyond the ink's strokes, as music-core answers every mark call: the margin notes in score
-/// order, the highlights, and the numbers of the bars that carry ink.
+/// order, the highlights, the numbers of the bars that carry ink, and the player's own fingers (v1.10).
 struct MarksShelf: Equatable, Sendable {
     var notes: [MarginNote] = []
     var highlights: [HighlightMark] = []
     var inkBars: [Int] = []
     var inkCount = 0
+    /// The player's own fingering (`Marks.Fingering`): each note's finger, 1 to 5, by its id.
+    var fingers: [String: Int] = [:]
 
     init() {}
 
@@ -53,6 +55,9 @@ struct MarksShelf: Equatable, Sendable {
                 id: id, onset: at.onset, end: at.end, firstBar: at.first, lastBar: at.last,
                 colour: entry["colour"] as? String ?? "amber", notes: entry["notes"] as? [String] ?? []
             )
+        }
+        for entry in object["fingering"] as? [[String: Any]] ?? [] {
+            if let id = entry["noteId"] as? String, let finger = number(entry["finger"]) { fingers[id] = Int(finger) }
         }
         let ink = object["ink"] as? [[String: Any]] ?? []
         inkCount = ink.count
@@ -197,10 +202,16 @@ struct LayersList: View {
                     .foregroundStyle(Color.ds("ink"))
                     .tint(Color.ds("accent"))
             }
-            let layers = marksModel.pieceLayers
-            let allHidden = layers.allSatisfy { marksModel.hiddenLayers.contains($0) }
+            let allHidden = marksModel.allMarksHidden
+            // The player's fingering (v1.10): shown by default, kept on this device as the phrases' marks; hidden with all
+            // the marks, its own switch kept for when they show again.
+            Toggle(text["fingering.layer"], isOn: Binding(get: { !marksModel.fingeringHidden }, set: { marksModel.showFingering($0) }))
+                .dsType(.label)
+                .foregroundStyle(Color.ds("ink"))
+                .tint(Color.ds("accent"))
+                .disabled(allHidden)
             Button(allHidden ? text["layers.showAll"] : text["layers.hideAll"]) {
-                marksModel.showLayers(layers, allHidden)
+                marksModel.showLayers(marksModel.pieceLayers, allHidden)
             }
             .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
         }

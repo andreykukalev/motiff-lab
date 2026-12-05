@@ -130,6 +130,90 @@ public class TranspositionTests
         Assert.Equal(Opening(Transposition.Of(piece.Notes, Keys(piece), s_aMinor, cMinor), piece), Opening(Transposition.Of(piece.Notes, Keys(piece), s_aMinor, cMinor), piece));
     }
 
+    /// <summary>Für Elise's opening E and D♯ in each of the twelve keys the view moves to: as the original was, by letters.</summary>
+    [Theory]
+    [InlineData(0, 2, 0, 1, 1)]
+    [InlineData(1, 3, 0, 2, 0)]
+    [InlineData(2, 3, 1, 2, 1)]
+    [InlineData(3, 4, 0, 3, 1)]
+    [InlineData(4, 4, 1, 3, 2)]
+    [InlineData(5, 5, 0, 4, 1)]
+    [InlineData(-1, 1, 1, 0, 2)]
+    [InlineData(-2, 1, 0, 0, 1)]
+    [InlineData(-3, 0, 1, 6, 1)]
+    [InlineData(-4, 0, 0, 6, 0)]
+    [InlineData(-5, 6, 0, 5, 1)]
+    [InlineData(-6, 6, -1, 5, 0)]
+    public void Fur_elise_by_semitones_keeps_its_notes_moves_its_key_signature_and_spells_d_sharp_as_the_interval_moves_it(int semitones, int eStep, int eAlter, int sharpStep, int sharpAlter)
+    {
+        MusicXmlImport piece = FurElise();
+
+        TransposedPiece moved = Transposition.By(piece.Notes, Keys(piece), semitones);
+
+        Assert.All(piece.Notes.Zip(moved.Notes), pair =>
+        {
+            Assert.Equal((pair.First.Id, pair.First.Span, pair.First.Hand, pair.First.Attribution), (pair.Second.Id, pair.Second.Span, pair.Second.Hand, pair.Second.Attribution));
+            Assert.Equal(pair.First.Pitch.MidiNumber + semitones, pair.Second.Pitch.MidiNumber);
+        });
+        int fifths = Transposition.Moved(0, semitones);
+        Assert.Equal([fifths], moved.Keys.Select(key => key.Fifths));
+        Note[] opening = [.. moved.Notes.OrderBy(note => note.Span.Onset).ThenByDescending(note => note.Pitch.MidiNumber).DistinctBy(note => note.Span.Onset).Take(2)];
+        Assert.Equal((eStep, eAlter), Written(moved.Spelling.Spell(opening[0], fifths)));
+        Assert.Equal((sharpStep, sharpAlter), Written(moved.Spelling.Spell(opening[1], fifths)));
+    }
+
+    private static (int Step, int Alter) Written(SpelledPitch spelled) => (spelled.Step, spelled.Alter);
+
+    [Fact]
+    public void Three_semitones_up_then_three_down_is_the_piece_as_written()
+    {
+        MusicXmlImport piece = FurElise();
+        TransposedPiece up = Transposition.By(piece.Notes, Keys(piece), 3);
+
+        TransposedPiece back = Transposition.By(up.Notes, up.Keys, -3);
+
+        Assert.Equal(piece.Notes, back.Notes);
+        Assert.Equal(Keys(piece), back.Keys);
+    }
+
+    [Theory]
+    [InlineData(-12)]
+    [InlineData(-5)]
+    [InlineData(6)]
+    [InlineData(12)]
+    public void Every_section_moves_its_own_key_signature_and_a_piece_with_none_keeps_none(int semitones)
+    {
+        KeyChange[] keys = [new(Tick.Zero, -1), new(new Tick(1920), 2)];
+
+        Assert.Equal([Transposition.Moved(-1, semitones), Transposition.Moved(2, semitones)], Transposition.By([Note(60, 0), Note(62, 1920)], keys, semitones).Keys.Select(key => key.Fifths));
+        Assert.Empty(Transposition.By([Note(60, 0)], [], semitones).Keys);
+    }
+
+    [Theory]
+    [InlineData(12, 127, 12)]
+    [InlineData(-12, 115, 0)]
+    public void The_highest_and_lowest_notes_stay_in_range_and_keep_their_letters(int semitones, int highest, int lowest)
+    {
+        TransposedPiece moved = Transposition.By([Note(127, 0), Note(0, 480)], [], semitones);
+
+        Assert.Equal([highest, lowest], moved.Notes.Select(note => note.Pitch.MidiNumber));
+        Assert.Equal(new SpelledPitch(4, 0, (highest / 12) - 1), moved.Spelling.Spell(moved.Notes[0], 0));
+        Assert.Equal(new SpelledPitch(0, 0, (lowest / 12) - 1), moved.Spelling.Spell(moved.Notes[1], 0));
+    }
+
+    [Fact]
+    public void A_note_moved_an_octave_more_as_the_guitar_folds_it_keeps_its_letter()
+    {
+        MusicXmlImport piece = FurElise();
+        TransposedPiece moved = Transposition.By(piece.Notes, Keys(piece), 3);
+        Note sharp = moved.Notes.OrderBy(note => note.Span.Onset).ThenByDescending(note => note.Pitch.MidiNumber).DistinctBy(note => note.Span.Onset).ElementAt(1);
+
+        SpelledPitch folded = moved.Spelling.Spell(sharp with { Pitch = new Pitch(sharp.Pitch.MidiNumber - 12) }, -3);
+
+        Assert.Equal(folded with { Octave = folded.Octave + 1 }, moved.Spelling.Spell(sharp, -3));
+        Assert.Equal((3, 1), Written(folded));
+    }
+
     private static Note Note(int midi, long onset) => new()
     {
         Id = $"n_{onset}",

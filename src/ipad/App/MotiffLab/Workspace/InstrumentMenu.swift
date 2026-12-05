@@ -3,7 +3,8 @@ import SwiftUI
 /// «Инструмент» in the top strip beside the Circle (version 1.9, и-1; UX «Гитара в приложении» 1а, the mockup «Гитара на
 /// пюпитре» g2): the instrument on, by its icon (the kit's `piano` or `guitar`, named as the instrument) and word, neutral
 /// rather than cobalt, as the bar's other choices of how the score shows; it opens the menu under it. It shows what
-/// `GuitarViewModel` holds and calls the screen's choice.
+/// `GuitarViewModel` holds and calls the screen's choice. While the notes show in another key (v1.10) a plum badge says the
+/// move («+3»): plum, as what the app composed.
 struct InstrumentButton: View {
     let menu: InstrumentMenu
     let text: UIText
@@ -13,40 +14,47 @@ struct InstrumentButton: View {
     var body: some View {
         let instrument = menu.model.allowed.instrument
         let word = text["guitar.instrument.\(instrument.rawValue)"]
+        let moved = KeyChoice.badge(menu.key.shown)
         Button {
             open.toggle()
         } label: {
             HStack(spacing: CGFloat.ds("s-1")) {
                 Icon(name: instrument.rawValue, size: CGFloat.ds("icon-l"))
                 if !compact { Text(word).dsType(.label) }
+                if let moved { Tag(text: moved, kind: .saved).accessibilityHidden(true) }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
-            .frame(minWidth: 40, minHeight: 40)
+            .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
         }
         .buttonStyle(BarActionStyle())
-        .accessibilityLabel(text.format("guitar.instrumentLabel", word))
-        .popover(isPresented: $open) {
-            ScrollView {
+        .accessibilityLabel(moved.map { text.format("key.instrumentLabel", word, $0) } ?? text.format("guitar.instrumentLabel", word))
+        .stripPopover(isPresented: $open) {
+            BarMenuScroll {
                 menu.padding(CGFloat.ds("s-4"))
             }
-            .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
-            .presentationCompactAdaptation(.popover)
         }
     }
 }
 
-/// The menu: «Фортепиано | Гитара»; for the guitar what to play (the three levels), the capo, the notation and the
-/// fingering. A Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says
-/// why instead (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro,
-/// v1.9 и-4) keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation
-/// is chosen (the draft keeps its level, capo and fingering), with the same control.
+/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the
+/// guitar what to play (the three levels), the capo, the notation and the fingering with its «Пальцы» (v1.10, free). A
+/// Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says why instead
+/// (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro, v1.9 и-4)
+/// keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation and
+/// «Пальцы» are chosen (the draft keeps its level, capo and fingering), with the same controls.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
+    /// «Тональность» (v1.10).
+    @ObservedObject var key: KeyViewModel
     let text: UIText
-    /// «Сохранить для гитары» (the screen's `saveForGuitar`, which weighs Pro).
-    let save: () -> Void
+    /// «Сохранить для гитары» (the screen's `saveForGuitar`, which weighs Pro); nil where the notes are not open (the PDF).
+    let save: (() -> Void)?
+    /// «Сохранить в этой тональности» (`ScoreWorkspace.saveInKey`); nil where the notes are not open (the PDF).
+    let saveInKey: (() -> Void)?
     /// The player's change of the choice (`ScoreController.chooseGuitar`).
     let choose: ((inout GuitarChoice) -> Void) -> Void
+    /// The player's key, in semitones from the written notes (`ScoreController.chooseKey`).
+    let chooseKey: (Int) -> Void
     @EnvironmentObject private var account: Account
 
     var body: some View {
@@ -54,15 +62,20 @@ struct InstrumentMenu: View {
             Text(text["guitar.instrument"]).dsType(.title).foregroundStyle(Color.ds("ink"))
             if model.draft != nil {
                 display
+                fingers
                 Text(text["guitar.draftKeeps"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
+                if key.offered {
+                    KeyMenuRow(model: key, text: text, choose: chooseKey, save: saveInKey)
+                    Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+                }
                 piece
             }
         }
     }
 
-    /// The piece's own guitar view: the instrument, what to play, the capo, the notation, the fingering, saving.
+    /// The piece's own guitar view: the instrument, what to play, the capo, the notation, the fingering and «Пальцы», saving.
     @ViewBuilder private var piece: some View {
         SegmentedChoice(
             options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
@@ -80,6 +93,7 @@ struct InstrumentMenu: View {
                 ) { change { $0.strategy = $1 }($0) }
                 if !model.pro { ProTag() }
             }
+            fingers
             if model.proAsked {
                 // As scanning says it (`Import/Scan.swift`): signed out, that an account is needed; else that it is Pro.
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
@@ -92,11 +106,13 @@ struct InstrumentMenu: View {
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Text(text["guitar.viewOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: CGFloat.ds("s-2")) {
-                Button(text["guitar.save"], action: save)
-                    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                    .accessibilityHint(text["guitar.saveHint"])
-                if !model.pro { ProTag() }
+            if let save {
+                HStack(spacing: CGFloat.ds("s-2")) {
+                    Button(text["guitar.save"], action: save)
+                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                        .accessibilityHint(text["guitar.saveHint"])
+                    if !model.pro { ProTag() }
+                }
             }
         }
     }
@@ -108,6 +124,16 @@ struct InstrumentMenu: View {
             options: GuitarChoice.Display.allCases.map { ($0, text["guitar.display.\($0.rawValue)"]) },
             chosen: model.allowed.display, label: text["guitar.display"]
         ) { change { $0.display = $1 }($0) }
+    }
+
+    /// «Пальцы» in «Аппликатура» (v1.10, the fingering spec item 10): the left hand's fingers by the notes and on «Гриф»;
+    /// free, as the notation is. On a guitar draft's view too: a way of showing it, not what the draft keeps.
+    private var fingers: some View {
+        Toggle(text["guitar.fingers"], isOn: Binding(get: { model.allowed.fingers }, set: { on in change { $0.fingers = $1 }(on) }))
+            .dsType(.label)
+            .foregroundStyle(Color.ds("ink"))
+            .tint(Color.ds("accent"))
+            .accessibilityHint(text["guitar.fingersHint"])
     }
 
     /// «Что играть»: the three levels, each with what it plays; all but «Мелодия» Pro.

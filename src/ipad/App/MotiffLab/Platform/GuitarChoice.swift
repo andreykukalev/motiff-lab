@@ -1,12 +1,13 @@
 import Foundation
 
 /// The instrument the piece's notes show for, as the player chose it in «Инструмент» (version 1.9, и-1; ADR 0038; UX
-/// «Гитара в приложении» 1а/3а): the piano, or the guitar with its level, capo, notation and fingering. Kept on this iPad
-/// for each piece (`motiff.guitar.<project id>`), as the notes' view is kept (`ViewStates`), never in the project file or
-/// online: a guitar version is a view worked out from the notes (the version plan's decision 4). The Pro part (Andrei,
-/// 2026-12-02, 2б): every level but «Мелодия», a capo set by hand and «Ниже по грифу» need Pro (`asksPro`); what is asked of
-/// music-core is what the account allows (`allowed(pro:)`).
-struct GuitarChoice: Codable, Equatable, Sendable {
+/// «Гитара в приложении» 1а/3а): the piano, or the guitar with its level, capo, notation, fingering and whether its
+/// left-hand fingers show (v1.10, «Пальцы»). Kept on this iPad for each piece (`PieceChoice`,
+/// `motiff.guitar.<project id>`), never in the project file or online: a guitar version is a view worked out from the
+/// notes (the version plan's decision 4). The Pro part (Andrei, 2026-12-02, 2б): every level but «Мелодия», a capo set by
+/// hand and «Ниже по грифу» need Pro (`asksPro`); what is asked of music-core is what the account allows
+/// (`allowed(pro:)`).
+struct GuitarChoice: PieceChoice, Equatable, Sendable {
     enum Instrument: String, Codable, CaseIterable, Sendable {
         case piano, guitar
     }
@@ -32,6 +33,9 @@ struct GuitarChoice: Codable, Equatable, Sendable {
     var capo: Int?
     var display = Display.both
     var strategy = Strategy.comfortable
+    /// «Пальцы» (v1.10, the fingering spec item 10): the left hand's fingers by the notes and on «Гриф» (`guitar.view`'s
+    /// "fingers"); free, as the notation is.
+    var fingers = false
 
     /// The highest fret a capo is offered on (`GuitarInstrument.MaxCapo`).
     static let maxCapo = 7
@@ -47,29 +51,39 @@ struct GuitarChoice: Codable, Equatable, Sendable {
     }
 
     /// What the account allows of it: as chosen with Pro, else the free guitar view (the melody, the capo music-core
-    /// chooses, comfortable), the instrument and the notation as chosen.
+    /// chooses, comfortable), the instrument, the notation and the fingers as chosen.
     func allowed(pro: Bool) -> GuitarChoice {
         guard !pro else { return self }
-        return GuitarChoice(instrument: instrument, display: display)
+        return GuitarChoice(instrument: instrument, display: display, fingers: fingers)
     }
 
-    /// What sounds of it (`playback` with "of": "guitar"): the level, the capo and the fingering; nil on the piano.
+    /// What sounds of it (`playback` with "of": "guitar"): the level, the capo and the fingering; nil on the piano. Never
+    /// «Пальцы», which change only what shows, so playback carries on through them (E-fingering-20).
     var play: GuitarPlay? {
         guitar ? GuitarPlay(level: level, capo: capo, strategy: strategy) : nil
     }
 
-    /// The device's key for a piece's choice, by its project id.
-    static func key(_ id: String) -> String { "motiff.guitar.\(id)" }
+    /// Kept on this device as `motiff.guitar.<project id>` (`PieceChoice`); the piano when none was.
+    static let prefix = "motiff.guitar."
 
-    /// The piece's choice kept on this device; the piano when none was, or it cannot be read.
-    static func saved(_ id: String, in defaults: UserDefaults = .standard) -> GuitarChoice {
-        guard let data = defaults.data(forKey: key(id)), let choice = try? JSONDecoder().decode(GuitarChoice.self, from: data) else { return GuitarChoice() }
-        return choice
+    private enum CodingKeys: String, CodingKey {
+        case instrument, level, capo, display, strategy, fingers
     }
+}
 
-    /// Keeps the piece's choice on this device.
-    func keep(_ id: String, in defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(self), forKey: Self.key(id))
+extension GuitarChoice {
+    /// A choice kept before 1.10 has no "fingers": read as off, the rest as kept (a field missing would lose the whole
+    /// choice, `PieceChoice.saved`; E-fingering-18). In an extension, so the memberwise initialiser stays.
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            instrument: try fields.decode(Instrument.self, forKey: .instrument),
+            level: try fields.decode(Level.self, forKey: .level),
+            capo: try fields.decodeIfPresent(Int.self, forKey: .capo),
+            display: try fields.decode(Display.self, forKey: .display),
+            strategy: try fields.decode(Strategy.self, forKey: .strategy),
+            fingers: try fields.decodeIfPresent(Bool.self, forKey: .fingers) ?? false
+        )
     }
 }
 

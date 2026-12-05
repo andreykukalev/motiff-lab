@@ -22,6 +22,9 @@ struct DnaScreen: View {
     let addBookmarks: () async -> Int?
     /// Ask about the piece: the map closes for the score, with the assistant beside it on the whole piece.
     let ask: () -> Void
+    /// While the notes show in another key (v1.10), the line that the map is the written key's, as Insights says it
+    /// (`KeyViewModel.factsNote`, spec «Другая тональность» 4, E-key-16); nil as written.
+    let keyNote: String?
 
     // The view's own state, not private: its extensions in the other Dna*.swift files read and write it.
     @State var heard: Range<Double>? = nil
@@ -50,6 +53,10 @@ struct DnaScreen: View {
                     Text(map.summary)
                         .dsType(.title)
                         .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: wordsWidth, alignment: .leading)
+                }
+                if let keyNote {
+                    Text(keyNote).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: wordsWidth, alignment: .leading)
                 }
                 if let status { // what the header's last action did, at the top of the map, under the header

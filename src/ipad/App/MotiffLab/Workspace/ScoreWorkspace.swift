@@ -89,6 +89,7 @@ final class ScoreWorkspace: ObservableObject {
         insights.scaleReady = { [weak self] notes, range in self?.scaleReady(notes, over: range) }
         insights.scaleStop = { [weak self] in self?.scaleStop() }
         insights.variationReady = { [weak self] notes, end in self?.variationReady(notes, end: end) }
+        insights.keyShown = { [weak self] in self?.score.keyModel.shown ?? 0 }
         insights.variationLeft = { [weak self] in self?.variationLeft() }
         insights.ideaKept = { [weak self] in self?.ideaKept() }
         insights.keepsIdeas = !piece.shownOnly
@@ -96,6 +97,9 @@ final class ScoreWorkspace: ObservableObject {
         // each time it changes.
         insights.showGuitar(score.guitar.shown?.facts ?? [])
         score.guitar.factsShown = { [weak self] facts in self?.insights.showGuitar(facts) }
+        // How the fingering suggestion shown was chosen is the stream's «Аппликатура» group (v1.10).
+        insights.showFingering(score.fingering.suggestion?.way?.facts ?? [])
+        score.fingering.factsShown = { [weak self] facts in self?.insights.showFingering(facts) }
         wireRollSelection()
         wireRollPlayback()
         roll.noteEdited = { [weak self] edit in self?.noteEdited(edit) }

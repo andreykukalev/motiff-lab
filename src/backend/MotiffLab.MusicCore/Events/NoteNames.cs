@@ -56,11 +56,18 @@ internal static class NoteNames
         ArgumentOutOfRangeException.ThrowIfGreaterThan(midiNumber, 127);
         ArgumentOutOfRangeException.ThrowIfLessThan(fifths, -7);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(fifths, 7);
-        SpelledPitch spelled = PitchSpeller.Spell(midiNumber, fifths);
+        return Name(PitchSpeller.Spell(midiNumber, fifths), naming, octave);
+    }
+
+    /// <summary>A written pitch's name, with its octave or without it: a note moved to another key as <see cref="TransposedSpelling"/> spells it (version 1.10), double sharps and flats too.</summary>
+    public static string Name(SpelledPitch spelled, NoteNaming naming, bool octave)
+    {
         string accidental = spelled.Alter switch
         {
+            -2 => "𝄫",
             -1 => "♭",
             1 => "♯",
+            2 => "𝄪",
             _ => "",
         };
         if (naming == NoteNaming.Letters)

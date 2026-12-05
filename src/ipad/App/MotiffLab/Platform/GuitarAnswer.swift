@@ -3,8 +3,9 @@ import Foundation
 /// `guitar.view` (ADR 0038, facade contract 17), what the guitar view reads of it: the MEI to engrave, the capo used and
 /// whether music-core chose it, the chords in time order (the shape over the staff, the chord it sounds, whether the
 /// engine is unsure), the shapes for the legend, each once, the facts in the piece's language, and for «Гриф» (и-2) the
-/// instrument and each note's place on it. What sounds is `playback`'s (`GuitarPlay`). A guitar draft's (`drafts.guitar`,
-/// v1.9 и-4) answers the same, its notes' ids the draft's, each saying whether the player put it on its string (`chosen`).
+/// instrument and each note's place and finger (v1.10) on it. What sounds is `playback`'s (`GuitarPlay`). A guitar
+/// draft's (`drafts.guitar`, v1.9 и-4) answers the same, its notes' ids the draft's, each saying whether the player put it
+/// on its string (`chosen`).
 struct GuitarViewAnswer: Decodable, Sendable {
     struct Capo: Decodable, Equatable, Sendable {
         let fret: Int
@@ -29,19 +30,7 @@ struct GuitarViewAnswer: Decodable, Sendable {
 
     /// What the engine did to make the version, in the piece's language (inferred: the engine's, never the notes'), with the
     /// places it names: notes moved by an octave, the highest fret (и-3, Insights «Гитара»).
-    struct Fact: Decodable, Equatable, Sendable {
-        /// A place a fact names: its label, its span in ticks and the piece's notes there.
-        struct Place: Decodable, Equatable, Sendable {
-            let label: String
-            let onset: Double
-            let end: Double
-            let noteIds: [String]
-        }
-
-        let id: String
-        let text: String
-        var places: [Place] = []
-    }
+    typealias Fact = PlacedFact
 
     /// Where a note is played: a string, from 1 (the highest) down, and a fret counted from the capo, 0 the open string.
     struct Position: Decodable, Equatable, Hashable, Sendable {
@@ -62,6 +51,9 @@ struct GuitarViewAnswer: Decodable, Sendable {
         let alternatives: [Position]
         /// In a guitar draft (`drafts.guitar`), true where the player put the note on this string; nil in `guitar.view`.
         var chosen: Bool? = nil
+        /// The left hand's finger (v1.10, ADR 0038 section 9): 1 to 4, 0 on an open string; music-core answers it always
+        /// (a value made here may leave it out).
+        var finger: Int? = nil
 
         var position: Position { Position(string: string, fret: fret) }
     }

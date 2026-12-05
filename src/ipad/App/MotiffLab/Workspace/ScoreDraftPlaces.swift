@@ -123,13 +123,13 @@ extension ScoreController {
             phraseMenu?.at = point
             moved = true
         }
-        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), guitar.moveCard(to: point)]
+        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), guitar.moveCard(to: point), fingering.movePad(to: point)]
         return moved || cards.contains(true)
     }
 
     /// The mark whose card shows left the visible part of the page (`markAway`: a scroll, playback turning the page): its
-    /// card goes as a tap beside it would put it away, a version's marker's, a phrase's number's, a draft's or a guitar
-    /// version's note's or chord's; a seam's card on the draft's map stays (v1.4 a-1, answer 14).
+    /// card goes as a tap beside it would put it away, a version's marker's, a phrase's number's, a draft's, a guitar
+    /// version's note's or chord's, or the fingering's pad (v1.10); a seam's card on the draft's map stays (v1.4 a-1, answer 14).
     func closeCardAtMark() {
         sourcesModel.pickMarker(nil)
         closePhraseMenu()
@@ -137,6 +137,7 @@ extension ScoreController {
         if seamsModel.label != nil || seamsModel.picked?.at != nil { seamsModel.close() }
         anchorsModel.close()
         guitar.closeCard()
+        fingering.closePad()
     }
 
     /// A label tapped at `bar` (`left`, `bottom`: its bottom left on the page): in a draft's view the place that starts

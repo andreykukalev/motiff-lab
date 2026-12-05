@@ -14,6 +14,7 @@ struct SourcesViewSwitch: View {
     let pick: (SourceLayers.ViewEntry) -> Void
     let openSources: () -> Void
     @State private var menuOpen = false
+    @Environment(\.itemReach) private var reach
 
     var body: some View {
         let views = layers.shownViews
@@ -79,13 +80,15 @@ struct SourcesViewSwitch: View {
             .frame(height: CGFloat.ds("h-compact"))
             .background(menuOpen ? Color.ds("accent-tint-strong") : Color.ds("surface"), in: Capsule())
             .overlay(Capsule().strokeBorder(Color.ds("hairline")))
-            .contentShape(Capsule())
+            // In the bar the touch takes a whole fingertip round the capsule (`itemReach`, v1.11), as its other targets.
+            .frame(minHeight: reach)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .fixedSize()
         .accessibilityLabel(text["pdf.views"])
         .accessibilityValue(label(shown))
-        .popover(isPresented: $menuOpen) {
+        .stripPopover(isPresented: $menuOpen) {
             SourcesViewMenu(layers: layers, views: views, current: shown.id, text: text) { view in
                 menuOpen = false
                 if view.id != shown.id { pick(view) }
@@ -184,34 +187,15 @@ struct SourcesViewMenu: View {
     }
 
     private func item(_ view: SourceLayers.ViewEntry) -> some View {
-        let on = view.id == current
-        let notes = layers.notes(view.id)
-        return Button { pick(view) } label: {
-            HStack(alignment: .top, spacing: CGFloat.ds("s-3")) {
-                Icon(name: SourceLayers.pictogram(view)).foregroundStyle(Color.ds("ink-2"))
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Text(SourceLayers.word(view, text)).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
-                        if view.working { WorkingTag(text: text) }
-                    }
-                    if let line = line(view, notes), !line.isEmpty {
-                        Text(line).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if on {
-                    Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("accent"))
-                }
-            }
-            .padding(.horizontal, CGFloat.ds("s-3"))
-            .padding(.vertical, CGFloat.ds("s-2"))
-            .frame(minHeight: CGFloat.ds("h-touch"))
-            .background(on ? Color.ds("accent-tint") : .clear, in: RoundedRectangle(cornerRadius: CGFloat.ds("r-s")))
-            .padding(.horizontal, CGFloat.ds("s-1"))
-            .contentShape(Rectangle())
+        CheckedMenuRow(
+            icon: SourceLayers.pictogram(view), name: SourceLayers.word(view, text), detail: line(view, layers.notes(view.id)),
+            on: view.id == current
+        ) {
+            pick(view)
+        } tag: {
+            if view.working { WorkingTag(text: text) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .padding(.horizontal, CGFloat.ds("s-1"))
     }
 
     /// The working notes: «{files} · {date}»; other Notes: «{engine} · {date}»; a draft: where it came from (v1.1).
@@ -222,26 +206,6 @@ struct SourcesViewMenu: View {
             return [layers.title(of: notes, text), date].compactMap { $0 }.joined(separator: " · ")
         }
         return [notes.engine, date].compactMap { $0 }.joined(separator: " · ")
-    }
-}
-
-/// The Sources button after the switch: the layers icon, as the bar's other actions, tinted while the sheet is open, and
-/// «Источники» for VoiceOver and the pointer (#582 item 2: with its word it took the room the title needs on the score).
-/// It stays when there is no switch.
-struct SourcesButton: View {
-    let open: Bool
-    let text: UIText
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Icon(name: "layers", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
-        }
-        .buttonStyle(BarActionStyle(on: open))
-        .fixedSize()
-        .help(text["sources.title"])
-        .accessibilityLabel(text["sources.title"])
-        .accessibilityAddTraits(open ? .isSelected : [])
     }
 }
 

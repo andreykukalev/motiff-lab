@@ -95,6 +95,10 @@ struct DnaMap: Sendable {
     var register: [Span] = []
     var dynamics: [Level] = []
 
+    /// The `dna` request the map is asked with: «Идеи по смыслу» (#582 item 15), the ideas by what they are in the music. It
+    /// sends no "semitones": the map describes the piece as written, in any key shown (spec «Другая тональность» 4, E-key-16).
+    static let request = #"{"ideas":"musical"}"#
+
     var start: Double { barStarts.first ?? 0 }
     var end: Double { barStarts.last ?? 0 }
 

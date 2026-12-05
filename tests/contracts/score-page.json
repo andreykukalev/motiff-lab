@@ -45,7 +45,9 @@
     "pageView",
     "turn",
     "concert",
-    "guitar"
+    "guitar",
+    "fingering",
+    "inkHidden"
   ],
   "events": [
     "pages",
@@ -76,6 +78,7 @@
     "coloured",
     "tabNote",
     "chordName",
+    "finger",
     "markMoved",
     "markAway",
     "ahead"

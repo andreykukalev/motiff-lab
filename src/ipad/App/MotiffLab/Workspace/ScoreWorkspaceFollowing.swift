@@ -57,6 +57,8 @@ extension ScoreWorkspace {
         // A bookmark being made belongs to the selection it was started on, and so does a note.
         if let draft = contents.draft, draft.id == nil { contents.cancel() }
         if let note = score.marksModel.noteDraft, note.onset != selection?.onset || note.end != selection?.end { score.marksModel.noteDraft = nil }
+        // A fingering suggestion belongs to the passage it was asked for (E-fingering-5).
+        score.fingeringFollows(selection)
         // The stream follows the selection while it is open; a variation tried, or still being made, belongs to the
         // passage it was tried on, so it is left either way (E-insights-2).
         if panels[.insights] {

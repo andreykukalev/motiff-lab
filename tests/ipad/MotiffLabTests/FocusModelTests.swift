@@ -36,6 +36,7 @@ final class FocusModelTests: XCTestCase {
         var versionShown: VersionEntry?
         var versionShownId: String? { versionShown?.id }
         var versionDiffering: [Int] = []
+        var semitonesShown = 0
         /// Each time the page was held still (true) or let go (false).
         private(set) var still: [Bool] = []
         private(set) var problems: [String?] = []
@@ -188,6 +189,14 @@ final class FocusModelTests: XCTestCase {
         let version = try XCTUnwrap(focus.version, "the version shown is the one in focus")
         XCTAssertEqual(version.name, "Urtext")
         XCTAssertEqual(version.differing, [1], "only the bars of the phrase in focus")
+        // Another key chosen (v1.10, E-key-12): the version's notes are read again, moved as the pages are.
+        score.semitonesShown = 3
+        await focus.updateVersion()
+        let moved = try XCTUnwrap(focus.version)
+        XCTAssertEqual(moved.notes.map(\.pitch), version.notes.map { $0.pitch + 3 }, "the version sounds in the key shown")
+        score.semitonesShown = 0
+        await focus.updateVersion()
+        XCTAssertEqual(focus.version?.notes.map(\.pitch), version.notes.map(\.pitch), "and as written again")
         let options = try XCTUnwrap(focus.cardOptions, "the card's options as the page gave them")
         focus.leave()
         XCTAssertNil(focus.version, "out of focus no version is shown for the phrase")

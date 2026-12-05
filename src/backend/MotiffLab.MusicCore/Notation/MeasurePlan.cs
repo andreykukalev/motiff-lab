@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -34,4 +35,7 @@ internal sealed record StaffMeasure(List<List<Element>> Layers)
 {
     /// <summary>For a tablature staff, the strings and frets its notes are played at (<see cref="StaffPlan.Tab"/>).</summary>
     public FrettedNotation? Tab { get; init; }
+
+    /// <summary>The hand a piano staff is for (<see cref="StaffPlan.Hand"/>), none for a staff of its own track.</summary>
+    public Hand? Hand { get; init; }
 }

@@ -287,12 +287,20 @@ public partial class FacadeAnswersContractTests
         ["roll"] = [("roll", null)],
         // The guitar version (version 1.9, я-1, decision record 0038): bars 1–4 with the melody and the chords, the capo
         // chosen, notes over tablature: the MEI, each note's string and fret with the other places it could take, the chords
-        // with their shapes and the legend, and the facts.
-        ["guitar.view"] = [("guitar.view", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","display":"both","bars":{"first":1,"last":4}}""")],
+        // with their shapes and the legend, and the facts; each note's left-hand finger (version 1.10, guitar-fingers-core),
+        // and bars 1–2 at «Мелодия и бас» with "fingers": the fingers in the MEI and where the hand moves in the facts.
+        ["guitar.view"] =
+        [
+            ("guitar.view", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","display":"both","bars":{"first":1,"last":4}}"""),
+            ("guitar.view", """{"level":"melodyAndBass","display":"both","fingers":true,"bars":{"first":1,"last":2}}"""),
+        ],
+        // The suggested piano fingering (version 1.10, fingering-core, decision record 0039): bars 1–4, both hands, every
+        // strategy (those giving the same fingers answered once), each note's finger inferred with its confidence, the facts.
+        ["fingering.suggest"] = [("fingering.suggest", """{"bars":{"first":1,"last":4}}""")],
         // The guitar draft (version 1.9, я-2, decision record 0038 section 8, project file 21): «Сохранить для гитары» with
         // the guitar version shown (the sources with the draft's "guitar"), its bars 1–4 read with the draft's places, the
         // first E on the 5th fret of string 2 («другая струна», the player's step), bar 1 read with it chosen and its fact,
-        // and the step undone by drafts.undo.
+        // and the step undone by drafts.undo; then bar 1 with "fingers" (version 1.10, guitar-fingers-core).
         ["drafts.guitar"] =
         [
             ("drafts.newGuitar", """{"level":"melodyAndChords","capo":"auto","strategy":"comfortable","now":"2026-11-20T10:00:00Z"}"""),
@@ -300,6 +308,16 @@ public partial class FacadeAnswersContractTests
             ("drafts.guitarString", """{"draft":"d_0001","note":"v_0001.n_0003","string":2,"fret":5,"now":"2026-11-20T10:05:00Z"}"""),
             ("drafts.guitar", """{"draft":"d_0001","display":"tab","bars":{"first":1,"last":1}}"""),
             ("drafts.undo", """{"draft":"d_0001"}"""),
+            ("drafts.guitar", """{"draft":"d_0001","display":"both","fingers":true,"bars":{"first":1,"last":1}}"""),
+        ],
+        // The piece in another key (version 1.10, «Другая тональность»): bars 1–2 written in C minor with the key shown and
+        // the original and the circle, the guitar version's tablature of bars 1–2 in it with the capo chosen again, and
+        // «Сохранить в этой тональности»: a draft of the whole piece named by its key (the sources).
+        ["key"] =
+        [
+            ("notation", """{"semitones":3,"bars":{"first":1,"last":2}}"""),
+            ("guitar.view", """{"level":"melodyAndChords","capo":"auto","display":"tab","semitones":3,"bars":{"first":1,"last":2}}"""),
+            ("drafts.newInKey", """{"semitones":3,"now":"2026-12-04T10:00:00Z"}"""),
         ],
         // A page sent as its readings by two engines (version 1.3, ADR 0035 section 5): the example's first page as homr and
         // copisteria read it, merged staff by staff; the page answers each bar's level and the engines that gave each staff.

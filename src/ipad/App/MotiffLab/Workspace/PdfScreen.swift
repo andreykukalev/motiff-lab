@@ -49,8 +49,10 @@ struct PdfScreen: View {
     @State var more = false
     @State var metronomeOpen = false
     @State var referenceOpen = false
-    /// «Вид страницы»'s menu under its button in the bar.
-    @State var pageViewOpen = false
+    /// «Инструмент» for the piece's Notes (v1.10, spec «Другая тональность» 6): the instrument and the key kept for them,
+    /// by their project id; a change opens the Notes, where it applies.
+    @StateObject var notesInstrument = GuitarViewModel()
+    @StateObject var notesKey = KeyViewModel()
     /// «Вид страницы», this iPad's for every piece and both views (PageViewModel).
     @ObservedObject var pageViews = PageViewModel.shared
     /// The piece is being handed to its notes: a second press on the switch meanwhile does nothing (#582 item 2).
@@ -133,6 +135,9 @@ struct PdfScreen: View {
         .task {
             pdf.inkable = !linked
             pdf.family = piece.family
+            notesInstrument.open(linked ? nil : piece.other?.project)
+            notesInstrument.allow(pro: account.allows(.scan))
+            notesKey.open(linked ? nil : piece.other?.project)
             await pdf.load(piece: piece.id, text: text, page: piece.landing?.page)
             await readSourceLayers()
             metronome.load(piece: pdf.projectId)
@@ -212,7 +217,6 @@ struct PdfScreen: View {
         sourcesOpen = false
         contentsOpen = false
         more = false
-        pageViewOpen = false
         pdf.pencilPalette = nil
         if pdf.zoomed { pdf.restoreSize() }
         pdf.focusPages()

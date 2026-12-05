@@ -20,13 +20,17 @@ internal static class DraftGuitarRequest
     /// <c>drafts.newGuitar</c>, «Сохранить для гитары»: a new draft of the whole piece, as <c>guitar.view</c> works its
     /// version out from all the notes whatever bars it shows, with the guitar version "level", "capo" and "strategy" ask
     /// for, as guitar.view reads them, on the standard guitar, each note's place kept where guitar.view puts it; "name", else
-    /// «Гитара · мелодия и аккорды»; "now" its time. Answers the sources with "draft", "place" and "variant", the ids. A piece
-    /// with no notes for the guitar is unavailable.
+    /// «Гитара · мелодия и аккорды»; "now" its time; "semitones" (version 1.10) the piece in another key, as guitar.view
+    /// takes it, kept as a transposition step of the draft's journal the version is worked out over, the name saying where
+    /// («Гитара · мелодия · в до миноре»). Answers the sources
+    /// with "draft", "place" and "variant", the ids. A piece with no notes for the guitar is unavailable.
     /// </summary>
     public static string New(OpenPiece owner, FragmentOrigin from, Request request)
     {
         GuitarRequest asked = OpenPiece.GuitarAsked(request);
-        Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words));
+        int semitones = OpenPiece.SemitonesOf(request);
+        string? movedTo = semitones == 0 ? null : DraftLabels.MovedTo(from.Open.StatedKeyMovedBy(semitones), semitones, owner.Words);
+        Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words, movedTo), semitones: semitones);
         Draft made;
         try
         {
@@ -37,16 +41,15 @@ internal static class DraftGuitarRequest
             throw FacadeException.Unavailable(owner.Words.T("The piece has no notes to play on the guitar.", "В пьесе нет нот, которые можно сыграть на гитаре."));
         }
 
-        DraftPlace first = made.Places[0];
-        return owner.Changed(request, piece => piece.WithNewDraft(made), json => DraftRequest.Added(json, made.Id, first.Id, first.Base));
+        return DraftRequest.New(owner, request, made);
     }
 
     /// <summary>
     /// <c>drafts.guitar</c>: the guitar draft "draft" as <c>guitar.view</c> answers a piece (<see cref="GuitarAnswer"/>), its
     /// version worked out from the draft's score with the draft's places over the engine's (<see cref="GuitarDraft.Of"/>),
-    /// "display", "title" (the draft's name by default) and "bars" {first, last} (of the draft's bars) as guitar.view reads
-    /// them; with "draft", its id, and each note's "chosen" (true where the player put it on that string). The notes' ids are
-    /// the draft's, as drafts.open shows them.
+    /// "display", "title" (the draft's name by default), "bars" {first, last} (of the draft's bars) and "fingers" as
+    /// guitar.view reads them; with "draft", its id, and each note's "chosen" (true where the player put it on that string),
+    /// its finger from where the draft keeps it. The notes' ids are the draft's, as drafts.open shows them.
     /// </summary>
     public static string Read(OpenPiece owner, Request request)
     {
@@ -60,14 +63,16 @@ internal static class DraftGuitarRequest
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         BarRange? bars = OpenPiece.ExcerptOf(request, music.Meter, music.End, selection: null);
-        // Notes heard in a recording are written in the key that fits them where their source states none, as guitar.view writes them.
-        bool heard = draft.Places.All(static place => place.BaseVariant.Provenance.Op == NotesProvenance.AudioRecognition);
-        IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(heard, music.Keys, music.Notes);
-        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars);
+        // Notes an engine heard or read are written in the key that fits them where their source states none, as the
+        // draft's page writes them (drafts.open: its notes all detected, Transcribed.AreHeard).
+        IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes);
+        GuitarFingering fingering = made.Version.Fingering();
+        bool fingers = OpenPiece.FingersAsked(request);
+        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars, made.Score.Spelling, fingers ? fingering : null);
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);
-            GuitarAnswer.Write(json, made.Version, notation, display, music.Meter, owner.Words);
+            GuitarAnswer.Write(json, made.Version, fingering, fingers, notation, display, music.Meter, owner.Words);
         });
     }
 

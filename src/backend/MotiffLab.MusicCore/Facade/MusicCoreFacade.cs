@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Pieces;
@@ -282,9 +283,9 @@ public sealed partial class MusicCoreFacade
     /// <summary>
     /// What <paramref name="shown"/> gives, open under a new number only to be shown, as <paramref name="view"/> says, in the
     /// language and layer of <paramref name="from"/>. Answers as <c>open</c> does, with "readOnly": true and what
-    /// <paramref name="more"/> writes.
+    /// <paramref name="more"/> writes; a draft's notes moved to another key written as <paramref name="spelling"/> says.
     /// </summary>
-    private string OpenShown(OpenPiece from, Func<Project> shown, ShownView view, Action<Utf8JsonWriter>? more = null)
+    private string OpenShown(OpenPiece from, Func<Project> shown, ShownView view, TransposedSpelling? spelling = null, Action<Utf8JsonWriter>? more = null)
     {
         Project project;
         try
@@ -300,7 +301,7 @@ public sealed partial class MusicCoreFacade
             throw FacadeException.Unavailable(exception.Message);
         }
 
-        OpenPiece opened = OpenPiece.Open(ProjectFile.Write(project), from.Words, _ids, from.Corrections.Layer).AsReadOnly(view);
+        OpenPiece opened = OpenPiece.Open(ProjectFile.Write(project), from.Words, _ids, from.Corrections.Layer).AsReadOnly(view, spelling);
         int number = _next++;
         _pieces[number] = opened;
         return Answer.Write(json =>

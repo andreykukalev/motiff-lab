@@ -52,9 +52,10 @@ struct Probe {
 @MainActor
 final class Walk {
     /// Where a journey starts or ends: the app just launched with no pieces, the example piece open on its score with
-    /// nothing over the page, a piece with notes and its PDF open on its notes, a PDF piece, or the library with pieces.
+    /// nothing over the page, a piece with notes and its PDF open on its notes, a PDF piece, the library with pieces, or a
+    /// piece that is only its recording.
     enum Start: Equatable {
-        case fresh, example, notesAndPdf, pdf, library
+        case fresh, example, notesAndPdf, pdf, library, recording
     }
 
     let tag: String
@@ -77,10 +78,15 @@ final class Walk {
 
     // MARK: - Launching
 
+    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning and concert
+    /// mode, which a journey changes and the iPad keeps (PageViewSettings), are read as their defaults at every launch (the
+    /// launch's arguments come before what is kept): a journey that stops in concert mode or «Лентой» leaves the next
+    /// launch as the walk expects it, while a journey can still choose them for the rest of its launch.
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}", "-ml-screens"] + arguments
+        app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
+                               "-motiff.pageView.turning", "pages", "-motiff.pageView.concert", "NO", "-ml-screens"] + arguments
         app.launch()
         state = nil
     }
@@ -102,6 +108,10 @@ final class Walk {
             guard let file = ScreensPdf.write() else { throw miss("no PDF written") }
             launch(["-ml-screens-reset", "-ml-screens-open", file.path])
             try until("the PDF piece open", timeout: 60) { $0.screen == "pdf" && $0.ready }
+        case .recording:
+            guard let file = ScreensRecording.write() else { throw miss("no recording written") }
+            launch(["-ml-screens-reset", "-ml-screens-recording", "-ml-screens-open", file.path])
+            try need(element("Волна записи"), "the recording's waveform on its screen", timeout: 60)
         case .library:
             // The app opens on the piece left last (spec library-on-call §1); «Библиотека» calls the library over it.
             launch([])
@@ -178,6 +188,19 @@ final class Walk {
         app.buttons.matching(identifier: id).firstMatch
     }
 
+    /// Any element by its label, whatever its kind (a waveform, a cover over the pages).
+    func element(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// An option of a segmented choice (SegmentedChoice, «По страницам | Лентой», «Фортепиано | Гитара»): by its word, or,
+    /// where the choice's own name stands on each of its options (the label set on the choice's row), the option at
+    /// `index` among those. Its word is looked for first while a popover may still be coming in.
+    func option(_ word: String, of choice: String, at index: Int) -> XCUIElement {
+        let own = button(word)
+        return own.waitForExistence(timeout: 2) ? own : app.buttons.matching(NSPredicate(format: "label == %@", choice)).element(boundBy: index)
+    }
+
     /// More in the bar, on the score and on a PDF (the roll drawer's own More is `ml-screens-roll-more`, the pill's
     /// «⋯» while it has no room `ml-pill-more`).
     var more: XCUIElement {
@@ -194,9 +217,48 @@ final class Walk {
         return roll
     }
 
-    /// The piece's title in the bar, which opens the Contents.
+    /// The piece's title in the bar, which opens the Contents (since v1.11 the bar's one way to them).
     var title: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ENDSWITH 'открыть оглавление'")).firstMatch
+    }
+
+    // MARK: - The bar (v1.11, plan item 1: one mode button, «Вид», Sources in More)
+
+    /// The mode in the bar (ModeButton): «Режим», the chosen mode its value, the modes in its menu.
+    var modeButton: XCUIElement { button(id: "ml-bar-mode") }
+
+    /// «Вид» in the bar (ViewButton): «Вид страницы» and, on the notes, the extra information and the player's layers.
+    var viewButton: XCUIElement { button(id: "ml-bar-view") }
+
+    /// A mode chosen as a player chooses it: the bar's mode button, then the mode's row in its menu («Навигация»,
+    /// «Выделение», «Перо»), which closes the menu.
+    func chooseMode(_ mode: String) throws {
+        try press(modeButton, "the mode in the bar")
+        let row = button(mode)
+        try press(row, "«\(mode)» in the mode's menu")
+        try gone(row, "the mode's menu after «\(mode)»")
+    }
+
+    /// «Вид» opened from the bar, with «Вид страницы»'s part at its top.
+    func openView() throws {
+        try press(viewButton, "«Вид» in the bar")
+        try need(app.staticTexts["Вид страницы"], "«Вид страницы» in «Вид»")
+    }
+
+    /// Sources opened from More in the bar (the notes, the PDF and the recording alike): its sheet.
+    func openSources(_ view: String) throws {
+        try press(more, "More in the bar \(view)")
+        try press(button("Источники"), "Sources in More \(view)")
+        try need(button("Закрыть другие версии"), "the Sources sheet \(view)")
+    }
+
+    /// Whether More in the bar offers Sources (not on a view shown over the piece): More opened, looked in and closed.
+    func sourcesInMore(_ view: String) throws -> Bool {
+        try press(more, "More in the bar \(view)")
+        try need(button("Все настройки"), "More open \(view)")
+        let there = button("Источники").exists
+        try dismissPopover()
+        return there
     }
 
     /// The control is there within `timeout`, or the journey stops here. A control a step has just shown is there at
@@ -237,12 +299,13 @@ final class Walk {
         throw miss("\(what) is there but cannot be pressed where it stands")
     }
 
-    /// A control that shows itself chosen (a tool in the pen's palette) pressed, and chosen once it is.
-    func choose(_ element: XCUIElement, _ what: String) throws {
+    /// A control that shows itself chosen (a tool in the pen's palette, a view in the bar's switch) pressed, and chosen
+    /// within `timeout` once it is.
+    func choose(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 3) throws {
         try press(element, what)
         let start = Date()
         while !element.isSelected {
-            guard Date().timeIntervalSince(start) < 3 else { throw miss("\(what) is not shown chosen after its press") }
+            guard Date().timeIntervalSince(start) < timeout else { throw miss("\(what) is not shown chosen after its press") }
             pause(0.25)
         }
     }
@@ -261,6 +324,13 @@ final class Walk {
         let region = app.otherElements["PopoverDismissRegion"]
         if region.exists { region.tap() } else { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).tap() }
         try gone(region, "the popover after a tap outside it")
+    }
+
+    /// A finger held on `element` `inset` points in from its top right corner for `seconds`, then lifted (concert mode's
+    /// way out, ConcertCover: the corner held until its circle has filled).
+    func holdCorner(of element: XCUIElement, inset: CGFloat = 24, for seconds: TimeInterval) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0)).withOffset(CGVector(dx: -inset, dy: inset)).press(forDuration: seconds)
+        pause(0.5)
     }
 
     /// A stroke of one finger across the window, between two places given as shares of its width and height.
@@ -288,7 +358,7 @@ final class Walk {
     @discardableResult
     func choosePhrase() throws -> Probe {
         if probe()?["mode"] != "select" {
-            try press(button("Выделение"), "Select in the bar's modes")
+            try chooseMode("Выделение")
             try until("Select chosen") { $0["mode"] == "select" }
         }
         let before = probe()?["sel"]

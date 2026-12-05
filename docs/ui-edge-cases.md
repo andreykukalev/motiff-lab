@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-03, v1.9 и-1; before, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-05, v1.11 top-bar; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -241,7 +241,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-guitar-1` · The Pen asked for on the guitar's notes · turned off again at once with a notice («В гитарном виде пера
   нет…»); choosing the guitar with the Pen on turns it off · the UX doc: the marks on the piano's notes are not shown on
   the guitar's (they would lie in the wrong places), and the guitar's own marks come with its draft (я-2) · v1.9 и-1;
-  `ScoreGuitar.swift` `penRefusedOnGuitar`
+  `ScoreKey.swift` `penRefusal` (one rule with another key, E-key-2)
 - `E-guitar-2` · The marks written on the piano's notes (the pen's strokes, the colouring, margin notes) in the guitar
   view · hidden, not removed; back on the piano they show as they were; bookmarks, phrases and Check stay (they are by
   bars, which the two share) · the UX doc's «Пометки… в гитарном виде не показываются» · v1.9 и-1; `page-guitar` test
@@ -332,7 +332,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   with the step's toast and Undo, as every draft step; a place music-core no longer finds playable is refused in its
   words on the problem line; no redo (lead's decision, as every draft) · draft steps (v1.1) · v1.9 и-4
 - `E-guitar-28` · A guitar draft's view · shows the draft as `drafts.guitar` answers it, whatever the plan (saved content);
-  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; the
+  «Инструмент» offers only «Запись» (notes / tab / both, the same control, kept as the view opens again after a step; since
+  v1.10 with «Пальцы», E-fingering-19; the
   draft keeps its level, capo and fingering, said in a line; another version is another «Сохранить для гитары»), no
   trials in Insights; it sounds as the draft's version (level, fingering, capo), «Голоса» applying; the notes the player
   moved are plum on the staff and the tablature, as a draft's step taken · draft views (v1.1), ui-conventions' plum ·
@@ -349,7 +350,160 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   on; it narrows the pieces and the playlists' lines as «Без нот» does; the guitar's icon is the last of a line's sources ·
   library filters (v0.5) · v1.9 и-4; `GuitarDraftTests`
 
+## Piano fingering
+
+Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): the suggestion's card at the selection, the
+1–5 pad, the player's digits; the guitar's left-hand fingers (guitar-fingers-ipad, E-fingering-16 to 20);
+`docs/code-map/ipad/workspace-fingering.md`, `workspace-guitar.md`.
+
+- `E-fingering-1` · A selection with no notes of one hand · the card shows what music-core answered for the other hand
+  alone; nothing is invented for the empty one · the engine's answer is the card's (0013) · v1.10; `FingeringTests`
+- `E-fingering-2` · Chords only, or a chord of more than five keys in a hand · the chords' fingers as music-core answers
+  them; the notes left without a finger are counted in a line of the card («Без цифр: N нот…»), never given one · ADR 0039
+  section 2 · v1.10
+- `E-fingering-3` · A very long passage (the whole piece) · the card says «Подбираю пальцы…» while music-core works; the
+  ways are dimmed and «Оставить» off until it answers; an answer to an older call (the hand changed, a finger fixed
+  meanwhile) is left · one step at a time (E-insights-3) · v1.10; `FingeringTests` (`answered`, older call)
+- `E-fingering-4` · A digit edited while the piece plays · the digit is set (or fixed in the suggestion) and the notes are
+  engraved again; playback carries on, the notes themselves never change · notes corrected while playing (E-score-17's
+  landing) · v1.10
+- `E-fingering-5` · The selection changed with the card open · the card closes and the plum digits go (the suggestion
+  belongs to the passage it was asked for); the same span selected again keeps it · a note or a bookmark being made
+  (`selectionChanged`) · v1.10 (`fingeringFollows`)
+- `E-fingering-6` · The notes corrected while a suggestion shows (a note's id may change) · the suggestion closes; the
+  player's own finger goes with its note as music-core merges it by id · ADR 0039, the marks merged by note id · v1.10
+  (`notesDidChange`)
+- `E-fingering-7` · A digit from the other iPad · shown when the piece's marks come again from the merged project file;
+  nothing on this iPad decides between two digits (music-core's merge by note id) · sync (0014) · v1.10
+- `E-fingering-8` · A tap on a digit or a notehead · a digit opens the pad in any mode; a notehead only while a suggestion
+  is open or the Pen is on, and only by a pointer that does not write (with the Pen on an iPad without a stylus one finger
+  writes: the pad opens from a digit there) · the bar's tool decides (#479 item 18) · v1.10; `page-fingering` node test
+- `E-fingering-9` · «Оставить» or a pad's choice twice in quick succession · each change is one step of the Pen's
+  history, sent in its queue; a choice that changes nothing (the same finger) is no step · the Pen's Undo (BUG-05) · v1.10;
+  `PenModelTests`, `FingeringTests`
+- `E-fingering-10` · A draft, notes only shown over the piece, another key · the suggestion shows with its ways; in place of
+  «Оставить» a line says why (a draft keeps no marks yet; the piece's own notes; «Сохранить в этой тональности» first);
+  the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
+- `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
+  engraved without it · the guitar's fingers are the guitar's · v1.10 (`sendFingeringNow`)
+- `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
+  with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
+  the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
+  the lead's 2026-12-04 · v1.10; `FingeringTests`, `PenModelTests`
+- `E-fingering-13` · «Скрыть все пометки» · the player's digits are hidden too, «Аппликатура» dimmed with its own switch
+  as it was; «Показать все» brings them back only if that switch was on · a «hide all» that leaves a layer showing,
+  the lead's 2026-12-04 · v1.10; `MarksModelTests`
+- `E-fingering-14` · Another way switched to that fingers the passage alike, or a way shown again · no engraving: the
+  same fingers are not engraved again, and a way shown before is taken from `LargerNotesModel`'s layouts kept by their
+  options, semitones and fingers (`made`, 4 kept); only the layout shown is engraved (A4, for the screen, another key);
+  one that failed with the digits is kept failed by them, the plain layout still tried · the lead's 2026-12-04 · v1.10
+  (`showFingers`); `FingeringTests`, `LargerNotesTests`
+- `E-fingering-15` · The notes change while a suggestion is being engraved, or the card closes meanwhile · the suggestion
+  is not drawn over the notes as they were (`notesEngravings`, counted as `engraveScore` begins), and a layout made for
+  them is not kept (`LargerNotesModel` forgets it); the notes' own render shows the suggestion as it is then · the second
+  review, 2026-12-04 · v1.10; `FingeringTests`, `LargerNotesTests`
+- `E-fingering-16` · A tap on a guitar version's finger (v1.10 «Пальцы», on the staff or the tablature) · no pad: the
+  fingers are the app's, shown only; the tap is a tap on the music (the bar, the playhead) as on paper beside it · the
+  spec's guitar item 10 (a switch to show them, no editing) · v1.10 guitar-fingers-ipad; `page-fingering` (node)
+- `E-fingering-17` · A place on «Гриф» the selection plays with different fingers at different times · its dot shows no
+  digit (one number would be false for some of its notes); lit, it shows the finger sounding, and the line names it
+  («2-я струна, 1 лад, палец 2»), so VoiceOver says what the dots show · a chord diagram's one finger per dot ·
+  v1.10 guitar-fingers-ipad; `FretboardTests`
+- `E-fingering-18` · A guitar choice kept on this iPad before 1.10 (no «Пальцы» in it) · read as it was, «Пальцы» off;
+  never the piano for a missing field · `PieceChoice.saved` · v1.10 guitar-fingers-ipad; `GuitarViewTests`
+- `E-fingering-19` · «Пальцы» on a guitar draft's view · offered with «Запись» (a way to show the draft, not what it
+  keeps), as on the view it was opened from; switched there, the piece's own choice stays as it was · the draft's
+  «Запись» (E-guitar-28) · v1.10 guitar-fingers-ipad; `GuitarViewTests`
+- `E-fingering-20` · «Пальцы» switched while the guitar version plays, or with a card or a guitar fact chosen · the
+  version is laid out again and lands on the page in view; what sounds does not change, so playback and Цикл carry on;
+  a card at a mark and a fact the new version no longer states (`guitar.positions`) go, as for any other version ·
+  E-score-17, E-guitar-21, E-guitar-25 · v1.10 guitar-fingers-ipad; `GuitarViewTests`, `GuitarInsightsTests`
+
+## Another key
+
+- `E-key-1` · the key changed while playing, in a loop, with a selection or with «Гриф» open · the sound carries on from the
+  same place in the new key (`Player.semitones` sends the notes moved, as the hands do), the loop, the selection, the
+  phrases and the bookmarks stay (the notes keep their ids), the page lands where it was, the roll and «Гриф» follow ·
+  hands and voices changed mid-play (#328, E-guitar) · v1.10 key-ipad; `KeyViewTests`
+- `E-key-2` · the Pen on a moved view · refused with «Пометки пером — в оригинальной тональности или в сохранённом
+  черновике»; the strokes hidden, not deleted, and back with «Как написано»; highlights and margin notes stay (bars do not
+  move); one rule with the guitar's (`ScoreController.penRefusal`, page `inkHidden`) · E-guitar Pen · v1.10; `KeyViewTests`,
+  `page-ink-hidden`
+- `E-key-3` · a draft's view · no «Тональность» row (the draft keeps its own key; music-core refuses semitones there); on a
+  guitar draft «Инструмент» offers only «Запись» as before · drafts' views shown over the piece · v1.10; `KeyViewTests`
+- `E-key-4` · a piece that states no key · the steps and «Как написано» with «Тональность в пьесе не указана», no circle; the
+  badge and the button's words say the move («+3») · the core's "key": null · v1.10
+- `E-key-5` · the PDF · «Инструмент» shows only while the piece has Notes whose project is known (`OtherView.project`); the
+  PDF is a picture, so any change is kept for the Notes and opens them; «Сохранить…» is not offered there; nothing is read
+  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`
+- `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on either ring of the circle (the Reference's drawing, short
+  labels) sends that place's key of the original's mode, its semitones as music-core gives them (the nearer way; the mode
+  never changes); VoiceOver steps round it; «Как написано» disabled as written · v1.10; `KeyViewTests`, `ReferenceTests`
+- `E-key-7` · the key changed while the roll's note editor is open · refused with «Сначала сохраните или отмените правку
+  нот»; the note editor on a moved view refused with «Ноты правятся в оригинальной тональности…», as an edit would write the
+  moved pitch into the written notes · padEdits.offNotice · v1.10; `KeyViewTests`
+- `E-key-8` · the moved pages cannot be laid out · the written notes show and the problem line says why, once (kept failed
+  until the notes change), as «Ноты крупнее» · E-score-18 · v1.10
+- `E-key-9` · «Сохранить в этой тональности» (and «Сохранить для гитары», the lead's decision 1) tapped twice, or while another
+  Sources step runs · one draft (`stepping`); the draft opens with «Создан черновик «…»» and «Отменить» takes the draft
+  away and closes its view (its creating step is not undone inside it, the 1.10 plan) · E-drafts-4 · v1.10; `KeyViewTests`
+- `E-key-10` · «Сохранить для гитары» and «Поставить сюда» on a moved guitar view · the guitar draft keeps the move
+  (`drafts.newGuitar` with semitones, named «… · в до миноре»); «Поставить сюда» makes a new draft rather than taking the
+  latest one, whose key its row does not say · v1.9 и-4 · v1.10
+- `E-key-11` · Insights while moved · one line on top of the stream, «Факты — в оригинальной тональности (ля минор)»; the
+  facts are the written key's (decision 3) · v1.10; `KeyViewTests`
+- `E-key-12` · Expand's card, a version heard in focus and a way tried in Insights while moved · in the key shown, as the
+  pages (`FocusScore.semitonesShown`, `InsightsController.keyShown`); a key chosen meanwhile engraves the card and reads the
+  version and the trial again, which play on from where they are · v1.10; `FocusModelTests`, `InsightsControllerTests`
+- `E-key-13` · very high or low notes · music-core moves a note that would leave the MIDI range an octave less; the app
+  shows what it answers · core key · v1.10
+- `E-key-14` · a piece from a recording in another key · its Notes (heard ones too) show and sound moved; the recording's
+  own sound (`RecordingListening`, «Исполнение», «Как на записи») plays as recorded and goes on through a key change, as
+  nothing sends it semitones · spec 4 «Запись» · v1.10 robustness; `KeyViewTests`, core `KeyFacadeTests`
+- `E-key-15` · concert mode in another key · the pages are the moved layout (the same render as «Пюпитр»:
+  `pagesToShow`); nothing plays as it comes on (E-concert-1), and Play afterwards sounds moved (`Player.semitones`); a PDF
+  in concert mode stays the picture (E-key-5) · spec 3 · v1.10 robustness; `KeyViewTests`
+- `E-key-16` · «ДНК» while moved · the map stays the written key's (`DnaMap.request` sends no semitones) and says so under
+  its summary with Insights' line «Факты — в оригинальной тональности (ля минор)»; its Play sounds moved, as the score's ·
+  spec 4 «Инсайты и ДНК» · v1.10 robustness; `KeyViewTests`
+- `E-key-17` · the Reference («Справочник») over the piece while moved · it names the written key (`reference.key` asked with no
+  semitones) and says so under the circle with the same line as Insights and «ДНК»; none from the library or a PDF · the
+  1.10 lead's decision · v1.10 robustness; `KeyViewTests`
+
 ## Roll
+
+## Top bar
+
+- `E-bar-1` · Insights has no place on a PDF's pages · the PDF's bar puts its bookmark for the page in Insights' place,
+  so the mode, «Вид», «Инструмент» and More stand where the notes' bar has them and switching views moves nothing
+  (VIEW-04's rule, carried to the right end) · as the bar's start keeps its places (#582 item 2) · v1.11 top-bar
+- `E-bar-2` · The mode as one button · it shows the chosen mode's icon and name (the icon alone where the bar is short,
+  the name for VoiceOver as «Режим», its value the mode), tinted as the chosen mode was, at the width of the longest name
+  so a change of mode moves nothing; it opens the three modes with what each does, the chosen one checked; Select on a
+  PDF is listed dimmed with why (the capsule's hint before); H, S and P choose with the menu closed · as the bar's other
+  menus («Инструмент», «Вид»), Apple's pull-down buttons that show their choice, and `UndoKeys` for unseen keys · v1.11
+- `E-bar-3` · A piece whose second view is not a PDF (a recording, a draft, other Notes) · the switch stays where it
+  shows today, with two views or more; with one view there is none · the lead's decision (v1.11): the switch shows for
+  any second view, a PDF, a recording, a draft or other Notes, else a draft and a recording lose their way back · v1.11
+- `E-bar-4` · The recording's bar · Library, the title (the Contents' line that there are none yet) and More with
+  Sources at the right end, where the notes' bar has More · as the notes and the PDF · v1.11 top-bar
+- `E-bar-5` · The Circle from More · More goes, then the Reference opens; it has no «‹ Ещё» (VIEW-06 names Check,
+  Sources and Settings) · as Piece DNA and «Спросить о пьесе» from More · v1.11 top-bar
+- `E-bar-6` · A larger Dynamic Type · the bar's and the focus bar's row and their word buttons grow with the text (at
+  least `h-touch`, the tints at least `h-control`), so a word never runs out of the top strip over the page; the strip
+  grows as `DockedStrip` says · robustness fix: before, the row was fixed at 44 pt · v1.11 top-bar
+- `E-bar-7` · A narrow bar (iPad mini upright, Split View, long Russian words, a draft's or a view's tag) · the view's
+  note goes first, then the pages in view, then the mode, «Вид» and «Инструмент» show their icons alone (their words for
+  VoiceOver), then the actions scroll sideways; the start never gives way · TopBar's order since #582 item 2 · v1.11
+- `E-bar-8` · The iPad turned, or the bar laid out again, while the mode's, «Вид»'s or «Инструмент»'s menu is open · the
+  menu closes; nothing chosen changes (each menu's open state is its button's own, so the button laid out again starts
+  closed; More's is the screen's panels', as before) · as «Инструмент» before · v1.11 top-bar
+- `E-bar-9` · ⓘ's one press and its list · both are «Вид»'s now: «Показывать» under «Дополнительная информация» is the
+  press, the switches below it the list; «Ещё» no longer repeats them (the lead's decision 3) · v1.11 top-bar
+- `E-bar-10` · Every target in the bar · a fingertip (`itemReach` = `h-touch`, the bottom shelf's), its tint as large as
+  ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule; the popovers under them
+  keep their rows' size (`stripPopover`, as the tempo's) · the kit's `--h-touch`, «Minimum hit area for anything
+  tappable» · v1.11 top-bar
 
 ## Menus, sheets and popovers
 

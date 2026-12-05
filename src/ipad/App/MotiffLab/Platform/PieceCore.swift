@@ -46,6 +46,18 @@ struct PieceCore: Sendable {
         await typed("drafts.guitar", request)
     }
 
+    /// `fingering.suggest`: the fingers the app suggests for a passage (ADR 0039, v1.10), worked out each time and never
+    /// saved; the request names the passage, the hand size, the fingers the player fixed and the semitones shown.
+    func fingeringSuggest(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<FingeringAnswer> {
+        await typed("fingering.suggest", request)
+    }
+
+    /// `notation`'s "key" (v1.10) for the notes moved `semitones` from the written ones: what «Тональность» names and its
+    /// circle. Asked of the first bar alone, which music-core writes at once; the key is the piece's whatever the bars.
+    func notationKey(_ semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> Answer<NotationKeyAnswer> {
+        await typed("notation", facadeRequest(KeyChoice.fields(["bars": ["first": 1, "last": 1]], moved: semitones)))
+    }
+
     /// `roll`: the piano roll's data; the request's "naming" ("letters" or "syllables") spells the names, else the piece's
     /// language's.
     func roll(_ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RollAnswer> {

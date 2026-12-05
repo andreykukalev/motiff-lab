@@ -123,5 +123,7 @@
   "insights.ideas": "Ideas",
   "insights.ideaPhrase": "phrase {0}",
   "insights.phrasesChanged": "The phrase boundaries changed: some ideas and resume points have lost their phrase.",
-  "insights.reattach": "Attach again"
+  "insights.reattach": "Attach again",
+  "term.lens.fingering": "Fingering",
+  "insights.fingering": "How the fingering is chosen"
 }

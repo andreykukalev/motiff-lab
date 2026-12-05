@@ -8,7 +8,7 @@ extension ScoreWorkspace {
     /// «Сохранить для гитары»: the guitar draft of the version shown, opened; why not, on the score's problem line.
     func saveForGuitar(show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let play = score.guitar.allowed.play else { return }
-        guard let draft = await sources.saveForGuitar(play) else {
+        guard let draft = await sources.saveForGuitar(play, semitones: score.keyModel.shown) else {
             // A tap not sent while another step runs says nothing (`refused`).
             if sources.refused(false) { score.showProblem(sources.status) }
             return
@@ -19,7 +19,7 @@ extension ScoreWorkspace {
     /// «Поставить сюда» on the piece's own guitar view: the note `note` at `place` in the latest guitar draft of the version
     /// shown (`version`), else in a new one of `play`, opened with the toast that says which and undoes the step.
     func placeInGuitarDraft(_ note: String, at place: GuitarViewAnswer.Position, play: GuitarPlay, version: GuitarDraftVersion, show: (ScoreScreenContent.ShownView) -> Void) async {
-        guard let draft = await sources.placeGuitarNoteFromPiece(note, at: place, play: play, version: version) else {
+        guard let draft = await sources.placeGuitarNoteFromPiece(note, at: place, play: play, version: version, semitones: score.keyModel.shown) else {
             if sources.refused(false) { score.showProblem(sources.status) }
             return
         }

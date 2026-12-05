@@ -161,6 +161,12 @@ final class RollController: NSObject, ObservableObject {
         if pageReady { Task { await load() } }
     }
 
+    /// How many semitones from the written notes the roll shows the notes, and names them (the key shown, v1.10, as the
+    /// screen tells it): another loads them again, keeping the zoom, the view and the selection, as a note edited does.
+    var semitones = 0 {
+        didSet { if oldValue != semitones { notesChanged() } }
+    }
+
     /// The piece's notes changed (bars of another version taken into the score or restored, 0022): the roll loads them again.
     func notesChanged() {
         guard loaded else { return }
@@ -344,7 +350,9 @@ final class RollController: NSObject, ObservableObject {
         let settings = DeviceSettings.shared
         naming = settings["notes.naming"]
         if !settings.values.isEmpty, noteNames != settings.isOn("roll.noteNames") { noteNames = settings.isOn("roll.noteNames") }
-        let asked = naming == "letters" || naming == "syllables" ? "{\"naming\": \"\(naming)\"}" : nil
+        let named: [String: Any] = naming == "letters" || naming == "syllables" ? ["naming": naming] : [:]
+        let fields = KeyChoice.fields(named, moved: semitones)
+        let asked = fields.isEmpty ? nil : facadeRequest(fields)
         let answer = await PieceCore(piece: id).roll(asked)
         guard let roll = answer.value else {
             problem = answer.message ?? "music-core gave no piano roll."

@@ -23,10 +23,10 @@ public class DraftsFacadeTests
 
     private static byte[] Scanned() => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Scan", "Fixtures", "homr-fur-elise-page1.musicxml"));
 
-    /// <summary>A PDF read by the scan server, open as piece 1, in <paramref name="language"/>.</summary>
-    internal static MusicCoreFacade Opened(string language = "en")
+    /// <summary>A PDF read by the scan server, open as piece 1, in <paramref name="language"/>; read as <paramref name="musicXml"/>, else homr's page.</summary>
+    internal static MusicCoreFacade Opened(string language = "en", byte[]? musicXml = null)
     {
-        byte[] musicXml = Scanned();
+        musicXml ??= Scanned();
         Project read = Project.CreateDocument("p_5a1c4e1a0b7d4c3e8f6a5b4c3d2e1f00", "Nocturne.pdf", s_pdf, s_now)
             .Recognised(musicXml, "homr 0.7.0", PageMap.Of(PieceImporter.Import("a.musicxml", musicXml).Piece!, 1), s_now);
         var facade = new MusicCoreFacade();

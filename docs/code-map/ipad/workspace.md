@@ -5,14 +5,15 @@ workspace in [`workspace-screen.md`](workspace-screen.md), `ScoreController` and
 [`workspace-controller.md`](workspace-controller.md), drafts' views in [`workspace-drafts.md`](workspace-drafts.md),
 «Вид страницы» and paging in [`workspace-paging.md`](workspace-paging.md) (v1.7 e-3), the half page ahead and
 following the music in [`workspace-paging-ahead.md`](workspace-paging-ahead.md) (e-5), «Ноты крупнее» in
-[`workspace-larger-notes.md`](workspace-larger-notes.md) (e-6), the guitar view in [`workspace-guitar.md`](workspace-guitar.md) (v1.9 и-1);
+[`workspace-larger-notes.md`](workspace-larger-notes.md) (e-6), the guitar view in [`workspace-guitar.md`](workspace-guitar.md) (v1.9 и-1), another key in
+[`workspace-key.md`](workspace-key.md) (v1.10), piano fingering in [`workspace-fingering.md`](workspace-fingering.md) (v1.10);
 here the folder's files and the rules that hold across them.
 
 ## Files
 
 Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
 `ScoreScreenBars`, `ScoreScreenPanels`, `ScoreScreenReactions`, `ScoreScreenRoll`, `ScoreScreenSources`, `SourcesSheet`, `ScoreBar`,
-`Pill`, `PillItems`, `SelectionMenu`, `FocusBar`, `MorePanel`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
+`ModeButton`, `Pill`, `PillItems`, `SelectionMenu`, `FocusBar`, `MorePanel`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,
@@ -20,7 +21,8 @@ Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `Library
 ([drafts](workspace-drafts.md)): `DraftAnchorCard`, `DraftAssistant`, `DraftBridgeCard`, `DraftMap`, `DraftPlaceCard`,
 `DraftSeamCard`, `DraftStructureControls`, `DraftVisitPieces`, `ScoreDraftPlaces`, `ScoreDraftViews`. Paging
 ([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging`, `ScoreConcert`; ([larger notes](workspace-larger-notes.md)):
-`ScoreLargerNotes` (`.swift`); ([guitar](workspace-guitar.md)): `InstrumentMenu`, `ScoreGuitar`.
+`ScoreLargerNotes` (`.swift`); ([guitar](workspace-guitar.md)): `InstrumentMenu`, `ScoreGuitar`; ([key](workspace-key.md)): `KeyMenuRow`, `ScoreKey`;
+([fingering](workspace-fingering.md)): `ScoreFingering`, `FingeringCard`.
 
 ## The contract others may rely on
 

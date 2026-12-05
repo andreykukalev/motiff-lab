@@ -15,20 +15,28 @@ extension ScoreScreenContent {
             if focusModel.focused {
                 FocusBar(score: score, selectionModel: selectionModel, focusModel: focusModel, player: player, variationRange: variationRange, text: text)
             } else {
-                ScoreBar(title: piece.title, pages: score.pages, text: text, mode: $score.mode, penModel: penModel, marksModel: marksModel, checkModel: checkModel,
-                         layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, toggleExtra: { marksModel.toggleExtra() }, openReference: { change(.open(.reference)) },
+                ScoreBar(title: piece.title, pages: score.pages, text: text, mode: $score.mode, penModel: penModel, checkModel: checkModel,
+                         layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, openReference: { change(.open(.reference)) },
                          problem: player.problem ?? score.problem, askAboutPiece: askAboutPiece, sourceLayers: switchLayers, currentView: currentView, pickView: switchPick, viewing: viewing,
                          viewNote: sourcesModel.engraved.note(text), width: barWidth,
                          // E-frame-7: only the piece's own working notes; a view shown over the piece writes nothing.
                          recordingFrame: viewing == nil ? RecordingFrameInfo(sources: sources, text: text) : nil,
                          pageView: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [weak score] in score?.zoomed ?? false }, larger: largerNotesChoice) { [weak score] in score?.restoreSize() },
-                         instrument: guitar.offered ? InstrumentMenu(model: guitar, text: text, save: saveForGuitar) { [weak score] in score?.chooseGuitar($0) } : nil) { if let underSwitch { underSwitch.close() } else { dismiss() } }
+                         instrument: guitar.offered ? instrumentMenu : nil) { if let underSwitch { underSwitch.close() } else { dismiss() } }
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)
             }
         }
         .animation(.easeOut(duration: 0.16), value: focusModel.focused)
+    }
+
+    /// «Инструмент»'s menu: the key (v1.10) and the instrument, chosen and saved here.
+    private var instrumentMenu: InstrumentMenu {
+        InstrumentMenu(
+            model: guitar, key: keyModel, text: text, save: saveForGuitar, saveInKey: saveInKey,
+            choose: { [weak score] change in score?.chooseGuitar(change) }, chooseKey: { [weak score] semitones in score?.chooseKey(semitones) }
+        )
     }
 
     /// «Ноты крупнее» in «Вид страницы»: the piece's step and how to set it; none on notes shown over the piece.

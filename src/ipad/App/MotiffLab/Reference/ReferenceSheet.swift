@@ -14,6 +14,9 @@ struct ReferenceSheet: View {
     @StateObject private var reference: ReferenceController
     /// Opened over a piece (the score or a PDF's pages), where the piece's key may be not known.
     private let inPiece: Bool
+    /// While the score shows the notes in another key (v1.10), the line that the piece's key named here is the written one,
+    /// as Insights and «ДНК» say it (`KeyViewModel.factsNote`, E-key-17); nil as written, from the library and on a PDF.
+    let keyNote: String?
     @Environment(\.dismiss) private var dismiss
 
     /// The content's width from which the sheet lays its parts side by side in three columns, and in two.
@@ -21,8 +24,9 @@ struct ReferenceSheet: View {
     static let twoColumns: CGFloat = 600
 
     /// `piece`: the open piece, whose key the circle marks; 0 from the library.
-    init(text: UIText, settings: DeviceSettings, piece: Int32 = 0) {
+    init(text: UIText, settings: DeviceSettings, piece: Int32 = 0, keyNote: String? = nil) {
         self.text = text
+        self.keyNote = keyNote
         _settings = ObservedObject(wrappedValue: settings)
         _reference = StateObject(wrappedValue: ReferenceController(piece: piece))
         inPiece = piece != 0
@@ -189,19 +193,18 @@ struct ReferenceSheet: View {
                     .dsType(.caption)
                     .foregroundStyle(Color.ds("ink-2"))
             }
+            if let keyNote {
+                Text(keyNote).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
     /// The circle; a tap on a key opens its card, and VoiceOver's swipes up and down step round it.
     private func circle(_ answer: ReferenceAnswer) -> some View {
         let piece = answer.pieceKey.map { CircleDrawing.PieceMark(position: $0.position, minor: $0.minor, inferred: $0.inferred) }
-        return GeometryReader { box in
-            CircleDrawing(circle: answer.circle, chosen: nil, piece: piece)
-                .contentShape(Rectangle())
-                .onTapGesture { location in
-                    guard let place = Self.place(at: location, in: box.size), let sector = answer.sectors.first(where: { $0.position == place.position }) else { return }
-                    Task { await load(sector.fifths, minor: place.minor) }
-                }
+        return CircleDrawing(circle: answer.circle, chosen: nil, piece: piece) { position, minor in
+            guard let sector = answer.sectors.first(where: { $0.position == position }) else { return }
+            Task { await load(sector.fifths, minor: minor) }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
@@ -264,19 +267,6 @@ struct ReferenceSheet: View {
         } else if mode == "explorer", reference.progression == nil {
             await reference.loadExplorer(language: text.language, naming: naming)
         }
-    }
-
-    /// The place and ring under a tap, in CircleDrawing's units (236 across, the minors between 36 and 66 from the centre,
-    /// the majors between 66 and 100); nil outside the rings.
-    static func place(at point: CGPoint, in size: CGSize) -> (position: Int, minor: Bool)? {
-        guard size.width > 0 else { return nil }
-        let unit = size.width / 236
-        let dx = Double((point.x - size.width / 2) / unit), dy = Double((point.y - size.height / 2) / unit)
-        let radius = (dx * dx + dy * dy).squareRoot()
-        guard radius >= 36, radius <= 100 else { return nil }
-        var degrees = atan2(dx, -dy) * 180 / .pi
-        if degrees < 0 { degrees += 360 }
-        return (Int((degrees + 15) / 30) % 12, radius < 66)
     }
 }
 

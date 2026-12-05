@@ -12,7 +12,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     circles, density, new material, register, dynamics, `barStarts`, `bar(_:)`, `fraction(of:)` and `tick(at:)` along the
     bar axis, `tick(at:)` on the roll's sixteenth grid, `dragGrid`). Also read by `Marks/Bookmarks.swift` (the form's sections for the Contents) and
     `Workspace/ScoreScreenReactions.swift` (`openDna`), which decodes it and shows the screen.
-  - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`), its
+  - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`, `keyNote`: Insights' line
+    while the notes show in another key, v1.10 E-key-16), its
     view state, `body` and the header (v0.10 d-2: Back, the title, the counts, Play or Stop, Add Structure bookmarks,
     Ask about the piece; what the last one did). The other files but `DnaPlayhead` are extensions of it.
   - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`), the playhead over them; `MarkShape`, `Arc`.
@@ -37,7 +38,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `try` then `playback` of `inPlace`, `idea.keep`, `variation.clear`, `ideas`), and the callbacks `ScoreWorkspace.wire()`
     hands in (`placeChosen`, `variationReady`, `variationLeft`, `scaleReady`, `scaleStop`; `ideaKept`: phrases read again).
     Since v1.9 и-3 the guitar version's facts (`guitar`, `showGuitar`, told by the workspace from `GuitarViewModel`):
-    the «Гитара» lens (`Fact.guitarLens`, `Fact(guitar:)`), offered by `lenses`, listed by `guitarShown`; under its
+    the «Гитара» lens (`Fact.guitarLens`, `Fact(placed:lens:)`), offered by `lenses`, listed by `guitarShown`; since
+    v1.10 a fingering suggestion's facts the same way (`fingering`, `showFingering`, `Fact.fingeringLens`,
+    `fingeringShown`, the stream's «Как подобрана аппликатура», `placedGroup`); under its
     facts the trials (v1.9 и-4), a view the workspace hands in (`InsightsStream.trials`, `Workspace/GuitarTrials.swift`).
   - `InsightsStream.swift`: the stream («Границы фраз изменились» with «Привязать заново» while anchors match no phrase,
     the ideas on the selection's phrases, the chips, a step's refusal, Main, «Как сделана гитарная версия», Details by
