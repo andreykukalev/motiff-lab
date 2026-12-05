@@ -88,7 +88,7 @@ struct SourcesViewSwitch: View {
         .fixedSize()
         .accessibilityLabel(text["pdf.views"])
         .accessibilityValue(label(shown))
-        .popover(isPresented: $menuOpen) {
+        .stripPopover(isPresented: $menuOpen) {
             SourcesViewMenu(layers: layers, views: views, current: shown.id, text: text) { view in
                 menuOpen = false
                 if view.id != shown.id { pick(view) }
@@ -187,34 +187,14 @@ struct SourcesViewMenu: View {
     }
 
     private func item(_ view: SourceLayers.ViewEntry) -> some View {
-        let on = view.id == current
-        let notes = layers.notes(view.id)
-        return Button { pick(view) } label: {
-            HStack(alignment: .top, spacing: CGFloat.ds("s-3")) {
-                Icon(name: SourceLayers.pictogram(view)).foregroundStyle(Color.ds("ink-2"))
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        Text(SourceLayers.word(view, text)).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
-                        if view.working { WorkingTag(text: text) }
-                    }
-                    if let line = line(view, notes), !line.isEmpty {
-                        Text(line).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if on {
-                    Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("accent"))
-                }
-            }
-            .padding(.horizontal, CGFloat.ds("s-3"))
-            .padding(.vertical, CGFloat.ds("s-2"))
-            .frame(minHeight: CGFloat.ds("h-touch"))
-            .background(on ? Color.ds("accent-tint") : .clear, in: RoundedRectangle(cornerRadius: CGFloat.ds("r-s")))
-            .padding(.horizontal, CGFloat.ds("s-1"))
-            .contentShape(Rectangle())
+        CheckedMenuRow(
+            icon: SourceLayers.pictogram(view), name: SourceLayers.word(view, text), detail: line(view, layers.notes(view.id)),
+            on: view.id == current
+        ) {
+            pick(view)
+        } tag: {
+            if view.working { WorkingTag(text: text) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// The working notes: «{files} · {date}»; other Notes: «{engine} · {date}»; a draft: where it came from (v1.1).

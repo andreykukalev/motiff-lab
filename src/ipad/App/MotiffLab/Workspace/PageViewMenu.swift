@@ -10,10 +10,11 @@ struct ViewButton<Layers: View>: View {
     let menu: PageViewMenu
     let text: UIText
     var compact = false
-    /// Whether the menu is open, kept by the bar, as its other popovers are.
-    @Binding var open: Bool
     /// What shows over the notes (the recording notes' part and `LayersList`); nil on the PDF, a picture with no layers.
     let layers: Layers?
+    /// Whether the menu is open: the button's own, as the mode's and «Инструмент»'s, so a bar laid out again (the iPad
+    /// turned, the row gone compact) closes it rather than moving it (E-bar-8); concert mode takes the bar and the menu.
+    @State private var open = false
 
     var body: some View {
         Button {
@@ -30,8 +31,8 @@ struct ViewButton<Layers: View>: View {
         .accessibilityLabel(text["bar.view"])
         .accessibilityHint(text[layers == nil ? "pageView.title" : "bar.viewHint"])
         .accessibilityIdentifier("ml-bar-view")
-        .popover(isPresented: $open) {
-            ScrollView {
+        .stripPopover(isPresented: $open) {
+            BarMenuScroll {
                 VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
                     Text(text["pageView.title"]).overline()
                     menu
@@ -42,16 +43,14 @@ struct ViewButton<Layers: View>: View {
                 }
                 .padding(CGFloat.ds("s-4"))
             }
-            .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
-            .presentationCompactAdaptation(.popover)
         }
     }
 }
 
 extension ViewButton where Layers == EmptyView {
     /// «Вид» on the PDF: «Вид страницы» alone.
-    init(menu: PageViewMenu, text: UIText, compact: Bool = false, open: Binding<Bool>) {
-        self.init(menu: menu, text: text, compact: compact, open: open, layers: nil)
+    init(menu: PageViewMenu, text: UIText, compact: Bool = false) {
+        self.init(menu: menu, text: text, compact: compact, layers: nil)
     }
 }
 

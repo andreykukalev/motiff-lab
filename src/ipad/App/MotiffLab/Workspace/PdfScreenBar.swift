@@ -104,7 +104,7 @@ extension PdfScreen {
     /// Back and the title, which opens the Contents, as on the score.
     private var barLeading: some View {
         BarLeading(title: piece.title, contentsOpen: $contentsOpen, text: text) { dismiss() }
-            .popover(isPresented: $contentsOpen) {
+            .stripPopover(isPresented: $contentsOpen) {
                 PdfContents(pdf: pdf, text: text, parts: openParts) { page in
                     contentsOpen = false
                     pdf.go(to: page)
@@ -130,7 +130,7 @@ extension PdfScreen {
         }
         ViewButton(
             menu: PageViewMenu(model: pageViews, landscape: landscape, text: text, zoomed: { [pdf] in pdf.zoomed }) { [pdf] in pdf.restoreSize() },
-            text: text, compact: compact, open: $pageViewOpen
+            text: text, compact: compact
         )
         instrumentButton(compact: compact)
         if !linked {
@@ -145,14 +145,7 @@ extension PdfScreen {
             .accessibilityLabel(text["pdf.bookmarkPage"])
             .accessibilityAddTraits(pdf.currentBookmark != nil ? .isSelected : [])
         }
-        Button {
-            more.toggle()
-        } label: {
-            BarIcon(name: "more")
-        }
-        .buttonStyle(BarActionStyle(on: more))
-        .accessibilityLabel(text["bar.more"])
-        .popover(isPresented: $more) {
+        BarMoreButton(open: $more, text: text) {
             PdfMore(pdf: pdf, text: text, openSources: sourceLayers == nil ? nil : {
                 more = false
                 sourcesOpen = true

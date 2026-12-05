@@ -49,8 +49,6 @@ struct PdfScreen: View {
     @State var more = false
     @State var metronomeOpen = false
     @State var referenceOpen = false
-    /// «Вид страницы»'s menu under its button in the bar.
-    @State var pageViewOpen = false
     /// «Инструмент» for the piece's Notes (v1.10, spec «Другая тональность» 6): the instrument and the key kept for them,
     /// by their project id; a change opens the Notes, where it applies.
     @StateObject var notesInstrument = GuitarViewModel()
@@ -219,7 +217,6 @@ struct PdfScreen: View {
         sourcesOpen = false
         contentsOpen = false
         more = false
-        pageViewOpen = false
         pdf.pencilPalette = nil
         if pdf.zoomed { pdf.restoreSize() }
         pdf.focusPages()

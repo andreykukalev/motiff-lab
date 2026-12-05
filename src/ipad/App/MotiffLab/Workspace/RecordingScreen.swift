@@ -121,7 +121,7 @@ struct RecordingScreen: View {
     private func bar(width: CGFloat) -> some View {
         TopBar(width: width, pages: nil) {
             BarLeading(title: piece.title, contentsOpen: $contentsOpen, text: text) { dismiss() }
-                .popover(isPresented: $contentsOpen) {
+                .stripPopover(isPresented: $contentsOpen) {
                     Text(text["recording.noContents"])
                         .dsType(.caption)
                         .foregroundStyle(Color.ds("ink-2"))
@@ -139,14 +139,7 @@ struct RecordingScreen: View {
 
     /// More, at the bar's end as on the notes: Sources (E-bar-4).
     private var more: some View {
-        Button {
-            moreOpen.toggle()
-        } label: {
-            BarIcon(name: "more")
-        }
-        .buttonStyle(BarActionStyle(on: moreOpen))
-        .accessibilityLabel(text["bar.more"])
-        .popover(isPresented: $moreOpen) {
+        BarMoreButton(open: $moreOpen, text: text) {
             MoreItem(icon: "mic", word: text["sources.title"]) {
                 moreOpen = false
                 sourcesOpen = true

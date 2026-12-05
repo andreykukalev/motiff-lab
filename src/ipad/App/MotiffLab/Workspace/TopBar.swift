@@ -180,3 +180,37 @@ struct BarIcon: View {
         Icon(name: name, size: CGFloat.ds("icon-l")).frame(width: CGFloat.ds("h-control"), height: CGFloat.ds("h-control"))
     }
 }
+
+/// More at the bar's end, on the notes, the PDF and the recording alike (VIEW-04): the kit's `more`, tinted while its
+/// popover is open, and the popover under it.
+struct BarMoreButton<Content: View>: View {
+    @Binding var open: Bool
+    let text: UIText
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Button {
+            open.toggle()
+        } label: {
+            BarIcon(name: "more")
+        }
+        .buttonStyle(BarActionStyle(on: open))
+        .accessibilityLabel(text["bar.more"])
+        .stripPopover(isPresented: $open, content: content)
+    }
+}
+
+/// A bar menu's content in its popover («Вид», «Инструмент»): the popover's width, as tall as what it holds, and scrolling
+/// only where the screen is shorter than that (a larger Dynamic Type, an iPad mini on its side); a popover in Split View too.
+struct BarMenuScroll<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            content()
+            ScrollView { content() }
+        }
+        .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
+        .presentationCompactAdaptation(.popover)
+    }
+}

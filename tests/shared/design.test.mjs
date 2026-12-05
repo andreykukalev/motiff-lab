@@ -126,6 +126,19 @@ test("the top bar: eight targets at most, each a fingertip, the layers in «Ви
     for (const name of ["TopBar", "FocusBar"]) {
         assert.doesNotMatch(view(name), /\.frame\(height: CGFloat\.ds\("h-(touch|control)"\)\)/, `${name}: the row and its words grow with the text`);
     }
+    // E-bar-10: the fingertip is the bar's items' own; a popover under one keeps its rows' size.
+    const platform = (name) => read(`src/ipad/App/MotiffLab/Platform/${name}.swift`).toString();
+    assert.match(platform("ItemReach"), /func stripPopover[\s\S]*?\.environment\(\\\.itemReach, 0\)/, "a strip's popover leaves the reach behind");
+    const sources = read("src/ipad/App/MotiffLab/Sources/SourcesSwitch.swift").toString();
+    for (const [name, code] of [...["ScoreBar", "TopBar", "PdfScreenBar", "PageViewMenu", "ModeButton", "InstrumentMenu", "RecordingScreen"].map((name) => [name, view(name)]), ["SourcesSwitch", sources]]) {
+        assert.doesNotMatch(code, /\.popover\(/, `${name}: a popover under the bar goes through stripPopover`);
+    }
+    // E-bar-8: «Вид»'s menu is the button's own, so a bar laid out again closes it, as the mode's and «Инструмент»'s.
+    assert.match(view("PageViewMenu"), /struct ViewButton[\s\S]*?@State private var open = false/);
+    assert.doesNotMatch(view("ScoreBar") + read("src/ipad/App/MotiffLab/Workspace/PdfScreen.swift").toString(), /viewOpen|pageViewOpen/);
+    // One checked menu row for the mode's menu and the switch of views' menu.
+    assert.match(view("ModeButton"), /CheckedMenuRow\(/);
+    assert.match(sources, /CheckedMenuRow\(/);
 });
 
 // Andrei's answer 15 of 1.4 (2026-11-26 10:16 UTC, built in 1.5): a − or + that steps a number repeats while held, faster

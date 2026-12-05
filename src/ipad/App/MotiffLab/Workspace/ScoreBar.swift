@@ -51,8 +51,6 @@ struct ScoreBar: View {
     /// «Инструмент»'s menu (v1.9 и-1), made by the screen; nil where the guitar is not offered (a view shown over the piece).
     var instrument: InstrumentMenu?
     let back: () -> Void
-    /// «Вид»'s menu under its button.
-    @State private var viewOpen = false
 
     /// The bar is laid out as the PDF's (TopBar, #479 item 13, #582 item 2): Back, the title and the switch in the same
     /// places in both views, then the pages in view, and each view's own actions at the right, the mode, «Вид»,
@@ -78,7 +76,7 @@ struct ScoreBar: View {
     /// Insights, then More. Compact where the bar is short (#582 item 2): each by its icon alone.
     @ViewBuilder private func actions(compact: Bool) -> some View {
         ModeGroup(mode: $mode, penModel: penModel, text: text, compact: compact)
-        ViewButton(menu: pageView, text: text, compact: compact, open: $viewOpen, layers: VStack(alignment: .leading, spacing: 0) {
+        ViewButton(menu: pageView, text: text, compact: compact, layers: VStack(alignment: .leading, spacing: 0) {
             if let recordingFrame { recordingFrame }
             layers
         })
@@ -97,14 +95,7 @@ struct ScoreBar: View {
 
     /// More: Sources, Piece DNA, the question about the piece, the Circle and the rest (MorePanel).
     @ViewBuilder private var more: some View {
-        Button {
-            change(.toggle(.more))
-        } label: {
-            BarIcon(name: "more")
-        }
-        .buttonStyle(BarActionStyle(on: panels[.more]))
-        .accessibilityLabel(text["bar.more"])
-        .popover(isPresented: panels.binding(.more, change: change)) {
+        BarMoreButton(open: panels.binding(.more, change: change), text: text) {
             MorePanel(checkModel: checkModel, text: text, problem: problem, openCheck: {
                 change(.openFromMore(.check))
             }, openVersions: viewing == nil ? openSources : nil, openSettings: {

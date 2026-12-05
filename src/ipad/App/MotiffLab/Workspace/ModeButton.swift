@@ -4,8 +4,8 @@ import SwiftUI
 /// target in place of the three of the capsule): the chosen mode's icon and name (its icon alone where the bar is short,
 /// the name for VoiceOver), tinted as the chosen one was, at the width of the longest name so nothing moves as the mode
 /// changes. It opens the modes under it, Navigate, Select and Pen (Edit notes lives in the piano roll), each with what it
-/// does, the chosen one tinted with a check, as the bar's other menus (`SourcesViewMenu`). H, S and P on a keyboard choose
-/// with the menu closed, as before.
+/// does, the chosen one tinted with a check, in the row of the switch of views' menu (`CheckedMenuRow`). H, S and P on a
+/// keyboard choose with the menu closed, as before.
 struct ModeButton: View {
     let chosen: InteractionMode
     let text: UIText
@@ -45,7 +45,7 @@ struct ModeButton: View {
         .accessibilityHint(text[Self.hint(chosen)])
         .accessibilityIdentifier("ml-bar-mode")
         .background { keys }
-        .popover(isPresented: $open) {
+        .stripPopover(isPresented: $open) {
             menu.presentationCompactAdaptation(.popover)
         }
     }
@@ -55,37 +55,15 @@ struct ModeButton: View {
     private var menu: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(InteractionMode.inBar, id: \.self) { mode in
-                let on = chosen == mode
                 let available = !unavailable.contains(mode)
-                Button {
+                CheckedMenuRow(icon: mode.icon, name: text[mode.label], detail: text[Self.detail(mode, available)], on: chosen == mode) {
                     open = false
-                    if !on { choose(mode) }
-                } label: {
-                    HStack(alignment: .top, spacing: CGFloat.ds("s-3")) {
-                        Icon(name: mode.icon).foregroundStyle(on ? Color.ds("accent") : Color.ds("ink-2"))
-                        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                            Text(text[mode.label]).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
-                            Text(text[available ? Self.hint(mode) : "modePad.pdfOnly"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        if on {
-                            Icon(name: "check", size: CGFloat.ds("icon-s")).foregroundStyle(Color.ds("accent"))
-                        }
-                    }
-                    .padding(.horizontal, CGFloat.ds("s-3"))
-                    .padding(.vertical, CGFloat.ds("s-2"))
-                    .frame(minHeight: CGFloat.ds("h-touch"))
-                    .background(on ? Color.ds("accent-tint") : .clear, in: RoundedRectangle(cornerRadius: CGFloat.ds("r-s")))
-                    .padding(.horizontal, CGFloat.ds("s-1"))
-                    .contentShape(Rectangle())
+                    if chosen != mode { choose(mode) }
                 }
-                .buttonStyle(.plain)
                 .disabled(!available)
                 .opacity(available ? 1 : 0.38)
                 .accessibilityLabel(text[mode.label])
-                .accessibilityHint(text[available ? Self.hint(mode) : "modePad.pdfOnly"])
-                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityHint(text[Self.detail(mode, available)])
             }
         }
         .padding(.vertical, CGFloat.ds("s-1"))
@@ -96,7 +74,7 @@ struct ModeButton: View {
     private var keys: some View {
         Group {
             ForEach(InteractionMode.inBar.filter { !unavailable.contains($0) }, id: \.self) { mode in
-                Button("") { choose(mode) }.keyboardShortcut(KeyEquivalent(mode.key), modifiers: [])
+                Button(text[mode.label]) { choose(mode) }.keyboardShortcut(KeyEquivalent(mode.key), modifiers: [])
             }
         }
         .frame(width: 0, height: 0)
@@ -105,8 +83,13 @@ struct ModeButton: View {
     }
 
     /// What the mode does on the iPad, where the stylus follows the tool (#479 item 18); the web's hints speak of a mouse.
-    static func hint(_ mode: InteractionMode) -> String {
+    private static func hint(_ mode: InteractionMode) -> String {
         "modePad.\(mode.rawValue)Hint"
+    }
+
+    /// The menu's line under a mode: what it does, or why this view does not have it.
+    private static func detail(_ mode: InteractionMode, _ available: Bool) -> String {
+        available ? hint(mode) : "modePad.pdfOnly"
     }
 }
 

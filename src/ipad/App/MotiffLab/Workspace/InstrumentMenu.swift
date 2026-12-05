@@ -28,12 +28,10 @@ struct InstrumentButton: View {
         }
         .buttonStyle(BarActionStyle())
         .accessibilityLabel(moved.map { text.format("key.instrumentLabel", word, $0) } ?? text.format("guitar.instrumentLabel", word))
-        .popover(isPresented: $open) {
-            ScrollView {
+        .stripPopover(isPresented: $open) {
+            BarMenuScroll {
                 menu.padding(CGFloat.ds("s-4"))
             }
-            .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
-            .presentationCompactAdaptation(.popover)
         }
     }
 }
