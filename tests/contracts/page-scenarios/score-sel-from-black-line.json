@@ -1,0 +1,271 @@
+{
+  "id": "score-sel-from-black-line",
+  "protects": [
+    "SEL-02",
+    "PLAY-02"
+  ],
+  "says": "In Select the stylus pressed on the black line's strip passes through it and selects, as on the roll; a finger there drags the line, and so does the stylus in Navigate.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": "$fixture.pages",
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the app shows the engraved pages (ScoreController.render)"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "pen": {
+          "select": "now",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "places": true,
+        "stylus": true
+      },
+      "note": "InputRules.page in Select, the iPad used with a stylus («Только Apple Pencil» on)"
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "select"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "beats",
+      "with": {
+        "lines": "$fixture.beats"
+      },
+      "note": "the piece's beat lines (SelectionTools.setBeatLines)"
+    },
+    {
+      "call": "menuSize",
+      "with": {
+        "width": 420,
+        "height": 44
+      }
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false,
+        "follow": false
+      }
+    },
+    {
+      "expect": {
+        "marks": {
+          "grips": [
+            {
+              "handle": "black",
+              "x": 347,
+              "y": 237
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black",
+          "dx": 15
+        },
+        {
+          "grip": "black",
+          "dx": 120
+        },
+        {
+          "grip": "black",
+          "dx": 260
+        }
+      ],
+      "click": true,
+      "note": "Select: the stylus draws from 15 px right of the line, on its strip, to the right"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": [
+              {
+                "chosen": {
+                  "start": 1080,
+                  "end": 2640,
+                  "how": "create"
+                }
+              }
+            ]
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "messages": []
+          }
+        ]
+      },
+      "note": "a new selection from where the stylus pressed, and the line not taken (before this fix: the line dragged, nothing selected)"
+    },
+    {
+      "call": "select",
+      "with": null
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "grip": "black",
+          "dx": 15
+        },
+        {
+          "grip": "black",
+          "dx": 120
+        },
+        {
+          "grip": "black",
+          "dx": 260
+        }
+      ],
+      "click": true,
+      "note": "Select: a finger from the same point drags the line"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": []
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "includes": [
+              {
+                "drag": {
+                  "phase": "grab",
+                  "handle": "black"
+                }
+              },
+              {
+                "drag": {
+                  "phase": "release",
+                  "handle": "black"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "note": "a finger takes the line within its strip in every mode; nothing is selected"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false,
+        "follow": false
+      }
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black",
+          "dx": 15
+        },
+        {
+          "grip": "black",
+          "dx": 120
+        },
+        {
+          "grip": "black",
+          "dx": 260
+        }
+      ],
+      "click": true,
+      "note": "Navigate: the stylus from the same point drags the line, as before"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "place",
+              "bar",
+              "blank",
+              "chosen",
+              "picked"
+            ],
+            "messages": []
+          },
+          {
+            "kinds": [
+              "drag"
+            ],
+            "includes": [
+              {
+                "drag": {
+                  "phase": "grab",
+                  "handle": "black"
+                }
+              },
+              {
+                "drag": {
+                  "phase": "release",
+                  "handle": "black"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "note": "the stylus in Navigate takes the line"
+    }
+  ]
+}

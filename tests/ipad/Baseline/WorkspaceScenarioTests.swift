@@ -107,7 +107,7 @@ final class WorkspaceScenarioTests: XCTestCase {
         await session.step("Collapse") { score.focusModel.leave() }
         XCTAssertNil(workspace.player.loop, "out of Expand, Цикл is as the player left it")
         await session.step("the roll's drawer closes") { workspace.change(.toggle(.roll)) }
-        await session.step("Expand from the selection's menu") { score.enterFocus() }
+        await session.step("Focus from the selection's actions") { score.enterFocus() }
         XCTAssertEqual(workspace.rollPlace, .focus, "Expand opens in the view it was in last")
         let held = { session.say("playhead held: \(Self.words(workspace.player.drag))") }
         await session.step("Expand's roll: the playhead is taken and dragged past the passage's end") {
@@ -196,7 +196,7 @@ final class WorkspaceScenarioTests: XCTestCase {
             workspace.applyModel()
         }
         await session.step("bars 5–6 are selected where nothing was") { await score.select(request: Self.bars(5, 6), step: false) }
-        await session.step("Expand from the selection's menu") { score.enterFocus() }
+        await session.step("Focus from the selection's actions") { score.enterFocus() }
         let passage = try XCTUnwrap(score.expandPassage, "Expand opens on the selection")
         XCTAssertEqual(passage, 3120..<4560)
         await session.step("a beat of the card is tapped") { score.placeTapped?(3840..<4080) }

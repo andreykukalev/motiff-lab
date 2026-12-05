@@ -91,7 +91,7 @@
 ## the roll's drawer closes
   panels: nothing
 
-## Expand from the selection's menu
+## Focus from the selection's actions
   Expand: open
   roll lanes: off
   roll position: 0 standing, looping no

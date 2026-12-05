@@ -17,7 +17,7 @@ import XCTest
 /// `ScoreScreenContent` declares its reactions (docs/code-map/ipad/workspace.md, "The order the view must keep"), until
 /// nothing changes. A render comes only once everything the action and the reactions started is done, never while a
 /// method of the workspace still waits: where SwiftUI puts its renders among them is the walk's to see. The reactions on
-/// what only the view has (its geometry, its appearance, the settings, whether the selection's menu shows) are not run.
+/// what only the view has (its geometry, its appearance, the settings, whether the selection's actions show) are not run.
 ///
 /// A transcript holds only what does not depend on the device or on its sound: of the score's page the playheads (when
 /// they change), the bookmarks and the two questions of where the view is (`placeAt`, `firstTickOn`); of the roll its

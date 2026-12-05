@@ -97,9 +97,9 @@ final class DraftsBaselineTests: XCTestCase {
         #"{"bars": {"first": \#(first), "last": \#(last)}}"#
     }
 
-    // MARK: - DRAFT-01: the selection menu's «Черновик» and the «В черновик» sheet
+    // MARK: - DRAFT-01: the selection's «Черновик» on the shelf and the «В черновик» sheet
 
-    /// DRAFT-01: «Черновик» in the selection menu opens the sheet for the passage; with no draft yet it starts a new one as
+    /// DRAFT-01: «Черновик» among the selection's actions on the shelf opens the sheet for the passage; with no draft yet it starts a new one as
     /// its first place; the same passage again is offered first as a variant of the place where it is the same music, with
     /// how much, then as a new place at the end, then on the shelf; it goes only where the player says, and the notes it
     /// came from stay as they are. «Новый черновик» with nothing selected asks for notes and makes no empty draft.
@@ -114,7 +114,7 @@ final class DraftsBaselineTests: XCTestCase {
         XCTAssertTrue(sources.layers.drafts.isEmpty)
 
         await workspace.score.select(request: Self.bars(1, 4), step: false)
-        XCTAssertTrue(workspace.draftOwner(under: nil) === sources, "«Черновик» in the selection menu, into this piece's drafts")
+        XCTAssertTrue(workspace.draftOwner(under: nil) === sources, "«Черновик» on the shelf, into this piece's drafts")
         XCTAssertEqual(russian["menu.draft"], "Черновик")
         let request = try XCTUnwrap(workspace.draftSheet(), "the sheet for the passage selected")
         let empty = try await sheet(request)
