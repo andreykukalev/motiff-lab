@@ -37,11 +37,17 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "insights-and-try", protects: [], start: .example, run: { try $0.insightsAndTry() }),
         Journey(name: "pen-and-eraser", protects: ["INK-01"], start: .example, run: { try $0.penAndEraser() }),
         Journey(name: "assistant-panel", protects: [], start: .example, run: { try $0.assistantPanel() }),
+        Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
+        Journey(name: "instrument", protects: [], start: .example, picturesOnly: true, run: { try $0.instrumentKeyAndGuitar() }),
+        Journey(name: "fingering", protects: [], start: .example, picturesOnly: true, run: { try $0.fingeringSuggestion() }),
         Journey(name: "other-places", protects: [], start: .example, end: .library, picturesOnly: true,
                 run: { try $0.otherPlaces() }),
+        // Last on the example piece: a draft's view leaves the probe without the piece's screen (PictureJourneys.swift).
+        Journey(name: "draft", protects: [], start: .example, picturesOnly: true, run: { try $0.draftMadeAndOpened() }),
         Journey(name: "pdf-and-notes", protects: ["VIEW-01", "VIEW-04"], start: .notesAndPdf, run: { try $0.pdfAndNotes() }),
         Journey(name: "sources-sheet", protects: [], start: .notesAndPdf, run: { try $0.sourcesSheet() }),
         Journey(name: "pdf-piece", protects: [], start: .pdf, run: { try $0.pdfPiece() }),
+        Journey(name: "recording", protects: [], start: .recording, picturesOnly: true, run: { try $0.recordingScreen() }),
     ]
 
     func testLandscape() { walk(.landscapeLeft, dark: false) }

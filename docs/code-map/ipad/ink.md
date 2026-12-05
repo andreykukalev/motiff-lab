@@ -4,7 +4,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 
 ## Files
 
-`InkGeometry`, `InkInput`, `InputRules`, `InteractionMode`, `ModeGroup`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
+`InkGeometry`, `InkInput`, `InputRules`, `InteractionMode`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
 `PenTools`, `PencilPalette` (`.swift`).
 
 - `PenModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `PenModel`, the score's pen (a `PenHolder`, as `PdfController`

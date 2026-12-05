@@ -17,7 +17,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
   the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
   with `edgeTaps` (the PDF) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
-- `PageViewMenu.swift`: `PageViewButton` (the bar's `scroll` icon in `ScoreBar` and the PDF's bar, before More) and
+- `PageViewMenu.swift`: `ViewButton` («Вид», v1.11: the `scroll` icon and its word in `ScoreBar` and the PDF's bar,
+  its menu «Вид страницы» and, on the notes, the layers ⓘ held) and
   `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам», dimmed above 100 %, E-score-19; «Вернуть
   размер» dimmed at the chosen size; the row «Ноты крупнее», `LargerNotesChoice` in a `PageStepper`, on the notes only).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
@@ -72,4 +73,4 @@ swipes through the view's `turn`, «Лентой» a proxy scroll view, the corn
 `tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `ConcertModeTests.swift`, `PdfPagingTests.swift`
 (the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`;
 page scenarios `score-page-turn` (VIEW-12, VIEW-14, VIEW-15, VIEW-17) and `score-page-drag` (VIEW-12, VIEW-15); the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`
-(VIEW-12 to VIEW-14, VIEW-16) and `ConcertBaselineTests.swift` (VIEW-17); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы».
+(VIEW-12 to VIEW-14, VIEW-16) and `ConcertBaselineTests.swift` (VIEW-17); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы»; `PictureJourneys.swift` photographs its menu, «Лентой» and concert mode (left by the corner, turned off by the library's label).

@@ -58,6 +58,11 @@
   "roll.colour.voice": "Цвет: голоса",
 
   "bar.contents": "Оглавление",
+  "bar.view": "Вид",
+  "bar.viewHint": "Вид страницы, дополнительная информация и ваши пометки",
+  "reference.open": "Круг",
+  "reference.openHint": "Квартоквинтовый круг и тональности",
+  "mode.label": "Режим",
   "contents.page": "с. {0}",
   "layers.title": "Слои",
   "layers.ink": "Карандаш",

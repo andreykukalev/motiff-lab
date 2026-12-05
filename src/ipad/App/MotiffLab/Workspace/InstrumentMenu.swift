@@ -24,16 +24,14 @@ struct InstrumentButton: View {
                 if let moved { Tag(text: moved, kind: .saved).accessibilityHidden(true) }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
-            .frame(minWidth: 40, minHeight: 40)
+            .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
         }
         .buttonStyle(BarActionStyle())
         .accessibilityLabel(moved.map { text.format("key.instrumentLabel", word, $0) } ?? text.format("guitar.instrumentLabel", word))
-        .popover(isPresented: $open) {
-            ScrollView {
+        .stripPopover(isPresented: $open) {
+            BarMenuScroll {
                 menu.padding(CGFloat.ds("s-4"))
             }
-            .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
-            .presentationCompactAdaptation(.popover)
         }
     }
 }

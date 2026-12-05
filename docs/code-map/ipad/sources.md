@@ -63,8 +63,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   "signatures" and their bars in 16ths for the pickup); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
 - `SourcesDialogs.swift` (`SourcesDialogs`, `DraftDialogs`), `DeleteOriginalDialog.swift`, `OriginalsViews.swift`
   (`OriginalPlaceLabel`).
-- `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`), `SourcesButton`,
-  `SourcesToastView`, `UndoToast`.
+- `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`; Sources itself is
+  in More since v1.11), `SourcesToastView`, `UndoToast`.
 - `PerformancePlayer.swift`: `PerformanceCapsule` (the recording heard over the view shown, `heardOver`) and
   `RecordingViewCapsule`.
 - Drafts: `DraftSheet.swift` (`DraftChoice`, the «В черновик» sheet, `DraftElsewhereToast`), `DraftStructure.swift`

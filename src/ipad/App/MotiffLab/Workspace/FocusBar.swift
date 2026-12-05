@@ -5,7 +5,7 @@ import SwiftUI
 /// variation is tried, Original / Variation / Alternate choose what sounds; with another version over the phrase and no
 /// variation, Notes / Version / Alternate, and Take into the score or Restore these notes for the phrase's bars (0022,
 /// section 5). Reading / As played comes with transcriptions on the iPad. In Expand it is the top strip's row, on the
-/// strip's surface as the bar is (`ScoreScreenContent.topStrip`, v1.7 e-1).
+/// strip's surface as the bar is (`ScoreScreenContent.topStrip`, v1.7 e-1), its targets a fingertip as the bar's (v1.11).
 struct FocusBar: View {
     @ObservedObject var score: ScoreController
     /// The card's position names the selection, from both models.
@@ -29,7 +29,7 @@ struct FocusBar: View {
                 }
                 .padding(.leading, CGFloat.ds("s-1"))
                 .padding(.trailing, CGFloat.ds("s-3"))
-                .frame(height: CGFloat.ds("h-control"))
+                .frame(minHeight: CGFloat.ds("h-control"))
             }
             .buttonStyle(BarActionStyle())
             .keyboardShortcut(.cancelAction)
@@ -50,13 +50,15 @@ struct FocusBar: View {
                 // The assistant's panel opens on the phrase in focus (#582 item 17.1).
                 assistant.open(wholePiece: false, selection: selectionModel.selection)
             } label: {
-                Text(text["ask.menu"]).dsType(.label).padding(.horizontal, CGFloat.ds("s-2")).frame(height: 40)
+                Text(text["ask.menu"]).dsType(.label).padding(.horizontal, CGFloat.ds("s-2")).frame(minHeight: CGFloat.ds("h-control"))
             }
             .buttonStyle(BarActionStyle(on: assistant.panelOpen))
             // No Play here (#511 section 8.1): the pill's blue Play is the one, and the pill always shows in focus.
         }
         .padding(.horizontal, CGFloat.ds("s-2"))
-        .frame(height: CGFloat.ds("h-touch"))
+        .frame(minHeight: CGFloat.ds("h-touch"))  // E-bar-6
+        // Every target a fingertip, as in the bar it stands in for (TopBar, v1.11).
+        .environment(\.itemReach, CGFloat.ds("h-touch"))
     }
 }
 
@@ -71,12 +73,7 @@ struct FocusShowAs: View {
             option(false, "focus.asNotes")
             option(true, "focus.asRoll")
         }
-        .padding(2)
-        .frame(height: CGFloat.ds("h-compact"))
-        .background(Color.ds("surface"), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.ds("hairline")))
-        .fixedSize()
-        .accessibilityElement(children: .contain)
+        .modifier(SegmentedCapsule())
         .accessibilityLabel(text["focus.showAs"])
     }
 

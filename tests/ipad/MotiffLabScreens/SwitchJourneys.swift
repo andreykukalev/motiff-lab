@@ -8,7 +8,6 @@ extension Walk {
         let title: String
         let titleFrame: CGRect
         let back: CGRect
-        let contents: CGRect
         let pdf: CGRect
         let notes: CGRect
     }
@@ -17,12 +16,12 @@ extension Walk {
     var pdfSwitch: XCUIElement { button("PDF") }
     var notesSwitch: XCUIElement { button(beginning: "Ноты") }
 
-    /// VIEW-01, VIEW-04: from the notes to the PDF and back. The bar reads Back, the Contents, the title, PDF | Notes,
-    /// Sources, then the view's own actions with More last, in both views, Back, the Contents and the title in the same
-    /// places, across and up and down, and the two strips of «Пюпитр» (v1.7 e-2) where they are on the notes; while the
-    /// notes open no old control (the bar's Play or Pause, the old Loop) appears, and the pill's Play is there once they
-    /// have. The bar is looked at a few times a second: a flash shorter than a look is not seen (VIEW-01's
-    /// «not even for a moment» is the device's to see).
+    /// VIEW-01, VIEW-04: from the notes to the PDF and back. The bar reads Back, the title (which opens the Contents),
+    /// PDF | Notes, then the mode, «Вид» and the view's own actions with More last (v1.11, plan item 1), in both views,
+    /// Back and the title in the same places, across and up and down, and the two strips of «Пюпитр» (v1.7 e-2) where
+    /// they are on the notes; while the notes open no old control (the bar's Play or Pause, the old Loop) appears, and the
+    /// pill's Play is there once they have. The bar is looked at a few times a second: a flash shorter than a look is not
+    /// seen (VIEW-01's «not even for a moment» is the device's to see).
     func pdfAndNotes() throws {
         let onNotes = try barPlaces("on the notes")
         let stripsOnNotes = try strips("on the notes")
@@ -30,8 +29,7 @@ extension Walk {
         try until("the PDF shown", timeout: 30) { $0.screen == "pdf" && $0.ready }
         shot("44-switch-pdf", settle: 1)
         let onPdf = try barPlaces("on the PDF")
-        let moved: [(String, CGRect, CGRect)] = [("Back", onNotes.back, onPdf.back), ("Contents", onNotes.contents, onPdf.contents),
-                                                 ("the title", onNotes.titleFrame, onPdf.titleFrame)]
+        let moved: [(String, CGRect, CGRect)] = [("Back", onNotes.back, onPdf.back), ("the title", onNotes.titleFrame, onPdf.titleFrame)]
             + (onNotes.title == onPdf.title ? [("PDF", onNotes.pdf, onPdf.pdf), ("Notes", onNotes.notes, onPdf.notes)] : [])
         for (name, notes, pdf) in moved where abs(notes.minX - pdf.minX) > 2 || abs(notes.minY - pdf.minY) > 2 {
             throw miss("\(name) moved in the bar with the view: at \(Int(notes.minX)), \(Int(notes.minY)) on the notes, \(Int(pdf.minX)), \(Int(pdf.minY)) on the PDF (VIEW-04)")
@@ -55,16 +53,17 @@ extension Walk {
         return (top.maxY, shelf.minY)
     }
 
-    /// The bar's start, the switch, Sources and More in that order on one line (VIEW-04), each measured once it stands still.
+    /// The bar's start, the switch, the mode, «Вид» and More in that order on one line (VIEW-04), each measured once it
+    /// stands still.
     private func barPlaces(_ view: String) throws -> BarPlaces {
         let title = self.title
         let row: [(String, CGRect)] = try [
             ("Back", settled(button("Библиотека"), "Back in the bar \(view)")),
-            ("Contents", settled(button("Оглавление"), "the Contents in the bar \(view)")),
             ("the title", settled(title, "the title in the bar \(view)")),
             ("PDF", settled(pdfSwitch, "PDF in the switch \(view)")),
             ("Notes", settled(notesSwitch, "Notes in the switch \(view)")),
-            ("Sources", settled(button("Источники"), "Sources in the bar \(view)")),
+            ("the mode", settled(modeButton, "the mode in the bar \(view)")),
+            ("«Вид»", settled(viewButton, "«Вид» in the bar \(view)")),
             ("More", settled(more, "More in the bar \(view)")),
         ]
         let line = row.map { "\($0.0) \(Int($0.1.minX))" }.joined(separator: ", ")
@@ -73,7 +72,7 @@ extension Walk {
             throw miss("\(left.0) is not before \(right.0) in the bar \(view) (VIEW-04): \(line)")
         }
         print("SCREEN-BAR \(tag) \(view): \(line)")
-        return BarPlaces(title: title.label, titleFrame: row[2].1, back: row[0].1, contents: row[1].1, pdf: row[3].1, notes: row[4].1)
+        return BarPlaces(title: title.label, titleFrame: row[1].1, back: row[0].1, pdf: row[2].1, notes: row[3].1)
     }
 
     /// While the notes open after PDF, the bar is looked at again and again: none of the old model's controls (the bar's
@@ -94,11 +93,10 @@ extension Walk {
         throw miss("the notes did not open in 30 s after Notes in the switch")
     }
 
-    /// Sources from the bar lists the piece's originals, each row with no «Открыть» (v0.10, Andrei's finding 25: a view is
-    /// picked in the switch); the sheet closes and the notes stay.
+    /// Sources from the bar's More lists the piece's originals, each row with no «Открыть» (v0.10, Andrei's finding 25: a
+    /// view is picked in the switch); the sheet closes and the notes stay.
     func sourcesSheet() throws {
-        try press(button("Источники"), "Sources in the bar")
-        try need(button("Закрыть другие версии"), "the Sources sheet")
+        try openSources("on the notes")
         try need(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Оригиналы ·'")).firstMatch, "the originals in Sources")
         shot("51-sources-pdf", settle: 1)
         if button("Открыть").exists { throw miss("a row in Sources still has «Открыть»") }
@@ -109,9 +107,11 @@ extension Walk {
     /// A PDF piece (0023): its pages, the pen, More and the metronome.
     func pdfPiece() throws {
         try need(button("Метроном"), "the metronome on the PDF's shelf")
-        try need(button("Вид страницы"), "«Вид страницы» in the PDF's bar, as in the notes' (v1.7 e-4)")
+        // «Вид страницы» in the PDF's «Вид», as in the notes' (v1.7 e-4, v1.11 plan item 1).
+        try openView()
+        try dismissPopover()
         shot("40-pdf-piece", settle: 2)
-        try press(button("Перо"), "the Pen on the PDF")
+        try chooseMode("Перо")
         try settled(button("Убрать карандаш"), "the PDF's pen palette")
         stroke(from: CGVector(dx: 0.3, dy: 0.4), to: CGVector(dx: 0.5, dy: 0.42))
         shot("41-pdf-pen")

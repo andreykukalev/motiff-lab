@@ -7,12 +7,20 @@ extension Walk {
     /// The example piece opened from the empty library and played: the sound loads and the playing moves on.
     func openExampleAndPlay() throws {
         try openExample(shots: true)
-        for (label, what) in [("Библиотека", "Back"), ("Выбрать, что показывать", "the list of extra information"), ("Инсайты", "Insights"),
-                              ("Навигация", "Navigate"), ("Выделение", "Select"), ("Перо", "the Pen"), ("Источники", "Sources"),
-                              ("Вид страницы", "«Вид страницы»")] {
-            try need(button(label), "\(what) in the score's bar")
-        }
+        try need(button("Библиотека"), "Back in the score's bar")
+        try need(button("Инсайты"), "Insights in the score's bar")
         try need(more, "More in the score's bar")
+        // Since v1.11 (plan item 1) the three modes are the mode button's menu, «Вид страницы» and the list of extra
+        // information are «Вид»'s, and Sources is in More.
+        try press(modeButton, "the mode in the score's bar")
+        for (label, what) in [("Навигация", "Navigate"), ("Выделение", "Select"), ("Перо", "the Pen")] {
+            try need(button(label), "\(what) in the mode's menu")
+        }
+        try dismissPopover()
+        try openView()
+        try need(app.switches["Фразы"], "the list of extra information in «Вид», the phrases' marks first")
+        try dismissPopover()
+        guard try sourcesInMore("on the score") else { throw miss("Sources is not in the score's More") }
         try need(button(beginning: "Играть с"), "the pill's Play")
         // The piano roll and the assistant are the pill's (Andrei's 0.8 test, findings 7 and 8).
         try need(button("Фортепианный ролл"), "the piano roll in the pill")
@@ -211,15 +219,19 @@ extension Walk {
     /// INK-01, the half the simulator sees: with the Pen a stroke writes and the page stands; the eraser drawn over it takes
     /// it away. The simulator has no stylus and runs with «Только Apple Pencil» off, where every pointer acts as a finger and
     /// a finger writes with the Pen (InputRules), as INK-01 says; «a finger scrolls» holds with the setting on, on the device.
+    /// A stroke is kept in the Pen's queue, after the page anchors it and music-core adds it (PenModel.keep): it is waited
+    /// for as work, not as a control just shown. The screenshot run 47529724477 stopped here in light landscape and portrait
+    /// with the stroke drawn and Undo still off (not yet in the Pen's history) at the 5 s that `until` waits by default;
+    /// the probe's `undo` now says which half a miss stopped in.
     func penAndEraser() throws {
         try placePlayheadAside()
-        try press(button("Перо"), "the Pen in the bar's modes")
+        try chooseMode("Перо")
         let before = try until("the Pen on") { $0.on("pen") }
         try choose(button("Карандаш"), "the pencil in the pen's palette")
         let from = CGVector(dx: 0.30, dy: 0.42)
         let to = CGVector(dx: 0.36, dy: 0.62)
         stroke(from: from, to: to)
-        let written = try until("a stroke written with the Pen (the black playhead at \(before.tick) before it)") {
+        let written = try until("a stroke written with the Pen and kept (the black playhead at \(before.tick) before it)", timeout: 20) {
             ($0.int("ink") ?? 0) > (before.int("ink") ?? 0)
         }
         guard written["scroll"] == before["scroll"] else {
@@ -228,7 +240,7 @@ extension Walk {
         shot("28-pen-palette")
         try choose(button("Ластик"), "the eraser in the pen's palette")
         stroke(from: from, to: to)
-        try until("the stroke erased") { ($0.int("ink") ?? 0) < (written.int("ink") ?? 0) }
+        try until("the stroke erased", timeout: 20) { ($0.int("ink") ?? 0) < (written.int("ink") ?? 0) }
         try press(button("Убрать карандаш"), "Put the pen away")
         try until("the Pen off") { !$0.on("pen") }
     }
@@ -240,7 +252,7 @@ extension Walk {
     /// stroke's start). A tap that selected instead (the page not yet in Navigate) is a miss, not a pass.
     private func placePlayheadAside() throws {
         if probe()?["mode"] != "navigate" {
-            try press(button("Навигация"), "Navigate in the bar's modes")
+            try chooseMode("Навигация")
             try until("Navigate chosen") { $0["mode"] == "navigate" }
         }
         let before = probe()?.tick
@@ -267,11 +279,11 @@ extension Walk {
         try until("the pill's assistant closes the panel") { !$0.on("assistant") }
     }
 
-    /// The other places of the score for the mockups: the list of extra information with the phrases' marks first, a
-    /// bookmark, the Contents, More and Settings, Sources; then back to the library with the example's card.
+    /// The other places of the score for the mockups: «Вид» with the list of extra information, the phrases' marks first,
+    /// a bookmark, the Contents, More and Settings, Sources; then back to the library with the example's card.
     func otherPlaces() throws {
-        try press(button("Выбрать, что показывать"), "the list of extra information")
-        try need(app.switches["Фразы"], "the phrases' marks in the list (the phrases spec, v1.2)")
+        try openView()
+        try need(app.switches["Фразы"], "the phrases' marks in «Вид»'s list (the phrases spec, v1.2)")
         shot("12-extra-phrases")
         try dismissPopover()
 
@@ -306,8 +318,7 @@ extension Walk {
         shot("33-settings-appearance")
         try press(button("Закрыть настройки"), "Close settings")
 
-        try press(button("Источники"), "Sources in the bar")
-        try need(button("Закрыть другие версии"), "the Sources sheet")
+        try openSources("on the score")
         shot("50-sources", settle: 1)
         try press(button("Закрыть другие версии"), "Close Sources")
 

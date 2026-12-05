@@ -1,28 +1,56 @@
 import SwiftUI
 
-/// «Вид страницы» in the top strip (ADR 0036 section 3, spec score-reading §4, v1.7 e-3): the kit's `scroll` (a page with
-/// arrows) opens the menu under it. It shows what `PageViewModel` holds and calls its choices, and holds no controller:
-/// the screen hands it whether the page is zoomed in and how to restore the size.
-struct PageViewButton: View {
+/// «Вид» in the top strip (v1.11, plan item 1; «Вид страницы» alone since v1.7 e-3, ADR 0036 section 3, spec score-reading
+/// §4): the kit's `scroll` (a page with arrows) and its word, the icon alone where the bar is short, opens one menu under
+/// it: «Вид страницы» (how the pages turn, their size, concert mode) and, on the notes, what shows over them: the
+/// recording notes' part (v1.8 з-6) and the list of extra information and the player's layers, which ⓘ and its list held
+/// before (the lead's decision 3: the layers live here alone, More no longer repeats them). The piano roll is the
+/// shelf's (the lead's decision 2). It holds no controller: the screen hands it the menu and the layers made.
+struct ViewButton<Layers: View>: View {
     let menu: PageViewMenu
     let text: UIText
-    /// Whether the menu is open, kept by the bar, as its other popovers are.
-    @Binding var open: Bool
+    var compact = false
+    /// What shows over the notes (the recording notes' part and `LayersList`); nil on the PDF, a picture with no layers.
+    let layers: Layers?
+    /// Whether the menu is open: the button's own, as the mode's and «Инструмент»'s, so a bar laid out again (the iPad
+    /// turned, the row gone compact) closes it rather than moving it (E-bar-8); concert mode takes the bar and the menu.
+    @State private var open = false
 
     var body: some View {
         Button {
             open.toggle()
         } label: {
-            Icon(name: "scroll", size: CGFloat.ds("icon-l")).frame(width: 40, height: 40)
+            HStack(spacing: CGFloat.ds("s-1")) {
+                Icon(name: "scroll", size: CGFloat.ds("icon-l"))
+                if !compact { Text(text["bar.view"]).dsType(.label).lineLimit(1).fixedSize() }
+            }
+            .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
+            .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
         }
         .buttonStyle(BarActionStyle(on: open))
-        .accessibilityLabel(text["pageView.title"])
-        .popover(isPresented: $open) {
-            menu
+        .accessibilityLabel(text["bar.view"])
+        .accessibilityHint(text[layers == nil ? "pageView.title" : "bar.viewHint"])
+        .accessibilityIdentifier("ml-bar-view")
+        .stripPopover(isPresented: $open) {
+            BarMenuScroll {
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
+                    Text(text["pageView.title"]).overline()
+                    menu
+                    if let layers {
+                        Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+                        layers
+                    }
+                }
                 .padding(CGFloat.ds("s-4"))
-                .frame(width: ScoreScreen.popoverWidth, alignment: .leading)
-                .presentationCompactAdaptation(.popover)
+            }
         }
+    }
+}
+
+extension ViewButton where Layers == EmptyView {
+    /// «Вид» on the PDF: «Вид страницы» alone.
+    init(menu: PageViewMenu, text: UIText, compact: Bool = false) {
+        self.init(menu: menu, text: text, compact: compact, layers: nil)
     }
 }
 
