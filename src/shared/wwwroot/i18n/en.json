@@ -5,9 +5,9 @@
   "bars.range": "bars {0}–{1}",
 
   "settings.signIn": "Sign in",
-  "scan.signInPrompt": "Scanning runs on Motiff Lab's server, with nothing to install, and needs an account.",
+  "scan.signInPrompt": "Scanning runs on Motiff Lab's scan server, with nothing to install, and needs an account.",
 
-  "scan.proPrompt": "Scanning runs on Motiff Lab's server and is part of Pro. Opening a MusicXML or MIDI file stays free.",
+  "scan.proPrompt": "Scanning runs on Motiff Lab's scan server and is part of Pro. Opening a MusicXML or MIDI file stays free.",
   "recognition.busy": "«{0}» is being recognised. A new recognition starts once it is done, or once you stop it in the library.",
 
   "account.title": "Your account",
@@ -35,9 +35,9 @@
   "roll.js.rollAria": "Piano roll. Drag anywhere across the roll to select a range, drag an edge of the selection to move it, click a bar number to select that bar, Shift-click a bar number to extend the selection to it. Click a note to hear and select it, Shift-click to add to the selection; click the pitch names or the keyboard to hear a key. Click an empty place or press Escape to clear the selection. Space plays the selection on a loop, or the piece, and pauses. Right and left square brackets select the next or previous bar, with Shift they extend the selection by it. Arrow keys move the note selection, plus and minus zoom. Drag the playhead's handle under the bar numbers to move it, playing on from there while it plays; Tab to the playhead and the arrow keys move it by a beat.",
   "roll.ipad.rollAria": "Piano roll. Move a finger across the notes to go through the music, up and down for the rows that do not fit; two fingers zoom the time. Drag across the bar numbers, or tap one, to select bars. A tap on the notes keeps the selection; Clear the selection lets it go. Fit lays the selection across the roll. Space plays and pauses, and goes on from where it paused. Drag the playhead to move it inside the loop, playing on from there while it plays; tap inside the selection to play from there. Swipe up or down on the playhead, or press the arrow keys, to move it by a beat.",
   "roll.js.scrollAria": "Scroll the piano roll",
-  "roll.js.keysAria": "Keyboard: the keys of the notes being heard are lit and marked with a dot. Click or drag across the keys to play them, also while the piece plays.",
+  "roll.js.keysAria": "Keyboard: the keys of the notes being heard are lit and marked with a dot. Tap or drag across the keys to play them, also while the piece plays.",
   "roll.js.legendVariation": "Outlined: the variation, linked to the notes it moved from",
-  "roll.js.legendHighlight": "Blue box and underline: the places of the fact chosen on Understand",
+  "roll.js.legendHighlight": "Blue box and underline: the places of the fact chosen in Insights",
   "roll.js.legendInferred": "Dashed outline: inferred, not in the file (the note or its hand)",
 
 
@@ -80,7 +80,7 @@
   "check.title": "Check",
   "check.toReview.one": "{0} bar to review",
   "check.toReview.many": "{0} bars to review",
-  "parts.pdf.failedNoWord": "music-core did not answer.",
+  "parts.pdf.failedNoWord": "The app got no answer.",
 
   "dna.title": "Piece DNA",
 
@@ -106,7 +106,7 @@
   "roll.js.overviewHint": "Zoom out to about 16 bars round the playhead; the selection stays",
   "roll.js.playhead": "Playhead",
   "roll.js.playheadAt": "Bar {0}, beat {1}",
-  "roll.expandNeedsSelection": "Select a passage first, then expand it",
+  "roll.expandNeedsSelection": "Select a passage first, then tap Focus",
 
   "pdf.unreadable": "This PDF could not be read. Try saving it again from the app it came from.",
   "sources.title": "Sources",
@@ -115,7 +115,7 @@
   "sources.sheet.soundNotKept": "The recording's sound could not be kept on this iPad.",
   "pdf.readNotes": "Recognise notes",
   "pdf.readNone": "The scan server read no notes from this PDF.",
-  "pdf.views": "View",
+  "pdf.views": "Show",
   "pdf.viewPdfShort": "PDF",
   "layers.version": "Other version above the staves",
   "layers.artefacts": "Likely artefacts in a recording's version",

@@ -140,7 +140,7 @@ struct RecordingScreen: View {
     /// More, at the bar's end as on the notes: Sources (E-bar-4).
     private var more: some View {
         BarMoreButton(open: $moreOpen, text: text) {
-            MoreItem(icon: "mic", word: text["sources.title"]) {
+            MoreItem(icon: "sources", word: text["sources.title"]) {
                 moreOpen = false
                 sourcesOpen = true
             }

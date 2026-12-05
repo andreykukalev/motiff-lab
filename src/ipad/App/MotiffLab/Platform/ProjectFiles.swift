@@ -317,7 +317,7 @@ enum PieceDetailsFile {
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectMetadata, body) }
         guard let object = facadeObject(answer), object["error"] == nil,
               let changed = object["file"] as? String, let summary = PieceSummary(answer: answer) else {
-            throw ProjectError(message: facadeObject(answer)?["message"] as? String ?? "music-core did not change the project.")
+            throw ProjectError(message: FacadeAnswer.problem(answer))
         }
         return (summary, changed)
     }

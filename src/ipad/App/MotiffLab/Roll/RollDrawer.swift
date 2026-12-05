@@ -140,6 +140,8 @@ struct RollDrawer: View {
         .buttonStyle(RollHeadStyle(outlined: true, dimmed: !can))
         .help(text[can ? "roll.expandHint" : "roll.expandNeedsSelection"])
         .accessibilityHint(text[can ? "roll.expandHint" : "roll.expandNeedsSelection"])
+        // «Фокус», as the selection's action on the shelf (one word since v1.11): the screens walk tells them apart by this.
+        .accessibilityIdentifier("ml-roll-focus")
     }
 
     /// The same in More where the head is narrow, with Clear selection.

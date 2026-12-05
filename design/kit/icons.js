@@ -3,7 +3,8 @@ const ICONS = {
   phrases: '<path d="M5 4H3.5v12H5M15 4h1.5v12H15"/><path d="M7.5 7.5h5M7.5 10h5M7.5 12.5h3"/>',
   pen: '<path d="M4 16l1-4L13.5 3.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8 15l-4 1z"/><path d="M12 5l3 3"/>',
   roll: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M5 7.5h4M8 10h5M6 12.5h3M12 7.5h3"/>',
-  insight: '<circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4M7 9a2 2 0 0 1 2-2"/>',
+  // v1.11 (plan item 4): Insights is a light bulb, no longer a magnifier that read as Search.
+  insight: '<path d="M7.5 14.25v-1.1c0-1.5-3-2.9-3-6.15a5.5 5.5 0 0 1 11 0c0 3.25-3 4.65-3 6.15v1.1z"/><path d="M8 16.5h4M8.75 18.5h2.5"/>',
   play: '<path d="M6 4.5v11l9-5.5z"/>',
   playf: '<path d="M6 4.5v11l9-5.5z" fill="currentColor"/>',
   pause: '<path d="M7 4.5v11M13 4.5v11"/>',
@@ -64,6 +65,13 @@ const ICONS = {
   assemble: '<path d="M4 3.5v2.25a4.25 4.25 0 0 0 4.25 4.25h3.5A4.25 4.25 0 0 0 16 5.75V3.5M10 10v6.5"/><path d="M7.5 14l2.5 2.5 2.5-2.5"/>',
   fromFile: '<path d="M5.5 2.75h5.5l4 4v9.75a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16.5v-12a1.5 1.5 0 0 1 1.5-1.75"/><path d="M11 2.75v4h4"/><ellipse cx="8.4" cy="13.6" rx="1.7" ry="1.25" transform="rotate(-20 8.4 13.6)"/><path d="M10 13.1V8.5l2.2 1"/>',
   eye: '<path d="M2.5 10s2.75-5.25 7.5-5.25S17.5 10 17.5 10s-2.75 5.25-7.5 5.25S2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2.25"/>',
-  eyeoff: '<path d="M8.2 4.95A7.6 7.6 0 0 1 10 4.75c4.75 0 7.5 5.25 7.5 5.25a13 13 0 0 1-1.9 2.6M12 14.9a7 7 0 0 1-2 .35C5.25 15.25 2.5 10 2.5 10a12.8 12.8 0 0 1 2.85-3.4"/><path d="M8.4 8.4a2.25 2.25 0 0 0 3.2 3.2M3.5 3.5l13 13"/>'
+  eyeoff: '<path d="M8.2 4.95A7.6 7.6 0 0 1 10 4.75c4.75 0 7.5 5.25 7.5 5.25a13 13 0 0 1-1.9 2.6M12 14.9a7 7 0 0 1-2 .35C5.25 15.25 2.5 10 2.5 10a12.8 12.8 0 0 1 2.85-3.4"/><path d="M8.4 8.4a2.25 2.25 0 0 0 3.2 3.2M3.5 3.5l13 13"/>',
+  // v1.11 (plan item 4, one icon to one meaning): Piece DNA a double helix, Settings sliders (they shared the tempo's dial),
+  // Sources a stack of sheets (it was the microphone or the layers), Fingering a note with a finger number (it was the
+  // hands of «Руки»).
+  dna: '<path d="M6 2.75c0 3.6 8 3.6 8 7.25s-8 3.65-8 7.25M14 2.75c0 3.6-8 3.6-8 7.25s8 3.65 8 7.25"/><path d="M7.5 4.5h5M6.5 10h7M7.5 15.5h5"/>',
+  settings: '<path d="M3.5 6h6M13.5 6h3M3.5 14h3M10.5 14h6"/><circle cx="11.5" cy="6" r="2"/><circle cx="8.5" cy="14" r="2"/>',
+  sources: '<rect x="6.5" y="2.75" width="10" height="12.5" rx="1.5"/><path d="M3.5 6.5v9.25a1.5 1.5 0 0 0 1.5 1.5h7.75"/><path d="M9 6.5h5M9 9h5M9 11.5h3"/>',
+  fingering: '<ellipse cx="6.6" cy="14.6" rx="3" ry="2.2" transform="rotate(-20 6.6 14.6)"/><path d="M9.4 13.8V4"/><path d="M13 5l2-1.5v7M13.25 10.5h3.5"/>'
 };
 function ic(name, cls) { return `<svg class="ic ${cls||''}" viewBox="0 0 20 20" aria-hidden="true">${ICONS[name]}</svg>`; }

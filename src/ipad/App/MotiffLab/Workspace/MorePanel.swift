@@ -32,11 +32,11 @@ struct MorePanel: View {
             }
             // The piece's sources (0030): its originals and the notes read from them.
             if let openVersions {
-                MoreItem(icon: "mic", word: text["sources.title"], action: openVersions)
+                MoreItem(icon: "sources", word: text["sources.title"], action: openVersions)
             }
             // Piece DNA, the map of the whole piece, and the assistant on the whole piece (testing items 22, 23).
-            MoreItem(icon: "dial", word: text["dna.title"], action: openDna)
-            MoreItem(icon: "insight", word: text["ask.aboutPiece"], action: askAboutPiece)
+            MoreItem(icon: "dna", word: text["dna.title"], action: openDna)
+            MoreItem(icon: "note", word: text["ask.aboutPiece"], action: askAboutPiece)
             // The Circle, the circle with a sharp: the circle of fifths and the keys.
             if let openReference {
                 MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
@@ -48,7 +48,7 @@ struct MorePanel: View {
                 EditsLayerSection(checkModel: checkModel, text: text)
                 Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             }
-            MoreItem(icon: "dial", word: text["settings.all"], action: openSettings)
+            MoreItem(icon: "settings", word: text["settings.all"], action: openSettings)
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Text(credit)
                 .dsType(.caption)

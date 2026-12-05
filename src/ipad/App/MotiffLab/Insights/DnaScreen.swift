@@ -128,7 +128,7 @@ struct DnaScreen: View {
                 Task { status = DnaBookmarks.said(added: await addBookmarks(), text) }
             }
         }
-        barButton("insight", text["ask.aboutPiece"]) {
+        barButton("note", text["ask.aboutPiece"]) {
             stop()
             ask()
         }
