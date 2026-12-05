@@ -64,6 +64,8 @@ struct ModeButton: View {
                 .opacity(available ? 1 : 0.38)
                 .accessibilityLabel(text[mode.label])
                 .accessibilityHint(text[Self.detail(mode, available)])
+                // The walk's way to the row (`Walk.chooseMode`), never the unseen key of the same name (`keys`).
+                .accessibilityIdentifier("ml-mode-\(mode.rawValue)")
             }
         }
         .padding(CGFloat.ds("s-1"))

@@ -6,6 +6,9 @@ struct SegmentedChoice<Value: Hashable>: View {
     let options: [(Value, String)]
     let chosen: Value
     let label: String
+    /// Where the walk presses an option by its value rather than its word: each option is `<identifier>-<value>`
+    /// («ml-instrument-guitar»); nil for none.
+    var identifier: String? = nil
     let choose: (Value) -> Void
     /// Dimmed where its choice does nothing now, as the kit's other controls (`DSItemStyle`).
     @Environment(\.isEnabled) private var isEnabled
@@ -26,6 +29,7 @@ struct SegmentedChoice<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier(identifier.map { "\($0)-\(value)" } ?? "")
             }
         }
         .modifier(SegmentedCapsule())

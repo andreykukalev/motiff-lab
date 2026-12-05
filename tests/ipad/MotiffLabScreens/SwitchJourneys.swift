@@ -111,7 +111,7 @@ extension Walk {
         try openView()
         try dismissPopover()
         shot("40-pdf-piece", settle: 2)
-        try chooseMode("Перо")
+        try chooseMode("pen")
         try settled(button("Убрать карандаш"), "the PDF's pen palette")
         stroke(from: CGVector(dx: 0.3, dy: 0.4), to: CGVector(dx: 0.5, dy: 0.42))
         shot("41-pdf-pen")

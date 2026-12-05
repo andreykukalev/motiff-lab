@@ -79,7 +79,7 @@ struct InstrumentMenu: View {
     @ViewBuilder private var piece: some View {
         SegmentedChoice(
             options: GuitarChoice.Instrument.allCases.map { ($0, text["guitar.instrument.\($0.rawValue)"]) },
-            chosen: model.allowed.instrument, label: text["guitar.instrument"]
+            chosen: model.allowed.instrument, label: text["guitar.instrument"], identifier: "ml-instrument"
         ) { change { $0.instrument = $1 }($0) }
         if model.allowed.guitar {
             levels

@@ -193,7 +193,7 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    /// An option of a segmented choice (SegmentedChoice, «По страницам | Лентой», «Фортепиано | Гитара»): by its word, or,
+    /// An option of a segmented choice (SegmentedChoice, «По страницам | Лентой»): by its word, or,
     /// where the choice's own name stands on each of its options (the label set on the choice's row), the option at
     /// `index` among those. Its word is looked for first while a popover may still be coming in.
     func option(_ word: String, of choice: String, at index: Int) -> XCUIElement {
@@ -230,13 +230,14 @@ final class Walk {
     /// «Вид» in the bar (ViewButton): «Вид страницы» and, on the notes, the extra information and the player's layers.
     var viewButton: XCUIElement { button(id: "ml-bar-view") }
 
-    /// A mode chosen as a player chooses it: the bar's mode button, then the mode's row in its menu («Навигация»,
-    /// «Выделение», «Перо»), which closes the menu.
+    /// A mode chosen as a player chooses it: the bar's mode button, then the mode's row in its menu (`navigate`, `select`,
+    /// `pen`, as the probe names them), by the row's own id `ml-mode-<mode>`, so never the unseen H/S/P key of the same
+    /// word; the row closes the menu.
     func chooseMode(_ mode: String) throws {
         try press(modeButton, "the mode in the bar")
-        let row = button(mode)
-        try press(row, "«\(mode)» in the mode's menu")
-        try gone(row, "the mode's menu after «\(mode)»")
+        let row = button(id: "ml-mode-\(mode)")
+        try pressRow(row, "\(mode) in the mode's menu")
+        try gone(row, "the mode's menu after \(mode)")
     }
 
     /// «Вид» opened from the bar, with «Вид страницы»'s part at its top.
@@ -248,7 +249,7 @@ final class Walk {
     /// Sources opened from More in the bar (the notes, the PDF and the recording alike): its sheet.
     func openSources(_ view: String) throws {
         try press(more, "More in the bar \(view)")
-        try press(button("Источники"), "Sources in More \(view)")
+        try pressRow(button("Источники"), "Sources in More \(view)")
         try need(button("Закрыть другие версии"), "the Sources sheet \(view)")
     }
 
@@ -278,10 +279,10 @@ final class Walk {
 
     /// The control is there, takes a press, and stands still: its middle in the same place, within a few points, at two
     /// looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still moving in is not
-    /// pressed or measured on its way (a label that changes, as the pill's place while it plays, may shift it a little).
-    /// Its frame then.
+    /// pressed or measured on its way (a label that changes, as the pill's place while it plays, may shift it a little),
+    /// within `standing` seconds of being there. Its frame then.
     @discardableResult
-    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws -> CGRect {
+    func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
         try need(element, what, timeout: timeout)
         let start = Date()
         var last: CGPoint?
@@ -295,8 +296,32 @@ final class Walk {
                 last = nil
             }
             pause(0.25)
-        } while Date().timeIntervalSince(start) < 3
+        } while Date().timeIntervalSince(start) < standing
         throw miss("\(what) is there but cannot be pressed where it stands")
+    }
+
+    /// A row of an open popover (the mode's menu, «Инструмент», More) pressed where it stands. The screens run
+    /// 47553676545 found the mode's rows and «Фортепиано» in «Инструмент» there, in the popover's own tree, shown whole and
+    /// uncovered in its pictures, and XCTest did not call them hittable within `settled`'s 3 s in any appearance; the
+    /// dark landscape's More was still fading in. So a row gets longer to stand still, and one that XCTest still does not
+    /// call hittable while its popover is open, and whose middle is in the window, is tapped at its middle, as a finger
+    /// would, with a SCREEN-TAP line in the log. What the press does is the journey's to check, as after any press.
+    func pressRow(_ element: XCUIElement, _ what: String) throws {
+        try need(element, what)
+        if (try? settled(element, what, standing: 8)) != nil {
+            element.tap()
+            pause(0.5)
+            return
+        }
+        let frame = element.frame
+        let window = app.windows.firstMatch.frame
+        guard element.exists, app.otherElements["PopoverDismissRegion"].exists, !frame.isEmpty,
+              window.contains(CGPoint(x: frame.midX, y: frame.midY)) else {
+            throw miss("\(what) is there but cannot be pressed where it stands")
+        }
+        print("SCREEN-TAP \(tag): \(what) not called hittable by XCTest; tapped at its middle \(Int(frame.midX)), \(Int(frame.midY))")
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        pause(0.5)
     }
 
     /// A control that shows itself chosen (a tool in the pen's palette, a view in the bar's switch) pressed, and chosen
@@ -358,7 +383,7 @@ final class Walk {
     @discardableResult
     func choosePhrase() throws -> Probe {
         if probe()?["mode"] != "select" {
-            try chooseMode("Выделение")
+            try chooseMode("select")
             try until("Select chosen") { $0["mode"] == "select" }
         }
         let before = probe()?["sel"]
@@ -429,13 +454,15 @@ final class Walk {
         return UIGraphicsImageRenderer(size: turned.size, format: format).pngData { _ in turned.draw(at: .zero) }
     }
 
-    /// What the screen showed when a journey failed: its picture and the buttons there (one snapshot of the screen), for
-    /// the log.
+    /// What the screen showed when a journey failed: its picture and the buttons there (one snapshot of the screen; an
+    /// open popover's alone, as XCTest then sees only it), each with its id where it has one, for the log.
     func failed(_ journey: String) {
         take("fail-\(journey)")
         var labels: [String] = []
         func visit(_ node: XCUIElementSnapshot) {
-            if node.elementType == .button, !node.label.isEmpty, labels.count < 120 { labels.append(node.label) }
+            if node.elementType == .button, !node.label.isEmpty, labels.count < 120 {
+                labels.append(node.identifier.isEmpty ? node.label : "\(node.label) [\(node.identifier)]")
+            }
             node.children.forEach(visit)
         }
         if let screen = try? app.snapshot() { visit(screen) }
