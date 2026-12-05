@@ -56,7 +56,7 @@ struct FocusBar: View {
             // No Play here (#511 section 8.1): the pill's blue Play is the one, and the pill always shows in focus.
         }
         .padding(.horizontal, CGFloat.ds("s-2"))
-        .frame(minHeight: CGFloat.ds("h-touch"))
+        .frame(minHeight: CGFloat.ds("h-touch"))  // E-bar-6
         // Every target a fingertip, as in the bar it stands in for (TopBar, v1.11).
         .environment(\.itemReach, CGFloat.ds("h-touch"))
     }

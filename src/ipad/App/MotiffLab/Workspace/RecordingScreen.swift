@@ -137,7 +137,7 @@ struct RecordingScreen: View {
         }
     }
 
-    /// More, at the bar's end as on the notes: Sources.
+    /// More, at the bar's end as on the notes: Sources (E-bar-4).
     private var more: some View {
         Button {
             moreOpen.toggle()

@@ -60,6 +60,7 @@ struct ScoreBar: View {
     var body: some View {
         TopBar(width: width, pages: pageText, note: viewNote) {
             BarLeading(title: title, contentsOpen: panels.binding(.contents, change: change), text: text, back: back)
+            // The switch with two views or more, as before (E-bar-3).
             if let sourceLayers, let pickView {
                 SourcesViewSwitch(layers: sourceLayers, current: currentView, text: text, pick: pickView) { change(.open(.versions)) }
             } else if let pdf {
@@ -123,7 +124,7 @@ struct ScoreBar: View {
         change(.openFromMore(.versions))
     }
 
-    /// The Circle from More: More goes, then the Reference opens, as Piece DNA does (the Reference has no way back to More).
+    /// The Circle from More: More goes, then the Reference opens, as Piece DNA does (no way back to More, E-bar-5).
     private var referenceFromMore: (() -> Void)? {
         guard let openReference else { return nil }
         return {

@@ -122,6 +122,10 @@ test("the top bar: eight targets at most, each a fingertip, the layers in «Ви
     for (const name of ["ScoreBar", "TopBar", "PdfScreenBar", "PageViewMenu", "ModeButton", "InstrumentMenu", "RecordingScreen", "FocusBar"]) {
         assert.doesNotMatch(view(name), /(width|height|minWidth|minHeight): 40\b/, `${name}: the bar's sizes are tokens`);
     }
+    // E-bar-6: with a larger Dynamic Type the row grows with its words instead of letting them run over the page.
+    for (const name of ["TopBar", "FocusBar"]) {
+        assert.doesNotMatch(view(name), /\.frame\(height: CGFloat\.ds\("h-(touch|control)"\)\)/, `${name}: the row and its words grow with the text`);
+    }
 });
 
 // Andrei's answer 15 of 1.4 (2026-11-26 10:16 UTC, built in 1.5): a − or + that steps a number repeats while held, faster

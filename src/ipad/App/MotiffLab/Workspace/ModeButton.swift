@@ -16,6 +16,7 @@ struct ModeButton: View {
     let choose: (InteractionMode) -> Void
     @State private var open = false
 
+    // E-bar-2.
     var body: some View {
         Button {
             open.toggle()
@@ -93,8 +94,10 @@ struct ModeButton: View {
 
     /// H, S and P on a keyboard, with the menu closed (the way of `UndoKeys`): unseen buttons for each mode this view has.
     private var keys: some View {
-        ForEach(InteractionMode.inBar.filter { !unavailable.contains($0) }, id: \.self) { mode in
-            Button("") { choose(mode) }.keyboardShortcut(KeyEquivalent(mode.key), modifiers: [])
+        Group {
+            ForEach(InteractionMode.inBar.filter { !unavailable.contains($0) }, id: \.self) { mode in
+                Button("") { choose(mode) }.keyboardShortcut(KeyEquivalent(mode.key), modifiers: [])
+            }
         }
         .frame(width: 0, height: 0)
         .opacity(0)

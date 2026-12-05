@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-03, v1.9 и-1; before, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-05, v1.11 top-bar; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -471,6 +471,37 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   1.10 lead's decision · v1.10 robustness; `KeyViewTests`
 
 ## Roll
+
+## Top bar
+
+- `E-bar-1` · Insights has no place on a PDF's pages · the PDF's bar puts its bookmark for the page in Insights' place,
+  so the mode, «Вид», «Инструмент» and More stand where the notes' bar has them and switching views moves nothing
+  (VIEW-04's rule, carried to the right end) · as the bar's start keeps its places (#582 item 2) · v1.11 top-bar
+- `E-bar-2` · The mode as one button · it shows the chosen mode's icon and name (the icon alone where the bar is short,
+  the name for VoiceOver as «Режим», its value the mode), tinted as the chosen mode was, at the width of the longest name
+  so a change of mode moves nothing; it opens the three modes with what each does, the chosen one checked; Select on a
+  PDF is listed dimmed with why (the capsule's hint before); H, S and P choose with the menu closed · as the bar's other
+  menus («Инструмент», «Вид»), Apple's pull-down buttons that show their choice, and `UndoKeys` for unseen keys · v1.11
+- `E-bar-3` · A piece whose second view is not a PDF (a recording, a draft, other Notes) · the switch stays where it
+  shows today, with two views or more; with one view there is none · keeps what the app does; the plan's «PDF | Ноты
+  (only when the piece has a PDF)» is read as «only when there is another view» (a question for Andrei) · v1.11
+- `E-bar-4` · The recording's bar · Library, the title (the Contents' line that there are none yet) and More with
+  Sources at the right end, where the notes' bar has More · as the notes and the PDF · v1.11 top-bar
+- `E-bar-5` · The Circle from More · More goes, then the Reference opens; it has no «‹ Ещё» (VIEW-06 names Check,
+  Sources and Settings) · as Piece DNA and «Спросить о пьесе» from More · v1.11 top-bar
+- `E-bar-6` · A larger Dynamic Type · the bar's and the focus bar's row and their word buttons grow with the text (at
+  least `h-touch`, the tints at least `h-control`), so a word never runs out of the top strip over the page; the strip
+  grows as `DockedStrip` says · robustness fix: before, the row was fixed at 44 pt · v1.11 top-bar
+- `E-bar-7` · A narrow bar (iPad mini upright, Split View, long Russian words, a draft's or a view's tag) · the view's
+  note goes first, then the pages in view, then the mode, «Вид» and «Инструмент» show their icons alone (their words for
+  VoiceOver), then the actions scroll sideways; the start never gives way · TopBar's order since #582 item 2 · v1.11
+- `E-bar-8` · The iPad turned, or the bar laid out again, while the mode's, «Вид»'s or «Инструмент»'s menu is open · the
+  menu closes; nothing chosen changes · as «Инструмент» before · v1.11 top-bar
+- `E-bar-9` · ⓘ's one press and its list · both are «Вид»'s now: «Показывать» under «Дополнительная информация» is the
+  press, the switches below it the list; «Ещё» no longer repeats them (the lead's decision 3) · v1.11 top-bar
+- `E-bar-10` · Every target in the bar · a fingertip (`itemReach` = `h-touch`, the bottom shelf's), its tint as large as
+  ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule · the kit's `--h-touch`,
+  «Minimum hit area for anything tappable» · v1.11 top-bar
 
 ## Menus, sheets and popovers
 

@@ -42,7 +42,7 @@ struct TopBar<Leading: View, Actions: View, Compact: View>: View {
         .padding(.horizontal, CGFloat.ds("s-2"))
         // A fingertip high, and higher with a larger Dynamic Type, so a word never runs out of the strip (E-bar-6).
         .frame(minHeight: CGFloat.ds("h-touch"))
-        .environment(\.itemReach, CGFloat.ds("h-touch"))
+        .environment(\.itemReach, CGFloat.ds("h-touch"))  // E-bar-10
     }
 
     private func rest(note: String? = nil, pages: String?, @ViewBuilder _ actions: () -> some View) -> some View {

@@ -134,6 +134,7 @@ extension PdfScreen {
         )
         instrumentButton(compact: compact)
         if !linked {
+            // E-bar-1: in Insights' place, so the rest stand where the notes' bar has them.
             Button {
                 Task { await pdf.toggleBookmark() }
             } label: {
