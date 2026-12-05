@@ -36,7 +36,8 @@
           "handles": true,
           "hold": false
         },
-        "places": true
+        "places": true,
+        "stylus": true
       },
       "note": "InputRules.page in Select, the iPad used with a stylus"
     },
