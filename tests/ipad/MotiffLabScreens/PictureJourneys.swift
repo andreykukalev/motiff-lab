@@ -5,9 +5,9 @@ import XCTest
 /// from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
 /// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
 extension Walk {
-    /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам» again; then concert mode
-    /// (e-7): only the pages, left by the corner held, and turned off by the whole library's label (it stays on for the
-    /// next piece until then), back to the notes.
+    /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам»
+    /// again; then concert mode (e-7): only the pages, left by the corner held, and turned off by the whole library's label
+    /// (it stays on for the next piece until then), back to the notes.
     func pageViewAndConcert() throws {
         try openView()
         try need(button("Концертный режим"), "«Концертный режим» in the «Вид страницы» menu")

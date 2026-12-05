@@ -18,10 +18,10 @@ extension Walk {
 
     /// VIEW-01, VIEW-04: from the notes to the PDF and back. The bar reads Back, the title (which opens the Contents),
     /// PDF | Notes, then the mode, «Вид» and the view's own actions with More last (v1.11, plan item 1), in both views,
-    /// Back and the title in the same places, across and up and down, and the two strips of «Пюпитр» (v1.7 e-2) where they are on the notes; while the
-    /// notes open no old control (the bar's Play or Pause, the old Loop) appears, and the pill's Play is there once they
-    /// have. The bar is looked at a few times a second: a flash shorter than a look is not seen (VIEW-01's
-    /// «not even for a moment» is the device's to see).
+    /// Back and the title in the same places, across and up and down, and the two strips of «Пюпитр» (v1.7 e-2) where
+    /// they are on the notes; while the notes open no old control (the bar's Play or Pause, the old Loop) appears, and the
+    /// pill's Play is there once they have. The bar is looked at a few times a second: a flash shorter than a look is not
+    /// seen (VIEW-01's «not even for a moment» is the device's to see).
     func pdfAndNotes() throws {
         let onNotes = try barPlaces("on the notes")
         let stripsOnNotes = try strips("on the notes")
