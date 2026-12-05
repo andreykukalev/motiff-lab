@@ -2,7 +2,8 @@
 // the pen or a finger on the black dot or the cobalt knob takes the playhead, not the bar under it. The press is captured by
 // the handle and goes no further, so the selection layer and the tap on a beat never see it and no other bar is selected;
 // a press that never moved past the tap's slop moves nothing, and the page may take it as a tap at its point (`tapped`,
-// `swallowsClick`), as it does on the black line, a strip a fingertip wide (v1.11, E-shelf-5).
+// `swallowsClick`), as it does on the black line, a strip a fingertip wide (v1.11, E-shelf-5). A press the host does not let
+// take the handle (`takes`: the stylus in Select on the black line) goes on to what lies beneath, as if the line were not there.
 // The point goes to a tick along the bar's onsets (ScoreGeometry.tickAt, the inverse of the playhead's place), then to the
 // sixteenth grid (snapTick): the black playhead along the bar under the pointer, across bars and systems (v0.5.7, #543 5,
 // the lead's decision 4: design question B5's "the bar it stood in" is gone), the blue one inside the selection. In Navigate
@@ -22,8 +23,11 @@ export interface ScoreGrabHost {
     onsetOf(id: string): number | undefined;
     /** The selection the blue playhead keeps to, or null. */
     selection(): Span | null;
-    /** Whether a press by this pointer ("touch", "pen", "mouse") may take a playhead now: not one that writes. */
-    takes(pointerType: string): boolean;
+    /**
+     * Whether a press by this pointer ("touch", "pen", "mouse") on this handle may take its playhead now: not one that writes,
+     * nor on the score the stylus that selects there (playhead-drag.ts lineTakesHead). One it may not goes on to the page.
+     */
+    takes(pointerType: string, handle: Handle): boolean;
     /** The event's point in the document's pixels, as the geometry places the bars. */
     point(event: PointerEvent): { x: number; y: number };
     /** The place dragged to changed: the playheads are drawn again. */
@@ -73,18 +77,21 @@ export class ScoreGrab {
         readonly drag: PlayheadDrag,
     ) {}
 
-    /** A press on a handle (ScorePlayheadMarks' grab): it takes the playhead and keeps the pointer until it lets go. */
-    begin(handle: Handle, event: PointerEvent): void {
+    /**
+     * A press on a handle (ScorePlayheadMarks' grab): it takes the playhead and keeps the pointer until it lets go. Answers
+     * whether it took the press; one it did not take is not stopped, so it goes on to the page.
+     */
+    begin(handle: Handle, event: PointerEvent): boolean {
         this.dragged = false;
         const geometry = this.host.geometry();
         const element = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-        if (geometry === null || element === null || (event.pointerType === "mouse" && event.button !== 0) || !this.host.takes(event.pointerType)) {
-            return;
+        if (geometry === null || element === null || (event.pointerType === "mouse" && event.button !== 0) || !this.host.takes(event.pointerType, handle)) {
+            return false;
         }
         event.preventDefault();
         event.stopPropagation();
         if (!this.drag.grab(handle, event.pointerId)) {
-            return;
+            return true;
         }
         const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from: this.host.point(event) };
         this.grabbed = grabbed;
@@ -95,10 +102,11 @@ export class ScoreGrab {
         if (!capture(element, event.pointerId)) {
             // The pointer is gone already: nothing stays held (#543 9).
             this.end(grabbed);
-            return;
+            return true;
         }
         // Held, the black playhead shows its line across the staves at once (#543 5).
         this.host.moved();
+        return true;
     }
 
     /**

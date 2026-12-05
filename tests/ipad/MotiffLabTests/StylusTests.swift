@@ -78,6 +78,25 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual(InputRules.handleReach * 2, 44, "a handle's target is 44 points across")
     }
 
+    /// v1.11 (E-shelf-5, Andrei's 0.7 answer 5 on the roll): the page lets the stylus in Select select on the black line
+    /// (lineTakesHead) only while the iPad is used with a stylus, so it is told so; without one the Pencil goes as a finger
+    /// and takes the line. The Pen's ink gesture never takes a touch in Select or Navigate, so the line's strip is the page's.
+    func testThePageIsToldTheStylusModeSoTheStylusInSelectSelectsOnTheBlackLine() {
+        XCTAssertEqual(InputRules(stylus: true, tool: .select).page["stylus"] as? Bool, true)
+        XCTAssertEqual(InputRules(stylus: false, tool: .select).page["stylus"] as? Bool, false)
+        XCTAssertEqual(InputRules(stylus: true, tool: .navigate).page["stylus"] as? Bool, true)
+        let line = HeadGrip(top: CGPoint(x: 100, y: 40), bottom: CGPoint(x: 100, y: 240))
+        let onLine = InputRules.reaches(grips: [line], CGPoint(x: 115, y: 140))
+        XCTAssertTrue(onLine, "15 pt beside the line, on its strip")
+        for tool in [InputRules.Tool.select, .navigate] {
+            for pointer in InputRules.Pointer.allCases {
+                XCTAssertFalse(InputRules(stylus: true, tool: tool).inkTakes(pointer, nearHandle: false, nearPlayhead: onLine), "\(tool) \(pointer)")
+            }
+        }
+        XCTAssertFalse(InputRules(stylus: true, tool: .pen).takesPlayheads(.stylus), "with the Pen the stylus writes over the line")
+        XCTAssertTrue(InputRules(stylus: true, tool: .pen).inkTakes(.stylus, nearHandle: false, nearPlayhead: onLine))
+    }
+
     func testInThePenTheStylusWritesOverTheHandlesAndAFingerStillTakesThePlayheads() {
         let pen = InputRules(stylus: true, tool: .pen)
         XCTAssertFalse(pen.takesPlayheads(.stylus), "the Pencil writes over the playheads' handles in the Pen (#511 4.1)")

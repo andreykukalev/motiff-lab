@@ -57,7 +57,8 @@ export const cardGrabs = new ScoreGrab({
     geometry: () => card.geometry,
     onsetOf: (id) => card.timeline?.onsetOf(id),
     selection: () => cardPassage(),
-    // Nothing writes in Expand: the Pencil and a finger both take the dot.
+    // Nothing writes in Expand, and nothing selects: the Pencil and a finger both take the line, in Select too (the place
+    // layer is off in focus, so lineTakesHead's `selects` is false there, as on the roll in Expand).
     takes: () => state.focus && state.heads !== null,
     point: (event) => cardPoint(event),
     moved: () => drawCardHeads(),

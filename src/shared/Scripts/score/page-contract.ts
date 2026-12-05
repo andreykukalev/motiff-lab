@@ -50,12 +50,16 @@ export interface PointerRules {
     colour?: boolean;
 }
 
-/** The rules for a finger ("touch") and the Pencil ("pen"), the pen's colour while it colours bars, and the place rule. */
+/**
+ * The rules for a finger ("touch") and the Pencil ("pen"), the pen's colour while it colours bars, the place rule, and whether
+ * the iPad is used with a stylus («Только Apple Pencil», INK-01: then the stylus in Select selects on the black line).
+ */
 export interface InputRules {
     touch?: PointerRules;
     pen?: PointerRules;
     colour?: string;
     places?: boolean;
+    stylus?: boolean;
 }
 
 /**
