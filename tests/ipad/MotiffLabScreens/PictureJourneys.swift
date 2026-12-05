@@ -56,13 +56,13 @@ extension Walk {
         try press(instrument, "«Инструмент» again")
         try press(button("Как написано"), "«Как написано» in «Тональность»")
         try until("the notes as written") { $0.int("key") == 0 }
-        try press(option("Гитара", of: "Инструмент", at: 1), "«Гитара» in «Инструмент»")
+        try pressRow(button(id: "ml-instrument-guitar"), "«Гитара» in «Инструмент»")
         try until("the guitar version shown", timeout: 45) { $0.on("guitar") && $0.ready }
         shot("66-instrument-guitar", settle: 1)
         try dismissPopover()
         shot("67-guitar", settle: 2)
         try press(instrument, "«Инструмент» on the guitar version")
-        try press(option("Фортепиано", of: "Инструмент", at: 0), "«Фортепиано» in «Инструмент»")
+        try pressRow(button(id: "ml-instrument-piano"), "«Фортепиано» in «Инструмент»")
         try until("the piano's notes again", timeout: 30) { !$0.on("guitar") && $0.ready }
         try dismissPopover()
     }

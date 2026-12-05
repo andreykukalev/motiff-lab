@@ -226,7 +226,7 @@ extension Walk {
     /// the probe's `undo` now says which half a miss stopped in.
     func penAndEraser() throws {
         try placePlayheadAside()
-        try chooseMode("Перо")
+        try chooseMode("pen")
         let before = try until("the Pen on") { $0.on("pen") }
         try choose(button("Карандаш"), "the pencil in the pen's palette")
         let from = CGVector(dx: 0.30, dy: 0.42)
@@ -253,7 +253,7 @@ extension Walk {
     /// stroke's start). A tap that selected instead (the page not yet in Navigate) is a miss, not a pass.
     private func placePlayheadAside() throws {
         if probe()?["mode"] != "navigate" {
-            try chooseMode("Навигация")
+            try chooseMode("navigate")
             try until("Navigate chosen") { $0["mode"] == "navigate" }
         }
         let before = probe()?.tick
