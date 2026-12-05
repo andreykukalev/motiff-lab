@@ -115,11 +115,16 @@ export interface PlayheadsHost {
     grab?(handle: Handle, event: PointerEvent): void;
 }
 
-/** A playhead's handle where it is on screen: its centre in the client's pixels. */
+/**
+ * A playhead's handle where it is on screen, in the client's pixels: its centre, and the top and bottom of the stretch down
+ * which it takes a press, the black line's whole length (itself its handle, v1.11), the cobalt knob's centre (a point).
+ */
 export interface Grip {
     handle: Handle;
     x: number;
     y: number;
+    top: number;
+    bottom: number;
 }
 
 /** The playheads drawn over one score. */
@@ -157,17 +162,21 @@ export class ScorePlayheadMarks {
         hideAll(this.black, this.line);
     }
 
-    /** The handles shown, with their centres in the client's pixels, for the iPad to leave a touch there to them. */
+    /**
+     * The handles shown, in the client's pixels, for the iPad to leave a touch near them to them: the black line from its
+     * top to its bottom, the knob at its centre.
+     */
     grips(): Grip[] {
-        const shown: [Handle, Element | null | undefined, HTMLElement | null][] = [
-            ["black", this.black, this.black],
-            ["blue", this.line?.firstElementChild, this.line],
+        const shown: [Handle, Element | null | undefined, HTMLElement | null, boolean][] = [
+            ["black", this.black, this.black, true],
+            ["blue", this.line?.firstElementChild, this.line, false],
         ];
         const grips: Grip[] = [];
-        for (const [handle, element, mark] of shown) {
+        for (const [handle, element, mark, line] of shown) {
             if (element !== null && element !== undefined && mark !== null && !mark.hidden && mark.isConnected) {
                 const box = element.getBoundingClientRect();
-                grips.push({ handle, x: box.left + box.width / 2, y: box.top + box.height / 2 });
+                const y = box.top + box.height / 2;
+                grips.push({ handle, x: box.left + box.width / 2, y, top: line ? box.top : y, bottom: line ? box.bottom : y });
             }
         }
         return grips;

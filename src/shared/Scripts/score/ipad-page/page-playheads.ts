@@ -155,8 +155,10 @@ function reportGrips(): void {
         return;
     }
     gripsAt = performance.now();
-    const grips = state.heads === null || state.focus ? [] : heads.grips().map(({ handle, x, y }) => ({ handle, x: x + window.scrollX, y: y + window.scrollY }));
-    const key = grips.map(({ handle, x, y }) => `${handle} ${Math.round(x / 2)} ${Math.round(y / 2)}`).join(",");
+    const [across, down] = [window.scrollX, window.scrollY];
+    const shown = state.heads === null || state.focus ? [] : heads.grips();
+    const grips = shown.map((grip) => ({ ...grip, x: grip.x + across, y: grip.y + down, top: grip.top + down, bottom: grip.bottom + down }));
+    const key = grips.map(({ handle, x, top, bottom }) => `${handle} ${Math.round(x / 2)} ${Math.round(top / 2)} ${Math.round(bottom / 2)}`).join(",");
     if (key !== gripsReported) {
         gripsReported = key;
         post({ heads: grips });

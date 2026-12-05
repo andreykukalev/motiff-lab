@@ -12,6 +12,9 @@ struct ShelfHistory: View {
     @ObservedObject var checkModel: CheckModel
     /// Observed for its `focused`, which takes the history away (`ExpandRules.undoOwner`).
     @ObservedObject var focusModel: FocusModel
+    /// Observed for its mode: in Edit notes the history is the note edits' (`ScoreController.rollEditing`), live as soon as
+    /// the editor opens.
+    @ObservedObject var roll: RollController
     let text: UIText
 
     var body: some View {

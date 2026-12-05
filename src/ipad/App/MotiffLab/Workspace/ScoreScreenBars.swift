@@ -73,7 +73,7 @@ extension ScoreScreenContent {
     var bottomShelf: some View {
         Pill(player: player, selectionModel: selectionModel, focusModel: focusModel, draftModel: score.draftModel, text: text, passage: score.expandPassage, step: { focusModel.step($0) }, setPieceTempo: setPieceTempo,
              backTo: backToBar, back: { score.returnToPlayhead() }, rollOpen: panel(.roll), fretboard: guitar.shown != nil, assistantOpen: assistant.panelOpen,
-             history: ShelfHistory(score: score, penModel: penModel, selectionModel: selectionModel, checkModel: checkModel, focusModel: focusModel, text: text),
+             history: ShelfHistory(score: score, penModel: penModel, selectionModel: selectionModel, checkModel: checkModel, focusModel: focusModel, roll: roll, text: text),
              selection: selectionActionsShown ? selectionActions : nil) {
             workspace.assistantPressed()
         }

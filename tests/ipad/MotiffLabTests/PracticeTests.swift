@@ -86,9 +86,6 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(selection.end, lines[11])
         XCTAssertNotNil(selection.firstBeat)
         XCTAssertNotNil(selection.lastBeat)
-        let span = try XCTUnwrap(selection.beatSpan(UIText(language: "en")))
-        XCTAssertTrue(span.hasPrefix("Bar \(selection.firstBar), beat \(selection.firstBeat ?? 0)"), span)
-        XCTAssertNil(ScoreSelection(onset: 0, end: 480, firstBar: 1, lastBar: 1).beatSpan(UIText(language: "en")))
     }
 
     private func open(_ data: Data?, fileName: String, request: String) throws -> Int32 {

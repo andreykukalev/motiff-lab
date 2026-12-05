@@ -66,6 +66,19 @@ class FakeMark {
     remove() {
         this.parentElement = null;
     }
+
+    get isConnected() {
+        return this.parentElement !== null;
+    }
+
+    get firstElementChild() {
+        return this.children[0] ?? null;
+    }
+
+    /** The box a test gives the mark, as the page would lay it out. */
+    getBoundingClientRect() {
+        return this.box;
+    }
 }
 
 test("the black playhead is a line across the staves at its place, itself its handle, with no track or dot between the systems (v1.11)", async () => {
@@ -95,6 +108,29 @@ test("the black playhead is a line across the staves at its place, itself its ha
         assert.deepEqual(grabbed, ["black"]);
         marks.place({ global: null, selection: null, globalPlays: false });
         assert.equal(black().hidden, true, "no place, no line");
+    } finally {
+        delete globalThis.document;
+    }
+});
+
+test("the black line is reported as a handle from its top to its bottom, the knob as its centre, for the iPad's finger rule (v1.11)", async () => {
+    globalThis.document = { createElement: () => new FakeMark(), documentElement: {} };
+    try {
+        const { ScorePlayheadMarks, BLACK_CLASS } = await import("../../src/shared/wwwroot/js/score/playheads.js");
+        const host = new FakeMark();
+        const bar = { left: 100, right: 300, top: 50, bottom: 150, system: 0 };
+        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }), grab: () => {} });
+        marks.place({ global: 480, selection: 960, globalPlays: false });
+        const black = host.children.find((child) => child.className.split(" ").includes(BLACK_CLASS));
+        const line = host.children.find((child) => child.className.split(" ").includes("ph-sel"));
+        black.box = { left: 146, top: 52, width: 2, height: 96, bottom: 148 };
+        line.firstElementChild.box = { left: 190, top: 28, width: 12, height: 16, bottom: 44 };
+        assert.deepEqual(marks.grips(), [
+            { handle: "black", x: 147, y: 100, top: 52, bottom: 148 },
+            { handle: "blue", x: 196, y: 36, top: 36, bottom: 36 },
+        ]);
+        marks.place({ global: null, selection: null, globalPlays: false });
+        assert.deepEqual(marks.grips(), [], "hidden, no handle");
     } finally {
         delete globalThis.document;
     }

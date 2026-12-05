@@ -13,7 +13,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   logged, asserts in Debug, shows `.problem`), `FacadeAnswer.message` music-core's words. `PieceCore.swift`: the one way
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer`; `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
-  (`PageCommand`, `PageEvent`, `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
+  (`PageCommand`, `PageEvent`, `HeadGrip`, `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
   values and `NoteEditorState`; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`, `PhrasesAnswer` with its anchors,

@@ -273,9 +273,10 @@ button.sel-handle.dragging { background: var(--accent); }
 .ph-sel .knob { position: absolute; left: 50%; top: 0; width: var(--s-3); height: var(--s-4); border-radius: 0 0 var(--r-xs) var(--r-xs); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-2); transform: translateX(-50%); }
 /* The playheads' handles (#495 UX-08): the black line itself and the cobalt knob take the pen or a finger within a touch
    target, and the page does not scroll from there, so a drag moves the playhead and selects no bar. The black line's is a
-   strip down its length, --s-6 wide, so a selection starts beside it (E-shelf-5); the knob's a fingertip's disc. */
+   strip down its whole length a fingertip wide (--h-touch, the reach InputRules gives a finger round the line with the
+   Pen, E-shelf-5), the line drawn as the kit's; the knob's a fingertip's disc. */
 :is(.ph-black, .ph-sel .knob).grip { pointer-events: auto; touch-action: none; }
-.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--s-6); transform: translateX(-50%); }
+.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--h-touch); transform: translateX(-50%); }
 .ph-sel .knob.grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--h-touch); height: var(--h-touch); border-radius: 50%; transform: translate(-50%, -50%); }
 /* Under the modes the notes sounding stay in the notation's ink, drawn heavier: cobalt is the selection's colour only. */
 body[data-mode] .page :is(g.note, g.chord).playing { fill: var(--notation); stroke: var(--notation); color: var(--notation); }

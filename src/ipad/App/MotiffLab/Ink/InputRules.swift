@@ -163,7 +163,19 @@ struct InputRules: Equatable, Sendable {
     /// Whether a touch at `point` lands on one of the handles centred at `spots`, within `handleReach`: the pen's gesture
     /// and the swipes that turn the pages leave it to the handle.
     static func reaches(_ spots: [CGPoint], _ point: CGPoint) -> Bool {
-        spots.contains { hypot($0.x - point.x, $0.y - point.y) <= handleReach }
+        reaches(grips: spots.map { HeadGrip(top: $0, bottom: $0) }, point)
+    }
+
+    /// Whether a touch at `point` lands within `handleReach` of a playhead's handle anywhere along it: the black line from
+    /// its top to its bottom, so a finger anywhere down the line drags it with the Pen on (v1.11, E-shelf-5); the knob at
+    /// its centre.
+    static func reaches(grips: [HeadGrip], _ point: CGPoint) -> Bool {
+        grips.contains { grip in
+            let along = CGVector(dx: grip.bottom.x - grip.top.x, dy: grip.bottom.y - grip.top.y)
+            let length = along.dx * along.dx + along.dy * along.dy
+            let share = length == 0 ? 0 : min(1, max(0, ((point.x - grip.top.x) * along.dx + (point.y - grip.top.y) * along.dy) / length))
+            return hypot(point.x - grip.top.x - share * along.dx, point.y - grip.top.y - share * along.dy) <= handleReach
+        }
     }
 }
 

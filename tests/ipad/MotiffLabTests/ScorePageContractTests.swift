@@ -148,6 +148,20 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertNil(place)
     }
 
+    /// v1.11: the playheads' handles carry their top and bottom, the black line's whole length; without them a handle is
+    /// the point at its centre.
+    func testThePlayheadsHandlesCarryTheirTopAndBottom() {
+        let events = PageEvent.events(in: ["heads": [
+            ["handle": "black", "x": 120, "y": 300, "top": 210, "bottom": 390],
+            ["handle": "blue", "x": 80, "y": 190],
+        ]])
+        guard case .heads(let grips)? = events.first else { return XCTFail("the playheads' handles: \(events)") }
+        XCTAssertEqual(grips, [
+            HeadGrip(top: CGPoint(x: 120, y: 210), bottom: CGPoint(x: 120, y: 390)),
+            HeadGrip(top: CGPoint(x: 80, y: 190), bottom: CGPoint(x: 80, y: 190)),
+        ])
+    }
+
     func testWhatDoesNotDecodeIsLeftOut() {
         XCTAssertTrue(PageEvent.events(in: ["chosen": ["start": 0]]).isEmpty, "a span needs both ends")
         XCTAssertTrue(PageEvent.events(in: ["drag": ["phase": "spin"]]).isEmpty, "an unknown phase")

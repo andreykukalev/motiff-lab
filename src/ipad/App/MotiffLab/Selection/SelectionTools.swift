@@ -100,19 +100,19 @@ extension ScoreController {
         }
     }
 
-    /// The stylus menu's tools and the chosen one's controls: the Pen's on its ink, Select's on the selection; Navigate's none.
+    /// The stylus menu's tools and the chosen one's controls, whose Undo and Redo are ⌘Z's and the shelf's (`undoKey`): the
+    /// Pen's on its ink, Select's on the selection; Navigate's none.
     var ringModes: RingModes {
         let chosen = penModel.penOn ? InteractionMode.pen : mode
-        let ink = chosen == .pen
         return RingModes(
             chosen: chosen,
             choose: { [weak self] tool in self?.chooseMode(tool) },
             controls: ExpandRules.ringControls(focused: focusModel.focused, otherwise: StylusRules.ringControls(chosen)),
-            canUndo: ink ? penModel.canUndo : selectionModel.steps.canUndo,
-            canRedo: ink ? penModel.canRedo : selectionModel.steps.canRedo,
+            canUndo: canUndoKey,
+            canRedo: canRedoKey,
             canClear: selectionModel.selection != nil && !focusModel.focused,
-            undo: { [weak self] in if ink { self?.penModel.undo() } else { self?.undoSelection() } },
-            redo: { [weak self] in if ink { self?.penModel.redo() } else { self?.redoSelection() } },
+            undo: { [weak self] in self?.undoKey() },
+            redo: { [weak self] in self?.redoKey() },
             clear: { [weak self] in self?.clearSelection() }
         )
     }

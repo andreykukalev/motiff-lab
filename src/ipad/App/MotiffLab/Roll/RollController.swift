@@ -102,8 +102,9 @@ final class RollController: NSObject, ObservableObject {
     private var shownPosition: (tick: Double, playing: Bool, label: String, looping: Bool)?
     /// The lanes of version 0.5.2 (#479 item 25): one position, the loop strip and the whole piece; under the modes, not in focus.
     private var lanesOn = false
-    /// The note editor as last shown: on or off, its tool and the note picked.
-    private var editor = RollEditorShown()
+    /// The note editor as last shown: on or off, its tool and the note picked. Published, as it is set each time `shownMode`
+    /// may have changed (`sendEditor`): what reads that mode is told, the shelf's Undo of the note edits (`ShelfHistory`).
+    @Published private var editor = RollEditorShown()
     /// The note editor's state as the score has it; nil while it is closed.
     private var editorState: NoteEditorState?
     /// Who edits and who moves the roll, as last told (RollInput).

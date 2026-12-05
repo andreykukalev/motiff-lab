@@ -111,6 +111,11 @@ struct BarBeat: Equatable, Sendable {
     func words(_ text: UIText) -> String {
         bar == 0 ? text.format("bars.pickupBeat", String(beat)) : text.format("notes.at", String(bar), String(beat))
     }
+
+    /// The bar alone, «такт 7» or «затакт» (`barsText`): the place where the shelf has no room for its beat (E-shelf-6).
+    func barWords(_ text: UIText) -> String {
+        barsText(bar, bar, text)
+    }
 }
 
 /// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as

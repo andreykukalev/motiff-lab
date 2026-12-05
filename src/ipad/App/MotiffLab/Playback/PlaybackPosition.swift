@@ -328,11 +328,12 @@ struct BarBeats: Equatable, Sendable {
     }
 
     /// What the shelf's place can read at its widest in this piece, its longest bar and beat numbers in words and the
-    /// pickup's: held hidden under the place, so the shelf never changes size as the place moves.
-    func widest(_ text: UIText) -> [String] {
-        let nines = { (number: Int) in Int(String(repeating: "8", count: String(number).count)) ?? number }
-        let beat = nines(marks.map(\.place.beat).max() ?? 8)
-        return [BarBeat(bar: nines(marks.last?.place.bar ?? 88), beat: beat).words(text), BarBeat(bar: 0, beat: beat).words(text)]
+    /// pickup's (with `short`, the bar alone, `BarBeat.barWords`): held hidden under the place, so the shelf never changes
+    /// size as the place moves. Each number as many eights as it has digits (the place's digits are monospaced).
+    func widest(_ text: UIText, short: Bool = false) -> [String] {
+        let eights = { (number: Int) in Int(String(repeating: "8", count: String(number).count)) ?? number }
+        let beat = eights(marks.map(\.place.beat).max() ?? 8)
+        return [BarBeat(bar: eights(marks.last?.place.bar ?? 88), beat: beat), BarBeat(bar: 0, beat: beat)].map { short ? $0.barWords(text) : $0.words(text) }
     }
 
     /// The beat a span starts in and the last beat that starts inside it.

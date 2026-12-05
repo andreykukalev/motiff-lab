@@ -29,9 +29,10 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The selection handles' centres in the host's coordinates: a finger there moves the handle and never writes; the
     /// Pencil writes there in the Pen (#511 4.1).
     var handles: () -> [CGPoint] = { [] }
-    /// The playheads' handles' centres in the host's coordinates (#495 UX-08): a finger there drags the playhead and never
-    /// writes; the Pencil writes there in the Pen, as the design has it (playback-model-v0.5.2, «Жест»).
-    var heads: () -> [CGPoint] = { [] }
+    /// The playheads' handles in the host's coordinates (#495 UX-08), the black line from its top to its bottom: a finger
+    /// there drags the playhead and never writes; the Pencil writes there in the Pen, as the design has it
+    /// (playback-model-v0.5.2, «Жест»).
+    var heads: () -> [HeadGrip] = { [] }
     /// Whether no stroke begins at a point in the host's coordinates: the next page's top half shown over the page («Половина
     /// страницы заранее», v1.7 e-5), a picture of a page not turned to yet, whose press shows that page whole instead.
     var refuses: (CGPoint) -> Bool = { _ in false }
@@ -185,7 +186,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         let at = touch.location(in: host)
         let pointer: InputRules.Pointer = touch.type == .pencil ? .stylus : .finger
         if refuses(at) { return false }
-        return rules.inkTakes(pointer, nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(heads(), at))
+        return rules.inkTakes(pointer, nearHandle: InputRules.reaches(handles(), at), nearPlayhead: InputRules.reaches(grips: heads(), at))
     }
 
     /// Two fingers scroll and pinch beside a finger writing, which then lets its stroke go.

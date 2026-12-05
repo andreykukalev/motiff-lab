@@ -13,6 +13,9 @@ struct PositionTransport: View {
     /// (ExpandRules.held), so Play plays it round from the playhead inside it and there is no Цикл to turn off (#533 2).
     var passage: Range<Double>?
     let text: UIText
+    /// Where the shelf has no room for anything else (E-shelf-6): the place as its bar alone, Цикл as its icon alone; both
+    /// keep their whole words for VoiceOver and the large content viewer.
+    var short = false
 
     var body: some View {
         let view = PlaybackModel.view(of: PlaybackScope.shown(player.model, passage: passage))
@@ -29,7 +32,8 @@ struct PositionTransport: View {
     /// selection, ink the piece), its words in the same colour.
     private func play(_ view: PlaybackModel.View) -> some View {
         let cobalt = view.context == .selection
-        let place = player.barBeats.at(view.at)?.words(text) ?? ""
+        let at = player.barBeats.at(view.at)
+        let place = at?.words(text) ?? ""
         return Button {
             if let passage { player.playPassage(passage) } else { player.apply(.press) }
         } label: {
@@ -40,8 +44,8 @@ struct PositionTransport: View {
                     .background(Color.ds(cobalt ? "accent" : "ink"), in: Circle())
                 // The widest place this piece has holds the width, so the shelf never changes size as the place moves.
                 ZStack(alignment: .leading) {
-                    ForEach(player.barBeats.widest(text), id: \.self) { Text($0).monospacedDigit().hidden() }
-                    Text(place).monospacedDigit().foregroundStyle(Color.ds(cobalt ? "accent" : "ink"))
+                    ForEach(player.barBeats.widest(text, short: short), id: \.self) { Text($0).monospacedDigit().hidden() }
+                    Text((short ? at?.barWords(text) : place) ?? "").monospacedDigit().foregroundStyle(Color.ds(cobalt ? "accent" : "ink"))
                 }
                 // The kit's heading type, semibold as the place was, so it reads at the instrument (v1.11 plan item 3).
                 .dsType(.heading)
@@ -57,6 +61,8 @@ struct PositionTransport: View {
         .keyboardShortcut(.space, modifiers: [])
         .accessibilityLabel(view.playing ? text.format("pill.pauseAt", place) : text.format("pill.play", place))
         .accessibilityHint(text[cobalt ? "pill.playSelectionHint" : "pill.playPieceHint"])
+        // At the accessibility text sizes the shelf's type stops growing (`Pill`, E-shelf-6): a long press shows it large.
+        .accessibilityShowsLargeContentViewer()
     }
 
     /// Цикл with the selection's bars: on, the position goes to the selection's start and it repeats; off, playback goes on
@@ -69,11 +75,12 @@ struct PositionTransport: View {
         } label: {
             HStack(spacing: CGFloat.ds("s-2")) {
                 Icon(name: "loop")
-                Text(bars).monospacedDigit()
+                if !short { Text(bars).monospacedDigit() }
             }
         }
         .buttonStyle(DSItemStyle(on: player.cycle))
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer()
         .accessibilityAddTraits(player.cycle ? .isSelected : [])
         .accessibilityHint(text["pill.cycleHint"])
         .help(label)

@@ -108,6 +108,27 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual(InputRules(stylus: true, tool: .select).selectStart(.stylus), .now, "leaving the Pen restores Select")
     }
 
+    /// v1.11 (E-shelf-5): the black playhead is a line taken by itself, so with the Pen on and no stylus a finger anywhere
+    /// down it, within the 44 pt target, drags it rather than writes; the knob and a selection's handles are reached round
+    /// their centre.
+    func testAFingerReachesTheBlackLineAnywhereDownItAndTheKnobRoundItsCentre() {
+        let line = HeadGrip(top: CGPoint(x: 100, y: 40), bottom: CGPoint(x: 100, y: 240))
+        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 115, y: 200)), "near the line's foot, far from its middle")
+        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 78, y: 60)), "22 pt beside it, near the top")
+        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 123, y: 140)), "beyond the reach beside it")
+        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 262)), "22 pt past its bottom")
+        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 263)), "past the bottom's reach")
+        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 110, y: 17)), "past the top's reach, diagonally")
+
+        let knob = HeadGrip(top: CGPoint(x: 300, y: 30), bottom: CGPoint(x: 300, y: 30))
+        XCTAssertTrue(InputRules.reaches(grips: [knob], CGPoint(x: 315, y: 45)))
+        XCTAssertFalse(InputRules.reaches(grips: [knob], CGPoint(x: 300, y: 53)))
+        XCTAssertTrue(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 315, y: 45)), "a selection's handle the same")
+        XCTAssertFalse(InputRules.reaches(grips: [], CGPoint(x: 100, y: 100)))
+        let nearFoot = InputRules.reaches(grips: [line], CGPoint(x: 115, y: 200))
+        XCTAssertFalse(InputRules(stylus: false, tool: .pen).inkTakes(.finger, nearHandle: false, nearPlayhead: nearFoot), "the finger takes the line, the pen writes nothing")
+    }
+
     func testWithTheColourBarsThePointersThatTakeThePenColourThroughThePage() {
         // Finding 31: the colour bars colour as Select selects, on the page; the pen's own gesture takes no stroke.
         let stylus = InputRules(stylus: true, tool: .pen, colour: "forest")

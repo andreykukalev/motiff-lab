@@ -194,15 +194,17 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
 
 - `E-shelf-1` · Undo and Redo at the shelf's left end act on the tool in force, as ⌘Z (`ScoreController.undoOwner`: the
   selection in Select, the ink with the Pen, the roll's note edits in Edit notes) and stand there in every mode, grey
-  where it has nothing to take back, in Navigate and in focus too, so Play never shifts as the mode changes; with the Pen
-  on its palette keeps its own pair (the same palette is the PDF's) · a toolbar item dimmed rather than removed while it
-  does not apply (Apple HIG, toolbars) · v1.11 bottom-shelf
+  where it has nothing to take back, in Navigate and in focus too, so Play never shifts as the mode changes; they are the
+  one Undo and Redo on the score (the lead's decision): the Pen's palette has none there, the stylus menu's act as these
+  (`ringModes` reads `canUndoKey`), and they go live as the roll's note editor opens (the shelf observes the roll); on a
+  PDF's pages, whose shelf has no history, the pen's palette keeps its pair · a toolbar item dimmed rather than removed
+  while it does not apply (Apple HIG, toolbars) · v1.11 bottom-shelf
 - `E-shelf-2` · Where the shelf runs out of width with a selection (portrait, iPad mini, a narrow Split View, a large text
-  size) · the tempo, the metronome and the roll go into «⋯» (they do with any selection: the actions take their place),
-  then the phrase's ‹ ›, then the selection's actions one by one into its «Ещё…» from the last: Инсайты first (the bar
-  has it too), then Аппликатура, Черновик, Фокус; Undo, Redo, Play with the place, the chip back, Цикл, the hands,
-  «Ещё…» and Clear selection always stay, and no word is cut · items that do not fit a toolbar go into its overflow menu
-  (Apple HIG, toolbars) · v1.11 bottom-shelf
+  size) · with room for all (a wide landscape shelf) the actions stand beside the tempo, the metronome and the roll;
+  with less these go into «⋯», then the phrase's ‹ ›, then the selection's actions one by one into its «Ещё…» from the
+  last: Инсайты first (the bar has it too), then Аппликатура, Черновик, Фокус; Undo, Redo, Play with the place, the chip
+  back, Цикл, the hands, «Ещё…» and Clear selection always stay, and no word is cut (`Pill.fits`) · items that do not
+  fit a toolbar go into its overflow menu (Apple HIG, toolbars) · v1.11 bottom-shelf
 - `E-shelf-3` · The place in a pickup and the shelf's width · the pickup (bar 0, as music-core numbers it) is «затакт,
   доля 2», bars from it «затакт – такт 3», the chip back «К месту игры · затакт»; the place holds the width of this
   piece's widest place (its longest bar and beat numbers, and the pickup's), so the shelf never changes size as the
@@ -213,12 +215,21 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
   the shelf is as without a selection; on a view only to be shown «Ещё…» goes where it holds nothing · a contextual
   toolbar that replaces the floating menu (Apple HIG, toolbars: the bottom toolbar shows the selection's actions) ·
   v1.11 bottom-shelf
-- `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: its touch
-  strip is `--s-6` wide down its length, so a frame for a new selection starts a little beside it; a press on the strip
-  takes the playhead in Select too, as the dot did (SEL-02: the playhead first); where the cobalt line stands on it, the
-  cobalt line is drawn over it and its knob takes the blue one, the strip the black one; the Pen's finger rule reaches
-  22 pt round the line's middle (the reported handle), not its whole length · a thin draggable line with a hit slop
-  wider than it is drawn (Apple HIG, hit targets) · v1.11 bottom-shelf
+- `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: drawn as
+  the kit's 2 px line, its touch strip is a fingertip (`--h-touch`) wide down its whole length; a press on the strip
+  takes the playhead in Select too, as the dot did (SEL-02: the playhead first), so a frame for a new selection starts
+  beside the strip; where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
+  one, the strip the black one; with the Pen on and no stylus a finger within 22 pt of any point of the line, its top
+  and bottom reported by the page (`Grip`, `HeadGrip`), drags it rather than writes (`InputRules.reaches(grips:)`), the
+  knob within 22 pt of its centre · a thin draggable line with a hit slop wider than it is drawn, at least 44 pt
+  (Apple HIG, hit targets) · v1.11 bottom-shelf
+- `E-shelf-6` · The largest text sizes (the accessibility sizes) and the tightest shelf (the heading place, Undo and Redo,
+  Цикл, the hands, «Ещё…») · the shelf's type grows with Dynamic Type up to the largest standard size and no further, its
+  height kept; at the accessibility sizes a long press on Play, Цикл or an action with its word shows it large (the
+  large content viewer); where even the tightest layout has no room, the place shows its bar alone («такт 7»,
+  «затакт»), held at the piece's widest bar, and Цикл its icon alone, both with their whole words for VoiceOver · bars
+  keep their size and offer the large content viewer (Apple HIG, Dynamic Type and toolbars); icons alone with the word
+  for VoiceOver, as the shelf's other controls (finding 22) · v1.11 bottom-shelf
 
 ## Concert mode
 
