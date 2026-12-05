@@ -70,7 +70,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   (the page's web view, `prewarm` at launch).
 - `TopBar.swift`: the bar's layout over the score and over a PDF alike: the same start in both, then the pages, then
   each view's actions; where it is short the view's note goes first, then the pages, then the actions turn compact;
-  the top strip's row on every view (v1.7); every target a fingertip (`itemReach`, `BarIcon`, v1.11). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece
+  the top strip's row on every view (v1.7); every target a fingertip (`itemReach`, `BarIcon`, v1.11); `BarMoreButton` (More on every view), `BarMenuScroll` («Вид»'s and «Инструмент»'s popover, as tall as its content). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece
   the library opened), else Back (a view shown over the piece).
 - `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width the
   screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip

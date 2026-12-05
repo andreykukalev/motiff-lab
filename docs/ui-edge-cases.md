@@ -483,8 +483,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   PDF is listed dimmed with why (the capsule's hint before); H, S and P choose with the menu closed · as the bar's other
   menus («Инструмент», «Вид»), Apple's pull-down buttons that show their choice, and `UndoKeys` for unseen keys · v1.11
 - `E-bar-3` · A piece whose second view is not a PDF (a recording, a draft, other Notes) · the switch stays where it
-  shows today, with two views or more; with one view there is none · keeps what the app does; the plan's «PDF | Ноты
-  (only when the piece has a PDF)» is read as «only when there is another view» (a question for Andrei) · v1.11
+  shows today, with two views or more; with one view there is none · the lead's decision (v1.11): the switch shows for
+  any second view, a PDF, a recording, a draft or other Notes, else a draft and a recording lose their way back · v1.11
 - `E-bar-4` · The recording's bar · Library, the title (the Contents' line that there are none yet) and More with
   Sources at the right end, where the notes' bar has More · as the notes and the PDF · v1.11 top-bar
 - `E-bar-5` · The Circle from More · More goes, then the Reference opens; it has no «‹ Ещё» (VIEW-06 names Check,
@@ -496,12 +496,14 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   note goes first, then the pages in view, then the mode, «Вид» and «Инструмент» show their icons alone (their words for
   VoiceOver), then the actions scroll sideways; the start never gives way · TopBar's order since #582 item 2 · v1.11
 - `E-bar-8` · The iPad turned, or the bar laid out again, while the mode's, «Вид»'s or «Инструмент»'s menu is open · the
-  menu closes; nothing chosen changes · as «Инструмент» before · v1.11 top-bar
+  menu closes; nothing chosen changes (each menu's open state is its button's own, so the button laid out again starts
+  closed; More's is the screen's panels', as before) · as «Инструмент» before · v1.11 top-bar
 - `E-bar-9` · ⓘ's one press and its list · both are «Вид»'s now: «Показывать» under «Дополнительная информация» is the
   press, the switches below it the list; «Ещё» no longer repeats them (the lead's decision 3) · v1.11 top-bar
 - `E-bar-10` · Every target in the bar · a fingertip (`itemReach` = `h-touch`, the bottom shelf's), its tint as large as
-  ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule · the kit's `--h-touch`,
-  «Minimum hit area for anything tappable» · v1.11 top-bar
+  ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule; the popovers under them
+  keep their rows' size (`stripPopover`, as the tempo's) · the kit's `--h-touch`, «Minimum hit area for anything
+  tappable» · v1.11 top-bar
 
 ## Menus, sheets and popovers
 

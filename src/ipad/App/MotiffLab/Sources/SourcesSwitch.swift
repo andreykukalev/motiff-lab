@@ -195,6 +195,7 @@ struct SourcesViewMenu: View {
         } tag: {
             if view.working { WorkingTag(text: text) }
         }
+        .padding(.horizontal, CGFloat.ds("s-1"))
     }
 
     /// The working notes: «{files} · {date}»; other Notes: «{engine} · {date}»; a draft: where it came from (v1.1).

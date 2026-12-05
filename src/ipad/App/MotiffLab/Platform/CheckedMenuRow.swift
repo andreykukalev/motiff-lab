@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// A row of a menu that shows its choice (the bar's mode, `ModeButton`; the switch of views, `SourcesViewMenu`): the icon,
-/// the name with what follows it (a tag), the line under it, and the chosen row tinted with a check.
+/// A row of a list that shows its choice (the bar's mode, `ModeButton`; the switch of views, `SourcesViewMenu`; a draft's
+/// choices, `DraftSheet`): the icon, the name with what follows it (a tag), the line under it, and the chosen row tinted
+/// with a check. A menu insets its rows `s-1` from its edges.
 struct CheckedMenuRow<Tag: View>: View {
-    let icon: String
+    /// The row's icon; nil for none.
+    let icon: String?
     let name: String
     /// The line under the name; nil or empty for none.
     let detail: String?
@@ -14,8 +16,8 @@ struct CheckedMenuRow<Tag: View>: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: CGFloat.ds("s-3")) {
-                Icon(name: icon).foregroundStyle(Color.ds("ink-2"))
-                VStack(alignment: .leading, spacing: 2) {
+                if let icon { Icon(name: icon).foregroundStyle(Color.ds("ink-2")) }
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
                     HStack(spacing: CGFloat.ds("s-2")) {
                         Text(name).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
                         tag()
@@ -33,7 +35,6 @@ struct CheckedMenuRow<Tag: View>: View {
             .padding(.vertical, CGFloat.ds("s-2"))
             .frame(minHeight: CGFloat.ds("h-touch"))
             .background(on ? Color.ds("accent-tint") : .clear, in: RoundedRectangle(cornerRadius: CGFloat.ds("r-s")))
-            .padding(.horizontal, CGFloat.ds("s-1"))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -42,7 +43,7 @@ struct CheckedMenuRow<Tag: View>: View {
 }
 
 extension CheckedMenuRow where Tag == EmptyView {
-    init(icon: String, name: String, detail: String?, on: Bool, action: @escaping () -> Void) {
+    init(icon: String?, name: String, detail: String?, on: Bool, action: @escaping () -> Void) {
         self.init(icon: icon, name: name, detail: detail, on: on, action: action) { EmptyView() }
     }
 }

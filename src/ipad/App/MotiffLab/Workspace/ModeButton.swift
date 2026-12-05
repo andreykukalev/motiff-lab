@@ -66,7 +66,7 @@ struct ModeButton: View {
                 .accessibilityHint(text[Self.detail(mode, available)])
             }
         }
-        .padding(.vertical, CGFloat.ds("s-1"))
+        .padding(CGFloat.ds("s-1"))
         .frame(width: ScoreScreen.popoverWidth)
     }
 
