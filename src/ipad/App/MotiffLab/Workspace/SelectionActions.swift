@@ -193,6 +193,8 @@ struct SelectionActions: View {
         .menuStyle(.button)
         .buttonStyle(DSItemStyle())
         .accessibilityLabel(text["menu.more"])
+        // The walk finds it by this, apart from the bar's More and the shelf's «⋯».
+        .accessibilityIdentifier("ml-selection-more")
         .help(text["menu.more"])
     }
 

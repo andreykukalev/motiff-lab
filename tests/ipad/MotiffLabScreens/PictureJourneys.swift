@@ -72,7 +72,7 @@ extension Walk {
     /// the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
     func fingeringSuggestion() throws {
         try choosePhrase()
-        try press(button("Аппликатура"), "«Аппликатура» in the selection menu")
+        try press(selectionAction("Аппликатура"), "«Аппликатура» among the selection's actions on the shelf")
         let keep = button("Оставить")
         try enabled(keep, "the fingering card's «Оставить», a suggestion worked out", timeout: 30)
         shot("68-fingering", settle: 2)
@@ -87,7 +87,7 @@ extension Walk {
     /// on the example piece, and the next one launches the app again.
     func draftMadeAndOpened() throws {
         try choosePhrase()
-        try press(button("Черновик"), "«Черновик» in the selection menu")
+        try press(selectionAction("Черновик"), "«Черновик» among the selection's actions on the shelf")
         let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Создать", "Добавить"])).firstMatch
         try enabled(add, "the «В черновик» sheet's «Создать», the sheet read", timeout: 20)
         shot("69-draft-sheet", settle: 1)

@@ -198,6 +198,33 @@ final class PlaybackPositionTests: XCTestCase {
         XCTAssertTrue(BarBeats.read([.init(at: 0, downbeat: true, bar: nil, beat: nil)]).marks.isEmpty, "an older answer without bar and beat")
     }
 
+    /// The place in words (v1.11 plan item 3, the lead's decision 7): «такт 7, доля 2», «такты 7–10», the pickup by its
+    /// name, never "0.3"; in both languages, from the one formatter (`BarBeat.words`, `BarBeats.bars`, `barsText`).
+    func testThePlaceIsSaidInWordsAndThePickupByItsName() {
+        let ru = UIText(language: "ru")
+        let en = UIText(language: "en")
+        let beats = BarBeats.read([
+            .init(at: 0, downbeat: false, bar: 0, beat: 3),
+            .init(at: 240, downbeat: true, bar: 1, beat: 1),
+            .init(at: 480, downbeat: false, bar: 1, beat: 2),
+            .init(at: 960, downbeat: true, bar: 2, beat: 1),
+            .init(at: 1920, downbeat: true, bar: 12, beat: 1),
+        ])
+        XCTAssertEqual(beats.at(500)?.words(ru), "такт 1, доля 2")
+        XCTAssertEqual(beats.at(500)?.words(en), "bar 1, beat 2")
+        XCTAssertEqual(beats.at(0)?.words(ru), "затакт, доля 3")
+        XCTAssertEqual(beats.at(0)?.words(en), "pickup, beat 3")
+        XCTAssertEqual(beats.bars(240..<1200, ru), "такты 1–2")
+        XCTAssertEqual(beats.bars(240..<1200, en), "bars 1–2")
+        XCTAssertEqual(beats.bars(240..<480, ru), "такт 1")
+        XCTAssertEqual(beats.bars(0..<240, ru), "затакт")
+        XCTAssertEqual(beats.bars(0..<1200, ru), "затакт – такт 2")
+        XCTAssertEqual(beats.bars(0..<1200, en), "pickup – bar 2")
+        XCTAssertNil(BarBeats().bars(0..<480, ru))
+        // The shelf holds the widest this piece can read, so it never changes size as the place moves.
+        XCTAssertEqual(beats.widest(ru), ["такт 88, доля 8", "затакт, доля 8"])
+    }
+
     func testThePageIsToldTheSelectionOnBothHands() {
         // 1.7.1: a selection is both hands, so the blue playhead covers every staff of the system.
         let shown = PlayheadsShown.selection(960..<1920)

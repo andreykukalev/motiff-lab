@@ -484,6 +484,16 @@ final class DraftsTests: XCTestCase {
         XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: false, guitar: false), [.note, .bookmark, .more])
     }
 
+    /// The selection's actions on the shelf (v1.11, the lead's decision 6), in the order they give way to «Ещё…» from the
+    /// last: Фокус (not while the Pen writes), Черновик, Аппликатура, Инсайты (over notes only); on a view only shown no
+    /// Insights.
+    func testTheShelfHoldsTheSelectionsActionsInTheirOrder() {
+        let offered = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
+        XCTAssertEqual(SelectionActions.actions(offered: offered, penOn: false, draft: true, fingering: true), [.focus, .draft, .fingering, .insights])
+        XCTAssertEqual(SelectionActions.actions(offered: offered, penOn: true, draft: false, fingering: true), [.fingering, .insights])
+        XCTAssertEqual(SelectionActions.actions(offered: [], penOn: false, draft: true, fingering: true), [.focus, .draft, .fingering])
+    }
+
     /// Another piece's draft (v1.2, collage, the plan's answer 5): only a new place at the end or the shelf, whatever this
     /// piece's same music; the draft named, its file sent by the controller; chosen, it stays as the part changes.
     func testAnotherPiecesDraftTakesANewPlaceOrTheShelf() throws {
