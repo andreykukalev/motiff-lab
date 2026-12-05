@@ -12,7 +12,7 @@
 #   develop), on the tag, and nightly once the schedule is on main.
 # - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything, with the
 #   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
-#   pictures for the mockups (only with Screenshots ticked: every appearance, about half an hour, during which the Mac
+#   pictures for the mockups (only with Screenshots ticked: every appearance, about an hour, during which the Mac
 #   takes no other run and pull requests queue behind it) and the switch test (ticked).
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
@@ -40,7 +40,7 @@ on:
         type: boolean
         default: false
       screenshots:
-        description: Walk and photograph the screens (Russian, landscape and portrait, light and dark; ~30 min, other runs wait)
+        description: Walk and photograph the screens (Russian, landscape and portrait, light and dark; about an hour, other runs wait)
         type: boolean
         default: false
       switch_test:
@@ -134,7 +134,9 @@ jobs:
     # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
     # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    timeout-minutes: 60
+    # An hour, or two with the pictures: those alone take about an hour since 1.11's journeys (four appearances of
+    # 10–15 minutes each; run 47529724477 hit the old limit of 30 minutes after two of them).
+    timeout-minutes: ${{ inputs.screenshots && 120 || 60 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -333,21 +335,21 @@ jobs:
             }'
 
       # The screens as a player sees them, for the redesign's mockups: the same walk in every appearance, only when
-      # ticked (about half an hour; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it
-      # took and its log are kept either way.
+      # ticked (about an hour; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it took
+      # and its log are kept either way, the log written straight into the pictures' folder so that a walk stopped at the
+      # step's limit keeps it too.
       - name: Photograph the screens
         if: inputs.screenshots
-        timeout-minutes: 30
+        timeout-minutes: 90
         working-directory: src/ipad/App
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
           status=0
           TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test -project MotiffLab.xcodeproj -scheme Screens \
             -destination "id=$SIMULATOR" -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO \
-            -skip-testing:MotiffLabScreens/SwitchUITests > screens.log 2>&1 || status=$?
-          grep -E "SCREEN|error:|\*\* TEST" screens.log || true
+            -skip-testing:MotiffLabScreens/SwitchUITests > "$RUNNER_TEMP/screens/screens.log" 2>&1 || status=$?
+          grep -E "SCREEN|error:|\*\* TEST" "$RUNNER_TEMP/screens/screens.log" || true
           echo "SCREENS=$(find "$RUNNER_TEMP/screens" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" >> "$GITHUB_ENV"
-          cp screens.log "$RUNNER_TEMP/screens/"
           if [[ "$status" -ne 0 ]]; then
             echo "::error::The screenshot walk failed (xcodebuild exit $status); see screens.log in the ipad-screens artifact"
             exit "$status"
