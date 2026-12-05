@@ -101,12 +101,12 @@ function cardPoint(event: MouseEvent): PagePoint {
  * A tap on a bar of the card in Expand (finding 2 of the 0.8 test, Andrei's answer 4 of 2026-11-18): the black playhead goes
  * to the beat tapped by the page's own rule for a tap in Navigate (page-taps.ts `tapUnderModes`, PLAY-05); Swift keeps it
  * inside the passage and starts nothing, and playing it plays on from there (ScoreWorkspace.placeTapped). Nothing writes in
- * Expand, so the Pencil and a finger tap alike, as both take the dot (`cardGrabs`); a tap on the dot or beside the bars does
- * nothing.
+ * Expand, so the Pencil and a finger tap alike, as both take the line (`cardGrabs`); a tap on the line's strip is a tap at its
+ * point, the click after a drag of it none (page-taps.ts `tapTarget`, E-shelf-5); a tap beside the bars does nothing.
  */
 export function cardTapped(event: MouseEvent): void {
     const geometry = card.geometry;
-    if (geometry === null || state.heads === null || (event.target as Element).closest(".grip") !== null) {
+    if (geometry === null || state.heads === null) {
         return;
     }
     const point = cardPoint(event);

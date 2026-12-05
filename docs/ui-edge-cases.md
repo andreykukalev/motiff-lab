@@ -218,7 +218,10 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
 - `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: drawn as
   the kit's 2 px line, its touch strip is a fingertip (`--h-touch`) wide down its whole length; a press on the strip
   takes the playhead in Select too, as the dot did (SEL-02: the playhead first), so a frame for a new selection starts
-  beside the strip; where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
+  beside the strip; only a drag is the line's: a press on the strip that never moved past the tap's slop (`TAP_SLOP`,
+  4 px) is a tap at its point, as if the line were not there (in Navigate it places the playhead on the beat, in
+  Select it selects the note or the bar; `ScoreGrab.swallowsClick` and `tapped`, `page-taps.ts` `tapTarget`,
+  `PlaceLayer.tapped`), on the card in Expand too; where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
   one, the strip the black one; with the Pen on and no stylus a finger within 22 pt of any point of the line, its top
   and bottom reported by the page (`Grip`, `HeadGrip`), drags it rather than writes (`InputRules.reaches(grips:)`), the
   knob within 22 pt of its centre · a thin draggable line with a hit slop wider than it is drawn, at least 44 pt

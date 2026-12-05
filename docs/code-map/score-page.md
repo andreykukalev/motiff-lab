@@ -50,10 +50,12 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
 - `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
 - `page-playheads.ts`: the playback model's playheads (`playheads`, `heads`, `grabs`, `press`; the black one a line
-  across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, v1.11), the line of before the modes, `returnToPlayhead`, `heads` (each `Grip` with its top and bottom, the black line's whole length) and `playheadAway` reports.
+  across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, v1.11), the line of before the modes, `returnToPlayhead`, `heads` (each `Grip` with its top and bottom, the black line's whole length) and `playheadAway` reports;
+  a tap on the black line's strip goes on to the place layer in Select (`grabs`' `tapped`).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
-- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes).
+- `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the
+  black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).

@@ -60,6 +60,13 @@ export const grabs = new ScoreGrab({
     takes: (pointerType) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen)),
     point: (event) => documentPoint(event),
     moved: () => reportPlace(drawHeads(), !heard.playing),
+    // A tap on the black line's strip is a tap at its point (E-shelf-5): in Select the place layer's, which its press never
+    // reached; elsewhere its click's (page-taps.ts). A tap on the cobalt knob stays the knob's.
+    tapped: (handle, event) => {
+        if (handle === "black") {
+            places.tapped(event);
+        }
+    },
 }, new PlayheadDrag((message) => post({ drag: message })));
 
 /** The long press on the music, made by `installPlayheads`. */

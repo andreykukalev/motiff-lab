@@ -1,6 +1,8 @@
 // A playhead dragged on the score (v0.5.2, #495 UX-08 and UX-10, the architect's design playback-model-v0.5.2, slice I3):
 // the pen or a finger on the black dot or the cobalt knob takes the playhead, not the bar under it. The press is captured by
-// the handle and goes no further, so the selection layer and the tap on a beat never see it and no other bar is selected.
+// the handle and goes no further, so the selection layer and the tap on a beat never see it and no other bar is selected;
+// a press that never moved past the tap's slop moves nothing, and the page may take it as a tap at its point (`tapped`,
+// `swallowsClick`), as it does on the black line, a strip a fingertip wide (v1.11, E-shelf-5).
 // The point goes to a tick along the bar's onsets (ScoreGeometry.tickAt, the inverse of the playhead's place), then to the
 // sixteenth grid (snapTick): the black playhead along the bar under the pointer, across bars and systems (v0.5.7, #543 5,
 // the lead's decision 4: design question B5's "the bar it stood in" is gone), the blue one inside the selection. In Navigate
@@ -26,6 +28,8 @@ export interface ScoreGrabHost {
     point(event: PointerEvent): { x: number; y: number };
     /** The place dragged to changed: the playheads are drawn again. */
     moved(): void;
+    /** A press on a handle let go where it was taken (`TAP_SLOP`): no drag, a tap at its point if the page takes it so. */
+    tapped?(handle: Handle, event: PointerEvent): void;
 }
 
 /**
@@ -47,7 +51,7 @@ export function scoreDragTick(geometry: ScoreGeometry, onsetOf: (id: string) => 
     return snapTick(tick, { start: bar.tick, end: bar.end }, handle === "blue" ? selection : null, geometry.onsets(bar, onsetOf));
 }
 
-/** A press that moves less than this, in pixels, is a tap on the handle: it moves nothing. */
+/** A press that moves less than this, in pixels, is a tap: it moves nothing. */
 const TAP_SLOP = 4;
 
 /** A held handle: its element, which has the pointer captured, and where it was pressed. */
@@ -61,6 +65,8 @@ interface Grabbed {
 /** The drag of the score's playheads by their handles. */
 export class ScoreGrab {
     private grabbed: Grabbed | null = null;
+    /** The last press on a handle was dragged: the click it brings, whenever it comes, is no tap. */
+    private dragged = false;
 
     constructor(
         private readonly host: ScoreGrabHost,
@@ -69,6 +75,7 @@ export class ScoreGrab {
 
     /** A press on a handle (ScorePlayheadMarks' grab): it takes the playhead and keeps the pointer until it lets go. */
     begin(handle: Handle, event: PointerEvent): void {
+        this.dragged = false;
         const geometry = this.host.geometry();
         const element = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         if (geometry === null || element === null || (event.pointerType === "mouse" && event.button !== 0) || !this.host.takes(event.pointerType)) {
@@ -92,6 +99,17 @@ export class ScoreGrab {
         }
         // Held, the black playhead shows its line across the staves at once (#543 5).
         this.host.moved();
+    }
+
+    /**
+     * Whether the click the browser sends on a handle now ends a drag of it, and is no tap on the score. Asked only of a
+     * click on a handle: a drag may bring none (a finger), and WebKit sends a stylus' click a while after the lifting, so it
+     * holds until the handle's next press rather than for a moment.
+     */
+    swallowsClick(): boolean {
+        const swallow = this.dragged;
+        this.dragged = false;
+        return swallow;
     }
 
     /** Whether a playhead is held now, by a handle or a long press. */
@@ -132,11 +150,15 @@ export class ScoreGrab {
         if (grabbed !== null && event.pointerId === grabbed.pointer) {
             event.stopPropagation();
             this.end(grabbed);
+            if (!this.dragged && event.type === "pointerup") {
+                this.host.tapped?.(grabbed.handle, event);
+            }
         }
     };
 
     private end(grabbed: Grabbed): void {
         this.grabbed = null;
+        this.dragged = grabbed.from === null;
         const { element } = grabbed;
         element.removeEventListener("pointermove", this.onMove);
         for (const name of ["pointerup", "pointercancel", "lostpointercapture"] as const) {

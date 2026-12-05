@@ -102,8 +102,8 @@ final class RollController: NSObject, ObservableObject {
     private var shownPosition: (tick: Double, playing: Bool, label: String, looping: Bool)?
     /// The lanes of version 0.5.2 (#479 item 25): one position, the loop strip and the whole piece; under the modes, not in focus.
     private var lanesOn = false
-    /// The note editor as last shown: on or off, its tool and the note picked. Published, as it is set each time `shownMode`
-    /// may have changed (`sendEditor`): what reads that mode is told, the shelf's Undo of the note edits (`ShelfHistory`).
+    /// The note editor as last shown: on or off, its tool and the note picked. Published, as `sendEditor` changes it whenever
+    /// `shownMode` changes: what reads that mode is told, the shelf's Undo of the note edits (`ShelfHistory`).
     @Published private var editor = RollEditorShown()
     /// The note editor's state as the score has it; nil while it is closed.
     private var editorState: NoteEditorState?
@@ -232,7 +232,10 @@ final class RollController: NSObject, ObservableObject {
 
     private func sendEditor() {
         let shown = RollEditorShown(on: shownMode == .edit, tool: editorState?.tool ?? "move", picked: editorState?.picked)
-        editor = shown
+        // Published only when it changes: the score's screen observes the roll, and an unchanged editor redraws nothing.
+        if editor != shown {
+            editor = shown
+        }
         applyInput()
         guard loaded else { return }
         Task { await page.edit(shown) }
