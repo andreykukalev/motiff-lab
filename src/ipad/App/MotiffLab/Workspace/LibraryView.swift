@@ -238,7 +238,10 @@ struct LibraryView: View {
                 await uncover()
                 await refreshOnline()
                 #if DEBUG
-                if let screensFile { if ScreensHook.bothViews, let both = await ScreensHook.withNotes(screensFile) { await library.reload(); await library.openProject(both) } else { await library.open(.success(screensFile)) } }
+                if let screensFile {
+                    let made = await ScreensHook.project(for: screensFile) { try? await RecordingPiece.make($0, text: text).get() }
+                    if let made { await library.reload(); await library.openProject(made) } else { await library.open(.success(screensFile)) }
+                }
                 #endif
             }
             // Another piece, or back to «Вся библиотека»: the piece left was saved as its screen went; a pass syncs it.

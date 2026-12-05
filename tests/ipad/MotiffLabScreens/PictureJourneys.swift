@@ -1,0 +1,126 @@
+import XCTest
+
+/// The places built in versions 1.7 to 1.10, walked for the pictures (`picturesOnly`, v1.11 plan item 0, «снимки
+/// "было"»): «Вид страницы» and concert mode, «Инструмент» (another key, the guitar), a fingering suggestion, a draft made
+/// from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
+/// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
+extension Walk {
+    /// «Вид страницы» (v1.7 e-3): its menu, the pages as one strip («Лентой») and «По страницам» again; then concert mode
+    /// (e-7): only the pages, left by the corner held, and turned off by the whole library's label (it stays on for the
+    /// next piece until then), back to the notes.
+    func pageViewAndConcert() throws {
+        let pageView = button("Вид страницы")
+        try press(pageView, "«Вид страницы» in the bar")
+        try need(button("Концертный режим"), "«Концертный режим» in the «Вид страницы» menu")
+        shot("60-page-view")
+        try press(option("Лентой", of: "Листание", at: 1), "«Лентой» in «Вид страницы»")
+        try dismissPopover()
+        shot("61-page-view-strip", settle: 1.5)
+        try press(pageView, "«Вид страницы» again")
+        try press(option("По страницам", of: "Листание", at: 0), "«По страницам» in «Вид страницы»")
+        try press(button("Концертный режим"), "«Концертный режим» in «Вид страницы»")
+        // No strips in concert mode (Strips `bare`): the bar's Back goes with them.
+        try gone(button("Библиотека"), "the strips in concert mode")
+        let cover = try need(element("Концертный режим"), "concert mode's pages")
+        shot("62-concert", settle: 1.5)
+        // Held --t-concert-hold, the corner's circle fills in --t-concert-exit (2.3 s in all), then concert mode is left.
+        holdCorner(of: cover, for: 3.5)
+        try gone(cover, "concert mode after its top right corner was held")
+        try press(button("Библиотека"), "the library's panel, the strips back after concert mode")
+        try press(button("Вся библиотека"), "the whole library")
+        let label = button("Концертный режим")
+        try need(label, "the whole library's «Концертный режим» label")
+        shot("63-library-concert", settle: 1)
+        try press(label, "the «Концертный режим» label, which turns it off")
+        try gone(label, "the «Концертный режим» label")
+        try press(button("К нотам"), "back to the notes")
+        try until("the example piece's notes again", timeout: 60) { $0.screen == "score" && $0.ready }
+    }
+
+    /// «Инструмент» (v1.9 и-1, v1.10): its menu; the notes two semitones up, «+2» on the bar's button; the guitar version;
+    /// then the piano's notes as written again.
+    func instrumentKeyAndGuitar() throws {
+        let instrument = button(beginning: "Инструмент:")
+        let up = button("На полтона выше")
+        try press(instrument, "«Инструмент» in the bar")
+        try need(up, "«Тональность» in «Инструмент»")
+        shot("64-instrument")
+        for step in 1...2 {
+            try press(up, "a semitone up in «Тональность»")
+            try until("the notes \(step) semitone(s) up") { $0.int("key") == step }
+        }
+        try dismissPopover()
+        try until("the notes moved drawn", timeout: 30) { $0.int("key") == 2 && $0.ready }
+        guard instrument.label.contains("+2") else { throw miss("no «+2» on «Инструмент»: «\(instrument.label)»") }
+        shot("65-key-moved", settle: 2)
+
+        try press(instrument, "«Инструмент» again")
+        try press(button("Как написано"), "«Как написано» in «Тональность»")
+        try until("the notes as written") { $0.int("key") == 0 }
+        try press(option("Гитара", of: "Инструмент", at: 1), "«Гитара» in «Инструмент»")
+        try until("the guitar version shown", timeout: 45) { $0.on("guitar") && $0.ready }
+        shot("66-instrument-guitar", settle: 1)
+        try dismissPopover()
+        shot("67-guitar", settle: 2)
+        try press(instrument, "«Инструмент» on the guitar version")
+        try press(option("Фортепиано", of: "Инструмент", at: 0), "«Фортепиано» in «Инструмент»")
+        try until("the piano's notes again", timeout: 30) { !$0.on("guitar") && $0.ready }
+        try dismissPopover()
+    }
+
+    /// Piano fingering on a selection (v1.10): «Аппликатура» in the selection menu opens its card where the menu was, with
+    /// the suggestion's digits in plum on the page; «Убрать» closes it and keeps nothing.
+    func fingeringSuggestion() throws {
+        try choosePhrase()
+        try press(button("Аппликатура"), "«Аппликатура» in the selection menu")
+        let keep = button("Оставить")
+        try enabled(keep, "the fingering card's «Оставить», a suggestion worked out", timeout: 30)
+        shot("68-fingering", settle: 2)
+        try press(button("Убрать"), "«Убрать» on the fingering card")
+        try gone(keep, "the fingering card")
+        try clearSelection()
+    }
+
+    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» in the selection menu, the «В черновик» sheet and
+    /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its bar); back to the piece's
+    /// notes by «Ноты». The probe then still reads the draft's view, whose controller has gone: this journey is the last
+    /// on the example piece, and the next one launches the app again.
+    func draftMadeAndOpened() throws {
+        try choosePhrase()
+        try press(button("Черновик"), "«Черновик» in the selection menu")
+        let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Создать", "Добавить"])).firstMatch
+        try enabled(add, "the «В черновик» sheet's «Создать», the sheet read", timeout: 20)
+        shot("69-draft-sheet", settle: 1)
+        try press(add, "«Создать» on the «В черновик» sheet")
+        try gone(add, "the «В черновик» sheet")
+        try clearSelection()
+        let piece = probe()?.int("piece")
+        try press(button("Черновик 1"), "the new draft in the bar's switch")
+        try until("the draft's view drawn", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
+        try gone(button("Источники"), "Sources in the bar, which a view over the piece has not")
+        shot("70-draft-view", settle: 2)
+        try press(notesSwitch, "«Ноты» in the bar's switch")
+        try need(button("Источники"), "Sources in the bar, back on the piece's own notes", timeout: 30)
+        shot("71-draft-back", settle: 2)
+    }
+
+    /// A piece that is only its recording (v1.1, finding 29): its waveform between the strips with the small player, and
+    /// Sources with the recording's row. Nothing is recognised: the sheet is closed again.
+    func recordingScreen() throws {
+        shot("72-recording", settle: 2)
+        try press(button("Источники"), "Sources in the recording's bar")
+        try need(button("Закрыть другие версии"), "the Sources sheet on the recording")
+        shot("73-recording-sources", settle: 1)
+        try press(button("Закрыть другие версии"), "Close Sources")
+    }
+
+    /// The control is there and enabled within `timeout` (a sheet's or a card's action once what it acts on is read).
+    private func enabled(_ element: XCUIElement, _ what: String, timeout: TimeInterval) throws {
+        try need(element, what, timeout: timeout)
+        let start = Date()
+        while !element.isEnabled {
+            guard Date().timeIntervalSince(start) < timeout else { throw miss("\(what): not enabled after \(Int(timeout)) s") }
+            pause(0.5)
+        }
+    }
+}
