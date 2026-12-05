@@ -216,16 +216,20 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
   toolbar that replaces the floating menu (Apple HIG, toolbars: the bottom toolbar shows the selection's actions) ·
   v1.11 bottom-shelf
 - `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: drawn as
-  the kit's 2 px line, its touch strip is a fingertip (`--h-touch`) wide down its whole length; a press on the strip
-  takes the playhead in Select too, as the dot did (SEL-02: the playhead first), so a frame for a new selection starts
-  beside the strip; only a drag is the line's: a press on the strip that never moved past the tap's slop (`TAP_SLOP`,
-  4 px) is a tap at its point, as if the line were not there (in Navigate it places the playhead on the beat, in
-  Select it selects the note or the bar; `ScoreGrab.swallowsClick` and `tapped`, `page-taps.ts` `tapTarget`,
-  `PlaceLayer.tapped`), on the card in Expand too; where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
+  the kit's 2 px line, its touch strip is a fingertip (`--h-touch`) wide down its whole length. Who takes the strip is
+  the roll's rule (`lineTakesHead`, Andrei's 0.7 answer 5; the lead, 2026-12-05, after the baseline writer found the
+  score selecting no more from beside the line): a finger in every mode, so the playhead stays draggable without a
+  stylus; the stylus in Navigate; not the stylus in Select with «Только Apple Pencil» on (InputRules' `stylus`, sent to
+  the page), whose press goes on to the place layer beneath and selects as anywhere (SEL-02); without the stylus mode the
+  Pencil goes as a finger. On the card in Expand nothing selects, so every pointer takes it. Only a drag is the line's:
+  a press on the strip that never moved past the tap's slop (`TAP_SLOP`, 4 px) is a tap at its point, as if the line
+  were not there (in Navigate it places the playhead on the beat, in Select it selects the note or the bar;
+  `ScoreGrab.swallowsClick` and `tapped`, `page-taps.ts` `tapTarget`, `PlaceLayer.tapped`), on the card in Expand too;
+  where the cobalt line stands on it, the cobalt line is drawn over it and its knob takes the blue
   one, the strip the black one; with the Pen on and no stylus a finger within 22 pt of any point of the line, its top
   and bottom reported by the page (`Grip`, `HeadGrip`), drags it rather than writes (`InputRules.reaches(grips:)`), the
   knob within 22 pt of its centre · a thin draggable line with a hit slop wider than it is drawn, at least 44 pt
-  (Apple HIG, hit targets) · v1.11 bottom-shelf
+  (Apple HIG, hit targets); the stylus' tool decides over the strip, as on the roll · v1.11 bottom-shelf
 - `E-shelf-6` · The largest text sizes (the accessibility sizes) and the tightest shelf (the heading place, Undo and Redo,
   Цикл, the hands, «Ещё…») · the shelf's type grows with Dynamic Type up to the largest standard size and no further, its
   height kept; at the accessibility sizes a long press on Play, Цикл or an action with its word shows it large (the

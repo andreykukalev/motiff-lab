@@ -6,8 +6,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DRAG_GRID, PlayheadDrag, barOf, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
-import { knobHeadAt, laneDragTick, laneHeadAt, lineTakesHead, reachedFrom } from "../../src/shared/wwwroot/js/roll/roll-head-drag.js";
+import { DRAG_GRID, PlayheadDrag, barOf, lineTakesHead, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
+import { knobHeadAt, laneDragTick, laneHeadAt, reachedFrom } from "../../src/shared/wwwroot/js/roll/roll-head-drag.js";
 import { playheadKnobs } from "../../src/shared/wwwroot/js/roll/roll-modes.js";
 import { placeInBar, tickInBar } from "../../src/shared/wwwroot/js/score/score-geometry.js";
 import { ScoreGrab, scoreDragTick } from "../../src/shared/wwwroot/js/score/playhead-grab.js";
@@ -107,7 +107,7 @@ test("on the roll the stylus in Select takes the playhead by its marker in the s
     assert.equal(laneHeadAt(210, 200, outside, true), "black", "a finger and the other modes still take it down its line");
 });
 
-test("only the stylus in the stylus mode, selecting by its place, leaves the roll's playhead line to the frame (Andrei, 2026-11-17, INK-01)", () => {
+test("only the stylus in the stylus mode, selecting by its place, leaves the playhead line to the frame, on the roll and the score (Andrei, 2026-11-17, INK-01)", () => {
     assert.equal(lineTakesHead("pen", true, true), false, "«Только Apple Pencil» on, Select: the stylus draws a frame on the line");
     assert.equal(lineTakesHead("pen", false, true), true, "«Только Apple Pencil» off: no stylus mode, the Pencil takes the line as a finger");
     assert.equal(lineTakesHead("pen", true, false), true, "the stylus in Navigate, or with the place rule off, takes the line");

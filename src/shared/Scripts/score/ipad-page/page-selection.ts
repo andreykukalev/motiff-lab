@@ -114,8 +114,11 @@ function highestOf(a: number | null, b: number | null): number | null {
     return a === null ? b : b === null ? a : Math.min(a, b);
 }
 
-/** Whether the place rule takes the presses (v0.6.2, once in Settings · Experimental; `input.places`): in Select, not in focus. */
-function placesOn(): boolean {
+/**
+ * Whether the place rule takes the presses (v0.6.2, once in Settings · Experimental; `input.places`): in Select, not in
+ * focus. There the stylus selects on the black playhead's line too (page-playheads.ts `grabs`).
+ */
+export function placesOn(): boolean {
     return state.input?.places === true && state.mode === "select" && !state.focus;
 }
 

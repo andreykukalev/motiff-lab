@@ -16,7 +16,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   colour through the page (`InputRules.colours`, the page's `input.colour`) and the pen's gesture takes none
   (`InputRules.inks`); a PDF's pages offer no colour bars (`PenHolder.tools`, `ActiveTool.onPages`) and leave them for
   the tool before (`PenState.leaveColourBars` in `PdfInk.attach`). A touch within `handleReach` of a selection's handle
-  or of a playhead's (`reaches`, `reaches(grips:)`: the black line anywhere down it, v1.11) is the handle's, not the pen's.
+  or of a playhead's (`reaches`, `reaches(grips:)`: the black line anywhere down it, v1.11) is the handle's, not the pen's;
+  out of the Pen the gesture takes nothing, so the page decides the line's strip (the stylus in Select selects, E-shelf-5).
 - `InteractionMode.swift`: the modes in the bar; who writes, selects and scrolls in each mode is `InputRules`'.
 - `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke, as `Scripts/score/pencil-marks.ts` does it.
 
