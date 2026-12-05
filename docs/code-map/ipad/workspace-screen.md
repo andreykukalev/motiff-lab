@@ -54,7 +54,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   what it holds, `contentsDrawer`, `PanelState.binding`); `ScoreScreenRoll.swift` (`rollDrawer`, its height by the
   handle, `rollSpan`, `expandFromDrawer`); `ScoreScreenSources.swift` (the switch of views and Sources: `ShownView`,
   `sourcesSheet`, the «В черновик» sheet, `toastsOverSelection`, `sourcing`, `pickView`, `switchShown` (a view comes and goes with no
-  slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes shown over it);
+  slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes or a draft shown
+  over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
   Piece DNA by `openDna`, the linked PDF, the Reference, Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them

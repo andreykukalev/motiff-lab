@@ -109,7 +109,7 @@ extension ScoreWorkspace {
             change(.open(.versions))
             return
         }
-        show(ScoreScreenContent.ShownView(piece: opened, pdf: false, assisting: assisting))
+        show(ScoreScreenContent.ShownView(piece: opened, pdf: false, assisting: assisting, view: id))
     }
 
     /// The piece opened again in this screen's place from its project file, as «Сделать рабочими» or the toast's Undo has

@@ -14,7 +14,7 @@ extension ScoreScreenContent {
         let pdf: Bool
         /// A draft's view opened with its map and the assistant on its first place (v1.5 d-11).
         var assisting = false
-        /// The view of the switch shown (other Notes), whose name the piece's switch marks in the view's bar.
+        /// The view of the switch shown (other Notes, a draft), whose name the piece's switch marks in the view's bar.
         var view: String?
         var id: Int32 { piece.id }
 
@@ -132,8 +132,8 @@ extension ScoreScreenContent {
         withTransaction(transaction) { shownView = view }
     }
 
-    /// The piece's switch in the bar of other Notes shown over it: the working notes close the view, a PDF closes it and
-    /// turns this screen to the PDF, another view takes its place.
+    /// The piece's switch in the bar of other Notes or a draft shown over it: the working notes close the view, a PDF
+    /// closes it and turns this screen to the PDF, another view takes its place.
     private func shownSwitch(_ view: ShownView) -> ShownSwitch? {
         guard let current = view.view else { return nil }
         let working = sources.layers.working
@@ -159,9 +159,10 @@ extension ScoreScreenContent {
                     switchShown(to: nil)
                     await workspace.openElsewhere(file, at: landing, open)
                 } })
-                .environment(\.shownSwitch, shownSwitch(view))
             }
         }
+        // The piece's switch in the view's bar, a draft's too: its way back to the piece's notes (E-bar-3).
+        .environment(\.shownSwitch, shownSwitch(view))
         .heardOver(sources)
         .environmentObject(account)
         .environmentObject(settings)
@@ -173,8 +174,9 @@ extension ScoreScreenContent {
     }
 }
 
-/// The switch of the piece that other Notes are shown over (1.7.1): its views, the one shown, what a pick does and how the
-/// view closes, so the view's bar shows the piece's switch where its own would be and Back closes it with no slide.
+/// The switch of the piece that other Notes (1.7.1) or a draft (v1.11, E-bar-3) are shown over: its views, the one shown,
+/// what a pick does and how the view closes, so the view's bar shows the piece's switch where its own would be and Back
+/// closes it with no slide.
 struct ShownSwitch {
     let layers: SourceLayers
     let current: String
