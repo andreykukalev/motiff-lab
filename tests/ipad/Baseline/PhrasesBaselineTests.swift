@@ -2,11 +2,12 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The phrases on the score as 1.2 built them (docs/ux-baseline.md, PHR-01, PHR-02 and PHR-04 to PHR-07; the phrases spec,
-/// decisions of 2026-11-19 and 2026-11-20, the plan of 1.2, item 1): a tap on a phrase's number or a section's letter, a
-/// mark held and dragged, the selection menu's «Фраза 2 · …», «Вся фраза» and «Начать фразу здесь», the ⓘ list's «Фразы»
-/// row, and the card «Выделение было фразой 2…». Nothing about the marks changes the selection by itself. Taken through the
-/// score's controller as the screen takes them, over the real music-core and the kit's piece opened in Russian, with the
+/// The phrases on the score as 1.2 built them (docs/ux-baseline.md, PHR-01, PHR-02 and PHR-04 to PHR-07; the phrases
+/// spec, decisions of 2026-11-19 and 2026-11-20, the plan of 1.2, item 1): a tap on a phrase's number or a section's
+/// letter, a mark held and dragged, the selection's «Ещё…» on the shelf with «Фраза 2 · такты 4–8», «Вся фраза» and
+/// «Начать фразу здесь» (the selection menu's until 1.11), «Вид»'s «Фразы» row (ⓘ's until 1.11), and the card
+/// «Выделение было фразой 2…». Nothing about the marks changes the selection by itself. Taken through the score's
+/// controller as the screen takes them, over the real music-core and the kit's piece opened in Russian, with the
 /// score's page recording what it is sent. What the page draws and what a press on it posts is the page scenarios'
 /// (`tests/contracts/page-scenarios/score-phrase-*.json`); the menus' and the cards' look is the device's.
 @MainActor
@@ -145,16 +146,17 @@ final class PhrasesBaselineTests: XCTestCase {
         XCTAssertEqual(score.selectionModel.toast?.replaced, true, "in place of the selection there was")
     }
 
-    // MARK: - PHR-05: the selection menu
+    // MARK: - PHR-05: the selection's «Ещё…» on the shelf
 
-    /// PHR-05: a selection that is a phrase exactly is named by it («Фраза 2 · 4.3 – 8.3»); one inside a phrase is offered
-    /// «Вся фраза · …», which takes it out to the phrase; More's «Начать фразу здесь», where no phrase starts, starts one at
-    /// the selection's first note, the player's own, and leaves the selection as it is.
+    /// PHR-05: a selection that is a phrase exactly is named by it, its bars in words («Фраза 2 · такты 4–8», v1.11); one
+    /// inside a phrase is offered «Вся фраза · такты …», which takes it out to the phrase; «Ещё…»'s «Начать фразу здесь»,
+    /// where no phrase starts, starts one at the selection's first note, the player's own, and leaves the selection as it
+    /// is.
     func testPHR05TheSelectionMenuNamesTakesOutToAndStartsAPhrase() async throws {
         let score = try await score()
         let second = try phrase(2, score)
-        XCTAssertEqual(russian.format("selection.phrase", "2", russian.format("pill.span", "4.3", "8.3")), "Фраза 2 · 4.3 – 8.3")
-        XCTAssertEqual(russian.format("phrases.wholeSpan", "4.3 – 8.3"), "Вся фраза · 4.3 – 8.3")
+        XCTAssertEqual(russian.format("selection.phrase", "2", barsText(4, 8, russian)), "Фраза 2 · такты 4–8")
+        XCTAssertEqual(russian.format("phrases.wholeSpan", barsText(4, 8, russian)), "Вся фраза · такты 4–8")
         await score.select(second.selectableOnset, second.selectableEnd - 240)
         let phrases = try XCTUnwrap(score.selectionModel.phrases)
         XCTAssertNil(phrases.unit(selected: score.selectionModel.selection), "not the phrase exactly: not named by it")
@@ -177,7 +179,7 @@ final class PhrasesBaselineTests: XCTestCase {
         XCTAssertEqual(score.selectionModel.selection, selected, "the selection as it was")
     }
 
-    // MARK: - PHR-06: the «Фразы» row in ⓘ
+    // MARK: - PHR-06: the «Фразы» row in «Вид»
 
     /// PHR-06: the «Фразы» row hides the marks on this iPad and shows them again, the phrases still named; «Вернуть найденные
     /// границы» puts back every boundary as the app found it, after a warning that counts the player's own, one step that
