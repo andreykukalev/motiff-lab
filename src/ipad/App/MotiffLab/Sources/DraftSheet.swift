@@ -146,19 +146,20 @@ struct DraftSheet<AssistLabel: View>: View {
     @State private var recording: DraftRecordingOffer = .ready
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
-                Text(text["drafts.sheetTitle"]).dsType(.heading).foregroundStyle(Color.ds("ink")).accessibilityAddTraits(.isHeader)
-                if let sheet, let choice {
-                    Text(text.count("drafts.notes", sheet.notes)).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-                    choices(sheet, choice)
-                } else if problem == nil {
-                    ProgressView().frame(maxWidth: .infinity)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
+                    Text(text["drafts.sheetTitle"]).dsType(.heading).foregroundStyle(Color.ds("ink")).accessibilityAddTraits(.isHeader)
+                    if let sheet, let choice {
+                        Text(text.count("drafts.notes", sheet.notes)).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                        choices(sheet, choice)
+                    } else if problem == nil {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
-                if let problem { SourcesCaption(words: problem, colour: "danger") }
-                buttons
+                .padding(CGFloat.ds("s-6"))
             }
-            .padding(CGFloat.ds("s-6"))
+            footer
         }
         .background(Color.ds("surface"))
         .presentationDetents([.medium, .large])
@@ -228,6 +229,19 @@ struct DraftSheet<AssistLabel: View>: View {
         .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")).strokeBorder(Color.ds("hairline")))
     }
 
+    /// What went wrong and the actions, pinned under the choices as the folder sheet's footer (`FolderFoundSheet`): in view
+    /// at the sheet's medium height in landscape too, where the choices scroll, so «Создать» never needs a drag (E-drafts-5).
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            if let problem { SourcesCaption(words: problem, colour: "danger") }
+            buttons
+        }
+        .padding(.horizontal, CGFloat.ds("s-6"))
+        .padding(.vertical, CGFloat.ds("s-4"))
+        .background(Color.ds("surface-2"))
+        .overlay(alignment: .top) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
+    }
+
     /// In one row where they fit; else (Split View, the Russian words) one under another at the trailing edge (v1.5 d-11).
     private var buttons: some View {
         ViewThatFits(in: .horizontal) {
@@ -242,7 +256,6 @@ struct DraftSheet<AssistLabel: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.top, CGFloat.ds("s-2"))
     }
 
     private var cancelButton: some View {
