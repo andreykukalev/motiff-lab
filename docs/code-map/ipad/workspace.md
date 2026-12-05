@@ -13,7 +13,7 @@ here the folder's files and the rules that hold across them.
 
 Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
 `ScoreScreenBars`, `ScoreScreenPanels`, `ScoreScreenReactions`, `ScoreScreenRoll`, `ScoreScreenSources`, `SourcesSheet`, `ScoreBar`,
-`Pill`, `PillItems`, `SelectionMenu`, `FocusBar`, `MorePanel`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
+`Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionCard`, `FocusBar`, `MorePanel`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,

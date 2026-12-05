@@ -23,14 +23,14 @@ selection's menu with its card, Insights «Как подобрана аппли�
   `pickFinger`, `chooseOnPad`, `changeFingers` (`PenScore`: `fingering.remove`s then one `fingering.set` "fingers", the
   notes engraved again, the file saved), `sendFingeringNow` (after each render and the Pen), `fingersEngraved`,
   `handChanged`, `fingeringKeeping`, `ownFingersShown` (none in another key); the key shown is `semitonesShown` (`ScoreKey.swift`).
-- `FingeringCard.swift`: `FingeringCard` (in `SelectionMenu` where the menu was: the ways with their lines, the honesty
+- `FingeringCard.swift`: `FingeringCard` (in `SelectionCard` at the selection: the ways with their lines, the honesty
   lines in plum, «Оставить» or the line why, «Убрать»), `FingerPad` (in `ScoreScreen.cardAtMark`, `DraftCardAtMark`),
   `FingeringKeptToast` (`UndoToast`, in `ScoreScreenContent.toastsOverSelection`).
 - Elsewhere: `OpenPiece.fingers`, `OpenPiece.engraved` and `Engraver.engrave(fingers:)` ("suggestedFingers";
   `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `made`: options, semitones and fingers; one notation request carries "semitones" and "suggestedFingers"); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers` (made in the queue against `PenScore.ownFingers`, as `colour`)
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` (`LayersList`'s
   «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
-  (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionMenu.offersFingering`.
+  (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionActions.offersFingering` (its «Аппликатура» on the shelf).
 
 ## The guitar's left-hand fingers (v1.10 guitar-fingers-ipad, spec item 10, ADR 0038 section 9)
 

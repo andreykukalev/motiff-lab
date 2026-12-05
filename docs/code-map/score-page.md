@@ -49,8 +49,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
 - `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
-- `page-playheads.ts`: the playback model's playheads (`playheads`, `heads`, `grabs`, `press`), the line of before
-  the modes, `returnToPlayhead`, `heads`/`playheadAway` reports.
+- `page-playheads.ts`: the playback model's playheads (`playheads`, `heads`, `grabs`, `press`; the black one a line
+  across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, v1.11), the line of before the modes, `returnToPlayhead`, `heads`/`playheadAway` reports.
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes).

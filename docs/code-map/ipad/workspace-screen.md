@@ -50,7 +50,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `underStrip`, the drawer, the sheet, the Contents; `footBottom`, `footTrailing`).
 - Its parts by concern, extensions of `ScoreScreenContent` (v1.6 i-9, ADR 0031 section 4):
   `ScoreScreenBars.swift` (`topStrip`: the bar or the focus bar, a draft's pill under it; `underStrip`: the recording
-  heard, `ModeOptions`; `bottomShelf`: the pill, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `sideSheet` and
+  heard, `ModeOptions` (the Pen's palette); `bottomShelf`: the pill with `ShelfHistory` and, while `selectionActionsShown`, `selectionActions`, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `sideSheet` and
   what it holds, `contentsDrawer`, `PanelState.binding`); `ScoreScreenRoll.swift` (`rollDrawer`, its height by the
   handle, `rollSpan`, `expandFromDrawer`); `ScoreScreenSources.swift` (the switch of views and Sources: `ShownView`,
   `sourcesSheet`, the «В черновик» sheet, `toastsOverSelection`, `sourcing`, `pickView`, `switchShown` (a view comes and goes with no
@@ -59,9 +59,9 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   Piece DNA by `openDna`, the linked PDF, the Reference, Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked: Back, Contents, the title, the switch,
-  the pages, the modes, ⓘ and its list with the recording notes' part over it, `RecordingFrameInfo.swift`, v1.8 з-6, the Circle, Insights, More); `Pill.swift` (Play, the chip back to the playing, Цикл, ‹ › | the tempo, the
-  hands, the metronome | the roll, the assistant; full, compact with «⋯», tight, the chip in each; 44 pt by `itemReach`, 0 in the tempo's popover); `PillItems.swift` (`iconItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
-  `SelectionMenu.swift` (with `ClearSelectionButton`; `offered`; «Что не так?» in More on notes read from a PDF, v1.6 c-14b3); `FocusBar.swift` (with `FocusShowAs`,
+  the pages, the modes, ⓘ and its list with the recording notes' part over it, `RecordingFrameInfo.swift`, v1.8 з-6, the Circle, Insights, More); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл, ‹ › | the tempo, the
+  hands, the metronome, or with a selection the hands and `SelectionActions` | the roll, the assistant; `fits`: full, compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
+  `ShelfHistory.swift` (the shelf's Undo and Redo: `ScoreController.undoKey`, `canUndoKey`, v1.11); `SelectionActions.swift` (the selection's actions on the shelf with their words and its «Ещё…», `ClearSelectionButton`; `offered`, `offersFingering`, `actions`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
   ([`insights.md`](insights.md)); `SourcesSheet.swift` ([`sources.md`](sources.md), v1.6 i-13); `SettingsSheet.swift`
   (with «Моя гитара», v1.9 и-4; also the library's and the PDF's, [`account.md`](account.md), v1.6 i-14); `MorePanel.swift`; `ScoreWebView.swift`

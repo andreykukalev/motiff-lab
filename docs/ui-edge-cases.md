@@ -188,6 +188,38 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   stands a gap above the shelf and its panel over the lower half of the room · the notes' shelf (spec §3.2, rule 6: the
   tools of play at the edge, near the hands) · v1.7 e-2
 
+## Bottom shelf
+
+Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
+
+- `E-shelf-1` · Undo and Redo at the shelf's left end act on the tool in force, as ⌘Z (`ScoreController.undoOwner`: the
+  selection in Select, the ink with the Pen, the roll's note edits in Edit notes) and stand there in every mode, grey
+  where it has nothing to take back, in Navigate and in focus too, so Play never shifts as the mode changes; with the Pen
+  on its palette keeps its own pair (the same palette is the PDF's) · a toolbar item dimmed rather than removed while it
+  does not apply (Apple HIG, toolbars) · v1.11 bottom-shelf
+- `E-shelf-2` · Where the shelf runs out of width with a selection (portrait, iPad mini, a narrow Split View, a large text
+  size) · the tempo, the metronome and the roll go into «⋯» (they do with any selection: the actions take their place),
+  then the phrase's ‹ ›, then the selection's actions one by one into its «Ещё…» from the last: Инсайты first (the bar
+  has it too), then Аппликатура, Черновик, Фокус; Undo, Redo, Play with the place, the chip back, Цикл, the hands,
+  «Ещё…» and Clear selection always stay, and no word is cut · items that do not fit a toolbar go into its overflow menu
+  (Apple HIG, toolbars) · v1.11 bottom-shelf
+- `E-shelf-3` · The place in a pickup and the shelf's width · the pickup (bar 0, as music-core numbers it) is «затакт,
+  доля 2», bars from it «затакт – такт 3», the chip back «К месту игры · затакт»; the place holds the width of this
+  piece's widest place (its longest bar and beat numbers, and the pickup's), so the shelf never changes size as the
+  place moves · as the place's «888.88» held it before (#511 8.2) · v1.11 bottom-shelf
+- `E-shelf-4` · The cards the selection's actions open (Заметка, Закладка, Аппликатура, Спросить) and the phrase an edit
+  changed open at the selection as they did, and are dragged aside as before; with none open nothing lies at the
+  selection; while the roll's drawer is open the actions leave the shelf, as the menu gave way to the drawer's head, and
+  the shelf is as without a selection; on a view only to be shown «Ещё…» goes where it holds nothing · a contextual
+  toolbar that replaces the floating menu (Apple HIG, toolbars: the bottom toolbar shows the selection's actions) ·
+  v1.11 bottom-shelf
+- `E-shelf-5` · The black playhead is a line across the staves (the kit's playhead) taken by the line itself: its touch
+  strip is `--s-6` wide down its length, so a frame for a new selection starts a little beside it; a press on the strip
+  takes the playhead in Select too, as the dot did (SEL-02: the playhead first); where the cobalt line stands on it, the
+  cobalt line is drawn over it and its knob takes the blue one, the strip the black one; the Pen's finger rule reaches
+  22 pt round the line's middle (the reported handle), not its whole length · a thin draggable line with a hit slop
+  wider than it is drawn (Apple HIG, hit targets) · v1.11 bottom-shelf
+
 ## Concert mode
 
 - `E-concert-1` · Concert mode coming on while the music plays, the metronome clicks or a recording is heard, with a
