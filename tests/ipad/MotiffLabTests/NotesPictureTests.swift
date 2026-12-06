@@ -77,6 +77,21 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertEqual(workspace.score.webView.alpha, 1)
     }
 
+    /// Switched away again before the notes landed (E-switch-4): no place is read from pages the player has not seen, so
+    /// the view kept stays the one they were landing on, and no picture of them is kept.
+    func testPagesNotLandedKeepNoPlaceAndNoPicture() async throws {
+        keep()
+        let workspace = ScoreWorkspace(piece: try piece(nil))
+        workspace.score.rendered = true
+        workspace.score.webView.alpha = 0
+        let place = await workspace.score.viewPlace()
+        XCTAssertNil(place)
+        keep()
+        await workspace.score.keepPicture()
+        NotesPicture.expect(file)
+        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "the picture before goes too")
+    }
+
     /// The bar shows PDF chosen from the press until the PDF is on screen (the lead's decision 3), and the notes again where
     /// the switch did not happen.
     func testTheSwitchShowsThePdfChosenWhileItOpens() async {

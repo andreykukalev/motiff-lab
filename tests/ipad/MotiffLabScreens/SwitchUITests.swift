@@ -65,8 +65,9 @@ final class SwitchUITests: XCTestCase {
                     print("SCREEN-SWITCH \(tag) \(round) \(target): FROZEN, not ready in 30 s: \(probe() ?? "no answer")")
                     return XCTFail("round \(round): the switch to \(target) did not finish in 30 s")
                 }
-                let own = appTime(landed.line) ?? landed.seconds
-                let shown = phase("picture", in: landed.line) ?? own
+                let timed = Probe(landed.line).switchTimes
+                let own = timed?.live ?? landed.seconds
+                let shown = timed?.shown ?? own
                 times.append(own)
                 shownTimes.append(shown)
                 if own > limit { slow += 1 }
@@ -121,26 +122,6 @@ final class SwitchUITests: XCTestCase {
         while region.exists && Date().timeIntervalSince(gone) < 3 { Thread.sleep(forTimeInterval: 0.1) }
         // A popover still open after its dismiss region was tapped is no answer: it would cover the bar's switch next.
         return region.exists ? nil : seconds
-    }
-
-    /// The app's own time from the press to the screen ready: the last of the probe's phases (`name@ms`), in seconds.
-    private func appTime(_ line: String) -> TimeInterval? {
-        phases(line).map(\.at).max()
-    }
-
-    /// The app's own time from the press to the phase `name`, in seconds; nil where the switch did not reach it.
-    private func phase(_ name: String, in line: String) -> TimeInterval? {
-        phases(line).first { $0.name == name }?.at
-    }
-
-    /// The probe's phases of the last switch (`name@ms`), their times in seconds.
-    private func phases(_ line: String) -> [(name: String, at: TimeInterval)] {
-        guard line.contains("phases="), let phases = line.components(separatedBy: "phases=").last else { return [] }
-        return phases.split(separator: ",").compactMap { mark in
-            let parts = mark.split(separator: "@")
-            guard parts.count == 2, let at = Double(parts[1]) else { return nil }
-            return (String(parts[0]), at / 1000)
-        }
     }
 
     /// The middle of the times, as the summary has always taken it.

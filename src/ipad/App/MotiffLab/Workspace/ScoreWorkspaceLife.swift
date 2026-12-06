@@ -194,9 +194,9 @@ extension ScoreWorkspace {
         }
         let pages = piece.other?.pages ?? PageMap(starts: score.sourcesModel.info.document?.starts ?? [])
         let tick = await score.firstTick(onPage: score.pages.first) ?? 0
-        // Taken before the player stops, of the page the way back lands on (NotesPicture).
-        await score.keepPicture()
         await keepForHandOver()
+        // Once the music has stopped and the view is kept: the page the way back lands on (NotesPicture).
+        await score.keepPicture()
         await switchView(.page(pages.page(of: tick)))
     }
 
