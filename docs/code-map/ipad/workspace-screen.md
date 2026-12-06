@@ -68,7 +68,9 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
   ([`insights.md`](insights.md)); `SourcesSheet.swift` ([`sources.md`](sources.md), v1.6 i-13); `SettingsSheet.swift`
   (with «Моя гитара», v1.9 и-4; also the library's and the PDF's, [`account.md`](account.md), v1.6 i-14); `MorePanel.swift`; `ScoreWebView.swift`
-  (the page's web view, `prewarm` at launch).
+  (the page's web view, `prewarm` at launch); `NotesPicture.swift` (the notes' last picture, asked as they go to the PDF
+  and not waited for, shown by `NotesPictureView` over the page held out of sight on the PDF's switch back, gone as it
+  lands; `ScoreController.picture`, `holdPicture`, `keepPicture`, v1.12, E-switch-1 to E-switch-5).
 - `TopBar.swift`: the bar's layout over the score and over a PDF alike: the same start in both, then the pages, then
   each view's actions; where it is short the view's note goes first, then the pages, then the actions turn compact;
   the top strip's row on every view (v1.7); every target a fingertip (`itemReach`, `BarIcon`, v1.11); `BarMoreButton` (More on every view), `BarMenuScroll` («Вид»'s and «Инструмент»'s popover, as tall as its content). `BarLeading` starts with «Библиотека» where `openLibrary` is given (the piece

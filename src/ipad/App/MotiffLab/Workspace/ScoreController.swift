@@ -510,6 +510,26 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// a piece comes and by `render`.
     var rendered = false
 
+    /// The notes' last picture (NotesPicture), shown over the pages held out of sight until they land in its place (the
+    /// lead's decision 3 of 1.12); nil once they have, or where there was none to show.
+    @Published private(set) var picture: NotesPicture.Kept?
+
+    /// The picture kept for `piece` as it opens again from its PDF, taken as its screen is made (ScoreWorkspace).
+    func holdPicture(for piece: OpenPiece) {
+        picture = NotesPicture.take(for: piece)
+    }
+
+    /// Asks for the page as it shows now, kept for the way back from the PDF once it comes (NotesPicture), not waited
+    /// for; none while the pages have not landed yet (switched again at once), whose place is not the one the way back
+    /// lands on.
+    func keepPicture() {
+        guard rendered, webView.alpha > 0.99 else {
+            NotesPicture.forget()
+            return
+        }
+        NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id, dark: dark)
+    }
+
     /// The beat lines a selection snaps to (#349): the player's while selecting by beats is on, none otherwise.
     var beatLines: [Double] = [] {
         didSet {
@@ -531,10 +551,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         if piece != nil { scheduleRender() }
     }
 
-    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open.
+    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; the notes' last
+    /// picture over them goes (NotesPicture).
     func land() {
         ProbeCounts.shared.mark("land")
         webView.alpha = 1
+        picture = nil
     }
 }
 

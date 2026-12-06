@@ -187,10 +187,18 @@ extension ScoreWorkspace {
     func showPdf(_ switchView: ((Landing) async -> Void)?) async {
         guard let switchView, !handingOver else { return }
         handingOver = true
-        defer { handingOver = false }
+        postViewAsked(PdfScreen.documentView)
+        defer {
+            handingOver = false
+            postViewAsked(nil)
+        }
         let pages = piece.other?.pages ?? PageMap(starts: score.sourcesModel.info.document?.starts ?? [])
         let tick = await score.firstTick(onPage: score.pages.first) ?? 0
         await keepForHandOver()
+        // The switch's phases (SwitchUITests): what keeping the view, the resume point and the file took.
+        ProbeCounts.shared.mark("handed")
+        // Once the music has stopped and the view is kept: the page the way back lands on (NotesPicture), not waited for.
+        score.keepPicture()
         await switchView(.page(pages.page(of: tick)))
     }
 
