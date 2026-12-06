@@ -79,7 +79,7 @@ struct InsightsSheet: View {
     }
 
     /// The stream's margins in the sheet; its filter row runs past them to the sheet's edges (E-insights-9).
-    private static var margins: EdgeInsets { EdgeInsets(top: 0, leading: CGFloat.ds("s-6"), bottom: 0, trailing: CGFloat.ds("s-5")) }
+    private static let margins = EdgeInsets(top: 0, leading: CGFloat.ds("s-6"), bottom: 0, trailing: CGFloat.ds("s-5"))
 
     /// The selection named, as the roll's drawer names it: "bars 9–16".
     private var heading: String {

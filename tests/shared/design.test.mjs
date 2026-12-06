@@ -70,12 +70,13 @@ test("colours from the tokens are read, made translucent and mixed for the canva
 });
 
 
-// v1.12 plan item 8 and the lead's decision 6 (E-marks-1): Night keeps the page a dimmed cream, where the phrases' marks in
-// the interface's light inks (`--ink-2`, `--warning`, `--accent`, `--ink`) were near the paper's colour, 1.1–2 : 1. Every
-// mark that is text, its letters and numbers in each state, reads at WCAG AA, 4.5 : 1, on the paper of each stand:
-// Daylight, Night and the Slate page. The quieter states (dimmed while another phrase plays, a moved start's ghost, a
-// motif's comma) are graphics that recede on purpose: 3 : 1.
-test("the phrases' marks read on the paper in Daylight, Night and on the Slate page", () => {
+// v1.12 plan item 8 and the lead's decisions 6 and the extension (E-marks-1): Night keeps the page a dimmed cream, where the
+// colours score.css set on the page in the interface's light inks (`--ink-2`, `--warning`, `--accent`, `--plum`, `--ink`)
+// were near the paper's colour, 1.1–2 : 1. Each now reads on the paper of every stand, Daylight, Night and the Slate page:
+// text (the phrases' letters and numbers, a draft's labels, chord names, fingering digits) at WCAG AA, 4.5 : 1; notes and
+// other graphics at 3 : 1 (WCAG 1.4.11). The quieter phrase marks (dimmed while another phrase plays, a moved start's
+// ghost, a motif's comma) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate keep their colours.
+test("the app's inks on the page read on the paper in Daylight, Night and on the Slate page", () => {
     const tokens = read("design/kit/tokens.css").toString().replace(/\/\*[\s\S]*?\*\//g, "");
     const block = (opening) => {
         const start = tokens.indexOf(opening);
@@ -87,10 +88,12 @@ test("the phrases' marks read on the paper in Daylight, Night and on the Slate p
     const dark = { ...light, ...block('[data-theme="dark"] {') };
     const stands = { Daylight: light, Night: dark, Slate: { ...dark, ...block('[data-theme="dark"][data-page="slate"] {') } };
     const css = read("src/ipad/App/Web/score.css").toString();
-    const inkOf = (selector) => {
+    const inkOf = (selector, property) => {
         const rule = css.split("\n").find((line) => line.startsWith(`${selector} {`));
         assert.ok(rule, `score.css has ${selector}`);
-        return /[{;]\s*color: var\(--([a-z0-9-]+)\)/.exec(rule)?.[1];
+        const ink = new RegExp(`[{;]\\s*${property}:[^;]*?var\\(--([a-z0-9-]+)\\)`).exec(rule)?.[1];
+        assert.ok(ink, `${selector} sets its ${property} from a token`);
+        return ink;
     };
     const luminance = (value) => {
         const [r, g, b] = parseColour(value).slice(0, 3).map((channel) => channel / 255)
@@ -101,19 +104,52 @@ test("the phrases' marks read on the paper in Daylight, Night and on the Slate p
         const [high, low] = [luminance(one), luminance(other)].sort((a, b) => b - a);
         return (high + 0.05) / (low + 0.05);
     };
-    const text = [".phrase-ink", ".phrase-ink.own", ".phrase-ink.number.selected", "body[data-phrases-playing] .phrase-ink.number.current", ".phrase-ink.lifted"];
-    const quiet = ["body[data-phrases-playing] .phrase-ink:not(.current)", ".phrase-ink.ghost", ".phrase-ink.comma.motif"];
+    const text = [
+        [".phrase-ink", "color"],
+        [".phrase-ink.own", "color"],
+        [".phrase-ink.number.selected", "color"],
+        ["body[data-phrases-playing] .phrase-ink.number.current", "color"],
+        [".phrase-ink.lifted", "color"],
+        ["button.perf-marker.place span", "color"],
+        ["button.perf-marker.technique.state-left span", "color"],
+        [".page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds)", "fill"],
+        [".page g.fing.suggested", "fill"],
+    ];
+    const quiet = [
+        ["body[data-phrases-playing] .phrase-ink:not(.current)", "color"],
+        [".phrase-ink.ghost", "color"],
+        [".phrase-ink.comma.motif", "color"],
+    ];
+    const graphics = [
+        ...quiet,
+        ["button.perf-marker.technique.state-left span", "box-shadow"],
+        ["button.perf-marker.seam span", "background"],
+        ["button.perf-marker.seam.state-left span", "box-shadow"],
+        [".page g.note.not-heard", "fill"],
+        ["g.note.version-added", "fill"],
+        ["div.taken-bar", "background"],
+        [".page :is(g.note, g.chord).sel-picked", "fill"],
+        [".page g.note.highlight, .page g.rest.highlight", "fill"],
+        [".ring", "border"],
+        [".page :is(g.note, g.chord).playing, #focus .card-score :is(g.note, g.chord).playing", "fill"],
+        [".page g.note.guitar-moved", "fill"],
+    ];
     for (const [stand, values] of Object.entries(stands)) {
         const resolve = (name) => {
             const value = values[name];
             const reference = /^var\(--([a-z0-9-]+)\)$/.exec(value ?? "");
             return reference === null ? value : resolve(reference[1]);
         };
-        for (const [selectors, least] of [[text, 4.5], [quiet, 3]]) {
-            for (const selector of selectors) {
-                const ink = inkOf(selector);
+        // Daylight and the Slate page keep the interface's own inks on the page (the lead: Daylight stays as it was).
+        for (const name of stand === "Night" ? [] : ["ink", "ink-2", "accent", "warning", "plum"]) {
+            assert.equal(resolve(`paper-${name}`), resolve(name), `--paper-${name} is --${name} in ${stand}`);
+        }
+        for (const [rules, least] of [[text, 4.5], [graphics, 3]]) {
+            for (const [selector, property] of rules) {
+                const ink = inkOf(selector, property);
+                if (!quiet.some(([one]) => one === selector)) assert.match(ink, /^paper-/, `${selector} ${property} takes a paper ink`);
                 const ratio = contrast(resolve(ink), resolve("paper"));
-                assert.ok(ratio >= least, `${selector} in --${ink} on the paper, ${stand}: ${ratio.toFixed(2)} : 1, under ${least} : 1`);
+                assert.ok(ratio >= least, `${selector} ${property} in --${ink} on the paper, ${stand}: ${ratio.toFixed(2)} : 1, under ${least} : 1`);
             }
         }
     }

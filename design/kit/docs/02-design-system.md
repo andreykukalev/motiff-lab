@@ -40,9 +40,11 @@ Two themes, one set of token names. **Daylight** is the default; **Night stand**
 | `--ink`          | Primary text                                               | \#1F1C18            | \#EEE9DF                   | 15.4 : 1 (dark 13.9)             |
 | `--ink-2`        | Secondary text, captions                                   | \#5E584E            | \#A9A295                   | 6.4 : 1 (dark 6.6)               |
 | `--ink-3`        | Tertiary, placeholders, overlines                          | \#8F887B            | \#78715F                   | 3.2 : 1, large or non-text only  |
-| `--paper-ink-2`  | The app's marks on the page: phrase numbers, section letters, breath marks (v1.12) | \#5E584E (`--ink-2`) | \#5E584E (Slate: `--ink-2`) | 6.7 : 1 on paper (dark 5.4, slate 6.3) |
-| `--paper-accent` | The selected phrase's number on the page               | \#2F5BD6 (`--accent`) | \#2850C0 (Slate: `--accent`) | 5.6 : 1 on paper (dark 5.3, slate 6.1) |
-| `--paper-warning`| The player's own phrase marks on the page (amber text)  | \#965D04 (`--warning`) | \#7A4B03 (Slate: `--warning`) | 5.2 : 1 on paper (dark 5.6, slate 9.5) |
+| `--paper-ink`    | The number of the phrase playing, on the page (v1.12)      | \#1F1C18 (`--ink`) | \#1F1C18 (Slate: `--ink`)  | 16.1 : 1 on paper (dark 12.9, slate 13.1) |
+| `--paper-ink-2`  | The app's marks and labels on the page: phrase numbers, section letters, breath marks, a draft's place and «оставлен» labels and seams, the guitar's chord names and legend (v1.12) | \#5E584E (`--ink-2`) | \#5E584E (Slate: `--ink-2`) | 6.7 : 1 on paper (dark 5.4, slate 6.3) |
+| `--paper-accent` | Cobalt on the page: the selected phrase's number, the notes picked, playing or of the fact chosen, and its rings | \#2F5BD6 (`--accent`) | \#2850C0 (Slate: `--accent`) | 5.6 : 1 on paper (dark 5.3, slate 6.1) |
+| `--paper-warning`| The player's own phrase marks on the page (amber text), the printed notes a version does not have | \#965D04 (`--warning`) | \#7A4B03 (Slate: `--warning`) | 5.2 : 1 on paper (dark 5.6, slate 9.5) |
+| `--paper-plum`   | Plum on the page: notes a version adds, notes moved in a guitar draft, a taken bar's line, suggested fingering | \#7B3F9E (`--plum`) | \#7B3F9E (Slate: `--plum`) | 6.6 : 1 on paper (dark 5.2, slate 5.9) |
 | `--hairline`     | Borders, grid lines                                        | rgba(31,28,24,.12)  | rgba(238,233,223,.12)      | —                                |
 | `--accent`       | Cobalt: selection, focus, playhead, active controls, links | \#2F5BD6            | \#7D9CFF                   | 5.3 : 1 (dark 6.5)               |
 | `--accent-tint`  | Selection band, active chip and tab backgrounds            | rgba(47,91,214,.14) | rgba(125,156,255,.20)      | —                                |
@@ -62,7 +64,7 @@ Two themes, one set of token names. **Daylight** is the default; **Night stand**
 | `--ink-ochre`    | User ink, ochre pencil (Teacher category by default)       | \#9C6A0C            | same                       | on paper 4.5 : 1                 |
 | `--dim`          | Veil over the page in phrase focus                         | rgba(31,28,24,.42)  | rgba(20,19,17,.55)         | —                                |
 
-The three `--paper-*` tokens are text the app sets on the page. Night keeps the paper cream, so the interface's light Night inks (`--ink-2`, `--accent`, `--warning`) would be near the paper's colour there; on the page they take dark values that read on the cream, and on the Slate page the interface's own. The phrase playing is in `--notation`, the engraving's ink.
+The `--paper-*` tokens are the colours the app sets on the page: text, notes and marks. Night keeps the paper cream, so the interface's light Night inks (`--ink`, `--ink-2`, `--accent`, `--warning`, `--plum`) would be near the paper's colour there (1.1 to 2 : 1); on the page they take the Daylight values, or a step darker, that read on the cream, and on the Slate page the interface's own. Daylight keeps its colours. Each keeps its meaning: cobalt points, plum is what the app composed, amber what the player marked.
 
 User ink colours do not change with the theme: they are pigments on the paper, and the paper is cream in both themes. On the Slate page the four inks get a 1 px paper-coloured halo so they stay legible on dark. The four inks are also the four category colours for bookmarks: Practise carmine, Performance forest, Structure graphite, Teacher ochre.
 
