@@ -694,17 +694,23 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 ## Pen and marks
 
 - `E-marks-1` · The colours the app sets on the page in Night, which keeps the page a dimmed cream: the phrases' marks
-  (breath mark, number, section letter), a draft's place and «оставлен» labels and seams, the guitar's chord names and
-  legend, the notes picked, playing or of the fact chosen, a version's added and missing notes, notes moved in a guitar
-  draft, a taken bar's line and suggested fingering were in the interface's Night inks, made for the dark desk (1.1 to
-  2 : 1; the number playing 1.1 : 1, invisible) · each takes the paper's ink of its colour, `--paper-ink`,
-  `--paper-ink-2`, `--paper-accent`, `--paper-warning` or `--paper-plum` (tokens.css, 5.2 : 1 or more on the cream; on
-  the Slate page and in Daylight the interface's own, so neither changes), keeping its meaning (cobalt points, plum is
-  the app's, amber the player's). The phrase marks dimmed while another phrase plays, a moved start's ghost and a
-  motif's comma stay `--ink-3`, 3 : 1 or more in every stand: graphics meant to recede (the lead's decision, v1.12
-  review) · WCAG AA, 4.5 : 1 for text and 3 : 1 for notes and graphics (WCAG 1.4.11; 02-design-system, «Contrast ratios
-  are against the surface the colour is normally used on»); the kit's user inks are pigments on the paper for the same
-  reason · v1.12 dark-insights (`tests/shared/design.test.mjs`)
+  (breath mark, number, section letter), a draft's place and «оставлен» labels and seams, another version's label and a
+  draft's приём numbers (open on the plum tint 1.8 : 1, taken 2.05 : 1), the guitar's chord names and legend, the notes
+  picked, playing or of the fact chosen, a version's added and missing notes, notes moved in a guitar draft, a taken
+  bar's line, suggested fingering, the ossia's frame and name (2.05 : 1), the selection's band border, handles, edges
+  and ticks and the cobalt playhead and its knob (2 : 1), the playhead at rest (1.9 : 1) were in the interface's Night
+  inks, made for the dark desk (1.1 to 2 : 1; the number playing 1.1 : 1, invisible) · each takes the paper's ink of
+  its colour, `--paper-ink`, `--paper-ink-2`, `--paper-accent`, `--paper-warning` or `--paper-plum` (tokens.css, 5.2 : 1
+  or more on the cream; on the Slate page and in Daylight the interface's own, so neither changes), keeping its meaning
+  (cobalt points, plum is the app's, amber the player's); a taken приём's number is `--paper` on `--paper-plum`
+  (5.2 : 1), another version's label and an open приём number `--paper-plum` on `--paper-plum-tint`, a lighter tint in
+  Night (4.6 : 1). The phrase marks dimmed while another phrase plays, a moved start's ghost and a motif's comma stay
+  `--ink-3`, 3 : 1 or more in every stand: graphics meant to recede (the lead's decision, v1.12 review); so do the pale
+  ticks where a moving edge can stop (45 %, 2 : 1 as in Daylight), now `--paper-accent`. Another version's label on the
+  Slate page stays the interface's pair, 4.35 : 1 (Slate unchanged) · WCAG AA, 4.5 : 1 for text and 3 : 1 for notes and
+  graphics (WCAG 1.4.11; 02-design-system, «Contrast ratios are against the surface the colour is normally used on»);
+  the kit's user inks are pigments on the paper for the same reason · v1.12 dark-insights
+  (`tests/shared/design.test.mjs`)
 
 ## Library, import and scan
 

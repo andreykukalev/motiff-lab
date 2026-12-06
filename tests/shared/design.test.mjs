@@ -73,9 +73,11 @@ test("colours from the tokens are read, made translucent and mixed for the canva
 // v1.12 plan item 8 and the lead's decisions 6 and the extension (E-marks-1): Night keeps the page a dimmed cream, where the
 // colours score.css set on the page in the interface's light inks (`--ink-2`, `--warning`, `--accent`, `--plum`, `--ink`)
 // were near the paper's colour, 1.1–2 : 1. Each now reads on the paper of every stand, Daylight, Night and the Slate page:
-// text (the phrases' letters and numbers, a draft's labels, chord names, fingering digits) at WCAG AA, 4.5 : 1; notes and
-// other graphics at 3 : 1 (WCAG 1.4.11). The quieter phrase marks (dimmed while another phrase plays, a moved start's
-// ghost, a motif's comma) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate keep their colours.
+// text (the phrases' letters and numbers, a draft's labels, chord names, fingering digits, the ossia's name) at WCAG AA,
+// 4.5 : 1; notes and other graphics (the selection's band, handles, edges and ticks, the playheads) at 3 : 1 (WCAG 1.4.11).
+// Text on a ground of its own (another version's label on the plum tint, a taken приём's number on plum) is measured on
+// that ground laid over the paper. The quieter phrase marks (dimmed while another phrase plays, a moved start's ghost, a
+// motif's comma) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate keep their colours.
 test("the app's inks on the page read on the paper in Daylight, Night and on the Slate page", () => {
     const tokens = read("design/kit/tokens.css").toString().replace(/\/\*[\s\S]*?\*\//g, "");
     const block = (opening) => {
@@ -114,6 +116,14 @@ test("the app's inks on the page read on the paper in Daylight, Night and on the
         ["button.perf-marker.technique.state-left span", "color"],
         [".page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds)", "fill"],
         [".page g.fing.suggested", "fill"],
+        ["#focus .ossia-frame .overline", "color"],
+    ];
+    // Text on a ground of its own: [selector, the text's property, the ground's property, the stands it is measured in].
+    // Another version's label on the Slate page is the dark interface's own pair (4.35 : 1), which this item leaves as it
+    // was: Slate is unchanged (E-marks-1).
+    const grounded = [
+        ["button.perf-marker span", "color", "background", ["Daylight", "Night"]],
+        ["button.perf-marker.technique.state-taken span", "color", "background", ["Daylight", "Night", "Slate"]],
     ];
     const quiet = [
         ["body[data-phrases-playing] .phrase-ink:not(.current)", "color"],
@@ -133,7 +143,21 @@ test("the app's inks on the page read on the paper in Daylight, Night and on the
         [".ring", "border"],
         [".page :is(g.note, g.chord).playing, #focus .card-score :is(g.note, g.chord).playing", "fill"],
         [".page g.note.guitar-moved", "fill"],
+        [".sel-band", "border"],
+        ["button.sel-handle", "border"],
+        ["button.sel-handle.dragging", "background"],
+        [".sel-beat", "background"],
+        [".sel-edge::after", "border"],
+        [".sel-edge.hot::after", "background"],
+        [".sel-ghost, .sel-add", "border"],
+        [".playhead", "background"],
+        [".playhead.resting", "background"],
+        [".ph-sel", "background"],
+        [".ph-sel .knob", "background"],
+        ["#focus .ossia-frame", "border"],
     ];
+    // Where a moving edge can stop: pale ticks at 45 %, a hint that recedes as in Daylight; cobalt, the paper's.
+    assert.match(inkOf(".sel-target", "background"), /^paper-/, ".sel-target takes a paper ink");
     for (const [stand, values] of Object.entries(stands)) {
         const resolve = (name) => {
             const value = values[name];
@@ -141,7 +165,7 @@ test("the app's inks on the page read on the paper in Daylight, Night and on the
             return reference === null ? value : resolve(reference[1]);
         };
         // Daylight and the Slate page keep the interface's own inks on the page (the lead: Daylight stays as it was).
-        for (const name of stand === "Night" ? [] : ["ink", "ink-2", "accent", "warning", "plum"]) {
+        for (const name of stand === "Night" ? [] : ["ink", "ink-2", "accent", "warning", "plum", "plum-tint"]) {
             assert.equal(resolve(`paper-${name}`), resolve(name), `--paper-${name} is --${name} in ${stand}`);
         }
         for (const [rules, least] of [[text, 4.5], [graphics, 3]]) {
@@ -151,6 +175,12 @@ test("the app's inks on the page read on the paper in Daylight, Night and on the
                 const ratio = contrast(resolve(ink), resolve("paper"));
                 assert.ok(ratio >= least, `${selector} ${property} in --${ink} on the paper, ${stand}: ${ratio.toFixed(2)} : 1, under ${least} : 1`);
             }
+        }
+        for (const [selector, property, under] of grounded.filter(([, , , measured]) => measured.includes(stand))) {
+            const [ink, ground] = [inkOf(selector, property), inkOf(selector, under)];
+            for (const one of [ink, ground]) assert.match(one, /^paper(-|$)/, `${selector} takes the paper's --${one}`);
+            const ratio = contrast(resolve(ink), mix(resolve("paper"), resolve(ground), 1));
+            assert.ok(ratio >= 4.5, `${selector} ${property} in --${ink} on --${ground}, ${stand}: ${ratio.toFixed(2)} : 1, under 4.5 : 1`);
         }
     }
 });
