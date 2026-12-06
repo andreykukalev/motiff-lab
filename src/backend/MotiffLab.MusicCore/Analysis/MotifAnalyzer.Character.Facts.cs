@@ -98,8 +98,8 @@ internal static partial class MotifAnalyzer
                 FactLens.Character,
                 FactCertainty.Inferred,
                 w.T(
-                    $"Tempo: follows the playing, a quarter at about {typical} BPM, from {slowest} to {fastest} BPM.",
-                    $"Темп: следует за игрой, четверть около {typical} BPM, от {slowest} до {fastest} BPM."),
+                    $"The tempo follows the playing: a quarter at about {typical} BPM, from {slowest} to {fastest} BPM.",
+                    $"Темп следует за игрой: четверть около {typical} BPM, от {slowest} до {fastest} BPM."),
                 w.T(
                     "Worked out from the notes heard in the recording, with the bars: a beat that bends with the playing, in quarter notes per minute, rounded to a tenth for display; the typical value is the median beat.",
                     "Выведено из нот, услышанных в записи, вместе с тактами: доля, которая гнётся вместе с игрой, в четвертях в минуту, с округлением до десятых для показа; типичное значение — медианная доля."));
@@ -113,15 +113,15 @@ internal static partial class MotifAnalyzer
         string? brief = null;
         if (changes.Count == 0)
         {
-            text = w.T($"Tempo: {startBpm} BPM throughout the motif.", $"Темп: {startBpm} BPM на всём мотиве.");
+            text = w.T($"The tempo stays at {startBpm} BPM throughout the motif.", $"Темп на всём мотиве один: {startBpm} BPM.");
         }
         else
         {
             int[] values = [start.MicrosecondsPerQuarter, .. changes.Select(change => change.Tempo.MicrosecondsPerQuarter)];
             string list = w.Listed([.. changes.Select(change => TempoAt(change, w))], MaxListed, "; ", "; ");
             text = w.IsRussian
-                ? $"Темп: начинается с {startBpm} BPM и меняется {w.Times(changes.Count)}: {list}. Он меняется от {Bpm(values.Max(), w)} до {Bpm(values.Min(), w)} BPM."
-                : $"Tempo: starts at {startBpm} BPM and changes {w.Times(changes.Count)}: {list}. It ranges from {Bpm(values.Max(), w)} to {Bpm(values.Min(), w)} BPM.";
+                ? $"Темп начинается с {startBpm} BPM и меняется {w.Times(changes.Count)}: {list}. Он меняется от {Bpm(values.Max(), w)} до {Bpm(values.Min(), w)} BPM."
+                : $"The tempo starts at {startBpm} BPM and changes {w.Times(changes.Count)}: {list}. It ranges from {Bpm(values.Max(), w)} to {Bpm(values.Min(), w)} BPM.";
             brief = w.IsRussian
                 ? $"Темп меняется {w.Times(changes.Count)}, от {Bpm(values.Max(), w)} до {Bpm(values.Min(), w)} BPM."
                 : $"The tempo changes {w.Times(changes.Count)}, from {Bpm(values.Max(), w)} to {Bpm(values.Min(), w)} BPM.";
@@ -153,12 +153,16 @@ internal static partial class MotifAnalyzer
         int onsets = measure.Onsets;
         int beats = measure.Beats;
         int busiest = measure.Busiest;
+        decimal perBeat = Ratio(onsets, beats);
+        string onsetsPerBeat = $"{w.Decimal(perBeat)} {w.Noun(perBeat, "onset", "onsets", "атака", "атаки", "атак")}";
         string text = w.IsRussian
-            ? $"Плотность: {Ratio(onsets, beats, w)} атаки на долю ({w.Count(onsets, "", "", "атака", "атаки", "атак")} на {w.Count(beats, "", "", "долю", "доли", "долей")}); в самой плотной доле {w.Count(busiest, "", "", "атака", "атаки", "атак")}."
-            : $"Density: {Ratio(onsets, beats, w)} onsets per beat ({Words.EnglishCount(onsets, "onset", "onsets")} over {Words.EnglishCount(beats, "beat", "beats")}); the busiest beat holds {busiest}.";
+            ? $"Плотность: {onsetsPerBeat} на долю ({w.Count(onsets, "", "", "атака", "атаки", "атак")} на {w.Count(beats, "", "", "долю", "доли", "долей")}); в самой плотной доле {w.Count(busiest, "", "", "атака", "атаки", "атак")}."
+            : $"Density: {onsetsPerBeat} per beat ({Words.EnglishCount(onsets, "onset", "onsets")} over {Words.EnglishCount(beats, "beat", "beats")}); the busiest beat holds {busiest}.";
         if (noteCount > onsets)
         {
-            text += w.T($" Counting every note of a chord, {Ratio(noteCount, beats, w)} notes per beat.", $" Если считать каждую ноту аккорда, {Ratio(noteCount, beats, w)} ноты на долю.");
+            decimal chordNotes = Ratio(noteCount, beats);
+            string notesPerBeat = $"{w.Decimal(chordNotes)} {w.Noun(chordNotes, "note", "notes", "нота", "ноты", "нот")}";
+            text += w.T($" Counting every note of a chord, {notesPerBeat} per beat.", $" Если считать каждую ноту аккорда, {notesPerBeat} на долю.");
         }
 
         return new MotifFact(
@@ -171,8 +175,8 @@ internal static partial class MotifAnalyzer
                 "Посчитано по долям выделения, от тактовых черт; ноты, начинающиеся вместе, считаются одной атакой."))
         {
             Brief = w.IsRussian
-                ? $"Плотность: {Ratio(onsets, beats, w)} атаки на долю."
-                : $"Density: {Ratio(onsets, beats, w)} onsets per beat.",
+                ? $"В среднем на долю приходится {onsetsPerBeat}."
+                : $"On average, each beat holds {onsetsPerBeat}.",
 
             // Every beat that holds the most onsets, with the notes that start in it.
             Places = [.. measure.BusiestBeats.Select(beat => SlotPlace($"{w.T("busiest beat", "самая плотная доля")}, {Place(beat.At, w)}", beat.Span, notes))],
@@ -217,8 +221,8 @@ internal static partial class MotifAnalyzer
             Brief = low == high
                 ? null
                 : w.IsRussian
-                    ? $"Регистр: от {key.Spell(low)} до {key.Spell(high)}; {where}."
-                    : $"Register: {key.Spell(low)} to {key.Spell(high)}; {where}.",
+                    ? $"Ноты лежат от {key.Spell(low)} до {key.Spell(high)}; {where}."
+                    : $"The notes lie between {key.Spell(low)} and {key.Spell(high)}; {where}.",
             Places = low == high ? ExtremePlaces(notes, measure, key, w) : [.. ExtremePlaces(notes, measure, key, w), FactPlace.Of($"{w.T("middle pitch", "средняя высота")}, {key.Spell(median)}", notes.Where(note => note.Pitch.MidiNumber == median))],
         };
     }
@@ -228,7 +232,7 @@ internal static partial class MotifAnalyzer
         int low = measure.Low;
         int high = measure.High;
         string text = low == high
-            ? w.T($"Velocity: every note has {low}, on the MIDI scale of 1 to 127.", $"Громкость (velocity): у всех нот {low}, по шкале MIDI от 1 до 127.")
+            ? w.T($"Every note is equally loud: {low} on the scale of 1 to 127.", $"Все ноты одной громкости: {low} по шкале от 1 до 127.")
             : w.T(
                 $"Velocity: {low} to {high}, median {measure.Median}, on the MIDI scale of 1 to 127.",
                 $"Громкость (velocity): от {low} до {high}, медиана {measure.Median}, по шкале MIDI от 1 до 127.");
@@ -251,7 +255,7 @@ internal static partial class MotifAnalyzer
             Places = places,
             Brief = low == high
                 ? null
-                : w.T($"Velocity: {low} to {high}.", $"Громкость (velocity): от {low} до {high}."),
+                : w.T($"The notes range in loudness from {low} to {high}.", $"Громкость нот — от {low} до {high}."),
         };
     }
 
@@ -264,7 +268,7 @@ internal static partial class MotifAnalyzer
         string basis = fromNotation ? measuredBasis + NotationLengthsBasis(w) : measuredBasis;
         if (percents.Count == 0)
         {
-            return new MotifFact("character.articulation", FactLens.Character, FactCertainty.Detected, w.T("Articulation: not measured, because every note starts together.", "Артикуляция: не измерена, потому что все ноты начинаются вместе."), basis);
+            return new MotifFact("character.articulation", FactLens.Character, FactCertainty.Detected, w.T("Articulation cannot be measured: every note starts together.", "Артикуляцию не измерить: все ноты начинаются вместе."), basis);
         }
 
         int held = measure.Held;
@@ -291,17 +295,26 @@ internal static partial class MotifAnalyzer
         {
             Places = places,
             Brief = w.IsRussian
-                ? $"Артикуляция: в среднем ноты звучат {Percent(percents.Sum(), percents.Count)}% времени до следующей атаки."
-                : $"Articulation: notes sound for {Percent(percents.Sum(), percents.Count)}% of the time to the next onset on average.",
+                ? $"В среднем нота звучит {Percent(percents.Sum(), percents.Count)}% времени до следующей атаки."
+                : $"On average, a note sounds for {Percent(percents.Sum(), percents.Count)}% of the time until the next onset.",
         };
     }
 
     private static MotifFact SyncopationShareFact(List<Syncopation> syncopations, int onsets, bool offGrid, Words w)
     {
         int syncopated = syncopations.Count;
-        string text = w.IsRussian
-            ? $"Доля синкоп: {syncopated} {w.OutOf(onsets, "", "", "атаки", "атак")} ({Percent(syncopated * 100m, onsets)}%)."
-            : $"Syncopation share: {syncopated} of {Words.EnglishCount(onsets, "onset", "onsets")} ({Percent(syncopated * 100m, onsets)}%).";
+        // A single onset is named as the only one, never counted as «ни в одной из 1 атаки» (v1.12 review).
+        string text = onsets == 1
+            ? syncopated == 0
+                ? w.T("The only onset is not syncopated.", "Единственная атака не синкопирована.")
+                : w.T("The only onset is syncopated.", "Единственная атака синкопирована.")
+            : syncopated == 0
+                ? w.IsRussian
+                    ? $"Синкоп нет ни в одной {w.OutOf(onsets, "", "", "атаки", "атак")}."
+                    : $"None of the {Words.EnglishCount(onsets, "onset", "onsets")} is syncopated."
+                : w.IsRussian
+                    ? $"{Words.RussianForm(syncopated, "Синкопирована", "Синкопированы", "Синкопированы")} {syncopated} {w.OutOf(onsets, "", "", "атаки", "атак")} ({Percent(syncopated * 100m, onsets)}%)."
+                    : $"{syncopated} of {Words.EnglishCount(onsets, "onset", "onsets")} {(syncopated == 1 ? "is" : "are")} syncopated ({Percent(syncopated * 100m, onsets)}%).";
         string basis = w.T("Onsets counted with the same rule as the syncopation fact. ", "Атаки посчитаны по тому же правилу, что и в факте о синкопах. ") + SyncopationBasis(w);
         MotifFact fact = offGrid
             ? new MotifFact("character.syncopation", FactLens.Character, FactCertainty.Uncertain, text, basis + PerformanceBasis(w))
@@ -313,9 +326,9 @@ internal static partial class MotifAnalyzer
     private static string Bpm(int microsecondsPerQuarter, Words w) =>
         w.Decimal(Math.Round(60_000_000m / microsecondsPerQuarter, 1, MidpointRounding.AwayFromZero));
 
-    /// <summary>A ratio to a tenth: "2.5".</summary>
-    private static string Ratio(int count, int of, Words w) =>
-        w.Decimal(Math.Round((decimal)count / of, 1, MidpointRounding.AwayFromZero));
+    /// <summary>A ratio to a tenth: 2.5.</summary>
+    private static decimal Ratio(int count, int of) =>
+        Math.Round((decimal)count / of, 1, MidpointRounding.AwayFromZero);
 
     /// <summary>A whole percentage of a total over a count.</summary>
     private static string Percent(decimal total, int count) =>

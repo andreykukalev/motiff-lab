@@ -70,6 +70,136 @@ test("colours from the tokens are read, made translucent and mixed for the canva
 });
 
 
+// v1.12 plan item 8 and the lead's decisions 6 and the extension (E-marks-1): Night keeps the page a dimmed cream, where the
+// colours score.css set on the page in the interface's light inks (`--ink-2`, `--warning`, `--accent`, `--plum`, `--ink`)
+// were near the paper's colour, 1.1–2 : 1. Each now reads on the paper of every stand, Daylight, Night and the Slate page:
+// text (the phrases' letters and numbers, a draft's labels, chord names, fingering digits, the ossia's name) at WCAG AA,
+// 4.5 : 1; notes and other graphics (the selection's band, handles, edges and ticks, the playheads) at 3 : 1 (WCAG 1.4.11).
+// Text on a ground of its own (another version's label on the plum tint, a taken приём's number on plum) is measured on
+// that ground laid over the paper. The quieter phrase marks (dimmed while another phrase plays, a moved start's ghost, a
+// motif's comma) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate keep their colours.
+test("the app's inks on the page read on the paper in Daylight, Night and on the Slate page", () => {
+    const tokens = read("design/kit/tokens.css").toString().replace(/\/\*[\s\S]*?\*\//g, "");
+    const block = (opening) => {
+        const start = tokens.indexOf(opening);
+        assert.ok(start >= 0, opening);
+        const body = tokens.slice(start + opening.length, tokens.indexOf("}", start));
+        return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
+    };
+    const light = block(":root {");
+    const dark = { ...light, ...block('[data-theme="dark"] {') };
+    const stands = { Daylight: light, Night: dark, Slate: { ...dark, ...block('[data-theme="dark"][data-page="slate"] {') } };
+    const css = read("src/ipad/App/Web/score.css").toString();
+    const inkOf = (selector, property) => {
+        const rule = css.split("\n").find((line) => line.startsWith(`${selector} {`));
+        assert.ok(rule, `score.css has ${selector}`);
+        const ink = new RegExp(`[{;]\\s*${property}:[^;]*?var\\(--([a-z0-9-]+)\\)`).exec(rule)?.[1];
+        assert.ok(ink, `${selector} sets its ${property} from a token`);
+        return ink;
+    };
+    const luminance = (value) => {
+        const [r, g, b] = parseColour(value).slice(0, 3).map((channel) => channel / 255)
+            .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (one, other) => {
+        const [high, low] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+        return (high + 0.05) / (low + 0.05);
+    };
+    const text = [
+        [".phrase-ink", "color"],
+        [".phrase-ink.own", "color"],
+        [".phrase-ink.number.selected", "color"],
+        ["body[data-phrases-playing] .phrase-ink.number.current", "color"],
+        [".phrase-ink.lifted", "color"],
+        ["button.perf-marker.place span", "color"],
+        ["button.perf-marker.technique.state-left span", "color"],
+        [".page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds)", "fill"],
+        [".page g.fing.suggested", "fill"],
+        ["#focus .ossia-frame .overline", "color"],
+    ];
+    // Text on a ground of its own: [selector, the text's property, the ground's property, the stands it is measured in].
+    // Another version's label on the Slate page is the dark interface's own pair (4.35 : 1), which this item leaves as it
+    // was: Slate is unchanged (E-marks-1).
+    const grounded = [
+        ["button.perf-marker span", "color", "background", ["Daylight", "Night"]],
+        ["button.perf-marker.technique.state-taken span", "color", "background", ["Daylight", "Night", "Slate"]],
+    ];
+    const quiet = [
+        ["body[data-phrases-playing] .phrase-ink:not(.current)", "color"],
+        [".phrase-ink.ghost", "color"],
+        [".phrase-ink.comma.motif", "color"],
+    ];
+    const graphics = [
+        ...quiet,
+        ["button.perf-marker.technique.state-left span", "box-shadow"],
+        ["button.perf-marker.seam span", "background"],
+        ["button.perf-marker.seam.state-left span", "box-shadow"],
+        [".page g.note.not-heard", "fill"],
+        ["g.note.version-added", "fill"],
+        ["div.taken-bar", "background"],
+        [".page :is(g.note, g.chord).sel-picked", "fill"],
+        [".page g.note.highlight, .page g.rest.highlight", "fill"],
+        [".ring", "border"],
+        [".page :is(g.note, g.chord).playing, #focus .card-score :is(g.note, g.chord).playing", "fill"],
+        [".page g.note.guitar-moved", "fill"],
+        [".sel-band", "border"],
+        ["button.sel-handle", "border"],
+        ["button.sel-handle.dragging", "background"],
+        [".sel-beat", "background"],
+        [".sel-edge::after", "border"],
+        [".sel-edge.hot::after", "background"],
+        [".sel-ghost, .sel-add", "border"],
+        [".playhead", "background"],
+        [".playhead.resting", "background"],
+        [".ph-sel", "background"],
+        [".ph-sel .knob", "background"],
+        ["#focus .ossia-frame", "border"],
+    ];
+    // Where a moving edge can stop: pale ticks at 45 %, a hint that recedes as in Daylight; cobalt, the paper's.
+    assert.match(inkOf(".sel-target", "background"), /^paper-/, ".sel-target takes a paper ink");
+    for (const [stand, values] of Object.entries(stands)) {
+        const resolve = (name) => {
+            const value = values[name];
+            const reference = /^var\(--([a-z0-9-]+)\)$/.exec(value ?? "");
+            return reference === null ? value : resolve(reference[1]);
+        };
+        // Daylight and the Slate page keep the interface's own inks on the page (the lead: Daylight stays as it was).
+        for (const name of stand === "Night" ? [] : ["ink", "ink-2", "accent", "warning", "plum", "plum-tint"]) {
+            assert.equal(resolve(`paper-${name}`), resolve(name), `--paper-${name} is --${name} in ${stand}`);
+        }
+        for (const [rules, least] of [[text, 4.5], [graphics, 3]]) {
+            for (const [selector, property] of rules) {
+                const ink = inkOf(selector, property);
+                if (!quiet.some(([one]) => one === selector)) assert.match(ink, /^paper-/, `${selector} ${property} takes a paper ink`);
+                const ratio = contrast(resolve(ink), resolve("paper"));
+                assert.ok(ratio >= least, `${selector} ${property} in --${ink} on the paper, ${stand}: ${ratio.toFixed(2)} : 1, under ${least} : 1`);
+            }
+        }
+        for (const [selector, property, under] of grounded.filter(([, , , measured]) => measured.includes(stand))) {
+            const [ink, ground] = [inkOf(selector, property), inkOf(selector, under)];
+            for (const one of [ink, ground]) assert.match(one, /^paper(-|$)/, `${selector} takes the paper's --${one}`);
+            const ratio = contrast(resolve(ink), mix(resolve("paper"), resolve(ground), 1));
+            assert.ok(ratio >= 4.5, `${selector} ${property} in --${ink} on --${ground}, ${stand}: ${ratio.toFixed(2)} : 1, under 4.5 : 1`);
+        }
+    }
+});
+
+// v1.12 plan item 8 (E-insights-9): Insights' filter chips were cut at the stream's margin with no sign that the row
+// scrolls. The row runs past the margins to the sheet's edges, which the sheet hands in (one place for them), and the chip
+// chosen is scrolled into view, also when the sheet opens again on a filter chosen before.
+test("Insights' filter row scrolls to the sheet's edges, the chosen chip in view", () => {
+    const stream = read("src/ipad/App/MotiffLab/Insights/InsightsStream.swift").toString();
+    const row = stream.slice(stream.indexOf("private func filterRow("), stream.indexOf("private static func chipId("));
+    assert.match(row, /ScrollView\(\.horizontal/);
+    assert.match(row, /\.padding\(\.leading, -margins\.leading\)\s*\.padding\(\.trailing, -margins\.trailing\)/, "the row runs to the sheet's edges");
+    assert.match(row, /\.onAppear \{ row\.scrollTo\(Self\.chipId\(insights\.lens\)/, "the chip chosen before is in view");
+    assert.match(row, /\.onChange\(of: insights\.lens\)[\s\S]*?row\.scrollTo\(Self\.chipId\(lens\)/, "the chip chosen is in view");
+    const sheet = read("src/ipad/App/MotiffLab/Workspace/InsightsSheet.swift").toString();
+    assert.match(sheet, /margins: Self\.margins/, "the sheet hands its margins to the stream");
+    assert.match(sheet, /\.padding\(\.leading, Self\.margins\.leading\)\s*\.padding\(\.trailing, Self\.margins\.trailing\)/, "the stream sits in the same margins");
+});
+
 // Andrei, 2026-11-18: the selection menu's Note looked like a speech bubble and read as the assistant. It is a note sheet
 // (`memo`), unlike the bubble, the assistant's (the pill's «Ассистент», v0.9 finding 8), and Insights' light bulb
 // (`insight`, `search`) and the pages (`pages`, `file`).

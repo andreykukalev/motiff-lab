@@ -4491,8 +4491,8 @@
        "id": "melody.intervals",
        "lens": "melody",
        "certainty": "inferred",
-       "text": "Intervals in semitones: −1 +1 −5 +3 −2 −3 −9 +4 +5 +2 −7 +4 +3 +1 −8 +12 −1. 6 steps, 11 leaps. Largest leap: an octave up.",
-       "brief": "6 steps, 11 leaps. Largest leap: an octave up.",
+       "text": "Intervals in semitones: −1 +1 −5 +3 −2 −3 −9 +4 +5 +2 −7 +4 +3 +1 −8 +12 −1. 6 steps, 11 leaps; the largest leap is an octave up.",
+       "brief": "6 steps, 11 leaps; the largest leap is an octave up.",
        "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held. Intervals are named by their size in semitones.",
        "places": [
         {
@@ -4639,7 +4639,7 @@
        "id": "melody.range",
        "lens": "melody",
        "certainty": "detected",
-       "text": "Range: E2 to E5, 3 octaves (36 semitones).",
+       "text": "The motif spans 3 octaves (36 semitones), from E2 to E5.",
        "basis": "Measured over every note of the motif.",
        "places": [
         {
@@ -4723,8 +4723,8 @@
        "id": "melody.interval-names",
        "lens": "melody",
        "certainty": "inferred",
-       "text": "Intervals by name: minor 2nd down, minor 2nd up, perfect 4th down, minor 3rd up, major 2nd down, minor 3rd down, major 6th down, major 3rd up, perfect 4th up, major 2nd up, perfect 5th down, major 3rd up and 5 more. Most common: a minor 2nd (4 of 17).",
-       "brief": "Most common: a minor 2nd (4 of 17).",
+       "text": "Intervals by name: minor 2nd down, minor 2nd up, perfect 4th down, minor 3rd up, major 2nd down, minor 3rd down, major 6th down, major 3rd up, perfect 4th up, major 2nd up, perfect 5th down, major 3rd up and 5 more. The most common interval is a minor 2nd: 4 of 17 intervals.",
+       "brief": "The most common interval is a minor 2nd: 4 of 17 intervals.",
        "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held. Names go by size in semitones, not by spelling.",
        "places": [
         {
@@ -5472,12 +5472,12 @@
        "id": "structure.recurrences",
        "lens": "structure",
        "certainty": "inferred",
-       "text": "The motif recurs 5 times (5 exact, 0 transposed): exactly in bars 16–19, exactly in bars 40–43, exactly in bars 54–57, exactly in bars 84–87 and exactly in bars 98–101.",
-       "brief": "The motif recurs 5 times (5 exact, 0 transposed).",
+       "text": "The motif is heard 5 more times, always at the same pitch. It comes in bars 16–19, in bars 40–43, in bars 54–57, in bars 84–87 and in bars 98–101.",
+       "brief": "The motif is heard 5 more times, always at the same pitch.",
        "basis": "Notes sound together, so lines are taken as the highest note at each onset. A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared.",
        "places": [
         {
-         "label": "exactly in bars 16–19",
+         "label": "in bars 16–19 at the same pitch",
          "onset": 10800,
          "end": 13680,
          "noteIds": [
@@ -5508,7 +5508,7 @@
          ]
         },
         {
-         "label": "exactly in bars 40–43",
+         "label": "in bars 40–43 at the same pitch",
          "onset": 28080,
          "end": 30960,
          "noteIds": [
@@ -5539,7 +5539,7 @@
          ]
         },
         {
-         "label": "exactly in bars 54–57",
+         "label": "in bars 54–57 at the same pitch",
          "onset": 38160,
          "end": 41040,
          "noteIds": [
@@ -5570,7 +5570,7 @@
          ]
         },
         {
-         "label": "exactly in bars 84–87",
+         "label": "in bars 84–87 at the same pitch",
          "onset": 59760,
          "end": 62640,
          "noteIds": [
@@ -5601,7 +5601,7 @@
          ]
         },
         {
-         "label": "exactly in bars 98–101",
+         "label": "in bars 98–101 at the same pitch",
          "onset": 69840,
          "end": 72720,
          "noteIds": [
@@ -5786,7 +5786,8 @@
        "id": "structure.new-material",
        "lens": "structure",
        "certainty": "inferred",
-       "text": "New material in bars 0–4, 7–15, 24–33, 36–37, 61–68, 74–79 and 82; the other 65 bars repeat an earlier bar, exactly or transposed.",
+       "text": "New material in bars 0–4, 7–15, 24–33, 36–37, 61–68, 74–79 and 82; the other 65 bars repeat an earlier bar, at the same pitch or another.",
+       "brief": "65 bars repeat earlier ones; the other bars with notes bring new material.",
        "basis": "Notes sound together, so lines are taken as the highest note at each onset. Bars are compared by their line's onsets from the bar line and its pitches, or its intervals for a transposed repeat.",
        "places": [
         {
@@ -6187,7 +6188,7 @@
       "id": "character.tempo",
       "lens": "character",
       "certainty": "detected",
-      "text": "Tempo: 72 BPM throughout the motif.",
+      "text": "The tempo stays at 72 BPM throughout the motif.",
       "basis": "Read from the file's tempo map, in quarter notes per minute, rounded to a tenth for display.",
       "places": [],
       "tryChips": []
@@ -6197,7 +6198,7 @@
       "lens": "character",
       "certainty": "detected",
       "text": "Density: 2 onsets per beat (24 onsets over 12 beats); the busiest beat holds 2. Counting every note of a chord, 2.3 notes per beat.",
-      "brief": "Density: 2 onsets per beat.",
+      "brief": "On average, each beat holds 2 onsets.",
       "basis": "Counted over the beats of the selection, from the bar lines; notes that start together count as one onset.",
       "places": [
        {
@@ -6340,7 +6341,7 @@
       "lens": "character",
       "certainty": "detected",
       "text": "Register: E2 to E5, a range of 36 semitones; 18 of 27 notes are at or above middle C, and the middle pitch is G♯4.",
-      "brief": "Register: E2 to E5; 18 of 27 notes are at or above middle C.",
+      "brief": "The notes lie between E2 and E5; 18 of 27 notes are at or above middle C.",
       "basis": "Measured over every note of the motif; middle C is C4. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for A minor.",
       "places": [
        {
@@ -6386,7 +6387,7 @@
       "id": "character.velocity",
       "lens": "character",
       "certainty": "detected",
-      "text": "Velocity: every note has 80, on the MIDI scale of 1 to 127.",
+      "text": "Every note is equally loud: 80 on the scale of 1 to 127.",
       "basis": "Read from the notes. A notation file holds no played loudness: velocities come from its dynamics marks, or the default of 80 where it has none.",
       "places": [],
       "tryChips": []
@@ -6396,7 +6397,7 @@
       "lens": "character",
       "certainty": "detected",
       "text": "Articulation: notes sound for 100% of the time to the next onset on average; 26 of 26 notes sound until the next onset, and 0 sound for less than half of it.",
-      "brief": "Articulation: notes sound for 100% of the time to the next onset on average.",
+      "brief": "On average, a note sounds for 100% of the time until the next onset.",
       "basis": "Measured as each note's length over the time from its onset to the next onset of the motif, counting at most the whole gap; notes of the last onset have no next onset and are not counted. A notation file gives written lengths, and staccato or tenuto marks are not read, so this reflects the written note values rather than how they are played.",
       "places": [
        {
@@ -6439,7 +6440,7 @@
       "id": "character.syncopation",
       "lens": "character",
       "certainty": "detected",
-      "text": "Syncopation share: 0 of 24 onsets (0%).",
+      "text": "None of the 24 onsets is syncopated.",
       "basis": "Onsets counted with the same rule as the syncopation fact. An onset is syncopated when it starts off the beat and still sounds on the next beat, or starts on a beat other than the first and sounds across the bar line. Tied notes count as one note.",
       "places": [],
       "tryChips": []
@@ -6525,8 +6526,8 @@
        "id": "harmony.motion",
        "lens": "harmony",
        "certainty": "inferred",
-       "text": "Harmonic motion: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
-       "brief": "Harmonic motion: i → V → i. It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
+       "text": "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
+       "brief": "The harmony goes i → V → i. It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
        "basis": "Inferred from the chords read from the notes, as steps of A minor: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords name the cadence.",
        "places": [
         {
@@ -6780,7 +6781,7 @@
        "lens": "harmony",
        "certainty": "inferred",
        "text": "From bass to top, the chords span from 2 octaves (Am, from bar 2) to 2 octaves and a perfect 5th (E, from bar 3); 3 of 3 are open, wider than an octave.",
-       "brief": "3 of 3 chords are open, wider than an octave.",
+       "brief": "All 3 chords are open, wider than an octave.",
        "basis": "Measured from the lowest to the highest note sounding in each chord the finder read.",
        "places": [
         {
@@ -6839,7 +6840,7 @@
        "lens": "harmony",
        "certainty": "inferred",
        "text": "Neighbouring chords share notes at 2 of 2 changes: Am–E: E; E–Am: E.",
-       "brief": "Neighbouring chords share notes at 2 of 2 changes.",
+       "brief": "Neighbouring chords share notes at every change.",
        "basis": "Inferred from the chords read from the notes: a shared note is a pitch class in both chords.",
        "places": [
         {
