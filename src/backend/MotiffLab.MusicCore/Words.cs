@@ -42,6 +42,16 @@ public readonly partial record struct Words(TextLanguage Language)
     public string Noun(int count, string one, string many, string russianOne, string russianFew, string russianMany) =>
         IsRussian ? RussianForm(count, russianOne, russianFew, russianMany) : count == 1 ? one : many;
 
+    /// <summary>
+    /// The noun that goes with a number to a tenth, as <see cref="Decimal"/> writes it: a whole number takes the count's
+    /// form ("1 атака", "5 атак", "1 onset"); a fraction the Russian genitive singular, which is the few form ("1,3 атаки"),
+    /// and the English plural ("1.3 onsets").
+    /// </summary>
+    public string Noun(decimal value, string one, string many, string russianOne, string russianFew, string russianMany) =>
+        value == decimal.Truncate(value)
+            ? Noun((int)value, one, many, russianOne, russianFew, russianMany)
+            : IsRussian ? russianFew : many;
+
     /// <summary>A number to a tenth as the language writes it: "92.3"; "92,3".</summary>
     public string Decimal(decimal value) =>
         value.ToString("0.#", IsRussian ? s_russianNumbers : System.Globalization.CultureInfo.InvariantCulture);

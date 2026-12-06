@@ -109,7 +109,7 @@ public partial class RussianFactTests
 
         Assert.Equal("Тональность: ля минор.", facts["key"]);
         Assert.StartsWith("Интервалы в полутонах: ", facts["melody.intervals"], StringComparison.Ordinal);
-        Assert.StartsWith("Темп: ", facts["character.tempo"], StringComparison.Ordinal);
+        Assert.StartsWith("Темп на всём мотиве один: ", facts["character.tempo"], StringComparison.Ordinal);
     }
 
     [Theory]
