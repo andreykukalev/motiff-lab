@@ -60,13 +60,20 @@ final class FirstHints: ObservableObject {
         defaults.removeObject(forKey: Self.doneKey)
     }
 
-    /// Whether the piece is the example piece as the app gives it: its notes imported from the app's own Für Elise
-    /// (`OpenPiece.exampleFileName`), from no folder, opened as itself, not a view shown over it, a PDF or a recording. So
-    /// a demo opened before v1.12 or on another iPad has them too, and a piece the player brought never does (E-first-5).
+    /// Whether the piece is the example piece as the app gives it: its notes imported from the app's own Für Elise, known
+    /// by the file's name (`OpenPiece.exampleFileName`) and its size in bytes (music-core gives the imported file's length,
+    /// no fingerprint), from no folder, opened as itself, not a view shown over it, a PDF or a recording. So a demo opened
+    /// before v1.12 or on another iPad has them too, and a piece the player brought never does, even a file of theirs
+    /// named as the example's (E-first-5).
     static func onExample(_ piece: OpenPiece) -> Bool {
-        guard !piece.shownOnly, piece.draft == nil, !piece.isDocument, piece.recording == nil, let own = piece.own else { return false }
+        guard !piece.shownOnly, piece.draft == nil, !piece.isDocument, piece.recording == nil, let own = piece.own,
+              let bytes = exampleBytes else { return false }
         return own.originals.contains { original in
             original.id == OriginalEntry.sourceFileId && original.fileName == OpenPiece.exampleFileName && original.folder == nil
+                && original.bytes == bytes
         }
     }
+
+    /// The size of the example the app carries, read once: the screen asks at every render.
+    private static let exampleBytes: Int64? = OpenPiece.example.map { Int64($0.data.count) }
 }

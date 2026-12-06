@@ -86,6 +86,10 @@ extension ScoreScreenContent {
             .sheet(isPresented: panel(.reference)) {
                 ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text))
             }
+            // «Жесты» from More (v1.12): every gesture, and the first hints again.
+            .sheet(isPresented: panel(.gestures)) {
+                GesturesSheet(hints: FirstHints.shared, text: text)
+            }
             .sheet(isPresented: panel(.settings)) {
                 SettingsSheet(settings: settings, account: account, text: text, pieceOverrides: marksModel.pieceOverrides, clearPiece: { marksModel.clearOverrides() },
                               back: panels.fromMore.contains(.settings) ? (label: text["bar.more"], action: { backToMore(.settings) }) : nil)

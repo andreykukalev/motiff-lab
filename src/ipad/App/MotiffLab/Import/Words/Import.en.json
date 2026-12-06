@@ -47,7 +47,6 @@
   "addPiece.photosLine": "Photograph the pages of printed music",
   "addPiece.recordingLine": "The sound or video you learn the piece from",
   "addPiece.notAdded": "The piece was not added",
-  "library.close": "Close",
   "library.fromRecording": "From a recording",
   "library.fromRecordingHint": "An audio or video recording, kept on this iPad as it is; its notes can be recognised later",
   "version.recordingNoServer": "Hearing a recording needs Motiff Lab's scan server, which this build of the app does not have.",

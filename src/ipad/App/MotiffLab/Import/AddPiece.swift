@@ -147,14 +147,14 @@ struct AddPieceMenu: View {
                 Button {
                     choose(way)
                 } label: {
-                    Label(way.title(text), image: "ic-\(way.icon)")
+                    Label(way.title(text), image: Icon.asset(way.icon))
                     Text(way.line(text))
                 }
             }
         }
         Section {
             Button(action: demo) {
-                Label(text["library.demo"], image: "ic-play")
+                Label(text["library.demo"], image: Icon.asset("play"))
             }
         }
     }
@@ -191,39 +191,4 @@ struct AddRoute: View {
         .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")).strokeBorder(Color.ds("hairline")))
         .contentShape(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
     }
-}
-
-/// The close button at the top right of a sheet, which closes it.
-struct SheetCloseButton: View {
-    let text: UIText
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        Button {
-            dismiss()
-        } label: {
-            Icon(name: "close")
-                .foregroundStyle(Color.ds("ink-2"))
-                .frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch"))
-        }
-        .accessibilityLabel(text["library.close"])
-    }
-}
-
-/// A sheet as tall as what it holds (v0.5.6, #533 sections 1 and 8): all of it in view the moment it opens, with no empty
-/// space under it and nothing below the edge to drag up for; the full height stays one drag away for larger text. Put it
-/// on the sheet's own content, inside any scroll view.
-struct FittedSheet: ViewModifier {
-    @State private var height: CGFloat = 0
-
-    func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-            .presentationDetents(height > 0 ? [.height(height), .large] : [.medium, .large])
-    }
-}
-
-extension View {
-    /// The sheet as tall as this content (`FittedSheet`).
-    func fittedSheet() -> some View { modifier(FittedSheet()) }
 }

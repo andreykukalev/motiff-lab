@@ -47,7 +47,6 @@
   "addPiece.photosLine": "Снимите страницы бумажных нот",
   "addPiece.recordingLine": "Звук или видео, по которому вы учите пьесу",
   "addPiece.notAdded": "Пьеса не добавлена",
-  "library.close": "Закрыть",
   "library.fromRecording": "Из записи",
   "library.fromRecordingHint": "Аудио- или видеозапись: сохранится на этом iPad как есть, ноты из неё можно распознать потом",
   "version.recordingNoServer": "Чтобы прослушать запись, нужен сервер распознавания Motiff Lab, а в этой сборке приложения его нет.",

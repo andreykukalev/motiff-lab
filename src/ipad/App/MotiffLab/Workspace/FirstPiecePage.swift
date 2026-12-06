@@ -15,9 +15,12 @@ struct FirstPiecePage: View {
     let getHere: (OnlineProject) -> Void
 
     /// The page's width at most: the example's card and two cards of the ways side by side, on a 11-inch iPad in either
-    /// orientation (the UI assessment of 2026-12-05: the cards took a third of the screen, the rest empty).
+    /// orientation (the UI assessment of 2026-12-05: the cards took a third of the screen, the rest empty). The two widths
+    /// are layout measures, not design values: `tokens.css` has no token for a column's measure, so they stay here as the
+    /// page's 560 before them and the Reference card's 320 do.
     private static let width: CGFloat = 880
-    /// A card of the ways at its narrowest: two to a row from an iPad mini's portrait up, one with less room.
+    /// A card of the ways at its narrowest: two to a row from an iPad mini's portrait up, one with less room; three never
+    /// fit in `width`.
     private static let cardWidth: CGFloat = 300
 
     var body: some View {

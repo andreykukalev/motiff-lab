@@ -32,18 +32,17 @@ struct FirstHintStrip: View {
         HStack(alignment: .center, spacing: CGFloat.ds("s-3")) {
             Icon(name: hint.icon, size: CGFloat.ds("icon-l"))
                 .foregroundStyle(Color.ds("accent"))
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                Text(text.format("hints.step", String(step(hint)), String(FirstHint.allCases.count)))
-                    .dsType(.caption)
-                    .foregroundStyle(Color.ds("ink-2"))
-                Text(hint.words(text))
-                    .dsType(.label)
-                    .foregroundStyle(Color.ds("ink"))
-                    .fixedSize(horizontal: false, vertical: true)
+            // E-first-11: every hint's words stand here, only the one shown seen and read, so the strip keeps one height
+            // while any hint is left: the page is not laid out again as the first gives way to the second when the music
+            // starts.
+            ZStack(alignment: .leading) {
+                ForEach(FirstHint.allCases, id: \.self) { each in
+                    words(each)
+                        .opacity(each == hint ? 1 : 0)
+                        .accessibilityHidden(each != hint)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("ml-first-hint-\(hint.rawValue)")
             Button {
                 hints.finish(hint)
             } label: {
@@ -57,8 +56,24 @@ struct FirstHintStrip: View {
             .accessibilityIdentifier("ml-first-hint-close")
         }
         .padding(.leading, CGFloat.ds("s-3"))
+        .padding(.vertical, CGFloat.ds("s-2"))
         .background(Color.ds("accent-tint"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
         .frame(maxWidth: .infinity)
+    }
+
+    /// A hint's step and words, read as one element.
+    private func words(_ hint: FirstHint) -> some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            Text(text.format("hints.step", String(step(hint)), String(FirstHint.allCases.count)))
+                .dsType(.caption)
+                .foregroundStyle(Color.ds("ink-2"))
+            Text(hint.words(text))
+                .dsType(.label)
+                .foregroundStyle(Color.ds("ink"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ml-first-hint-\(hint.rawValue)")
     }
 
     /// The hint's place in the three, from 1.

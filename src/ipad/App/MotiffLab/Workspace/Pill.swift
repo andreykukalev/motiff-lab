@@ -203,7 +203,7 @@ struct Pill: View {
             .disabled(!player.ready)
             if !focusModel.focused {
                 Toggle(isOn: $rollOpen) {
-                    Label(text[drawer.label], image: "ic-\(drawer.icon)")
+                    Label(text[drawer.label], image: Icon.asset(drawer.icon))
                 }
             }
         } label: {

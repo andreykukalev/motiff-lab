@@ -143,7 +143,7 @@ struct SelectionActions: View {
         Menu {
             Section(selectionName ?? text["menu.label"]) {
                 ForEach(dropped, id: \.self) { action in
-                    Button { run(action) } label: { Label(word(action), image: "ic-\(icon(action))") }
+                    Button { run(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
                 }
                 // Note before Bookmark, as the kit's menu; a sheet of paper, not the kit's speech bubble, which read as the
                 // assistant (Andrei, 2026-11-18). Each opens its card at the selection, as from the menu.

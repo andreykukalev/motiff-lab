@@ -1,8 +1,8 @@
 import XCTest
 
-/// The first minutes of a new player (v1.12 plan item 5), walked for the pictures (`picturesOnly`): the first-launch page
-/// with Für Elise first and the ways in, «Добавить пьесу»'s menu, then the three first hints on Für Elise, each done as it
-/// says, and «Жесты» in More.
+/// The first minutes of a new player (v1.12 plan item 5), checked on every walk and photographed when the pictures are
+/// asked for: the first-launch page with Für Elise first and the ways in, «Добавить пьесу»'s menu, then the three first
+/// hints on Für Elise, each done as it says, and «Жесты» in More.
 extension Walk {
     /// The first-launch page (the lead's decision 1): «Начать с «К Элизе»» and the four ways in as cards; «Добавить пьесу»
     /// opens the same ways at once as a menu, not a sheet over the cards, and a tap outside closes it.
@@ -39,14 +39,18 @@ extension Walk {
 
         let playHint = element(id: "ml-first-hint-play")
         try need(playHint, "the first hint, play from here")
-        try pageBetweenStrips()
+        let page = try pageBetweenStrips()
         shot("75-hint-play", settle: 1)
         try play("as the first hint says")
-        try stop()
         try gone(playHint, "the first hint once the music played")
-
         let selectHint = element(id: "ml-first-hint-select")
-        try need(selectHint, "the second hint, select")
+        try need(selectHint, "the second hint, select, while it plays")
+        // E-first-11: the strip keeps its height as one hint gives way to the next, so the page is not laid out again
+        // under the moving playhead.
+        pause(0.5)
+        let playing = try pageBetweenStrips()
+        guard playing.integral == page.integral else { throw miss("the page moved as the second hint came: \(page) before Play, \(playing) after") }
+        try stop()
         shot("76-hint-select", settle: 1)
         try choosePhrase()
         try gone(selectHint, "the second hint once bars were selected")

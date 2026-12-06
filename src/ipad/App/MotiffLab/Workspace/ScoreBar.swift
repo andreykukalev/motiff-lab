@@ -51,8 +51,6 @@ struct ScoreBar: View {
     /// «Инструмент»'s menu (v1.9 и-1), made by the screen; nil where the guitar is not offered (a view shown over the piece).
     var instrument: InstrumentMenu?
     let back: () -> Void
-    /// «Жесты» from More (v1.12): shown over the notes like the Circle, the bar's own as only it opens it.
-    @State private var gestures = false
 
     /// The bar is laid out as the PDF's (TopBar, #479 item 13, #582 item 2): Back, the title and the switch in the same
     /// places in both views, then the pages in view, and each view's own actions at the right, the mode, «Вид»,
@@ -71,9 +69,6 @@ struct ScoreBar: View {
             actions(compact: false)
         } compact: {
             actions(compact: true)
-        }
-        .sheet(isPresented: $gestures) {
-            GesturesSheet(hints: FirstHints.shared, text: text)
         }
     }
 
@@ -113,7 +108,7 @@ struct ScoreBar: View {
                 askAboutPiece()
             }, openReference: referenceFromMore, openGestures: {
                 change(.close(.more))
-                gestures = true
+                change(.open(.gestures))
             })
         }
     }

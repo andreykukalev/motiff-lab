@@ -863,9 +863,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-first-4` · A second way chosen while a picture or recording is being made a piece · nothing takes a touch until it is
   made, with a spinner, as while the library opens a piece · as `LibraryModel.opening` · v1.12 first-run
 - `E-first-5` · Which piece has the hints · the one whose notes were imported from the app's own `FurElise.musicxml`, from
-  no folder: a demo opened before 1.12 or on another iPad has them; the same notes from a file of another name are the
-  player's own piece and never do; a second demo opened from the menu («Für Elise 2») has them too · the lead's decision 2
-  («never on the player's own pieces»), told apart by what the piece is, not its title · v1.12 first-run
+  no folder, known by the file's name and its size in bytes being the bundled example's: a demo opened before 1.12 or on
+  another iPad has them; the same notes from a file of another name, or the player's own file named `FurElise.musicxml`,
+  are the player's own piece and never do; a second demo opened from the menu («Für Elise 2») has them too; a demo made
+  from an older bundled file of another size, should the app's example ever change, has none · the lead's
+  decision 2 («never on the player's own pieces»), told apart by what the piece is, not its title · v1.12 first-run
 - `E-first-6` · «Показать подсказки снова» with no hint gone · dimmed, with its line saying where they come · as a control
   that cannot act (developer.md step 6) · v1.12 first-run
 - `E-first-7` · VoiceOver and a hint · its step and words are one element with «Закрыть подсказку» beside it, in the top
@@ -879,8 +881,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   (no strips); it is back where it was on leaving them · CLAUDE.md (concert mode: only the notes and the marks), as a
   draft's pill · v1.12 first-run
 - `E-first-11` · The room a hint takes · the top strip grows by it, as with a draft's pill, and the page lies between the
-  strips; «Ноты крупнее» is not laid out again (its room leaves out the strips' fixed height); when it goes the page gets
-  the room back · «Пюпитр» (nothing over the notes), `DockedStrip.heights` · v1.12 first-run
+  strips; the hint's row is as tall as the tallest of the three hints' words while any hint is left, so the page is not
+  laid out again as one hint gives way to the next (the first goes as the music starts, with the playhead moving);
+  «Ноты крупнее» is not laid out again (its room leaves out the strips' fixed height); when the last goes the page gets
+  the room back · «Пюпитр» (nothing over the notes), `DockedStrip.heights`; the score does not jump (developer.md step
+  6) · v1.12 first-run
 
 ## Insights
 

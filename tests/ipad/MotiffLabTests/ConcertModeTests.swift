@@ -178,6 +178,18 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertFalse(workspace.score.concertWanted)
     }
 
+    /// «Жесты» (v1.12) is one of the screen's panels, so concert mode puts it away as it does the others.
+    func testComingOnPutsAwayGestures() {
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))
+        workspace.change(.open(.more))
+        workspace.change(.close(.more))
+        workspace.change(.open(.gestures))
+        XCTAssertTrue(workspace.panels[.gestures], "opened from More as the bar opens it")
+        workspace.concertChanged(true)
+        XCTAssertFalse(workspace.panels[.gestures])
+        workspace.concertChanged(false)
+    }
+
     /// E-concert-2: the Pencil's double tap and squeeze change nothing in concert mode, the marks shown and not changed.
     func testThePencilsGesturesDoNothingInConcertMode() {
         let pdf = PdfController()

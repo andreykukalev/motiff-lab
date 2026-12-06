@@ -51,20 +51,26 @@ final class FirstHintsTests: XCTestCase {
         }
     }
 
-    /// E-first-5: the example piece is known by the app's own file it was imported from, so a demo opened before v1.12
-    /// has the hints too; the same notes under another file's name are the player's own piece.
+    /// E-first-5: the example piece is known by the app's own file it was imported from, its name and its size, so a demo
+    /// opened before v1.12 has the hints too; the same notes under another file's name, or other notes under the example's
+    /// name, are the player's own piece.
     func testOnlyTheExamplePieceHasTheHints() async throws {
-        let example = try XCTUnwrap(KitPiece.example)
-        let demo = try await OpenPiece.open(fileName: OpenPiece.exampleFileName, data: example.data, language: "ru").get()
+        let example = try XCTUnwrap(OpenPiece.example, "the example piece is in the app")
+        let demo = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
         opened.append(demo.id)
-        XCTAssertTrue(FirstHints.onExample(demo))
+        XCTAssertTrue(FirstHints.onExample(demo), "the example as the library opens it")
         var shown = demo
         shown.shownOnly = true
         XCTAssertFalse(FirstHints.onExample(shown), "not on a view shown over the piece")
 
-        let own = try await OpenPiece.open(fileName: "Für Elise.musicxml", data: example.data, language: "ru").get()
-        opened.append(own.id)
-        XCTAssertEqual(own.title, demo.title, "the same title")
-        XCTAssertFalse(FirstHints.onExample(own), "a piece the player brought never has them")
+        let renamed = try await OpenPiece.open(fileName: "Für Elise.musicxml", data: example.data, language: "ru").get()
+        opened.append(renamed.id)
+        XCTAssertFalse(FirstHints.onExample(renamed), "the same notes from a file of another name are the player's own")
+
+        let kit = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        XCTAssertNotEqual(kit.data.count, example.data.count, "other notes, of another size")
+        let named = try await OpenPiece.open(fileName: OpenPiece.exampleFileName, data: kit.data, language: "ru").get()
+        opened.append(named.id)
+        XCTAssertFalse(FirstHints.onExample(named), "the player's own file named as the example's never has them")
     }
 }

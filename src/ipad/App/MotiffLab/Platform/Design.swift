@@ -235,8 +235,11 @@ struct Icon: View {
     let name: String
     var size: CGFloat = CGFloat.ds("icon-m")
 
+    /// The asset of the kit's icon `name`, for a menu's `Label(_:image:)`, which takes an asset's name, not a view.
+    static func asset(_ name: String) -> String { "ic-\(name)" }
+
     var body: some View {
-        Image("ic-\(name)")
+        Image(Self.asset(name))
             .renderingMode(.template)
             .resizable()
             .scaledToFit()
