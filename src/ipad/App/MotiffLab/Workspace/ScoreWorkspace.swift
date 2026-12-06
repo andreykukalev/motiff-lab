@@ -37,6 +37,9 @@ final class ScoreWorkspace: ObservableObject {
     /// The piece is being handed to its other view (PDF | Notes): a second press on the switch meanwhile does nothing
     /// (#582 item 2), as the first is already saving, closing and opening the piece.
     var handingOver = false
+    /// The view picked in the switch while it opens (the lead's decision 3 of 1.12): the bar shows it chosen from the
+    /// press until it is on screen, or nil again where it does not open. Written only where a view is opened.
+    @Published private(set) var viewAsked: String?
 
     /// `viewing` is the tag of a view shown over the piece (ScoreScreen.viewing): it has no Sources. `assistant` is one
     /// that outlasts this workspace (a draft's screen's); nil, it makes its own.
@@ -48,6 +51,8 @@ final class ScoreWorkspace: ObservableObject {
         sources = SourcesController(layers: SourcesHandover.layers(for: piece.file))
         // Nothing is kept under Sources on a view shown over the piece, which has none.
         panels = PanelState(sourcesOn: viewing == nil)
+        // Back from the PDF, the notes' last picture shows until the page lands under it (v1.12 switch-speed).
+        score.holdPicture(for: piece)
     }
 
     /// What an action asks of the panels (PanelState.asked): only what it writes. The rules follow in the reactions.

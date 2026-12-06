@@ -12,9 +12,9 @@ extension PdfScreen {
             if let sourceLayers, toNotes != nil || withoutNotes {
                 // The switch of all the piece's views (version 0.6), as on the score; a PDF alone has none. Sources is in More.
                 if sourceLayers.shownViews.count < 2 { Tag(text: text["pdf.title"], kind: .assumed) }
-                SourcesViewSwitch(layers: sourceLayers, current: PdfScreen.documentView, text: text, pick: pickView, openSources: openSources)
+                SourcesViewSwitch(layers: sourceLayers, current: viewAsked ?? PdfScreen.documentView, text: text, pick: pickView, openSources: openSources)
             } else if let toNotes {
-                PdfNotesSwitch(onPdf: true, text: text, other: toNotes)
+                PdfNotesSwitch(onPdf: viewAsked == nil, text: text, other: toNotes)
             } else {
                 Tag(text: text["pdf.title"], kind: .assumed)
             }

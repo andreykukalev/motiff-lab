@@ -192,9 +192,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         _mode = Published(initialValue: mode)
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
-        let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
-        let turning = TurningWebView(frame: .zero, configuration: configuration)
+        // The page made ahead, its process and modules loaded or loading (ScoreWebView.prewarm, v1.12 switch-speed).
+        let page = ScoreWebView.takePage()
+        let turning = page.view
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
@@ -211,7 +211,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         sourcesModel.score = self
         focusModel.score = self
         marksModel.score = self
-        webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
         webView.backgroundColor = .clear
 
@@ -236,7 +235,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let watch = WebContentWatch { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
-        webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        page.relay.attach(self)
     }
 
     /// The web view's process ended: nothing on the page is there any more, so it is drawn again in full once it loads.
@@ -285,7 +284,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     // MARK: - The page
 
     /// What the page reports (`PageEvent`): the pages in view, where the menu goes, and what the player did on the score.
-    fileprivate func received(_ message: [String: Any]) {
+    func received(_ message: [String: Any]) {
         for event in PageEvent.events(in: message) {
             handle(event)
         }
@@ -510,6 +509,22 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// a piece comes and by `render`.
     var rendered = false
 
+    /// The notes' last picture (NotesPicture), shown over the pages held out of sight until they land in its place (the
+    /// lead's decision 3 of 1.12); nil once they have, or where there was none to show.
+    @Published private(set) var picture: NotesPicture.Kept?
+
+    /// The picture kept for `piece` as it opens again from its PDF, taken as its screen is made (ScoreWorkspace).
+    func holdPicture(for piece: OpenPiece) {
+        picture = NotesPicture.take(for: piece)
+    }
+
+    /// The page as it shows now kept for the way back from the PDF (NotesPicture); none while the pages have not landed
+    /// yet (switched again at once), whose place is not the one the way back lands on.
+    func keepPicture() async {
+        guard rendered, webView.alpha > 0.99 else { return NotesPicture.forget() }
+        await NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id, dark: dark)
+    }
+
     /// The beat lines a selection snaps to (#349): the player's while selecting by beats is on, none otherwise.
     var beatLines: [Double] = [] {
         didSet {
@@ -525,32 +540,25 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         await drawPhraseMarks()
     }
 
-    fileprivate func pageDidLoad() {
+    /// The page said it is ready (PageRelay): the piece shown meanwhile is drawn.
+    func pageDidLoad() {
         pageReady = true
         ProbeCounts.shared.mark("page")
         if piece != nil { scheduleRender() }
     }
 
-    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open.
+    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; the notes' last
+    /// picture over them goes (NotesPicture).
     func land() {
         ProbeCounts.shared.mark("land")
         webView.alpha = 1
-    }
-}
-
-/// Passes the page's messages on without the web view keeping the controller alive.
-private final class MessageRelay: NSObject, WKScriptMessageHandler {
-    weak var controller: ScoreController?
-
-    init(_ controller: ScoreController) {
-        self.controller = controller
+        picture = nil
+        prewarmOnceLanded()
     }
 
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        if message.body as? String == "ready" {
-            MainActor.assumeIsolated { controller?.pageDidLoad() }
-        } else if let body = message.body as? [String: Any] {
-            MainActor.assumeIsolated { controller?.received(body) }
-        }
+    /// Once the pages are drawn and stand where they open, the next notes' page is made (ScoreWebView.prewarm): off this
+    /// one's way, so the next switch of views finds it loaded (v1.12 switch-speed).
+    func prewarmOnceLanded() {
+        if rendered && webView.alpha > 0.99 { ScoreWebView.prewarm() }
     }
 }

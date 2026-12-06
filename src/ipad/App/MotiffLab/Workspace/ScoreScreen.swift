@@ -269,6 +269,8 @@ struct ScoreScreenContent: View {
         let controls = EdgeInsets(top: 0, leading: 0, bottom: footBottom, trailing: 0)
         let pagesTurn = pageViews.settings.turning == .pages && !focusModel.focused
         return ScoreWebView(score: score, piece: piece, dark: colorScheme == .dark)
+            // Back from the PDF, the page as the player left it until the live page lands in its place (v1.12).
+            .overlay { NotesPictureView(picture: score.picture, dark: colorScheme == .dark) }
             // «По страницам»: VoiceOver turns the pages with the page's actions (keys and pedals: TurningWebView).
             .accessibilityActions {
                 if pagesTurn {

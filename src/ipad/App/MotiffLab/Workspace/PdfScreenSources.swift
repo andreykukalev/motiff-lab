@@ -16,12 +16,18 @@ extension PdfScreen {
     }
 
     /// The notes read from the PDF as the player left them (#511 section 10), or the first time where the page under the bar
-    /// starts in them, once the piece is saved and the PDF's place kept (the web app's `ShowNotesAsync`).
-    func showNotes() async {
+    /// starts in them, once the piece is saved and the PDF's place kept (the web app's `ShowNotesAsync`); `view` is the
+    /// one picked in the switch of all views, shown chosen meanwhile. Their last picture shows while they open (NotesPicture).
+    func showNotes(_ view: String? = nil) async {
         guard let other = piece.other, let switchView, !handingOver else { return }
         handingOver = true
-        defer { handingOver = false }
+        viewAsked = view ?? sourceLayers?.working ?? ""
+        defer {
+            handingOver = false
+            viewAsked = nil
+        }
         ProbeCounts.shared.begin()
+        NotesPicture.expect(other.file)
         pdf.keepView()
         if sourceLayers != nil { sources.handOver(to: other.file) }
         if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
@@ -106,7 +112,7 @@ extension PdfScreen {
         if view.id != sourceLayers?.working, let file = piece.other?.file ?? piece.file {
             SourcesHandover.show(view.id, on: file)
         }
-        Task { await showNotes() }
+        Task { await showNotes(view.id) }
     }
 
     /// Sources from the PDF: its panel opens over the pages, and the PDF stays as it is (#582 item 4).

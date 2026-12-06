@@ -187,9 +187,15 @@ extension ScoreWorkspace {
     func showPdf(_ switchView: ((Landing) async -> Void)?) async {
         guard let switchView, !handingOver else { return }
         handingOver = true
-        defer { handingOver = false }
+        viewAsked = PdfScreen.documentView
+        defer {
+            handingOver = false
+            viewAsked = nil
+        }
         let pages = piece.other?.pages ?? PageMap(starts: score.sourcesModel.info.document?.starts ?? [])
         let tick = await score.firstTick(onPage: score.pages.first) ?? 0
+        // Taken before the player stops, of the page the way back lands on (NotesPicture).
+        await score.keepPicture()
         await keepForHandOver()
         await switchView(.page(pages.page(of: tick)))
     }
