@@ -587,12 +587,12 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   press meanwhile, a view that cannot open) the view on screen shows chosen again · the lead's decision 3 of 1.12; a
   segmented control changes on the touch (HIG) · v1.12 switch-speed
 - `E-switch-6` · A draft or other Notes shown over the piece, a piece opened from the library · no picture (each opens
-  anew, at its own place); the score page made ahead serves them too; back to the piece's notes closes the view at once,
+  anew, at its own place); back to the piece's notes closes the view at once,
   the notes staying under it · as before for the way back · v1.12 switch-speed
-- `E-switch-7` · The score page made ahead · made once a score has landed, one at most, in place of the blank web view
-  made at launch; its process ended by the system while it waits, it loads again (its "ready" comes again); the piano's
-  samples are read once for the app and given back when memory is short · as the blank web view at launch (0019) ·
-  v1.12 switch-speed
+- `E-switch-7` · The notes' picture is slow to come, or WebKit gives none · the switch to the PDF does not wait for it
+  (taken from what is on screen); one that comes after the notes were forgotten or a later one was asked is dropped;
+  with none, the way back shows the desk until the page lands, as before. The piano's samples are read once for the app
+  and given back when memory is short · as iPadOS's app snapshots, never in the way · v1.12 switch-speed
 
 ## Menus, sheets and popovers
 

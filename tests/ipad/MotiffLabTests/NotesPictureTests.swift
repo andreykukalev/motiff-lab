@@ -1,11 +1,12 @@
 import UIKit
+import WebKit
 import XCTest
 
 @testable import MotiffLab
 
 /// The switch of views made quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture shown on the way
-/// back from the PDF until the page lands, only where it is the page the way back lands on, the bar's switch showing the
-/// view picked from the press, and the score page made ahead for the next notes.
+/// back from the PDF until the page lands, only where it is the page the way back lands on, taken off the switch's way,
+/// and the bar's switch showing the view picked from the press.
 @MainActor
 final class NotesPictureTests: XCTestCase {
     private let file = URL(fileURLWithPath: "/tmp/notes-picture-test.motiff")
@@ -121,7 +122,7 @@ final class NotesPictureTests: XCTestCase {
         let place = await workspace.score.viewPlace()
         XCTAssertNil(place)
         keep()
-        await workspace.score.keepPicture()
+        workspace.score.keepPicture()
         NotesPicture.expect(file)
         XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "the picture before goes too")
     }
@@ -138,31 +139,25 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(workspace.viewAsked, "the notes chosen again once it has run")
     }
 
-    // MARK: - The score page made ahead
-
-    /// A "ready" the page said before a score took it is told as the score takes it (`PageRelay.attach`), so the page made
-    /// ahead draws the notes at once; a page not ready yet is not.
-    func testAReadyBeforeThePageWasTakenIsTold() {
-        _ = ScoreWebView.takePage()
-        let score = ScoreController()
-        XCTAssertFalse(score.pageReady, "its own page, made now, is still loading")
-        PageRelay().attach(score)
-        XCTAssertFalse(score.pageReady)
-        let relay = PageRelay()
-        relay.ready = true
-        relay.attach(score)
-        XCTAssertTrue(score.pageReady)
-    }
-
-    /// One page waits at most (`prewarm` keeps the one waiting, E-switch-7), and it is taken once (`takePage`).
-    func testOnePageWaitsAtMostAndIsTakenOnce() throws {
-        _ = ScoreWebView.takePage()
-        XCTAssertNil(ScoreWebView.spare)
-        ScoreWebView.prewarm()
-        let waiting = try XCTUnwrap(ScoreWebView.spare)
-        ScoreWebView.prewarm()
-        XCTAssertTrue(ScoreWebView.spare === waiting, "a second prewarm keeps the one waiting")
-        XCTAssertTrue(ScoreWebView.takePage() === waiting)
-        XCTAssertNil(ScoreWebView.spare, "taken: the next score makes its own until a score lands")
+    /// The picture is not waited for (run 47620071158: waiting held the way to the PDF ~0.5 s): one that comes once the
+    /// notes were forgotten (the PDF left, the notes opened again) or back already is not kept, so no later switch shows it.
+    func testAPictureThatComesAfterTheNotesWereForgottenIsNotKept() async throws {
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        let webView = WKWebView(frame: window.bounds)
+        window.addSubview(webView)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        webView.loadHTMLString("<!doctype html><p>Nocturne</p>", baseURL: nil)
+        ProbeCounts.shared.begin()
+        NotesPicture.keep(of: webView, file: file, project: project, dark: false)
+        NotesPicture.forget()
+        // WebKit answers on a later turn of the main queue: the switch went on meanwhile.
+        let start = Date()
+        while !ProbeCounts.shared.phaseLine().contains("snapped"), !ProbeCounts.shared.phaseLine().contains("snapfailed"),
+              Date().timeIntervalSince(start) < 5 {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        NotesPicture.expect(file)
+        XCTAssertNil(NotesPicture.take(for: try piece(.kept)))
     }
 }

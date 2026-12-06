@@ -72,13 +72,20 @@ final class SwitchUITests: XCTestCase {
                 let shown = probed.switchTimes?.shown ?? own
                 times.append(own)
                 shownTimes.append(shown)
-                // The notes' picture taken on the way to the PDF (NotesPicture.keep): what it adds to that way.
-                let snap = probed.phase("snapped").flatMap { end in probed.phase("snap").map { end - $0 } }
-                if let snap { snapTimes.append(snap) }
                 if own > limit { slow += 1 }
                 let answer = answersTap()
-                let snapped = snap.map { ", picture \(ms($0)) ms" } ?? ""
-                print("SCREEN-SWITCH \(tag) \(round) \(target) shown \(ms(shown)) ms, live \(ms(own)) ms\(snapped) (test \(ms(landed.seconds)) ms), tap \(answer.map { "\(ms($0)) ms" } ?? "NO ANSWER"): \(landed.line)")
+                // The notes' picture asked on the way to the PDF (NotesPicture.keep), not waited for: how long WebKit took,
+                // from the probe read after the tap where it came after the PDF was ready.
+                let after = target == "pdf" && probed.phase("snap") != nil && probed.phase("snapped") == nil ? probe().map(Probe.init) : nil
+                let snapping = after ?? probed
+                let snap = snapping.phase("snapped").flatMap { end in snapping.phase("snap").map { end - $0 } }
+                if let snap { snapTimes.append(snap) }
+                let snapped = snap.map { ", picture \(ms($0)) ms" } ?? (snapping.phase("snapfailed") != nil ? ", picture FAILED" : "")
+                // Each read of the probe is a query of the whole screen, the web pages' accessibility included: slow reads
+                // while the notes drew (run 47620071158) are the test's own load on the app.
+                let reads = ", probe reads \(landed.reads) (slowest \(ms(landed.slowest)) ms)"
+                print("SCREEN-SWITCH \(tag) \(round) \(target) shown \(ms(shown)) ms, live \(ms(own)) ms\(snapped) (test \(ms(landed.seconds)) ms\(reads)), "
+                    + "tap \(answer.map { "\(ms($0)) ms" } ?? "NO ANSWER"): \((after ?? probed).line)")
                 XCTAssertLessThanOrEqual(own, limit, "round \(round): the switch to \(target) took \(ms(own)) ms")
                 XCTAssertNotNil(answer, "round \(round): the app did not answer a tap on More after the switch to \(target)")
             }
@@ -101,12 +108,19 @@ final class SwitchUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ноты'")).firstMatch
     }
 
-    /// Waits until the probe says the screen is shown and ready; how long that took and the probe's line, or nil.
-    private func until(_ screen: String, timeout: TimeInterval) -> (seconds: TimeInterval, line: String)? {
+    /// Waits until the probe says the screen is shown and ready; how long that took, the probe's line, and how many reads
+    /// of the probe it took and the slowest, or nil.
+    private func until(_ screen: String, timeout: TimeInterval) -> (seconds: TimeInterval, line: String, reads: Int, slowest: TimeInterval)? {
         let start = Date()
+        var reads = 0
+        var slowest: TimeInterval = 0
         while Date().timeIntervalSince(start) < timeout {
-            if let line = probe(), line.hasPrefix("screen=\(screen) ready=1") {
-                return (Date().timeIntervalSince(start), line)
+            let read = Date()
+            let line = probe()
+            reads += 1
+            slowest = max(slowest, Date().timeIntervalSince(read))
+            if let line, line.hasPrefix("screen=\(screen) ready=1") {
+                return (Date().timeIntervalSince(start), line, reads, slowest)
             }
             Thread.sleep(forTimeInterval: 0.1)
         }

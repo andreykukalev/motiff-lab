@@ -91,7 +91,6 @@ extension ScoreController {
             await applyBeats()
             rendered = true
             ProbeCounts.shared.mark("rendered")
-            prewarmOnceLanded()
         } catch {
             showProblem(error.localizedDescription)
             land()

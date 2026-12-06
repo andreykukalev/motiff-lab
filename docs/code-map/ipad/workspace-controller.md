@@ -21,9 +21,8 @@ parts by concern are extensions in their own files.
   music-core as `highlight.remove` (ids found by value) and `highlight.add`, drawn at its last call and answered to the
   pen for its history; `recolour` sends a step's change again for the Pen's Undo and Redo (v1.4 i-5).
 - `ScoreController.swift` (574 lines since v1.6 i-10b): the root's own state (the piece, the pages in view, the playhead
-  away, the problem and notice lines, `rendered`, the stored values the parts below read), the web view taken from
-  `ScoreWebView`'s `SparePage` with its `PageRelay` (`pageReady`, v1.12), the notes' last picture (`picture`,
-  `holdPicture`, `keepPicture`, `NotesPicture`) and the next page made once it has landed (`prewarmOnceLanded`), `show`,
+  away, the problem and notice lines, `rendered`, the stored values the parts below read), the web view and its
+  `MessageRelay`, the notes' last picture (`picture`, `holdPicture`, `keepPicture`, `NotesPicture`, v1.12), `show`,
   what the page reports (`handle`: the selection's events and
   the marks tapped), the notes engraved again (`setPieceTempo`, `notesDidChange`, `engraveScore`) and drawing Check's
   flags (`drawChecks`). The models: [`selection.md`](selection.md), [`playback.md`](playback.md), [`sources.md`](sources.md)

@@ -55,24 +55,42 @@ enum NotesPicture {
     private static let key: NSString = "notes"
     /// The notes' file the PDF's switch is opening now: only then is the picture shown (`take`).
     private static var expected: URL?
+    /// Counts the pictures asked and the ones forgotten: a picture that comes after a later one was asked, or after it was
+    /// forgotten, is not kept.
+    private static var asked = 0
 
-    /// Keeps the page `webView` shows now, of the notes in `file`, as they go to their PDF; the picture before goes.
-    static func keep(of webView: WKWebView, file: URL?, project: String?, dark: Bool) async {
+    /// Asks WebKit for the page `webView` shows now, of the notes in `file`, as they go to their PDF, and keeps it once it
+    /// comes; the picture before goes. Not waited for: the switch goes on at once (run 47620071158: waiting for it held
+    /// the way to the PDF ~0.5 s). Taken from what is on screen (`afterScreenUpdates` false): nothing changed on the page
+    /// since it was drawn, and WebKit does not wait for its next frame.
+    static func keep(of webView: WKWebView, file: URL?, project: String?, dark: Bool) {
         forget()
         guard let file, webView.window != nil, webView.bounds.width > 1, webView.bounds.height > 1 else { return }
         let size = webView.bounds.size
-        // The time it adds to the way to the PDF, in the switch's phases (SwitchUITests logs it).
+        // The look as the notes leave, not as it is when the picture comes.
+        let look = Look.now(project)
+        let ask = asked
+        let configuration = WKSnapshotConfiguration()
+        configuration.afterScreenUpdates = false
+        // Off the switch's way: `snapped` after `snap` shows how long WebKit took (SwitchUITests logs it).
         ProbeCounts.shared.mark("snap")
-        let image: UIImage? = await withCheckedContinuation { taken in
-            webView.takeSnapshot(with: nil) { image, _ in taken.resume(returning: image) }
+        webView.takeSnapshot(with: configuration) { image, _ in
+            ProbeCounts.shared.mark(image == nil ? "snapfailed" : "snapped")
+            // WebKit answers on the main thread.
+            MainActor.assumeIsolated {
+                guard let image, ask == asked else { return }
+                keep(image, size: size, file: file, look: look, dark: dark)
+            }
         }
-        ProbeCounts.shared.mark("snapped")
-        if let image { keep(image, size: size, file: file, project: project, dark: dark) }
     }
 
     /// Keeps `image`, a page `size` points large of the notes in `file`, under the look of now.
     static func keep(_ image: UIImage, size: CGSize, file: URL, project: String?, dark: Bool) {
-        kept.setObject(Kept(file: file, image: image, size: size, dark: dark, look: Look.now(project)), forKey: key)
+        keep(image, size: size, file: file, look: Look.now(project), dark: dark)
+    }
+
+    private static func keep(_ image: UIImage, size: CGSize, file: URL, look: Look, dark: Bool) {
+        kept.setObject(Kept(file: file, image: image, size: size, dark: dark, look: look), forKey: key)
     }
 
     /// The PDF's switch opens the notes in `file` now: their picture may show as their screen is made.
@@ -90,10 +108,11 @@ enum NotesPicture {
         return picture
     }
 
-    /// No picture is kept or expected any more.
+    /// No picture is kept or expected any more, nor kept when one asked before comes.
     static func forget() {
         kept.removeAllObjects()
         expected = nil
+        asked += 1
     }
 }
 

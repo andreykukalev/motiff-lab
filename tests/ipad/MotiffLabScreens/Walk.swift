@@ -63,10 +63,11 @@ struct Probe {
     }
 
     /// The last switch of views by the app's own clock, in seconds from the press: «shown», the view on screen, live or the
-    /// notes' last picture (the phase `picture`), and «live», the view ready to take touches, its last phase (the lead's
-    /// decision 3 of 1.12); nil before any switch.
+    /// notes' last picture (the phase `picture`), and «live», the view ready to take touches, its last phase but the notes'
+    /// picture asked on the way to the PDF, which the switch does not wait for (`snap…`) (the lead's decision 3 of 1.12);
+    /// nil before any switch.
     var switchTimes: (shown: TimeInterval, live: TimeInterval)? {
-        guard let live = phases.map(\.at).max() else { return nil }
+        guard let live = phases.filter({ !$0.name.hasPrefix("snap") }).map(\.at).max() else { return nil }
         return (phase("picture") ?? live, live)
     }
 }
