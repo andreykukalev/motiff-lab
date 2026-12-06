@@ -152,7 +152,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let ink = InkInput()
     private(set) var piece: OpenPiece?
     private(set) var dark = false
-    private var pageReady = false
+    /// The page said it is ready (`PageRelay`, also a "ready" said before this score took it), and has not lost its process.
+    private(set) var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`.
     var shown = false
     /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).

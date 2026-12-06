@@ -38,7 +38,8 @@ final class ScoreWorkspace: ObservableObject {
     /// (#582 item 2), as the first is already saving, closing and opening the piece.
     var handingOver = false
     /// The view picked in the switch while it opens (the lead's decision 3 of 1.12): the bar shows it chosen from the
-    /// press until it is on screen, or nil again where it does not open (E-switch-5). Written only where a view is opened.
+    /// press until it is on screen, or nil again where it does not open (E-switch-5). Written only by `postViewAsked`, where
+    /// a view is opened.
     @Published private(set) var viewAsked: String?
 
     /// `viewing` is the tag of a view shown over the piece (ScoreScreen.viewing): it has no Sources. `assistant` is one
@@ -53,6 +54,12 @@ final class ScoreWorkspace: ObservableObject {
         panels = PanelState(sourcesOn: viewing == nil)
         // Back from the PDF, the notes' last picture shows until the page lands under it (v1.12 switch-speed).
         score.holdPicture(for: piece)
+    }
+
+    /// Posts the view picked in the switch while it opens (`viewAsked`, which the bars observe), or nil once it is on screen
+    /// or does not open.
+    func postViewAsked(_ view: String?) {
+        viewAsked = view
     }
 
     /// What an action asks of the panels (PanelState.asked): only what it writes. The rules follow in the reactions.

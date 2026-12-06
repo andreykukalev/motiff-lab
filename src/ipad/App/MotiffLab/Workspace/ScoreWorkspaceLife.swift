@@ -187,10 +187,10 @@ extension ScoreWorkspace {
     func showPdf(_ switchView: ((Landing) async -> Void)?) async {
         guard let switchView, !handingOver else { return }
         handingOver = true
-        viewAsked = PdfScreen.documentView
+        postViewAsked(PdfScreen.documentView)
         defer {
             handingOver = false
-            viewAsked = nil
+            postViewAsked(nil)
         }
         let pages = piece.other?.pages ?? PageMap(starts: score.sourcesModel.info.document?.starts ?? [])
         let tick = await score.firstTick(onPage: score.pages.first) ?? 0

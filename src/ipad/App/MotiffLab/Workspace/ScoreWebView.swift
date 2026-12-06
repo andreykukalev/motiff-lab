@@ -8,7 +8,7 @@ struct ScoreWebView: UIViewRepresentable {
     let dark: Bool
 
     /// The score page made ahead for the next notes (`SparePage`); nil while none waits.
-    @MainActor private static var spare: SparePage?
+    @MainActor private(set) static var spare: SparePage?
 
     /// A score page made ahead, so the next notes do not wait for WebKit's process and the page's modules (0019; about
     /// 2.5 s for each new web view, run 47577473137): at launch, and again each time a score has landed (`ScoreController`),
@@ -23,11 +23,6 @@ struct ScoreWebView: UIViewRepresentable {
         let page = spare ?? SparePage()
         spare = nil
         return page
-    }
-
-    /// The page made ahead lost its process before a score took it: it goes, and the next score makes its own.
-    @MainActor fileprivate static func drop(_ page: SparePage) {
-        if spare === page { spare = nil }
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -51,7 +46,8 @@ struct ScoreWebView: UIViewRepresentable {
 final class SparePage {
     let view: TurningWebView
     let relay = PageRelay()
-    /// Drops the page if its process ends while it waits; the score that takes it watches it with its own.
+    /// Loads the page again if its process ends while it waits (its "ready" comes again); the score that takes it watches
+    /// it with its own.
     private var watch: WebContentWatch?
 
     init() {
@@ -59,11 +55,7 @@ final class SparePage {
         configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
         view = TurningWebView(frame: .zero, configuration: configuration)
         view.configuration.userContentController.add(relay, name: "score")
-        let watch = WebContentWatch { [weak self] in
-            guard let self else { return }
-            self.relay.ready = false
-            ScoreWebView.drop(self)
-        }
+        let watch = WebContentWatch { [relay] in relay.ready = false }
         self.watch = watch
         view.navigationDelegate = watch
         view.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))

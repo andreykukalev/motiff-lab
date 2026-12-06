@@ -157,8 +157,10 @@ struct PdfScreen: View {
                 sources.handedAway()
                 return
             }
-            // Not handed over: the recording heard goes with the screen (v0.10 s-2 review).
+            // Not handed over: the recording heard goes with the screen (v0.10 s-2 review), and the notes' picture, which
+            // only the switch from this visit shows (E-switch-3).
             sources.leave(piece.file)
+            NotesPicture.forget()
             metronome.stop()
             pdf.keepView()
             save()
@@ -237,6 +239,8 @@ struct PdfScreen: View {
         guard let switchView else { return nil }
         return { [pdf] in
             partsOpen = false
+            // The pieces layer written changes the notes: no picture of them before (E-switch-3).
+            NotesPicture.forget()
             pdf.keepView()
             await switchView(.page(max(1, pdf.page)))
         }

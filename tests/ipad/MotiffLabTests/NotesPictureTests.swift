@@ -4,8 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// The switch of views made quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture shown on the way
-/// back from the PDF until the page lands, only where it is the page the way back lands on, and the bar's switch showing
-/// the view picked from the press.
+/// back from the PDF until the page lands, only where it is the page the way back lands on, the bar's switch showing the
+/// view picked from the press, and the score page made ahead for the next notes.
 @MainActor
 final class NotesPictureTests: XCTestCase {
     private let file = URL(fileURLWithPath: "/tmp/notes-picture-test.motiff")
@@ -56,6 +56,40 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(NotesPicture.take(for: try piece(.kept)))
     }
 
+    /// This iPad's settings changed on the PDF (its Settings: even bars, the layers, the hand…) change what the page shows:
+    /// no picture of the notes before.
+    func testNoPictureOnceThisIPadsSettingsChanged() async throws {
+        await DeviceSettings.shared.update([:])
+        let before = DeviceSettings.shared["score.evenBars"]
+        let back = try piece(.kept)
+        keep()
+        await DeviceSettings.shared.update(["set": ["id": "score.evenBars", "value": before == "on" ? "off" : "on"]])
+        NotesPicture.expect(file)
+        let taken = NotesPicture.take(for: back)
+        await DeviceSettings.shared.update(["set": ["id": "score.evenBars", "value": before]])
+        XCTAssertNil(taken)
+    }
+
+    /// The notes opened again from the PDF («Сделать рабочими», Undo, the first notes heard: `reopenHere`) or in a new
+    /// language changed, or may have: the next switch back shows no picture of them before (E-switch-3).
+    func testNoPictureOnceTheNotesOpenAgainFromThePdf() async throws {
+        var pdfPiece = OpenPiece(id: Int32.max, title: "Nocturne", pages: [], timemap: "")
+        pdfPiece.file = file
+        var opened = 0
+        keep()
+        await PdfScreen(piece: pdfPiece, openRead: { _, _ in opened += 1 }).reopenHere()
+        XCTAssertEqual(opened, 1, "opened again in the PDF's place")
+        NotesPicture.expect(file)
+        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "«Сделать рабочими», Undo, the first notes heard")
+
+        keep()
+        let reopen = await PdfScreen(piece: pdfPiece).handOverForLanguage()
+        _ = ClosedPieces.take(pdfPiece.id)
+        XCTAssertNotNil(reopen)
+        NotesPicture.expect(file)
+        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "a new language")
+    }
+
     /// Only at the size and in the theme it was taken in, so the live page replaces it with no jump.
     func testThePictureFitsOnlyItsSizeAndTheme() throws {
         keep(dark: true)
@@ -102,5 +136,33 @@ final class NotesPictureTests: XCTestCase {
         await workspace.showPdf { _ in asked = workspace.viewAsked }
         XCTAssertEqual(asked, PdfScreen.documentView, "PDF chosen in the bar while the switch runs")
         XCTAssertNil(workspace.viewAsked, "the notes chosen again once it has run")
+    }
+
+    // MARK: - The score page made ahead
+
+    /// A "ready" the page said before a score took it is told as the score takes it (`PageRelay.attach`), so the page made
+    /// ahead draws the notes at once; a page not ready yet is not.
+    func testAReadyBeforeThePageWasTakenIsTold() {
+        _ = ScoreWebView.takePage()
+        let score = ScoreController()
+        XCTAssertFalse(score.pageReady, "its own page, made now, is still loading")
+        PageRelay().attach(score)
+        XCTAssertFalse(score.pageReady)
+        let relay = PageRelay()
+        relay.ready = true
+        relay.attach(score)
+        XCTAssertTrue(score.pageReady)
+    }
+
+    /// One page waits at most (`prewarm` keeps the one waiting, E-switch-7), and it is taken once (`takePage`).
+    func testOnePageWaitsAtMostAndIsTakenOnce() throws {
+        _ = ScoreWebView.takePage()
+        XCTAssertNil(ScoreWebView.spare)
+        ScoreWebView.prewarm()
+        let waiting = try XCTUnwrap(ScoreWebView.spare)
+        ScoreWebView.prewarm()
+        XCTAssertTrue(ScoreWebView.spare === waiting, "a second prewarm keeps the one waiting")
+        XCTAssertTrue(ScoreWebView.takePage() === waiting)
+        XCTAssertNil(ScoreWebView.spare, "taken: the next score makes its own until a score lands")
     }
 }

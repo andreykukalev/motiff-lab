@@ -567,15 +567,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   page drawn under it; it fades (`t-fast`) as the page lands on the view kept, at the same size and place, so nothing
   jumps; what lies over the page (the recording heard, the drawer, the strips) is live over it · the lead's decision 3 of
   1.12; as iPadOS shows an app's last snapshot while it comes back · v1.12 switch-speed
-- `E-switch-2` · A touch on the picture before the page lands · nothing acts: the picture takes no touch and the page
-  under it is out of sight, as the pages held out of sight took none before (#533 6); from the moment the page lands it
-  takes touches while the picture fades. A touch is not carried over to the live page: WebKit takes no made-up touch
-  (a pointer it did not see cannot be captured) · the lead's decision 3 asks for no lost tap: open, «Needs from the lead»
-  · v1.12 switch-speed
+- `E-switch-2` · A touch on the picture before the live page is up · nothing acts and nothing is replayed: the picture
+  takes no touch (`allowsHitTesting(false)`), the page under it is at alpha 0, which the hit test skips, and the screen's
+  controls over it are live, as the pages held out of sight took none before (#533 6); from the moment the page lands
+  it takes touches while the picture fades. It cannot stick: the page always lands, by `returnToNotesView`'s `defer`
+  (also with no view kept or no render) or by the render's `catch`, and the picture goes with the landing. Not carried
+  over to the live page: WebKit takes no made-up touch · the lead's decision for 1.12 (a tap on the picture is not
+  replayed, accepted); as the pages held out of sight before · v1.12 switch-speed
 - `E-switch-3` · The picture is not what the notes will show: the iPad turned, the theme, «Вид страницы» or concert mode
-  changed, the Notes' instrument or key chosen on the PDF, or the notes opened another way (recognised again, opened again
-  in place, a new language) · no picture: the desk until the page lands, as before · only a picture of the page about to
-  show · v1.12 switch-speed
+  changed, the Notes' instrument or key chosen on the PDF, this iPad's settings changed in the PDF's Settings, the notes
+  opened again from the PDF («Сделать рабочими», Undo, the first notes heard, the pieces confirmed, a new language) or
+  opened another way, the PDF left for the library · no picture: the desk until the page lands, as before · only a
+  picture of the page about to show · v1.12 switch-speed
 - `E-switch-4` · Switched away again before the notes landed (a quick double switch) · the view kept stays the one they
   were landing on (no place is read from pages the player has not seen) and no picture is kept · robustness fix: before,
   a switch between the pages drawn and their landing kept the top of the first page as the place · v1.12 switch-speed
@@ -587,8 +590,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   anew, at its own place); the score page made ahead serves them too; back to the piece's notes closes the view at once,
   the notes staying under it · as before for the way back · v1.12 switch-speed
 - `E-switch-7` · The score page made ahead · made once a score has landed, one at most, in place of the blank web view
-  made at launch; lost by the system while it waits, it goes and the next score makes its own; the piano's samples are
-  read once for the app and given back when memory is short · as the blank web view at launch (0019) · v1.12 switch-speed
+  made at launch; its process ended by the system while it waits, it loads again (its "ready" comes again); the piano's
+  samples are read once for the app and given back when memory is short · as the blank web view at launch (0019) ·
+  v1.12 switch-speed
 
 ## Menus, sheets and popovers
 

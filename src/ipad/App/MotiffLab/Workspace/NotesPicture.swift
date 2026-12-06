@@ -6,8 +6,8 @@ import WebKit
 /// page lands in the same place (the view kept, `ScoreWorkspace.returnToNotesView`). One picture, in memory only and
 /// given back when memory runs short, of the notes that went last; shown only by the PDF's switch back to them (`expect`),
 /// never where anything that shapes the notes changed meanwhile (the page's size, the theme, «Вид страницы», the Notes'
-/// instrument or key chosen on the PDF; E-switch-1, E-switch-3). What is drawn over the page (cards, toasts, the drawer)
-/// is not in it.
+/// instrument or key chosen on the PDF, this iPad's settings; E-switch-1, E-switch-3). What is drawn over the page
+/// (cards, toasts, the drawer) is not in it.
 @MainActor
 enum NotesPicture {
     /// A picture of the page, the notes' file it is of and what it was taken under.
@@ -33,17 +33,21 @@ enum NotesPicture {
         }
     }
 
-    /// What else shapes the notes on the page, as this iPad keeps it: «Вид страницы» and concert mode, and the Notes'
-    /// instrument and key (`PieceChoice`), which the PDF's «Инструмент» may change before it opens them.
+    /// What else shapes the notes on the page, as this iPad keeps it: «Вид страницы» and concert mode, the Notes'
+    /// instrument and key (`PieceChoice`), which the PDF's «Инструмент» may change before it opens them, and this iPad's
+    /// settings and their preset (even bars, the layers, the hand, the guitar's…), which the PDF's Settings may change.
     fileprivate struct Look: Equatable {
         let pageView: PageViewSettings
         let concertLeft: Bool
         let choices: [Data?]
+        let settings: [String: String]
+        let preset: String
 
         @MainActor static func now(_ project: String?, in defaults: UserDefaults = .standard) -> Look {
             let views = PageViewModel.shared
+            let device = DeviceSettings.shared
             let choices = project.map { [defaults.data(forKey: GuitarChoice.key($0)), defaults.data(forKey: KeyChoice.key($0))] } ?? []
-            return Look(pageView: views.settings, concertLeft: views.concertLeft, choices: choices)
+            return Look(pageView: views.settings, concertLeft: views.concertLeft, choices: choices, settings: device.values, preset: device.preset)
         }
     }
 
@@ -57,9 +61,12 @@ enum NotesPicture {
         forget()
         guard let file, webView.window != nil, webView.bounds.width > 1, webView.bounds.height > 1 else { return }
         let size = webView.bounds.size
+        // The time it adds to the way to the PDF, in the switch's phases (SwitchUITests logs it).
+        ProbeCounts.shared.mark("snap")
         let image: UIImage? = await withCheckedContinuation { taken in
             webView.takeSnapshot(with: nil) { image, _ in taken.resume(returning: image) }
         }
+        ProbeCounts.shared.mark("snapped")
         if let image { keep(image, size: size, file: file, project: project, dark: dark) }
     }
 
@@ -96,15 +103,28 @@ enum NotesPicture {
 struct NotesPictureView: View {
     let picture: NotesPicture.Kept?
     let dark: Bool
+    /// Whether the picture shows, decided on the page's first frame with a size: a page that comes to the picture's size
+    /// only later (the assistant's panel making room) never shows it mid-way; false for good once the page no longer fits.
+    @State private var shows: Bool?
 
     var body: some View {
         GeometryReader { page in
-            if let picture, picture.fits(page.size, dark: dark) {
-                Image(uiImage: picture.image)
-                    .resizable()
-                    .transition(.opacity)
-                    .onAppear { ProbeCounts.shared.mark("picture") }
-            }
+            let fits = picture?.fits(page.size, dark: dark) ?? false
+            Color.clear
+                .overlay {
+                    if let picture, fits, shows == true {
+                        Image(uiImage: picture.image)
+                            .resizable()
+                            .transition(.opacity)
+                            .onAppear { ProbeCounts.shared.mark("picture") }
+                    }
+                }
+                .onChange(of: page.size, initial: true) { _, size in
+                    if shows == nil, size.width > 1, size.height > 1 { shows = picture?.fits(size, dark: dark) ?? false }
+                }
+                .onChange(of: fits) { _, now in
+                    if !now { shows = false }
+                }
         }
         .animation(.ds("t-fast"), value: picture == nil)
         .allowsHitTesting(false)

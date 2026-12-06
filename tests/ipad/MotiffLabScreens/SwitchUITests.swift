@@ -5,7 +5,8 @@ import XCTest
 /// it, opened on its notes, goes to its PDF and back `rounds` times. Each switch must land within `limit` seconds by the
 /// app's own clock (from the press to the screen ready: the PDF's pages laid out, or the notes drawn and shown), the app
 /// must answer a tap on More in between. Each is timed twice (the lead's decision 3 of 1.12): «shown», the view on screen,
-/// live or the notes' last picture (the probe's phase `picture`), and «live», the view ready to take touches. Every switch
+/// live or the notes' last picture (the probe's phase `picture`), and «live», the view ready to take touches; the way to
+/// the PDF logs the time the notes' picture took (`snap` to `snapped`). Every switch
 /// is written down as a SCREEN-SWITCH line with the app's own probe (ScreensProbe, Debug builds): its memory, the
 /// controllers alive, the score's renders, music-core's longest call and the phases since the press, so the log shows
 /// whether anything piles up. The test's own wait is longer than the app's time: each read of the probe is a query of
@@ -50,6 +51,7 @@ final class SwitchUITests: XCTestCase {
 
         var times: [TimeInterval] = []
         var shownTimes: [TimeInterval] = []
+        var snapTimes: [TimeInterval] = []
         var slow = 0
         for round in 1...rounds {
             for (target, button) in [("pdf", pdfButton), ("score", notesButton)] {
@@ -65,21 +67,26 @@ final class SwitchUITests: XCTestCase {
                     print("SCREEN-SWITCH \(tag) \(round) \(target): FROZEN, not ready in 30 s: \(probe() ?? "no answer")")
                     return XCTFail("round \(round): the switch to \(target) did not finish in 30 s")
                 }
-                let timed = Probe(landed.line).switchTimes
-                let own = timed?.live ?? landed.seconds
-                let shown = timed?.shown ?? own
+                let probed = Probe(landed.line)
+                let own = probed.switchTimes?.live ?? landed.seconds
+                let shown = probed.switchTimes?.shown ?? own
                 times.append(own)
                 shownTimes.append(shown)
+                // The notes' picture taken on the way to the PDF (NotesPicture.keep): what it adds to that way.
+                let snap = probed.phase("snapped").flatMap { end in probed.phase("snap").map { end - $0 } }
+                if let snap { snapTimes.append(snap) }
                 if own > limit { slow += 1 }
                 let answer = answersTap()
-                print("SCREEN-SWITCH \(tag) \(round) \(target) shown \(ms(shown)) ms, live \(ms(own)) ms (test \(ms(landed.seconds)) ms), tap \(answer.map { "\(ms($0)) ms" } ?? "NO ANSWER"): \(landed.line)")
+                let snapped = snap.map { ", picture \(ms($0)) ms" } ?? ""
+                print("SCREEN-SWITCH \(tag) \(round) \(target) shown \(ms(shown)) ms, live \(ms(own)) ms\(snapped) (test \(ms(landed.seconds)) ms), tap \(answer.map { "\(ms($0)) ms" } ?? "NO ANSWER"): \(landed.line)")
                 XCTAssertLessThanOrEqual(own, limit, "round \(round): the switch to \(target) took \(ms(own)) ms")
                 XCTAssertNotNil(answer, "round \(round): the app did not answer a tap on More after the switch to \(target)")
             }
         }
         let line = probe() ?? ""
+        // The app's memory is the probe's `mem=` in `line` (WebKit's processes are not in it).
         print("SCREEN-SWITCH-SUMMARY \(tag): \(times.count) switches, median shown \(ms(median(shownTimes))) ms, median live \(ms(median(times))) ms, "
-            + "slowest live \(ms(times.max() ?? 0)) ms, over \(Int(limit)) s: \(slow) (the app's own times); \(line)")
+            + "median picture taken \(ms(median(snapTimes))) ms, slowest live \(ms(times.max() ?? 0)) ms, over \(Int(limit)) s: \(slow) (the app's own times); \(line)")
     }
 
     // MARK: - Helpers

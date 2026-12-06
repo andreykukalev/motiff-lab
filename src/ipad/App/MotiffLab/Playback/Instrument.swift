@@ -83,7 +83,7 @@ enum Instrument: String, Sendable {
 }
 
 /// An instrument's samples as `Instrument.samples` keeps them (an object, as the cache holds).
-private final class ReadSamples: @unchecked Sendable {
+private final class ReadSamples: Sendable {
     let regions: [SampleRegion]
 
     init(_ regions: [SampleRegion]) {

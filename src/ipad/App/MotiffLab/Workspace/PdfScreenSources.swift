@@ -8,6 +8,8 @@ extension PdfScreen {
     func handOverForLanguage() async -> InterfaceLanguage.Reopen? {
         guard let file = piece.file, !handingOver else { return nil }
         handingOver = true
+        // The notes open again anew, not by the switch: no picture of them before (E-switch-3).
+        NotesPicture.forget()
         metronome.stop()
         pdf.keepView()
         try? await ProjectFiles.save(piece: piece.id, to: file)
@@ -90,8 +92,10 @@ extension PdfScreen {
 
     /// The piece opened again in this screen's place as «Сделать рабочими», Undo or the first notes heard left its project
     /// file (`reopening`): the PDF view is kept for it and nothing more is written to the file.
-    private func reopenHere() async {
+    func reopenHere() async {
         guard let openRead, let file = piece.file else { return }
+        // The notes changed in the file: the picture of them before is not what they show now (E-switch-3).
+        NotesPicture.forget()
         pdf.keepView()
         await openRead(file, PdfScreen.reopening(hadNotes: piece.other != nil, hasNotes: sources.layers.working != nil, page: pdf.page))
     }

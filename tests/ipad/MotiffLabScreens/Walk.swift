@@ -46,18 +46,28 @@ struct Probe {
     /// The playing tick inside what Play takes for the selection (in Expand, its passage).
     var insideRange: Bool { span("range")?.contains(tick) ?? false }
 
-    /// The last switch of views by the app's own clock, in seconds from the press (its phases, `phases=name@ms,…`, last in
-    /// the line): «shown», the view on screen, live or the notes' last picture (the phase `picture`), and «live», the view
-    /// ready to take touches, its last phase (the lead's decision 3 of 1.12); nil before any switch.
-    var switchTimes: (shown: TimeInterval, live: TimeInterval)? {
-        guard let phases = line.components(separatedBy: "phases=").dropFirst().last else { return nil }
-        let marks = phases.split(separator: ",").compactMap { mark -> (name: Substring, at: TimeInterval)? in
+    /// The last switch of views by the app's own clock (`phases=name@ms,…`, last in the line): each phase in seconds from
+    /// the press, in the order they came; none before any switch.
+    var phases: [(name: Substring, at: TimeInterval)] {
+        guard let listed = line.components(separatedBy: "phases=").dropFirst().last else { return [] }
+        return listed.split(separator: ",").compactMap { mark -> (name: Substring, at: TimeInterval)? in
             let parts = mark.split(separator: "@")
             guard parts.count == 2, let at = Double(parts[1]) else { return nil }
             return (parts[0], at / 1000)
         }
-        guard let live = marks.map(\.at).max() else { return nil }
-        return (marks.first { $0.name == "picture" }?.at ?? live, live)
+    }
+
+    /// The last switch's phase `name`, in seconds from the press; nil where it did not come.
+    func phase(_ name: String) -> TimeInterval? {
+        phases.first { $0.name == name }?.at
+    }
+
+    /// The last switch of views by the app's own clock, in seconds from the press: «shown», the view on screen, live or the
+    /// notes' last picture (the phase `picture`), and «live», the view ready to take touches, its last phase (the lead's
+    /// decision 3 of 1.12); nil before any switch.
+    var switchTimes: (shown: TimeInterval, live: TimeInterval)? {
+        guard let live = phases.map(\.at).max() else { return nil }
+        return (phase("picture") ?? live, live)
     }
 }
 
