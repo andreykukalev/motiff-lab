@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-06, v1.12 dark-insights; before, v1.11 top-bar, bottom-shelf, words and walk-draft; v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -693,6 +693,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 
 ## Pen and marks
 
+- `E-marks-1` · The phrases' marks (breath mark, number, section letter) in Night, which keeps the page a dimmed cream:
+  they were in the interface's Night inks, made for the dark desk (found ones 1.9 : 1, the player's own amber 1.3 : 1,
+  the selected number 2 : 1, the number playing 1.1 : 1, invisible) · every mark that is text takes the paper's ink:
+  `--paper-ink-2`, `--paper-warning`, `--paper-accent` (tokens.css, 5.3–5.6 : 1 on the cream; on the Slate page the
+  interface's own, which read on the dark page), the number playing `--notation`; the dimmed, ghost and motif marks stay
+  `--ink-3`, graphics that recede (3 : 1 or more in every stand). Daylight keeps its values, but the number playing is
+  `--notation` (#16130F) instead of `--ink` (#1F1C18), a step darker · WCAG AA, 4.5 : 1 for text (02-design-system,
+  «Contrast ratios are against the surface the colour is normally used on»); the kit's user inks are pigments on the
+  paper for the same reason · v1.12 dark-insights (`tests/shared/design.test.mjs`)
+
 ## Library, import and scan
 
 - `E-playlists-1` · A playlist renamed to a name another one has, whatever the letter case and spaces · nothing is
@@ -879,6 +889,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   sheet open) · the facts of the passage before go at once and the stream shows it reads from that first step (a trial
   being left too), until the new passage's facts come; a second load for it meanwhile does nothing · a stale answer is never shown (as `E-insights-2`, `E-drafts-3`): the old facts' Try and places would act on the
   new selection · v1.6 r-3
+- `E-insights-9` · Insights' filter chips wider than the sheet (a narrow sheet: landscape's third, iPad mini, Russian
+  labels, a larger Dynamic Type, the «Гитара» and «Аппликатура» lenses added) · the row scrolls sideways and runs past
+  the stream's margins to the sheet's edges, so a chip is cut by the sheet's edge, as a row that scrolls is, never by
+  the margin; the chip chosen is scrolled whole into view (centred where the row allows), also when the sheet opens
+  again on a filter chosen before · HIG: scroll views (content runs to the edge to show there is more); as the Contents'
+  tabs and Settings' sections, which scroll the same way · v1.12 dark-insights
+- `E-insights-10` · A fact's line in Russian with a count that is 1, 21, … or a decimal («1 атаки на долю», «5 ноты на
+  долю» before) · the noun agrees with the number: «1 атака», «2,2 атаки», «5 нот»; a fraction takes the genitive
+  singular · a text that states something wrong is fixed (developer's role, step 6); `Words.RussianForm` is the rule for
+  whole numbers · v1.12 dark-insights (`CharacterFactTests`)
 - `E-dna-1` · Piece DNA asked again (More closes at once) while music-core still works out the map of a long piece · the
   second ask does nothing; the map opens once · as `E-library-4`; HIG: prevent a repeated submit · v1.6 r-3
 

@@ -43,8 +43,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `fingeringShown`, the stream's «Как подобрана аппликатура», `placedGroup`); under its
     facts the trials (v1.9 и-4), a view the workspace hands in (`InsightsStream.trials`, `Workspace/GuitarTrials.swift`).
   - `InsightsStream.swift`: the stream («Границы фраз изменились» with «Привязать заново» while anchors match no phrase,
-    the ideas on the selection's phrases, the chips, a step's refusal, Main, «Как сделана гитарная версия», Details by
-    lens); `FactRow.swift`: a
+    the ideas on the selection's phrases, the chips in a row that scrolls to the sheet's edges, the chosen one in view,
+    `filterRow`, E-insights-9; a step's refusal, Main, «Как сделана гитарная версия», Details by lens; the sheet hands
+    in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
