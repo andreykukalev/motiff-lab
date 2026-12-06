@@ -55,15 +55,16 @@ struct InsightsSheet: View {
                         }
                         InsightsStream(
                             insights: insights, text: text, hasSelection: !(selectionModel.selection?.noteIds.isEmpty ?? true),
-                            noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach, trials: trials
+                            noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach, trials: trials,
+                            margins: Self.margins
                         )
                         // The assistant is the stream's last voice: its foot leads to the assistant's panel (#582 item 17.1).
                         Button(text["padAssistant.open"] + " ›") { assistant.open(wholePiece: false, selection: selectionModel.selection) }
                             .dsType(.label)
                             .foregroundStyle(Color.ds("accent"))
                     }
-                    .padding(.leading, CGFloat.ds("s-6"))
-                    .padding(.trailing, CGFloat.ds("s-5"))
+                    .padding(.leading, Self.margins.leading)
+                    .padding(.trailing, Self.margins.trailing)
                     .padding(.vertical, CGFloat.ds("s-4"))
                     .id("top")
                 }
@@ -76,6 +77,9 @@ struct InsightsSheet: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["bar.insights"])
     }
+
+    /// The stream's margins in the sheet; its filter row runs past them to the sheet's edges (E-insights-9).
+    private static var margins: EdgeInsets { EdgeInsets(top: 0, leading: CGFloat.ds("s-6"), bottom: 0, trailing: CGFloat.ds("s-5")) }
 
     /// The selection named, as the roll's drawer names it: "bars 9–16".
     private var heading: String {

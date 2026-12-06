@@ -119,6 +119,21 @@ test("the phrases' marks read on the paper in Daylight, Night and on the Slate p
     }
 });
 
+// v1.12 plan item 8 (E-insights-9): Insights' filter chips were cut at the stream's margin with no sign that the row
+// scrolls. The row runs past the margins to the sheet's edges, which the sheet hands in (one place for them), and the chip
+// chosen is scrolled into view, also when the sheet opens again on a filter chosen before.
+test("Insights' filter row scrolls to the sheet's edges, the chosen chip in view", () => {
+    const stream = read("src/ipad/App/MotiffLab/Insights/InsightsStream.swift").toString();
+    const row = stream.slice(stream.indexOf("private func filterRow("), stream.indexOf("private static func chipId("));
+    assert.match(row, /ScrollView\(\.horizontal/);
+    assert.match(row, /\.padding\(\.leading, -margins\.leading\)\s*\.padding\(\.trailing, -margins\.trailing\)/, "the row runs to the sheet's edges");
+    assert.match(row, /\.onAppear \{ row\.scrollTo\(Self\.chipId\(insights\.lens\)/, "the chip chosen before is in view");
+    assert.match(row, /\.onChange\(of: insights\.lens\)[\s\S]*?row\.scrollTo\(Self\.chipId\(lens\)/, "the chip chosen is in view");
+    const sheet = read("src/ipad/App/MotiffLab/Workspace/InsightsSheet.swift").toString();
+    assert.match(sheet, /margins: Self\.margins/, "the sheet hands its margins to the stream");
+    assert.match(sheet, /\.padding\(\.leading, Self\.margins\.leading\)\s*\.padding\(\.trailing, Self\.margins\.trailing\)/, "the stream sits in the same margins");
+});
+
 // Andrei, 2026-11-18: the selection menu's Note looked like a speech bubble and read as the assistant. It is a note sheet
 // (`memo`), unlike the bubble, the assistant's (the pill's «Ассистент», v0.9 finding 8), and Insights' light bulb
 // (`insight`, `search`) and the pages (`pages`, `file`).
