@@ -13,7 +13,7 @@ here the folder's files and the rules that hold across them.
 
 Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
 `ScoreScreenBars`, `ScoreScreenPanels`, `ScoreScreenReactions`, `ScoreScreenRoll`, `ScoreScreenSources`, `SourcesSheet`, `ScoreBar`,
-`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionCard`, `FocusBar`, `MorePanel`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
+`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionCard`, `FocusBar`, `MorePanel`, `NotesPicture`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,
@@ -67,7 +67,7 @@ reaction moved, merged or reordered changes what a player sees for a frame or mo
 
 `ScoreController`: drawing the marks and Check's flags on the page; `mode` (never nil since v0.6.5);
 the models. `ScoreWorkspace`: the controllers and `panels` (PanelState), the one copy of which panels are open and
-whether Sources is there (`panels.sourcesOn`); `resumeId`, `handingOver`.
+whether Sources is there (`panels.sourcesOn`); `resumeId`, `handingOver`, `viewAsked` (the view opening, v1.12).
 `ScoreScreenContent`: what only the view shows (the drawer's height, Piece DNA, a view shown over the piece).
 
 ## Baseline entries that protect it

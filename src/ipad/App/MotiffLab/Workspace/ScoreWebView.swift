@@ -12,7 +12,7 @@ struct ScoreWebView: UIViewRepresentable {
 
     /// A score page made ahead, so the next notes do not wait for WebKit's process and the page's modules (0019; about
     /// 2.5 s for each new web view, run 47577473137): at launch, and again each time a score has landed (`ScoreController`),
-    /// off its way. One waits at most, as the blank web view made at launch did before (v1.12 switch-speed).
+    /// off its way. One waits at most, as the blank web view made at launch did before (v1.12 switch-speed, E-switch-7).
     @MainActor static func prewarm() {
         guard spare == nil else { return }
         spare = SparePage()

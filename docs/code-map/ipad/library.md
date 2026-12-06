@@ -70,7 +70,11 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   never after an await; `sources.reopen` (it holds the screen) is set only while the screen's `.task` is not cancelled,
   and `onDisappear` clears it.
 - `MotiffLabScreens/SwitchUITests` (with `SWITCH_TEST`) switches it again and again; the Debug probe `ScreensProbe`
-  (`Platform/ScreensHook.swift`) gives each switch's phases.
+  (`Platform/ScreensHook.swift`) gives each switch's phases, from which it logs «shown» (the phase `picture`, else the
+  last) and «live» (the last), with both medians (`Probe.switchTimes`, v1.12).
+- Quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture over the page until it lands
+  (`Workspace/NotesPicture`), the next score page made ahead (`ScoreWebView.prewarm`), the samples read once
+  (`Instrument.samples`); the bar shows the view picked from the press (`ScoreWorkspace.viewAsked`, `PdfScreen.viewAsked`).
 - `Baseline/SwitchReleaseTests` switches in one window: through the screens' objects (the workspace, its
   controllers and web views, the Pencil watched; the PDF's controllers and pages' view, attached), each handed over by
   its switch; and the real `ScoreScreen` and `PdfScreen` hosted and swapped as `navigationDestination(item:)` does, once

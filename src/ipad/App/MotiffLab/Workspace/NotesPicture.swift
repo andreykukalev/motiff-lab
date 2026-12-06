@@ -6,7 +6,8 @@ import WebKit
 /// page lands in the same place (the view kept, `ScoreWorkspace.returnToNotesView`). One picture, in memory only and
 /// given back when memory runs short, of the notes that went last; shown only by the PDF's switch back to them (`expect`),
 /// never where anything that shapes the notes changed meanwhile (the page's size, the theme, «Вид страницы», the Notes'
-/// instrument or key chosen on the PDF). What is drawn over the page (cards, toasts, the drawer) is not in it.
+/// instrument or key chosen on the PDF; E-switch-1, E-switch-3). What is drawn over the page (cards, toasts, the drawer)
+/// is not in it.
 @MainActor
 enum NotesPicture {
     /// A picture of the page, the notes' file it is of and what it was taken under.

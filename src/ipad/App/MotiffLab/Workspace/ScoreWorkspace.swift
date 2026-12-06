@@ -38,7 +38,7 @@ final class ScoreWorkspace: ObservableObject {
     /// (#582 item 2), as the first is already saving, closing and opening the piece.
     var handingOver = false
     /// The view picked in the switch while it opens (the lead's decision 3 of 1.12): the bar shows it chosen from the
-    /// press until it is on screen, or nil again where it does not open. Written only where a view is opened.
+    /// press until it is on screen, or nil again where it does not open (E-switch-5). Written only where a view is opened.
     @Published private(set) var viewAsked: String?
 
     /// `viewing` is the tag of a view shown over the piece (ScoreScreen.viewing): it has no Sources. `assistant` is one
