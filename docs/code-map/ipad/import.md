@@ -68,7 +68,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   (`PhotoPiece.images`, `isImage`), made the same piece of one page by `PhotoPiece.make(image:text:)`, titled by its file
   name, and opened as the project file it was saved to.
 - `AddPiece.swift`: the ways in (`AddPieceWay`: its icon, name, plain line and quieter line on what it takes; `openable`,
-  ADD-01, also by the old name `AddPieceSheet` the baseline's test reads), presented by one host, `addingPieces`
+  ADD-01, read by the baseline's test), presented by one host, `addingPieces`
   (`AddPieceWays`: the file importers, each on a view of its own, the photos' review, a picture or recording made a piece,
   why not in an alert), chosen on «Добавить пьесу»'s menu (`AddPieceMenu`, the library's header and panel, the example
   last) or a card (`AddRoute`, the first-launch page); since v1.12 no sheet. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
