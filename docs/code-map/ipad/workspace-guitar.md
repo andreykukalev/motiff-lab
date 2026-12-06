@@ -24,7 +24,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   `InstrumentMenu` (the popover: «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
   the Pro line as scanning's). Shows `allowed`; offered on the piece's own notes only.
 - `Pill.swift`: «Голоса» in place of «Руки» at «Мелодия и бас»; none at one line; the drawer button with the
-  `fretboard` icon and «Гриф» while a guitar version shows (`fretboard`, from `GuitarViewModel.shown`). `MorePanel.swift`: the guitar's credit.
+  `fretboard` icon and «Гриф» while a guitar version shows (`fretboard`, from `GuitarViewModel.shown`). `Account/Licences.swift` (Settings · About, v1.12): the guitar's credit.
 - «Гриф» (v1.9 и-2, E-guitar-11 to 19): `ScoreScreenRoll.rollDrawer` puts `FretboardDrawer` in the drawer's frame
   (`Roll/DrawerFrame.swift`) in place of the roll while the version shows (`GuitarViewModel.fretboard`, made with
   `shown`); the roll is then off screen (`ScoreWorkspace.rollInDrawer`, `guitarShownChanged`). `Fretboard.swift`:
@@ -57,7 +57,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   view opens again after a step). Insights' trials: `GuitarTrials.swift` `GuitarTrialsRow` (in the stream's
   «Гитара» group through `InsightsSheet.trials`), `GuitarTrial` in `Platform/GuitarChoice.swift`,
   `GuitarViewModel.tryOut`, `tried`, `takeTrialBack`, `ScoreController.tryGuitar`, `takeGuitarTrialBack`. Settings «Моя
-  гитара»: `SettingsSheet` section `guitar` (shown, not chosen).
+  гитара»: `SettingsSheet` section `instrument` (shown, not chosen).
 
 ## The page
 

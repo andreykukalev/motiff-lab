@@ -15,7 +15,7 @@ struct ScoreBar: View {
     @Binding var mode: InteractionMode
     /// The bar's Pen, in the mode's menu.
     let penModel: PenModel
-    /// Handed on to More, for its way to Check and «Мои правки».
+    /// Handed on to More, for its way to Check.
     let checkModel: CheckModel
     /// The list of extra information and the player's layers, in «Вид».
     let layers: LayersList

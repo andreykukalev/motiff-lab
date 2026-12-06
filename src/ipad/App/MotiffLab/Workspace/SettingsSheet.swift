@@ -5,9 +5,12 @@ import SwiftUI
 /// iPad acts on are shown: the others join the sheet with the features they switch. It shows the device's settings
 /// (`DeviceSettings`) with the account's panels (Account), the scan server's (Import) and the kinds of extra
 /// information (Marks), as the screens compose the features, so it is Workspace's (W2.12, v1.6 i-14).
+/// Seven sections since v1.12 (plan item 7, E-settings-6): a section that held a row or two joined the nearest, the
+/// presets first in «Ноты» (as the kit's Guidance had them first), «Моя рука» and «Моя гитара» in «Инструмент»; a
+/// section's page does not repeat its name, which its chosen tab already shows.
 struct SettingsSheet: View {
     enum SheetSection: String, CaseIterable, Hashable {
-        case guidance, score, layers, roll, guitar, hand, appearance, account, about
+        case score, layers, roll, instrument, appearance, account, about
     }
 
     @ObservedObject var settings: DeviceSettings
@@ -18,7 +21,7 @@ struct SettingsSheet: View {
     var clearPiece: (() -> Void)?
     /// "‹ More" when opened from More: puts the sheet away and opens More again (testing item 20); nil from elsewhere.
     var back: (label: String, action: () -> Void)?
-    @State var section = SheetSection.guidance
+    @State var section = SheetSection.score
     /// «Моя рука» (v1.10), this iPad's (`HandSize`): the piece's fingering suggestion is worked out for it.
     @AppStorage(HandSize.key) private var hand = HandSize.medium.rawValue
     @Environment(\.dismiss) private var dismiss
@@ -80,6 +83,7 @@ struct SettingsSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("ml-settings-\(item.rawValue)")
             }
         }
     }
@@ -91,7 +95,6 @@ struct SettingsSheet: View {
                     BackChip(label: back.label, text: text, action: back.action)
                         .padding(.leading, -CGFloat.ds("s-2"))
                 }
-                Text(name(section)).overline()
                 Spacer()
                 Button {
                     dismiss()
@@ -126,20 +129,14 @@ struct SettingsSheet: View {
                 .overlay(alignment: .top) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-settings-pane")
     }
 
     @ViewBuilder private var rows: some View {
         switch section {
-        case .guidance:
-            SegmentedChoice(
-                options: Self.presets.map { ($0, text["settings.preset.\($0)"]) },
-                chosen: settings.preset,
-                label: text["settings.presetLabel"]
-            ) { settings.apply(preset: $0) }
-            Text(text["settings.presetHint.\(settings.preset)"])
-                .dsType(.caption)
-                .foregroundStyle(Color.ds("ink-2"))
         case .score:
+            presetChoice
             switchRow("playback.follow", text["settings.follow"], hint: text["settings.followHint"])
             switchRow("score.evenBars", text["settings.evenBars"], hint: text["settings.evenBarsHint"])
         case .layers:
@@ -158,26 +155,8 @@ struct SettingsSheet: View {
             switchRow("roll.noteNames", text["roll.noteNames"])
             choiceRow("notes.naming", text["settings.noteNaming"]) { text["settings.noteNaming.\($0)"] }
             choiceRow("roll.colour", text["roll.colourBy"]) { text["settings.rollColour.\($0)"] }
-        case .guitar:
-            // «Моя гитара» (UX «Гитара в приложении», «Настройки»; v1.9 и-4): the guitar the versions are made and sound for.
-            // One today, steel strings in standard tuning (Andrei, 2026-12-02): shown, not chosen; other tunings come later.
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
-                fact(text["settings.guitar.kind"], text["settings.guitar.steel"])
-                fact(text["settings.guitar.tuning"], text["settings.guitar.standard"])
-                Text(text["settings.guitar.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        case .hand:
-            // «Моя рука» (the fingering spec, item 7): the stretches a suggestion allows; «Средняя» until chosen.
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                ForEach(HandSize.allCases, id: \.self) { size in
-                    Button(text["settings.hand.\(size.rawValue)"]) { hand = size.rawValue }
-                        .buttonStyle(DSItemStyle(on: HandSize(rawValue: hand) ?? .medium == size, outline: .rounded))
-                        .accessibilityAddTraits(HandSize(rawValue: hand) ?? .medium == size ? .isSelected : [])
-                }
-                Text(text["settings.hand.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        case .instrument:
+            instrument
         case .appearance:
             choiceRow("appearance.theme", text["settings.theme"], hint: text["settings.themeHint"]) { text["settings.theme.\($0)"] }
             // Русский or English, picked here (Andrei, 2026-11-15); until then the iPad's. The screens are built again in it.
@@ -201,8 +180,48 @@ struct SettingsSheet: View {
             // copisteria on the scan server.
             choiceRow(ScanServer.engineChoice, text["settings.scanEngineChoice"], hint: text["settings.scanEngineHint"]) { engineName($0) }
         case .about:
-            // Which build this is and where it works (Andrei, 2026-11-13); in Test, clearing the test library.
+            // Which build this is and where it works (Andrei, 2026-11-13); in Test, clearing the test library; what the app
+            // and its scan server use, under which licences (in More until v1.12).
             AboutPanel(account: account, text: text)
+        }
+    }
+
+    /// «Набор настроек»: the three presets first (0018 section 10, the kit's Guidance first), and what the one chosen does.
+    private var presetChoice: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            Text(text["settings.presetLabel"]).dsType(.label).foregroundStyle(Color.ds("ink"))
+            SegmentedChoice(
+                options: Self.presets.map { ($0, text["settings.preset.\($0)"]) },
+                chosen: settings.preset,
+                label: text["settings.presetLabel"]
+            ) { settings.apply(preset: $0) }
+            Text(text["settings.presetHint.\(settings.preset)"])
+                .dsType(.caption)
+                .foregroundStyle(Color.ds("ink-2"))
+        }
+    }
+
+    /// «Инструмент»: the hand the fingering is worked out for and the guitar the versions are made for.
+    @ViewBuilder private var instrument: some View {
+        // «Моя рука» (the fingering spec, item 7): the stretches a suggestion allows; «Средняя» until chosen.
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            Text(text["settings.section.hand"]).overline().accessibilityAddTraits(.isHeader)
+            ForEach(HandSize.allCases, id: \.self) { size in
+                Button(text["settings.hand.\(size.rawValue)"]) { hand = size.rawValue }
+                    .buttonStyle(DSItemStyle(on: HandSize(rawValue: hand) ?? .medium == size, outline: .rounded))
+                    .accessibilityAddTraits(HandSize(rawValue: hand) ?? .medium == size ? .isSelected : [])
+            }
+            Text(text["settings.hand.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        // «Моя гитара» (UX «Гитара в приложении», «Настройки»; v1.9 и-4): the guitar the versions are made and sound for.
+        // One today, steel strings in standard tuning (Andrei, 2026-12-02): shown, not chosen; other tunings come later.
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
+            Text(text["settings.section.guitar"]).overline().accessibilityAddTraits(.isHeader)
+            fact(text["settings.guitar.kind"], text["settings.guitar.steel"])
+            fact(text["settings.guitar.tuning"], text["settings.guitar.standard"])
+            Text(text["settings.guitar.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -250,12 +269,10 @@ struct SettingsSheet: View {
 
     private func name(_ section: SheetSection) -> String {
         switch section {
-        case .guidance: text["settings.section.guidance"]
         case .score: text["settings.section.score"]
         case .layers: text["settings.section.layers"]
         case .roll: text["settings.section.roll"]
-        case .guitar: text["settings.section.guitar"]
-        case .hand: text["settings.section.hand"]
+        case .instrument: text["settings.section.instrument"]
         case .appearance: text["settings.appearance"]
         case .account: text["settings.section.account"]
         case .about: text["settings.section.about"]

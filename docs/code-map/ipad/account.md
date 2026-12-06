@@ -5,8 +5,8 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `OnlineProjects`, `PlaylistsSync`, `ProfileController`,
-`ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
+`About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `Licences`, `OnlineProjects`, `PlaylistsSync`,
+`ProfileController`, `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
 
 - `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
@@ -50,8 +50,9 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 - The model: the device's settings, `Platform/DeviceSettings.swift` ([`platform.md`](platform.md)), which eight folders
   read; the account's state stays `Account`'s.
-- The sheet: `Workspace/SettingsSheet.swift`, the sections (Guidance, Score, Layers, Piano roll, Appearance, Account,
-  About) on the left in landscape, as tabs in portrait; the piece's own choices listed, to clear in one tap. It
+- The sheet: `Workspace/SettingsSheet.swift`, seven sections since v1.12 (Score with the presets first, Layers, Piano
+  roll, Instrument with «Моя рука» and «Моя гитара», Appearance, Account, About; no page repeats its section's name,
+  E-settings-6) on the left in landscape, as tabs in portrait (ids `ml-settings-<section>`, the page `ml-settings-pane`); the piece's own choices listed, to clear in one tap. It
   composes the settings with this folder's panels, Import's scan server (`ScanPanel`, the engine's choice) and Marks'
   kinds of extra information, so it is Workspace's. Opened from the library, the score and the PDF (`section: .account`).
 - `AccountPanel.swift`: the Account section's account: signed out (why, «Войти», «Создать учётную запись», how one signs in, `settings.signInHow`, the problem);
@@ -64,7 +65,8 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   `save` (one at a time, E-settings-2; true once kept, else `message`). `ProfileEditor.swift` shows it; the photo
   picker's selection is cleared after each pick, so the same photo picked again is read again.
 - `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`AboutPanel`, `BuildInfo`), `TestLibrary.swift`:
-  the sheet's other panels of this folder.
+  the sheet's other panels of this folder. `Licences.swift` (v1.12, More's small print until then): About's last part,
+  each work the app or the scan server uses with its licence linked to the full text (`Licences.entries`).
 
 ## The contract others may rely on
 
