@@ -57,6 +57,9 @@ struct PdfScreen: View {
     @ObservedObject var pageViews = PageViewModel.shared
     /// The piece is being handed to its notes: a second press on the switch meanwhile does nothing (#582 item 2).
     @State var handingOver = false
+    /// The view picked in the switch while the notes open (the lead's decision 3 of 1.12): the bar shows it chosen from the
+    /// press (E-switch-5); "" for PDF | Notes' Notes, which have no id. Nil while none is opening.
+    @State var viewAsked: String?
 
     /// With the sources on, the switch of all views is drawn from the first frame as the notes' screen handed it over
     /// (SourcesHandover, v0.6.4 spec section 13): before, PDF | Notes showed until the sources were read.
@@ -154,8 +157,10 @@ struct PdfScreen: View {
                 sources.handedAway()
                 return
             }
-            // Not handed over: the recording heard goes with the screen (v0.10 s-2 review).
+            // Not handed over: the recording heard goes with the screen (v0.10 s-2 review), and the notes' picture, which
+            // only the switch from this visit shows (E-switch-3).
             sources.leave(piece.file)
+            NotesPicture.forget()
             metronome.stop()
             pdf.keepView()
             save()
@@ -234,6 +239,8 @@ struct PdfScreen: View {
         guard let switchView else { return nil }
         return { [pdf] in
             partsOpen = false
+            // The pieces layer written changes the notes: no picture of them before (E-switch-3).
+            NotesPicture.forget()
             pdf.keepView()
             await switchView(.page(max(1, pdf.page)))
         }

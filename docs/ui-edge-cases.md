@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-06, v1.12 first-run and dark-insights; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-06, v1.12 first-run, switch-speed and dark-insights; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -559,6 +559,40 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule; the popovers under them
   keep their rows' size (`stripPopover`, as the tempo's) · the kit's `--h-touch`, «Minimum hit area for anything
   tappable» · v1.11 top-bar
+
+## Switch of views
+
+- `E-switch-1` · Back from the PDF to the notes · the notes' last picture (the page as the player left it, taken as they
+  went to the PDF, once the music stopped and the view was kept) shows in the page's place from the first frame, the live
+  page drawn under it; it fades (`t-fast`) as the page lands on the view kept, at the same size and place, so nothing
+  jumps; what lies over the page (the recording heard, the drawer, the strips) is live over it · the lead's decision 3 of
+  1.12; as iPadOS shows an app's last snapshot while it comes back · v1.12 switch-speed
+- `E-switch-2` · A touch on the picture before the live page is up · nothing acts and nothing is replayed: the picture
+  takes no touch (`allowsHitTesting(false)`), the page under it is at alpha 0, which the hit test skips, and the screen's
+  controls over it are live, as the pages held out of sight took none before (#533 6); from the moment the page lands
+  it takes touches while the picture fades. It cannot stick: the page always lands, by `returnToNotesView`'s `defer`
+  (also with no view kept or no render) or by the render's `catch`, and the picture goes with the landing. Not carried
+  over to the live page: WebKit takes no made-up touch · the lead's decision for 1.12 (a tap on the picture is not
+  replayed, accepted); as the pages held out of sight before · v1.12 switch-speed
+- `E-switch-3` · The picture is not what the notes will show: the iPad turned, the theme, «Вид страницы» or concert mode
+  changed, the Notes' instrument or key chosen on the PDF, this iPad's settings changed in the PDF's Settings, the notes
+  opened again from the PDF («Сделать рабочими», Undo, the first notes heard, the pieces confirmed, a new language) or
+  opened another way, the PDF left for the library · no picture: the desk until the page lands, as before · only a
+  picture of the page about to show · v1.12 switch-speed
+- `E-switch-4` · Switched away again before the notes landed (a quick double switch) · the view kept stays the one they
+  were landing on (no place is read from pages the player has not seen) and no picture is kept · robustness fix: before,
+  a switch between the pages drawn and their landing kept the top of the first page as the place · v1.12 switch-speed
+- `E-switch-5` · A view pressed in the bar's switch (PDF | Notes, the switch of all views, the piece's switch on a draft
+  or other Notes) · it shows chosen at once, from the press until it is on screen; where it does not open (a second
+  press meanwhile, a view that cannot open) the view on screen shows chosen again · the lead's decision 3 of 1.12; a
+  segmented control changes on the touch (HIG) · v1.12 switch-speed
+- `E-switch-6` · A draft or other Notes shown over the piece, a piece opened from the library · no picture (each opens
+  anew, at its own place); back to the piece's notes closes the view at once,
+  the notes staying under it · as before for the way back · v1.12 switch-speed
+- `E-switch-7` · The notes' picture is slow to come, or WebKit gives none · the switch to the PDF does not wait for it
+  (taken from what is on screen); one that comes after the notes were forgotten or a later one was asked is dropped;
+  with none, the way back shows the desk until the page lands, as before. The piano's samples are read once for the app
+  and given back when memory is short · as iPadOS's app snapshots, never in the way · v1.12 switch-speed
 
 ## Menus, sheets and popovers
 

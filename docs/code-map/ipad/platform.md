@@ -62,10 +62,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `Recolouring.swift` (a change of the highlights by value, kept in the Pen's history). `TypingFocus.swift` (`Typing`,
   `TypingShield`: a tap outside a field hides the keyboard). `SheetLook.swift` (v1.12, out of `Import/AddPiece`):
   `SheetCloseButton`, a sheet's ✕, and `fittedSheet()`, a sheet as tall as what it holds. `BundleSchemeHandler` (the
-  app's files to the web views),
-  `WebContentWatch`, `ViewStates`, `BackgroundTime`.
+  app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
+  process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
+  them), `ViewStates`, `BackgroundTime`.
 - `MotiffLabApp.swift` (the app, its settings and account in the environment); `ScreensHook.swift` (the Debug probe
-  `ScreensProbe`, under `-ml-screens`).
+  `ScreensProbe`, under `-ml-screens`; `ProbeCounts`: the switch's phases, the main thread's longest stall `stall=`, the
+  files served `served=`).
 
 ## The contract others may rely on
 

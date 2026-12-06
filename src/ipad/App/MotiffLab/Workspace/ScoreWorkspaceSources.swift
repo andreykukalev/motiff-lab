@@ -69,6 +69,8 @@ extension ScoreWorkspace {
         return { [self] in
             if player.state == .playing { player.toggle() }
             Task {
+                postViewAsked(PdfScreen.documentView)
+                defer { postViewAsked(nil) }
                 await originals.openLinkedPdf(title: piece.title)
                 // Changed, gone or not downloaded: Sources says why, under the PDF.
                 if originals.linkedPdf == nil { change(.open(.versions)) }
@@ -80,6 +82,8 @@ extension ScoreWorkspace {
     private func showOriginal(_ id: String, show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let original = sources.layers.original(id) else { return }
         if player.state == .playing { player.toggle() }
+        postViewAsked(id)
+        defer { postViewAsked(nil) }
         guard let opened = await sources.openOriginal(original, title: original.shown) else {
             change(.open(.versions))
             return
@@ -91,6 +95,8 @@ extension ScoreWorkspace {
     private func showNotes(_ id: String, text: UIText, show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let notes = sources.layers.notes(id) else { return }
         if player.state == .playing { player.toggle() }
+        postViewAsked(id)
+        defer { postViewAsked(nil) }
         let at = await score.tickInView()
         guard let opened = await sources.openNotes(notes, title: sources.layers.title(of: notes, text), at: at) else {
             change(.open(.versions))
@@ -105,6 +111,8 @@ extension ScoreWorkspace {
     func showDraft(_ id: String, assisting: Bool = false, show: (ScoreScreenContent.ShownView) -> Void) async {
         guard let draft = sources.layers.draft(id) else { return }
         if player.state == .playing { player.toggle() }
+        postViewAsked(id)
+        defer { postViewAsked(nil) }
         guard let opened = await sources.openDraft(draft) else {
             change(.open(.versions))
             return

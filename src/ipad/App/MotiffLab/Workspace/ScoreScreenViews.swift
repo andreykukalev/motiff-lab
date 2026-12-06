@@ -34,9 +34,10 @@ extension ScoreController {
         await firstTick(onPage: pages.first)
     }
 
-    /// The place at the top of the view, the page's zoom and how far across it is; nil before the pages are drawn.
+    /// The place at the top of the view, the page's zoom and how far across it is; nil before the pages are drawn, and
+    /// while they are held out of sight on their way to the view kept (E-switch-4: the player saw none of them yet).
     func viewPlace() async -> (place: ViewAnchor?, zoom: Double, left: Double)? {
-        guard rendered else { return nil }
+        guard rendered, webView.alpha > 0.99 else { return nil }
         let scroll = webView.scrollView
         let zoom = max(Double(scroll.zoomScale), 0.01)
         let y = Double(scroll.contentOffset.y) / zoom

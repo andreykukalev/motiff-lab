@@ -106,8 +106,9 @@ extension ScoreScreenContent {
     }
 
     /// The view shown now: the working notes (the recording heard is over the view, not one: v0.10, finding 24; a draft's
-    /// view is shown over it), or on other Notes shown over the piece, those.
-    var currentView: String? { underSwitch?.current ?? sources.layers.working }
+    /// view is shown over it), or on other Notes shown over the piece, those; from the press on, the view picked while it
+    /// opens (`ScoreWorkspace.viewAsked`, the lead's decision 3 of 1.12).
+    var currentView: String? { workspace.viewAsked ?? underSwitch?.current ?? sources.layers.working }
 
     /// The views for the bar's switch, and what picking one does; nil while the switch is off. On other Notes shown over
     /// the piece, the piece's (1.7.1).
@@ -137,7 +138,7 @@ extension ScoreScreenContent {
     private func shownSwitch(_ view: ShownView) -> ShownSwitch? {
         guard let current = view.view else { return nil }
         let working = sources.layers.working
-        return ShownSwitch(layers: sources.layers, current: current, close: { switchShown(to: nil) }) { entry in
+        return ShownSwitch(layers: sources.layers, current: workspace.viewAsked ?? current, close: { switchShown(to: nil) }) { entry in
             guard entry.id != current else { return }
             if entry.id == working || entry.kind == "original" { switchShown(to: nil) }
             if entry.id != working { pickView(entry) }

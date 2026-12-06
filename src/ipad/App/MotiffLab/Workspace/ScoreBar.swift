@@ -62,7 +62,7 @@ struct ScoreBar: View {
             if let sourceLayers, let pickView {
                 SourcesViewSwitch(layers: sourceLayers, current: currentView, text: text, pick: pickView) { change(.open(.versions)) }
             } else if let pdf {
-                PdfNotesSwitch(onPdf: false, text: text) { pdf() }
+                PdfNotesSwitch(onPdf: currentView == PdfScreen.documentView, text: text) { pdf() }
             }
             if let viewing { Tag(text: viewing, kind: .assumed) }
         } actions: {
