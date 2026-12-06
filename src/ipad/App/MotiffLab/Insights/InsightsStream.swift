@@ -199,9 +199,9 @@ struct InsightsStream: View {
         .accessibilityLabel(text["insights.filter"])
     }
 
-    /// A filter chip's place in the row, «Все» for none.
+    /// A filter chip's place in the row: its lens, or none («Все»), which no lens's name is.
     private static func chipId(_ lens: String?) -> String {
-        "lens.\(lens ?? "")"
+        lens ?? ""
     }
 
     private func chip(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
