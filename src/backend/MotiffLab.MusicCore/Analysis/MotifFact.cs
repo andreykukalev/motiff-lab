@@ -48,7 +48,7 @@ public enum FactLens
 /// a fact that counts a set of notes, such as the detached notes, has one place for the set. The
 /// UI only shows places; it never works them out.
 /// </remarks>
-/// <param name="Label">The place in a few words, as the fact names it, for example "exactly in bar 2" or "highest, E5".</param>
+/// <param name="Label">The place in a few words, as the fact names it, for example "in bar 2 at the same pitch" or "highest, E5".</param>
 /// <param name="Span">
 /// For a place that is a stretch of time, such as a bar, a beat, a phrase, a silence or a tempo,
 /// that stretch; for any other place, from the first onset of its notes to the end of the last one.

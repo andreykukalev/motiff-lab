@@ -55,7 +55,8 @@ public class StructureAnalyzerTests
         Assert.Equal([(2, 0), (4, 5), (5, 0)], analysis.Recurrences.Select(recurrence => (recurrence.FirstBar, recurrence.Transposition)));
         Assert.Equal(["b4.1", "b4.2", "b4.3", "b4.4"], analysis.Recurrences[1].NoteIds);
         MotifFact fact = Fact(analysis, "structure.recurrences");
-        Assert.Equal("The motif recurs 3 times (2 exact, 1 transposed): exactly in bar 2, a perfect 4th higher in bar 4 and exactly in bar 5.", fact.Text);
+        Assert.Equal("The motif is heard 3 more times: 2 at the same pitch, 1 at another. It comes in bar 2 at the same pitch, in bar 4 a perfect 4th higher and in bar 5 at the same pitch.", fact.Text);
+        Assert.Equal("The motif is heard 3 more times: 2 at the same pitch, 1 at another.", fact.Brief);
         Assert.Equal(FactCertainty.Detected, fact.Certainty);
         Assert.Equal(FactLens.Structure, fact.Lens);
     }
@@ -67,7 +68,7 @@ public class StructureAnalyzerTests
 
         MotifFact fact = Fact(analysis, "structure.recurrences");
         Assert.Equal(
-            ["exactly in bar 2: b2.1 b2.2 b2.3 b2.4", "a perfect 4th higher in bar 4: b4.1 b4.2 b4.3 b4.4", "exactly in bar 5: b5.1 b5.2 b5.3 b5.4"],
+            ["in bar 2 at the same pitch: b2.1 b2.2 b2.3 b2.4", "in bar 4 a perfect 4th higher: b4.1 b4.2 b4.3 b4.4", "in bar 5 at the same pitch: b5.1 b5.2 b5.3 b5.4"],
             Places(fact));
         Assert.Equal(analysis.Recurrences.Select(recurrence => recurrence.Span), fact.Places.Select(place => place.Span));
         Assert.Empty(Fact(Analyze(Song(), 3, 3), "structure.recurrences").Places);
@@ -90,13 +91,65 @@ public class StructureAnalyzerTests
         Assert.Equal(new TickSpan(new Tick(2 * Bar), Bar), newMaterial.Places[1].Span);
     }
 
+    /// <summary>
+    /// v1.12 plan item 8 (the lead's decision 5): the stream's line says how often the motif is heard elsewhere and at which
+    /// pitch in plain words, from the two counts the fact has, never «(точно: 3, с транспозицией: 0)».
+    /// </summary>
+    [Theory]
+    [InlineData(1, "en", "The motif is heard 3 more times: 2 at the same pitch, 1 at another.")]
+    [InlineData(1, "ru", "Мотив звучит ещё 3 раза: 2 — на той же высоте, 1 — на другой.")]
+    [InlineData(2, "en", "The motif is heard twice more, always at the same pitch.")]
+    [InlineData(2, "ru", "Мотив звучит ещё 2 раза, всегда на той же высоте.")]
+    [InlineData(3, "en", "The motif is heard once more, at the same pitch.")]
+    [InlineData(3, "ru", "Мотив звучит ещё раз, на той же высоте.")]
+    [InlineData(4, "en", "The motif is heard 3 more times, always at another pitch.")]
+    [InlineData(4, "ru", "Мотив звучит ещё 3 раза, всегда на другой высоте.")]
+    public void How_often_and_at_which_pitch_the_motif_is_heard_reads_as_a_sentence(int piece, string language, string brief)
+    {
+        Note[] notes = piece switch
+        {
+            1 => Song(),
+            // Bar 1 again in bars 2 and 4: twice, at the same pitch.
+            2 => Piece([60, 62, 64, 60], [60, 62, 64, 60], [67, 65, 64, 62], [60, 62, 64, 60]),
+            // Bar 1 again in bar 3 only.
+            3 => Piece([60, 62, 64, 60], [67, 65, 64, 62], [60, 62, 64, 60]),
+            // Bar 1 a step, a 4th and a 5th higher: three times, each at another pitch.
+            _ => Piece([60, 62, 64, 60], [62, 64, 66, 62], [65, 67, 69, 65], [67, 69, 71, 67]),
+        };
+        StructureAnalysis analysis = StructureAnalyzer.Analyze(
+            notes, s_meter, MotifSelector.Select(notes, s_meter, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.All), [], Words.For(language));
+
+        Assert.Equal(brief, Fact(analysis, "structure.recurrences").Brief);
+    }
+
+    /// <summary>
+    /// v1.12 review: where the motif comes is a whole sentence, its pitch in the words of the count before it; the bars alone
+    /// when the count says always at the same pitch.
+    /// </summary>
+    [Fact]
+    public void Where_the_motif_comes_is_a_whole_sentence()
+    {
+        Note[] twice = Piece([60, 62, 64, 60], [60, 62, 64, 60], [67, 65, 64, 62], [60, 62, 64, 60]);
+        Assert.Equal(
+            "The motif is heard twice more, always at the same pitch. It comes in bar 2 and in bar 4.",
+            Fact(Analyze(twice, 1, 1), "structure.recurrences").Text);
+        Assert.Equal(["in bar 2 at the same pitch: b2.1 b2.2 b2.3 b2.4", "in bar 4 at the same pitch: b4.1 b4.2 b4.3 b4.4"], Places(Fact(Analyze(twice, 1, 1), "structure.recurrences")));
+
+        StructureAnalysis analysis = StructureAnalyzer.Analyze(
+            Song(), s_meter, MotifSelector.Select(Song(), s_meter, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.All), [], Words.Russian);
+
+        Assert.Equal(
+            "Мотив звучит ещё 3 раза: 2 — на той же высоте, 1 — на другой. Он звучит в такте 2 на той же высоте, в такте 4 на чистую кварту выше и в такте 5 на той же высоте.",
+            Fact(analysis, "structure.recurrences").Text);
+    }
+
     [Fact]
     public void A_motif_heard_earlier_says_where_it_is_first_heard()
     {
         MotifFact fact = Fact(Analyze(Song(), 2, 2), "structure.recurrences");
 
         Assert.Equal(
-            "The motif recurs 3 times (2 exact, 1 transposed): exactly in bar 1, a perfect 4th higher in bar 4 and exactly in bar 5. It is first heard in bar 1.",
+            "The motif is heard 3 more times: 2 at the same pitch, 1 at another. It comes in bar 1 at the same pitch, in bar 4 a perfect 4th higher and in bar 5 at the same pitch. It is first heard in bar 1.",
             fact.Text);
     }
 
@@ -106,7 +159,7 @@ public class StructureAnalyzerTests
         Note[] song = Song();
         Note[] two = Piece([60, 62, 0, 0], [60, 62, 0, 0]);
 
-        Assert.Equal("The motif does not recur elsewhere, exactly or transposed.", Fact(Analyze(song, 3, 3), "structure.recurrences").Text);
+        Assert.Equal("The motif is not heard anywhere else, at the same pitch or another.", Fact(Analyze(song, 3, 3), "structure.recurrences").Text);
         StructureAnalysis tooShort = Analyze(two, 1, 1);
         Assert.Empty(tooShort.Recurrences);
         Assert.Equal("With 2 notes in its line, the motif is too short to search for recurrences; it takes 3.", Fact(tooShort, "structure.recurrences").Text);
@@ -155,10 +208,46 @@ public class StructureAnalyzerTests
         StructureAnalysis analysis = Analyze(Song(), 1, 1);
 
         Assert.Equal([1, 3], analysis.NewMaterialBars);
-        Assert.Equal("New material in bars 1 and 3; the other 3 bars repeat an earlier bar, exactly or transposed.", Fact(analysis, "structure.new-material").Text);
+        Assert.Equal("New material in bars 1 and 3; the other 3 bars repeat an earlier bar, at the same pitch or another.", Fact(analysis, "structure.new-material").Text);
         Assert.Equal(
             "Every bar with notes brings new material (2 bars); none repeats an earlier bar.",
             Fact(Analyze(Piece([60, 62, 64, 60], [67, 65, 64, 62]), 1, 1), "structure.new-material").Text);
+    }
+
+    /// <summary>
+    /// v1.12 plan item 8: the stream's line counts the bars that repeat an earlier one, its words agreeing with the count, and
+    /// names the others as the bars with notes (an empty bar is neither): bar 1, then it <paramref name="repeated"/> times,
+    /// a new bar and an empty one.
+    /// </summary>
+    [Theory]
+    [InlineData(1, "en", "1 bar repeats an earlier one; the other bars with notes bring new material.")]
+    [InlineData(1, "ru", "1 такт повторяет более ранний, остальные такты с нотами приносят новый материал.")]
+    [InlineData(2, "en", "2 bars repeat earlier ones; the other bars with notes bring new material.")]
+    [InlineData(2, "ru", "2 такта повторяют более ранние, остальные такты с нотами приносят новый материал.")]
+    [InlineData(5, "en", "5 bars repeat earlier ones; the other bars with notes bring new material.")]
+    [InlineData(5, "ru", "5 тактов повторяют более ранние, остальные такты с нотами приносят новый материал.")]
+    [InlineData(21, "en", "21 bars repeat earlier ones; the other bars with notes bring new material.")]
+    [InlineData(21, "ru", "21 такт повторяет более ранний, остальные такты с нотами приносят новый материал.")]
+    public void The_bars_that_repeat_are_counted_in_a_sentence(int repeated, string language, string brief)
+    {
+        int[] first = [60, 62, 64, 60];
+        Note[] notes = Piece([first, .. Enumerable.Repeat(first, repeated), [67, 65, 64, 62], [0, 0, 0, 0]]);
+        StructureAnalysis analysis = StructureAnalyzer.Analyze(
+            notes, s_meter, MotifSelector.Select(notes, s_meter, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.All), [], Words.For(language));
+
+        Assert.Equal(brief, Fact(analysis, "structure.new-material").Brief);
+    }
+
+    [Theory]
+    [InlineData("en", "1 bar repeats an earlier one; the other bar with notes brings new material.")]
+    [InlineData("ru", "1 такт повторяет более ранний, другой такт с нотами приносит новый материал.")]
+    public void One_new_bar_is_named_alone(string language, string brief)
+    {
+        Note[] notes = Piece([60, 62, 64, 60], [60, 62, 64, 60]);
+        StructureAnalysis analysis = StructureAnalyzer.Analyze(
+            notes, s_meter, MotifSelector.Select(notes, s_meter, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.All), [], Words.For(language));
+
+        Assert.Equal(brief, Fact(analysis, "structure.new-material").Brief);
     }
 
     [Fact]
