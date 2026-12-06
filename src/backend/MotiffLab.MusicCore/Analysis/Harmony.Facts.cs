@@ -127,13 +127,16 @@ internal static partial class HarmonyAnalyzer
             ? w.T($"one chord throughout, {symbols} ({numerals})", $"один аккорд на всём протяжении, {symbols} ({numerals})")
             : anyFunction ? $"{symbols}, {numerals} ({functions})" : $"{symbols}, {numerals}";
         string text = w.T($"Harmony: {progression}. {gives}", $"Гармония: {progression}. {gives}");
-        string brief = w.T($"The harmony goes {numerals}. ", $"Гармония идёт {numerals}. ") + gives;
+        // One chord throughout: the line says where the harmony stays, never that it goes (v1.12 review).
+        string brief = cadence == Cadence.Static
+            ? w.T($"The harmony stays on {numerals}.", $"Гармония стоит на {numerals}.")
+            : w.T($"The harmony goes {numerals}. ", $"Гармония идёт {numerals}. ") + gives;
         string basis = w.T(
             $"Inferred from the chords read from the notes, as steps of {key.NameIn(w)}: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords name the cadence.",
             $"Предположено по аккордам, прочитанным из нот, как ступеням тональности {key.NameIn(w)}: первая ступень — тоника, четвёртая и вторая — субдоминанта, пятая и аккорд вводного тона — доминанта; у аккорда с нотой вне тональности функции нет. Последние два аккорда называют каданс.");
         return new MotifFact("harmony.motion", FactLens.Harmony, steps.Any(static step => step.Uncertain) ? FactCertainty.Uncertain : FactCertainty.Inferred, text, basis)
         {
-            Brief = cadence == Cadence.Static ? null : brief,
+            Brief = brief,
             Places = [.. steps.Select(step =>
             {
                 string function = FunctionName(FunctionOf(step.Chord, key), w);
@@ -270,13 +273,16 @@ internal static partial class HarmonyAnalyzer
         {
             Brief = spreads.Count == 1 || widest.Size == narrowest.Size
                 ? null
-                : open == spreads.Count
-                    ? w.IsRussian
+                : (open == spreads.Count, spreads.Count) switch
+                {
+                    (true, 2) => w.T("Both chords are open, wider than an octave.", "Оба аккорда — в широком расположении, шире октавы."),
+                    (true, _) => w.IsRussian
                         ? $"Все {w.Count(open, "", "", "аккорд", "аккорда", "аккордов")} — в широком расположении, шире октавы."
-                        : $"All {open} chords are open, wider than an octave."
-                    : w.IsRussian
+                        : $"All {open} chords are open, wider than an octave.",
+                    _ => w.IsRussian
                         ? $"{open} {w.OutOf(spreads.Count, "", "", "аккорда", "аккордов")} — в широком расположении, шире октавы."
-                        : $"{open} of {spreads.Count} chords are open, wider than an octave.",
+                        : $"{open} of {spreads.Count} chords {(open == 1 ? "is" : "are")} open, wider than an octave.",
+                },
             Places = spreads.Count == 1 || widest.Size == narrowest.Size
                 ? [FactPlace.Of(Named(widest), [widest.Low, widest.High])]
                 : [FactPlace.Of(Named(widest), [widest.Low, widest.High]), FactPlace.Of(Named(narrowest), [narrowest.Low, narrowest.High])],
@@ -299,13 +305,15 @@ internal static partial class HarmonyAnalyzer
             "Inferred from the chords read from the notes: a shared note is a pitch class in both chords.",
             "Предположено по аккордам, прочитанным из нот: общий звук — звуковысотный класс, входящий в оба аккорда."))
         {
-            Brief = sharing.Length == 0
-                ? null
-                : sharing.Length == pairs.Count
-                    ? w.T("Neighbouring chords share notes at every change.", "У соседних аккордов есть общие звуки при каждой смене.")
-                    : w.IsRussian
-                        ? $"У соседних аккордов есть общие звуки в {sharing.Length} {w.OutOf(pairs.Count, "", "", "смены", "смен")}."
-                        : $"Neighbouring chords share notes at {sharing.Length} of {(pairs.Count == 1 ? "1 change" : $"{pairs.Count} changes")}.",
+            Brief = (sharing.Length, pairs.Count) switch
+            {
+                (0, _) => null,
+                (_, 1) => w.T("The chords on either side of the change share notes.", "У аккордов по обе стороны смены есть общие звуки."),
+                var (shared, all) when shared == all => w.T("Neighbouring chords share notes at every change.", "У соседних аккордов есть общие звуки при каждой смене."),
+                var (shared, all) => w.IsRussian
+                    ? $"У соседних аккордов есть общие звуки в {shared} {w.OutOf(all, "", "", "смены", "смен")}."
+                    : $"Neighbouring chords share notes at {shared} of {all} changes.",
+            },
             Places = [.. sharing.Select(pair => new FactPlace(
                 $"{Pair(pair)}, {From(pair.To.Span.Onset, meter, w)}",
                 TickSpan.FromBounds(pair.From.Span.Onset, pair.To.Span.End),

@@ -153,14 +153,16 @@ internal static partial class MotifAnalyzer
         int onsets = measure.Onsets;
         int beats = measure.Beats;
         int busiest = measure.Busiest;
-        string perBeat = Ratio(onsets, beats, w);
+        decimal perBeat = Ratio(onsets, beats);
+        string onsetsPerBeat = $"{w.Decimal(perBeat)} {w.Noun(perBeat, "onset", "onsets", "атака", "атаки", "атак")}";
         string text = w.IsRussian
-            ? $"Плотность: {perBeat} {RussianAfter(perBeat, "атака", "атаки", "атак")} на долю ({w.Count(onsets, "", "", "атака", "атаки", "атак")} на {w.Count(beats, "", "", "долю", "доли", "долей")}); в самой плотной доле {w.Count(busiest, "", "", "атака", "атаки", "атак")}."
-            : $"Density: {perBeat} onsets per beat ({Words.EnglishCount(onsets, "onset", "onsets")} over {Words.EnglishCount(beats, "beat", "beats")}); the busiest beat holds {busiest}.";
+            ? $"Плотность: {onsetsPerBeat} на долю ({w.Count(onsets, "", "", "атака", "атаки", "атак")} на {w.Count(beats, "", "", "долю", "доли", "долей")}); в самой плотной доле {w.Count(busiest, "", "", "атака", "атаки", "атак")}."
+            : $"Density: {onsetsPerBeat} per beat ({Words.EnglishCount(onsets, "onset", "onsets")} over {Words.EnglishCount(beats, "beat", "beats")}); the busiest beat holds {busiest}.";
         if (noteCount > onsets)
         {
-            string notesPerBeat = Ratio(noteCount, beats, w);
-            text += w.T($" Counting every note of a chord, {notesPerBeat} notes per beat.", $" Если считать каждую ноту аккорда, {notesPerBeat} {RussianAfter(notesPerBeat, "нота", "ноты", "нот")} на долю.");
+            decimal chordNotes = Ratio(noteCount, beats);
+            string notesPerBeat = $"{w.Decimal(chordNotes)} {w.Noun(chordNotes, "note", "notes", "нота", "ноты", "нот")}";
+            text += w.T($" Counting every note of a chord, {notesPerBeat} per beat.", $" Если считать каждую ноту аккорда, {notesPerBeat} на долю.");
         }
 
         return new MotifFact(
@@ -173,8 +175,8 @@ internal static partial class MotifAnalyzer
                 "Посчитано по долям выделения, от тактовых черт; ноты, начинающиеся вместе, считаются одной атакой."))
         {
             Brief = w.IsRussian
-                ? $"В среднем на долю приходится {perBeat} {RussianAfter(perBeat, "атака", "атаки", "атак")}."
-                : $"On average, {perBeat} {(perBeat == "1" ? "onset falls" : "onsets fall")} on each beat.",
+                ? $"В среднем на долю приходится {onsetsPerBeat}."
+                : $"On average, each beat holds {onsetsPerBeat}.",
 
             // Every beat that holds the most onsets, with the notes that start in it.
             Places = [.. measure.BusiestBeats.Select(beat => SlotPlace($"{w.T("busiest beat", "самая плотная доля")}, {Place(beat.At, w)}", beat.Span, notes))],
@@ -253,7 +255,7 @@ internal static partial class MotifAnalyzer
             Places = places,
             Brief = low == high
                 ? null
-                : w.T($"The loudness ranges from {low} to {high}.", $"Громкость меняется от {low} до {high}."),
+                : w.T($"The notes range in loudness from {low} to {high}.", $"Громкость нот — от {low} до {high}."),
         };
     }
 
@@ -301,13 +303,18 @@ internal static partial class MotifAnalyzer
     private static MotifFact SyncopationShareFact(List<Syncopation> syncopations, int onsets, bool offGrid, Words w)
     {
         int syncopated = syncopations.Count;
-        string text = syncopated == 0
-            ? w.IsRussian
-                ? $"Синкоп нет ни в одной {w.OutOf(onsets, "", "", "атаки", "атак")}."
-                : $"None of the {Words.EnglishCount(onsets, "onset", "onsets")} is syncopated."
-            : w.IsRussian
-                ? $"{Words.RussianForm(syncopated, "Синкопирована", "Синкопированы", "Синкопированы")} {syncopated} {w.OutOf(onsets, "", "", "атаки", "атак")} ({Percent(syncopated * 100m, onsets)}%)."
-                : $"{syncopated} of {Words.EnglishCount(onsets, "onset", "onsets")} {(syncopated == 1 ? "is" : "are")} syncopated ({Percent(syncopated * 100m, onsets)}%).";
+        // A single onset is named as the only one, never counted as «ни в одной из 1 атаки» (v1.12 review).
+        string text = onsets == 1
+            ? syncopated == 0
+                ? w.T("The only onset is not syncopated.", "Единственная атака не синкопирована.")
+                : w.T("The only onset is syncopated.", "Единственная атака синкопирована.")
+            : syncopated == 0
+                ? w.IsRussian
+                    ? $"Синкоп нет ни в одной {w.OutOf(onsets, "", "", "атаки", "атак")}."
+                    : $"None of the {Words.EnglishCount(onsets, "onset", "onsets")} is syncopated."
+                : w.IsRussian
+                    ? $"{Words.RussianForm(syncopated, "Синкопирована", "Синкопированы", "Синкопированы")} {syncopated} {w.OutOf(onsets, "", "", "атаки", "атак")} ({Percent(syncopated * 100m, onsets)}%)."
+                    : $"{syncopated} of {Words.EnglishCount(onsets, "onset", "onsets")} {(syncopated == 1 ? "is" : "are")} syncopated ({Percent(syncopated * 100m, onsets)}%).";
         string basis = w.T("Onsets counted with the same rule as the syncopation fact. ", "Атаки посчитаны по тому же правилу, что и в факте о синкопах. ") + SyncopationBasis(w);
         MotifFact fact = offGrid
             ? new MotifFact("character.syncopation", FactLens.Character, FactCertainty.Uncertain, text, basis + PerformanceBasis(w))
@@ -319,16 +326,9 @@ internal static partial class MotifAnalyzer
     private static string Bpm(int microsecondsPerQuarter, Words w) =>
         w.Decimal(Math.Round(60_000_000m / microsecondsPerQuarter, 1, MidpointRounding.AwayFromZero));
 
-    /// <summary>A ratio to a tenth: "2.5".</summary>
-    private static string Ratio(int count, int of, Words w) =>
-        w.Decimal(Math.Round((decimal)count / of, 1, MidpointRounding.AwayFromZero));
-
-    /// <summary>
-    /// The Russian noun after a number written by <see cref="Ratio"/>: "2,2 атаки" (a fraction takes the genitive singular),
-    /// "1 атака", "5 атак".
-    /// </summary>
-    private static string RussianAfter(string number, string one, string few, string many) =>
-        int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out int whole) ? Words.RussianForm(whole, one, few, many) : few;
+    /// <summary>A ratio to a tenth: 2.5.</summary>
+    private static decimal Ratio(int count, int of) =>
+        Math.Round((decimal)count / of, 1, MidpointRounding.AwayFromZero);
 
     /// <summary>A whole percentage of a total over a count.</summary>
     private static string Percent(decimal total, int count) =>

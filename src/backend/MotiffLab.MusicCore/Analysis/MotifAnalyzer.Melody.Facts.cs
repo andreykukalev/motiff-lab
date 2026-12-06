@@ -161,7 +161,7 @@ internal static partial class MotifAnalyzer
     {
         int span = range.High - range.Low;
         string text = span == 0
-            ? w.T($"Every note of the motif is at one pitch, {key.Spell(range.Low)}.", $"Все ноты мотива на одной высоте, {key.Spell(range.Low)}.")
+            ? w.T($"The motif stays on one pitch, {key.Spell(range.Low)}.", $"Мотив стоит на одной высоте, {key.Spell(range.Low)}.")
             : w.IsRussian
                 ? $"Диапазон мотива — {w.IntervalName(span)} ({w.Count(span, "", "", "полутон", "полутона", "полутонов")}), от {key.Spell(range.Low)} до {key.Spell(range.High)}."
                 : $"The motif spans {w.IntervalBy(span)} ({Words.EnglishCount(span, "semitone", "semitones")}), from {key.Spell(range.Low)} to {key.Spell(range.High)}.";

@@ -5472,12 +5472,12 @@
        "id": "structure.recurrences",
        "lens": "structure",
        "certainty": "inferred",
-       "text": "The motif is heard 5 more times, always at the same pitch. Exactly in bars 16–19, exactly in bars 40–43, exactly in bars 54–57, exactly in bars 84–87 and exactly in bars 98–101.",
+       "text": "The motif is heard 5 more times, always at the same pitch. It comes in bars 16–19, in bars 40–43, in bars 54–57, in bars 84–87 and in bars 98–101.",
        "brief": "The motif is heard 5 more times, always at the same pitch.",
        "basis": "Notes sound together, so lines are taken as the highest note at each onset. A recurrence has the same onsets from its first note and every pitch moved by the same amount; note lengths are not compared.",
        "places": [
         {
-         "label": "exactly in bars 16–19",
+         "label": "in bars 16–19 at the same pitch",
          "onset": 10800,
          "end": 13680,
          "noteIds": [
@@ -5508,7 +5508,7 @@
          ]
         },
         {
-         "label": "exactly in bars 40–43",
+         "label": "in bars 40–43 at the same pitch",
          "onset": 28080,
          "end": 30960,
          "noteIds": [
@@ -5539,7 +5539,7 @@
          ]
         },
         {
-         "label": "exactly in bars 54–57",
+         "label": "in bars 54–57 at the same pitch",
          "onset": 38160,
          "end": 41040,
          "noteIds": [
@@ -5570,7 +5570,7 @@
          ]
         },
         {
-         "label": "exactly in bars 84–87",
+         "label": "in bars 84–87 at the same pitch",
          "onset": 59760,
          "end": 62640,
          "noteIds": [
@@ -5601,7 +5601,7 @@
          ]
         },
         {
-         "label": "exactly in bars 98–101",
+         "label": "in bars 98–101 at the same pitch",
          "onset": 69840,
          "end": 72720,
          "noteIds": [
@@ -5786,8 +5786,8 @@
        "id": "structure.new-material",
        "lens": "structure",
        "certainty": "inferred",
-       "text": "New material in bars 0–4, 7–15, 24–33, 36–37, 61–68, 74–79 and 82; the other 65 bars repeat an earlier bar, exactly or transposed.",
-       "brief": "65 bars repeat earlier ones; the rest bring new material.",
+       "text": "New material in bars 0–4, 7–15, 24–33, 36–37, 61–68, 74–79 and 82; the other 65 bars repeat an earlier bar, at the same pitch or another.",
+       "brief": "65 bars repeat earlier ones; the other bars with notes bring new material.",
        "basis": "Notes sound together, so lines are taken as the highest note at each onset. Bars are compared by their line's onsets from the bar line and its pitches, or its intervals for a transposed repeat.",
        "places": [
         {
@@ -6198,7 +6198,7 @@
       "lens": "character",
       "certainty": "detected",
       "text": "Density: 2 onsets per beat (24 onsets over 12 beats); the busiest beat holds 2. Counting every note of a chord, 2.3 notes per beat.",
-      "brief": "On average, 2 onsets fall on each beat.",
+      "brief": "On average, each beat holds 2 onsets.",
       "basis": "Counted over the beats of the selection, from the bar lines; notes that start together count as one onset.",
       "places": [
        {

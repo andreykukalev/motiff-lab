@@ -125,6 +125,22 @@ public class HarmonicMotionTests
         Assert.Equal("Гармония идёт i → V. Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.", half.Brief);
     }
 
+    /// <summary>
+    /// v1.12 review: one chord throughout, the stream's line says the harmony stays on it, never that it goes («Гармония идёт
+    /// I. Гармония стоит на месте…»).
+    /// </summary>
+    [Theory]
+    [InlineData("en", "The harmony stays on I.")]
+    [InlineData("ru", "Гармония стоит на I.")]
+    public void One_chord_throughout_reads_as_the_harmony_staying_on_it(string language, string brief)
+    {
+        Note[] notes = [.. HarmonyAnalyzerTests.Cadence().Take(4)];
+        MotifFact motion = HarmonyAnalyzer.Analyze(notes, MeterMap.Default, All(notes), s_cMajor, Words.For(language)).Facts.Single(fact => fact.Id == "harmony.motion");
+
+        Assert.Equal(brief, motion.Brief);
+        Assert.StartsWith(language == "ru" ? "Гармония: один аккорд на всём протяжении, C (I)." : "Harmony: one chord throughout, C (I).", motion.Text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Fur_elise_is_a_melody_over_broken_chords_taking_turns()
     {

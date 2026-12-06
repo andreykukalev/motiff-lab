@@ -224,7 +224,7 @@ public class MotifAnalyzerTests
         Assert.Empty(empty.Facts);
         Assert.Null(empty.Key);
         Assert.DoesNotContain(single.Facts, fact => fact.Id is "melody.intervals" or "melody.contour");
-        Assert.Equal("Every note of the motif is at one pitch, C4.", Fact(single, "melody.range").Text);
+        Assert.Equal("The motif stays on one pitch, C4.", Fact(single, "melody.range").Text);
     }
 
     [Fact]

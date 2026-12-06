@@ -66,18 +66,24 @@ internal static partial class StructureAnalyzer
                 "Мотив больше нигде не звучит, ни на той же высоте, ни на другой."), lineBasis + rule);
         }
 
-        string[] places = [.. recurrences.Select(recurrence => w.IsRussian
+        // "in bar 2 at the same pitch", "in bar 4 a perfect 4th higher": the same words for the pitch as the count before them.
+        string[] bars = [.. recurrences.Select(recurrence => w.InBars(recurrence.FirstBar, recurrence.LastBar))];
+        string[] places = [.. recurrences.Select((recurrence, i) => $"{bars[i]} " + (w.IsRussian
             ? recurrence.IsExact
-                ? $"точно {w.InBars(recurrence.FirstBar, recurrence.LastBar)}"
-                : $"на {w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "выше" : "ниже")} {w.InBars(recurrence.FirstBar, recurrence.LastBar)}"
+                ? "на той же высоте"
+                : $"на {w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "выше" : "ниже")}"
             : recurrence.IsExact
-                ? $"exactly {w.InBars(recurrence.FirstBar, recurrence.LastBar)}"
-                : $"{w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "higher" : "lower")} {w.InBars(recurrence.FirstBar, recurrence.LastBar)}")];
-        string list = places.Length <= MaxListed
-            ? w.Joined(places)
-            : w.T($"{string.Join(", ", places.Take(MaxListed))} and {places.Length - MaxListed} more times", $"{string.Join(", ", places.Take(MaxListed))} и ещё {w.Times(places.Length - MaxListed)}");
-        string heard = HeardAgain(recurrences.Count, recurrences.Count(recurrence => recurrence.IsExact), w);
-        string text = $"{heard}. {Words.Capitalize(list)}.";
+                ? "at the same pitch"
+                : $"{w.IntervalBy(recurrence.Transposition)} {(recurrence.Transposition > 0 ? "higher" : "lower")}"))];
+        int exact = recurrences.Count(recurrence => recurrence.IsExact);
+        string heard = HeardAgain(recurrences.Count, exact, w);
+
+        // When the count says «always at the same pitch», the sentence after it names the bars alone.
+        string[] listed = exact == recurrences.Count ? bars : places;
+        string list = listed.Length <= MaxListed
+            ? w.Joined(listed)
+            : w.T($"{string.Join(", ", listed.Take(MaxListed))} and {listed.Length - MaxListed} more times", $"{string.Join(", ", listed.Take(MaxListed))} и ещё {w.Times(listed.Length - MaxListed)}");
+        string text = w.T($"{heard}. It comes {list}.", $"{heard}. Он звучит {list}.");
 
         Recurrence? earlier = recurrences.FirstOrDefault(recurrence => recurrence.Span.Onset < measures.MotifStart);
         if (earlier is not null)
@@ -176,10 +182,10 @@ internal static partial class StructureAnalyzer
         string text = w.IsRussian
             ? repeated == 0
                 ? $"Каждый такт с нотами приносит новый материал ({w.Count(barsWithNotes, "", "", "такт", "такта", "тактов")}); ни один не повторяет предыдущий."
-                : $"Новый материал {InBarList(newBars, w)}; остальные {w.Count(repeated, "", "", "такт повторяет", "такта повторяют", "тактов повторяют")} более ранний такт, точно или с транспозицией."
+                : $"Новый материал {InBarList(newBars, w)}; остальные {w.Count(repeated, "", "", "такт повторяет", "такта повторяют", "тактов повторяют")} более ранний такт, на той же высоте или на другой."
             : repeated == 0
                 ? $"Every bar with notes brings new material ({Words.EnglishCount(barsWithNotes, "bar", "bars")}); none repeats an earlier bar."
-                : $"New material {InBarList(newBars, w)}; the other {Words.EnglishCount(repeated, "bar repeats", "bars repeat")} an earlier bar, exactly or transposed.";
+                : $"New material {InBarList(newBars, w)}; the other {Words.EnglishCount(repeated, "bar repeats", "bars repeat")} an earlier bar, at the same pitch or another.";
 
         // Every run of new bars is a place: the bars, with the line notes that were compared.
         FactPlace[] places = [.. measures.NewRuns.Select(run => new FactPlace(w.Bars(run.First, run.Last), run.Span, run.NoteIds))];
@@ -192,12 +198,15 @@ internal static partial class StructureAnalyzer
                 " Bars are compared by their line's onsets from the bar line and its pitches, or its intervals for a transposed repeat.",
                 " Такты сравниваются по атакам линии от тактовой черты и её высотам, а для транспонированного повтора — по интервалам."))
         {
-            // The stream's line leaves the bars to the places ringed on the score.
+            // The stream's line leaves the bars to the places ringed on the score; the others are the bars with notes, as the
+            // count is (an empty bar is neither).
             Brief = repeated == 0
                 ? null
                 : w.IsRussian
-                    ? $"{w.Count(repeated, "", "", "такт повторяет более ранний", "такта повторяют более ранние", "тактов повторяют более ранние")}, остальные приносят новый материал."
-                    : $"{Words.EnglishCount(repeated, "bar repeats an earlier one", "bars repeat earlier ones")}; the rest bring new material.",
+                    ? $"{w.Count(repeated, "", "", "такт повторяет более ранний", "такта повторяют более ранние", "тактов повторяют более ранние")}, "
+                        + (newBars.Count == 1 ? "другой такт с нотами приносит новый материал." : "остальные такты с нотами приносят новый материал.")
+                    : $"{Words.EnglishCount(repeated, "bar repeats an earlier one", "bars repeat earlier ones")}; "
+                        + (newBars.Count == 1 ? "the other bar with notes brings new material." : "the other bars with notes bring new material."),
             Places = places,
         };
     }
