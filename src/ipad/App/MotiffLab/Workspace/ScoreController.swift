@@ -521,7 +521,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The page as it shows now kept for the way back from the PDF (NotesPicture); none while the pages have not landed
     /// yet (switched again at once), whose place is not the one the way back lands on.
     func keepPicture() async {
-        guard rendered, webView.alpha > 0.99 else { return NotesPicture.forget() }
+        guard rendered, webView.alpha > 0.99 else {
+            NotesPicture.forget()
+            return
+        }
         await NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id, dark: dark)
     }
 

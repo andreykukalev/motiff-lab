@@ -39,7 +39,7 @@ enum NotesPicture {
         let concertLeft: Bool
         let choices: [Data?]
 
-        static func now(_ project: String?, in defaults: UserDefaults = .standard) -> Look {
+        @MainActor static func now(_ project: String?, in defaults: UserDefaults = .standard) -> Look {
             let views = PageViewModel.shared
             let choices = project.map { [defaults.data(forKey: GuitarChoice.key($0)), defaults.data(forKey: KeyChoice.key($0))] } ?? []
             return Look(pageView: views.settings, concertLeft: views.concertLeft, choices: choices)
@@ -56,12 +56,15 @@ enum NotesPicture {
         forget()
         guard let file, webView.window != nil, webView.bounds.width > 1, webView.bounds.height > 1 else { return }
         let size = webView.bounds.size
-        let look = Look.now(project)
         let image: UIImage? = await withCheckedContinuation { taken in
             webView.takeSnapshot(with: nil) { image, _ in taken.resume(returning: image) }
         }
-        guard let image else { return }
-        kept.setObject(Kept(file: file, image: image, size: size, dark: dark, look: look), forKey: key)
+        if let image { keep(image, size: size, file: file, project: project, dark: dark) }
+    }
+
+    /// Keeps `image`, a page `size` points large of the notes in `file`, under the look of now.
+    static func keep(_ image: UIImage, size: CGSize, file: URL, project: String?, dark: Bool) {
+        kept.setObject(Kept(file: file, image: image, size: size, dark: dark, look: Look.now(project)), forKey: key)
     }
 
     /// The PDF's switch opens the notes in `file` now: their picture may show as their screen is made.
