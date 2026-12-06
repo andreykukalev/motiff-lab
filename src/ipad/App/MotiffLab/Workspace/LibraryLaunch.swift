@@ -17,6 +17,7 @@ extension LibraryView {
                 closePanel()
                 library.piece = nil
             } addWays: {
+                // E-first-2: the panel goes, the chooser opens over the piece, and what it makes takes the piece's place.
                 AddPieceMenu(text: text) { chosen in
                     closePanel()
                     way = chosen

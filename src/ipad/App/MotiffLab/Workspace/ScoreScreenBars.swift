@@ -30,7 +30,8 @@ extension ScoreScreenContent {
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)
             }
-            // The first hints, on Für Elise alone (v1.12, the lead's decision 2): docked here, so the page makes room for them.
+            // The first hints, on Für Elise alone (v1.12, the lead's decision 2): docked here, so the page makes room for them
+            // (E-first-11); none in «Фокус» or on a view shown over the piece, and concert mode has no strips (E-first-10).
             if !focusModel.focused && viewing == nil && FirstHints.onExample(piece) {
                 FirstHintStrip(hints: FirstHints.shared, playing: player.state == .playing, selected: selectionModel.selection != nil,
                                insightsOpen: panels[.insights], text: text)

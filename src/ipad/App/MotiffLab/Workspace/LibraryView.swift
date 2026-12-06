@@ -312,7 +312,7 @@ struct LibraryView: View {
             Button(text["reference.open"]) { reference = true }
                 .buttonStyle(DSButtonStyle(kind: .quiet))
                 .accessibilityHint(text["reference.openHint"])
-            // The ways in at once, as a menu (v1.12, the lead's decision 1): no sheet of the same cards as the first page's.
+            // The ways in at once, as a menu (v1.12, the lead's decision 1; E-first-1): no sheet of the cards the first page has.
             Menu {
                 AddPieceMenu(text: text) { chosen in
                     searching = false

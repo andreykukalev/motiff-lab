@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-06, v1.12 first-run; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -847,6 +847,40 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   reached the server (no connection, host not reached, 429, 502, 503), never after a 504, a 500 or a lost connection,
   when the server may have made the job; a pause or stop between the sends ends them; the state's asks say «Сервер распознавания просыпается…» while it
   does not answer; «не отвечает» only after all that · the text names the real cause (v1.8 plan с-2) · v1.8 с-2
+
+## First launch and the first hints
+
+- `E-first-1` · Where the ways in are · «Добавить пьесу» in the library's header and its panel is a pull-down menu of the
+  four ways, each its icon, name and plain line, the example piece last in its own section (it was on the sheet, so it can
+  be opened again); the first-launch page shows the same ways as cards; no sheet repeats them · Apple's pull-down buttons
+  (HIG: «Pull-down buttons»), the header's own ⋯ menu · v1.12 first-run
+- `E-first-2` · A way chosen in the panel over a piece · the panel closes and the chooser opens over the piece; the piece
+  picked or made takes the place of the one on screen, as Add piece's sheet did · as the panel's pieces
+  (`replacingPiece`) · v1.12 first-run
+- `E-first-3` · A picture or a recording that makes no piece · an alert «Пьеса не добавлена» with why, over the library or
+  the piece alike (the line under the sheet's card had no sheet to stand on any more); a file that does not open says why
+  in the library's line, as before · HIG: alerts for a failed action the player asked for; Sources' dialogs · v1.12
+- `E-first-4` · A second way chosen while a picture or recording is being made a piece · nothing takes a touch until it is
+  made, with a spinner, as while the library opens a piece · as `LibraryModel.opening` · v1.12 first-run
+- `E-first-5` · Which piece has the hints · the one whose notes were imported from the app's own `FurElise.musicxml`, from
+  no folder: a demo opened before 1.12 or on another iPad has them; the same notes from a file of another name are the
+  player's own piece and never do; a second demo opened from the menu («Für Elise 2») has them too · the lead's decision 2
+  («never on the player's own pieces»), told apart by what the piece is, not its title · v1.12 first-run
+- `E-first-6` · «Показать подсказки снова» with no hint gone · dimmed, with its line saying where they come · as a control
+  that cannot act (developer.md step 6) · v1.12 first-run
+- `E-first-7` · VoiceOver and a hint · its step and words are one element with «Закрыть подсказку» beside it, in the top
+  strip under the bar; each next hint is announced as it comes · HIG: VoiceOver announcements for content that appears
+  without focus · v1.12 first-run
+- `E-first-8` · A hint's action done before its turn (a selection while the first shows) · that hint goes for good unseen,
+  the one shown stays · the lead's decision 2 («goes when the player does what it says») · v1.12 first-run
+- `E-first-9` · What ends the first hint · the music starting, by Play after a tap or Play alone; a tap alone moves the
+  playhead and leaves it, as the hint says to press Play too · the hint's own words · v1.12 first-run
+- `E-first-10` · Where no hint shows · in «Фокус», on a view shown over the piece (other Notes, a draft), in concert mode
+  (no strips); it is back where it was on leaving them · CLAUDE.md (concert mode: only the notes and the marks), as a
+  draft's pill · v1.12 first-run
+- `E-first-11` · The room a hint takes · the top strip grows by it, as with a draft's pill, and the page lies between the
+  strips; «Ноты крупнее» is not laid out again (its room leaves out the strips' fixed height); when it goes the page gets
+  the room back · «Пюпитр» (nothing over the notes), `DockedStrip.heights` · v1.12 first-run
 
 ## Insights
 

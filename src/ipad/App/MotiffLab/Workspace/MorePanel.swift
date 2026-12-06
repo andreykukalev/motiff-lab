@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// More, from the bar: Check for a piece with flags, Sources, Piece DNA, the question about the piece and the Circle (in the
-/// bar until v1.11, plan item 1), «Жесты» (v1.12, `GesturesSheet`), «Мои правки», Settings, what the app owes the piano, the guitar (v1.9) and the engraving
-/// (CC BY 3.0 asks for the piano's credit wherever it plays), and what went wrong, if anything did. The layers of marks
-/// are «Вид»'s alone since v1.11 (the lead's decision 3).
+/// bar until v1.11, plan item 1), «Жесты» (v1.12, `GesturesSheet`), «Мои правки», Settings, what the app owes the piano,
+/// the guitar (v1.9) and the engraving (CC BY 3.0 asks for the piano's credit wherever it plays), and what went wrong, if
+/// anything did. The layers of marks are «Вид»'s alone since v1.11 (the lead's decision 3).
 struct MorePanel: View {
     /// Check, for More's way to it and «Мои правки».
     @ObservedObject var checkModel: CheckModel

@@ -187,7 +187,6 @@ struct AddRoute: View {
             Spacer(minLength: 0)
         }
         .padding(CGFloat.ds("s-4"))
-        .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
         .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")).strokeBorder(Color.ds("hairline")))
         .contentShape(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))

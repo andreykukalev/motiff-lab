@@ -15,8 +15,14 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 - `LibraryLaunch.swift`: the launch on the piece left last (`reopenLast` under `LaunchDesk`), the panel over the piece
   (`panelLayer`, `openPanel` keeps the page's picture, `openLibrary` in the environment of `PieceScreen`), and
   `replacingPiece`: a piece from the panel or Add piece takes the place of the one on screen, which goes first as Back
-  took it so its screen saves. `FirstPiecePage.swift`: «Откройте первую пьесу», Add piece's ways in
-  (`Import/AddPieceRoutes`) and the copies online while there is no piece.
+  took it so its screen saves; `openDemo`, the example piece the same way. `FirstPiecePage.swift` (v1.12): «Начать с
+  «К Элизе»» first and largest, the ways in as cards (`Import/AddRoute`) that set the library's `way`, which
+  `addingPieces` presents, and the copies online while there is no piece.
+- `FirstHints.swift` (v1.12): `FirstHint` (play, select, insights) and `FirstHints`, the one owner of which are gone on
+  this iPad (`motiff.firstHints.done`), and `onExample`, the example known by its original `FurElise.musicxml`;
+  `FirstHintStrip.swift`: the hint shown now, docked in the top strip under the bar (`topStrip`), never in «Фокус», on a
+  view over the piece or in concert mode; done by the music starting, a selection, Insights opened, or its ✕.
+  `GesturesSheet.swift`: «Жесты» from More (`ScoreBar`'s own sheet), every gesture and «Показать подсказки снова».
 - `PieceScreen.swift`: the screen the library opens, by what the piece is: `PdfScreen`, `RecordingScreen`, else
   `ScoreScreen`; `reopen` opens the piece's own project file again in its place, `openFile` another (v1.2, collage).
   It follows `RecognitionQueue` and puts `Platform/BackgroundReading` in its screens' environment (1.3 hotfix), and
@@ -62,7 +68,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page
   view, the recording notes' part, `RecordingFrameInfo.swift`, v1.8 з-6, and the layers), «Инструмент», Insights, More with
-  Sources, Piece DNA, Ask and the Circle); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл, ‹ › | the tempo, the
+  Sources, Piece DNA, Ask, the Circle and «Жесты» (its own sheet, v1.12)); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл, ‹ › | the tempo, the
   hands, the metronome, or with a selection the hands and `SelectionActions` | the roll, the assistant; `fits`: full, compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover by `stripPopover`); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
   `ShelfHistory.swift` (the shelf's Undo and Redo, the score's one pair: `ScoreController.undoKey`, `canUndoKey`, observing the roll for Edit notes, v1.11); `SelectionActions.swift` (the selection's actions on the shelf with their words and its «Ещё…», `ClearSelectionButton`; `offered`, `offersFingering`, `actions`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`

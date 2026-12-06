@@ -24,7 +24,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
   `Platform/PieceRoom` by the screen as the panel opens or the app goes to the background.
-- `LibraryPanel.swift`: `LibraryPanelState` (the tab, order and playlist kept between openings), `LibraryPanel`,
+- `LibraryPanel.swift`: `LibraryPanelState` (the tab, order and playlist kept between openings), `LibraryPanel` («Добавить
+  пьесу» a menu of the ways in handed in by the screen, `addWays`, v1.12),
   `LibraryPanelList` (the pieces by title, by composer under their names or recent; the playlists; a playlist's pieces
   numbered in its own order; the piece on screen marked) and `LibraryPanelLayer` (the dimmed notes behind, the slide from
   the left, portrait about three quarters wide; no edge swipe).
@@ -98,6 +99,6 @@ search's focus, picking to recognise) and the copies online.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`), `ADD-03`, `LIB-01`; `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceSheet.openable`, since v1.12 a name of `AddPieceWay`), `ADD-03`, `LIB-01`; `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s three to `Pdf` (`Landing`,
 `OtherView`, `PieceFamily`, moved from the screen).

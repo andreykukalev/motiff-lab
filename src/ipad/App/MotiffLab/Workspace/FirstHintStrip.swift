@@ -16,6 +16,7 @@ struct FirstHintStrip: View {
 
     var body: some View {
         if let hint = hints.current {
+            // E-first-8, E-first-9: what a hint says, done, ends that hint, shown or not; the first ends as the music starts.
             row(hint)
                 .onChange(of: playing, initial: true) { _, on in if on { hints.finish(.play) } }
                 .onChange(of: selected, initial: true) { _, on in if on { hints.finish(.select) } }
