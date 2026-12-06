@@ -80,7 +80,8 @@ enum ScreensProbe {
     }
 
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
-    /// then the score's state (`workspace`) and last the phases of the last switch.
+    /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
+    /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch.
     static func line() -> String {
         let screen = latest
         var ready = false
@@ -95,7 +96,8 @@ enum ScreensProbe {
         let counts = ProbeCounts.shared.snapshot()
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")
         let core = "\(ProbeCounts.shared.takeLongestCall())/\(counts["pending"] ?? 0)"
-        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(workspace()) phases=\(ProbeCounts.shared.phaseLine())"
+        let load = ProbeCounts.shared.loadLine()
+        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(workspace()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
     }
 
     /// The score's screen as the walk's journeys assert it, empty on any other screen: ` sel=480-2400 range=480-2400
@@ -136,8 +138,13 @@ enum ScreensProbe {
     }
 }
 
-/// The probe line, hidden over the whole window and read again four times a second.
+/// The probe line, hidden over the whole window and read again four times a second. While it shows, the main thread is
+/// timed: a wait of `tick` that ends late was held up by the main thread (ProbeCounts.stalled), such as the test's own
+/// reads of the screen or a long update; the web views' files are served there too (BundleSchemeHandler).
 struct ScreensProbeView: View {
+    /// How often the main thread is timed, in milliseconds: shorter stalls do not matter to a switch.
+    private static let tick: UInt64 = 100
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { _ in
             Color.clear
@@ -147,6 +154,14 @@ struct ScreensProbeView: View {
                 .accessibilityIdentifier("ml-screens-probe")
         }
         .allowsHitTesting(false)
+        .task {
+            while !Task.isCancelled {
+                let start = DispatchTime.now().uptimeNanoseconds
+                try? await Task.sleep(nanoseconds: Self.tick * 1_000_000)
+                let waited = (DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                ProbeCounts.shared.stalled(Int(waited) - Int(Self.tick))
+            }
+        }
     }
 }
 #endif
@@ -159,6 +174,11 @@ final class ProbeCounts: @unchecked Sendable {
     private var longest = 0
     private var began: UInt64 = 0
     private var phases: [String] = []
+    /// Since the switch began: the main thread's longest stall, and the files served to the web views and the main
+    /// thread's time serving them (milliseconds, the last in microseconds).
+    private var longestStall = 0
+    private var filesServed = 0
+    private var serving = 0
 
     func add(_ key: String, _ by: Int = 1) {
         #if DEBUG
@@ -183,6 +203,9 @@ final class ProbeCounts: @unchecked Sendable {
         lock.lock()
         began = DispatchTime.now().uptimeNanoseconds
         phases = []
+        longestStall = 0
+        filesServed = 0
+        serving = 0
         lock.unlock()
         #endif
     }
@@ -191,9 +214,36 @@ final class ProbeCounts: @unchecked Sendable {
     func mark(_ name: String) {
         #if DEBUG
         lock.lock()
-        if began > 0, phases.count < 24 { phases.append("\(name)@\((DispatchTime.now().uptimeNanoseconds - began) / 1_000_000)") }
+        if began > 0, phases.count < 32 { phases.append("\(name)@\((DispatchTime.now().uptimeNanoseconds - began) / 1_000_000)") }
         lock.unlock()
         #endif
+    }
+
+    /// The main thread came `milliseconds` late to a wait (ScreensProbeView): the longest since the switch began is kept.
+    func stalled(_ milliseconds: Int) {
+        #if DEBUG
+        lock.lock()
+        longestStall = max(longestStall, milliseconds)
+        lock.unlock()
+        #endif
+    }
+
+    /// A file was served to a web view (BundleSchemeHandler), taking the main thread `microseconds`.
+    func served(microseconds: Int) {
+        #if DEBUG
+        lock.lock()
+        filesServed += 1
+        serving += microseconds
+        lock.unlock()
+        #endif
+    }
+
+    /// `stall=420 served=96/85`: since the switch began, the main thread's longest stall in milliseconds, and the files
+    /// served to the web views with the main thread's time serving them.
+    func loadLine() -> String {
+        lock.lock()
+        defer { lock.unlock() }
+        return "stall=\(longestStall) served=\(filesServed)/\(serving / 1000)"
     }
 
     /// The phases of the last switch, in the order they came.

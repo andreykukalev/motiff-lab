@@ -71,7 +71,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   and `onDisappear` clears it.
 - `MotiffLabScreens/SwitchUITests` (with `SWITCH_TEST`) switches it again and again; the Debug probe `ScreensProbe`
   (`Platform/ScreensHook.swift`) gives each switch's phases, from which it logs «shown» (the phase `picture`, else the
-  last) and «live» (the last), with both medians (`Probe.switchTimes`, v1.12).
+  last) and «live» (the last but the picture's `snap…` and the roll's `roll…`; `Probe.switchTimes`, v1.12), and each
+  way's medians on its own (before 1.12 one median of both ways: the quickest switch to the notes).
 - Quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture over the page until it lands
   (`Workspace/NotesPicture`, asked as the notes go and not waited for), the samples read once (`Instrument.samples`);
   the bar shows the view picked from the press (`ScoreWorkspace.viewAsked`, `PdfScreen.viewAsked`). A score page made

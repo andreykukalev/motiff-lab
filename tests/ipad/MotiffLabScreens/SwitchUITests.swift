@@ -6,7 +6,9 @@ import XCTest
 /// app's own clock (from the press to the screen ready: the PDF's pages laid out, or the notes drawn and shown), the app
 /// must answer a tap on More in between. Each is timed twice (the lead's decision 3 of 1.12): «shown», the view on screen,
 /// live or the notes' last picture (the probe's phase `picture`), and «live», the view ready to take touches; the way to
-/// the PDF logs the time the notes' picture took (`snap` to `snapped`). Every switch
+/// the PDF logs the time the notes' picture took (`snap` to `snapped`). The summary gives each way's medians on its own:
+/// before 1.12 its one median was of both ways together, which with as many of each is the quickest switch to the notes
+/// (run 47577473137's «median 3788 ms»). Every switch
 /// is written down as a SCREEN-SWITCH line with the app's own probe (ScreensProbe, Debug builds): its memory, the
 /// controllers alive, the score's renders, music-core's longest call and the phases since the press, so the log shows
 /// whether anything piles up. The test's own wait is longer than the app's time: each read of the probe is a query of
@@ -49,8 +51,9 @@ final class SwitchUITests: XCTestCase {
         }
         print("SCREEN-SWITCH \(tag) opened in \(ms(opened.seconds)) ms: \(opened.line)")
 
-        var times: [TimeInterval] = []
-        var shownTimes: [TimeInterval] = []
+        // Each way's own times: the switches to the notes and to the PDF are not alike.
+        var times: [String: [TimeInterval]] = [:]
+        var shownTimes: [String: [TimeInterval]] = [:]
         var snapTimes: [TimeInterval] = []
         var slow = 0
         for round in 1...rounds {
@@ -70,8 +73,8 @@ final class SwitchUITests: XCTestCase {
                 let probed = Probe(landed.line)
                 let own = probed.switchTimes?.live ?? landed.seconds
                 let shown = probed.switchTimes?.shown ?? own
-                times.append(own)
-                shownTimes.append(shown)
+                times[target, default: []].append(own)
+                shownTimes[target, default: []].append(shown)
                 if own > limit { slow += 1 }
                 let answer = answersTap()
                 // The notes' picture asked on the way to the PDF (NotesPicture.keep), not waited for: how long WebKit took,
@@ -85,15 +88,20 @@ final class SwitchUITests: XCTestCase {
                 // while the notes drew (run 47620071158) are the test's own load on the app.
                 let reads = ", probe reads \(landed.reads) (slowest \(ms(landed.slowest)) ms)"
                 print("SCREEN-SWITCH \(tag) \(round) \(target) shown \(ms(shown)) ms, live \(ms(own)) ms\(snapped) (test \(ms(landed.seconds)) ms\(reads)), "
-                    + "tap \(answer.map { "\(ms($0)) ms" } ?? "NO ANSWER"): \((after ?? probed).line)")
+                    + "tap \(answer.words): \((after ?? probed).line)")
                 XCTAssertLessThanOrEqual(own, limit, "round \(round): the switch to \(target) took \(ms(own)) ms")
-                XCTAssertNotNil(answer, "round \(round): the app did not answer a tap on More after the switch to \(target)")
+                XCTAssertNotNil(answer.seconds, "round \(round): the app did not answer a tap on More after the switch to \(target) (\(answer.words))")
+                // More's popover left open covers the bar's switch: put away, so the rounds after still time their switches.
+                if answer.seconds == nil { putAway("\(tag) \(round) \(target)") }
             }
         }
         let line = probe() ?? ""
+        let notes = times["score"] ?? [], pdfs = times["pdf"] ?? []
         // The app's memory is the probe's `mem=` in `line` (WebKit's processes are not in it).
-        print("SCREEN-SWITCH-SUMMARY \(tag): \(times.count) switches, median shown \(ms(median(shownTimes))) ms, median live \(ms(median(times))) ms, "
-            + "median picture taken \(ms(median(snapTimes))) ms, slowest live \(ms(times.max() ?? 0)) ms, over \(Int(limit)) s: \(slow) (the app's own times); \(line)")
+        print("SCREEN-SWITCH-SUMMARY \(tag): \(notes.count + pdfs.count) switches; to the notes median shown \(ms(median(shownTimes["score"] ?? []))) ms, "
+            + "median live \(ms(median(notes))) ms, quickest live \(ms(notes.min() ?? 0)) ms, slowest live \(ms(notes.max() ?? 0)) ms; "
+            + "to the PDF median \(ms(median(pdfs))) ms, slowest \(ms(pdfs.max() ?? 0)) ms; median picture taken \(ms(median(snapTimes))) ms; "
+            + "over \(Int(limit)) s: \(slow) (the app's own times); \(line)")
     }
 
     // MARK: - Helpers
@@ -128,21 +136,40 @@ final class SwitchUITests: XCTestCase {
     }
 
     /// More opened and put away again: how long the app took to show its popover, or nil when it did not show it or did
-    /// not put it away within 3 s of the tap outside it.
-    private func answersTap() -> TimeInterval? {
+    /// not put it away within 3 s of the tap outside it; and the words for the log, which say which it was and how long
+    /// the test's own tap outside took to be made (XCTest waits for the app to be still before it taps).
+    private func answersTap() -> (seconds: TimeInterval?, words: String) {
         // The bar's More, not the pill's «⋯» while it has no room (finding 22).
         let more = app.buttons.matching(NSPredicate(format: "label == 'Ещё' AND identifier != 'ml-pill-more'")).firstMatch
-        guard more.waitForExistence(timeout: 3), more.isHittable else { return nil }
+        guard more.waitForExistence(timeout: 3), more.isHittable else { return (nil, "NO ANSWER: no More in the bar") }
         let start = Date()
         more.tap()
         let region = app.otherElements["PopoverDismissRegion"]
-        guard region.waitForExistence(timeout: 5) else { return nil }
+        guard region.waitForExistence(timeout: 5) else { return (nil, "NO ANSWER: More's popover not open 5 s after the tap") }
         let seconds = Date().timeIntervalSince(start)
+        let tapping = Date()
         region.tap()
         let gone = Date()
         while region.exists && Date().timeIntervalSince(gone) < 3 { Thread.sleep(forTimeInterval: 0.1) }
+        let outside = "the tap outside made in \(ms(gone.timeIntervalSince(tapping))) ms"
         // A popover still open after its dismiss region was tapped is no answer: it would cover the bar's switch next.
-        return region.exists ? nil : seconds
+        if region.exists { return (nil, "NO ANSWER: More's popover still open 3 s after \(outside), shown in \(ms(seconds)) ms") }
+        return (seconds, "\(ms(seconds)) ms (\(outside))")
+    }
+
+    /// More's popover put away after it did not go (`answersTap`): one more tap outside it, and the log says whether
+    /// that one did (`switched`: the test, round and way).
+    private func putAway(_ switched: String) {
+        let region = app.otherElements["PopoverDismissRegion"]
+        guard region.exists else {
+            print("SCREEN-SWITCH \(switched) popover: gone by itself after the check")
+            return
+        }
+        region.tap()
+        let gone = Date()
+        while region.exists && Date().timeIntervalSince(gone) < 5 { Thread.sleep(forTimeInterval: 0.1) }
+        let how = region.exists ? "still open after a second tap outside" : "put away by a second tap outside"
+        print("SCREEN-SWITCH \(switched) popover: \(how): \(probe() ?? "no probe")")
     }
 
     /// The middle of the times, as the summary has always taken it.

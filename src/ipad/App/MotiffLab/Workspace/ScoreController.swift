@@ -195,6 +195,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
         let turning = TurningWebView(frame: .zero, configuration: configuration)
+        ProbeCounts.shared.mark("webview")
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
@@ -233,7 +234,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         turning.pageKeys.turned = { [weak self] by in self?.turn(by) }
         applyInput()
 
-        let watch = WebContentWatch { [weak self] in self?.pageLost() }
+        let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
         webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
