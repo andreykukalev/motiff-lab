@@ -31,6 +31,9 @@ extension Walk {
         try need(again, "the «Жесты» sheet")
         shot("74-gestures", settle: 1)
         if again.isEnabled {
+            // It ends the list of gestures, below the sheet's fold in landscape: scrolled to, as a finger would.
+            let list = app.scrollViews.containing(.button, identifier: "ml-gestures-show-hints").firstMatch
+            for _ in 0..<4 where !again.isHittable { list.swipeUp(); pause(0.5) }
             try press(again, "«Показать подсказки снова»")
         } else {
             // A fresh iPad has no hint gone, so «Показать подсказки снова» is dimmed: the sheet's own close.
