@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// More, from the bar: Check for a piece with flags, Sources, Piece DNA, the question about the piece and the Circle (in the
-/// bar until v1.11, plan item 1), «Мои правки», Settings, what the app owes the piano, the guitar (v1.9) and the engraving
+/// bar until v1.11, plan item 1), «Жесты» (v1.12, `GesturesSheet`), «Мои правки», Settings, what the app owes the piano, the guitar (v1.9) and the engraving
 /// (CC BY 3.0 asks for the piano's credit wherever it plays), and what went wrong, if anything did. The layers of marks
 /// are «Вид»'s alone since v1.11 (the lead's decision 3).
 struct MorePanel: View {
@@ -17,6 +17,8 @@ struct MorePanel: View {
     let askAboutPiece: () -> Void
     /// The Reference's circle of fifths; nil where there is none.
     let openReference: (() -> Void)?
+    /// «Жесты»: the gestures of the notes and the first hints again.
+    let openGestures: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
@@ -42,6 +44,7 @@ struct MorePanel: View {
                 MoreItem(icon: "keysig", word: text["reference.open"], action: openReference)
                     .accessibilityHint(text["reference.openHint"])
             }
+            MoreItem(icon: "info", word: text["gestures.title"], action: openGestures)
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             // «Мои правки» (version 0.5): the player's corrections laid over the notes or left out, once there are some.
             if checkModel.editsLayer?.shows == true {

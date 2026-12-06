@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The two strips of «Пюпитр» (spec score-reading §3, v1.7 e-1) and what stands at their edges over the page: the top strip
-/// holds the bar (Expand's focus bar in focus) and, on a draft's view, the draft's pill under it; the bottom shelf holds
+/// holds the bar (Expand's focus bar in focus) and, on a draft's view, the draft's pill under it, on Für Elise the first
+/// hint (v1.12); the bottom shelf holds
 /// the pill, with Undo and Redo at its left end, the chip back to the playing beside Play and, with a selection, the
 /// selection's actions. Under the top strip, over the page, hangs what the player opened
 /// there (the recording heard, the chosen mode's options). The bar and the pills are their own views
@@ -9,7 +10,8 @@ import SwiftUI
 /// they stand and what they are handed.
 extension ScoreScreenContent {
     /// The top strip's content (`Strips`, the PDF's and the recording's too, so Back, the Contents, the title and the
-    /// switch stand where theirs have them, VIEW-04): the bar or the focus bar, `barWidth` wide, and a draft's pill under it.
+    /// switch stand where theirs have them, VIEW-04): the bar or the focus bar, `barWidth` wide, and a draft's pill or the
+    /// first hint under it.
     /// `landscape`: the screen's shape, for «Вид страницы».
     func topStrip(barWidth: CGFloat, landscape: Bool) -> some View {
         VStack(alignment: .trailing, spacing: CGFloat.ds("s-1")) {
@@ -27,6 +29,11 @@ extension ScoreScreenContent {
             }
             if !focusModel.focused, let draft = piece.draft {
                 DraftAssemblyPill(score: score, model: score.draftModel, player: player, draft: draft, text: text)
+            }
+            // The first hints, on Für Elise alone (v1.12, the lead's decision 2): docked here, so the page makes room for them.
+            if !focusModel.focused && viewing == nil && FirstHints.onExample(piece) {
+                FirstHintStrip(hints: FirstHints.shared, playing: player.state == .playing, selected: selectionModel.selection != nil,
+                               insightsOpen: panels[.insights], text: text)
             }
         }
         .animation(.easeOut(duration: 0.16), value: focusModel.focused)
