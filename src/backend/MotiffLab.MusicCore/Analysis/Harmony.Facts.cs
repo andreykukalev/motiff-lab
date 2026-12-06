@@ -83,7 +83,7 @@ internal static partial class HarmonyAnalyzer
     }
 
     /// <summary>
-    /// "Harmonic motion: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant resolves to
+    /// "Harmony: Am → E → Am, i → V → i (tonic → dominant → tonic). It comes to rest: the dominant resolves to
     /// the tonic, an authentic cadence." The places are the chords, consecutive equal chords joined.
     /// </summary>
     private static MotifFact MotionFact(IReadOnlyList<Step> steps, Cadence cadence, MeterMap meter, MusicalKey key, Words w)
