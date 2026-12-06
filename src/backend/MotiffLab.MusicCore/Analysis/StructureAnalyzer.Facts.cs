@@ -62,8 +62,8 @@ internal static partial class StructureAnalyzer
         if (recurrences.Count == 0)
         {
             return new MotifFact("structure.recurrences", FactLens.Structure, certainty, w.T(
-                "The motif does not recur elsewhere, exactly or transposed.",
-                "Мотив больше нигде не повторяется, ни точно, ни с транспозицией."), lineBasis + rule);
+                "The motif is not heard anywhere else, at the same pitch or another.",
+                "Мотив больше нигде не звучит, ни на той же высоте, ни на другой."), lineBasis + rule);
         }
 
         string[] places = [.. recurrences.Select(recurrence => w.IsRussian
@@ -76,10 +76,8 @@ internal static partial class StructureAnalyzer
         string list = places.Length <= MaxListed
             ? w.Joined(places)
             : w.T($"{string.Join(", ", places.Take(MaxListed))} and {places.Length - MaxListed} more times", $"{string.Join(", ", places.Take(MaxListed))} и ещё {w.Times(places.Length - MaxListed)}");
-        int exactCount = recurrences.Count(recurrence => recurrence.IsExact);
-        string text = w.IsRussian
-            ? $"Мотив повторяется {w.Times(recurrences.Count)} (точно: {exactCount}, с транспозицией: {recurrences.Count - exactCount}): {list}."
-            : $"The motif recurs {w.Times(recurrences.Count)} ({exactCount} exact, {recurrences.Count - exactCount} transposed): {list}.";
+        string heard = HeardAgain(recurrences.Count, recurrences.Count(recurrence => recurrence.IsExact), w);
+        string text = $"{heard}. {Words.Capitalize(list)}.";
 
         Recurrence? earlier = recurrences.FirstOrDefault(recurrence => recurrence.Span.Onset < measures.MotifStart);
         if (earlier is not null)
@@ -90,11 +88,31 @@ internal static partial class StructureAnalyzer
         // Every recurrence is a place, the text's list cut or not; the motif itself is the selection.
         return new MotifFact("structure.recurrences", FactLens.Structure, certainty, text, lineBasis + rule)
         {
-            Brief = w.IsRussian
-                ? $"Мотив повторяется {w.Times(recurrences.Count)} (точно: {exactCount}, с транспозицией: {recurrences.Count - exactCount})."
-                : $"The motif recurs {w.Times(recurrences.Count)} ({exactCount} exact, {recurrences.Count - exactCount} transposed).",
+            Brief = $"{heard}.",
             Places = [.. recurrences.Select((recurrence, i) => new FactPlace(places[i], recurrence.Span, recurrence.NoteIds))],
         };
+    }
+
+    /// <summary>
+    /// "The motif is heard 3 more times, always at the same pitch"; "Мотив звучит ещё 3 раза: 2 — на той же высоте, 1 — на
+    /// другой": how often the motif comes elsewhere and at which pitch, in plain words from the two counts alone (v1.12).
+    /// </summary>
+    private static string HeardAgain(int count, int exact, Words w)
+    {
+        string more = w.IsRussian
+            ? count == 1 ? "ещё раз" : $"ещё {w.Times(count)}"
+            : count switch
+            {
+                1 => "once more",
+                2 => "twice more",
+                _ => $"{count} more times",
+            };
+        string pitch = exact == count
+            ? count == 1 ? w.T(", at the same pitch", ", на той же высоте") : w.T(", always at the same pitch", ", всегда на той же высоте")
+            : exact == 0
+                ? count == 1 ? w.T(", at another pitch", ", на другой высоте") : w.T(", always at another pitch", ", всегда на другой высоте")
+                : w.T($": {exact} at the same pitch, {count - exact} at another", $": {exact} — на той же высоте, {count - exact} — на другой");
+        return w.T($"The motif is heard {more}", $"Мотив звучит {more}") + pitch;
     }
 
     private static MotifFact PhraseFact(IReadOnlyList<PhraseSpan> spans, Tick motifStart, Words w)
@@ -174,6 +192,12 @@ internal static partial class StructureAnalyzer
                 " Bars are compared by their line's onsets from the bar line and its pitches, or its intervals for a transposed repeat.",
                 " Такты сравниваются по атакам линии от тактовой черты и её высотам, а для транспонированного повтора — по интервалам."))
         {
+            // The stream's line leaves the bars to the places ringed on the score.
+            Brief = repeated == 0
+                ? null
+                : w.IsRussian
+                    ? $"{w.Count(repeated, "", "", "такт повторяет более ранний", "такта повторяют более ранние", "тактов повторяют более ранние")}, остальные приносят новый материал."
+                    : $"{Words.EnglishCount(repeated, "bar repeats an earlier one", "bars repeat earlier ones")}; the rest bring new material.",
             Places = places,
         };
     }

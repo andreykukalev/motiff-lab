@@ -55,7 +55,8 @@ public class StructureAnalyzerTests
         Assert.Equal([(2, 0), (4, 5), (5, 0)], analysis.Recurrences.Select(recurrence => (recurrence.FirstBar, recurrence.Transposition)));
         Assert.Equal(["b4.1", "b4.2", "b4.3", "b4.4"], analysis.Recurrences[1].NoteIds);
         MotifFact fact = Fact(analysis, "structure.recurrences");
-        Assert.Equal("The motif recurs 3 times (2 exact, 1 transposed): exactly in bar 2, a perfect 4th higher in bar 4 and exactly in bar 5.", fact.Text);
+        Assert.Equal("The motif is heard 3 more times: 2 at the same pitch, 1 at another. Exactly in bar 2, a perfect 4th higher in bar 4 and exactly in bar 5.", fact.Text);
+        Assert.Equal("The motif is heard 3 more times: 2 at the same pitch, 1 at another.", fact.Brief);
         Assert.Equal(FactCertainty.Detected, fact.Certainty);
         Assert.Equal(FactLens.Structure, fact.Lens);
     }
@@ -90,13 +91,44 @@ public class StructureAnalyzerTests
         Assert.Equal(new TickSpan(new Tick(2 * Bar), Bar), newMaterial.Places[1].Span);
     }
 
+    /// <summary>
+    /// v1.12 plan item 8 (the lead's decision 5): the stream's line says how often the motif is heard elsewhere and at which
+    /// pitch in plain words, from the two counts the fact has, never «(точно: 3, с транспозицией: 0)».
+    /// </summary>
+    [Theory]
+    [InlineData(1, "en", "The motif is heard 3 more times: 2 at the same pitch, 1 at another.")]
+    [InlineData(1, "ru", "Мотив звучит ещё 3 раза: 2 — на той же высоте, 1 — на другой.")]
+    [InlineData(2, "en", "The motif is heard twice more, always at the same pitch.")]
+    [InlineData(2, "ru", "Мотив звучит ещё 2 раза, всегда на той же высоте.")]
+    [InlineData(3, "en", "The motif is heard once more, at the same pitch.")]
+    [InlineData(3, "ru", "Мотив звучит ещё раз, на той же высоте.")]
+    [InlineData(4, "en", "The motif is heard 3 more times, always at another pitch.")]
+    [InlineData(4, "ru", "Мотив звучит ещё 3 раза, всегда на другой высоте.")]
+    public void How_often_and_at_which_pitch_the_motif_is_heard_reads_as_a_sentence(int piece, string language, string brief)
+    {
+        Note[] notes = piece switch
+        {
+            1 => Song(),
+            // Bar 1 again in bars 2 and 4: twice, at the same pitch.
+            2 => Piece([60, 62, 64, 60], [60, 62, 64, 60], [67, 65, 64, 62], [60, 62, 64, 60]),
+            // Bar 1 again in bar 3 only.
+            3 => Piece([60, 62, 64, 60], [67, 65, 64, 62], [60, 62, 64, 60]),
+            // Bar 1 a step, a 4th and a 5th higher: three times, each at another pitch.
+            _ => Piece([60, 62, 64, 60], [62, 64, 66, 62], [65, 67, 69, 65], [67, 69, 71, 67]),
+        };
+        StructureAnalysis analysis = StructureAnalyzer.Analyze(
+            notes, s_meter, MotifSelector.Select(notes, s_meter, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.All), [], Words.For(language));
+
+        Assert.Equal(brief, Fact(analysis, "structure.recurrences").Brief);
+    }
+
     [Fact]
     public void A_motif_heard_earlier_says_where_it_is_first_heard()
     {
         MotifFact fact = Fact(Analyze(Song(), 2, 2), "structure.recurrences");
 
         Assert.Equal(
-            "The motif recurs 3 times (2 exact, 1 transposed): exactly in bar 1, a perfect 4th higher in bar 4 and exactly in bar 5. It is first heard in bar 1.",
+            "The motif is heard 3 more times: 2 at the same pitch, 1 at another. Exactly in bar 1, a perfect 4th higher in bar 4 and exactly in bar 5. It is first heard in bar 1.",
             fact.Text);
     }
 
@@ -106,7 +138,7 @@ public class StructureAnalyzerTests
         Note[] song = Song();
         Note[] two = Piece([60, 62, 0, 0], [60, 62, 0, 0]);
 
-        Assert.Equal("The motif does not recur elsewhere, exactly or transposed.", Fact(Analyze(song, 3, 3), "structure.recurrences").Text);
+        Assert.Equal("The motif is not heard anywhere else, at the same pitch or another.", Fact(Analyze(song, 3, 3), "structure.recurrences").Text);
         StructureAnalysis tooShort = Analyze(two, 1, 1);
         Assert.Empty(tooShort.Recurrences);
         Assert.Equal("With 2 notes in its line, the motif is too short to search for recurrences; it takes 3.", Fact(tooShort, "structure.recurrences").Text);

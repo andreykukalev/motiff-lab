@@ -96,7 +96,7 @@ public class HarmonicMotionTests
         Assert.Equal("harmony.motion", motion.Id);
         Assert.Equal(FactLens.Harmony, motion.Lens);
         Assert.Equal(
-            "Harmonic motion: C → F → G7 → C, I → IV → V7 → I (tonic → subdominant → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
+            "Harmony: C → F → G7 → C, I → IV → V7 → I (tonic → subdominant → dominant → tonic). It comes to rest: the dominant pulls to the tonic and resolves into it, an authentic cadence.",
             motion.Text);
         Assert.Equal(["C (I, tonic), from bar 1", "F (IV, subdominant), from bar 2", "G7 (V7, dominant), from bar 3", "C (I, tonic), from bar 4"], motion.Places.Select(place => place.Label));
         Assert.Contains("C major", motion.Basis, StringComparison.Ordinal);
@@ -114,14 +114,15 @@ public class HarmonicMotionTests
     {
         ImportedPiece piece = FurElise();
         MotifFact motion = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, Bars(piece, 1, 8), s_aMinor).Facts.Single(fact => fact.Id == "harmony.motion");
-        Assert.StartsWith("Harmonic motion: Am → E → Am → E → Am, i → V → i → V → i (tonic → dominant → tonic → dominant → tonic).", motion.Text, StringComparison.Ordinal);
+        Assert.StartsWith("Harmony: Am → E → Am → E → Am, i → V → i → V → i (tonic → dominant → tonic → dominant → tonic).", motion.Text, StringComparison.Ordinal);
         Assert.Contains("authentic cadence", motion.Text, StringComparison.Ordinal);
         Assert.Equal(FactCertainty.Uncertain, motion.Certainty);
 
         MotifFact half = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, Bars(piece, 2, 3), s_aMinor, Words.Russian).Facts.Single(fact => fact.Id == "harmony.motion");
         Assert.Equal(
-            "Гармоническое движение: Am → E, i → V (тоника → доминанта). Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.",
+            "Гармония: Am → E, i → V (тоника → доминанта). Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.",
             half.Text);
+        Assert.Equal("Гармония идёт i → V. Отрывок останавливается на доминанте и остаётся открытым — половинный каданс: музыка ждёт ответа.", half.Brief);
     }
 
     [Fact]

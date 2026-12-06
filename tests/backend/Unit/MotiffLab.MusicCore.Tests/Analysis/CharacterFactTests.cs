@@ -36,13 +36,14 @@ public class CharacterFactTests
         Note("n5", 67, 4 * Quarter, 2 * Quarter, 96),
     ];
 
-    private static IReadOnlyList<MotifFact> Analyze(Note[] notes, long from, long to, CharacterContext? context = null, MeterMap? meter = null) =>
+    private static IReadOnlyList<MotifFact> Analyze(Note[] notes, long from, long to, CharacterContext? context = null, MeterMap? meter = null, Words words = default) =>
         MotifAnalyzer.AnalyzeCharacter(
             notes,
             meter ?? MeterMap.Default,
             MotifSelector.Select(notes, meter ?? MeterMap.Default, TickSpan.FromBounds(new Tick(from), new Tick(to)), SelectionFilter.All),
             s_cMajor,
-            context ?? s_stated);
+            context ?? s_stated,
+            words);
 
     private static MotifFact Fact(IReadOnlyList<MotifFact> facts, string id) => Assert.Single(facts, fact => fact.Id == id);
 
@@ -72,7 +73,7 @@ public class CharacterFactTests
     {
         MotifFact tempo = Fact(Analyze(Scale(), 0, 8 * Quarter), "character.tempo");
 
-        Assert.Equal("Tempo: 96 BPM throughout the motif.", tempo.Text);
+        Assert.Equal("The tempo stays at 96 BPM throughout the motif.", tempo.Text);
         Assert.Equal(FactCertainty.Detected, tempo.Certainty);
     }
 
@@ -83,7 +84,7 @@ public class CharacterFactTests
 
         MotifFact tempo = Fact(Analyze(Scale(), 0, 8 * Quarter, context), "character.tempo");
 
-        Assert.Equal("Tempo: 120 BPM throughout the motif.", tempo.Text);
+        Assert.Equal("The tempo stays at 120 BPM throughout the motif.", tempo.Text);
         Assert.Equal(FactCertainty.Inferred, tempo.Certainty);
         Assert.StartsWith("The file states no tempo at its start, so the default of 120 BPM is assumed.", tempo.Basis, StringComparison.Ordinal);
     }
@@ -105,7 +106,7 @@ public class CharacterFactTests
 
         MotifFact tempo = Fact(Analyze(Scale(), 0, 8 * Quarter, context), "character.tempo");
 
-        Assert.Equal("Tempo: starts at 96 BPM and changes twice: 92.3 BPM at bar 1 beat 3; 100 BPM at bar 2 beat 3. It ranges from 92.3 to 100 BPM.", tempo.Text);
+        Assert.Equal("The tempo starts at 96 BPM and changes twice: 92.3 BPM at bar 1 beat 3; 100 BPM at bar 2 beat 3. It ranges from 92.3 to 100 BPM.", tempo.Text);
         Assert.Equal(FactCertainty.Inferred, tempo.Certainty);
 
         // Each change lasts until the next one, the last until the end of the selection.
@@ -131,7 +132,7 @@ public class CharacterFactTests
 
         MotifFact tempo = Fact(Analyze(Scale(), 0, 8 * Quarter, context), "character.tempo");
 
-        Assert.Equal("Tempo: follows the playing, a quarter at about 92.3 BPM, from 80 to 100 BPM.", tempo.Text);
+        Assert.Equal("The tempo follows the playing: a quarter at about 92.3 BPM, from 80 to 100 BPM.", tempo.Text);
         Assert.Equal(FactCertainty.Inferred, tempo.Certainty);
         Assert.Empty(tempo.Places);
     }
@@ -143,9 +144,27 @@ public class CharacterFactTests
 
         MotifFact tempo = Fact(Analyze(Scale(), 4 * Quarter, 8 * Quarter, context), "character.tempo");
 
-        Assert.Equal("Tempo: 80 BPM throughout the motif.", tempo.Text);
+        Assert.Equal("The tempo stays at 80 BPM throughout the motif.", tempo.Text);
         Assert.Equal(FactCertainty.Detected, tempo.Certainty);
         Assert.Empty(tempo.Places);
+    }
+
+    /// <summary>
+    /// v1.12 plan item 8: the stream's line says the density in a sentence, its noun agreeing with the number in Russian
+    /// (before, «1 атаки на долю» and «5 ноты на долю»): a whole number takes its own form, a fraction the genitive singular.
+    /// </summary>
+    [Fact]
+    public void Density_reads_as_a_sentence_with_the_noun_agreeing_with_the_number()
+    {
+        Note[] quarters = [Note("a", 60, 0, Quarter), Note("b", 62, Quarter, Quarter), Note("c", 64, 2 * Quarter, Quarter), Note("d", 65, 3 * Quarter, Quarter)];
+        Note[] chords = [.. Enumerable.Range(0, 4).SelectMany(beat => Enumerable.Range(0, 5).Select(voice => Note($"n{beat}.{voice}", 48 + (voice * 4), beat * Quarter, Quarter)))];
+        Note[] eighths = [.. Enumerable.Range(0, 5).Select(step => Note($"e{step}", 60 + step, step * Eighth, Eighth))];
+
+        Assert.Equal("В среднем на долю приходится 1 атака.", Fact(Analyze(quarters, 0, 4 * Quarter, words: Words.Russian), "character.density").Brief);
+        Assert.Equal("On average, 1 onset falls on each beat.", Fact(Analyze(quarters, 0, 4 * Quarter), "character.density").Brief);
+        MotifFact chorded = Fact(Analyze(chords, 0, 4 * Quarter, words: Words.Russian), "character.density");
+        Assert.EndsWith("Если считать каждую ноту аккорда, 5 нот на долю.", chorded.Text, StringComparison.Ordinal);
+        Assert.Equal("В среднем на долю приходится 1,3 атаки.", Fact(Analyze(eighths, 0, 4 * Quarter, words: Words.Russian), "character.density").Brief);
     }
 
     [Fact]
@@ -191,7 +210,7 @@ public class CharacterFactTests
         Assert.Equal("Velocity: 64 to 96, median 80, on the MIDI scale of 1 to 127.", Fact(Analyze(Scale(), 0, 8 * Quarter), "character.velocity").Text);
         Assert.Equal(["lowest velocity, 64: n1", "highest velocity, 96: n5", "median velocity, 80: n3"], Places(Fact(Analyze(Scale(), 0, 8 * Quarter), "character.velocity")));
         MotifFact flat = Fact(Analyze(even, 0, 4 * Quarter, new CharacterContext([], TempoAssumed: true, FromNotation: true)), "character.velocity");
-        Assert.Equal("Velocity: every note has 80, on the MIDI scale of 1 to 127.", flat.Text);
+        Assert.Equal("Every note is equally loud: 80 on the scale of 1 to 127.", flat.Text);
         Assert.Empty(flat.Places);
         Assert.Contains("A notation file holds no played loudness", flat.Basis, StringComparison.Ordinal);
     }
@@ -232,7 +251,7 @@ public class CharacterFactTests
     {
         Note[] chord = [Note("a", 60, 0, Quarter), Note("b", 64, 0, Quarter)];
 
-        Assert.Equal("Articulation: not measured, because every note starts together.", Fact(Analyze(chord, 0, 4 * Quarter), "character.articulation").Text);
+        Assert.Equal("Articulation cannot be measured: every note starts together.", Fact(Analyze(chord, 0, 4 * Quarter), "character.articulation").Text);
     }
 
     [Fact]
@@ -254,7 +273,7 @@ public class CharacterFactTests
         MotifFact rhythm = Assert.Single(MotifAnalyzer.Analyze(notes, MeterMap.Default, selection, s_cMajor).Facts, fact => fact.Id == "rhythm.syncopation");
 
         Assert.StartsWith("2 syncopations", rhythm.Text, StringComparison.Ordinal);
-        Assert.Equal("Syncopation share: 2 of 6 onsets (33%).", share.Text);
+        Assert.Equal("2 of 6 onsets are syncopated (33%).", share.Text);
         Assert.Equal(["r2", "r5"], share.Places.SelectMany(place => place.NoteIds));
         Assert.Equal(rhythm.Places, share.Places);
         Assert.Equal(FactCertainty.Detected, share.Certainty);
