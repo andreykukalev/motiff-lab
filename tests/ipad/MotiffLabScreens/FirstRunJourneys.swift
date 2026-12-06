@@ -1,0 +1,65 @@
+import XCTest
+
+/// The first minutes of a new player (v1.12 plan item 5), walked for the pictures (`picturesOnly`): the first-launch page
+/// with Für Elise first and the ways in, «Добавить пьесу»'s menu, then the three first hints on Für Elise, each done as it
+/// says, and «Жесты» in More.
+extension Walk {
+    /// The first-launch page (the lead's decision 1): «Начать с «К Элизе»» and the four ways in as cards; «Добавить пьесу»
+    /// opens the same ways at once as a menu, not a sheet over the cards, and a tap outside closes it.
+    func firstPage() throws {
+        try need(button(id: "ml-first-demo"), "«Начать с «К Элизе»» on the first-launch page", timeout: 20)
+        for way in ["file", "folder", "photos", "recording"] {
+            try need(button(id: "ml-first-\(way)"), "the way in «\(way)» as a card")
+        }
+        shot("02-library-empty")
+        try press(button("Добавить пьесу"), "«Добавить пьесу»")
+        let demo = button("Демо-пьеса «К Элизе»")
+        try need(demo, "«Добавить пьесу»'s menu, the example last")
+        shot("03-add-piece")
+        // At the page's left margin, where no card is: a tap outside a menu only closes it.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).tap()
+        try gone(demo, "«Добавить пьесу»'s menu after a tap outside it")
+    }
+
+    /// The first hints (the lead's decision 2), on the example launched with them as the iPad keeps them (`Start.hints`):
+    /// brought back from «Жесты» in More if an earlier walk left them gone. One at a time in the top strip, the page between
+    /// the strips: playing ends the first, a selection the second, Insights the third; none is left after.
+    func firstHints() throws {
+        try press(more, "More in the score's bar")
+        try pressRow(button("Жесты"), "«Жесты» in More")
+        let again = button(id: "ml-gestures-show-hints")
+        try need(again, "the «Жесты» sheet")
+        shot("74-gestures", settle: 1)
+        if again.isEnabled {
+            try press(again, "«Показать подсказки снова»")
+        } else {
+            app.staticTexts["Жесты"].swipeDown()
+        }
+        try gone(again, "the «Жесты» sheet")
+
+        let playHint = element(id: "ml-first-hint-play")
+        try need(playHint, "the first hint, play from here")
+        try pageBetweenStrips()
+        shot("75-hint-play", settle: 1)
+        try play("as the first hint says")
+        try stop()
+        try gone(playHint, "the first hint once the music played")
+
+        let selectHint = element(id: "ml-first-hint-select")
+        try need(selectHint, "the second hint, select")
+        shot("76-hint-select", settle: 1)
+        try choosePhrase()
+        try gone(selectHint, "the second hint once bars were selected")
+
+        let insightsHint = element(id: "ml-first-hint-insights")
+        try need(insightsHint, "the third hint, Insights")
+        shot("77-hint-insights", settle: 1)
+        try press(button("Инсайты"), "Insights")
+        try need(button(beginning: "Спросить ассистента"), "the Insights sheet")
+        try gone(insightsHint, "the third hint once Insights opened")
+        try press(button("Инсайты"), "Insights again")
+        try gone(button(beginning: "Спросить ассистента"), "the Insights sheet")
+        try clearSelection()
+        shot("78-hints-done", settle: 1)
+    }
+}

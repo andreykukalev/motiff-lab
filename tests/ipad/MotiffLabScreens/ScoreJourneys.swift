@@ -6,7 +6,7 @@ import XCTest
 extension Walk {
     /// The example piece opened from the empty library and played: the sound loads and the playing moves on.
     func openExampleAndPlay() throws {
-        try openExample(shots: true)
+        try openExample()
         try need(button("Библиотека"), "Back in the score's bar")
         try need(button("Инсайты"), "Insights in the score's bar")
         try need(more, "More in the score's bar")

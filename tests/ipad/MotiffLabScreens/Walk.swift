@@ -52,10 +52,10 @@ struct Probe {
 @MainActor
 final class Walk {
     /// Where a journey starts or ends: the app just launched with no pieces, the example piece open on its score with
-    /// nothing over the page, a piece with notes and its PDF open on its notes, a PDF piece, the library with pieces, or a
-    /// piece that is only its recording.
+    /// nothing over the page, a piece with notes and its PDF open on its notes, a PDF piece, the library with pieces, a
+    /// piece that is only its recording, or the example piece launched with the first hints as the iPad keeps them.
     enum Start: Equatable {
-        case fresh, example, notesAndPdf, pdf, library, recording
+        case fresh, example, notesAndPdf, pdf, library, recording, hints
     }
 
     let tag: String
@@ -81,12 +81,15 @@ final class Walk {
     /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning and concert
     /// mode, which a journey changes and the iPad keeps (PageViewSettings), are read as their defaults at every launch (the
     /// launch's arguments come before what is kept): a journey that stops in concert mode or «Лентой» leaves the next
-    /// launch as the walk expects it, while a journey can still choose them for the rest of its launch.
-    func launch(_ arguments: [String]) {
+    /// launch as the walk expects it, while a journey can still choose them for the rest of its launch. The first hints on
+    /// Für Elise (v1.12, `FirstHints`) are read as all gone the same way, so every journey sees the page as it always did;
+    /// only the hints' journey launches with `hints` and sees them as the iPad keeps them.
+    func launch(_ arguments: [String], hints: Bool = false) {
         app.terminate()
         app = XCUIApplication()
+        let gone = hints ? [] : ["-motiff.firstHints.done", "(play, select, insights)"]
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-motiff.pageView.concert", "NO", "-ml-screens"] + arguments
+                               "-motiff.pageView.turning", "pages", "-motiff.pageView.concert", "NO", "-ml-screens"] + gone + arguments
         app.launch()
         state = nil
     }
@@ -99,7 +102,10 @@ final class Walk {
             launch(["-ml-screens-reset"])
         case .example:
             launch(["-ml-screens-reset"])
-            try openExample(shots: false)
+            try openExample()
+        case .hints:
+            launch(["-ml-screens-reset"], hints: true)
+            try openExample()
         case .notesAndPdf:
             guard let file = ScreensPdf.write(name: "Elise-notes.pdf") else { throw miss("no PDF written for the piece with notes") }
             launch(["-ml-screens-reset", "-ml-screens-both", "-ml-screens-open", file.path])
@@ -122,20 +128,18 @@ final class Walk {
         state = start
     }
 
-    /// The example piece from the empty library, as a player first opens it: «Откройте первую пьесу» shows the ways in and
-    /// the example (spec library-on-call §4); Add piece holds the same.
-    func openExample(shots: Bool) throws {
-        let demo = button(beginning: "Попробовать демо")
-        try need(demo, "the example piece on the first-launch page", timeout: 20)
-        if shots {
-            shot("02-library-empty")
-            try press(button("Добавить пьесу"), "Add piece")
-            try need(button("Закрыть"), "the Add piece sheet")
-            shot("03-add-piece")
-            try press(button("Закрыть"), "Close Add piece")
-        }
+    /// The example piece from the empty library, as a player first opens it: the first-launch page's first card, «Начать с
+    /// «К Элизе»» (spec library-on-call §4, v1.12 the lead's decision 1).
+    func openExample() throws {
+        let demo = button(id: "ml-first-demo")
+        try need(demo, "«Начать с «К Элизе»» on the first-launch page", timeout: 20)
         try press(demo, "the example piece")
         try until("the example piece's score drawn", timeout: 60) { $0.screen == "score" && $0.ready }
+    }
+
+    /// Any element by its accessibility id (a first hint's words, which are no button).
+    func element(id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
     // MARK: - The probe
