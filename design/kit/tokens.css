@@ -19,6 +19,16 @@
   --ink-3: #8F887B;
   --hairline: rgba(31,28,24,.12);
   --hairline-strong: rgba(31,28,24,.24);
+  /* the app's inks on the page (phrase marks, labels, chord names, coloured notes and digits, the selection's and the
+     playheads' lines): 4.5:1 on --paper in every stand, --paper-plum also on --paper-plum-tint, the tint of the labels of
+     another version. Night keeps the paper cream, so there they take daylight-dark values, not the dark interface's light
+     ones (v1.12). */
+  --paper-ink: var(--ink);
+  --paper-ink-2: var(--ink-2);
+  --paper-accent: var(--accent);
+  --paper-warning: var(--warning);
+  --paper-plum: var(--plum);
+  --paper-plum-tint: var(--plum-tint);
   /* accent: cobalt, the blue pencil */
   --accent: #2F5BD6;
   --accent-hover: #2850C0;
@@ -90,6 +100,12 @@
   --ink-3: #78715F;
   --hairline: rgba(238,233,223,.12);
   --hairline-strong: rgba(238,233,223,.24);
+  --paper-ink: #1F1C18;        /* 12.9 : 1 on the dimmed cream */
+  --paper-ink-2: #5E584E;      /* 5.4 : 1 */
+  --paper-accent: #2850C0;     /* 5.3 : 1 */
+  --paper-warning: #7A4B03;    /* 5.6 : 1 */
+  --paper-plum: #7B3F9E;       /* 5.2 : 1 */
+  --paper-plum-tint: rgba(123,63,158,.10); /* --paper-plum on it 4.6 : 1 */
   --accent: #7D9CFF;
   --accent-hover: #94AEFF;
   --accent-tint: rgba(125,156,255,.20);
@@ -116,4 +132,9 @@
   --shadow-menu: 0 4px 16px rgba(0,0,0,.40);
   color-scheme: dark;
 }
-[data-theme="dark"][data-page="slate"] { --paper: #24221E; --notation: #EDE6D7; }
+[data-theme="dark"][data-page="slate"] {
+  --paper: #24221E; --notation: #EDE6D7;
+  /* the dark page takes the dark interface's light inks */
+  --paper-ink: var(--ink); --paper-ink-2: var(--ink-2); --paper-accent: var(--accent); --paper-warning: var(--warning); --paper-plum: var(--plum);
+  --paper-plum-tint: var(--plum-tint);
+}

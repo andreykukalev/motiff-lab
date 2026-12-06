@@ -124,47 +124,49 @@ button.check-flag span { display: grid; place-items: center; width: 18px; height
 /* Another version (0022, as the web app's .perf-marker): a 20 px plum label above the bar's top left in a 24 px target,
    cut short with an ellipsis when the bar is narrow; the printed notes the version does not have in the warning colour. */
 button.perf-marker { position: absolute; z-index: 2; display: block; height: 24px; min-height: 0; padding: 2px 0; border: 0; background: transparent; }
-button.perf-marker span { display: block; height: 20px; padding: 0 var(--s-2); border-radius: var(--r-xs); background: var(--plum-tint); color: var(--plum); font: var(--t-overline); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.perf-marker span { display: block; height: 20px; padding: 0 var(--s-2); border-radius: var(--r-xs); background: var(--paper-plum-tint); color: var(--paper-plum); font: var(--t-overline); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A draft's place label (v1.1, ADR 0034): where the place came from, in the second ink on the paper; provenance is told
    by words, not by a colour of its own. */
-button.perf-marker.place span { background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink-2); position: relative; padding-right: var(--s-5); }
+button.perf-marker.place span { background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--paper-ink-2); position: relative; padding-right: var(--s-5); }
 /* A tap on a place's label opens its menu (v1.4, F3, the drafts spec «… · 2 варианта ▾»): a small caret after its words,
    two strokes of the icons' weight, kept in the label's end when the words are cut short. */
 button.perf-marker.place span::after { content: ""; position: absolute; top: 50%; right: var(--s-2); width: var(--s-1); height: var(--s-1); border-right: var(--stroke-icon) solid currentColor; border-bottom: var(--stroke-icon) solid currentColor; transform: translateY(-75%) rotate(45deg); }
 /* A draft's приём number (v1.1, ADR 0034 section 4): open, on the plum tint, what the app proposes; filled plum once taken;
    an ink outline once left as in the base. */
 button.perf-marker.technique span { min-width: 24px; padding: 0 var(--s-1); text-align: center; }
-button.perf-marker.technique.state-taken span { background: var(--plum); color: var(--paper); }
-button.perf-marker.technique.state-left span { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink-2); color: var(--ink-2); }
+button.perf-marker.technique.state-taken span { background: var(--paper-plum); color: var(--paper); }
+button.perf-marker.technique.state-left span { background: var(--paper); box-shadow: inset 0 0 0 1px var(--paper-ink-2); color: var(--paper-ink-2); }
 /* A draft's seam (v1.1, ADR 0034 section 5): a diamond where two places meet and their key, meter or tempo differ, in the
    second ink, a fact of the two places and not the app's proposal; an outline only once kept as it is. */
 button.perf-marker.seam { width: var(--s-6); }
-button.perf-marker.seam span { width: var(--s-3); height: var(--s-3); margin: var(--s-1) auto; padding: 0; border-radius: 0; background: var(--ink-2); transform: rotate(45deg); }
-button.perf-marker.seam.state-left span { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+button.perf-marker.seam span { width: var(--s-3); height: var(--s-3); margin: var(--s-1) auto; padding: 0; border-radius: 0; background: var(--paper-ink-2); transform: rotate(45deg); }
+button.perf-marker.seam.state-left span { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--paper-ink-2); }
 /* An anchor the player confirmed on a draft's variant (v1.2): a small amber dot beside the приёмы's numbers of its bar
    (amber: what the player marked). */
 button.perf-marker.anchor { width: var(--s-6); }
 button.perf-marker.anchor span { width: var(--s-3); height: var(--s-3); margin: var(--s-1) auto; padding: 0; border-radius: var(--r-pill); background: var(--amber); }
-.page g.note.not-heard { fill: var(--warning); stroke: var(--warning); color: var(--warning); }
+.page g.note.not-heard { fill: var(--paper-warning); stroke: var(--paper-warning); color: var(--paper-warning); }
 /* On the comparison layer, and above the phrase in focus, a note the version adds is plum, and a likely artefact of a
    recording's hearing grey (0022, the web app's .version-added and .version-artefact). */
-g.note.version-added { fill: var(--plum); stroke: var(--plum); color: var(--plum); }
+g.note.version-added { fill: var(--paper-plum); stroke: var(--paper-plum); color: var(--paper-plum); }
 /* The thin plum line under a bar taken from a version (testing item 33). */
-div.taken-bar { position: absolute; z-index: 1; height: 2px; border-radius: 1px; background: var(--plum); pointer-events: none; }
+div.taken-bar { position: absolute; z-index: 1; height: 2px; border-radius: 1px; background: var(--paper-plum); pointer-events: none; }
 g.note.version-artefact { fill: var(--ink-3); stroke: var(--ink-3); color: var(--ink-3); }
 
 /* The phrases' marks (the phrases spec, v1.2; page-phrases.ts): a breath mark before the start note and the phrase's number,
    a section's letter boxed before it, right above the notes. Found ones a tone lighter than the notes, the player's own
    amber (the kit's amber for text), the selected phrase's number cobalt; while the piece plays, the phrase playing in full
-   ink, its number heavier, the rest dimmed. Each letter and number is a touch target of its own, none in the Pen. */
-.phrase-ink { position: absolute; z-index: 1; left: 0; top: 0; color: var(--ink-2); font: var(--t-label); white-space: nowrap; pointer-events: none; }
-.phrase-ink.own { color: var(--warning); }
+   ink, its number heavier, the rest dimmed. Each letter and number is a touch target of its own, none in the Pen. Their
+   inks are the paper's (tokens.css `--paper-*`), as the notes, labels and chord names coloured below: Night keeps the page
+   cream, where the interface's light inks were faint (v1.12, E-marks-1). */
+.phrase-ink { position: absolute; z-index: 1; left: 0; top: 0; color: var(--paper-ink-2); font: var(--t-label); white-space: nowrap; pointer-events: none; }
+.phrase-ink.own { color: var(--paper-warning); }
 .phrase-ink.comma { width: var(--s-2); height: var(--s-3); }
 .phrase-ink.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .phrase-ink.letter { box-sizing: border-box; padding: 0 var(--s-1); border: var(--stroke-icon) solid currentColor; border-radius: var(--r-xs); font-family: var(--font-display); }
-.phrase-ink.number.selected { color: var(--accent); }
+.phrase-ink.number.selected { color: var(--paper-accent); }
 body[data-phrases-playing] .phrase-ink:not(.current) { color: var(--ink-3); }
-body[data-phrases-playing] .phrase-ink.number.current { color: var(--ink); font-weight: 600; }
+body[data-phrases-playing] .phrase-ink.number.current { color: var(--paper-ink); font-weight: 600; }
 button.phrase-mark { position: absolute; z-index: 1; min-height: 0; padding: 0; border: 0; background: transparent; -webkit-touch-callout: none; user-select: none; }
 /* A found start the player moved keeps a faint comma where it was found; a held mark (page-phrase-drag.ts) lifts in amber,
    its ghost faint where it was, an amber line at the note it would go to, its caption over the finger, and the two phrases
@@ -172,7 +174,7 @@ button.phrase-mark { position: absolute; z-index: 1; min-height: 0; padding: 0; 
 .phrase-ink.ghost { color: var(--ink-3); }
 /* In focus a motif's start (decision 2): a small comma without a number, a tone lighter than a phrase's found mark. */
 .phrase-ink.comma.motif { width: var(--s-1); height: var(--s-2); color: var(--ink-3); }
-.phrase-ink.lifted { z-index: 2; color: var(--warning); }
+.phrase-ink.lifted { z-index: 2; color: var(--paper-warning); }
 div.phrase-drag { position: absolute; pointer-events: none; }
 div.phrase-neighbour { z-index: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--amber-tint) 50%, transparent); }
 div.phrase-snap { z-index: 2; width: var(--stroke-icon); background: var(--amber); }
@@ -191,36 +193,36 @@ body.hide-fingering .page g.fing:not(.suggested) { display: none; }
 /* Piano fingering (v1.10, ADR 0039; 02-design-system «Fingering»): the player's digits graphite, as the pencil; a suggestion
    shown plum, what the app composed; the digit of a note the suggestion's ways finger differently underlined. */
 .page g.fing { fill: var(--ink-graphite); color: var(--ink-graphite); }
-.page g.fing.suggested { fill: var(--plum); color: var(--plum); }
+.page g.fing.suggested { fill: var(--paper-plum); color: var(--paper-plum); }
 .page g.fing.fing-differ text { text-decoration: underline; }
 
 /* The selection: a cobalt band over the selected bars on each system, and round handles on the first and last barline. */
-.sel-band { position: absolute; box-sizing: border-box; background: var(--accent-tint); border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; }
-button.sel-handle { position: absolute; z-index: 2; width: 14px; height: 14px; min-height: 0; padding: 0; box-sizing: border-box; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--accent); transform: translate(-50%, -50%); touch-action: none; }
+.sel-band { position: absolute; box-sizing: border-box; background: var(--accent-tint); border: 1.5px solid var(--paper-accent); border-radius: 3px; pointer-events: none; }
+button.sel-handle { position: absolute; z-index: 2; width: 14px; height: 14px; min-height: 0; padding: 0; box-sizing: border-box; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--paper-accent); transform: translate(-50%, -50%); touch-action: none; }
 button.sel-handle::before { content: ""; position: absolute; inset: -15px; border-radius: 50%; }
-button.sel-handle.dragging { background: var(--accent); }
+button.sel-handle.dragging { background: var(--paper-accent); }
 /* Selection by beats (an experiment): a short cobalt tick down from the band's top at each beat inside it. */
-.sel-beat { position: absolute; z-index: 1; width: 1.5px; height: var(--s-2); background: var(--accent); transform: translateX(-50%); pointer-events: none; }
+.sel-beat { position: absolute; z-index: 1; width: 1.5px; height: var(--s-2); background: var(--paper-accent); transform: translateX(-50%); pointer-events: none; }
 /* Selection by the place of the touch (v0.6.2, #601; the kit's .band and .handle): an edge is taken anywhere down the band's
    full height at its start or its end, and shows as the handle of before (v0.6.4, Andrei's spec 6, restoring v0.6.1's
    button.sel-handle above, the kit's ds.css .handle): a hollow cobalt circle at the middle of the edge, filled while taken,
    never at a corner. The old selection is dashed while a new one is drawn, the addition dashed while extending; pale ticks
    show where a moving edge can stop; the notes picked are cobalt. */
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
-.sel-edge::after { content: ""; position: absolute; left: 0; top: var(--handle-y, 50%); width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--accent); transform: translate(-50%, -50%); }
-.sel-edge.hot::after { background: var(--accent); }
-.sel-ghost, .sel-add { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--accent); border-radius: 3px; pointer-events: none; }
+.sel-edge::after { content: ""; position: absolute; left: 0; top: var(--handle-y, 50%); width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--paper-accent); transform: translate(-50%, -50%); }
+.sel-edge.hot::after { background: var(--paper-accent); }
+.sel-ghost, .sel-add { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--paper-accent); border-radius: 3px; pointer-events: none; }
 .sel-add { background: var(--accent-tint); }
 /* The rectangle a new selection is drawn with (v0.6.3, the approved mockup's .trace): from the press to the stylus, thin and
    dashed in the notation's ink, over the band growing under it. */
 .sel-trace { position: absolute; z-index: 2; box-sizing: border-box; border: 1px dashed color-mix(in srgb, var(--notation) 45%, transparent); border-radius: var(--r-xs); pointer-events: none; }
-.sel-target { position: absolute; z-index: 1; width: 1.5px; height: var(--s-2); background: var(--accent); opacity: 0.45; transform: translate(-50%, -100%); pointer-events: none; }
-.page :is(g.note, g.chord).sel-picked { fill: var(--accent); stroke: var(--accent); color: var(--accent); }
+.sel-target { position: absolute; z-index: 1; width: 1.5px; height: var(--s-2); background: var(--paper-accent); opacity: 0.45; transform: translate(-50%, -100%); pointer-events: none; }
+.page :is(g.note, g.chord).sel-picked { fill: var(--paper-accent); stroke: var(--paper-accent); color: var(--paper-accent); }
 
 /* The places of the fact chosen in Insights (the web app's .highlight and .highlight-mark): cobalt, with a solid box
    round each notehead or rest, so they differ from the band by more than colour. */
-.page g.note.highlight, .page g.rest.highlight { fill: var(--accent); stroke: var(--accent); color: var(--accent); }
-.ring { position: absolute; z-index: 1; box-sizing: border-box; pointer-events: none; border: 2px solid var(--accent); border-radius: var(--r-xs); }
+.page g.note.highlight, .page g.rest.highlight { fill: var(--paper-accent); stroke: var(--paper-accent); color: var(--paper-accent); }
+.ring { position: absolute; z-index: 1; box-sizing: border-box; pointer-events: none; border: 2px solid var(--paper-accent); border-radius: var(--r-xs); }
 
 /* Where Swift draws the selection menu: the selection layer places this invisible box as it places the web app's menu. */
 #menu-place { position: fixed; visibility: hidden; pointer-events: none; }
@@ -243,18 +245,18 @@ button.sel-handle.dragging { background: var(--accent); }
 #focus .card-score .card-page svg use { fill: currentColor; }
 #focus .card-score .card-page svg [color]:not(.playing) { color: inherit !important; }
 /* The notes sounding while the piece plays (the web app's g.note.playing): cobalt, on the page and on the card. */
-.page :is(g.note, g.chord).playing, #focus .card-score :is(g.note, g.chord).playing { fill: var(--accent); stroke: var(--accent); color: var(--accent); }
+.page :is(g.note, g.chord).playing, #focus .card-score :is(g.note, g.chord).playing { fill: var(--paper-accent); stroke: var(--paper-accent); color: var(--paper-accent); }
 /* Heavier by a stroke round the glyphs, not by a drop shadow, which repainted the page on every frame (testing item 31). */
 .page :is(g.note, g.chord).playing { stroke-width: 14px; }
 /* The place of playing (testing item 4), as the web app draws it: a cobalt line over the staves and a wash over its bar. */
-.playhead { position: absolute; left: 0; top: 0; will-change: transform; z-index: 2; width: 2px; border-radius: 1px; background: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper) 70%, transparent); pointer-events: none; }
+.playhead { position: absolute; left: 0; top: 0; will-change: transform; z-index: 2; width: 2px; border-radius: 1px; background: var(--paper-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper) 70%, transparent); pointer-events: none; }
 /* The bar that plays is washed in graphite, not cobalt, so it never reads as a selection; stopped, the line rests in graphite (testing item 28). */
 .play-bar { position: absolute; left: 0; top: 0; will-change: transform; z-index: 0; border-radius: var(--r-xs); background: var(--hairline); pointer-events: none; }
-.playhead.resting { background: var(--ink-2); }
+.playhead.resting { background: var(--paper-ink-2); }
 #focus .card-score .card-page svg g.label { display: none; }
 /* The ossia (ds.css Ossia panel, the web app's .ossia-frame): a dashed plum frame round its staves, named by an overline. */
-#focus .ossia-frame { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--plum); border-radius: var(--r-xs); pointer-events: none; }
-#focus .ossia-frame .overline { position: absolute; left: var(--s-3); top: -8px; max-width: calc(100% - 2 * var(--s-3)); padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--paper); color: var(--plum); font: var(--t-overline); letter-spacing: 0.06em; text-transform: uppercase; }
+#focus .ossia-frame { position: absolute; box-sizing: border-box; border: 1.5px dashed var(--paper-plum); border-radius: var(--r-xs); pointer-events: none; }
+#focus .ossia-frame .overline { position: absolute; left: var(--s-3); top: -8px; max-width: calc(100% - 2 * var(--s-3)); padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--paper); color: var(--paper-plum); font: var(--t-overline); letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* The playheads of version 0.5 (once the experiment Two playheads and modes; Scripts/score/playheads.ts; #479 items 19 and 25).
    One playback position: outside the selection the kit's playhead (02-design-system: a 2 px line through both staves with a
@@ -269,8 +271,8 @@ button.sel-handle.dragging { background: var(--accent); }
    step. The knob is the roll's tab (piano-roll.ts KNOB_*: square top, rounded foot) hanging from the line's top, never a
    disc: resting at the selection's start it stood on the band's top-left corner and read as a corner handle beside the
    band's hollow edge handles (v0.6.4, spec 5/6). */
-.ph-sel { --ph-lift: calc(var(--s-2) + var(--s-1) + var(--s-4)); position: absolute; left: 0; top: 0; z-index: 3; width: 2px; margin-top: calc(-1 * var(--ph-lift)); padding: var(--ph-lift) 0 var(--s-2); box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--accent); pointer-events: none; }
-.ph-sel .knob { position: absolute; left: 50%; top: 0; width: var(--s-3); height: var(--s-4); border-radius: 0 0 var(--r-xs) var(--r-xs); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-2); transform: translateX(-50%); }
+.ph-sel { --ph-lift: calc(var(--s-2) + var(--s-1) + var(--s-4)); position: absolute; left: 0; top: 0; z-index: 3; width: 2px; margin-top: calc(-1 * var(--ph-lift)); padding: var(--ph-lift) 0 var(--s-2); box-sizing: content-box; border-radius: 1px; will-change: transform; background: var(--paper-accent); pointer-events: none; }
+.ph-sel .knob { position: absolute; left: 50%; top: 0; width: var(--s-3); height: var(--s-4); border-radius: 0 0 var(--r-xs) var(--r-xs); background: var(--paper-accent); box-shadow: 0 0 0 2px var(--surface-2); transform: translateX(-50%); }
 /* The playheads' handles (#495 UX-08): the black line itself and the cobalt knob take the pen or a finger within a touch
    target, and the page does not scroll from there, so a drag moves the playhead and selects no bar. The black line's is a
    strip down its whole length a fingertip wide (--h-touch, the reach InputRules gives a finger round the line with the
@@ -299,8 +301,8 @@ body[data-ink-hidden] :is(#ink, #ahead .ink) { display: none; }
    unsure of; the legend's names too, its diagrams in the notation's ink. */
 body[data-guitar] :is(button.marker, div.hl) { display: none; }
 /* A note the player put on another string in a guitar draft (v1.9 и-4): plum, as a draft's step taken. */
-.page g.note.guitar-moved { fill: var(--plum); stroke: var(--plum); color: var(--plum); }
-.page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds) { fill: var(--ink-2); color: var(--ink-2); font-style: italic; }
+.page g.note.guitar-moved { fill: var(--paper-plum); stroke: var(--paper-plum); color: var(--paper-plum); }
+.page g.harm.inferred, .page .chord-legend :is(.legend-name, .legend-caption, .legend-sounds) { fill: var(--paper-ink-2); color: var(--paper-ink-2); font-style: italic; }
 .page .chord-legend :is(.legend-fret, .legend-string) { stroke: var(--notation); stroke-width: 0.06; }
 .page .chord-legend .legend-fret.nut { stroke-width: 0.24; }
 .page .chord-legend :is(.legend-dot, .legend-mark) { fill: var(--notation); }

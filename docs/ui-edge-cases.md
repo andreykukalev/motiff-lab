@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-06, v1.12 first-run; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-06, v1.12 first-run and dark-insights; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -693,6 +693,25 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 
 ## Pen and marks
 
+- `E-marks-1` · The colours the app sets on the page in Night, which keeps the page a dimmed cream: the phrases' marks
+  (breath mark, number, section letter), a draft's place and «оставлен» labels and seams, another version's label and a
+  draft's приём numbers (open on the plum tint 1.8 : 1, taken 2.05 : 1), the guitar's chord names and legend, the notes
+  picked, playing or of the fact chosen, a version's added and missing notes, notes moved in a guitar draft, a taken
+  bar's line, suggested fingering, the ossia's frame and name (2.05 : 1), the selection's band border, handles, edges
+  and ticks and the cobalt playhead and its knob (2 : 1), the playhead at rest (1.9 : 1) were in the interface's Night
+  inks, made for the dark desk (1.1 to 2 : 1; the number playing 1.1 : 1, invisible) · each takes the paper's ink of
+  its colour, `--paper-ink`, `--paper-ink-2`, `--paper-accent`, `--paper-warning` or `--paper-plum` (tokens.css, 5.2 : 1
+  or more on the cream; on the Slate page and in Daylight the interface's own, so neither changes), keeping its meaning
+  (cobalt points, plum is the app's, amber the player's); a taken приём's number is `--paper` on `--paper-plum`
+  (5.2 : 1), another version's label and an open приём number `--paper-plum` on `--paper-plum-tint`, a lighter tint in
+  Night (4.6 : 1). The phrase marks dimmed while another phrase plays, a moved start's ghost and a motif's comma stay
+  `--ink-3`, 3 : 1 or more in every stand: graphics meant to recede (the lead's decision, v1.12 review); so do the pale
+  ticks where a moving edge can stop (45 %, 2 : 1 as in Daylight), now `--paper-accent`. Another version's label on the
+  Slate page stays the interface's pair, 4.35 : 1 (Slate unchanged) · WCAG AA, 4.5 : 1 for text and 3 : 1 for notes and
+  graphics (WCAG 1.4.11; 02-design-system, «Contrast ratios are against the surface the colour is normally used on»);
+  the kit's user inks are pigments on the paper for the same reason · v1.12 dark-insights
+  (`tests/shared/design.test.mjs`)
+
 ## Library, import and scan
 
 - `E-playlists-1` · A playlist renamed to a name another one has, whatever the letter case and spaces · nothing is
@@ -918,6 +937,20 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   sheet open) · the facts of the passage before go at once and the stream shows it reads from that first step (a trial
   being left too), until the new passage's facts come; a second load for it meanwhile does nothing · a stale answer is never shown (as `E-insights-2`, `E-drafts-3`): the old facts' Try and places would act on the
   new selection · v1.6 r-3
+- `E-insights-9` · Insights' filter chips wider than the sheet (a narrow sheet: landscape's third, iPad mini, Russian
+  labels, a larger Dynamic Type, the «Гитара» and «Аппликатура» lenses added) · the row scrolls sideways and runs past
+  the stream's margins to the sheet's edges, so a chip is cut by the sheet's edge, as a row that scrolls is, never by
+  the margin; the chip chosen is scrolled whole into view (centred where the row allows), also when the sheet opens
+  again on a filter chosen before · HIG: scroll views (content runs to the edge to show there is more); as the Contents'
+  tabs and Settings' sections, which scroll the same way · v1.12 dark-insights
+- `E-insights-10` · A fact's line with a count that is 1, 21, … or a decimal («1 атаки на долю», «5 ноты на долю»,
+  "1 onsets per beat" before), or a single one («ни в одной из 1 атаки», "None of the 1 onset", «Гармония идёт I.
+  Гармония стоит на месте», «Все 2 аккорда») · the noun agrees with the number: «1 атака», «1,3 атаки», «5 нот»,
+  "1 onset", "1.3 onsets"; a fraction takes the Russian genitive singular and the English plural (`Words.Noun` for a
+  decimal, beside the whole numbers' `Words.RussianForm`); one of a kind is named as such: «Единственная атака…», «Оба
+  аккорда…», "The chords on either side of the change…", «Гармония стоит на I.» · a text that states something wrong
+  is fixed (developer's role, step 6) · v1.12 dark-insights (`CharacterFactTests`, `HarmonyAnalyzerTests`,
+  `HarmonicMotionTests`, `StructureAnalyzerTests`)
 - `E-dna-1` · Piece DNA asked again (More closes at once) while music-core still works out the map of a long piece · the
   second ask does nothing; the map opens once · as `E-library-4`; HIG: prevent a repeated submit · v1.6 r-3
 

@@ -74,7 +74,8 @@ test("the digits of the notes the ways finger differently are marked, every othe
 
 test("the player's digits are graphite and a suggestion's plum; the layer hides the player's alone", () => {
     assert.match(css, /\.page g\.fing \{ fill: var\(--ink-graphite\); color: var\(--ink-graphite\); \}/);
-    assert.match(css, /\.page g\.fing\.suggested \{ fill: var\(--plum\); color: var\(--plum\); \}/);
+    // Plum on the page, the paper's (E-marks-1).
+    assert.match(css, /\.page g\.fing\.suggested \{ fill: var\(--paper-plum\); color: var\(--paper-plum\); \}/);
     assert.match(css, /body\.hide-fingering \.page g\.fing:not\(\.suggested\)[^{]*\{ display: none; \}/);
 });
 

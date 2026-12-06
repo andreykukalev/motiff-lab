@@ -75,16 +75,16 @@ internal static partial class MotifAnalyzer
             summary.Add(w.Count(steps.Repeats, "repeated note", "repeated notes", "повтор звука", "повтора звука", "повторов звука"));
         }
 
-        string text = $"{Words.Capitalize(string.Join(", ", summary))}.";
+        string text = Words.Capitalize(string.Join(", ", summary));
         if (steps.Leaps > 0)
         {
             int largest = steps.Largest;
             text += w.IsRussian
-                ? $" Самый большой скачок: {w.IntervalName(largest)} {(largest > 0 ? "вверх" : "вниз")}."
-                : $" Largest leap: {w.IntervalBy(largest)} {(largest > 0 ? "up" : "down")}.";
+                ? $"; самый большой скачок — {w.IntervalName(largest)} {(largest > 0 ? "вверх" : "вниз")}"
+                : $"; the largest leap is {w.IntervalBy(largest)} {(largest > 0 ? "up" : "down")}";
         }
 
-        return text;
+        return text + ".";
     }
 
     /// <summary>Each place where the line makes its largest leap, the two notes of the leap; none when the line has no leap.</summary>
@@ -161,10 +161,10 @@ internal static partial class MotifAnalyzer
     {
         int span = range.High - range.Low;
         string text = span == 0
-            ? w.T($"Range: one pitch, {key.Spell(range.Low)}.", $"Диапазон: одна высота, {key.Spell(range.Low)}.")
+            ? w.T($"The motif stays on one pitch, {key.Spell(range.Low)}.", $"Мотив стоит на одной высоте, {key.Spell(range.Low)}.")
             : w.IsRussian
-                ? $"Диапазон: от {key.Spell(range.Low)} до {key.Spell(range.High)}, {w.IntervalName(span)} ({w.Count(span, "", "", "полутон", "полутона", "полутонов")})."
-                : $"Range: {key.Spell(range.Low)} to {key.Spell(range.High)}, {w.IntervalBy(span)} ({Words.EnglishCount(span, "semitone", "semitones")}).";
+                ? $"Диапазон мотива — {w.IntervalName(span)} ({w.Count(span, "", "", "полутон", "полутона", "полутонов")}), от {key.Spell(range.Low)} до {key.Spell(range.High)}."
+                : $"The motif spans {w.IntervalBy(span)} ({Words.EnglishCount(span, "semitone", "semitones")}), from {key.Spell(range.Low)} to {key.Spell(range.High)}.";
         return new MotifFact("melody.range", FactLens.Melody, FactCertainty.Detected, text, w.T("Measured over every note of the motif.", "Измерено по всем нотам мотива."))
         {
             Places = ExtremePlaces(notes, range, key, w),
@@ -224,8 +224,8 @@ internal static partial class MotifAnalyzer
         {
             string name = common.Size == 0 ? w.T("repeated note", "повтор звука") : w.IntervalName(common.Size);
             brief = w.IsRussian
-                ? $"Чаще всего: {name} ({common.Count} из {intervals.Length})."
-                : $"Most common: {(common.Size == 0 ? "the repeated note" : Words.WithArticle(name))} ({common.Count} of {intervals.Length}).";
+                ? $"{(common.Size == 0 ? "Чаще всего звук повторяется" : $"Чаще всего звучит {name}")}: {common.Count} {w.OutOf(intervals.Length, "", "", "интервала", "интервалов")}."
+                : $"{(common.Size == 0 ? "Most often a note repeats" : $"The most common interval is {Words.WithArticle(name)}")}: {common.Count} of {Words.EnglishCount(intervals.Length, "interval", "intervals")}.";
             text += " " + brief;
             places = [FactPlace.Of($"{w.T("most common", "чаще всего")}, {name}", common.Notes)];
         }
