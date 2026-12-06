@@ -686,8 +686,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   more-settings
 - `E-settings-8` · The licences (in More's small print until 1.12) · Settings · «О приложении», last, under «Лицензии»:
   each work with its authors and its licence, whose name links to the licence's full text (the piano CC BY 3.0, the
-  guitar MIT, Verovio LGPL 3.0 with its source, the fonts SIL OFL 1.1, Motiff Lab's scan server: homr, Audiveris and
-  Transcoda AGPL 3.0, copisteria Apache 2.0, Transkun MIT, with the server's source and all its licences); at the
+  guitar MIT, Verovio LGPL 3.0 with its source and Motiff Lab's build script and patch (`src/ipad/Verovio`), the fonts
+  SIL OFL 1.1: Source Sans 3, Source Serif 4 and the music fonts Bravura, Leipzig and Leland, Motiff Lab's scan server:
+  homr and Audiveris AGPL 3.0, Transcoda's code AGPL 3.0 and its model weights CC BY-NC 4.0, copisteria Apache 2.0,
+  Transkun MIT, with the server's source and all its licences, on `develop`, where the server of four engines is); at the
   label's size, not small print; the scan server's line shows whichever server the player set, being the same code ·
   a licence asks for its notice where the work is used; an app's credits live in its About (HIG: about) · v1.12
   more-settings; `LicencesTests`

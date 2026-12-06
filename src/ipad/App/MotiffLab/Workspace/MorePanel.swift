@@ -3,7 +3,7 @@ import SwiftUI
 /// More, from the bar: what went wrong, if anything did, then actions only (v1.12, the lead's decision 4): Check for a piece
 /// with flags, Sources, Piece DNA, the question about the piece and the Circle (in the bar until v1.11, plan item 1),
 /// «Жесты» (v1.12, `GesturesSheet`) and Settings. No switch: the layers of marks are «Вид»'s alone since v1.11 (the lead's
-/// decision 3), «Мои правки» too since v1.12 (`LayersList`), and the credits are Settings · About's (`Licences`).
+/// decision 3), «Мои правки» too since v1.12 (`ScoreBar`, `EditsLayerSection`), and the credits are Settings · About's (`Licences`).
 struct MorePanel: View {
     /// Check, for More's way to it.
     @ObservedObject var checkModel: CheckModel

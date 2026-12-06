@@ -15,7 +15,7 @@ struct ScoreBar: View {
     @Binding var mode: InteractionMode
     /// The bar's Pen, in the mode's menu.
     let penModel: PenModel
-    /// Handed on to More, for its way to Check.
+    /// Handed on to More, for its way to Check, and to «Вид», for «Мои правки».
     let checkModel: CheckModel
     /// The list of extra information and the player's layers, in «Вид».
     let layers: LayersList
@@ -79,6 +79,9 @@ struct ScoreBar: View {
         ViewButton(menu: pageView, text: text, compact: compact, layers: VStack(alignment: .leading, spacing: 0) {
             if let recordingFrame { recordingFrame }
             layers
+            // «Мои правки» (version 0.5), a layer, so «Вид»'s since v1.12 (the lead's decision 4: More holds actions only);
+            // here, not in `LayersList`, which the Pen palette shows too.
+            EditsLayerSection(checkModel: checkModel, text: text)
         })
         // The instrument the notes show for (v1.9 и-1).
         if let instrument { InstrumentButton(menu: instrument, text: text, compact: compact) }

@@ -11,10 +11,12 @@ final class LicencesTests: XCTestCase {
         "https://opensource.org/license/mit",
         "https://www.gnu.org/licenses/lgpl-3.0.html",
         "https://github.com/rism-digital/verovio/tree/version-6.3.0",
+        "https://github.com/andreykukalev/motiff-lab/tree/develop/src/ipad/Verovio",
         "https://openfontlicense.org/open-font-license-official-text/",
         "https://www.gnu.org/licenses/agpl-3.0.html",
+        "https://creativecommons.org/licenses/by-nc/4.0/",
         "https://www.apache.org/licenses/LICENSE-2.0",
-        "https://github.com/andreykukalev/motiff-lab/tree/main/src/backend/omr#licence",
+        "https://github.com/andreykukalev/motiff-lab/tree/develop/src/backend/omr#licence",
     ]
 
     func testEveryLicenceIsNamedAndLinksToItsFullText() {

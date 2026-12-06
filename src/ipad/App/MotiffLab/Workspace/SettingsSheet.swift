@@ -188,17 +188,8 @@ struct SettingsSheet: View {
 
     /// «Набор настроек»: the three presets first (0018 section 10, the kit's Guidance first), and what the one chosen does.
     private var presetChoice: some View {
-        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            Text(text["settings.presetLabel"]).dsType(.label).foregroundStyle(Color.ds("ink"))
-            SegmentedChoice(
-                options: Self.presets.map { ($0, text["settings.preset.\($0)"]) },
-                chosen: settings.preset,
-                label: text["settings.presetLabel"]
-            ) { settings.apply(preset: $0) }
-            Text(text["settings.presetHint.\(settings.preset)"])
-                .dsType(.caption)
-                .foregroundStyle(Color.ds("ink-2"))
-        }
+        choiceRow(text["settings.presetLabel"], options: Self.presets, chosen: settings.preset, hint: text["settings.presetHint.\(settings.preset)"],
+                  name: { text["settings.preset.\($0)"] }) { settings.apply(preset: $0) }
     }
 
     /// «Инструмент»: the hand the fingering is worked out for and the guitar the versions are made for.
@@ -248,10 +239,17 @@ struct SettingsSheet: View {
         }
     }
 
+    /// A setting of the catalogue chosen among its few choices, in one row.
     private func choiceRow(_ id: String, _ label: String, hint: String? = nil, name: @escaping (String) -> String) -> some View {
+        choiceRow(label, options: settings.catalogue[id]?.choices ?? [], chosen: settings[id], hint: hint, name: name) { settings.set(id, $0) }
+    }
+
+    /// A choice among a few, in one row: its name, the options by their words, and what a choice does; a hint under it.
+    private func choiceRow(_ label: String, options: [String], chosen: String, hint: String?, name: @escaping (String) -> String,
+                           choose: @escaping (String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             Text(label).dsType(.label).foregroundStyle(Color.ds("ink"))
-            SegmentedChoice(options: (settings.catalogue[id]?.choices ?? []).map { ($0, name($0)) }, chosen: settings[id], label: label) { settings.set(id, $0) }
+            SegmentedChoice(options: options.map { ($0, name($0)) }, chosen: chosen, label: label, choose: choose)
             if let hint {
                 Text(hint).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
             }

@@ -146,7 +146,7 @@ struct NoteCard: View {
 /// and kept on this device, with «Вернуть найденные границы» (the phrases spec, v1.2; a warning first while the player has
 /// boundaries of their own); then extra information, what else the app adds over the notes, off by default, each kind
 /// with its own switch; then the layers of the player's own marks, each hidden for a clean page or all at once, those
-/// kept with the piece; last «Мои правки» once the piece has corrections (in More until v1.12).
+/// kept with the piece. «Вид» adds «Мои правки» below it (`ScoreBar`, `EditsLayerSection`); the Pen palette's layers do not.
 /// No two rows say different things (v1.12, E-more-2): the phrases stand apart from extra information, which they do not
 /// depend on; a piece with none says so and offers no switch, and the kinds show only while extra information does.
 struct LayersList: View {
@@ -222,12 +222,6 @@ struct LayersList: View {
                 marksModel.showLayers(marksModel.pieceLayers, allHidden)
             }
             .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
-            // «Мои правки» (version 0.5): the player's corrections laid over the notes or left out, once there are some; a
-            // layer, so «Вид»'s since v1.12 (the lead's decision 4: More holds actions only).
-            if checkModel.editsLayer?.shows == true {
-                Rectangle().fill(Color.ds("hairline")).frame(height: 1)
-                EditsLayerSection(checkModel: checkModel, text: text)
-            }
         }
         .alert(text.format("phrases.resetWarning", String(resetting ?? 0)), isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } })) {
             Button(text["phrases.resetConfirm"], role: .destructive) { score.resetPhrases() }
