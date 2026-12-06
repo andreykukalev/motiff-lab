@@ -1,7 +1,8 @@
 import XCTest
 
 /// The journeys between a piece's views (architecture blueprint 6.1, layer T4): PDF | Notes and back, Sources, and a PDF
-/// piece of its own. The switch's speed and memory over 40 switches are SwitchUITests' (VIEW-02), run by hand.
+/// piece of its own. The switch's speed («shown» and «live») and memory over 40 switches are SwitchUITests' (VIEW-02), run
+/// by hand; `pdfAndNotes` logs the one switch's.
 extension Walk {
     /// Where the bar's start and the switch are on one screen (VIEW-04).
     struct BarPlaces {
@@ -86,7 +87,9 @@ extension Walk {
             if old.count > 0 { throw miss("an old control, «\(old.firstMatch.label)», showed while the notes opened (VIEW-01)") }
             if let probe = probe(), probe.screen == "score", probe.ready {
                 guard old.count == 0 else { throw WalkMiss(what: "an old control showed on the notes once they were ready (VIEW-01)", probe: probe.line) }
-                print("SCREEN-VIEW01 \(tag): \(looks) looks while the notes opened, no old control")
+                // «Shown» and «live» by the app's own clock (the lead's decision 3 of 1.12), for the log.
+                let times = probe.switchTimes.map { " · shown \(Int($0.shown * 1000)) ms, live \(Int($0.live * 1000)) ms" } ?? ""
+                print("SCREEN-VIEW01 \(tag): \(looks) looks while the notes opened, no old control\(times)")
                 return
             }
         }

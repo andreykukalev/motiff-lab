@@ -12,6 +12,10 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        // The pages' modules come one wave of imports at a time, each through the main thread: the switch test logs how
+        // many and the main thread's time on them (`served=` in the probe).
+        let start = DispatchTime.now().uptimeNanoseconds
+        defer { ProbeCounts.shared.served(microseconds: Int((DispatchTime.now().uptimeNanoseconds - start) / 1000)) }
         guard let url = task.request.url, let root = Bundle.main.resourceURL else {
             task.didFailWithError(URLError(.badURL))
             return

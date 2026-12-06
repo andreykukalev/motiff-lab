@@ -132,7 +132,7 @@ final class RollController: NSObject, ObservableObject {
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.isScrollEnabled = false
-        let watch = WebContentWatch { [weak self] in self?.pageLost() }
+        let watch = WebContentWatch(phase: "roll") { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
         webView.load(URLRequest(url: BundleSchemeHandler.url("Web/roll.html")))
@@ -309,6 +309,7 @@ final class RollController: NSObject, ObservableObject {
 
     fileprivate func pageDidLoad() {
         pageReady = true
+        ProbeCounts.shared.mark("rollready")
         if piece != nil { Task { await load() } }
     }
 

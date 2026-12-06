@@ -8,6 +8,8 @@ extension PdfScreen {
     func handOverForLanguage() async -> InterfaceLanguage.Reopen? {
         guard let file = piece.file, !handingOver else { return nil }
         handingOver = true
+        // The notes open again anew, not by the switch: no picture of them before (E-switch-3).
+        NotesPicture.forget()
         metronome.stop()
         pdf.keepView()
         try? await ProjectFiles.save(piece: piece.id, to: file)
@@ -16,12 +18,18 @@ extension PdfScreen {
     }
 
     /// The notes read from the PDF as the player left them (#511 section 10), or the first time where the page under the bar
-    /// starts in them, once the piece is saved and the PDF's place kept (the web app's `ShowNotesAsync`).
-    func showNotes() async {
+    /// starts in them, once the piece is saved and the PDF's place kept (the web app's `ShowNotesAsync`); `view` is the
+    /// one picked in the switch of all views, shown chosen meanwhile. Their last picture shows while they open (NotesPicture).
+    func showNotes(_ view: String? = nil) async {
         guard let other = piece.other, let switchView, !handingOver else { return }
         handingOver = true
-        defer { handingOver = false }
+        viewAsked = view ?? sourceLayers?.working ?? ""
+        defer {
+            handingOver = false
+            viewAsked = nil
+        }
         ProbeCounts.shared.begin()
+        NotesPicture.expect(other.file)
         pdf.keepView()
         if sourceLayers != nil { sources.handOver(to: other.file) }
         if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
@@ -84,8 +92,10 @@ extension PdfScreen {
 
     /// The piece opened again in this screen's place as «Сделать рабочими», Undo or the first notes heard left its project
     /// file (`reopening`): the PDF view is kept for it and nothing more is written to the file.
-    private func reopenHere() async {
+    func reopenHere() async {
         guard let openRead, let file = piece.file else { return }
+        // The notes changed in the file: the picture of them before is not what they show now (E-switch-3).
+        NotesPicture.forget()
         pdf.keepView()
         await openRead(file, PdfScreen.reopening(hadNotes: piece.other != nil, hasNotes: sources.layers.working != nil, page: pdf.page))
     }
@@ -106,7 +116,7 @@ extension PdfScreen {
         if view.id != sourceLayers?.working, let file = piece.other?.file ?? piece.file {
             SourcesHandover.show(view.id, on: file)
         }
-        Task { await showNotes() }
+        Task { await showNotes(view.id) }
     }
 
     /// Sources from the PDF: its panel opens over the pages, and the PDF stays as it is (#582 item 4).

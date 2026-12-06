@@ -64,8 +64,6 @@ final class Player: ObservableObject {
     @Published var instrument = Instrument.piano {
         didSet { if oldValue != instrument { Task { await applyInstrument() } } }
     }
-    /// Each instrument's samples once read, so a switch back sends them again without reading the files.
-    private var samples: [Instrument: [SampleRegion]] = [:]
     /// The instrument whose samples the engine was sent last, nil before the sound loads: what the notes sound with.
     private(set) var sounding: Instrument?
     /// Which hands the piece's notes carry, and whether any was inferred, from music-core's playback score.
@@ -112,7 +110,7 @@ final class Player: ObservableObject {
             keeper = EngineKeeper(audio) { [weak self] in self?.interrupted() }
 
             let sound = instrument
-            let reading = Task.detached(priority: .userInitiated) { try sound.load() }
+            let reading = Task.detached(priority: .userInitiated) { try sound.samples() }
             let asked = notesRequest
             let answer = await PieceCore(piece: piece).playback(asked)
             let regions = try await reading.value
@@ -124,7 +122,6 @@ final class Player: ObservableObject {
             guard let score = answer.value.map(PlaybackScore.init) else {
                 throw PlayerError(message: answer.message ?? "music-core gave no playback score.")
             }
-            samples[sound] = regions
             renderer.send(.samples(regions))
             sounding = sound
             renderer.send(.timeline(score.timeline))
@@ -411,15 +408,15 @@ final class Player: ObservableObject {
     private func applyInstrument() async {
         guard ready else { return }
         let chosen = instrument
-        if samples[chosen] == nil {
-            do {
-                samples[chosen] = try await Task.detached(priority: .userInitiated) { try chosen.load() }.value
-            } catch {
-                if chosen == instrument && !shutDown { problem = UIText.current["playback.failed"] }
-                return
-            }
+        let regions: [SampleRegion]
+        do {
+            // Read once for the app (Instrument.samples), so a switch back sends them again without reading the files.
+            regions = try await Task.detached(priority: .userInitiated) { try chosen.samples() }.value
+        } catch {
+            if chosen == instrument && !shutDown { problem = UIText.current["playback.failed"] }
+            return
         }
-        guard chosen == instrument, !shutDown, let regions = samples[chosen] else { return }
+        guard chosen == instrument, !shutDown else { return }
         send(.samples(regions))
         sounding = chosen
     }
