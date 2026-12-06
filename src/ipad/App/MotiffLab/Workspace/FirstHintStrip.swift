@@ -34,12 +34,11 @@ struct FirstHintStrip: View {
                 .foregroundStyle(Color.ds("accent"))
             // E-first-11: every hint's words stand here, only the one shown seen and read, so the strip keeps one height
             // while any hint is left: the page is not laid out again as the first gives way to the second when the music
-            // starts.
+            // starts. The others are `hidden()`: they keep their room but are out of the accessibility tree, so neither
+            // VoiceOver nor the walk finds a hint that is not shown.
             ZStack(alignment: .leading) {
                 ForEach(FirstHint.allCases, id: \.self) { each in
-                    words(each)
-                        .opacity(each == hint ? 1 : 0)
-                        .accessibilityHidden(each != hint)
+                    if each == hint { words(each) } else { words(each).hidden() }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

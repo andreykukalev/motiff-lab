@@ -43,9 +43,10 @@ extension Walk {
         let page = try pageBetweenStrips()
         shot("75-hint-play", settle: 1)
         try play("as the first hint says")
-        try gone(playHint, "the first hint once the music played")
+        // The second comes first: if it is there and the first too, the first is still in the tree, not still shown.
         let selectHint = element(id: "ml-first-hint-select")
         try need(selectHint, "the second hint, select, while it plays")
+        try gone(playHint, "the first hint once the music played")
         // E-first-11: the strip keeps its height as one hint gives way to the next, so the page is not laid out again
         // under the moving playhead.
         pause(0.5)
