@@ -156,15 +156,17 @@ g.note.version-artefact { fill: var(--ink-3); stroke: var(--ink-3); color: var(-
 /* The phrases' marks (the phrases spec, v1.2; page-phrases.ts): a breath mark before the start note and the phrase's number,
    a section's letter boxed before it, right above the notes. Found ones a tone lighter than the notes, the player's own
    amber (the kit's amber for text), the selected phrase's number cobalt; while the piece plays, the phrase playing in full
-   ink, its number heavier, the rest dimmed. Each letter and number is a touch target of its own, none in the Pen. */
-.phrase-ink { position: absolute; z-index: 1; left: 0; top: 0; color: var(--ink-2); font: var(--t-label); white-space: nowrap; pointer-events: none; }
-.phrase-ink.own { color: var(--warning); }
+   ink, its number heavier, the rest dimmed. Each letter and number is a touch target of its own, none in the Pen. Their
+   inks are the paper's (tokens.css `--paper-*`, the notation's): Night keeps the page cream, where the interface's light
+   inks were faint (v1.12, E-marks-1). */
+.phrase-ink { position: absolute; z-index: 1; left: 0; top: 0; color: var(--paper-ink-2); font: var(--t-label); white-space: nowrap; pointer-events: none; }
+.phrase-ink.own { color: var(--paper-warning); }
 .phrase-ink.comma { width: var(--s-2); height: var(--s-3); }
 .phrase-ink.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .phrase-ink.letter { box-sizing: border-box; padding: 0 var(--s-1); border: var(--stroke-icon) solid currentColor; border-radius: var(--r-xs); font-family: var(--font-display); }
-.phrase-ink.number.selected { color: var(--accent); }
+.phrase-ink.number.selected { color: var(--paper-accent); }
 body[data-phrases-playing] .phrase-ink:not(.current) { color: var(--ink-3); }
-body[data-phrases-playing] .phrase-ink.number.current { color: var(--ink); font-weight: 600; }
+body[data-phrases-playing] .phrase-ink.number.current { color: var(--notation); font-weight: 600; }
 button.phrase-mark { position: absolute; z-index: 1; min-height: 0; padding: 0; border: 0; background: transparent; -webkit-touch-callout: none; user-select: none; }
 /* A found start the player moved keeps a faint comma where it was found; a held mark (page-phrase-drag.ts) lifts in amber,
    its ghost faint where it was, an amber line at the note it would go to, its caption over the finger, and the two phrases
@@ -172,7 +174,7 @@ button.phrase-mark { position: absolute; z-index: 1; min-height: 0; padding: 0; 
 .phrase-ink.ghost { color: var(--ink-3); }
 /* In focus a motif's start (decision 2): a small comma without a number, a tone lighter than a phrase's found mark. */
 .phrase-ink.comma.motif { width: var(--s-1); height: var(--s-2); color: var(--ink-3); }
-.phrase-ink.lifted { z-index: 2; color: var(--warning); }
+.phrase-ink.lifted { z-index: 2; color: var(--paper-warning); }
 div.phrase-drag { position: absolute; pointer-events: none; }
 div.phrase-neighbour { z-index: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--amber-tint) 50%, transparent); }
 div.phrase-snap { z-index: 2; width: var(--stroke-icon); background: var(--amber); }
