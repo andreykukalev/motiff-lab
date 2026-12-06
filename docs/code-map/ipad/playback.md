@@ -9,7 +9,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 - `Instrument.swift` (v1.9 з-1): the instruments the player sounds with, `piano` (Salamander, `tools/piano`) and `guitar`
   (a steel-string acoustic, FluidR3's samples, MIT, `tools/guitar`), and `load`, which reads one's MP3 samples and
-  `<name>.json` from the folder the app copies from `src/shared/wwwroot/audio/<name>` and trims each to its attack.
+  `<name>.json` from the folder the app copies from `src/shared/wwwroot/audio/<name>` and trims each to its attack;
+  `samples`, what players read: once for the app, in an `NSCache` the system empties when memory is short (v1.12).
   Tests: `MotiffLabTests/InstrumentTests`.
 - `PlaybackScore.swift`: music-core's playback score (`playback`) as the player and the Reference read it.
 
@@ -38,7 +39,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   keeper, v1.5 a-2, answer 29), and one clicking with the piece stops before the pause unlocks it
   (`Metronome.stopWithSystemPause`), not with the player's. A sound that cannot load is `problem`, `playback.failed` (ru, en). `instrument` (v1.9 з-1) is
   what every note it plays sounds with, the piano by default: a change sends the engine that instrument's samples (read
-  once per player, the first time it is chosen), the notes sounding ring on with theirs and the next take the new; the
+  once for the app, `Instrument.samples`), the notes sounding ring on with theirs and the next take the new; the
   loop, the place and the transport stay. Tests: `MotiffLabTests/PlayerHeardTests`, `PlayerInterruptionTests`,
   `InstrumentTests`.
 
@@ -68,7 +69,7 @@ taps stay `seek` (T12, Цикл off outside the selection). The rest: not record
 `playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
 of S3 and S7c).
 
-`Player.instrument`, `sounding` (whose samples the engine has) and each instrument's samples once read. The selection, Цикл and the lead-in (`Player`, written only from the model's
+`Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). The rest: not recorded yet.
 
 ## Baseline entries that protect it

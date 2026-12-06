@@ -30,6 +30,18 @@ final class InstrumentTests: XCTestCase {
         assertTrimmed(regions, longerThan: 1)
     }
 
+    /// The samples are read once for the app (v1.12 switch-speed): a second player gets the very samples the first read,
+    /// not a new reading of the files, which took about 1.7 s of every switch to the notes.
+    func testTheSamplesAreReadOncePerApp() throws {
+        let first = try Instrument.piano.samples()
+        let second = try Instrument.piano.samples()
+        XCTAssertEqual(first.count, 30)
+        let same = zip(first, second).allSatisfy { one, other in
+            one.data.withUnsafeBufferPointer { a in other.data.withUnsafeBufferPointer { b in a.baseAddress == b.baseAddress } }
+        }
+        XCTAssertTrue(same, "the second player's samples are the first's, not read again")
+    }
+
     /// The steel-string guitar (tools/guitar): a sample every four or five semitones from E2 to E5, its strings' range.
     func testTheGuitarIsNineSamplesFromE2ToE5() throws {
         let regions = try Instrument.guitar.load()

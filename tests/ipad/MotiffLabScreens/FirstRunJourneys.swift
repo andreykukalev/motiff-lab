@@ -33,7 +33,8 @@ extension Walk {
         if again.isEnabled {
             try press(again, "«Показать подсказки снова»")
         } else {
-            app.staticTexts["Жесты"].swipeDown()
+            // A fresh iPad has no hint gone, so «Показать подсказки снова» is dimmed: the sheet's own close.
+            try press(button("Закрыть"), "the «Жесты» sheet's close")
         }
         try gone(again, "the «Жесты» sheet")
 

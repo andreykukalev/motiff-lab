@@ -19,6 +19,8 @@ struct InsightsStream: View {
     var reattach: (() -> Void)?
     /// The guitar version's trials («Без каподастра», «Ниже по грифу», v1.9 и-4), under its facts; nil for none.
     var trials: AnyView?
+    /// The sheet's margins beside the stream, which the filter row runs past to the sheet's edges (E-insights-9).
+    var margins = EdgeInsets()
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
@@ -37,18 +39,7 @@ struct InsightsStream: View {
             }
             let lenses = insights.lenses
             if lenses.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: CGFloat.ds("s-2")) {
-                        chip(text["insights.all"], on: insights.lens == nil) { insights.filter(nil) }
-                        ForEach(lenses, id: \.self) { lens in
-                            chip(lensLabel(lens), on: insights.lens == lens) { insights.filter(lens) }
-                        }
-                    }
-                }
-                .padding(.bottom, CGFloat.ds("s-3"))
-                .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(text["insights.filter"])
+                filterRow(lenses)
             }
             if let understanding = insights.understanding {
                 if let problem = insights.problem {
@@ -176,6 +167,41 @@ struct InsightsStream: View {
             Text(place).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The filter chips in one row that scrolls sideways (E-insights-9): it runs past the stream's margins to the sheet's
+    /// edges, so a chip the width cuts is cut by the sheet's edge, as a row that scrolls is, and the chip chosen, or the one
+    /// chosen before the sheet opened again, is scrolled whole into view.
+    private func filterRow(_ lenses: [String]) -> some View {
+        ScrollViewReader { row in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: CGFloat.ds("s-2")) {
+                    chip(text["insights.all"], on: insights.lens == nil) { insights.filter(nil) }
+                        .id(Self.chipId(nil))
+                    ForEach(lenses, id: \.self) { lens in
+                        chip(lensLabel(lens), on: insights.lens == lens) { insights.filter(lens) }
+                            .id(Self.chipId(lens))
+                    }
+                }
+                .padding(.leading, margins.leading)
+                .padding(.trailing, margins.trailing)
+            }
+            .padding(.leading, -margins.leading)
+            .padding(.trailing, -margins.trailing)
+            .onAppear { row.scrollTo(Self.chipId(insights.lens), anchor: .center) }
+            .onChange(of: insights.lens) { _, lens in
+                withAnimation(.ds("t-base")) { row.scrollTo(Self.chipId(lens), anchor: .center) }
+            }
+        }
+        .padding(.bottom, CGFloat.ds("s-3"))
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(text["insights.filter"])
+    }
+
+    /// A filter chip's place in the row: its lens, or none («Все»), which no lens's name is.
+    private static func chipId(_ lens: String?) -> String {
+        lens ?? ""
     }
 
     private func chip(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {

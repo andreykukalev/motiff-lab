@@ -60,8 +60,9 @@ public class MelodyFactTests
 
         MotifFact names = Fact(analysis, "melody.interval-names");
         Assert.Equal(
-            "Intervals by name: minor 2nd down, minor 2nd up, minor 2nd down, minor 2nd up, perfect 4th down, minor 3rd up, major 2nd down, minor 3rd down. Most common: a minor 2nd (4 of 8).",
+            "Intervals by name: minor 2nd down, minor 2nd up, minor 2nd down, minor 2nd up, perfect 4th down, minor 3rd up, major 2nd down, minor 3rd down. The most common interval is a minor 2nd: 4 of 8 intervals.",
             names.Text);
+        Assert.Equal("The most common interval is a minor 2nd: 4 of 8 intervals.", names.Brief);
         Assert.Equal(FactCertainty.Detected, names.Certainty);
     }
 
@@ -73,7 +74,7 @@ public class MelodyFactTests
 
         Assert.Equal("Repeated straight away: E4 twice from bar 1 beat 1; G4 twice from bar 1 beat 4. E4 sounds most often, 3 of 8 notes.", Fact(ode, "melody.repeated-notes").Text);
         Assert.Equal(
-            "Intervals by name: unison, minor 2nd up, major 2nd up, unison, major 2nd down, minor 2nd down, major 2nd down. Most common: a major 2nd (3 of 7).",
+            "Intervals by name: unison, minor 2nd up, major 2nd up, unison, major 2nd down, minor 2nd down, major 2nd down. The most common interval is a major 2nd: 3 of 7 intervals.",
             Fact(ode, "melody.interval-names").Text);
         Assert.Equal("No note is repeated straight away. E5 sounds most often, 3 of 9 notes.", Fact(elise, "melody.repeated-notes").Text);
     }
@@ -116,7 +117,7 @@ public class MelodyFactTests
         string text = Fact(Analyze(notes, MeterMap.Default, 0, 16 * Eighth, s_cMajor), "melody.interval-names").Text;
 
         Assert.Contains("perfect 5th down and 3 more.", text);
-        Assert.EndsWith("Most common: a perfect 5th (15 of 15).", text);
+        Assert.EndsWith("The most common interval is a perfect 5th: 15 of 15 intervals.", text);
     }
 
     [Fact]

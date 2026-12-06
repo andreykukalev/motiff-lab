@@ -34,6 +34,21 @@ public class HarmonyAnalyzerTests
         N("e1", 48, 3 * Bar, Bar), N("e2", 55, 3 * Bar, Bar), N("e3", 64, 3 * Bar, Bar), N("m4", 72, 3 * Bar, Bar),
     ];
 
+    /// <summary>Whole-bar block chords, one to a bar, each from its pitches.</summary>
+    private static Note[] Blocks(params int[][] chords) =>
+        [.. chords.SelectMany((pitches, bar) => pitches.Select((pitch, voice) => N($"b{bar + 1}.{voice + 1}", pitch, bar * Bar, Bar)))];
+
+    private static readonly int[] s_c = [48, 52, 55];
+    private static readonly int[] s_f = [53, 57, 60];
+    private static readonly int[] s_g = [55, 59, 62];
+
+    /// <summary>C over two octaves and a 3rd, 19 semitones; G over two and a half, 31: both open, wider than an octave.</summary>
+    private static readonly int[] s_openC = [48, 64, 67];
+    private static readonly int[] s_openG = [43, 59, 74];
+
+    private static MotifFact Fact(Note[] notes, string id, string language) =>
+        HarmonyAnalyzer.Analyze(notes, MeterMap.Default, All(notes), s_cMajor, Words.For(language)).Facts.Single(fact => fact.Id == id);
+
     private static MotifSelection All(Note[] notes) => MotifSelector.Select(notes, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(notes.Max(note => note.Span.End.Value))), SelectionFilter.All);
 
     [Fact]
@@ -97,5 +112,53 @@ public class HarmonyAnalyzerTests
         Assert.True(chords[2].Confidence < HarmonyAnalyzer.ClearConfidence);
         Assert.NotEmpty(chords[2].Alternatives);
         Assert.Contains("G7/B from bar 3: ", first.Facts.Single(fact => fact.Id == "harmony.chords").Basis, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// v1.12 plan item 8: the stream's line counts the open chords in a sentence that agrees with the count: both of two,
+    /// all of more, «Все 21 аккорд», and one of two that is.
+    /// </summary>
+    [Theory]
+    [InlineData(2, "en", "Both chords are open, wider than an octave.")]
+    [InlineData(2, "ru", "Оба аккорда — в широком расположении, шире октавы.")]
+    [InlineData(5, "en", "All 5 chords are open, wider than an octave.")]
+    [InlineData(5, "ru", "Все 5 аккордов — в широком расположении, шире октавы.")]
+    [InlineData(21, "en", "All 21 chords are open, wider than an octave.")]
+    [InlineData(21, "ru", "Все 21 аккорд — в широком расположении, шире октавы.")]
+    public void Open_chords_are_counted_in_a_sentence(int count, string language, string brief)
+    {
+        Note[] notes = Blocks([.. Enumerable.Range(0, count).Select(chord => chord % 2 == 0 ? s_openC : s_openG)]);
+
+        Assert.Equal(brief, Fact(notes, "harmony.voicing", language).Brief);
+    }
+
+    [Theory]
+    [InlineData("en", "1 of 2 chords is open, wider than an octave.")]
+    [InlineData("ru", "1 из 2 аккордов — в широком расположении, шире октавы.")]
+    public void Some_open_chords_are_counted_out_of_all(string language, string brief) =>
+        Assert.Equal(brief, Fact(Blocks(s_c, s_openG), "harmony.voicing", language).Brief);
+
+    /// <summary>
+    /// v1.12 plan item 8: the shared notes in a sentence: at a single change the two chords beside it, at every change, or
+    /// at some of them.
+    /// </summary>
+    [Theory]
+    [InlineData("C F", "en", "The chords on either side of the change share notes.")]
+    [InlineData("C F", "ru", "У аккордов по обе стороны смены есть общие звуки.")]
+    [InlineData("C F C", "en", "Neighbouring chords share notes at every change.")]
+    [InlineData("C F C", "ru", "У соседних аккордов есть общие звуки при каждой смене.")]
+    [InlineData("C F G", "en", "Neighbouring chords share notes at 1 of 2 changes.")]
+    [InlineData("C F G", "ru", "У соседних аккордов есть общие звуки в 1 из 2 смен.")]
+    public void Shared_notes_read_as_a_sentence(string chords, string language, string brief)
+    {
+        // F to G shares no note.
+        Note[] notes = Blocks([.. chords.Split(' ').Select(chord => chord switch
+        {
+            "C" => s_c,
+            "F" => s_f,
+            _ => s_g,
+        })]);
+
+        Assert.Equal(brief, Fact(notes, "harmony.shared", language).Brief);
     }
 }

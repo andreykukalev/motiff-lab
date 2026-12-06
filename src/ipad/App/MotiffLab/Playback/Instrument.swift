@@ -14,6 +14,19 @@ enum Instrument: String, Sendable {
     private static let onsetThreshold: Float = 0.003
     private static let onsetLeadSeconds = 0.002
 
+    /// The samples read already, for every player after the first: each screen's player read them again (about 1.7 s of
+    /// every switch to the notes, run 47577473137). The system takes them back when memory runs short; they are read again.
+    private static let read = NSCache<NSString, ReadSamples>()
+
+    /// The instrument's samples: those read already, else read from the app's files (`load`) and kept; slow the first
+    /// time, so off the main thread.
+    func samples() throws -> [SampleRegion] {
+        if let kept = Self.read.object(forKey: rawValue as NSString) { return kept.regions }
+        let regions = try load()
+        Self.read.setObject(ReadSamples(regions), forKey: rawValue as NSString)
+        return regions
+    }
+
     /// Reads and decodes the instrument's samples from the app's files; slow, so off the main thread.
     func load(bundle: Bundle = .main) throws -> [SampleRegion] {
         let name = rawValue
@@ -66,5 +79,14 @@ enum Instrument: String, Sendable {
             for i in 0..<mono.count { mono[i] += channels[c][start + i] / Float(channelCount) }
         }
         return mono
+    }
+}
+
+/// An instrument's samples as `Instrument.samples` keeps them (an object, as the cache holds).
+private final class ReadSamples: Sendable {
+    let regions: [SampleRegion]
+
+    init(_ regions: [SampleRegion]) {
+        self.regions = regions
     }
 }
