@@ -17,7 +17,8 @@ struct LibraryPanelState: Equatable, Sendable {
 /// «Добавить пьесу» and «Закрыть», the search, «Продолжить», then «Пьесы | Плейлисты» and the order. A tap on a piece opens
 /// it in place of the one on screen, which is marked in the list; a playlist opens here in its own order, numbered. All the
 /// rest (picking several, folders, recognition, properties, the pieces not on this iPad) is in «Вся библиотека».
-struct LibraryPanel: View {
+/// «Добавить пьесу» opens the ways in as a menu (v1.12), handed in as `addWays` by the screen that presents them.
+struct LibraryPanel<AddWays: View>: View {
     @Binding var state: LibraryPanelState
     let entries: [LibraryEntry]
     let playlists: [ShelfPlaylist]
@@ -28,7 +29,8 @@ struct LibraryPanel: View {
     let text: UIText
     let open: (URL) -> Void
     let all: () -> Void
-    let add: () -> Void
+    /// «Добавить пьесу»'s menu: the ways in (`Import/AddPieceMenu`).
+    @ViewBuilder let addWays: () -> AddWays
     let close: () -> Void
     @FocusState private var searching: Bool
 
@@ -64,21 +66,24 @@ struct LibraryPanel: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: CGFloat.ds("s-4"))
             iconButton("expand", text["library.all"], action: all)
-            iconButton("plus", text["library.addPiece"], action: add)
+            Menu(content: addWays) { icon("plus") }
+                .accessibilityLabel(text["library.addPiece"])
             iconButton("close", text["library.closePanel"], action: close)
         }
         .frame(minHeight: CGFloat.ds("h-touch"))
     }
 
-    private func iconButton(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Icon(name: icon, size: CGFloat.ds("icon-l"))
-                .foregroundStyle(Color.ds("ink"))
-                .frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch"))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+    private func iconButton(_ name: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { icon(name) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+
+    private func icon(_ name: String) -> some View {
+        Icon(name: name, size: CGFloat.ds("icon-l"))
+            .foregroundStyle(Color.ds("ink"))
+            .frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch"))
+            .contentShape(Rectangle())
     }
 
     /// «Пьесы | Плейлисты», and the order of the pieces at the right.

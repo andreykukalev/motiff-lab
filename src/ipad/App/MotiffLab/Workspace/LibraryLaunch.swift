@@ -16,9 +16,14 @@ extension LibraryView {
             } all: {
                 closePanel()
                 library.piece = nil
-            } add: {
-                closePanel()
-                adding = true
+            } addWays: {
+                // E-first-2: the panel goes, the chooser opens over the piece, and what it makes takes the piece's place.
+                AddPieceMenu(text: text) { chosen in
+                    closePanel()
+                    way = chosen
+                } demo: {
+                    openDemo()
+                }
             } close: {
                 closePanel()
             }
@@ -41,6 +46,11 @@ extension LibraryView {
     func keepPicture() {
         guard let file = library.piece?.file, let image = PieceRoom.picture() else { return }
         PiecePictures.keep(image, for: file.lastPathComponent, folder: file.deletingLastPathComponent())
+    }
+
+    /// The example piece, Für Elise, from the first-launch page or «Добавить пьесу»'s menu, in place of the piece on screen.
+    func openDemo() {
+        replacingPiece { await library.openExample() }
     }
 
     /// Opens a piece in place of the one on screen (from the panel or Add piece): the piece on screen goes first, as Back

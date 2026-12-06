@@ -24,7 +24,9 @@ struct LibraryView: View {
     @State private var settings = false
     /// The Reference's circle of fifths, open over the library.
     @State private var reference = false
-    @State var adding = false
+    /// The way in chosen on «Добавить пьесу»'s menu, the panel's or a card of the first-launch page, which `addingPieces`
+    /// presents (v1.12): one host, so the ways are never a sheet over the same cards.
+    @State var way: AddPieceWay?
     /// The library's panel over the piece (spec library-on-call §2), and what it keeps from one opening to the next.
     @State var panelOpen = false
     @State var panelState = LibraryPanelState()
@@ -109,11 +111,7 @@ struct LibraryView: View {
                     playlistsLine
                     if library.projects.isEmpty {
                         // No piece yet (spec library-on-call §4): the ways in, and the ones saved online as cards.
-                        FirstPiecePage(text: text, online: online, picked: { result in Task { await library.open(result) } }, demo: {
-                            Task { await library.openExample() }
-                        }, folder: { result in
-                            folderImport.later { folderImport.picked(result, pieces: library.summaries) }
-                        }, getHere: { project in Task { await getHere(project) } })
+                        FirstPiecePage(text: text, online: online, demo: openDemo, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
                     } else {
                         ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168) { url in
                             searching = false
@@ -176,20 +174,6 @@ struct LibraryView: View {
                     return kept
                 }
             }
-            .sheet(isPresented: $adding) {
-                // From the panel, the piece made or picked takes the place of the one on screen.
-                AddPieceSheet(text: text) { result in
-                    adding = false
-                    replacingPiece { await library.open(result) }
-                } demo: {
-                    adding = false
-                    replacingPiece { await library.openExample() }
-                } folder: { result in
-                    adding = false
-                    folderImport.later { folderImport.picked(result, pieces: library.summaries) }
-                }
-                .environmentObject(account)
-            }
             .sheet(item: $library.away) { prompt in
                 AwayPieceSheet(prompt: prompt, text: text, recheck: recheck(prompt)) { found in
                     await library.openFound(prompt.url, found, title: prompt.summary.playersTitle)
@@ -208,6 +192,14 @@ struct LibraryView: View {
                 Task { await folderImport.deleted(name, pieces: pieces, playlists: playlists) }
             } done: {
                 picking = nil
+            }
+            // Last, so its file importers stand beside the library's own, never inside a view that holds one. From the panel,
+            // the piece made or picked takes the place of the one on screen.
+            .addingPieces($way, text: text) { result in
+                replacingPiece { await library.open(result) }
+            } folder: { result in
+                // Once Files has gone, «Что нашлось» comes.
+                folderImport.later { folderImport.picked(result, pieces: library.summaries) }
             }
             // One way of picking pieces at a time: to recognise, or for a playlist.
             .onChange(of: chosen != nil) { _, on in if on { picking = nil } }
@@ -320,14 +312,22 @@ struct LibraryView: View {
             Button(text["reference.open"]) { reference = true }
                 .buttonStyle(DSButtonStyle(kind: .quiet))
                 .accessibilityHint(text["reference.openHint"])
-            Button {
-                adding = true
+            // The ways in at once, as a menu (v1.12, the lead's decision 1; E-first-1): no sheet of the cards the first page has.
+            Menu {
+                AddPieceMenu(text: text) { chosen in
+                    searching = false
+                    way = chosen
+                } demo: {
+                    searching = false
+                    openDemo()
+                }
             } label: {
                 HStack(spacing: CGFloat.ds("s-2")) {
                     Icon(name: "plus")
                     Text(text["library.addPiece"])
                 }
             }
+            .menuStyle(.button)
             .buttonStyle(DSButtonStyle(kind: .primary))
             Menu {
                 Button {

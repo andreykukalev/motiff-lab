@@ -12,7 +12,7 @@ import XCTest
 final class PanelStateTests: XCTestCase {
     private static let names: [(panel: PanelState.Panel, name: String)] = [
         (.roll, "roll"), (.insights, "insights"), (.contents, "contents"), (.check, "check"), (.versions, "versions"), (.settings, "settings"),
-        (.reference, "reference"), (.more, "more"),
+        (.reference, "reference"), (.gestures, "gestures"), (.more, "more"),
     ]
 
     /// An action of the table the test does not know.

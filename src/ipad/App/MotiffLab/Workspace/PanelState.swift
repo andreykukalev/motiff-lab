@@ -1,9 +1,9 @@
 import Foundation
 
 /// Which of the score screen's panels are open (the architecture blueprint of v0.7, section 5.3 step 1): the roll's drawer,
-/// Insights, the Contents, Check, Sources (Other versions), Settings, the Reference and More, and what the screen remembers
-/// to give back: which places were opened from More (each its "‹ More", testing item 20), the roll's drawer and the
-/// Contents as Expand found them (#521 17), and what was open under Sources (#582 item 4).
+/// Insights, the Contents, Check, Sources (Other versions), Settings, the Reference, «Жесты» (v1.12) and More, and what the
+/// screen remembers to give back: which places were opened from More (each its "‹ More", testing item 20), the roll's
+/// drawer and the Contents as Expand found them (#521 17), and what was open under Sources (#582 item 4).
 ///
 /// It changes in two ways, both pure. `asked` is what an action writes: the panel it opens, closes or toggles, and nothing
 /// more. `following` is one rule of the screen: what the change of one value does to the other panels. Until v0.7 each
@@ -13,7 +13,7 @@ import Foundation
 /// renders do, over the table of every case.
 struct PanelState: Equatable, Sendable {
     enum Panel: CaseIterable, Sendable {
-        case roll, insights, contents, check, versions, settings, reference, more
+        case roll, insights, contents, check, versions, settings, reference, gestures, more
     }
 
     /// What an action asks of the panels.

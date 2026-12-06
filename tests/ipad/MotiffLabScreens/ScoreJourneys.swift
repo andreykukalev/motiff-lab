@@ -6,7 +6,7 @@ import XCTest
 extension Walk {
     /// The example piece opened from the empty library and played: the sound loads and the playing moves on.
     func openExampleAndPlay() throws {
-        try openExample(shots: true)
+        try openExample()
         try need(button("Библиотека"), "Back in the score's bar")
         try need(button("Инсайты"), "Insights in the score's bar")
         try need(more, "More in the score's bar")
@@ -32,8 +32,10 @@ extension Walk {
     }
 
     /// «Пюпитр» (spec score-reading §3.1, v1.7 e-1): the page lies exactly between the two strips, the top strip and the
-    /// bottom shelf, each across the page's whole width, so neither covers any of it.
-    func pageBetweenStrips() throws {
+    /// bottom shelf, each across the page's whole width, so neither covers any of it. The page's frame, for a journey that
+    /// checks it stays.
+    @discardableResult
+    func pageBetweenStrips() throws -> CGRect {
         let top = try need(app.otherElements["ml-top-strip"], "the top strip").frame
         let shelf = try need(app.otherElements["ml-bottom-shelf"], "the bottom shelf").frame
         guard let page = app.webViews.allElementsBoundByIndex.max(by: { $0.frame.height < $1.frame.height })?.frame else {
@@ -44,6 +46,7 @@ extension Walk {
             throw miss("the page is not between the strips: \(line)")
         }
         print("SCREEN-STRIPS \(tag): \(line)")
+        return page
     }
 
     /// PLAY-04: a selection, its loop, and a new selection while it plays. Цикл is on from the launch and kept with no

@@ -195,12 +195,12 @@ final class AddPieceTests: XCTestCase {
         XCTAssertTrue(PhotoPiece.isImage(URL(fileURLWithPath: "/tmp/Prelude.JPEG")))
     }
 
-    /// «Открыть файл» takes what the library opens and a JPEG or a PNG, by the one list the sheet gives its file importer
+    /// «Открыть файл» takes what the library opens and a JPEG or a PNG, by the one list its file importer is given
     /// (ADD-01; named in v1.2, a leftover of 1.1).
     func testOpenFileTakesWhatTheLibraryOpensAndAPicture() {
-        XCTAssertEqual(AddPieceSheet.openable, OpenPiece.openable + PhotoPiece.images)
+        XCTAssertEqual(AddPieceWay.openable, OpenPiece.openable + PhotoPiece.images)
         for type in [UTType.pdf, .jpeg, .png, .midi] {
-            XCTAssertTrue(AddPieceSheet.openable.contains(type), type.identifier)
+            XCTAssertTrue(AddPieceWay.openable.contains(type), type.identifier)
         }
     }
 }

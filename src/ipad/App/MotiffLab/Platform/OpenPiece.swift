@@ -155,6 +155,9 @@ struct OpenPiece: Identifiable, Sendable {
     static var example: (fileName: String, data: Data, title: String)? {
         guard let url = Bundle.main.url(forResource: "FurElise", withExtension: "musicxml"),
               let data = try? Data(contentsOf: url) else { return nil }
-        return ("FurElise.musicxml", data, "Für Elise")
+        return (exampleFileName, data, "Für Elise")
     }
+
+    /// The example's file, as its piece's original keeps its name (the first hints know the example by it, v1.12).
+    static let exampleFileName = "FurElise.musicxml"
 }

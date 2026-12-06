@@ -1,0 +1,82 @@
+import SwiftUI
+
+/// The first hint shown now on Für Elise (`FirstHints`), in the top strip under the bar as a draft's pill stands: the page
+/// gives it its room and nothing lies on the notes (CLAUDE.md, «Пюпитр»), so it points in words, never a bubble over the
+/// page. Its ✕ closes it for good; doing what a hint says closes that one too, shown or not: the music starting (a tap
+/// places the playhead, Play plays from there), a selection made, Insights opened. VoiceOver reads its words as one
+/// element with the ✕ beside it and hears each next hint as it comes. Nothing of it in concert mode, which has no strips,
+/// in «Фокус» or on a view shown over the piece (the screen leaves it out there, `topStrip`).
+struct FirstHintStrip: View {
+    @ObservedObject var hints: FirstHints
+    /// What each hint asks for, as the screen sees it now.
+    let playing: Bool
+    let selected: Bool
+    let insightsOpen: Bool
+    let text: UIText
+
+    var body: some View {
+        if let hint = hints.current {
+            // E-first-8, E-first-9: what a hint says, done, ends that hint, shown or not; the first ends as the music starts.
+            row(hint)
+                .onChange(of: playing, initial: true) { _, on in if on { hints.finish(.play) } }
+                .onChange(of: selected, initial: true) { _, on in if on { hints.finish(.select) } }
+                .onChange(of: insightsOpen, initial: true) { _, on in if on { hints.finish(.insights) } }
+                // E-first-7: the next hint is heard as it comes; the first is read where it stands, under the bar.
+                .onChange(of: hints.current) { _, next in
+                    if let next { AccessibilityNotification.Announcement(next.words(text)).post() }
+                }
+        }
+    }
+
+    private func row(_ hint: FirstHint) -> some View {
+        HStack(alignment: .center, spacing: CGFloat.ds("s-3")) {
+            Icon(name: hint.icon, size: CGFloat.ds("icon-l"))
+                .foregroundStyle(Color.ds("accent"))
+            // E-first-11: every hint's words stand here, only the one shown seen and read, so the strip keeps one height
+            // while any hint is left: the page is not laid out again as the first gives way to the second when the music
+            // starts. The others are `hidden()`: they keep their room but are out of the accessibility tree, so neither
+            // VoiceOver nor the walk finds a hint that is not shown.
+            ZStack(alignment: .leading) {
+                ForEach(FirstHint.allCases, id: \.self) { each in
+                    if each == hint { words(each) } else { words(each).hidden() }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                hints.finish(hint)
+            } label: {
+                Icon(name: "close")
+                    .foregroundStyle(Color.ds("ink-2"))
+                    .frame(width: CGFloat.ds("h-touch"), height: CGFloat.ds("h-touch"))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(text["hints.close"])
+            .accessibilityIdentifier("ml-first-hint-close")
+        }
+        .padding(.leading, CGFloat.ds("s-3"))
+        .padding(.vertical, CGFloat.ds("s-2"))
+        .background(Color.ds("accent-tint"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
+        .frame(maxWidth: .infinity)
+    }
+
+    /// A hint's step and words, read as one element.
+    private func words(_ hint: FirstHint) -> some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            Text(text.format("hints.step", String(step(hint)), String(FirstHint.allCases.count)))
+                .dsType(.caption)
+                .foregroundStyle(Color.ds("ink-2"))
+            Text(hint.words(text))
+                .dsType(.label)
+                .foregroundStyle(Color.ds("ink"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ml-first-hint-\(hint.rawValue)")
+    }
+
+    /// The hint's place in the three, from 1.
+    private func step(_ hint: FirstHint) -> Int {
+        (FirstHint.allCases.firstIndex(of: hint) ?? 0) + 1
+    }
+}

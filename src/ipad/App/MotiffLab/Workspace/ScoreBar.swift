@@ -106,7 +106,10 @@ struct ScoreBar: View {
             }, askAboutPiece: {
                 change(.close(.more))
                 askAboutPiece()
-            }, openReference: referenceFromMore)
+            }, openReference: referenceFromMore, openGestures: {
+                change(.close(.more))
+                change(.open(.gestures))
+            })
         }
     }
 
