@@ -59,8 +59,9 @@ extension ScoreWorkspace {
         roll.showSelection(selection, loop: player.loop)
         // A new selection starts the doors' path over (E-doors-11).
         doorPath.start(selection)
-        // The first selection ends «Знакомство», drawn or held back by the first hints (E-doors-12).
-        if selection != nil { intro.finish() }
+        // The first selection ends «Знакомство» (E-doors-12), but not one Für Elise's first hints ask for while they hold
+        // the strip: the newcomer meets the piece once the hints are done (the map first, Andrei 2026-12-07 18:18Z).
+        if selection != nil, !(FirstHints.onExample(piece) && FirstHints.shared.current != nil) { intro.finish() }
         // A bookmark being made belongs to the selection it was started on, and so does a note.
         if let draft = contents.draft, draft.id == nil { contents.cancel() }
         if let note = score.marksModel.noteDraft, note.onset != selection?.onset || note.end != selection?.end { score.marksModel.noteDraft = nil }

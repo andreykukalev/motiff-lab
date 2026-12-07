@@ -57,7 +57,7 @@ final class PieceIntroTests: XCTestCase {
         workspace.selectionChanged(nil)
         XCTAssertTrue(workspace.intro.offered, "nothing selected: it stays")
         workspace.selectionChanged(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1))
-        XCTAssertFalse(workspace.intro.offered, "no strip drawn here, and still gone")
+        XCTAssertFalse(workspace.intro.offered, "a piece other than Für Elise: no hints hold it, the selection ends it")
     }
 
     func testAViewShownOverThePieceOrAPieceWithNoFileHasNoLine() async throws {
