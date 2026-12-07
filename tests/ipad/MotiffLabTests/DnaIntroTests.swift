@@ -145,7 +145,8 @@ final class DnaIntroTests: XCTestCase {
         let opened = try XCTUnwrap(facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: #"{"language": "en"}"#)))
         let piece = Int32(opened["piece"] as? Int ?? 0)
         defer { MusicCore.close(piece: piece) }
-        let map = try XCTUnwrap(await DnaMap.read(piece: piece, request: DnaMap.request))
+        let read = await DnaMap.read(piece: piece, request: DnaMap.request)
+        let map = try XCTUnwrap(read)
         XCTAssertEqual(map.meter, [DnaMap.MeterSpan(signature: "3/8", firstBar: map.firstBar, lastBar: map.lastBar)])
         let main = try XCTUnwrap(map.mainChords.first)
         XCTAssertEqual(main.symbol, "Am")
