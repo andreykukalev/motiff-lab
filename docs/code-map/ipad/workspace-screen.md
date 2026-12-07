@@ -75,7 +75,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `ShelfHistory.swift` (the shelf's Undo and Redo, the score's one pair: `ScoreController.undoKey`, `canUndoKey`, observing the roll for Edit notes, v1.11); `SelectionActions.swift` (the selection's actions on the shelf with their words and its «Ещё…», `ClearSelectionButton`; `offered`, `offersFingering`, `actions`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
   ([`insights.md`](insights.md)); `SourcesSheet.swift` ([`sources.md`](sources.md), v1.6 i-13); `SettingsSheet.swift`
-  (with «Моя гитара», v1.9 и-4; also the library's and the PDF's, [`account.md`](account.md), v1.6 i-14); `MorePanel.swift`; `ScoreWebView.swift`
+  («Моя гитара» in «Инструмент», v1.9 и-4, v1.12; also the library's and the PDF's, [`account.md`](account.md), v1.6 i-14); `MorePanel.swift`
+  (actions only since v1.12: no switch, no small print, E-more-1); `ScoreWebView.swift`
   (the page's web view, `prewarm` at launch); `NotesPicture.swift` (the notes' last picture, asked as they go to the PDF
   and not waited for, shown by `NotesPictureView` over the page held out of sight on the PDF's switch back, gone as it
   lands; `ScoreController.picture`, `holdPicture`, `keepPicture`, v1.12, E-switch-1 to E-switch-5).

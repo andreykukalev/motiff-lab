@@ -37,7 +37,7 @@ struct BuildInfo: Equatable, Sendable {
 }
 
 /// Settings · About: the version, the commit and the date of this build, and the environment the iPad works in; in Test,
-/// «Очистить всё».
+/// «Очистить всё»; last the licences (`Licences`).
 struct AboutPanel: View {
     @ObservedObject var account: Account
     let text: UIText
@@ -61,6 +61,8 @@ struct AboutPanel: View {
             if TestLibrary.offered(account) {
                 TestLibraryPanel(account: account, text: text)
             }
+            Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+            Licences(text: text)
         }
     }
 

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-06, v1.12 first-run, switch-speed and dark-insights; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -554,11 +554,35 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   menu closes; nothing chosen changes (each menu's open state is its button's own, so the button laid out again starts
   closed; More's is the screen's panels', as before) · as «Инструмент» before · v1.11 top-bar
 - `E-bar-9` · ⓘ's one press and its list · both are «Вид»'s now: «Показывать» under «Дополнительная информация» is the
-  press, the switches below it the list; «Ещё» no longer repeats them (the lead's decision 3) · v1.11 top-bar
+  press, the switches below it the list; «Ещё» no longer repeats them (the lead's decision 3) · v1.11 top-bar; since
+  v1.12 «Показывать» shows only for a piece with extra information and its kinds only while it is on (E-more-2, E-more-3)
 - `E-bar-10` · Every target in the bar · a fingertip (`itemReach` = `h-touch`, the bottom shelf's), its tint as large as
   ever (`h-control`); the switch's segments take the whole fingertip round their 32 pt capsule; the popovers under them
   keep their rows' size (`stripPopover`, as the tempo's) · the kit's `--h-touch`, «Minimum hit area for anything
   tappable» · v1.11 top-bar
+
+## More and «Вид»
+
+- `E-more-1` · What «Ещё» holds · actions only: what went wrong (a line), Check where the piece has entries, Sources (not
+  on a view shown over the piece), Piece DNA, «Спросить о пьесе», the Circle where there is one, «Жесты», «Все
+  настройки»; no switch and no small print. The PDF's More (Sources, the Circle, «Скачать PDF») and the recording's
+  (Sources) were actions already; a draft's view has the notes' More without Sources; concert mode has no bar · the lead's
+  decision 4 of 1.12; a menu of commands holds commands, settings live where they apply (HIG: menus) · v1.12
+  more-settings
+- `E-more-2` · «Вид»'s list said three things at once («Фразы» on, «Показывать» off, «У этой пьесы пока нет
+  дополнительной информации», the assessment of 2026-12-05) · «Фразы» with «Вернуть найденные границы» stand first, above
+  the heading «Дополнительная информация», whose switch they never depended on; a piece with no extra information shows
+  the line alone, with no «Показывать» that would show nothing · a control is not offered where its action cannot work
+  (developer role, step 6); a heading names what is under it · v1.12 more-settings; journey `more-and-settings`
+- `E-more-3` · Extra information off on a piece that has some · its kinds' switches are hidden until «Показывать» is on,
+  their own choices kept, so no kind reads «on» while nothing shows (before: dimmed, on) · iOS Settings: a switch's
+  dependent settings appear under it while it is on (HIG: toggles) · v1.12 more-settings
+- `E-more-4` · «Мои правки» (the player's corrections laid or left out, with the corrections that no longer fit) · in
+  «Вид», last, after a hairline, once the piece has corrections or while they are off, on the same views as in More
+  before (a view shown over the piece too); the notice when they are off says «включите их в «Вид»» · a layer of what
+  shows over the notes lives with the others (the lead's decisions 3 of 1.11 and 4 of 1.12) · v1.12 more-settings
+- `E-more-5` · The fingering switch under «Скрыть все пометки» · unchanged: dimmed, keeping its own value, as FING-04
+  says (a baseline entry, not a contradiction: the dim says «Скрыть все пометки» holds it) · v1.12 more-settings
 
 ## Switch of views
 
@@ -685,6 +709,24 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   changes here; nothing is sent back by itself to an account the player has just emptied · as a piece deleted online
   elsewhere (`ProjectSync`, "forget") · v1.6 c-17b. Known limit: a save already on its way when the delete is sent
   (a sync pass under way in the library) may land after it; the player then sees that piece online again
+- `E-settings-6` · Settings' sections · seven: «Ноты» (the presets first, then the score's two switches), «Пометки и
+  слои», «Ролл», «Инструмент» («Моя рука», then «Моя гитара», each under its own heading), «Оформление», «Аккаунт», «О
+  приложении»; a section that held one row or two joined the nearest, every setting kept; a page names no section again
+  (the tab chosen shows it), only the parts within it; the sheet opens on «Ноты», from the PDF's scan line on «Аккаунт»
+  as before · the plan of 1.12, item 7; HIG: a heading that repeats the selected tab adds nothing · v1.12 more-settings;
+  journey `more-and-settings`
+- `E-settings-7` · The seven tabs upright on an iPad mini or with a large Dynamic Type · they scroll sideways in their
+  row, as the nine did; across, the list on the left holds them · as before (`SettingsSheet.navigation`) · v1.12
+  more-settings
+- `E-settings-8` · The licences (in More's small print until 1.12) · Settings · «О приложении», last, under «Лицензии»:
+  each work with its authors and its licence, whose name links to the licence's full text (the piano CC BY 3.0, the
+  guitar MIT, Verovio LGPL 3.0 with its source and Motiff Lab's build script and patch (`src/ipad/Verovio`), the fonts
+  SIL OFL 1.1: Source Sans 3, Source Serif 4 and the music fonts Bravura, Leipzig and Leland, Motiff Lab's scan server:
+  homr and Audiveris AGPL 3.0, Transcoda's code AGPL 3.0 and its model weights CC BY-NC 4.0, copisteria Apache 2.0,
+  Transkun MIT, with the server's source and all its licences, on `develop`, where the server of four engines is); at the
+  label's size, not small print; the scan server's line shows whichever server the player set, being the same code ·
+  a licence asks for its notice where the work is used; an app's credits live in its About (HIG: about) · v1.12
+  more-settings; `LicencesTests`
 - `E-sync-1` · A piece deleted in the library while a sync pass runs · its mark (`SyncRecord.deletedHere`) survives the
   pass writing the records it read before, also on a piece that pass sent for the first time, and the next pass deletes
   it online · robustness rule: nothing the player did is lost by a race (`CloudSync.run`) · v1.6 c-17b. Known limit: a

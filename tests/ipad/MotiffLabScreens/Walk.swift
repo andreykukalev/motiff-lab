@@ -223,6 +223,11 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
+    /// Any element whose label holds `words` (a line of text with links, read whole).
+    func said(_ words: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
     /// An option of a segmented choice (SegmentedChoice, «По страницам | Лентой»): by its word, or,
     /// where the choice's own name stands on each of its options (the label set on the choice's row), the option at
     /// `index` among those. Its word is looked for first while a popover may still be coming in.

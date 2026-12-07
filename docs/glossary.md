@@ -56,4 +56,5 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 
 music-core, facade, API, homr, copisteria, Verovio, MSAL, JSON, a key or file name. A message that has none of the
 app's own words says what happened in the player's words («Приложение не получило ответа.»). Settings' section where the
-player sets the scan server and picks its engines may name them, plainly.
+player sets the scan server and picks its engines may name them, plainly, and so do the licences in Settings · «О
+приложении» (v1.12), which name each work as its licence asks.

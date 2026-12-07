@@ -30,7 +30,7 @@ selection's menu with its card, Insights «Как подобрана аппли�
   `engraveScore` and `LargerNotesModel.engraving`, whose layouts are kept by `made`: options, semitones and fingers; one notation request carries "semitones" and "suggestedFingers"); `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers` (made in the queue against `PenScore.ownFingers`, as `colour`)
   (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` (`LayersList`'s
   «Аппликатура», kept on the device) and `fingeringShown` (not with `allMarksHidden`: the page's layer "fingering"); `InsightsController.showFingering`
-  (`Fact.fingeringLens`); `SettingsSheet` section `hand`; `SelectionActions.offersFingering` (its «Аппликатура» on the shelf).
+  (`Fact.fingeringLens`); `SettingsSheet` section `instrument` («Моя рука»); `SelectionActions.offersFingering` (its «Аппликатура» on the shelf).
 
 ## The guitar's left-hand fingers (v1.10 guitar-fingers-ipad, spec item 10, ADR 0038 section 9)
 

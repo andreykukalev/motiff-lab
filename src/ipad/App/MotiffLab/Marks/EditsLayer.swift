@@ -74,7 +74,7 @@ struct EditsLayerState: Equatable, Sendable {
         return request
     }
 
-    /// Shown in More once the piece has corrections, or while they are off, so they can be turned on again.
+    /// Shown in «Вид» once the piece has corrections, or while they are off, so they can be turned on again.
     var shows: Bool { count > 0 || !on }
 
     /// The corrections that no longer fit, one row per note, in music-core's order.
@@ -101,8 +101,9 @@ struct EditsLayerState: Equatable, Sendable {
     }
 }
 
-/// «Мои правки» in More: the switch, its one line, and while on, the notes whose corrections no longer fit, each with
-/// «Убрать». The switch waits while the roll's note editor holds a draft (music-core refuses it then).
+/// «Мои правки» in «Вид», below `LayersList` (`ScoreBar`; More's until v1.12): a rule, the switch, its one line, and while
+/// on, the notes whose corrections no longer fit, each with «Убрать»; nothing before the piece has corrections. The switch
+/// waits while the roll's note editor holds a draft (music-core refuses it then).
 struct EditsLayerSection: View {
     @ObservedObject var checkModel: CheckModel
     let text: UIText
@@ -113,6 +114,7 @@ struct EditsLayerSection: View {
         if let edits = checkModel.editsLayer, edits.shows {
             let editing = checkModel.noteEditor != nil
             VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+                Rectangle().fill(Color.ds("hairline")).frame(height: 1)
                 Toggle(text["edits.title"], isOn: Binding(get: { edits.on }, set: { checkModel.switchEdits(on: $0) }))
                     .dsType(.label)
                     .foregroundStyle(Color.ds("ink"))
@@ -134,6 +136,7 @@ struct EditsLayerSection: View {
                     }
                 }
             }
+            .padding(.top, CGFloat.ds("s-2"))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(text["edits.title"])
         }

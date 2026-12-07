@@ -283,6 +283,71 @@ extension Walk {
         try until("the pill's assistant closes the panel") { !$0.on("assistant") }
     }
 
+    /// «Ещё» and Settings without repeats (v1.12 plan item 7, the lead's decision 4): More holds actions only, no switch of
+    /// «Вид»'s and no licences' small print; «Вид» has the phrases apart from extra information, which the example has none
+    /// of, so no switch for it; Settings has seven sections, none of which names itself again on its page, «Инструмент»
+    /// holds «Моя рука» and «Моя гитара», and «О приложении» the licences.
+    func moreAndSettings() throws {
+        try press(more, "More in the score's bar")
+        try need(button("Все настройки"), "More open")
+        for word in ["Жесты", "Спросить о пьесе"] {
+            try need(button(word), "«\(word)» in More")
+        }
+        // The switches 1.10's More repeated from ⓘ, and «Мои правки», are «Вид»'s.
+        for word in ["Фразы", "Показывать", "Карандаш", "Закладки", "Аппликатура", "Мои правки"] where app.switches[word].exists {
+            throw miss("the switch «\(word)» in More")
+        }
+        if said("Salamander").exists { throw miss("the licences' small print in More") }
+        try dismissPopover()
+
+        try openView()
+        try need(app.switches["Фразы"], "the phrases' marks in «Вид»")
+        // The example has no extra information only while no journey before this one gives it a version or a flag: one that
+        // does moves this line to «Показывать» with its kinds.
+        try need(app.staticTexts["У этой пьесы пока нет дополнительной информации."], "«Вид» saying the example has no extra information")
+        if app.switches["Показывать"].exists { throw miss("«Показывать» in «Вид» for a piece with no extra information") }
+        try dismissPopover()
+
+        try press(more, "More in the score's bar")
+        try pressRow(button("Все настройки"), "All settings in More")
+        let pane = try need(app.otherElements["ml-settings-pane"], "the Settings sheet")
+        let sections = [("score", "Ноты"), ("layers", "Пометки и слои"), ("roll", "Ролл"), ("instrument", "Инструмент"),
+                        ("appearance", "Оформление"), ("account", "Аккаунт"), ("about", "О приложении")]
+        for (id, word) in sections {
+            try pressSettingsTab(id, word)
+            if pane.staticTexts.matching(NSPredicate(format: "label ==[c] %@", word)).firstMatch.exists {
+                throw miss("the section «\(word)» names itself again on its page")
+            }
+        }
+        for gone in ["Подсказки", "Моя гитара", "Моя рука"] where button(gone).exists {
+            throw miss("the section «\(gone)», joined to another since v1.12")
+        }
+        try pressSettingsTab("instrument", "Инструмент")
+        for heading in ["Моя рука", "Моя гитара"] {
+            try need(pane.staticTexts.matching(NSPredicate(format: "label ==[c] %@", heading)).firstMatch, "«\(heading)» in «Инструмент»")
+        }
+        try pressSettingsTab("about", "О приложении")
+        try need(said("Salamander"), "the piano's licence in «О приложении»")
+        try need(said("SIL Open Font License"), "the fonts' licence in «О приложении»")
+        try need(said("GNU AGPL"), "the scan server's licence in «О приложении»")
+        shot("34-settings-about", settle: 1)
+        try press(button("Закрыть настройки"), "Close settings")
+        try gone(pane, "the Settings sheet")
+    }
+
+    /// A section of the Settings sheet pressed where it stands. In portrait (an iPad mini, large type) the sections are tabs
+    /// in a row that scrolls sideways, so a tab outside the row's view is swiped toward it first, at most three times.
+    private func pressSettingsTab(_ id: String, _ word: String) throws {
+        let what = "the section «\(word)» in Settings"
+        let tab = try need(button(id: "ml-settings-\(id)"), what)
+        let row = app.scrollViews.containing(.button, identifier: "ml-settings-\(id)").firstMatch
+        for _ in 0..<3 where !tab.isHittable && row.exists {
+            if tab.frame.midX > row.frame.midX { row.swipeLeft() } else { row.swipeRight() }
+            pause(0.5)
+        }
+        try press(tab, what)
+    }
+
     /// The other places of the score for the mockups: «Вид» with the list of extra information, the phrases' marks first,
     /// a bookmark, the Contents, More and Settings, Sources; then back to the library with the example's card.
     func otherPlaces() throws {

@@ -142,11 +142,13 @@ struct NoteCard: View {
     }
 }
 
-/// Extra information and the player's marks (0018 section 5; testing item 33): first the phrases' marks, shown by default
+/// What shows over the notes, in «Вид» (0018 section 5; testing item 33): first the phrases' marks, shown by default
 /// and kept on this device, with «Вернуть найденные границы» (the phrases spec, v1.2; a warning first while the player has
-/// boundaries of their own); then what else the app adds over the notes, off by default, each kind
-/// with its own switch; then the layers of the player's own marks, each hidden for a clean page or all at once; those
-/// kept with the piece.
+/// boundaries of their own); then extra information, what else the app adds over the notes, off by default, each kind
+/// with its own switch; then the layers of the player's own marks, each hidden for a clean page or all at once, those
+/// kept with the piece. «Вид» adds «Мои правки» below it (`ScoreBar`, `EditsLayerSection`); the Pen palette's layers do not.
+/// No two rows say different things (v1.12, E-more-2): the phrases stand apart from extra information, which they do not
+/// depend on; a piece with none says so and offers no switch, and the kinds show only while extra information does.
 struct LayersList: View {
     /// The phrases and their reset to the boundaries found (the layers shown and hidden are MarksModel's).
     @ObservedObject var score: ScoreController
@@ -161,8 +163,8 @@ struct LayersList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            Text(text["extra.title"]).overline()
-            // The phrases' marks (the phrases spec, v1.2): shown by default, whatever the switch below; kept on this device.
+            // The phrases' marks (the phrases spec, v1.2): shown by default, whatever extra information's switch; kept on this
+            // device. Above extra information's heading, so that heading's switch is not read as theirs (E-more-2).
             Toggle(text["extra.phrases"], isOn: Binding(get: { !marksModel.phraseMarksHidden }, set: { marksModel.showPhraseMarks($0) }))
                 .dsType(.label)
                 .foregroundStyle(Color.ds("ink"))
@@ -175,24 +177,30 @@ struct LayersList: View {
                 .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
                 .padding(.leading, CGFloat.ds("s-3"))
             }
-            let extraOn = !marksModel.hiddenLayers.contains("extra")
-            Toggle(text["extra.show"], isOn: Binding(get: { extraOn }, set: { marksModel.showLayers(["extra"], $0) }))
-                .dsType(.label)
-                .foregroundStyle(Color.ds("ink"))
-                .tint(Color.ds("accent"))
+            Rectangle().fill(Color.ds("hairline")).frame(height: 1)
+            Text(text["extra.title"]).overline()
             let extra = marksModel.pieceExtra(hasVersions: hasVersions, hasFlags: checkModel.check.hasFlags || !checkModel.check.marks.isEmpty)
             if extra.isEmpty {
+                // E-more-2: nothing to show, so no switch that would show nothing.
                 Text(text["extra.none"])
                     .dsType(.caption)
                     .foregroundStyle(Color.ds("ink-2"))
-            }
-            ForEach(extra, id: \.self) { item in
-                Toggle(marksModel.layerName(item), isOn: Binding(get: { !marksModel.hiddenLayers.contains(item) }, set: { marksModel.showLayers([item], $0) }))
+            } else {
+                let extraOn = !marksModel.hiddenLayers.contains("extra")
+                Toggle(text["extra.show"], isOn: Binding(get: { extraOn }, set: { marksModel.showLayers(["extra"], $0) }))
                     .dsType(.label)
                     .foregroundStyle(Color.ds("ink"))
                     .tint(Color.ds("accent"))
-                    .padding(.leading, CGFloat.ds("s-3"))
-                    .disabled(!extraOn)
+                // E-more-3: each kind's own switch while extra information shows, as a setting under a switch that is off.
+                if extraOn {
+                    ForEach(extra, id: \.self) { item in
+                        Toggle(marksModel.layerName(item), isOn: Binding(get: { !marksModel.hiddenLayers.contains(item) }, set: { marksModel.showLayers([item], $0) }))
+                            .dsType(.label)
+                            .foregroundStyle(Color.ds("ink"))
+                            .tint(Color.ds("accent"))
+                            .padding(.leading, CGFloat.ds("s-3"))
+                    }
+                }
             }
             Rectangle().fill(Color.ds("hairline")).frame(height: 1)
             Text(text["extra.yours"]).overline()
