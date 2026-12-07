@@ -42,7 +42,7 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
         Journey(name: "instrument", protects: [], start: .example, picturesOnly: true, run: { try $0.instrumentKeyAndGuitar() }),
         Journey(name: "fingering", protects: [], start: .example, picturesOnly: true, run: { try $0.fingeringSuggestion() }),
-        Journey(name: "more-and-settings", protects: ["VIEW-20", "SET-03", "VIEW-13", "PHR-06", "FING-03", "GTR-19"], start: .example,
+        Journey(name: "more-and-settings", protects: ["VIEW-20", "SET-03", "VIEW-13", "PHR-06", "FING-03", "GTR-19", "SET-04", "SCAN-02"], start: .example,
                 run: { try $0.moreAndSettings() }),
         Journey(name: "other-places", protects: [], start: .example, end: .library, picturesOnly: true,
                 run: { try $0.otherPlaces() }),
