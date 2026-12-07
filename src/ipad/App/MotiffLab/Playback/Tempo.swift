@@ -63,7 +63,7 @@ struct TempoReading: Equatable, Sendable {
     static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?) -> TempoReading? {
         guard let tempo, let source = tempo.source, let piece = tempo.piece, let pieceSource = piece.source,
               let piecePerMinute = piece.perMinute else { return nil }
-        let exact = first.map { 60_000_000 / $0.microsecondsPerQuarter }
+        let exact = first?.perMinute
         guard let perMinute = exact ?? tempo.perMinute else { return nil }
         return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource,
                             player: tempo.player, beat: tempo.beat ?? "quarter", playedBeats: tempo.beatsPerMinute,

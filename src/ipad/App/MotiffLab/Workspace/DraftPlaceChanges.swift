@@ -74,7 +74,7 @@ enum DraftPlaceChange {
     /// the tempos its playback answers; nil with none.
     static func perMinute(at onset: Int, in tempos: [PlaybackAnswer.TempoChange]) -> Int? {
         guard let tempo = tempos.last(where: { $0.at <= Double(onset) }) ?? tempos.first, tempo.microsecondsPerQuarter > 0 else { return nil }
-        let perMinute = Int((60_000_000 / tempo.microsecondsPerQuarter).rounded())
+        let perMinute = Int(tempo.perMinute.rounded())
         return min(max(perMinute, Self.tempos.lowerBound), Self.tempos.upperBound)
     }
 }
