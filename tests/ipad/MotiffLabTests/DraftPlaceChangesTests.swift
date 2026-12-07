@@ -96,7 +96,7 @@ final class DraftPlaceChangesTests: XCTestCase {
 
         let moved = await sources.take(DraftPlaceChange.transpose(place, by: 1, sources.text), of: draft)
         XCTAssertTrue(moved, sources.status ?? "")
-        XCTAssertEqual(sources.toast?.text, "Place ① a semitone higher")
+        XCTAssertEqual(sources.toast?.text, sources.text.format("drafts.toastHigher", "①"))
         guard case .draftStep(let undone)? = sources.toast?.undo else { return XCTFail("its toast undoes the step") }
         XCTAssertEqual(undone, draft)
         let afterKey = try await shown(draft, sources)
@@ -104,7 +104,7 @@ final class DraftPlaceChangesTests: XCTestCase {
 
         let set = await sources.take(DraftPlaceChange.tempo(place, 90, sources.text), of: draft)
         XCTAssertTrue(set, sources.status ?? "")
-        XCTAssertEqual(sources.toast?.text, "Place ①: ♩ = 90")
+        XCTAssertEqual(sources.toast?.text, sources.text.format("drafts.toastTempo", "①", "90"))
         let view = try await shownPiece(draft, sources)
         let tempos = await PieceCore(piece: view.piece).playback().value?.tempos ?? []
         XCTAssertEqual(DraftPlaceChange.perMinute(at: view.draft.places[0].onset, in: tempos), 90, "the view plays the place at its new tempo")

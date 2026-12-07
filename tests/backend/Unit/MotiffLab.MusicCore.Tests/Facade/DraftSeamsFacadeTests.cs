@@ -98,6 +98,30 @@ public class DraftSeamsFacadeTests
         Assert.Equal(("assumed", "quarter", JsonValueKind.Null), (assumed.GetProperty("source").GetString(), assumed.GetProperty("beat").GetString(), assumed.GetProperty("mark").ValueKind));
     }
 
+    /// <summary>
+    /// The draft's view plays each place at its own tempo (v1.14): the first place at the tempo the piece states, not the
+    /// default of a piece whose tempo nobody stated, and at the tempo the player set for it once set.
+    /// </summary>
+    [Fact]
+    public void The_view_plays_a_place_at_its_own_tempo_and_at_the_one_set_for_it()
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("Ode.musicxml", Fixture("ode-to-joy.musicxml"), """{"language": "en", "id": "p_tempo"}"""));
+        Call(facade, "drafts.add", """{"bars": {"first": 1, "last": 4}, "now": "2026-11-20T10:00:00Z"}""");
+
+        Assert.Equal((100, "notated"), ViewTempo(facade));
+        Call(facade, "drafts.tempo", $$"""{{{Named}}, "place": "pl_0001", "quarterNotesPerMinute": 90, "now": "2026-11-20T10:05:00Z"}""");
+        Assert.Equal((90, "player"), ViewTempo(facade));
+    }
+
+    /// <summary>The tempo the draft's view, opened now, starts at, quarter notes a minute, and its source.</summary>
+    private static (int PerMinute, string? Source) ViewTempo(MusicCoreFacade facade)
+    {
+        int view = Call(facade, "drafts.open", $$"""{{{Named}}}""").GetProperty("piece").GetInt32();
+        JsonElement start = Json(facade.Call(view, "playback", "{}")).GetProperty("tempos")[0];
+        return ((int)Math.Round(60_000_000.0 / start.GetProperty("microsecondsPerQuarter").GetInt32()), start.GetProperty("source").GetString());
+    }
+
     [Fact]
     public void What_is_not_there_or_left_to_do_is_refused()
     {
