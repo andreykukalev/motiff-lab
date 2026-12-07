@@ -3,7 +3,7 @@ import SwiftUI
 /// The PDF screen's strips (v1.7 e-2, as the notes' `ScoreScreenBars`): the bar, the top strip's row, with the way back,
 /// the title (the Contents), the switch of views or the PDF tag, Recognise notes, the mode, «Вид», «Инструмент», the
 /// bookmark and More (v1.11, plan item 1: the notes' places, the bookmark in Insights' place); what hangs under the top
-/// strip; the bottom shelf with the metronome.
+/// strip; the bottom shelf with the Notes' key (v1.13) and the metronome.
 extension PdfScreen {
     /// `landscape`: the screen's shape, for «Вид страницы».
     func bar(width: CGFloat, landscape: Bool) -> some View {
@@ -49,10 +49,19 @@ extension PdfScreen {
     }
 
     /// The bottom shelf's content, as the notes' (`ScoreScreenContent.bottomShelf`), always there so the pages never move (E-pdf-3):
-    /// in its middle, where the notes' shelf has it, the metronome, with its word, since the shelf holds nothing else
-    /// (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for the beats and the tapped tempo,
-    /// which stands in its place until it is put away; held, a slide sets its tempo (#521 section 15).
+    /// in its middle, where the notes' shelf has them, the Notes' key (v1.13, E-key-5) and the metronome, with its word,
+    /// since the shelf holds nothing else (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for
+    /// the beats and the tapped tempo, which stands in its place until it is put away; held, a slide sets its tempo (#521
+    /// section 15).
     var shelf: some View {
+        HStack(spacing: CGFloat.ds("s-1")) {
+            notesKeyButton
+            metronomeItem
+        }
+    }
+
+    /// The metronome, or its pill while open.
+    private var metronomeItem: some View {
         ZStack {
             if metronomeOpen {
                 MetronomePill(metronome: metronome, text: text) {
@@ -156,19 +165,24 @@ extension PdfScreen {
         }
     }
 
-    /// «Инструмент» on the PDF (v1.10, spec «Другая тональность» 6, E-key-5): offered while the piece has Notes whose
-    /// choice is known by their project id (`OtherView.project`), with «Тональность» and the instrument as on the Notes;
-    /// the PDF is a picture, so any change is kept for the Notes and opens them, where it applies. No Notes, no button.
+    /// «Инструмент» on the PDF (v1.9, v1.10 E-key-5): offered while the piece has Notes whose choice is known by their
+    /// project id (`OtherView.project`), with the instrument as on the Notes; the PDF is a picture, so any change is kept
+    /// for the Notes and opens them, where it applies. No Notes, no button.
     @ViewBuilder private func instrumentButton(compact: Bool) -> some View {
         if let toNotes, notesInstrument.offered {
             InstrumentButton(
-                menu: InstrumentMenu(
-                    model: notesInstrument, key: notesKey, text: text, save: nil, saveInKey: nil,
-                    choose: { change in if notesInstrument.choose(change) { toNotes() } },
-                    chooseKey: { semitones in if notesKey.choose(semitones) { toNotes() } }
-                ),
+                menu: InstrumentMenu(model: notesInstrument, text: text, save: nil) { change in if notesInstrument.choose(change) { toNotes() } },
                 text: text, compact: compact
             )
+        }
+    }
+
+    /// «Тональность» of the Notes on the PDF's shelf, where the Notes' shelf has it (v1.13; in «Инструмент» in v1.10,
+    /// spec «Другая тональность» 6, E-key-5): offered as «Инструмент» is; nothing is read on the PDF, so it says the move
+    /// alone («Тональность: +3»), and a key chosen is kept for the Notes, which open in it. No Notes, no button.
+    @ViewBuilder private var notesKeyButton: some View {
+        if let toNotes, notesKey.offered {
+            KeyButton(model: notesKey, text: text, choose: { semitones in if notesKey.choose(semitones) { toNotes() } }, save: nil)
         }
     }
 

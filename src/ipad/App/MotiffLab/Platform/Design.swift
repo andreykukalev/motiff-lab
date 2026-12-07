@@ -399,15 +399,18 @@ struct DSItemStyle: ButtonStyle {
     var on = false
     /// The tint's outline: a capsule in the pill and palettes, a row's rounded rectangle in a list (ControlShape).
     var outline = ControlShape.capsule
+    /// Plum on its tint, as the kit's saved tag (ds.css `.tag.saved`): what the app made shows, the shelf's key while the
+    /// notes show moved (v1.13); it stays plum while on, since plum, not cobalt, says what it is.
+    var moved = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.itemReach) private var reach
 
     func makeBody(configuration: Configuration) -> some View {
         SteadyLabel(label: configuration.label, on: on)
-            .foregroundStyle(on ? Color.ds("accent") : Color.ds("ink-2"))
+            .foregroundStyle(moved ? Color.ds("plum") : on ? Color.ds("accent") : Color.ds("ink-2"))
             .padding(.horizontal, CGFloat.ds("s-3"))
             .frame(minHeight: 36)
-            .background(on || configuration.isPressed ? Color.ds("accent-tint") : .clear, in: outline.shape)
+            .background(moved ? Color.ds("plum-tint") : on || configuration.isPressed ? Color.ds("accent-tint") : .clear, in: outline.shape)
             // Where the shelf asks for a fingertip (`itemReach`), the touch takes its whole height round the tint.
             .frame(minHeight: reach)
             .opacity(isEnabled ? 1 : 0.38)

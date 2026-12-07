@@ -31,6 +31,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   again after a miss while `wanted` (`ScanJobs.mostMisses`); the state's asks hear «waking» while the server does not
   answer (`isWaking`). A batch stops at "signInAgain" with «Войти» (`RecognitionQueue.signInAgainThenResume`),
   "signInUnavailable" and "offline".
+- v1.13 (plan item 4): the words point to where the player's own server is set, Settings · «О приложении» · «Для
+  проверки» (`scan.whereAddress`; with no scan server, `UIText.noScanServer`, which Sources, Check and the library's
+  batch say, out of Sources); Motiff Lab's server not answering is said without its address (`ScanServer.isOwn`: the
+  address the player gave, else Motiff Lab's), and its lines no longer say it was chosen in Settings.
 
 - One recognition at a time and the open PDF in the background (1.3 hotfix, Andrei 2026-11-25): `RecognitionQueue.busy`
   (the unfinished batch's piece; while there is one, the PDF's `ReadNotesPanel(busy:)`, Sources' panel and the library's
@@ -76,7 +80,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   sound goes; that is said when it is recognised in Sources.
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled
-  by the recording's name; no sound is kept for a piece not saved.
+  by the recording's name as music-core cleans it (`OpenPiece.title`, v1.13; a picture's `PhotoPiece` the same); no sound is kept for a piece not saved.
 - `Recording.swift`: the sound read on the iPad a block at a time (`RecordingSound.read`, and `levels(of:)`, which keeps
   only the levels, for the waveform); hearing a recording kept in the piece part by part (`RecordingHearing.hear` →
   `HeardRecording`, its `request`) for its Notes (`SourcesController.hearFields` adds "tempo": "live");

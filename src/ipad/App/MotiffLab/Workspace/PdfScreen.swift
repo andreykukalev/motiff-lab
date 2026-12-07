@@ -49,8 +49,8 @@ struct PdfScreen: View {
     @State var more = false
     @State var metronomeOpen = false
     @State var referenceOpen = false
-    /// «Инструмент» for the piece's Notes (v1.10, spec «Другая тональность» 6): the instrument and the key kept for them,
-    /// by their project id; a change opens the Notes, where it applies.
+    /// «Инструмент» and the shelf's «Тональность» for the piece's Notes (v1.10, spec «Другая тональность» 6; v1.13): the
+    /// instrument and the key kept for them, by their project id; a change opens the Notes, where it applies.
     @StateObject var notesInstrument = GuitarViewModel()
     @StateObject var notesKey = KeyViewModel()
     /// «Вид страницы», this iPad's for every piece and both views (PageViewModel).
@@ -117,7 +117,7 @@ struct PdfScreen: View {
         }) {
             if pdf.isPhotos {
                 PhotoReadingPanel(reader: photos, pdf: pdf, address: scanAddress, text: text) { read in
-                    ScanServer.jobs ? readPanel(readNotes, pdf: pdf.original) : readPanel(read, heading: text["photos.readHeading"], keeps: text["photos.readKeeps"], line: "photos.readLine")
+                    ScanServer.jobs ? readPanel(readNotes, pdf: pdf.original) : readPanel(read, heading: text["photos.readHeading"], keeps: text["photos.readKeeps"], line: hosted ? "photos.readLineHosted" : "photos.readLine")
                 } open: { musicXml, engine, pages, reports in
                     await fill(DocumentRead.request(musicXml: musicXml, engine: engine, pages: pages, reports: reports, language: text.language, now: Date()))
                 }
@@ -130,7 +130,9 @@ struct PdfScreen: View {
             ReferenceSheet(text: text, settings: settings, piece: piece.id)
         }
         .sheet(isPresented: $settingsOpen) {
-            SettingsSheet(settings: DeviceSettings.shared, account: account, text: text, section: .account)
+            // Signing in is «Аккаунт»'s; with no scan server, its address is «Для проверки»'s, shown (v1.13 plan item 4).
+            SettingsSheet(settings: DeviceSettings.shared, account: account, text: text, section: scanAddress == nil ? .about : .account,
+                          showTesting: scanAddress == nil)
         }
         .sheet(isPresented: $partsOpen) {
             PiecePartsSheet(piece: piece, pdf: pdf, text: text, reopen: reopenParts).presentationDetents([.large])

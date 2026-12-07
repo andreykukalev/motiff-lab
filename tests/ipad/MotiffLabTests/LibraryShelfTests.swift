@@ -287,6 +287,46 @@ final class PieceDetailsFileTests: XCTestCase {
         XCTAssertEqual(LibrarySource.of(nil), [])
     }
 
+    /// v1.13 library-cards (plan item 2): a line shows, from the summary music-core reads and nothing new in the file, whether
+    /// the notes were recognised (from pages or a recording), the player's marks and drafts, in a fixed order with the guitar's
+    /// last (GTR-18); a guitar draft is not counted again as a draft.
+    func testALineShowsRecognisedNotesMarksAndDraftsFromTheSummary() throws {
+        func read(_ project: [String: Any], drafts: [[String: Any]]? = nil) throws -> PieceSummary {
+            var answer: [String: Any] = ["project": project]
+            if let drafts { answer["drafts"] = drafts }
+            let json = try JSONSerialization.data(withJSONObject: answer)
+            return try XCTUnwrap(PieceSummary(answer: String(decoding: json, as: UTF8.self)))
+        }
+        let scanned = try read(["hasNotes": true, "origin": "scanned", "readFrom": "p_pdf", "marks": 3])
+        XCTAssertEqual(scanned.marks, 3)
+        XCTAssertEqual(LibrarySource.of(scanned), [.pdf, .notes, .scanned, .marks])
+        let heard = try read(["hasNotes": true, "origin": "transcribed", "guitar": true], drafts: [["id": "d_1"], ["id": "d_2", "guitar": ["level": "melody"]]])
+        XCTAssertEqual(heard.drafts, 1, "the guitar draft has its own mark")
+        XCTAssertEqual(LibrarySource.of(heard), [.notes, .heard, .drafts, .guitar])
+        let onlyGuitar = try read(["hasNotes": true, "guitar": true], drafts: [["id": "d_2", "guitar": ["level": "melody"]]])
+        XCTAssertEqual(LibrarySource.of(onlyGuitar), [.notes, .guitar])
+        XCTAssertEqual(LibrarySource.of(try read(["hasNotes": true, "marks": 0])), [.notes], "nothing marked, nothing shown")
+    }
+
+    /// v1.13 library-cards: «Открыта» is when the piece was last opened as its file says (`lastOpened`, written at each save,
+    /// also on another device), else the file's date; a time ahead of this iPad's clock is said as now (E-lib-4).
+    func testALineSaysWhenThePieceWasOpenedFromItsFile() throws {
+        let json = try JSONSerialization.data(withJSONObject: ["project": ["hasNotes": true, "lastOpened": "2026-11-15T08:00:00.0000000+00:00"]])
+        let summary = try XCTUnwrap(PieceSummary(answer: String(decoding: json, as: UTF8.self)))
+        let opened = try XCTUnwrap(summary.opened)
+        XCTAssertEqual(opened, ISO8601DateFormatter().date(from: "2026-11-15T08:00:00Z"))
+        let saved = Date(timeIntervalSince1970: 0)
+        let url = URL(fileURLWithPath: "/p/a.motiff.json")
+        XCTAssertEqual(LibraryEntry.of(ProjectFiles.Entry(url: url, modified: saved), summary).modified, opened)
+        XCTAssertEqual(LibraryEntry.of(ProjectFiles.Entry(url: url, modified: saved), nil).modified, saved, "unread: the file's date")
+
+        let now = Date()
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(3600), russian, now: now), LibraryShelf.when(now, russian, now: now), "never «через час»")
+        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(-86_400), russian, now: now), "вчера")
+        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(-86_400), UIText(language: "en"), now: now), "yesterday")
+    }
+
     func testEachSourceHasAnIconAndANameInBothLanguages() {
         for language in ["en", "ru"] {
             let text = UIText(language: language)

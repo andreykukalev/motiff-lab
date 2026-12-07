@@ -36,14 +36,21 @@ internal sealed partial record FileNameDetails(string? Title, string? Composer, 
         }
 
         (string? composer, string rest) = ComposerNames.Split(name);
-        string? title = PieceMetadata.Clean(rest.Trim(' ', ',', ';', ':', '-', '–', '—'));
-        if (title is not null && (IsJunk(title) || !title.Any(char.IsLetterOrDigit)))
-        {
-            title = null;
-        }
-
+        string? title = Named(rest);
         string? catalogue = string.Join(' ', Canonical().Matches(name).Select(static match => match.Value));
         return new(title, composer, catalogue.Length > 0 ? catalogue : null);
+    }
+
+    /// <summary>
+    /// The title a new piece takes from its file's name when nothing in the file names it (v1.13 library-cards; one rule
+    /// with <see cref="Of"/>): the name without its extensions and without what is not the piece's (<see cref="Cleaned"/>),
+    /// the composer kept in it ("Chopin - Ballade No. 1"). Null when nothing is left that names a piece ("IMG_1234",
+    /// "Scan_20231104_0001"): the caller keeps the file's name then, so a title is never empty.
+    /// </summary>
+    public static string? CleanTitle(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        return Named(Cleaned(NameText.Composed(PieceMetadata.TitleOf(fileName))));
     }
 
     /// <summary>The composer a folder's name says: only one this class knows ("Бах", "Chopin", "Bach - Partitas"), as written.</summary>
@@ -73,19 +80,36 @@ internal sealed partial record FileNameDetails(string? Title, string? Composer, 
         return CollectionWord().IsMatch(folded) || NumberRange().IsMatch(text) || (PluralGenre().IsMatch(folded) && !SingleNumber().IsMatch(text));
     }
 
+    /// <summary>A title cut from a name, trimmed of the separators left at its ends; null when it names nothing.</summary>
+    private static string? Named(string text)
+    {
+        string? title = PieceMetadata.Clean(text.Trim(' ', ',', ';', ':', '-', '–', '—'));
+        return title is null || IsJunk(title) || !title.Any(char.IsLetterOrDigit) ? null : title;
+    }
+
     /// <summary>
-    /// The name without what is not the piece's: underscores as spaces, an IMSLP prefix, a track number at the start, a
-    /// copy's "(1)" or "copy" at the end, and the catalogue numbers written one way.
+    /// The name without what is not the piece's: underscores as spaces, hyphens as spaces in a name written with no space
+    /// ("moonlight-sonata"), an IMSLP prefix, a track number at the start, a scanner's, camera's or phone's numbers and dates
+    /// at either end ("Scan_20231104_0001", "IMG_1234", "2023-11-04"), a copy's "(1)" or "copy" at the end, and the
+    /// catalogue numbers written one way.
     /// </summary>
     private static string Cleaned(string text)
     {
         string name = Prefix().Replace(text, string.Empty);
         name = Track().Replace(name, string.Empty);
         name = name.Replace('_', ' ');
+        if (!name.Any(char.IsWhiteSpace) && !HexCode().IsMatch(name))
+        {
+            name = name.Replace('-', ' ');
+        }
+
         for (string before = string.Empty; before != name;)
         {
             before = name;
-            name = CopyEnding().Replace(name, string.Empty).TrimEnd();
+            // A copy's ending written after a dot ("Nocturne.final") takes the dot with it.
+            string cut = CopyEnding().Replace(name, string.Empty);
+            name = (cut == name ? name : cut.TrimEnd(' ', '.')).TrimEnd();
+            name = StampAtEnd().Replace(StampAtStart().Replace(name, string.Empty), string.Empty).Trim();
         }
 
         name = Hob().Replace(name, match => $"Hob. {match.Groups["book"].Value.ToUpperInvariant()}:{match.Groups["number"].Value}");
@@ -110,6 +134,16 @@ internal sealed partial record FileNameDetails(string? Title, string? Composer, 
 
     [GeneratedRegex(@"^\d{1,3}(?:\s*[._)]\s*|\s*-\s*|\s+-\s+)(?=\D)", RegexOptions.CultureInvariant)]
     private static partial Regex Track();
+
+    /// <summary>A scanner's, camera's or phone's mark: its word and number ("Scan 0001", "IMG 1234", "DSC01234"), or a date
+    /// written as digits, year first, with its time ("20231104", "2023-11-04 10.32.15"), then any numbers after it.</summary>
+    private const string Stamp = @"(?:(?:scan(?:ned)?|img|image|dscn?|dscf|pxl|photo|скан|фото)\s*\d+|(?:19|20)\d{2}[-. ]?[01]\d[-. ]?[0-3]\d(?:[ T-]?[0-2]\d[-.: ]?[0-5]\d(?:[-.: ]?[0-5]\d)?)?)(?:\s+\d{1,6})*";
+
+    [GeneratedRegex(@"^" + Stamp + @"(?:\s+|$)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex StampAtStart();
+
+    [GeneratedRegex(@"(?:^|\s)" + Stamp + @"$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex StampAtEnd();
 
     [GeneratedRegex(@"(?:\s*\(\d{1,2}\)|\s*\[\d{1,2}\]|\s*[-(]?\s*\b(?:copy|копия|kopie|final|draft)(?:\s*\d{1,2})?\)?)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CopyEnding();

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-07, v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -490,7 +490,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   badge and the button's words say the move («+3») · the core's "key": null · v1.10
 - `E-key-5` · the PDF · «Инструмент» shows only while the piece has Notes whose project is known (`OtherView.project`); the
   PDF is a picture, so any change is kept for the Notes and opens them; «Сохранить…» is not offered there; nothing is read
-  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`
+  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`. Since v1.13 the
+  key is on the PDF's shelf, «Инструмент» the instrument alone (E-key-19)
 - `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on either ring of the circle (the Reference's drawing, short
   labels) sends that place's key of the original's mode, its semitones as music-core gives them (the nearer way; the mode
   never changes); VoiceOver steps round it; «Как написано» disabled as written · v1.10; `KeyViewTests`, `ReferenceTests`
@@ -524,6 +525,35 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-key-17` · the Reference («Справочник») over the piece while moved · it names the written key (`reference.key` asked with no
   semitones) and says so under the circle with the same line as Insights and «ДНК»; none from the library or a PDF · the
   1.10 lead's decision · v1.10 robustness; `KeyViewTests`
+- `E-key-18` · «Тональность» on a shelf short of room (portrait, iPad mini, a narrow Split View, a selection's actions, a
+  large text size) · in a full room the key stands after the tempo with its words; with less it says the key shown alone
+  («си минор», its icon saying it is the key), then goes into «⋯» («Тональность: ля минор → си минор», which opens its
+  popover at «⋯», as the tempo's item does), and only then do the tempo, the metronome and the roll go there too
+  (`Pill.fits`); its width is held at the widest words of the circle's keys, so a key chosen in its popover never changes
+  the shelf's layout and the popover stays open; at the accessibility sizes a long press shows its whole words (the large
+  content viewer); it waits for nothing, so it works while the sound loads · items that do not fit a toolbar go into its
+  overflow menu (Apple HIG, toolbars), E-shelf-2, the tempo's item in «⋯» (finding 22), the place's held width (E-shelf-3),
+  E-shelf-6 · v1.13 key-button; `ShelfTests`, `KeyViewTests`
+- `E-key-19` · the PDF · the Notes' key on the PDF's shelf beside the metronome, offered as «Инструмент» is (the piece has
+  Notes whose project is known, not a PDF linked in Files); nothing is read there, so it says «Тональность» or, moved,
+  «Тональность: +3» in plum; a key chosen is kept for the Notes, which open in it (KEY-03 as before, its place moved);
+  «Инструмент» on the PDF is the instrument alone · as the notes' shelf (the plan's decision 1), E-key-5 · v1.13
+  key-button; `PdfNotesTests`
+- `E-key-20` · the shelf's key in words · as written its name («Тональность: ля минор»), «Тональность» before it is read
+  and where the piece states no key; moved «ля минор → си минор», plum on its tint while moved and while its popover is open
+  (plum says what the app made); the move («ля минор → +3») stands for the key shown while it is read, where the piece
+  states no key («Тональность: +3») and at an octave, whose name is the written one's («ля минор → +12»); VoiceOver hears
+  «Тональность: си минор, перенесена на +2. Как написано: ля минор» (no case to decline) · the badge «+3» of 1.10
+  (E-key-4), the kit's saved tag · v1.13 key-button; `KeyViewTests`
+- `E-key-21` · where the shelf offers no key · a draft's view and notes shown over the piece (they keep their own key,
+  E-key-3), «Фокус» (as «Инструмент» was not there; the card shows the key chosen, E-key-12), concert mode (no strips); with
+  the guitar on it stays and moves the guitar version (KEY-02); «Сохранить в этой тональности» closes the popover before
+  the draft opens in the piece's place · as before 1.13, a popover closes as its action leaves the screen (Apple HIG,
+  popovers) · v1.13 key-button
+- `E-key-22` · the shelf's tempo with no piece tempo · it read a bare «100%» beside the dial and VoiceOver «Темп , скорость
+  игры 100 %»; now «Темп 100 %» and «Темп: скорость игры 100 %», held at its widest; with a piece tempo it reads as the
+  score marks it («♩ = 92», «♩ = 92 · 80 %») · the plan's item 1 («проверить, что темп заметен и подписан») · v1.13
+  key-button
 
 ## Roll
 
@@ -727,6 +757,32 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   label's size, not small print; the scan server's line shows whichever server the player set, being the same code ·
   a licence asks for its notice where the work is used; an app's credits live in its About (HIG: about) · v1.12
   more-settings; `LicencesTests`
+- `E-settings-9` · «Для проверки» (the lead's decision 4 of 1.13: the scan server's address and the engine hidden, not
+  removed) · Settings · «О приложении», after the build's rows and «Очистить всё», before the licences; a long press on
+  the version row (the system's duration, a 44 pt row) shows it and another hides it, kept on this iPad
+  (`motiff.about.testing`) until then; VoiceOver reaches the same by an action on the version row, «Показать «Для
+  проверки»» / «Скрыть «Для проверки»»; the version's own text selection gives way to the press (the commit row, which
+  names the build exactly, keeps its own); the PDF's set-up line with no scan server opens Settings there with it shown
+  · HIG: a long press for a secondary action, a custom accessibility action for a gesture; a setting kept on the device
+  as the app's others (`motiff.*`) · v1.13 test-settings; `SettingsTests`, journey `more-and-settings`
+- `E-settings-10` · «Распознавание» in Settings · «Аккаунт», where the engine's choice and (without Motiff Lab's
+  server) the address were · one line, shown and not chosen, as «Моя гитара»: «сервер распознавания Motiff Lab» with
+  nothing more (the glossary's name; a player of Motiff Lab's server never needs the address), «свой сервер
+  распознавания, <host:port>» or «выключено» (scanning turned off, or a build without Motiff Lab's server and no address:
+  scans go nowhere), these two with a line saying where the address is set · docs/glossary.md; as `SettingsSheet.fact`
+  · v1.13 test-settings; `SettingsTests`
+- `E-settings-11` · The address in «Для проверки» · `ScanPanel` where the build has no Motiff Lab's server, as before,
+  and also wherever the player's own choice (an address, or off) stands, so the pointer of «Распознавание» and of the
+  messages never leads to a part without it · a text never states something false (developer role, step 6) · v1.13
+  test-settings
+- `E-settings-12` · The messages that pointed to the address or the engine in Settings · they point to Settings ·
+  «О приложении» · «Для проверки» (a server that does not answer, one without the engine chosen or too old to hear a
+  recording, Sources' and the PDF's line with no scan server, a marked page that needs «Четыре движка»); Motiff Lab's
+  server not answering is said without its address and without what to set («Сервер распознавания Motiff Lab не
+  отвечает. Попробуйте ещё раз через минуту.»), the PDF's and the photos' lines name it without «выбранный в
+  Настройках» and without its address; the player's own is «ваш сервер распознавания <address>», as the batch's and
+  Sources' lines say · the glossary (one name for one server); a text never states something false · v1.13
+  test-settings; `SettingsTests`, `ScanPartsTests`, `OriginalsTests`
 - `E-sync-1` · A piece deleted in the library while a sync pass runs · its mark (`SyncRecord.deletedHere`) survives the
   pass writing the records it read before, also on a piece that pass sent for the first time, and the next pass deletes
   it online · robustness rule: nothing the player did is lost by a race (`CloudSync.run`) · v1.6 c-17b. Known limit: a
@@ -1082,3 +1138,36 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", and the bare «сервер Motiff Lab» /
   "Motiff Lab's server" is only the one that saves projects and relays the assistant · one name per concept, one server
   per phrase · v1.11 words
+
+## Library cards (v1.13 library-cards)
+
+- `E-lib-1` · Where a piece's title is changed · from its line in «Вся библиотека» (long press «Свойства пьесы» or the swipe's
+  «Изменить», the title field first) and, since 1.13, from its card in «Продолжить» there, by the same long press
+  (`PieceActions`); the panel's rows and cards only open, as the spec keeps properties in «Вся библиотека»; one way, the
+  properties, never a second sheet or field · the line's own actions (#479); spec library-on-call §2 · v1.13 library-cards
+- `E-lib-2` · A new piece whose file's name is only a scanner's, camera's or phone's («IMG_1234», «Scan_20231104_0001»,
+  «2023-11-04»), or nothing once cleaned · it keeps the file's name as it is, never an empty title; a name in another
+  script («月光ソナタ», «Ноктюрн») is kept as written; a long one is the file's name cut by `E-library-3` and one line on the
+  card with an ellipsis, VoiceOver reading it whole · as the folder import's suggestion falls back to the name
+  (`ImportSuggestions`); HIG: truncate, never grow the list · v1.13 library-cards
+- `E-lib-3` · A piece already in the library, one downloaded from the copies online, or a project file opened from Files ·
+  keeps the title its line showed (the player's, the score's, else its project file's name); only a new MIDI, PDF,
+  MusicXML without a title, recording or picture takes the cleaned name; nothing is renamed or written · no migration
+  (the plan's item 2; ADD-03: files saved before keep their names) · v1.13 library-cards
+- `E-lib-4` · «Открыта» on a line, a panel's row and a card · when the piece was last opened as its file says (`lastOpened`,
+  written at every save, on this iPad or another), else the file's date when it cannot be read; a piece never opened
+  since it was added says when it was added; a time ahead of this iPad's clock (another device's) is said as now, never
+  «через час» · one formatter, `LibraryShelf.when`; the line's column already said it relative · v1.13 library-cards
+- `E-lib-5` · The quiet marks where room is short (iPad mini, portrait panel, a card of «Продолжить», large Dynamic Type) ·
+  the title gives way first (one line, ellipsis) and the icons keep their size (`icon-s`, `ink-2` in both themes); a card
+  cuts its row of icons at its edge; VoiceOver reads every mark («Источники: …») · as the line's source icons (v0.5.6)
+  · v1.13 library-cards
+- `E-lib-6` · What the marks say, and of which pieces · only what music-core reads from the project file: notes recognised
+  from pages or a recording (`origin`), the player's marks on the notes (ink, notes, highlights, fingers), drafts but a
+  guitar draft (which has its own icon, last, GTR-18), PDF, recording; a piece saved only online shows none (no file
+  here), a piece whose PDF is away shows what its file says, a playlist's pieces the same as the list; marks on a PDF's
+  pages are not counted (the summary has no count of them; question for Andrei) · nothing new in the file (format 21)
+  or the facade (17) · v1.13 library-cards
+- `E-lib-7` · 200 pieces and more · the drafts are counted in the same music-core reading as the summary
+  (`project.drafts`), again only for a file whose bytes changed (`ProjectFileCache`); the list is lazy and reads
+  nothing as it scrolls · as the summaries since v0.6.5 · v1.13 library-cards

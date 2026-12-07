@@ -8,7 +8,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
 ## Files
 
 - `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`): the project files of the
-  environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`), the shelf made from
+  environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`, each read with its drafts counted,
+  `PieceSummary.read(_:drafts:)`, v1.13), the shelf made from
   them (`entries`, `composers`, `tags`, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
   forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
   to the library or another piece, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
@@ -18,8 +19,10 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   the defaults, how a file is removed and the recognition's `opened` (Import's queue, handed in), which `piece` alone
   tells the file on screen (and an open under way the file it reads).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
-  `LibraryEntry.of`, a line from a project file and its summary), `LibraryPage`, search, filters, order, `byComposer`
-  (`LibrarySection`, the panel's «По композитору»), the index's letters, `LibrarySource`.
+  `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the file's
+  `lastOpened`, v1.13), `LibraryPage`, search, filters, order, `byComposer` (`LibrarySection`, the panel's «По
+  композитору»), the index's letters, `when` (the one «вчера» of a line, a panel row and a card), `LibrarySource` (what a
+  piece holds, its quiet icons: sources, recognised notes, the player's marks, drafts, the guitar last; v1.13).
 - `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
@@ -37,7 +40,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
 - `LibraryList.swift`: `LibraryList`, `LibraryLine` (with picking to recognise), `SourceIcons`, `LineField`, `GroupList`.
 - `LibrarySwipe.swift`: a piece's actions: `LineSwipe` (the line's swipe) and `PieceActions` (the long press, Delete
   asking once more).
-- `PieceCard.swift`: `ContinueShelf` («Продолжить», a row of cards) and `PieceCard` (the picture or the icon of what the
+- `PieceCard.swift`: `ContinueShelf` («Продолжить», a row of cards; in «Вся библиотека» a card's long press is the line's
+  `PieceActions`, properties and Delete, v1.13 E-lib-1) and `PieceCard` (the picture or the icon of what the
   piece is, its title, its composer or kind and when it was opened; `kind`, a piece that is only its recording called a
   recording, `PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there, `AwayPieceSheet`.
@@ -56,7 +60,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   `openFile(_:at:)` (a screen's file in its place, the language's reopen) and `switchView(from:to:)` (PDF | Notes, only
   from the screen shown). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
 - A piece opened from Files (or the example) is saved as a new project file named by its title, `OpenPiece.title`
-  (`ProjectFiles.newURL`; v1.5 r-2b), not by the file it came from; existing files keep their names. A PDF this iPad
+  (`ProjectFiles.newURL`; v1.5 r-2b), not by the file it came from: the score's, else since v1.13 the file's name as
+  music-core cleans it (`FileNameDetails.CleanTitle`; a recording or a picture too); existing files keep their names. A PDF this iPad
   cannot show is refused by `OpenPiece.open` before it becomes a piece (E-library-2). What Files offers is
   `OpenPiece.openable`.
 - `delete(_:)` is the one way a piece is deleted: a file that cannot be removed keeps its line and the library says why

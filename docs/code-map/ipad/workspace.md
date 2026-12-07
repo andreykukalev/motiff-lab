@@ -21,7 +21,7 @@ Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `Library
 ([drafts](workspace-drafts.md)): `DraftAnchorCard`, `DraftAssistant`, `DraftBridgeCard`, `DraftMap`, `DraftPlaceCard`,
 `DraftSeamCard`, `DraftStructureControls`, `DraftVisitPieces`, `ScoreDraftPlaces`, `ScoreDraftViews`. Paging
 ([paging](workspace-paging.md)): `PageViewMenu`, `ScorePaging`, `ScoreConcert`; ([larger notes](workspace-larger-notes.md)):
-`ScoreLargerNotes` (`.swift`); ([guitar](workspace-guitar.md)): `InstrumentMenu`, `ScoreGuitar`; ([key](workspace-key.md)): `KeyMenuRow`, `ScoreKey`;
+`ScoreLargerNotes` (`.swift`); ([guitar](workspace-guitar.md)): `InstrumentMenu`, `ScoreGuitar`; ([key](workspace-key.md)): `KeyButton`, `KeyMenuRow`, `ScoreKey`;
 ([fingering](workspace-fingering.md)): `ScoreFingering`, `FingeringCard`.
 
 ## The contract others may rely on

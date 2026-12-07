@@ -100,7 +100,7 @@ extension SourcesController {
         toast = SourcesToast(text: text.format("drafts.toastMade", layers.draft(draft)?.name ?? ""), undo: .draftMade(draft))
     }
 
-    /// «Сохранить в этой тональности» in «Инструмент» (v1.10): a draft of the whole piece moved `semitones` from the written
+    /// «Сохранить в этой тональности» in «Тональность» (v1.10): a draft of the whole piece moved `semitones` from the written
     /// notes (`drafts.newInKey`), named by music-core after its key, saved at once, with the toast whose «Отменить» takes it
     /// away (`madeToast`); its id, or nil, with why in `status`, when music-core refused it, or, `status` untouched, while
     /// another step is on its way (`stepping`). Free: a draft made on the device.

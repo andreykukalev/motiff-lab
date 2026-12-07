@@ -141,3 +141,11 @@ struct BarsWords: Sendable {
     var pickup = "bars.pickup"
     var fromPickup = "bars.fromPickup"
 }
+
+extension UIText {
+    /// What recognising says with no scan server to send to (scanning off, or a build without Motiff Lab's server and no
+    /// address): that a scan server reads the notes, and where its address is set, Settings · «О приложении» · «Для
+    /// проверки» (v1.13 plan item 4); never that a server found no notes, which none was asked (v1.5 r-2b). Sources, Check
+    /// and the library's batch say it; the PDF's panel says its first half, with a button that goes there.
+    var noScanServer: String { self["import.scanSetUp"] + " " + self["scan.whereAddress"] }
+}

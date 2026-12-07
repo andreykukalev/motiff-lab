@@ -9,7 +9,8 @@ namespace MotiffLab.MusicCore.Pieces;
 /// </summary>
 public sealed record PieceMetadata
 {
-    private static readonly string[] s_extensions = [".mid", ".midi", ".kar", ".musicxml", ".xml", ".mxl", ".json", ".motiff", ".pdf"];
+    // The recordings and pictures a piece is made of too (v1.13 library-cards: a new piece is titled by music-core's name).
+    private static readonly string[] s_extensions = [".mid", ".midi", ".kar", ".musicxml", ".xml", ".mxl", ".json", ".motiff", ".pdf", ".m4a", ".mp3", ".wav", ".aac", ".aif", ".aiff", ".caf", ".flac", ".ogg", ".jpg", ".jpeg", ".png", ".heic"];
 
     public PieceMetadata(string? title, string? composer, IEnumerable<string?>? tags, IEnumerable<string?>? playlists)
     {
@@ -54,7 +55,8 @@ public sealed record PieceMetadata
         return cleaned.Length > 0 ? cleaned : null;
     }
 
-    /// <summary>A file's name without the extensions of the files a piece comes from: "Für Elise.motiff.json" is "Für Elise".</summary>
+    /// <summary>A file's name without the extensions of the files a piece comes from: "Für Elise.motiff.json" is "Für Elise",
+    /// "Take 1.m4a" is "Take 1".</summary>
     public static string TitleOf(string fileName)
     {
         ArgumentNullException.ThrowIfNull(fileName);

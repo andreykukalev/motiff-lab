@@ -1,8 +1,8 @@
 import XCTest
 
 /// The places built in versions 1.7 to 1.10, walked for the pictures (`picturesOnly`, v1.11 plan item 0, «снимки
-/// "было"»): «Вид страницы» and concert mode, «Инструмент» (another key, the guitar), a fingering suggestion, a draft made
-/// from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
+/// "было"»): «Вид страницы» and concert mode, «Тональность» on the shelf and «Инструмент» (the guitar), a fingering
+/// suggestion, a draft made from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
 /// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
 extension Walk {
     /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам»
@@ -36,26 +36,31 @@ extension Walk {
         try until("the example piece's notes again", timeout: 60) { $0.screen == "score" && $0.ready }
     }
 
-    /// «Инструмент» (v1.9 и-1, v1.10): its menu; the notes two semitones up, «+2» on the bar's button; the guitar version;
-    /// then the piano's notes as written again.
+    /// «Тональность» on the shelf and «Инструмент» (v1.9 и-1, v1.10; the key the shelf's since v1.13): the key's popover;
+    /// the notes two semitones up, the shelf's key saying the move; «Инструмент» with the instrument alone; the guitar
+    /// version; then the piano's notes as written again.
     func instrumentKeyAndGuitar() throws {
-        let instrument = button(beginning: "Инструмент:")
         let up = button("На полтона выше")
-        try press(instrument, "«Инструмент» in the bar")
-        try need(up, "«Тональность» in «Инструмент»")
-        shot("64-instrument")
+        try openKey("on the piece's notes")
+        shot("64-key")
         for step in 1...2 {
             try press(up, "a semitone up in «Тональность»")
             try until("the notes \(step) semitone(s) up") { $0.int("key") == step }
         }
         try dismissPopover()
         try until("the notes moved drawn", timeout: 30) { $0.int("key") == 2 && $0.ready }
-        guard instrument.label.contains("+2") else { throw miss("no «+2» on «Инструмент»: «\(instrument.label)»") }
+        if shelfKey.exists, !shelfKey.label.contains("+2") { throw miss("no «+2» on the shelf's «Тональность»: «\(shelfKey.label)»") }
         shot("65-key-moved", settle: 2)
 
-        try press(instrument, "«Инструмент» again")
+        try openKey("on the notes moved")
         try press(button("Как написано"), "«Как написано» in «Тональность»")
         try until("the notes as written") { $0.int("key") == 0 }
+        try dismissPopover()
+        let instrument = button(beginning: "Инструмент:")
+        try press(instrument, "«Инструмент» in the bar")
+        try need(button(id: "ml-instrument-guitar"), "«Гитара» in «Инструмент»")
+        // v1.13: «Инструмент» is the instrument alone; the key is the shelf's.
+        if up.exists { throw miss("«Тональность» still in «Инструмент»") }
         try pressRow(button(id: "ml-instrument-guitar"), "«Гитара» in «Инструмент»")
         try until("the guitar version shown", timeout: 45) { $0.on("guitar") && $0.ready }
         shot("66-instrument-guitar", settle: 1)

@@ -45,7 +45,7 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
-    ["settings.scanEngineHint", "Settings, where the player picks the scan server's engines, names them (docs/glossary.md)"],
+    ["settings.scanEngineHint", "Settings · «О приложении» · «Для проверки», where the player picks the scan server's engines, names them (docs/glossary.md)"],
 ]);
 
 const breaks = (language, text) =>

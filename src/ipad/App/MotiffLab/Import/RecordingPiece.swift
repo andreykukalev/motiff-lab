@@ -3,8 +3,8 @@ import Foundation
 /// A recording picked on Add piece made a new piece (v1.1, finding 29; ADR 0030, «Add an original without recognising it»):
 /// free and on the device. music-core makes a piece that is only that recording, with no notes (`open` with "recording",
 /// project file version 17); its sound is copied where Sources keeps a recording's (`OriginalSounds`), and the piece is
-/// saved to a new project file titled by the recording's name. Nothing leaves the iPad here: the notes are recognised
-/// later with «Распознать · Pro» on its row in Sources, which says where the sound goes.
+/// saved to a new project file titled by the recording's name, cleaned (`OpenPiece.title`, v1.13). Nothing leaves the iPad
+/// here: the notes are recognised later with «Распознать · Pro» on its row in Sources, which says where the sound goes.
 enum RecordingPiece {
     /// The new piece's project file, or why there is none. The player's file is only read.
     static func make(_ picked: URL, text: UIText) async -> Result<URL, ProjectError> {
@@ -20,7 +20,7 @@ enum RecordingPiece {
             _ = await MusicCore.run { MusicCore.close(piece: piece) }
             return .failure(ProjectError(message: text["sources.sheet.soundNotKept"]))
         }
-        let saved = await ProjectFiles.saveNew(piece: piece, title: ProjectFiles.title(of: sound.fileName))
+        let saved = await ProjectFiles.saveNew(piece: piece, title: OpenPiece.title(of: sound.fileName, given: nil, own: PieceSummary(answer: opened)))
         // A piece not saved keeps no sound on this iPad.
         if case .failure = saved { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: project)) }
         return saved

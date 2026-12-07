@@ -79,5 +79,9 @@
   "library.continue": "Продолжить",
   "library.continueHint": "Открывает пьесу там, где вы остановились",
   "library.source.guitar": "Гитарный черновик",
-  "library.forGuitar": "Для гитары"
+  "library.forGuitar": "Для гитары",
+  "library.source.scanned": "Ноты распознаны со страниц",
+  "library.source.heard": "Ноты распознаны по записи",
+  "library.source.marks": "Ваши пометки",
+  "library.source.drafts": "Черновики"
 }

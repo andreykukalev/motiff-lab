@@ -4,6 +4,8 @@
   "filter.rightHand": "Right hand",
   "filter.leftHand": "Left hand",
   "pill.tempoLabel": "Tempo {0}, playback pace {1}%",
+  "pill.tempoPace": "Tempo {0}%",
+  "pill.tempoPaceLabel": "Tempo: playback pace {0}%",
   "focus.back": "Back to page",
   "focus.backHint": "Back to the page, where the phrase is (Escape)",
   "focus.collapse": "Collapse",

@@ -22,6 +22,21 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(Set(Pill.fits(actions: 4)).count, Pill.fits(actions: 4).count, "each layout once")
     }
 
+    /// E-key-18: with the key (v1.13), the full room is tried with its words, its name alone and with it in «⋯», before the
+    /// tempo, the metronome and the roll give way; out of the full room it is in «⋯» with the tempo.
+    func testTheKeyGivesWayBeforeTheTempo() {
+        XCTAssertEqual(Pill.fits(actions: nil, key: true), [
+            Pill.Fit(room: .full, key: .words), Pill.Fit(room: .full, key: .name), Pill.Fit(room: .full, key: .more),
+            Pill.Fit(room: .compact), Pill.Fit(room: .tight), Pill.Fit(room: .tight, short: true),
+        ])
+        let selected = Pill.fits(actions: 2, key: true)
+        XCTAssertEqual(Array(selected.prefix(4)), [
+            Pill.Fit(room: .full, actions: 2, key: .words), Pill.Fit(room: .full, actions: 2, key: .name),
+            Pill.Fit(room: .full, actions: 2, key: .more), Pill.Fit(room: .compact, actions: 2),
+        ])
+        XCTAssertEqual(Array(selected.dropFirst(3)), Array(Pill.fits(actions: 2).dropFirst()), "then as without the key")
+    }
+
     /// E-shelf-6: the place short is its bar alone, the pickup by its name, held at this piece's widest.
     func testThePlaceShortIsItsBarAlone() {
         let ru = UIText(language: "ru")

@@ -78,5 +78,9 @@
   "library.continue": "Continue",
   "library.continueHint": "Opens the piece where you stopped",
   "library.source.guitar": "Guitar draft",
-  "library.forGuitar": "For guitar"
+  "library.forGuitar": "For guitar",
+  "library.source.scanned": "Notes recognised from pages",
+  "library.source.heard": "Notes recognised from a recording",
+  "library.source.marks": "Your marks",
+  "library.source.drafts": "Drafts"
 }

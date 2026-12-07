@@ -178,7 +178,12 @@ public class PieceMetadataTests
         Assert.Null(scanned.Details.Composer);
 
         Project pdf = Project.CreateDocument("p_pdf", "Nocturne.final.pdf", Encoding.ASCII.GetBytes("%PDF-1.4\n%%EOF\n"), s_now);
-        Assert.Equal("Nocturne.final", pdf.Details.Title.Value);
+        // v1.13 library-cards: the file's name cleaned (FileNameDetails.CleanTitle), a draft's or copy's ending taken off.
+        Assert.Equal("Nocturne", pdf.Details.Title.Value);
+        Project scan = Project.CreateDocument("p_scan", "IMG_1234.pdf", Encoding.ASCII.GetBytes("%PDF-1.4\n%%EOF\n"), s_now);
+        Assert.Equal("IMG_1234", scan.Details.Title.Value);
+        Project named = Project.CreateDocument("p_named", "Moonlight_Sonata_20231104 (1).pdf", Encoding.ASCII.GetBytes("%PDF-1.4\n%%EOF\n"), s_now);
+        Assert.Equal(("Moonlight Sonata", Provenance.Inferred), (named.Details.Title.Value, named.Details.Title.Attribution.Provenance));
         Assert.Equal("Nocturne", PieceMetadata.TitleOf("Nocturne.motiff.json"));
         Assert.Equal(".mid", PieceMetadata.TitleOf(".mid"));
     }
