@@ -110,7 +110,7 @@ struct PieceCard: View {
     }
 
     /// The piece's memo in one line, kept when its map was last read on this iPad; nil before.
-    private var memo: String? { PieceMemoLines.line(for: item.entry.url) } // E-memo-3
+    private var memo: String? { PieceMemoLines.line(for: item.entry.url, language: text.language) } // E-memo-3
 
     /// The composer, else what kind of piece it is, and when it was opened: «Бетховен · вчера».
     private var meta: String {

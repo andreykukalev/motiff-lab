@@ -1128,8 +1128,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   second ask does nothing; the map opens once · as `E-library-4`; HIG: prevent a repeated submit · v1.6 r-3
 - `E-map-1` · «Сыграть сразу» where the first section's chords are not read surely, or every way would be refused there
   (the bass already plays roots), or the piece has no form · only what music-core says runs is offered (`dna`
-  `playNow.chips`, checked as `try` would check it); without a chip, the main motif alone with the line «Аккорды раздела A
-  найдены неуверенно: начните с главного мотива»; without a motif either, no block · as Insights, which offers no Try
+  `playNow.chips`, checked as `try` would check it); without a chip, the main motif alone, with the line «Аккорды раздела A
+  найдены неуверенно: начните с главного мотива» only where music-core marks the section's chords not clear; without a motif either, no block · as Insights, which offers no Try
   music-core refuses; never a button that answers with a refusal · v1.15 map (`DnaIntroTests`, `DnaMapFacadeTests`)
 - `E-map-2` · «Играть вместе» on a piece whose hands cannot be told apart, or with only the motif offered · the switch is
   not shown; on the motif it is ignored (the motif is the melody itself) · as the shelf's hands, offered only where the
@@ -1147,7 +1147,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-memo-2` · «Вся карта» pressed again while the map of a long piece is still worked out · as `E-dna-1`: the Contents
   close at once, the map opens once · v1.15 map
 - `E-memo-3` · a «Продолжить» card of a piece whose map was never read on this iPad, or that states nothing of its key,
-  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, replaced at
+  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, kept in each interface language so a language switch shows it at once, replaced at
   the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
   (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
 - `E-howto-1` · «Как сыграть» on a passage music-core hears nowhere else, with no texture stated, where no fact offers

@@ -1,5 +1,8 @@
 import SwiftUI
 
+// The bookmarks' models (categories, a bookmark, the shelf the Contents list), cut from Bookmarks.swift in v1.15; the
+// Contents' views and controller stay there.
+
 /// A category of bookmarks (facade `bookmarks`): Practise, Performance, Structure, Teacher or the player's own, named in
 /// the piece's language, with its ink.
 struct BookmarkCategory: Identifiable, Equatable, Sendable {

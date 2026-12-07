@@ -68,6 +68,7 @@ extension ScoreScreenContent {
                 score.playSelection(looped: true, on: player)
             }),
             keyboard: {
+                // Not `expandRoll()`: entered from Insights, Focus's way back reads «ноты», not «ролл» (E-howto).
                 score.focusModel.showAsRoll(true)
                 score.focusModel.enter()
             }

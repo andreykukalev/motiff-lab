@@ -127,7 +127,9 @@ final class ScoreWorkspace: ObservableObject {
     /// «Продолжить» card (v1.15, `PieceMemoLines`). Writes the device's settings.
     func mapRead(_ map: DnaMap) {
         guard let file = piece.file else { return }
-        PieceMemoLines.keep(PieceMemo.line(map, .current), for: file)
+        for language in UIText.languages {
+            PieceMemoLines.keep(PieceMemo.line(map, .of(language)), language: language, for: file)
+        }
     }
 
     // MARK: - The score's page

@@ -10,24 +10,27 @@ enum PieceMemoLines {
         "motiff.pieceMemos." + folder.lastPathComponent
     }
 
-    /// Keeps `line` for the project file `file`, in place of the one before; an empty line keeps none.
-    static func keep(_ line: String, for file: URL, in defaults: UserDefaults = .standard) {
+    /// Keeps `line`, in `language`, for the project file `file`, in place of the one before; an empty line keeps none. The
+    /// line is kept in each interface language, so the card follows a language switch without reading the map again.
+    static func keep(_ line: String, language: String, for file: URL, in defaults: UserDefaults = .standard) {
         let key = key(file.deletingLastPathComponent())
-        var lines = defaults.dictionary(forKey: key) as? [String: String] ?? [:]
-        guard lines[file.lastPathComponent] != line else { return }
-        lines[file.lastPathComponent] = line.isEmpty ? nil : line
+        var lines = defaults.dictionary(forKey: key) as? [String: [String: String]] ?? [:]
+        var piece = lines[file.lastPathComponent] ?? [:]
+        guard piece[language] != line else { return }
+        piece[language] = line.isEmpty ? nil : line
+        lines[file.lastPathComponent] = piece.isEmpty ? nil : piece
         defaults.set(lines, forKey: key)
     }
 
-    /// The line kept for the project file `file`, or nil before its map was read on this iPad.
-    static func line(for file: URL, in defaults: UserDefaults = .standard) -> String? {
-        (defaults.dictionary(forKey: key(file.deletingLastPathComponent())) as? [String: String])?[file.lastPathComponent]
+    /// The line kept in `language` for the project file `file`, or nil before its map was read on this iPad.
+    static func line(for file: URL, language: String, in defaults: UserDefaults = .standard) -> String? {
+        (defaults.dictionary(forKey: key(file.deletingLastPathComponent())) as? [String: [String: String]])?[file.lastPathComponent]?[language]
     }
 
     /// Forgets the lines of the files `files` of `folder` (deleted, or gone).
     static func forget(_ files: Set<String>, folder: URL, in defaults: UserDefaults = .standard) {
         let key = key(folder)
-        guard var lines = defaults.dictionary(forKey: key) as? [String: String], !files.isDisjoint(with: lines.keys) else { return }
+        guard var lines = defaults.dictionary(forKey: key) as? [String: [String: String]], !files.isDisjoint(with: lines.keys) else { return }
         for file in files { lines[file] = nil }
         defaults.set(lines, forKey: key)
     }

@@ -61,6 +61,19 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(DnaIntro.entries(unknown), [], "nothing to play: no block")
     }
 
+    /// E-map-1: «chords not read surely» only where music-core says the section's chords are not clear; clear chords
+    /// with every way refused (the bass already plays roots) say nothing false.
+    func testTheChordsAreCalledUnsureOnlyWhereMusicCoreSaysSo() {
+        var map = map(chips: [])
+        XCTAssertNil(DnaIntro.chordsUnsure(map), "no word from music-core: nothing said")
+        map.sectionHarmony = [.init(id: "section_1", clear: true, main: []), .init(id: "section_2", clear: false, main: [])]
+        XCTAssertNil(DnaIntro.chordsUnsure(map), "clear chords, no way runs: no line")
+        map.sectionHarmony[0].clear = false
+        XCTAssertEqual(DnaIntro.chordsUnsure(map)?.label, "A")
+        map.playNow = nil
+        XCTAssertNil(DnaIntro.chordsUnsure(map), "no form: no section to name")
+    }
+
     func testWithoutAFormThereIsNoSectionToPlayOver() {
         var map = map(chips: ["v12.roots"])
         map.playNow = nil

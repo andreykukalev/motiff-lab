@@ -147,8 +147,8 @@ extension DnaScreen {
                     }
                 }
                 ForEach(entries.filter { $0.kind != .bass }) { entry in entryButton(entry) }
-                if let section = DnaIntro.firstSection(map), !entries.contains(where: { $0.kind != .motif }) {
-                    // Only the motif: the first section's chords are not read surely enough to play over (E-map-1).
+                if let section = DnaIntro.chordsUnsure(map), !entries.contains(where: { $0.kind != .motif }) {
+                    // Only the motif because music-core read the first section's chords unsure (E-map-1).
                     Text(text.format("map.chordsNotSure", section.label)).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -204,6 +204,14 @@ enum DnaIntro {
     static func firstSection(_ map: DnaMap) -> FormSection? {
         guard let section = map.playNow?.section else { return nil }
         return map.form.first { $0.id == section }
+    }
+
+    /// The section whose chords music-core read too unsure to play over (its `harmony.sections[].clear` false), so the
+    /// map says so; nil when they are clear, even if no way runs there (E-map-1: the screen states only what music-core says).
+    static func chordsUnsure(_ map: DnaMap) -> FormSection? {
+        guard let section = firstSection(map),
+              map.sectionHarmony.first(where: { $0.id == section.id })?.clear == false else { return nil }
+        return section
     }
 
     /// The idea the map calls the main motif: the first music-core found, never the player's own selection.
