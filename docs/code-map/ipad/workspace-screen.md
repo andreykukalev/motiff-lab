@@ -40,7 +40,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 
 - `ScoreWorkspace.swift`: `ScoreWorkspace`, a main-actor class: owns the screen's controllers
   (`player`, `score`, `roll`, `insights`, `assistant`, `contents`, `originals`, `sources`, `markedReading`), `panels`. `wire()` hands
-  the controllers their callbacks, each a named method here (`blankTapped`, `rollPicked`, …); `change`, `apply` and
+  the controllers their callbacks, each a named method here (`blankTapped`, `rollPicked`, …; `mapRead`, v1.15: the
+  piece's memo line kept for its «Продолжить» card, `Library/PieceMemoLines`); `change`, `apply` and
   `backToMore` write `panels`; `assistantPressed` is the pill's assistant (its last conversation, or closed; an Ask
   opens it empty). Tests: `ScoreWorkspaceTests`, `DraftsTests`; sessions: `WorkspaceScenarioTests`.
 - `ScoreWorkspaceReactions.swift`: the view's `.onChange` reactions on the panels and Expand, in the

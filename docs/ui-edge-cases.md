@@ -1146,6 +1146,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   · v1.15 map (`DnaIntroTests`)
 - `E-memo-2` · «Вся карта» pressed again while the map of a long piece is still worked out · as `E-dna-1`: the Contents
   close at once, the map opens once · v1.15 map
+- `E-memo-3` · a «Продолжить» card of a piece whose map was never read on this iPad, or that states nothing of its key,
+  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, replaced at
+  the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
+  (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
 
 ## Drafts and the assistant
 

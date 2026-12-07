@@ -35,6 +35,8 @@ final class ContentsController: ObservableObject {
     @Published private(set) var problem: String?
     /// The bookmarks changed: the score draws their brackets again.
     var changed: (@MainActor (BookmarkShelf?) -> Void)?
+    /// The piece's map read: its memo line is kept for the library's card.
+    var mapRead: (@MainActor (DnaMap) -> Void)?
 
     private var piece: Int32?
     /// The category the last bookmark went into: the next one starts there.
@@ -130,6 +132,7 @@ final class ContentsController: ObservableObject {
     func loadMap() async {
         guard let piece else { return }
         map = await DnaMap.read(piece: piece)
+        if let map { mapRead?(map) }
     }
 
     private func call(_ name: PieceCore.Call, _ request: [String: Any]) async {

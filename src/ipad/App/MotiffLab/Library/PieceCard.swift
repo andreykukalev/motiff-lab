@@ -48,8 +48,8 @@ struct ContinueShelf: View {
 
 /// One card of «Продолжить»: a picture of the page as the player left the piece (`PiecePictures`, taken on this iPad), or
 /// the icon of what the piece is until one is taken; its title, and its composer (else what kind of piece) with when it
-/// was opened; under them what it holds, as its line shows it (`SourceIcons`, v1.13), cut at the card's edge (E-lib-5). A tap
-/// opens it where it was left.
+/// was opened; the piece's memo in one line once its map was read on this iPad (`PieceMemoLines`, v1.15); under them what it
+/// holds, as its line shows it (`SourceIcons`, v1.13), cut at the card's edge (E-lib-5). A tap opens it where it was left.
 struct PieceCard: View {
     let item: ContinueItem
     let summary: PieceSummary?
@@ -72,6 +72,12 @@ struct PieceCard: View {
                     .dsType(.caption)
                     .foregroundStyle(Color.ds("ink-2"))
                     .lineLimit(1)
+                if let memo {
+                    Text(memo)
+                        .dsType(.caption)
+                        .foregroundStyle(Color.ds("ink-2"))
+                        .lineLimit(1)
+                }
                 SourceIcons(sources: item.entry.sources, text: text)
                     .frame(width: width, alignment: .leading)
                     .clipped()
@@ -81,7 +87,7 @@ struct PieceCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(([item.entry.title, meta] + (item.entry.sources.isEmpty ? [] : [SourceIcons.label(item.entry.sources, text)])).joined(separator: ", "))
+        .accessibilityLabel(([item.entry.title, meta] + [memo].compactMap { $0 } + (item.entry.sources.isEmpty ? [] : [SourceIcons.label(item.entry.sources, text)])).joined(separator: ", "))
         .accessibilityHint(text["library.continueHint"])
         .accessibilityAddTraits(.isButton)
     }
@@ -102,6 +108,9 @@ struct PieceCard: View {
                 .background(Color.ds("surface-2"))
         }
     }
+
+    /// The piece's memo in one line, kept when its map was last read on this iPad; nil before.
+    private var memo: String? { PieceMemoLines.line(for: item.entry.url) } // E-memo-3
 
     /// The composer, else what kind of piece it is, and when it was opened: «Бетховен · вчера».
     private var meta: String {

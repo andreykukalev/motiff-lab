@@ -68,6 +68,14 @@ struct PieceMemo: Equatable {
         [key, meter, tempo].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
+    /// The memo in one line for the piece's «Продолжить» card (`PieceMemoLines`): the opening key and metre and the chords
+    /// the piece is built on, «ля минор · 3/8 · Am E C».
+    static func line(_ map: DnaMap, _ text: UIText) -> String {
+        [map.keys.first?.name(text) ?? "", map.meter.first?.signature ?? "", map.mainChords.map(\.symbol).joined(separator: " ")]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
     /// The names in order, a name repeated at once left out: the stretches of one key or metre read as one.
     private static func joined(_ names: [String]) -> String {
         var shown: [String] = []

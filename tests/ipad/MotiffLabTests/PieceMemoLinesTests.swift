@@ -1,0 +1,55 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The memo line on a «Продолжить» card (v1.15 plan item 3, the lead's decision 6): kept on this iPad by file for each
+/// environment's folder, replaced when the map is read again, gone with the piece.
+final class PieceMemoLinesTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private let folder = URL(fileURLWithPath: "/Documents", isDirectory: true)
+
+    override func setUp() {
+        defaults = UserDefaults(suiteName: "memo-\(UUID().uuidString)")
+    }
+
+    func testALineIsKeptByFileAndReplacedWhenTheMapIsReadAgain() {
+        let elise = folder.appendingPathComponent("elise.motiff")
+        XCTAssertNil(PieceMemoLines.line(for: elise, in: defaults), "before its map was read")
+        PieceMemoLines.keep("A minor · 3/8 · Am E", for: elise, in: defaults)
+        XCTAssertEqual(PieceMemoLines.line(for: elise, in: defaults), "A minor · 3/8 · Am E")
+        PieceMemoLines.keep("A minor · 3/8 · Am E C", for: elise, in: defaults)
+        XCTAssertEqual(PieceMemoLines.line(for: elise, in: defaults), "A minor · 3/8 · Am E C")
+        XCTAssertNil(PieceMemoLines.line(for: folder.appendingPathComponent("other.motiff"), in: defaults))
+        let test = URL(fileURLWithPath: "/Documents/Test", isDirectory: true).appendingPathComponent("elise.motiff")
+        XCTAssertNil(PieceMemoLines.line(for: test, in: defaults), "another environment's folder keeps its own")
+        PieceMemoLines.keep("", for: elise, in: defaults)
+        XCTAssertNil(PieceMemoLines.line(for: elise, in: defaults), "a map that states nothing keeps no line")
+    }
+
+    func testAPieceGoneTakesItsLine() {
+        let elise = folder.appendingPathComponent("elise.motiff")
+        let other = folder.appendingPathComponent("other.motiff")
+        PieceMemoLines.keep("A minor", for: elise, in: defaults)
+        PieceMemoLines.keep("C major", for: other, in: defaults)
+        PieceMemoLines.forget(["elise.motiff"], folder: folder, in: defaults)
+        XCTAssertNil(PieceMemoLines.line(for: elise, in: defaults))
+        XCTAssertEqual(PieceMemoLines.line(for: other, in: defaults), "C major")
+    }
+
+    /// The line is the opening key and metre and the chords the piece is built on, what music-core states only.
+    func testTheLineIsTheOpeningKeyMetreAndMainChords() {
+        var map = DnaMap()
+        map.keys = [
+            DnaMap.Key(label: "A minor", minor: true, inferred: false, onset: 0, end: 1440),
+            DnaMap.Key(label: "C major", minor: false, inferred: false, onset: 1440, end: 2880),
+        ]
+        map.meter = [.init(signature: "3/8", firstBar: 0, lastBar: 96)]
+        map.mainChords = [.init(symbol: "Am", degree: "i", function: "tonic", bars: [1]), .init(symbol: "E", degree: "V", function: "dominant", bars: [2])]
+        let text = UIText(language: "en")
+        XCTAssertEqual(PieceMemo.line(map, text), "A minor · 3/8 · Am E")
+        map.mainChords = []
+        map.keys[0].inferred = true
+        XCTAssertEqual(PieceMemo.line(map, text), "A minor, assumed · 3/8", "an inferred key says so")
+        XCTAssertEqual(PieceMemo.line(DnaMap(), text), "")
+    }
+}

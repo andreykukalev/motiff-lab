@@ -127,6 +127,7 @@ extension ScoreScreenContent {
             let map = await DnaMap.read(piece: id, request: DnaMap.request)
             dnaOpening = false
             guard let map else { return }
+            workspace.mapRead(map)
             dnaFromMore = fromMore
             dna = map
         }
