@@ -47,7 +47,8 @@ final class PieceMemoLinesTests: XCTestCase {
         XCTAssertEqual(PieceMemoLines.line(for: other, language: "en", in: defaults), "C major")
     }
 
-    /// The line is the opening key and metre and the chords the piece is built on, what music-core states only.
+    /// The line is the opening key and metre and the main progression, or the chords the piece is built on where none is
+    /// heard again: what music-core states only.
     func testTheLineIsTheOpeningKeyMetreAndMainChords() {
         var map = DnaMap()
         map.keys = [
@@ -57,7 +58,11 @@ final class PieceMemoLinesTests: XCTestCase {
         map.meter = [.init(signature: "3/8", firstBar: 0, lastBar: 96)]
         map.mainChords = [.init(symbol: "Am", degree: "i", function: "tonic", bars: [1]), .init(symbol: "E", degree: "V", function: "dominant", bars: [2])]
         let text = UIText(language: "en")
-        XCTAssertEqual(PieceMemo.line(map, text), "A minor · 3/8 · Am E")
+        XCTAssertEqual(PieceMemo.line(map, text), "A minor · 3/8 · Am E", "no progression heard again: the chords")
+        map.progressions = [DnaMap.Progression(symbols: "Am → E → Am", steps: "T → D → T", line: "Section A stands on Am → E → Am · T → D → T · 7 times",
+                                               sections: ["section_1"], passages: [])]
+        XCTAssertEqual(PieceMemo.line(map, text), "A minor · 3/8 · Am → E → Am", "the main progression, not a list of chords (Andrei 20:54Z)")
+        map.progressions = []
         map.mainChords = []
         map.keys[0].inferred = true
         XCTAssertEqual(PieceMemo.line(map, text), "A minor, assumed · 3/8", "an inferred key says so")

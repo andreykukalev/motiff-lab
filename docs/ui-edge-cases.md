@@ -1171,6 +1171,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   places, verdict or «Как посчитано» (the places are measured in the piano's hands); the Contents' memo leaves out its
   work line · as «Как сыграть», which leaves out «Прыжки» and «Пальцы» on the guitar's notes (`E-howto-1`) · v1.15
   map-extras (`DnaIntroTests`)
+- `E-map-12` · «Ходы гармонии» on a piece where no succession of chords is heard twice (chords not read surely, a
+  recording, one chord throughout), and a move tapped twice or while the map plays · no progression heard again: the
+  point is «Аккорды» with the chords the piece is built on, as before, and the memo and the «Продолжить» card name those
+  chords; a move tapped plays once where it is first heard (cobalt while it sounds), tapped while it sounds stops, its
+  «В нотах» selects those bars; another sound of the map gives way to it · as an idea card's Hear (`hearButton`,
+  `DnaPlaying.card`); the app shows only music-core's output (`docs/ui-conventions.md`) · v1.15 map-extras
+  (`DnaIntroTests`, `PieceMemoLinesTests`, `ChordProgressionsTests`)
+- `E-map-13` · a place the map names (a place of work, a close, the opening, the bass and the motif of «Сыграть сразу»,
+  the memo's work line) on a piece music-core finds no form for · with a form: its role first («Середина раздела B»,
+  «Конец первой фразы A», «Тема», «Бас раздела A»), what happens there, its bars after it in the caption's size; without
+  one: the bars lead as before, never a role made up on the iPad · Andrei 2026-12-07 20:53Z (bare bars do not stick); one
+  rule in music-core (`FormPlaces`) · v1.15 map-extras (`FormPlacesTests`, `DnaIntroTests`)
 - `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
   nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
   music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the

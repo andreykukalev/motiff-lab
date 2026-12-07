@@ -87,6 +87,15 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(entries.map { DnaIntro.label($0, map, text, short: true) }, ["one note", "octaves", "with the fifth", "Chords of section A", "Main motif"])
         XCTAssertEqual(DnaIntro.label(entries[1], map, text, short: false), "Bass: octaves", "the name of the trial in Insights")
         XCTAssertEqual(DnaIntro.label(entries[1], map, UIText(language: "ru"), short: false), "Бас: октавы")
+        // E-map-13: the bass row by the section it runs over; the motif's bars after it, from music-core's original mark.
+        XCTAssertEqual(DnaIntro.bassName(map, text), "Bass of section A:")
+        XCTAssertEqual(DnaIntro.bassName(map, UIText(language: "ru")), "Бас раздела A:")
+        var motif = idea("idea_1", fromSelection: false, 0, 1440)
+        XCTAssertNil(DnaIntro.originalBars(motif), "no original marked: no bars said")
+        motif.marks = [DnaMap.Mark(kind: "exact", onset: 5760, end: 7200, firstBar: 5, lastBar: 5),
+                       DnaMap.Mark(kind: "original", onset: 0, end: 1440, firstBar: 1, lastBar: 1)]
+        XCTAssertEqual(DnaIntro.originalBars(motif)?.first, 1)
+        XCTAssertEqual(DnaIntro.originalBars(motif)?.last, 1)
     }
 
     func testTheMetreChangesAreItsLaterStretches() {
@@ -114,7 +123,38 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(memo.tempo, "♩ = 72")
         XCTAssertEqual(memo.heading, "A minor → C major · 3/4 → 2/4 · ♩ = 72")
         XCTAssertEqual(memo.chords, ["Am T", "E D", "C"])
+        XCTAssertEqual(memo.progressions, [], "none heard again: the memo names the chords")
         XCTAssertEqual(memo.form, "A B")
+    }
+
+    /// v1.15 «Ходы гармонии» (Andrei 2026-12-07 20:54Z): music-core's progressions, each with its line and every place it is
+    /// heard, and what each section stands on; the memo names them in place of the chords.
+    func testTheMapReadsTheHarmonysMovesAndTheMemoNamesThem() throws {
+        let map = try XCTUnwrap(DnaMap(answer: """
+        {"firstBar": 1, "lastBar": 8, "harmony": {"main": [{"symbol": "Am", "degree": "i", "function": "tonic", "bars": [1, 3]}],
+          "progressions": [{"chords": [], "symbols": "Am → E → Am", "steps": "T → D → T",
+                            "line": "Section A stands on Am → E → Am · T → D → T · twice", "sections": ["section_1"],
+                            "passages": [{"onset": 0, "end": 4320, "firstBar": 1, "lastBar": 3}, {"onset": 5760, "end": 10080, "firstBar": 5, "lastBar": 7}]}],
+          "sections": [{"id": "section_1", "clear": true, "main": [], "stands": {"symbols": "Am → E → Am", "steps": "T → D → T", "line": "Section A stands on Am → E → Am · T → D → T · twice", "sections": ["section_1"], "passages": []}},
+                       {"id": "section_2", "clear": false, "main": [], "stands": null}],
+          "cadences": [{"bar": 4, "at": 4000, "kind": "full", "explanation": "Bar 4 · Am. A full close.", "title": "End of the first phrase of A: full close"}]},
+         "ideas": {"items": [{"id": "idea_1", "title": "Theme · bars 1–4", "name": "Theme", "summary": "The piece's first phrase.", "fromSelection": false,
+                              "passage": {"onset": 0, "end": 5760}, "occurrences": [{"kind": "original", "passage": {"onset": 0, "end": 5760, "firstBar": 1, "lastBar": 4}}]}]}}
+        """))
+        let progression = try XCTUnwrap(map.progressions.first)
+        XCTAssertEqual(progression.line, "Section A stands on Am → E → Am · T → D → T · twice")
+        XCTAssertEqual(progression.passages.map(\.firstBar), [1, 5])
+        XCTAssertEqual(progression.passages.first, DnaMap.Passage(onset: 0, end: 4320, firstBar: 1, lastBar: 3), "heard once where it is first heard")
+        XCTAssertEqual(map.sectionHarmony.map { $0.stands?.symbols }, ["Am → E → Am", nil])
+        XCTAssertEqual(map.cadences.first?.title, "End of the first phrase of A: full close")
+        XCTAssertEqual(map.ideas.first?.name, "Theme")
+        XCTAssertEqual(map.ideas.first?.marks.first?.firstBar, 1)
+        let memo = PieceMemo(map: map, text: text)
+        XCTAssertEqual(memo.progressions, ["Am → E → Am (T → D → T)"])
+        XCTAssertEqual(memo.chords, ["Am T"], "kept for a piece where no progression is heard again")
+        XCTAssertEqual(text.format("map.memoProgressions", memo.progressions[0]), "Harmony: Am → E → Am (T → D → T)")
+        let numbered = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 4, "ideas": {"items": [{"id": "idea_1", "title": "Idea 1 · bar 1"}]}}"#))
+        XCTAssertEqual(numbered.ideas.first?.name, "", "an idea music-core names only by number: its title is said")
     }
 
     /// E-memo-1: what music-core states nothing about is left out, never a guess; a tempo worked out says «≈».
@@ -164,7 +204,12 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(work.head, "Less to learn than it seems:")
         XCTAssertEqual(work.places.map(\.firstBar), [21, 43, 65, 87])
         XCTAssertEqual(work.main, [], "one jump each: dots, no numbers")
-        XCTAssertEqual(work.smaller, "Smaller: bar 21 · right, 1 jump; bar 43 · right, 1 jump; bar 65 · right, 1 jump; bar 87 · right, 1 jump")
+        XCTAssertEqual(work.smaller, "Smaller: end of B: right, 1 jump · bar 21; end of B: right, 1 jump · bar 43; end of B: right, 1 jump · bar 65; end of B: right, 1 jump · bar 87")
+        XCTAssertEqual(work.places.first?.place, "End of section B, before A returns", "named by its role in the form (Andrei 20:53Z)")
+        // The harmony's moves: the A sections stand on i–V–i; the first close by its phrase.
+        XCTAssertEqual(map.progressions.map(\.line), ["Sections A and A′ stand on Am → E → Am · T → D → T · 9 times"])
+        XCTAssertEqual(map.sectionHarmony.first?.stands?.symbols, "Am → E → Am")
+        XCTAssertEqual(map.cadences.first?.title, "End of the first phrase of A: half close")
         XCTAssertTrue(map.repeatsCounted)
         XCTAssertNil(map.peak)
     }
@@ -190,7 +235,7 @@ final class DnaIntroTests: XCTestCase {
                   "places": [{"number": 1, "passage": {"onset": 1920, "end": 5000, "firstBar": 2, "lastBar": 3}, "hands": ["left"],
                               "kinds": ["leaps", "travel"], "count": 6, "inferred": true, "bars": "Bars 2–3",
                               "what": "left hand: 4 jumps, the widest an octave and a minor 6th", "short": "bars 2–3 · left, 4 jumps",
-                              "doubt": "The notes in bar 3 are still to check."},
+                              "doubt": "The notes in bar 3 are still to check.", "place": "Middle of section A"},
                              {"number": 0, "passage": {"onset": 6000, "end": 6240, "firstBar": 4, "lastBar": 4}, "hands": ["right"],
                               "kinds": ["leaps"], "count": 1, "inferred": false, "bars": "Bar 4", "what": "right hand: a jump of an octave",
                               "short": "bar 4 · right, 1 jump"}],
@@ -203,7 +248,12 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(work.main.map(\.number), [1])
         XCTAssertEqual(work.places[0], DnaMap.Work.Place(number: 1, onset: 1920, end: 5000, firstBar: 2, lastBar: 3, hands: ["left"], inferred: true,
                                                         bars: "Bars 2–3", what: "left hand: 4 jumps, the widest an octave and a minor 6th",
-                                                        short: "bars 2–3 · left, 4 jumps", doubt: "The notes in bar 3 are still to check."))
+                                                        short: "bars 2–3 · left, 4 jumps", doubt: "The notes in bar 3 are still to check.",
+                                                        place: "Middle of section A"))
+        XCTAssertEqual(DnaWork.said(work.places[0]), "Middle of section A: left hand: 4 jumps, the widest an octave and a minor 6th, Bars 2–3",
+                       "its role first, its bars after (Andrei 20:53Z)")
+        XCTAssertEqual(work.places[1].place, "", "no form: the bars name it")
+        XCTAssertEqual(DnaWork.said(work.places[1]), "Bar 4 · right hand: a jump of an octave")
         XCTAssertNil(work.places[1].doubt)
         XCTAssertFalse(work.places[1].main)
         XCTAssertFalse(map.repeatsCounted, "notes heard: the new bars are not claimed (the doors lane's line reads this)")

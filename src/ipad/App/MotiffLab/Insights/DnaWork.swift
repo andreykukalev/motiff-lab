@@ -131,7 +131,7 @@ extension DnaScreen {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(place.number). \(place.bars) · \(place.what)")
+        .accessibilityLabel("\(place.number). \(DnaWork.said(place))")
         .accessibilityHint(text["map.workHint"])
     }
 
@@ -144,7 +144,7 @@ extension DnaScreen {
             if let span { tap(span) }
         } label: {
             VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                (Text(place.bars).fontWeight(.semibold) + Text(" · " + place.what))
+                DnaWork.row(place, bars: bars(place.firstBar, place.lastBar))
                     .dsType(.body).foregroundStyle(Color.ds("ink")).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let doubt = place.doubt { caption(doubt) }
             }
@@ -196,8 +196,21 @@ extension DnaScreen {
     }
 }
 
-/// The work strip's geometry, over the map alone (DnaIntroTests).
+/// The work strip's geometry and words, over the map alone (DnaIntroTests).
 enum DnaWork {
+    /// A main place's row: where it sits in the form and what happens there, its bars after it, small (Andrei 2026-12-07
+    /// 20:53Z); its bars first where music-core names no role (a piece without a form).
+    static func row(_ place: DnaMap.Work.Place, bars: String) -> Text {
+        place.place.isEmpty
+            ? Text(place.bars).fontWeight(.semibold) + Text(" · " + place.what)
+            : Text(place.place).fontWeight(.semibold) + Text(": " + place.what) + DnaIntro.small(bars)
+    }
+
+    /// The place read out: «Середина раздела B: правая бежит …, такты 31–37».
+    static func said(_ place: DnaMap.Work.Place) -> String {
+        place.place.isEmpty ? "\(place.bars) · \(place.what)" : "\(place.place): \(place.what), \(place.bars)"
+    }
+
     /// From the strip's top: the letters, the numbers, the cells, then the bar numbers and the peak.
     static let numbersTop: CGFloat = 8
     static let cellsTop: CGFloat = 52
