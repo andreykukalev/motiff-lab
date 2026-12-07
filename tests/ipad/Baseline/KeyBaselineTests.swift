@@ -81,13 +81,13 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertEqual(russian["key.viewOnly"], "Пьеса не меняется: это вид нот, звук и ролл в другой тональности.")
     }
 
-    /// KEY-02: the badge says the move with a true minus sign, none as written, and VoiceOver says it with the instrument;
+    /// KEY-02: the move with a true minus sign, none as written, and VoiceOver says it on the shelf's «Тональность» (v1.13);
     /// the pages, what sounds and the guitar version come moved, the same notes three semitones up.
     func testKEY02TheBadgeSaysTheMoveAndTheNotesSoundAndShowMoved() async throws {
         XCTAssertEqual(KeyChoice.badge(3), "+3")
         XCTAssertEqual(KeyChoice.badge(-2), "\u{2212}2")
         XCTAssertNil(KeyChoice.badge(0), "no badge as written")
-        XCTAssertEqual(russian.format("key.instrumentLabel", "Фортепиано", "+3"), "Инструмент: Фортепиано, тональность перенесена на +3")
+        XCTAssertEqual(russian.format("key.movedLabel", "до минор", "+3", "ля минор"), "Тональность: до минор, перенесена на +3. Как написано: ля минор")
 
         let (piece, title) = try await elise()
         let moved = try Engraver.engrave(piece: piece.id, title: title, semitones: 3).get()

@@ -26,7 +26,8 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | What the app found about the music | Инсайты | Insights | «Понять», «Исследовать»; EN Understand, Explore | One stream, no tabs |
 | The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server", which relays to the AI (below) |
 | How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
-| The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct |
+| The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct. Its control is «Тональность» on the bottom shelf (v1.13): «Тональность: ля минор», moved «ля минор → си минор»; back with «Как написано» / "As written" |
+| How fast the notes play | темп; скорость игры (the percentage) | tempo; playback pace | | The shelf's tempo reads as the score marks it («♩ = 92»), with no piece tempo «Темп 100 %» (v1.13) |
 
 ## Controls and modes
 
@@ -37,7 +38,7 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The top bar's menu of how the page shows | Вид | View | | «Вид страницы» and the layers |
 | How the pages turn and how large they are | Вид страницы | Page view | | «По страницам» / «Лентой» |
 | Only the pages, nothing else on the screen | концертный режим | concert mode | | |
-| The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar, and the key shown |
+| The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar and their settings; the key is the shelf's «Тональность» since v1.13 |
 | The top bar's last menu | Ещё | More | | The selection's own is «Ещё…» on the shelf |
 | The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11 |
 | The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Motiff Lab's hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", never the bare «сервер Motiff Lab». Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |

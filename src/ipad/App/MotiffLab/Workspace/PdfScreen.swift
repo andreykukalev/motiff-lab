@@ -49,8 +49,8 @@ struct PdfScreen: View {
     @State var more = false
     @State var metronomeOpen = false
     @State var referenceOpen = false
-    /// «Инструмент» for the piece's Notes (v1.10, spec «Другая тональность» 6): the instrument and the key kept for them,
-    /// by their project id; a change opens the Notes, where it applies.
+    /// «Инструмент» and the shelf's «Тональность» for the piece's Notes (v1.10, spec «Другая тональность» 6; v1.13): the
+    /// instrument and the key kept for them, by their project id; a change opens the Notes, where it applies.
     @StateObject var notesInstrument = GuitarViewModel()
     @StateObject var notesKey = KeyViewModel()
     /// «Вид страницы», this iPad's for every piece and both views (PageViewModel).

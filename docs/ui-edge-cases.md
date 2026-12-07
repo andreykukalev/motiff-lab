@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-07, v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -490,7 +490,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   badge and the button's words say the move («+3») · the core's "key": null · v1.10
 - `E-key-5` · the PDF · «Инструмент» shows only while the piece has Notes whose project is known (`OtherView.project`); the
   PDF is a picture, so any change is kept for the Notes and opens them; «Сохранить…» is not offered there; nothing is read
-  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`
+  of music-core there, so the circle and the names appear on the Notes · spec 6 · v1.10; `PdfNotesTests`. Since v1.13 the
+  key is on the PDF's shelf, «Инструмент» the instrument alone (E-key-19)
 - `E-key-6` · «−½» / «+½» at an octave · disabled at ±12; a tap on either ring of the circle (the Reference's drawing, short
   labels) sends that place's key of the original's mode, its semitones as music-core gives them (the nearer way; the mode
   never changes); VoiceOver steps round it; «Как написано» disabled as written · v1.10; `KeyViewTests`, `ReferenceTests`
@@ -524,6 +525,35 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-key-17` · the Reference («Справочник») over the piece while moved · it names the written key (`reference.key` asked with no
   semitones) and says so under the circle with the same line as Insights and «ДНК»; none from the library or a PDF · the
   1.10 lead's decision · v1.10 robustness; `KeyViewTests`
+- `E-key-18` · «Тональность» on a shelf short of room (portrait, iPad mini, a narrow Split View, a selection's actions, a
+  large text size) · in a full room the key stands after the tempo with its words; with less it says the key shown alone
+  («си минор», its icon saying it is the key), then goes into «⋯» («Тональность: ля минор → си минор», which opens its
+  popover at «⋯», as the tempo's item does), and only then do the tempo, the metronome and the roll go there too
+  (`Pill.fits`); its width is held at the widest words of the circle's keys, so a key chosen in its popover never changes
+  the shelf's layout and the popover stays open; at the accessibility sizes a long press shows its whole words (the large
+  content viewer); it waits for nothing, so it works while the sound loads · items that do not fit a toolbar go into its
+  overflow menu (Apple HIG, toolbars), E-shelf-2, the tempo's item in «⋯» (finding 22), the place's held width (E-shelf-3),
+  E-shelf-6 · v1.13 key-button; `ShelfTests`, `KeyViewTests`
+- `E-key-19` · the PDF · the Notes' key on the PDF's shelf beside the metronome, offered as «Инструмент» is (the piece has
+  Notes whose project is known, not a PDF linked in Files); nothing is read there, so it says «Тональность» or, moved,
+  «Тональность: +3» in plum; a key chosen is kept for the Notes, which open in it (KEY-03 as before, its place moved);
+  «Инструмент» on the PDF is the instrument alone · as the notes' shelf (the plan's decision 1), E-key-5 · v1.13
+  key-button; `PdfNotesTests`
+- `E-key-20` · the shelf's key in words · as written its name («Тональность: ля минор»), «Тональность» before it is read
+  and where the piece states no key; moved «ля минор → си минор», plum on its tint while moved and while its popover is open
+  (plum says what the app made); the move («ля минор → +3») stands for the key shown while it is read, where the piece
+  states no key («Тональность: +3») and at an octave, whose name is the written one's («ля минор → +12»); VoiceOver hears
+  «Тональность: си минор, перенесена на +2. Как написано: ля минор» (no case to decline) · the badge «+3» of 1.10
+  (E-key-4), the kit's saved tag · v1.13 key-button; `KeyViewTests`
+- `E-key-21` · where the shelf offers no key · a draft's view and notes shown over the piece (they keep their own key,
+  E-key-3), «Фокус» (as «Инструмент» was not there; the card shows the key chosen, E-key-12), concert mode (no strips); with
+  the guitar on it stays and moves the guitar version (KEY-02); «Сохранить в этой тональности» closes the popover before
+  the draft opens in the piece's place · as before 1.13, a popover closes as its action leaves the screen (Apple HIG,
+  popovers) · v1.13 key-button
+- `E-key-22` · the shelf's tempo with no piece tempo · it read a bare «100%» beside the dial and VoiceOver «Темп , скорость
+  игры 100 %»; now «Темп 100 %» and «Темп: скорость игры 100 %», held at its widest; with a piece tempo it reads as the
+  score marks it («♩ = 92», «♩ = 92 · 80 %») · the plan's item 1 («проверить, что темп заметен и подписан») · v1.13
+  key-button
 
 ## Roll
 

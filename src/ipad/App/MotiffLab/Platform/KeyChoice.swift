@@ -1,7 +1,7 @@
 import Foundation
 
-/// The key the piece's notes show and sound in, as the player chose it in «Инструмент» · «Тональность» (version 1.10,
-/// spec «Другая тональность», ADR 0027 section 10): how many semitones from the written notes, −12 to 12, 0 as written.
+/// The key the piece's notes show and sound in, as the player chose it in «Тональность» (version 1.10 in «Инструмент», on
+/// the bottom shelf since 1.13; spec «Другая тональность», ADR 0027 section 10): how many semitones from the written notes, −12 to 12, 0 as written.
 /// Kept on this iPad for each piece (`PieceChoice`, `motiff.key.<project id>`), never in the project file or online: the
 /// notes moved are a view music-core works out per call (`"semitones"` on notation, playback, roll, guitar.view and
 /// drafts.newGuitar); the piece does not change.

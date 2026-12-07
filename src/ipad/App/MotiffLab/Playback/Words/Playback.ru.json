@@ -4,6 +4,8 @@
   "filter.rightHand": "Правая рука",
   "filter.leftHand": "Левая рука",
   "pill.tempoLabel": "Темп {0}, скорость игры {1} %",
+  "pill.tempoPace": "Темп {0} %",
+  "pill.tempoPaceLabel": "Темп: скорость игры {0} %",
   "focus.back": "К странице",
   "focus.backHint": "Назад к странице, где стоит фраза (Escape)",
   "focus.collapse": "Свернуть",
