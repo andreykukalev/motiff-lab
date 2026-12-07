@@ -274,11 +274,18 @@ internal sealed class SelectionSession
         return new SelectionCircle(view, context.Selection.Span.Onset);
     }
 
-    /// <summary>dna: Piece DNA of the notes and the selection, with the musical ideas when <paramref name="musicalIdeas"/>.</summary>
+    /// <summary>
+    /// dna: Piece DNA of the notes and the selection, with the musical ideas when <paramref name="musicalIdeas"/>, and the
+    /// work in it (<see cref="PieceWork"/>) at the piece's usual tempo, its repeats not counted for notes heard in a recording.
+    /// </summary>
     public PieceDna Dna(SessionPiece piece, bool musicalIdeas)
     {
         ImportedPiece imported = piece.Piece;
-        return piece.Doubt().On(PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas));
+        PieceDna dna = PieceDna.Build(piece.Notes, imported.Meter, imported.Keys, imported.End, NotedSelection, NotedSelection is null ? null : Understood(piece).Structure, piece.Words, piece.Structure, musicalIdeas);
+        PieceWork? work = TempoProfile.OfPiece(imported) is { } tempo
+            ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, Transcribed.IsHeard(imported), piece.Words)
+            : null;
+        return piece.Doubt().On(dna with { Work = work });
     }
 
     /// <summary>

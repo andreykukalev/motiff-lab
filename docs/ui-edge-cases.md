@@ -1177,6 +1177,38 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   Insights' one Try at a time (`E-insights-3`) · v1.15 map
 - `E-map-4` · a chord of «Знакомство» tapped, then tapped again · the first tap lights it on the harmony lane and loops its
   first bar; the second opens the score there · as a mark or a section on the map (`DnaPlaying.tap`) · v1.15 map
+- `E-map-5` · a point of «Знакомство» with many entries (a piece with fifteen closes) · the first three, then «ещё N»,
+  which opens the whole list in place; reopening the map shows three again; a point music-core states nothing for (no
+  closes) is left out, never said empty · as the metre's and tempo's changes, the first three named
+  (`DnaIntro.mostChanges`), and `E-howto-1` · v1.15 map-extras (`DnaIntroTests`)
+- `E-map-6` · the work strip on notes whose hands the file does not give (one MIDI track, a scan's staves) · a place on
+  guessed hands has its number or dot dashed, and the strip says «Руки определены приложением, проверьте.»; «Прыжки» in
+  «Как сыграть» is an inferred fact with the same words in its basis · as the fingering's hands note
+  (`FingeringSuggestion.HandsNote`) and provenance (`CLAUDE.md`: inferred never shown as imported) · v1.15 map-extras
+  (`PieceWorkTests`, `HandLeapsTests`, `DnaIntroTests`)
+- `E-map-7` · a close or a place of work tapped on the map · a close: the notes open with its bar selected; a place: the
+  first tap plays its whole bars (cobalt while it sounds), a second tap or «В нотах» opens the notes with them selected; a
+  place past the map's last bar selects nothing and the map stays · as a mark or a section on the map (`DnaPlaying.tap`,
+  `leave`) · v1.15 map-extras (`DnaIntroTests`)
+- `E-map-8` · the work strip on notes heard in a recording, on recognised notes still to check, or on a piece of fewer than
+  8 bars · heard: the strip in one tone without «новое/повтор», «Ноты услышаны в записи: повторы здесь не считаем.», the
+  verdict never «Учить меньше», the memo's line without new bars, and `DnaMap.repeatsCounted` false for the
+  «Знакомство» line; notes to check in a place: «Ноты в такте n ещё не проверены» under its row (amber stays Check's);
+  under 8 bars: no strip · as the key's and chords' doubt (`NoteDoubt`, #352) and the tempo «≈» of a recording · v1.15
+  map-extras (`PieceWorkTests`, `DnaIntroTests`)
+- `E-map-9` · the work strip on a long piece (300 bars) or a narrow screen (iPad mini in portrait), and a pickup · a bar
+  under 4 points wide runs into the next without a gap, so new and repeated stretches stay readable at any length; a
+  form letter that would crowd the one before is left out (the form's row below names them all); a pickup bar is a cell
+  like any · as the map's lanes, which shrink every bar to the axis (`DnaLanes`) · v1.15 map-extras (`DnaIntroTests`)
+- `E-map-10` · two main places a few bars apart on a long piece, a tap beside a number, on a cell or a dot · the numbers
+  move apart along the strip and stay inside it, each a 44-point target; a tap on a cell, a bracket or a smaller place's
+  dot does nothing (the smaller places are named in the line under the rows); «Медленно» pressed while the map plays stops
+  its sound first, then closes the map onto the notes, looping the bars speeding up · HIG: hit targets of 44 points; as
+  «Сыграть сразу» (`E-map-3`) · v1.15 map-extras (`DnaIntroTests`)
+- `E-map-11` · the map on a guitar version · the strip shows its bars, letters and peak and the new-bars line, without
+  places, verdict or «Как посчитано» (the places are measured in the piano's hands); the Contents' memo leaves out its
+  work line · as «Как сыграть», which leaves out «Прыжки» and «Пальцы» on the guitar's notes (`E-howto-1`) · v1.15
+  map-extras (`DnaIntroTests`)
 - `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
   nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
   music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the

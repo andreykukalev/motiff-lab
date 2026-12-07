@@ -62,17 +62,21 @@ extension ScoreScreenContent {
                 score.playSelection(looped: true, on: player)
             } : nil,
             fingering: guitar.shown == nil ? { score.suggestFingering() } : nil,
-            slowly: (words: player.tempo.rampNumbers.words(text), start: { // E-howto-3: the ramp's own numbers
-                player.hold(selection: score.focusModel.playRange?.range)
-                player.startRamp()
-                score.playSelection(looped: true, on: player)
-            }),
+            slowly: (words: player.tempo.rampNumbers.words(text), start: playSlowly), // E-howto-3: the ramp's own numbers
             keyboard: {
                 // Not `expandRoll()`: entered from Insights, Focus's way back reads «ноты», not «ролл» (E-howto).
                 score.focusModel.showAsRoll(true)
                 score.focusModel.enter()
             }
         )
+    }
+
+    /// «Медленно» (v1.15, «Как сыграть» and the map's places of work): the selection looped speeding up from the ramp's start
+    /// (v1.13's numbers, as Цикл's menu keeps them). Changes the player's selection, Цикл, pace and transport.
+    func playSlowly() {
+        player.hold(selection: score.focusModel.playRange?.range)
+        player.startRamp()
+        score.playSelection(looped: true, on: player)
     }
 
     /// The sheet over the right where it goes: beside the score between the strips, or over the lower half of the room
@@ -102,7 +106,7 @@ extension ScoreScreenContent {
     /// The piece's memo atop the Contents (v1.15 plan item 3) once its map is read; «Вся карта» opens the map.
     @ViewBuilder var contentsMemo: some View {
         if let map = contents.map { // E-memo-1: nothing until the map is read
-            PieceMemoView(memo: PieceMemo(map: map, text: text), text: text, openMap: openMapFromContents)
+            PieceMemoView(memo: PieceMemo(map: map, text: text, guitar: guitar.shown != nil), text: text, openMap: openMapFromContents)
         }
     }
 

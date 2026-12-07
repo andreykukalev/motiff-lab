@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The piece's memo (v1.15 plan item 3, «Памятка пьесы»): the key, the metre and tempo, the chords the piece is built on
-// with their functions and the form in letters, in words over music-core's `dna` and `tempo` answers; atop the Contents,
+// with their functions, the form in letters and where the work is, in words over music-core's `dna` and `tempo` answers; atop the Contents,
 // and the first lines of the map's «Знакомство». Nothing here is worked out from the notes: that is music-core's.
 
 /// The piece's tempo as music-core's `tempo` answer gives it (`TempoProfile`, contract 12): the usual tempo, whether the
@@ -50,8 +50,11 @@ struct PieceMemo: Equatable {
     var chords: [String]
     /// «A B A C A»; empty without a form.
     var form: String
+    /// Where the work is, music-core's line: «Работа: такты 31–37, 79–81 · новых тактов 41 из 106» (v1.15 «Полоса работы»);
+    /// empty for none, and on a guitar version, whose hands are not the piano's the places are measured in (E-map-11).
+    var work: String
 
-    init(map: DnaMap, text: UIText) {
+    init(map: DnaMap, text: UIText, guitar: Bool = false) {
         key = Self.joined(map.keys.map { $0.name(text) })
         meter = Self.joined(map.meter.map(\.signature))
         let inferred = map.tempo?.inferred ?? false
@@ -61,6 +64,7 @@ struct PieceMemo: Equatable {
             return letter.isEmpty ? chord.symbol : "\(chord.symbol) \(letter)"
         }
         form = map.form.map(\.label).joined(separator: " ")
+        work = guitar ? "" : map.work?.memo ?? ""
     }
 
     /// Key, metre and tempo in one line: «ля минор · 3/8 · ♩ = 72».
@@ -105,6 +109,9 @@ struct PieceMemoView: View {
             }
             if !memo.form.isEmpty {
                 Text(text.format("map.memoForm", memo.form)).dsType(.label).foregroundStyle(Color.ds("ink-2"))
+            }
+            if !memo.work.isEmpty {
+                Text(memo.work).dsType(.label).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
             }
             Button(text["map.whole"], action: openMap)
                 .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))

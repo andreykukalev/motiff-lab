@@ -29,6 +29,16 @@ internal static class StaffHands
         return note.Hand?.Value ?? (note.Pitch.MidiNumber >= MiddleC ? Hand.Right : Hand.Left);
     }
 
+    /// <summary>
+    /// Whether a note's hand is the app's guess rather than the file's or the player's: none given, inferred, or detected (a
+    /// scan's staff). One rule for the fingering's and the hand leaps' "hands inferred".
+    /// </summary>
+    public static bool IsInferred(Note note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+        return note.Hand is not { } hand || hand.Attribution.Provenance is Provenance.Inferred or Provenance.Detected;
+    }
+
     /// <summary>Whether most of the notes are at or above middle C (true), most below (false), or neither (null).</summary>
     public static bool? MostlyHigh(IEnumerable<Note> notes)
     {

@@ -225,6 +225,7 @@ public sealed partial record PieceDna(
         IReadOnlyList<DnaBarLevel> dynamics = DynamicsLane(notes, meter);
         IReadOnlyList<DnaCadence> cadences = piece is null ? [] : CadenceLane(piece.Closes, meter, harmony, form, words);
         IReadOnlyList<DnaBarLevel> density = DensityLane(notes, meter, firstBar, lastBar);
+        IReadOnlyList<DnaRange> register = RegisterLane(notes, meter);
         return new PieceDna(
             firstBar,
             lastBar,
@@ -246,9 +247,10 @@ public sealed partial record PieceDna(
             Summary = SummaryOf(form, keyLane, cadences, density, words),
             DensityStatus = DnaStatus.Ready,
             Density = density,
-            Register = RegisterLane(notes, meter),
+            Register = register,
             DynamicsStatus = dynamics.Count > 0 ? DnaStatus.Ready : DnaStatus.NotYet,
             Dynamics = dynamics,
+            Peak = PeakOf(register, density, dynamics, words),
         };
     }
 

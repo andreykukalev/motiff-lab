@@ -7570,6 +7570,99 @@
      "status": "notYet",
      "bars": []
     },
+    "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Less to learn than it seems:",
+     "text": "14 new bars of 97, the rest repeats. No big work places; 4 smaller ones.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 0,
+       "passage": {
+        "onset": 14760,
+        "end": 15120,
+        "firstBar": 21,
+        "lastBar": 21
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Bar 21",
+       "what": "right hand: a jump of an octave and a minor 2nd",
+       "short": "bar 21 · right, 1 jump"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 30600,
+        "end": 30960,
+        "firstBar": 43,
+        "lastBar": 43
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Bar 43",
+       "what": "right hand: a jump of an octave and a minor 2nd",
+       "short": "bar 43 · right, 1 jump"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 46440,
+        "end": 46800,
+        "firstBar": 65,
+        "lastBar": 65
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Bar 65",
+       "what": "right hand: a jump of an octave and a minor 2nd",
+       "short": "bar 65 · right, 1 jump"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 62280,
+        "end": 62640,
+        "firstBar": 87,
+        "lastBar": 87
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Bar 87",
+       "what": "right hand: a jump of an octave and a minor 2nd",
+       "short": "bar 87 · right, 1 jump"
+      }
+     ],
+     "smaller": "Smaller: bar 21 · right, 1 jump; bar 43 · right, 1 jump; bar 65 · right, 1 jump; bar 87 · right, 1 jump",
+     "caveats": [],
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "memo": "14 new bars of 97"
+    },
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -15148,6 +15241,99 @@
     "dynamics": {
      "status": "notYet",
      "bars": []
+    },
+    "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Учить меньше, чем кажется:",
+     "text": "14 новых тактов из 97, остальное — повторы. Крупных мест работы нет, поменьше — 4.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 0,
+       "passage": {
+        "onset": 14760,
+        "end": 15120,
+        "firstBar": 21,
+        "lastBar": 21
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Такт 21",
+       "what": "правая рука: прыжок на октаву и малую секунду",
+       "short": "такт 21 · правая, 1 прыжок"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 30600,
+        "end": 30960,
+        "firstBar": 43,
+        "lastBar": 43
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Такт 43",
+       "what": "правая рука: прыжок на октаву и малую секунду",
+       "short": "такт 43 · правая, 1 прыжок"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 46440,
+        "end": 46800,
+        "firstBar": 65,
+        "lastBar": 65
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Такт 65",
+       "what": "правая рука: прыжок на октаву и малую секунду",
+       "short": "такт 65 · правая, 1 прыжок"
+      },
+      {
+       "number": 0,
+       "passage": {
+        "onset": 62280,
+        "end": 62640,
+        "firstBar": 87,
+        "lastBar": 87
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "leaps"
+       ],
+       "count": 1,
+       "inferred": false,
+       "bars": "Такт 87",
+       "what": "правая рука: прыжок на октаву и малую секунду",
+       "short": "такт 87 · правая, 1 прыжок"
+      }
+     ],
+     "smaller": "Поменьше: такт 21 · правая, 1 прыжок; такт 43 · правая, 1 прыжок; такт 65 · правая, 1 прыжок; такт 87 · правая, 1 прыжок",
+     "caveats": [],
+     "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
+     "memo": "Новых тактов 14 из 97"
     },
     "playNow": {
      "section": "section_1",

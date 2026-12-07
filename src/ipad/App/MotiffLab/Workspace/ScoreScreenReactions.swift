@@ -63,7 +63,9 @@ extension ScoreScreenContent {
                             assistant.open(wholePiece: true, selection: selectionModel.selection)
                         },
                         keyNote: keyModel.factsNote(text),
-                        playNow: playFromMap
+                        playNow: playFromMap,
+                        slowly: slowlyFromMap,
+                        guitar: guitar.shown != nil
                     )
                 }
             }
@@ -144,6 +146,17 @@ extension ScoreScreenContent {
     func openMapFromContents() {
         change(.close(.contents)) // E-memo-2: at once; the map opens once (openDna, E-dna-1)
         openDna()
+    }
+
+    /// «Медленно» on a place of work on the map (v1.15 «Полоса работы»): the map gives way to the notes with the place's bars
+    /// selected and in view, looped speeding up as «Как сыграть»'s «Медленно». Changes the selection, the player's loop, pace
+    /// and transport.
+    func slowlyFromMap(_ range: Range<Double>) {
+        dna = nil
+        Task {
+            await selectFromMap(range)
+            playSlowly()
+        }
     }
 
     /// «Сыграть сразу» on the map (v1.15 plan item 4, lead decision 5): the map gives way to the notes with the entry's

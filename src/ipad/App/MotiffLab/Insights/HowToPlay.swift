@@ -2,13 +2,15 @@ import SwiftUI
 
 /// «Как сыграть» (v1.15 plan item 2): one lens of the stream, first among its chips, whose rows are built only from what
 /// music-core already returns for the selection and the screen's own ways to play it: where the passage is heard again
-/// (less to learn than it seems), the hands with the texture, the fingering, the loop speeding up, Focus with the roll,
+/// (less to learn than it seems), the hands with the texture, where a hand jumps, the fingering, the loop speeding up, Focus with the roll,
 /// and music-core's «Упростить» first, then as written. No row says anything music-core does not state.
 enum HowToPlay {
     /// The lens's id among the stream's (`InsightsController.lenses`, `show(lens:)`).
     static let lens = "howToPlay"
     static let recurrencesFact = "structure.recurrences"
     static let textureFact = "character.texture"
+    /// Where a hand jumps in the selection (music-core's `HandLeaps`, v1.15).
+    static let leapsFact = "character.leaps"
     /// The Try chip «Упростить» (`TryChips`), offered on a fact where its step runs on the selection.
     static let simplifyChip = "v6.simplify"
 
@@ -34,6 +36,11 @@ enum HowToPlay {
     /// The texture, which says what each hand plays; nil where music-core states none.
     static func texture(_ understanding: Understanding) -> Fact? {
         understanding.facts.first { $0.id == textureFact }
+    }
+
+    /// Where a hand jumps an octave or more within a beat, a place each time; nil where music-core names none.
+    static func leaps(_ understanding: Understanding) -> Fact? {
+        understanding.facts.first { $0.id == leapsFact && !$0.places.isEmpty }
     }
 
     /// «Упростить» as music-core offers it on one of the selection's facts, with that fact; nil where it offers it on none
@@ -64,6 +71,14 @@ struct HowToPlayRows: View {
                 }
             }
             hands
+            // The hands' jumps are the piano's, as the fingering is: no row on a guitar version.
+            if actions.fingering != nil, let fact = HowToPlay.leaps(understanding) {
+                row(text["howto.leaps"]) {
+                    claim(fact)
+                    Button(text["circle.show"]) { insights.choose(fact) }
+                        .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+                }
+            }
             if let fingering = actions.fingering {
                 row(text["howto.fingers"]) {
                     Button(text["howto.fingering"], action: fingering).buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
