@@ -2,8 +2,8 @@ import SwiftUI
 
 /// «Жесты» from «Ещё» (v1.12 plan item 5, the lead's decision 2): every gesture of the notes in one list, each its name and
 /// what it does, as the approved behaviour says it (`docs/ux-baseline.md`: PLAY-05, SEL-02, PHR-01, PHR-02, SEL-04,
-/// PLAY-02, VIEW-12, INK-01, VIEW-17, VIEW-18), and «Показать подсказки снова», which brings the three first hints back on
-/// Für Elise (`FirstHints`). It only tells; nothing here changes how a gesture works.
+/// PLAY-02, VIEW-12, INK-01, VIEW-17, VIEW-18; Цикл held for «Постепенно ускорять», v1.13, E-ramp-9), and «Показать
+/// подсказки снова», which brings the three first hints back on Für Elise (`FirstHints`). It only tells; nothing here changes how a gesture works.
 struct GesturesSheet: View {
     @ObservedObject var hints: FirstHints
     let text: UIText
@@ -17,6 +17,7 @@ struct GesturesSheet: View {
         ("gestures.phrase", "gestures.phraseLine"),
         ("gestures.handles", "gestures.handlesLine"),
         ("gestures.playhead", "gestures.playheadLine"),
+        ("gestures.loop", "gestures.loopLine"),
         ("gestures.turn", "gestures.turnLine"),
         ("gestures.pen", "gestures.penLine"),
         ("gestures.concert", "gestures.concertLine"),

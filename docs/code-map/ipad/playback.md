@@ -4,8 +4,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`Expand`, `FocusModel`, `Instrument`, `Metronome`, `PlaybackEngine`, `PlaybackPosition`, `PlaybackScore`, `Player`, `PlayheadDrag`,
-`PositionTransport`, `Practice`, `Tempo` (`.swift`).
+`CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `PlaybackEngine`, `PlaybackPosition`,
+`PlaybackScore`, `Player`, `PlayheadDrag`, `PositionTransport`, `Practice`, `Tempo`, `TempoRamp` (`.swift`).
+
+- `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
+  `startRamp`, `endRamp`, `keepRamp`, `wrapsHeard`); a write of `percent` but the ramp's step ends it (E-ramp-3).
+  `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
+  `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
+  wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`.
 
 - `Instrument.swift` (v1.9 з-1): the instruments the player sounds with, `piano` (Salamander, `tools/piano`) and `guitar`
   (a steel-string acoustic, FluidR3's samples, MIT, `tools/guitar`), and `load`, which reads one's MP3 samples and
@@ -69,7 +75,7 @@ taps stay `seek` (T12, Цикл off outside the selection). The rest: not record
 `playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
 of S3 and S7c).
 
-`Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
+`TempoSetting`: the pace and the ramp, ended by `Player.apply`/`applyLoop` looping another passage (E-ramp-4). `Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). The rest: not recorded yet.
 
 ## Baseline entries that protect it
