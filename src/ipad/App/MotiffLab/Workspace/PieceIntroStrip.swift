@@ -1,0 +1,91 @@
+import SwiftUI
+
+/// «Знакомство» in the hint strip under the bar (v1.15, `PieceIntro`): what the piece is in numbers, music-core's («4
+/// раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы.»), where its work is («Работа: такты 31–37.»), and
+/// the ways in: «Целиком» plays it from the start, «Карта пьесы», «С фразы 1» and «Я её знаю», which closes it as its ✕
+/// does. The first hints win while any is left on Für Elise (`hints`); none of it in concert mode, which has no strips, in
+/// «Фокус» or on a view shown over the piece (the screen leaves it out there, `topStrip`). It goes at the first selection.
+struct PieceIntroStrip: View {
+    @ObservedObject var intro: PieceIntro
+    /// Für Elise's first hints, which stand here first while any is left (`onExample`).
+    @ObservedObject var hints: FirstHints
+    let onExample: Bool
+    /// The piece's map, for its numbers and its work (`ContentsController.map`, read as the piece opened).
+    @ObservedObject var contents: ContentsController
+    @ObservedObject var selectionModel: SelectionModel
+    let text: UIText
+    /// The map is being worked out (E-dna-1): «Карта пьесы» is dimmed meanwhile.
+    let mapOpening: Bool
+    let playWhole: () -> Void
+    let openMap: () -> Void
+    let select: (SelectionNext.Target) -> Void
+
+    var body: some View {
+        if intro.offered, !(onExample && hints.current != nil) {
+            HintStripRow(icon: "dna", closeLabel: text["intro.close"], closeId: "ml-intro-close", close: { intro.finish() }) {
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+                    words
+                    buttons
+                }
+            }
+            // Shown once a file on this iPad (the brief's part 3); gone at the first selection (E-doors-12).
+            .onAppear { intro.keepShown() }
+            .onChange(of: selectionModel.selection != nil, initial: true) { _, on in if on { intro.finish() } }
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            Text(text["intro.title"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+            ForEach(Self.lines(contents.map, phrases: selectionModel.phrases?.units.count ?? 0, text: text), id: \.self) { line in
+                Text(line).dsType(.label).foregroundStyle(Color.ds("ink")).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ml-intro")
+    }
+
+    /// The ways in on one row where it has room, else two.
+    private var buttons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: CGFloat.ds("s-1")) { ways }
+            VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) { ways }
+        }
+    }
+
+    @ViewBuilder private var ways: some View {
+        wordItem("play", text["intro.whole"], action: playWhole)
+            .accessibilityIdentifier("ml-intro-whole")
+        wordItem("dna", text["dna.title"], action: openMap)
+            .disabled(mapOpening)
+            .accessibilityIdentifier("ml-intro-map")
+        if let first = selectionModel.phrases?.units.first {
+            wordItem("phrases", text.format("doors.fromPhrase", String(first.number))) {
+                select(.span(first.selectableOnset..<first.selectableEnd))
+            }
+            .accessibilityIdentifier("ml-intro-phrase")
+        }
+        wordItem("check", text["intro.known"]) { intro.finish() }
+            .accessibilityIdentifier("ml-intro-known")
+    }
+
+    /// The line's words (`PieceIntroTests`): its sections and phrases, the new bars where repeats are counted (not for notes
+    /// heard in a recording), then the work's places; each left out where music-core says nothing of it.
+    static func lines(_ map: DnaMap?, phrases: Int, text: UIText) -> [String] {
+        var counts: [String] = []
+        if let sections = map?.sectionCount, sections > 0 { counts.append(text.count("intro.sections", sections)) }
+        if phrases > 0 { counts.append(text.count("intro.phrases", phrases)) }
+        var facts: [String] = []
+        if let first = counts.first {
+            facts.append(counts.count > 1 ? text.format("intro.both", first, counts[1]) : text.format("intro.single", first))
+        }
+        if let map, map.repeatsCounted, map.barCount > 0 {
+            facts.append(text.format("intro.new", String(map.newBarCount), String(map.barCount)))
+        }
+        var lines = facts.isEmpty ? [] : [facts.joined(separator: " ")]
+        if let places = map?.work?.main, !places.isEmpty {
+            lines.append(text.format("intro.work", places.map { barsText($0.firstBar, $0.lastBar, text) }.joined(separator: ", ")))
+        }
+        return lines
+    }
+}

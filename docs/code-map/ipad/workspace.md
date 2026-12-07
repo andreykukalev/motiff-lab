@@ -11,9 +11,9 @@ here the folder's files and the rules that hold across them.
 
 ## Files
 
-Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `FirstHints`, `FirstHintStrip`, `GesturesSheet`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
+Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `FirstHints`, `FirstHintStrip`, `PieceIntro`, `PieceIntroStrip`, `DoorPath`, `GesturesSheet`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
 `ScoreScreenBars`, `ScoreScreenPanels`, `ScoreScreenReactions`, `ScoreScreenRoll`, `ScoreScreenSources`, `SourcesSheet`, `ScoreBar`,
-`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionCard`, `FocusBar`, `MorePanel`, `NotesPicture`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
+`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionNext`, `SelectionCard`, `FocusBar`, `MorePanel`, `NotesPicture`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,

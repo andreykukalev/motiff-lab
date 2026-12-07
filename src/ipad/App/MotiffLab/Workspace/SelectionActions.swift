@@ -8,7 +8,8 @@ import SwiftUI
 /// no door. «Ещё…» keeps Заметка, Закладка, «Вся фраза», Спросить, «Начать фразу здесь» and «Что не так?» and holds
 /// Фокус, Аппликатура and Черновик, the shelf's actions of 1.11, so each stays reachable; then Clear selection. The cards
 /// they open open at the selection as before (`SelectionCard`). Where the shelf has no room, the doors go into «Ещё…» from
-/// the last (`shown`, E-shelf-2). It holds only what applies and what works where it is (`offered`).
+/// the last (`shown`, E-shelf-2). It holds only what applies and what works where it is (`offered`). One door at most is
+/// filled: the next to open once the selection was heard whole (`DoorPath`), or «Карта пьесы» on a piece never worked on.
 struct SelectionActions: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var selectionModel: SelectionModel
@@ -21,6 +22,10 @@ struct SelectionActions: View {
     @ObservedObject var contents: ContentsController
     /// The lens «Как сыграть» and «Понять» open Insights on, which lights the door of the one open.
     @ObservedObject var insights: InsightsController
+    /// The door to open next, filled once the selection was heard whole (`DoorPath`); told each door opened.
+    @ObservedObject var path: DoorPath
+    /// Whether the piece had no work in it as it opened (`PieceIntro`): «Карта пьесы» is filled then.
+    @ObservedObject var intro: PieceIntro
     let text: UIText
     @Binding var insightsOpen: Bool
     /// «Черновик» (v1.1, ADR 0034): the «В черновик» sheet for the passage; nil where the notes shown are a draft's.
@@ -136,12 +141,12 @@ struct SelectionActions: View {
                 }
             }
             .menuStyle(.button)
-            .buttonStyle(DSItemStyle())
+            .buttonStyle(DSItemStyle(filled: action == emphasised))
             .accessibilityHint(hint(action))
             .accessibilityIdentifier("ml-door-\(action)")
             .accessibilityShowsLargeContentViewer()
         default:
-            wordItem(icon(action), word(action), on: lit(action)) { run(action) }
+            wordItem(icon(action), word(action), on: lit(action), filled: action == emphasised) { run(action) }
                 .disabled(action == .map && mapOpening)
                 .accessibilityHint(hint(action))
                 .accessibilityIdentifier("ml-door-\(action)")
@@ -154,20 +159,24 @@ struct SelectionActions: View {
             Section(pathName) {
                 // The tries live on the facts, so «Попробовать» is Insights on every lens (the brief's lane «doors» 1).
                 if offered.contains(.insights) {
-                    Button { show(lens: nil, closing: false) } label: { Label(text["doors.try"], image: "ic-insight") }
+                    Button { own { show(lens: nil, closing: false) } } label: { Label(text["doors.try"], image: "ic-insight") }
                 }
                 if key != nil {
-                    Button { keyAsked = true } label: { Label(text["doors.otherKey"], image: "ic-keysig") }
+                    Button { own { keyAsked = true } } label: { Label(text["doors.otherKey"], image: "ic-keysig") }
                 }
                 if let toDraft {
-                    Button(action: toDraft) { Label(text["menu.draft"], image: "ic-assemble") }
+                    Button { own(toDraft) } label: { Label(text["menu.draft"], image: "ic-assemble") }
                 }
             }
         } else if let selection = selectionModel.selection {
             let next = SelectionNext.items(selection: selection, lastBar: player.barBeats.lastBar, phrases: selectionModel.phrases, text: text)
             Section(pathName) {
                 ForEach(next.items, id: \.words) { item in
-                    Button(item.words) { if let target = item.target { go(target) } }
+                    Button(item.words) {
+                        guard let target = item.target else { return }
+                        path.open(.next)
+                        go(target)
+                    }
                         .disabled(item.target == nil)
                 }
                 // E-doors-4: at the piece's end the items stay, dimmed, and say why.
@@ -212,7 +221,9 @@ struct SelectionActions: View {
         }
     }
 
+    /// A door run: told to the path (`DoorPath.open`), then done.
     private func run(_ action: Action) {
+        path.open(action)
         switch action {
         case .howToPlay: show(lens: HowToPlay.lens, closing: true)
         case .understand: show(lens: nil, closing: true)
@@ -242,6 +253,19 @@ struct SelectionActions: View {
         case .understand: insightsOpen && insights.lens != HowToPlay.lens
         default: false
         }
+    }
+
+    /// An item of «Своё» chosen: the door opened (`DoorPath.open`), then the item done.
+    private func own(_ item: () -> Void) {
+        path.open(.own)
+        item()
+    }
+
+    /// The door filled (E-doors-11, E-doors-12): with a selection, the first not opened once it was heard whole
+    /// (`DoorPath.emphasised`); with none, «Карта пьесы» on a piece never worked on.
+    private var emphasised: Action? {
+        guard selected else { return intro.neverWorked ? .map : nil }
+        return DoorPath.emphasised(actions, heard: path.heard, opened: path.opened)
     }
 
     /// The selection moved on by «Дальше» or made by «С фразы N» (`ScoreController.select(_:)`). Changes the selection.

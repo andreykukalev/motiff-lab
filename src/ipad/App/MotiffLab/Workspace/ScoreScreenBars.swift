@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The two strips of «Пюпитр» (spec score-reading §3, v1.7 e-1) and what stands at their edges over the page: the top strip
 /// holds the bar (Expand's focus bar in focus) and, on a draft's view, the draft's pill under it, on Für Elise the first
-/// hint (v1.12); the bottom shelf holds
+/// hint (v1.12), on a piece's first open «Знакомство» (v1.15); the bottom shelf holds
 /// the pill, with Undo and Redo at its left end, the chip back to the playing beside Play and the doors (v1.15): a
 /// selection's, or with none the piece's. Under the top strip, over the page, hangs what the player opened
 /// there (the recording heard, the chosen mode's options). The bar and the pills are their own views
@@ -35,6 +35,12 @@ extension ScoreScreenContent {
             if !focusModel.focused && viewing == nil && FirstHints.onExample(piece) {
                 FirstHintStrip(hints: FirstHints.shared, playing: player.state == .playing, selected: selectionModel.selection != nil,
                                insightsOpen: panels[.insights], text: text)
+            }
+            // «Знакомство» (v1.15), where the first hints leave the strip (they win while any is left), the same places.
+            if !focusModel.focused && viewing == nil {
+                PieceIntroStrip(intro: workspace.intro, hints: FirstHints.shared, onExample: FirstHints.onExample(piece), contents: contents,
+                                selectionModel: selectionModel, text: text, mapOpening: dnaOpening, playWhole: { player.play(from: 0) },
+                                openMap: openDna, select: { target in Task { await score.select(target) } })
             }
         }
         .animation(.easeOut(duration: 0.16), value: focusModel.focused)
@@ -95,7 +101,7 @@ extension ScoreScreenContent {
     private var doors: SelectionActions {
         SelectionActions(
             score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player,
-            contents: contents, insights: insights, text: text, insightsOpen: panel(.insights),
+            contents: contents, insights: insights, path: workspace.doorPath, intro: workspace.intro, text: text, insightsOpen: panel(.insights),
             toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() },
             viewOnly: viewing != nil, onGuitar: guitar.shown != nil, key: shelfKey, mapOpening: dnaOpening, openMap: openDna
         )

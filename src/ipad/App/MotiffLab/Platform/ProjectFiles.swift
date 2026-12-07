@@ -171,6 +171,8 @@ struct PieceSummary: Equatable, Sendable {
     /// The player's marks on the notes: ink, margin notes, highlights and fingers (contract 2's "marks"), for the library's
     /// mark (v1.13 library-cards).
     var marks = 0
+    /// The piece's bookmarks (contract 2's "bookmarks"), for «Знакомство»'s piece never worked on (v1.15, `PieceIntro`).
+    var bookmarks = 0
     /// The piece's drafts but its guitar drafts (which have their own mark), as `project.drafts` lists them; 0 for a summary
     /// read without them (`read(_:drafts:)`), for the library's mark (v1.13 library-cards).
     var drafts = 0
@@ -218,6 +220,7 @@ struct PieceSummary: Equatable, Sendable {
         readOnly = project["readOnly"] as? Bool ?? false
         guitar = project["guitar"] as? Bool ?? false
         marks = (project["marks"] as? NSNumber)?.intValue ?? 0
+        bookmarks = (project["bookmarks"] as? NSNumber)?.intValue ?? 0
         drafts = (object["drafts"] as? [[String: Any]])?.filter { $0["guitar"] == nil }.count ?? 0
         opened = VersionEntry.date(lastOpened)
     }

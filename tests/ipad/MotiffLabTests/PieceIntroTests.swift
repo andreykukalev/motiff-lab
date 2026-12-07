@@ -1,0 +1,87 @@
+import XCTest
+@testable import MotiffLab
+
+/// «Знакомство» (v1.15 doors, part 3): offered on the first open of a piece with notes and no work in it, once a file on
+/// this iPad; its words are music-core's numbers, each part left out where music-core says nothing of it.
+@MainActor
+final class PieceIntroTests: XCTestCase {
+    private func defaults() -> UserDefaults {
+        UserDefaults(suiteName: "piece-intro-\(UUID().uuidString)")!
+    }
+
+    func testThePieceNeverWorkedOnIsOfferedItOnceOnThisIPad() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).motiff.json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try await ProjectFiles.save(piece: piece.id, to: file)
+        piece.file = file
+        let store = defaults()
+
+        let intro = PieceIntro(defaults: store)
+        await intro.read(piece, selected: false)
+        XCTAssertTrue(intro.neverWorked, "a piece just added holds no work")
+        XCTAssertTrue(intro.offered, "its first open offers the line")
+        intro.keepShown()
+        intro.finish()
+        XCTAssertFalse(intro.offered, "✕, «Я её знаю» or the first selection: gone")
+
+        let again = PieceIntro(defaults: store)
+        await again.read(piece, selected: false)
+        XCTAssertTrue(again.neverWorked, "«Карта пьесы» is still filled on the shelf")
+        XCTAssertFalse(again.offered, "shown once a file on this iPad")
+
+        let selected = PieceIntro(defaults: defaults())
+        await selected.read(piece, selected: true)
+        XCTAssertFalse(selected.offered, "not where the piece opened with a selection")
+    }
+
+    func testAViewShownOverThePieceOrAPieceWithNoFileHasNoLine() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let intro = PieceIntro(defaults: defaults())
+        await intro.read(piece, selected: false)
+        XCTAssertFalse(intro.offered, "no project file, nothing to keep it by")
+        piece.file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).motiff.json")
+        piece.shownOnly = true
+        await intro.read(piece, selected: false)
+        XCTAssertFalse(intro.offered, "a view shown over the piece")
+        XCTAssertFalse(intro.neverWorked)
+    }
+
+    func testWorkIsMarksBookmarksDraftsOrAGuitarVersion() throws {
+        let none = try XCTUnwrap(PieceSummary(answer: #"{"project": {"marks": 0, "bookmarks": 0}}"#))
+        XCTAssertFalse(PieceIntro.worked(none))
+        for project in [#"{"marks": 2}"#, #"{"bookmarks": 1}"#, #"{"guitar": true}"#] {
+            let summary = try XCTUnwrap(PieceSummary(answer: #"{"project": \#(project)}"#))
+            XCTAssertTrue(PieceIntro.worked(summary), project)
+        }
+        let drafts = try XCTUnwrap(PieceSummary(answer: #"{"project": {}, "drafts": [{"id": "d1"}]}"#))
+        XCTAssertTrue(PieceIntro.worked(drafts), "a draft")
+    }
+
+    func testTheLineSaysMusicCoresNumbers() throws {
+        let newBars = (1...41).map(String.init).joined(separator: ", ")
+        let map = try XCTUnwrap(DnaMap(answer: """
+            {"firstBar": 1, "lastBar": 106,
+             "form": {"sections": [{"id": "A"}, {"id": "B"}, {"id": "A2"}, {"id": "C"}]},
+             "newMaterial": {"bars": [\(newBars)]},
+             "work": {"repeatsCounted": true, "places": [
+               {"number": 1, "passage": {"firstBar": 31, "lastBar": 37}},
+               {"number": 0, "passage": {"firstBar": 50, "lastBar": 50}},
+               {"number": 2, "passage": {"firstBar": 79, "lastBar": 81}}]}}
+            """))
+        let ru = UIText(language: "ru")
+        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 12, text: ru),
+                       ["4 раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы.", "Работа: такты 31–37, такты 79–81."])
+        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 1, text: UIText(language: "en")),
+                       ["4 sections, 1 phrase. About 41 of 106 bars are new, the rest are repeats.", "Work: bars 31–37, bars 79–81."])
+
+        let heard = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 20, "form": {"sections": [{"id": "A"}]}, "work": {"repeatsCounted": false}}"#))
+        XCTAssertEqual(PieceIntroStrip.lines(heard, phrases: 0, text: ru), ["1 раздел."], "no repeats claimed of notes heard in a recording")
+        XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 3, text: ru), ["3 фразы."], "before the map is read")
+        XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 0, text: ru), [])
+    }
+}

@@ -51,6 +51,8 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "draft", protects: [], start: .example, picturesOnly: true, run: { try $0.draftMadeAndOpened() }),
         // The first hints on Für Elise and «Жесты» (v1.12), launched with the hints as the iPad keeps them.
         Journey(name: "first-hints", protects: ["VIEW-19"], start: .hints, run: { try $0.firstHints() }),
+        // «Знакомство» on the example's first open (v1.15), launched to offer it.
+        Journey(name: "piece-intro", protects: [], start: .intro, run: { try $0.pieceIntro() }),
         Journey(name: "pdf-and-notes", protects: ["VIEW-01", "VIEW-04"], start: .notesAndPdf, run: { try $0.pdfAndNotes() }),
         Journey(name: "sources-sheet", protects: [], start: .notesAndPdf, run: { try $0.sourcesSheet() }),
         Journey(name: "pdf-piece", protects: [], start: .pdf, run: { try $0.pdfPiece() }),

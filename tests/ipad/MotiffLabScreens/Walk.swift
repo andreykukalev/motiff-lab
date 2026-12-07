@@ -81,7 +81,7 @@ final class Walk {
     /// nothing over the page, a piece with notes and its PDF open on its notes, a PDF piece, the library with pieces, a
     /// piece that is only its recording, or the example piece launched with the first hints as the iPad keeps them.
     enum Start: Equatable {
-        case fresh, example, notesAndPdf, pdf, library, recording, hints
+        case fresh, example, notesAndPdf, pdf, library, recording, hints, intro
     }
 
     let tag: String
@@ -131,6 +131,10 @@ final class Walk {
             try openExample()
         case .hints:
             launch(["-ml-screens-reset"], hints: true)
+            try openExample()
+        case .intro:
+            // «Знакомство» (v1.15) is offered only with this (ScreensHook.intro), on the example's first open.
+            launch(["-ml-screens-reset", "-ml-screens-intro"])
             try openExample()
         case .notesAndPdf:
             guard let file = ScreensPdf.write(name: "Elise-notes.pdf") else { throw miss("no PDF written for the piece with notes") }
