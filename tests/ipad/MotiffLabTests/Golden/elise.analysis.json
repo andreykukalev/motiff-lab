@@ -2884,6 +2884,7 @@
        "id": "idea_1",
        "fromSelection": false,
        "title": "Idea 1 · bars 0–1",
+       "name": "",
        "summary": "Heard 10 times, always exactly. Opens A once and B 4 times.",
        "passage": {
         "onset": 0,
@@ -3744,6 +3745,93 @@
        ]
       }
      ],
+     "progressions": [
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        }
+       ],
+       "symbols": "Am → E → Am",
+       "steps": "T → D → T",
+       "line": "Sections A and A′ stand on Am → E → Am · T → D → T · 9 times",
+       "sections": [
+        "section_1",
+        "section_3",
+        "section_5",
+        "section_7",
+        "section_9"
+       ],
+       "passages": [
+        {
+         "onset": 960,
+         "end": 4560,
+         "firstBar": 2,
+         "lastBar": 6
+        },
+        {
+         "onset": 6720,
+         "end": 8880,
+         "firstBar": 10,
+         "lastBar": 12
+        },
+        {
+         "onset": 16800,
+         "end": 20400,
+         "firstBar": 24,
+         "lastBar": 28
+        },
+        {
+         "onset": 22560,
+         "end": 24720,
+         "firstBar": 32,
+         "lastBar": 34
+        },
+        {
+         "onset": 32640,
+         "end": 36240,
+         "firstBar": 46,
+         "lastBar": 50
+        },
+        {
+         "onset": 38400,
+         "end": 40560,
+         "firstBar": 54,
+         "lastBar": 56
+        },
+        {
+         "onset": 48480,
+         "end": 52080,
+         "firstBar": 68,
+         "lastBar": 72
+        },
+        {
+         "onset": 54240,
+         "end": 56400,
+         "firstBar": 76,
+         "lastBar": 78
+        },
+        {
+         "onset": 64320,
+         "end": 67920,
+         "firstBar": 90,
+         "lastBar": 94
+        }
+       ]
+      }
+     ],
      "sections": [
       {
        "id": "section_1",
@@ -3771,7 +3859,92 @@
           11
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_2",
@@ -3803,7 +3976,8 @@
           17
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_3",
@@ -3831,7 +4005,92 @@
           33
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_4",
@@ -3863,7 +4122,8 @@
           39
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_5",
@@ -3891,7 +4151,92 @@
           55
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_6",
@@ -3923,7 +4268,8 @@
           61
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_7",
@@ -3951,7 +4297,92 @@
           77
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_8",
@@ -3983,7 +4414,8 @@
           83
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_9",
@@ -4008,7 +4440,92 @@
           95
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A′ stands on Am → E → Am · T → D → T · 9 times",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       }
      ],
      "cadences": [
@@ -4016,84 +4533,98 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 4 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 12,
        "at": 8520,
        "kind": "half",
+       "title": "End of section A: half close",
        "explanation": "Bar 12 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 22,
        "at": 15960,
        "kind": "half",
+       "title": "End of section B, before A returns: half close",
        "explanation": "Bar 22. A half close: the phrase's melody stops on E5, not on the tonic, and the music waits to go on. Then section A."
       },
       {
        "bar": 26,
        "at": 18600,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 26 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 34,
        "at": 24360,
        "kind": "half",
+       "title": "End of section A, before B returns: half close",
        "explanation": "Bar 34 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 44,
        "at": 31800,
        "kind": "half",
+       "title": "End of section B, before A returns: half close",
        "explanation": "Bar 44. A half close: the phrase's melody stops on E5, not on the tonic, and the music waits to go on. Then section A."
       },
       {
        "bar": 48,
        "at": 34440,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 48 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 56,
        "at": 40200,
        "kind": "half",
+       "title": "End of section A, before B returns: half close",
        "explanation": "Bar 56 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 66,
        "at": 47640,
        "kind": "half",
+       "title": "End of section B, before A returns: half close",
        "explanation": "Bar 66. A half close: the phrase's melody stops on E5, not on the tonic, and the music waits to go on. Then section A."
       },
       {
        "bar": 70,
        "at": 50280,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 70 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 78,
        "at": 56040,
        "kind": "half",
+       "title": "End of section A, before B returns: half close",
        "explanation": "Bar 78 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 88,
        "at": 63480,
        "kind": "half",
+       "title": "End of section B, before A′ returns: half close",
        "explanation": "Bar 88. A half close: the phrase's melody stops on E5, not on the tonic, and the music waits to go on. Then section A′."
       },
       {
        "bar": 92,
        "at": 66120,
        "kind": "half",
+       "title": "End of the first phrase of A′: half close",
        "explanation": "Bar 92 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 96,
        "at": 69240,
        "kind": "half",
+       "title": "End of section A′: half close",
        "explanation": "Bar 96 · Am. A half close: the phrase's melody stops on E5, not on the tonic, and the music waits to go on."
       }
      ]
@@ -7594,8 +8125,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Bar 21",
+       "place": "End of section B, before A returns",
        "what": "right hand: a jump of an octave and a minor 2nd",
-       "short": "bar 21 · right, 1 jump"
+       "short": "end of B: right, 1 jump · bar 21"
       },
       {
        "number": 0,
@@ -7614,8 +8146,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Bar 43",
+       "place": "End of section B, before A returns",
        "what": "right hand: a jump of an octave and a minor 2nd",
-       "short": "bar 43 · right, 1 jump"
+       "short": "end of B: right, 1 jump · bar 43"
       },
       {
        "number": 0,
@@ -7634,8 +8167,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Bar 65",
+       "place": "End of section B, before A returns",
        "what": "right hand: a jump of an octave and a minor 2nd",
-       "short": "bar 65 · right, 1 jump"
+       "short": "end of B: right, 1 jump · bar 65"
       },
       {
        "number": 0,
@@ -7654,11 +8188,12 @@
        "count": 1,
        "inferred": false,
        "bars": "Bar 87",
+       "place": "End of section B, before A′ returns",
        "what": "right hand: a jump of an octave and a minor 2nd",
-       "short": "bar 87 · right, 1 jump"
+       "short": "end of B: right, 1 jump · bar 87"
       }
      ],
-     "smaller": "Smaller: bar 21 · right, 1 jump; bar 43 · right, 1 jump; bar 65 · right, 1 jump; bar 87 · right, 1 jump",
+     "smaller": "Smaller: end of B: right, 1 jump · bar 21; end of B: right, 1 jump · bar 43; end of B: right, 1 jump · bar 65; end of B: right, 1 jump · bar 87",
      "caveats": [],
      "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
      "memo": "14 new bars of 97"
@@ -10556,6 +11091,7 @@
        "id": "idea_1",
        "fromSelection": false,
        "title": "Идея 1 · такты 0–1",
+       "name": "",
        "summary": "Звучит 10 раз, всегда точно. Открывает A один раз и B 4 раза.",
        "passage": {
         "onset": 0,
@@ -11416,6 +11952,93 @@
        ]
       }
      ],
+     "progressions": [
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        }
+       ],
+       "symbols": "Am → E → Am",
+       "steps": "T → D → T",
+       "line": "Разделы A и A′ стоят на Am → E → Am · T → D → T · 9 раз",
+       "sections": [
+        "section_1",
+        "section_3",
+        "section_5",
+        "section_7",
+        "section_9"
+       ],
+       "passages": [
+        {
+         "onset": 960,
+         "end": 4560,
+         "firstBar": 2,
+         "lastBar": 6
+        },
+        {
+         "onset": 6720,
+         "end": 8880,
+         "firstBar": 10,
+         "lastBar": 12
+        },
+        {
+         "onset": 16800,
+         "end": 20400,
+         "firstBar": 24,
+         "lastBar": 28
+        },
+        {
+         "onset": 22560,
+         "end": 24720,
+         "firstBar": 32,
+         "lastBar": 34
+        },
+        {
+         "onset": 32640,
+         "end": 36240,
+         "firstBar": 46,
+         "lastBar": 50
+        },
+        {
+         "onset": 38400,
+         "end": 40560,
+         "firstBar": 54,
+         "lastBar": 56
+        },
+        {
+         "onset": 48480,
+         "end": 52080,
+         "firstBar": 68,
+         "lastBar": 72
+        },
+        {
+         "onset": 54240,
+         "end": 56400,
+         "firstBar": 76,
+         "lastBar": 78
+        },
+        {
+         "onset": 64320,
+         "end": 67920,
+         "firstBar": 90,
+         "lastBar": 94
+        }
+       ]
+      }
+     ],
      "sections": [
       {
        "id": "section_1",
@@ -11443,7 +12066,92 @@
           11
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_2",
@@ -11475,7 +12183,8 @@
           17
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_3",
@@ -11503,7 +12212,92 @@
           33
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_4",
@@ -11535,7 +12329,8 @@
           39
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_5",
@@ -11563,7 +12358,92 @@
           55
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_6",
@@ -11595,7 +12475,8 @@
           61
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_7",
@@ -11623,7 +12504,92 @@
           77
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       },
       {
        "id": "section_8",
@@ -11655,7 +12621,8 @@
           83
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_9",
@@ -11680,7 +12647,92 @@
           95
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Раздел A′ стоит на Am → E → Am · T → D → T · 9 раз",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_5",
+         "section_7",
+         "section_9"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 6720,
+          "end": 8880,
+          "firstBar": 10,
+          "lastBar": 12
+         },
+         {
+          "onset": 16800,
+          "end": 20400,
+          "firstBar": 24,
+          "lastBar": 28
+         },
+         {
+          "onset": 22560,
+          "end": 24720,
+          "firstBar": 32,
+          "lastBar": 34
+         },
+         {
+          "onset": 32640,
+          "end": 36240,
+          "firstBar": 46,
+          "lastBar": 50
+         },
+         {
+          "onset": 38400,
+          "end": 40560,
+          "firstBar": 54,
+          "lastBar": 56
+         },
+         {
+          "onset": 48480,
+          "end": 52080,
+          "firstBar": 68,
+          "lastBar": 72
+         },
+         {
+          "onset": 54240,
+          "end": 56400,
+          "firstBar": 76,
+          "lastBar": 78
+         },
+         {
+          "onset": 64320,
+          "end": 67920,
+          "firstBar": 90,
+          "lastBar": 94
+         }
+        ]
+       }
       }
      ],
      "cadences": [
@@ -11688,84 +12740,98 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
+       "title": "Конец первой фразы A: половинный каданс",
        "explanation": "Такт 4 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 12,
        "at": 8520,
        "kind": "half",
+       "title": "Конец раздела A: половинный каданс",
        "explanation": "Такт 12 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 22,
        "at": 15960,
        "kind": "half",
+       "title": "Конец раздела B, перед возвращением A: половинный каданс",
        "explanation": "Такт 22. Половинный каданс: мелодия фразы останавливается на E5, не на тонике, музыка ждёт продолжения. Дальше раздел A."
       },
       {
        "bar": 26,
        "at": 18600,
        "kind": "half",
+       "title": "Конец первой фразы A: половинный каданс",
        "explanation": "Такт 26 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 34,
        "at": 24360,
        "kind": "half",
+       "title": "Конец раздела A, перед возвращением B: половинный каданс",
        "explanation": "Такт 34 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 44,
        "at": 31800,
        "kind": "half",
+       "title": "Конец раздела B, перед возвращением A: половинный каданс",
        "explanation": "Такт 44. Половинный каданс: мелодия фразы останавливается на E5, не на тонике, музыка ждёт продолжения. Дальше раздел A."
       },
       {
        "bar": 48,
        "at": 34440,
        "kind": "half",
+       "title": "Конец первой фразы A: половинный каданс",
        "explanation": "Такт 48 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 56,
        "at": 40200,
        "kind": "half",
+       "title": "Конец раздела A, перед возвращением B: половинный каданс",
        "explanation": "Такт 56 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 66,
        "at": 47640,
        "kind": "half",
+       "title": "Конец раздела B, перед возвращением A: половинный каданс",
        "explanation": "Такт 66. Половинный каданс: мелодия фразы останавливается на E5, не на тонике, музыка ждёт продолжения. Дальше раздел A."
       },
       {
        "bar": 70,
        "at": 50280,
        "kind": "half",
+       "title": "Конец первой фразы A: половинный каданс",
        "explanation": "Такт 70 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 78,
        "at": 56040,
        "kind": "half",
+       "title": "Конец раздела A, перед возвращением B: половинный каданс",
        "explanation": "Такт 78 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 88,
        "at": 63480,
        "kind": "half",
+       "title": "Конец раздела B, перед возвращением A′: половинный каданс",
        "explanation": "Такт 88. Половинный каданс: мелодия фразы останавливается на E5, не на тонике, музыка ждёт продолжения. Дальше раздел A′."
       },
       {
        "bar": 92,
        "at": 66120,
        "kind": "half",
+       "title": "Конец первой фразы A′: половинный каданс",
        "explanation": "Такт 92 · Am. Половинный каданс: мелодия фразы останавливается на E4, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 96,
        "at": 69240,
        "kind": "half",
+       "title": "Конец раздела A′: половинный каданс",
        "explanation": "Такт 96 · Am. Половинный каданс: мелодия фразы останавливается на E5, не на тонике, музыка ждёт продолжения."
       }
      ]
@@ -15266,8 +16332,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Такт 21",
+       "place": "Конец раздела B, перед возвращением A",
        "what": "правая рука: прыжок на октаву и малую секунду",
-       "short": "такт 21 · правая, 1 прыжок"
+       "short": "конец B: правая, 1 прыжок · такт 21"
       },
       {
        "number": 0,
@@ -15286,8 +16353,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Такт 43",
+       "place": "Конец раздела B, перед возвращением A",
        "what": "правая рука: прыжок на октаву и малую секунду",
-       "short": "такт 43 · правая, 1 прыжок"
+       "short": "конец B: правая, 1 прыжок · такт 43"
       },
       {
        "number": 0,
@@ -15306,8 +16374,9 @@
        "count": 1,
        "inferred": false,
        "bars": "Такт 65",
+       "place": "Конец раздела B, перед возвращением A",
        "what": "правая рука: прыжок на октаву и малую секунду",
-       "short": "такт 65 · правая, 1 прыжок"
+       "short": "конец B: правая, 1 прыжок · такт 65"
       },
       {
        "number": 0,
@@ -15326,11 +16395,12 @@
        "count": 1,
        "inferred": false,
        "bars": "Такт 87",
+       "place": "Конец раздела B, перед возвращением A′",
        "what": "правая рука: прыжок на октаву и малую секунду",
-       "short": "такт 87 · правая, 1 прыжок"
+       "short": "конец B: правая, 1 прыжок · такт 87"
       }
      ],
-     "smaller": "Поменьше: такт 21 · правая, 1 прыжок; такт 43 · правая, 1 прыжок; такт 65 · правая, 1 прыжок; такт 87 · правая, 1 прыжок",
+     "smaller": "Поменьше: конец B: правая, 1 прыжок · такт 21; конец B: правая, 1 прыжок · такт 43; конец B: правая, 1 прыжок · такт 65; конец B: правая, 1 прыжок · такт 87",
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
      "memo": "Новых тактов 14 из 97"

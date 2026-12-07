@@ -103,6 +103,10 @@ internal static partial class MotifAnalyzer
         (60, "thirty-second-note", false, "тридцать вторых", "тридцать вторыми"),
     ];
 
+    /// <summary>"in sixteenth-notes", "in sixteenth-note triplets"; «шестнадцатыми»: notes <paramref name="ticks"/> apart named by their grid (the map's fast runs, v1.15), null off every grid.</summary>
+    internal static string? InValues(long ticks, Words w) =>
+        Array.FindIndex(s_grids, grid => grid.Ticks == ticks) is var index and >= 0 ? w.T($"in {s_grids[index].Name}s", s_grids[index].RussianWith) : null;
+
     /// <param name="notes">The notes of the piece; the selection's notes are picked by id.</param>
     /// <param name="signature">The key signature in force where the selection starts, or null when the file has none.</param>
     /// <param name="accents">The accents the file writes, or null when the format cannot mark accents (MIDI), which leaves out the accent fact.</param>

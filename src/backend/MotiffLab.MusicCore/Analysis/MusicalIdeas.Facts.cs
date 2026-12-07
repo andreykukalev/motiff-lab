@@ -15,7 +15,9 @@ internal static partial class MusicalIdeas
     /// <summary>"Theme · bars 1–8"; "Тема · такты 1–8".</summary>
     private static string Title(string name, int firstBar, int lastBar, Words w) => $"{name} · {w.Bars(firstBar, lastBar)}";
 
-    private static string MotifTitle(int firstBar, int lastBar, Words w) => Title(w.T("Motif", "Мотив"), firstBar, lastBar, w);
+    private static string MotifTitle(int firstBar, int lastBar, Words w) => Title(MotifName(w), firstBar, lastBar, w);
+
+    private static string MotifName(Words w) => w.T("Motif", "Мотив");
 
     private static (string Name, string Why) ThemeText(ThemeFound found, Words w)
     {

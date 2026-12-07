@@ -242,7 +242,7 @@ internal static partial class MusicalIdeas
             return null;
         }
 
-        return found with { Kind = IdeaKind.Motif, Title = MotifTitle(found.FirstBar, found.LastBar, piece.W) };
+        return found with { Kind = IdeaKind.Motif, Title = MotifTitle(found.FirstBar, found.LastBar, piece.W), Name = MotifName(piece.W) };
     }
 
     private static DnaIdea? Peak(Piece piece, DnaIdea? theme)
@@ -280,7 +280,7 @@ internal static partial class MusicalIdeas
         string[] ids = [.. inside.Select(note => note.Id)];
         List<IdeaOccurrence> occurrences = [new(OccurrenceKind.Original, span, firstBar, lastBar, 0, ids), .. heardAgain];
         occurrences.Sort((a, b) => a.Span.Onset.CompareTo(b.Span.Onset));
-        return new DnaIdea("", false, span, firstBar, lastBar, ids, occurrences, Title(text.Name, firstBar, lastBar, piece.W), text.Why) { Kind = kind };
+        return new DnaIdea("", false, span, firstBar, lastBar, ids, occurrences, Title(text.Name, firstBar, lastBar, piece.W), text.Why) { Kind = kind, Name = text.Name };
     }
 
     private static IdeaOccurrence Occurrence(Recurrence recurrence) => new(
