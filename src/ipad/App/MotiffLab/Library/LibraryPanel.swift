@@ -217,8 +217,9 @@ struct LibraryPanelList: View {
             .padding(.vertical, CGFloat.ds("s-4"))
     }
 
-    /// One piece: its number in a playlist, its title, its composer (not under the composer's name) and its sources; the
-    /// piece on screen in the accent's tint.
+    /// One piece: its number in a playlist, its title, its composer (not under the composer's name) and when it was opened
+    /// («Бетховен · вчера», as a card of «Продолжить» says it, v1.13), and what it holds; the piece on screen in the accent's
+    /// tint.
     private func row(_ entry: LibraryEntry, composer: Bool = true, number: Int? = nil) -> some View {
         let on = entry.url.lastPathComponent == current?.lastPathComponent
         return Button {
@@ -233,9 +234,8 @@ struct LibraryPanelList: View {
                         .font(DesignTokens.font(display: true, weight: 500, size: 19, relativeTo: .title3))
                         .foregroundStyle(Color.ds("ink"))
                         .lineLimit(1)
-                    if composer, let name = entry.composer {
-                        Text(name).dsType(.caption).foregroundStyle(Color.ds("ink-2")).lineLimit(1)
-                    }
+                    Text([composer ? entry.composer : nil, LibraryShelf.when(entry.modified, text)].compactMap { $0 }.joined(separator: " · "))
+                        .dsType(.caption).foregroundStyle(Color.ds("ink-2")).lineLimit(1)
                 }
                 Spacer(minLength: CGFloat.ds("s-2"))
                 SourceIcons(sources: entry.sources, text: text)

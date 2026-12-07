@@ -85,7 +85,8 @@ final class LibraryModel: ObservableObject {
     private let opened: @MainActor (URL?) -> Void
     /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 37).
     private let pieceLeft: @MainActor () -> Void
-    private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0) }
+    /// The summaries with each piece's drafts counted (the line's mark, v1.13), read again only for a file whose bytes changed.
+    private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0, drafts: true) }
     private var reloads = 0
 
     init(
@@ -477,7 +478,7 @@ final class LibraryModel: ObservableObject {
                 }
             }
             // In a screen's place (a landing) only that file is read again; every project is read when the library shows again.
-            if landing != nil, let saved = opened.file { summaries[saved] = await PieceSummary.read(saved) } else { await reload() }
+            if landing != nil, let saved = opened.file { summaries[saved] = await summaryCache.value(saved) } else { await reload() }
             if let saved = opened.file {
                 opened.other = OtherView.of(saved, own: opened.own, in: summaries)
                 opened.family = PieceFamily.of(saved, in: summaries, playlists: playlistNames)

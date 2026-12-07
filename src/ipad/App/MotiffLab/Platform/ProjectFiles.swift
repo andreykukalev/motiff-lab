@@ -168,6 +168,15 @@ struct PieceSummary: Equatable, Sendable {
     var readOnly = false
     /// The piece has a guitar draft (v1.9 и-4, contract 17): the library's guitar badge and «Для гитары».
     var guitar = false
+    /// The player's marks on the notes: ink, margin notes, highlights and fingers (contract 2's "marks"), for the library's
+    /// mark (v1.13 library-cards).
+    var marks = 0
+    /// The piece's drafts but its guitar drafts (which have their own mark), as `project.drafts` lists them; 0 for a summary
+    /// read without them (`read(_:drafts:)`), for the library's mark (v1.13 library-cards).
+    var drafts = 0
+    /// When the piece was last opened, as its file says (`lastOpened`, written at each save on any device); nil when it
+    /// cannot be read.
+    var opened: Date?
 
     /// The title the player set in the library, if they did.
     var playersTitle: String? { titleFrom == "player" ? title : nil }
@@ -187,7 +196,7 @@ struct PieceSummary: Equatable, Sendable {
 
     /// The summary in a facade answer: {"project": {…}}.
     init?(answer: String) {
-        guard let project = facadeObject(answer)?["project"] as? [String: Any] else { return nil }
+        guard let object = facadeObject(answer), let project = object["project"] as? [String: Any] else { return nil }
         origin = project["origin"] as? String ?? "imported"
         hasNotes = project["hasNotes"] as? Bool ?? true
         id = project["id"] as? String
@@ -208,6 +217,9 @@ struct PieceSummary: Equatable, Sendable {
         pieceKeys = project["pieceKeys"] as? [String] ?? []
         readOnly = project["readOnly"] as? Bool ?? false
         guitar = project["guitar"] as? Bool ?? false
+        marks = (project["marks"] as? NSNumber)?.intValue ?? 0
+        drafts = (object["drafts"] as? [[String: Any]])?.filter { $0["guitar"] == nil }.count ?? 0
+        opened = VersionEntry.date(lastOpened)
     }
 
     /// Reads a project file's summary through music-core; nil when the file cannot be read.
@@ -217,10 +229,12 @@ struct PieceSummary: Equatable, Sendable {
     }
 
     /// Reads the summary of a project file's bytes through music-core; nil when they are not a project file it can read.
-    static func read(_ data: Data) async -> PieceSummary? {
+    /// With `drafts`, its drafts are counted too: `project.drafts`, which answers the same summary beside them, in one
+    /// reading (the library's lines, v1.13 library-cards).
+    static func read(_ data: Data, drafts: Bool = false) async -> PieceSummary? {
         guard let file = String(data: data, encoding: .utf8) else { return nil }
         let request = facadeRequest(["file": file])
-        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectSummary, request) }
+        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(drafts ? .projectDrafts : .projectSummary, request) }
         ProbeCounts.shared.mark("summary")
         return PieceSummary(answer: answer)
     }

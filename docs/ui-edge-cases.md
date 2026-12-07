@@ -1127,3 +1127,36 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", and the bare «сервер Motiff Lab» /
   "Motiff Lab's server" is only the one that saves projects and relays the assistant · one name per concept, one server
   per phrase · v1.11 words
+
+## Library cards (v1.13 library-cards)
+
+- `E-lib-1` · Where a piece's title is changed · from its line in «Вся библиотека» (long press «Свойства пьесы» or the swipe's
+  «Изменить», the title field first) and, since 1.13, from its card in «Продолжить» there, by the same long press
+  (`PieceActions`); the panel's rows and cards only open, as the spec keeps properties in «Вся библиотека»; one way, the
+  properties, never a second sheet or field · the line's own actions (#479); spec library-on-call §2 · v1.13 library-cards
+- `E-lib-2` · A new piece whose file's name is only a scanner's, camera's or phone's («IMG_1234», «Scan_20231104_0001»,
+  «2023-11-04»), or nothing once cleaned · it keeps the file's name as it is, never an empty title; a name in another
+  script («月光ソナタ», «Ноктюрн») is kept as written; a long one is the file's name cut by `E-library-3` and one line on the
+  card with an ellipsis, VoiceOver reading it whole · as the folder import's suggestion falls back to the name
+  (`ImportSuggestions`); HIG: truncate, never grow the list · v1.13 library-cards
+- `E-lib-3` · A piece already in the library, one downloaded from the copies online, or a project file opened from Files ·
+  keeps the title its line showed (the player's, the score's, else its project file's name); only a new MIDI, PDF,
+  MusicXML without a title, recording or picture takes the cleaned name; nothing is renamed or written · no migration
+  (the plan's item 2; ADD-03: files saved before keep their names) · v1.13 library-cards
+- `E-lib-4` · «Открыта» on a line, a panel's row and a card · when the piece was last opened as its file says (`lastOpened`,
+  written at every save, on this iPad or another), else the file's date when it cannot be read; a piece never opened
+  since it was added says when it was added; a time ahead of this iPad's clock (another device's) is said as now, never
+  «через час» · one formatter, `LibraryShelf.when`; the line's column already said it relative · v1.13 library-cards
+- `E-lib-5` · The quiet marks where room is short (iPad mini, portrait panel, a card of «Продолжить», large Dynamic Type) ·
+  the title gives way first (one line, ellipsis) and the icons keep their size (`icon-s`, `ink-2` in both themes); a card
+  cuts its row of icons at its edge; VoiceOver reads every mark («Источники: …») · as the line's source icons (v0.5.6)
+  · v1.13 library-cards
+- `E-lib-6` · What the marks say, and of which pieces · only what music-core reads from the project file: notes recognised
+  from pages or a recording (`origin`), the player's marks on the notes (ink, notes, highlights, fingers), drafts but a
+  guitar draft (which has its own icon, last, GTR-18), PDF, recording; a piece saved only online shows none (no file
+  here), a piece whose PDF is away shows what its file says, a playlist's pieces the same as the list; marks on a PDF's
+  pages are not counted (the summary has no count of them; question for Andrei) · nothing new in the file (format 21)
+  or the facade (17) · v1.13 library-cards
+- `E-lib-7` · 200 pieces and more · the drafts are counted in the same music-core reading as the summary
+  (`project.drafts`), again only for a file whose bytes changed (`ProjectFileCache`); the list is lazy and reads
+  nothing as it scrolls · as the summaries since v0.6.5 · v1.13 library-cards

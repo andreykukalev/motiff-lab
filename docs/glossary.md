@@ -21,6 +21,8 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | Playing a passage again and again | Цикл | Loop | петля, повтор | |
 | The passage large, alone on the screen | Фокус | Focus | Развернуть; EN Expand (as a button) | From the selection's actions and the roll's head; back with «К странице» or «Свернуть» |
 | The player's own version of a piece | черновик | draft | | Not «версия», which is the guitar version or another version of the notes. A draft's «места», «варианты», «приёмы» are its own words (ADR 0034) |
+| Notes the app read from a PDF, photos or a recording | распознанные ноты; «Ноты распознаны со страниц», «… по записи» | recognised notes; "Notes recognised from pages", "… from a recording" | | Never shown as imported fact (`CLAUDE.md`); the library's quiet mark (v1.13) |
+| What the player wrote on the notes: ink, margin notes, highlights, fingers | ваши пометки | your marks | | The library's quiet mark; the drafts' is «Черновики» / "Drafts" (v1.13) |
 | What the notes were made from | Источники | Sources | слои (for Sources) | One of them is an «оригинал» / "original": a PDF, scan, recording or file |
 | The views of one piece | ноты, PDF, запись | notes, PDF, recording | | The switch between them reads «Показать» / "Show" to VoiceOver, not «Вид» |
 | What the app found about the music | Инсайты | Insights | «Понять», «Исследовать»; EN Understand, Explore | One stream, no tabs |
