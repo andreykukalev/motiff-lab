@@ -28,6 +28,18 @@ final class HowToPlayTests: XCTestCase {
         XCTAssertEqual(simpler.way, Fact.Try(id: "v6.simplify", label: "Simplify"), "music-core's label")
     }
 
+    /// v1.15: «Прыжки» is music-core's `character.leaps`, a place each; no row where it names none.
+    func testTheJumpsRowIsMusicCoresFact() throws {
+        let leaps = #"{"id": "character.leaps", "lens": "character", "text": "Hand jumps, an octave or more within a beat: left hand, bars 23–26: 4 jumps.", "brief": "Left hand, bars 23–26: 4 jumps.", "places": [{"label": "left hand, bars 23–26: 4 jumps", "onset": 0, "end": 1920}]}"#
+        let read = try XCTUnwrap(Understanding(answer: """
+        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(leaps)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
+        """))
+        XCTAssertEqual(HowToPlay.leaps(read)?.claim, "Left hand, bars 23–26: 4 jumps.")
+        XCTAssertEqual(HowToPlay.leaps(read)?.places.count, 1, "«Показать в нотах» rings each place")
+        let calm = try understanding(recurrencePlaces: "[]", simplify: false)
+        XCTAssertNil(HowToPlay.leaps(calm), "no jump: no row")
+    }
+
     /// E-howto-1: a passage heard nowhere else has no «Учить меньше»; a way music-core does not offer is not offered.
     func testNoRowWhereMusicCoreStatesNothing() throws {
         let read = try understanding(recurrencePlaces: "[]", simplify: false)

@@ -49,6 +49,8 @@ struct DnaScreen: View {
     @State var together = false
     /// The lane a point of «Знакомство» leads to, scrolled to once and cleared.
     @State var laneAsked: String? = nil
+    /// The points of «Знакомство» whose list the player opened past its first three («ещё N»), by the point's word key.
+    @State var introOpen: Set<String> = []
 
     /// The lane names' column, as the web app's `--name`.
     let nameWidth: CGFloat = 176

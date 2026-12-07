@@ -33,8 +33,9 @@ public sealed record LeapPlace(Hand Hand, int FirstBar, int LastBar, int Count, 
 /// the two positions do not lie within one octave together, and the next onset comes within a beat (the written beat,
 /// as the density lane counts it). So an octave passage by step, a broken chord or an Alberti bass within an octave and an
 /// octave struck in turn stay under the palm; a stride bass, the low note then the chord above it, jumps; a jump with a
-/// bar to make it does not. The hands are the ones the staves show (<see cref="StaffHands"/>), the app's guess where the file gives none, and
-/// say so. One rule for the map's «Где рука прыгает» and the selection's fact <c>character.leaps</c>. Pure.
+/// bar to make it does not. The hands are the ones the staves show (<see cref="StaffHands"/>), the app's guess where the
+/// file gives none, and say so. One rule for the map's «Где рука прыгает» and the selection's fact <c>character.leaps</c>.
+/// Pure.
 /// </summary>
 internal static class HandLeaps
 {

@@ -80,12 +80,39 @@ struct DnaMap: Sendable {
         var chips: [String]
     }
 
+    /// A place where one hand jumps (music-core's `HandLeaps`): an octave or more within a beat, the most jumps first.
+    struct Leap: Sendable, Equatable {
+        /// "left" or "right".
+        var hand: String
+        var firstBar: Int
+        var lastBar: Int
+        var count: Int
+        /// The widest jump, in semitones.
+        var largest: Int
+        /// Some note's hand is the app's guess, not the file's or the player's.
+        var inferred: Bool
+        /// The place in music-core's words: "Left hand, bars 23–26: 4 jumps, the widest an octave and a minor 6th".
+        var text: String
+    }
+
+    /// Where the piece builds to (music-core's `PieceDna.Peak`): the bars where its measures meet, and which.
+    struct Peak: Sendable, Equatable {
+        var firstBar: Int
+        var lastBar: Int
+        /// Of "highest", "busiest", "loudest".
+        var why: [String]
+        var text: String
+    }
+
     struct Cadence: Sendable {
         var at: Double
         var full: Bool
         var bar = 0
         /// What the close is, in words, said when it is tapped.
         var explanation = ""
+
+        /// «полный», «половинный»: the close's kind as the harmony lane and «Знакомство» name it.
+        func kind(_ text: UIText) -> String { text[full ? "dna.cadFull" : "dna.cadHalf"] }
     }
 
     /// The circle of fifths of one section of the form, or of one key stretch (testing item 30).
@@ -137,6 +164,10 @@ struct DnaMap: Sendable {
     var sectionHarmony: [SectionHarmony] = []
     /// «Сыграть сразу» on the first section; nil without a form.
     var playNow: PlayNow?
+    /// Where a hand jumps, the most jumps first (v1.15 «Где рука прыгает»); empty where none does.
+    var leaps: [Leap] = []
+    /// Where the piece builds to (v1.15 «Где вершина»); nil where music-core names none.
+    var peak: Peak?
     /// The piece's tempo, music-core's `tempo` answer read beside the map (`read`); nil until read or when refused.
     var tempo: MapTempo?
 
@@ -199,6 +230,12 @@ struct DnaMap: Sendable {
         let index = number - firstBar
         guard index >= 0, index + 1 < barStarts.count else { return nil }
         return barStarts[index]..<barStarts[index + 1]
+    }
+
+    /// From the start of bar `first` to the end of bar `last`, in ticks.
+    func span(_ first: Int, _ last: Int) -> Range<Double>? {
+        guard let start = bar(first), let end = bar(last), end.upperBound > start.lowerBound else { return nil }
+        return start.lowerBound..<end.upperBound
     }
 
     init() {}
@@ -288,6 +325,14 @@ struct DnaMap: Sendable {
         }
         playNow = (object["playNow"] as? [String: Any]).map {
             PlayNow(section: $0["section"] as? String ?? "", chips: $0["chips"] as? [String] ?? [])
+        }
+        leaps = (object["leaps"] as? [[String: Any]] ?? []).map {
+            let (_, _, first, last) = passage($0["passage"])
+            return Leap(hand: $0["hand"] as? String ?? "", firstBar: first, lastBar: last, count: int($0["count"]), largest: int($0["largest"]),
+                        inferred: $0["inferred"] as? Bool ?? false, text: $0["text"] as? String ?? "")
+        }
+        peak = (object["peak"] as? [String: Any]).map {
+            Peak(firstBar: int($0["firstBar"]), lastBar: int($0["lastBar"]), why: $0["why"] as? [String] ?? [], text: $0["text"] as? String ?? "")
         }
     }
 }

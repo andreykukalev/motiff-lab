@@ -1139,6 +1139,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   Insights' one Try at a time (`E-insights-3`) · v1.15 map
 - `E-map-4` · a chord of «Знакомство» tapped, then tapped again · the first tap lights it on the harmony lane and loops its
   first bar; the second opens the score there · as a mark or a section on the map (`DnaPlaying.tap`) · v1.15 map
+- `E-map-5` · a point of «Знакомство» with many entries (a piece with fifteen closes, five places where a hand jumps) ·
+  the first three, then «ещё N», which opens the whole list in place; reopening the map shows three again; a point
+  music-core states nothing for (no closes, no peak, no jump) is left out, never said empty · as the metre's and tempo's
+  changes, the first three named (`DnaIntro.mostChanges`), and `E-howto-1` · v1.15 map-extras (`DnaIntroTests`)
+- `E-map-6` · «Где рука прыгает» on notes whose hands the file does not give (one MIDI track, a scan's staves) · the
+  places are shown with the line «Руки определены приложением, проверьте.»; «Прыжки» in «Как сыграть» is an inferred fact
+  with the same words in its basis; not on a guitar version (the jumps are the piano hands') · as the fingering's hands
+  note (`FingeringSuggestion.HandsNote`) and provenance (`CLAUDE.md`: inferred never shown as imported) · v1.15
+  map-extras (`DnaIntroTests`, `HandLeapsTests`)
+- `E-map-7` · a close, a peak or a place where a hand jumps tapped on the map · the map closes and the notes open with
+  its whole bars selected (a close: its bar), as «В нотах» does; a place past the map's last bar selects nothing and the
+  map stays · as the metre's changes and the form's sections (`inNotes`, `leave`) · v1.15 map-extras (`DnaIntroTests`)
 - `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
   nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
   music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the

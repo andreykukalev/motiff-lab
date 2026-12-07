@@ -12,7 +12,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
   - `DnaModel.swift`: `DnaMap`, the typed `dna` answer (form, ideas and their marks, keys, chords, closes, the
     circles, density, new material, register, dynamics, `barStarts`, `bar(_:)`, `fraction(of:)` and `tick(at:)` along the
     bar axis, `tick(at:)` on the roll's sixteenth grid, `dragGrid`; since v1.15 the metre `meter`, the chords the piece and
-    each section are built on `mainChords`, `sectionHarmony`, «Сыграть сразу» `playNow`, the `tempo` answer beside it, the
+    each section are built on `mainChords`, `sectionHarmony`, «Сыграть сразу» `playNow`, where a hand jumps `leaps` and the peak `peak`, a stretch of bars `span(_:_:)`, the `tempo` answer beside it, the
     counts `sectionCount`, `barCount`, `newBarCount`, `functionLetter`, `Key.name`). `DnaMap.read(piece:request:)` asks
     `dna` and `tempo` in one turn: the one way the map is read, by `Marks/Bookmarks.swift` (`ContentsController.loadMap`:
     the memo and the form's sections for the Contents) and `Workspace/ScoreScreenReactions.swift` (`openDna`).
@@ -22,8 +22,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     Ask about the piece; what the last one did). The other files but `DnaPlayhead` are extensions of it.
   - `DnaIntro.swift` (v1.15 plan item 4): «Знакомство» over the lanes (`intro`: the key, the metre and tempo with their
     changes into the notes, the chords heard and lit on the harmony lane, the opening, the form's sections into the
-    notes) and «Сыграть сразу» (`playNowBlock`, «Играть вместе»); its rules in `enum DnaIntro` (`entries`, `label`,
-    `firstSection`, `mainIdea`, `meterChanges`, `chordName`; `DnaIntroTests`).
+    notes; since map-extras the closes, the peak and where a hand jumps, each into its bars, a list cut at three with
+    «ещё N», `introOpen`) and «Сыграть сразу» (`playNowBlock`, «Играть вместе»); its rules in `enum DnaIntro` (`entries`, `label`,
+    `firstSection`, `mainIdea`, `meterChanges`, `chordName`, `shown`, `leapsWords`; `DnaIntroTests`).
   - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`; a row is `.id`'d by its name for «Знакомство»), the playhead over them; `MarkShape`, `Arc`.
   - `DnaPlayhead.swift`: `DnaPlayhead`, the player's position always shown, its handle on top drawn as the roll's
     marker and dragged as the roll's black playhead (`PlayheadGesture` through `Player.handle`, T14–T16); VoiceOver
@@ -58,7 +59,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
   - `HowToPlay.swift` (v1.15 plan item 2): the lens «Как сыграть» (`HowToPlay.lens`, first among the chips once the
-    selection is read), its rules over music-core's facts (`recurrences`, `texture`, `simpler`: «Упростить» where a fact
+    selection is read), its rules over music-core's facts (`recurrences`, `texture`, `leaps`: `character.leaps`, piano only, `simpler`: «Упростить» where a fact
     offers it), `HowToPlay.Actions` (what the screen does: a hand alone, «Аппликатура», the ramp, Focus with the roll,
     built by `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it.
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's

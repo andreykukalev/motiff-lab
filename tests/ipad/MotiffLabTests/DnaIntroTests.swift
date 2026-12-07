@@ -156,6 +156,50 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(map.playNow?.chips, ["v12.roots", "v12.octaves", "v12.fifth", "v2.held"])
         XCTAssertNotNil(map.tempo, "the tempo answer read beside the map")
         XCTAssertEqual(DnaIntro.entries(map).last?.kind, .motif)
+        // The kit's piece: the right hand jumps once each in four places, a 13-semitone move; its highest notes and its
+        // busiest bars never meet, so no peak is named.
+        XCTAssertEqual(map.leaps.map(\.hand), ["right", "right", "right", "right"])
+        XCTAssertEqual(map.leaps.map(\.firstBar), [21, 43, 65, 87])
+        XCTAssertEqual(map.leaps.first?.text, "Right hand, bar 21: a jump of an octave and a minor 2nd")
+        XCTAssertNil(map.peak)
+    }
+
+    /// v1.15 «Где музыка выдыхает», «Где вершина», «Где рука прыгает»: a list shows three, then «ещё N» opens it whole
+    /// (E-map-5).
+    func testAPointShowsThreeThenHowManyMore() {
+        XCTAssertEqual(DnaIntro.shown([1, 2, 3, 4, 5], open: false).items, [1, 2, 3])
+        XCTAssertEqual(DnaIntro.shown([1, 2, 3, 4, 5], open: false).more, 2)
+        XCTAssertEqual(DnaIntro.shown([1, 2, 3, 4, 5], open: true).items, [1, 2, 3, 4, 5], "opened: all, no «ещё»")
+        XCTAssertEqual(DnaIntro.shown([1, 2, 3, 4, 5], open: true).more, 0)
+        XCTAssertEqual(DnaIntro.shown([1, 2, 3], open: false).more, 0, "three fit: no «ещё 0»")
+        XCTAssertEqual(text.format("map.more", "2"), "2 more")
+        XCTAssertEqual(UIText(language: "ru").format("map.more", "2"), "ещё 2")
+    }
+
+    /// The jumps and the peak as music-core answers them, each into its bars; the hands said to be guessed where any are
+    /// (E-map-6).
+    func testTheMapReadsTheJumpsAndThePeakAndSaysWhenTheHandsAreGuessed() throws {
+        let map = try XCTUnwrap(DnaMap(answer: """
+        {"firstBar": 1, "lastBar": 4, "barStarts": [0, 1920, 3840, 5760, 7680],
+         "leaps": [{"hand": "left", "passage": {"onset": 1920, "end": 5000, "firstBar": 2, "lastBar": 3}, "count": 4, "largest": 20,
+                    "inferred": false, "text": "Left hand, bars 2–3: 4 jumps, the widest an octave and a minor 6th"},
+                   {"hand": "right", "passage": {"onset": 6000, "end": 6240, "firstBar": 4, "lastBar": 4}, "count": 1, "largest": 13,
+                    "inferred": true, "text": "Right hand, bar 4: a jump of an octave and a minor 2nd"}],
+         "peak": {"firstBar": 3, "lastBar": 4, "why": ["highest", "busiest"], "text": "Bars 3–4: the highest notes and the busiest stretch of the piece meet here."}}
+        """))
+        XCTAssertEqual(map.leaps.map(\.hand), ["left", "right"])
+        XCTAssertEqual(map.leaps.first, DnaMap.Leap(hand: "left", firstBar: 2, lastBar: 3, count: 4, largest: 20, inferred: false,
+                                                    text: "Left hand, bars 2–3: 4 jumps, the widest an octave and a minor 6th"))
+        XCTAssertEqual(map.peak?.why, ["highest", "busiest"])
+        XCTAssertEqual(map.span(2, 3), 1920..<5760, "a place selects its whole bars")
+        XCTAssertEqual(map.span(3, 4), 3840..<7680)
+        XCTAssertNil(map.span(4, 9), "a bar the map does not hold: nothing to select")
+        XCTAssertEqual(DnaIntro.leapsWords(map.leaps, map.leaps[0], text),
+                       "Left hand, bars 2–3: 4 jumps, the widest an octave and a minor 6th. The hands were worked out by the app: check them.")
+        XCTAssertEqual(DnaIntro.leapsWords([map.leaps[0]], map.leaps[0], text), "Left hand, bars 2–3: 4 jumps, the widest an octave and a minor 6th.")
+        let none = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 1, "leaps": [], "peak": null}"#))
+        XCTAssertEqual(none.leaps, [])
+        XCTAssertNil(none.peak, "no peak named: no point")
     }
 
     /// What the doors lane's «Знакомство» line counts.

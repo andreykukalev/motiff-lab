@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The map's «Знакомство» and «Сыграть сразу» (v1.15 plan item 4, Andrei 2026-12-07 18:18Z–18:29Z): the piece understood
 /// first, as a musician starts one: its key and where it changes, its metre and tempo, the chords it is built on with
-/// their functions, what the opening is made of and the form; then two or three things to play at once, the left hand's
+/// their functions, what the opening is made of and the form, where the music closes, where it peaks and where a hand
+/// jumps (19:36Z, the lead's three); then two or three things to play at once, the left hand's
 /// bass first. Only words over music-core's answers (`dna`, `tempo`); what is played is music-core's Try chips and the
 /// first idea. Playing it on the notes is the screen's (`playNow`), which closes the map.
 extension DnaScreen {
@@ -22,6 +23,9 @@ extension DnaScreen {
             if !map.form.isEmpty {
                 formPoint
             }
+            cadencesPoint
+            peakPoint
+            leapsPoint
             playNowBlock
         }
         .frame(maxWidth: wordsWidth, alignment: .leading)
@@ -131,6 +135,78 @@ extension DnaScreen {
         }
     }
 
+    /// «Где музыка выдыхает»: the phrases' full and half closes in time order, each into the notes at its bar, and why they
+    /// matter in one line.
+    @ViewBuilder private var cadencesPoint: some View {
+        if !map.cadences.isEmpty {
+            let listed = DnaIntro.shown(map.cadences, open: introOpen.contains("map.cadences"))
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.cadences"])
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                    FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
+                        ForEach(Array(listed.items.enumerated()), id: \.offset) { _, cadence in
+                            inNotes("\(bars(cadence.bar, cadence.bar)) · \(cadence.kind(text))", bar: cadence.bar)
+                                .accessibilityLabel(cadence.explanation.isEmpty ? cadence.kind(text) : cadence.explanation)
+                        }
+                        moreButton("map.cadences", listed.more)
+                    }
+                    caption(text["map.cadencesWhy"])
+                }
+            }
+        }
+    }
+
+    /// «Где вершина»: the bars where music-core's measures meet, in its words, into the notes.
+    @ViewBuilder private var peakPoint: some View {
+        if let peak = map.peak, let range = map.span(peak.firstBar, peak.lastBar) {
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.peak"])
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                    Text(peak.text).dsType(.body).fixedSize(horizontal: false, vertical: true)
+                    Button(text["dna.inScore"]) { leave(range, insights: false) }
+                        .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+                }
+            }
+        }
+    }
+
+    /// «Где рука прыгает»: each place by its hand and bars, into the notes; the place with the most jumps in music-core's
+    /// words, and that the hands are the app's guess where they are.
+    @ViewBuilder private var leapsPoint: some View {
+        if let top = map.leaps.first {
+            let listed = DnaIntro.shown(map.leaps, open: introOpen.contains("map.leaps"))
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.leaps"])
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                    FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
+                        ForEach(Array(listed.items.enumerated()), id: \.offset) { _, leap in
+                            Button("\(text[leap.hand == "left" ? "howto.left" : "howto.right"]) · \(bars(leap.firstBar, leap.lastBar))") {
+                                if let range = map.span(leap.firstBar, leap.lastBar) { leave(range, insights: false) } // E-map-7
+                            }
+                            .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+                            .accessibilityLabel(leap.text)
+                            .accessibilityHint(text["dna.inScore"])
+                        }
+                        moreButton("map.leaps", listed.more)
+                    }
+                    caption(DnaIntro.leapsWords(map.leaps, top, text))
+                }
+            }
+        }
+    }
+
+    /// «ещё N»: the point's whole list, in place (E-map-5); nothing where none is left out.
+    @ViewBuilder private func moreButton(_ point: String, _ more: Int) -> some View {
+        if more > 0 {
+            Button(text.format("map.more", String(more))) { introOpen.insert(point) }
+                .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+        }
+    }
+
+    private func caption(_ words: String) -> some View {
+        Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+    }
+
     /// «Сыграть сразу»: the bass, the section's chords, the main motif; «Играть вместе» where the hands can be told apart.
     @ViewBuilder private var playNowBlock: some View {
         let entries = DnaIntro.entries(map)
@@ -237,6 +313,20 @@ enum DnaIntro {
             entries.append(Entry(kind: .motif, chip: nil, range: idea.onset..<idea.end))
         }
         return entries
+    }
+
+    /// The most entries a point of «Знакомство» lists before «ещё N» (the band stays short).
+    static let mostShown = 3
+
+    /// The entries a point shows, and how many «ещё N» stands for: all of them once the player opened it (E-map-5).
+    static func shown<Item>(_ items: [Item], open: Bool) -> (items: [Item], more: Int) {
+        open || items.count <= mostShown ? (items, 0) : (Array(items.prefix(mostShown)), items.count - mostShown)
+    }
+
+    /// The line under the jumps: music-core's words for the place with the most, and that the hands are the app's guess where
+    /// any place's are (E-map-6; provenance: an inferred hand is never shown as the file's).
+    static func leapsWords(_ leaps: [DnaMap.Leap], _ top: DnaMap.Leap, _ text: UIText) -> String {
+        leaps.contains(where: \.inferred) ? "\(top.text). \(text["map.handsGuessed"])" : "\(top.text)."
     }
 
     /// The later stretches of the metre: where it changes, and to what.
