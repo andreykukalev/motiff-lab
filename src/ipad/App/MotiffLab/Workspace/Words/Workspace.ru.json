@@ -66,7 +66,6 @@
   "recording.noContents": "Содержание появится вместе с нотами: распознайте их в «Источниках».",
   "menu.draft": "Черновик",
   "drafts.selectNotes": "Выделите ноты и нажмите «Черновик» внизу",
-  "drafts.added": "Добавлено в черновик",
   "drafts.techniqueAt": "Приём {0} · такт {1}",
   "drafts.inferred": "найден движком",
   "drafts.asInNotes": "Как в нотах",
