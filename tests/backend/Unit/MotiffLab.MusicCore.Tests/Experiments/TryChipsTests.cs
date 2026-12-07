@@ -90,4 +90,30 @@ public class TryChipsTests
         Assert.DoesNotContain(TryChips.Offer("rhythm.durations", context), chip => chip.Id == "v1.dotted");
         Assert.NotNull(TryChips.Start(TryChips.Find("v1.dotted")!, context, out _));
     }
+
+    [Fact]
+    public void The_maps_bass_in_octaves_and_with_the_fifth_run_by_id_and_no_fact_offers_them()
+    {
+        InvitationContext context = Context(1, 4);
+
+        // v1.15 plan item 4, lead decision 4: «Бас: одна нота · октавы · с квинтой» on the map, beside v12.roots.
+        Assert.Equal(["v12.roots", "v12.octaves", "v12.fifth", "v2.held"], TryChips.PlayNow);
+        foreach (string id in new[] { "v12.octaves", "v12.fifth" })
+        {
+            VariationChain? chain = TryChips.Start(TryChips.Find(id)!, context, out string? reason);
+            Assert.True(chain is not null, $"{id}: {reason}");
+            Assert.Equal(BassPattern.OperationId, chain!.Steps[0].Operation.Id);
+            Assert.DoesNotContain(id, TryChips.Offered);
+            Assert.All(TryChips.Table, row => Assert.DoesNotContain(id, row.ChipIds));
+        }
+
+        Assert.Equal(new BassPatternParameters(BassPatternKind.Octaves), TryChips.Find("v12.octaves")!.Parameters);
+        Assert.Equal(new BassPatternParameters(BassPatternKind.RootAndFifth), TryChips.Find("v12.fifth")!.Parameters);
+        Assert.Equal("Октавы в басу", TryChips.Find("v12.octaves")!.LabelIn(Words.Russian));
+
+        // Für Elise's left hand already strikes the root once a chord: one note has nothing to change, so the map leaves it out.
+        Assert.Null(TryChips.Start(TryChips.Find("v12.roots")!, context, out string? same));
+        Assert.Contains("already", same);
+        Assert.Equal(["v12.octaves", "v12.fifth", "v2.held"], TryChips.RunningOn(context.Selection, context.Notes, context.Meter, context.Motif.Key, Words.English));
+    }
 }

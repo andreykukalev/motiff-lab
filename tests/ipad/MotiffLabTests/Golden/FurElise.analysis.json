@@ -2514,6 +2514,15 @@
      74880,
      75600
     ],
+    "meter": {
+     "spans": [
+      {
+       "signature": "3/8",
+       "firstBar": 0,
+       "lastBar": 105
+      }
+     ]
+    },
     "form": {
      "status": "partial",
      "sections": [
@@ -3779,6 +3788,366 @@
        "clear": true,
        "degree": "V",
        "function": "dominant"
+      }
+     ],
+     "main": [
+      {
+       "symbol": "Am",
+       "degree": "i",
+       "function": "tonic",
+       "bars": [
+        2,
+        4,
+        6,
+        12,
+        17,
+        19,
+        21,
+        24,
+        41,
+        43,
+        45,
+        50,
+        55,
+        57,
+        59,
+        65,
+        79,
+        80,
+        81,
+        82,
+        85,
+        87,
+        89,
+        94,
+        99,
+        101,
+        103
+       ]
+      },
+      {
+       "symbol": "E",
+       "degree": "V",
+       "function": "dominant",
+       "bars": [
+        3,
+        7,
+        18,
+        22,
+        42,
+        46,
+        56,
+        60,
+        78,
+        86,
+        90,
+        100,
+        104
+       ]
+      },
+      {
+       "symbol": "Emaj7",
+       "degree": "Vmaj7",
+       "function": "none",
+       "bars": [
+        14,
+        15,
+        16,
+        52,
+        53,
+        54,
+        96,
+        97,
+        98
+       ]
+      },
+      {
+       "symbol": "C",
+       "degree": "III",
+       "function": "none",
+       "bars": [
+        10,
+        32,
+        48,
+        92
+       ]
+      },
+      {
+       "symbol": "Dm/A",
+       "degree": "iv",
+       "function": "subdominant",
+       "bars": [
+        63,
+        71,
+        72
+       ]
+      },
+      {
+       "symbol": "F",
+       "degree": "VI",
+       "function": "none",
+       "bars": [
+        25,
+        29
+       ]
+      }
+     ],
+     "sections": [
+      {
+       "id": "section_1",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          2,
+          4,
+          6,
+          12,
+          17,
+          19,
+          21
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          3,
+          7,
+          18,
+          22
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          14,
+          15,
+          16
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          10
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_2",
+       "clear": false,
+       "main": [
+        {
+         "symbol": "F",
+         "degree": "VI",
+         "function": "none",
+         "bars": [
+          25,
+          29
+         ]
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          24
+         ]
+        },
+        {
+         "symbol": "Fmaj7",
+         "degree": "VImaj7",
+         "function": "none",
+         "bars": [
+          27
+         ]
+        },
+        {
+         "symbol": "C/G",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          31
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          32
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_3",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          41,
+          43,
+          45,
+          50,
+          55,
+          57,
+          59
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          42,
+          46,
+          56,
+          60
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          52,
+          53,
+          54
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          48
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_4",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          65,
+          79,
+          80,
+          81,
+          82
+         ]
+        },
+        {
+         "symbol": "Dm/A",
+         "degree": "iv",
+         "function": "subdominant",
+         "bars": [
+          63,
+          71,
+          72
+         ]
+        },
+        {
+         "symbol": "A7",
+         "degree": "I7",
+         "function": "none",
+         "bars": [
+          62,
+          70
+         ]
+        },
+        {
+         "symbol": "A♯",
+         "degree": "♭II",
+         "function": "none",
+         "bars": [
+          73,
+          75
+         ]
+        },
+        {
+         "symbol": "Dm",
+         "degree": "iv",
+         "function": "subdominant",
+         "bars": [
+          66
+         ]
+        },
+        {
+         "symbol": "D♯dim7",
+         "degree": "♯iv°7",
+         "function": "none",
+         "bars": [
+          67
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_5",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          85,
+          87,
+          89,
+          94,
+          99,
+          101,
+          103
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          86,
+          90,
+          100,
+          104
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          96,
+          97,
+          98
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          92
+         ]
+        }
+       ]
       }
      ],
      "cadences": [
@@ -6703,6 +7072,14 @@
     "dynamics": {
      "status": "notYet",
      "bars": []
+    },
+    "playNow": {
+     "section": "section_1",
+     "chips": [
+      "v12.roots",
+      "v12.octaves",
+      "v12.fifth"
+     ]
     }
    }
   },
@@ -9218,6 +9595,15 @@
      74880,
      75600
     ],
+    "meter": {
+     "spans": [
+      {
+       "signature": "3/8",
+       "firstBar": 0,
+       "lastBar": 105
+      }
+     ]
+    },
     "form": {
      "status": "partial",
      "sections": [
@@ -10483,6 +10869,366 @@
        "clear": true,
        "degree": "V",
        "function": "dominant"
+      }
+     ],
+     "main": [
+      {
+       "symbol": "Am",
+       "degree": "i",
+       "function": "tonic",
+       "bars": [
+        2,
+        4,
+        6,
+        12,
+        17,
+        19,
+        21,
+        24,
+        41,
+        43,
+        45,
+        50,
+        55,
+        57,
+        59,
+        65,
+        79,
+        80,
+        81,
+        82,
+        85,
+        87,
+        89,
+        94,
+        99,
+        101,
+        103
+       ]
+      },
+      {
+       "symbol": "E",
+       "degree": "V",
+       "function": "dominant",
+       "bars": [
+        3,
+        7,
+        18,
+        22,
+        42,
+        46,
+        56,
+        60,
+        78,
+        86,
+        90,
+        100,
+        104
+       ]
+      },
+      {
+       "symbol": "Emaj7",
+       "degree": "Vmaj7",
+       "function": "none",
+       "bars": [
+        14,
+        15,
+        16,
+        52,
+        53,
+        54,
+        96,
+        97,
+        98
+       ]
+      },
+      {
+       "symbol": "C",
+       "degree": "III",
+       "function": "none",
+       "bars": [
+        10,
+        32,
+        48,
+        92
+       ]
+      },
+      {
+       "symbol": "Dm/A",
+       "degree": "iv",
+       "function": "subdominant",
+       "bars": [
+        63,
+        71,
+        72
+       ]
+      },
+      {
+       "symbol": "F",
+       "degree": "VI",
+       "function": "none",
+       "bars": [
+        25,
+        29
+       ]
+      }
+     ],
+     "sections": [
+      {
+       "id": "section_1",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          2,
+          4,
+          6,
+          12,
+          17,
+          19,
+          21
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          3,
+          7,
+          18,
+          22
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          14,
+          15,
+          16
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          10
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_2",
+       "clear": false,
+       "main": [
+        {
+         "symbol": "F",
+         "degree": "VI",
+         "function": "none",
+         "bars": [
+          25,
+          29
+         ]
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          24
+         ]
+        },
+        {
+         "symbol": "Fmaj7",
+         "degree": "VImaj7",
+         "function": "none",
+         "bars": [
+          27
+         ]
+        },
+        {
+         "symbol": "C/G",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          31
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          32
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_3",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          41,
+          43,
+          45,
+          50,
+          55,
+          57,
+          59
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          42,
+          46,
+          56,
+          60
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          52,
+          53,
+          54
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          48
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_4",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          65,
+          79,
+          80,
+          81,
+          82
+         ]
+        },
+        {
+         "symbol": "Dm/A",
+         "degree": "iv",
+         "function": "subdominant",
+         "bars": [
+          63,
+          71,
+          72
+         ]
+        },
+        {
+         "symbol": "A7",
+         "degree": "I7",
+         "function": "none",
+         "bars": [
+          62,
+          70
+         ]
+        },
+        {
+         "symbol": "A♯",
+         "degree": "♭II",
+         "function": "none",
+         "bars": [
+          73,
+          75
+         ]
+        },
+        {
+         "symbol": "Dm",
+         "degree": "iv",
+         "function": "subdominant",
+         "bars": [
+          66
+         ]
+        },
+        {
+         "symbol": "D♯dim7",
+         "degree": "♯iv°7",
+         "function": "none",
+         "bars": [
+          67
+         ]
+        }
+       ]
+      },
+      {
+       "id": "section_5",
+       "clear": true,
+       "main": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic",
+         "bars": [
+          85,
+          87,
+          89,
+          94,
+          99,
+          101,
+          103
+         ]
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant",
+         "bars": [
+          86,
+          90,
+          100,
+          104
+         ]
+        },
+        {
+         "symbol": "Emaj7",
+         "degree": "Vmaj7",
+         "function": "none",
+         "bars": [
+          96,
+          97,
+          98
+         ]
+        },
+        {
+         "symbol": "C",
+         "degree": "III",
+         "function": "none",
+         "bars": [
+          92
+         ]
+        }
+       ]
       }
      ],
      "cadences": [
@@ -13407,6 +14153,14 @@
     "dynamics": {
      "status": "notYet",
      "bars": []
+    },
+    "playNow": {
+     "section": "section_1",
+     "chips": [
+      "v12.roots",
+      "v12.octaves",
+      "v12.fifth"
+     ]
     }
    }
   }

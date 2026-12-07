@@ -22,7 +22,8 @@ through the facade; the API references it.
   `.Writing`: how each note is written, `WrittenNotes`, `Spaces`);
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
 - `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
-  the opening or the sentences, #365), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
+  the opening or the sentences, #365; its metre lane `PieceDna.Meter.cs`; the chords a piece or section is built on,
+  `MainChords`, the one rule the map's «Знакомство» and the assistant's digest read, v1.15), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
   keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
   `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules
@@ -38,7 +39,8 @@ through the facade; the API references it.
   `PhraseLevels` (`NoteAt`, `NoteFrom`, `WhyHere`).
 - `Motifs`, `Variations` (the catalogue operations, `VariationChain`; `VariationFacts`: the diff, the Keep checks and the
   explanation's measures, `DiffMeasures` and `CopyMove`, with their sentences and `Length` in `VariationFacts.Explanation`; their opening sentences in `OperationTemplates`:
-  `.Rhythm`, `.Melody`, `.Texture`, `.ByHand`), `Experiments` (`ExperimentCatalogue`, `TryChips`).
+  `.Rhythm`, `.Melody`, `.Texture`, `.ByHand`), `Experiments` (`ExperimentCatalogue`, `TryChips`: the facts' chips, and `PlayNow`, the map's «Сыграть сразу», with
+  `RunningOn` over a section not selected yet, read by `SelectionSession.PlayNow` for dna's "playNow").
 - `Notation`, `Playback`: the notes as written and heard (the roll's data `PianoRollData`, with `VoiceNames`: upper and lower
   voice where the file says which, v1.5 #330); `Performance`: versions compared (`PerformanceComparison`:
   `NoteMatcher`, `DifferenceClassifier`, `BarComparison`) and kept (`SavedPerformance`, `PerformanceSource`); the player's
@@ -125,7 +127,7 @@ through the facade; the API references it.
   adapters only (D15); the one exception is sync.online's «now», read as its other times are (`SyncRequest.Time`);
   check.mark and check.unmark in `ReadingMarkRequest` (with check's "marks");
   `Request` reads a call's JSON; `Answer*` write the answers by hand (NativeAOT), a file per feature (`Answer.cs` the shared
-  shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna`, `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
+  shapes; `.Piece`, `.Understanding`, `.KeyCircle`, `.Dna` (the form's sections; the map itself is `DnaAnswer`, its own class since v1.15 to keep the map's types out of `Answer`'s coupling), `.Variation`, `.Notation`, `.Playback` (play; the roll in `RollAnswer`), …), a
   stroke, filter or key signature through `ProjectFile`; phrases: `OpenPiece.Phrases`,
   `Answer.Phrases` (the marks); the guitar version: `guitar.view` in `OpenPiece.Guitar`, `GuitarAnswer`; the guitar draft: `DraftGuitarRequest`
   (`drafts.newGuitar`, `drafts.guitar`, `drafts.guitarString`); the drafts list of the sources: `DraftsAnswer`; drafts:

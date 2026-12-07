@@ -282,6 +282,30 @@ internal sealed class SelectionSession
     }
 
     /// <summary>
+    /// dna's "playNow" (v1.15 plan item 4, «Сыграть сразу»): the map's first section and the <see cref="TryChips.PlayNow"/>
+    /// chips that run over the part of it a tap selects, read as <c>try</c> reads it once selected; none where the section's
+    /// chords are not clear (<see cref="MainChords.AreClear"/>). Null for a map without a form. Leaves the selection as it is.
+    /// </summary>
+    public (DnaSection Section, IReadOnlyList<string> Chips)? PlayNow(SessionPiece piece, PieceDna dna)
+    {
+        if (dna.Form.Count == 0)
+        {
+            return null;
+        }
+
+        DnaSection section = dna.Form[0];
+        ImportedPiece imported = piece.Piece;
+        MotifSelection selection = MotifSelector.Select(piece.Notes, imported.Meter, FormAnalyzer.Selectable(section, imported.Meter), SelectionFilter.All);
+        if (selection.NoteIds.Count == 0 || !MainChords.AreClear(dna, section.FirstBar, section.LastBar))
+        {
+            return (section, []);
+        }
+
+        KeyReading? key = MotifAnalyzer.Analyze(piece.Notes, imported.Meter, selection, KeySignature.InForce(imported.Keys, selection.Span.Onset)).Key;
+        return (section, TryChips.RunningOn(selection, piece.Notes, imported.Meter, key, piece.Words));
+    }
+
+    /// <summary>
     /// try: the chip <paramref name="chipId"/> sounded (0018, section 7), one accepted step over the selection with its Keep
     /// preset, as the chain; the chain or hidden variation it replaces keeps its saved copy, and the new one is saved beside
     /// it (#821), under the same id as long as nothing was saved under it.
