@@ -1,15 +1,22 @@
 import SwiftUI
 
 /// The map's «Знакомство» and «Сыграть сразу» (v1.15 plan item 4, Andrei 2026-12-07 18:18Z–18:29Z): the piece understood
-/// first, as a musician starts one: its key and where it changes, its metre and tempo, the chords it is built on with
-/// their functions, what the opening is made of and the form, where the music closes, where it peaks and where a hand
-/// jumps (19:36Z, the lead's three); then two or three things to play at once, the left hand's
-/// bass first. Only words over music-core's answers (`dna`, `tempo`); what is played is music-core's Try chips and the
-/// first idea. Playing it on the notes is the screen's (`playNow`), which closes the map.
+/// first, as a musician starts one: how much work it holds and where (the work strip, `DnaWork.swift`, 19:39Z), its key and
+/// where it changes, its metre and tempo, the chords it is built on with their functions, what the opening is made of and
+/// the form, where the music closes; then two or three things to play at once, the left hand's bass first. Only words over
+/// music-core's answers (`dna`, `tempo`); what is played is music-core's Try chips and the first idea. Playing it on the notes is the screen's (`playNow`), which closes the map.
 extension DnaScreen {
     var intro: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             Text(text["map.intro"]).overline().accessibilityAddTraits(.isHeader)
+            work // on the bar axis, as wide as the lanes
+            points.frame(maxWidth: wordsWidth, alignment: .leading)
+        }
+    }
+
+    /// The points under the work strip, each into its lane or the notes.
+    @ViewBuilder private var points: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             let memo = PieceMemo(map: map, text: text)
             if !memo.key.isEmpty {
                 point(text["dna.key"], memo.key) { scrollToLane(text["dna.key"]) }
@@ -24,11 +31,8 @@ extension DnaScreen {
                 formPoint
             }
             cadencesPoint
-            peakPoint
-            leapsPoint
             playNowBlock
         }
-        .frame(maxWidth: wordsWidth, alignment: .leading)
     }
 
     /// A point: its name and what the map says, a tap leading to its lane when it has one.
@@ -46,7 +50,7 @@ extension DnaScreen {
     }
 
     /// A point's name, in the column of the lanes' names.
-    private func pointName(_ name: String) -> some View {
+    func pointName(_ name: String) -> some View {
         Text(name).dsType(.label).foregroundStyle(Color.ds("ink-2")).frame(width: nameWidth, alignment: .leading)
     }
 
@@ -95,24 +99,15 @@ extension DnaScreen {
         }
     }
 
-    /// What the opening is made of: the first idea and where it returns, and how much of the piece is new.
+    /// What the opening is made of: the first idea and where it returns (how much of the piece is new is the work strip's).
     @ViewBuilder private var openingPoint: some View {
-        let idea = DnaIntro.mainIdea(map)
-        if idea != nil || !map.newMaterial.isEmpty {
+        if let idea = DnaIntro.mainIdea(map) {
             HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
                 pointName(text["map.opening"])
                 VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                    if let idea {
-                        Text("\(idea.title). \(idea.summary)").dsType(.body).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !map.newMaterial.isEmpty {
-                        Text(text.format("map.newOf", String(map.newBarCount), String(map.barCount)))
-                            .dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let idea {
-                        Button(text["dna.inScore"]) { leave(idea.onset..<idea.end, insights: false) }
-                            .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
-                    }
+                    Text("\(idea.title). \(idea.summary)").dsType(.body).fixedSize(horizontal: false, vertical: true)
+                    Button(text["dna.inScore"]) { leave(idea.onset..<idea.end, insights: false) }
+                        .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
                 }
             }
         }
@@ -156,45 +151,6 @@ extension DnaScreen {
         }
     }
 
-    /// «Где вершина»: the bars where music-core's measures meet, in its words, into the notes.
-    @ViewBuilder private var peakPoint: some View {
-        if let peak = map.peak, let range = map.span(peak.firstBar, peak.lastBar) {
-            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                pointName(text["map.peak"])
-                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                    Text(peak.text).dsType(.body).fixedSize(horizontal: false, vertical: true)
-                    Button(text["dna.inScore"]) { leave(range, insights: false) }
-                        .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
-                }
-            }
-        }
-    }
-
-    /// «Где рука прыгает»: each place by its hand and bars, into the notes; the place with the most jumps in music-core's
-    /// words, and that the hands are the app's guess where they are.
-    @ViewBuilder private var leapsPoint: some View {
-        if let top = map.leaps.first {
-            let listed = DnaIntro.shown(map.leaps, open: introOpen.contains("map.leaps"))
-            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                pointName(text["map.leaps"])
-                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                    FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
-                        ForEach(Array(listed.items.enumerated()), id: \.offset) { _, leap in
-                            Button("\(text[leap.hand == "left" ? "howto.left" : "howto.right"]) · \(bars(leap.firstBar, leap.lastBar))") {
-                                if let range = map.span(leap.firstBar, leap.lastBar) { leave(range, insights: false) } // E-map-7
-                            }
-                            .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
-                            .accessibilityLabel(leap.text)
-                            .accessibilityHint(text["dna.inScore"])
-                        }
-                        moreButton("map.leaps", listed.more)
-                    }
-                    caption(DnaIntro.leapsWords(map.leaps, top, text))
-                }
-            }
-        }
-    }
-
     /// «ещё N»: the point's whole list, in place (E-map-5); nothing where none is left out.
     @ViewBuilder private func moreButton(_ point: String, _ more: Int) -> some View {
         if more > 0 {
@@ -203,7 +159,7 @@ extension DnaScreen {
         }
     }
 
-    private func caption(_ words: String) -> some View {
+    func caption(_ words: String) -> some View {
         Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -321,12 +277,6 @@ enum DnaIntro {
     /// The entries a point shows, and how many «ещё N» stands for: all of them once the player opened it (E-map-5).
     static func shown<Item>(_ items: [Item], open: Bool) -> (items: [Item], more: Int) {
         open || items.count <= mostShown ? (items, 0) : (Array(items.prefix(mostShown)), items.count - mostShown)
-    }
-
-    /// The line under the jumps: music-core's words for the place with the most, and that the hands are the app's guess where
-    /// any place's are (E-map-6; provenance: an inferred hand is never shown as the file's).
-    static func leapsWords(_ leaps: [DnaMap.Leap], _ top: DnaMap.Leap, _ text: UIText) -> String {
-        leaps.contains(where: \.inferred) ? "\(top.text). \(text["map.handsGuessed"])" : "\(top.text)."
     }
 
     /// The later stretches of the metre: where it changes, and to what.

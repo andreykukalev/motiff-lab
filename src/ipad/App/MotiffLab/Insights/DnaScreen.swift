@@ -28,6 +28,10 @@ struct DnaScreen: View {
     /// «Сыграть сразу» (v1.15): the map closes for the notes with the entry's passage selected and played there; the entry's
     /// words name the way tried, and «Играть вместе» says whether the app plays the melody while the player plays it.
     let playNow: (_ entry: DnaIntro.Entry, _ words: String, _ together: Bool) -> Void
+    /// «Медленно» on a place of work (v1.15): the map closes for the notes with the bars selected, looped speeding up (v1.13's ramp).
+    let slowly: (Range<Double>) -> Void
+    /// The notes are shown as a guitar version: the work strip leaves out its places, which are the piano's hands (E-map-11).
+    let guitar: Bool
 
     // The view's own state, not private: its extensions in the other Dna*.swift files read and write it.
     @State var heard: Range<Double>? = nil

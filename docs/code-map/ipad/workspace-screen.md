@@ -59,7 +59,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `underStrip`, the drawer, the sheet, the Contents; `footBottom`, `footTrailing`).
 - Its parts by concern, extensions of `ScoreScreenContent` (v1.6 i-9, ADR 0031 section 4):
   `ScoreScreenBars.swift` (`topStrip`: the bar or the focus bar, a draft's pill under it; `underStrip`: the recording
-  heard, `ModeOptions` (the Pen's palette); `bottomShelf`: the pill with `ShelfHistory` and, while `selectionActionsShown`, `selectionActions`, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `howToPlay`: what Insights' «Как сыграть» rows do on the score, v1.15; `contentsMemo`; `sideSheet` and
+  heard, `ModeOptions` (the Pen's palette); `bottomShelf`: the pill with `ShelfHistory` and, while `selectionActionsShown`, `selectionActions`, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `howToPlay`: what Insights' «Как сыграть» rows do on the score, v1.15, its «Медленно» `playSlowly`, also the map's places of work; `contentsMemo`; `sideSheet` and
   what it holds, `contentsDrawer`, `PanelState.binding`); `ScoreScreenRoll.swift` (`rollDrawer`, its height by the
   handle, `rollSpan`, `expandFromDrawer`); `ScoreScreenSources.swift` (the switch of views and Sources: `ShownView`,
   `sourcesSheet`, the «В черновик» sheet, `toastsOverSelection`, `sourcing`, `pickView`, `switchShown` (a view comes and goes with no
@@ -67,7 +67,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
   the piece map by `openDna`, the one way it opens (More, the Contents' memo by `openMapFromContents`), and its «Сыграть
-  сразу» by `playFromMap` (v1.15), the linked PDF, the Reference, «Жесты», Settings).
+  сразу» by `playFromMap` (v1.15), a place's «Медленно» by `slowlyFromMap`, the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page

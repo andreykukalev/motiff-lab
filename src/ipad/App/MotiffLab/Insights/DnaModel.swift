@@ -80,19 +80,51 @@ struct DnaMap: Sendable {
         var chips: [String]
     }
 
-    /// A place where one hand jumps (music-core's `HandLeaps`): an octave or more within a beat, the most jumps first.
-    struct Leap: Sendable, Equatable {
-        /// "left" or "right".
-        var hand: String
-        var firstBar: Int
-        var lastBar: Int
-        var count: Int
-        /// The widest jump, in semitones.
-        var largest: Int
-        /// Some note's hand is the app's guess, not the file's or the player's.
-        var inferred: Bool
-        /// The place in music-core's words: "Left hand, bars 23–26: 4 jumps, the widest an octave and a minor 6th".
+    /// How much work the piece holds and where (v1.15 «Полоса работы», music-core's `PieceWork`): every word is music-core's.
+    struct Work: Sendable, Equatable {
+        /// A place of work: a numbered main one (1–3, in time order) or a smaller one (0), a dot on the strip.
+        struct Place: Sendable, Equatable, Identifiable {
+            var number: Int
+            var onset: Double
+            var end: Double
+            var firstBar: Int
+            var lastBar: Int
+            /// Of "left", "right".
+            var hands: [String]
+            /// Some note's hand is the app's guess: the number and the dot are drawn dashed.
+            var inferred: Bool
+            /// «Такты 31–37».
+            var bars: String
+            /// «правая рука: самые быстрые ноты пьесы, около 10 в секунду».
+            var what: String
+            /// «такт 23 · правая, 2 прыжка».
+            var short: String
+            /// «Ноты в такте 5 ещё не проверены.» where it holds recognised notes still to check; nil otherwise.
+            var doubt: String?
+
+            var id: Int { firstBar }
+            var main: Bool { number > 0 }
+        }
+
+        /// "less", "one", "several", "smaller" or "even".
+        var verdict: String
+        /// The verdict's bold lead, «Учить меньше, чем кажется:», and the rest.
+        var head: String
         var text: String
+        /// False for notes heard in a recording: the strip is one tone and no repeats are claimed.
+        var repeatsCounted: Bool
+        var places: [Place]
+        /// «Поменьше: такт 23 · правая, 2 прыжка; …»; empty for none.
+        var smaller: String
+        /// «Руки определены приложением, проверьте.», «Ноты услышаны в записи: повторы здесь не считаем.» where they apply.
+        var caveats: [String]
+        /// «Как посчитано».
+        var basis: String
+        /// The memo's line, «Работа: такты 31–37, 79–81 · новых тактов 41 из 106»; empty for none.
+        var memo: String
+
+        /// The numbered places, in time order (also the doors lane's «Знакомство» line).
+        var main: [Place] { places.filter(\.main) }
     }
 
     /// Where the piece builds to (music-core's `PieceDna.Peak`): the bars where its measures meet, and which.
@@ -164,8 +196,8 @@ struct DnaMap: Sendable {
     var sectionHarmony: [SectionHarmony] = []
     /// «Сыграть сразу» on the first section; nil without a form.
     var playNow: PlayNow?
-    /// Where a hand jumps, the most jumps first (v1.15 «Где рука прыгает»); empty where none does.
-    var leaps: [Leap] = []
+    /// How much work the piece holds and where (v1.15 «Полоса работы»); nil for a piece under 8 bars.
+    var work: Work?
     /// Where the piece builds to (v1.15 «Где вершина»); nil where music-core names none.
     var peak: Peak?
     /// The piece's tempo, music-core's `tempo` answer read beside the map (`read`); nil until read or when refused.
@@ -176,6 +208,9 @@ struct DnaMap: Sendable {
     var sectionCount: Int { form.count }
     var barCount: Int { max(0, lastBar - firstBar + 1) }
     var newBarCount: Int { newMaterial.count }
+    /// Whether `newBarCount` may be said: false for notes heard in a recording, whose played repeats never match (music-core's
+    /// `work.repeatsCounted`), and for a piece too short for the work strip.
+    var repeatsCounted: Bool { work?.repeatsCounted ?? false }
 
     /// A function's letter on the map, T, S or D; empty for none.
     static func functionLetter(_ function: String, _ text: UIText) -> String {
@@ -326,10 +361,18 @@ struct DnaMap: Sendable {
         playNow = (object["playNow"] as? [String: Any]).map {
             PlayNow(section: $0["section"] as? String ?? "", chips: $0["chips"] as? [String] ?? [])
         }
-        leaps = (object["leaps"] as? [[String: Any]] ?? []).map {
-            let (_, _, first, last) = passage($0["passage"])
-            return Leap(hand: $0["hand"] as? String ?? "", firstBar: first, lastBar: last, count: int($0["count"]), largest: int($0["largest"]),
-                        inferred: $0["inferred"] as? Bool ?? false, text: $0["text"] as? String ?? "")
+        work = (object["work"] as? [String: Any]).map { work in
+            Work(verdict: work["verdict"] as? String ?? "even", head: work["head"] as? String ?? "", text: work["text"] as? String ?? "",
+                 repeatsCounted: work["repeatsCounted"] as? Bool ?? false,
+                 places: (work["places"] as? [[String: Any]] ?? []).map {
+                     let (onset, end, first, last) = passage($0["passage"])
+                     return Work.Place(number: int($0["number"]), onset: onset, end: end, firstBar: first, lastBar: last,
+                                       hands: $0["hands"] as? [String] ?? [], inferred: $0["inferred"] as? Bool ?? false,
+                                       bars: $0["bars"] as? String ?? "", what: $0["what"] as? String ?? "", short: $0["short"] as? String ?? "",
+                                       doubt: $0["doubt"] as? String)
+                 },
+                 smaller: work["smaller"] as? String ?? "", caveats: work["caveats"] as? [String] ?? [], basis: work["basis"] as? String ?? "",
+                 memo: work["memo"] as? String ?? "")
         }
         peak = (object["peak"] as? [String: Any]).map {
             Peak(firstBar: int($0["firstBar"]), lastBar: int($0["lastBar"]), why: $0["why"] as? [String] ?? [], text: $0["text"] as? String ?? "")
