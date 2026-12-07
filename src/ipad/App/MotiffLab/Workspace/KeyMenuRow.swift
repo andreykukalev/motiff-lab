@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// «Тональность», the first row of «Инструмент» for the piano and the guitar alike (v1.10, spec «Другая тональность» 1,
-/// 5, 6): the key shown by name, how the piece is written, «−½» and «+½» (an octave either way at most), the circle of
-/// fifths (the original outlined in ink, the one shown in cobalt; a tap moves the piece there the nearer way, by the
-/// semitones music-core gives each key of the original's mode), «Как написано» and «Сохранить в этой тональности». A piece that states no key: the steps and «Как написано», with the line that says so. On the PDF the
-/// notes are not open, so nothing is read: the steps and «Как написано», and a change opens the Notes (`save` nil).
+/// «Тональность», the popover of the bottom shelf's key (`KeyButton`, v1.13; the first row of «Инструмент» in v1.10, spec
+/// «Другая тональность» 1, 5, 6), for the piano and the guitar alike: the key shown by name, how the piece is written,
+/// «−½» and «+½» (an octave either way at most), the circle of fifths (the original outlined in ink, the one shown in
+/// cobalt; a tap moves the piece there the nearer way, by the semitones music-core gives each key of the original's mode),
+/// «Как написано» and «Сохранить в этой тональности». A piece that states no key: the steps and «Как написано», with the
+/// line that says so. On the PDF the notes are not open, so nothing is read: the steps and «Как написано», and a change
+/// opens the Notes (`save` nil).
 struct KeyMenuRow: View {
     @ObservedObject var model: KeyViewModel
     let text: UIText
@@ -15,7 +17,8 @@ struct KeyMenuRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            Text(text["key.title"]).dsType(.overline).foregroundStyle(Color.ds("ink-2"))
+            // A popover of its own, headed as «Инструмент»'s is.
+            Text(text["key.title"]).dsType(.title).foregroundStyle(Color.ds("ink"))
             HStack(spacing: CGFloat.ds("s-2")) {
                 Text(shownWords).dsType(.label).foregroundStyle(Color.ds("ink"))
                     .fixedSize(horizontal: false, vertical: true)

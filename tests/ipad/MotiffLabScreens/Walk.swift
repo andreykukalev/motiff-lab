@@ -507,6 +507,21 @@ final class Walk {
 
 /// The bottom shelf (v1.11 bottom-shelf): the selection's actions, which stand on it by their words while it has room.
 extension Walk {
+    /// «Тональность» on the shelf (v1.13, `KeyButton`), by its id while it stands there.
+    var shelfKey: XCUIElement { button(id: "ml-shelf-key") }
+
+    /// «Тональность» opened from the shelf: its button while the shelf has room for it, else its item in the shelf's «⋯»
+    /// (E-key-18), named whole («Тональность: …»); its popover's «На полтона выше» shown.
+    func openKey(_ what: String) throws {
+        if shelfKey.exists {
+            try press(shelfKey, "«Тональность» on the shelf \(what)")
+        } else {
+            try press(button(id: "ml-pill-more"), "the shelf's «⋯», for «Тональность» \(what)")
+            try pressRow(button(beginning: "Тональность"), "«Тональность» in the shelf's «⋯» \(what)")
+        }
+        try need(button("На полтона выше"), "«Тональность»'s popover \(what)")
+    }
+
     /// «Ещё…» of the selection's actions on the shelf.
     var selectionMore: XCUIElement { button(id: "ml-selection-more") }
 

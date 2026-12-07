@@ -21,7 +21,7 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   follows the page (`Player.guitar`, `Player.instrument`).
 - `InstrumentMenu.swift`: `InstrumentButton` (neutral, `BarActionStyle`, beside the Circle in `ScoreBar`; the kit's `piano` or `guitar` icon for
   the instrument on) and
-  `InstrumentMenu` (the popover: «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
+  `InstrumentMenu` (the popover, the instrument alone since v1.13, the key being the shelf's [key](workspace-key.md): «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
   the Pro line as scanning's). Shows `allowed`; offered on the piece's own notes only.
 - `Pill.swift`: «Голоса» in place of «Руки» at «Мелодия и бас»; none at one line; the drawer button with the
   `fretboard` icon and «Гриф» while a guitar version shows (`fretboard`, from `GuitarViewModel.shown`). `Account/Licences.swift` (Settings · About, v1.12): the guitar's credit.
