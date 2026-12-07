@@ -209,7 +209,7 @@
   "markedReading.toast.many": "Read again with the marks · {0} pages",
   "markedReading.noPdf": "The PDF these notes were read from is not kept in the piece on this iPad, so its pages cannot be read again.",
   "markedReading.noPages": "The marked bars could not be found on the pages of these notes.",
-  "markedReading.needsJobs": "A marked page has to go to the scan server, which reads it again with all its engines: choose «Four engines» for scanning in Settings.",
+  "markedReading.needsJobs": "A marked page has to go to the scan server, which reads it again with all its engines: choose «Four engines» for scanning in Settings: About → For testing.",
   "markedReading.pagesDiffer": "These notes and the PDF they were read from have different numbers of pages, so the marked pages cannot be found in it to be read again.",
   "roll.colourBy": "Colour by",
   "settings.appearance": "Appearance",
@@ -449,5 +449,10 @@
   "key.noEdit": "Notes are edited in the original key: choose «As written» first.",
   "key.whileEditing": "Save or cancel the note edit first.",
   "key.factsOriginal": "Facts are in the original key ({0})",
-  "key.factsOriginalNoKey": "Facts are in the original key"
+  "key.factsOriginalNoKey": "Facts are in the original key",
+  "photos.readLineHosted": "Each photo goes on its own to Motiff Lab's scan server, which deletes it once read. The photos stay here as they are.",
+  "settings.recognition": "Recognition",
+  "settings.recognition.hosted": "Motiff Lab's scan server",
+  "settings.recognition.own": "your own scan server, {0}",
+  "settings.recognition.off": "off"
 }

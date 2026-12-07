@@ -286,7 +286,9 @@ extension Walk {
     /// «Ещё» and Settings without repeats (v1.12 plan item 7, the lead's decision 4): More holds actions only, no switch of
     /// «Вид»'s and no licences' small print; «Вид» has the phrases apart from extra information, which the example has none
     /// of, so no switch for it; Settings has seven sections, none of which names itself again on its page, «Инструмент»
-    /// holds «Моя рука» and «Моя гитара», and «О приложении» the licences.
+    /// holds «Моя рука» and «Моя гитара», and «О приложении» the licences. Since v1.13 (plan item 4) «Аккаунт» says where
+    /// scans go in one line, «Распознавание», with no engine to choose, and a long press on the version shows «Для
+    /// проверки», with the engine, and another hides it again.
     func moreAndSettings() throws {
         try press(more, "More in the score's bar")
         try need(button("Все настройки"), "More open")
@@ -326,7 +328,24 @@ extension Walk {
         for heading in ["Моя рука", "Моя гитара"] {
             try need(pane.staticTexts.matching(NSPredicate(format: "label ==[c] %@", heading)).firstMatch, "«\(heading)» in «Инструмент»")
         }
+        try pressSettingsTab("account", "Аккаунт")
+        try need(said("Распознавание"), "«Распознавание» in «Аккаунт»")
+        if said("Движок").exists { throw miss("the engine's choice in «Аккаунт», «Для проверки»'s since v1.13") }
         try pressSettingsTab("about", "О приложении")
+        let testing = app.otherElements["ml-about-testing"]
+        let version = app.descendants(matching: .any).matching(identifier: "ml-about-version").firstMatch
+        try settled(version, "the version in «О приложении»")
+        if testing.exists {
+            // Kept on this iPad: a walk stopped while it was shown left it so.
+            version.press(forDuration: 1.2)
+            try gone(testing, "«Для проверки» hidden by a long press on the version")
+        }
+        version.press(forDuration: 1.2)
+        try need(testing, "«Для проверки» after a long press on the version")
+        try need(testing.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Движок")).firstMatch, "the engine's choice in «Для проверки»")
+        shot("34-settings-testing", settle: 1)
+        version.press(forDuration: 1.2)
+        try gone(testing, "«Для проверки» after a second long press")
         try need(said("Salamander"), "the piano's licence in «О приложении»")
         try need(said("SIL Open Font License"), "the fonts' licence in «О приложении»")
         try need(said("GNU AGPL"), "the scan server's licence in «О приложении»")

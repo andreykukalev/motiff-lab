@@ -359,7 +359,7 @@ struct RecogniseConsentSheet: View {
             if let offer {
                 if offer.allowed { facts(offer) } else { blocked(offer) }
             } else {
-                line(text["recognition.where"], text["import.scanSetUp"])
+                line(text["recognition.where"], text.noScanServer)
                 Button(text["import.scanSetUpLink"]) { dismiss(); settings() }.buttonStyle(DSButtonStyle(kind: .secondary))
             }
             HStack(spacing: CGFloat.ds("s-3")) {

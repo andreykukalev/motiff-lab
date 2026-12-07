@@ -30,7 +30,7 @@ final class ScanServer: ObservableObject {
     static let shared = ScanServer()
 
     /// Where the player's choice is kept on the device: an address, or `off`.
-    static let addressKey = "motiff.scan.address"
+    nonisolated static let addressKey = "motiff.scan.address"
     static let off = "off"
     /// The address the service's README starts it on.
     static let suggested = "http://localhost:8765"
@@ -112,6 +112,12 @@ final class ScanServer: ObservableObject {
     /// Motiff Lab's scan server, in a build with sign-in.
     static func hosted(_ account: Account) -> URL? {
         account.options.flatMap { parse($0.scan) }
+    }
+
+    /// True when the address is the one the player gave, read where it is kept, so a problem's words tell it from Motiff Lab's
+    /// server, whose address the player never set (v1.13 plan item 4).
+    nonisolated static func isOwn(_ address: URL, defaults: UserDefaults = .standard) -> Bool {
+        parse(defaults.string(forKey: addressKey)) == address
     }
 
     /// True when the address is this device, so the PDF does not leave it.
@@ -331,7 +337,10 @@ enum ScanProblem: Error, Equatable {
         switch self {
         // In the interface's language, as every problem here (v1.5 r-2b: these three were in English only).
         case .notAScanServer: text["scan.notAServer"]
-        case .unreachable(let address): text.format("scan.unreachable", address.absoluteString)
+        // Motiff Lab's server is not the player's to start or set; their own is, in «Для проверки» (v1.13 plan item 4).
+        case .unreachable(let address) where ScanServer.isOwn(address):
+            text.format("scan.unreachable", address.absoluteString) + " " + text["scan.whereAddress"]
+        case .unreachable: text["scan.unreachableHosted"]
         case .slow: text["transcribe.tooLong"]
         case .signIn: text["scan.signIn"]
         case .signInAgain: text["account.signInAgain"]

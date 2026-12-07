@@ -53,7 +53,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
-  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`.
+  `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`; `noScanServer` (v1.13, the
+  words with no scan server, said by Import, Sources and Check).
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.
 - Look and input. `Design.swift` reads `design/kit/tokens.css`. Kit views more than one folder uses: `FlowLayout`
   (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `PageStepper` (− a number +, held to step on; a page, a place's bars, «Ноты крупнее»'s percent; from `Pdf/` in v1.7 e-6), `MoreItem` (a row of More, icon and word, on the notes, the PDF and the recording, v1.11), `CheckedMenuRow` (a row that shows its choice: the mode's menu, the switch of views', the draft sheet's; v1.11), `ItemReach` (`itemReach`, a strip's fingertip, and `stripPopover`, a popover under a strip's item that leaves it behind; v1.11), `FieldLook` (ds.css `.field`, the
