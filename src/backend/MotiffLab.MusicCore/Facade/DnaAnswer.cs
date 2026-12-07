@@ -37,6 +37,8 @@ internal static class DnaAnswer
         Levels(json, "density", dna.DensityStatus, dna.Density);
         DnaRegister(json, dna);
         Levels(json, "dynamics", dna.DynamicsStatus, dna.Dynamics);
+        DnaLeaps(json, dna);
+        DnaPeak(json, dna);
         if (playNow is { } play)
         {
             json.WriteStartObject("playNow");
@@ -197,6 +199,42 @@ internal static class DnaAnswer
         }
 
         json.WriteEndArray();
+        json.WriteEndObject();
+    }
+
+    /// <summary>"leaps": [{"hand" ("left", "right"), "passage", "count", "largest" (semitones), "inferred", "text"}], the most jumps first (<see cref="HandLeaps"/>).</summary>
+    private static void DnaLeaps(Utf8JsonWriter json, PieceDna dna)
+    {
+        json.WriteStartArray("leaps");
+        foreach (LeapPlace place in dna.Leaps)
+        {
+            json.WriteStartObject();
+            json.WriteString("hand", JsonWrite.Name(place.Hand));
+            Answer.Passage(json, "passage", place.Span, place.FirstBar, place.LastBar);
+            json.WriteNumber("count", place.Count);
+            json.WriteNumber("largest", place.Largest);
+            json.WriteBoolean("inferred", place.Inferred);
+            json.WriteString("text", Words.Capitalize(place.Text));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
+    /// <summary>"peak": {"firstBar", "lastBar", "why" (of "highest", "busiest", "loudest"), "text"}, or null where the map's measures never meet.</summary>
+    private static void DnaPeak(Utf8JsonWriter json, PieceDna dna)
+    {
+        if (dna.Peak is not { } peak)
+        {
+            json.WriteNull("peak");
+            return;
+        }
+
+        json.WriteStartObject("peak");
+        json.WriteNumber("firstBar", peak.FirstBar);
+        json.WriteNumber("lastBar", peak.LastBar);
+        JsonWrite.Texts(json, "why", [.. peak.Why.Select(JsonWrite.Name)]);
+        json.WriteString("text", peak.Text);
         json.WriteEndObject();
     }
 

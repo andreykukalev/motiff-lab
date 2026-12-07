@@ -7570,6 +7570,61 @@
      "status": "notYet",
      "bars": []
     },
+    "leaps": [
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 14760,
+       "end": 15120,
+       "firstBar": 21,
+       "lastBar": 21
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Right hand, bar 21: a jump of an octave and a minor 2nd"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 30600,
+       "end": 30960,
+       "firstBar": 43,
+       "lastBar": 43
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Right hand, bar 43: a jump of an octave and a minor 2nd"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 46440,
+       "end": 46800,
+       "firstBar": 65,
+       "lastBar": 65
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Right hand, bar 65: a jump of an octave and a minor 2nd"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 62280,
+       "end": 62640,
+       "firstBar": 87,
+       "lastBar": 87
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Right hand, bar 87: a jump of an octave and a minor 2nd"
+     }
+    ],
+    "peak": null,
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -15149,6 +15204,61 @@
      "status": "notYet",
      "bars": []
     },
+    "leaps": [
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 14760,
+       "end": 15120,
+       "firstBar": 21,
+       "lastBar": 21
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Правая рука, такт 21: прыжок на октаву и малую секунду"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 30600,
+       "end": 30960,
+       "firstBar": 43,
+       "lastBar": 43
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Правая рука, такт 43: прыжок на октаву и малую секунду"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 46440,
+       "end": 46800,
+       "firstBar": 65,
+       "lastBar": 65
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Правая рука, такт 65: прыжок на октаву и малую секунду"
+     },
+     {
+      "hand": "right",
+      "passage": {
+       "onset": 62280,
+       "end": 62640,
+       "firstBar": 87,
+       "lastBar": 87
+      },
+      "count": 1,
+      "largest": 13,
+      "inferred": false,
+      "text": "Правая рука, такт 87: прыжок на октаву и малую секунду"
+     }
+    ],
+    "peak": null,
     "playNow": {
      "section": "section_1",
      "chips": [

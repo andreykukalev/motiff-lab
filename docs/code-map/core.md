@@ -24,7 +24,7 @@ through the facade; the API references it.
   `ScoreBuilder` joins them with `ScoreNotes` (ties), `ScoreMarks` (rests, slurs, texts…) and `MusicXmlTimeline`.
 - `Analysis`: facts (`MotifFact`, `FactRanking`; `PlacedFact`, the guitar's and the fingering's), harmony, keys, Piece DNA (its form: `FormAnalyzer`, the returns of
   the opening or the sentences, #365; its metre lane `PieceDna.Meter.cs`; the chords a piece or section is built on,
-  `MainChords`, the one rule the map's «Знакомство» and the assistant's digest read, v1.15), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
+  `MainChords`, the one rule the map's «Знакомство» and the assistant's digest read, v1.15; where a hand jumps, `HandLeaps`, the map's «Где рука прыгает» and the selection's fact `character.leaps`, over `StaffHands`; the peak, `PieceDna.Peak.cs`, from the register, density and dynamics lanes alone), the circle of fifths, `Transposition` (#351, v1.10: the one rule of moving notes,
   keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
   `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules

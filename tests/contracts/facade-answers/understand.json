@@ -4678,6 +4678,8 @@
      "status": "notYet",
      "bars": []
     },
+    "leaps": [],
+    "peak": null,
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -12467,6 +12469,8 @@
      "status": "notYet",
      "bars": []
     },
+    "leaps": [],
+    "peak": null,
     "playNow": {
      "section": "section_1",
      "chips": [
