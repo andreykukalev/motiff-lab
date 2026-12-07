@@ -25,6 +25,9 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   piece holds, its quiet icons: sources, recognised notes, the player's marks, drafts, the guitar last; v1.13).
 - `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
+- `PieceMemoLines.swift` (v1.15): the piece's memo in one line for its card, by file in the device's settings
+  (`motiff.pieceMemos.<folder>`), written by `Workspace/ScoreWorkspace.mapRead` whenever the map is read, forgotten with
+  the piece (`LibraryModel.forgetRecent`). Tests: `PieceMemoLinesTests`.
 - `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
   `Platform/PieceRoom` by the screen as the panel opens or the app goes to the background.
 - `LibraryPanel.swift`: `LibraryPanelState` (the tab, order and playlist kept between openings), `LibraryPanel` («Добавить
@@ -42,7 +45,7 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   asking once more).
 - `PieceCard.swift`: `ContinueShelf` («Продолжить», a row of cards; in «Вся библиотека» a card's long press is the line's
   `PieceActions`, properties and Delete, v1.13 E-lib-1) and `PieceCard` (the picture or the icon of what the
-  piece is, its title, its composer or kind and when it was opened; `kind`, a piece that is only its recording called a
+  piece is, its title, its composer or kind and when it was opened, its memo line once its map was read, v1.15; `kind`, a piece that is only its recording called a
   recording, `PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there, `AwayPieceSheet`.
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the

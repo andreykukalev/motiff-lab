@@ -19,6 +19,8 @@ struct InsightsStream: View {
     var reattach: (() -> Void)?
     /// The guitar version's trials («Без каподастра», «Ниже по грифу», v1.9 и-4), under its facts; nil for none.
     var trials: AnyView?
+    /// What the rows of «Как сыграть» do on the screen (v1.15); nil where the stream has no screen to play on.
+    var howToPlay: HowToPlay.Actions?
     /// The sheet's margins beside the stream, which the filter row runs past to the sheet's edges (E-insights-9).
     var margins = EdgeInsets()
 
@@ -54,6 +56,9 @@ struct InsightsStream: View {
                     group(text["insights.trying"]) {
                         TrialRow(insights: insights, text: text)
                     }
+                }
+                if insights.lens == HowToPlay.lens, let howToPlay {
+                    HowToPlayRows(insights: insights, understanding: understanding, text: text, actions: howToPlay)
                 }
                 let main = insights.mainShown
                 if !main.isEmpty {

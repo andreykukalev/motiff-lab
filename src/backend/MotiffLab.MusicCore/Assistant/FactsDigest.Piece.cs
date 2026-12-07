@@ -19,7 +19,7 @@ public sealed partial class FactsDigest
     internal const int MaxDenseBars = 5;
 
     /// <summary>The most chords a section's line names, the ones held over most bars first.</summary>
-    internal const int MaxSectionChords = 6;
+    internal const int MaxSectionChords = MainChords.Max;
 
     /// <summary>
     /// The digest of the whole piece: its bars and meters; the keys; the map's summary line; the sections of the form with
@@ -165,7 +165,8 @@ public sealed partial class FactsDigest
 
     /// <summary>
     /// The chords of each section (of the whole piece without a form), as the map's harmony lane holds them, one a bar: each
-    /// chord with its step and how many bars hold it, the most held first, at most <see cref="MaxSectionChords"/>.
+    /// chord with its step and how many bars hold it, the most held first (<see cref="MainChords.Held"/>, the map's rule; here
+    /// the uncertain ones too, the digest marking every chord inferred), at most <see cref="MaxSectionChords"/>.
     /// </summary>
     private static IEnumerable<DigestItem> ChordItems(PieceDna dna, HashSet<string> ids, Words w)
     {
@@ -174,18 +175,13 @@ public sealed partial class FactsDigest
             : [("piece", null, dna.FirstBar, dna.LastBar)];
         foreach ((string id, string? label, int from, int to) in stretches)
         {
-            var held = dna.Harmony
-                .Where(chord => chord.Bar >= from && chord.Bar <= to)
-                .GroupBy(static chord => (chord.Symbol, chord.Degree))
-                .Select(static group => (group.Key.Symbol, group.Key.Degree, Bars: group.Count(), First: group.Min(static chord => chord.Bar)))
-                .OrderByDescending(static chord => chord.Bars).ThenBy(static chord => chord.First)
-                .ToList();
+            IReadOnlyList<MainChord> held = MainChords.Held(dna.Harmony.Where(chord => chord.Bar >= from && chord.Bar <= to));
             if (held.Count == 0)
             {
                 continue;
             }
 
-            string chords = string.Join(", ", held.Take(MaxSectionChords).Select(static chord => string.Create(CultureInfo.InvariantCulture, $"{chord.Symbol} ({chord.Degree}) {chord.Bars}")));
+            string chords = string.Join(", ", held.Take(MaxSectionChords).Select(static chord => string.Create(CultureInfo.InvariantCulture, $"{chord.Symbol} ({chord.Degree}) {chord.Bars.Count}")));
             string more = held.Count > MaxSectionChords ? w.T($", and {held.Count - MaxSectionChords} more", $" и ещё {held.Count - MaxSectionChords}") : "";
             string of = label is null ? w.T("the piece", "пьесы") : w.T($"section {label}", $"части {label}");
             yield return new DigestItem(

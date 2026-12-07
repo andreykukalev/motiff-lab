@@ -23,6 +23,7 @@ extension PieceCore {
         case highlightRemove = "highlight.remove"
         case fingeringSet = "fingering.set"
         case fingeringRemove = "fingering.remove"
+        case tempo = "tempo"
         case tempoSet = "tempo.set"
         case resume = "resume"
         case resumeSave = "resume.save"

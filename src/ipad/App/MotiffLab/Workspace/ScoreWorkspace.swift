@@ -120,6 +120,16 @@ final class ScoreWorkspace: ObservableObject {
         // The file is written whether or not the screen is still there: the callback holds the piece, not the workspace.
         score.checkModel.editsKept = { [piece] in ScoreWorkspace.editsKept(of: piece) }
         contents.changed = { [weak self] shelf in self?.bookmarksChanged(shelf) }
+        contents.mapRead = { [weak self] map in self?.mapRead(map) }
+    }
+
+    /// The piece's map read (the Contents' memo or the map itself): its memo in one line is kept on this iPad for its
+    /// «Продолжить» card (v1.15, `PieceMemoLines`). Writes the device's settings.
+    func mapRead(_ map: DnaMap) {
+        guard let file = piece.file else { return }
+        for language in UIText.languages {
+            PieceMemoLines.keep(PieceMemo.line(map, .of(language)), language: language, for: file)
+        }
     }
 
     // MARK: - The score's page

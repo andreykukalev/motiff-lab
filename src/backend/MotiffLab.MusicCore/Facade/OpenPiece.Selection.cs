@@ -99,7 +99,8 @@ internal sealed partial class OpenPiece
     private string Dna(Request request)
     {
         PieceDna dna = Selection.Dna(State, musicalIdeas: request.Text("ideas") == "musical");
-        return Answer.Write(json => Answer.Dna(json, dna, Words, Piece.End, Piece.Meter));
+        (DnaSection Section, IReadOnlyList<string> Chips)? playNow = Selection.PlayNow(State, dna);
+        return Answer.Write(json => DnaAnswer.Dna(json, dna, Words, Piece.End, Piece.Meter, playNow));
     }
 
     private string ClearVariation()

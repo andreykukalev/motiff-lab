@@ -247,7 +247,7 @@ final class KeyViewTests: XCTestCase {
         XCTAssertEqual(note, "Facts are in the original key (A minor)")
         let screen = DnaScreen(
             map: map, title: example.title, player: Player(), text: UIText(language: "en"), back: nil, close: {},
-            showInScore: { _, _ in }, addBookmarks: { nil }, ask: {}, keyNote: note
+            showInScore: { _, _ in }, addBookmarks: { nil }, ask: {}, keyNote: note, playNow: { _, _, _ in }
         )
         XCTAssertEqual(screen.keyNote, note, "the map says its facts are the written key's")
     }

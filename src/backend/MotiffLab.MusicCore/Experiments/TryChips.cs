@@ -1,6 +1,8 @@
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Invitations;
 using MotiffLab.MusicCore.Motifs;
+using MotiffLab.MusicCore.Time;
 using MotiffLab.MusicCore.Variations;
 
 namespace MotiffLab.MusicCore.Experiments;
@@ -74,6 +76,10 @@ internal static class TryChips
         new("v11.passing", PassingNotes.OperationId, new PassingNotesParameters(PassingNoteKind.Passing) { Scope = OperationScope.Melody }, Bass, "Passing notes", "Проходящие ноты"),
         new("v12.pedal", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Pedal), Melody, "Pedal bass", "Бас на педали"),
         new("v12.roots", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootsOnly), Melody, "Roots in the bass", "Основные тоны в басу"),
+        // The map's «Сыграть сразу» (v1.15 plan item 4, lead decision 4): the bass in octaves and as root and fifth, run by
+        // id with `try`; not in Offered or the table, so no fact offers them.
+        new("v12.octaves", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Octaves), Melody, "Octaves in the bass", "Октавы в басу"),
+        new("v12.fifth", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootAndFifth), Melody, "Root and fifth in the bass", "Основной тон и квинта в басу"),
         new("v3.voicing", VoicingAndRegister.OperationId, new VoicingParameters(VoicingKind.Close), Melody, "Another voicing", "Другое расположение"),
         new("v6.simplify", Simplify.OperationId, new SimplifyParameters(1), Contour, "Simplify", "Упростить"),
         new("v14.ornament", Ornament.OperationId, new OrnamentParameters(OrnamentKind.Mordent) { Scope = OperationScope.Melody }, Bass, "Ornament", "Орнамент"),
@@ -87,6 +93,12 @@ internal static class TryChips
     /// </summary>
     public static IReadOnlyList<string> Offered { get; } =
         ["v6.simplify", "v3.voicing", "v15.reharmonise", "v12.pedal", "v14.ornament", "v11.passing", "v2.held", "v2.repeated", "v2.arpeggioDown"];
+
+    /// <summary>
+    /// The chips the map's «Сыграть сразу» offers on its first section (v1.15 plan item 4, lead decision 4), in the order it
+    /// lists them: the bass as one note, in octaves and with the fifth, then the held chord. Run by id with <c>try</c>.
+    /// </summary>
+    public static IReadOnlyList<string> PlayNow { get; } = ["v12.roots", "v12.octaves", "v12.fifth", "v2.held"];
 
     /// <summary>The most chips a fact's Try button opens.</summary>
     public const int MaxOffered = 3;
@@ -177,24 +189,37 @@ internal static class TryChips
     /// <summary>The variation a chip sounds: one accepted step over the selection, or null with the reason when it cannot run.</summary>
     public static VariationChain? Start(TryChip chip, InvitationContext context, out string? reason)
     {
-        ArgumentNullException.ThrowIfNull(chip);
         ArgumentNullException.ThrowIfNull(context);
+        return Start(chip, context.Selection, context.Notes, context.Meter, context.Motif.Key, context.Words, out reason);
+    }
+
+    /// <summary>
+    /// The <see cref="PlayNow"/> chips whose step has something to change on a passage not selected yet, as <c>try</c> would
+    /// find after it is (the map offers only these, so an entry never leads to a refusal).
+    /// </summary>
+    /// <param name="key">The passage's key as the selection's understanding reads it (<see cref="MotifAnalyzer.Analyze"/>).</param>
+    public static IReadOnlyList<string> RunningOn(MotifSelection selection, IReadOnlyList<Note> notes, MeterMap meter, KeyReading? key, Words words) =>
+        [.. PlayNow.Where(id => Start(s_chips[id], selection, notes, meter, key, words, out _) is not null)];
+
+    private static VariationChain? Start(TryChip chip, MotifSelection selection, IReadOnlyList<Note> notes, MeterMap meter, KeyReading? reading, Words words, out string? reason)
+    {
+        ArgumentNullException.ThrowIfNull(chip);
         if (!chip.IsBuilt)
         {
-            reason = context.Words.T($"This version has no operation {chip.OperationId}.", $"В этой версии нет операции {chip.OperationId}.");
+            reason = words.T($"This version has no operation {chip.OperationId}.", $"В этой версии нет операции {chip.OperationId}.");
             return null;
         }
 
-        MusicalKey? key = context.Motif.Key is { Certainty: not FactCertainty.Uncertain } reading ? reading.Key : null;
+        MusicalKey? key = reading is { Certainty: not FactCertainty.Uncertain } ? reading.Key : null;
         return ExperimentCatalogue.TryStart(
-            context.Selection.Span,
-            context.Selection.Filter,
+            selection.Span,
+            selection.Filter,
             chip.KeepPresetId,
             [new ExperimentStep(chip.OperationId, chip.Parameters!)],
-            context.Notes,
-            context.Meter,
+            notes,
+            meter,
             key,
-            context.Words,
+            words,
             out reason);
     }
 }

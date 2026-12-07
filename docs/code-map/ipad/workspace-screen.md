@@ -40,7 +40,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 
 - `ScoreWorkspace.swift`: `ScoreWorkspace`, a main-actor class: owns the screen's controllers
   (`player`, `score`, `roll`, `insights`, `assistant`, `contents`, `originals`, `sources`, `markedReading`), `panels`. `wire()` hands
-  the controllers their callbacks, each a named method here (`blankTapped`, `rollPicked`, …); `change`, `apply` and
+  the controllers their callbacks, each a named method here (`blankTapped`, `rollPicked`, …; `mapRead`, v1.15: the
+  piece's memo line kept for its «Продолжить» card, `Library/PieceMemoLines`); `change`, `apply` and
   `backToMore` write `panels`; `assistantPressed` is the pill's assistant (its last conversation, or closed; an Ask
   opens it empty). Tests: `ScoreWorkspaceTests`, `DraftsTests`; sessions: `WorkspaceScenarioTests`.
 - `ScoreWorkspaceReactions.swift`: the view's `.onChange` reactions on the panels and Expand, in the
@@ -58,14 +59,15 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `underStrip`, the drawer, the sheet, the Contents; `footBottom`, `footTrailing`).
 - Its parts by concern, extensions of `ScoreScreenContent` (v1.6 i-9, ADR 0031 section 4):
   `ScoreScreenBars.swift` (`topStrip`: the bar or the focus bar, a draft's pill under it; `underStrip`: the recording
-  heard, `ModeOptions` (the Pen's palette); `bottomShelf`: the pill with `ShelfHistory` and, while `selectionActionsShown`, `selectionActions`, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `sideSheet` and
+  heard, `ModeOptions` (the Pen's palette); `bottomShelf`: the pill with `ShelfHistory` and, while `selectionActionsShown`, `selectionActions`, `backToBar` for its chip; `askAboutPiece`, `setPieceTempo`); `ScoreScreenPanels.swift` (`SheetPlace`, `sheetPlace`, `mapOwner`, `howToPlay`: what Insights' «Как сыграть» rows do on the score, v1.15; `contentsMemo`; `sideSheet` and
   what it holds, `contentsDrawer`, `PanelState.binding`); `ScoreScreenRoll.swift` (`rollDrawer`, its height by the
   handle, `rollSpan`, `expandFromDrawer`); `ScoreScreenSources.swift` (the switch of views and Sources: `ShownView`,
   `sourcesSheet`, the «В черновик» sheet, `toastsOverSelection`, `sourcing`, `pickView`, `switchShown` (a view comes and goes with no
   slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes or a draft shown
   over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
-  Piece DNA by `openDna`, the linked PDF, the Reference, «Жесты», Settings).
+  the piece map by `openDna`, the one way it opens (More, the Contents' memo by `openMapFromContents`), and its «Сыграть
+  сразу» by `playFromMap` (v1.15), the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page

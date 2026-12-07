@@ -4,19 +4,27 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 ## Files
 
-`Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaLanes`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard` (`.swift`).
+`Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
+`FactRow`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
 
-- Piece DNA, one view over seven files (split from `Dna.swift` in v0.10 d-1, #723; behaviour unchanged):
+- The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over eight files (split from `Dna.swift` in v0.10
+  d-1, #723):
   - `DnaModel.swift`: `DnaMap`, the typed `dna` answer (form, ideas and their marks, keys, chords, closes, the
     circles, density, new material, register, dynamics, `barStarts`, `bar(_:)`, `fraction(of:)` and `tick(at:)` along the
-    bar axis, `tick(at:)` on the roll's sixteenth grid, `dragGrid`). Also read by `Marks/Bookmarks.swift` (the form's sections for the Contents) and
-    `Workspace/ScoreScreenReactions.swift` (`openDna`), which decodes it and shows the screen.
+    bar axis, `tick(at:)` on the roll's sixteenth grid, `dragGrid`; since v1.15 the metre `meter`, the chords the piece and
+    each section are built on `mainChords`, `sectionHarmony`, «Сыграть сразу» `playNow`, the `tempo` answer beside it, the
+    counts `sectionCount`, `barCount`, `newBarCount`, `functionLetter`, `Key.name`). `DnaMap.read(piece:request:)` asks
+    `dna` and `tempo` in one turn: the one way the map is read, by `Marks/Bookmarks.swift` (`ContentsController.loadMap`:
+    the memo and the form's sections for the Contents) and `Workspace/ScoreScreenReactions.swift` (`openDna`).
   - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`, `keyNote`: Insights' line
-    while the notes show in another key, v1.10 E-key-16), its
+    while the notes show in another key, v1.10 E-key-16; `playNow`: «Сыграть сразу», the screen's `playFromMap`), its
     view state, `body` and the header (v0.10 d-2: Back, the title, the counts, Play or Stop, Add Structure bookmarks,
     Ask about the piece; what the last one did). The other files but `DnaPlayhead` are extensions of it.
-  - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`), the playhead over them; `MarkShape`, `Arc`.
+  - `DnaIntro.swift` (v1.15 plan item 4): «Знакомство» over the lanes (`intro`: the key, the metre and tempo with their
+    changes into the notes, the chords heard and lit on the harmony lane, the opening, the form's sections into the
+    notes) and «Сыграть сразу» (`playNowBlock`, «Играть вместе»); its rules in `enum DnaIntro` (`entries`, `label`,
+    `firstSection`, `mainIdea`, `meterChanges`, `chordName`; `DnaIntroTests`).
+  - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`; a row is `.id`'d by its name for «Знакомство»), the playhead over them; `MarkShape`, `Arc`.
   - `DnaPlayhead.swift`: `DnaPlayhead`, the player's position always shown, its handle on top drawn as the roll's
     marker and dragged as the roll's black playhead (`PlayheadGesture` through `Player.handle`, T14–T16); VoiceOver
     puts it down a bar on (`place`).
@@ -26,6 +34,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
   - `DnaPlaying.swift`: `tap`, `hear`, `hearOnce`, `playFromPlayhead` (the header's Play, from where the
     player is), `playheadTaken` (a passage the map plays gives way), `stop`, `leave`, over `Player.setLoop` and
     `toggle`; `DnaPlaying`, which button reads Stop (`DnaPlayingTests`).
+- `PieceMemo.swift` (v1.15 plan item 3): `MapTempo` (the `tempo` answer), `PieceMemo` (the key, metre, tempo, main
+  chords and form in words) and `PieceMemoView`, the memo atop the Contents (`Marks/Bookmarks.swift`) with «Вся карта».
 - `DnaBookmarks.swift`: what Piece DNA's «Добавить закладки «Структура»» did, in words (how many, or that every section
   has one, and where; nothing when the call failed).
 - The Insights stream, cut from `Insights.swift` in v1.6 i-12 (W2.12; behaviour unchanged apart from E-insights-1 to 3):
@@ -47,12 +57,20 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `filterRow`, E-insights-9; a step's refusal, Main, «Как сделана гитарная версия», Details by lens; the sheet hands
     in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
+  - `HowToPlay.swift` (v1.15 plan item 2): the lens «Как сыграть» (`HowToPlay.lens`, first among the chips once the
+    selection is read), its rules over music-core's facts (`recurrences`, `texture`, `simpler`: «Упростить» where a fact
+    offers it), `HowToPlay.Actions` (what the screen does: a hand alone, «Аппликатура», the ramp, Focus with the roll,
+    built by `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it.
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
 
 ## The contract others may rely on
 
-Not recorded yet.
+The piece map opens only by `ScoreScreenContent.openDna(fromMore:)` (`Workspace/ScoreScreenReactions.swift`; More, the
+Contents' memo, the piece door). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount`. A way tried with
+no fact (`InsightsController.tryWay(_:)`, the map's «Сыграть сразу») has `Trial.factId` empty, stands at the stream's top
+(`trialFilteredOut`) and is kept with no `factId`. The stream opens on a lens by `InsightsController.show(lens:)`, which
+sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`).
 
 ## The state it owns
 
@@ -77,4 +95,5 @@ ratchet: `InsightsController.swift`'s two Playback edges (the piece with the var
 size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the stream's rules, E-insights-1 to 3 and 8), `PhraseAnchorsTests` (i-18),
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
-`DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group).
+`DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group),
+`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`.

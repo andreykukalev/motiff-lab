@@ -302,9 +302,10 @@ final class LibraryModel: ObservableObject {
         RecentPieces.save(recent, folder(), to: defaults)
     }
 
-    /// Pieces deleted or gone leave the pieces opened last, and their pictures go (the lead's decision 3).
+    /// Pieces deleted or gone leave the pieces opened last, and their pictures and memo lines go (the lead's decision 3).
     private func forgetRecent(_ files: [String]) {
         let gone = Set(files)
+        PieceMemoLines.forget(gone, folder: folder(), in: defaults)
         guard recent.contains(where: { gone.contains($0.file) }) else { return }
         let folder = folder()
         recent.removeAll { gone.contains($0.file) }

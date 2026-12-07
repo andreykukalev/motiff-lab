@@ -94,6 +94,42 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertFalse(insights.trialFilteredOut)
     }
 
+    /// A way the map's «Сыграть сразу» starts (v1.15) has no fact: it stands at the stream's top with Keep and Leave, and
+    /// is kept as an idea filed with no fact.
+    func testAWayFromTheMapStandsAtTheTopAndIsKeptWithNoFact() async throws {
+        let (insights, piece) = try await loaded()
+        await insights.tryWay(Fact.Try(id: "v12.octaves", label: "Bass: octaves"))
+        let trial = try XCTUnwrap(insights.trial, "\(insights.problem ?? "")")
+        XCTAssertEqual(trial.factId, "")
+        XCTAssertTrue(insights.trialFilteredOut, "no fact holds it: at the top whatever the filter")
+        await insights.keep()
+        XCTAssertEqual(insights.trial?.kept, true, "\(insights.problem ?? "")")
+        let ideas = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "ideas"))?["ideas"] as? [[String: Any]])
+        XCTAssertEqual(ideas.last?["name"] as? String, "Bass: octaves")
+        XCTAssertNil(ideas.last?["factId"] as? String, "filed with no fact")
+    }
+
+    /// «Как сыграть» (v1.15): first among the chips once the selection is read, opened by `show(lens:)`, which sets it and
+    /// never puts it away; on it the stream lists no facts of its own (its rows are HowToPlayRows), and a way tried there
+    /// stands at the top with Keep and Leave.
+    func testHowToPlayIsTheFirstLensAndShowNeverPutsItAway() async throws {
+        let (insights, _) = try await loaded()
+        let understanding = try XCTUnwrap(insights.understanding)
+        XCTAssertEqual(insights.lenses, [HowToPlay.lens] + understanding.lensesShown)
+        insights.show(lens: HowToPlay.lens)
+        insights.show(lens: HowToPlay.lens)
+        XCTAssertEqual(insights.lens, HowToPlay.lens, "shown again, still shown")
+        XCTAssertEqual(insights.mainShown, [])
+        XCTAssertEqual(insights.detailsShown, [])
+        let fact = try XCTUnwrap(understanding.facts.first { !$0.tries.isEmpty })
+        await insights.tryWay(try XCTUnwrap(fact.tries.first), of: fact)
+        XCTAssertTrue(insights.trialFilteredOut, "\(insights.problem ?? "")")
+        await insights.leave()
+        insights.filter(HowToPlay.lens)
+        XCTAssertNil(insights.lens, "its chip pressed again lists every lens, as any chip")
+        XCTAssertEqual(InsightsController().lenses, [], "nothing read: no «Как сыграть»")
+    }
+
     /// A way tried sounds in the key shown (v1.10), as the card's ossia shows it, and again in a key chosen while it is tried.
     func testAWayTriedSoundsInTheKeyShown() async throws {
         let (insights, _) = try await loaded()

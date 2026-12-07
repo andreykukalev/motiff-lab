@@ -128,7 +128,7 @@ public sealed record DnaRange(int Bar, int Low, int High);
 /// <param name="Ideas">The selection, then up to six ideas found in the piece; none when no opening is heard again.</param>
 /// <param name="Keys">The key lane, in time order, covering the piece.</param>
 /// <param name="NewMaterialBars">Bars whose line repeats no earlier bar, exactly or transposed.</param>
-public sealed record PieceDna(
+public sealed partial record PieceDna(
     int FirstBar,
     int LastBar,
     DnaStatus FormStatus,
@@ -238,6 +238,7 @@ public sealed record PieceDna(
             newBars)
         {
             BarStarts = [.. Enumerable.Range(firstBar, lastBar - firstBar + 1).Select(number => meter.GetBar(number).Span.Onset.Value), meter.GetBar(lastBar).Span.End.Value],
+            Meter = MeterLane(meter, firstBar, lastBar),
             HarmonyStatus = harmony.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,
             Harmony = harmony,
             Cadences = cadences,

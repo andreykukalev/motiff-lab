@@ -75,9 +75,9 @@ extension DnaScreen {
         return height
     }
 
-    /// The symbol of the chord picked on the open circle, lit on the chords row.
+    /// The symbol of the chord picked on the open circle, else of the one tapped in «Знакомство», lit on the chords row.
     private var pickedSymbol: String? {
-        guard let circle, let chosenChord else { return nil }
+        guard let circle, let chosenChord else { return litChord }
         return circle.circle.chords.first { $0.number == chosenChord }?.symbol
     }
 
@@ -145,7 +145,7 @@ extension DnaScreen {
                     Rectangle().fill(Color.ds("\(colour)-tint"))
                     Rectangle().fill(Color.ds(colour)).frame(height: 3)
                     if span >= 12 {
-                        Text(functionLetter(segment.function))
+                        Text(DnaMap.functionLetter(segment.function, text))
                             .dsType(.caption)
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.ds("ink"))
@@ -204,20 +204,9 @@ extension DnaScreen {
         return shown
     }
 
-    private func functionLetter(_ function: String) -> String {
-        switch function {
-        case "tonic": text["dna.fnT"]
-        case "subdominant": text["dna.fnS"]
-        case "dominant": text["dna.fnD"]
-        default: ""
-        }
-    }
-
     /// "Bars 1–2 Am, i, tonic".
     private func chordName(_ segment: Segment) -> String {
-        var name = "\(bars(segment.firstBar, segment.lastBar)) \(segment.symbol)"
-        if !segment.degree.isEmpty { name += ", \(segment.degree)" }
-        if segment.function != "none" { name += ", \(text["dna.fnName.\(segment.function)"])" }
+        var name = "\(bars(segment.firstBar, segment.lastBar)) \(DnaMap.chordWords(segment.symbol, segment.degree, segment.function, text))"
         if let doubt = segment.doubt { name += ". \(doubt)" }
         return name
     }
