@@ -242,7 +242,7 @@ final class DnaIntroTests: XCTestCase {
                   "smaller": "Smaller: bar 4 · right, 1 jump",
                   "caveats": ["The hands were worked out by the app: check them.", "The notes were heard in a recording, so repeats are not counted here."],
                   "basis": "Counted: …", "memo": "Work: bars 2–3"},
-         "peak": {"firstBar": 3, "lastBar": 4, "why": ["highest", "busiest"], "text": "Bars 3–4: the highest notes and the busiest stretch of the piece meet here."}}
+         "peak": {"firstBar": 3, "lastBar": 4, "why": ["highest", "busiest"], "text": "The peak: the highest notes and the busiest stretch of the piece meet here, bars 3–4."}}
         """))
         let work = try XCTUnwrap(map.work)
         XCTAssertEqual(work.main.map(\.number), [1])

@@ -3880,7 +3880,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 8 times, also in A′",
         "sections": [
          "section_1",
          "section_3",
@@ -4026,7 +4026,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 8 times, also in A′",
         "sections": [
          "section_1",
          "section_3",
@@ -4172,7 +4172,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 8 times, also in A′",
         "sections": [
          "section_1",
          "section_3",
@@ -4318,7 +4318,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 9 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 8 times, also in A′",
         "sections": [
          "section_1",
          "section_3",
@@ -4461,7 +4461,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A′ stands on Am → E → Am · T → D → T · 9 times",
+        "line": "Section A′ stands on Am → E → Am · T → D → T · once, also in A",
         "sections": [
          "section_1",
          "section_3",
@@ -12087,7 +12087,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 8 раз, ещё в A′",
         "sections": [
          "section_1",
          "section_3",
@@ -12233,7 +12233,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 8 раз, ещё в A′",
         "sections": [
          "section_1",
          "section_3",
@@ -12379,7 +12379,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 8 раз, ещё в A′",
         "sections": [
          "section_1",
          "section_3",
@@ -12525,7 +12525,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 9 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 8 раз, ещё в A′",
         "sections": [
          "section_1",
          "section_3",
@@ -12668,7 +12668,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A′ стоит на Am → E → Am · T → D → T · 9 раз",
+        "line": "Раздел A′ стоит на Am → E → Am · T → D → T · 1 раз, ещё в A",
         "sections": [
          "section_1",
          "section_3",
@@ -16403,7 +16403,7 @@
      "smaller": "Поменьше: конец B: правая, 1 прыжок · такт 21; конец B: правая, 1 прыжок · такт 43; конец B: правая, 1 прыжок · такт 65; конец B: правая, 1 прыжок · такт 87",
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
-     "memo": "Новых тактов 14 из 97"
+     "memo": "14 новых тактов из 97"
     },
     "playNow": {
      "section": "section_1",

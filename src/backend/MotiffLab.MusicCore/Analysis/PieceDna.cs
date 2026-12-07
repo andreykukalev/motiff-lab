@@ -84,6 +84,12 @@ public sealed record DnaChord(int Bar, TickSpan Span, string Symbol, bool Clear)
 
     /// <summary>Why the chord is drawn as uncertain when it rests on recognised notes still to check (<see cref="NoteDoubt"/>, #352); null otherwise.</summary>
     public string? Doubt { get; init; }
+
+    /// <summary>The chord itself, for the rules that name it otherwise (<see cref="ChordProgressions"/>); not in the answer.</summary>
+    internal ChordLabel Chord { get; init; }
+
+    /// <summary>The key the chord is spelt in: the bar's key, or C major before any; not in the answer.</summary>
+    internal MusicalKey Key { get; init; }
 }
 
 /// <summary>
@@ -315,6 +321,8 @@ public sealed partial record PieceDna(
             {
                 Degree = HarmonyAnalyzer.Numeral(best.Chord, spelling),
                 Function = HarmonyAnalyzer.FunctionOf(best.Chord, spelling),
+                Chord = best.Chord,
+                Key = spelling,
             };
             lane.Add((chord, best));
         }

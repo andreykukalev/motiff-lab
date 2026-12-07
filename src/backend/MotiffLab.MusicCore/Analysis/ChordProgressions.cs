@@ -2,7 +2,7 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
-/// <summary>A chord of a progression: as the harmony lane spells it, without the bass of an inversion, with its step and function.</summary>
+/// <summary>A chord of a progression: by its triad as the harmony lane spells it (<see cref="ChordProgressions"/>), without the bass of an inversion, with its step and function.</summary>
 public sealed record ProgressionChord(string Symbol, string Degree, HarmonicFunction Function);
 
 /// <summary>One place a progression is heard: from the first bar of its first chord to the last bar of its last.</summary>
@@ -21,8 +21,8 @@ public sealed record ChordProgression(IReadOnlyList<ProgressionChord> Chords, IR
         : string.Join(" → ", Chords.Select(static chord => chord.Degree));
 
     /// <summary>
-    /// The map's line: "Section A stands on Am → E → Am · T → D → T · 7 times"; «Раздел A стоит на Am → E → Am · T → D → T ·
-    /// 7 раз», or «В разделе C: A7 → Dm · I7 → iv · 2 раза» for one that carries no section.
+    /// The map's line: "Section A stands on Am → E → Am · T → D → T · 6 times, also in C"; «Раздел A стоит на Am → E → Am ·
+    /// T → D → T · 6 раз, ещё в C», or «В разделе C: A7 → Dm · I7 → iv · 2 раза» for one that carries no section.
     /// </summary>
     public string Line { get; init; } = "";
 
@@ -45,9 +45,10 @@ public sealed record PieceProgressions(IReadOnlyList<ChordProgression> Piece, IR
 /// <summary>
 /// How the harmony moves (v1.15; Andrei 2026-12-07 20:54Z: a chord is heard after the one before it, so a list of chords
 /// says little): the successions of two to four chords the harmony lane holds again and again, by section of the form.
-/// Each section's bars give a chain of the lane's chords, a chord held over several bars once; a chord drawn as uncertain
-/// or two bars without a chord break the chain (an unclear chord never enters a progression), one bar without a chord is
-/// passed over. Every succession of 2–4 chords of a chain is counted where it is heard, and kept when heard twice or more:
+/// Each section's bars give a chain of the lane's chords by their triads (a major, minor or half-diminished seventh is its
+/// triad, so a neighbour note read as a seventh makes no other chord; a dominant and a diminished seventh keep theirs), a
+/// chord held over several bars once; a chord drawn as uncertain or two bars without a chord break the chain (an unclear
+/// chord never enters a progression), one bar without a chord is passed over. Every succession of 2–4 chords of a chain is counted where it is heard, and kept when heard twice or more:
 /// not a pair said twice over (Am E Am E), not one heard as part of a longer one at least half as often (Am E inside Am E
 /// Am), so a progression is named in its longest form. A section stands on the one that covers most of its bars, if a
 /// third of them or more; of the rounds of the same chords in turn (Am E Am, E Am E), only one. The piece names at most <see cref="Most"/>: the sections' own, then those that open or close a
@@ -145,7 +146,7 @@ internal static class ChordProgressions
             empty = chord is null ? empty + 1 : 0;
             if (chord is { Clear: true })
             {
-                var link = new ProgressionChord(Root(chord.Symbol), chord.Degree, chord.Function);
+                ProgressionChord link = Named(chord);
                 if (chain.Count > 0 && chain[^1].Chord.Symbol == link.Symbol && chain[^1].Chord.Degree == link.Degree)
                 {
                     chain[^1] = chain[^1] with { LastBar = bar };
@@ -234,25 +235,33 @@ internal static class ChordProgressions
     private static TickSpan Span(PieceDna dna, int first, int last) =>
         TickSpan.FromBounds(new Tick(dna.BarStarts[first - dna.FirstBar]), new Tick(dna.BarStarts[last - dna.FirstBar + 1]));
 
-    /// <summary>The line: what it carries, what it is, how often it is heard.</summary>
+    /// <summary>
+    /// The line: what it carries, what it is, how often it is heard. A line of the sections that stand on it counts the
+    /// places in the sections of their letters and names the others it is heard in («· 6 раз, ещё в C»).
+    /// </summary>
     private static string Line(ChordProgression progression, Stretch[] carries, Stretch[] stretches, Words w)
     {
-        string what = $"{progression.Symbols} · {progression.Steps} · {w.Times(progression.Passages.Count)}";
-        string[] carried = [.. carries.Select(static stretch => stretch.Label).Where(static label => label.Length > 0).Distinct()];
-        if (carries.Length > 0)
+        string[] heard = [.. progression.Sections.Select(id => stretches.First(stretch => stretch.Id == id).Label).Distinct()];
+        if (carries.Length == 0)
         {
-            return carried.Length == 0 ? w.T($"The piece stands on {what}", $"Пьеса стоит на {what}")
-                : carried.Length == 1 ? w.T($"Section {carried[0]} stands on {what}", $"Раздел {carried[0]} стоит на {what}")
-                : w.T($"Sections {w.Joined(carried)} stand on {what}", $"Разделы {w.Joined(carried)} стоят на {what}");
+            string all = $"{progression.Symbols} · {progression.Steps} · {w.Times(progression.Passages.Count)}";
+            return heard.Length switch
+            {
+                0 => all,
+                1 => w.T($"In section {heard[0]}: {all}", $"В разделе {heard[0]}: {all}"),
+                _ => w.T($"In sections {w.Joined(heard)}: {all}", $"В разделах {w.Joined(heard)}: {all}"),
+            };
         }
 
-        string[] heard = [.. progression.Sections.Select(id => stretches.First(stretch => stretch.Id == id).Label).Distinct()];
-        return heard.Length switch
-        {
-            0 => what,
-            1 => w.T($"In section {heard[0]}: {what}", $"В разделе {heard[0]}: {what}"),
-            _ => w.T($"In sections {w.Joined(heard)}: {what}", $"В разделах {w.Joined(heard)}: {what}"),
-        };
+        Stretch[] named = [.. stretches.Where(stretch => carries.Any(carry => carry.Label == stretch.Label))];
+        int times = progression.Passages.Count(passage => named.Any(stretch => passage.FirstBar >= stretch.FirstBar && passage.LastBar <= stretch.LastBar));
+        string[] carried = [.. carries.Select(static stretch => stretch.Label).Where(static label => label.Length > 0).Distinct()];
+        string[] also = [.. heard.Except(carried, StringComparer.Ordinal)];
+        string what = $"{progression.Symbols} · {progression.Steps} · {w.Times(times)}"
+            + (also.Length > 0 ? w.T($", also in {w.Joined(also)}", $", ещё в {w.Joined(also)}") : "");
+        return carried.Length == 0 ? w.T($"The piece stands on {what}", $"Пьеса стоит на {what}")
+            : carried.Length == 1 ? w.T($"Section {carried[0]} stands on {what}", $"Раздел {carried[0]} стоит на {what}")
+            : w.T($"Sections {w.Joined(carried)} stand on {what}", $"Разделы {w.Joined(carried)} стоят на {what}");
     }
 
     /// <summary>
@@ -272,8 +281,24 @@ internal static class ChordProgressions
         return Enumerable.Range(0, turn.Length).Select(start => string.Join(" ", turn.Skip(start).Concat(turn.Take(start)))).Order(StringComparer.Ordinal).First();
     }
 
-    /// <summary>"Am" of "Am/C": the chord without the bass of its inversion.</summary>
-    private static string Root(string symbol) => symbol.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? symbol[..slash] : symbol;
+    /// <summary>
+    /// A bar's chord as a progression names it: by its triad, with its symbol, step and function in the key it is spelt
+    /// in, without the bass of an inversion; only a dominant and a diminished seventh keep their seventh (Emaj7 is E · V · D).
+    /// </summary>
+    private static ProgressionChord Named(DnaChord chord)
+    {
+        ChordLabel triad = chord.Chord with
+        {
+            Quality = chord.Chord.Quality switch
+            {
+                ChordQuality.Major7 => ChordQuality.Major,
+                ChordQuality.Minor7 => ChordQuality.Minor,
+                ChordQuality.HalfDiminished7 => ChordQuality.Diminished,
+                ChordQuality quality => quality,
+            },
+        };
+        return new ProgressionChord(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
+    }
 
     private static string Of(IEnumerable<ProgressionChord> chords) => string.Join(" ", chords.Select(static chord => $"{chord.Symbol}|{chord.Degree}"));
 

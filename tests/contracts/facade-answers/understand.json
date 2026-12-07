@@ -1522,7 +1522,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+       "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
        "sections": [
         "section_1",
         "section_3",
@@ -1570,58 +1570,6 @@
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
-         "lastBar": 103
-        }
-       ]
-      },
-      {
-       "chords": [
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        },
-        {
-         "symbol": "E",
-         "degree": "V",
-         "function": "dominant"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        }
-       ],
-       "symbols": "Emaj7 → Am → E → Am",
-       "steps": "Vmaj7 → i → V → i",
-       "line": "In section A: Emaj7 → Am → E → Am · Vmaj7 → i → V → i · 3 times",
-       "sections": [
-        "section_1",
-        "section_3",
-        "section_5"
-       ],
-       "passages": [
-        {
-         "onset": 9360,
-         "end": 15120,
-         "firstBar": 14,
-         "lastBar": 21
-        },
-        {
-         "onset": 36720,
-         "end": 42480,
-         "firstBar": 52,
-         "lastBar": 59
-        },
-        {
-         "onset": 68400,
-         "end": 74160,
-         "firstBar": 96,
          "lastBar": 103
         }
        ]
@@ -1730,7 +1678,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -1899,7 +1847,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -2083,7 +2031,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -9761,7 +9709,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+       "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
        "sections": [
         "section_1",
         "section_3",
@@ -9809,58 +9757,6 @@
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
-         "lastBar": 103
-        }
-       ]
-      },
-      {
-       "chords": [
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        },
-        {
-         "symbol": "E",
-         "degree": "V",
-         "function": "dominant"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        }
-       ],
-       "symbols": "Emaj7 → Am → E → Am",
-       "steps": "Vmaj7 → i → V → i",
-       "line": "In section A: Emaj7 → Am → E → Am · Vmaj7 → i → V → i · 3 times",
-       "sections": [
-        "section_1",
-        "section_3",
-        "section_5"
-       ],
-       "passages": [
-        {
-         "onset": 9360,
-         "end": 15120,
-         "firstBar": 14,
-         "lastBar": 21
-        },
-        {
-         "onset": 36720,
-         "end": 42480,
-         "firstBar": 52,
-         "lastBar": 59
-        },
-        {
-         "onset": 68400,
-         "end": 74160,
-         "firstBar": 96,
          "lastBar": 103
         }
        ]
@@ -9969,7 +9865,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -10138,7 +10034,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -10322,7 +10218,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",

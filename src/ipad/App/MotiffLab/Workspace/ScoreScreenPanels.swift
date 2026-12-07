@@ -62,6 +62,7 @@ extension ScoreScreenContent {
                 score.playSelection(looped: true, on: player)
             } : nil,
             fingering: guitar.shown == nil ? { score.suggestFingering() } : nil,
+            guitar: guitar.shown != nil,
             slowly: (words: player.tempo.rampNumbers.words(text), start: playSlowly), // E-howto-3: the ramp's own numbers
             keyboard: {
                 // Not `expandRoll()`: entered from Insights, Focus's way back reads «ноты», not «ролл» (E-howto).

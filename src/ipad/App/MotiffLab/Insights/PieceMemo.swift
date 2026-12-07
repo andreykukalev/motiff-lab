@@ -54,7 +54,7 @@ struct PieceMemo: Equatable {
     var progressions: [String]
     /// «A B A C A»; empty without a form.
     var form: String
-    /// Where the work is, music-core's line: «Работа: середина B (31–37), конец C (79–81) · новых тактов 41 из 106» (v1.15);
+    /// Where the work is, music-core's line: «Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106» (v1.15);
     /// empty for none, and on a guitar version, whose hands are not the piano's the places are measured in (E-map-11).
     var work: String
 

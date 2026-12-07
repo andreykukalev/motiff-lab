@@ -270,7 +270,7 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
 
         if (repeats is { } counted)
         {
-            string fresh = w.T(NewOf(counted, w), $"новых тактов {counted.Fresh} из {counted.Bars}");
+            string fresh = NewOf(counted, w);
             parts.Add(parts.Count == 0 ? Words.Capitalize(fresh) : fresh);
         }
 

@@ -53,8 +53,8 @@ public class PieceDnaPeakTests
         // The four bars around the climax are trimmed to the two that are at the top themselves.
         Assert.Equal((9, 10), (peak.FirstBar, peak.LastBar));
         Assert.Equal([PeakMeasure.Highest, PeakMeasure.Busiest], peak.Why);
-        Assert.Equal("Bars 9–10: the highest notes and the busiest stretch of the piece meet here.", peak.Text);
-        Assert.Equal("Такты 9–10: здесь сходятся самые высокие ноты и самое плотное движение пьесы.", Map(Piece([9, 10], top: 84), Words.For("ru")).Peak!.Text);
+        Assert.Equal("The peak: the highest notes and the busiest stretch of the piece meet here, bars 9–10.", peak.Text);
+        Assert.Equal("Вершина: здесь сходятся самые высокие ноты и самое плотное движение пьесы, такты 9–10.", Map(Piece([9, 10], top: 84), Words.For("ru")).Peak!.Text);
     }
 
     [Fact]
