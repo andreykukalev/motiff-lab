@@ -4,8 +4,8 @@ import SwiftUI
 /// the place, cobalt while it plays inside the selection (or, stopped, where Play will play the selection) and ink once
 /// playback goes on through the piece, with the place in words alone («такт 10, доля 3», v1.11 plan item 3; #511 section
 /// 8.2: no words that come and go, at a width that does not change; VoiceOver still hears play or pause); with a selection,
-/// Цикл as its icon and its bars («такты 9–12», finding 22: the word is VoiceOver's and the pointer's tip): turned on, the
-/// position goes to the selection's start and the selection repeats. Space is the Play button. The model decides; this only shows it and sends
+/// Цикл as its icon and its bars («такты 9–12», finding 22: the word is VoiceOver's and the pointer's tip; `CycleControl`,
+/// held for «Постепенно ускорять» since v1.13): turned on, the position goes to the selection's start and the selection repeats. Space is the Play button. The model decides; this only shows it and sends
 /// the presses to the player.
 struct PositionTransport: View {
     @ObservedObject var player: Player
@@ -23,7 +23,7 @@ struct PositionTransport: View {
             play(view)
             if passage == nil, let selection = player.selection, let bars = player.barBeats.bars(selection, text) {
                 Rectangle().fill(Color.ds("hairline")).frame(width: 1, height: 22).padding(.horizontal, 2)
-                cycle(bars)
+                CycleControl(player: player, tempo: player.tempo, bars: bars, text: text, short: short)
             }
         }
     }
@@ -63,27 +63,6 @@ struct PositionTransport: View {
         .accessibilityHint(text[cobalt ? "pill.playSelectionHint" : "pill.playPieceHint"])
         // At the accessibility text sizes the shelf's type stops growing (`Pill`, E-shelf-6): a long press shows it large.
         .accessibilityShowsLargeContentViewer()
-    }
-
-    /// Цикл with the selection's bars: on, the position goes to the selection's start and it repeats; off, playback goes on
-    /// past its end. Its icon and the bars show, so the pill fits beside the assistant (finding 22); «Цикл · такты 9–12» is
-    /// VoiceOver's label and the pointer's tip.
-    private func cycle(_ bars: String) -> some View {
-        let label = text.format("pill.cycle", bars)
-        return Button {
-            player.apply(.cycle)
-        } label: {
-            HStack(spacing: CGFloat.ds("s-2")) {
-                Icon(name: "loop")
-                if !short { Text(bars).monospacedDigit() }
-            }
-        }
-        .buttonStyle(DSItemStyle(on: player.cycle))
-        .accessibilityLabel(label)
-        .accessibilityShowsLargeContentViewer()
-        .accessibilityAddTraits(player.cycle ? .isSelected : [])
-        .accessibilityHint(text["pill.cycleHint"])
-        .help(label)
     }
 }
 

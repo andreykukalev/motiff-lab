@@ -313,6 +313,8 @@
   "gestures.handlesLine": "Drag the circles at the selection’s edges to move its start or end.",
   "gestures.playhead": "The playhead",
   "gestures.playheadLine": "Drag the black line with a finger: the music waits while you hold it, then plays on from the new place.",
+  "gestures.loop": "Loop",
+  "gestures.loopLine": "A tap turns the selection’s loop on and off. Hold it to speed up gradually: the pace rises as it goes round.",
   "gestures.turn": "Turning pages",
   "gestures.turnLine": "Swipe with a finger (two in Select and Pen) or tap the page’s edge. The keyboard’s arrows and a pedal turn pages too.",
   "gestures.pen": "Pen",

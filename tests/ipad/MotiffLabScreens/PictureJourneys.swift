@@ -2,7 +2,8 @@ import XCTest
 
 /// The places built in versions 1.7 to 1.10, walked for the pictures (`picturesOnly`, v1.11 plan item 0, «снимки
 /// "было"»): «Вид страницы» and concert mode, «Тональность» on the shelf and «Инструмент» (the guitar), a fingering
-/// suggestion, a draft made from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
+/// suggestion, a draft made from a selection and its view, a piece that is only its recording, and since v1.13 the loop's
+/// tempo ramp. Each stops where what it photographs is not
 /// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
 extension Walk {
     /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам»
@@ -107,6 +108,27 @@ extension Walk {
         try choose(notesSwitch, "«Ноты» in the bar's switch", timeout: 30)
         shot("71-draft-back", settle: 2)
         guard try sourcesInMore("back on the piece's own notes") else { throw miss("no Sources in More back on the piece's own notes") }
+    }
+
+    /// «Постепенно ускорять» (v1.13): Цикл held on a selection opens its menu, the ramp turned on there takes the pace to
+    /// its start and Цикл shows it («такты … · 70 %»); held again, it is turned off. The pace stays where the ramp left it
+    /// (E-ramp-2), so this journey comes after those that play on the example piece.
+    func tempoRamp() throws {
+        try choosePhrase()
+        let cycle = button(beginning: "Цикл ·")
+        try settled(cycle, "Цикл on the shelf with a selection")
+        cycle.press(forDuration: 1.2)
+        let ramp = button(beginning: "Постепенно ускорять")
+        try need(ramp, "«Постепенно ускорять» in Цикл's menu, Цикл held")
+        shot("79-loop-menu", settle: 1)
+        try pressRow(ramp, "«Постепенно ускорять» in Цикл's menu")
+        try need(button(beginning: "Цикл ·"), "Цикл after the ramp turned on")
+        let on = button(beginning: "Цикл ·").label
+        if !on.contains("постепенно ускоряется") { throw miss("Цикл does not say the ramp is on: «\(on)»") }
+        shot("80-ramp-on", settle: 1)
+        button(beginning: "Цикл ·").press(forDuration: 1.2)
+        try pressRow(button(beginning: "Постепенно ускорять"), "«Постепенно ускорять» again, to turn it off")
+        try clearSelection()
     }
 
     /// A piece that is only its recording (v1.1, finding 29): its waveform between the strips with the small player, and

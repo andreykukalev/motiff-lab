@@ -79,25 +79,6 @@ enum EngineMessage: Sendable {
     case scrubEnd
 }
 
-struct PositionReport: Sendable, Equatable {
-    /// Canonical tick at the start of `frame`.
-    var tick: Double
-    var state: TransportState
-    /// The frame the tick belongs to, counted from the engine's first block; -1 when reported between blocks.
-    var frame: Int
-    /// Ticks per second at the current tempo and rate; 0 when not playing.
-    var ticksPerSecond: Double
-    var loopStart: Double
-    var loopEnd: Double
-    /// The pass of an alternating loop that is playing, from 0; -1 when the engine is not alternating.
-    var pass: Int
-}
-
-enum EngineReport: Sendable, Equatable {
-    case position(PositionReport)
-    case ended(tick: Double)
-}
-
 final class PlaybackEngine {
     static let minRate = 0.25
     static let maxRate = 1.5
@@ -132,6 +113,8 @@ final class PlaybackEngine {
     private var loopOnce = false
     private var passes: [LoopPass]?
     private var pass = -1
+    /// The wraps round a loop so far (`PositionReport.laps`).
+    private var laps = 0
     private var metronome = false
     private var muted = Set<Int>()
     private var soloed = Set<Int>()
@@ -485,6 +468,7 @@ final class PlaybackEngine {
             position = boundary + overshoot * (ticksPerFrame(tempo + 1) / perFrame)
         } else if looping && !loopOnce {
             release(at: offset + frames) { $0.sourceId != Self.liveSource }
+            laps += 1
             let alternating = passes != nil
             if let passes {
                 pass = (pass + 1) % passes.count
@@ -679,7 +663,7 @@ final class PlaybackEngine {
         let perSecond = playing ? ticksPerFrame(tempoIndex(position)) * sampleRate : 0
         reports.append(.position(PositionReport(
             tick: position, state: transportState, frame: frame, ticksPerSecond: perSecond,
-            loopStart: loopStart, loopEnd: loopEnd, pass: pass
+            loopStart: loopStart, loopEnd: loopEnd, pass: pass, laps: laps
         )))
     }
 
