@@ -278,41 +278,24 @@ final class PiecePartsTests: XCTestCase {
     }
 
     /// While «Подтвердить пьесы» saves the piece's file, «Разделить на пьесы» is refused (E-pdf-1), as the two layer
-    /// buttons are while a split is under way. The core's thread is held while the split is pressed (#946): music-core
-    /// refuses the save at once, so without the hold the save could be over, and the split allowed, before it is pressed.
+    /// buttons are while a split is under way.
     @MainActor
     func testASplitIsRefusedWhileThePiecesLayerIsSaved() async throws {
         let rows = PartRows(rows: [PartRow(title: "I Giorni", first: 1, last: 2)], pageCount: 2)
         let splitter = PieceSplitter(rows: rows, family: PieceFamily(), title: "Islands")
-        let gate = DispatchSemaphore(value: 0)
-        let holding = expectation(description: "the core's thread held")
-        // Let go after 30 s at the latest, so a failing test never holds the core for the tests after it.
-        let held = Task { await MusicCore.run { holding.fulfill(); _ = gate.wait(timeout: .now() + 30) } }
-        await fulfillment(of: [holding], timeout: 5)
         let saving = expectation(description: "«Подтвердить пьесы» saving")
         let watch = splitter.$layerBusy.sink { if $0 { saving.fulfill() } }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("pieces-layer-\(UUID().uuidString).json")
-        // No piece is open under this number: the save waits behind the hold, then music-core refuses it.
+        // No piece is open under this number: the save is refused once music-core answers, after the split is pressed.
         let confirming = Task { await splitter.confirm(document: 0, file: file, text: english) }
         await fulfillment(of: [saving], timeout: 5)
-        var making: [Int?] = []
-        // Pressed: refused at once, or (were the refusal gone) under way, its own save waiting behind the hold.
-        let pressed = expectation(description: "the split refused or under way")
-        pressed.assertForOverFulfill = false
-        let split = splitter.$making.sink { making.append($0?.total); if $0 != nil { pressed.fulfill() } }
-        let splitting = Task { () -> SplitLink? in
-            let made = await splitter.split(piece: 0, original: Data(), text: english)
-            pressed.fulfill()
-            return made
-        }
-        await fulfillment(of: [pressed], timeout: 5)
         XCTAssertTrue(splitter.layerBusy, "the pieces layer is still being saved")
-        gate.signal()
-        let made = await splitting.value
-        _ = await confirming.value
-        await held.value
+        var making: [Int?] = []
+        let split = splitter.$making.sink { making.append($0?.total) }
+        let made = await splitter.split(piece: 0, original: Data(), text: english)
         split.cancel()
         watch.cancel()
+        _ = await confirming.value
         XCTAssertNil(made)
         XCTAssertEqual(making, [nil], "the split never started")
         XCTAssertNil(splitter.problem, "refused without words: the button is off meanwhile")
