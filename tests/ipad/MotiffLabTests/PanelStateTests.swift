@@ -146,17 +146,16 @@ final class PanelStateTests: XCTestCase {
         return text
     }
 
-    /// "open roll", "close roll", "fromMore check", "backToMore check", and Piece DNA's "backToMore dna".
+    /// "open roll", "close roll", "fromMore check", "backToMore check". (Piece DNA's "backToMore dna" left with the map's
+    /// way back to More, v1.15: the map is the shelf's door.)
     private static func intent(_ action: String) throws -> PanelState.Intent {
         let words = action.components(separatedBy: " ")
-        guard words.count == 2 else { throw Unread(action: action) }
-        let panel = names.first { $0.name == words[1] }?.panel
-        if words[0] == "backToMore", panel != nil || words[1] == "dna" { return .backToMore(panel) }
-        guard let panel else { throw Unread(action: action) }
+        guard words.count == 2, let panel = names.first(where: { $0.name == words[1] })?.panel else { throw Unread(action: action) }
         switch words[0] {
         case "open": return .open(panel)
         case "close": return .close(panel)
         case "fromMore": return .openFromMore(panel)
+        case "backToMore": return .backToMore(panel)
         default: throw Unread(action: action)
         }
     }
@@ -196,7 +195,7 @@ final class PanelStateTests: XCTestCase {
                 lines += 1
             }
         }
-        XCTAssertEqual(lines, 880, "every line of the table is run")
+        XCTAssertEqual(lines, 869, "every line of the table is run")
     }
 
     func testAFreshScreenHasNothingOpen() {

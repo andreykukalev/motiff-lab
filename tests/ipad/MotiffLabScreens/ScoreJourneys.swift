@@ -220,6 +220,48 @@ extension Walk {
         try clearSelection()
     }
 
+    /// The doors (v1.15 «Путь фразы», plan item 1): a phrase chosen by its number has «Как сыграть», «Понять», «Своё» and
+    /// «Дальше», on the shelf or, where it is short, in its «Ещё…» (E-shelf-2); «Как сыграть» opens Insights; «Дальше»
+    /// moves the selection on to the next phrase («К фразе 3»). With nothing selected the shelf has the piece's doors,
+    /// «Карта пьесы» first (plan item 3).
+    func doorsAndNext() throws {
+        let picked = try pickPhrase(2)
+        try need(selectionMore, "the selection's «Ещё…» on the shelf")
+        let doors = [("howToPlay", "Как сыграть"), ("understand", "Понять"), ("own", "Своё"), ("next", "Дальше")]
+        var inMore: [String] = []
+        for (id, word) in doors {
+            let door = button(id: "ml-door-\(id)")
+            guard door.exists else { inMore.append(word); continue }
+            guard door.label == word else { throw miss("the door «\(door.label)» where «\(word)» stands") }
+        }
+        if !inMore.isEmpty {
+            try press(selectionMore, "the selection's «Ещё…», for the doors the shelf has no room for")
+            for word in inMore { try need(button(word), "the door «\(word)» in «Ещё…» (E-shelf-2)") }
+            try dismissPopover()
+        }
+        shot("13-doors")
+
+        try press(selectionAction("Как сыграть"), "the door «Как сыграть»")
+        try need(button(beginning: "Спросить ассистента"), "the Insights sheet «Как сыграть» opens")
+        try press(button("Инсайты"), "Insights in the bar, which closes the sheet")
+        try gone(button(beginning: "Спросить ассистента"), "the Insights sheet")
+
+        guard let from = picked.span("sel") else { throw miss("no span for phrase 2") }
+        try press(selectionAction("Дальше"), "the door «Дальше»")
+        try pressRow(button("К фразе 3"), "«К фразе 3» in «Дальше», the phrase chosen being one exactly")
+        let moved = try until("«Дальше» moves the selection to phrase 3") { $0.span("sel").map { $0.lowerBound >= from.upperBound - 1 } ?? false }
+        guard moved["sel"] != picked["sel"] else { throw WalkMiss(what: "«Дальше» left the selection where it was", probe: moved.line) }
+        try clearSelection()
+
+        let map = button(id: "ml-door-map")
+        if map.exists {
+            guard map.label == "Карта пьесы" else { throw miss("the piece's door «\(map.label)» where «Карта пьесы» stands") }
+        } else {
+            try need(selectionAction("Карта пьесы"), "«Карта пьесы» in the piece's «Ещё…»")
+            try dismissPopover()
+        }
+    }
+
     /// INK-01, the half the simulator sees: with the Pen a stroke writes and the page stands; the eraser drawn over it takes
     /// it away. The simulator has no stylus and runs with «Только Apple Pencil» off, where every pointer acts as a finger and
     /// a finger writes with the Pen (InputRules), as INK-01 says; «a finger scrolls» holds with the setting on, on the device.

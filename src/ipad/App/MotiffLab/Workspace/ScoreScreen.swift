@@ -85,10 +85,9 @@ struct ScoreScreenContent: View {
     @State var drawerShares: [Bool: CGFloat] = [true: RollDrawerHeight.saved(landscape: true), false: RollDrawerHeight.saved(landscape: false)]
     @State var drawerDrag: CGFloat?
     @ObservedObject var contents: ContentsController
-    /// Piece DNA (0018 section 11; testing item 22), from More: the map of the whole piece over the score; nil when closed.
+    /// «Карта пьесы» (Piece DNA until v1.15; 0018 section 11, testing item 22), from the shelf's piece door or the Contents'
+    /// memo: the map of the whole piece over the score; nil when closed.
     @State var dna: DnaMap?
-    /// Whether Piece DNA was opened from More, so it shows "‹ More".
-    @State var dnaFromMore = false
     /// Piece DNA's map is being worked out by music-core (E-dna-1).
     @State var dnaOpening = false
     @ObservedObject var originals: OriginalsController
@@ -224,7 +223,7 @@ struct ScoreScreenContent: View {
     }
 
     /// ‹ More (ScoreWorkspace.backToMore): the place opened from More goes, and More opens again once it has.
-    func backToMore(_ panel: PanelState.Panel?) {
+    func backToMore(_ panel: PanelState.Panel) {
         workspace.backToMore(panel)
     }
 
@@ -238,10 +237,15 @@ struct ScoreScreenContent: View {
         panels.binding(panel, change: change)
     }
 
-    /// Whether the selection's actions are on the shelf, and its cards may open at it: a selection, outside Expand, the
-    /// roll's drawer closed (whose head has the selection's own tools), not in concert mode.
+    /// Whether the doors stand on the shelf (v1.15, `SelectionActions`), a selection's or with none the piece's: outside
+    /// Expand, the roll's drawer closed (whose head has the selection's own tools), not in concert mode.
+    var doorsShown: Bool {
+        !focusModel.focused && !panels[.roll] && !concert
+    }
+
+    /// Whether the selection's doors are on the shelf, and its cards may open at it: a selection, where the doors stand.
     var selectionActionsShown: Bool {
-        selectionModel.selection != nil && !focusModel.focused && !panels[.roll] && !concert
+        selectionModel.selection != nil && doorsShown
     }
 
     /// Where a toast over the foot of the page stands: a gap over whatever covers the foot (a drawer, a sheet from the

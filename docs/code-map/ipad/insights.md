@@ -83,7 +83,8 @@ Each is written only by its methods; the views read the rules (`mainShown`, `det
 (`load` and `leave` count a `generation`; a way still being made when it moves on is left, sheet open or not,
 E-insights-2); one Try (`starting`) and one Keep (`keeping`, E-insights-3) at a time; a step's refusal shows over the
 facts until the next step (E-insights-1); another selection drops the facts shown before it is read (E-insights-8);
-Piece DNA opens once while its map is worked out (`dnaOpening`, E-dna-1). `DnaScreen`: its own view state only (`@State`, written
+Piece DNA opens once while its map is worked out (`dnaOpening`, E-dna-1), from the shelf's «Карта пьесы» or the
+Contents' «Вся карта», with a plain Back (v1.15 doors: no longer in More). `DnaScreen`: its own view state only (`@State`, written
 by its extensions); the playback state is the `Player`'s, the harmony rows' switches `DeviceSettings`'. The rest: not
 recorded yet.
 

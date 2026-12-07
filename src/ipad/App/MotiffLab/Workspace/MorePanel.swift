@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// More, from the bar: what went wrong, if anything did, then actions only (v1.12, the lead's decision 4): Check for a piece
-/// with flags, Sources, Piece DNA, the question about the piece and the Circle (in the bar until v1.11, plan item 1),
+/// with flags, Sources, the question about the piece and the Circle (in the bar until v1.11, plan item 1; the piece's map
+/// is the shelf's door since v1.15, plan item 3),
 /// «Жесты» (v1.12, `GesturesSheet`) and Settings. No switch: the layers of marks are «Вид»'s alone since v1.11 (the lead's
 /// decision 3), «Мои правки» too since v1.12 (`ScoreBar`, `EditsLayerSection`), and the credits are Settings · About's (`Licences`).
 struct MorePanel: View {
@@ -13,7 +14,6 @@ struct MorePanel: View {
     /// Sources; nil on a view shown over the piece, which has none.
     let openVersions: (() -> Void)?
     let openSettings: () -> Void
-    let openDna: () -> Void
     let askAboutPiece: () -> Void
     /// The Reference's circle of fifths; nil where there is none.
     let openReference: (() -> Void)?
@@ -36,8 +36,7 @@ struct MorePanel: View {
             if let openVersions {
                 MoreItem(icon: "sources", word: text["sources.title"], action: openVersions)
             }
-            // Piece DNA, the map of the whole piece, and the assistant on the whole piece (testing items 22, 23).
-            MoreItem(icon: "dna", word: text["dna.title"], action: openDna)
+            // The assistant on the whole piece (testing item 23).
             MoreItem(icon: "note", word: text["ask.aboutPiece"], action: askAboutPiece)
             // The Circle, the circle with a sharp: the circle of fifths and the keys.
             if let openReference {

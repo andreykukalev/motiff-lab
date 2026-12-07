@@ -3,8 +3,8 @@ import SwiftUI
 /// The two strips of «Пюпитр» (spec score-reading §3, v1.7 e-1) and what stands at their edges over the page: the top strip
 /// holds the bar (Expand's focus bar in focus) and, on a draft's view, the draft's pill under it, on Für Elise the first
 /// hint (v1.12); the bottom shelf holds
-/// the pill, with Undo and Redo at its left end, the chip back to the playing beside Play and, with a selection, the
-/// selection's actions. Under the top strip, over the page, hangs what the player opened
+/// the pill, with Undo and Redo at its left end, the chip back to the playing beside Play and the doors (v1.15): a
+/// selection's, or with none the piece's. Under the top strip, over the page, hangs what the player opened
 /// there (the recording heard, the chosen mode's options). The bar and the pills are their own views
 /// (`ScoreBar`, `FocusBar`, `Pill`, `DraftAssemblyPill`), handed what they show and the actions they call; this is where
 /// they stand and what they are handed.
@@ -19,7 +19,7 @@ extension ScoreScreenContent {
                 FocusBar(score: score, selectionModel: selectionModel, focusModel: focusModel, player: player, variationRange: variationRange, text: text)
             } else {
                 ScoreBar(title: piece.title, pages: score.pages, text: text, mode: $score.mode, penModel: penModel, checkModel: checkModel,
-                         layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openDna: { openDna(fromMore: true) }, openReference: { change(.open(.reference)) },
+                         layers: LayersList(score: score, marksModel: marksModel, checkModel: checkModel, text: text, hasVersions: hasVersions), panels: panels, change: change, pdf: workspace.toPdf(switchView), openReference: { change(.open(.reference)) },
                          problem: player.problem ?? score.problem, askAboutPiece: askAboutPiece, sourceLayers: switchLayers, currentView: currentView, pickView: switchPick, viewing: viewing,
                          viewNote: sourcesModel.engraved.note(text), width: barWidth,
                          // E-frame-7: only the piece's own working notes; a view shown over the piece writes nothing.
@@ -74,13 +74,12 @@ extension ScoreScreenContent {
     }
 
     /// The bottom shelf's content (`Strips`): the pill, which always shows (the playback model, v0.5.2, #479 item 22): it
-    /// is where the music plays; with Undo and Redo, the key (v1.13), and the selection's actions while the selection has
-    /// them (v1.11).
+    /// is where the music plays; with Undo and Redo, the key (v1.13), and the doors where they stand (v1.15, `doorsShown`).
     var bottomShelf: some View {
         Pill(player: player, selectionModel: selectionModel, focusModel: focusModel, draftModel: score.draftModel, text: text, passage: score.expandPassage, step: { focusModel.step($0) }, setPieceTempo: setPieceTempo,
              backTo: backToBar, back: { score.returnToPlayhead() }, rollOpen: panel(.roll), fretboard: guitar.shown != nil, assistantOpen: assistant.panelOpen,
              history: ShelfHistory(score: score, penModel: penModel, selectionModel: selectionModel, checkModel: checkModel, focusModel: focusModel, roll: roll, text: text),
-             selection: selectionActionsShown ? selectionActions : nil, key: shelfKey) {
+             doors: doorsShown ? doors : nil, key: shelfKey) {
             workspace.assistantPressed()
         }
     }
@@ -92,12 +91,13 @@ extension ScoreScreenContent {
         return KeyButton(model: keyModel, text: text, choose: { [weak score] semitones in score?.chooseKey(semitones) }, save: saveInKey)
     }
 
-    /// The selection's actions on the shelf (`SelectionActions`).
-    private var selectionActions: SelectionActions {
+    /// The doors on the shelf (`SelectionActions`): «Своё» opens the shelf's key, the piece's door the map (`openDna`).
+    private var doors: SelectionActions {
         SelectionActions(
             score: score, selectionModel: selectionModel, focusModel: focusModel, penModel: penModel, marksModel: marksModel, checkModel: checkModel, player: player,
-            contents: contents, text: text, insightsOpen: panel(.insights), toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() },
-            viewOnly: viewing != nil, onGuitar: guitar.shown != nil
+            contents: contents, insights: insights, text: text, insightsOpen: panel(.insights),
+            toDraft: workspace.draftOwner(under: pieceUnder) == nil ? nil : { draftSheet = workspace.draftSheet() },
+            viewOnly: viewing != nil, onGuitar: guitar.shown != nil, key: shelfKey, mapOpening: dnaOpening, openMap: openDna
         )
     }
 

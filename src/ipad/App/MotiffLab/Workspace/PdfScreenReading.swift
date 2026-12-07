@@ -3,7 +3,7 @@ import SwiftUI
 /// Recognise notes from the PDF's screen: the panel, the scan server it goes to, the library's recognition in the
 /// background, and the notes read put into this same piece, which opens on them.
 extension PdfScreen {
-    /// Recognise notes in the bar, while none have been read from this PDF on this device.
+    /// Recognise notes on the shelf (v1.15; in the bar until then), while none have been read from this PDF on this device.
     var readNotesAction: (() -> Void)? {
         guard openRead != nil, piece.other == nil else { return nil }
         return {

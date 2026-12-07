@@ -322,12 +322,14 @@ test("the iPad's controls that meant different things draw different icons", () 
     const swift = (path) => read(`src/ipad/App/MotiffLab/${path}`).toString();
     const more = swift("Workspace/MorePanel.swift");
     const icon = (word) => new RegExp(String.raw`MoreItem\(icon: "(\w+)", word: text\["${word.replace(".", "\\.")}"\]`).exec(more)?.[1];
-    assert.deepEqual(["sources.title", "dna.title", "ask.aboutPiece", "settings.all"].map(icon), ["sources", "dna", "note", "settings"]);
+    assert.deepEqual(["sources.title", "ask.aboutPiece", "settings.all"].map(icon), ["sources", "note", "settings"]);
     for (const path of ["Pdf/PdfMore.swift", "Workspace/RecordingScreen.swift"]) {
         assert.match(swift(path), /MoreItem\(icon: "sources", word: text\["sources\.title"\]/, path);
     }
     assert.match(swift("Sources/SourcesSwitch.swift"), /Icon\(name: "sources"\)\s*Text\(text\["sources\.title"\]\)/);
     assert.match(swift("Workspace/PageViewMenu.swift"), /struct ViewButton[\s\S]*?Icon\(name: "eye"/, "«Вид» is not the mode Navigate's scroll");
-    assert.match(swift("Workspace/SelectionActions.swift"), /case \.fingering: "fingering"/, "Fingering is not «Руки»");
+    assert.match(swift("Workspace/SelectionActions.swift"), /text\["fingering\.menu"\], image: "ic-fingering"/, "Fingering is not «Руки»");
+    // Piece DNA left More for the shelf's piece door «Карта пьесы» in v1.15 (doors), with its own icon still.
+    assert.match(swift("Workspace/SelectionActions.swift"), /case \.map: "dna"/, "the map's door draws Piece DNA's icon");
     assert.match(swift("Insights/DnaScreen.swift"), /barButton\("note", text\["ask\.aboutPiece"\]\)/, "the question is the assistant's");
 });

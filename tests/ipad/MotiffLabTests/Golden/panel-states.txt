@@ -1,7 +1,8 @@
 # The score screen's panels: what every action comes to, as the screen's reactions ran it before PanelState (v0.7, B2):
 # the present-behaviour table. PanelStateTests runs PanelState against every line; docs/code-map/ipad/workspace.md.
 # Changed since only by the lines that Andrei's answers 9 and 10 (2026-11-17, thread «Версия 0.7») fix, and by the lines
-# of «Открыть в черновике» on Expand's bar, which left with the bar-by-bar merge (v1.1, ADR 0034 section 8).
+# of «Открыть в черновике» on Expand's bar, which left with the bar-by-bar merge (v1.1, ADR 0034 section 8), and by
+# those of Piece DNA's "‹ More", which left with the map's place in More (v1.15 plan item 3).
 #
 # A section is a start state: its name, then the actions that reach it from a fresh screen, then `=` and the state.
 # A line is an action the screen offers there and the panels render by render: first as the action writes them, then
@@ -15,10 +16,9 @@
 # Actions: open, close; fromMore (Check, Sources or Settings pressed in More); backToMore ("‹ More"); expandFromDrawer
 # (Expand on the roll's drawer); enterFocus notes (Expand from the selection menu); enterFocus (focusRoll kept on) (the
 # same when the card was last shown as a roll); bookmark to Expand (a bookmark's entry in the Contents pressed again);
-# leaveFocus (Back to page, Collapse); focusRoll on, off (Notes | Piano roll on Expand's bar); backToMore dna (Piece
-# DNA's "‹ More"); assistant open, close.
+# leaveFocus (Back to page, Collapse); focusRoll on, off (Notes | Piano roll on Expand's bar); assistant open, close.
 #
-# 78 sections, 880 lines.
+# 78 sections, 869 lines.
 
 ### nothing: a fresh screen
   = nothing
@@ -199,7 +199,6 @@
   backToMore check               → nothing
   fromMore versions              → check+versions {fromMore} → versions {fromMore, beforeSources=nothing}
   fromMore settings              → check+settings {fromMore}
-  backToMore dna                 → check
   enterFocus notes               → check {fromMore} [Expand] → nothing {fromMore} [Expand] → nothing [Expand]
   enterFocus (focusRoll kept on) → check {fromMore} [Expand roll] → nothing {fromMore} [Expand roll] → nothing [Expand roll]
   assistant open                 → check {fromMore} (assistant open) → nothing {fromMore} (assistant open) → nothing (assistant open)
@@ -220,7 +219,6 @@
   fromMore versions              → versions {fromMore, beforeSources=nothing}
   backToMore versions            → nothing {beforeSources=nothing} → nothing
   fromMore settings              → versions+settings {fromMore, beforeSources=nothing}
-  backToMore dna                 → versions {beforeSources=nothing}
   enterFocus notes               → versions {fromMore, beforeSources=nothing} [Expand] → nothing {fromMore, beforeSources=nothing} [Expand] → nothing [Expand]
   enterFocus (focusRoll kept on) → versions {fromMore, beforeSources=nothing} [Expand roll] → nothing {fromMore, beforeSources=nothing} [Expand roll] → nothing [Expand roll]
   assistant open                 → versions {fromMore, beforeSources=nothing} (assistant open) → nothing {fromMore, beforeSources=nothing} (assistant open) → nothing (assistant open)
@@ -242,7 +240,6 @@
   fromMore versions              → versions+settings {fromMore} → versions+settings {fromMore, beforeSources=nothing}
   fromMore settings              → settings {fromMore}
   backToMore settings            → nothing
-  backToMore dna                 → settings
   enterFocus notes               → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → settings {fromMore} [Expand roll]
   assistant open                 → settings {fromMore} (assistant open)
@@ -318,7 +315,6 @@
   fromMore versions              → versions {fromMore, beforeSources=roll}
   backToMore versions            → nothing {beforeSources=roll} → roll
   fromMore settings              → versions+settings {fromMore, beforeSources=roll}
-  backToMore dna                 → versions {beforeSources=roll}
   enterFocus notes               → versions {fromMore, beforeSources=roll} [Expand] → nothing {fromMore, beforeSources=roll} [Expand] → nothing [Expand]
   enterFocus (focusRoll kept on) → versions {fromMore, beforeSources=roll} [Expand roll] → nothing {fromMore, beforeSources=roll} [Expand roll] → nothing [Expand roll]
   assistant open                 → versions {fromMore, beforeSources=roll} (assistant open) → nothing {fromMore, beforeSources=roll} (assistant open) → roll (assistant open)
@@ -339,7 +335,6 @@
   fromMore versions              → versions {fromMore, beforeSources=insights}
   backToMore versions            → nothing {beforeSources=insights} → insights
   fromMore settings              → versions+settings {fromMore, beforeSources=insights}
-  backToMore dna                 → versions {beforeSources=insights}
   enterFocus notes               → versions {fromMore, beforeSources=insights} [Expand] → nothing {fromMore, beforeSources=insights} [Expand] → nothing [Expand]
   enterFocus (focusRoll kept on) → versions {fromMore, beforeSources=insights} [Expand roll] → nothing {fromMore, beforeSources=insights} [Expand roll] → nothing [Expand roll]
   # Andrei's answer 9 (2026-11-17): the assistant's panel stays and Sources closes; Insights does not come back.
@@ -361,7 +356,6 @@
   fromMore versions              → versions {fromMore, beforeSources=contents}
   backToMore versions            → nothing {beforeSources=contents} → contents
   fromMore settings              → versions+settings {fromMore, beforeSources=contents}
-  backToMore dna                 → versions {beforeSources=contents}
   enterFocus notes               → versions {fromMore, beforeSources=contents} [Expand] → nothing {fromMore, beforeSources=contents} [Expand] → nothing [Expand]
   enterFocus (focusRoll kept on) → versions {fromMore, beforeSources=contents} [Expand roll] → nothing {fromMore, beforeSources=contents} [Expand roll] → nothing [Expand roll]
   assistant open                 → versions {fromMore, beforeSources=contents} (assistant open) → nothing {fromMore, beforeSources=contents} (assistant open) → contents (assistant open)
@@ -558,7 +552,6 @@
   fromMore versions              → check+versions+settings {fromMore} → versions+settings {fromMore, beforeSources=nothing}
   fromMore settings              → check+settings {fromMore}
   backToMore settings            → check
-  backToMore dna                 → check+settings
   enterFocus notes               → check+settings {fromMore} [Expand] → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → check+settings {fromMore} [Expand roll] → settings {fromMore} [Expand roll]
   assistant open                 → check+settings {fromMore} (assistant open) → settings {fromMore} (assistant open)
@@ -936,7 +929,6 @@
   backToMore versions            → settings {beforeSources=nothing} → settings
   fromMore settings              → versions+settings {fromMore=settings, beforeSources=nothing}
   backToMore settings            → versions {beforeSources=nothing}
-  backToMore dna                 → versions+settings {beforeSources=nothing}
   enterFocus notes               → versions+settings {fromMore=settings, beforeSources=nothing} [Expand] → settings {fromMore, beforeSources=nothing} [Expand] → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → versions+settings {fromMore=settings, beforeSources=nothing} [Expand roll] → settings {fromMore, beforeSources=nothing} [Expand roll] → settings {fromMore} [Expand roll]
   assistant open                 → versions+settings {fromMore=settings, beforeSources=nothing} (assistant open) → settings {fromMore, beforeSources=nothing} (assistant open) → settings {fromMore} (assistant open)
@@ -1027,7 +1019,6 @@
   backToMore versions            → settings {beforeSources=roll} → roll+settings
   fromMore settings              → versions+settings {fromMore=settings, beforeSources=roll}
   backToMore settings            → versions {beforeSources=roll}
-  backToMore dna                 → versions+settings {beforeSources=roll}
   enterFocus notes               → versions+settings {fromMore=settings, beforeSources=roll} [Expand] → settings {fromMore, beforeSources=roll} [Expand] → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → versions+settings {fromMore=settings, beforeSources=roll} [Expand roll] → settings {fromMore, beforeSources=roll} [Expand roll] → settings {fromMore} [Expand roll]
   assistant open                 → versions+settings {fromMore=settings, beforeSources=roll} (assistant open) → settings {fromMore, beforeSources=roll} (assistant open) → roll+settings {fromMore} (assistant open)
@@ -1050,7 +1041,6 @@
   backToMore versions            → settings {beforeSources=insights} → insights+settings
   fromMore settings              → versions+settings {fromMore=settings, beforeSources=insights}
   backToMore settings            → versions {beforeSources=insights}
-  backToMore dna                 → versions+settings {beforeSources=insights}
   enterFocus notes               → versions+settings {fromMore=settings, beforeSources=insights} [Expand] → settings {fromMore, beforeSources=insights} [Expand] → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → versions+settings {fromMore=settings, beforeSources=insights} [Expand roll] → settings {fromMore, beforeSources=insights} [Expand roll] → settings {fromMore} [Expand roll]
   # Andrei's answer 9 (2026-11-17): the assistant's panel stays and Sources closes; Insights does not come back.
@@ -1083,7 +1073,6 @@
   backToMore versions            → settings {beforeSources=contents} → contents+settings
   fromMore settings              → versions+settings {fromMore=settings, beforeSources=contents}
   backToMore settings            → versions {beforeSources=contents}
-  backToMore dna                 → versions+settings {beforeSources=contents}
   enterFocus notes               → versions+settings {fromMore=settings, beforeSources=contents} [Expand] → settings {fromMore, beforeSources=contents} [Expand] → settings {fromMore} [Expand]
   enterFocus (focusRoll kept on) → versions+settings {fromMore=settings, beforeSources=contents} [Expand roll] → settings {fromMore, beforeSources=contents} [Expand roll] → settings {fromMore} [Expand roll]
   assistant open                 → versions+settings {fromMore=settings, beforeSources=contents} (assistant open) → settings {fromMore, beforeSources=contents} (assistant open) → contents+settings {fromMore} (assistant open)

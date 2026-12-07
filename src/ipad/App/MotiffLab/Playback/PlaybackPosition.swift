@@ -302,6 +302,9 @@ struct BarBeats: Equatable, Sendable {
     /// In time order.
     var marks: [Mark] = []
 
+    /// The piece's last bar, as the beats number it (`SelectionNext`, v1.15 «Дальше»); nil before the beats are read.
+    var lastBar: Int? { marks.last?.place.bar }
+
     /// The beat a tick lies in: the last beat at or before it, or the first beat before any.
     func at(_ tick: Double) -> BarBeat? {
         var low = 0

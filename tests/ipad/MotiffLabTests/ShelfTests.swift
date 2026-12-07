@@ -37,6 +37,79 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(Array(selected.dropFirst(3)), Array(Pill.fits(actions: 2).dropFirst()), "then as without the key")
     }
 
+    /// The doors (v1.15 plan item 1), in the order they give way to «Ещё…» from the last: «Как сыграть» and «Понять» where
+    /// Insights reads the passage, «Своё» where one of its three works there, «Дальше» always; with nothing selected the
+    /// piece's (plan item 3). Фокус, Аппликатура and Черновик are in «Ещё…» since.
+    func testTheShelfHoldsTheDoorsInTheirOrder() {
+        let notes = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true), [.howToPlay, .understand, .own, .next])
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: false, draft: false), [.howToPlay, .understand, .own, .next], "«Попробовать»")
+        let guitar = SelectionActions.offered(viewOnly: false, notes: true, guitar: true)
+        XCTAssertEqual(SelectionActions.doors(offered: guitar, key: true, draft: true), [.howToPlay, .understand, .own, .next], "the same on a guitar version")
+        let rests = SelectionActions.offered(viewOnly: false, notes: false, guitar: false)
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: true, draft: false), [.own, .next], "no notes: nothing for Insights to read")
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: false, draft: false), [.next])
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: true), [.own, .next], "other Notes shown over the piece: «Черновик»")
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false), [.next], "a draft's view")
+        XCTAssertEqual(SelectionActions.pieceDoors(phrases: true), [.map, .fromPhrase])
+        XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map])
+    }
+
+    /// «Дальше» (v1.15 plan item 1, Andrei 18:11Z «фраза у каждого своя»): by the bars the selection touches, within the
+    /// piece's (E-doors-3), and at its end dimmed with why (E-doors-4).
+    func testNextMovesTheSelectionByItsOwnLength() {
+        let ru = UIText(language: "ru")
+        let en = UIText(language: "en")
+        let two = ScoreSelection(onset: 7680, end: 9600, firstBar: 9, lastBar: 10)
+        let next = SelectionNext.items(selection: two, lastBar: 40, phrases: nil, text: ru)
+        XCTAssertEqual(next.items, [
+            SelectionNext.Item(words: "Следующие 2 такта", target: .bars(11, 12)),
+            SelectionNext.Item(words: "Вместе со следующими 2 тактами", target: .bars(9, 12)),
+        ])
+        XCTAssertNil(next.why)
+        XCTAssertEqual(SelectionNext.items(selection: two, lastBar: 40, phrases: nil, text: en).items.map(\.words), ["Next 2 bars", "With the next 2 bars"])
+        let five = ScoreSelection(onset: 0, end: 9600, firstBar: 1, lastBar: 5)
+        XCTAssertEqual(SelectionNext.items(selection: five, lastBar: 40, phrases: nil, text: ru).items.map(\.words), ["Следующие 5 тактов", "Вместе со следующими 5 тактами"])
+
+        let one = ScoreSelection(onset: 0, end: 480, firstBar: 3, lastBar: 3)
+        XCTAssertEqual(SelectionNext.items(selection: one, lastBar: 40, phrases: nil, text: ru).items.map(\.words), ["Следующий такт", "Вместе со следующим тактом"])
+        XCTAssertEqual(SelectionNext.items(selection: one, lastBar: 40, phrases: nil, text: en).items.map(\.words), ["Next bar", "With the next bar"])
+
+        let nearEnd = SelectionNext.items(selection: ScoreSelection(onset: 0, end: 1, firstBar: 36, lastBar: 39), lastBar: 40, phrases: nil, text: ru)
+        XCTAssertEqual(nearEnd.items.map(\.target), [.bars(40, 40), .bars(36, 40)], "E-doors-3: the bar there is")
+        XCTAssertEqual(nearEnd.items.first?.words, "Следующий такт")
+
+        let atEnd = SelectionNext.items(selection: ScoreSelection(onset: 0, end: 1, firstBar: 39, lastBar: 40), lastBar: 40, phrases: nil, text: ru)
+        XCTAssertEqual(atEnd.items.map(\.target), [nil, nil], "E-doors-4: dimmed")
+        XCTAssertEqual(atEnd.items.map(\.words), ["Следующие 2 такта", "Вместе со следующими 2 тактами"])
+        XCTAssertEqual(atEnd.why, "Дальше нот нет: это конец пьесы.")
+        XCTAssertEqual(SelectionNext.items(selection: two, lastBar: nil, phrases: nil, text: ru).items.map(\.target), [nil, nil], "before the beats are read")
+    }
+
+    /// «Дальше» on a found phrase selected exactly moves by phrases: «К фразе k», «Вместе с фразой k»; a passage that is no
+    /// phrase moves by its bars; the last phrase has nowhere to go. «С фразы N»: where the music stands, else the first.
+    func testNextOnAPhraseMovesByPhrases() throws {
+        let ru = UIText(language: "ru")
+        let answer = #"{"units": [{"number": 1, "firstBar": 1, "lastBar": 4, "onset": 0, "end": 1920}, {"number": 2, "firstBar": 5, "lastBar": 8, "onset": 1920, "end": 3840}], "anchors": [], "unmatched": 0}"#
+        let phrases = try XCTUnwrap(PiecePhrases(answer: answer))
+        let first = ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 4)
+        let next = SelectionNext.items(selection: first, lastBar: 8, phrases: phrases, text: ru)
+        XCTAssertEqual(next.items, [
+            SelectionNext.Item(words: "К фразе 2", target: .span(1920..<3840)),
+            SelectionNext.Item(words: "Вместе с фразой 2", target: .span(0..<3840)),
+        ])
+        let last = SelectionNext.items(selection: ScoreSelection(onset: 1920, end: 3840, firstBar: 5, lastBar: 8), lastBar: 8, phrases: phrases, text: ru)
+        XCTAssertEqual(last.items.map(\.target), [nil, nil])
+        XCTAssertEqual(last.why, "Дальше нот нет: это конец пьесы.")
+        let part = ScoreSelection(onset: 0, end: 960, firstBar: 1, lastBar: 2)
+        XCTAssertEqual(SelectionNext.items(selection: part, lastBar: 8, phrases: phrases, text: ru).items.first?.target, .bars(3, 4), "no phrase: by its bars")
+
+        XCTAssertEqual(SelectionNext.startPhrase(phrases, at: 0)?.number, 1)
+        XCTAssertEqual(SelectionNext.startPhrase(phrases, at: 2400)?.number, 2, "where the player stopped")
+        XCTAssertEqual(SelectionNext.startPhrase(phrases, at: 99999)?.number, 1, "past the phrases: the first")
+        XCTAssertNil(SelectionNext.startPhrase(nil, at: 0))
+    }
+
     /// E-shelf-6: the place short is its bar alone, the pickup by its name, held at this piece's widest.
     func testThePlaceShortIsItsBarAlone() {
         let ru = UIText(language: "ru")

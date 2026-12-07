@@ -73,7 +73,7 @@ final class ScoreWorkspace: ObservableObject {
     }
 
     /// ‹ More: the place opened from More goes, and More opens again once it has (after a sheet's dismissal, so the popover can show).
-    func backToMore(_ panel: PanelState.Panel?) {
+    func backToMore(_ panel: PanelState.Panel) {
         change(.backToMore(panel))
         Task {
             try? await Task.sleep(for: .milliseconds(350))

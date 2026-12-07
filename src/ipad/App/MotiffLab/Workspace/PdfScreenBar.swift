@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The PDF screen's strips (v1.7 e-2, as the notes' `ScoreScreenBars`): the bar, the top strip's row, with the way back,
-/// the title (the Contents), the switch of views or the PDF tag, Recognise notes, the mode, «Вид», «Инструмент», the
-/// bookmark and More (v1.11, plan item 1: the notes' places, the bookmark in Insights' place); what hangs under the top
-/// strip; the bottom shelf with the Notes' key (v1.13) and the metronome.
+/// the title (the Contents), the switch of views or the PDF tag, the mode, «Вид», «Инструмент», the bookmark and More
+/// (v1.11, plan item 1: the notes' places, the bookmark in Insights' place); what hangs under the top strip; the bottom
+/// shelf with «Распознать ноты» where the notes' doors stand (v1.15), the Notes' key (v1.13) and the metronome.
 extension PdfScreen {
     /// `landscape`: the screen's shape, for «Вид страницы».
     func bar(width: CGFloat, landscape: Bool) -> some View {
@@ -21,10 +21,8 @@ extension PdfScreen {
             // Why this PDF takes no pen or bookmark: it is read where it lies, after the places it shares with the notes.
             if linked { Tag(text: readOnlyNote ?? text["originals.linkFiles"], kind: .assumed) }
         } actions: {
-            readNotesButton(compact: false)
             barActions(landscape: landscape, compact: false)
         } compact: {
-            readNotesButton(compact: true)
             barActions(landscape: landscape, compact: true)
         }
     }
@@ -49,12 +47,13 @@ extension PdfScreen {
     }
 
     /// The bottom shelf's content, as the notes' (`ScoreScreenContent.bottomShelf`), always there so the pages never move (E-pdf-3):
-    /// in its middle, where the notes' shelf has them, the Notes' key (v1.13, E-key-5) and the metronome, with its word,
-    /// since the shelf holds nothing else (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for
-    /// the beats and the tapped tempo, which stands in its place until it is put away; held, a slide sets its tempo (#521
-    /// section 15).
+    /// in its middle, where the notes' shelf has them, «Распознать ноты» while there are no notes (v1.15, in the doors'
+    /// place), the Notes' key (v1.13, E-key-5) and the metronome, with its word, since the shelf holds little else
+    /// (`wordItem`, v1.11, E-shelf-7). It starts the metronome at once with its pill for the beats and the tapped tempo,
+    /// which stands in its place until it is put away; held, a slide sets its tempo (#521 section 15).
     var shelf: some View {
         HStack(spacing: CGFloat.ds("s-1")) {
+            readNotesDoor
             notesKeyButton
             metronomeItem
         }
@@ -87,27 +86,40 @@ extension PdfScreen {
         return { Task { await showNotes() } }
     }
 
-    /// Recognise notes, in the bar while the PDF has pages and no notes yet (Andrei, 2026-11-11: in More it was not found):
-    /// with its word where the bar has room, else its icon alone; not while the piece is recognised in the background,
-    /// whose line under the bar stands in its place.
-    @ViewBuilder private func readNotesButton(compact: Bool) -> some View {
+    /// «Распознать ноты» on the shelf, where the notes' doors stand (v1.15 plan item 1: a PDF without notes has no doors;
+    /// in the bar since Andrei's word of 2026-11-11, «in More it was not found»), with one line of what it opens: while the
+    /// PDF has pages and no notes yet, not while the piece is recognised in the background, whose line under the bar
+    /// stands in its place. Where the shelf is short the line goes first (E-doors-9).
+    @ViewBuilder private var readNotesDoor: some View {
         if let readNotesAction, pdf.pageCount > 0, !background.reading {
-            Button(action: readNotesAction) {
+            ViewThatFits(in: .horizontal) {
+                readNotesItem(readNotesAction, line: true)
+                readNotesItem(readNotesAction, line: false)
+            }
+        }
+    }
+
+    private func readNotesItem(_ action: @escaping () -> Void, line: Bool) -> some View {
+        HStack(spacing: CGFloat.ds("s-2")) {
+            Button(action: action) {
                 HStack(spacing: CGFloat.ds("s-2")) {
-                    Icon(name: "roll", size: CGFloat.ds("icon-l"))
-                    if !compact {
-                        Text(text["pdf.readNotes"]).dsType(.label).fontWeight(.semibold).lineLimit(1)
-                    }
+                    Icon(name: "roll", size: CGFloat.ds("icon-s"))
+                    Text(text["pdf.readNotes"]).lineLimit(1)
                     if hosted { Tag(text: "Pro", kind: .saved) }
                 }
-                .padding(.horizontal, CGFloat.ds("s-2"))
-                .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
             }
-            .buttonStyle(BarActionStyle(on: readingOpen))
+            .buttonStyle(DSItemStyle(on: readingOpen))
             .disabled(pdf.original == nil)
             .accessibilityLabel(text["pdf.readNotes"])
             .accessibilityValue(hosted ? "Pro" : "")
+            .accessibilityHint(text["pdf.readNotesLine"])
+            .accessibilityIdentifier("ml-shelf-read-notes")
+            if line {
+                // Read by VoiceOver as the button's hint, so not twice.
+                Text(text["pdf.readNotesLine"]).dsType(.caption).foregroundStyle(Color.ds("ink-2")).lineLimit(1).accessibilityHidden(true)
+            }
         }
+        .fixedSize()
     }
 
     /// Back and the title, which opens the Contents, as on the score.
