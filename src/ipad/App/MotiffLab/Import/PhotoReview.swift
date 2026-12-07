@@ -271,7 +271,8 @@ enum PhotoPiece {
         guard let object = facadeObject(opened), let piece = (object["piece"] as? NSNumber)?.int32Value, piece > 0 else {
             return .failure(ProjectError(message: FacadeAnswer.problem(opened)))
         }
-        return await ProjectFiles.saveNew(piece: piece, title: title)
+        // Titled as music-core reads the name (`OpenPiece.title`, v1.13): a picture's file name cleaned, the photos' own as given.
+        return await ProjectFiles.saveNew(piece: piece, title: OpenPiece.title(of: fileName, given: nil, own: PieceSummary(answer: opened)))
     }
 
     /// The pictures «Открыть файл» takes beside the files it opens (v1.1, finding 29): a JPEG or a PNG.

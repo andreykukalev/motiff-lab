@@ -66,6 +66,7 @@ public class FileNameDetailsTests
     [InlineData("Für Elise - Copy.musicxml", "Für Elise")]
     [InlineData("Nocturne.final.pdf", "Nocturne")]
     [InlineData("Scan_20231104_0001 Gymnopedie.pdf", "Gymnopedie")]
+    [InlineData("Scan_20231104_0001 Moonlight_Sonata (1).pdf", "Moonlight Sonata")]
     [InlineData("Gymnopedie No.1 Scan_20231104_0001.pdf", "Gymnopedie No. 1")]
     [InlineData("Вальс_2023-11-04.pdf", "Вальс")]
     [InlineData("IMG_1234 Ноктюрн.jpg", "Ноктюрн")]

@@ -162,7 +162,7 @@ struct LibraryLine: View {
                     .foregroundStyle(Color.ds("ink-2"))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(entry.modified.formatted(.relative(presentation: .named).locale(Locale(identifier: text.language))))
+                Text(LibraryShelf.when(entry.modified, text))
                     .dsType(.label)
                     .foregroundStyle(Color.ds("ink-2"))
                     .lineLimit(1)
@@ -180,8 +180,9 @@ struct LibraryLine: View {
     }
 }
 
-/// What a piece holds, at a glance (v0.5.6, #533 section 10): a small neutral icon for each source it really has, in the
-/// fixed order of `LibrarySource`, named for VoiceOver and in a tooltip; nothing for a piece with none.
+/// What a piece holds, at a glance (v0.5.6, #533 section 10; since v1.13 also recognised notes, the player's marks and
+/// drafts): a small neutral icon for each it really has, in the fixed order of `LibrarySource`, named for VoiceOver and in
+/// a tooltip; nothing for a piece with none.
 struct SourceIcons: View {
     let sources: [LibrarySource]
     let text: UIText

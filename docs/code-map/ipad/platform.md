@@ -25,9 +25,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (the version
   Expand is handed, v1.6 i-10b).
 - The piece. `OpenPiece.swift`: a piece opened in music-core, engraved, a PDF piece (`isDocument`), a recording only
-  (`recording`), a draft shown (`draft`); `readablePdf`, the one test of a PDF this iPad can show. `ProjectFiles.swift`:
+  (`recording`), a draft shown (`draft`); `readablePdf`, the one test of a PDF this iPad can show; `title(of:given:own:)`,
+  the one title a piece opens with (a new file's music-core's, its name cleaned; a project file's own name, v1.13). `ProjectFiles.swift`:
   `ProjectFileCache`, the projects' folder, `save`, `saveNew`, `newURL(for:)` (the one naming of a new project file, by
-  the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary`. `OriginalSounds.swift`: a recording's
+  the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
+  `opened`). `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
