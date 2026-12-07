@@ -22,6 +22,8 @@ enum HowToPlay {
         var hear: ((_ right: Bool) -> Void)?
         /// «Аппликатура» for the selection's notes; nil on a guitar version, whose fingers are the guitar's.
         var fingering: (() -> Void)?
+        /// The notes are shown as a guitar version: no row about the piano's hands jumping (as `DnaScreen.guitar`).
+        var guitar: Bool
         /// The loop speeding up (v1.13's ramp), with its numbers in words.
         var slowly: (words: String, start: () -> Void)?
         /// Focus with the roll: where the notes lie on the keyboard.
@@ -72,7 +74,7 @@ struct HowToPlayRows: View {
             }
             hands
             // The hands' jumps are the piano's, as the fingering is: no row on a guitar version.
-            if actions.fingering != nil, let fact = HowToPlay.leaps(understanding) {
+            if !actions.guitar, let fact = HowToPlay.leaps(understanding) {
                 row(text["howto.leaps"]) {
                     claim(fact)
                     Button(text["circle.show"]) { insights.choose(fact) }

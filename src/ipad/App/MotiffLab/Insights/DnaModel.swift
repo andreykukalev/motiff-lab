@@ -151,7 +151,7 @@ struct DnaMap: Sendable {
         var caveats: [String]
         /// «Как посчитано».
         var basis: String
-        /// The memo's line, «Работа: такты 31–37, 79–81 · новых тактов 41 из 106»; empty for none.
+        /// The memo's line, «Работа: такты 31–37, 79–81 · 41 новый такт из 106»; empty for none.
         var memo: String
 
         /// The numbered places, in time order (also the doors lane's «Знакомство» line).

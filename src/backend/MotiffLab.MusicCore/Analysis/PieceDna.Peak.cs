@@ -20,7 +20,7 @@ public enum PeakMeasure
 /// <param name="Why">The measures at their top here, in the order highest, busiest, loudest.</param>
 public sealed record DnaPeak(int FirstBar, int LastBar, IReadOnlyList<PeakMeasure> Why)
 {
-    /// <summary>"Bars 41–44: the highest notes and the busiest stretch of the piece meet here."</summary>
+    /// <summary>"The peak: the highest notes and the busiest stretch of the piece meet here, bars 41–44.": the role first, as the map's mark.</summary>
     public string Text { get; init; } = "";
 
     public bool Equals(DnaPeak? other) =>
@@ -110,8 +110,8 @@ public sealed partial record PieceDna
         return new DnaPeak(first, last, tops[best])
         {
             Text = w.T(
-                $"{Words.Capitalize(w.Bars(first, last))}: {w.Joined(said)} of the piece meet here.",
-                $"{Words.Capitalize(w.Bars(first, last))}: здесь сходятся {w.Joined(said)} пьесы."),
+                $"The peak: {w.Joined(said)} of the piece meet here, {w.Bars(first, last)}.",
+                $"Вершина: здесь сходятся {w.Joined(said)} пьесы, {w.Bars(first, last)}."),
         };
     }
 

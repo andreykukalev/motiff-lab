@@ -152,7 +152,7 @@ public class PieceWorkTests
         Assert.Equal("правая бежит тридцать вторыми вверх и обратно, около 10 нот в секунду", ru["places"]![0]!["what"]!.GetValue<string>());
         Assert.Equal("Конец раздела C, перед возвращением A", ru["places"]![1]!["place"]!.GetValue<string>());
         Assert.Equal("правая поднимается на 3 октавы и чистую квинту", ru["places"]![1]!["what"]!.GetValue<string>());
-        Assert.Equal("Работа: середина B (31–37), конец C (79–81) · новых тактов 41 из 106", ru["memo"]!.GetValue<string>());
+        Assert.Equal("Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106", ru["memo"]!.GetValue<string>());
         Assert.Contains("Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.", ru["basis"]!.GetValue<string>());
     }
 

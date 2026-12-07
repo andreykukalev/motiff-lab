@@ -3917,7 +3917,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+       "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
        "sections": [
         "section_1",
         "section_3",
@@ -3965,58 +3965,6 @@
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
-         "lastBar": 103
-        }
-       ]
-      },
-      {
-       "chords": [
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        },
-        {
-         "symbol": "E",
-         "degree": "V",
-         "function": "dominant"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        }
-       ],
-       "symbols": "Emaj7 → Am → E → Am",
-       "steps": "Vmaj7 → i → V → i",
-       "line": "In section A: Emaj7 → Am → E → Am · Vmaj7 → i → V → i · 3 times",
-       "sections": [
-        "section_1",
-        "section_3",
-        "section_5"
-       ],
-       "passages": [
-        {
-         "onset": 9360,
-         "end": 15120,
-         "firstBar": 14,
-         "lastBar": 21
-        },
-        {
-         "onset": 36720,
-         "end": 42480,
-         "firstBar": 52,
-         "lastBar": 59
-        },
-        {
-         "onset": 68400,
-         "end": 74160,
-         "firstBar": 96,
          "lastBar": 103
         }
        ]
@@ -4125,7 +4073,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -4294,7 +4242,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -4478,7 +4426,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Section A stands on Am → E → Am · T → D → T · 7 times",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
         "sections": [
          "section_1",
          "section_3",
@@ -11449,7 +11397,7 @@
        ],
        "symbols": "Am → E → Am",
        "steps": "T → D → T",
-       "line": "Раздел A стоит на Am → E → Am · T → D → T · 7 раз",
+       "line": "Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C",
        "sections": [
         "section_1",
         "section_3",
@@ -11497,58 +11445,6 @@
          "onset": 70560,
          "end": 74160,
          "firstBar": 99,
-         "lastBar": 103
-        }
-       ]
-      },
-      {
-       "chords": [
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        },
-        {
-         "symbol": "E",
-         "degree": "V",
-         "function": "dominant"
-        },
-        {
-         "symbol": "Am",
-         "degree": "i",
-         "function": "tonic"
-        }
-       ],
-       "symbols": "Emaj7 → Am → E → Am",
-       "steps": "Vmaj7 → i → V → i",
-       "line": "В разделе A: Emaj7 → Am → E → Am · Vmaj7 → i → V → i · 3 раза",
-       "sections": [
-        "section_1",
-        "section_3",
-        "section_5"
-       ],
-       "passages": [
-        {
-         "onset": 9360,
-         "end": 15120,
-         "firstBar": 14,
-         "lastBar": 21
-        },
-        {
-         "onset": 36720,
-         "end": 42480,
-         "firstBar": 52,
-         "lastBar": 59
-        },
-        {
-         "onset": 68400,
-         "end": 74160,
-         "firstBar": 96,
          "lastBar": 103
         }
        ]
@@ -11657,7 +11553,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 7 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C",
         "sections": [
          "section_1",
          "section_3",
@@ -11826,7 +11722,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 7 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C",
         "sections": [
          "section_1",
          "section_3",
@@ -12010,7 +11906,7 @@
         ],
         "symbols": "Am → E → Am",
         "steps": "T → D → T",
-        "line": "Раздел A стоит на Am → E → Am · T → D → T · 7 раз",
+        "line": "Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C",
         "sections": [
          "section_1",
          "section_3",
@@ -15054,7 +14950,7 @@
      "smaller": "",
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
-     "memo": "Работа: середина B (31–37), конец C (79–81) · новых тактов 41 из 106"
+     "memo": "Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106"
     },
     "playNow": {
      "section": "section_1",
