@@ -2,8 +2,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// «Другая тональность» on the iPad (version 1.10, spec «Другая тональность»; ScoreKey.swift, KeyMenuRow.swift): the key
-/// kept for each piece on this iPad, what every call that shows or plays the Notes is asked with, the badge, what
+/// «Другая тональность» on the iPad (version 1.10, spec «Другая тональность»; ScoreKey.swift, KeyMenuRow.swift,
+/// KeyButton.swift): the key kept for each piece on this iPad, what every call that shows or plays the Notes is asked with,
+/// the badge, the shelf's «Тональность» and its words (v1.13), what
 /// «Тональность» reads of music-core, the PDF's way to the Notes, the Pen and the note editor on a moved view, the row on a
 /// draft's view, «Сохранить в этой тональности», concert mode, a recording, «ДНК» and the Reference. The page's part:
 /// tests/shared/page-ink-hidden.test.mjs; music-core's: KeyFacadeTests.
@@ -61,6 +62,36 @@ final class KeyViewTests: XCTestCase {
         XCTAssertNil(KeyChoice.badge(0), "no badge as written")
     }
 
+    /// The shelf's «Тональность» in words (v1.13 plan item 1, E-key-18): as written its name, «Тональность» before it is read
+    /// and where the piece states no key; moved «ля минор → си минор», the move in the name's place while it is read, where
+    /// the piece states no key and at an octave; short, the key shown alone; in «⋯», named whole.
+    func testTheShelfsKeySaysTheKeyAndTheMove() {
+        let ru = UIText(language: "ru")
+        let say = { (original: String?, shown: String?, semitones: Int, form: KeyWords) in
+            KeyWords.say(original: original, shown: shown, semitones: semitones, ru, form)
+        }
+        XCTAssertEqual(say("ля минор", "ля минор", 0, .shelf), "Тональность: ля минор")
+        XCTAssertEqual(say("ля минор", "ля минор", 0, .short), "ля минор")
+        XCTAssertEqual(say(nil, nil, 0, .shelf), "Тональность", "before it is read, or no key stated")
+        XCTAssertEqual(say(nil, nil, 0, .short), "Тональность")
+        XCTAssertEqual(say("ля минор", "си минор", 2, .shelf), "ля минор → си минор")
+        XCTAssertEqual(say("ля минор", "си минор", 2, .short), "си минор")
+        XCTAssertEqual(say("ля минор", "си минор", 2, .menu), "Тональность: ля минор → си минор")
+        XCTAssertEqual(say("ля минор", nil, 2, .shelf), "ля минор → +2", "while the key shown is read")
+        XCTAssertEqual(say("ля минор", "ля минор", 12, .shelf), "ля минор → +12", "an octave: the move, not the same name")
+        XCTAssertEqual(say("ля минор", "ля минор", -12, .short), "\u{2212}12")
+        XCTAssertEqual(say(nil, nil, 3, .shelf), "Тональность: +3", "no key stated, or the PDF, where nothing is read")
+        XCTAssertEqual(say(nil, nil, 3, .menu), "Тональность: +3")
+        XCTAssertEqual(say(nil, nil, 3, .short), "+3")
+
+        let model = KeyViewModel(defaults: defaults)
+        model.open("p1")
+        XCTAssertEqual(model.spoken(ru), "Тональность")
+        XCTAssertTrue(model.choose(3))
+        XCTAssertEqual(model.spoken(ru), "Тональность перенесена на +3", "nothing read: the move")
+        XCTAssertEqual(model.widest(ru, .shelf), ["Тональность", "Тональность: \u{2212}12", "Тональность: +12"])
+    }
+
     /// Every call that shows or plays the Notes carries the key shown, and none does as written, so those requests are as
     /// before 1.10.
     func testTheRequestsCarryTheSemitones() throws {
@@ -111,12 +142,24 @@ final class KeyViewTests: XCTestCase {
         await model.read(on: piece.id)
         XCTAssertEqual(model.answer?.original?.name, "A minor")
         XCTAssertEqual(model.shownName, "A minor")
+        let en = UIText(language: "en")
+        XCTAssertEqual(model.words(en), "Key: A minor", "the shelf's key as written (v1.13)")
+        XCTAssertEqual(model.spoken(en), "Key: A minor")
         XCTAssertEqual(model.circle?.sectors.count, 12, "the circle drawn as the Reference's, with its short labels")
         XCTAssertNil(model.factsNote(UIText(language: "en")), "as written, no line")
         XCTAssertTrue(model.choose(3))
         XCTAssertNil(model.shownName, "the answer read is the other key's")
+        XCTAssertEqual(model.words(en), "A minor → +3", "the move stands for the key shown while it is read")
         await model.read(on: piece.id)
         XCTAssertEqual(model.shownName, "C minor")
+        XCTAssertEqual(model.words(en), "A minor → C minor", "the shelf's key moved, plum (v1.13)")
+        XCTAssertEqual(model.words(en, .short), "C minor")
+        XCTAssertEqual(model.words(en, .menu), "Key: A minor → C minor")
+        XCTAssertEqual(model.spoken(en), "Key: C minor, moved by +3. As written: A minor")
+        // E-key-18: the widest words of every key of the circle are held, so a key chosen never changes the shelf's size.
+        let widest = model.widest(en, .shelf)
+        XCTAssertTrue(widest.contains("Key: A minor") && widest.contains("A minor → C minor") && widest.contains("A minor → −12"))
+        XCTAssertEqual(Set(widest).count, widest.count, "each once")
         XCTAssertEqual(model.factsNote(UIText(language: "en")), "Facts are in the original key (A minor)")
 
         let moved = try Engraver.engrave(piece: piece.id, title: example.title, semitones: 3).get()

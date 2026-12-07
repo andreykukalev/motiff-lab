@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// «Другая тональность» on the score (version 1.10, spec «Другая тональность», ADR 0027 section 10): the key the piece's
-/// notes show and sound in, chosen in «Инструмент» · «Тональность» (`KeyChoice`, kept on this iPad for the piece) and what
-/// music-core says of it (notation's "key"). The one owner of the choice: every call that shows or plays the Notes takes
+/// notes show and sound in, chosen in «Тональность» on the bottom shelf (`KeyButton`, v1.13; in «Инструмент» until then;
+/// `KeyChoice`, kept on this iPad for the piece) and what music-core says of it (notation's "key"). The one owner of the choice: every call that shows or plays the Notes takes
 /// `shown` from here (the pages, the guitar version, the focus card; the player and the roll as the screen tells them).
 /// Offered on the piece's own notes only (a project id to keep it by); a draft's view and notes shown over the piece keep
 /// their own key, so they show as written. The piece never changes: «Сохранить в этой тональности» makes a draft of it.
@@ -76,14 +76,65 @@ final class KeyViewModel: ObservableObject {
         guard let answer, answer.semitones == shown else { return nil }
         return answer.shown?.name
     }
+
+    /// The name of the written key, once read (the same for every key shown); nil before, and where the piece states none.
+    var originalName: String? { answer?.original?.name }
+
+    /// What the shelf's «Тональность» says (v1.13, `KeyButton`), in its `form`.
+    func words(_ text: UIText, _ form: KeyWords = .shelf) -> String {
+        KeyWords.say(original: originalName, shown: shownName, semitones: shown, text, form)
+    }
+
+    /// The widest words the shelf's key can say for this piece in `form`, held hidden under them (E-key-18): as written,
+    /// each key of the circle music-core gave, and the octave's move; so a key chosen in its popover never changes the
+    /// shelf's size under it.
+    func widest(_ text: UIText, _ form: KeyWords) -> [String] {
+        let say = { (name: String?, semitones: Int) in KeyWords.say(original: self.originalName, shown: name, semitones: semitones, text, form) }
+        let names: [String?] = [nil] + (answer?.circle.map { Optional($0.name) } ?? [])
+        let said = [say(originalName, 0)] + names.flatMap { name in [-KeyChoice.farthest, KeyChoice.farthest].map { say(name, $0) } }
+        return said.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// What VoiceOver hears of the shelf's key: «Тональность: ля минор»; moved «Тональность: си минор, перенесена на +2.
+    /// Как написано: ля минор», or «Тональность перенесена на +3» where the piece states no key.
+    func spoken(_ text: UIText) -> String {
+        guard let badge = KeyChoice.badge(shown) else { return words(text, .menu) }
+        guard let original = originalName else { return text.format("key.movedNoKeyLabel", badge) }
+        return text.format("key.movedLabel", shownName ?? badge, badge, original)
+    }
+}
+
+/// The shelf's key in words (v1.13 plan item 1): on the shelf, short where it has little room, and as an item of its «⋯».
+enum KeyWords {
+    /// «Тональность: ля минор»; moved «ля минор → си минор».
+    case shelf
+    /// The key shown alone: «ля минор», moved «си минор» (E-key-18: the shelf short of room; the icon says it is the key).
+    case short
+    /// An item of the shelf's «⋯», named whole: «Тональность: ля минор», moved «Тональность: ля минор → си минор».
+    case menu
+
+    /// The words for the written key `original` and the key shown, by their names once read, moved `semitones`. As written:
+    /// the name, or «Тональность» before it is read and where the piece states no key. Moved: the move («+3») stands for the
+    /// key shown while it is read, where the piece states no key, and at an octave, whose name is the written one's.
+    static func say(original: String?, shown: String?, semitones: Int, _ text: UIText, _ form: KeyWords) -> String {
+        guard let badge = KeyChoice.badge(semitones) else {
+            guard let shown else { return text["key.title"] }
+            return form == .short ? shown : text.format("key.shelf", shown)
+        }
+        let target = shown.flatMap { $0 == original ? nil : $0 } ?? badge
+        guard form != .short, let original else { return form == .short ? target : text.format("key.shelf", target) }
+        let moved = text.format("key.moved", original, target)
+        return form == .menu ? text.format("key.shelf", moved) : moved
+    }
 }
 
 /// ScoreController's part of «Другая тональность»: the key chosen and laid out, and the one rule for notes that are not the
 /// written ones.
 extension ScoreController {
-    /// The player's key in «Тональность» (`KeyViewModel.choose`): the notes laid out again in it, landing on the page in
-    /// view as a new guitar choice does; what music-core names it read again. The player and the roll follow it through the
-    /// screen (`ScoreWorkspace.notesSound`, `RollController.semitones`), so what plays or loops carries on in the new key.
+    /// The player's key in «Тональность» (`KeyViewModel.choose`, the shelf's `KeyButton`): the notes laid out again in it,
+    /// landing on the page in view as a new guitar choice does; what music-core names it read again. The player and the
+    /// roll follow it through the screen (`ScoreWorkspace.notesSound`, `RollController.semitones`), so what plays or loops
+    /// carries on in the new key.
     func chooseKey(_ semitones: Int) {
         // The roll's note editor writes the pitches it shows: open, the key waits for its Save or Cancel (E-key-7).
         if checkModel.noteEditor != nil {

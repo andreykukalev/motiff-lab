@@ -40,12 +40,9 @@ extension ScoreScreenContent {
         .animation(.easeOut(duration: 0.16), value: focusModel.focused)
     }
 
-    /// «Инструмент»'s menu: the key (v1.10) and the instrument, chosen and saved here.
+    /// «Инструмент»'s menu: the instrument, chosen and saved here (the key is the shelf's since v1.13, `shelfKey`).
     private var instrumentMenu: InstrumentMenu {
-        InstrumentMenu(
-            model: guitar, key: keyModel, text: text, save: saveForGuitar, saveInKey: saveInKey,
-            choose: { [weak score] change in score?.chooseGuitar(change) }, chooseKey: { [weak score] semitones in score?.chooseKey(semitones) }
-        )
+        InstrumentMenu(model: guitar, text: text, save: saveForGuitar) { [weak score] change in score?.chooseGuitar(change) }
     }
 
     /// «Ноты крупнее» in «Вид страницы»: the piece's step and how to set it; none on notes shown over the piece.
@@ -77,14 +74,22 @@ extension ScoreScreenContent {
     }
 
     /// The bottom shelf's content (`Strips`): the pill, which always shows (the playback model, v0.5.2, #479 item 22): it
-    /// is where the music plays; with Undo and Redo, and the selection's actions while the selection has them (v1.11).
+    /// is where the music plays; with Undo and Redo, the key (v1.13), and the selection's actions while the selection has
+    /// them (v1.11).
     var bottomShelf: some View {
         Pill(player: player, selectionModel: selectionModel, focusModel: focusModel, draftModel: score.draftModel, text: text, passage: score.expandPassage, step: { focusModel.step($0) }, setPieceTempo: setPieceTempo,
              backTo: backToBar, back: { score.returnToPlayhead() }, rollOpen: panel(.roll), fretboard: guitar.shown != nil, assistantOpen: assistant.panelOpen,
              history: ShelfHistory(score: score, penModel: penModel, selectionModel: selectionModel, checkModel: checkModel, focusModel: focusModel, roll: roll, text: text),
-             selection: selectionActionsShown ? selectionActions : nil) {
+             selection: selectionActionsShown ? selectionActions : nil, key: shelfKey) {
             workspace.assistantPressed()
         }
+    }
+
+    /// «Тональность» on the shelf (v1.13 plan item 1): where the key is offered (the piece's own notes; a draft's view and
+    /// notes shown over the piece keep their own key, E-key-3), out of «Фокус», which «Инструмент» was not in either (E-key-18).
+    private var shelfKey: KeyButton? {
+        guard keyModel.offered, !focusModel.focused else { return nil }
+        return KeyButton(model: keyModel, text: text, choose: { [weak score] semitones in score?.chooseKey(semitones) }, save: saveInKey)
     }
 
     /// The selection's actions on the shelf (`SelectionActions`).

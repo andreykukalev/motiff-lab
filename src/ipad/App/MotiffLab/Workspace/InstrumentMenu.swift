@@ -3,8 +3,8 @@ import SwiftUI
 /// «Инструмент» in the top strip beside the Circle (version 1.9, и-1; UX «Гитара в приложении» 1а, the mockup «Гитара на
 /// пюпитре» g2): the instrument on, by its icon (the kit's `piano` or `guitar`, named as the instrument) and word, neutral
 /// rather than cobalt, as the bar's other choices of how the score shows; it opens the menu under it. It shows what
-/// `GuitarViewModel` holds and calls the screen's choice. While the notes show in another key (v1.10) a plum badge says the
-/// move («+3»): plum, as what the app composed.
+/// `GuitarViewModel` holds and calls the screen's choice. Only the instrument since v1.13 (plan item 1, the lead's decision
+/// 1): the key and its move are the bottom shelf's «Тональность» (`KeyButton`).
 struct InstrumentButton: View {
     let menu: InstrumentMenu
     let text: UIText
@@ -14,20 +14,18 @@ struct InstrumentButton: View {
     var body: some View {
         let instrument = menu.model.allowed.instrument
         let word = text["guitar.instrument.\(instrument.rawValue)"]
-        let moved = KeyChoice.badge(menu.key.shown)
         Button {
             open.toggle()
         } label: {
             HStack(spacing: CGFloat.ds("s-1")) {
                 Icon(name: instrument.rawValue, size: CGFloat.ds("icon-l"))
                 if !compact { Text(word).dsType(.label) }
-                if let moved { Tag(text: moved, kind: .saved).accessibilityHidden(true) }
             }
             .padding(.horizontal, compact ? 0 : CGFloat.ds("s-2"))
             .frame(minWidth: CGFloat.ds("h-control"), minHeight: CGFloat.ds("h-control"))
         }
         .buttonStyle(BarActionStyle())
-        .accessibilityLabel(moved.map { text.format("key.instrumentLabel", word, $0) } ?? text.format("guitar.instrumentLabel", word))
+        .accessibilityLabel(text.format("guitar.instrumentLabel", word))
         .stripPopover(isPresented: $open) {
             BarMenuScroll {
                 menu.padding(CGFloat.ds("s-4"))
@@ -36,25 +34,19 @@ struct InstrumentButton: View {
     }
 }
 
-/// The menu: «Тональность» first (v1.10, `KeyMenuRow`, the piece's own notes only), then «Фортепиано | Гитара»; for the
-/// guitar what to play (the three levels), the capo, the notation and the fingering with its «Пальцы» (v1.10, free). A
-/// Pro choice on an account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says why instead
-/// (the version plan's decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro, v1.9 и-4)
-/// keeps the version shown as a guitar draft in Sources and opens it. On a guitar draft's view only the notation and
-/// «Пальцы» are chosen (the draft keeps its level, capo and fingering), with the same controls.
+/// The menu: «Фортепиано | Гитара» (the key, its first row in v1.10, is the shelf's since v1.13); for the guitar what to
+/// play (the three levels), the capo, the notation and the fingering with its «Пальцы» (v1.10, free). A Pro choice on an
+/// account without Pro carries the plum PRO tag and, chosen, is not applied: the menu says why instead (the version plan's
+/// decision 2). The piece does not change: a line says so. «Сохранить для гитары» (Pro, v1.9 и-4) keeps the version shown
+/// as a guitar draft in Sources and opens it. On a guitar draft's view only the notation and «Пальцы» are chosen (the
+/// draft keeps its level, capo and fingering), with the same controls.
 struct InstrumentMenu: View {
     @ObservedObject var model: GuitarViewModel
-    /// «Тональность» (v1.10).
-    @ObservedObject var key: KeyViewModel
     let text: UIText
     /// «Сохранить для гитары» (the screen's `saveForGuitar`, which weighs Pro); nil where the notes are not open (the PDF).
     let save: (() -> Void)?
-    /// «Сохранить в этой тональности» (`ScoreWorkspace.saveInKey`); nil where the notes are not open (the PDF).
-    let saveInKey: (() -> Void)?
     /// The player's change of the choice (`ScoreController.chooseGuitar`).
     let choose: ((inout GuitarChoice) -> Void) -> Void
-    /// The player's key, in semitones from the written notes (`ScoreController.chooseKey`).
-    let chooseKey: (Int) -> Void
     @EnvironmentObject private var account: Account
 
     var body: some View {
@@ -66,10 +58,6 @@ struct InstrumentMenu: View {
                 Text(text["guitar.draftKeeps"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                if key.offered {
-                    KeyMenuRow(model: key, text: text, choose: chooseKey, save: saveInKey)
-                    Rectangle().fill(Color.ds("hairline")).frame(height: 1)
-                }
                 piece
             }
         }

@@ -29,7 +29,7 @@ struct OtherView: Equatable, Sendable {
     let file: URL
     let pages: PageMap
     /// The other view's project id, by which this iPad keeps how its notes show (`PieceChoice`): the PDF's «Инструмент»
-    /// keeps a choice for the Notes it opens (v1.10); nil where it is not known.
+    /// and its shelf's «Тональность» keep a choice for the Notes they open (v1.10, v1.13); nil where it is not known.
     var project: String?
 
     /// The other view of the project at `file`: for a piece with notes and a PDF, the same file in its other view; for notes
