@@ -293,7 +293,7 @@ struct SelectionToastView: View {
             UndoKeys(score: score)
             if let notice = score.notice {
                 // A word of guidance, such as why Expand waits for a selection (#521 19.1).
-                Text(text[notice.key]).dsType(.label).foregroundStyle(Color.ds("ink")).modifier(ToastSurface())
+                Text(text.format(notice.key, notice.values)).dsType(.label).foregroundStyle(Color.ds("ink")).modifier(ToastSurface())
             } else if selectionModel.toast != nil && selectionModel.steps.canUndo && !focused {
                 HStack(spacing: CGFloat.ds("s-3")) {
                     Text(text[selectionModel.toastKey]).dsType(.label).foregroundStyle(Color.ds("ink"))

@@ -82,8 +82,10 @@ final class AddPieceBaselineTests: XCTestCase {
     /// A picture is one page; the photos are one PDF of them. A PDF and a picture are titled by the file's name, photos
     /// «Фото страниц, <date>» (PhotoReviewScreen, the device's).
     func testADD01PagesAddedArePiecesOfThosePagesWithNoNotes() async throws {
-        // What AddPieceSheet's «Открыть файл» passes to its file importer.
-        let takes = AddPieceSheet.openable
+        // What «Открыть файл» passes to its file importer, chosen on «Добавить пьесу»'s menu or the first-launch page's card
+        // (v1.12: the ways in, no sheet of cards).
+        XCTAssertEqual(AddPieceWay.file.title(russian), "Открыть файл")
+        let takes = AddPieceWay.openable
         for type in [UTType.pdf, .jpeg, .png] {
             XCTAssertTrue(takes.contains(type), "«Открыть файл» takes \(type.identifier)")
         }
@@ -121,10 +123,12 @@ final class AddPieceBaselineTests: XCTestCase {
     }
 
     /// ADD-02: «Из записи» on Add piece makes a new piece that is only that recording, as it is: no notes, its sound kept
-    /// on this iPad (free, nothing sent), titled by the recording's name, its card «Запись», opened as the recording.
+    /// on this iPad (free, nothing sent), titled by the recording's name, its card «Запись», opened as the recording. Since
+    /// v1.12 «Добавить пьесу»'s menu says what it is for in one plain line; the long line is the first-launch page card's.
     func testADD02ARecordingAddedIsAPieceOfThatRecordingAlone() async throws {
-        XCTAssertEqual(russian["library.fromRecording"], "Из записи")
-        XCTAssertTrue(russian["library.fromRecordingHint"].contains("сохранится на этом iPad как есть"))
+        XCTAssertEqual(AddPieceWay.recording.title(russian), "Из записи")
+        XCTAssertEqual(AddPieceWay.recording.line(russian), "Звук или видео, по которому вы учите пьесу")
+        XCTAssertTrue(AddPieceWay.recording.detail(russian).contains("сохранится на этом iPad как есть"))
         let (project, summary) = try await recordingPiece("Этюд запись.wav")
 
         XCTAssertTrue(summary.isRecordingOnly)

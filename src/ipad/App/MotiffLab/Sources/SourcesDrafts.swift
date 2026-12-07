@@ -7,9 +7,11 @@ import Foundation
 extension SourcesController {
     /// «Добавить» on the sheet: the fragment `span` of the notes shown on `piece` (this piece, or notes opened only to be
     /// shown over it, whose drafts are this piece's) goes where `choice` says; into another piece's draft, by
-    /// `addElsewhere`. False, with why in `status`, when music-core refused it; false too, `status` untouched, while another
-    /// is on its way (`stepping`: a second tap of «Добавить» or «Создать» makes no second draft, v1.5 d-11).
+    /// `addElsewhere`; into a new one, by `createDraft`. False, with why in `status`, when music-core refused it; false too,
+    /// `status` untouched, while another is on its way (`stepping`: a second tap of «Добавить» or «Создать» makes no second
+    /// draft, v1.5 d-11).
     func addToDraft(_ choice: DraftChoice, span: Range<Double>, from piece: Int32) async -> Bool {
+        if choice.into == .new { return await createDraft(choice, span: span, from: piece) != nil }
         // E-drafts-4: one at a time.
         guard !stepping else { return false }
         stepping = true
@@ -18,18 +20,21 @@ extension SourcesController {
         return await change(.draftsAdd, choice.fields(span: span, now: Self.now()), on: piece) != nil
     }
 
-    /// «С ассистентом · Pro» on the card «Новый черновик» (v1.5 d-11, DRAFT-11): the new draft `choice` makes, its first
-    /// place the passage `span` of the notes shown on `piece`, with the stretch of the recording `found` on (its Notes,
-    /// "recording") as a variant of that place, in one change music-core makes and the file saves; the new draft's id, or
-    /// nil, with why in `status`, when music-core refused it (the recording no longer has that music), or, `status`
-    /// untouched, while another is on its way (`stepping`).
-    func createWithRecording(_ choice: DraftChoice, found: DraftRecordingAnswer.Found, span: Range<Double>, from piece: Int32) async -> String? {
+    /// «Создать» on the card «Новый черновик», or «С ассистентом · Pro» there with the stretch of a recording `found` on
+    /// (its Notes, "recording", v1.5 d-11, DRAFT-11) as a variant of the first place too: the new draft `choice` makes, its
+    /// first place the passage `span` of the notes shown on `piece`, in one change music-core makes and the file saves, told
+    /// by the toast whose «Отменить» takes it away (`madeToast`, as the key's and the guitar's: v1.14 plan item 1). The new
+    /// draft's id, or nil, with why in `status`, when music-core refused it (the recording no longer has that music), or,
+    /// `status` untouched, while another is on its way (`stepping`).
+    func createDraft(_ choice: DraftChoice, recording found: DraftRecordingAnswer.Found? = nil, span: Range<Double>, from piece: Int32) async -> String? {
         guard choice.into == .new, !stepping else { return nil }
         stepping = true
         defer { stepping = false }
         var fields = choice.fields(span: span, now: Self.now())
-        fields["recording"] = found.notes
-        return await change(.draftsAdd, fields, on: piece)?["draft"] as? String
+        if let found { fields["recording"] = found.notes }
+        guard let draft = await change(.draftsAdd, fields, on: piece)?["draft"] as? String else { return nil }
+        madeToast(draft)
+        return draft
     }
 
     /// The card «Новый черновик» shown (v1.5 d-11; spec «Ноты + запись»): what music-core finds on the piece's recordings
@@ -89,8 +94,8 @@ extension SourcesController {
         return draft
     }
 
-    /// The toast of a draft just made from the piece («Сохранить для гитары», «Сохранить в этой тональности»): «Создан
-    /// черновик «…»», its «Отменить» taking the draft away (`draftMade`), as both saves do.
+    /// The toast of a draft just made («Создать» and «С ассистентом · Pro» on the sheet, «Сохранить для гитары»,
+    /// «Сохранить в этой тональности»): «Создан черновик «…»», its «Отменить» taking the draft away (`draftMade`).
     private func madeToast(_ draft: String) {
         toast = SourcesToast(text: text.format("drafts.toastMade", layers.draft(draft)?.name ?? ""), undo: .draftMade(draft))
     }

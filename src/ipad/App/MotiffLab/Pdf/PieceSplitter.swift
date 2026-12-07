@@ -32,6 +32,8 @@ final class PieceSplitter: ObservableObject {
     let collection: String
     /// The library's folder, where the pieces and its playlists file are; a test gives one of its own.
     var folder = ProjectFiles.folder
+    /// How «Подтвердить пьесы» saves what the PDF view holds to the piece's file first; a test holds it open.
+    var saveDocument: @MainActor (Int32, URL) async throws -> Void = { piece, url in try await ProjectFiles.save(piece: piece, to: url) }
 
     /// The rows to start from (the page bookmarks), and what the library knows of the piece's collection.
     init(rows: PartRows, family: PieceFamily, title: String) {
@@ -73,7 +75,7 @@ final class PieceSplitter: ObservableObject {
         layerBusy = true
         defer { layerBusy = false }
         do {
-            try await ProjectFiles.save(piece: document, to: file)
+            try await saveDocument(document, file)
         } catch {
             layerStatus = (error as? ProjectError)?.message ?? error.localizedDescription
             return false
