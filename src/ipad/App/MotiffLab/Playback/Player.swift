@@ -210,6 +210,7 @@ final class Player: ObservableObject {
             send(.loopOff)
             return
         }
+        tempo.keepRamp(over: range)
         send(.loop(start: range.lowerBound, end: range.upperBound, once: once))
     }
 
@@ -252,6 +253,7 @@ final class Player: ObservableObject {
         selection = decided.state.selection
         cycle = decided.state.loop
         leadIn = decided.state.leadIn
+        tempo.keepRamp(over: PlaybackModel.engineLoop(decided.state))
         perform(decided.steps)
         return decided.state
     }
@@ -473,6 +475,7 @@ final class Player: ObservableObject {
             }
         }
         guard let last, case .position(let position) = last.report else { return }
+        tempo.wrapsHeard(position.laps, looping: loop)
         if state != position.state { show(position.state) }
         let now = Self.heard(position, after: CACurrentMediaTime() - last.at - audio.outputNode.presentationLatency)
         if abs(now - tick) >= 1 {
