@@ -110,7 +110,7 @@ final class DraftsBaselineTests: XCTestCase {
         let before = await notes(piece)
         XCTAssertNil(workspace.newDraft(), "«Новый черновик» with nothing selected: no empty draft")
         XCTAssertEqual(workspace.score.notice?.key, "drafts.selectNotes")
-        XCTAssertEqual(russian["drafts.selectNotes"], "Выделите ноты и нажмите «Черновик» внизу")
+        XCTAssertEqual(russian["drafts.selectNotes"], "Выделите ноты и нажмите «Своё» → «Черновик» внизу")
         XCTAssertTrue(sources.layers.drafts.isEmpty)
 
         await workspace.score.select(request: Self.bars(1, 4), step: false)
