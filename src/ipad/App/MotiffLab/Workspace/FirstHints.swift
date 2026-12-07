@@ -1,15 +1,22 @@
 import SwiftUI
 
 /// The three hints of the first minutes on Für Elise (v1.12 plan item 5, the lead's decision 2), in their order, one at a
-/// time: a tap where to listen from, then Play; a drag in Select; Insights on what was selected.
+/// time: a tap where to listen from, then Play; a drag in Select; Insights on what was selected. Since v1.14 (plan item 5)
+/// one more, apart from the three, on the first draft's view: a tap on a place's label opens its card.
 enum FirstHint: String, CaseIterable, Sendable {
     case play, select, insights
+    case place
+
+    /// Für Elise's three, in their order; the draft's hint is not one of them.
+    static let onExample: [FirstHint] = [.play, .select, .insights]
 
     var icon: String {
         switch self {
         case .play: "play"
         case .select: "select"
         case .insights: "insight"
+        // The selection's «Черновик»'s icon: the hint is the draft's.
+        case .place: "assemble"
         }
     }
 
@@ -19,19 +26,20 @@ enum FirstHint: String, CaseIterable, Sendable {
         case .play: text["hints.play"]
         case .select: text["hints.select"]
         case .insights: text["hints.insights"]
+        case .place: text["hints.place"]
         }
     }
 }
 
 /// The one owner of which first hints are gone on this iPad (CLAUDE.md rule 3): each goes for good once its ✕ is pressed
 /// or the player does what it says, whether it was the one shown or not; «Показать подсказки снова» in «Жесты»
-/// (`GesturesSheet`) brings all three back. Kept in the device's settings, never in a project file or online. They show
-/// only on the example piece (`onExample`), never on the player's own pieces; the strip that shows them is
-/// `FirstHintStrip`.
+/// (`GesturesSheet`) brings all three back, and the draft's (v1.14). Kept in the device's settings, never in a project file
+/// or online. The three show only on the example piece (`onExample`), never on the player's own pieces, the draft's on
+/// any draft's view (`DraftAssemblyPill`); the strip that shows them is `FirstHintStrip`.
 @MainActor
 final class FirstHints: ObservableObject {
     static let shared = FirstHints()
-    /// The hints gone, by name (the walk launches with all three here, so only its hints' journey sees them).
+    /// The hints gone, by name (the walk launches with all of them here, so only its hints' journey sees them).
     static let doneKey = "motiff.firstHints.done"
 
     @Published private(set) var done: Set<FirstHint>
@@ -42,9 +50,14 @@ final class FirstHints: ObservableObject {
         done = Set((defaults.stringArray(forKey: Self.doneKey) ?? []).compactMap(FirstHint.init(rawValue:)))
     }
 
-    /// The hint to show now: the first in order not gone; nil once all three are.
+    /// Für Elise's hint to show now: the first of the three not gone; nil once all three are.
     var current: FirstHint? {
-        FirstHint.allCases.first { !done.contains($0) }
+        current(in: FirstHint.onExample)
+    }
+
+    /// The hint of `order` to show now: the first not gone; nil once all of them are.
+    func current(in order: [FirstHint]) -> FirstHint? {
+        order.first { !done.contains($0) }
     }
 
     /// The hint gone for good, kept on this iPad at once.
@@ -54,7 +67,7 @@ final class FirstHints: ObservableObject {
         defaults.set(FirstHint.allCases.filter(done.contains).map(\.rawValue), forKey: Self.doneKey)
     }
 
-    /// «Показать подсказки снова»: all three come back, from the first, on the example piece.
+    /// «Показать подсказки снова»: all three come back, from the first, on the example piece, and the draft's.
     func showAgain() {
         done = []
         defaults.removeObject(forKey: Self.doneKey)

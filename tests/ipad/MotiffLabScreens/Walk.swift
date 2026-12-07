@@ -113,7 +113,7 @@ final class Walk {
     func launch(_ arguments: [String], hints: Bool = false) {
         app.terminate()
         app = XCUIApplication()
-        let hintsGone = hints ? [] : ["-motiff.firstHints.done", "(play, select, insights)"]
+        let hintsGone = hints ? [] : ["-motiff.firstHints.done", "(play, select, insights, place)"]
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
                                "-motiff.pageView.turning", "pages", "-motiff.pageView.concert", "NO", "-ml-screens"] + hintsGone + arguments
         app.launch()

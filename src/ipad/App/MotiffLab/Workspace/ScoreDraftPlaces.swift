@@ -32,14 +32,34 @@ extension ScoreController {
         seamsModel.close()
     }
 
-    /// A variant's own music heard once over `span` (its own ticks): a bridge's candidate over the place's length, or one
-    /// side of a приём's occurrence; nothing before a piece.
-    func hearVariant(_ variant: String, of draft: String, over span: Range<Double>) {
+    /// A variant's own music heard once over `span` (its own ticks), else whole: a bridge's candidate over the place's
+    /// length, one side of a приём's occurrence, or a place's base as taken (v1.14); nothing before a piece.
+    func hearVariant(_ variant: String, of draft: String, over span: Range<Double>? = nil) {
         guard let piece else { return }
         Task {
-            guard let notes = await DraftTechniquesModel.playback(of: variant, in: draft, on: piece.id).map(PlaybackScore.init)?.notes else { return }
-            hearNotes?(notes, span)
+            guard let playback = await DraftTechniquesModel.playback(of: variant, in: draft, on: piece.id) else { return }
+            hearNotes?(PlaybackScore(playback).notes, span ?? 0..<playback.end)
         }
+    }
+
+    /// «▶ Как было» (v1.14 plan item 3, the lead's decision 5): the place's base as it was taken, its own notes before any
+    /// step of the place (a transposition, a tempo, a приём), heard once whole; a key draft's in the key of its piece
+    /// (E-draft14-5).
+    func hearAsTaken(_ place: DraftViewAnswer.Place) {
+        guard let draft = piece?.draft, let base = place.variants.first(where: \.base) else { return }
+        hearVariant(base.id, of: draft.id)
+    }
+
+    /// «▶ Как стало» (v1.14 plan item 3): the place as the draft has it now, heard once.
+    func hearNow(_ place: DraftViewAnswer.Place) {
+        hearDraft(over: Double(place.onset)..<Double(place.end))
+    }
+
+    /// The tempo `place` plays at now, in whole quarter notes a minute, as the draft's view plays it at its start (its
+    /// playback's tempos, v1.14 «Темп…»); nil before a piece or when it is not answered.
+    func placeTempo(_ place: DraftViewAnswer.Place) async -> Int? {
+        guard let piece else { return nil }
+        return DraftPlaceChange.perMinute(at: place.onset, in: await PieceCore(piece: piece.id).playback().value?.tempos ?? [])
     }
 
     /// The bars of the occurrence's variant in its own ticks (number and onset), for «Сопоставить…»; empty when music-core

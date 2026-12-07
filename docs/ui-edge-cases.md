@@ -1048,6 +1048,34 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   sheet: «Отмена», «Создать» or «Добавить» (and «С ассистентом · Pro») stay pinned at its foot with what went wrong
   above them, and only the choices scroll; before, the actions were at the end of the scroll, under the screen's edge.
   Pattern: the folder sheet's footer (`FolderFoundSheet`); HIG: a sheet's actions are always in view. v1.11 walk-draft.
+- **E-draft14-1** · A guitar draft's place card offers «Темп…» but no «Тональность»: its notes keep the strings and frets
+  placed for their pitch (`DraftGuitar` places by note id), so a place moved would show other frets than it sounds; its
+  key is chosen when it is saved (in another key). Pattern: a control offered only where its action can work (developer
+  role, robustness). v1.14 change.
+- **E-draft14-2** · A place's key step names the move, not the key it lands in: «Место ① на полтона выше», «… на октаву
+  ниже»; the iPad names no key music-core did not name, and drafts.transpose answers none. The tempo's toast names the
+  tempo set («Место ①: ♩ = 90», in quarters as drafts.tempo takes it). Pattern: «Место: такты 9–12 источника» (DRAFT-14).
+  v1.14 change.
+- **E-draft14-3** · A place's key or tempo changed beside a seam: music-core's transposition and tempo take nothing away
+  (no step dropped, a bridge and a seam kept as it was stay), so the toast names only the change; the seam's diamond
+  shows again where it now differs. Pattern: the seam's own «② в соль мажор», the same step. v1.14 change.
+- **E-draft14-4** · «Темп…» reads the tempo the place plays at its start when tapped, and its stepper (held, on) stays within
+  20–300 quarters a minute, «Применить» off until it differs; a tempo that cannot be read says «Не получилось…» under it;
+  a step taken meanwhile puts the stepper away. Pattern: the place's length (`DraftLengthRow`, DRAFT-14). v1.14 change.
+- **E-draft14-5** · «▶ Как было» plays the place's base variant's own notes, before any step of the place: on a draft saved
+  in another key (v1.10) that is the passage in its piece's key, as it was taken. «▶ Как стало» plays the place in the
+  draft now. Both play once, as a bridge's candidate is heard. The lead's decision 5. v1.14 change.
+- **E-draft14-6** · Where the draft's row does not fit (iPad mini in portrait, a large text size, приёмы), its items show
+  icons alone and «Как было» and «Как стало», whose icon is Play's, go into «Ещё ▾» with their words; «Ещё» shows on
+  while the part of the map it holds is open. Pattern: the shelf's items that go into «Ещё…» from the last (E-shelf-2).
+  v1.14 change.
+- **E-draft14-7** · The draft's hint «Коснитесь ①, чтобы изменить место» shows under the draft's row on any draft's view
+  until its ✕ or a place's card opened at its label ends it for good on this iPad, shown or not; not while the numbers are
+  hidden (a label then opens no card) nor in «Фокус» or concert mode, which have no draft's row; «Показать подсказки
+  снова» brings it back with Für Elise's. Pattern: the first hints (E-first-7 to E-first-11). v1.14 change.
+- **E-draft14-8** · «С ассистентом · Pro» in a place's card at its label closes the card and opens the draft's map with the
+  assistant on that place, as the map's own button opens it; offered only where the map's is (a variant besides the
+  base, a bridge) and on a screen with the map. Pattern: «С ассистентом · Pro» on «Новый черновик» (DRAFT-11). v1.14 change.
 - **E-assistant-1** · Another conversation, or a new one, opened while a question is on its way: the question shows only
   under the conversation it was asked in (a new one's too, kept with its answer), and its answer joins that one without
   opening it again. Pattern: nothing pulls the player back (ChatFollow); a stale answer never shown elsewhere. v1.6 r-3.

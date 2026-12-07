@@ -110,7 +110,7 @@ struct DraftViewCards: View {
                     // The ▾ menu of a place's label (v1.4, F3): its variants and steps, as on the draft's map.
                     VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
                         Text(place.label).overline()
-                        DraftPlaceContent(score: score, techniques: score.draftModel, place: place, draft: draft, owner: owner, text: text, reopen: reopen) { seams.close() }
+                        DraftPlaceContent(score: score, techniques: score.draftModel, place: place, draft: draft, owner: owner, text: text, atLabel: true, reopen: reopen) { seams.close() }
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(place.label)
