@@ -22,3 +22,13 @@ Part of [`workspace.md`](workspace.md). The drafts' models are in [`sources.md`]
   `PageStepper` of `Platform/`, held to step on, within `DraftLengthChoice.firstBars`/`lastBars`, v1.5) in `DraftPlaceContent`, `DraftCarryMenu` («Перенести приём…») in `DraftTechniqueCard`; each
   hands its step to its card's `act`/`take`; every draft card opens the view again through `SourcesController.reopening`,
   which holds every step (`stepping`) until it has.
+- v1.14 (plan items 2 to 4, «Свой черновик за три шага»): `DraftPlaceChanges.swift`: `DraftOnRequest` (what stands in the
+  row and the card only with something to show: `mapInRow`, `shelfInRow`, `variantsShown`), `DraftPlaceChange` (a key or
+  tempo step as a seam's `DraftSeamsAnswer.Offer` the card makes, sent by `SourcesController.take(_:of:)`; `keySteps`,
+  `keyOffered`, none on a guitar draft; `perMinute` from the view's playback tempos), `DraftTempoChoice`, the views
+  `DraftPlaceChanges` («Тональность», «Темп…») and `DraftPlaceHearing` («▶ Как было», «▶ Как стало»). `DraftPlaceContent`
+  starts with «Изменить» (key, tempo, length, recording, at the label «С ассистентом · Pro»: `atLabel`, the map opened by
+  `DraftAssistantSection.open`), then the hearing, then the variants with a second one. `DraftAssemblyPill`: «Как было»,
+  «Как стало» on the current place, «Карта» and «Полка» in «Ещё ▾» until there is something to show (`onRequest`,
+  `more`), and the draft's first hint under it (`DraftPlaceHint`, `FirstHintStrip` with `order` [.place], ended by
+  `DraftSeamsModel.label`). `ScoreDraftPlaces`: `hearAsTaken`, `hearNow`, `placeTempo`; `hearVariant` whole by default.

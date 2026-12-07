@@ -18,7 +18,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   took it so its screen saves; `openDemo`, the example piece the same way. `FirstPiecePage.swift` (v1.12): «Начать с
   «К Элизе»» first and largest, the ways in as cards (`Import/AddRoute`) that set the library's `way`, which
   `addingPieces` presents, and the copies online while there is no piece.
-- `FirstHints.swift` (v1.12): `FirstHint` (play, select, insights) and `FirstHints`, the one owner of which are gone on
+- `FirstHints.swift` (v1.12): `FirstHint` (play, select, insights; v1.14 `place`, the draft's, apart from `onExample`, shown by `current(in:)`) and `FirstHints`, the one owner of which are gone on
   this iPad (`motiff.firstHints.done`), and `onExample`, the example known by its original `FurElise.musicxml` of the
   bundled example's size; `FirstHintStrip.swift`: the hint shown now, docked in the top strip under the bar
   (`topStrip`), one height while any hint is left, never in «Фокус», on a view over the piece or in concert mode; done

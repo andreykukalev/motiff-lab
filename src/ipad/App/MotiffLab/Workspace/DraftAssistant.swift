@@ -34,6 +34,12 @@ struct DraftAssistantSection: View {
         place.bridge || place.variants.contains { !$0.base }
     }
 
+    /// The assistant opened on `place` of `draft`, in its first role, as its «С ассистентом · Pro» opens it: on the map,
+    /// at the place's label (v1.14) and on ① from the card «Новый черновик» (v1.5 d-11, `ShownDraftScreen.assist`).
+    static func open(_ assistant: AssistantController, on place: DraftViewAnswer.Place, of draft: DraftViewAnswer.Draft) {
+        assistant.openInDraft(named(place, of: draft), role: AssistantDraftPlace.roles(bridge: place.bridge)[0])
+    }
+
     private var here: AssistantDraftPlace { Self.named(place, of: draft) }
     private var roles: [String] { AssistantDraftPlace.roles(bridge: place.bridge) }
     /// The assistant's conversation here; nil while it is closed here.
@@ -46,7 +52,7 @@ struct DraftAssistantSection: View {
         if let talk = shownTalk {
             section(talk)
         } else {
-            Button { assistant.openInDraft(here, role: roles[0]) } label: { DraftAssistantLabel(text: text) }
+            Button { Self.open(assistant, on: place, of: draft) } label: { DraftAssistantLabel(text: text) }
             .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
             .accessibilityHint(text[place.bridge ? "drafts.withAssistantBridgeHint" : "drafts.withAssistantHint"])
         }
