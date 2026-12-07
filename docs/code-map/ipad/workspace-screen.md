@@ -27,7 +27,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   (`worked`: marks, bookmarks, drafts, a guitar version, read by `PieceSummary.read(_:drafts:)` from its file), the one
   owner of «Знакомство»'s line, offered on a first open and kept once shown by file name (`motiff.pieceIntro.done`;
   the walk sees it only with `-ml-screens-intro`), read by `ScoreWorkspace.introduce`; `PieceIntroStrip.swift`: the line
-  (`lines`: sections, phrases, new bars where repeats are counted, the work's places) and its ways in, after the first
+  (`lines`: sections, phrases, new bars where repeats are counted; `work`: the main places by their role in the form,
+  `DnaMap.Work.Place.place`, the bars after it small, the bars alone without a form) and its ways in, after the first
   hints in `topStrip`, gone at ✕, «Я её знаю» or the first selection (E-doors-12). `DoorPath.swift` (v1.15 doors): the
   door filled once the selection was heard whole (`WholeHearing`), the first not opened, this visit only, written by
   `selectionChanged`, `playerMoved`, `playerStateChanged` and the doors (E-doors-11).
@@ -74,7 +75,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes or a draft shown
   over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
-  the piece map by `openDna`, the one way it opens (More, the Contents' memo by `openMapFromContents`), and its «Сыграть
+  the piece map by `openDna`, the one way it opens (the piece's door, «Знакомство», the Contents' memo by
+  `openMapFromContents`; plain Back to the notes), and its «Сыграть
   сразу» by `playFromMap` (v1.15), a place's «Медленно» by `slowlyFromMap`, the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,

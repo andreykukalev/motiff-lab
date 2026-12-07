@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// «Знакомство» in the hint strip under the bar (v1.15, `PieceIntro`): what the piece is in numbers, music-core's («4
-/// раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы.»), where its work is («Работа: такты 31–37.»), and
+/// раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы.»), where its work is, each place by its role in the
+/// form with its bars after it, small («Работа: Середина раздела B · такты 31–37.», Andrei 2026-12-07 20:53Z), and
 /// the ways in: «Целиком» plays it from the start, «Карта пьесы», «С фразы 1» and «Я её знаю», which closes it as its ✕
 /// does. The first hints win while any is left on Für Elise (`hints`); none of it in concert mode, which has no strips, in
 /// «Фокус» or on a view shown over the piece (the screen leaves it out there, `topStrip`). It goes at the first selection.
@@ -40,6 +41,11 @@ struct PieceIntroStrip: View {
             ForEach(Self.lines(contents.map, phrases: selectionModel.phrases?.units.count ?? 0, text: text), id: \.self) { line in
                 Text(line).dsType(.label).foregroundStyle(Color.ds("ink")).fixedSize(horizontal: false, vertical: true)
             }
+            let work = Self.work(contents.map, text: text)
+            if !work.isEmpty {
+                work.reduce(Text("")) { line, bit in line + (bit.small ? DnaIntro.small(bit.words) : Text(bit.words)) }
+                    .dsType(.label).foregroundStyle(Color.ds("ink")).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("ml-intro")
@@ -70,7 +76,7 @@ struct PieceIntroStrip: View {
     }
 
     /// The line's words (`PieceIntroTests`): its sections and phrases, the new bars where repeats are counted (not for notes
-    /// heard in a recording), then the work's places; each left out where music-core says nothing of it.
+    /// heard in a recording); each left out where music-core says nothing of it. The work's places follow (`work`).
     static func lines(_ map: DnaMap?, phrases: Int, text: UIText) -> [String] {
         var counts: [String] = []
         if let sections = map?.sectionCount, sections > 0 { counts.append(text.count("intro.sections", sections)) }
@@ -82,10 +88,26 @@ struct PieceIntroStrip: View {
         if let map, map.repeatsCounted, map.barCount > 0 {
             facts.append(text.format("intro.new", String(map.newBarCount), String(map.barCount)))
         }
-        var lines = facts.isEmpty ? [] : [facts.joined(separator: " ")]
-        if let places = map?.work?.main, !places.isEmpty {
-            lines.append(text.format("intro.work", places.map { barsText($0.firstBar, $0.lastBar, text) }.joined(separator: ", ")))
+        return facts.isEmpty ? [] : [facts.joined(separator: " ")]
+    }
+
+    /// A piece of the work line: words in the line's type, or a place's bars after its role, small (`DnaIntro.small`).
+    struct Bit: Equatable {
+        var words: String
+        var small = false
+    }
+
+    /// The work line (`PieceIntroTests`): «Работа:», then each main place music-core names by its role in the form, its bars
+    /// after it, small; its bars alone where the piece has no form. Empty where music-core names no main place.
+    static func work(_ map: DnaMap?, text: UIText) -> [Bit] {
+        guard let places = map?.work?.main, !places.isEmpty else { return [] }
+        var bits = [Bit(words: text["intro.work"] + " ")]
+        for (index, place) in places.enumerated() {
+            // A role may hold a comma («Конец раздела B, перед возвращением A»): named places stand apart by semicolons.
+            if index > 0 { bits.append(Bit(words: place.place.isEmpty ? ", " : "; ")) }
+            let bars = barsText(place.firstBar, place.lastBar, text)
+            bits += place.place.isEmpty ? [Bit(words: bars)] : [Bit(words: place.place), Bit(words: bars, small: true)]
         }
-        return lines
+        return bits + [Bit(words: ".")]
     }
 }

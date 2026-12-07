@@ -46,8 +46,6 @@ extension ScoreScreenContent {
                 if let map = dna {
                     DnaScreen(
                         map: map, title: piece.title, player: player, text: text,
-                        // Plain Back to the notes: the map left More in v1.15 (plan item 3), so it has no "‹ More".
-                        back: nil,
                         close: { dna = nil },
                         showInScore: { range, openInsights in
                             dna = nil

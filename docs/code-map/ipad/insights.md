@@ -77,8 +77,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 ## The contract others may rely on
 
-The piece map opens only by `ScoreScreenContent.openDna(fromMore:)` (`Workspace/ScoreScreenReactions.swift`; More, the
-Contents' memo, the piece door). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount` (said only where `repeatsCounted`: never for notes heard), and the places of work `DnaMap.work?.main` (bars, in time order). A way tried with
+The piece map opens only by `ScoreScreenContent.openDna()` (`Workspace/ScoreScreenReactions.swift`; the piece door,
+«Знакомство», the Contents' memo). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount` (said only where `repeatsCounted`: never for notes heard), and the places of work `DnaMap.work?.main` (in time order, each named by `place`, its role in the form; its bars where empty). A way tried with
 no fact (`InsightsController.tryWay(_:)`, the map's «Сыграть сразу») has `Trial.factId` empty, stands at the stream's top
 (`trialFilteredOut`) and is kept with no `factId`. The stream opens on a lens by `InsightsController.show(lens:)`, which
 sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`).

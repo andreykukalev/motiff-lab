@@ -13,5 +13,6 @@
   "bars.fromPickup": "затакт – такт {0}",
   "bars.pickupBeat": "затакт, доля {0}",
   "notes.at": "такт {0}, доля {1}",
-  "library.close": "Закрыть"
+  "library.close": "Закрыть",
+  "nav.backTo": "Назад: {0}"
 }

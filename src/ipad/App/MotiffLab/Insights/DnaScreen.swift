@@ -13,8 +13,7 @@ struct DnaScreen: View {
     let title: String
     @ObservedObject var player: Player
     let text: UIText
-    /// ‹ More when the map was opened from More; nil for the score.
-    let back: (label: String, action: () -> Void)?
+    /// Back to the notes (the map left More in v1.15, so it has no ‹ More).
     let close: () -> Void
     /// Leaves for the score with the passage selected, and Insights open on it when asked.
     let showInScore: (Range<Double>, Bool) -> Void
@@ -110,16 +109,13 @@ struct DnaScreen: View {
         HStack(spacing: CGFloat.ds("s-2")) {
             Button {
                 stop()
-                if let back { back.action() } else { close() }
+                close()
             } label: {
-                HStack(spacing: 4) {
-                    Icon(name: "back", size: CGFloat.ds("icon-l"))
-                    if let back { Text(back.label).dsType(.label) }
-                }
-                .frame(minWidth: 40, minHeight: 40)
+                Icon(name: "back", size: CGFloat.ds("icon-l"))
+                    .frame(minWidth: 40, minHeight: 40)
             }
             .buttonStyle(BarActionStyle())
-            .accessibilityLabel(back.map { text.format("nav.backTo", $0.label) } ?? text["dna.back"])
+            .accessibilityLabel(text["dna.back"])
             // The title as the score's bar shows it, in its face, size and place (Andrei, v0.8 finding 11).
             Text(title).barTitle().padding(.horizontal, CGFloat.ds("s-2"))
             Text(text["dna.title"]).dsType(.label).foregroundStyle(Color.ds("ink-2"))

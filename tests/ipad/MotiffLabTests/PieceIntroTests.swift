@@ -69,19 +69,31 @@ final class PieceIntroTests: XCTestCase {
              "form": {"sections": [{"id": "A"}, {"id": "B"}, {"id": "A2"}, {"id": "C"}]},
              "newMaterial": {"bars": [\(newBars)]},
              "work": {"repeatsCounted": true, "places": [
-               {"number": 1, "passage": {"firstBar": 31, "lastBar": 37}},
-               {"number": 0, "passage": {"firstBar": 50, "lastBar": 50}},
-               {"number": 2, "passage": {"firstBar": 79, "lastBar": 81}}]}}
+               {"number": 1, "passage": {"firstBar": 31, "lastBar": 37}, "place": "Середина раздела B"},
+               {"number": 0, "passage": {"firstBar": 50, "lastBar": 50}, "place": "Начало раздела A2"},
+               {"number": 2, "passage": {"firstBar": 79, "lastBar": 81}, "place": "Конец раздела C, перед возвращением A"}]}}
             """))
         let ru = UIText(language: "ru")
-        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 12, text: ru),
-                       ["4 раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы.", "Работа: такты 31–37, такты 79–81."])
+        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 12, text: ru), ["4 раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы."])
         XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 1, text: UIText(language: "en")),
-                       ["4 sections, 1 phrase. About 41 of 106 bars are new, the rest are repeats.", "Work: bars 31–37, bars 79–81."])
+                       ["4 sections, 1 phrase. About 41 of 106 bars are new, the rest are repeats."])
+        // The main places by their role in the form, their bars after it, small (Andrei 2026-12-07 20:53Z).
+        XCTAssertEqual(PieceIntroStrip.work(map, text: ru), [
+            .init(words: "Работа: "), .init(words: "Середина раздела B"), .init(words: "такты 31–37", small: true),
+            .init(words: "; "), .init(words: "Конец раздела C, перед возвращением A"), .init(words: "такты 79–81", small: true),
+            .init(words: "."),
+        ])
+        let formless = try XCTUnwrap(DnaMap(answer: """
+            {"firstBar": 1, "lastBar": 20, "work": {"repeatsCounted": true, "places": [
+               {"number": 1, "passage": {"firstBar": 2, "lastBar": 3}}, {"number": 2, "passage": {"firstBar": 9, "lastBar": 9}}]}}
+            """))
+        XCTAssertEqual(PieceIntroStrip.work(formless, text: UIText(language: "en")).map(\.words).joined(), "Work: bars 2–3, bar 9.",
+                       "no form: the bars name the places")
 
         let heard = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 20, "form": {"sections": [{"id": "A"}]}, "work": {"repeatsCounted": false}}"#))
         XCTAssertEqual(PieceIntroStrip.lines(heard, phrases: 0, text: ru), ["1 раздел."], "no repeats claimed of notes heard in a recording")
         XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 3, text: ru), ["3 фразы."], "before the map is read")
         XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 0, text: ru), [])
+        XCTAssertEqual(PieceIntroStrip.work(heard, text: ru), [], "no main place")
     }
 }

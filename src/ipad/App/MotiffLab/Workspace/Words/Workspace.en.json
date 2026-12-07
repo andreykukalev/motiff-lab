@@ -497,7 +497,7 @@
   "intro.both": "{0}, {1}.",
   "intro.single": "{0}.",
   "intro.new": "About {0} of {1} bars are new, the rest are repeats.",
-  "intro.work": "Work: {0}.",
+  "intro.work": "Work:",
   "intro.whole": "Whole piece",
   "intro.known": "I know it",
   "intro.close": "Close the introduction",
