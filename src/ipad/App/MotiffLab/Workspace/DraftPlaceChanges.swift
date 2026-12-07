@@ -28,7 +28,7 @@ enum DraftOnRequest {
 
 /// A change of a place's key or tempo as music-core's step takes it, a seam's offer (`DraftSeamsAnswer.Offer`) the card
 /// makes itself, its label the toast's words: «Место ① на полтона выше», «Место ①: ♩ = 80». No key is named: the iPad
-/// names no key music-core has not named, and drafts.transpose answers none (E-draft14-2).
+/// names no key music-core has not named, and drafts.transpose answers none (E-draft14-5).
 enum DraftPlaceChange {
     /// «−½», «+½», an octave down and up: drafts.transpose takes 1 to 24 semitones either way.
     static let keySteps = [-1, 1, -12, 12]
@@ -36,7 +36,7 @@ enum DraftPlaceChange {
     static let tempos = 20...300
 
     /// The key is changed but on a guitar draft: its notes keep the strings and frets placed for their pitch, so a place
-    /// moved would sound and show on other frets than its tablature (E-draft14-1); a guitar draft's key is chosen when it
+    /// moved would sound and show on other frets than its tablature (E-draft14-4); a guitar draft's key is chosen when it
     /// is saved («Сохранить для гитары» in another key).
     static func keyOffered(_ draft: DraftViewAnswer.Draft) -> Bool {
         draft.guitar == nil
@@ -102,7 +102,7 @@ struct DraftTempoChoice: Equatable, Sendable {
 }
 
 /// «Изменить»'s key and tempo at the head of a place's card (v1.14 plan item 2): «Тональность» «−½», «+½», «Октава ниже»
-/// and «Октава выше», each a step at once (none on a guitar draft, E-draft14-1); «Темп…», which reads the tempo the
+/// and «Октава выше», each a step at once (none on a guitar draft, E-draft14-4); «Темп…», which reads the tempo the
 /// place plays at now (only then, as it reads the view's playback) and steps it, held on, «Применить» once it differs, as
 /// the place's length does (`DraftLengthRow`). Each step goes through the card's `act`, which holds its other steps until
 /// the view has opened again and says why one was refused.
@@ -138,7 +138,7 @@ struct DraftPlaceChanges: View {
             }
             tempoRow
         }
-        // E-draft14-4: tapped, the tempo read, the stepper shown at the place's own; a place changed meanwhile drops the answer.
+        // E-draft14-7: tapped, the tempo read, the stepper shown at the place's own; a place changed meanwhile drops the answer.
         .task(id: asked) {
             guard let asked else { return }
             let read = await score.placeTempo(asked)

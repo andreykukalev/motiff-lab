@@ -191,7 +191,7 @@ struct DraftAssemblyPill: View {
                 pill(compact: false)
                 pill(compact: true)
             }
-            // E-draft14-7: with the numbers hidden a label opens no card (DRAFT-05), so the hint would point at nothing.
+            // E-draft14-10: with the numbers hidden a label opens no card (DRAFT-05), so the hint would point at nothing.
             if !model.numbersHidden {
                 DraftPlaceHint(seams: score.seamsModel, text: text)
             }
@@ -215,7 +215,7 @@ struct DraftAssemblyPill: View {
                 Group {
                     word("play", text["drafts.playAll"], compact: compact) { score.playDraft(on: player) }
                     word("loop", text["drafts.loopPlace"], compact: compact) { Task { await score.loopPlace(on: player) } }
-                    // E-draft14-6: with icons alone they would be two more Plays, so they go into «Ещё» with their words.
+                    // E-draft14-9: with icons alone they would be two more Plays, so they go into «Ещё» with their words.
                     if !compact, let place = place {
                         word("play", text["drafts.asTaken"], hint: text["drafts.asTakenHint"]) { score.hearAsTaken(place) }
                         word("play", text["drafts.asNow"], hint: text["drafts.asNowHint"]) { score.hearNow(place) }

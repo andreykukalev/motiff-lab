@@ -37,7 +37,7 @@ final class DraftPlaceChangesTests: XCTestCase {
     // MARK: - The key and the tempo (item 2)
 
     /// A key step is a seam's offer the card makes itself: a semitone or an octave either way, named for the place in both
-    /// languages; none on a guitar draft (E-draft14-1).
+    /// languages; none on a guitar draft (E-draft14-4).
     func testAKeyStepIsTheSeamsStepNamedForThePlace() {
         let place = Self.place("pl_0002", label: "② Ноты 9–16", variants: 1)
         XCTAssertEqual(DraftPlaceChange.number(place), "②")

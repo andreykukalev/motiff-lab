@@ -103,7 +103,7 @@ struct DraftPlaceContent: View {
     }
 
     /// «С ассистентом · Pro» at the label (v1.14, Andrei's answer 3 of 2026-12-07): the card goes and the draft's map opens
-    /// with the assistant on this place, as the map's own button opens it there (DRAFT-11, E-draft14-8).
+    /// with the assistant on this place, as the map's own button opens it there (DRAFT-11, E-draft14-11).
     private func assist() {
         taken()
         map?.wrappedValue = .places

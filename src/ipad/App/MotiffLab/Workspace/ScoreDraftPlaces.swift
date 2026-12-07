@@ -44,7 +44,7 @@ extension ScoreController {
 
     /// «▶ Как было» (v1.14 plan item 3, the lead's decision 5): the place's base as it was taken, its own notes before any
     /// step of the place (a transposition, a tempo, a приём), heard once whole; a key draft's in the key of its piece
-    /// (E-draft14-5).
+    /// (E-draft14-8).
     func hearAsTaken(_ place: DraftViewAnswer.Place) {
         guard let draft = piece?.draft, let base = place.variants.first(where: \.base) else { return }
         hearVariant(base.id, of: draft.id)
