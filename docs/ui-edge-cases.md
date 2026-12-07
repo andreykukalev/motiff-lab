@@ -1150,6 +1150,20 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, replaced at
   the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
   (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
+- `E-howto-1` · «Как сыграть» on a passage music-core hears nowhere else, with no texture stated, where no fact offers
+  «Упростить», on a guitar version, or on notes whose hands cannot be told apart · that row is left out, never said
+  empty: «Учить меньше, чем кажется» only with places elsewhere, «Руки» with the texture or the hands, «Пальцы» not on the
+  guitar's notes, «Сначала проще» only where music-core offers the way; «Медленно» and «Где на клавиатуре» always · as
+  Insights, which shows only what music-core states and offers no Try it refuses (`E-map-1`) · v1.15 map (`HowToPlayTests`)
+- `E-howto-2` · «Сначала проще» pressed while a way is still being made, or pressed once tried · disabled while one is
+  made; tried, the row reads «Теперь как написано», which leaves the way (the original sounds again) · as Insights' one Try
+  at a time (`E-insights-3`) and its Leave · v1.15 map
+- `E-howto-3` · «Медленно» · the loop speeds up by the ramp's numbers as Цикл's menu keeps them (70 % to 100 % until the
+  player changes them), shown in words under it; no second set of numbers · as «Постепенно ускорять» (v1.13, E-ramp-1 to
+  9) · v1.15 map
+- `E-howto-4` · «Как сыграть» asked by `show(lens:)` while its chip is already on, or before the selection is read · it
+  stays on (a chip pressed again puts it away, `show` never does); the chip is offered once the selection is read · as a
+  filter chip (`E-insights-9`) · v1.15 map (`InsightsControllerTests`)
 
 ## Drafts and the assistant
 

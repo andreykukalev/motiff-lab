@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 ## Files
 
 `Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
+`FactRow`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
 
 - The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over eight files (split from `Dna.swift` in v0.10
   d-1, #723):
@@ -57,6 +57,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `filterRow`, E-insights-9; a step's refusal, Main, «Как сделана гитарная версия», Details by lens; the sheet hands
     in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
+  - `HowToPlay.swift` (v1.15 plan item 2): the lens «Как сыграть» (`HowToPlay.lens`, first among the chips once the
+    selection is read), its rules over music-core's facts (`recurrences`, `texture`, `simpler`: «Упростить» where a fact
+    offers it), `HowToPlay.Actions` (what the screen does: a hand alone, «Аппликатура», the ramp, Focus with the roll,
+    built by `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it.
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
 
@@ -65,7 +69,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 The piece map opens only by `ScoreScreenContent.openDna(fromMore:)` (`Workspace/ScoreScreenReactions.swift`; More, the
 Contents' memo, the piece door). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount`. A way tried with
 no fact (`InsightsController.tryWay(_:)`, the map's «Сыграть сразу») has `Trial.factId` empty, stands at the stream's top
-(`trialFilteredOut`) and is kept with no `factId`.
+(`trialFilteredOut`) and is kept with no `factId`. The stream opens on a lens by `InsightsController.show(lens:)`, which
+sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`).
 
 ## The state it owns
 
@@ -91,4 +96,4 @@ size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
 `DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group),
-`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core).
+`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`.

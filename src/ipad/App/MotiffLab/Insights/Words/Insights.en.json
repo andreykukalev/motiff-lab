@@ -150,5 +150,18 @@
   "map.memo": "Memo",
   "map.memoChords": "Chords: {0}",
   "map.memoForm": "Form: {0}",
-  "map.whole": "Whole map"
+  "map.whole": "Whole map",
+  "term.lens.howToPlay": "How to play",
+  "howto.less": "Less to learn than it seems",
+  "howto.hands": "Hands",
+  "howto.right": "Right",
+  "howto.left": "Left",
+  "howto.fingers": "Fingers",
+  "howto.fingering": "Fingering",
+  "howto.slowly": "Slowly",
+  "howto.slowlyStart": "Loop, speeding up",
+  "howto.keyboard": "Where on the keyboard",
+  "howto.focusRoll": "Focus with the roll",
+  "howto.simpler": "Simpler first",
+  "howto.asWritten": "Now as written"
 }

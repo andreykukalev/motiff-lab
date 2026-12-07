@@ -66,7 +66,7 @@ const NOT_TEXT = [
     [/^pen\.$/, "the start of a kept pen code (PenMemory)"],
     [/\.(?:json|musicxml)$/, "a file name"],
     [/^com\./, "a bundle or file provider id"],
-    [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions))$/, "a music-core fact id"],
+    [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions)|structure\.recurrences|character\.texture)$/, "a music-core fact id"],
     [/^v\d+\.\d+$/, "a version marker: the assistant's consent list agreed to (AssistantController.consented)"],
     [/^v\d+\.[a-z]+$/, "a Try chip id of music-core's catalogue (TryChips): the map's «Сыграть сразу» (DnaIntro)"],
 ];

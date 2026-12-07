@@ -155,5 +155,18 @@
   "map.memo": "Памятка",
   "map.memoChords": "Аккорды: {0}",
   "map.memoForm": "Форма: {0}",
-  "map.whole": "Вся карта"
+  "map.whole": "Вся карта",
+  "term.lens.howToPlay": "Как сыграть",
+  "howto.less": "Учить меньше, чем кажется",
+  "howto.hands": "Руки",
+  "howto.right": "Правая",
+  "howto.left": "Левая",
+  "howto.fingers": "Пальцы",
+  "howto.fingering": "Аппликатура",
+  "howto.slowly": "Медленно",
+  "howto.slowlyStart": "Цикл с ускорением",
+  "howto.keyboard": "Где на клавиатуре",
+  "howto.focusRoll": "Фокус с роллом",
+  "howto.simpler": "Сначала проще",
+  "howto.asWritten": "Теперь как написано"
 }

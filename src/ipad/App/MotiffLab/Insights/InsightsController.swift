@@ -215,6 +215,12 @@ final class InsightsController: ObservableObject {
         self.lens = self.lens == lens ? nil : lens
     }
 
+    /// The stream opened on `lens` from elsewhere (v1.15, the selection's door «Как сыграть», `HowToPlay.lens`): it is set,
+    /// never put away as a chip pressed again is.
+    func show(lens: String) {
+        self.lens = lens // E-howto-4: never toggled off
+    }
+
     /// A lens's head under Details: its facts unfold, or fold back to its name and count.
     func fold(_ lens: String) {
         if !expanded.insert(lens).inserted { expanded.remove(lens) }
@@ -374,10 +380,12 @@ final class InsightsController: ObservableObject {
         lens == nil || lens == fact.lens
     }
 
-    /// The lenses the filter chips offer, in the stream's order: the selection's that have facts, then «Гитара» while a
-    /// guitar version shows and «Аппликатура» while a fingering suggestion does.
+    /// The lenses the filter chips offer, in the stream's order: «Как сыграть» first once the selection is read (v1.15),
+    /// the selection's that have facts, then «Гитара» while a guitar version shows and «Аппликатура» while a fingering
+    /// suggestion does.
     var lenses: [String] {
-        (understanding?.lensesShown ?? []) + (guitar.isEmpty ? [] : [Fact.guitarLens]) + (fingering.isEmpty ? [] : [Fact.fingeringLens])
+        let read = understanding.map { [HowToPlay.lens] + $0.lensesShown } ?? []
+        return read + (guitar.isEmpty ? [] : [Fact.guitarLens]) + (fingering.isEmpty ? [] : [Fact.fingeringLens])
     }
 
     /// The fingering suggestion's facts the lens chosen shows, in music-core's order.
