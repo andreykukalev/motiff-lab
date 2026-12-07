@@ -291,7 +291,7 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   never on a PDF, a recording, a draft's or another view shown over the piece, in «Фокус» or concert mode, nor where the
   piece opened with a selection or holds marks, bookmarks, drafts or a guitar version (then the piece is not new, and
   «Карта пьесы» is not filled either; it is filled no more once the map was opened this visit); once shown it never comes back for that file on this iPad, and it goes at ✕,
-  «Я её знаю» or the first selection, shown or held back by the first hints, made while the file was still read
+  «Я её знаю» or the first selection, made while the file was still read or while it stands (a selection Für Elise's first hints ask for while they hold the strip does not end it: it comes once the hints are done)
   included; a part music-core says nothing of is left out (no repeats claimed of
   notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
   (`PieceIntroTests`, `ShelfTests`)
