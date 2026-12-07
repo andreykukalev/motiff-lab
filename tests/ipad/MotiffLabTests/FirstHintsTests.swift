@@ -41,6 +41,22 @@ final class FirstHintsTests: XCTestCase {
         XCTAssertEqual(FirstHints(defaults: store).current, .play)
     }
 
+    /// v1.14: the draft's hint stands apart from Für Elise's three: it is not among them nor counted in their steps, it goes
+    /// for good on its own, and «Показать подсказки снова» brings it back with them.
+    func testTheDraftsHintIsApartFromTheThree() {
+        let store = defaults()
+        let hints = FirstHints(defaults: store)
+        XCTAssertEqual(FirstHint.onExample, [.play, .select, .insights])
+        XCTAssertEqual(hints.current(in: [.place]), .place, "a fresh iPad shows it on the first draft")
+        hints.finish(.place)
+        XCTAssertEqual(hints.current, .play, "Für Elise's hints are not touched")
+        XCTAssertNil(FirstHints(defaults: store).current(in: [.place]), "gone for good on this iPad")
+        FirstHint.onExample.forEach(hints.finish)
+        XCTAssertNil(hints.current, "the three done; the draft's is not one of them")
+        hints.showAgain()
+        XCTAssertEqual(hints.current(in: [.place]), .place)
+    }
+
     func testEveryHintHasItsWordsInBothLanguages() {
         for language in ["ru", "en"] {
             let text = UIText(language: language)

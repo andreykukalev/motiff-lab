@@ -189,6 +189,9 @@ struct PlaybackAnswer: Decodable, Sendable {
     struct TempoChange: Decodable, Sendable {
         let at: Double
         let microsecondsPerQuarter: Double
+
+        /// Quarter notes a minute, exact.
+        var perMinute: Double { 60_000_000 / microsecondsPerQuarter }
     }
 
     /// A beat; "bar" and "beat" (within contract 12) were read with none when missing, so they stay optional.

@@ -171,15 +171,33 @@ internal sealed partial class OpenPiece
     public static OpenPiece Open(byte[] projectFile, Words words, IdSource ids, EditsLayer layer = EditsLayer.Strict, bool asTheFileSays = false)
     {
         Project project;
-        OpenedProject opened;
         try
         {
             project = ProjectFile.Read(projectFile);
-            opened = OpenedProject.Open(project, asTheFileSays && project.EditsOff ? EditsLayer.Off : layer);
         }
         catch (ProjectFileException exception)
         {
-            throw new FacadeException("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
+            throw Damaged(exception, words);
+        }
+
+        return Open(project, words, ids, asTheFileSays && project.EditsOff ? EditsLayer.Off : layer);
+    }
+
+    /// <summary>
+    /// A project as it is in memory, not read from its file: a view the piece opens to be shown (a draft, other Notes), whose
+    /// music keeps what its file does not write, such as where each tempo of a draft's places comes from.
+    /// </summary>
+    public static OpenPiece Open(Project project, Words words, IdSource ids, EditsLayer layer = EditsLayer.Strict)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        OpenedProject opened;
+        try
+        {
+            opened = OpenedProject.Open(project, layer);
+        }
+        catch (ProjectFileException exception)
+        {
+            throw Damaged(exception, words);
         }
 
         var result = new OpenPiece(opened.Project, opened.Piece, opened.Notes, words, ids);
@@ -197,6 +215,9 @@ internal sealed partial class OpenPiece
         result.StartLayer(opened);
         return result;
     }
+
+    private static FacadeException Damaged(ProjectFileException exception, Words words) =>
+        new("import", exception.Text(words)) { Data = { ["reason"] = "damaged" } };
 
     /// <summary>What the assistant's tools read of the piece (<see cref="AssistantRequest.Calls"/>, corrections.acceptDraft).</summary>
     internal AssistantPiece Assistant => new(Piece, Notes, Project.Check ?? [], Words, Structure);

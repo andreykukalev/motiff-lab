@@ -175,11 +175,6 @@ final class DraftNewOnRecordingTests: XCTestCase {
 
     /// The kit's piece open in music-core in English, with its sources read.
     private func piece() async throws -> SourcesController {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let opened = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        numbers.append(opened.id)
-        let sources = SourcesController()
-        await sources.load(piece: opened.id, file: nil)
-        return sources
+        try await KitPiece.sources { numbers.append($0) }
     }
 }

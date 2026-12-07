@@ -301,7 +301,7 @@ public sealed partial class MusicCoreFacade
             throw FacadeException.Unavailable(exception.Message);
         }
 
-        OpenPiece opened = OpenPiece.Open(ProjectFile.Write(project), from.Words, _ids, from.Corrections.Layer).AsReadOnly(view, spelling);
+        OpenPiece opened = OpenPiece.Open(project, from.Words, _ids, from.Corrections.Layer).AsReadOnly(view, spelling);
         int number = _next++;
         _pieces[number] = opened;
         return Answer.Write(json =>

@@ -1,12 +1,15 @@
 import SwiftUI
 
 /// A place's card (v1.1 on the draft's map; v1.4, F3, also the ▾ menu at the place's label on the page, the drafts spec
-/// «Экран (iPad)»: «① Ноты 9–16 + Запись · 2 варианта ▾»): its variants, the base marked «основа», any other made the base
-/// («Сделать основой», asked first, as the place's steps go) or moved to another place, a new place at the end or the shelf
-/// («Перенести…», asked first when steps take from it), «Найти на записи» and the place's length (v1.4,
-/// `DraftRecordingRow`, `DraftLengthRow`), and «Взять всё уверенное · N». Each step is music-core's (`drafts.base`,
-/// `drafts.place`, `drafts.addFromRecording`, `drafts.resize`, `drafts.takeSure`), undone from its toast; once taken, the
-/// card at the label goes (`taken`) and the draft's view opens again where the player is, the map as it was.
+/// «Экран (iPad)»: «① Ноты 9–16 + Запись · 2 варианта ▾»). Since v1.14 (plan items 2 to 4) it starts with «Изменить»: the
+/// key and the tempo (`DraftPlaceChanges`), the place's length and «Найти на записи» (v1.4, `DraftLengthRow`,
+/// `DraftRecordingRow`) and, at the label, «С ассистентом · Pro» (the map has its own section under the card); then «▶ Как
+/// было» and «▶ Как стало» (`DraftPlaceHearing`); then, with a second variant only (`DraftOnRequest`), its variants, the
+/// base marked «основа», any other made the base («Сделать основой», asked first, as the place's steps go) or moved to
+/// another place, a new place at the end or the shelf («Перенести…», asked first when steps take from it), and «Взять всё
+/// уверенное · N». Each step is music-core's (`drafts.transpose`, `drafts.tempo`, `drafts.base`, `drafts.place`,
+/// `drafts.addFromRecording`, `drafts.resize`, `drafts.takeSure`), undone from its toast; once taken, the card at the
+/// label goes (`taken`) and the draft's view opens again where the player is, the map as it was.
 struct DraftPlaceContent: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var techniques: DraftTechniquesModel
@@ -14,9 +17,13 @@ struct DraftPlaceContent: View {
     let draft: DraftViewAnswer.Draft
     @ObservedObject var owner: SourcesController
     let text: UIText
+    /// The card at the place's label (v1.14), which offers «С ассистентом · Pro» itself; on the map its own section does.
+    var atLabel = false
     let reopen: ((Landing) async -> Void)?
     /// What else a step taken does here: the card at the label goes; nothing on the map.
     var taken: @MainActor () -> Void = {}
+    @Environment(\.draftMap) private var map
+    @EnvironmentObject private var assistant: AssistantController
     @State private var asked: Asked?
     /// Why the last step was not taken: in the card's own words, or music-core's for a change of the draft's structure.
     @State private var refusal: String?
@@ -35,14 +42,25 @@ struct DraftPlaceContent: View {
     var body: some View {
         let sure = techniques.places.first { $0.place == place.id }?.sure ?? 0
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            ForEach(place.variants, id: \.id) { variant in
-                variantRow(variant)
-            }
-            DraftRecordingRow(place: place, draft: draft, owner: owner, text: text, asked: $searching) { take(told: true, $0) }
+            Text(text["drafts.change"]).overline()
+            DraftPlaceChanges(score: score, place: place, draft: draft, owner: owner, text: text) { take($0) }
             DraftLengthRow(place: place, draft: draft, owner: owner, text: text) { take(told: true, $0) }
-            Button(text.format("drafts.takeSureCount", String(sure))) { take { await owner.takeSure(place, of: draft.id) } }
-                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                .disabled(sure == 0)
+            DraftRecordingRow(place: place, draft: draft, owner: owner, text: text, asked: $searching) { take(told: true, $0) }
+            // At the label, on a screen with the draft's map to open it on (`ShownDraftScreen`).
+            if atLabel, map != nil, DraftAssistantSection.offered(place) {
+                Button(action: assist) { DraftAssistantLabel(text: text) }
+                    .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+                    .accessibilityHint(text["drafts.withAssistantHint"])
+            }
+            DraftPlaceHearing(score: score, place: place, text: text)
+            if DraftOnRequest.variantsShown(place) {
+                ForEach(place.variants, id: \.id) { variant in
+                    variantRow(variant)
+                }
+                Button(text.format("drafts.takeSureCount", String(sure))) { take { await owner.takeSure(place, of: draft.id) } }
+                    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                    .disabled(sure == 0)
+            }
             if let refusal {
                 Text(refusal).dsType(.caption).foregroundStyle(Color.ds("danger")).fixedSize(horizontal: false, vertical: true)
             }
@@ -82,6 +100,14 @@ struct DraftPlaceContent: View {
                 }
             }
         }
+    }
+
+    /// «С ассистентом · Pro» at the label (v1.14, Andrei's answer 3 of 2026-12-07): the card goes and the draft's map opens
+    /// with the assistant on this place, as the map's own button opens it there (DRAFT-11, E-draft14-11).
+    private func assist() {
+        taken()
+        map?.wrappedValue = .places
+        DraftAssistantSection.open(assistant, on: place, of: draft)
     }
 
     /// «Сделать основой»: asked first, as every step of the place (приёмы, transposition, tempo) and the anchors of all its

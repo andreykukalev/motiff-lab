@@ -169,11 +169,14 @@ struct DraftCardAtMark<Content: View>: View {
 }
 
 /// The pill under the bar of a draft's view (spec «Экран (iPad)», «при сборке»), since v1.7 e-1 the top strip's second row,
-/// on the strip's surface (`ScoreScreenContent.topStrip`): with приёмы, ‹ › from one occurrence to
-/// the next, the current one's name, «▶ Ноты» and «▶ Запись» for it; always «▶ Всё» (the whole draft) and «↻ Место» (its
-/// place round and round) by the one playback model, «Карта» (the draft's map) and «Полка · N» (its shelf, on the map);
-/// with приёмы «Скрыть номера», which leaves the score to practise on (the numbers, the card and the stepping put away)
-/// with «Показать номера» alone. Where it does not fit, the items show their icons alone, their words for VoiceOver.
+/// on the strip's surface (`ScoreScreenContent.topStrip`): with приёмы, ‹ › from one occurrence to the next, the current
+/// one's name, «▶ Ноты» and «▶ Запись» for it; always «▶ Всё» (the whole draft) and «↻ Место» (its place round and round)
+/// by the one playback model and, since v1.14 (plan item 3), «▶ Как было» and «▶ Как стало» of that place; «Карта» (the
+/// draft's map) and «Полка · N» (its shelf, on the map), each in the row only once there is something to show (v1.14 plan
+/// item 4, `DraftOnRequest`), else in «Ещё ▾», one touch away; with приёмы «Скрыть номера», which leaves the score to
+/// practise on (the numbers, the card and the stepping put away) with «Показать номера» alone. Where it does not fit, the
+/// items show their icons alone, their words for VoiceOver, and «Как было» and «Как стало», whose icons are Play's, go
+/// into «Ещё» with their words. Under it, the draft's one first hint (`DraftPlaceHint`).
 struct DraftAssemblyPill: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var model: DraftTechniquesModel
@@ -183,10 +186,21 @@ struct DraftAssemblyPill: View {
     @Environment(\.draftMap) private var map
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            pill(compact: false)
-            pill(compact: true)
+        VStack(alignment: .trailing, spacing: CGFloat.ds("s-1")) {
+            ViewThatFits(in: .horizontal) {
+                pill(compact: false)
+                pill(compact: true)
+            }
+            // E-draft14-10: with the numbers hidden a label opens no card (DRAFT-05), so the hint would point at nothing.
+            if !model.numbersHidden {
+                DraftPlaceHint(seams: score.seamsModel, text: text)
+            }
         }
+    }
+
+    /// The place «↻ Место», «Как было» and «Как стало» act on: the one picked, else the one at the playhead.
+    private var place: DraftViewAnswer.Place? {
+        DraftTechniquesModel.place(among: draft.places, picked: model.picked?.spot, at: player.tick)
     }
 
     private func pill(compact: Bool) -> some View {
@@ -201,15 +215,14 @@ struct DraftAssemblyPill: View {
                 Group {
                     word("play", text["drafts.playAll"], compact: compact) { score.playDraft(on: player) }
                     word("loop", text["drafts.loopPlace"], compact: compact) { Task { await score.loopPlace(on: player) } }
-                }
-                .disabled(!player.ready)
-                if let map {
-                    ItemDivider()
-                    word("phrases", text["drafts.map"], compact: compact, on: map.wrappedValue == .places) { map.wrappedValue = map.wrappedValue == .places ? nil : .places }
-                    word("folder", text.format("drafts.shelfCount", String(draft.shelf.count)), compact: compact, on: map.wrappedValue == .shelf) {
-                        map.wrappedValue = map.wrappedValue == .shelf ? nil : .shelf
+                    // E-draft14-9: with icons alone they would be two more Plays, so they go into «Ещё» with their words.
+                    if !compact, let place = place {
+                        word("play", text["drafts.asTaken"], hint: text["drafts.asTakenHint"]) { score.hearAsTaken(place) }
+                        word("play", text["drafts.asNow"], hint: text["drafts.asNowHint"]) { score.hearNow(place) }
                     }
                 }
+                .disabled(!player.ready)
+                onRequest(compact: compact)
                 if !model.spots.isEmpty {
                     ItemDivider()
                     word("eyeoff", text["drafts.hideNumbers"], compact: compact) { score.hideTechniqueNumbers(true) }
@@ -220,6 +233,62 @@ struct DraftAssemblyPill: View {
         .frame(height: CGFloat.ds("h-touch"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["drafts.pill"])
+    }
+
+    /// «Карта» and «Полка · N» where they stand in the row, and «Ещё ▾» with what does not (v1.14 plan item 4): nothing is
+    /// gone, each is one touch away.
+    @ViewBuilder private func onRequest(compact: Bool) -> some View {
+        let mapIn = DraftOnRequest.mapInRow(draft)
+        let shelfIn = DraftOnRequest.shelfInRow(draft)
+        if let map {
+            if mapIn || shelfIn { ItemDivider() }
+            if mapIn {
+                word("phrases", text["drafts.map"], compact: compact, on: map.wrappedValue == .places) { toggle(.places, map) }
+            }
+            if shelfIn {
+                word("folder", shelfWords, compact: compact, on: map.wrappedValue == .shelf) { toggle(.shelf, map) }
+            }
+        }
+        if compact || (map != nil && !(mapIn && shelfIn)) {
+            more(compact: compact, mapIn: mapIn, shelfIn: shelfIn)
+        }
+    }
+
+    /// «Ещё ▾»: «Карта» and «Полка · 0» while they are not in the row, and, where the row shows icons alone, «Как было»
+    /// and «Как стало» with their words. On while the part of the map it holds is open.
+    private func more(compact: Bool, mapIn: Bool, shelfIn: Bool) -> some View {
+        let open = map?.wrappedValue
+        return Menu {
+            if compact, let place = place {
+                Group {
+                    Button { score.hearAsTaken(place) } label: { Label(text["drafts.asTaken"], image: "ic-play") }
+                    Button { score.hearNow(place) } label: { Label(text["drafts.asNow"], image: "ic-play") }
+                }
+                .disabled(!player.ready)
+            }
+            if let map {
+                if !mapIn {
+                    Button { toggle(.places, map) } label: { Label(text["drafts.map"], image: "ic-phrases") }
+                }
+                if !shelfIn {
+                    Button { toggle(.shelf, map) } label: { Label(shelfWords, image: "ic-folder") }
+                }
+            }
+        } label: {
+            itemLabel("more", text["bar.more"], compact: compact)
+        }
+        .menuStyle(.button)
+        .buttonStyle(DSItemStyle(on: (!mapIn && open == .places) || (!shelfIn && open == .shelf)))
+        .accessibilityLabel(text["bar.more"])
+    }
+
+    private var shelfWords: String {
+        text.format("drafts.shelfCount", String(draft.shelf.count))
+    }
+
+    /// The map opened at `part`, or closed when it is open there.
+    private func toggle(_ part: DraftMapOpen, _ map: Binding<DraftMapOpen?>) {
+        map.wrappedValue = map.wrappedValue == part ? nil : part
     }
 
     @ViewBuilder private func assembly(compact: Bool) -> some View {
@@ -241,16 +310,31 @@ struct DraftAssemblyPill: View {
     }
 
     /// An item: its icon and words, or its icon alone where the pill does not fit (`compact`), its words for VoiceOver.
-    private func word(_ icon: String, _ words: String, compact: Bool = false, on: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: CGFloat.ds("s-1")) {
-                Icon(name: icon, size: CGFloat.ds("icon-s"))
-                if !compact { Text(words).dsType(.label).lineLimit(1) }
-            }
+    private func word(_ icon: String, _ words: String, compact: Bool = false, on: Bool = false, hint: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { itemLabel(icon, words, compact: compact) }
+            .buttonStyle(DSItemStyle(on: on))
+            .accessibilityLabel(words)
+            .accessibilityHint(hint ?? "")
+            .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func itemLabel(_ icon: String, _ words: String, compact: Bool) -> some View {
+        HStack(spacing: CGFloat.ds("s-1")) {
+            Icon(name: icon, size: CGFloat.ds("icon-s"))
+            if !compact { Text(words).dsType(.label).lineLimit(1) }
         }
-        .buttonStyle(DSItemStyle(on: on))
-        .accessibilityLabel(words)
-        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// The draft's one first hint (v1.14 plan item 5): «Коснитесь ①, чтобы изменить место», under the draft's row as Für
+/// Elise's stand under the bar (`FirstHintStrip`, never over the notes), on any draft's view until it goes for good on this
+/// iPad: by its ✕, or once a place's card opens at its label (`DraftSeamsModel.label`), shown or not.
+private struct DraftPlaceHint: View {
+    @ObservedObject var seams: DraftSeamsModel
+    let text: UIText
+
+    var body: some View {
+        FirstHintStrip(hints: .shared, order: [.place], playing: false, selected: false, insightsOpen: false, placeOpened: seams.label != nil, text: text)
     }
 }
 
@@ -323,7 +407,7 @@ struct ShownDraftScreen: View {
     /// (`AssistantController.load`).
     static func assist(_ assistant: AssistantController, on draft: DraftViewAnswer.Draft?) {
         guard let draft, let first = draft.places.first, DraftAssistantSection.offered(first) else { return }
-        assistant.openInDraft(DraftAssistantSection.named(first, of: draft), role: AssistantDraftPlace.roles(bridge: first.bridge)[0])
+        DraftAssistantSection.open(assistant, on: first, of: draft)
     }
 
     /// The draft opened again by `drafts.open`, at `landing`'s tick, else at its start; as it was when it cannot be, and
