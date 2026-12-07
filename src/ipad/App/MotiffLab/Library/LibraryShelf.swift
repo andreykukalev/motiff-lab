@@ -295,7 +295,11 @@ enum LibraryShelf {
     /// a time ahead of this iPad's clock (another device's) is said as now (E-lib-4). The line, the panel's row and the
     /// card of «Продолжить» say it so.
     static func when(_ date: Date, _ text: UIText, now: Date = Date()) -> String {
-        min(date, now).formatted(.relative(presentation: .named).locale(Locale(identifier: text.language)))
+        // The format style counts from the clock, not from `now`: the formatter counts from `now`.
+        let formatter = RelativeDateTimeFormatter()
+        formatter.dateTimeStyle = .named
+        formatter.locale = Locale(identifier: text.language)
+        return formatter.localizedString(for: min(date, now), relativeTo: now)
     }
 
     /// Lower case without accents: "Für Élise" is "fur elise", "Ёлка" is "елка", "й" is "и".
