@@ -14,6 +14,9 @@ final class TempoSetting: ObservableObject {
                 percent = clamped
                 return
             }
+            // E-ramp-3: the pace set by any hand but the ramp's own step (the tempo's popover, the assistant's practice, a
+            // resume point) ends the ramp; the hand wins and the pace is what it set.
+            if !stepping, ramp != nil { ramp = nil }
             if percent != told {
                 told = percent
                 changed?(percent)
@@ -29,6 +32,75 @@ final class TempoSetting: ObservableObject {
 
     /// Sends the rate to the engine (set by the player).
     var changed: (@MainActor (Int) -> Void)?
+
+    // MARK: - «Постепенно ускорять» (v1.13, TempoRamp.swift): the ramp only writes `percent`, the one pace
+
+    /// The ramp under way over the passage Цикл loops, nil while there is none (off by default; never kept).
+    @Published private(set) var ramp: TempoRamp.Run?
+
+    /// The ramp's numbers as the player chose them last, kept on this iPad, never in the project; a change while the ramp
+    /// runs applies at once to the times round already counted (E-ramp-6).
+    @Published var rampNumbers: TempoRamp {
+        didSet {
+            rampNumbers.keep(in: defaults)
+            guard var run = ramp, run.ramp != rampNumbers else { return }
+            run.ramp = rampNumbers
+            ramp = run
+            stepPace(to: run.pace)
+        }
+    }
+
+    /// While the ramp's own step writes the pace, which does not end it.
+    private var stepping = false
+    /// The engine's count of wraps at the last report read, nil before the first.
+    private var wrapsSeen: Int?
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        _rampNumbers = Published(initialValue: TempoRamp.kept(in: defaults))
+    }
+
+    /// The ramp on over `passage` (`Player.startRamp`): the pace goes to its start now and the times round are counted
+    /// from here (E-ramp-1). Changes the pace.
+    func startRamp(over passage: Range<Double>) {
+        ramp = TempoRamp.Run(ramp: rampNumbers, passage: passage)
+        stepPace(to: rampNumbers.from)
+    }
+
+    /// The ramp off; the pace stays where it came to (E-ramp-2).
+    func endRamp() {
+        ramp = nil
+    }
+
+    /// What the playback model now loops (`Player.apply`) or the engine is told to loop (`Player.applyLoop`): another
+    /// passage, or none from the model (Цикл off, the selection changed or gone), ends the ramp (E-ramp-4).
+    func endRamp(unlessLooping loop: Range<Double>?) {
+        if let ramp, ramp.passage != loop { self.ramp = nil }
+    }
+
+    /// The engine's count of wraps with each position report (`Player.poll`) and the passage it loops: the times round its
+    /// passage are counted, and on every `every`-th the pace steps up, held at the target. Changes the pace and tells
+    /// VoiceOver the new one (E-ramp-5).
+    func stepRamp(wraps: Int, looping: Range<Double>?) {
+        defer { wrapsSeen = wraps }
+        guard var run = ramp, let seen = wrapsSeen, wraps > seen, looping == run.passage else { return }
+        run.laps += wraps - seen
+        ramp = run
+        let before = percent
+        stepPace(to: run.pace)
+        guard percent != before else { return }
+        let text = UIText.current
+        let key = percent == run.ramp.target ? "ramp.reachedSpoken" : "ramp.stepSpoken"
+        AccessibilityNotification.Announcement(text.format(key, String(percent))).post()
+    }
+
+    /// The pace written by the ramp's own step, which leaves the ramp on.
+    private func stepPace(to pace: Int) {
+        stepping = true
+        percent = pace
+        stepping = false
+    }
 }
 
 /// music-core's `playback` "tempo" (within contract 12, v0.5.4): the tempo at the start as played and as the piece states
@@ -311,6 +383,11 @@ private struct TempoPanel: View {
                           caption: tempo.reading?.heardText(at: tempo.percent).map { text.format("tempoControl.paceHeard", $0) }
                               ?? text["tempoControl.percentCaption"],
                           label: text["tempoControl.typePercent"]) { start(.pace) }
+            }
+            // E-ramp-3: the pace moves by itself while the loop speeds up, and a change here ends that; say so before it.
+            if let ramp = tempo.ramp {
+                Text(text.format("ramp.panelNote", String(ramp.ramp.target)))
+                    .dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
             }
             fine
             coarse

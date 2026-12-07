@@ -243,6 +243,47 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
   shelf); the notes' shelf keeps the metronome's icon alone beside the tempo and the hands, where room is short
   (finding 22) · v1.11 bottom-shelf
 
+## Loop's tempo ramp
+
+Version 1.13 (tempo-ramp, plan item 3, the lead's decision 3: by times round, off by default, in the loop's menu, kept
+on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.swift`), the wraps the engine's
+(`PositionReport.laps`); tests `TempoRampTests`.
+
+- `E-ramp-1` · Turning «Постепенно ускорять» on · only from Цикл's menu, so only with a selection out of «Фокус»; Цикл
+  goes on if it was off (the position to the selection's start, T7), the pace goes to the ramp's start at once, playing
+  or not, and the times round are counted from then · a practice loop starts at its slow tempo (the speed trainers of
+  practice apps) · v1.13 tempo-ramp
+- `E-ramp-2` · The ramp turned off or ended · the pace stays where the ramp brought it, never put back to the one before
+  it: one pace with one owner (`CLAUDE.md` rule 3, no second copy to restore), and what the player hears is what stays;
+  the shelf's tempo shows it · v1.13 tempo-ramp
+- `E-ramp-3` · The player's hand on the pace while it runs (the tempo's popover: slider, − +, steps, a typed pace; the
+  assistant's practice action; a resume point) · the hand wins: the ramp ends and the pace is the hand's; while the ramp
+  runs the popover says so under the pace · as a scroll by hand stops following the playhead (#521 16) · v1.13 tempo-ramp
+- `E-ramp-4` · The loop no longer its passage: Цикл off, the selection changed (an edge moved too) or cleared, another
+  passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
+  let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
+  selection keeps it (its passage is the selection, PLAY-03) · the ramp belongs to the passage it counts · v1.13 tempo-ramp
+- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
+  the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
+  shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
+  no wrap (a count, not an event) · v1.13 tempo-ramp
+- `E-ramp-6` · The numbers changed while it runs · apply at once to the times round counted (no restart, no new start
+  pace); kept on this iPad for every piece (`motiff.tempoRamp`), never in a project; the ramp itself is never kept, so a
+  piece opens with it off; the pace heard is what the resume point keeps, as any pace before · v1.13 tempo-ramp
+- `E-ramp-7` · A start at or above the target · «Ускорять до» offers only targets above the start; a start picked at or
+  above the target raises it to the first above; numbers that still say so hold at the start · v1.13 tempo-ramp
+- `E-ramp-8` · Pause, the app in the background, a call, concert mode (which pauses) · the ramp waits with its count and
+  pace, and Play goes on climbing; leaving the piece ends it (it lives with the screen's player). The metronome clicking
+  with the piece follows the pace, as with any pace (the engine's clicks at its rate); on its own it keeps its tempo ·
+  a pause keeps the rest of playback's state (PLAY-07) · v1.13 tempo-ramp
+- `E-ramp-9` · Where it lives · Цикл's tap as before; held, its menu: «Постепенно ускорять» with its numbers in words,
+  «Начать с», «Ускорять до», «Шаг», «Как часто» (a long press on a shelf element opens its own settings,
+  `docs/ui-conventions.md`, as the metronome's hold); VoiceOver: the double tap is Цикл, the ramp a named action
+  («Постепенно ускорять», «Остановить ускорение»), a double tap held opens the menu; listed in «Жесты»; while it runs Цикл
+  reads «такты 9–12 · 75 %», held at the width of «888 %» so a step never resizes the shelf, and in the shortest shelf
+  its icon alone with the pace in its VoiceOver label; not in «Фокус» (no Цикл, PLAY-03), on the PDF or the recording
+  view (no loop), in concert mode (no strips); on a draft's view as on the notes · v1.13 tempo-ramp
+
 ## Concert mode
 
 - `E-concert-1` · Concert mode coming on while the music plays, the metronome clicks or a recording is heard, with a
@@ -1104,6 +1145,17 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   sheet: «Отмена», «Создать» or «Добавить» (and «С ассистентом · Pro») stay pinned at its foot with what went wrong
   above them, and only the choices scroll; before, the actions were at the end of the scroll, under the screen's edge.
   Pattern: the folder sheet's footer (`FolderFoundSheet`); HIG: a sheet's actions are always in view. v1.11 walk-draft.
+- **E-draft14-1** · «Создать» on the sheet asked on notes shown over the piece (other Notes, a recording's notes), whose
+  drafts are the piece's: the new draft opens through the piece's switch in their bar (E-bar-3), as a tap on its tab
+  there, with «Создан черновик «…» · Отменить»; with no switch there, the draft is made and its toast waits on the piece.
+  «С ассистентом · Pro» is still not offered there (E-drafts-2). Pattern: the draft's tab in that switch. v1.14 take.
+- **E-draft14-2** · The sheet swiped away while «Создать» (or «С ассистентом · Pro») is on its way: the draft is made
+  and opens as soon as it is, with its toast; no later sheet opens it by surprise. Pattern: a draft made is opened, as the
+  key's «Сохранить в этой тональности». v1.14 take.
+- **E-draft14-3** · «Добавить в черновик…» folded again after a draft was chosen under it: the choice goes back to a
+  new draft, so «Создать» never acts on a draft out of sight; opened again, «Куда» shows «Новый черновик» chosen. The
+  row is not there when there is no draft to add to (none in this piece nor in another). Pattern: a sheet's action acts
+  only on choices in sight (E-drafts-5: its actions and what they act on always in view). v1.14 take.
 - **E-draft14-4** · A guitar draft's place card offers «Темп…» but no «Тональность»: its notes keep the strings and frets
   placed for their pitch (`DraftGuitar` places by note id), so a place moved would show other frets than it sounds; its
   key is chosen when it is saved (in another key). Pattern: a control offered only where its action can work (developer

@@ -117,8 +117,9 @@ struct ScoreScreenContent: View {
     @State var shownView: ShownView?
     /// The «В черновик» sheet for the selection (v1.1); nil while it is not open.
     @State var draftSheet: DraftSheetRequest?
-    /// The draft just made there with «С ассистентом · Pro» (v1.5 d-11), whose view opens once the sheet has gone.
-    @State var assisted: String?
+    /// The draft just made there (v1.14; with «С ассистентом · Pro», `assisting`, v1.5 d-11), whose view opens once the
+    /// sheet has gone.
+    @State var madeDraft: (id: String, assisting: Bool)?
     /// A draft's map, open or not, kept by the draft's screen (`ShownDraftScreen`); nil on any other screen.
     @Environment(\.draftMap) var draftMap
     /// The switch of the piece these Notes are shown over (1.7.1); nil on the piece itself.

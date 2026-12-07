@@ -2,7 +2,8 @@ import XCTest
 
 /// The places built in versions 1.7 to 1.10, walked for the pictures (`picturesOnly`, v1.11 plan item 0, «снимки
 /// "было"»): «Вид страницы» and concert mode, «Тональность» on the shelf and «Инструмент» (the guitar), a fingering
-/// suggestion, a draft made from a selection and its view, and a piece that is only its recording. Each stops where what it photographs is not
+/// suggestion, a draft made from a selection and its view, a piece that is only its recording, and since v1.13 the loop's
+/// tempo ramp. Each stops where what it photographs is not
 /// there, and puts back what it changed as a player would, so the journey after it starts where it expects.
 extension Walk {
     /// «Вид страницы» (v1.7 e-3), in «Вид» since v1.11: its menu, the pages as one strip («Лентой») and «По страницам»
@@ -85,28 +86,48 @@ extension Walk {
         try clearSelection()
     }
 
-    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the «В черновик» sheet and
-    /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its More); back to the piece's
-    /// notes by «Ноты». The probe then still reads the draft's view, whose controller has gone: this journey is the last
-    /// on the example piece, and the next one launches the app again.
+    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the sheet
+    /// «Новый черновик» and «Создать»; since v1.14 its view opens by itself, a view over the piece (no Sources in its
+    /// More), with «Создан черновик «Черновик 1»»; back to the piece's notes by «Ноты». The probe then still reads the
+    /// draft's view, whose controller has gone: this journey is the last on the example piece, and the next one launches
+    /// the app again.
     func draftMadeAndOpened() throws {
         try choosePhrase()
         try press(selectionAction("Черновик"), "«Черновик» among the selection's actions on the shelf")
         let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Создать", "Добавить"])).firstMatch
-        try enabled(add, "the «В черновик» sheet's «Создать», the sheet read", timeout: 20)
+        try enabled(add, "the «Новый черновик» sheet's «Создать», the sheet read", timeout: 20)
         shot("69-draft-sheet", settle: 1)
-        try press(add, "«Создать» on the «В черновик» sheet")
-        try gone(add, "the «В черновик» sheet")
-        try clearSelection()
         let piece = probe()?.int("piece")
-        try press(button("Черновик 1"), "the new draft in the bar's switch")
-        try until("the draft's view drawn", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
+        try press(add, "«Создать» on the «Новый черновик» sheet")
+        try gone(add, "the «Новый черновик» sheet")
+        try until("the new draft's view drawn, opened by itself", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
         shot("70-draft-view", settle: 2)
         if try sourcesInMore("on the draft's view") { throw miss("Sources in More on the draft's view, which a view over the piece has not") }
         // The probe goes on reading the draft's view: the switch shows the piece's own notes chosen once they are back.
         try choose(notesSwitch, "«Ноты» in the bar's switch", timeout: 30)
         shot("71-draft-back", settle: 2)
         guard try sourcesInMore("back on the piece's own notes") else { throw miss("no Sources in More back on the piece's own notes") }
+    }
+
+    /// «Постепенно ускорять» (v1.13): Цикл held on a selection opens its menu, the ramp turned on there takes the pace to
+    /// its start and Цикл shows it («такты … · 70 %»); held again, it is turned off. The pace stays where the ramp left it
+    /// (E-ramp-2), so this journey comes after those that play on the example piece.
+    func tempoRamp() throws {
+        try choosePhrase()
+        let cycle = button(beginning: "Цикл ·")
+        try settled(cycle, "Цикл on the shelf with a selection")
+        cycle.press(forDuration: 1.2)
+        let ramp = button(beginning: "Постепенно ускорять")
+        try need(ramp, "«Постепенно ускорять» in Цикл's menu, Цикл held")
+        shot("79-loop-menu", settle: 1)
+        try pressRow(ramp, "«Постепенно ускорять» in Цикл's menu")
+        try need(button(beginning: "Цикл ·"), "Цикл after the ramp turned on")
+        let on = button(beginning: "Цикл ·").label
+        if !on.contains("постепенно ускоряется") { throw miss("Цикл does not say the ramp is on: «\(on)»") }
+        shot("80-ramp-on", settle: 1)
+        button(beginning: "Цикл ·").press(forDuration: 1.2)
+        try pressRow(button(beginning: "Постепенно ускорять"), "«Постепенно ускорять» again, to turn it off")
+        try clearSelection()
     }
 
     /// A piece that is only its recording (v1.1, finding 29): its waveform between the strips with the small player, and

@@ -97,7 +97,7 @@ final class DraftNewOnRecordingTests: XCTestCase {
         let stray = #"{"recordings": 1, "found": [{"notes": "n_9", "label": "Recording 1–4", "percent": 80, "variant": null, "techniques": 2}]}"#
         let gone = try XCTUnwrap(FacadeAnswer.decode(DraftNewRecordingAnswer.self, stray, of: "drafts.findNewOnRecording")?.found.first)
         let new = DraftChoice(part: "all", into: .new, way: DraftChoice.Way(drop: .place))
-        let made = await sources.createWithRecording(new, found: gone, span: 0..<1920, from: sources.piece)
+        let made = await sources.createDraft(new, recording: gone, span: 0..<1920, from: sources.piece)
         XCTAssertNil(made)
         XCTAssertEqual(sources.status, "The recording has no stretch of the music selected.")
         XCTAssertEqual(sources.layers.drafts.count, 0, "no draft made")
@@ -129,7 +129,7 @@ final class DraftNewOnRecordingTests: XCTestCase {
         for _ in 0..<1000 where !sources.stepping { await Task.yield() }
         let stray = #"{"recordings": 1, "found": [{"notes": "n_9", "label": "Recording 1–4", "percent": 80, "variant": null, "techniques": 2}]}"#
         let found = try XCTUnwrap(FacadeAnswer.decode(DraftNewRecordingAnswer.self, stray, of: "drafts.findNewOnRecording")?.found.first)
-        let held = await sources.createWithRecording(new, found: found, span: 0..<1920, from: sources.piece)
+        let held = await sources.createDraft(new, recording: found, span: 0..<1920, from: sources.piece)
         XCTAssertNil(held, "held while the first is on its way")
         XCTAssertFalse(sources.refused(false), "not refused: nothing was sent")
         XCTAssertEqual(sources.status, before)
