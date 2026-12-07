@@ -26,10 +26,11 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `HintStripRow`, is «Знакомство»'s too. `PieceIntro.swift` (v1.15 doors): whether the piece held work as it opened
   (`worked`: marks, bookmarks, drafts, a guitar version, read by `PieceSummary.read(_:drafts:)` from its file), the one
   owner of «Знакомство»'s line, offered on a first open and kept once shown by file name (`motiff.pieceIntro.done`;
-  the walk sees it only with `-ml-screens-intro`), read by `ScoreWorkspace.introduce`; `PieceIntroStrip.swift`: the line
+  the walk sees it only with `-ml-screens-intro`), read by `ScoreWorkspace.introduce`, ended by `selectionChanged`,
+  `fillsMap` until the map is opened (`openDna`); `PieceIntroStrip.swift`: the line
   (`lines`: sections, phrases, new bars where repeats are counted; `work`: the main places by their role in the form,
   `DnaMap.Work.Place.place`, the bars after it small, the bars alone without a form) and its ways in, after the first
-  hints in `topStrip`, gone at ✕, «Я её знаю» or the first selection (E-doors-12). `DoorPath.swift` (v1.15 doors): the
+  hints in `topStrip`, gone at ✕ or «Я её знаю» (E-doors-12). `DoorPath.swift` (v1.15 doors): the
   door filled once the selection was heard whole (`WholeHearing`), the first not opened, this visit only, written by
   `selectionChanged`, `playerMoved`, `playerStateChanged` and the doors (E-doors-11).
   `GesturesSheet.swift`: «Жесты» from More (the `.gestures` panel, presented in `ScoreScreenReactions` beside the

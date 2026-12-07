@@ -35,9 +35,15 @@ enum SelectionNext {
         let more = min(length, max(0, (lastBar ?? selection.lastBar) - selection.lastBar))
         let shown = more > 0 ? more : length
         let last = selection.lastBar + more
-        return ([Item(words: text.count("doors.nextBars", shown), target: more > 0 ? .bars(selection.lastBar + 1, last) : nil),
-                 Item(words: text.count("doors.withBars", shown), target: more > 0 ? .bars(selection.firstBar, last) : nil)],
+        return ([Item(words: bars("doors.nextBar", "doors.nextBars", shown, text), target: more > 0 ? .bars(selection.lastBar + 1, last) : nil),
+                 Item(words: bars("doors.withBar", "doors.withBars", shown, text), target: more > 0 ? .bars(selection.firstBar, last) : nil)],
                 more > 0 || lastBar == nil ? nil : text["doors.atEnd"])
+    }
+
+    /// One bar has its own words, with no number; any other count is counted. Russian's plural form «one» also stands for
+    /// 21, 31…, so it carries the number («Следующий 21 такт») and is never the one-bar text (review of v1.15 doors).
+    private static func bars(_ single: String, _ counted: String, _ number: Int, _ text: UIText) -> String {
+        number == 1 ? text[single] : text.count(counted, number)
     }
 
     /// «С фразы N»: the phrase the music stands in (`tick`, the black playhead, where the player stopped this session), else

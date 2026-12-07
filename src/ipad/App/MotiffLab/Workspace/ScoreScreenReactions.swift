@@ -118,7 +118,7 @@ extension ScoreScreenContent {
 
     /// The piece's map («Карта пьесы», v1.15; Piece DNA before), the one way to open it, from the shelf's piece door
     /// (`SelectionActions`) or the Contents' memo: the map music-core gives for the piece as it is now, with its tempo, the
-    /// selection as its first idea.
+    /// selection as its first idea. Tells `PieceIntro` the map was opened («Карта пьесы» filled no more).
     func openDna() {
         // E-dna-1: asked again while the map of a long piece is still worked out (the door pressed twice), nothing more starts.
         guard !dnaOpening else { return }
@@ -129,6 +129,7 @@ extension ScoreScreenContent {
             dnaOpening = false
             guard let map else { return }
             workspace.mapRead(map)
+            workspace.intro.openedMap()
             dna = map
         }
     }

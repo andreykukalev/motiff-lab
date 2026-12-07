@@ -5,7 +5,8 @@ import SwiftUI
 /// form with its bars after it, small («Работа: Середина раздела B · такты 31–37.», Andrei 2026-12-07 20:53Z), and
 /// the ways in: «Целиком» plays it from the start, «Карта пьесы», «С фразы 1» and «Я её знаю», which closes it as its ✕
 /// does. The first hints win while any is left on Für Elise (`hints`); none of it in concert mode, which has no strips, in
-/// «Фокус» or on a view shown over the piece (the screen leaves it out there, `topStrip`). It goes at the first selection.
+/// «Фокус» or on a view shown over the piece (the screen leaves it out there, `topStrip`). It goes at the first selection
+/// (`ScoreWorkspace.selectionChanged`).
 struct PieceIntroStrip: View {
     @ObservedObject var intro: PieceIntro
     /// Für Elise's first hints, which stand here first while any is left (`onExample`).
@@ -29,9 +30,8 @@ struct PieceIntroStrip: View {
                     buttons
                 }
             }
-            // Shown once a file on this iPad (the brief's part 3); gone at the first selection (E-doors-12).
+            // Shown once a file on this iPad (the brief's part 3); the first selection ends it at the workspace (E-doors-12).
             .onAppear { intro.keepShown() }
-            .onChange(of: selectionModel.selection != nil, initial: true) { _, on in if on { intro.finish() } }
         }
     }
 

@@ -54,11 +54,13 @@ extension ScoreWorkspace {
     }
 
     /// The selection changed (the reaction on `score.selectionModel.selection`): the roll shows it, and what was started on the one
-    /// before goes.
+    /// before goes, «Знакомство» too. Changes `intro`.
     func selectionChanged(_ selection: ScoreSelection?) {
         roll.showSelection(selection, loop: player.loop)
         // A new selection starts the doors' path over (E-doors-11).
         doorPath.start(selection)
+        // The first selection ends «Знакомство», drawn or held back by the first hints (E-doors-12).
+        if selection != nil { intro.finish() }
         // A bookmark being made belongs to the selection it was started on, and so does a note.
         if let draft = contents.draft, draft.id == nil { contents.cancel() }
         if let note = score.marksModel.noteDraft, note.onset != selection?.onset || note.end != selection?.end { score.marksModel.noteDraft = nil }

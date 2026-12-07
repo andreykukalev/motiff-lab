@@ -133,8 +133,10 @@ final class Walk {
             launch(["-ml-screens-reset"], hints: true)
             try openExample()
         case .intro:
-            // «Знакомство» (v1.15) is offered only with this (ScreensHook.intro), on the example's first open.
-            launch(["-ml-screens-reset", "-ml-screens-intro"])
+            // «Знакомство» (v1.15) is offered only with this (ScreensHook.intro), on the example's first open; the files it
+            // was shown for are read as none, as the first hints are read as all gone, since `-ml-screens-reset` removes
+            // the projects but not what the iPad keeps, and the example comes back under the same file name.
+            launch(["-ml-screens-reset", "-ml-screens-intro", "-motiff.pieceIntro.done", "()"])
             try openExample()
         case .notesAndPdf:
             guard let file = ScreensPdf.write(name: "Elise-notes.pdf") else { throw miss("no PDF written for the piece with notes") }

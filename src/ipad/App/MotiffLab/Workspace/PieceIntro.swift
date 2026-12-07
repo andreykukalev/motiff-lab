@@ -15,6 +15,8 @@ final class PieceIntro: ObservableObject {
     @Published private(set) var neverWorked = false
     /// The line stands in the hint strip (where the first hints leave it room).
     @Published private(set) var offered = false
+    /// The piece's map was opened this visit.
+    @Published private(set) var mapOpened = false
     private var file: String?
     private let defaults: UserDefaults
 
@@ -30,15 +32,16 @@ final class PieceIntro: ObservableObject {
 
     /// Reads the piece's file as it opened: whether it holds work, and so whether the line is offered, on a piece with notes
     /// (not a PDF, a recording or a view shown over the piece) whose line was never shown on this iPad and that opened with
-    /// nothing selected. Changes `neverWorked` and `offered`.
-    func read(_ piece: OpenPiece, selected: Bool) async {
+    /// nothing selected, asked once the file is read, so a selection made meanwhile counts (E-doors-12). Changes
+    /// `neverWorked` and `offered`.
+    func read(_ piece: OpenPiece, selected: @autoclosure () -> Bool) async {
         guard !piece.isDocument, piece.recording == nil, !piece.shownOnly, piece.draft == nil, piece.own?.hasNotes ?? true,
               let url = piece.file else { return }
         let data = await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
         guard let data, let summary = await PieceSummary.read(data, drafts: true) else { return }
         neverWorked = !Self.worked(summary)
         file = url.lastPathComponent
-        offered = neverWorked && !selected && !done.contains(url.lastPathComponent)
+        offered = neverWorked && !selected() && !done.contains(url.lastPathComponent)
         #if DEBUG
         if ScreensHook.active && !ScreensHook.intro { offered = false }
         #endif
@@ -48,6 +51,15 @@ final class PieceIntro: ObservableObject {
     func keepShown() {
         guard let file, !done.contains(file) else { return }
         defaults.set(done.union([file]).sorted(), forKey: Self.doneKey)
+    }
+
+    /// Whether «Карта пьесы» is filled on the shelf: on a piece never worked on, until its map is opened this visit.
+    var fillsMap: Bool { neverWorked && !mapOpened }
+
+    /// The piece's map opened (`ScoreScreenContent.openDna`, not the map the Contents read for their memo): «Карта пьесы»
+    /// is filled no more. Changes `mapOpened`.
+    func openedMap() {
+        if !mapOpened { mapOpened = true }
     }
 
     /// ✕, «Я её знаю» or the first selection: the line goes for this visit. Changes `offered`.

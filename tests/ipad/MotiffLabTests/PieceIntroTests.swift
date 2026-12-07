@@ -9,32 +9,55 @@ final class PieceIntroTests: XCTestCase {
         UserDefaults(suiteName: "piece-intro-\(UUID().uuidString)")!
     }
 
-    func testThePieceNeverWorkedOnIsOfferedItOnceOnThisIPad() async throws {
+    /// The example piece with notes and no work in it, saved to a project file of its own: what «Знакомство» is offered on.
+    private func saved() async throws -> OpenPiece {
         let example = try XCTUnwrap(OpenPiece.example)
         var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
-        defer { _ = MusicCore.close(piece: piece.id) }
+        let id = piece.id
+        addTeardownBlock { _ = MusicCore.close(piece: id) }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).motiff.json")
-        defer { try? FileManager.default.removeItem(at: file) }
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         try await ProjectFiles.save(piece: piece.id, to: file)
         piece.file = file
+        return piece
+    }
+
+    func testThePieceNeverWorkedOnIsOfferedItOnceOnThisIPad() async throws {
+        let piece = try await saved()
         let store = defaults()
 
         let intro = PieceIntro(defaults: store)
         await intro.read(piece, selected: false)
         XCTAssertTrue(intro.neverWorked, "a piece just added holds no work")
         XCTAssertTrue(intro.offered, "its first open offers the line")
+        XCTAssertTrue(intro.fillsMap, "«Карта пьесы» filled")
+        intro.openedMap()
+        XCTAssertFalse(intro.fillsMap, "the map seen this visit")
         intro.keepShown()
         intro.finish()
         XCTAssertFalse(intro.offered, "✕, «Я её знаю» or the first selection: gone")
 
         let again = PieceIntro(defaults: store)
         await again.read(piece, selected: false)
-        XCTAssertTrue(again.neverWorked, "«Карта пьесы» is still filled on the shelf")
+        XCTAssertTrue(again.fillsMap, "«Карта пьесы» is filled again on the next visit")
         XCTAssertFalse(again.offered, "shown once a file on this iPad")
 
         let selected = PieceIntro(defaults: defaults())
         await selected.read(piece, selected: true)
         XCTAssertFalse(selected.offered, "not where the piece opened with a selection")
+    }
+
+    /// E-doors-12: the first selection ends the line at the workspace, its state's one owner, so also while the first hints
+    /// hold the strip and the line is not drawn.
+    func testTheFirstSelectionEndsItWhereverTheStripIs() async throws {
+        let piece = try await saved()
+        let workspace = ScoreWorkspace(piece: piece)
+        await workspace.intro.read(piece, selected: false)
+        XCTAssertTrue(workspace.intro.offered)
+        workspace.selectionChanged(nil)
+        XCTAssertTrue(workspace.intro.offered, "nothing selected: it stays")
+        workspace.selectionChanged(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1))
+        XCTAssertFalse(workspace.intro.offered, "no strip drawn here, and still gone")
     }
 
     func testAViewShownOverThePieceOrAPieceWithNoFileHasNoLine() async throws {

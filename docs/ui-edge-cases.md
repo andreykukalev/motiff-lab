@@ -283,16 +283,18 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
 - `E-doors-11` · Which door is filled, and when · none until the selection has sounded whole once: the playing began
   within a sixteenth of its start and reached within a sixteenth of its end, or came round to its start with Цикл (a
   stop or a move back by hand starts over); then the first door not yet opened for it (run, or an item of its menu
-  chosen), in the chip's fill and border with ink, never a colour of its own, cobalt winning while a door is lit; a
-  new selection starts over, nothing is kept past the visit · one suggested next step at a time, quietly (Apple HIG,
-  buttons: a prominent style for the most likely action) · v1.15 doors (`DoorPathTests`)
+  chosen) among those on the shelf, never one moved into «Ещё…» (`E-shelf-2`), in the chip's fill and border with ink,
+  never a colour of its own, cobalt winning while a door is lit; a new selection starts over, nothing is kept past the
+  visit · one suggested next step at a time, quietly (Apple HIG,
+  buttons: a prominent style for the most likely action) · v1.15 doors (`DoorPathTests`, `ShelfTests`)
 - `E-doors-12` · «Знакомство» and what else wants the strip · the first hints on Für Elise win while any is left; it is
   never on a PDF, a recording, a draft's or another view shown over the piece, in «Фокус» or concert mode, nor where the
   piece opened with a selection or holds marks, bookmarks, drafts or a guitar version (then the piece is not new, and
-  «Карта пьесы» is not filled either); once shown it never comes back for that file on this iPad, and it goes at ✕,
-  «Я её знаю» or the first selection, shown or not; a part music-core says nothing of is left out (no repeats claimed of
+  «Карта пьесы» is not filled either; it is filled no more once the map was opened this visit); once shown it never comes back for that file on this iPad, and it goes at ✕,
+  «Я её знаю» or the first selection, shown or held back by the first hints, made while the file was still read
+  included; a part music-core says nothing of is left out (no repeats claimed of
   notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
-  (`PieceIntroTests`)
+  (`PieceIntroTests`, `ShelfTests`)
 
 ## Loop's tempo ramp
 

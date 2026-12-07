@@ -261,11 +261,17 @@ struct SelectionActions: View {
         item()
     }
 
-    /// The door filled (E-doors-11, E-doors-12): with a selection, the first not opened once it was heard whole
-    /// (`DoorPath.emphasised`); with none, «Карта пьесы» on a piece never worked on.
     private var emphasised: Action? {
-        guard selected else { return intro.neverWorked ? .map : nil }
-        return DoorPath.emphasised(actions, heard: path.heard, opened: path.opened)
+        Self.emphasised(actions, shown: shown, path: selected ? (path.heard, path.opened) : nil, fillsMap: intro.fillsMap)
+    }
+
+    /// The door filled (E-doors-11, E-doors-12), only one of the `shown` on the shelf, never one moved into «Ещё…»
+    /// (E-shelf-2): with a selection (its `path`), the first not opened once it was heard whole (`DoorPath.emphasised`);
+    /// with none, «Карта пьесы» while `fillsMap` (`PieceIntro.fillsMap`).
+    static func emphasised(_ actions: [Action], shown: Int, path: (heard: Bool, opened: Set<Action>)?, fillsMap: Bool) -> Action? {
+        let onShelf = Array(actions.prefix(shown))
+        guard let path else { return fillsMap && onShelf.contains(.map) ? .map : nil }
+        return DoorPath.emphasised(onShelf, heard: path.heard, opened: path.opened)
     }
 
     /// The selection moved on by «Дальше» or made by «С фразы N» (`ScoreController.select(_:)`). Changes the selection.

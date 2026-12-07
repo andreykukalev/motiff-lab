@@ -55,6 +55,18 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map])
     }
 
+    /// The door filled is one on the shelf, never one moved into «Ещё…» (E-shelf-2); «Карта пьесы» only while
+    /// `PieceIntro.fillsMap` (E-doors-11, E-doors-12).
+    func testTheFilledDoorStandsOnTheShelf() {
+        let doors: [SelectionActions.Action] = [.howToPlay, .understand, .own, .next]
+        XCTAssertEqual(SelectionActions.emphasised(doors, shown: 4, path: (true, [.howToPlay]), fillsMap: false), .understand)
+        XCTAssertNil(SelectionActions.emphasised(doors, shown: 1, path: (true, [.howToPlay]), fillsMap: false), "«Понять» is in «Ещё…»")
+        XCTAssertNil(SelectionActions.emphasised(doors, shown: 4, path: (false, []), fillsMap: true), "not heard whole yet")
+        XCTAssertEqual(SelectionActions.emphasised([.map, .fromPhrase], shown: 2, path: nil, fillsMap: true), .map)
+        XCTAssertNil(SelectionActions.emphasised([.map, .fromPhrase], shown: 2, path: nil, fillsMap: false), "worked on, or the map seen")
+        XCTAssertNil(SelectionActions.emphasised([.map, .fromPhrase], shown: 0, path: nil, fillsMap: true), "no room: both in «Ещё…»")
+    }
+
     /// «Дальше» (v1.15 plan item 1, Andrei 18:11Z «фраза у каждого своя»): by the bars the selection touches, within the
     /// piece's (E-doors-3), and at its end dimmed with why (E-doors-4).
     func testNextMovesTheSelectionByItsOwnLength() {
@@ -74,6 +86,15 @@ final class ShelfTests: XCTestCase {
         let one = ScoreSelection(onset: 0, end: 480, firstBar: 3, lastBar: 3)
         XCTAssertEqual(SelectionNext.items(selection: one, lastBar: 40, phrases: nil, text: ru).items.map(\.words), ["Следующий такт", "Вместе со следующим тактом"])
         XCTAssertEqual(SelectionNext.items(selection: one, lastBar: 40, phrases: nil, text: en).items.map(\.words), ["Next bar", "With the next bar"])
+        XCTAssertEqual(SelectionNext.items(selection: five, lastBar: 40, phrases: nil, text: en).items.map(\.words), ["Next 5 bars", "With the next 5 bars"])
+        // Russian's form «one» stands for 21 and 31 too: the words count them, never «Следующий такт».
+        let twentyOne = ScoreSelection(onset: 0, end: 1, firstBar: 1, lastBar: 21)
+        XCTAssertEqual(SelectionNext.items(selection: twentyOne, lastBar: 99, phrases: nil, text: ru).items.map(\.words),
+                       ["Следующий 21 такт", "Вместе со следующим 21 тактом"])
+        XCTAssertEqual(SelectionNext.items(selection: twentyOne, lastBar: 99, phrases: nil, text: en).items.map(\.words), ["Next 21 bars", "With the next 21 bars"])
+        let thirtyOne = ScoreSelection(onset: 0, end: 1, firstBar: 1, lastBar: 31)
+        XCTAssertEqual(SelectionNext.items(selection: thirtyOne, lastBar: 99, phrases: nil, text: ru).items.map(\.words),
+                       ["Следующий 31 такт", "Вместе со следующим 31 тактом"])
 
         let nearEnd = SelectionNext.items(selection: ScoreSelection(onset: 0, end: 1, firstBar: 36, lastBar: 39), lastBar: 40, phrases: nil, text: ru)
         XCTAssertEqual(nearEnd.items.map(\.target), [.bars(40, 40), .bars(36, 40)], "E-doors-3: the bar there is")
