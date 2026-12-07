@@ -757,6 +757,32 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   label's size, not small print; the scan server's line shows whichever server the player set, being the same code ·
   a licence asks for its notice where the work is used; an app's credits live in its About (HIG: about) · v1.12
   more-settings; `LicencesTests`
+- `E-settings-9` · «Для проверки» (the lead's decision 4 of 1.13: the scan server's address and the engine hidden, not
+  removed) · Settings · «О приложении», after the build's rows and «Очистить всё», before the licences; a long press on
+  the version row (the system's duration, a 44 pt row) shows it and another hides it, kept on this iPad
+  (`motiff.about.testing`) until then; VoiceOver reaches the same by an action on the version row, «Показать «Для
+  проверки»» / «Скрыть «Для проверки»»; the version's own text selection gives way to the press (the commit row, which
+  names the build exactly, keeps its own); the PDF's set-up line with no scan server opens Settings there with it shown
+  · HIG: a long press for a secondary action, a custom accessibility action for a gesture; a setting kept on the device
+  as the app's others (`motiff.*`) · v1.13 test-settings; `SettingsTests`, journey `more-and-settings`
+- `E-settings-10` · «Распознавание» in Settings · «Аккаунт», where the engine's choice and (without Motiff Lab's
+  server) the address were · one line, shown and not chosen, as «Моя гитара»: «сервер распознавания Motiff Lab» with
+  nothing more (the glossary's name; a player of Motiff Lab's server never needs the address), «свой сервер
+  распознавания, <host:port>» or «выключено» (scanning turned off, or a build without Motiff Lab's server and no address:
+  scans go nowhere), these two with a line saying where the address is set · docs/glossary.md; as `SettingsSheet.fact`
+  · v1.13 test-settings; `SettingsTests`
+- `E-settings-11` · The address in «Для проверки» · `ScanPanel` where the build has no Motiff Lab's server, as before,
+  and also wherever the player's own choice (an address, or off) stands, so the pointer of «Распознавание» and of the
+  messages never leads to a part without it · a text never states something false (developer role, step 6) · v1.13
+  test-settings
+- `E-settings-12` · The messages that pointed to the address or the engine in Settings · they point to Settings ·
+  «О приложении» · «Для проверки» (a server that does not answer, one without the engine chosen or too old to hear a
+  recording, Sources' and the PDF's line with no scan server, a marked page that needs «Четыре движка»); Motiff Lab's
+  server not answering is said without its address and without what to set («Сервер распознавания Motiff Lab не
+  отвечает. Попробуйте ещё раз через минуту.»), the PDF's and the photos' lines name it without «выбранный в
+  Настройках» and without its address; the player's own is «ваш сервер распознавания <address>», as the batch's and
+  Sources' lines say · the glossary (one name for one server); a text never states something false · v1.13
+  test-settings; `SettingsTests`, `ScanPartsTests`, `OriginalsTests`
 - `E-sync-1` · A piece deleted in the library while a sync pass runs · its mark (`SyncRecord.deletedHere`) survives the
   pass writing the records it read before, also on a piece that pass sent for the first time, and the next pass deletes
   it online · robustness rule: nothing the player did is lost by a race (`CloudSync.run`) · v1.6 c-17b. Known limit: a

@@ -65,7 +65,7 @@ struct SourcesRecognisePanel: View {
     /// leave the iPad (`Workspace/ScoreMarkedReading`).
     static func pagesOffer(_ pages: Int, busy: String?, address: URL?, hosted: Bool, jobs: Bool, account: Account, text: UIText) -> Offer {
         if let busy { return Offer(blocker: text.format("recognition.busy", busy)) }
-        guard let address else { return Offer(blocker: SourcesController.noScanServer(text)) }
+        guard let address else { return Offer(blocker: text.noScanServer) }
         if hosted && account.player == nil { return Offer(blocker: text["scan.signInPrompt"]) }
         if hosted && !account.allows(.scan) { return Offer(blocker: text["scan.proPrompt"]) }
         let line = hosted

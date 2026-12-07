@@ -7,7 +7,8 @@ import SwiftUI
 /// information (Marks), as the screens compose the features, so it is Workspace's (W2.12, v1.6 i-14).
 /// Seven sections since v1.12 (plan item 7, E-settings-6): a section that held a row or two joined the nearest, the
 /// presets first in «Ноты» (as the kit's Guidance had them first), «Моя рука» and «Моя гитара» in «Инструмент»; a
-/// section's page does not repeat its name, which its chosen tab already shows.
+/// section's page does not repeat its name, which its chosen tab already shows. Recognition is one line in «Аккаунт» since
+/// v1.13 (plan item 4): the scan server's address and the engine are «О приложении»'s «Для проверки» (`TestingSection`).
 struct SettingsSheet: View {
     enum SheetSection: String, CaseIterable, Hashable {
         case score, layers, roll, instrument, appearance, account, about
@@ -22,6 +23,9 @@ struct SettingsSheet: View {
     /// "‹ More" when opened from More: puts the sheet away and opens More again (testing item 20); nil from elsewhere.
     var back: (label: String, action: () -> Void)?
     @State var section = SheetSection.score
+    /// «Для проверки» shown in «О приложении», where the scan server is set up (the PDF's «Настройте его в Настройках»).
+    var showTesting = false
+    @ObservedObject private var scan = ScanServer.shared
     /// «Моя рука» (v1.10), this iPad's (`HandSize`): the piece's fingering suggestion is worked out for it.
     @AppStorage(HandSize.key) private var hand = HandSize.medium.rawValue
     @Environment(\.dismiss) private var dismiss
@@ -171,19 +175,46 @@ struct SettingsSheet: View {
             AccountPanel(account: account, text: text)
             // Main or Test (Andrei, 2026-11-12): only in a version build or for a tester.
             EnvironmentPanel(account: account, text: text)
-            if ScanServer.hosted(account) == nil {
-                // Without Motiff Lab's server, the player's own scan server (0011), as in the web app's Settings.
-                ScanPanel(scan: ScanServer.shared, text: text)
-            }
-            // The engine that reads scans (v0.5.7; a setting since v0.6.5): «Четыре движка» in the background (version 1.3, the
-            // default since the 1.3 hotfix), «Авто» (0029), which reads a notation program's pages on the iPad, or homr or
-            // copisteria on the scan server.
-            choiceRow(ScanServer.engineChoice, text["settings.scanEngineChoice"], hint: text["settings.scanEngineHint"]) { engineName($0) }
+            recognition
         case .about:
-            // Which build this is and where it works (Andrei, 2026-11-13); in Test, clearing the test library; what the app
-            // and its scan server use, under which licences (in More until v1.12).
-            AboutPanel(account: account, text: text)
+            // Which build this is and where it works (Andrei, 2026-11-13); in Test, clearing the test library; «Для проверки»
+            // (v1.13); what the app and its scan server use, under which licences (in More until v1.12).
+            AboutPanel(account: account, text: text, showTesting: showTesting) {
+                if ScanServer.hosted(account) == nil || scan.chosen != nil {
+                    // Without Motiff Lab's server, the player's own scan server (0011), as in the web app's Settings; also where
+                    // the player's own choice stands, so «Распознавание» never points here to nothing (E-settings-11).
+                    ScanPanel(scan: scan, text: text)
+                }
+                // The engine that reads scans (v0.5.7; a setting since v0.6.5): «Четыре движка» in the background (version 1.3,
+                // the default since the 1.3 hotfix), «Авто» (0029), which reads a notation program's pages on the iPad, or homr
+                // or copisteria on the scan server.
+                choiceRow(ScanServer.engineChoice, text["settings.scanEngineChoice"], hint: text["settings.scanEngineHint"]) { engineName($0) }
+            }
         }
+    }
+
+    /// «Распознавание» (v1.13 plan item 4): where scans go, in one line; where the address is set only for a player who set
+    /// one or has none, as Motiff Lab's server needs none.
+    private var recognition: some View {
+        let hosted = ScanServer.hosted(account)
+        let line = Self.recognitionLine(address: scan.address(hosted: hosted), hosted: hosted, text: text)
+        return VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+            fact(text["settings.recognition"], line.value)
+            if line.pointsToTesting {
+                Text(text["scan.whereAddress"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// The words of «Распознавание»: Motiff Lab's scan server (docs/glossary.md: never the bare «сервер Motiff Lab»), the
+    /// player's own with its host, or off where scans go nowhere (scanning turned off, or a build without Motiff Lab's
+    /// server and no address yet); and whether to say where the address is set.
+    static func recognitionLine(address: URL?, hosted: URL?, text: UIText) -> (value: String, pointsToTesting: Bool) {
+        guard let address else { return (text["settings.recognition.off"], true) }
+        if address == hosted { return (text["settings.recognition.hosted"], false) }
+        let host = [address.host ?? address.absoluteString, address.port.map { String($0) }].compactMap { $0 }.joined(separator: ":")
+        return (text.format("settings.recognition.own", host), true)
     }
 
     /// «Набор настроек»: the three presets first (0018 section 10, the kit's Guidance first), and what the one chosen does.

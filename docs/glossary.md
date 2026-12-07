@@ -43,6 +43,8 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11 |
 | The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Motiff Lab's hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", never the bare «сервер Motiff Lab». Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |
 | The server that saves projects online and relays a question to the AI | сервер Motiff Lab | Motiff Lab's server | API | Not the scan server: one phrase names one server. Only the saving, account and assistant texts name it (`tests/shared/glossary.test.mjs`) |
+| Where scans go, one line in Settings · «Аккаунт» | Распознавание: сервер распознавания Motiff Lab; свой сервер распознавания, <host>; выключено | Recognition: Motiff Lab's scan server; your own scan server, <host>; off | «Распознавание: сервер Motiff Lab» (that is the other server) | v1.13 plan item 4. Only the own server and «выключено» say where the address is set |
+| The part of Settings · «О приложении» for testing recognition: the scan server's address and the engine | Для проверки | For testing | Экспериментальное, Для разработчиков | v1.13 plan item 4: hidden until a long press on the version, kept on this iPad. Since v1.13 it is the Settings' place that names the engines and where the player sets the scan server; a text pointing there says «Настройки: «О приложении» → «Для проверки»» / "Settings: About → For testing" |
 
 ## Words for the hands
 

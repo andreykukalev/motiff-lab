@@ -15,7 +15,6 @@
 
   "import.scanBusy": "Reading the notes… this takes a while for each page",
   "import.scanSetUp": "Motiff Lab can read a PDF or a photo of printed music with a scan server.",
-  "import.scanSetUpLink": "Set it up in Settings",
 
   "selection.undo": "Undo",
   "selection.redo": "Redo",
@@ -161,5 +160,6 @@
   "sources.sheet.recording": "Recording",
   "drafts.new": "New draft",
   "pageView.next": "Next page",
-  "pageView.previous": "Previous page"
+  "pageView.previous": "Previous page",
+  "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it)."
 }

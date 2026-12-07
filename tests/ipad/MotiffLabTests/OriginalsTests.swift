@@ -168,12 +168,13 @@ final class OriginalsTests: XCTestCase {
             pages: 2, durationMs: nil, hidden: false, notes: [], pageMarks: 0
         )
         let why = await SourcesController().recognise(pages, address: nil, account: Account(options: nil))
-        XCTAssertEqual(why, SourcesController.noScanServer(UIText.current))
+        XCTAssertEqual(why, UIText.current.noScanServer)
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            XCTAssertNotEqual(SourcesController.noScanServer(text), text["pdf.readNone"], language)
+            XCTAssertNotEqual(text.noScanServer, text["pdf.readNone"], language)
         }
-        XCTAssertEqual(SourcesController.noScanServer(UIText(language: "ru")), "Motiff Lab может прочитать ноты из PDF или фото страницы с помощью сервера распознавания. Настройте его в Настройках.")
+        // v1.13 plan item 4: the address is set in Settings · «О приложении» · «Для проверки».
+        XCTAssertEqual(UIText(language: "ru").noScanServer, "Motiff Lab может прочитать ноты из PDF или фото страницы с помощью сервера распознавания. Адрес своего сервера распознавания задаётся в Настройках: «О приложении» → «Для проверки» (удерживайте номер версии, чтобы показать этот раздел).")
     }
 
     /// v0.10 s-3: the fields `sources.notes.hear` gets for a recording kept in the piece, as the facade takes them: the

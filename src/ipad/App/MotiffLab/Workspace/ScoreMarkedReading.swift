@@ -216,7 +216,7 @@ struct MarkedReadingCheck: View {
 
     /// The scan server chosen in Settings, which the pages that leave this iPad go to.
     private func target(_ address: URL?) -> Result<ScanTarget, ScanProblem> {
-        guard let address else { return .failure(.server(SourcesController.noScanServer(text))) }
+        guard let address else { return .failure(.server(text.noScanServer)) }
         return .success(ScanTarget(address: address, account: account))
     }
 

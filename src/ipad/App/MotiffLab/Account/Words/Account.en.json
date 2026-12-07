@@ -107,5 +107,9 @@
   "sync.inDetails": "the piece's details and settings",
   "sync.inOther": "other things",
   "account.deleteReadOnly": "The Main environment is read only in this test version: nothing online is deleted from here.",
-  "settings.planSignIn": "Known once you sign in again."
+  "settings.planSignIn": "Known once you sign in again.",
+  "about.testing": "For testing",
+  "about.testingHint": "Settings for testing recognition. Hold the version number to hide this section.",
+  "about.testingShow": "Show For testing",
+  "about.testingHide": "Hide For testing"
 }

@@ -5,12 +5,6 @@ import Foundation
 /// the fields each gives music-core and the words of the toast. They read the controller's state and write none: the one
 /// path, `recognise`, and the notes kept, `keepRecognised`, are the controller's own.
 extension SourcesController {
-    /// What recognising pages says with no scan server set (scanning off in Settings, or a build without Motiff Lab's): what
-    /// the PDF's own panel says (`ReadNotesPanel`), never that a server found no notes, which none was asked (v1.5 r-2b).
-    static func noScanServer(_ text: UIText) -> String {
-        text["import.scanSetUp"] + " " + text["import.scanSetUpLink"] + "."
-    }
-
     /// E-sources-1: the original being recognised now when it is not `original`, by the name its row shows, in the
     /// player's words; nil when none is,
     /// or it is this one. One original is recognised at a time, as the library recognises one piece at a time: a second
