@@ -30,7 +30,7 @@ final class ScreensUITests: XCTestCase {
     }
 
     private static let journeys: [Journey] = [
-        Journey(name: "first-page", protects: [], start: .fresh, run: { try $0.firstPage() }),
+        Journey(name: "first-page", protects: ["LIB-02", "ADD-01"], start: .fresh, run: { try $0.firstPage() }),
         Journey(name: "open-and-play", protects: [], start: .fresh, end: .example, run: { try $0.openExampleAndPlay() }),
         Journey(name: "select-loop-change", protects: ["PLAY-04"], start: .example, run: { try $0.selectLoopAndChange() }),
         Journey(name: "select-by-drag", protects: ["SEL-03"], start: .example, run: { try $0.selectByDragAndOver() }),
@@ -41,14 +41,15 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
         Journey(name: "instrument", protects: [], start: .example, picturesOnly: true, run: { try $0.instrumentKeyAndGuitar() }),
         Journey(name: "fingering", protects: [], start: .example, picturesOnly: true, run: { try $0.fingeringSuggestion() }),
-        Journey(name: "more-and-settings", protects: [], start: .example, run: { try $0.moreAndSettings() }),
+        Journey(name: "more-and-settings", protects: ["VIEW-20", "SET-03", "VIEW-13", "PHR-06", "FING-03", "GTR-19"], start: .example,
+                run: { try $0.moreAndSettings() }),
         Journey(name: "other-places", protects: [], start: .example, end: .library, picturesOnly: true,
                 run: { try $0.otherPlaces() }),
         Journey(name: "tempo-ramp", protects: [], start: .example, picturesOnly: true, run: { try $0.tempoRamp() }),
         // Last on the example piece: a draft's view leaves the probe without the piece's screen (PictureJourneys.swift).
         Journey(name: "draft", protects: [], start: .example, picturesOnly: true, run: { try $0.draftMadeAndOpened() }),
         // The first hints on Für Elise and «Жесты» (v1.12), launched with the hints as the iPad keeps them.
-        Journey(name: "first-hints", protects: [], start: .hints, run: { try $0.firstHints() }),
+        Journey(name: "first-hints", protects: ["VIEW-19"], start: .hints, run: { try $0.firstHints() }),
         Journey(name: "pdf-and-notes", protects: ["VIEW-01", "VIEW-04"], start: .notesAndPdf, run: { try $0.pdfAndNotes() }),
         Journey(name: "sources-sheet", protects: [], start: .notesAndPdf, run: { try $0.sourcesSheet() }),
         Journey(name: "pdf-piece", protects: [], start: .pdf, run: { try $0.pdfPiece() }),
