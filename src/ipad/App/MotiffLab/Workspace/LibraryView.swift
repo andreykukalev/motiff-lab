@@ -113,10 +113,15 @@ struct LibraryView: View {
                         // No piece yet (spec library-on-call §4): the ways in, and the ones saved online as cards.
                         FirstPiecePage(text: text, online: online, demo: openDemo, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
                     } else {
-                        ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168) { url in
+                        ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168, edit: { entry in
+                            searching = false
+                            editing = entry
+                        }, delete: { url in
+                            deleteHereAndOnline(url)
+                        }, open: { url in
                             searching = false
                             Task { await library.openProject(url) }
-                        }
+                        })
                         LibraryShelfView(page: page, composers: library.composers, tags: library.tags, playlists: library.playlists, hasGuitar: library.entries.contains { $0.sources.contains(.guitar) }, tab: $library.tab, query: $library.query, picked: $library.picked, text: text, playlistAccessory: playlistToggle, marks: marks, online: onlineTab, playlistControls: playlistControls) { url in
                             searching = false
                             Task { await library.openProject(url) }

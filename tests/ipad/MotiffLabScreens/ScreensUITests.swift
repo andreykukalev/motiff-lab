@@ -44,6 +44,7 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "more-and-settings", protects: [], start: .example, run: { try $0.moreAndSettings() }),
         Journey(name: "other-places", protects: [], start: .example, end: .library, picturesOnly: true,
                 run: { try $0.otherPlaces() }),
+        Journey(name: "tempo-ramp", protects: [], start: .example, picturesOnly: true, run: { try $0.tempoRamp() }),
         // Last on the example piece: a draft's view leaves the probe without the piece's screen (PictureJourneys.swift).
         Journey(name: "draft", protects: [], start: .example, picturesOnly: true, run: { try $0.draftMadeAndOpened() }),
         // The first hints on Für Elise and «Жесты» (v1.12), launched with the hints as the iPad keeps them.

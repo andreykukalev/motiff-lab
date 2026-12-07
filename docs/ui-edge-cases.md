@@ -243,6 +243,47 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
   shelf); the notes' shelf keeps the metronome's icon alone beside the tempo and the hands, where room is short
   (finding 22) · v1.11 bottom-shelf
 
+## Loop's tempo ramp
+
+Version 1.13 (tempo-ramp, plan item 3, the lead's decision 3: by times round, off by default, in the loop's menu, kept
+on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.swift`), the wraps the engine's
+(`PositionReport.laps`); tests `TempoRampTests`.
+
+- `E-ramp-1` · Turning «Постепенно ускорять» on · only from Цикл's menu, so only with a selection out of «Фокус»; Цикл
+  goes on if it was off (the position to the selection's start, T7), the pace goes to the ramp's start at once, playing
+  or not, and the times round are counted from then · a practice loop starts at its slow tempo (the speed trainers of
+  practice apps) · v1.13 tempo-ramp
+- `E-ramp-2` · The ramp turned off or ended · the pace stays where the ramp brought it, never put back to the one before
+  it: one pace with one owner (`CLAUDE.md` rule 3, no second copy to restore), and what the player hears is what stays;
+  the shelf's tempo shows it · v1.13 tempo-ramp
+- `E-ramp-3` · The player's hand on the pace while it runs (the tempo's popover: slider, − +, steps, a typed pace; the
+  assistant's practice action; a resume point) · the hand wins: the ramp ends and the pace is the hand's; while the ramp
+  runs the popover says so under the pace · as a scroll by hand stops following the playhead (#521 16) · v1.13 tempo-ramp
+- `E-ramp-4` · The loop no longer its passage: Цикл off, the selection changed (an edge moved too) or cleared, another
+  passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
+  let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
+  selection keeps it (its passage is the selection, PLAY-03) · the ramp belongs to the passage it counts · v1.13 tempo-ramp
+- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
+  the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
+  shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
+  no wrap (a count, not an event) · v1.13 tempo-ramp
+- `E-ramp-6` · The numbers changed while it runs · apply at once to the times round counted (no restart, no new start
+  pace); kept on this iPad for every piece (`motiff.tempoRamp`), never in a project; the ramp itself is never kept, so a
+  piece opens with it off; the pace heard is what the resume point keeps, as any pace before · v1.13 tempo-ramp
+- `E-ramp-7` · A start at or above the target · «Ускорять до» offers only targets above the start; a start picked at or
+  above the target raises it to the first above; numbers that still say so hold at the start · v1.13 tempo-ramp
+- `E-ramp-8` · Pause, the app in the background, a call, concert mode (which pauses) · the ramp waits with its count and
+  pace, and Play goes on climbing; leaving the piece ends it (it lives with the screen's player). The metronome clicking
+  with the piece follows the pace, as with any pace (the engine's clicks at its rate); on its own it keeps its tempo ·
+  a pause keeps the rest of playback's state (PLAY-07) · v1.13 tempo-ramp
+- `E-ramp-9` · Where it lives · Цикл's tap as before; held, its menu: «Постепенно ускорять» with its numbers in words,
+  «Начать с», «Ускорять до», «Шаг», «Как часто» (a long press on a shelf element opens its own settings,
+  `docs/ui-conventions.md`, as the metronome's hold); VoiceOver: the double tap is Цикл, the ramp a named action
+  («Постепенно ускорять», «Остановить ускорение»), a double tap held opens the menu; listed in «Жесты»; while it runs Цикл
+  reads «такты 9–12 · 75 %», held at the width of «888 %» so a step never resizes the shelf, and in the shortest shelf
+  its icon alone with the pace in its VoiceOver label; not in «Фокус» (no Цикл, PLAY-03), on the PDF or the recording
+  view (no loop), in concert mode (no strips); on a draft's view as on the notes · v1.13 tempo-ramp
+
 ## Concert mode
 
 - `E-concert-1` · Concert mode coming on while the music plays, the metronome clicks or a recording is heard, with a
@@ -1147,3 +1188,36 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", and the bare «сервер Motiff Lab» /
   "Motiff Lab's server" is only the one that saves projects and relays the assistant · one name per concept, one server
   per phrase · v1.11 words
+
+## Library cards (v1.13 library-cards)
+
+- `E-lib-1` · Where a piece's title is changed · from its line in «Вся библиотека» (long press «Свойства пьесы» or the swipe's
+  «Изменить», the title field first) and, since 1.13, from its card in «Продолжить» there, by the same long press
+  (`PieceActions`); the panel's rows and cards only open, as the spec keeps properties in «Вся библиотека»; one way, the
+  properties, never a second sheet or field · the line's own actions (#479); spec library-on-call §2 · v1.13 library-cards
+- `E-lib-2` · A new piece whose file's name is only a scanner's, camera's or phone's («IMG_1234», «Scan_20231104_0001»,
+  «2023-11-04»), or nothing once cleaned · it keeps the file's name as it is, never an empty title; a name in another
+  script («月光ソナタ», «Ноктюрн») is kept as written; a long one is the file's name cut by `E-library-3` and one line on the
+  card with an ellipsis, VoiceOver reading it whole · as the folder import's suggestion falls back to the name
+  (`ImportSuggestions`); HIG: truncate, never grow the list · v1.13 library-cards
+- `E-lib-3` · A piece already in the library, one downloaded from the copies online, or a project file opened from Files ·
+  keeps the title its line showed (the player's, the score's, else its project file's name); only a new MIDI, PDF,
+  MusicXML without a title, recording or picture takes the cleaned name; nothing is renamed or written · no migration
+  (the plan's item 2; ADD-03: files saved before keep their names) · v1.13 library-cards
+- `E-lib-4` · «Открыта» on a line, a panel's row and a card · when the piece was last opened as its file says (`lastOpened`,
+  written at every save, on this iPad or another), else the file's date when it cannot be read; a piece never opened
+  since it was added says when it was added; a time ahead of this iPad's clock (another device's) is said as now, never
+  «через час» · one formatter, `LibraryShelf.when`; the line's column already said it relative · v1.13 library-cards
+- `E-lib-5` · The quiet marks where room is short (iPad mini, portrait panel, a card of «Продолжить», large Dynamic Type) ·
+  the title gives way first (one line, ellipsis) and the icons keep their size (`icon-s`, `ink-2` in both themes); a card
+  cuts its row of icons at its edge; VoiceOver reads every mark («Источники: …») · as the line's source icons (v0.5.6)
+  · v1.13 library-cards
+- `E-lib-6` · What the marks say, and of which pieces · only what music-core reads from the project file: notes recognised
+  from pages or a recording (`origin`), the player's marks on the notes (ink, notes, highlights, fingers), drafts but a
+  guitar draft (which has its own icon, last, GTR-18), PDF, recording; a piece saved only online shows none (no file
+  here), a piece whose PDF is away shows what its file says, a playlist's pieces the same as the list; marks on a PDF's
+  pages are not counted (the summary has no count of them; question for Andrei) · nothing new in the file (format 21)
+  or the facade (17) · v1.13 library-cards
+- `E-lib-7` · 200 pieces and more · the drafts are counted in the same music-core reading as the summary
+  (`project.drafts`), again only for a file whose bytes changed (`ProjectFileCache`); the list is lazy and reads
+  nothing as it scrolls · as the summaries since v0.6.5 · v1.13 library-cards

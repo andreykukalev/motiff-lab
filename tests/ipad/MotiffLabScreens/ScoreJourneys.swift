@@ -226,7 +226,10 @@ extension Walk {
     /// A stroke is kept in the Pen's queue, after the page anchors it and music-core adds it (PenModel.keep): it is waited
     /// for as work, not as a control just shown. The screenshot run 47529724477 stopped here in light landscape and portrait
     /// with the stroke drawn and Undo still off (not yet in the Pen's history) at the 5 s that `until` waits by default;
-    /// the probe's `undo` now says which half a miss stopped in.
+    /// the probe's `undo` now says which half a miss stopped in. Run 47577473137 (portrait dark) stopped with the stroke drawn
+    /// only four fifths of its way and never cleared, `undo=0` after 20 s (#939): its end reached neither the pen's keeping
+    /// nor its cancel; the probe's `stroke` (ScreensProbe.stroke) says whether the gesture's end never came or the gesture
+    /// was reset without it.
     func penAndEraser() throws {
         try placePlayheadAside()
         try chooseMode("pen")

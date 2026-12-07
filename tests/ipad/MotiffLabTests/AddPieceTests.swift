@@ -50,6 +50,42 @@ final class AddPieceTests: XCTestCase {
         XCTAssertEqual(ProjectFiles.fileName(for: "Прелюдия: до мажор"), "Прелюдия  до мажор")
     }
 
+    /// v1.13 library-cards (plan item 2): a new piece takes its file's name cleaned by music-core (`FileNameDetails.CleanTitle`):
+    /// no extension, underscores, scanner numbers and dates or a copy's «(1)»; a name that is only a scanner's keeps the file's
+    /// name, so the title is never empty. The piece's project file is named by it.
+    func testANewPieceTakesItsFileNameCleanedAndNeverAnEmptyTitle() async throws {
+        let document = PDFDocument()
+        let page = PDFPage()
+        page.setBounds(CGRect(x: 0, y: 0, width: 595, height: 842), for: .mediaBox)
+        document.insert(page, at: 0)
+        let pdf = try XCTUnwrap(document.dataRepresentation())
+        for (fileName, title) in [("Scan_20231104_0001 Moonlight_Sonata (1).pdf", "Moonlight Sonata"), ("IMG_1234.pdf", "IMG_1234"), ("Chopin - Ballade No. 1.pdf", "Chopin - Ballade No. 1")] {
+            let opened = try await OpenPiece.open(fileName: fileName, data: pdf, language: "ru").get()
+            _ = await MusicCore.run { MusicCore.close(piece: opened.id) }
+            XCTAssertEqual(opened.title, title, fileName)
+        }
+    }
+
+    /// v1.13 library-cards: the title a piece opens with: the one given; for a project file the player's or the score's, else
+    /// the project file's own name (a piece already in the library keeps its title, no migration); for a new file
+    /// music-core's, else the file's name.
+    func testTheTitleAPieceOpensWithKeepsAProjectFilesOwnName() throws {
+        func summary(_ title: String?, from: String?) throws -> PieceSummary {
+            var project: [String: Any] = ["hasNotes": true]
+            if let title { project["title"] = title }
+            if let from { project["titleFrom"] = from }
+            let answer = try JSONSerialization.data(withJSONObject: ["project": project])
+            return try XCTUnwrap(PieceSummary(answer: String(decoding: answer, as: UTF8.self)))
+        }
+        let cleaned = try summary("Moonlight Sonata", from: "fileName")
+        XCTAssertEqual(OpenPiece.title(of: "Moonlight_Sonata.mid", given: nil, own: cleaned), "Moonlight Sonata")
+        XCTAssertEqual(OpenPiece.title(of: "Moonlight_Sonata.motiff.json", given: nil, own: cleaned), "Moonlight_Sonata", "an existing piece keeps its name")
+        XCTAssertEqual(OpenPiece.title(of: "x.motiff.json", given: nil, own: try summary("Sonata", from: "file")), "Sonata")
+        XCTAssertEqual(OpenPiece.title(of: "Take_1.m4a", given: nil, own: try summary("", from: "fileName")), "Take_1", "never empty")
+        XCTAssertEqual(OpenPiece.title(of: "Take_1.m4a", given: nil, own: nil), "Take_1")
+        XCTAssertEqual(OpenPiece.title(of: "FurElise.musicxml", given: "Für Elise", own: cleaned), "Für Elise")
+    }
+
     /// v1.5 r-2b: a PDF picked in «Открыть файл» that this iPad cannot show (broken, no page) is refused with why, as a
     /// damaged MusicXML is, rather than saved as a piece whose screen only says it cannot be read.
     func testAPdfThisIPadCannotShowIsRefusedBeforeItBecomesAPiece() async throws {

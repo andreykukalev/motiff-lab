@@ -87,7 +87,8 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     let tags: [String]
     /// The playlists it is on, by name, in the order of the library's playlists file (v1.7 p-4).
     let playlists: [String]
-    /// When the project file was last saved: the order of "recently opened".
+    /// When the piece was last opened, as its file says (`PieceSummary.opened`, written at each save on any device), else
+    /// when its file was last changed: the «Открыта» column, the line's date and the order of «Недавние» (v1.13).
     let modified: Date
     /// The title, composer, tags and playlists in one folded text, for search.
     let folded: String
@@ -290,6 +291,13 @@ enum LibraryShelf {
         return Array(composers.filter { fold($0).contains(wanted) }.prefix(5))
     }
 
+    /// When a piece was opened, in words relative to now in the interface's language: «вчера», «3 дня назад», "yesterday";
+    /// a time ahead of this iPad's clock (another device's) is said as now (E-lib-4). The line, the panel's row and the
+    /// card of «Продолжить» say it so.
+    static func when(_ date: Date, _ text: UIText, now: Date = Date()) -> String {
+        min(date, now).formatted(.relative(presentation: .named).locale(Locale(identifier: text.language)))
+    }
+
     /// Lower case without accents: "Für Élise" is "fur elise", "Ёлка" is "елка", "й" is "и".
     static func fold(_ text: String) -> String {
         var scalars = String.UnicodeScalarView()
@@ -344,11 +352,13 @@ enum LibraryShelf {
     }
 }
 
-/// A kind of source a piece really has, in the order the library shows them (v0.5.6, #533 section 10): PDF, notes,
-/// recording, then the others. A new kind is one more case here, one more line in `of` and one more icon in `SourceIcons`.
-/// Since v1.9 и-4 a guitar draft is the last (UX «Гитара в приложении»: «маленький значок гитары»), read from the summary.
+/// What a piece really holds, in the order the library shows them as small quiet icons (v0.5.6, #533 section 10): PDF,
+/// notes, then since v1.13 (library-cards) whether the notes were recognised from pages or a recording, then the recording
+/// and the other sources, the player's marks and drafts. A new kind is one more case here, one more line in `of` and one
+/// more icon in `SourceIcons`. Since v1.9 и-4 a guitar draft is the last (UX «Гитара в приложении»: «маленький значок
+/// гитары»), read from the summary.
 enum LibrarySource: CaseIterable, Equatable, Sendable {
-    case pdf, notes, recording, photos, midi, guitar
+    case pdf, notes, scanned, heard, recording, photos, midi, marks, drafts, guitar
 
     /// The piece's sources from its summary (no change to the project file): only what is there, each once, in order. A
     /// recording heard into notes keeps no sound, so it shows its notes only; notes read from a PDF piece the library hides
@@ -368,6 +378,13 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
             default: break
             }
         }
+        switch summary.origin {
+        case "scanned": has.insert(.scanned)
+        case "transcribed": has.insert(.heard)
+        default: break
+        }
+        if summary.marks > 0 { has.insert(.marks) }
+        if summary.drafts > 0 { has.insert(.drafts) }
         if summary.guitar { has.insert(.guitar) }
         return allCases.filter(has.contains)
     }
@@ -377,9 +394,15 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
         switch self {
         case .pdf: "pages"
         case .notes: "notes"
+        // As Sources marks notes recognised from a PDF or a recording (`SourceLayers`).
+        case .scanned: "fromPdf"
+        case .heard: "fromRec"
         case .recording: "mic"
         case .photos: "camera"
         case .midi: "roll"
+        // The Pen's mode, where marks are made, and the selection's «Черновик».
+        case .marks: "pen"
+        case .drafts: "assemble"
         case .guitar: "guitar"
         }
     }
@@ -389,9 +412,13 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
         switch self {
         case .pdf: text["library.source.pdf"]
         case .notes: text["library.source.notes"]
+        case .scanned: text["library.source.scanned"]
+        case .heard: text["library.source.heard"]
         case .recording: text["library.source.recording"]
         case .photos: text["library.source.photos"]
         case .midi: text["library.source.midi"]
+        case .marks: text["library.source.marks"]
+        case .drafts: text["library.source.drafts"]
         case .guitar: text["library.source.guitar"]
         }
     }
@@ -400,7 +427,7 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
 extension LibraryEntry {
     /// The line of a project file: the title the player set or the one the score names, else the file's name; the composer
     /// the player set or the score names; the player's tags; the playlists it is on (the library's playlists file, by its
-    /// project id).
+    /// project id); when it was opened last; what it holds.
     static func of(_ entry: ProjectFiles.Entry, _ summary: PieceSummary?, playlists: [String] = []) -> LibraryEntry {
         var line = LibraryEntry(
             url: entry.url,
@@ -409,7 +436,7 @@ extension LibraryEntry {
             composer: summary?.composer,
             tags: summary?.tags ?? [],
             playlists: playlists,
-            modified: entry.modified
+            modified: summary?.opened ?? entry.modified
         )
         line.originalAway = OriginalAway.of(summary)
         line.sources = LibrarySource.of(summary)
