@@ -18,7 +18,7 @@ struct PositionReport: Sendable, Equatable {
     var pass: Int
     /// The times the playing went round a loop back to its start since the engine began (each pass of an alternating loop
     /// too; a loop played once never): a count, so a report missed between two polls loses no wrap. The loop's tempo ramp
-    /// reads it (`TempoSetting.wrapsHeard`, v1.13).
+    /// reads it (`TempoSetting.stepRamp`, v1.13).
     var laps = 0
 }
 

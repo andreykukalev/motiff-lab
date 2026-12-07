@@ -64,27 +64,32 @@ struct CycleControl: View {
             Text(text["ramp.title"])
             Text(numbers.words(text))
         }
-        Picker(text["ramp.from"], selection: choice(\.from) { numbers.starting(at: $0) }) {
+        Picker(text["ramp.from"], selection: choice(\.from)) {
             ForEach(TempoRamp.fromChoices, id: \.self) { Text(text.format("ramp.percent", String($0))).tag($0) }
         }
         .pickerStyle(.menu)
-        Picker(text["ramp.to"], selection: choice(\.to) { var next = numbers; next.to = $0; return next }) {
+        Picker(text["ramp.to"], selection: choice(\.to)) {
             ForEach(numbers.toOffered, id: \.self) { Text(text.format("ramp.percent", String($0))).tag($0) }
         }
         .pickerStyle(.menu)
-        Picker(text["ramp.step"], selection: choice(\.step) { var next = numbers; next.step = $0; return next }) {
+        Picker(text["ramp.step"], selection: choice(\.step)) {
             ForEach(TempoRamp.stepChoices, id: \.self) { Text(text.format("ramp.stepValue", String($0))).tag($0) }
         }
         .pickerStyle(.menu)
-        Picker(text["ramp.often"], selection: choice(\.every) { var next = numbers; next.every = $0; return next }) {
+        Picker(text["ramp.often"], selection: choice(\.every)) {
             ForEach(TempoRamp.everyChoices, id: \.self) { Text(text.count("ramp.every", $0)).tag($0) }
         }
         .pickerStyle(.menu)
     }
 
-    /// One of the numbers as a choice: read from the kept numbers, a pick makes the numbers `changed` gives.
-    private func choice(_ number: KeyPath<TempoRamp, Int>, _ changed: @escaping (Int) -> TempoRamp) -> Binding<Int> {
-        Binding(get: { tempo.rampNumbers[keyPath: number] }, set: { tempo.rampNumbers = changed($0) })
+    /// One of the numbers as a choice, read from and written to the numbers kept; a start at or above the target raises the
+    /// target (E-ramp-7).
+    private func choice(_ number: WritableKeyPath<TempoRamp, Int>) -> Binding<Int> {
+        Binding(get: { tempo.rampNumbers[keyPath: number] }, set: { value in
+            var next = tempo.rampNumbers
+            next[keyPath: number] = value
+            tempo.rampNumbers = number == \TempoRamp.from ? tempo.rampNumbers.starting(at: value) : next
+        })
     }
 
     private func toggleRamp(_ on: Bool) {

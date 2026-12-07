@@ -46,7 +46,7 @@ final class TempoSetting: ObservableObject {
             guard var run = ramp, run.ramp != rampNumbers else { return }
             run.ramp = rampNumbers
             ramp = run
-            step(to: run.pace)
+            stepPace(to: run.pace)
         }
     }
 
@@ -58,14 +58,14 @@ final class TempoSetting: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        rampNumbers = TempoRamp.kept(in: defaults)
+        _rampNumbers = Published(initialValue: TempoRamp.kept(in: defaults))
     }
 
     /// The ramp on over `passage` (`Player.startRamp`): the pace goes to its start now and the times round are counted
     /// from here (E-ramp-1). Changes the pace.
     func startRamp(over passage: Range<Double>) {
         ramp = TempoRamp.Run(ramp: rampNumbers, passage: passage)
-        step(to: rampNumbers.from)
+        stepPace(to: rampNumbers.from)
     }
 
     /// The ramp off; the pace stays where it came to (E-ramp-2).
@@ -75,20 +75,20 @@ final class TempoSetting: ObservableObject {
 
     /// What the playback model now loops (`Player.apply`) or the engine is told to loop (`Player.applyLoop`): another
     /// passage, or none from the model (Цикл off, the selection changed or gone), ends the ramp (E-ramp-4).
-    func keepRamp(over loop: Range<Double>?) {
+    func endRamp(unlessLooping loop: Range<Double>?) {
         if let ramp, ramp.passage != loop { self.ramp = nil }
     }
 
     /// The engine's count of wraps with each position report (`Player.poll`) and the passage it loops: the times round its
     /// passage are counted, and on every `every`-th the pace steps up, held at the target. Changes the pace and tells
     /// VoiceOver the new one (E-ramp-5).
-    func wrapsHeard(_ wraps: Int, looping: Range<Double>?) {
+    func stepRamp(wraps: Int, looping: Range<Double>?) {
         defer { wrapsSeen = wraps }
         guard var run = ramp, let seen = wrapsSeen, wraps > seen, looping == run.passage else { return }
         run.laps += wraps - seen
         ramp = run
         let before = percent
-        step(to: run.pace)
+        stepPace(to: run.pace)
         guard percent != before else { return }
         let text = UIText.current
         let key = percent == run.ramp.target ? "ramp.reachedSpoken" : "ramp.stepSpoken"
@@ -96,7 +96,7 @@ final class TempoSetting: ObservableObject {
     }
 
     /// The pace written by the ramp's own step, which leaves the ramp on.
-    private func step(to pace: Int) {
+    private func stepPace(to pace: Int) {
         stepping = true
         percent = pace
         stepping = false

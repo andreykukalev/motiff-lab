@@ -62,19 +62,19 @@ final class TempoRampTests: XCTestCase {
 
         tempo.startRamp(over: passage)
         XCTAssertEqual(tempo.percent, 70, "E-ramp-1: on, the pace goes to the start")
-        tempo.wrapsHeard(3, looping: passage)
+        tempo.stepRamp(wraps: 3, looping: passage)
         XCTAssertEqual(tempo.ramp?.laps, 0, "the first report read only says where the engine's count stands")
-        tempo.wrapsHeard(4, looping: passage)
-        tempo.wrapsHeard(5, looping: passage)
+        tempo.stepRamp(wraps: 4, looping: passage)
+        tempo.stepRamp(wraps: 5, looping: passage)
         XCTAssertEqual(tempo.percent, 75)
-        tempo.wrapsHeard(5, looping: passage)
+        tempo.stepRamp(wraps: 5, looping: passage)
         XCTAssertEqual(tempo.ramp?.laps, 2, "the same count read again is no wrap")
-        tempo.wrapsHeard(6, looping: 0..<1920)
+        tempo.stepRamp(wraps: 6, looping: 0..<1920)
         XCTAssertEqual(tempo.ramp?.laps, 2, "a wrap round another passage is not this ramp's")
-        tempo.wrapsHeard(10, looping: passage)
+        tempo.stepRamp(wraps: 10, looping: passage)
         XCTAssertEqual(tempo.ramp?.laps, 6, "reports missed between two polls lose no wrap")
         XCTAssertEqual(tempo.percent, 85)
-        tempo.wrapsHeard(40, looping: passage)
+        tempo.stepRamp(wraps: 40, looping: passage)
         XCTAssertEqual(tempo.percent, 100, "held at the target")
         XCTAssertNotNil(tempo.ramp, "reached, the ramp stays on and holds")
         XCTAssertEqual(sent, [70, 75, 85, 100])
@@ -83,19 +83,19 @@ final class TempoRampTests: XCTestCase {
     func testTheHandOnThePaceEndsTheRampAndThePaceStaysWhereItIs() {
         let tempo = TempoSetting(defaults: suite())
         tempo.startRamp(over: passage)
-        tempo.wrapsHeard(0, looping: passage)
-        tempo.wrapsHeard(4, looping: passage)
+        tempo.stepRamp(wraps: 0, looping: passage)
+        tempo.stepRamp(wraps: 4, looping: passage)
         XCTAssertEqual(tempo.percent, 80)
 
         // E-ramp-3: the popover's slider, a step, a typed pace, the assistant's practice and a resume all write `percent`.
         tempo.percent = 82
         XCTAssertNil(tempo.ramp)
-        tempo.wrapsHeard(20, looping: passage)
+        tempo.stepRamp(wraps: 20, looping: passage)
         XCTAssertEqual(tempo.percent, 82)
 
         tempo.startRamp(over: passage)
         XCTAssertEqual(tempo.percent, 70, "on again: from its start, counted afresh")
-        tempo.wrapsHeard(30, looping: passage)
+        tempo.stepRamp(wraps: 30, looping: passage)
         XCTAssertEqual(tempo.percent, 95, "ten times round since it started again")
         tempo.endRamp()
         XCTAssertNil(tempo.ramp)
@@ -105,12 +105,12 @@ final class TempoRampTests: XCTestCase {
     func testTheRampEndsWhenTheLoopIsNoLongerItsPassage() {
         let tempo = TempoSetting(defaults: suite())
         tempo.startRamp(over: passage)
-        tempo.keepRamp(over: passage)
+        tempo.endRamp(unlessLooping: passage)
         XCTAssertNotNil(tempo.ramp)
-        tempo.keepRamp(over: 0..<1920)
+        tempo.endRamp(unlessLooping: 0..<1920)
         XCTAssertNil(tempo.ramp, "E-ramp-4: another passage loops")
         tempo.startRamp(over: passage)
-        tempo.keepRamp(over: nil)
+        tempo.endRamp(unlessLooping: nil)
         XCTAssertNil(tempo.ramp, "E-ramp-4: nothing loops in the model")
     }
 
@@ -118,8 +118,8 @@ final class TempoRampTests: XCTestCase {
         let defaults = suite()
         let tempo = TempoSetting(defaults: defaults)
         tempo.startRamp(over: passage)
-        tempo.wrapsHeard(0, looping: passage)
-        tempo.wrapsHeard(4, looping: passage)
+        tempo.stepRamp(wraps: 0, looping: passage)
+        tempo.stepRamp(wraps: 4, looping: passage)
         XCTAssertEqual(tempo.percent, 80)
 
         tempo.rampNumbers.step = 10

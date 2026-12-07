@@ -8,7 +8,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 `PlaybackScore`, `Player`, `PlayheadDrag`, `PositionTransport`, `Practice`, `Tempo`, `TempoRamp` (`.swift`).
 
 - `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
-  `startRamp`, `endRamp`, `keepRamp`, `wrapsHeard`); a write of `percent` but the ramp's step ends it (E-ramp-3).
+  `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's step ends it (E-ramp-3).
   `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
   `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
   wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`.
