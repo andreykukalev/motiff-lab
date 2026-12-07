@@ -283,10 +283,16 @@ final class PiecePartsTests: XCTestCase {
     func testASplitIsRefusedWhileThePiecesLayerIsSaved() async throws {
         let rows = PartRows(rows: [PartRow(title: "I Giorni", first: 1, last: 2)], pageCount: 2)
         let splitter = PieceSplitter(rows: rows, family: PieceFamily(), title: "Islands")
+        // The save is held open until the split has been pressed, then refused (#946: music-core's own refusal could come
+        // before the press).
+        let (held, release) = AsyncStream<Void>.makeStream()
+        splitter.saveDocument = { _, _ in
+            for await _ in held {}
+            throw CocoaError(.fileWriteUnknown)
+        }
         let saving = expectation(description: "«Подтвердить пьесы» saving")
         let watch = splitter.$layerBusy.sink { if $0 { saving.fulfill() } }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("pieces-layer-\(UUID().uuidString).json")
-        // No piece is open under this number: the save is refused once music-core answers, after the split is pressed.
         let confirming = Task { await splitter.confirm(document: 0, file: file, text: english) }
         await fulfillment(of: [saving], timeout: 5)
         XCTAssertTrue(splitter.layerBusy, "the pieces layer is still being saved")
@@ -295,7 +301,10 @@ final class PiecePartsTests: XCTestCase {
         let made = await splitter.split(piece: 0, original: Data(), text: english)
         split.cancel()
         watch.cancel()
-        _ = await confirming.value
+        release.finish()
+        let confirmed = await confirming.value
+        XCTAssertFalse(confirmed, "the held save refused at last")
+        XCTAssertFalse(splitter.layerBusy, "free again once the save is over")
         XCTAssertNil(made)
         XCTAssertEqual(making, [nil], "the split never started")
         XCTAssertNil(splitter.problem, "refused without words: the button is off meanwhile")

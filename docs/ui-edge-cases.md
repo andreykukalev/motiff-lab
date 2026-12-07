@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-07, v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-07, v1.15 map; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1126,6 +1126,44 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `HarmonicMotionTests`, `StructureAnalyzerTests`)
 - `E-dna-1` · Piece DNA asked again (More closes at once) while music-core still works out the map of a long piece · the
   second ask does nothing; the map opens once · as `E-library-4`; HIG: prevent a repeated submit · v1.6 r-3
+- `E-map-1` · «Сыграть сразу» where the first section's chords are not read surely, or every way would be refused there
+  (the bass already plays roots), or the piece has no form · only what music-core says runs is offered (`dna`
+  `playNow.chips`, checked as `try` would check it); without a chip, the main motif alone, with the line «Аккорды раздела A
+  найдены неуверенно: начните с главного мотива» only where music-core marks the section's chords not clear; without a motif either, no block · as Insights, which offers no Try
+  music-core refuses; never a button that answers with a refusal · v1.15 map (`DnaIntroTests`, `DnaMapFacadeTests`)
+- `E-map-2` · «Играть вместе» on a piece whose hands cannot be told apart, or with only the motif offered · the switch is
+  not shown; on the motif it is ignored (the motif is the melody itself) · as the shelf's hands, offered only where the
+  hands can be told apart (`Pill`, `HandsHeld.canSeparate`) · v1.15 map
+- `E-map-3` · an entry of «Сыграть сразу» tapped while the map plays a passage, or while a way is still being made · the
+  map's sound stops first, then the map closes; a second way while one is made does nothing · as the map's «В нотах» and
+  Insights' one Try at a time (`E-insights-3`) · v1.15 map
+- `E-map-4` · a chord of «Знакомство» tapped, then tapped again · the first tap lights it on the harmony lane and loops its
+  first bar; the second opens the score there · as a mark or a section on the map (`DnaPlaying.tap`) · v1.15 map
+- `E-memo-1` · the Contents opened before the piece's map is read, on a map music-core refuses, or on a piece it states
+  nothing about (no key, metre, tempo, clear chords or form) · the memo is not shown until the map is read; a part
+  music-core states nothing about is left out, never «неизвестно»; nothing at all: the memo is only its «Вся карта» · as the
+  Contents' structure, shown only when the form is found; the app shows only music-core's output (`docs/ui-conventions.md`)
+  · v1.15 map (`DnaIntroTests`)
+- `E-memo-2` · «Вся карта» pressed again while the map of a long piece is still worked out · as `E-dna-1`: the Contents
+  close at once, the map opens once · v1.15 map
+- `E-memo-3` · a «Продолжить» card of a piece whose map was never read on this iPad, or that states nothing of its key,
+  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, kept in each interface language so a language switch shows it at once, replaced at
+  the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
+  (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
+- `E-howto-1` · «Как сыграть» on a passage music-core hears nowhere else, with no texture stated, where no fact offers
+  «Упростить», on a guitar version, or on notes whose hands cannot be told apart · that row is left out, never said
+  empty: «Учить меньше, чем кажется» only with places elsewhere, «Руки» with the texture or the hands, «Пальцы» not on the
+  guitar's notes, «Сначала проще» only where music-core offers the way; «Медленно» and «Где на клавиатуре» always · as
+  Insights, which shows only what music-core states and offers no Try it refuses (`E-map-1`) · v1.15 map (`HowToPlayTests`)
+- `E-howto-2` · «Сначала проще» pressed while a way is still being made, or pressed once tried · disabled while one is
+  made; tried, the row reads «Теперь как написано», which leaves the way (the original sounds again) · as Insights' one Try
+  at a time (`E-insights-3`) and its Leave · v1.15 map
+- `E-howto-3` · «Медленно» · the loop speeds up by the ramp's numbers as Цикл's menu keeps them (70 % to 100 % until the
+  player changes them), shown in words under it; no second set of numbers · as «Постепенно ускорять» (v1.13, E-ramp-1 to
+  9) · v1.15 map
+- `E-howto-4` · «Как сыграть» asked by `show(lens:)` while its chip is already on, or before the selection is read · it
+  stays on (a chip pressed again puts it away, `show` never does); the chip is offered once the selection is read · as a
+  filter chip (`E-insights-9`) · v1.15 map (`InsightsControllerTests`)
 
 ## Drafts and the assistant
 

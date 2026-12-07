@@ -322,7 +322,9 @@ final class Walk {
         let start = Date()
         var last: CGPoint?
         repeat {
-            if element.exists && element.isHittable {
+            // isHittable fails the whole test, not this step, for an element with no point on the screen (a control still
+            // under a sheet that is going): asked only once its frame meets the window.
+            if element.exists && app.windows.firstMatch.frame.intersects(element.frame) && element.isHittable {
                 let frame = element.frame
                 let middle = CGPoint(x: frame.midX, y: frame.midY)
                 if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return frame }

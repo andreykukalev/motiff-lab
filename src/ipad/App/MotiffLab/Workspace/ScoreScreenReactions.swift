@@ -51,9 +51,7 @@ extension ScoreScreenContent {
                         showInScore: { range, openInsights in
                             dna = nil
                             Task {
-                                await score.select(range.lowerBound, range.upperBound)
-                                // «По страницам»: the passage's page opens (spec score-reading §4.1); «Лентой» as before.
-                                if score.turnsPages { await score.reveal(range.lowerBound) }
+                                await selectFromMap(range)
                                 if openInsights { change(.open(.insights)) }
                             }
                         },
@@ -63,7 +61,8 @@ extension ScoreScreenContent {
                             dna = nil
                             assistant.open(wholePiece: true, selection: selectionModel.selection)
                         },
-                        keyNote: keyModel.factsNote(text)
+                        keyNote: keyModel.factsNote(text),
+                        playNow: playFromMap
                     )
                 }
             }
@@ -116,18 +115,57 @@ extension ScoreScreenContent {
             .onChange(of: focusModel.playRange) { old, new in workspace.whatPlaysChanged(from: old, to: new) }
     }
 
-    /// Piece DNA from More: the map music-core gives for the piece as it is now, the selection as its first idea.
+    /// The piece's map («Карта пьесы», v1.15; Piece DNA before), the one way to open it, from More or the Contents' memo (and
+    /// the doors lane's piece door): the map music-core gives for the piece as it is now, with its tempo, the selection as
+    /// its first idea.
     func openDna(fromMore: Bool) {
         // E-dna-1: asked again while the map of a long piece is still worked out (More closes at once), nothing more starts.
         guard !dnaOpening else { return }
         dnaOpening = true
         let id = piece.id
         Task {
-            let answer = await MusicCore.run { PieceCore(piece: id).send(.dna, DnaMap.request) }
+            let map = await DnaMap.read(piece: id, request: DnaMap.request)
             dnaOpening = false
-            guard let map = DnaMap(answer: answer) else { return }
+            guard let map else { return }
+            workspace.mapRead(map)
             dnaFromMore = fromMore
             dna = map
+        }
+    }
+
+    /// A passage the map leaves for: selected on the score, and in view («По страницам»: its page opens, spec score-reading
+    /// §4.1; «Лентой» as before). Changes the selection and the page shown.
+    private func selectFromMap(_ range: Range<Double>) async {
+        await score.select(range.lowerBound, range.upperBound)
+        if score.turnsPages { await score.reveal(range.lowerBound) }
+    }
+
+    /// «Вся карта» on the Contents' memo (v1.15 plan item 3): the Contents close and the map opens over the score.
+    func openMapFromContents() {
+        change(.close(.contents)) // E-memo-2: at once; the map opens once (openDna, E-dna-1)
+        openDna(fromMore: false)
+    }
+
+    /// «Сыграть сразу» on the map (v1.15 plan item 4, lead decision 5): the map gives way to the notes with the entry's
+    /// passage selected and in view. A chip is tried there as Insights tries a way, its variation in place with Keep and
+    /// Leave at the stream's top, and loops; with «Играть вместе» the original's right hand sounds instead, for the player to
+    /// play the entry against it (the hands the shelf shows). The motif loops as written with the roll open. Changes the
+    /// selection, the panels, the player's hands, loop and transport.
+    func playFromMap(_ entry: DnaIntro.Entry, words: String, together: Bool) {
+        dna = nil
+        Task {
+            await selectFromMap(entry.range)
+            guard let chip = entry.chip else {
+                change(.open(.roll))
+                score.playSelection(looped: true, on: player)
+                return
+            }
+            change(.open(.insights))
+            await insights.load(piece: piece.id, selection: selectionModel.selection)
+            await insights.tryWay(Fact.Try(id: chip, label: words))
+            guard together, insights.trial != nil, player.handsHeld.canSeparate, let range = score.focusModel.playRange?.range else { return }
+            player.hands = .right
+            player.hear(.original, over: range)
         }
     }
 }

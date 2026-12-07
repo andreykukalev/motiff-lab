@@ -1,83 +1,5 @@
 import SwiftUI
 
-/// A category of bookmarks (facade `bookmarks`): Practise, Performance, Structure, Teacher or the player's own, named in
-/// the piece's language, with its ink.
-struct BookmarkCategory: Identifiable, Equatable, Sendable {
-    var id: String
-    var name: String
-    /// "graphite", "carmine", "forest", "ochre" or "amber".
-    var ink: String
-    var builtIn: Bool
-
-    /// The ink's colour from the design kit.
-    var color: Color { HighlightInk.color(ink) }
-}
-
-/// A passage the player has named and filed (0018 section 5): its title, its category, where it is, and how many ideas
-/// were kept about passages inside it.
-struct Bookmark: Identifiable, Equatable, Sendable {
-    var id: String
-    var title: String
-    var category: String
-    var onset: Double
-    var end: Double
-    var firstBar: Int
-    var lastBar: Int
-    var ideas: Int
-
-    init?(answer: [String: Any]) {
-        func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
-        let span = answer["span"] as? [String: Any]
-        let bars = answer["bars"] as? [String: Any]
-        guard let id = answer["id"] as? String, let onset = number(span?["onset"]), let end = number(span?["end"]) else { return nil }
-        self.id = id
-        title = answer["title"] as? String ?? ""
-        category = answer["category"] as? String ?? "practise"
-        self.onset = onset
-        self.end = end
-        firstBar = Int(number(bars?["first"]) ?? 0)
-        lastBar = Int(number(bars?["last"]) ?? 0)
-        ideas = Int(number(answer["ideas"]) ?? 0)
-    }
-
-    /// "bars 9–12", or "bar 9".
-    func bars(_ text: UIText) -> String {
-        firstBar == lastBar
-            ? text.format("bars.one", String(firstBar))
-            : text.format("bars.range", String(firstBar), String(lastBar))
-    }
-}
-
-/// The piece's bookmarks and their categories, as music-core answers every bookmark call: the bookmarks in the player's
-/// own order, the categories in theirs.
-struct BookmarkShelf: Equatable, Sendable {
-    static let structure = "structure"
-
-    var categories: [BookmarkCategory]
-    var bookmarks: [Bookmark]
-
-    init?(answer: String) {
-        guard let object = facadeObject(answer), object["error"] == nil,
-              let categories = object["categories"] as? [[String: Any]],
-              let bookmarks = object["bookmarks"] as? [[String: Any]]
-        else { return nil }
-        self.categories = categories.compactMap { category in
-            guard let id = category["id"] as? String else { return nil }
-            return BookmarkCategory(id: id, name: category["name"] as? String ?? id, ink: category["ink"] as? String ?? "graphite", builtIn: category["builtIn"] as? Bool ?? true)
-        }
-        self.bookmarks = bookmarks.compactMap(Bookmark.init(answer:))
-    }
-
-    /// The bookmarks by where they are in the piece, as the web app's score order has them.
-    var inScoreOrder: [Bookmark] {
-        bookmarks.sorted { $0.onset != $1.onset ? $0.onset < $1.onset : $0.end < $1.end }
-    }
-
-    func category(of bookmark: Bookmark) -> BookmarkCategory? {
-        categories.first { $0.id == bookmark.category } ?? categories.first
-    }
-}
-
 /// The bookmarks of the open piece and the Contents drawer (0018 section 5, the web app's PlaybackLab.Bookmarks.cs): the
 /// card that makes or changes one, the drawer's search, order and folded categories, the pages and the sections of the form it shows.
 /// Every change goes to music-core, which keeps the bookmarks with the piece (project file version 12 on) and answers
@@ -103,9 +25,8 @@ final class ContentsController: ObservableObject {
 
     @Published private(set) var shelf: BookmarkShelf?
     @Published var draft: Draft?
-    /// The sections of the form music-core finds in the piece, for the Contents' structure: the same sections, letters and
-    /// bars as Piece DNA, read from the one structure of the piece (#347), whatever level the brackets show.
-    @Published private(set) var sections: [FormSection] = []
+    /// The piece's map (`dna`, with its tempo), for the memo atop the Contents (v1.15) and the structure; nil until read.
+    @Published private(set) var map: DnaMap?
     @Published var search = ""
     /// The player's own order rather than the score's.
     @Published var myOrder = false
@@ -114,6 +35,8 @@ final class ContentsController: ObservableObject {
     @Published private(set) var problem: String?
     /// The bookmarks changed: the score draws their brackets again.
     var changed: (@MainActor (BookmarkShelf?) -> Void)?
+    /// The piece's map read: its memo line is kept for the library's card.
+    var mapRead: (@MainActor (DnaMap) -> Void)?
 
     private var piece: Int32?
     /// The category the last bookmark went into: the next one starts there.
@@ -201,11 +124,15 @@ final class ContentsController: ObservableObject {
         pages = await score.outline(width: 180)
     }
 
-    /// The detected sections of the form, read from the map of the piece without changing the level the score shows.
-    func loadSections() async {
+    /// The sections of the form music-core finds in the piece, for the Contents' structure: the same sections, letters and
+    /// bars as the piece's map, read from the one structure of the piece (#347), whatever level the brackets show.
+    var sections: [FormSection] { map?.form ?? [] }
+
+    /// The map of the piece and its tempo, read without changing the level the score shows: the memo and the structure.
+    func loadMap() async {
         guard let piece else { return }
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.dna) }
-        sections = DnaMap(answer: answer)?.form ?? []
+        map = await DnaMap.read(piece: piece)
+        if let map { mapRead?(map) }
     }
 
     private func call(_ name: PieceCore.Call, _ request: [String: Any]) async {
@@ -296,12 +223,15 @@ struct BookmarkCard: View {
 /// with the phrases that start on each and a tick for each bookmark, the detected structure, the bookmarks by category to
 /// search, sort, fold, go to, change or delete, and the margin notes, the highlights and the bars with ink. The chips at
 /// the top scroll to a section rather than replace the sheet.
-struct ContentsDrawer: View {
+struct ContentsDrawer<Memo: View>: View {
     @ObservedObject var contents: ContentsController
     @ObservedObject var score: ScoreController
     /// Handed on to the pages and the structure, which show the selection and the phrases.
     let selectionModel: SelectionModel
     let text: UIText
+    /// The piece's memo atop the Contents, with «Вся карта» (v1.15, built by Workspace, `PieceMemoView`); empty until the
+    /// map is read.
+    let memo: Memo
     let close: () -> Void
 
     private enum Part: Hashable {
@@ -320,6 +250,8 @@ struct ContentsDrawer: View {
                     .buttonStyle(BarActionStyle())
                     .accessibilityLabel(text["drawer.close"])
                 }
+                // The memo first (v1.15 plan item 3: the piece's context at hand when five pieces are learnt at once).
+                memo
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: CGFloat.ds("s-2")) {
                         chip(text["contents.tabPages"], .pages, reader)
@@ -364,7 +296,7 @@ struct ContentsDrawer: View {
         .background(Color.ds("surface"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["bar.contents"])
-        .task { await contents.loadSections() }
+        .task { await contents.loadMap() }
         // Again for a new layout of the pages («Ноты крупнее» chosen, or the iPad turned with it): their pictures and numbers.
         .task(id: score.pages.layout) { await contents.loadPages(from: score) }
     }

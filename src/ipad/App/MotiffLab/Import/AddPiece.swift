@@ -52,10 +52,6 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The name the UX baseline's ADD-01 test gives what «Открыть файл» takes (`tests/ipad/Baseline`, changed only with
-/// Andrei's label); the sheet it named went in v1.12, and the baseline's pull request of 1.12 renames it there.
-typealias AddPieceSheet = AddPieceWay
-
 extension View {
     /// The host of the ways in (`AddPieceWays`): the way set in `way`, wherever it was chosen, opens its chooser here.
     func addingPieces(

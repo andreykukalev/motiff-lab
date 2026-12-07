@@ -131,7 +131,7 @@ internal static partial class Answer
     /// "doubt": why a chord, key or fact rests on recognised notes still to check (#352), written only when it does, so an
     /// answer about imported notes reads as before (contract 11).
     /// </summary>
-    private static void Doubt(Utf8JsonWriter json, string? doubt)
+    public static void Doubt(Utf8JsonWriter json, string? doubt)
     {
         if (doubt is not null)
         {
