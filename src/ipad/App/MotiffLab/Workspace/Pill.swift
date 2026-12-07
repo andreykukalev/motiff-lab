@@ -4,13 +4,14 @@ import SwiftUI
 /// (`ShelfHistory`, v1.11, the lead's decision 4), then Play with the place in words («такт 7, доля 2»), the chip back to
 /// the playing while the page is scrolled away from it, with a selection Цикл with its bars and the phrase's ‹ ›; in the
 /// middle the tempo, the hands and the metronome; at the right the piano roll and the assistant, where the hand looks for
-/// them (Andrei's 0.8 test, findings 7 and 8). With a selection the middle holds the hands and the selection's actions,
-/// each its icon and its word (`SelectionActions`, v1.11, the lead's decision 6: they were the menu over the next system),
-/// beside the tempo and the metronome where the shelf has room for all. Its other controls show their icons alone, their
-/// words for VoiceOver and the pointer's tip (v0.10, finding 22); what shows a value keeps it: the place, Цикл's bars, the
-/// tempo and the hands, which say the mode. Where it has no room, the tempo, the metronome and the roll go into «⋯»
-/// (Andrei's answer A), then the phrase's steps, then the selection's actions one by one into its «Ещё…» (E-shelf-2), and
-/// last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the chip back to the playing
+/// them (Andrei's 0.8 test, findings 7 and 8). Beside the tempo the key, «Тональность: ля минор» (`KeyButton`, v1.13
+/// plan item 1), on the piece's own notes out of «Фокус». With a selection the middle holds the hands and the selection's
+/// actions, each its icon and its word (`SelectionActions`, v1.11, the lead's decision 6: they were the menu over the next
+/// system), beside the tempo and the metronome where the shelf has room for all. Its other controls show their icons
+/// alone, their words for VoiceOver and the pointer's tip (v0.10, finding 22); what shows a value keeps it: the place,
+/// Цикл's bars, the tempo, the key and the hands, which say the mode. Where it has no room, the key says its name alone,
+/// then goes into «⋯» (E-key-18), then the tempo, the metronome and the roll go there too (Andrei's answer A), then the
+/// phrase's steps, then the selection's actions one by one into its «Ещё…» (E-shelf-2), and last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the chip back to the playing
 /// stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It shows what it is handed and
 /// calls the actions it is handed; the shelf it lies on is the screen's (`ScoreScreenContent.bottomShelf`).
 struct Pill: View {
@@ -42,32 +43,48 @@ struct Pill: View {
     /// The selection's actions while the selection has them (a selection out of focus, the roll's drawer closed, as the
     /// menu over it was); nil otherwise, and the shelf is as without a selection.
     let selection: SelectionActions?
+    /// «Тональность» (v1.13) where the key is offered (the piece's own notes, out of «Фокус»); nil otherwise.
+    let key: KeyButton?
     /// The assistant's button: its panel with the conversation it had, or closed (ScoreWorkspace.assistantPressed).
     let assistantPressed: () -> Void
 
     /// The tempo's popover opened from «⋯» while the pill has no room for the tempo (finding 22).
     @State private var tempoFromMore = false
+    /// The key's popover opened from «⋯» while the pill has no room for the key (E-key-18).
+    @State private var keyFromMore = false
 
     /// How much of the pill has room on it (finding 22): all of it; all but the tempo, the metronome and the roll, which go
     /// into «⋯»; and with less still, the phrase's steps go there too. The chip back to the playing stays in each (E-score-7).
     enum Room { case full, compact, tight }
 
-    /// One way to lay the shelf out: its room, how many of the selection's actions stand on it (nil: no selection), and
-    /// whether the place and Цикл are short (`PositionTransport.short`).
+    /// How the key stands in a full room (E-key-18): its words, its name alone, or in «⋯». Out of a full room it is in «⋯»
+    /// with the tempo.
+    enum KeyRoom { case words, name, more }
+
+    /// One way to lay the shelf out: its room, how many of the selection's actions stand on it (nil: no selection), whether
+    /// the place and Цикл are short (`PositionTransport.short`), and how the key stands.
     struct Fit: Hashable {
         var room: Room
         var actions: Int?
         var short = false
+        var key = KeyRoom.words
     }
 
     /// The layouts tried, roomiest first. Without a selection: full, compact, tight. With one, the same rooms with every
     /// action beside them (a wide landscape shelf keeps the tempo, the metronome and the roll), then tight with one action
-    /// fewer at a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6).
-    static func fits(actions count: Int?) -> [Fit] {
-        let rooms: [Room] = [.full, .compact, .tight]
-        guard let count else { return rooms.map { Fit(room: $0) } + [Fit(room: .tight, short: true)] }
+    /// fewer at a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6). With the key,
+    /// the full room is tried with its words, its name alone and with it in «⋯», before the tempo gives way (E-key-18).
+    static func fits(actions count: Int?, key: Bool = false) -> [Fit] {
+        let full = (key ? [KeyRoom.words, .name, .more] : [.words]).map { Fit(room: .full, actions: count, key: $0) }
+        let rooms = full + [Room.compact, .tight].map { Fit(room: $0, actions: count) }
+        guard let count else { return rooms + [Fit(room: .tight, short: true)] }
         let fewer = stride(from: count - 1, through: 0, by: -1).map { Fit(room: .tight, actions: $0) }
-        return rooms.map { Fit(room: $0, actions: count) } + fewer + [Fit(room: .tight, actions: 0, short: true)]
+        return rooms + fewer + [Fit(room: .tight, actions: 0, short: true)]
+    }
+
+    /// Whether the key stands on the shelf in `fit` rather than in «⋯».
+    private func keyOnShelf(_ fit: Fit) -> Bool {
+        fit.room == .full && fit.key != .more
     }
 
     var body: some View {
@@ -77,7 +94,7 @@ struct Pill: View {
         // and Цикл go short; Undo, Redo and the chip back to the playing never go (E-score-7, E-shelf-1, E-shelf-6).
         // SwiftUI measures: the first that fits the width the shelf gives, else the last.
         ViewThatFits(in: .horizontal) {
-            ForEach(Self.fits(actions: selection?.count), id: \.self) { items($0) }
+            ForEach(Self.fits(actions: selection?.count, key: key != nil), id: \.self) { items($0) }
         }
         // A bar's type stops growing at the largest of the standard sizes, as the iPad's own bars do; at the accessibility
         // sizes the place and Цикл show large on a long press (Apple HIG, the large content viewer; E-shelf-6).
@@ -92,8 +109,8 @@ struct Pill: View {
     private func items(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-4")) {
             start(fit).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            middle(fit.room, actions: fit.actions.flatMap { shown in selection?.showing(shown) }).fixedSize()
-            end(fit.room).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
+            middle(fit, actions: fit.actions.flatMap { shown in selection?.showing(shown) }).fixedSize()
+            end(fit).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
@@ -130,18 +147,20 @@ struct Pill: View {
         }
     }
 
-    /// The tempo, the hands and the metronome; without room the hands alone, the rest in «⋯»; with a selection the
-    /// selection's actions after them, which do not wait for the player.
-    private func middle(_ room: Room, actions: SelectionActions?) -> some View {
+    /// The tempo, the key, the hands and the metronome; without room the hands alone, the rest in «⋯»; the key and, with a
+    /// selection, the selection's actions after them do not wait for the player.
+    private func middle(_ fit: Fit, actions: SelectionActions?) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
+            if fit.room == .full {
+                // The tempo observes only itself (#511 section 17), so it opens and changes while playing.
+                TempoControl(tempo: player.tempo, text: text, setPiece: setPieceTempo)
+                    .equatable()
+                    .disabled(!player.ready)
+            }
+            if let key, keyOnShelf(fit) { key.shortened(fit.key == .name) }
             HStack(spacing: CGFloat.ds("s-1")) {
-                if room == .full {
-                    // The tempo observes only itself (#511 section 17), so it opens and changes while playing.
-                    TempoControl(tempo: player.tempo, text: text, setPiece: setPieceTempo)
-                        .equatable()
-                }
                 handsControls
-                if room == .full {
+                if fit.room == .full {
                     ItemDivider()
                     // The metronome clicks at once, with or without Play; held, a slide sets its tempo (#521 section 15). Its
                     // icon alone, as the roll's and the assistant's (finding 22).
@@ -157,17 +176,18 @@ struct Pill: View {
         }
     }
 
-    /// The roll and the assistant, with «⋯» before them where the shelf has no room.
-    private func end(_ room: Room) -> some View {
+    /// The roll and the assistant, with «⋯» before them where the shelf has no room (in a full room, for the key alone).
+    private func end(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
-            if room == .full {
+            if fit.room == .full {
                 // The roll in its drawer (finding 7), «Гриф» on a guitar version (v1.9 и-2); in Expand the bar's Notes | Piano
                 // roll shows the passage as a roll.
                 if !focusModel.focused {
                     iconItem(drawer.icon, text[drawer.label], on: rollOpen) { rollOpen.toggle() }
                 }
-            } else {
-                more(steps: room == .tight)
+            }
+            if fit.room != .full || (key != nil && !keyOnShelf(fit)) {
+                more(fit)
             }
             // The assistant (finding 8, Andrei's card of 2026-11-18 21:49 UTC): its panel with the last conversation, or
             // closed; an Ask elsewhere opens it empty.
@@ -176,12 +196,14 @@ struct Pill: View {
         }
     }
 
-    /// «⋯» with what the shelf had no room for, by their words, in the shelf's order: with `steps`, the phrase before and
-    /// after; the tempo, whose item opens its popover here; the metronome on or off; the roll's drawer, not in Expand. All
-    /// but the roll wait for the player.
-    private func more(steps: Bool) -> some View {
-        Menu {
-            if steps && stepsShown {
+    /// «⋯» with what the shelf had no room for, by their words, in the shelf's order: in a tight room, the phrase before
+    /// and after; out of a full room the tempo, whose item opens its popover here; the key, whose item opens its popover
+    /// here too; out of a full room the metronome on or off and the roll's drawer, not in Expand. The tempo and the
+    /// metronome wait for the player.
+    private func more(_ fit: Fit) -> some View {
+        let all = fit.room != .full
+        return Menu {
+            if fit.room == .tight && stepsShown {
                 Button {
                     step(-1)
                 } label: {
@@ -195,29 +217,43 @@ struct Pill: View {
                 }
                 .disabled(!player.ready || !focusModel.canStepOn)
             }
-            TempoMenuItem(tempo: player.tempo, text: text) { tempoFromMore = true }
-                .disabled(!player.ready)
-            Toggle(isOn: Binding(get: { metronome.running }, set: { _ in metronome.toggle() })) {
-                Label(text["transport.metronome"], image: "ic-metronome")
+            if all {
+                TempoMenuItem(tempo: player.tempo, text: text) { tempoFromMore = true }
+                    .disabled(!player.ready)
             }
-            .disabled(!player.ready)
-            if !focusModel.focused {
-                Toggle(isOn: $rollOpen) {
-                    Label(text[drawer.label], image: Icon.asset(drawer.icon))
+            if let key, !keyOnShelf(fit) {
+                KeyMenuItem(model: key.model, text: text) { keyFromMore = true }
+            }
+            if all {
+                Toggle(isOn: Binding(get: { metronome.running }, set: { _ in metronome.toggle() })) {
+                    Label(text["transport.metronome"], image: "ic-metronome")
+                }
+                .disabled(!player.ready)
+                if !focusModel.focused {
+                    Toggle(isOn: $rollOpen) {
+                        Label(text[drawer.label], image: Icon.asset(drawer.icon))
+                    }
                 }
             }
         } label: {
             Icon(name: "more")
         }
         .menuStyle(.button)
-        .buttonStyle(DSIconItemStyle(on: tempoFromMore))
+        .buttonStyle(DSIconItemStyle(on: tempoFromMore || keyFromMore))
         .accessibilityLabel(text["bar.more"])
         // «Ещё» as the bar's More is: the walk tells them apart by this.
         .accessibilityIdentifier("ml-pill-more")
         .help(text["bar.more"])
         .tempoPopover(isPresented: $tempoFromMore, tempo: player.tempo, text: text, setPiece: setPieceTempo)
-        // With room again «⋯» goes, and its popover with it, not to come back when the room goes again.
-        .onDisappear { tempoFromMore = false }
+        // The key's popover from its own anchor of the same frame: one popover to a view.
+        .background {
+            if let key { Color.clear.keyPopover(isPresented: $keyFromMore, key: key) }
+        }
+        // With room again «⋯» goes, and its popovers with it, not to come back when the room goes again.
+        .onDisappear {
+            tempoFromMore = false
+            keyFromMore = false
+        }
     }
 
     /// Hands separately at the instrument (#328): both, right or left, two touches away. The hands are the ones music-core

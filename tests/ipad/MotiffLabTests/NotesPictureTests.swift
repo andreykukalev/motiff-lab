@@ -49,7 +49,7 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(NotesPicture.take(for: try piece(.tick(0))), "not to the view kept: the page lands elsewhere")
     }
 
-    /// The Notes' key chosen on the PDF («Инструмент») changes what the page shows: no picture of the notes before.
+    /// The Notes' key chosen on the PDF (its shelf's «Тональность» since v1.13) changes what the page shows: no picture of the notes before.
     func testNoPictureOnceTheNotesLookChanged() throws {
         keep()
         KeyChoice(semitones: 2).keep(project)

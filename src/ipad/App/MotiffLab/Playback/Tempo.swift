@@ -210,13 +210,15 @@ struct TempoControl: View, Equatable {
         .tempoPopover(isPresented: $open, tempo: tempo, text: text, setPiece: setPiece)
     }
 
+    /// The piece tempo as the score marks it («♩ = 92», with the pace «· 80 %»); with no piece tempo, the pace named as the
+    /// tempo («Темп 100 %», v1.13: a bare «100%» beside the dial said nothing of what it is).
     private var label: String {
-        tempo.reading?.pillText(at: tempo.percent, text) ?? "\(tempo.percent)%"
+        tempo.reading?.pillText(at: tempo.percent, text) ?? text.format("pill.tempoPace", String(tempo.percent))
     }
 
     /// The widest `label` can be: three digits for the piece tempo and for the pace (TempoReading.canSet, percentRange).
     private var widest: String {
-        tempo.reading.map { text.format("tempoControl.reading", $0.pieceText(beats: "888"), "888") } ?? "888%"
+        tempo.reading.map { text.format("tempoControl.reading", $0.pieceText(beats: "888"), "888") } ?? text.format("pill.tempoPace", "888")
     }
 }
 
@@ -235,9 +237,11 @@ struct TempoMenuItem: View {
 }
 
 extension TempoSetting {
-    /// "Tempo ♩ = 92, playback pace 80%": the pill's tempo for VoiceOver, and its item in «⋯».
+    /// "Tempo ♩ = 92, playback pace 80%": the pill's tempo for VoiceOver, and its item in «⋯»; "Tempo: playback pace 100%"
+    /// with no piece tempo (it read "Tempo , playback pace" before v1.13).
     func spoken(_ text: UIText) -> String {
-        text.format("pill.tempoLabel", reading?.pieceText ?? "", String(percent))
+        guard let reading else { return text.format("pill.tempoPaceLabel", String(percent)) }
+        return text.format("pill.tempoLabel", reading.pieceText, String(percent))
     }
 }
 

@@ -55,8 +55,12 @@ final class ScanPartsTests: XCTestCase {
     /// (these were in English in a Russian interface).
     func testAServerThatDoesNotAnswerIsSaidInBothLanguages() throws {
         let server = try XCTUnwrap(ScanServer.parse("http://192.168.1.20:8000"))
-        XCTAssertEqual(ScanProblem.unreachable(server).text(russian), "Сервер распознавания по адресу http://192.168.1.20:8000/ не отвечает. Проверьте, что он запущен (см. Настройки) и что этот iPad может до него дотянуться.")
-        XCTAssertEqual(ScanProblem.unreachable(server).text(english), "The scan server at http://192.168.1.20:8000/ does not answer. Check that it is running (see Settings), and that this iPad may reach it.")
+        // v1.13 plan item 4: the player's own server, set in «Для проверки», which the words point to.
+        let kept = UserDefaults.standard.string(forKey: ScanServer.addressKey)
+        UserDefaults.standard.set(server.absoluteString, forKey: ScanServer.addressKey)
+        defer { UserDefaults.standard.set(kept, forKey: ScanServer.addressKey) }
+        XCTAssertEqual(ScanProblem.unreachable(server).text(russian), "Сервер распознавания по адресу http://192.168.1.20:8000/ не отвечает. Проверьте, что он запущен и что этот iPad может до него дотянуться. Адрес своего сервера распознавания задаётся в Настройках: «О приложении» → «Для проверки» (удерживайте номер версии, чтобы показать этот раздел).")
+        XCTAssertEqual(ScanProblem.unreachable(server).text(english), "The scan server at http://192.168.1.20:8000/ does not answer. Check that it is running, and that this iPad may reach it. Your own scan server's address is set in Settings: About → For testing (hold the version number to show it).")
         XCTAssertEqual(ScanProblem.notAScanServer.text(russian), "По этому адресу что-то отвечает, но это не сервер распознавания Motiff Lab.")
         XCTAssertEqual(ScanServer.problem(URLError(.timedOut), address: server), .slow)
         XCTAssertEqual(ScanProblem.slow.text(russian), "Сервер распознавания слишком долго не отвечал.")
@@ -137,11 +141,11 @@ final class ScanPartsTests: XCTestCase {
         let english = UIText(language: "en"), russian = UIText(language: "ru")
         XCTAssertEqual(
             english.format("pdf.readLineHere", "http://localhost:8000"),
-            "Recognise notes sends this PDF, up to 100 pages, to the scan server set in Settings, http://localhost:8000 on this device, which deletes it once read. It stays here as it is."
+            "Recognise notes sends this PDF, up to 100 pages, to your scan server at http://localhost:8000 on this device, which deletes it once read. It stays here as it is."
         )
         XCTAssertEqual(
             russian.format("pdf.readLineHere", "http://localhost:8000"),
-            "«Распознать ноты» отправит этот PDF, до 100 страниц, на сервер распознавания из Настроек, http://localhost:8000 на этом устройстве, который удалит его после чтения. Здесь он останется как есть."
+            "«Распознать ноты» отправит этот PDF, до 100 страниц, на ваш сервер распознавания http://localhost:8000 на этом устройстве, который удалит его после чтения. Здесь он останется как есть."
         )
         XCTAssertEqual(english["settings.scanElsewhere"], "This address is another computer, so pages and recordings you send leave this device. Each send asks first.")
     }

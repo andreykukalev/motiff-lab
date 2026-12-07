@@ -31,7 +31,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   (`handOver`, `takeHanded`, `leave`, `switchReturned`, `handedAway`, `putAway`).
 - `SourcesRecognising.swift`: the readers of `recognise`, which write no state: `readPages` (the scan server),
   `hearRecording` (progress told back), `hearFields`, `gridHint`, `hint`, `jobPlanLine`, `readingOther`; `Recognised`,
-  `Refusal`, `noScanServer`, `toastText` (music-core's lines of the corrections carried, "carried", and of the marks
+  `Refusal`, `toastText` (music-core's lines of the corrections carried, "carried", and of the marks
   «что не так» used, "marked", v1.6 c-14b3).
 - `SourcesFrame.swift` (v1.8 з-6, 0037): `writeFrame`, «Такты и ритм» on recording notes already recognised
   (`sources.notes.frame`), saved, the piece opened again with an Undo toast (`frameToast`).

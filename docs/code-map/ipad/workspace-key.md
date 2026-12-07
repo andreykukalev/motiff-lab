@@ -1,9 +1,10 @@
 # Code map: iPad `Workspace/`, another key
 
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 key-ipad, spec
-«Другая тональность», ADR 0027 section 10: «Инструмент» · «Тональность» shows and plays the piece's notes moved by a
+«Другая тональность», ADR 0027 section 10: «Тональность» (in «Инструмент» in v1.10, on the bottom shelf since v1.13
+plan item 1) shows and plays the piece's notes moved by a
 number of semitones that music-core works out per call ("semitones", facade 17). Nothing is saved in the project. Edge
-cases: `docs/ui-edge-cases.md` E-key-1 to 17.
+cases: `docs/ui-edge-cases.md` E-key-1 to 22.
 
 ## Swift
 
@@ -26,14 +27,19 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 17.
 - Pages: `pagesToShow` → `notesPages(semitones:)`; `LargerNotesModel` keeps layouts by options and semitones
   (`engraving`, `hasFailed`, `showing` counts a key change as a new layout so the render lands in place);
   `movedA4Pages`; `Engraver.engrave` / `engraveCard(semitones:)`; `GuitarViewModel.request(title:semitones:)`.
-- `KeyMenuRow.swift`: the row (the key shown by name, «−½» «+½», the line, the circle of fifths on `CircleDrawing` with
+- `KeyButton.swift` (v1.13): `KeyButton`, the shelf's «Тональность» (the `keysig` icon and `KeyViewModel.words`, its
+  width held at `widest`, plum by `DSItemStyle(moved:)`, `short` for a shelf short of room, `ml-shelf-key`), made by
+  `ScoreScreenContent.shelfKey` (the piece's own notes, out of «Фокус») and `PdfScreen.notesKeyButton` (the PDF's shelf,
+  a change opens the Notes); `KeyMenuItem`, its item in the shelf's «⋯»; `keyPopover`, «Тональность» under either.
+  Where it stands is `Pill`'s (`fits` with `key`, `KeyRoom`: words, name, «⋯», before the tempo goes, E-key-18). Its
+  words: `KeyViewModel.words`, `spoken`, `widest`, `originalName` and `KeyWords.say` (`ScoreKey.swift`, E-key-20).
+- `KeyMenuRow.swift`: the popover's content (the key shown by name, «−½» «+½», the line, the circle of fifths on `CircleDrawing` with
   the Reference's short labels, `KeyViewModel.circle` from `reference.key` on piece 0: the original as its `PieceMark` in
   ink, the shown key cobalt, a tap through `CircleDrawing.picked` / `place(at:in:)`, the Reference's too; «Как написано»,
   «Сохранить в этой тональности»).
-  `InstrumentMenu.swift`: the row first on the piece's notes; the move as a plum `Tag` (`.saved`) on `InstrumentButton`. `save` and
-  `saveInKey` nil on the PDF.
-- PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` keeps the
-  change and calls `toNotes`.
+  `save` nil on the PDF. `InstrumentMenu.swift` holds no key since v1.13 (no row, no badge).
+- PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` and
+  `notesKeyButton` (on its shelf beside the metronome, E-key-19) keep the change and call `toNotes`.
 - Guitar drafts in another key: `SourcesController.saveForGuitar(_:semitones:)`, `placeGuitarNoteFromPiece(…semitones:)`.
 
 ## The page
@@ -43,8 +49,9 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 17.
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the requests, the answer decoded, a
+`tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the shelf's words, the requests, the answer decoded, a
 real piece read and moved, the Pen and the note editor refused, the draft and its toast, concert mode's pages, the
 recording as recorded, «ДНК» and the Reference in the written key); `PdfNotesTests` (the Notes'
-project); node `page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`.
+project); `ShelfTests` (the key's place on the shelf); the walk's journey `instrument` (the key from the shelf, then
+«Инструмент»); node `page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`.
 UX baseline: `KEY-01` to `KEY-06` (`Baseline/KeyBaselineTests`, over music-core on Für Elise in Russian).

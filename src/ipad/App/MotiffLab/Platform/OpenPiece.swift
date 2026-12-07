@@ -82,10 +82,7 @@ struct OpenPiece: Identifiable, Sendable {
                 return .failure(EngraveError(message: opened["message"] as? String ?? UIText.of(language)["opening.failed"]))
             }
             let own = PieceSummary(answer: answer)
-            // The title the player set, else the score's own (a MusicXML work title, #330), else the file's name: music-core's
-            // choice (`PieceDetails`), as the library's line shows it.
-            let fileTitle = ProjectFiles.title(of: fileName)
-            let title = given ?? own?.shownTitle(else: fileTitle) ?? fileTitle
+            let title = Self.title(of: fileName, given: given, own: own)
             if opened["document"] is [String: Any] {
                 return .success(OpenPiece(id: piece, title: title, pages: [], timemap: "", isDocument: true, own: own))
             }
@@ -109,6 +106,19 @@ struct OpenPiece: Identifiable, Sendable {
                 return .failure(error)
             }
         }
+    }
+
+    /// The title a piece opens with, which names a new piece's project file (`ProjectFiles.newURL`): the one given, else
+    /// music-core's choice (`PieceDetails`): the player's, the score's own (a MusicXML work or movement title, #330), else for
+    /// a new file its name cleaned (`FileNameDetails.CleanTitle`, v1.13 library-cards: no extension, underscores, scanner
+    /// numbers, dates or a copy's «(1)»), never empty (E-lib-2). A project file whose score names nothing keeps its own
+    /// file's name, as its line shows it, so a piece already in the library keeps its title (E-lib-3).
+    static func title(of fileName: String, given: String?, own: PieceSummary?) -> String {
+        let fileTitle = ProjectFiles.title(of: fileName)
+        if let given { return given }
+        guard let own else { return fileTitle }
+        guard !ProjectFiles.isProject(fileName) else { return own.shownTitle(else: fileTitle) }
+        return own.title.flatMap { $0.isEmpty ? nil : $0 } ?? fileTitle
     }
 
     /// Whether this piece, opened in the place of `earlier`, is the same piece: its other view (PDF | Notes), or itself opened

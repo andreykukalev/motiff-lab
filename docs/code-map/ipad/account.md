@@ -54,7 +54,11 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   roll, Instrument with «Моя рука» and «Моя гитара», Appearance, Account, About; no page repeats its section's name,
   E-settings-6) on the left in landscape, as tabs in portrait (ids `ml-settings-<section>`, the page `ml-settings-pane`); the piece's own choices listed, to clear in one tap. It
   composes the settings with this folder's panels, Import's scan server (`ScanPanel`, the engine's choice) and Marks'
-  kinds of extra information, so it is Workspace's. Opened from the library, the score and the PDF (`section: .account`).
+  kinds of extra information, so it is Workspace's. Since v1.13 (plan item 4) «Аккаунт» says where scans go in one line,
+  «Распознавание» (`recognitionLine`: Motiff Lab's scan server, the player's own by its host, or off, the last two
+  pointing to «Для проверки», E-settings-10); `ScanPanel` and the engine are the content it hands `AboutPanel` for «Для
+  проверки». Opened from the library, the score and the PDF (`section: .account`; on «О приложении» with «Для проверки»
+  shown, `showTesting`, from the PDF's set-up line when no scan server is set).
 - `AccountPanel.swift`: the Account section's account: signed out (why, «Войти», «Создать учётную запись», how one signs in, `settings.signInHow`, the problem);
   signed in, in this order: who (`PlayerAvatar`), the profile (`ProfileEditor` or «Изменить профиль»),
   `accountActions` («Выйти», «Удалить аккаунт и данные онлайн» with its alert, E-settings-4), the plan (a tester's Pro | no Pro) and saving online (`CloudSync.onKey`). An action of
@@ -64,8 +68,10 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   when only spaces), the photo (`choosePhoto`: its middle square; the latest choice or removal wins, E-settings-3) and
   `save` (one at a time, E-settings-2; true once kept, else `message`). `ProfileEditor.swift` shows it; the photo
   picker's selection is cleared after each pick, so the same photo picked again is read again.
-- `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`AboutPanel`, `BuildInfo`), `TestLibrary.swift`:
-  the sheet's other panels of this folder. `Licences.swift` (v1.12, More's small print until then): About's last part,
+- `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`AboutPanel`, `BuildInfo`, `TestingSection`), `TestLibrary.swift`:
+  the sheet's other panels of this folder. `AboutPanel` holds «Для проверки» (v1.13): what the sheet hands it, shown by a
+  long press on the version (id `ml-about-version`, a VoiceOver action too) and hidden by another, kept on this iPad
+  (`motiff.about.testing`, written only here, E-settings-9); its part's id `ml-about-testing`. `Licences.swift` (v1.12, More's small print until then): About's last part,
   each work the app or the scan server uses with its licence linked to the full text (`Licences.entries`).
 
 ## The contract others may rely on
@@ -82,7 +88,7 @@ Delete marks one through `CloudSync.markDeletedHere`, which a pass under way kee
 
 ## Baseline entries that protect it
 
-UX baseline: `SET-01` (Settings), `SCAN-02` (the engine's choice in Account), `SIGN-01` («Войдите снова» with «Войти»,
+UX baseline: `SET-01` (Settings), `SCAN-02` (the engine's choice, in «О приложении» · «Для проверки» since v1.13), `SIGN-01` («Войдите снова» with «Войти»,
 `Baseline/SignInBaselineTests`). Quality ratchet: the folder edges of
 `Account.swift`, `CloudSync.swift`, `OnlineProjects.swift`, `TestLibrary.swift` (none of the Settings files since v1.6
 i-14).
