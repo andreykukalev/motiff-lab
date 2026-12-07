@@ -163,18 +163,14 @@ struct DnaScreen: View {
 
     /// "106 bars · 4 ideas · A minor".
     private var counts: String {
-        var parts = [text.count("dna.bars", map.lastBar - map.firstBar + 1)]
+        var parts = [text.count("dna.bars", map.barCount)]
         if !map.ideas.isEmpty { parts.append(text.count("dna.ideas", map.ideas.count)) }
-        if let key = map.keys.first { parts.append(keyName(key)) }
+        if let key = map.keys.first { parts.append(key.name(text)) }
         return parts.joined(separator: " · ")
     }
 
     /// A point of «Знакомство» tapped: the map scrolls to the lane of that name (`row` ids each lane by its name).
     func scrollToLane(_ name: String) {
         laneAsked = name
-    }
-
-    func keyName(_ key: DnaMap.Key) -> String {
-        key.name(text)
     }
 }

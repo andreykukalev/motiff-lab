@@ -55,7 +55,7 @@ extension DnaScreen {
                             Button {
                                 openCircle(at: key.onset, symbol: nil)
                             } label: {
-                                Text(keyName(key))
+                                Text(key.name(text))
                                     .dsType(.caption)
                                     .foregroundStyle(Color.ds("ink"))
                                     .lineLimit(1)
@@ -66,7 +66,7 @@ extension DnaScreen {
                             .buttonStyle(.plain)
                             .offset(x: x(key.onset, width))
                             // A key read from recognised notes still to check says so, as a chord does (#352).
-                            .accessibilityLabel(key.doubt.map { "\(keyName(key)). \($0)" } ?? keyName(key))
+                            .accessibilityLabel(key.doubt.map { "\(key.name(text)). \($0)" } ?? key.name(text))
                             .accessibilityHint(text["dna.keyHint"])
                         }
                     }
