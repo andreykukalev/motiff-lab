@@ -30,11 +30,11 @@ public sealed record LeapPlace(Hand Hand, int FirstBar, int LastBar, int Count, 
 /// Where a hand jumps (v1.15, Andrei 2026-12-07 19:36Z: in a passage the hand stays in one position or moves by passing
 /// fingers, but sometimes it has to jump, and that is hard). Within one hand, from one onset to the next (a note or a
 /// chord; the hand's position is its lowest to its highest key), the hand jumps when its middle moves an octave or more,
-/// the two positions do not lie within one octave together, and the next onset comes within a beat (the written beat,
-/// as the density lane counts it). So an octave passage by step, a broken chord or an Alberti bass within an octave and an
+/// the two positions do not lie within one octave together, and the next onset comes within a beat (the felt one,
+/// <see cref="FeltPulse"/>: a dotted quarter in 6/8). So an octave passage by step, a broken chord or an Alberti bass within an octave and an
 /// octave struck in turn stay under the palm; a stride bass, the low note then the chord above it, jumps; a jump with a
 /// bar to make it does not. The hands are the ones the staves show (<see cref="StaffHands"/>), the app's guess where the
-/// file gives none, and say so. One rule for the map's «Где рука прыгает» and the selection's fact <c>character.leaps</c>.
+/// file gives none, and say so. One rule for the map's work strip (<see cref="WorkPlaces"/>) and the selection's fact <c>character.leaps</c>.
 /// Pure.
 /// </summary>
 internal static class HandLeaps
@@ -42,11 +42,9 @@ internal static class HandLeaps
     /// <summary>What lies under the palm: an octave.</summary>
     public const int Reach = 12;
 
-    /// <summary>The most places the map names, the most jumps first.</summary>
-    public const int MaxPlaces = 5;
-
-    /// <summary>A jump within this many bars after a place's last bar joins it: one bar without a jump between.</summary>
-    private const int JoinBars = 2;
+    /// <summary>A jump within this many bars after a place's last bar joins it: one bar without a jump between (also how
+    /// <see cref="WorkPlaces"/> joins its places).</summary>
+    internal const int JoinBars = 2;
 
     /// <summary>The fact's id in the character lens.</summary>
     public const string FactId = "character.leaps";
@@ -88,10 +86,6 @@ internal static class HandLeaps
         return [.. places.OrderBy(static place => place.Span.Onset).ThenBy(static place => place.Hand)];
     }
 
-    /// <summary>The places the map names: the most jumps first, then the widest, then the earliest; at most <see cref="MaxPlaces"/>.</summary>
-    public static IReadOnlyList<LeapPlace> Main(IReadOnlyList<LeapPlace> places) =>
-        [.. places.OrderByDescending(static place => place.Count).ThenByDescending(static place => place.Largest).ThenBy(static place => place.Span.Onset).Take(MaxPlaces)];
-
     /// <summary>
     /// The selection's fact (lens Character) naming where the hand jumps in <paramref name="chosen"/>, each place a place of
     /// the fact; null where no hand jumps there. Detected when every note's hand is the file's or the player's, else inferred.
@@ -129,7 +123,7 @@ internal static class HandLeaps
         {
             Note[] from = struck[i - 1];
             Note[] to = struck[i];
-            long beat = meter.BarAt(from[0].Span.Onset).Signature.BeatTicks;
+            long beat = FeltPulse.Ticks(meter.BarAt(from[0].Span.Onset).Signature);
             if (to[0].Span.Onset.Value - from[0].Span.Onset.Value <= beat && Jump(from, to) is { } semitones)
             {
                 yield return new Leap(hand, from, to, semitones);
@@ -152,7 +146,7 @@ internal static class HandLeaps
     }
 
     /// <summary>The notes struck together (within <see cref="HandInference.ChordWindow"/> of the first), by onset.</summary>
-    private static Note[][] Struck(IEnumerable<Note> notes)
+    internal static Note[][] Struck(IEnumerable<Note> notes)
     {
         var groups = new List<Note[]>();
         var group = new List<Note>();
@@ -186,11 +180,13 @@ internal static class HandLeaps
         Hand hand = run[0].Hand;
         var place = new LeapPlace(hand, first, last, run.Count, largest, notes.Any(StaffHands.IsInferred), TickSpan.FromBounds(notes[0].Span.Onset, notes.Max(static note => note.Span.End)), [.. notes.Select(static note => note.Id)]);
         string who = hand == Hand.Left ? w.T("left hand", "левая рука") : w.T("right hand", "правая рука");
-        string what = run.Count == 1
-            ? w.T($"a jump of {w.IntervalBy(largest)}", $"прыжок на {w.IntervalBy(largest)}")
-            : w.T(
-                $"{run.Count} jumps, the widest {w.IntervalBy(largest)}",
-                $"{w.Count(run.Count, "", "", "прыжок", "прыжка", "прыжков")}, самый большой — на {w.IntervalBy(largest)}");
-        return place with { Text = $"{who}, {w.Bars(Words.Range(first, last), first == last)}: {what}" };
+        return place with { Text = $"{who}, {w.Bars(Words.Range(first, last), first == last)}: {What(run.Count, largest, w)}" };
     }
+
+    /// <summary>"4 jumps, the widest an octave and a minor 6th", "a jump of an octave"; "4 прыжка, самый большой — на октаву и малую сексту".</summary>
+    internal static string What(int count, int largest, Words w) => count == 1
+        ? w.T($"a jump of {w.IntervalBy(largest)}", $"прыжок на {w.IntervalBy(largest)}")
+        : w.T(
+            $"{count} jumps, the widest {w.IntervalBy(largest)}",
+            $"{w.Count(count, "", "", "прыжок", "прыжка", "прыжков")}, самый большой — на {w.IntervalBy(largest)}");
 }

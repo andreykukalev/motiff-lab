@@ -74,6 +74,18 @@ public class HandLeapsTests
     }
 
     [Fact]
+    public void In_a_compound_metre_the_time_limit_is_the_felt_beat()
+    {
+        // A stride a dotted quarter apart: within the beat felt in 6/8, not within a written 3/4 beat.
+        Note[] stride = Line(3 * Eighth, [36], [52, 55, 60], [36], [52, 55, 60]);
+        var sixEight = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(6, 8))]);
+        var threeFour = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(3, 4))]);
+
+        Assert.Equal(3, Assert.Single(HandLeaps.Places(stride, StaffHands.Of(stride), sixEight, default)).Count);
+        Assert.Empty(HandLeaps.Places(stride, StaffHands.Of(stride), threeFour, default));
+    }
+
+    [Fact]
     public void A_chord_moved_an_octave_jumps_and_one_moved_a_sixth_does_not()
     {
         Note[] octave = [.. Line(Eighth, [60, 64, 67], [72, 76, 79]).Select(note => note with { Hand = new Attributed<Hand>(Hand.Right, Attribution.Imported) })];
@@ -99,7 +111,7 @@ public class HandLeapsTests
     }
 
     [Fact]
-    public void Jumps_more_than_a_bar_apart_are_two_places_and_the_map_names_the_most_jumps_first()
+    public void Jumps_more_than_a_bar_apart_are_two_places()
     {
         // Bar 1 jumps three times, bar 2 has none, bar 5 jumps once: two places.
         Note[] notes =
@@ -111,8 +123,6 @@ public class HandLeapsTests
 
         IReadOnlyList<LeapPlace> places = Places(notes);
         Assert.Equal([(1, 1, 3), (5, 5, 1)], places.Select(place => (place.FirstBar, place.LastBar, place.Count)));
-        Assert.Equal([3, 1], HandLeaps.Main([places[1], places[0]]).Select(place => place.Count));
-        Assert.Equal(HandLeaps.MaxPlaces, HandLeaps.Main([.. Enumerable.Repeat(places[0], 8)]).Count);
     }
 
     [Fact]

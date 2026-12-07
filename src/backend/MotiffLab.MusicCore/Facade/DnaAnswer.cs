@@ -37,8 +37,8 @@ internal static class DnaAnswer
         Levels(json, "density", dna.DensityStatus, dna.Density);
         DnaRegister(json, dna);
         Levels(json, "dynamics", dna.DynamicsStatus, dna.Dynamics);
-        DnaLeaps(json, dna);
         DnaPeak(json, dna);
+        DnaWork(json, dna.Work);
         if (playNow is { } play)
         {
             json.WriteStartObject("playNow");
@@ -202,25 +202,6 @@ internal static class DnaAnswer
         json.WriteEndObject();
     }
 
-    /// <summary>"leaps": [{"hand" ("left", "right"), "passage", "count", "largest" (semitones), "inferred", "text"}], the most jumps first (<see cref="HandLeaps"/>).</summary>
-    private static void DnaLeaps(Utf8JsonWriter json, PieceDna dna)
-    {
-        json.WriteStartArray("leaps");
-        foreach (LeapPlace place in dna.Leaps)
-        {
-            json.WriteStartObject();
-            json.WriteString("hand", JsonWrite.Name(place.Hand));
-            Answer.Passage(json, "passage", place.Span, place.FirstBar, place.LastBar);
-            json.WriteNumber("count", place.Count);
-            json.WriteNumber("largest", place.Largest);
-            json.WriteBoolean("inferred", place.Inferred);
-            json.WriteString("text", Words.Capitalize(place.Text));
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-    }
-
     /// <summary>"peak": {"firstBar", "lastBar", "why" (of "highest", "busiest", "loudest"), "text"}, or null where the map's measures never meet.</summary>
     private static void DnaPeak(Utf8JsonWriter json, PieceDna dna)
     {
@@ -235,6 +216,49 @@ internal static class DnaAnswer
         json.WriteNumber("lastBar", peak.LastBar);
         JsonWrite.Texts(json, "why", [.. peak.Why.Select(JsonWrite.Name)]);
         json.WriteString("text", peak.Text);
+        json.WriteEndObject();
+    }
+
+    /// <summary>
+    /// "work" (<see cref="PieceWork"/>): {"verdict" (less, one, several, smaller, even), "head", "text", "repeatsCounted",
+    /// "places": [{"number" (1–3 main, 0 smaller), "passage", "hands", "kinds" (of leaps, fast, travel), "count", "inferred",
+    /// "bars", "what", "short", "doubt"}] in time order, "smaller", "caveats", "basis", "memo"}, or null for a piece under 8 bars.
+    /// </summary>
+    private static void DnaWork(Utf8JsonWriter json, PieceWork? work)
+    {
+        if (work is null)
+        {
+            json.WriteNull("work");
+            return;
+        }
+
+        json.WriteStartObject("work");
+        json.WriteString("verdict", JsonWrite.Name(work.Verdict));
+        json.WriteString("head", work.Head);
+        json.WriteString("text", work.Text);
+        json.WriteBoolean("repeatsCounted", work.RepeatsCounted);
+        json.WriteStartArray("places");
+        foreach (WorkPlace place in work.Places)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("number", place.Number);
+            Answer.Passage(json, "passage", place.Span, place.FirstBar, place.LastBar);
+            JsonWrite.Texts(json, "hands", [.. place.Hands.Select(JsonWrite.Name)]);
+            JsonWrite.Texts(json, "kinds", [.. place.Kinds.Select(JsonWrite.Name)]);
+            json.WriteNumber("count", place.Count);
+            json.WriteBoolean("inferred", place.Inferred);
+            json.WriteString("bars", place.Bars);
+            json.WriteString("what", place.What);
+            json.WriteString("short", place.Short);
+            Answer.Doubt(json, place.Doubt);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteString("smaller", work.Smaller);
+        JsonWrite.Texts(json, "caveats", work.Caveats);
+        json.WriteString("basis", work.Basis);
+        json.WriteString("memo", work.Memo);
         json.WriteEndObject();
     }
 

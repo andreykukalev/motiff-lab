@@ -7073,8 +7073,59 @@
      "status": "notYet",
      "bars": []
     },
-    "leaps": [],
     "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Less to learn than it seems:",
+     "text": "41 new bars of 106, the rest repeats; no hand jumps anywhere. The work is in two places, both in the right hand.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 1,
+       "passage": {
+        "onset": 22260,
+        "end": 26280,
+        "firstBar": 31,
+        "lastBar": 37
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "fast"
+       ],
+       "count": 7,
+       "inferred": false,
+       "bars": "Bars 31–37",
+       "what": "right hand: the fastest notes of the piece, about 10 a second",
+       "short": "bars 31–37 · right, fast notes"
+      },
+      {
+       "number": 2,
+       "passage": {
+        "onset": 56160,
+        "end": 58320,
+        "firstBar": 79,
+        "lastBar": 81
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "travel"
+       ],
+       "count": 3,
+       "inferred": false,
+       "bars": "Bars 79–81",
+       "what": "right hand: travels 3 octaves and a perfect 5th in 3 bars",
+       "short": "bars 79–81 · right, travel of 3 octaves and a perfect 5th"
+      }
+     ],
+     "smaller": "",
+     "caveats": [],
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "memo": "Work: bars 31–37, 79–81 · 41 new bars of 106"
+    },
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -14156,8 +14207,59 @@
      "status": "notYet",
      "bars": []
     },
-    "leaps": [],
     "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Учить меньше, чем кажется:",
+     "text": "41 новый такт из 106, остальное — повторы; рука нигде не прыгает. Работа — в двух местах правой руки.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 1,
+       "passage": {
+        "onset": 22260,
+        "end": 26280,
+        "firstBar": 31,
+        "lastBar": 37
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "fast"
+       ],
+       "count": 7,
+       "inferred": false,
+       "bars": "Такты 31–37",
+       "what": "правая рука: самые быстрые ноты пьесы, около 10 в секунду",
+       "short": "такты 31–37 · правая, быстрые ноты"
+      },
+      {
+       "number": 2,
+       "passage": {
+        "onset": 56160,
+        "end": 58320,
+        "firstBar": 79,
+        "lastBar": 81
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "travel"
+       ],
+       "count": 3,
+       "inferred": false,
+       "bars": "Такты 79–81",
+       "what": "правая рука: уходит на 3 октавы и чистую квинту за 3 такта",
+       "short": "такты 79–81 · правая, перемещение на 3 октавы и чистую квинту"
+      }
+     ],
+     "smaller": "",
+     "caveats": [],
+     "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
+     "memo": "Работа: такты 31–37, 79–81 · новых тактов 41 из 106"
+    },
     "playNow": {
      "section": "section_1",
      "chips": [

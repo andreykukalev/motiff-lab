@@ -250,7 +250,6 @@ public sealed partial record PieceDna(
             Register = register,
             DynamicsStatus = dynamics.Count > 0 ? DnaStatus.Ready : DnaStatus.NotYet,
             Dynamics = dynamics,
-            Leaps = HandLeaps.Main(HandLeaps.Places(notes, StaffHands.Of(notes), meter, words)),
             Peak = PeakOf(register, density, dynamics, words),
         };
     }
