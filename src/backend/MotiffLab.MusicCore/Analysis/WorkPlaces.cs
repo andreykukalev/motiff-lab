@@ -16,12 +16,38 @@ public enum WorkKind
     Travel,
 }
 
+/// <summary>Which way a hand's line goes over a run or a travel (v1.15: «бежит вниз и обратно», «поднимается на …»).</summary>
+public enum WorkShape
+{
+    /// <summary>Within a whole tone: it stays in one position.</summary>
+    Still,
+
+    /// <summary>It ends half its range or more above where it starts, near its top.</summary>
+    Up,
+
+    /// <summary>It ends half its range or more below where it starts, near its bottom.</summary>
+    Down,
+
+    /// <summary>It goes up further than down and comes back to near where it started.</summary>
+    UpAndBack,
+
+    /// <summary>It goes down further than up and comes back to near where it started.</summary>
+    DownAndBack,
+}
+
 /// <summary>One thing measured in a place of work: its kind, hand and bars, and its numbers.</summary>
 /// <param name="Count">What it counts in the place: jumps for leaps, bars for a fast run or a hand's travel.</param>
 /// <param name="Size">The widest jump in semitones; notes a second for a fast run, rounded; the span in semitones for a travel.</param>
 /// <param name="Low">The lowest note it holds (MIDI), for a travel's span over several bars.</param>
 /// <param name="High">The highest note it holds (MIDI).</param>
-public sealed record WorkEvent(WorkKind Kind, Hand Hand, int FirstBar, int LastBar, int Count, int Size, int Low, int High, TickSpan Span, IReadOnlyList<string> NoteIds);
+public sealed record WorkEvent(WorkKind Kind, Hand Hand, int FirstBar, int LastBar, int Count, int Size, int Low, int High, TickSpan Span, IReadOnlyList<string> NoteIds)
+{
+    /// <summary>The hand's outer line, a note per onset in time order: the highest for the right hand, the lowest for the left.</summary>
+    public IReadOnlyList<int> Line { get; init; } = [];
+
+    /// <summary>Ticks between a run's onsets, the most frequent (the shorter on a tie); 0 for a jump or a travel.</summary>
+    public long Step { get; init; }
+}
 
 /// <summary>
 /// A place of work: the bars where jumps, fast runs and a hand's travel come together (<see cref="WorkPlaces"/>), its number
@@ -34,10 +60,13 @@ public sealed record WorkPlace(int FirstBar, int LastBar, TickSpan Span, IReadOn
     /// <summary>"Bars 31–37"; "Такты 31–37".</summary>
     public string Bars { get; init; } = "";
 
-    /// <summary>"right hand: the fastest notes of the piece, about 10 a second"; "правая рука: самые быстрые ноты пьесы, около 10 в секунду".</summary>
+    /// <summary>Where it sits in the form (<see cref="FormPlaces"/>): "Middle of section B"; «Середина раздела B»; empty without a form.</summary>
+    public string Place { get; init; } = "";
+
+    /// <summary>What happens there: "the right hand runs in thirty-second-notes down and back, about 10 notes a second"; «правая бежит тридцать вторыми вниз и обратно, около 10 нот в секунду».</summary>
     public string What { get; init; } = "";
 
-    /// <summary>"bar 23 · right, 2 jumps"; "такт 23 · правая, 2 прыжка": the place in the line of smaller ones.</summary>
+    /// <summary>"start of B: right, 2 jumps · bar 23"; «начало B: правая, 2 прыжка · такт 23»: the place in the line of smaller ones, by its bars alone without a form.</summary>
     public string Short { get; init; } = "";
 
     /// <summary>"The notes in bar 5 are still to check." where it holds recognised notes still to check (<see cref="NoteDoubt"/>); null otherwise.</summary>
@@ -140,9 +169,9 @@ internal static class WorkPlaces
 
             if (last - first + 1 >= RunOnsets)
             {
-                Note[] run = [.. struck[first..(last + 1)].SelectMany(static group => group)];
+                Note[][] run = struck[first..(last + 1)];
                 long length = struck[last][0].Span.Onset.Value - struck[first][0].Span.Onset.Value;
-                int firstBar = meter.BarAt(run[0].Span.Onset).Number;
+                int firstBar = meter.BarAt(run[0][0].Span.Onset).Number;
                 int lastBar = meter.BarAt(struck[last][0].Span.Onset).Number;
                 yield return Event(WorkKind.Fast, hand, firstBar, lastBar, lastBar - firstBar + 1, PerSecond(last - first, length, tempoTenths), run);
             }
@@ -166,18 +195,50 @@ internal static class WorkPlaces
     {
         foreach (IGrouping<int, Note[]> bar in struck.GroupBy(group => meter.BarAt(group[0].Span.Onset).Number))
         {
-            Note[] notes = [.. bar.SelectMany(static group => group)];
+            Note[][] groups = [.. bar];
+            Note[] notes = [.. groups.SelectMany(static group => group)];
             int span = notes.Max(static note => note.Pitch.MidiNumber) - notes.Min(static note => note.Pitch.MidiNumber);
-            if (span >= TravelSemitones && bar.Count() >= TravelOnsets)
+            if (span >= TravelSemitones && groups.Length >= TravelOnsets)
             {
-                yield return Event(WorkKind.Travel, hand, bar.Key, bar.Key, 1, span, notes);
+                yield return Event(WorkKind.Travel, hand, bar.Key, bar.Key, 1, span, groups);
             }
         }
     }
 
-    private static WorkEvent Event(WorkKind kind, Hand hand, int firstBar, int lastBar, int count, int size, Note[] notes) =>
-        new(kind, hand, firstBar, lastBar, count, size, notes.Min(static note => note.Pitch.MidiNumber), notes.Max(static note => note.Pitch.MidiNumber),
-            TickSpan.FromBounds(notes.Min(static note => note.Span.Onset), notes.Max(static note => note.Span.End)), [.. notes.Select(static note => note.Id)]);
+    private static WorkEvent Event(WorkKind kind, Hand hand, int firstBar, int lastBar, int count, int size, Note[][] struck)
+    {
+        Note[] notes = [.. struck.SelectMany(static group => group)];
+        return new(kind, hand, firstBar, lastBar, count, size, notes.Min(static note => note.Pitch.MidiNumber), notes.Max(static note => note.Pitch.MidiNumber),
+            TickSpan.FromBounds(notes.Min(static note => note.Span.Onset), notes.Max(static note => note.Span.End)), [.. notes.Select(static note => note.Id)])
+        {
+            Line = [.. struck.Select(group => hand == Hand.Left ? group.Min(static note => note.Pitch.MidiNumber) : group.Max(static note => note.Pitch.MidiNumber))],
+            Step = kind == WorkKind.Fast
+                ? struck.Zip(struck.Skip(1), static (a, b) => b[0].Span.Onset.Value - a[0].Span.Onset.Value)
+                    .GroupBy(static gap => gap).OrderByDescending(static gap => gap.Count()).ThenBy(static gap => gap.Key).First().Key
+                : 0,
+        };
+    }
+
+    /// <summary>
+    /// Which way <paramref name="line"/> goes: still within a whole tone; up or down where it ends half its range or more
+    /// from its start and in the last quarter of its range that way; else there and back, towards the extreme further from
+    /// its start.
+    /// </summary>
+    public static WorkShape ShapeOf(IReadOnlyList<int> line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        if (line.Count == 0 || line.Max() - line.Min() <= 2)
+        {
+            return WorkShape.Still;
+        }
+
+        (int low, int high, int first, int last) = (line.Min(), line.Max(), line[0], line[^1]);
+        int range = high - low;
+        return (last - first) * 2 >= range && (last - low) * 4 >= range * 3 ? WorkShape.Up
+            : (first - last) * 2 >= range && (high - last) * 4 >= range * 3 ? WorkShape.Down
+            : first - low > high - first ? WorkShape.DownAndBack
+            : WorkShape.UpAndBack;
+    }
 
     /// <summary>The events joined into places in time order, while the next starts within <see cref="HandLeaps.JoinBars"/> bars of a place's last.</summary>
     private static List<WorkPlace> Joined(List<WorkEvent> events, Dictionary<string, Note> notes)

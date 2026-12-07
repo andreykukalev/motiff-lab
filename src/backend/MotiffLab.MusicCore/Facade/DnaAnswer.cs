@@ -32,7 +32,7 @@ internal static class DnaAnswer
         json.WriteString("status", JsonWrite.Name(dna.NewMaterialStatus));
         JsonWrite.Numbers(json, "bars", dna.NewMaterialBars);
         json.WriteEndObject();
-        DnaHarmony(json, dna);
+        DnaHarmony(json, dna, words);
         DnaCircles(json, dna, words, end);
         Levels(json, "density", dna.DensityStatus, dna.Density);
         DnaRegister(json, dna);
@@ -79,6 +79,7 @@ internal static class DnaAnswer
             json.WriteString("id", idea.Id);
             json.WriteBoolean("fromSelection", idea.FromSelection);
             json.WriteString("title", idea.Title);
+            json.WriteString("name", idea.Name);
             json.WriteString("summary", idea.Summary);
             Answer.Passage(json, "passage", idea.Span, idea.FirstBar, idea.LastBar);
             JsonWrite.Texts(json, "noteIds", idea.NoteIds);
@@ -122,8 +123,9 @@ internal static class DnaAnswer
         json.WriteEndObject();
     }
 
-    private static void DnaHarmony(Utf8JsonWriter json, PieceDna dna)
+    private static void DnaHarmony(Utf8JsonWriter json, PieceDna dna, Words words)
     {
+        PieceProgressions progressions = ChordProgressions.Of(dna, words);
         json.WriteStartObject("harmony");
         json.WriteString("status", JsonWrite.Name(dna.HarmonyStatus));
         json.WriteStartArray("bars");
@@ -141,6 +143,13 @@ internal static class DnaAnswer
 
         json.WriteEndArray();
         DnaMainChords(json, "main", MainChords.Of(dna, dna.FirstBar, dna.LastBar));
+        json.WriteStartArray("progressions");
+        foreach (ChordProgression progression in progressions.Piece)
+        {
+            Progression(json, progression);
+        }
+
+        json.WriteEndArray();
         json.WriteStartArray("sections");
         foreach (DnaSection section in dna.Form)
         {
@@ -148,6 +157,16 @@ internal static class DnaAnswer
             json.WriteString("id", section.Id);
             json.WriteBoolean("clear", MainChords.AreClear(dna, section.FirstBar, section.LastBar));
             DnaMainChords(json, "main", MainChords.Of(dna, section.FirstBar, section.LastBar));
+            if (progressions.Stands.TryGetValue(section.Id, out ChordProgression? stands))
+            {
+                json.WritePropertyName("stands");
+                Progression(json, stands);
+            }
+            else
+            {
+                json.WriteNull("stands");
+            }
+
             json.WriteEndObject();
         }
 
@@ -159,6 +178,7 @@ internal static class DnaAnswer
             json.WriteNumber("bar", cadence.Bar);
             json.WriteNumber("at", cadence.At.Value);
             json.WriteString("kind", cadence.Kind == CloseKind.Full ? "full" : "half");
+            json.WriteString("title", cadence.Title);
             json.WriteString("explanation", cadence.Explanation);
             json.WriteEndObject();
         }
@@ -182,6 +202,43 @@ internal static class DnaAnswer
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// A progression (<see cref="ChordProgressions"/>): {"chords": [{"symbol", "degree", "function"}], "symbols" ("Am → E →
+    /// Am"), "steps" ("T → D → T", or the degrees where a chord has no function), "line", "sections" (ids), "passages"}.
+    /// </summary>
+    private static void Progression(Utf8JsonWriter json, ChordProgression progression)
+    {
+        json.WriteStartObject();
+        json.WriteStartArray("chords");
+        foreach (ProgressionChord chord in progression.Chords)
+        {
+            json.WriteStartObject();
+            json.WriteString("symbol", chord.Symbol);
+            json.WriteString("degree", chord.Degree);
+            json.WriteString("function", JsonWrite.Name(chord.Function));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteString("symbols", progression.Symbols);
+        json.WriteString("steps", progression.Steps);
+        json.WriteString("line", progression.Line);
+        JsonWrite.Texts(json, "sections", progression.Sections);
+        json.WriteStartArray("passages");
+        foreach (ProgressionPassage passage in progression.Passages)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("onset", passage.Span.Onset.Value);
+            json.WriteNumber("end", passage.Span.End.Value);
+            json.WriteNumber("firstBar", passage.FirstBar);
+            json.WriteNumber("lastBar", passage.LastBar);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
     }
 
     /// <summary>"meter": {"spans": [{"signature": "3/8", "firstBar", "lastBar"}]}, the time signatures in bar order.</summary>
@@ -248,6 +305,7 @@ internal static class DnaAnswer
             json.WriteNumber("count", place.Count);
             json.WriteBoolean("inferred", place.Inferred);
             json.WriteString("bars", place.Bars);
+            json.WriteString("place", place.Place);
             json.WriteString("what", place.What);
             json.WriteString("short", place.Short);
             Answer.Doubt(json, place.Doubt);
