@@ -213,6 +213,7 @@ extension DnaScreen {
         }
         .padding(.vertical, 2)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
+        .id(name) // what «Знакомство» scrolls to (`scrollToLane`)
     }
 
     /// A lane's note on what it is, such as "inferred".

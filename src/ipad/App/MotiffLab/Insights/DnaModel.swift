@@ -31,6 +31,11 @@ struct DnaMap: Sendable {
         var end: Double
         /// Where the recognised notes still to check are when the key is read from them (#352); nil otherwise.
         var doubt: String? = nil
+
+        /// «ля минор», or «ля минор, предположительно» when the app chose it.
+        func name(_ text: UIText) -> String {
+            inferred ? text.format("dna.keyAssumed", label) : label
+        }
     }
 
     struct Chord: Sendable {
@@ -43,6 +48,36 @@ struct DnaMap: Sendable {
         var function = "none"
         /// Why it is uncertain when it rests on recognised notes still to check (#352); nil otherwise.
         var doubt: String?
+    }
+
+    /// A chord the piece or a section is built on (music-core's `MainChords`: clear chords by bars held, at most six).
+    struct MainChord: Sendable, Equatable {
+        var symbol: String
+        var degree: String
+        /// "tonic", "subdominant", "dominant" or "none".
+        var function: String
+        /// The bars that hold it, in order.
+        var bars: [Int]
+    }
+
+    /// A section's chords: the ones it is built on, and whether they are read surely enough to play over.
+    struct SectionHarmony: Sendable, Equatable {
+        var id: String
+        var clear: Bool
+        var main: [MainChord]
+    }
+
+    /// The time signature of a stretch of bars.
+    struct MeterSpan: Sendable, Equatable {
+        var signature: String
+        var firstBar: Int
+        var lastBar: Int
+    }
+
+    /// «Сыграть сразу» (v1.15 plan item 4): the first section and the Try chips that run over it, as music-core checked them.
+    struct PlayNow: Sendable, Equatable {
+        var section: String
+        var chips: [String]
     }
 
     struct Cadence: Sendable {
@@ -94,6 +129,40 @@ struct DnaMap: Sendable {
     var newMaterial: [Int] = []
     var register: [Span] = []
     var dynamics: [Level] = []
+    /// The time signatures in bar order (v1.15); the tempo is the `tempo` answer's (`MapTempo`).
+    var meter: [MeterSpan] = []
+    /// The chords the piece is built on, the most held first.
+    var mainChords: [MainChord] = []
+    /// Each form section's chords, by the section's id.
+    var sectionHarmony: [SectionHarmony] = []
+    /// «Сыграть сразу» on the first section; nil without a form.
+    var playNow: PlayNow?
+    /// The piece's tempo, music-core's `tempo` answer read beside the map (`read`); nil until read or when refused.
+    var tempo: MapTempo?
+
+    /// What the «Знакомство» line says of the piece (v1.15 plan item 4; read by the doors lane, the phrases from
+    /// `PiecePhrases.units`): its sections, all its bars, and those that bring new material.
+    var sectionCount: Int { form.count }
+    var barCount: Int { max(0, lastBar - firstBar + 1) }
+    var newBarCount: Int { newMaterial.count }
+
+    /// A function's letter on the map, T, S or D; empty for none.
+    static func functionLetter(_ function: String, _ text: UIText) -> String {
+        switch function {
+        case "tonic": text["dna.fnT"]
+        case "subdominant": text["dna.fnS"]
+        case "dominant": text["dna.fnD"]
+        default: ""
+        }
+    }
+
+    /// A chord read out: "Am, i, tonic", its step and function left out where there is none.
+    static func chordWords(_ symbol: String, _ degree: String, _ function: String, _ text: UIText) -> String {
+        var name = symbol
+        if !degree.isEmpty { name += ", \(degree)" }
+        if function != "none" { name += ", \(text["dna.fnName.\(function)"])" }
+        return name
+    }
 
     /// The `dna` request the map is asked with: «Идеи по смыслу» (#582 item 15), the ideas by what they are in the music. It
     /// sends no "semitones": the map describes the piece as written, in any key shown (spec «Другая тональность» 4, E-key-16).
@@ -133,6 +202,14 @@ struct DnaMap: Sendable {
     }
 
     init() {}
+
+    /// The map of `piece` with its tempo beside it, both read in one turn of music-core's thread; nil when the map is refused.
+    static func read(piece: Int32, request: String? = nil) async -> DnaMap? {
+        let (answer, tempo) = await MusicCore.run { (PieceCore(piece: piece).send(.dna, request), PieceCore(piece: piece).send(.tempo)) }
+        var map = DnaMap(answer: answer)
+        map?.tempo = MapTempo(answer: tempo)
+        return map
+    }
 
     init?(answer: String) {
         guard let object = facadeObject(answer), object["error"] == nil else { return nil }
@@ -196,5 +273,21 @@ struct DnaMap: Sendable {
             Span(bar: int($0["bar"]), low: int($0["low"]), high: int($0["high"]))
         }
         dynamics = levels("dynamics")
+        meter = (lane("meter")["spans"] as? [[String: Any]] ?? []).map {
+            MeterSpan(signature: $0["signature"] as? String ?? "", firstBar: int($0["firstBar"]), lastBar: int($0["lastBar"]))
+        }
+        func chords(_ value: Any?) -> [MainChord] {
+            (value as? [[String: Any]] ?? []).map {
+                MainChord(symbol: $0["symbol"] as? String ?? "", degree: $0["degree"] as? String ?? "",
+                          function: $0["function"] as? String ?? "none", bars: ($0["bars"] as? [NSNumber] ?? []).map(\.intValue))
+            }
+        }
+        mainChords = chords(lane("harmony")["main"])
+        sectionHarmony = (lane("harmony")["sections"] as? [[String: Any]] ?? []).map {
+            SectionHarmony(id: $0["id"] as? String ?? "", clear: $0["clear"] as? Bool ?? false, main: chords($0["main"]))
+        }
+        playNow = (object["playNow"] as? [String: Any]).map {
+            PlayNow(section: $0["section"] as? String ?? "", chips: $0["chips"] as? [String] ?? [])
+        }
     }
 }

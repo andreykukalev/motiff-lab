@@ -25,6 +25,9 @@ struct DnaScreen: View {
     /// While the notes show in another key (v1.10), the line that the map is the written key's, as Insights says it
     /// (`KeyViewModel.factsNote`, spec «Другая тональность» 4, E-key-16); nil as written.
     let keyNote: String?
+    /// «Сыграть сразу» (v1.15): the map closes for the notes with the entry's passage selected and played there; the entry's
+    /// words name the way tried, and «Играть вместе» says whether the app plays the melody while the player plays it.
+    let playNow: (_ entry: DnaIntro.Entry, _ words: String, _ together: Bool) -> Void
 
     // The view's own state, not private: its extensions in the other Dna*.swift files read and write it.
     @State var heard: Range<Double>? = nil
@@ -40,6 +43,12 @@ struct DnaScreen: View {
     /// What a tapped close says, and its bar.
     @State var explained: String? = nil
     @State var explainedRange: Range<Double>? = nil
+    /// The chord of «Знакомство» tapped, lit on the harmony lane's chords.
+    @State var litChord: String? = nil
+    /// «Играть вместе» (v1.15): the app plays the section's melody, the right hand, while the player plays the entry.
+    @State var together = false
+    /// The lane a point of «Знакомство» leads to, scrolled to once and cleared.
+    @State var laneAsked: String? = nil
 
     /// The lane names' column, as the web app's `--name`.
     let nameWidth: CGFloat = 176
@@ -47,30 +56,38 @@ struct DnaScreen: View {
     let wordsWidth: CGFloat = 640
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-5")) {
-                if !map.summary.isEmpty {
-                    Text(map.summary)
-                        .dsType(.title)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: wordsWidth, alignment: .leading)
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-5")) {
+                    if !map.summary.isEmpty {
+                        Text(map.summary)
+                            .dsType(.title)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: wordsWidth, alignment: .leading)
+                    }
+                    if let keyNote {
+                        Text(keyNote).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: wordsWidth, alignment: .leading)
+                    }
+                    if let status { // what the header's last action did, at the top of the map, under the header
+                        Text(status).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: wordsWidth, alignment: .leading)
+                    }
+                    intro
+                    lanes
+                    if !map.ideas.isEmpty {
+                        cards
+                    }
                 }
-                if let keyNote {
-                    Text(keyNote).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: wordsWidth, alignment: .leading)
-                }
-                if let status { // what the header's last action did, at the top of the map, under the header
-                    Text(status).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: wordsWidth, alignment: .leading)
-                }
-                lanes
-                if !map.ideas.isEmpty {
-                    cards
-                }
+                .padding(.horizontal, CGFloat.ds("s-4"))
+                .padding(.top, CGFloat.ds("h-touch") + CGFloat.ds("s-5"))
+                .padding(.bottom, CGFloat.ds("s-8"))
             }
-            .padding(.horizontal, CGFloat.ds("s-4"))
-            .padding(.top, CGFloat.ds("h-touch") + CGFloat.ds("s-5"))
-            .padding(.bottom, CGFloat.ds("s-8"))
+            .onChange(of: laneAsked) { _, lane in
+                guard let lane else { return }
+                withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(lane, anchor: .center) }
+                laneAsked = nil
+            }
         }
         .overlay(alignment: .top) { bar }
         .overlay(alignment: .bottomTrailing) {
@@ -152,7 +169,12 @@ struct DnaScreen: View {
         return parts.joined(separator: " · ")
     }
 
+    /// A point of «Знакомство» tapped: the map scrolls to the lane of that name (`row` ids each lane by its name).
+    func scrollToLane(_ name: String) {
+        laneAsked = name
+    }
+
     func keyName(_ key: DnaMap.Key) -> String {
-        key.inferred ? text.format("dna.keyAssumed", key.label) : key.label
+        key.name(text)
     }
 }

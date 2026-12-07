@@ -68,6 +68,7 @@ const NOT_TEXT = [
     [/^com\./, "a bundle or file provider id"],
     [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions))$/, "a music-core fact id"],
     [/^v\d+\.\d+$/, "a version marker: the assistant's consent list agreed to (AssistantController.consented)"],
+    [/^v\d+\.[a-z]+$/, "a Try chip id of music-core's catalogue (TryChips): the map's «Сыграть сразу» (DnaIntro)"],
 ];
 /** An id listed as no text, unless the app also looks it up as a text (`lookedUp`), whatever else it coincides with. */
 const notText = (key) =>

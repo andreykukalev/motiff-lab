@@ -4,7 +4,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Marks`.
 
 ## Files
 
-`Bookmarks`, `Check`, `CheckModel`, `EditsLayer`, `HighlightPaint`, `Marks`, `MarksModel`, `ReadingMarks`, `ScanReviewBlock` (`.swift`).
+`BookmarkShelf`, `Bookmarks`, `Check`, `CheckModel`, `EditsLayer`, `HighlightPaint`, `Marks`, `MarksModel`, `ReadingMarks`, `ScanReviewBlock` (`.swift`).
+
+- `BookmarkShelf.swift`: `BookmarkCategory`, `Bookmark` and `BookmarkShelf`, the typed answer of every bookmark call (moved
+  out of `Bookmarks.swift` in v1.15 when the Contents took the piece's memo). `Bookmarks.swift`: `ContentsController`
+  (the bookmarks' calls, the drawer's search, order and folds, the pages, the piece's map read by `loadMap` for the memo
+  and the form's sections), `BookmarkCard`, `ContentsDrawer` (the memo atop it handed in by Workspace, `PieceMemoView`),
+  `StructureChips`, `ContentsList`, `PagesStrip`.
 
 - `HighlightPaint.swift` (v0.10 d-5, finding 31): what the pen's colour bars and the eraser do to the highlights, as a
   `Recolouring` (Platform: the highlights taken and laid, by value): a passage coloured lays it in its colour (other
@@ -79,6 +85,6 @@ layers hidden, the piece's own settings, whether the phrases' marks are hidden (
 
 ## Baseline entries that protect it
 
-UX baseline: `SCAN-06` (`ScanCheckBaselineTests`). Quality ratchet: `Bookmarks.swift` file_length; `Check.swift`'s
+UX baseline: `SCAN-06` (`ScanCheckBaselineTests`). Quality ratchet: `Check.swift`'s
 folder edges (`Import: PageSummaryLine`, `JoinedPage`, `PhotoPagesCheck`; `Workspace: ScoreController` for the parts
 about a scan's pages).

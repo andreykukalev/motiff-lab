@@ -74,13 +74,20 @@ extension ScoreScreenContent {
         }
     }
 
+    /// The piece's memo atop the Contents (v1.15 plan item 3) once its map is read; «Вся карта» opens the map.
+    @ViewBuilder var contentsMemo: some View {
+        if let map = contents.map { // E-memo-1: nothing until the map is read
+            PieceMemoView(memo: PieceMemo(map: map, text: text), text: text, openMap: openMapFromContents)
+        }
+    }
+
     /// The Contents drawer where it goes: over the left of the page in landscape, from the bottom shelf in portrait.
     @ViewBuilder func contentsDrawer(_ place: SheetPlace) -> some View {
         switch place {
         case .none:
             EmptyView()
         case .side:
-            ContentsDrawer(contents: contents, score: score, selectionModel: selectionModel, text: text) { change(.close(.contents)) }
+            ContentsDrawer(contents: contents, score: score, selectionModel: selectionModel, text: text, memo: contentsMemo) { change(.close(.contents)) }
                 .clipShape(RoundedRectangle(cornerRadius: CGFloat.ds("r-l")))
                 .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-l")).strokeBorder(Color.ds("hairline")))
                 .dsShadow("shadow-sheet")
@@ -90,7 +97,7 @@ extension ScoreScreenContent {
         case .bottom(let height):
             VStack {
                 Spacer(minLength: 0)
-                ContentsDrawer(contents: contents, score: score, selectionModel: selectionModel, text: text) { change(.close(.contents)) }
+                ContentsDrawer(contents: contents, score: score, selectionModel: selectionModel, text: text, memo: contentsMemo) { change(.close(.contents)) }
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: CGFloat.ds("r-l"), topTrailingRadius: CGFloat.ds("r-l")))
                     .dsShadow("shadow-sheet")
                     .frame(height: height)

@@ -65,7 +65,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes or a draft shown
   over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
-  Piece DNA by `openDna`, the linked PDF, the Reference, «Жесты», Settings).
+  the piece map by `openDna`, the one way it opens (More, the Contents' memo by `openMapFromContents`), and its «Сыграть
+  сразу» by `playFromMap` (v1.15), the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page

@@ -94,6 +94,21 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertFalse(insights.trialFilteredOut)
     }
 
+    /// A way the map's «Сыграть сразу» starts (v1.15) has no fact: it stands at the stream's top with Keep and Leave, and
+    /// is kept as an idea filed with no fact.
+    func testAWayFromTheMapStandsAtTheTopAndIsKeptWithNoFact() async throws {
+        let (insights, piece) = try await loaded()
+        await insights.tryWay(Fact.Try(id: "v12.octaves", label: "Bass: octaves"))
+        let trial = try XCTUnwrap(insights.trial, "\(insights.problem ?? "")")
+        XCTAssertEqual(trial.factId, "")
+        XCTAssertTrue(insights.trialFilteredOut, "no fact holds it: at the top whatever the filter")
+        await insights.keep()
+        XCTAssertEqual(insights.trial?.kept, true, "\(insights.problem ?? "")")
+        let ideas = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "ideas"))?["ideas"] as? [[String: Any]])
+        XCTAssertEqual(ideas.last?["name"] as? String, "Bass: octaves")
+        XCTAssertNil(ideas.last?["factId"] as? String, "filed with no fact")
+    }
+
     /// A way tried sounds in the key shown (v1.10), as the card's ossia shows it, and again in a key chosen while it is tried.
     func testAWayTriedSoundsInTheKeyShown() async throws {
         let (insights, _) = try await loaded()

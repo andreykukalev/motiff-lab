@@ -1,0 +1,156 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The piece map's «Знакомство» and «Сыграть сразу» and the Contents' memo (v1.15 plan items 3 and 4): words over
+/// music-core's `dna` and `tempo` answers only, and entries only where music-core says the way runs (E-map-1 to 3).
+final class DnaIntroTests: XCTestCase {
+    private let text = UIText(language: "en")
+
+    private func section(_ id: String, _ label: String, bars: ClosedRange<Int>) -> FormSection {
+        let onset = Double((bars.lowerBound - 1) * 1440)
+        let end = Double(bars.upperBound * 1440)
+        return FormSection(id: id, label: label, onset: onset, end: end, firstBar: bars.lowerBound, lastBar: bars.upperBound,
+                           sharesWith: [], selectableOnset: onset, selectableEnd: min(end, onset + 5760))
+    }
+
+    private func idea(_ id: String, fromSelection: Bool, _ onset: Double, _ end: Double) -> DnaMap.Idea {
+        DnaMap.Idea(id: id, title: "Idea \(id)", summary: "Heard twice", fromSelection: fromSelection, onset: onset, end: end, marks: [])
+    }
+
+    /// A map as music-core answers it for a piece of two sections in A minor, 3/4 then 2/4.
+    private func map(chips: [String]) -> DnaMap {
+        var map = DnaMap()
+        map.firstBar = 1
+        map.lastBar = 12
+        map.form = [section("section_1", "A", bars: 1...8), section("section_2", "B", bars: 9...12)]
+        map.newMaterial = [1, 2, 3, 4, 9, 10]
+        map.meter = [.init(signature: "3/4", firstBar: 1, lastBar: 8), .init(signature: "2/4", firstBar: 9, lastBar: 12)]
+        map.keys = [
+            DnaMap.Key(label: "A minor", minor: true, inferred: false, onset: 0, end: 5760),
+            DnaMap.Key(label: "C major", minor: false, inferred: false, onset: 5760, end: 8640),
+            DnaMap.Key(label: "C major", minor: false, inferred: false, onset: 8640, end: 11520),
+        ]
+        map.mainChords = [
+            .init(symbol: "Am", degree: "i", function: "tonic", bars: [1, 2, 5, 6]),
+            .init(symbol: "E", degree: "V", function: "dominant", bars: [3, 4]),
+            .init(symbol: "C", degree: "III", function: "none", bars: [9]),
+        ]
+        map.playNow = .init(section: "section_1", chips: chips)
+        map.ideas = [idea("selection", fromSelection: true, 2880, 4320), idea("idea_1", fromSelection: false, 0, 1440)]
+        return map
+    }
+
+    func testTheEntriesAreTheChipsMusicCoreRunsOverTheFirstSectionThenTheMainMotif() {
+        let entries = DnaIntro.entries(map(chips: ["v12.roots", "v12.octaves", "v12.fifth", "v2.held"]))
+        XCTAssertEqual(entries.map(\.kind), [.bass, .bass, .bass, .chords, .motif], "the bass first (Andrei 18:29Z)")
+        XCTAssertEqual(entries.map(\.id), ["v12.roots", "v12.octaves", "v12.fifth", "v2.held", "motif"])
+        XCTAssertEqual(entries.first?.range, 0..<5760, "the part of section A a tap on it selects")
+        XCTAssertEqual(entries.last?.range, 0..<1440, "the first idea music-core found, never the player's selection")
+        XCTAssertNil(entries.last?.chip, "the motif plays as written")
+    }
+
+    /// E-map-1: where music-core lists no chip (the section's chords not clear, or every way refused), only the motif.
+    func testWithNoChipOnlyTheMotifIsOffered() {
+        let map = map(chips: [])
+        XCTAssertEqual(DnaIntro.entries(map).map(\.kind), [.motif])
+        XCTAssertEqual(DnaIntro.firstSection(map)?.label, "A", "named in «not read surely»")
+        var unknown = self.map(chips: ["v6.simplify"])
+        XCTAssertEqual(DnaIntro.entries(unknown).map(\.kind), [.motif], "a chip the map does not name is not offered")
+        unknown.ideas = []
+        XCTAssertEqual(DnaIntro.entries(unknown), [], "nothing to play: no block")
+    }
+
+    func testWithoutAFormThereIsNoSectionToPlayOver() {
+        var map = map(chips: ["v12.roots"])
+        map.playNow = nil
+        XCTAssertNil(DnaIntro.firstSection(map))
+        XCTAssertEqual(DnaIntro.entries(map).map(\.kind), [.motif])
+    }
+
+    func testAnEntryIsNamedShortBesideBassAndWholeForTheWayTried() {
+        let map = map(chips: ["v12.roots", "v12.octaves", "v12.fifth", "v2.held"])
+        let entries = DnaIntro.entries(map)
+        XCTAssertEqual(entries.map { DnaIntro.label($0, map, text, short: true) }, ["one note", "octaves", "with the fifth", "Chords of section A", "Main motif"])
+        XCTAssertEqual(DnaIntro.label(entries[1], map, text, short: false), "Bass: octaves", "the name of the trial in Insights")
+        XCTAssertEqual(DnaIntro.label(entries[1], map, UIText(language: "ru"), short: false), "Бас: октавы")
+    }
+
+    func testTheMetreChangesAreItsLaterStretches() {
+        let map = map(chips: [])
+        XCTAssertEqual(DnaIntro.meterChanges(map).map(\.signature), ["2/4"])
+        XCTAssertEqual(DnaIntro.meterChanges(map).first?.firstBar, 9)
+        var one = map
+        one.meter = [.init(signature: "3/8", firstBar: 0, lastBar: 96)]
+        XCTAssertEqual(DnaIntro.meterChanges(one), [], "one metre: no change to name")
+    }
+
+    func testAChordIsReadOutWithItsStepFunctionAndBars() {
+        let map = map(chips: [])
+        XCTAssertEqual(DnaIntro.chordName(map.mainChords[0], text), "Am, i, tonic, 4 bars")
+        XCTAssertEqual(DnaIntro.chordName(map.mainChords[2], text), "C, III, 1 bar", "no function named for none")
+    }
+
+    /// The memo (plan item 3): a key or metre repeated at once reads as one, the chords with their functions' letters.
+    func testTheMemoSaysThePieceInThreeLines() {
+        var map = map(chips: [])
+        map.tempo = MapTempo(quarterNotesPerMinute: 72)
+        let memo = PieceMemo(map: map, text: text)
+        XCTAssertEqual(memo.key, "A minor → C major")
+        XCTAssertEqual(memo.meter, "3/4 → 2/4")
+        XCTAssertEqual(memo.tempo, "♩ = 72")
+        XCTAssertEqual(memo.heading, "A minor → C major · 3/4 → 2/4 · ♩ = 72")
+        XCTAssertEqual(memo.chords, ["Am T", "E D", "C"])
+        XCTAssertEqual(memo.form, "A B")
+    }
+
+    /// E-memo-1: what music-core states nothing about is left out, never a guess; a tempo worked out says «≈».
+    func testTheMemoLeavesOutWhatIsNotKnown() {
+        var map = DnaMap()
+        map.keys = [DnaMap.Key(label: "A minor", minor: true, inferred: true, onset: 0, end: 1440)]
+        map.tempo = MapTempo(quarterNotesPerMinute: 80, inferred: true)
+        let memo = PieceMemo(map: map, text: text)
+        XCTAssertEqual(memo.heading, "A minor, assumed · ♩ ≈ 80")
+        XCTAssertEqual(memo.chords, [])
+        XCTAssertEqual(memo.form, "")
+        map.tempo = MapTempo(quarterNotesPerMinute: nil)
+        XCTAssertEqual(PieceMemo(map: map, text: text).tempo, "", "no tempo given")
+    }
+
+    func testTheTempoAnswerIsReadInQuarterNotesAMinute() throws {
+        let tempo = try XCTUnwrap(MapTempo(answer: #"{"inferred": false, "usual": 723, "changes": [{"firstBar": 9, "lastBar": 12, "text": "Slower"}]}"#))
+        XCTAssertEqual(tempo.quarterNotesPerMinute, 72, "tenths, rounded")
+        XCTAssertEqual(tempo.changes, [MapTempo.Change(firstBar: 9, lastBar: 12, text: "Slower")])
+        XCTAssertNil(MapTempo(answer: #"{"inferred": false, "usual": null, "changes": []}"#)?.quarterNotesPerMinute)
+        XCTAssertNil(MapTempo(answer: #"{"error": {"code": "unavailable"}}"#), "a refusal is no tempo")
+    }
+
+    /// Through music-core on the kit's piece: the metre, the chords the piece and each section are built on, and the Try
+    /// chips music-core checked to run over the first section, read with the tempo beside the map.
+    func testThePieceMapReadsTheMetreTheMainChordsAndWhatToPlayAtOnce() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let opened = try XCTUnwrap(facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: #"{"language": "en"}"#)))
+        let piece = Int32(opened["piece"] as? Int ?? 0)
+        defer { MusicCore.close(piece: piece) }
+        let map = try XCTUnwrap(await DnaMap.read(piece: piece, request: DnaMap.request))
+        XCTAssertEqual(map.meter, [DnaMap.MeterSpan(signature: "3/8", firstBar: map.firstBar, lastBar: map.lastBar)])
+        let main = try XCTUnwrap(map.mainChords.first)
+        XCTAssertEqual(main.symbol, "Am")
+        XCTAssertEqual(main.function, "tonic")
+        XCTAssertLessThanOrEqual(map.mainChords.count, 6)
+        XCTAssertEqual(map.sectionHarmony.map(\.id), map.form.map(\.id), "a section's chords for each section of the form")
+        XCTAssertEqual(map.playNow?.section, map.form.first?.id)
+        XCTAssertEqual(map.playNow?.chips, ["v12.roots", "v12.octaves", "v12.fifth", "v2.held"])
+        XCTAssertNotNil(map.tempo, "the tempo answer read beside the map")
+        XCTAssertEqual(DnaIntro.entries(map).last?.kind, .motif)
+    }
+
+    /// What the doors lane's «Знакомство» line counts.
+    func testTheMapCountsSectionsBarsAndNewBars() {
+        let map = map(chips: [])
+        XCTAssertEqual(map.sectionCount, 2)
+        XCTAssertEqual(map.barCount, 12)
+        XCTAssertEqual(map.newBarCount, 6)
+        XCTAssertEqual(DnaMap().barCount, 1, "an empty map reads bar 1 to 1")
+    }
+}

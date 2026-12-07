@@ -59,6 +59,7 @@ final class InsightsController: ObservableObject {
     /// A way tried: the fact it came from, the way, what changed in music-core's words, where the variation ends, and
     /// whether it was kept.
     struct Trial: Equatable {
+        /// The fact the way came from; empty for one the map started.
         var factId: String
         var way: Fact.Try
         var explanation: String
@@ -279,8 +280,9 @@ final class InsightsController: ObservableObject {
         if tryOpen.contains(fact.id) { tryOpen.remove(fact.id) } else { tryOpen.insert(fact.id) }
     }
 
-    /// A way tried: music-core makes the variation, and the piece with it in place sounds at once.
-    func tryWay(_ way: Fact.Try, of fact: Fact) async {
+    /// A way tried: music-core makes the variation, and the piece with it in place sounds at once. With no fact, a way the
+    /// map's «Сыграть сразу» started (v1.15): the trial then stands at the stream's top, as one whose fact is filtered out.
+    func tryWay(_ way: Fact.Try, of fact: Fact? = nil) async {
         guard starting == nil else { return }
         let piece = piece
         let generation = generation
@@ -312,8 +314,8 @@ final class InsightsController: ObservableObject {
             problem = heard.message
             return
         }
-        trial = Trial(factId: fact.id, way: way, explanation: result["explanation"] as? String ?? "", end: ends.max() ?? 0)
-        tryOpen.remove(fact.id)
+        trial = Trial(factId: fact?.id ?? "", way: way, explanation: result["explanation"] as? String ?? "", end: ends.max() ?? 0)
+        if let fact { tryOpen.remove(fact.id) }
         variationReady?(score.notes, ends.max() ?? 0)
     }
 
@@ -341,7 +343,9 @@ final class InsightsController: ObservableObject {
         // E-insights-1, as On the circle.
         problem = nil
         let piece = piece
-        let request = facadeRequest(["name": trial.way.label, "factId": trial.factId, "now": ISO8601DateFormatter().string(from: Date())])
+        var fields: [String: Any] = ["name": trial.way.label, "now": ISO8601DateFormatter().string(from: Date())]
+        if !trial.factId.isEmpty { fields["factId"] = trial.factId } // a way from the map has no fact to file it with
+        let request = facadeRequest(fields)
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.ideaKeep, request) }
         guard let kept = FacadeAnswer.decode(IdeasAnswer.self, answer, of: "idea.keep") else {
             problem = FacadeAnswer.message(answer)
