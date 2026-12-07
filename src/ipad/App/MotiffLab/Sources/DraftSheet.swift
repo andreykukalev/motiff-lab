@@ -120,6 +120,11 @@ struct DraftChoice: Equatable, Sendable {
     }
 }
 
+extension BarsWords {
+    /// «Из тактов 9–16», «Из такта 9», «Из затакта»: where a new draft's first place comes from, on its card (v1.14).
+    static let fromBars = BarsWords(one: "drafts.fromBars.one", range: "drafts.fromBars.range", pickup: "drafts.fromBars.pickup", fromPickup: "drafts.fromBars.fromPickup")
+}
+
 /// The «В черновик» sheet asked for from the selection menu's «Черновик», or from Sources' «Новый черновик» with notes
 /// selected (`into` a new draft): the notes shown on `piece`, the span selected there and its bars (v1.14: «такты 9–16» in
 /// the sheet's title and the new draft's card).
@@ -141,7 +146,7 @@ struct DraftSheetRequest: Identifiable {
 /// whose drafts they are, which keeps the answer and the project file. Under «Куда», after this piece's, the drafts of the
 /// other pieces in the folder, grouped by each piece's title (v1.2, collage, `OtherPieceDrafts`), read once the sheet shows.
 /// Since v1.5 (d-11, DRAFT-11) the card «Новый черновик» first searches the piece's recordings for the passage and, where
-/// it is found, also offers «С ассистентом · Pro» (`assist`), in the words the screen hands it (`assistLabel`, the
+/// it is found, also offers «С ассистентом · Pro» (`assists`), in the words the screen hands it (`assistLabel`, the
 /// draft's map's own).
 struct DraftSheet<AssistLabel: View>: View {
     let request: DraftSheetRequest
@@ -204,8 +209,8 @@ struct DraftSheet<AssistLabel: View>: View {
         return text.format((choice?.into ?? request.into ?? .new) == .new ? "drafts.newTitle" : "drafts.sheetTitle", bars)
     }
 
-    /// Whether the fragment can go anywhere but a new draft: a draft of this piece or of another.
-    private func elsewhere(_ sheet: DraftSheetAnswer) -> Bool {
+    /// Whether there is a draft to add the fragment to, of this piece or of another: «Добавить в черновик…» only then.
+    private func anyDraft(_ sheet: DraftSheetAnswer) -> Bool {
         !sheet.drafts.isEmpty || !others.isEmpty
     }
 
@@ -225,7 +230,7 @@ struct DraftSheet<AssistLabel: View>: View {
         if !unfolded {
             newDraftCard(sheet, choice)
         }
-        if elsewhere(sheet) {
+        if anyDraft(sheet) {
             // As «Размер, темп, затакт» in «Распознать» (`FrameEntryFields`): a part of a sheet folded until opened.
             DisclosureGroup(isExpanded: $unfolded) {
                 VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) { destinations(sheet, choice) }
@@ -276,7 +281,7 @@ struct DraftSheet<AssistLabel: View>: View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             Text(text["drafts.new"]).overline()
             Text(sheet.newName).dsType(.bodyStrong).foregroundStyle(Color.ds("ink"))
-            Text(text.format("drafts.newBase", barsText(request.bars.lowerBound, request.bars.upperBound, text, in: "drafts.fromBars"), DraftChoice.word(part: choice.part, text)))
+            Text(text.format("drafts.newBase", barsText(request.bars.lowerBound, request.bars.upperBound, text, in: .fromBars), DraftChoice.word(part: choice.part, text)))
                 .dsType(.caption).foregroundStyle(Color.ds("ink-2"))
             if let line = recording.newDraftLine(text) {
                 Text(line).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)

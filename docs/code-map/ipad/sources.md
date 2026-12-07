@@ -37,8 +37,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   (`sources.notes.frame`), saved, the piece opened again with an Undo toast (`frameToast`).
 - `SourcesHandover.swift`: `SourcesToast` and `SourcesHandover`, what the next screen of the same file is handed (the
   toast, the view, the switch, the recording).
-- `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createWithRecording`,
-  `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`; v1.9 и-4 the guitar
+- `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createDraft`: «Создать» and
+  «С ассистентом · Pro» make a new draft told by `madeToast`, «Создан черновик «…» · Отменить», as the key's and the
+  guitar's, v1.14; `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`; v1.9 и-4 the guitar
   draft: `saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteFromPiece` (where the kept draft has the note: `keptGuitarNote`, `KeptGuitarNote`), `drafts.newGuitar` and `drafts.guitarString`,
   `openDraft` handing the view the draft's `guitar` version); one at a time
   (`stepping`, written only there); collage into another file's draft (`addedElsewhere`).
@@ -67,7 +68,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   in More since v1.11), `SourcesToastView`, `UndoToast`.
 - `PerformancePlayer.swift`: `PerformanceCapsule` (the recording heard over the view shown, `heardOver`) and
   `RecordingViewCapsule`.
-- Drafts: `DraftSheet.swift` (`DraftChoice`, the «В черновик» sheet, `DraftElsewhereToast`), `DraftStructure.swift`
+- Drafts: `DraftSheet.swift` (`DraftChoice`, its `added` words of where a fragment went; the «В черновик» sheet, since
+  v1.14 a new draft first, «Новый черновик · такты 9–16», «Добавить в черновик…» unfolding «Куда» and «Как», unfolded
+  where the same music is; a draft made is handed to the screen by `made`, which opens it, `ScoreScreenSources.openMade`;
+  `DraftElsewhereToast`), `DraftStructure.swift`
   (`DraftRecordingOffer`, `DraftLengthChoice`), `DraftTechniques`, `DraftSeams`, `DraftAnchors` (the draft view's
   models), `OtherPieceDrafts.swift`.
 
