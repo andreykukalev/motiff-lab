@@ -99,7 +99,8 @@ final class DraftPlaceChangesTests: XCTestCase {
         XCTAssertEqual(sources.toast?.text, "Place ① a semitone higher")
         guard case .draftStep(let undone)? = sources.toast?.undo else { return XCTFail("its toast undoes the step") }
         XCTAssertEqual(undone, draft)
-        XCTAssertEqual(try await shown(draft, sources).places.first?.steps, 1, "a step of the place")
+        let afterKey = try await shown(draft, sources)
+        XCTAssertEqual(afterKey.places.first?.steps, 1, "a step of the place")
 
         let set = await sources.take(DraftPlaceChange.tempo(place, 90, sources.text), of: draft)
         XCTAssertTrue(set, sources.status ?? "")
@@ -110,7 +111,8 @@ final class DraftPlaceChangesTests: XCTestCase {
         XCTAssertEqual(view.draft.places.first?.steps, 2)
 
         await sources.undo()
-        XCTAssertEqual(try await shown(draft, sources).places.first?.steps, 1, "the tempo taken back, the key kept")
+        let afterUndo = try await shown(draft, sources)
+        XCTAssertEqual(afterUndo.places.first?.steps, 1, "the tempo taken back, the key kept")
     }
 
     // MARK: - Helpers
