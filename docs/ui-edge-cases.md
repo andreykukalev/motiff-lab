@@ -1145,6 +1145,17 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   sheet: «Отмена», «Создать» or «Добавить» (and «С ассистентом · Pro») stay pinned at its foot with what went wrong
   above them, and only the choices scroll; before, the actions were at the end of the scroll, under the screen's edge.
   Pattern: the folder sheet's footer (`FolderFoundSheet`); HIG: a sheet's actions are always in view. v1.11 walk-draft.
+- **E-draft14-1** · «Создать» on the sheet asked on notes shown over the piece (other Notes, a recording's notes), whose
+  drafts are the piece's: the new draft opens through the piece's switch in their bar (E-bar-3), as a tap on its tab
+  there, with «Создан черновик «…» · Отменить»; with no switch there, the draft is made and its toast waits on the piece.
+  «С ассистентом · Pro» is still not offered there (E-drafts-2). Pattern: the draft's tab in that switch. v1.14 take.
+- **E-draft14-2** · The sheet swiped away while «Создать» (or «С ассистентом · Pro») is on its way: the draft is made
+  and opens as soon as it is, with its toast; no later sheet opens it by surprise. Pattern: a draft made is opened, as the
+  key's «Сохранить в этой тональности». v1.14 take.
+- **E-draft14-3** · «Добавить в черновик…» folded again after a draft was chosen under it: the choice goes back to a
+  new draft, so «Создать» never acts on a draft out of sight; opened again, «Куда» shows «Новый черновик» chosen. The
+  row is not there when there is no draft to add to (none in this piece nor in another). Pattern: a sheet's action acts
+  only on choices in sight (E-drafts-5: its actions and what they act on always in view). v1.14 take.
 - **E-assistant-1** · Another conversation, or a new one, opened while a question is on its way: the question shows only
   under the conversation it was asked in (a new one's too, kept with its answer), and its answer joins that one without
   opening it again. Pattern: nothing pulls the player back (ChatFollow); a stale answer never shown elsewhere. v1.6 r-3.

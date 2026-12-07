@@ -3,8 +3,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// Drafts on the iPad (v1.1, ADR 0034 section 9 step 5): the «В черновик» sheet's choices (`DraftChoice`, from music-core's
-/// `drafts.sheet`), and a draft's tab in the switch, which opens the draft by `drafts.open` over the music-core of the
+/// Drafts on the iPad (v1.1, ADR 0034 section 9 step 5): a fragment added from the sheet (its choices and words in
+/// `DraftSheetTests`), and a draft's tab in the switch, which opens the draft by `drafts.open` over the music-core of the
 /// tests, never as Notes, with its places' labels for the score.
 @MainActor
 final class DraftsTests: XCTestCase {
@@ -13,101 +13,6 @@ final class DraftsTests: XCTestCase {
     override func tearDown() async throws {
         for piece in opened { MusicCore.close(piece: piece) }
         opened = []
-    }
-
-    private func sheet(_ json: String) throws -> DraftSheetAnswer {
-        try XCTUnwrap(FacadeAnswer.decode(DraftSheetAnswer.self, json, of: "drafts.sheet"))
-    }
-
-    /// A piece with no draft yet: the fragment starts a new one, as its first place, and nothing else is offered.
-    func testWithNoDraftTheFragmentStartsANewOne() throws {
-        let first = try sheet(#"{"parts": ["all", "right", "left"], "part": "all", "notes": 27, "newName": "Черновик 1", "drafts": [], "suggested": null}"#)
-        let choice = DraftChoice.first(first, part: first.part)
-        XCTAssertEqual(choice.into, .new)
-        XCTAssertEqual(choice.way.drop, .place)
-        XCTAssertEqual(DraftChoice.ways(nil), [DraftChoice.Way(drop: .place)], "a new draft takes it as its first place only")
-        let fields = choice.fields(span: 1440..<2880, now: "2026-11-20T10:00:00Z")
-        XCTAssertNil(fields["draft"], "no draft named: music-core makes a new one")
-        XCTAssertEqual(fields["drop"] as? String, "place")
-        XCTAssertEqual(fields["part"] as? String, "all")
-        XCTAssertEqual(fields["span"] as? [String: Int], ["onset": 1440, "end": 2880])
-        XCTAssertNil(fields["place"])
-    }
-
-    /// The same music in a place of a draft: that draft, as a variant of that place, is offered first, with its percentage;
-    /// then a variant of each other place (without one where it is not the same music), a new place at the end and the
-    /// shelf.
-    func testTheSameMusicIsOfferedFirstAsAVariantOfItsPlace() throws {
-        let read = try sheet(#"""
-        {"parts": ["all", "right", "left", "melody"], "part": "all", "notes": 27, "newName": "Draft 3",
-         "drafts": [
-           {"id": "d_1", "name": "Draft 1", "suggested": "pl_2", "places": [
-             {"id": "pl_1", "label": "① Notes 1–4", "percent": 60, "sameMusic": true},
-             {"id": "pl_2", "label": "② Notes 5–8", "percent": 100, "sameMusic": true},
-             {"id": "pl_3", "label": "③ Notes 9–12", "percent": 20, "sameMusic": false}]},
-           {"id": "d_2", "name": "Draft 2", "suggested": null, "places": [{"id": "pl_1", "label": "① Notes 1–4", "percent": 0, "sameMusic": false}]}],
-         "suggested": {"draft": "d_1", "place": "pl_2", "percent": 100}}
-        """#)
-        let choice = DraftChoice.first(read, part: "all")
-        XCTAssertEqual(choice.into, .draft("d_1"), "the draft music-core suggests, not the latest")
-        XCTAssertEqual(choice.way, DraftChoice.Way(drop: .variant, place: "pl_2", label: "② Notes 5–8", percent: 100))
-        let ways = DraftChoice.ways(DraftChoice.draft(.draft("d_1"), in: read))
-        XCTAssertEqual(ways.map(\.drop), [.variant, .variant, .variant, .place, .shelf])
-        XCTAssertEqual(ways.compactMap(\.place), ["pl_2", "pl_1", "pl_3"], "the suggested place first, the others that are the same music, then the rest")
-        XCTAssertEqual(ways.map(\.percent), [100, 60, nil, nil, nil], "how much is the same music only where it is")
-        let fields = choice.fields(span: 0..<2880, now: "now")
-        XCTAssertEqual(fields["draft"] as? String, "d_1")
-        XCTAssertEqual(fields["drop"] as? String, "variant")
-        XCTAssertEqual(fields["place"] as? String, "pl_2")
-
-        let other = DraftChoice.first(read, part: "right", into: .draft("d_2"))
-        XCTAssertEqual(other.into, .draft("d_2"), "the draft the player chose stays as the part changes")
-        XCTAssertEqual(other.way.drop, .place, "no same music there: a new place at the end")
-        XCTAssertEqual(DraftChoice.ways(DraftChoice.draft(.draft("d_2"), in: read)), [
-            DraftChoice.Way(drop: .variant, place: "pl_1", label: "① Notes 1–4"), DraftChoice.Way(drop: .place), DraftChoice.Way(drop: .shelf),
-        ], "a variant of any place can be chosen")
-        XCTAssertEqual(other.part, "right")
-        XCTAssertEqual(DraftChoice.first(read, part: "all", into: .new).into, .new)
-        XCTAssertEqual(DraftChoice.first(read, part: "all", into: .draft("d_gone")).into, .draft("d_1"), "a draft no longer there gives way")
-    }
-
-    /// No same music anywhere: the piece's latest draft, as a new place at the end; the shelf too.
-    func testWithoutTheSameMusicTheLatestDraftTakesANewPlace() throws {
-        let read = try sheet(#"""
-        {"parts": ["all"], "part": "all", "notes": 4, "newName": "Draft 3",
-         "drafts": [{"id": "d_1", "name": "Draft 1", "suggested": null, "places": []}, {"id": "d_2", "name": "Draft 2", "suggested": null, "places": []}],
-         "suggested": null}
-        """#)
-        let choice = DraftChoice.first(read, part: "all")
-        XCTAssertEqual(choice.into, .draft("d_2"))
-        XCTAssertEqual(choice.way.drop, .place)
-        XCTAssertEqual(DraftChoice.ways(read.drafts.last).map(\.drop), [.place, .shelf])
-        XCTAssertEqual(choice.fields(span: 0..<480, now: "now")["drop"] as? String, "place")
-    }
-
-    func testThePartsAreWordedInBothLanguages() {
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for part in ["all", "right", "left", "melody"] {
-                XCTAssertFalse(DraftChoice.word(part: part, text).hasPrefix("drafts."), "\(language): \(part)")
-            }
-        }
-        XCTAssertEqual(DraftChoice.word(part: "right", UIText(language: "ru")), "Правая рука")
-    }
-
-    /// The card «Новый черновик» (v1.4, F4): «Создать» and its base, in both languages; and no «Как» to choose, as a new
-    /// draft starts only with the fragment as its first place.
-    func testTheNewDraftCardIsWordedInBothLanguages() {
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in ["drafts.create", "drafts.newBase", "drafts.new"] {
-                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
-            }
-        }
-        let russian = UIText(language: "ru")
-        XCTAssertEqual(russian["drafts.create"], "Создать")
-        XCTAssertEqual(russian.format("drafts.newBase", DraftChoice.word(part: "left", russian)), "Основа: выделенные ноты · Левая рука")
-        XCTAssertEqual(DraftChoice.ways(nil).count, 1, "one way only, so the card shows no «Как»")
     }
 
     /// A fragment added from the sheet is a draft in Sources, its view last in the switch with its name; picked there, the
@@ -122,6 +27,10 @@ final class DraftsTests: XCTestCase {
         let draft = try XCTUnwrap(layers.drafts.first)
         XCTAssertEqual(layers.drafts.count, 1)
         XCTAssertEqual(draft.places, 1)
+        // v1.14 plan item 1: made from a selection, as the key's and the guitar's, its toast «Создан черновик «…»» with
+        // «Отменить», which the draft's view shows (`DraftStepToast`).
+        XCTAssertEqual(workspace.sources.toast?.undo, .draftMade(draft.id))
+        XCTAssertEqual(workspace.sources.toast?.text, workspace.sources.text.format("drafts.toastMade", draft.name))
         let tab = try XCTUnwrap(layers.views.last, "a draft's view comes last")
         XCTAssertEqual(tab.kind, "draft")
         XCTAssertEqual(tab.id, draft.id)
@@ -216,10 +125,28 @@ final class DraftsTests: XCTestCase {
 
         let request = try XCTUnwrap(view.draftSheet())
         XCTAssertEqual(request.piece, shown.id)
+        XCTAssertEqual(request.bars, 1...2, "the bars selected, for the sheet's title and the card")
         XCTAssertNil(request.into)
         let added = await workspace.sources.addToDraft(DraftChoice(part: "all", into: .new, way: DraftChoice.Way(drop: .place)), span: request.span, from: request.piece)
         XCTAssertTrue(added, workspace.sources.status ?? "")
         XCTAssertEqual(workspace.sources.layers.drafts.count, 1)
+    }
+
+    /// «Создать» on the sheet (v1.14 plan item 1, E-draft14-1): the draft made and its id handed to the screen, which opens
+    /// it; its toast's «Отменить» takes it away again (`drafts.remove`), as the key's and the guitar's do.
+    func testANewDraftsToastTakesItAway() async throws {
+        let (workspace, piece) = try await sourced()
+        let sources = workspace.sources
+        let new = DraftChoice(part: "all", into: .new, way: DraftChoice.Way(drop: .place))
+        let made = await sources.createDraft(new, span: 0..<1440, from: piece.id)
+        let draft = try XCTUnwrap(made, sources.status ?? "")
+        XCTAssertEqual(sources.layers.drafts.map(\.id), [draft])
+        XCTAssertEqual(sources.toast?.undo, .draftMade(draft))
+        await sources.undo()
+        XCTAssertTrue(sources.layers.drafts.isEmpty, "«Отменить» takes the draft away")
+        XCTAssertNil(sources.toast)
+        let into = await sources.createDraft(DraftChoice(part: "all", into: .draft(draft), way: DraftChoice.Way(drop: .place)), span: 0..<1440, from: piece.id)
+        XCTAssertNil(into, "only a new draft is created")
     }
 
     /// «Новый черновик» with nothing selected: Sources gives way to the notes and the hint to select them shows; no empty
@@ -482,29 +409,6 @@ final class DraftsTests: XCTestCase {
         XCTAssertEqual(SelectionActions.offered(viewOnly: true, notes: true, guitar: false), [])
         XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: true, guitar: false), [.note, .bookmark, .insights, .more])
         XCTAssertEqual(SelectionActions.offered(viewOnly: false, notes: false, guitar: false), [.note, .bookmark, .more])
-    }
-
-    /// Another piece's draft (v1.2, collage, the plan's answer 5): only a new place at the end or the shelf, whatever this
-    /// piece's same music; the draft named, its file sent by the controller; chosen, it stays as the part changes.
-    func testAnotherPiecesDraftTakesANewPlaceOrTheShelf() throws {
-        let read = try sheet(#"""
-        {"parts": ["all", "right"], "part": "all", "notes": 4, "newName": "Draft 2",
-         "drafts": [{"id": "d_1", "name": "Draft 1", "suggested": "pl_1", "places": [{"id": "pl_1", "label": "① Notes 1–4", "percent": 100, "sameMusic": true}]}],
-         "suggested": {"draft": "d_1", "place": "pl_1", "percent": 100}}
-        """#)
-        let other = DraftChoice.Into.elsewhere(DraftChoice.Elsewhere(file: URL(fileURLWithPath: "/tmp/Ode.motiff.json"), draft: "d_0001", name: "Ode", piece: "Ode to Joy"))
-        XCTAssertEqual(DraftChoice.ways(other, in: read), [DraftChoice.Way(drop: .place), DraftChoice.Way(drop: .shelf)])
-        XCTAssertEqual(DraftChoice.ways(.draft("d_1"), in: read).first?.percent, 100, "this piece's drafts as before")
-        let choice = DraftChoice.first(read, part: "right", into: other)
-        XCTAssertEqual(choice.into, other)
-        XCTAssertEqual(choice.way, DraftChoice.Way(drop: .place), "a new place at the end first")
-        let fields = choice.fields(span: 0..<1920, now: "now")
-        XCTAssertEqual(fields["draft"] as? String, "d_0001")
-        XCTAssertEqual(fields["drop"] as? String, "place")
-        XCTAssertEqual(fields["part"] as? String, "right")
-        XCTAssertNil(fields["place"])
-        XCTAssertNil(fields["into"])
-        XCTAssertNil(fields["file"], "the file's text is read as it is sent")
     }
 
     /// The collage over a live music-core (v1.2, the plan's answer 5): piece A's project file in the folder, with a draft,
