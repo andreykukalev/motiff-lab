@@ -57,6 +57,39 @@ public class FileNameDetailsTests
     [InlineData("3f2b9c1d-4e5a-46b7-9c1d-0a1b2c3d4e5f.pdf")]
     public void A_name_that_names_nothing_suggests_no_title(string fileName) => Assert.Null(FileNameDetails.Of(fileName).Title);
 
+    [Theory]
+    [InlineData("Moonlight_Sonata.pdf", "Moonlight Sonata")]
+    [InlineData("moonlight-sonata-op27.mid", "moonlight sonata Op. 27")]
+    [InlineData("Chopin - Ballade No. 1.pdf", "Chopin - Ballade No. 1")]
+    [InlineData("Rimsky-Korsakov - Flight of the Bumblebee.pdf", "Rimsky-Korsakov - Flight of the Bumblebee")]
+    [InlineData("Fur Elise (1).pdf", "Fur Elise")]
+    [InlineData("Für Elise - Copy.musicxml", "Für Elise")]
+    [InlineData("Nocturne.final.pdf", "Nocturne")]
+    [InlineData("Scan_20231104_0001 Gymnopedie.pdf", "Gymnopedie")]
+    [InlineData("Gymnopedie No.1 Scan_20231104_0001.pdf", "Gymnopedie No. 1")]
+    [InlineData("Вальс_2023-11-04.pdf", "Вальс")]
+    [InlineData("IMG_1234 Ноктюрн.jpg", "Ноктюрн")]
+    [InlineData("Урок_2023-11-04 10.32.15.m4a", "Урок")]
+    [InlineData("Ноктюрн DSC01234.pdf", "Ноктюрн")]
+    [InlineData("Gnossienne 1.pdf", "Gnossienne 1")]
+    [InlineData("Sonata 2023.pdf", "Sonata 2023")]
+    [InlineData("03. Satie - Gnossienne 1.pdf", "Satie - Gnossienne 1")]
+    [InlineData("IMSLP02297-PMLP02297-Chopin_-_Op.28_No.4.pdf", "Chopin - Op. 28 No. 4")]
+    [InlineData("月光ソナタ.musicxml", "月光ソナタ")]
+    public void A_new_piece_takes_its_file_name_cleaned_with_the_composer_kept(string fileName, string title) =>
+        Assert.Equal(title, FileNameDetails.CleanTitle(fileName));
+
+    [Theory]
+    [InlineData("Scan_20231104_0001.pdf")]
+    [InlineData("IMG_1234.jpg")]
+    [InlineData("IMG_1234 (1).pdf")]
+    [InlineData("20231105_101010.pdf")]
+    [InlineData("Document1.pdf")]
+    [InlineData("2023-11-04.pdf")]
+    [InlineData("3f2b9c1d-4e5a-46b7-9c1d-0a1b2c3d4e5f.pdf")]
+    [InlineData(".pdf")]
+    public void A_file_name_that_names_nothing_gives_no_clean_title(string fileName) => Assert.Null(FileNameDetails.CleanTitle(fileName));
+
     [Fact]
     public void A_name_written_with_combining_marks_is_read_as_the_same_composed_name()
     {
