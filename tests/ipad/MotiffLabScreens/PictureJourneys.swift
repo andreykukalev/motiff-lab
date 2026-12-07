@@ -80,22 +80,21 @@ extension Walk {
         try clearSelection()
     }
 
-    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the «В черновик» sheet and
-    /// «Создать»; its view picked in the bar's switch, a view over the piece (no Sources in its More); back to the piece's
-    /// notes by «Ноты». The probe then still reads the draft's view, whose controller has gone: this journey is the last
-    /// on the example piece, and the next one launches the app again.
+    /// A draft (v1.1, ADR 0034) made from a selection: «Черновик» among the selection's actions on the shelf, the sheet
+    /// «Новый черновик» and «Создать»; since v1.14 its view opens by itself, a view over the piece (no Sources in its
+    /// More), with «Создан черновик «Черновик 1»»; back to the piece's notes by «Ноты». The probe then still reads the
+    /// draft's view, whose controller has gone: this journey is the last on the example piece, and the next one launches
+    /// the app again.
     func draftMadeAndOpened() throws {
         try choosePhrase()
         try press(selectionAction("Черновик"), "«Черновик» among the selection's actions on the shelf")
         let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Создать", "Добавить"])).firstMatch
-        try enabled(add, "the «В черновик» sheet's «Создать», the sheet read", timeout: 20)
+        try enabled(add, "the «Новый черновик» sheet's «Создать», the sheet read", timeout: 20)
         shot("69-draft-sheet", settle: 1)
-        try press(add, "«Создать» on the «В черновик» sheet")
-        try gone(add, "the «В черновик» sheet")
-        try clearSelection()
         let piece = probe()?.int("piece")
-        try press(button("Черновик 1"), "the new draft in the bar's switch")
-        try until("the draft's view drawn", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
+        try press(add, "«Создать» on the «Новый черновик» sheet")
+        try gone(add, "the «Новый черновик» sheet")
+        try until("the new draft's view drawn, opened by itself", timeout: 60) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
         shot("70-draft-view", settle: 2)
         if try sourcesInMore("on the draft's view") { throw miss("Sources in More on the draft's view, which a view over the piece has not") }
         // The probe goes on reading the draft's view: the switch shows the piece's own notes chosen once they are back.

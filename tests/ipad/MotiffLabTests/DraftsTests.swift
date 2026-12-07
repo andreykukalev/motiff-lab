@@ -71,18 +71,51 @@ final class DraftsTests: XCTestCase {
         XCTAssertEqual(DraftChoice.first(read, part: "all", into: .draft("d_gone")).into, .draft("d_1"), "a draft no longer there gives way")
     }
 
-    /// No same music anywhere: the piece's latest draft, as a new place at the end; the shelf too.
-    func testWithoutTheSameMusicTheLatestDraftTakesANewPlace() throws {
+    /// No same music anywhere: a new draft first, though the piece has drafts (v1.14, the lead's decision 2); a draft
+    /// chosen under «Добавить в черновик…» takes it as a new place at the end, or on the shelf.
+    func testWithoutTheSameMusicANewDraftComesFirst() throws {
         let read = try sheet(#"""
         {"parts": ["all"], "part": "all", "notes": 4, "newName": "Draft 3",
          "drafts": [{"id": "d_1", "name": "Draft 1", "suggested": null, "places": []}, {"id": "d_2", "name": "Draft 2", "suggested": null, "places": []}],
          "suggested": null}
         """#)
         let choice = DraftChoice.first(read, part: "all")
-        XCTAssertEqual(choice.into, .draft("d_2"))
+        XCTAssertEqual(choice.into, .new, "not the latest draft")
         XCTAssertEqual(choice.way.drop, .place)
+        XCTAssertNil(choice.fields(span: 0..<480, now: "now")["draft"], "music-core makes a new one")
+        let chosen = DraftChoice.first(read, part: "all", into: .draft("d_2"))
+        XCTAssertEqual(chosen.way.drop, .place)
         XCTAssertEqual(DraftChoice.ways(read.drafts.last).map(\.drop), [.place, .shelf])
-        XCTAssertEqual(choice.fields(span: 0..<480, now: "now")["drop"] as? String, "place")
+        XCTAssertEqual(chosen.fields(span: 0..<480, now: "now")["drop"] as? String, "place")
+    }
+
+    /// Where the fragment went into a draft that is there, in words (v1.14 plan item 5): the place it is a variant of by
+    /// music-core's label, a new place at the end, the shelf; nothing for a new draft (its toast) nor another piece's (its own).
+    func testWhereTheFragmentWentIsSaidInWords() throws {
+        let read = try sheet(#"""
+        {"parts": ["all"], "part": "all", "notes": 4, "newName": "Черновик 2",
+         "drafts": [{"id": "d_1", "name": "Черновик 1", "suggested": "pl_1", "places": [{"id": "pl_1", "label": "① Ноты 9–16", "percent": 86, "sameMusic": true}]}],
+         "suggested": {"draft": "d_1", "place": "pl_1", "percent": 86}}
+        """#)
+        let russian = UIText(language: "ru")
+        let words = { (choice: DraftChoice) in choice.added(in: read).map { russian.format($0.key, $0.values) } }
+        let variant = DraftChoice.first(read, part: "all")
+        XCTAssertEqual(words(variant), "Добавлено в «Черновик 1»: ① Ноты 9–16")
+        XCTAssertEqual(words(DraftChoice(part: "all", into: .draft("d_1"), way: DraftChoice.Way(drop: .place))), "Добавлено в «Черновик 1»: новое место в конце")
+        XCTAssertEqual(words(DraftChoice(part: "all", into: .draft("d_1"), way: DraftChoice.Way(drop: .shelf))), "Добавлено в «Черновик 1»: на полку")
+        XCTAssertNil(DraftChoice.first(read, part: "all", into: .new).added(in: read), "a new draft: its toast «Создан черновик «…»»")
+        let other = DraftChoice.Elsewhere(file: URL(fileURLWithPath: "/tmp/b.motiff.json"), draft: "d_9", name: "Черновик 1", piece: "B")
+        XCTAssertNil(DraftChoice(part: "all", into: .elsewhere(other), way: DraftChoice.Way(drop: .place)).added(in: read), "another piece's: its own toast")
+        for language in ["en", "ru"] {
+            let text = UIText(language: language)
+            for key in ["drafts.addedVariant", "drafts.addedPlace", "drafts.addedShelf", "drafts.addTo", "drafts.newTitle"] {
+                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
+            }
+        }
+        let shown = ScoreController()
+        shown.showNotice("drafts.addedShelf", ["Черновик 1"])
+        XCTAssertEqual(shown.notice?.key, "drafts.addedShelf")
+        XCTAssertEqual(shown.notice.map { russian.format($0.key, $0.values) }, "Добавлено в «Черновик 1»: на полку", "the notice over the pill says it")
     }
 
     func testThePartsAreWordedInBothLanguages() {
@@ -95,18 +128,25 @@ final class DraftsTests: XCTestCase {
         XCTAssertEqual(DraftChoice.word(part: "right", UIText(language: "ru")), "Правая рука")
     }
 
-    /// The card «Новый черновик» (v1.4, F4): «Создать» and its base, in both languages; and no «Как» to choose, as a new
-    /// draft starts only with the fragment as its first place.
+    /// The card «Новый черновик» (v1.4, F4): «Создать» and where it comes from, in both languages; and no «Как» to choose,
+    /// as a new draft starts only with the fragment as its first place. Since v1.14 the sheet's title says the bars
+    /// («Новый черновик · такты 9–16») and the card «Из тактов 9–16», in place of «Основа: выделенные ноты».
     func testTheNewDraftCardIsWordedInBothLanguages() {
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            for key in ["drafts.create", "drafts.newBase", "drafts.new"] {
+            for key in ["drafts.create", "drafts.newBase", "drafts.new", "drafts.fromBars.one", "drafts.fromBars.range", "drafts.fromBars.pickup", "drafts.fromBars.fromPickup"] {
                 XCTAssertNotEqual(text[key], key, "\(language): \(key)")
             }
         }
         let russian = UIText(language: "ru")
         XCTAssertEqual(russian["drafts.create"], "Создать")
-        XCTAssertEqual(russian.format("drafts.newBase", DraftChoice.word(part: "left", russian)), "Основа: выделенные ноты · Левая рука")
+        XCTAssertEqual(russian.format("drafts.newTitle", barsText(9, 16, russian)), "Новый черновик · такты 9–16")
+        XCTAssertEqual(russian.format("drafts.sheetTitle", barsText(9, 16, russian)), "В черновик · такты 9–16")
+        XCTAssertEqual(russian.format("drafts.newBase", barsText(9, 16, russian, in: "drafts.fromBars"), DraftChoice.word(part: "left", russian)), "Из тактов 9–16 · Левая рука")
+        XCTAssertEqual(barsText(9, 9, russian, in: "drafts.fromBars"), "Из такта 9")
+        XCTAssertEqual(barsText(0, 0, russian, in: "drafts.fromBars"), "Из затакта")
+        XCTAssertEqual(barsText(0, 3, russian, in: "drafts.fromBars"), "Из затакта – такта 3")
+        XCTAssertEqual(barsText(9, 16, russian), "такты 9–16", "the bars as before elsewhere")
         XCTAssertEqual(DraftChoice.ways(nil).count, 1, "one way only, so the card shows no «Как»")
     }
 
@@ -122,6 +162,10 @@ final class DraftsTests: XCTestCase {
         let draft = try XCTUnwrap(layers.drafts.first)
         XCTAssertEqual(layers.drafts.count, 1)
         XCTAssertEqual(draft.places, 1)
+        // v1.14 plan item 1: made from a selection, as the key's and the guitar's, its toast «Создан черновик «…»» with
+        // «Отменить», which the draft's view shows (`DraftStepToast`).
+        XCTAssertEqual(workspace.sources.toast?.undo, .draftMade(draft.id))
+        XCTAssertEqual(workspace.sources.toast?.text, workspace.sources.text.format("drafts.toastMade", draft.name))
         let tab = try XCTUnwrap(layers.views.last, "a draft's view comes last")
         XCTAssertEqual(tab.kind, "draft")
         XCTAssertEqual(tab.id, draft.id)
@@ -216,10 +260,28 @@ final class DraftsTests: XCTestCase {
 
         let request = try XCTUnwrap(view.draftSheet())
         XCTAssertEqual(request.piece, shown.id)
+        XCTAssertEqual(request.bars, 1...2, "the bars selected, for the sheet's title and the card")
         XCTAssertNil(request.into)
         let added = await workspace.sources.addToDraft(DraftChoice(part: "all", into: .new, way: DraftChoice.Way(drop: .place)), span: request.span, from: request.piece)
         XCTAssertTrue(added, workspace.sources.status ?? "")
         XCTAssertEqual(workspace.sources.layers.drafts.count, 1)
+    }
+
+    /// «Создать» on the sheet (v1.14 plan item 1, E-draft14-1): the draft made and its id handed to the screen, which opens
+    /// it; its toast's «Отменить» takes it away again (`drafts.remove`), as the key's and the guitar's do.
+    func testANewDraftsToastTakesItAway() async throws {
+        let (workspace, piece) = try await sourced()
+        let sources = workspace.sources
+        let new = DraftChoice(part: "all", into: .new, way: DraftChoice.Way(drop: .place))
+        let made = await sources.createDraft(new, span: 0..<1440, from: piece.id)
+        let draft = try XCTUnwrap(made, sources.status ?? "")
+        XCTAssertEqual(sources.layers.drafts.map(\.id), [draft])
+        XCTAssertEqual(sources.toast?.undo, .draftMade(draft))
+        await sources.undo()
+        XCTAssertTrue(sources.layers.drafts.isEmpty, "«Отменить» takes the draft away")
+        XCTAssertNil(sources.toast)
+        let into = await sources.createDraft(DraftChoice(part: "all", into: .draft(draft), way: DraftChoice.Way(drop: .place)), span: 0..<1440, from: piece.id)
+        XCTAssertNil(into, "only a new draft is created")
     }
 
     /// «Новый черновик» with nothing selected: Sources gives way to the notes and the hint to select them shows; no empty

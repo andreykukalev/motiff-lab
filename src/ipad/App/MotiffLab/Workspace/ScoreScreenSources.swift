@@ -41,21 +41,24 @@ extension ScoreScreenContent {
         )
     }
 
-    /// The «В черновик» sheet (ScoreWorkspaceDrafts.swift), over the screen; once a fragment is added the screen says so.
+    /// The «В черновик» sheet (ScoreWorkspaceDrafts.swift), over the screen; once a fragment is added the screen says
+    /// where it went, and a new draft opens (`openMade`).
     @ViewBuilder func draftSheetScreen(_ request: DraftSheetRequest) -> some View {
         if let owner = workspace.draftOwner(under: pieceUnder) {
             DraftSheet(
                 request: request, sources: owner, text: text,
-                added: { choice in
+                added: { told in
                     draftSheet = nil
                     // Into another piece's draft, its own toast says so, with «Открыть» (`toastsOverSelection`).
-                    if choice.into.elsewhere == nil { score.showNotice("drafts.added") }
+                    if let told { score.showNotice(told.key, told.values) }
                 },
-                // Only where the switch is, which shows a draft's view (E-drafts-2).
-                assist: panels.sourcesOn ? { (draft: String) in
-                    assisted = draft
-                    draftSheet = nil
-                } : nil,
+                made: { draft, assisting in
+                    madeDraft = (draft, assisting)
+                    // Swiped away while the draft was made, the sheet has gone already: it opens now (E-draft14-2).
+                    if draftSheet == nil { openMade() } else { draftSheet = nil }
+                },
+                // Only where Sources and the switch are, which show a draft's view with its map (E-drafts-2).
+                assists: panels.sourcesOn,
                 assistLabel: DraftAssistantLabel(text: text),
                 cancel: { draftSheet = nil }
             )
@@ -92,17 +95,24 @@ extension ScoreScreenContent {
     func sourcing(_ content: some View) -> some View {
         content
             .fullScreenCover(item: $shownView) { view in shownViewScreen(view) }
-            .sheet(item: $draftSheet, onDismiss: openAssisted) { request in draftSheetScreen(request) }
+            .sheet(item: $draftSheet, onDismiss: openMade) { request in draftSheetScreen(request) }
             .task(id: sourcesOn) { await workspace.loadSources(reopen: reopen, pick: pickView) }
             .onChange(of: panels[.versions]) { _, open in workspace.sourcesOpened(open) }
     }
 
-    /// A draft just made with «С ассистентом · Pro» (v1.5 d-11), once the sheet has gone (a cover is not presented while a
-    /// sheet goes): its view over the score, its map open and the assistant on ① (`ScoreWorkspace.showDraft`).
-    private func openAssisted() {
-        guard let draft = assisted else { return }
-        assisted = nil
-        Task { await workspace.showDraft(draft, assisting: true) { switchShown(to: $0) } }
+    /// A draft just made on the sheet (v1.14 plan item 1), once the sheet has gone (a cover is not presented while a sheet
+    /// goes): its view over the score with the toast «Создан черновик «…» · Отменить», as the key's and the guitar's
+    /// (`ScoreWorkspace.showDraft`), and after «С ассистентом · Pro» (v1.5 d-11) its map open and the assistant on ①. On
+    /// notes shown over the piece, through the piece's switch in their bar (E-bar-3), as a tap on the draft's tab there
+    /// (E-draft14-1); with no switch, the toast waits on the piece.
+    private func openMade() {
+        guard let made = madeDraft else { return }
+        madeDraft = nil
+        if sourcesOn {
+            Task { await workspace.showDraft(made.id, assisting: made.assisting) { switchShown(to: $0) } }
+        } else if let underSwitch, let tab = pieceUnder?.layers.views.first(where: { $0.id == made.id }) {
+            underSwitch.pick(tab)
+        }
     }
 
     /// The view shown now: the working notes (the recording heard is over the view, not one: v0.10, finding 24; a draft's

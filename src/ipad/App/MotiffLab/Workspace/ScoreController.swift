@@ -86,6 +86,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     struct Notice: Equatable {
         var key: String
+        /// The values of its text's {0}, {1}, … (v1.14: where a fragment went into a draft).
+        var values: [String] = []
         var id = UUID()
     }
     /// How long a word of guidance stays, in seconds: as long as the hint to hold.
@@ -497,7 +499,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// Shows a word of guidance over the pill for a moment, as the hint to hold.
     func showNotice(_ key: String) {
-        let shown = Notice(key: key)
+        showNotice(key, [])
+    }
+
+    /// `showNotice` of a text with values (v1.14: «Добавлено в «Черновик 1»: на полку»).
+    func showNotice(_ key: String, _ values: [String]) {
+        let shown = Notice(key: key, values: values)
         notice = shown
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.noticeSeconds))

@@ -45,6 +45,11 @@ struct UIText: Sendable {
 
     /// The text for a key with its {0}, {1}, … filled in, as the web app's Text.Format does.
     func format(_ key: String, _ values: String...) -> String {
+        format(key, values)
+    }
+
+    /// `format` with its values in a list (a notice kept with its values, v1.14).
+    func format(_ key: String, _ values: [String]) -> String {
         var result = self[key]
         for (index, value) in values.enumerated() {
             result = result.replacingOccurrences(of: "{\(index)}", with: value)
@@ -119,10 +124,12 @@ struct BarBeat: Equatable, Sendable {
 }
 
 /// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
-/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3).
-func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {
+/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3). `words` names the keys'
+/// family, `.one`, `.range`, `.pickup` and `.fromPickup`, where the bars are said in another case (v1.14: «Из тактов 9–16»,
+/// "drafts.fromBars").
+func barsText(_ first: Int, _ last: Int, _ text: UIText, in words: String = "bars") -> String {
     if first == 0 {
-        return last == 0 ? text["bars.pickup"] : text.format("bars.fromPickup", String(last))
+        return last == 0 ? text["\(words).pickup"] : text.format("\(words).fromPickup", String(last))
     }
-    return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
+    return first == last ? text.format("\(words).one", String(first)) : text.format("\(words).range", String(first), String(last))
 }

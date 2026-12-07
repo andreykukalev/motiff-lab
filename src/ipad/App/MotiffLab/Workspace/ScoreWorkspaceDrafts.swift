@@ -14,7 +14,7 @@ extension ScoreWorkspace {
     /// The sheet for the passage selected, `into` a new draft when asked from Sources; nil with nothing selected.
     func draftSheet(into: DraftChoice.Into? = nil) -> DraftSheetRequest? {
         guard let selection = score.selectionModel.selection else { return nil }
-        return DraftSheetRequest(piece: piece.id, span: selection.onset..<selection.end, into: into)
+        return DraftSheetRequest(piece: piece.id, span: selection.onset..<selection.end, bars: selection.firstBar...max(selection.firstBar, selection.lastBar), into: into)
     }
 
     /// «Новый черновик» in Sources (Andrei's open question; the lead's recommendation built, 2026-11-20): Sources closes
