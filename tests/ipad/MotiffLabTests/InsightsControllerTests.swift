@@ -130,6 +130,51 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertEqual(InsightsController().lenses, [], "nothing read: no «Как сыграть»")
     }
 
+    /// «Где ещё звучит эта гармония» (v1.17): music-core's returns of bars 4–12's move, shown with every lens or «Гармония»,
+    /// never on another lens; «Слушать подряд» hands the workspace the places in the piece's order, each place sounding is
+    /// ringed, and pressed while they sound it is Stop (E-harmony-9).
+    func testTheHarmonysReturnsShowOnTheHarmonyAndAreHeardInTurn() async throws {
+        let (insights, _) = try await loaded()
+        let returns = try XCTUnwrap(insights.understanding?.returns, "bars 4–12 move Am → E → Am")
+        XCTAssertEqual(returns.text, "Am → E → Am · T → D → T is heard 7 more times.")
+        XCTAssertEqual(returns.places.first?.label, "Middle of section A")
+        XCTAssertEqual(returns.places.first?.bars, "bars 24–28")
+        let inFacts = insights.understanding?.facts.contains { $0.id == returns.id }
+        XCTAssertEqual(inFacts, false, "its own row, not one of the facts")
+        XCTAssertEqual(insights.returnsShown, returns)
+        insights.filter("harmony")
+        XCTAssertEqual(insights.returnsShown, returns)
+        insights.show(lens: HowToPlay.lens)
+        XCTAssertNil(insights.returnsShown, "not on «Как сыграть»")
+        insights.filter(nil)
+
+        var heard: [Range<Double>] = []
+        var stopped = 0
+        insights.placesInTurn = { heard = $0 }
+        insights.placesInTurnStop = { stopped += 1 }
+        insights.hearInTurn()
+        XCTAssertEqual(heard, returns.places.map { $0.onset..<$0.end })
+        XCTAssertEqual(heard.first, 16800..<20400)
+        insights.inTurnChanged(2)
+        XCTAssertEqual(insights.inTurn, 2)
+        XCTAssertEqual(insights.chosen, InsightsController.Choice(fact: returns, place: 2), "the place sounding is ringed")
+        insights.hearInTurn()
+        XCTAssertEqual(stopped, 1, "pressed while they sound: Stop")
+        insights.inTurnChanged(nil)
+        XCTAssertNil(insights.inTurn)
+    }
+
+    /// E-harmony-1: a selection inside one chord has no row.
+    func testASelectionInsideOneChordHasNoReturns() async throws {
+        let (piece, _) = try opened4to12()
+        let answer = MusicCore.call(piece: piece, "select", #"{"bars": {"first": 3, "last": 3}}"#)
+        let selection = try XCTUnwrap(ScoreSelection(answer: answer))
+        let insights = InsightsController()
+        await insights.load(piece: piece, selection: selection)
+        XCTAssertNotNil(insights.understanding)
+        XCTAssertNil(insights.returnsShown)
+    }
+
     /// A way tried sounds in the key shown (v1.10), as the card's ossia shows it, and again in a key chosen while it is tried.
     func testAWayTriedSoundsInTheKeyShown() async throws {
         let (insights, _) = try await loaded()

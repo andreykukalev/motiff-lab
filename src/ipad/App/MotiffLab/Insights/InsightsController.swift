@@ -85,6 +85,13 @@ final class InsightsController: ObservableObject {
     var ideaKept: (@MainActor () -> Void)?
     /// Whether the scale sounds now: its button then stops it. The player's, told by `hearingAloneChanged`.
     @Published private(set) var scaleHeard = false
+    /// «Слушать подряд» (v1.17): the places of the harmony's returns to hear in turn, through the workspace's player.
+    var placesInTurn: (@MainActor (_ places: [Range<Double>]) -> Void)?
+    /// Its Stop.
+    var placesInTurnStop: (@MainActor () -> Void)?
+    /// The place of the harmony's returns sounding in turn, by its index; nil while none. The workspace's `PlacesInTurn`,
+    /// told by `inTurnChanged`.
+    @Published private(set) var inTurn: Int?
 
     private var understood: ScoreSelection?
     private var piece: Int32 = 0
@@ -142,13 +149,16 @@ final class InsightsController: ObservableObject {
         return await MusicCore.run { PieceCore(piece: piece).send(.understand, request) }
     }
 
-    /// The key shown changed: the signs of «Как читать эти знаки» are read again in it, the facts, the choice and a way
-    /// tried left as they are (E-signs-4). Changes `understanding`'s signs only.
-    func rereadSignsInKeyShown() async {
+    /// The key shown changed: the signs of «Как читать эти знаки» and the harmony's returns are read again in it, the
+    /// facts and a way tried left as they are (E-signs-4, E-harmony-6); a place of the returns chosen is put away, its
+    /// rings with it, as its names changed. Changes `understanding`'s signs and returns, and the choice.
+    func rereadInKeyShown() async {
         guard let selection = understood, understanding != nil else { return }
         let answer = await understand(piece)
         guard understood == selection, let read = Understanding(answer: answer) else { return }
+        if let chosen, chosen.fact == understanding?.returns { self.chosen = nil }
         understanding?.signs = read.signs
+        understanding?.returns = read.returns
     }
 
     /// The guitar version shown on the page changed (`facts`, its facts; none for the piano's notes): the «Гитара» group
@@ -223,6 +233,32 @@ final class InsightsController: ObservableObject {
 
     func clearChoice() {
         chosen = nil
+    }
+
+    /// Where else the selection's harmony is heard (music-core's "returns"), while the stream shows the harmony: all lenses
+    /// or «Гармония» (v1.17, the «Понять» stream); nil otherwise or where music-core states none.
+    var returnsShown: Fact? {
+        guard lens == nil || lens == "harmony" else { return nil }
+        return understanding?.returns
+    }
+
+    /// «Слушать подряд» (v1.17 plan item 1): the returns' places heard each once, in the piece's order; pressed while they
+    /// sound, Stop. Asks the workspace's player.
+    func hearInTurn() {
+        if inTurn != nil {
+            placesInTurnStop?()
+            return
+        }
+        guard let places = understanding?.returns?.places, !places.isEmpty else { return }
+        placesInTurn?(places.map { $0.onset..<$0.end })
+    }
+
+    /// The place sounding in turn changed (the workspace's `PlacesInTurn`): it is ringed on the score, as a place chosen is,
+    /// without moving the playback the run holds; nil, the run ended, the rings stay where they are.
+    func inTurnChanged(_ index: Int?) {
+        inTurn = index
+        guard let index, let returns = understanding?.returns, returns.places.indices.contains(index) else { return }
+        chosen = Choice(fact: returns, place: index)
     }
 
     /// A filter chip: the stream narrows to its lens; pressed again, or All (nil), it lists every lens.
