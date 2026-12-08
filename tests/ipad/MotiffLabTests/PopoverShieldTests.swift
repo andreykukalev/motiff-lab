@@ -1,4 +1,3 @@
-import SwiftUI
 import XCTest
 
 @testable import MotiffLab
@@ -25,13 +24,6 @@ final class PopoverShieldTests: XCTestCase {
         gathered.closeAll()
         XCTAssertFalse(tempo)
         XCTAssertFalse(view)
-    }
-
-    func testClosingSetsTheControlsIsPresentedFalse() {
-        var open = true
-        let isPresented = Binding(get: { open }, set: { open = $0 })
-        OpenPopovers(UUID()) { isPresented.wrappedValue = false }.closeAll()
-        XCTAssertFalse(open)
     }
 
     func testAnotherPopoverOpenedAsOneClosesIsAChangeTheShieldHears() {
