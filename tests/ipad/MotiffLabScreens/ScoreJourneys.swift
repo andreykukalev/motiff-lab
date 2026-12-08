@@ -223,7 +223,7 @@ extension Walk {
     /// The doors (v1.15 «Путь фразы», plan item 1): a phrase chosen by its number has «Как сыграть», «Понять», «Своё» and
     /// «Дальше», on the shelf or, where it is short, in its «Ещё…» (E-shelf-2); «Как сыграть» opens Insights; «Дальше»
     /// moves the selection on to the next phrase («К фразе 3»). With nothing selected the shelf has the piece's doors,
-    /// «Карта пьесы» first (plan item 3).
+    /// «Карта пьесы» first (plan item 3), or in its «⋯» where it is short (E-doors-13).
     func doorsAndNext() throws {
         let picked = try pickPhrase(2)
         try need(selectionMore, "the selection's «Ещё…» on the shelf")
@@ -257,7 +257,8 @@ extension Walk {
         if map.exists {
             guard map.label == "Карта пьесы" else { throw miss("the piece's door «\(map.label)» where «Карта пьесы» stands") }
         } else {
-            try need(selectionAction("Карта пьесы"), "«Карта пьесы» in the piece's «Ещё…»")
+            try press(button(id: "ml-pill-more"), "the shelf's «⋯», which holds the piece's doors it has no room for")
+            try need(button("Карта пьесы"), "«Карта пьесы» in the shelf's «⋯» (E-doors-13)")
             try dismissPopover()
         }
     }

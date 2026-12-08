@@ -10,10 +10,11 @@ import SwiftUI
 /// doors since v1.15, a selection's or with none the piece's), beside the tempo and the metronome where the shelf has
 /// room for all. Its other controls show their icons alone, their words for VoiceOver and the pointer's tip (v0.10,
 /// finding 22); what shows a value keeps it: the place, Цикл's bars, the tempo, the key and the hands, which say the
-/// mode. Where it has no room, the key says its name alone, then goes into «⋯» (E-key-18), then the tempo, the
-/// metronome and the roll go there too (Andrei's answer A), then the phrase's steps, then the doors one by one into its
-/// «Ещё…» (E-shelf-2), and last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the
-/// chip back to the playing stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It
+/// mode. Where it has no room, the piece's doors (nothing selected) go first, one by one into «⋯» (E-doors-13), then
+/// the key says its name alone, then goes into «⋯» (E-key-18), then the tempo, the metronome and the roll go there too
+/// (Andrei's answer A), then the phrase's steps, then a selection's doors one by one into its «Ещё…» (E-shelf-2), and
+/// last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the chip back to the playing
+/// stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It
 /// shows what it is handed and calls the actions it is handed; the shelf it lies on is the screen's
 /// (`ScoreScreenContent.bottomShelf`).
 struct Pill: View {
@@ -76,12 +77,35 @@ struct Pill: View {
     /// beside them (a wide landscape shelf keeps the tempo, the metronome and the roll), then tight with one door fewer at
     /// a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6). With the key,
     /// the full room is tried with its words, its name alone and with it in «⋯», before the tempo gives way (E-key-18).
-    static func fits(actions count: Int?, key: Bool = false) -> [Fit] {
+    /// The piece's doors (`piece`, nothing selected) give way first instead, one at a time into «⋯», before the key,
+    /// the tempo, the metronome and the roll, which are used at the instrument every minute (E-doors-13); then as
+    /// without doors.
+    static func fits(actions count: Int?, key: Bool = false, piece: Bool = false) -> [Fit] {
+        if piece, let count {
+            let fewer = stride(from: count, through: 0, by: -1).map { Fit(room: .full, actions: $0) }
+            let rest = fits(actions: nil, key: key).dropFirst()
+            return fewer + rest.map { Fit(room: $0.room, actions: 0, short: $0.short, key: $0.key) }
+        }
         let full = (key ? [KeyRoom.words, .name, .more] : [.words]).map { Fit(room: .full, actions: count, key: $0) }
         let rooms = full + [Room.compact, .tight].map { Fit(room: $0, actions: count) }
         guard let count else { return rooms + [Fit(room: .tight, short: true)] }
         let fewer = stride(from: count - 1, through: 0, by: -1).map { Fit(room: .tight, actions: $0) }
         return rooms + fewer + [Fit(room: .tight, actions: 0, short: true)]
+    }
+
+    /// Whether the doors on the shelf are the piece's (nothing selected): they give way into «⋯» (E-doors-13).
+    private var pieceDoors: Bool { selectionModel.selection == nil }
+
+    /// The doors on the shelf in `fit`; nil for none, as for the piece's doors all in «⋯» (E-doors-13).
+    private func doorsShown(_ fit: Fit) -> SelectionActions? {
+        guard let shown = fit.actions, !(pieceDoors && shown == 0) else { return nil }
+        return doors?.showing(shown)
+    }
+
+    /// The piece's doors with no room in `fit`, which «⋯» holds (E-doors-13); nil where none is left out.
+    private func droppedPieceDoors(_ fit: Fit) -> SelectionActions? {
+        guard pieceDoors, let doors, let shown = fit.actions, shown < doors.count else { return nil }
+        return doors.showing(shown)
     }
 
     /// Whether the key stands on the shelf in `fit` rather than in «⋯».
@@ -96,7 +120,7 @@ struct Pill: View {
         // and Цикл go short; Undo, Redo and the chip back to the playing never go (E-score-7, E-shelf-1, E-shelf-6).
         // SwiftUI measures: the first that fits the width the shelf gives, else the last.
         ViewThatFits(in: .horizontal) {
-            ForEach(Self.fits(actions: doors?.count, key: key != nil), id: \.self) { items($0) }
+            ForEach(Self.fits(actions: doors?.count, key: key != nil, piece: pieceDoors), id: \.self) { items($0) }
         }
         // A bar's type stops growing at the largest of the standard sizes, as the iPad's own bars do; at the accessibility
         // sizes the place and Цикл show large on a long press (Apple HIG, the large content viewer; E-shelf-6).
@@ -111,7 +135,7 @@ struct Pill: View {
     private func items(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-4")) {
             start(fit).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            middle(fit, actions: fit.actions.flatMap { shown in doors?.showing(shown) }).fixedSize()
+            middle(fit, actions: doorsShown(fit)).fixedSize()
             end(fit).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
@@ -188,7 +212,7 @@ struct Pill: View {
                     iconItem(drawer.icon, text[drawer.label], on: rollOpen) { rollOpen.toggle() }
                 }
             }
-            if fit.room != .full || (key != nil && !keyOnShelf(fit)) {
+            if fit.room != .full || (key != nil && !keyOnShelf(fit)) || droppedPieceDoors(fit) != nil {
                 more(fit)
             }
             // The assistant (finding 8, Andrei's card of 2026-11-18 21:49 UTC): its panel with the last conversation, or
@@ -199,9 +223,9 @@ struct Pill: View {
     }
 
     /// «⋯» with what the shelf had no room for, by their words, in the shelf's order: in a tight room, the phrase before
-    /// and after; out of a full room the tempo, whose item opens its popover here; the key, whose item opens its popover
-    /// here too; out of a full room the metronome on or off and the roll's drawer, not in Expand. The tempo and the
-    /// metronome wait for the player.
+    /// and after; the piece's doors without room (E-doors-13); out of a full room the tempo, whose item opens its
+    /// popover here; the key, whose item opens its popover here too; out of a full room the metronome on or off and the
+    /// roll's drawer, not in Expand. The tempo and the metronome wait for the player.
     private func more(_ fit: Fit) -> some View {
         let all = fit.room != .full
         return Menu {
@@ -219,6 +243,7 @@ struct Pill: View {
                 }
                 .disabled(!player.ready || !focusModel.canStepOn)
             }
+            if let dropped = droppedPieceDoors(fit) { dropped.droppedPieceDoors }
             if all {
                 TempoMenuItem(tempo: player.tempo, text: text) { tempoFromMore = true }
                     .disabled(!player.ready)

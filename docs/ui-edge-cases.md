@@ -269,7 +269,7 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   popovers) · v1.15 doors
 - `E-doors-7` · A shelf too short for the doors (portrait, iPad mini, a large text size, guitar's notes) · the doors go
   into «Ещё…» from the last, «Дальше» first, after the tempo, the metronome and the roll went into «⋯» (E-shelf-2);
-  «Своё» and «Дальше» there are submenus; the piece's doors the same with nothing selected; no word is cut · as
+  «Своё» and «Дальше» there are submenus; the piece's doors give way sooner (`E-doors-13`); no word is cut · as
   `E-shelf-2` · v1.15 doors
 - `E-doors-8` · «С фразы N» with nothing selected · N is the phrase the black playhead stands in (where the player
   stopped), else the first; a piece with no phrases found has «Карта пьесы» alone; «Карта пьесы» is dimmed while
@@ -294,6 +294,11 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   «Я её знаю» or the first selection, made while the file was still read or while it stands (a selection Für Elise's first hints ask for while they hold the strip does not end it: it comes once the hints are done)
   included; a part music-core says nothing of is left out (no repeats claimed of
   notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
+- `E-doors-13` · The piece's doors on a short shelf (nothing selected: portrait, a narrow Split View) · they give way
+  first, «С фразы N» then «Карта пьесы», as rows of «⋯», before the key shortens and before the tempo, the metronome
+  and the roll go: those are used at the instrument every minute, and the map is a tap away under the title too (the
+  memo, `E-memo-2`); never an «Ещё…» of their own · the 1.13 lead's finding on the screens run of #964 (portrait
+  `open-and-play` found no roll on the shelf) · v1.15 shelf room
   (`PieceIntroTests`, `ShelfTests`)
 
 ## Loop's tempo ramp
