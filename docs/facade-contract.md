@@ -161,6 +161,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `note.change` | piece |  |
 | `note.remove` | piece |  |
 | `parts.split` | piece0 |  |
+| `path` | piece | OpenFirst |
+| `path.step` | piece |  |
 | `performance` | piece | OpenFirst |
 | `performance.add` | piece |  |
 | `performance.dismiss` | piece |  |

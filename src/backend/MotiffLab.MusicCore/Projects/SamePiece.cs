@@ -33,7 +33,7 @@ internal static class SamePiece
         "settings", "performances", "assembly", "metadata", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks", "originals.marks",
         "workspace", "workspace.working", "workspace.metadata", "workspace.tempo", "workspace.motifs", "workspace.variations",
         "workspace.observations", "workspace.phrases", "workspace.marks", "workspace.bookmarks", "workspace.resumePoints",
-        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews",
+        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath,
     };
 
     /// <summary>Each of the player's fields, as it is copied from one project onto another to be compared written.</summary>
@@ -55,6 +55,8 @@ internal static class SamePiece
         // Drafts merge by id (version 17): a copy whose drafts the other has, each as it is, adds none.
         static (to, from) => to with { Drafts = [.. to.Drafts.Select(draft => from.FindDraft(draft.Id) ?? draft), .. from.Drafts.Where(draft => to.FindDraft(draft.Id) is null)] },
         static (to, from) => to with { HiddenViews = from.HiddenViews },
+        // The path memory unites place by place (version 22): a copy whose places the other holds, each with its doors, adds none.
+        static (to, from) => to with { PathPlaces = PathMemory.Merged(to.PathPlaces, from.PathPlaces, null) },
         static (to, from) => to with { Sources = to.Sources with { Notes = from.Sources.Notes } },
     ];
 
