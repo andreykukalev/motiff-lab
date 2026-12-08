@@ -5,7 +5,7 @@ namespace MotiffLab.MusicCore.Projects;
 /// <summary>
 /// The merge's self-check (0026 C5, #322 criterion 6): whether a merged file holds every change one copy made since the
 /// base to the player's fields (with no base, all of them), by the rules the merge follows (<see cref="MergeRules"/>): each
-/// entity as it is, each value of a list, each field of an object, each Notes' corrections note by note, and every
+/// entity as it is (a place of the path with the other's doors united in), each value of a list, each field of an object, each Notes' corrections note by note, and every
 /// original by its fingerprint with each mark on its pages. A field of another class (bookkeeping, derived, an import's)
 /// is the copy saved last's.
 /// </summary>
@@ -117,7 +117,19 @@ internal static class MergeCheck
         private bool Entry(string path, JsonNode? entry, JsonNode? kept, JsonNode? before) =>
             MergeRules.HasEntryFields(path) && entry is JsonObject fields
                 ? fields.All(field => Node($"{path}.{field.Key}", field.Value, kept?[field.Key], before?[field.Key], MergeRules.Key(entry, "id")))
-                : JsonNode.DeepEquals(entry, kept) || (path == MergeRules.DraftsPath && Journaled(entry, kept));
+                : JsonNode.DeepEquals(entry, kept) || (path == MergeRules.DraftsPath && Journaled(entry, kept)) || (path == MergeRules.PathPath && Passed(entry, kept));
+
+        /// <summary>
+        /// A place of the path held with the other copy's doors united in (<see cref="MergeRules.PathPath"/>): every door the
+        /// side passed there still passed, and its time or a later one.
+        /// </summary>
+        private static bool Passed(JsonNode? entry, JsonNode? kept)
+        {
+            static HashSet<string> Doors(JsonNode? place) => [.. (place?["doors"] as JsonArray ?? []).Select(static door => door?.ToJsonString() ?? "null")];
+            static DateTimeOffset? At(JsonNode? place) =>
+                place?["at"] is JsonValue at && at.TryGetValue(out string? text) && DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset time) ? time : null;
+            return At(entry) is { } side && At(kept) is { } held && held >= side && Doors(entry).IsSubsetOf(Doors(kept));
+        }
 
         /// <summary>Each note's corrections held as the side left them, or carried further along the same ones.</summary>
         private bool Edits(JsonArray? side, JsonArray? kept, JsonArray? before)

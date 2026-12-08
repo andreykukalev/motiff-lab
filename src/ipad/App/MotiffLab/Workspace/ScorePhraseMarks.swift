@@ -8,18 +8,25 @@ import Foundation
 /// stand only on the piece's working notes, where they are edited: none on a draft's view or other Notes shown over the
 /// piece (`OpenPiece.shownOnly`; the lead's decision, v1.2 i-2 review 1). Their hold and drag: ScorePhraseEdits.swift.
 /// In focus each phrase's motifs are small commas on the card (decision 2); a tap on one selects the motif, which Expand
-/// then loops as it loops any selection.
+/// then loops as it loops any selection. A phrase with a place the player worked at in its bars has a quiet dot at its
+/// number (v1.16 path memory, `workedPlaces`): «вы здесь работали», never «выучено»; none in concert mode (score.css).
 extension ScoreController {
     /// The marks for the page: each phrase's number, start, whether it is the player's own and, moved from a found start,
     /// where that was found, and its motifs' starts; each section's letter at its start, with their labels («Фраза 2, с такта 4,
     /// доля 3, начинается после половинной каденции», «Мотив 2 фразы 3, такты 5–6»); the beats with their bar and beat and
-    /// the words a dragged mark's caption is written in; none on a view only shown.
+    /// the words a dragged mark's caption is written in; whether a place the player worked at meets the phrase ("worked");
+    /// none on a view only shown.
     var phraseMarks: [String: Any] {
         let phrases = piece?.shownOnly == false ? selectionModel.phrases : nil
+        let worked = workedPlaces?() ?? []
         let numbers = (phrases?.units ?? []).map { unit -> [String: Any] in
-            let label = text.format("phrases.markLabel", String(unit.number), String(unit.startBar), String(unit.startBeat), unit.why)
+            let workedHere = worked.contains { $0.overlaps(unit.onset..<unit.end) }
+            let said = text.format("phrases.markLabel", String(unit.number), String(unit.startBar), String(unit.startBeat), unit.why)
+            // VoiceOver says the dot too.
+            let label = workedHere ? text.format("phrases.markWorked", said) : said
             var mark: [String: Any] = ["number": unit.number, "tick": unit.onset, "own": unit.own, "label": label]
             if let found = unit.found { mark["found"] = found.at }
+            if workedHere { mark["worked"] = true }
             mark["motifs"] = unit.motifs.enumerated().map { index, motif -> [String: Any] in
                 let label = text.format("phrases.motifLabel", String(index + 1), String(unit.number), barsText(motif.firstBar, motif.lastBar, text))
                 return ["tick": motif.onset, "label": label]

@@ -71,6 +71,10 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false), [.next], "a draft's view")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: true), [.map, .fromPhrase])
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map])
+        // v1.16 path memory: «С фразы N» becomes «Продолжить · …» once the piece remembers a place (E-path-7).
+        XCTAssertEqual(SelectionActions.pieceDoors(phrases: true, goOn: true), [.map, .goOn])
+        XCTAssertEqual(SelectionActions.pieceDoors(phrases: false, goOn: true), [.map, .goOn], "a place without phrases found")
+        XCTAssertEqual(UIText(language: "ru").format("doors.goOn", "середина A"), "Продолжить · середина A")
     }
 
     /// The door filled is one on the shelf, never one moved into «Ещё…» (E-shelf-2); «Карта пьесы» only while

@@ -141,7 +141,8 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
         MotifAnalysis read = MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, imported.MusicXml?.AccentMarks, phrases, piece.Words);
         HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words), selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);
-        IReadOnlyList<MotifFact> character = doubt.On(MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), selection);
+        IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(piece.Notes, piece.Meter, selection, harmony, read.Key?.Key, piece.Structure.Sections, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
+        IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         return new RangeReading(selection, doubt.On(read, selection), harmony, structure, character);
     }
 }

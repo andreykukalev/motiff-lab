@@ -291,27 +291,10 @@ public sealed partial record PieceDna(
         MusicalKey? opening = keys.Count > 0 ? keys[0].Key : null;
         IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, meter, TickSpan.FromBounds(first, last), opening);
         var lane = new List<(DnaChord, ChordSpan)>();
-        int next = 0;
         for (int number = firstBar; number <= lastBar; number++)
         {
             TickSpan bar = meter.GetBar(number).Span;
-            while (next < chords.Count && chords[next].Span.End <= bar.Onset)
-            {
-                next++;
-            }
-
-            ChordSpan? best = null;
-            long longest = 0;
-            for (int i = next; i < chords.Count && chords[i].Span.Onset < bar.End; i++)
-            {
-                long overlap = Math.Min(chords[i].Span.End.Value, bar.End.Value) - Math.Max(chords[i].Span.Onset.Value, bar.Onset.Value);
-                if (overlap > longest)
-                {
-                    (best, longest) = (chords[i], overlap);
-                }
-            }
-
-            if (best is null)
+            if (HarmonyAnalyzer.HeldLongest(chords, bar) is not { } best)
             {
                 continue;
             }

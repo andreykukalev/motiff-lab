@@ -173,7 +173,6 @@
   "term.lens.howToPlay": "Как сыграть",
   "howto.less": "Учить меньше, чем кажется",
   "howto.hands": "Руки",
-  "howto.leaps": "Прыжки",
   "howto.right": "Правая",
   "howto.left": "Левая",
   "howto.fingers": "Пальцы",
@@ -183,5 +182,12 @@
   "howto.keyboard": "Где на клавиатуре",
   "howto.focusRoll": "Фокус с роллом",
   "howto.simpler": "Сначала проще",
-  "howto.asWritten": "Теперь как написано"
+  "howto.asWritten": "Теперь как написано",
+  "howto.pieces": "Из каких кусков",
+  "howto.hard": "Где трудно",
+  "howto.slowlyHere": "Медленно здесь",
+  "howto.slowlyHereHint": "Выделяет это место и повторяет его, ускоряя",
+  "howto.handsGuessed": "Руки определены приложением: проверьте",
+  "howto.signs": "Как читать эти знаки",
+  "howto.signsMore": "Ещё {0}"
 }

@@ -4,7 +4,8 @@ Part of [`workspace.md`](workspace.md). `ScoreController` is the composition roo
 parts by concern are extensions in their own files.
 
 - `ScorePhraseMarks.swift` (v1.2 i-2, the phrases spec): `ScoreController`'s part of the phrases' marks: `phraseMarks`
-  (what the page's `phraseMarks` draws, with the labels VoiceOver reads; none on a view only shown,
+  (what the page's `phraseMarks` draws, with the labels VoiceOver reads, and "worked", a quiet dot where a place of the
+  path memory meets the phrase, read through `workedPlaces` from `DoorPath`, v1.16; none on a view only shown,
   `OpenPiece.shownOnly`: a draft's view, other Notes), `pickPhrase` and `pickSection` (a tap on a number
   or a letter: the phrase's or the section's selectable span as a new selection, a replace with «Вернуть»), `pickMotif`
   (a motif's comma on the card in focus, v1.2 i-3c: its span the same way, which Expand loops).

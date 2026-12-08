@@ -19,7 +19,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     the memo and the form's sections for the Contents) and `Workspace/ScoreScreenReactions.swift` (`openDna`).
   - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`, `keyNote`: Insights' line
     while the notes show in another key, v1.10 E-key-16; `playNow`: «Сыграть сразу», the screen's `playFromMap`; `slowly`: a
-    place's «Медленно», `slowlyFromMap`; `guitar`: a guitar version, E-map-11), its
+    place's «Медленно», `slowlyAt`; `guitar`: a guitar version, E-map-11), its
     view state, `body` and the header (v0.10 d-2: Back, the title, the counts, Play or Stop, Add Structure bookmarks,
     Ask about the piece; what the last one did). The other files but `DnaPlayhead` are extensions of it.
   - `DnaIntro.swift` (v1.15 plan item 4): «Знакомство» over the lanes (`intro`: the work strip first, then the key, the
@@ -68,10 +68,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `filterRow`, E-insights-9; a step's refusal, Main, «Как сделана гитарная версия», Details by lens; the sheet hands
     in its `margins`); `FactRow.swift`: a
     fact's row with `TryRow` and `TrialRow`; `KeyCircleCard.swift`: the circle in a row.
-  - `HowToPlay.swift` (v1.15 plan item 2): the lens «Как сыграть» (`HowToPlay.lens`, first among the chips once the
-    selection is read), its rules over music-core's facts (`recurrences`, `texture`, `leaps`: `character.leaps`, piano only, `simpler`: «Упростить» where a fact
-    offers it), `HowToPlay.Actions` (what the screen does: a hand alone, «Аппликатура», the ramp, Focus with the roll,
-    built by `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it.
+  - `HowToPlay.swift` (v1.15 plan item 2, v1.16 items 1–3): the lens «Как сыграть» (`HowToPlay.lens`, first among the
+    chips once the selection is read), its rules over music-core's facts (`figures`: `character.figures`, «Из каких
+    кусков»; `recurrences`, `texture`; `work`: `character.work`, «Где трудно», which replaced «Прыжки» (`leaps`, its 1.15
+    name, kept for the 1.15 UX baseline); figures and work piano only; `simpler`: «Упростить» where a fact offers it) and
+    over `Understanding.signs` («Как читать эти знаки», six and «Ещё N»), `HowToPlay.Actions` (what the screen does: a
+    hand alone, «Аппликатура», the ramp, a place selected and looped slowly (`slowlyAt`), Focus with the roll, built by
+    `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it. The signs are
+    read in the key shown (`InsightsController.rereadSignsInKeyShown`, on a key change).
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
 

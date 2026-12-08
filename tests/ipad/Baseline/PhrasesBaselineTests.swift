@@ -6,10 +6,11 @@ import XCTest
 /// spec, decisions of 2026-11-19 and 2026-11-20, the plan of 1.2, item 1): a tap on a phrase's number or a section's
 /// letter, a mark held and dragged, the selection's «Ещё…» on the shelf with «Фраза 2 · такты 4–8», «Вся фраза» and
 /// «Начать фразу здесь» (the selection menu's until 1.11), «Вид»'s «Фразы» row (ⓘ's until 1.11), and the card
-/// «Выделение было фразой 2…». Nothing about the marks changes the selection by itself. Taken through the score's
-/// controller as the screen takes them, over the real music-core and the kit's piece opened in Russian, with the
-/// score's page recording what it is sent. What the page draws and what a press on it posts is the page scenarios'
-/// (`tests/contracts/page-scenarios/score-phrase-*.json`); the menus' and the cards' look is the device's.
+/// «Выделение было фразой 2…», and since 1.16 a phrase's quiet dot where the player worked. Nothing about the marks changes
+/// the selection by itself. Taken through the score's controller as the screen takes them, over the real music-core and
+/// the kit's piece opened in Russian, with the score's page recording what it is sent. What the page draws and what a
+/// press on it posts is the page scenarios' (`tests/contracts/page-scenarios/score-phrase-*.json`); the menus' and the
+/// cards' look is the device's.
 @MainActor
 final class PhrasesBaselineTests: XCTestCase {
     private var opened: [Int32] = []
@@ -74,6 +75,28 @@ final class PhrasesBaselineTests: XCTestCase {
         try await settle("a tap on a letter selects its section") { isSelected(section.selectableOnset, section.selectableEnd, score) }
         let selected = try XCTUnwrap(score.selectionModel.selection)
         XCTAssertLessThanOrEqual(selected.lastBar - selected.firstBar + 1, 32, "as far as a selection holds it")
+    }
+
+    /// PHR-01, the path memory (v1.16): a phrase in whose bars the player worked, a door passed at a place music-core keeps,
+    /// has a quiet dot at its number, said to VoiceOver as «здесь вы работали»; the others none.
+    func testPHR01APhraseWorkedInHasAQuietDotAtItsNumber() async throws {
+        let score = try await score()
+        let piece = try XCTUnwrap(opened.last)
+        let second = try phrase(2, score)
+        let path = DoorPath()
+        await path.load(PieceCore(piece: piece), keeping: true)
+        let before = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        XCTAssertFalse(before.contains { $0["worked"] as? Bool == true }, "no place worked at: no dot")
+
+        path.start(ScoreSelection(onset: second.onset, end: min(second.end, second.onset + 480), firstBar: second.firstBar, lastBar: second.firstBar))
+        path.open(.understand)
+        for _ in 0..<100 where path.memory?.places.isEmpty != false { try await Task.sleep(for: .milliseconds(20)) }
+        // As the workspace wires it: the phrases' dots read the path's places (ScoreWorkspace.wire).
+        score.workedPlaces = { path.memory?.places.map(\.span) ?? [] }
+        let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        XCTAssertEqual(marks.filter { $0["worked"] as? Bool == true }.compactMap { $0["number"] as? Int }, [2], "phrase 2 alone has its dot")
+        let said = try XCTUnwrap(marks.first { $0["number"] as? Int == 2 }?["label"] as? String)
+        XCTAssertTrue(said.hasSuffix("; здесь вы работали"), said)
     }
 
     // MARK: - PHR-02: a mark held, its menu, and dragged
