@@ -102,6 +102,31 @@ struct FactRow: View {
     }
 }
 
+/// A place of a fact in a row of its own (v1.16 «Как сыграть», v1.17 «Где ещё звучит эта гармония»): its label, its bars
+/// small after it; a tap rings that place and moves playback there (`InsightsController.choosePlace`), the place chosen in
+/// the accent.
+struct PlaceLine: View {
+    let fact: Fact
+    let index: Int
+    @ObservedObject var insights: InsightsController
+    let text: UIText
+
+    var body: some View {
+        let place = fact.places[index]
+        let on = insights.chosen?.fact == fact && insights.chosen?.place == index
+        Button { insights.choosePlace(index, of: fact) } label: {
+            (Text(place.label) + (place.bars.map(DnaIntro.small) ?? Text("")))
+                .dsType(.body).foregroundStyle(Color.ds(on ? "accent-hover" : "ink-2"))
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(text["understand.placeHint"])
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
 /// A fact's Try (Andrei, 2026-11-04): one quiet button that opens the two or three ways music-core offers for the fact;
 /// a way sounds at once. On the row that holds the variation, Keep follows the button.
 struct TryRow: View {

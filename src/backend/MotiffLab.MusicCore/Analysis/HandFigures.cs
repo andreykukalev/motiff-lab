@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
@@ -26,6 +27,9 @@ internal enum FigureKind
 
     /// <summary>A low note, then a chord above it, in turn.</summary>
     BassChord,
+
+    /// <summary>In each group of three beats, a low note, then a chord above it twice: the waltz's bass (v1.17).</summary>
+    Waltz,
 
     /// <summary>Low, high, middle, high, again: the Alberti bass.</summary>
     Alberti,
@@ -103,8 +107,8 @@ internal static class HandFigures
         runs = [.. lines.SelectMany(static line => line)];
         bool inferred = runs.Any(static run => run.Notes.Any(StaffHands.IsInferred));
         string basis = w.T(
-            "Read hand by hand and bar by bar: chords struck together, octaves, one bass note, root and fifth, bass and chord, Alberti bass, a broken chord, a scale, repeated notes, a melody by step or in leaps; bars with the same figure joined. A bar's chord is the one it holds longest, named by its triad and said only where every bar's chord is clear. A bar whose figure these rules do not name, such as voices, has no line.",
-            "По каждой руке и такту: аккорды разом, октавы, бас одной нотой, бас с квинтой, бас и аккорд, альбертиев бас, разложенный аккорд, гамма, повторяющиеся ноты, мелодия по ступеням или скачками; такты с одинаковым рисунком собраны вместе. Аккорд такта — тот, что звучит в нём дольше всех, назван по трезвучию и сказан, только если уверенно найден в каждом такте. Такт, рисунок которого эти правила не называют (например, голоса), без строки.");
+            "Read hand by hand and bar by bar: chords struck together, octaves, one bass note, root and fifth, bass and chord, waltz bass, Alberti bass, a broken chord, a scale, repeated notes, a melody by step or in leaps; bars with the same figure joined. A bar's chord is the one it holds longest, named by its triad and said only where every bar's chord is clear. A bar whose figure these rules do not name, such as voices, has no line.",
+            "По каждой руке и такту: аккорды разом, октавы, бас одной нотой, бас с квинтой, бас и аккорд, вальсовый бас, альбертиев бас, разложенный аккорд, гамма, повторяющиеся ноты, мелодия по ступеням или скачками; такты с одинаковым рисунком собраны вместе. Аккорд такта — тот, что звучит в нём дольше всех, назван по трезвучию и сказан, только если уверенно найден в каждом такте. Такт, рисунок которого эти правила не называют (например, голоса), без строки.");
         return new MotifFact(
             FactId,
             FactLens.Character,
@@ -159,7 +163,7 @@ internal static class HandFigures
         var runs = new List<Run>();
         foreach (IGrouping<int, Note> bar in notes.GroupBy(note => meter.BarAt(note.Span.Onset).Number).OrderBy(static bar => bar.Key))
         {
-            Figure? figure = Of(HandLeaps.Struck(bar), hand);
+            Figure? figure = Of(HandLeaps.Struck(bar), hand, meter.GetBar(bar.Key));
             if (figure is not { } named)
             {
                 continue;
@@ -191,10 +195,10 @@ internal static class HandFigures
 
     /// <summary>
     /// The figure of one hand's onsets in a bar (<see cref="HandLeaps.Struck"/>): chords or octaves where every onset is a
-    /// chord; a bass and a chord in turn; else the line of its outer notes (the top for the right hand, the bottom for the
-    /// left) where at most a third of its onsets are chords; null for anything else.
+    /// chord; a bass and a chord in turn, or the waltz's bass where the bar is given; else the line of its outer notes (the
+    /// top for the right hand, the bottom for the left) where at most a third of its onsets are chords; null for anything else.
     /// </summary>
-    internal static Figure? Of(Note[][] struck, Hand hand)
+    internal static Figure? Of(Note[][] struck, Hand hand, Bar? bar = null)
     {
         if (struck.Length == 0)
         {
@@ -209,7 +213,9 @@ internal static class HandFigures
 
         if (chords * 3 > struck.Length)
         {
-            return BassAndChord(struck) ? new Figure(FigureKind.BassChord) : null;
+            return BassAndChord(struck) ? new Figure(FigureKind.BassChord)
+                : bar is { } inBar && Waltz(struck, inBar) ? new Figure(FigureKind.Waltz)
+                : null;
         }
 
         return Line([.. struck.Select(group => hand == Hand.Left ? Pitches(group)[0] : Pitches(group)[^1])], hand);
@@ -225,6 +231,36 @@ internal static class HandFigures
             int[] now = Pitches(struck[i]);
             bool single = now.Length == 1;
             if (single == (i % 2 == 1) || (single && i + 1 < struck.Length && Pitches(struck[i + 1])[0] <= now[0]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The waltz's bass (v1.17 plan item 4в): a bar in three (3/4, 3/8) or compound (6/8, 9/8, 12/8) whose onsets fall in
+    /// groups of three beats (of the bar, or of a felt pulse, <see cref="FeltPulse"/>), each a single note on the group's
+    /// first beat, then a chord above it on the second and on the third.
+    /// </summary>
+    private static bool Waltz(Note[][] struck, Bar bar)
+    {
+        TimeSignature signature = bar.Signature;
+        if (struck.Length == 0 || struck.Length % 3 != 0 || (signature.Numerator != 3 && !FeltPulse.IsCompound(signature)))
+        {
+            return false;
+        }
+
+        long group = signature.Numerator == 3 ? signature.BarTicks : FeltPulse.Ticks(signature);
+        for (int i = 0; i < struck.Length; i += 3)
+        {
+            int[] bass = Pitches(struck[i]);
+            long start = struck[i][0].Span.Onset.Value - bar.Span.Onset.Value;
+            bool inTurn = Enumerable.Range(0, 3).All(beat => Math.Abs(struck[i + beat][0].Span.Onset.Value - bar.Span.Onset.Value - start - (beat * signature.BeatTicks)) <= HandInference.ChordWindow);
+            if (bass.Length != 1 || start % group != 0 || !inTurn
+                || Pitches(struck[i + 1]) is not [var low, _, ..] || low <= bass[0]
+                || Pitches(struck[i + 2]) is not [var other, _, ..] || other <= bass[0])
             {
                 return false;
             }
@@ -318,6 +354,7 @@ internal static class HandFigures
         FigureKind.Repeated => w.T("repeated notes", "повторяющиеся ноты"),
         FigureKind.RootFifth => w.T("bass with root and fifth", "бас с квинтой"),
         FigureKind.BassChord => w.T("bass note, then a chord", "бас и аккорд"),
+        FigureKind.Waltz => w.T("waltz bass (a bass note, then the chord twice)", "вальсовый бас (бас, потом аккорд дважды)"),
         FigureKind.Alberti => w.T("Alberti bass", "альбертиев бас"),
         FigureKind.Broken => w.T("broken chord", "разложенный аккорд") + Way(figure.Way, w),
         FigureKind.Scale => w.T("scale", "гамма") + Way(figure.Way, w),

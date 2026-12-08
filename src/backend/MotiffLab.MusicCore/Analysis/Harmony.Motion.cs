@@ -149,6 +149,20 @@ internal static partial class HarmonyAnalyzer
         };
     }
 
+    /// <summary>
+    /// Whether <paramref name="chord"/> is a secondary dominant leading to <paramref name="next"/> in <paramref name="key"/> (v1.17
+    /// plan item 4г): a major chord or a dominant seventh with a note outside the key (no function of its own), its root a fifth
+    /// above the next chord's, and that chord a major or minor one of the key other than its tonic, which it lends a dominant:
+    /// A7 → Dm in A minor (the dominant of iv), D7 → G in C major (of V); never the key's own dominant, E7 → Am.
+    /// </summary>
+    public static bool IsSecondaryDominant(ChordLabel chord, ChordLabel next, MusicalKey key) =>
+        chord.Quality is ChordQuality.Major or ChordQuality.Dominant7
+        && FunctionOf(chord, key) == HarmonicFunction.None
+        && ((chord.Root - next.Root) % 12 + 12) % 12 == 7
+        && next.Quality is ChordQuality.Major or ChordQuality.Minor or ChordQuality.Dominant7
+        && ((next.Root - key.TonicPitchClass) % 12 + 12) % 12 != 0
+        && IsDiatonic(next, key);
+
     private static bool IsDiatonic(ChordLabel chord, MusicalKey key)
     {
         int[] scale = key.Mode == KeyMode.Major ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 8, 9, 10, 11];

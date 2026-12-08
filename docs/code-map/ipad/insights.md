@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 ## Files
 
 `Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
+`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
 
 - The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over nine files (split from `Dna.swift` in v0.10
   d-1, #723):
@@ -75,7 +75,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     over `Understanding.signs` («Как читать эти знаки», six and «Ещё N»), `HowToPlay.Actions` (what the screen does: a
     hand alone, «Аппликатура», the ramp, a place selected and looped slowly (`slowlyAt`), Focus with the roll, built by
     `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it. The signs are
-    read in the key shown (`InsightsController.rereadSignsInKeyShown`, on a key change).
+    read in the key shown (`InsightsController.rereadInKeyShown`, on a key change). A place's line, `PlaceLine`
+    (`FactRow.swift`), is shared with the returns' row.
+  - `HarmonyReturns.swift` (v1.17 plan item 1): `HarmonyReturnsRow`, «Где ещё звучит эта гармония» after Main
+    (`InsightsController.returnsShown`: all lenses or «Гармония»), music-core's `Understanding.returns` (understand's
+    "returns", not one of the facts), each place with «Показать в нотах», «Слушать подряд» (`hearInTurn`: the workspace's
+    `Playback/PlacesInTurn` through `placesInTurn`/`placesInTurnStop`; the place sounding, `inTurn`, ringed by
+    `inTurnChanged`); read again in the key shown with the signs (`rereadInKeyShown`).
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
 
@@ -112,4 +118,4 @@ size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
 `DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group),
-`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`.
+`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`, `PlacesInTurnTests`.
