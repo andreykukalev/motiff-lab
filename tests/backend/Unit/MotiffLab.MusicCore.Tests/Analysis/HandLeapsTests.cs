@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Tests.Analysis;
 
 /// <summary>
 /// Where a hand jumps (v1.15, «Где рука прыгает», <see cref="HandLeaps"/>): the hand's middle moves an octave or more, the
-/// two positions do not lie within one octave, within a beat; the map's places and the selection's fact.
+/// two positions do not lie within one octave, within a beat: the places the work places (<see cref="WorkPlaces"/>) count.
 /// </summary>
 public class HandLeapsTests
 {
@@ -32,8 +32,8 @@ public class HandLeapsTests
     private static Note[] Line(long step, params int[][] onsets) =>
         [.. onsets.SelectMany((pitches, i) => pitches.Select(pitch => N(pitch, i * step, step)))];
 
-    private static IReadOnlyList<LeapPlace> Places(Note[] notes, Words words = default) =>
-        HandLeaps.Places(notes, StaffHands.Of(notes), MeterMap.Default, words);
+    private static IReadOnlyList<LeapPlace> Places(Note[] notes) =>
+        HandLeaps.Places(notes, StaffHands.Of(notes), MeterMap.Default);
 
     [Fact]
     public void An_octave_passage_by_step_stays_under_the_palm()
@@ -61,8 +61,8 @@ public class HandLeapsTests
         Assert.Equal((Hand.Left, 1, 2, 7, 20, false), (place.Hand, place.FirstBar, place.LastBar, place.Count, place.Largest, place.Inferred));
         Assert.Equal(stride.Length, place.NoteIds.Count);
         Assert.Equal(new TickSpan(Tick.Zero, 8 * Quarter), place.Span);
-        Assert.Equal("left hand, bars 1–2: 7 jumps, the widest an octave and a minor 6th", place.Text);
-        Assert.Equal("левая рука, такты 1–2: 7 прыжков, самый большой — на октаву и малую сексту", Assert.Single(Places(stride, Words.For("ru"))).Text);
+        Assert.Equal("7 jumps, the widest an octave and a minor 6th", HandLeaps.What(place.Count, place.Largest, default));
+        Assert.Equal("7 прыжков, самый большой — на октаву и малую сексту", HandLeaps.What(place.Count, place.Largest, Words.For("ru")));
     }
 
     [Fact]
@@ -81,8 +81,8 @@ public class HandLeapsTests
         var sixEight = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(6, 8))]);
         var threeFour = new MeterMap([new MeterChange(Tick.Zero, new TimeSignature(3, 4))]);
 
-        Assert.Equal(3, Assert.Single(HandLeaps.Places(stride, StaffHands.Of(stride), sixEight, default)).Count);
-        Assert.Empty(HandLeaps.Places(stride, StaffHands.Of(stride), threeFour, default));
+        Assert.Equal(3, Assert.Single(HandLeaps.Places(stride, StaffHands.Of(stride), sixEight)).Count);
+        Assert.Empty(HandLeaps.Places(stride, StaffHands.Of(stride), threeFour));
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class HandLeapsTests
         Note[] octave = [.. Line(Eighth, [60, 64, 67], [72, 76, 79]).Select(note => note with { Hand = new Attributed<Hand>(Hand.Right, Attribution.Imported) })];
         LeapPlace place = Assert.Single(Places(octave));
         Assert.Equal((Hand.Right, 1, 12), (place.Hand, place.Count, place.Largest));
-        Assert.Equal("right hand, bar 1: a jump of an octave", place.Text);
+        Assert.Equal("a jump of an octave", HandLeaps.What(place.Count, place.Largest, default));
 
         Assert.Empty(Places(Line(Eighth, [60, 64, 67], [69, 72, 76])));
     }
@@ -123,29 +123,5 @@ public class HandLeapsTests
 
         IReadOnlyList<LeapPlace> places = Places(notes);
         Assert.Equal([(1, 1, 3), (5, 5, 1)], places.Select(place => (place.FirstBar, place.LastBar, place.Count)));
-    }
-
-    [Fact]
-    public void The_selections_fact_names_each_place_and_says_where_the_hands_are_guessed()
-    {
-        Note[] stride = Line(Quarter, [36], [52, 55, 60], [36], [52, 55, 60]);
-        MotifSelection selection = MotifSelector.Select(stride, MeterMap.Default, new TickSpan(Tick.Zero, 4 * Quarter), SelectionFilter.All);
-        var context = new CharacterContext([], TempoAssumed: true, FromNotation: true);
-
-        MotifFact fact = Assert.Single(MotifAnalyzer.AnalyzeCharacter(stride, MeterMap.Default, selection, null, context), fact => fact.Id == HandLeaps.FactId);
-        Assert.Equal((FactLens.Character, FactCertainty.Detected), (fact.Lens, fact.Certainty));
-        Assert.Equal("Hand jumps, an octave or more within a beat: left hand, bar 1: 3 jumps, the widest an octave and a minor 6th.", fact.Text);
-        Assert.Equal("Left hand, bar 1: 3 jumps, the widest an octave and a minor 6th.", fact.Claim);
-        Assert.Equal(stride.Length, Assert.Single(fact.Places).NoteIds.Count);
-
-        Note[] guessed = [.. stride.Select(note => note with { Hand = null })];
-        MotifFact inferred = Assert.Single(MotifAnalyzer.AnalyzeCharacter(guessed, MeterMap.Default, selection, null, context), fact => fact.Id == HandLeaps.FactId);
-        Assert.Equal(FactCertainty.Inferred, inferred.Certainty);
-        Assert.EndsWith("The hands were worked out by the app: check them.", inferred.Basis);
-
-        // A passage where no hand jumps has no such fact.
-        Note[] alberti = Line(Eighth, [48], [55], [52], [55]);
-        MotifSelection calm = MotifSelector.Select(alberti, MeterMap.Default, new TickSpan(Tick.Zero, 4 * Eighth), SelectionFilter.All);
-        Assert.DoesNotContain(MotifAnalyzer.AnalyzeCharacter(alberti, MeterMap.Default, calm, null, context), fact => fact.Id == HandLeaps.FactId);
     }
 }

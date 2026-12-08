@@ -13,14 +13,8 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <param name="Span">From the first jump's first onset to the end of the last one's notes.</param>
 public sealed record LeapPlace(Hand Hand, int FirstBar, int LastBar, int Count, int Largest, bool Inferred, TickSpan Span, IReadOnlyList<string> NoteIds)
 {
-    /// <summary>
-    /// "left hand, bars 23–26: 4 jumps, the widest an octave and a minor 6th"; "левая рука, такты 23–26: 4 прыжка, самый
-    /// большой — на октаву и малую сексту": in a sentence, capitalised where it stands alone.
-    /// </summary>
-    public string Text { get; init; } = "";
-
     public bool Equals(LeapPlace? other) =>
-        other is not null && (Hand, FirstBar, LastBar, Count, Largest, Inferred, Span, Text) == (other.Hand, other.FirstBar, other.LastBar, other.Count, other.Largest, other.Inferred, other.Span, other.Text)
+        other is not null && (Hand, FirstBar, LastBar, Count, Largest, Inferred, Span) == (other.Hand, other.FirstBar, other.LastBar, other.Count, other.Largest, other.Inferred, other.Span)
         && NoteIds.SequenceEqual(other.NoteIds, StringComparer.Ordinal);
 
     public override int GetHashCode() => HashCode.Combine(Hand, FirstBar, LastBar, Count, Largest, Span);
@@ -34,7 +28,7 @@ public sealed record LeapPlace(Hand Hand, int FirstBar, int LastBar, int Count, 
 /// <see cref="FeltPulse"/>: a dotted quarter in 6/8). So an octave passage by step, a broken chord or an Alberti bass within an octave and an
 /// octave struck in turn stay under the palm; a stride bass, the low note then the chord above it, jumps; a jump with a
 /// bar to make it does not. The hands are the ones the staves show (<see cref="StaffHands"/>), the app's guess where the
-/// file gives none, and say so. One rule for the map's work strip (<see cref="WorkPlaces"/>) and the selection's fact <c>character.leaps</c>.
+/// file gives none, and say so. One rule for the places of work (<see cref="WorkPlaces"/>), the map's strip and the selection's «Где трудно».
 /// Pure.
 /// </summary>
 internal static class HandLeaps
@@ -46,9 +40,6 @@ internal static class HandLeaps
     /// <see cref="WorkPlaces"/> joins its places).</summary>
     internal const int JoinBars = 2;
 
-    /// <summary>The fact's id in the character lens.</summary>
-    public const string FactId = "character.leaps";
-
     /// <summary>One jump: the hand, the notes struck it leaves and lands on, and how far its middle moves.</summary>
     private sealed record Leap(Hand Hand, Note[] From, Note[] To, int Semitones);
 
@@ -57,7 +48,7 @@ internal static class HandLeaps
     /// within <see cref="JoinBars"/> bars of each other. <paramref name="hands"/> holds each note's hand by id (a note
     /// without one is left out).
     /// </summary>
-    public static IReadOnlyList<LeapPlace> Places(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, Hand> hands, MeterMap meter, Words words)
+    public static IReadOnlyList<LeapPlace> Places(IReadOnlyList<Note> notes, IReadOnlyDictionary<string, Hand> hands, MeterMap meter)
     {
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(hands);
@@ -65,55 +56,43 @@ internal static class HandLeaps
         var places = new List<LeapPlace>();
         foreach (Hand hand in new[] { Hand.Left, Hand.Right })
         {
-            List<Leap> run = [];
-            foreach (Leap leap in Leaps(notes.Where(note => hands.TryGetValue(note.Id, out Hand its) && its == hand), hand, meter))
-            {
-                if (run.Count > 0 && meter.BarAt(leap.From[0].Span.Onset).Number > meter.BarAt(run[^1].To[0].Span.Onset).Number + JoinBars)
-                {
-                    places.Add(Place(run, meter, words));
-                    run = [];
-                }
-
-                run.Add(leap);
-            }
-
-            if (run.Count > 0)
-            {
-                places.Add(Place(run, meter, words));
-            }
+            places.AddRange(Joined(
+                Leaps(notes.Where(note => hands.TryGetValue(note.Id, out Hand its) && its == hand), hand, meter),
+                leap => meter.BarAt(leap.From[0].Span.Onset).Number,
+                leap => meter.BarAt(leap.To[0].Span.Onset).Number).Select(run => Place(run, meter)));
         }
 
         return [.. places.OrderBy(static place => place.Span.Onset).ThenBy(static place => place.Hand)];
     }
 
     /// <summary>
-    /// The selection's fact (lens Character) naming where the hand jumps in <paramref name="chosen"/>, each place a place of
-    /// the fact; null where no hand jumps there. Detected when every note's hand is the file's or the player's, else inferred.
+    /// <paramref name="items"/> in time order as runs: the next joins a run while its first bar comes within
+    /// <see cref="JoinBars"/> bars of the run's last (the latest bar any of its items reaches); one rule for the jumps and
+    /// for <see cref="WorkPlaces"/>' places and runs.
     /// </summary>
-    public static MotifFact? Fact(IReadOnlyList<Note> chosen, IReadOnlyDictionary<string, Hand> hands, MeterMap meter, Words w)
+    internal static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> firstBar, Func<T, int> lastBar)
     {
-        IReadOnlyList<LeapPlace> places = Places(chosen, hands, meter, w);
-        if (places.Count == 0)
+        var runs = new List<List<T>>();
+        int last = 0;
+        foreach (T item in items)
         {
-            return null;
+            if (runs.Count > 0 && firstBar(item) <= last + JoinBars)
+            {
+                runs[^1].Add(item);
+                last = Math.Max(last, lastBar(item));
+            }
+            else
+            {
+                runs.Add([item]);
+                last = lastBar(item);
+            }
         }
 
-        bool inferred = places.Any(static place => place.Inferred);
-        string said = string.Join("; ", places.Select(static place => place.Text));
-        string basis = w.T(
-            "Measured hand by hand from each onset to the next, a note or a chord taken from its lowest key to its highest: a jump where the hand's middle moves an octave or more, the two do not lie within one octave, and the next onset comes within a beat.",
-            "Измерено по каждой руке от атаки к следующей, нота или аккорд — от нижней клавиши до верхней: прыжок там, где середина руки сдвигается на октаву и больше, обе позиции не укладываются в одну октаву, а следующая атака приходит не позже чем через долю.");
-        return new MotifFact(
-            FactId,
-            FactLens.Character,
-            inferred ? FactCertainty.Inferred : FactCertainty.Detected,
-            w.T($"Hand jumps, an octave or more within a beat: {said}.", $"Прыжки руки на октаву и больше быстрее доли: {said}."),
-            inferred ? $"{basis} {w.T("The hands were worked out by the app: check them.", "Руки определены приложением, проверьте.")}" : basis)
-        {
-            Brief = Words.Capitalize(said) + ".",
-            Places = [.. places.Select(static place => new FactPlace(place.Text, place.Span, place.NoteIds))],
-        };
+        return runs;
     }
+
+    /// <summary>Items that each lie in one bar (<paramref name="barOf"/>), in time order, as runs (<see cref="Joined{T}(IEnumerable{T}, Func{T, int}, Func{T, int})"/>).</summary>
+    internal static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> barOf) => Joined(items, barOf, barOf);
 
     /// <summary>Each jump of one hand's <paramref name="notes"/>, in time order.</summary>
     private static IEnumerable<Leap> Leaps(IEnumerable<Note> notes, Hand hand, MeterMap meter)
@@ -169,18 +148,15 @@ internal static class HandLeaps
         return [.. groups];
     }
 
-    /// <summary>A run of one hand's jumps as a place, with its words.</summary>
-    private static LeapPlace Place(List<Leap> run, MeterMap meter, Words w)
+    /// <summary>A run of one hand's jumps as a place.</summary>
+    private static LeapPlace Place(List<Leap> run, MeterMap meter)
     {
         Note[] notes = [.. run.SelectMany(static leap => leap.From.Concat(leap.To)).DistinctBy(static note => note.Id)
             .OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)];
         int first = meter.BarAt(run[0].From[0].Span.Onset).Number;
         int last = meter.BarAt(run[^1].To[0].Span.Onset).Number;
         int largest = run.Max(static leap => leap.Semitones);
-        Hand hand = run[0].Hand;
-        var place = new LeapPlace(hand, first, last, run.Count, largest, notes.Any(StaffHands.IsInferred), TickSpan.FromBounds(notes[0].Span.Onset, notes.Max(static note => note.Span.End)), [.. notes.Select(static note => note.Id)]);
-        string who = hand == Hand.Left ? w.T("left hand", "левая рука") : w.T("right hand", "правая рука");
-        return place with { Text = $"{who}, {w.Bars(Words.Range(first, last), first == last)}: {What(run.Count, largest, w)}" };
+        return new LeapPlace(run[0].Hand, first, last, run.Count, largest, notes.Any(StaffHands.IsInferred), TickSpan.FromBounds(notes[0].Span.Onset, notes.Max(static note => note.Span.End)), [.. notes.Select(static note => note.Id)]);
     }
 
     /// <summary>"4 jumps, the widest an octave and a minor 6th", "a jump of an octave"; "4 прыжка, самый большой — на октаву и малую сексту".</summary>

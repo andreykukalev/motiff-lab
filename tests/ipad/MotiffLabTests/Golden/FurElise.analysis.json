@@ -7469,7 +7469,7 @@
      ],
      "smaller": "",
      "caveats": [],
-     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
      "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
     "playNow": {
@@ -14949,7 +14949,7 @@
      ],
      "smaller": "",
      "caveats": [],
-     "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за 6 атак и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.",
+     "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за 6 атак и больше, аккорды одной руки от 4 нот или шире октавы на 3 атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на 2 долях и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, полифонию, педаль и аппликатуру.",
      "memo": "Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106"
     },
     "playNow": {

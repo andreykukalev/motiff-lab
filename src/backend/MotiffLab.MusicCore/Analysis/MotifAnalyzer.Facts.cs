@@ -11,7 +11,7 @@ namespace MotiffLab.MusicCore.Analysis;
 internal static partial class MotifAnalyzer
 {
     /// <summary>Detected facts become inferred when the hand that picked the motif's notes is inferred.</summary>
-    private static List<MotifFact> WithHand(List<MotifFact> facts, MotifSelection selection, Words w)
+    internal static List<MotifFact> WithHand(List<MotifFact> facts, MotifSelection selection, Words w)
     {
         if (!selection.HandInferred)
         {

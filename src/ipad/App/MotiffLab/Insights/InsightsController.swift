@@ -123,7 +123,7 @@ final class InsightsController: ObservableObject {
             return
         }
         await loadIdeas(of: piece)
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(.understand) }
+        let answer = await understand(piece)
         // The selection moved on while music-core read it: the newer call shows its own.
         guard understood == selection else { return }
         loading = false
@@ -134,6 +134,21 @@ final class InsightsController: ObservableObject {
         if let lens, !lenses.contains(lens) {
             self.lens = nil
         }
+    }
+
+    /// music-core's reading of the selection, its signs those drawn in the key shown (`keyShown`, v1.16).
+    private func understand(_ piece: Int32) async -> String {
+        let request = facadeRequest(KeyChoice.fields([:], moved: keyShown?() ?? 0))
+        return await MusicCore.run { PieceCore(piece: piece).send(.understand, request) }
+    }
+
+    /// The key shown changed: the signs of «Как читать эти знаки» are read again in it, the facts, the choice and a way
+    /// tried left as they are (E-signs-4). Changes `understanding`'s signs only.
+    func rereadSignsInKeyShown() async {
+        guard let selection = understood, understanding != nil else { return }
+        let answer = await understand(piece)
+        guard understood == selection, let read = Understanding(answer: answer) else { return }
+        understanding?.signs = read.signs
     }
 
     /// The guitar version shown on the page changed (`facts`, its facts; none for the piano's notes): the «Гитара» group

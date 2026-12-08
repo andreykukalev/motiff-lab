@@ -5074,7 +5074,7 @@
      ],
      "smaller": "",
      "caveats": [],
-     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
      "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
     "playNow": {
@@ -7220,6 +7220,76 @@
       "basis": "Onsets counted with the same rule as the syncopation fact. An onset is syncopated when it starts off the beat and still sounds on the next beat, or starts on a beat other than the first and sounds across the bar line. Tied notes count as one note.",
       "places": [],
       "tryChips": []
+     },
+     {
+      "id": "character.figures",
+      "lens": "character",
+      "certainty": "detected",
+      "text": "Right hand: melody by step; Right hand: broken chord down and back, a chord a bar: Am → E → Am; Left hand: broken chord up, a chord a bar: Am → E → Am.",
+      "basis": "Read hand by hand and bar by bar: chords struck together, octaves, one bass note, root and fifth, bass and chord, Alberti bass, a broken chord, a scale, repeated notes, a melody by step or in leaps; bars with the same figure joined. A bar's chord is the one it holds longest, named by its triad and said only where every bar's chord is clear. A bar whose figure these rules do not name, such as voices, has no line.",
+      "places": [
+       {
+        "label": "Right hand: melody by step",
+        "bars": "bar 1",
+        "onset": 240,
+        "end": 960,
+        "noteIds": [
+         "n_0003",
+         "n_0004",
+         "n_0005",
+         "n_0006",
+         "n_0007",
+         "n_0008"
+        ]
+       },
+       {
+        "label": "Right hand: broken chord down and back, a chord a bar: Am → E → Am",
+        "bars": "bars 2–4",
+        "onset": 960,
+        "end": 3120,
+        "noteIds": [
+         "n_0010",
+         "n_0013",
+         "n_0014",
+         "n_0015",
+         "n_0017",
+         "n_0020",
+         "n_0021",
+         "n_0022",
+         "n_0024",
+         "n_0027",
+         "n_0028",
+         "n_0029"
+        ]
+       },
+       {
+        "label": "Left hand: broken chord up, a chord a bar: Am → E → Am",
+        "bars": "bars 2–4",
+        "onset": 960,
+        "end": 2760,
+        "noteIds": [
+         "n_0009",
+         "n_0011",
+         "n_0012",
+         "n_0016",
+         "n_0018",
+         "n_0019",
+         "n_0023",
+         "n_0025",
+         "n_0026"
+        ]
+       }
+      ],
+      "tryChips": []
+     },
+     {
+      "id": "character.work",
+      "lens": "character",
+      "certainty": "detected",
+      "text": "No fast runs, jumps or dense chords here: it is all made of the hands' figures.",
+      "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more.",
+      "places": [],
+      "tryChips": []
      }
     ],
     "harmony": {
@@ -7697,6 +7767,7 @@
      "character.density",
      "character.register",
      "character.articulation",
+     "character.figures",
      "harmony.motion",
      "harmony.chords",
      "harmony.bass",
@@ -7711,12 +7782,45 @@
      "key",
      "character.tempo",
      "character.velocity",
-     "character.syncopation"
+     "character.syncopation",
+     "character.work"
     ],
     "keyObservation": {
      "id": "structure.recurrences",
      "reason": "It names places to show in the score, is about structure, and is inferred."
-    }
+    },
+    "signs": [
+     {
+      "kind": "timeSignature",
+      "text": "Time signature 3/8: 3 eighths a bar, count to 3",
+      "where": "bar 1"
+     },
+     {
+      "kind": "treble",
+      "text": "Treble clef: the note on the second line from the bottom is the G above middle C",
+      "where": "at the start of each line"
+     },
+     {
+      "kind": "bass",
+      "text": "Bass clef: the note on the fourth line from the bottom is the F below middle C",
+      "where": "at the start of each line"
+     },
+     {
+      "kind": "sharp",
+      "text": "♯ sharp: the note a semitone higher, to the end of the bar",
+      "where": "bar 1"
+     },
+     {
+      "kind": "natural",
+      "text": "♮ natural: cancels a sharp or flat, to the end of the bar",
+      "where": "bar 1"
+     },
+     {
+      "kind": "rest",
+      "text": "Rest: silence for as long as that note would last",
+      "where": "bar 1"
+     }
+    ]
    }
   },
   {
@@ -13261,7 +13365,7 @@
      ],
      "smaller": "",
      "caveats": [],
-     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
      "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
     "playNow": {

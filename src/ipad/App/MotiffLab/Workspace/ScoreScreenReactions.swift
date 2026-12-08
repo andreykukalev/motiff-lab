@@ -62,7 +62,7 @@ extension ScoreScreenContent {
                         },
                         keyNote: keyModel.factsNote(text),
                         playNow: playFromMap,
-                        slowly: slowlyFromMap,
+                        slowly: slowlyAt,
                         guitar: guitar.shown != nil
                     )
                 }
@@ -147,10 +147,10 @@ extension ScoreScreenContent {
         openDna()
     }
 
-    /// «Медленно» on a place of work on the map (v1.15 «Полоса работы»): the map gives way to the notes with the place's bars
-    /// selected and in view, looped speeding up as «Как сыграть»'s «Медленно». Changes the selection, the player's loop, pace
-    /// and transport.
-    func slowlyFromMap(_ range: Range<Double>) {
+    /// «Медленно» on a place of work on the map (v1.15 «Полоса работы») and «Медленно здесь» on one in «Как сыграть»'s «Где
+    /// трудно» (v1.16): the map, if open, gives way to the notes with the place's bars selected and in view, looped speeding
+    /// up as «Как сыграть»'s «Медленно». Changes the selection, the player's loop, pace and transport.
+    func slowlyAt(_ range: Range<Double>) {
         dna = nil
         Task {
             await selectFromMap(range)

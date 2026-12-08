@@ -18,7 +18,7 @@ public enum WorkVerdict
     /// <summary>Only smaller places, none main.</summary>
     Smaller,
 
-    /// <summary>No place at all: no jump, fast run or travel.</summary>
+    /// <summary>No place at all: no jump, fast run, travel, dense chords or cross rhythm.</summary>
     Even,
 }
 
@@ -30,7 +30,7 @@ public enum WorkVerdict
 /// <see cref="FewestBars"/> bars has none. The rule and every word are here; the iPad only draws them. Pure.
 /// </summary>
 /// <param name="RepeatsCounted">The new and repeated bars mean something: false for notes heard in a recording.</param>
-public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Places, bool RepeatsCounted)
+public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Places, bool RepeatsCounted)
 {
     /// <summary>A piece shorter than this has too little to say: no strip.</summary>
     public const int FewestBars = 8;
@@ -74,7 +74,7 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
         }
 
         IReadOnlyList<DnaSection> form = dna.Form;
-        WorkPlace[] places = [.. WorkPlaces.Of(notes, meter, tempoTenths, w).Select(place => place with
+        WorkPlace[] places = [.. WorkPlaces.Of(notes, meter, tempoTenths).Select(place => place with
         {
             Bars = Words.Capitalize(w.Bars(place.FirstBar, place.LastBar)),
             Place = FormPlaces.Name(form, place.Span, w),
@@ -118,7 +118,7 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
                 w.T($"only {w.Count(smaller.Length, "smaller one", "smaller ones", "", "", "")}, {SmallerWhere(smaller, form, w)}.", $"только {w.Count(smaller.Length, "", "", "место", "места", "мест")} поменьше, {SmallerWhere(smaller, form, w)}.")),
             _ => (
                 w.T("An even piece:", "Ровная пьеса:"),
-                w.T("no hand jumps, no fast runs, no hand travelling over an octave and a half in a bar.", "прыжков, быстрых мест и перемещений руки дальше полутора октав за такт нет.")),
+                w.T("no hand jumps, no fast runs, no hand travelling over an octave and a half in a bar, no dense chords, no beat the hands divide differently.", "прыжков, быстрых мест, перемещений руки дальше полутора октав за такт, плотных аккордов и разного деления доли нет.")),
         };
     }
 
@@ -141,12 +141,18 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
     /// <summary>"the left hand jumps in the middle of section C."; «левая рука прыгает в середине раздела C.»; in its bars without a form.</summary>
     private static string One(WorkPlace place, IReadOnlyList<DnaSection> form, Words w)
     {
+        if (place.Lead[0].Kind == WorkKind.CrossRhythm)
+        {
+            return w.T($"the hands divide the beat differently {In(place, form, w)}.", $"руки делят долю по-разному {In(place, form, w)}.");
+        }
+
         bool both = place.Hands.Count > 1;
         string who = both ? w.T("both hands", "обе руки") : w.T($"the {HandName(place.Hands[0], w)}", HandName(place.Hands[0], w));
         string does = place.Lead[0].Kind switch
         {
             WorkKind.Leaps => both ? w.T("jump", "прыгают") : w.T("jumps", "прыгает"),
             WorkKind.Fast => both ? w.T("play fast notes", "играют быстрые ноты") : w.T("plays fast notes", "играет быстрые ноты"),
+            WorkKind.Dense => both ? w.T("play dense chords", "играют плотные аккорды") : w.T("plays dense chords", "играет плотные аккорды"),
             _ => both ? w.T("travel far", "уходят далеко") : w.T("travels far", "уходит далеко"),
         };
         return $"{who} {does} {In(place, form, w)}.";
@@ -172,14 +178,36 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
     /// "the right hand runs in thirty-second-notes down and back, about 10 notes a second"; «правая поднимается на 3 октавы и
     /// чистую квинту»; «левая рука: 3 прыжка, самый большой — на октаву»; with both hands, the one its words are about named.
     /// </summary>
-    private static string What(WorkPlace place, Words w)
+    internal static string What(WorkPlace place, Words w)
     {
         IReadOnlyList<WorkEvent> lead = place.Lead;
         WorkEvent first = lead[0];
+        if (first.Kind == WorkKind.CrossRhythm)
+        {
+            return Cross(first, w);
+        }
+
         string what = first.Kind == WorkKind.Leaps
             ? $"{HandName(first.Hand, w)}: {HandLeaps.What(lead.Sum(static e => e.Count), lead.Max(static e => e.Size), w)}"
-            : $"{w.T($"the {HandName(first.Hand, w)}", first.Hand == Hand.Left ? "левая" : "правая")} {(first.Kind == WorkKind.Fast ? Run(lead, w) : Travel(lead, w))}";
+            : $"{w.T($"the {HandName(first.Hand, w)}", first.Hand == Hand.Left ? "левая" : "правая")} {first.Kind switch { WorkKind.Fast => Run(lead, w), WorkKind.Dense => Dense(lead, w), _ => Travel(lead, w) }}";
         return place.Hands.Count > 1 ? w.T($"both hands: {what}", $"обе руки: {what}") : what;
+    }
+
+    /// <summary>"plays dense chords, the widest an octave and a major 3rd"; «играет плотные аккорды, самый широкий — октава и большая терция».</summary>
+    private static string Dense(IReadOnlyList<WorkEvent> lead, Words w)
+    {
+        int widest = lead.Max(static e => e.Size);
+        return widest >= WorkPlaces.DenseSemitones
+            ? w.T($"plays dense chords, the widest {w.IntervalBy(widest)}", $"играет плотные аккорды, самый широкий — {w.IntervalName(widest)}")
+            : w.T($"plays chords of {WorkPlaces.DenseNotes} notes or more", $"играет аккорды от {WorkPlaces.DenseNotes} нот");
+    }
+
+    /// <summary>"the hands divide the beat differently — three against two, the threes in the right hand"; «руки делят долю по-разному — три против двух, триоли в правой».</summary>
+    private static string Cross(WorkEvent cross, Words w)
+    {
+        string against = cross.Against == 4 ? w.T("four", "четырёх") : w.T("two", "двух");
+        string hand = cross.Hand == Hand.Left ? w.T("left", "левой") : w.T("right", "правой");
+        return w.T($"the hands divide the beat differently — three against {against}, the threes in the {hand} hand", $"руки делят долю по-разному — три против {against}, триоли в {hand}");
     }
 
     /// <summary>"runs in thirty-second-notes down and back, about 10 notes a second"; «бежит тридцать вторыми вниз и обратно, около 10 нот в секунду».</summary>
@@ -222,6 +250,8 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
         {
             WorkKind.Leaps => w.Count(lead.Sum(static e => e.Count), "jump", "jumps", "прыжок", "прыжка", "прыжков"),
             WorkKind.Fast => w.T("fast notes", "быстрые ноты"),
+            WorkKind.Dense => w.T("dense chords", "плотные аккорды"),
+            WorkKind.CrossRhythm => w.T("three against " + (lead[0].Against == 4 ? "four" : "two"), "три против " + (lead[0].Against == 4 ? "четырёх" : "двух")),
             _ => w.T("travel of ", "перемещение на ") + w.IntervalBy(lead.Max(static e => e.High) - lead.Min(static e => e.Low)),
         };
         string bars = w.Bars(place.FirstBar, place.LastBar);
@@ -243,16 +273,19 @@ public sealed record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPlace> Pla
 
     private static string BasisOf(bool heard, Words w)
     {
-        string counted = w.T(
-            $"hand jumps of an octave or more within a beat, runs of {WorkPlaces.RunOnsets} notes or more in one hand at {WorkPlaces.FastPerSecond} notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in {WorkPlaces.TravelOnsets} onsets or more",
-            $"прыжки руки на октаву и больше быстрее доли, места, где одна рука играет {WorkPlaces.RunOnsets} нот подряд и больше со скоростью от {WorkPlaces.FastPerSecond} нот в секунду в темпе пьесы, и такты, где рука проходит больше полутора октав за {WorkPlaces.TravelOnsets} атак и больше");
+        string counted = Counted(w);
         string repeats = heard
             ? w.T("Repeats are not counted: a played repeat never matches exactly.", "Повторы не считаем: сыгранный повтор не совпадает точно.")
             : w.T("Repeats are counted bar by bar, by the top line.", "Повторы считаем по тактам, по верхнему голосу.");
         return w.T(
-            $"Counted: {counted}. A place is numbered with {WorkPlaces.MainCount} jumps or bars or more, or two kinds. {repeats} Not judged: stretches, chords, voices, pedal, fingering.",
-            $"Считаем {counted}. Место получает номер, если в нём {WorkPlaces.MainCount} прыжка или такта и больше или два вида. {repeats} Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.");
+            $"Counted: {counted}. A place is numbered with {WorkPlaces.MainCount} jumps or bars or more, or two kinds. {repeats} Not judged: stretches, voices, pedal, fingering.",
+            $"Считаем {counted}. Место получает номер, если в нём {WorkPlaces.MainCount} прыжка или такта и больше или два вида. {repeats} Не оцениваем растяжки, полифонию, педаль и аппликатуру.");
     }
+
+    /// <summary>What the places of work count, with the thresholds: the strip's «Как посчитано» and the selection's «Где трудно».</summary>
+    private static string Counted(Words w) => w.T(
+        $"hand jumps of an octave or more within a beat, runs of {WorkPlaces.RunOnsets} notes or more in one hand at {WorkPlaces.FastPerSecond} notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in {WorkPlaces.TravelOnsets} onsets or more, chords of {WorkPlaces.DenseNotes} notes or more or wider than an octave in one hand on {WorkPlaces.DenseOnsets} onsets or more, and beats the hands divide differently, three against two or four, on {WorkPlaces.CrossBeats} beats or more",
+        $"прыжки руки на октаву и больше быстрее доли, места, где одна рука играет {WorkPlaces.RunOnsets} нот подряд и больше со скоростью от {WorkPlaces.FastPerSecond} нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за {WorkPlaces.TravelOnsets} атак и больше, аккорды одной руки от {WorkPlaces.DenseNotes} нот или шире октавы на {WorkPlaces.DenseOnsets} атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на {WorkPlaces.CrossBeats} долях и больше");
 
     /// <summary>
     /// "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"; «Работа: середина B (31–37), конец C (79–81) · новых

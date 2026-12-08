@@ -82,6 +82,15 @@ internal static partial class MotifAnalyzer
         return new TextureMeasure(false, byHands, upper, lower, inChords, kind, interplay);
     }
 
+    /// <summary>A move of more than a whole tone, either way: a leap, not a step.</summary>
+    internal static bool IsLeap(int move) => Math.Abs(move) > 2;
+
+    /// <summary>
+    /// Six moves in ten or more are leaps (<see cref="IsLeap"/>): the notes of a chord one after the other, as the texture's
+    /// broken chords and a hand's broken chord (<see cref="HandFigures"/>) read them.
+    /// </summary>
+    internal static bool MostlyByLeaps(IReadOnlyCollection<int> moves) => moves.Count(IsLeap) * 10 >= moves.Count * 6;
+
     /// <summary>What the notes under the melody do, from their onsets: chords, broken chords, long notes or a bass line.</summary>
     private static Accompaniment KindOf(IGrouping<long, Note>[] onsets, Note[] upper)
     {
@@ -96,8 +105,8 @@ internal static partial class MotifAnalyzer
         }
 
         Note[] line = [.. onsets.Select(static onset => onset.MinBy(static note => note.Pitch.MidiNumber)!)];
-        int[] moves = [.. line.Zip(line.Skip(1), static (a, b) => Math.Abs(b.Pitch.MidiNumber - a.Pitch.MidiNumber))];
-        if (moves.Length >= 2 && moves.Count(static move => move > 2) * 10 >= moves.Length * 6
+        int[] moves = [.. line.Zip(line.Skip(1), static (a, b) => b.Pitch.MidiNumber - a.Pitch.MidiNumber)];
+        if (moves.Length >= 2 && MostlyByLeaps(moves)
             && line.Select(static note => note.Pitch.PitchClass).Distinct().Count() >= 2)
         {
             return Accompaniment.BrokenChords;
