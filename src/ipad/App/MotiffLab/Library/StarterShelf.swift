@@ -16,8 +16,8 @@ struct StarterShelf: View {
 
     /// From this many pieces in the library the shelf is quiet in «Вся библиотека», reached from the menu only.
     static let quietFrom = 5
-    /// A card at its narrowest (E-starter-8): four to a row on an 11-inch iPad, two on an iPad mini's portrait, one at the largest
-    /// Dynamic Type sizes; a layout measure, as the first-launch page's cards' (`FirstPiecePage.cardWidth`).
+    /// A card at its narrowest (E-starter-8): four to a row on an 11-inch iPad, two on an iPad mini's portrait, one at the
+    /// largest Dynamic Type sizes; a layout measure, as the first-launch page's cards' (`FirstPiecePage.cardWidth`).
     private static let cardWidth: CGFloat = 200
 
     var body: some View {
