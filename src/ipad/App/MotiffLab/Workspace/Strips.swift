@@ -8,7 +8,8 @@ import SwiftUI
 /// drawer, the strips and the page's room moved, and back again as it went; a chat keeps itself clear of the keyboard
 /// (AskFlow, KeyboardRoom). In concert mode (spec score-reading §5, v1.7 e-7) the column is `bare`: no strips, the room the
 /// whole window, the iPad's status bar hidden and its home indicator out of the way. The notes are not laid out again for
-/// the larger room: «Ноты крупнее» keeps the page of «Пюпитр» (ScreenPage, the lead's decision 29, E-concert-5).
+/// the larger room: «Ноты крупнее» keeps the page of «Пюпитр» (ScreenPage, the lead's decision 29, E-concert-5). While a
+/// popover is open (`stripPopover`) the room is shielded: a touch there only closes it (`PopoverShield`, E-popover-1).
 struct Strips<Top: View, Room: View, Shelf: View>: View {
     /// Concert mode: only the room.
     var bare = false
@@ -19,6 +20,8 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
     @ViewBuilder let room: (_ size: CGSize, _ landscape: Bool) -> Room
     /// The bottom shelf's content.
     @ViewBuilder let shelf: () -> Shelf
+    /// The popovers open from the strips or the room (`OpenPopoversKey`), which the room's shield closes.
+    @State private var popovers = OpenPopovers()
 
     var body: some View {
         GeometryReader { screen in
@@ -32,6 +35,9 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
                 }
                 GeometryReader { space in
                     room(space.size, landscape)
+                        // E-popover-1: a touch on the notes, the pages, the roll or a sheet beside an open popover only
+                        // closes it; the strips are not shielded, so another item of a bar acts, as on iPadOS's bars.
+                        .overlay { PopoverShield(popovers: popovers) }
                 }
                 // Where the page lies, for the picture «Продолжить» keeps of it (spec library-on-call §3).
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { PieceRoom.frame = $0 }
@@ -44,6 +50,7 @@ struct Strips<Top: View, Room: View, Shelf: View>: View {
                         .zIndex(1)
                 }
             }
+            .onPreferenceChange(OpenPopoversKey.self) { popovers = $0 }
         }
         .ignoresSafeArea(.keyboard)
         .statusBarHidden(bare)

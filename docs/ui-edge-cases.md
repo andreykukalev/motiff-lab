@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -795,6 +795,19 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 
 ## Menus, sheets and popovers
 
+- `E-popover-1` · A tap, a drag, a pinch or the Pencil on the notes, a PDF's pages, the roll or a sheet beside an open
+  popover of the strips («Вид», «Инструмент», the mode, More, the switch of views, the Contents of a PDF or a recording,
+  the shelf's tempo and key, the pen palette's layers) · the touch only closes the popover: the playhead does not move,
+  nothing is selected, written, scrolled or turned; the next touch is the page's. Before, SwiftUI handed the touch on to
+  the web view or the PDF's view under it, which took it as its own while the popover stayed open (walk run 47931147621)
+  · HIG: popovers, a tap outside closes it; as `TypingShield` for the keyboard (`PopoverShield` over `Strips`' room) ·
+  v1.17 fixes (the lead's decision 6); journey `popover-tap-outside`, `PopoverShieldTests`
+- `E-popover-2` · Another item of the top strip or the bottom shelf pressed while a popover is open · the strips are not
+  shielded: it acts as SwiftUI lets it (the popover goes, the item does what it does) · a bar's items stay live beside its
+  popover on iPadOS (UIKit's passthrough views of a bar) · v1.17 fixes
+- `E-popover-3` · The system's menus (the doors' «Своё», «Дальше», «Ещё…», Цикл's menu), the cards at a mark and the
+  pencil palette · not shielded by E-popover-1: the menus are the system's own, a card at a mark closes from the page
+  (`DraftCardAtMark`), and the pencil palette's first touch outside acts on purpose (#543 8) · v1.17 fixes
 - `E-sheet-1` · Undo on the toast of «Сделать рабочими» in the Sources sheet · writes the project file back as it was
   just before, rather than making the earlier notes working again: the bookmarks and phrases that followed their bars
   (`FollowedWork`) may not map back exactly (a place in a bar with no match, a bar read shorter) · as the sheet's
