@@ -11,8 +11,8 @@ namespace MotiffLab.MusicCore.Tests.Golden;
 /// </summary>
 public partial class ProjectFileGoldenTests
 {
-    /// <summary>What today's writer makes of <c>v21-worked.motiff.json</c> with its idea and its resume point in phrase focus attached to one anchor.</summary>
-    private const string Anchored = "v21-anchors.motiff.json";
+    /// <summary>What today's writer makes of <c>v22-worked.motiff.json</c> with its idea and its resume point in phrase focus attached to one anchor.</summary>
+    private const string Anchored = "v22-anchors.motiff.json";
 
     private static Project WithAnchor(out PhraseAnchor anchor)
     {

@@ -115,6 +115,8 @@
     { "name": "note.change", "on": ["piece"] },
     { "name": "note.remove", "on": ["piece"] },
     { "name": "parts.split", "on": ["piece0"] },
+    { "name": "path", "on": ["piece"] },
+    { "name": "path.step", "on": ["piece"] },
     { "name": "performance", "on": ["piece"] },
     { "name": "performance.add", "on": ["piece"] },
     { "name": "performance.dismiss", "on": ["piece"] },

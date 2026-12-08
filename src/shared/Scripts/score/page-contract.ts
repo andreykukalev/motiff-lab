@@ -132,6 +132,8 @@ export interface PagePhraseMark {
     own?: boolean;
     label: string;
     found?: number;
+    /** Whether the player worked in its bars (the path memory, v1.16): a quiet dot at its number, never in concert mode. */
+    worked?: boolean;
     /** Its motifs (decision 2), in time order: each one's start onset and what a screen reader says; drawn only in focus. */
     motifs?: PageMotifMark[];
 }

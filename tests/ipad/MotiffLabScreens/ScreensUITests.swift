@@ -36,7 +36,7 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "select-by-drag", protects: ["SEL-03"], start: .example, run: { try $0.selectByDragAndOver() }),
         Journey(name: "roll-and-expand", protects: ["ROLL-01", "PLAY-03"], start: .example, run: { try $0.rollAndExpand() }),
         Journey(name: "insights-and-try", protects: [], start: .example, run: { try $0.insightsAndTry() }),
-        Journey(name: "doors-and-next", protects: [], start: .example, run: { try $0.doorsAndNext() }),
+        Journey(name: "doors-and-next", protects: ["SEL-05", "SEL-06", "INS-02"], start: .example, run: { try $0.doorsAndNext() }),
         Journey(name: "pen-and-eraser", protects: ["INK-01"], start: .example, run: { try $0.penAndEraser() }),
         Journey(name: "assistant-panel", protects: [], start: .example, run: { try $0.assistantPanel() }),
         Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
@@ -52,7 +52,7 @@ final class ScreensUITests: XCTestCase {
         // The first hints on Für Elise and «Жесты» (v1.12), launched with the hints as the iPad keeps them.
         Journey(name: "first-hints", protects: ["VIEW-19"], start: .hints, run: { try $0.firstHints() }),
         // «Знакомство» on the example's first open (v1.15), launched to offer it.
-        Journey(name: "piece-intro", protects: [], start: .intro, run: { try $0.pieceIntro() }),
+        Journey(name: "piece-intro", protects: ["VIEW-22"], start: .intro, run: { try $0.pieceIntro() }),
         Journey(name: "pdf-and-notes", protects: ["VIEW-01", "VIEW-04"], start: .notesAndPdf, run: { try $0.pdfAndNotes() }),
         Journey(name: "sources-sheet", protects: [], start: .notesAndPdf, run: { try $0.sourcesSheet() }),
         Journey(name: "pdf-piece", protects: [], start: .pdf, run: { try $0.pdfPiece() }),

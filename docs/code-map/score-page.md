@@ -37,7 +37,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the phrase's number, a section's boxed letter, placed by `phrase-marks.ts`, drawn again by `layout` and when the
   fonts load; their 44 pt targets (`button.phrase-mark`, `page-taps.ts` posts
   `phraseMark`/`sectionMark`); the selected phrase's number (`select`'s `phrase`), the phrase playing (`playing`),
-  `phraseMarksTop` (the menu clears them); hidden by the layer `phrases`. Drawn on a `PhraseSurface`: the pages, and in
+  `phraseMarksTop` (the menu clears them); a phrase the player worked in, its number's dot (`worked`, `.number.worked`
+  in score.css, ink-3; v1.16 path memory); hidden by the layer `phrases`. Drawn on a `PhraseSurface`: the pages, and in
   focus the card's bars (`placeCardPhrases` from `page-card.ts` `layoutCard`, v1.2 i-3b), only to read: a card's layout
   draws only its own, leaving focus takes them away (the page's stay); `phraseMarks` and `layout` draw both. Only there
   (`taps: "motifs"`, i-3c) motifs' small commas, whose tap `page-taps.ts` posts as `motifMark`.

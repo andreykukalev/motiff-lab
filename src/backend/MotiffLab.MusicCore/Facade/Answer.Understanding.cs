@@ -5,6 +5,7 @@ using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Experiments;
 using MotiffLab.MusicCore.Invitations;
 using MotiffLab.MusicCore.Motifs;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
@@ -92,11 +93,16 @@ internal static partial class Answer
         json.WriteEndArray();
     }
 
-    /// <summary>A place a fact or the circle points to: {"label", "onset", "end", "noteIds"}, as an element of a list.</summary>
+    /// <summary>A place a fact or the circle points to: {"label", "bars" (only where set), "onset", "end", "noteIds"}, as an element of a list.</summary>
     internal static void PlaceOfFact(Utf8JsonWriter json, FactPlace place)
     {
         json.WriteStartObject();
         json.WriteString("label", place.Label);
+        if (place.Bars is { } bars)
+        {
+            json.WriteString("bars", bars);
+        }
+
         json.WriteNumber("onset", place.Span.Onset.Value);
         json.WriteNumber("end", place.Span.End.Value);
         JsonWrite.Texts(json, "noteIds", place.NoteIds);
@@ -134,6 +140,22 @@ internal static partial class Answer
         Harmony(json, context.Harmony, context.Motif.Key?.Key, chips, words);
         Facts(json, "sentence", sentence, chips, words);
         Ranking(json, [.. context.Motif.Facts, .. context.Structure.Facts, .. context.Character, .. context.Harmony.Facts, .. sentence], words);
+    }
+
+    /// <summary>"signs": [{"kind", "text", "where"}] in the order first drawn (v1.16, «Как читать эти знаки»).</summary>
+    public static void Signs(Utf8JsonWriter json, IReadOnlyList<DrawnSign> signs)
+    {
+        json.WriteStartArray("signs");
+        foreach (DrawnSign sign in signs)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", sign.Kind);
+            json.WriteString("text", sign.Text);
+            json.WriteString("where", sign.Where);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     private static void UnderstoodMotif(Utf8JsonWriter json, MotifAnalysis motif, Func<MotifFact, IReadOnlyList<TryChip>> chips, Words words)

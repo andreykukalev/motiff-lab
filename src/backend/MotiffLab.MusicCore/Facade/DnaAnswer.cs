@@ -278,7 +278,7 @@ internal static class DnaAnswer
 
     /// <summary>
     /// "work" (<see cref="PieceWork"/>): {"verdict" (less, one, several, smaller, even), "head", "text", "repeatsCounted",
-    /// "places": [{"number" (1–3 main, 0 smaller), "passage", "hands", "kinds" (of leaps, fast, travel), "count", "inferred",
+    /// "places": [{"number" (1–3 main, 0 smaller), "passage", "hands", "kinds" (of leaps, fast, travel, dense, crossRhythm), "count", "inferred",
     /// "bars", "what", "short", "doubt"}] in time order, "smaller", "caveats", "basis", "memo"}, or null for a piece under 8 bars.
     /// </summary>
     private static void DnaWork(Utf8JsonWriter json, PieceWork? work)

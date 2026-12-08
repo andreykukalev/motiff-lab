@@ -4,11 +4,12 @@ import SwiftUI
 /// Each is called in one line from the modifier of `ScoreScreenContent.wired` that had its body (`.task`,
 /// `.onDisappear`, `.onChange(of: scenePhase)`).
 extension ScoreWorkspace {
-    /// The controllers get their callbacks (`wire`), then the piece's bookmarks, conversations and sound are read and the
-    /// player is back where the piece was left; last, whether the piece held work («Знакомство», `introduce`). The screen's
-    /// `.task`.
+    /// The controllers get their callbacks (`wire`) and the path memory is read, before any selection comes back; then the
+    /// piece's bookmarks, conversations and sound are read and the player is back where the piece was left; last, whether
+    /// the piece held work («Знакомство», `introduce`). The screen's `.task`.
     func appeared() async {
         wire()
+        await loadPath()
         await contents.load(piece: piece.id)
         assistant.load(piece: piece.own?.id ?? piece.file?.lastPathComponent ?? piece.title, score: score)
         await player.load(piece: piece.id, key: piece.own?.id); ProbeCounts.shared.mark("sound")
@@ -26,8 +27,27 @@ extension ScoreWorkspace {
         if intro.offered { await contents.loadMap() }
     }
 
-    /// The screen goes (its `.onDisappear`): playback stops, and the "Notes" view, the resume point and the project file
-    /// are written, unless the piece was handed to its other view.
+    /// The path memory (v1.16, decision record 0040): the piece's own notes keep one, a view shown over the piece none
+    /// (E-path-4, E-path-6), a project a later version saved shows its own and keeps no step (E-path-9). Changes
+    /// `doorPath` and, with places, the phrases' dots.
+    private func loadPath() async {
+        await doorPath.load(piece.shownOnly ? nil : PieceCore(piece: piece.id), keeping: piece.own?.readOnly != true)
+        if doorPath.memory?.places.isEmpty == false { placesAdded() }
+    }
+
+    /// The «Продолжить» card's line of the place passed last, kept on this iPad in each language as the piece closes
+    /// (v1.16, `PieceMemoLines`, `DoorPath.cardLine`), as music-core names the place in each. Writes the device's settings.
+    private func keepPathLine() async {
+        guard let file = piece.file, !piece.shownOnly else { return }
+        let core = PieceCore(piece: piece.id)
+        for language in UIText.languages {
+            let memory = await core.path(language: language).value
+            PieceMemoLines.keep(DoorPath.cardLine(memory, .of(language)), language: language, for: file, kind: .path)
+        }
+    }
+
+    /// The screen goes (its `.onDisappear`): playback stops, and the "Notes" view, the resume point, the «Продолжить»
+    /// card's path line and the project file are written, unless the piece was handed to its other view.
     func disappeared() {
         // The Sources sheet's way back held this screen, and with it every controller and web view of it (v0.6.4
         // spec section 11: each visit with the sources on stayed in memory).
@@ -54,6 +74,7 @@ extension ScoreWorkspace {
             await keepNotesView(view)
             await keepResume(now)
             await tried.leave()
+            await keepPathLine()
             if let file { try? await ProjectFiles.save(piece: id, to: file) }
         }
     }

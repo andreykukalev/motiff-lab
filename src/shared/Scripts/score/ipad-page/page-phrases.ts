@@ -3,11 +3,12 @@
 // start, right above the notes and raised only over what is printed there (Scripts/score/phrase-marks.ts places them).
 // Found marks are a tone lighter than the notes, the player's own amber, the selected phrase's number cobalt; while the
 // piece plays, the number of the phrase playing is in full ink and the rest are dimmed; a found start the player moved keeps
-// a faint comma where it was found. A tap on a number or a letter names it to Swift (page-taps.ts), a hold or a drag of a
-// number is page-phrase-drag.ts's; in the Pen they take no touch. In focus the card has the same marks over its bars
-// (page-card.ts hands them its surface, `placeCardPhrases`), only to read, and each motif of a phrase as a small comma
-// without a number (decision 2), whose tap names it to Swift (page-taps.ts); a motif at its phrase's start is marked by the
-// phrase's comma, which takes its tap. Nothing here changes the selection.
+// a faint comma where it was found; a phrase the player worked in has a quiet dot after its number (the path memory,
+// v1.16). A tap on a number or a letter names it to Swift (page-taps.ts), a hold or a drag of a number is
+// page-phrase-drag.ts's; in the Pen they take no touch. In focus the card has the same marks over its bars (page-card.ts
+// hands them its surface, `placeCardPhrases`), only to read, and each motif of a phrase as a small comma without a number
+// (decision 2), whose tap names it to Swift (page-taps.ts); a motif at its phrase's start is marked by the phrase's comma,
+// which takes its tap. Nothing here changes the selection.
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PagePhraseMark, PageSectionMark } from "../page-contract.js";
@@ -237,6 +238,7 @@ function inkOf(start: MarkStart, root: HTMLElement): { comma?: HTMLElement; lett
         ink.number = part("number");
         ink.number.textContent = String(start.phrase.number);
         ink.number.classList.toggle("selected", start.phrase.number === selected);
+        ink.number.classList.toggle("worked", start.phrase.worked === true);
     }
     return ink;
 }

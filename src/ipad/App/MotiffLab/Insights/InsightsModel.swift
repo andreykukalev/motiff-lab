@@ -12,6 +12,9 @@ struct Fact: Identifiable, Equatable, Sendable {
         var onset: Double
         var end: Double
         var noteIds: [String]
+        /// «такты 2–4», «такты 32–33, 35–36»: the bars, said small after the label (v1.16 «Как сыграть»); nil where the
+        /// label says them.
+        var bars: String?
     }
 
     /// A way to try something with the fact (0018 section 6): music-core's chip id and its label.
@@ -45,7 +48,8 @@ struct Fact: Identifiable, Equatable, Sendable {
         doubt = answer["doubt"] as? String
         places = (answer["places"] as? [[String: Any]] ?? []).compactMap { place in
             guard let onset = (place["onset"] as? NSNumber)?.doubleValue, let end = (place["end"] as? NSNumber)?.doubleValue else { return nil }
-            return Place(label: place["label"] as? String ?? "", onset: onset, end: end, noteIds: place["noteIds"] as? [String] ?? [])
+            return Place(label: place["label"] as? String ?? "", onset: onset, end: end, noteIds: place["noteIds"] as? [String] ?? [],
+                         bars: place["bars"] as? String)
         }
         tries = (answer["tryChips"] as? [[String: Any]] ?? []).compactMap { chip in
             guard let id = chip["id"] as? String, let label = chip["label"] as? String else { return nil }
@@ -83,6 +87,14 @@ struct Fact: Identifiable, Equatable, Sendable {
 /// What music-core understood about the selection (facade `understand`): every fact (the motif's, the structure's, the
 /// sentence's, the character's, the harmony's), those the stream leads with under Main, and the three strongest.
 struct Understanding: Equatable, Sendable {
+    /// A sign the score draws in the selected bars (facade `understand` "signs", v1.16 «Как читать эти знаки»): its kind,
+    /// music-core's one line and where it is first drawn.
+    struct Sign: Equatable, Sendable {
+        var kind: String
+        var text: String
+        var place: String
+    }
+
     /// The lenses in the order the stream lists them (testing item 14): the harmony and the character, which holds the
     /// texture, first, as Main leads with them; then the structure, the line, the rhythm, the key.
     static let lenses = ["harmony", "character", "structure", "melody", "rhythm", "key"]
@@ -94,6 +106,8 @@ struct Understanding: Equatable, Sendable {
     /// Every fact id in the order the stream lists a lens (`FactRanking.InStream`): those naming places first,
     /// interpretations last.
     var inStream: [String]
+    /// The signs drawn in the selected bars, in the key shown when it was read, in the order first drawn.
+    var signs: [Sign]
 
     init?(answer: String) {
         guard let object = facadeObject(answer), object["error"] == nil else { return nil }
@@ -105,6 +119,10 @@ struct Understanding: Equatable, Sendable {
         main = object["main"] as? [String] ?? []
         strongest = object["strongest"] as? [String] ?? []
         inStream = object["inStream"] as? [String] ?? []
+        signs = (object["signs"] as? [[String: Any]] ?? []).compactMap { sign in
+            guard let kind = sign["kind"] as? String, let text = sign["text"] as? String else { return nil }
+            return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "")
+        }
     }
 
     /// The lenses that have facts, in the stream's order.

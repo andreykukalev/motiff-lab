@@ -1,6 +1,7 @@
 // The player's glossary (docs/glossary.md, v1.11 plan item 4): no interface text the iPad bundles, in Russian or in
 // English, says a word of its «Never say» column that its spelling alone tells apart: a second name for the roll, the
-// playhead or Focus, a mouse's word, or an internal one. A text that must keep such a word is listed with why.
+// playhead, Focus or the piece map, a mouse's word, an internal one, or a place called learned (v1.16: the path memory
+// says where the player worked, never how well). A text that must keep such a word is listed with why.
 //   node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -25,7 +26,9 @@ const NEVER = {
         [/разверн/i, "«Фокус»"],
         [/щёлк|щелк|щелч|наведите/i, "«коснитесь», «проведите»"],
         [/меню выделения/i, "the selection's actions in the bottom shelf"],
-        [/«Понять»|«Исследовать»/, "«Инсайты»"],
+        [/«Исследовать»/, "«Инсайты»"],
+        [/ДНК/, "«Карта пьесы»"],
+        [/выучен|освоен/i, "«здесь вы работали»: a place worked at, never how well"],
         [/фрагмент/i, "«отрывок», «выделение»"],
         [/пальцовк/i, "«аппликатура»"],
         [/партитур/i, "«ноты»"],
@@ -36,7 +39,9 @@ const NEVER = {
         [/\bexpand/i, "Focus"],
         [/\bclick(?:ed|ing)?\b|\bhover/i, "tap, drag"],
         [/selection menu/i, "the selection's actions"],
-        [/\bUnderstand\b/, "Insights"],
+        [/\bExplore\b/, "Insights"],
+        [/\bDNA\b/, "Piece map"],
+        [/\blearn(?:ed|t)\b|\bmastered\b/i, "\"you worked here\": a place worked at, never how well"],
         [/recognition server/i, "scan server"],
         [/\bmeasures?\b/i, "bar"],
     ],
@@ -46,8 +51,6 @@ const NEVER = {
 const ALLOWED = new Map([
     ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
     ["settings.scanEngineHint", "Settings · «О приложении» · «Для проверки», where the player picks the scan server's engines, names them (docs/glossary.md)"],
-    ["doors.understand", "v1.15 plan item 6: «Понять» / Understand is a door of its own on the shelf, which opens Insights on every lens; Insights keeps its name"],
-    ["hints.insights", "v1.15 doors, part 6: the third first hint names the doors, «Понять» / Understand among them"],
 ]);
 
 const breaks = (language, text) =>

@@ -29,8 +29,9 @@ internal sealed record CharacterContext(IReadOnlyList<PlaybackTempo> Tempos, boo
 
 /// <summary>
 /// Character facts (S1-A5): the measurable side of musical character. Tempo and its changes, note
-/// density per beat, register and range, velocity range, articulation and syncopation share, and where a hand jumps
-/// (<see cref="HandLeaps"/>, v1.15).
+/// density per beat, register and range, velocity range, articulation and syncopation share. What each hand plays and
+/// where the work is (v1.16, <see cref="HandFigures"/>, <see cref="PieceWork.SelectionFact"/>) need the harmony, the form
+/// and the piece's tempo: <see cref="PlayingFacts.Analyze"/> reads them.
 /// </summary>
 /// <remarks>
 /// Every figure is measured from the notes, the bars and the tempo map; the engine uses no mood
@@ -84,12 +85,6 @@ internal static partial class MotifAnalyzer
         if (MeasureTexture(chosen, selection) is { } texture)
         {
             facts.Insert(0, TextureFact(texture, words));
-        }
-
-        // The hands as the piece's staves show them, read over the whole piece, as the fingering reads them.
-        if (HandLeaps.Fact(chosen, StaffHands.Of(notes as IReadOnlyList<Note> ?? [.. notes]), meter, words) is { } leaps)
-        {
-            facts.Add(leaps);
         }
 
         return WithHand(facts, selection, words);

@@ -210,8 +210,9 @@ final class AddPieceBaselineTests: XCTestCase {
     }
 
     /// VIEW-10: a PDF piece with no notes yet has Sources: its switch lists only the PDF and the recordings, its pages are
-    /// read from the bar's «Распознать ноты», not here, and a recording added is kept on this iPad, not recognised, offered
-    /// «Распознать · Pro» and listed in the switch. The first notes open the piece as notes; anything else stays on the PDF.
+    /// read from the shelf's «Распознать ноты» (the bar's until 1.15), not here, and a recording added is kept on this
+    /// iPad, not recognised, offered «Распознать · Pro» and listed in the switch. The first notes open the piece as notes;
+    /// anything else stays on the PDF.
     func testVIEW10APdfWithNoNotesHasSourcesForItsRecordings() async throws {
         let piece = try await OpenPiece.open(fileName: "Сонатина.pdf", data: pages(1), language: "ru").get()
         opened.append(piece.id)

@@ -53,8 +53,9 @@ extension ScoreScreenContent {
 
     /// What the rows of Insights' «Как сыграть» do on the score (v1.15 plan item 2): a hand alone looped over the
     /// selection where the hands can be told apart, «Аппликатура» on the piano's notes, the loop speeding up from the
-    /// ramp's start (v1.13's numbers, as Цикл's menu keeps them), Focus with the roll. Each changes the player's hands, loop,
-    /// pace and transport, or the panels, as the control it stands for does.
+    /// ramp's start (v1.13's numbers, as Цикл's menu keeps them), over the selection or a place of «Где трудно» selected
+    /// (v1.16), Focus with the roll. Each changes the player's hands, loop, pace and transport, the selection, or the panels,
+    /// as the control it stands for does.
     var howToPlay: HowToPlay.Actions {
         HowToPlay.Actions(
             hear: player.handsHeld.canSeparate ? { right in
@@ -64,6 +65,7 @@ extension ScoreScreenContent {
             fingering: guitar.shown == nil ? { score.suggestFingering() } : nil,
             guitar: guitar.shown != nil,
             slowly: (words: player.tempo.rampNumbers.words(text), start: playSlowly), // E-howto-3: the ramp's own numbers
+            slowlyAt: slowlyAt, // E-howto-7: the place selected, as the map's «Медленно»
             keyboard: {
                 // Not `expandRoll()`: entered from Insights, Focus's way back reads «ноты», not «ролл» (E-howto).
                 score.focusModel.showAsRoll(true)

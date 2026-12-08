@@ -296,6 +296,57 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
   (`PieceIntroTests`, `ShelfTests`)
 
+## The path memory
+
+Version 1.16, lane `path` (the plan's item 4, decision record 0040, project file 22). Amends E-doors-11: a place worked at
+before starts from the doors passed there, rather than over. The memory is music-core's (`workspace.path`); the iPad only
+shows it (`DoorPath`).
+
+- `E-path-1` · A place across a phrase boundary · it stays one place, its own span; each phrase it meets has the dot at
+  its number, and «Продолжить» selects it whole · a dot says «вы здесь работали» of the phrase's bars, never «выучено»;
+  `ink-3`, no colour of its own (lead decision 3) · v1.16 path (`SelectionModelTests`)
+- `E-path-2` · A phrase boundary moved, set or taken away · the places are spans in ticks, never phrases, so none moves
+  or goes; the dots are worked out again from the phrases as they are now, drawn with the marks · one model of the
+  phrases, no second copy · v1.16 path
+- `E-path-3` · Other Notes made the working ones, or a page put into the notes · the places move with their bars as the
+  bookmarks do (`FollowedWork`), one in a bar with no match kept by the music before it; two that land on one span are
+  one, their doors united; the toast does not count them · as the bookmarks (v1.5 c-11b) · v1.16 path
+  (`FollowedWorkTests`)
+- `E-path-4` · A draft's view · no memory: a draft is not the piece; music-core refuses `path` and `path.step` there
+  (`readOnly`), it has no phrase marks and so no dots, and its doors keep this visit's fill only · the draft's own work
+  is its journal (0034) · v1.16 path (`PathFacadeTests`)
+- `E-path-5` · The same place selected again, on another visit or the other iPad · its doors as they were left: heard
+  whole there before, the first door not passed is filled at once; not heard, nothing until it sounds whole (E-doors-11);
+  every door stays open, the fill is advice; a lit door pressed again only closes Insights (E-doors-2), and keeps no
+  step · the app suggests, never limits (Andrei) · v1.16 path (`DoorPathTests`)
+- `E-path-6` · Other Notes or a version shown over the piece; the guitar version; the piece in another key · a view
+  shown over the piece keeps no memory, as a draft's; the guitar version and «Другая тональность» show the piece's own
+  notes in its ticks, so they read and keep the piece's places, and a place worked on the guitar is the same place on the
+  piano · one place, one span · v1.16 path
+- `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · середина A» once the piece
+  remembers a place, the place passed last named as music-core names it (its bars where the piece has no form), and
+  selects it (E-path-5 for its doors); a piece with no phrases found has it too. The door shows the short place (the
+  shelf has little room); VoiceOver says the full one, «Продолжить · середина раздела A» (`nameInLine`), as the card's
+  line does (the lead's decision, 2026-12-08) · places are named only by music-core (`FormPlaces`) · v1.16 path
+  (`ShelfTests`, `DoorPathTests`)
+- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Середина раздела A: разбирали, как
+  сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
+  «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
+  was passed;
+  none before a place was worked at; it goes with the piece; a piece handed to its PDF view keeps the line it had
+  until it closes from its notes; worked on the other iPad, the line here waits for the piece to close here · as the
+  memo line (E-memo) · v1.16 path (`PieceMemoLinesTests`, `DoorPathTests`)
+- `E-path-9` · A file from 1.15, and back · a file of 21 or earlier opens with no place; a 1.16 file opens read-only in
+  1.6 to 1.15, which keep `path` whole and write it back, never save it; a later version's file open read-only here
+  shows its places and keeps no step · the tolerant reader (0026 S6) · v1.16 path (`PathFormatTests`, Golden README)
+- `E-path-10` · A PDF without notes · no doors, so no places, no dots and no line; once its notes are read they start with
+  none · nothing claimed without notes · v1.16 path
+- `E-path-11` · Two iPads worked on one piece · merged place by place: doors united, the later time saying the last door,
+  never a conflict; «Продолжить» then names the latest of both · lead decision 1 · v1.16 path (`PathMergeTests`)
+- `E-path-12` · Concert mode · no dots (the phrase marks are hidden there), no doors and so no «Продолжить»; a door
+  opened before entering stays kept. «Фокус» reads the same marks over its card, dots included · nothing over the notes
+  in concert mode (0036) · v1.16 path (`page-concert.test.mjs`, `design.test.mjs`)
+
 ## Loop's tempo ramp
 
 Version 1.13 (tempo-ramp, plan item 3, the lead's decision 3: by times round, off by default, in the loop's menu, kept
@@ -1375,3 +1426,36 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lib-7` · 200 pieces and more · the drafts are counted in the same music-core reading as the summary
   (`project.drafts`), again only for a file whose bytes changed (`ProjectFileCache`); the list is lazy and reads
   nothing as it scrolls · as the summaries since v0.6.5 · v1.13 library-cards
+
+## «Как сыграть» of 1.16 (lane howto)
+
+- `E-howto-5` · «Из каких кусков», «Где трудно» and «Как читать эти знаки» on a guitar version · left out: the figures
+  and the places of work are the piano's hands, the signs the piano score's (the tablature's are not listed) · as
+  «Прыжки» and «Пальцы» on the guitar's notes (`E-howto-1`) · v1.16 howto
+- `E-howto-6` · «Где трудно» on a selection with no fast run, jump, travel, dense chords or cross rhythm · music-core's
+  one line «Быстрых пробегов, прыжков и плотных аккордов здесь нет: всё складывается из рисунков рук.» (without the end
+  when no figure is named), never an empty row or a guess at what is hard; a piece with no tempo has no such fact and no
+  row; more than three places: the three with the most kinds, then the most counted, in time order, and «И ещё N мест
+  поменьше» · as the map's work strip (its rules and words, `PieceWork`) · v1.16 howto (`PieceWorkTests`)
+- `E-howto-7` · «Медленно здесь» on a place of «Где трудно» inside a longer selection · the place becomes the selection
+  (in view) and loops speeding up, as the map's «Медленно» (`slowlyAt`); the stream then reads the place itself · the
+  transport loops the selection, one model (`E-howto-3`) · v1.16 howto
+- `E-howto-8` · «Из каких кусков» or «Где трудно» where the hands are the app's guess (a MIDI on one track, a scan) ·
+  the lines as music-core states them with «Руки определены приложением: проверьте» under them; a hand that two tracks
+  share has no line; a bar whose figure the rules do not name (voices, a mixed texture) has none and breaks the run; at
+  most two lines a hand, a both-hands line counting in each (four at most), those over the most bars, a hand's lines with the same words over bars apart joined («такты
+  32–33, 35–36»); the chords said as a move only where every bar's chord is clear · as the inferred facts' certainty
+  (CLAUDE.md, «Every event carries provenance») · v1.16 howto (`HandFiguresTests`)
+- `E-signs-1` · «Как читать эти знаки» with more than six kinds of sign · the first six in the order first drawn, then
+  «Ещё N», which opens the rest in place; another selection folds them again; none drawn: no row · as «Ещё» lists
+  elsewhere in the stream · v1.16 howto (`HowToPlayTests`)
+- `E-signs-2` · A sign the source file has but the score does not draw (staccato, 8va, repeats, a slur or dynamics of a
+  MusicXML score, which the score leaves out) · not listed: the signs are read from the MEI the score is drawn from, each
+  kind once, where first drawn; the clefs and the key signature in force count as drawn («в начале каждой строки»), the
+  time signature only where it is written · v1.16 howto (`DrawnSignsTests`)
+- `E-signs-3` · A selection from bar 1 of a piece with a pickup, or from a bar after a time or key change · the time
+  signature is listed in the bar after the pickup (they share the line where it is written); a change at the selection's
+  first bar is listed as new there, the key before it not at all · v1.16 howto (`DrawnSignsTests`)
+- `E-signs-4` · The key shown changed («Тональность») while «Как сыграть» is open · the signs are read again in the key
+  shown (its key signature and accidentals), the facts, the choice and a way tried left as they are · as the score and the
+  roll, which follow the key shown · v1.16 howto
