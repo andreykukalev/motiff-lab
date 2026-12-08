@@ -134,9 +134,10 @@ jobs:
     # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
     # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    # An hour, or two with the pictures: those alone take about an hour since 1.11's journeys (four appearances of
-    # 10–15 minutes each; run 47529724477 hit the old limit of 30 minutes after two of them).
-    timeout-minutes: ${{ inputs.screenshots && 120 || 60 }}
+    # An hour, or two and a half with the pictures: those alone take about an hour and three quarters since 1.15's
+    # journeys (four appearances of 25–27 minutes each; run 47957492945 hit the old step limit of 90 minutes in the
+    # fourth).
+    timeout-minutes: ${{ inputs.screenshots && 150 || 60 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -234,7 +235,12 @@ jobs:
           xcodebuild -list -project MotiffLab.xcodeproj 2>&1 | tee list.log
           if grep -q "member of multiple groups" list.log; then echo "::error::The generated project puts a file in two groups"; exit 1; fi
 
-      # The Swift packages (MSAL) are fetched once per project.yml, not on every run.
+      # The Swift packages (MSAL) are fetched once per project.yml, not on every run. The Mac keeps its working folder
+      # between runs, and the cache is unpacked over what a run before left there: a folder a stopped or failed run left
+      # half updated broke the next runs («no XCFramework found at …MSAL.xcframework», «untracked working tree files
+      # would be overwritten», runs 47957489948 and 47959133747). So the folder goes first and the cache alone fills it.
+      - name: Start the Swift packages from the cache alone
+        run: rm -rf src/ipad/build/packages
       - uses: actions/cache@v4
         with:
           path: src/ipad/build/packages
@@ -335,12 +341,12 @@ jobs:
             }'
 
       # The screens as a player sees them, for the redesign's mockups: the same walk in every appearance, only when
-      # ticked (about an hour; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it took
+      # ticked (about an hour and three quarters; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it took
       # and its log are kept either way, the log written straight into the pictures' folder so that a walk stopped at the
       # step's limit keeps it too.
       - name: Photograph the screens
         if: inputs.screenshots
-        timeout-minutes: 90
+        timeout-minutes: 120
         working-directory: src/ipad/App
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
