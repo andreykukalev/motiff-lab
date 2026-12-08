@@ -53,7 +53,12 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
 /** The notes ringed coloured and boxed, but for those closed now (page-closed.ts): after a fact chosen, and as notes close or open. */
 export function drawRings(): void {
     for (const id of ringed) {
-        document.getElementById(id)?.classList.toggle("highlight", !isClosed(id));
+        const classes = document.getElementById(id)?.classList;
+        if (isClosed(id)) {
+            classes?.remove("highlight");
+        } else {
+            classes?.add("highlight");
+        }
     }
     placeRings();
 }

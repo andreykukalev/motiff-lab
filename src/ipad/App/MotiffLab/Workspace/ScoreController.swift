@@ -133,6 +133,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let guitar = GuitarViewModel()
     /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
     let fingering = FingeringModel()
+    /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
+    let closedNotes = ClosedNotes()
     /// How many times the notes began to be engraved again (`engraveScore`): a suggestion engraved meanwhile is for the
     /// notes as they were, and is not drawn (`showFingers`).
     private(set) var notesEngravings = 0
@@ -217,6 +219,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         sourcesModel.score = self
         focusModel.score = self
         marksModel.score = self
+        closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
         webView.backgroundColor = .clear

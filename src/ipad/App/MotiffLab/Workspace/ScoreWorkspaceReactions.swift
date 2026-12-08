@@ -92,6 +92,7 @@ extension ScoreWorkspace {
     /// «Гриф» takes the roll's place, and the roll's note editor goes with it as when the drawer is put away (E-guitar-19);
     /// back on the piano's notes the roll comes back, loaded and shown.
     func guitarShownChanged(_ on: Bool, dark: Bool) {
+        closedNotes.end() // another view of the notes: what was closed opens
         guard panels[.roll] else { return }
         if on {
             rollEditsGo()
