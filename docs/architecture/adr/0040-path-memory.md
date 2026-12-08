@@ -1,7 +1,8 @@
 # 0040 · The path memory: the doors passed at each place, kept in the project file (version 22)
 
 Status: proposed (version 1.16, lane `path`, item 4 of the 1.16 plan), 2026-12-08. Andrei's go of 2026-12-08 01:03 UTC on
-the 1.16 plan («1.16 давай»); the plan's lead decision 1 sets where the memory lives and how it merges.
+the 1.16 plan («1.16 давай»); the plan's lead decision 1 sets where the memory lives and how it merges. Amended
+2026-12-08 (version 1.18, lane `self`, issue #977): the door «Сам» and project file version 23 (section 10).
 
 ## Context
 
@@ -52,6 +53,13 @@ the player uses, without ever judging how well the player did.
    «Продолжить» card says «{place}: {what was done last}. Дальше — {next door}» («Середина раздела A: сделали своё.
    Дальше — следующие такты») in a line kept on the device when the piece closes, as 1.15's map line is
    (`PieceMemoLines`).
+10. **Amendment (1.18): the door «Сам».** «Сам» (`tryFirst`) is the path's first door after «Послушать» (`listen`,
+    `tryFirst`, `howToPlay`, `understand`, `own`, `next`). It is passed only once the player opened the notes the door
+    closed (`ClosedNotes.open()`), never by pressing the door. Project file version 23 adds the value; `minReader` stays
+    18: builds 1.6 to 1.17 open a file of 23 read-only and keep a place with `tryFirst` whole as unknown, written back
+    as it came (checked with 1.17's music-core, `Golden/README.md`), so they never lose the door. The next door
+    (`PathPlace.Next(tried)`, `path`'s `next`) skips «Сам» unless the player passed it at some place of the piece
+    (`PathMemory.Tried`): the plan's default 2, «Сам» advised only on a piece where it was passed at least once.
 
 ## Alternatives
 
@@ -64,6 +72,6 @@ the player uses, without ever judging how well the player did.
 ## Consequences
 
 A build before 1.16 cannot change a piece saved by 1.16 until it is updated (it opens read-only). A place with a door
-a later build adds within version 22 (0026 S6) is kept whole as unknown and written back; the merge, as for drafts,
+a later build adds within version 23 (0026 S6) is kept whole as unknown and written back; the merge, as for drafts,
 carries such a place of the copy that lost only through the copy kept beside: `MergeCheck` misses it, so the merge is not
-sent (the lead's decision B of 1.6) and nothing is lost. Edge cases: `docs/ui-edge-cases.md`, E-path-1 to E-path-12.
+sent (the lead's decision B of 1.6) and nothing is lost. Edge cases: `docs/ui-edge-cases.md`, E-path-1 to E-path-12 and E-self-*.
