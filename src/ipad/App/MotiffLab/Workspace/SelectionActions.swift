@@ -10,7 +10,8 @@ import SwiftUI
 /// Фокус, Аппликатура and Черновик, the shelf's actions of 1.11, so each stays reachable; then Clear selection. The cards
 /// they open open at the selection as before (`SelectionCard`). Where the shelf has no room, the doors go into «Ещё…» from
 /// the last (`shown`, E-shelf-2), the piece's into the shelf's «⋯» first (`droppedPieceDoors`, E-doors-13). It holds
-/// only what applies and what works where it is (`offered`). One door at most is filled: the next to open once the selection was heard whole (`DoorPath`), or «Карта пьесы» on a piece never worked on.
+/// only what applies and what works where it is (`offered`). One door at most is filled: the next to open once the
+/// selection was heard whole (`DoorPath`), or «Карта пьесы» on a piece never worked on.
 struct SelectionActions: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var selectionModel: SelectionModel
