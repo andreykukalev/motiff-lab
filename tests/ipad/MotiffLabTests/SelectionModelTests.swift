@@ -286,8 +286,10 @@ final class SelectionModelTests: XCTestCase {
         score.workedPlaces = { [second.onset..<(second.onset + 1)] }
         let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
         XCTAssertEqual(marks.map { $0["worked"] as? Bool ?? false }.enumerated().filter(\.element).map(\.offset), [1], "phrase 2 alone")
-        XCTAssertTrue((marks[1]["label"] as? String ?? "").hasSuffix("; you worked here"))
-        XCTAssertFalse((marks[0]["label"] as? String ?? "").contains("worked"))
+        // The app's language, not the piece's: what VoiceOver adds to the number.
+        let workedHere = score.text.format("phrases.markWorked", "")
+        XCTAssertTrue((marks[1]["label"] as? String ?? "").hasSuffix(workedHere))
+        XCTAssertFalse((marks[0]["label"] as? String ?? "").hasSuffix(workedHere))
     }
 
     /// «Вся фраза» (the phrases spec, decision 5): only for a selection inside one phrase that is not that phrase exactly.
