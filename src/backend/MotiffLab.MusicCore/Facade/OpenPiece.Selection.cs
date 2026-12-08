@@ -85,8 +85,8 @@ internal sealed partial class OpenPiece
         Answer.Selection(json, "selection", selection, KeySignature.InForce(Piece.Keys, selection.Span.Onset), Piece.Meter);
 
     /// <summary>
-    /// understand: what was understood about the selection, the signs drawn in its bars (v1.16) and where else its harmony is
-    /// heard (v1.17), both in the key shown ("semitones").
+    /// understand: what was understood about the selection, the signs drawn in its bars (v1.16), where else its harmony is
+    /// heard (v1.17) and the hints of «Сам» (v1.18, "tryFirst"; "naming" as the roll's), all in the key shown ("semitones").
     /// </summary>
     private string Understand(Request request)
     {
@@ -94,12 +94,15 @@ internal sealed partial class OpenPiece
         MotifSelection selection = understood.Context.Selection;
         KeyView view = InKey(request);
         IReadOnlyList<DrawnSign> signs = Signs(request, view, selection);
-        MotifFact? returns = HarmonyReturned(view, selection);
+        PieceDna harmony = HarmonyInKey(view);
+        MotifFact? returns = HarmonyReturned(harmony, view, selection);
+        IReadOnlyList<MotifFact> tryFirst = TryFirst(request, harmony, view, selection);
         return Answer.Write(json =>
         {
             Answer.Understanding(json, understood.Context, understood.SentenceFacts, understood.Chips);
             Answer.Signs(json, signs);
             Answer.Returns(json, returns, Words);
+            Answer.Facts(json, "tryFirst", tryFirst, words: Words);
         });
     }
 

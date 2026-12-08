@@ -11,14 +11,19 @@ namespace MotiffLab.MusicCore.Facade;
 internal sealed partial class OpenPiece
 {
     /// <summary>
-    /// Where else the selection's harmony is heard (<see cref="HarmonyReturns"/>), its chords named in the key shown
-    /// (<paramref name="view"/>, as the signs), the chords on recognised notes still to check unclear (as the map's,
-    /// <see cref="NoteDoubt.On(PieceDna)"/>); null for fewer than two chords.
+    /// The piece's key and harmony lanes in the key shown (<paramref name="view"/>, as the signs), the chords on recognised notes
+    /// still to check unclear (as the map's, <see cref="NoteDoubt.On(PieceDna)"/>): what the returns and «Сам»'s key and chords read.
     /// </summary>
-    private MotifFact? HarmonyReturned(KeyView view, MotifSelection selection)
+    private PieceDna HarmonyInKey(KeyView view)
     {
         SessionPiece state = State;
-        PieceDna map = state.Doubt().On(PieceDna.HarmonyOf(view.Notes, Piece.Meter, view.Keys, Piece.End, state.Structure.Sections));
-        return HarmonyReturns.Fact(map, view.Notes, selection.FirstBar, selection.LastBar, Words);
+        return state.Doubt().On(PieceDna.HarmonyOf(view.Notes, Piece.Meter, view.Keys, Piece.End, state.Structure.Sections));
     }
+
+    /// <summary>
+    /// Where else the selection's harmony is heard (<see cref="HarmonyReturns"/>), its chords named in the key shown
+    /// (<see cref="HarmonyInKey"/>); null for fewer than two chords.
+    /// </summary>
+    private MotifFact? HarmonyReturned(PieceDna map, KeyView view, MotifSelection selection) =>
+        HarmonyReturns.Fact(map, view.Notes, selection.FirstBar, selection.LastBar, Words);
 }
