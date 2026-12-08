@@ -160,5 +160,11 @@
   "drafts.new": "New draft",
   "pageView.next": "Next page",
   "pageView.previous": "Previous page",
-  "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it)."
+  "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it).",
+  "circle.show": "Show on the score",
+  "howto.right": "Right",
+  "howto.left": "Left",
+  "howto.slowly": "Slowly",
+  "howto.slowlyHere": "Slowly here",
+  "howto.handsGuessed": "Hands worked out by the app: check them"
 }

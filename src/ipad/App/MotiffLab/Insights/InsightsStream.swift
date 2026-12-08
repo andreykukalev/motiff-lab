@@ -21,8 +21,9 @@ struct InsightsStream: View {
     var trials: AnyView?
     /// What the rows of «Как сыграть» do on the screen (v1.15); nil where the stream has no screen to play on.
     var howToPlay: HowToPlay.Actions?
-    /// What the rows of «Сам» do on the screen (v1.18); nil where the stream has no screen to play on.
-    var tryFirst: TryFirst.Actions?
+    /// The rows of «Сам» (v1.18, the workspace's `TryFirstRows`, as they act on its closed notes); nil where the stream has
+    /// no screen to play on.
+    var tryFirst: AnyView?
     /// The sheet's margins beside the stream, which the filter row runs past to the sheet's edges (E-insights-9).
     var margins = EdgeInsets()
 
@@ -60,7 +61,7 @@ struct InsightsStream: View {
                     }
                 }
                 if insights.lens == TryFirst.lens, let tryFirst {
-                    TryFirstRows(insights: insights, understanding: understanding, closed: tryFirst.closed, memory: tryFirst.memory, text: text, actions: tryFirst)
+                    tryFirst
                 }
                 if insights.lens == HowToPlay.lens, let howToPlay {
                     HowToPlayRows(insights: insights, understanding: understanding, text: text, actions: howToPlay)

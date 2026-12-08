@@ -19,14 +19,14 @@ final class TryFirstTests: XCTestCase {
 
     func testAHintMusicCoreCannotAnswerIsNotOffered() throws {
         let bare = try understanding("[]")
-        XCTAssertEqual(TryFirst.hints(bare, handsOffered: false, hands: .both), [.rhythm, .roll], "no line, no key, no chords: never a guess")
+        XCTAssertEqual(TryFirst.hints(bare, closed: nil), [.rhythm, .roll], "no line, no key, no chords: never a guess")
         let full = try understanding("""
             [{"id": "tryFirst.contour", "text": "Up by steps."}, {"id": "tryFirst.firstNotes", "text": "Right hand: E5.",
               "places": [{"label": "right hand: E5", "onset": 0, "end": 120, "noteIds": ["n_1"]}]},
              {"id": "tryFirst.key", "text": "A minor."}, {"id": "tryFirst.chords", "text": "Am → E → Am."}]
             """)
-        XCTAssertEqual(TryFirst.hints(full, handsOffered: true, hands: .both), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .right, .left])
-        XCTAssertEqual(TryFirst.hints(full, handsOffered: true, hands: .left), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .left],
+        XCTAssertEqual(TryFirst.hints(full, closed: (true, true)), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .right, .left])
+        XCTAssertEqual(TryFirst.hints(full, closed: (false, true)), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .left],
                        "only the left hand closed: no «Правая рука»")
         XCTAssertEqual(TryFirst.part(.firstNote, full), .notes(["n_1"]))
         XCTAssertEqual(TryFirst.part(.right, full), .hand(right: true))

@@ -21,8 +21,8 @@ struct InsightsSheet: View {
     var trials: AnyView?
     /// What the rows of «Как сыграть» do (v1.15, `ScoreScreenContent.howToPlay`).
     var howToPlay: HowToPlay.Actions?
-    /// What the rows of «Сам» do (v1.18, `ScoreScreenContent.tryFirst`).
-    var tryFirst: TryFirst.Actions?
+    /// The rows of «Сам» (v1.18, `ScoreScreenContent.tryFirst`).
+    var tryFirst: AnyView?
     /// While the notes show in another key (v1.10), the line on top of the stream that its facts are the written key's
     /// («Факты — в оригинальной тональности (ля минор)»); nil as written.
     var keyNote: String?

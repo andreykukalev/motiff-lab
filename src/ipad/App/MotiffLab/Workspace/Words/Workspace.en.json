@@ -530,5 +530,18 @@
   "doors.withPhrase": "With phrase {0}",
   "doors.atEnd": "No more notes: this is the end of the piece.",
   "pdf.readNotesLine": "Notes from the pages, to play, select and learn them.",
-  "closed.label": "Notes closed"
+  "closed.label": "Notes closed",
+  "self.advice": "Listen without playing and sing along. Then look for it on the keys. Mistakes are fine here",
+  "self.shorter": "Two to four bars are easier to start with",
+  "self.whole": "Whole",
+  "self.hands": "Closed",
+  "self.hands.both": "both hands",
+  "self.hands.right": "right",
+  "self.hands.left": "left",
+  "self.hintClosed": "A hint, closed. Tap to open it.",
+  "self.open": "Open the notes",
+  "self.theseNotes": "These notes",
+  "self.different": "It went otherwise here",
+  "self.differentHint": "Turns on the amber bar colour: mark where you played it differently.",
+  "self.closeAgain": "Close again"
 }
