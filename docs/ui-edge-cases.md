@@ -1392,7 +1392,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-howto-8` · «Из каких кусков» or «Где трудно» where the hands are the app's guess (a MIDI on one track, a scan) ·
   the lines as music-core states them with «Руки определены приложением: проверьте» under them; a hand that two tracks
   share has no line; a bar whose figure the rules do not name (voices, a mixed texture) has none and breaks the run; at
-  most two lines a hand, those over the most bars, a hand's lines with the same words over bars apart joined («такты
+  most two lines a hand, a both-hands line counting in each (four at most), those over the most bars, a hand's lines with the same words over bars apart joined («такты
   32–33, 35–36»); the chords said as a move only where every bar's chord is clear · as the inferred facts' certainty
   (CLAUDE.md, «Every event carries provenance») · v1.16 howto (`HandFiguresTests`)
 - `E-signs-1` · «Как читать эти знаки» with more than six kinds of sign · the first six in the order first drawn, then

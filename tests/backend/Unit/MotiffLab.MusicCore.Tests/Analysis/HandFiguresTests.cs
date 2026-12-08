@@ -95,6 +95,22 @@ public class HandFiguresTests
     }
 
     [Fact]
+    public void A_both_hands_line_counts_in_each_hands_two_so_the_row_says_four_lines_at_most()
+    {
+        // Bars 1–3: octaves in both hands; bars 4–5 and 6 two more figures in each hand: five lines, a hand three with the
+        // both-hands one, cut to two a hand: the both-hands line and each hand's longer one.
+        List<Note> notes =
+        [
+            .. Played(Hand.Right, [[72, 84], [74, 86]], [[72, 84], [74, 86]], [[72, 84], [74, 86]], [[60, 64, 67], [60, 64, 67]], [[60, 64, 67], [60, 64, 67]], [[64], [64], [64], [64]]),
+            .. Played(Hand.Left, [[36, 48], [38, 50]], [[36, 48], [38, 50]], [[36, 48], [38, 50]], [[36], [36]], [[36], [36]], [[48], [55], [52], [55]]),
+        ];
+
+        MotifFact fact = Fact(notes, Words.Russian)!;
+        Assert.Equal(["Обе руки: октавы", "Правая: аккорды целиком", "Левая: бас одной нотой"], fact.Places.Select(static place => place.Label));
+        Assert.Equal(["такты 1–3", "такты 4–5", "такты 4–5"], fact.Places.Select(static place => place.Bars));
+    }
+
+    [Fact]
     public void A_hand_two_tracks_share_says_nothing_and_guessed_hands_make_the_fact_inferred()
     {
         List<Note> twoTracks = [.. Played(Hand.Right, [[72], [74], [76], [74]]), .. Played(Hand.Right, [[60], [62], [64], [62]]).Select(static note => note with { Track = 1 })];

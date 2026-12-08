@@ -54,14 +54,15 @@ internal readonly record struct Figure(FigureKind Kind, WorkShape Way = WorkShap
 /// longest (<see cref="HarmonyAnalyzer.HeldLongest"/>) named by its triad as a move names it (<see cref="ChordProgressions.Triad"/>),
 /// said only where every bar's chord is clear; a melody heard again a bar later moved is a sequence, as the motif rules find
 /// it (<see cref="StructureAnalyzer.FindRecurrences"/>). A bar whose figure the rules cannot name (voices, a mixed texture) has
-/// no line and breaks the run: never a guess. At most <see cref="MostPerHand"/> lines a hand, over the most bars. Pure.
+/// no line and breaks the run: never a guess. At most <see cref="MostPerHand"/> lines a hand, a both-hands line counting in each,
+/// over the most bars: four at most. Pure.
 /// </summary>
 internal static class HandFigures
 {
     /// <summary>The fact's id in the character lens.</summary>
     public const string FactId = "character.figures";
 
-    /// <summary>The lines a hand says at most, over the most bars: so the row holds four lines at most (lead decision 4).</summary>
+    /// <summary>The lines a hand says at most, over the most bars, a both-hands line counting in each hand: so the row holds four lines at most (lead decision 4).</summary>
     public const int MostPerHand = 2;
 
     /// <summary>The chords a line names at most as a move: more would be a list, not a move.</summary>
@@ -98,12 +99,7 @@ internal static class HandFigures
             run.Text = Line(run, chosen, meter, chords, key ?? MusicalKey.CMajor, w);
         }
 
-        // A hand's runs said in the same words, apart, are one line over their bars: «Левая: аккорды целиком · такты 32–33, 35–36».
-        // A hand says its MostPerHand lines over the most bars, the earlier on a tie, in time order.
-        IGrouping<(Hand?, string), Run>[] lines = [.. runs.GroupBy(static run => (run.Hand, run.Text))
-            .GroupBy(static line => line.Key.Hand)
-            .SelectMany(static hand => hand.OrderByDescending(static line => line.Sum(static run => run.LastBar - run.FirstBar + 1)).ThenBy(static line => line.First().FirstBar)
-                .Take(MostPerHand).OrderBy(static line => line.First().FirstBar))];
+        IGrouping<(Hand?, string), Run>[] lines = Said(runs);
         runs = [.. lines.SelectMany(static line => line)];
         bool inferred = runs.Any(static run => run.Notes.Any(StaffHands.IsInferred));
         string basis = w.T(
@@ -121,6 +117,31 @@ internal static class HandFigures
                 Bars = w.Bars(string.Join(", ", line.Select(static run => Words.Range(run.FirstBar, run.LastBar))), line.Count() == 1 && line.First().FirstBar == line.First().LastBar),
             })],
         };
+    }
+
+    /// <summary>
+    /// The lines said: a hand's runs in the same words, apart, are one line over their bars («Левая: аккорды целиком · такты
+    /// 32–33, 35–36»). The lines over the most bars are said first, the earlier on a tie, while each hand says at most
+    /// <see cref="MostPerHand"/>, a both-hands line counting in each; so four lines at most. Each hand's lines in time order,
+    /// both hands first.
+    /// </summary>
+    private static IGrouping<(Hand?, string), Run>[] Said(List<Run> runs)
+    {
+        IGrouping<(Hand? Hand, string Text), Run>[] lines = [.. runs.GroupBy(static run => (run.Hand, run.Text))];
+        var said = new HashSet<IGrouping<(Hand?, string), Run>>();
+        var count = new Dictionary<Hand, int> { [Hand.Right] = 0, [Hand.Left] = 0 };
+        foreach (IGrouping<(Hand? Hand, string Text), Run> line in lines
+            .OrderByDescending(static line => line.Sum(static run => run.LastBar - run.FirstBar + 1)).ThenBy(static line => line.First().FirstBar))
+        {
+            Hand[] its = line.Key.Hand is { } one ? [one] : [Hand.Right, Hand.Left];
+            if (its.All(hand => count[hand] < MostPerHand))
+            {
+                said.Add(line);
+                Array.ForEach(its, hand => count[hand]++);
+            }
+        }
+
+        return [.. lines.Where(said.Contains).GroupBy(static line => line.Key.Hand).SelectMany(static hand => hand.OrderBy(static line => line.First().FirstBar))];
     }
 
     /// <summary>
@@ -245,8 +266,8 @@ internal static class HandFigures
     private static Figure? Melodic(int[] line, int classes, bool monotone)
     {
         int[] moves = [.. line.Zip(line.Skip(1), static (a, b) => b - a)];
-        int leaps = moves.Count(static move => Math.Abs(move) > 2);
-        if (line.Length >= 3 && leaps * 10 >= moves.Length * 6 && classes <= 4)
+        int leaps = moves.Count(MotifAnalyzer.IsLeap);
+        if (line.Length >= 3 && MotifAnalyzer.MostlyByLeaps(moves) && classes <= 4)
         {
             return new Figure(FigureKind.Broken, WorkPlaces.ShapeOf(line));
         }

@@ -279,6 +279,8 @@ public class PieceWorkTests
         List<Note> fours = WithLeft(Calm(6), 2, Quarter, [36, 40, 43, 48], [36, 40, 43, 48], [35, 41, 43, 47]);
         Assert.Equal("Левая играет аккорды от 4 нот", Assert.Single(PieceWork.SelectionFact(fours, StaffHands.Of(fours), MeterMap.Default, Allegro, [], figures: true, Words.Russian).Places).Label);
         Assert.Equal(WorkKind.Dense, Assert.Single(Assert.Single(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [48, 62], [48, 62], [48, 62]), MeterMap.Default, Allegro)).Events).Kind);
+        List<Note> wide = WithLeft(Calm(6), 2, Quarter, [48, 62], [48, 62], [48, 62]);
+        Assert.EndsWith("plays dense chords, the widest an octave and a major 2nd", Assert.Single(PieceWork.SelectionFact(wide, StaffHands.Of(wide), MeterMap.Default, Allegro, [], figures: true, Words.English).Places).Label);
 
         Assert.Empty(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [36, 40, 43, 48], [36, 40, 43, 48]), MeterMap.Default, Allegro));
         Assert.Empty(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [48, 60], [48, 60], [48, 60]), MeterMap.Default, Allegro));

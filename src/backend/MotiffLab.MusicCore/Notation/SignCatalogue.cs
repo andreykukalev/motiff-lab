@@ -135,7 +135,7 @@ internal static class SignCatalogue
     /// <summary>"Triplet, 3 over the notes: three notes in the time of two"; another group "5 over the notes: 5 notes in the time of 4".</summary>
     private static (string Kind, string Text) Tuplet(string? num, string? numbase, Words w) => (num, numbase) is ("3", "2")
         ? ("triplet", w.T("Triplet, 3 over the notes: three notes in the time of two", "Триоль, 3 над нотами: три ноты в длительность двух"))
-        : ($"tuplet{num}", w.T($"{num} over the notes: {num} notes in the time of {numbase}", $"{num} над нотами: {num} нот в длительность {numbase}"));
+        : ($"tuplet{num}", w.T($"{num} over the notes: {num} notes in the time of {numbase}", $"{num} над нотами: {num} {Words.RussianForm(int.TryParse(num, out int notes) ? notes : 0, "нота", "ноты", "нот")} в длительность {numbase}"));
 
     /// <summary>"♩ = 72: the tempo, 72 quarter notes a minute"; «♩ ≈ 72: темп — 72 четверти в минуту», "≈" where the tempo is worked out.</summary>
     private static (string Kind, string Text) Metronome(string? mm, bool dotted, string written, Words w)

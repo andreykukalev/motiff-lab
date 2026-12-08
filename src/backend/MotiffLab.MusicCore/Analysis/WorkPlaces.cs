@@ -62,7 +62,7 @@ public sealed record WorkEvent(WorkKind Kind, Hand Hand, int FirstBar, int LastB
 }
 
 /// <summary>
-/// A place of work: the bars where jumps, fast runs and a hand's travel come together (<see cref="WorkPlaces"/>), its number
+/// A place of work: the bars where jumps, fast runs, a hand's travel, dense chords and cross rhythms come together (<see cref="WorkPlaces"/>), its number
 /// on the map's strip when it is one of the main ones, and its words (<see cref="PieceWork"/>).
 /// </summary>
 /// <param name="Number">1 to <see cref="WorkPlaces.MostMain"/> for a main place, in time order; 0 for a smaller one.</param>
@@ -108,13 +108,14 @@ public sealed record WorkPlace(int FirstBar, int LastBar, TickSpan Span, IReadOn
 
 /// <summary>
 /// Where the work in a piece is (v1.15 «Полоса работы», Andrei 2026-12-07 19:39Z: some pieces sound hard and are simple,
-/// others seem trivial and hide one place where you get stuck; the lead chose the designer's variant 3). Three things are
-/// measured in each hand, as the staves show the hands (<see cref="StaffHands"/>): where it jumps (<see cref="HandLeaps"/>),
-/// where it plays a fast run, and where it travels far within a bar. They join into places while they come within
+/// others seem trivial and hide one place where you get stuck; the lead chose the designer's variant 3). Five things are
+/// measured, as the staves show the hands (<see cref="StaffHands"/>): in each hand, where it jumps (<see cref="HandLeaps"/>),
+/// where it plays a fast run, where it travels far within a bar and where it strikes dense chords (v1.16); and where the
+/// hands divide a beat differently (v1.16). They join into places while they come within
 /// <see cref="HandLeaps.JoinBars"/> bars of each other, in either hand; a place is main where it counts
 /// <see cref="MainCount"/> or more or holds two kinds, at most <see cref="MostMain"/>, the most kinds and then the most
 /// counted first. The thresholds are the lead's (2026-12-07, after the designer's prototype over Für Elise and four other
-/// pieces), to be tuned after Andrei's test. Stretches, chords, voices, pedal and fingering are not judged. Pure.
+/// pieces), to be tuned after Andrei's test. Stretches other than a dense chord, voices, pedal and fingering are not judged. Pure.
 /// </summary>
 internal static class WorkPlaces
 {
@@ -243,7 +244,7 @@ internal static class WorkPlaces
     private static IEnumerable<WorkEvent> Dense(Note[][] struck, Hand hand, MeterMap meter)
     {
         Note[][] dense = [.. struck.Where(static group => group.Length >= DenseNotes || group.Max(static note => note.Pitch.MidiNumber) - group.Min(static note => note.Pitch.MidiNumber) >= DenseSemitones)];
-        foreach (List<Note[]> run in Joined(dense, group => meter.BarAt(group[0].Span.Onset).Number).Where(static run => run.Count >= DenseOnsets))
+        foreach (List<Note[]> run in HandLeaps.Joined(dense, group => meter.BarAt(group[0].Span.Onset).Number).Where(static run => run.Count >= DenseOnsets))
         {
             int first = meter.BarAt(run[0][0].Span.Onset).Number;
             int last = meter.BarAt(run[^1][0].Span.Onset).Number;
@@ -274,7 +275,7 @@ internal static class WorkPlaces
             }
         }
 
-        foreach (List<(int Bar, Hand Threes, Division Other, Note[][] Struck)> run in Joined(beats, static beat => beat.Bar).Where(static run => run.Count >= CrossBeats))
+        foreach (List<(int Bar, Hand Threes, Division Other, Note[][] Struck)> run in HandLeaps.Joined(beats, static beat => beat.Bar).Where(static run => run.Count >= CrossBeats))
         {
             int first = run[0].Bar;
             int last = run[^1].Bar;
@@ -314,23 +315,6 @@ internal static class WorkPlaces
         return bar.Origin + ((at.Value - bar.Origin) / beat * beat);
     }
 
-    /// <summary>The items in runs, the next joining a run while its bar comes within <see cref="HandLeaps.JoinBars"/> bars of the run's last.</summary>
-    private static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> barOf)
-    {
-        var runs = new List<List<T>>();
-        foreach (T item in items)
-        {
-            if (runs.Count == 0 || barOf(item) > barOf(runs[^1][^1]) + HandLeaps.JoinBars)
-            {
-                runs.Add([]);
-            }
-
-            runs[^1].Add(item);
-        }
-
-        return runs;
-    }
-
     private static WorkEvent Event(WorkKind kind, Hand hand, int firstBar, int lastBar, int count, int size, Note[][] struck)
     {
         Note[] notes = [.. struck.SelectMany(static group => group)];
@@ -367,28 +351,9 @@ internal static class WorkPlaces
     }
 
     /// <summary>The events joined into places in time order, while the next starts within <see cref="HandLeaps.JoinBars"/> bars of a place's last.</summary>
-    private static List<WorkPlace> Joined(List<WorkEvent> events, Dictionary<string, Note> notes)
-    {
-        var places = new List<WorkPlace>();
-        var run = new List<WorkEvent>();
-        foreach (WorkEvent next in events.OrderBy(static e => e.FirstBar).ThenBy(static e => e.LastBar).ThenBy(static e => e.Kind).ThenBy(static e => e.Hand))
-        {
-            if (run.Count > 0 && next.FirstBar > run.Max(static e => e.LastBar) + HandLeaps.JoinBars)
-            {
-                places.Add(Place(run, notes));
-                run = [];
-            }
-
-            run.Add(next);
-        }
-
-        if (run.Count > 0)
-        {
-            places.Add(Place(run, notes));
-        }
-
-        return places;
-    }
+    private static List<WorkPlace> Joined(List<WorkEvent> events, Dictionary<string, Note> notes) =>
+        [.. HandLeaps.Joined(events.OrderBy(static e => e.FirstBar).ThenBy(static e => e.LastBar).ThenBy(static e => e.Kind).ThenBy(static e => e.Hand), static e => e.FirstBar, static e => e.LastBar)
+            .Select(run => Place(run, notes))];
 
     private static WorkPlace Place(List<WorkEvent> events, Dictionary<string, Note> notes)
     {

@@ -198,7 +198,7 @@ public sealed partial record PieceWork(WorkVerdict Verdict, IReadOnlyList<WorkPl
     {
         int widest = lead.Max(static e => e.Size);
         return widest >= WorkPlaces.DenseSemitones
-            ? w.T($"plays dense chords, the widest {w.IntervalName(widest)}", $"играет плотные аккорды, самый широкий — {w.IntervalName(widest)}")
+            ? w.T($"plays dense chords, the widest {w.IntervalBy(widest)}", $"играет плотные аккорды, самый широкий — {w.IntervalName(widest)}")
             : w.T($"plays chords of {WorkPlaces.DenseNotes} notes or more", $"играет аккорды от {WorkPlaces.DenseNotes} нот");
     }
 

@@ -69,6 +69,30 @@ public class DrawnSignsTests
     }
 
     [Fact]
+    public void A_group_other_than_a_triplet_says_its_notes_in_the_russian_plural()
+    {
+        static string Group(string num, string numbase) => DrawnSigns.Of(
+            Excerpt.Replace("""<tuplet num="3" numbase="2">""", $"""<tuplet num="{num}" numbase="{numbase}">""", StringComparison.Ordinal), 6, 6, atStart: false, Words.Russian)
+            .Single(static sign => sign.Kind.StartsWith("tuplet", StringComparison.Ordinal)).Text;
+
+        Assert.Equal("5 над нотами: 5 нот в длительность 4", Group("5", "4"));
+        Assert.Equal("2 над нотами: 2 ноты в длительность 3", Group("2", "3"));
+    }
+
+    [Fact]
+    public void Understand_is_refused_on_a_drafts_view_so_its_semitones_never_meet_the_drafts_own_key()
+    {
+        // The signs read the notes in the key "semitones" asks for, which a draft's view refuses (it keeps its own key):
+        // understand stays refused on any view open only to be shown, so that refusal never fails it.
+        MusicCoreFacade facade = Tests.Facade.DraftsFacadeTests.Opened("ru");
+        facade.Call(1, "drafts.add", """{"bars": {"first": 1, "last": 4}, "now": "2026-11-20T10:00:00Z"}""");
+        int view = JsonNode.Parse(facade.Call(1, "drafts.open", """{"draft": "d_0001"}"""))!["piece"]!.GetValue<int>();
+        facade.Call(view, "select", """{"bars": {"first": 1, "last": 4}}""");
+
+        Assert.Equal("readOnly", JsonNode.Parse(facade.Call(view, "understand", """{"semitones": 2}"""))!["error"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void Fur_Elises_opening_bars_draw_the_time_signature_the_clefs_and_its_accidentals_and_a_key_view_its_key_signature()
     {
         var facade = new MusicCoreFacade();

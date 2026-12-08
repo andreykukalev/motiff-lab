@@ -56,26 +56,43 @@ internal static class HandLeaps
         var places = new List<LeapPlace>();
         foreach (Hand hand in new[] { Hand.Left, Hand.Right })
         {
-            List<Leap> run = [];
-            foreach (Leap leap in Leaps(notes.Where(note => hands.TryGetValue(note.Id, out Hand its) && its == hand), hand, meter))
-            {
-                if (run.Count > 0 && meter.BarAt(leap.From[0].Span.Onset).Number > meter.BarAt(run[^1].To[0].Span.Onset).Number + JoinBars)
-                {
-                    places.Add(Place(run, meter));
-                    run = [];
-                }
-
-                run.Add(leap);
-            }
-
-            if (run.Count > 0)
-            {
-                places.Add(Place(run, meter));
-            }
+            places.AddRange(Joined(
+                Leaps(notes.Where(note => hands.TryGetValue(note.Id, out Hand its) && its == hand), hand, meter),
+                leap => meter.BarAt(leap.From[0].Span.Onset).Number,
+                leap => meter.BarAt(leap.To[0].Span.Onset).Number).Select(run => Place(run, meter)));
         }
 
         return [.. places.OrderBy(static place => place.Span.Onset).ThenBy(static place => place.Hand)];
     }
+
+    /// <summary>
+    /// <paramref name="items"/> in time order as runs: the next joins a run while its first bar comes within
+    /// <see cref="JoinBars"/> bars of the run's last (the latest bar any of its items reaches); one rule for the jumps and
+    /// for <see cref="WorkPlaces"/>' places and runs.
+    /// </summary>
+    internal static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> firstBar, Func<T, int> lastBar)
+    {
+        var runs = new List<List<T>>();
+        int last = 0;
+        foreach (T item in items)
+        {
+            if (runs.Count > 0 && firstBar(item) <= last + JoinBars)
+            {
+                runs[^1].Add(item);
+                last = Math.Max(last, lastBar(item));
+            }
+            else
+            {
+                runs.Add([item]);
+                last = lastBar(item);
+            }
+        }
+
+        return runs;
+    }
+
+    /// <summary>Items that each lie in one bar (<paramref name="barOf"/>), in time order, as runs (<see cref="Joined{T}(IEnumerable{T}, Func{T, int}, Func{T, int})"/>).</summary>
+    internal static List<List<T>> Joined<T>(IEnumerable<T> items, Func<T, int> barOf) => Joined(items, barOf, barOf);
 
     /// <summary>Each jump of one hand's <paramref name="notes"/>, in time order.</summary>
     private static IEnumerable<Leap> Leaps(IEnumerable<Note> notes, Hand hand, MeterMap meter)
