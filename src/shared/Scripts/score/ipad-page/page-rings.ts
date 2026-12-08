@@ -6,6 +6,7 @@ import type { PageCommands } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { showPlace } from "./page-turning.js";
 import { standsFor } from "./page-guitar.js";
+import { isClosed } from "./page-closed.js";
 
 /** The notes ringed for the fact chosen. */
 let ringed = new Set<string>();
@@ -16,7 +17,7 @@ let ringed = new Set<string>();
  * without notes, such as a phrase or a silence, rings every note and rest in its stretch of time. Engraved ids are
  * music-core's, a tied note's later pieces with "-2", "-3", … (GeneratedNotation), and on a guitar version's tablature
  * the note's with "tab-" (`standsFor`), so a guitar fact's places ring there too. Empty places clear the rings.
- * Returns how many notes are ringed.
+ * Notes closed (v1.18, page-closed.ts) are neither coloured nor ringed while they are. Returns how many notes are ringed.
  */
 export function highlight({ places, scroll }: Parameters<PageCommands["highlight"]>[0]): number {
     for (const id of ringed) {
@@ -38,10 +39,7 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
         }
     }
     ringed = ringing;
-    for (const id of ringed) {
-        document.getElementById(id)?.classList.add("highlight");
-    }
-    placeRings();
+    drawRings();
     const first = scroll ? document.querySelector<HTMLElement>("body > .ring") : null;
     const box = first?.getBoundingClientRect();
     // «По страницам» opens the view the first ring is on, across the row (decision 22); «Лентой» scrolls, as before.
@@ -50,6 +48,14 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
         window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
     }
     return ringed.size;
+}
+
+/** The notes ringed coloured and boxed, but for those closed now (page-closed.ts): after a fact chosen, and as notes close or open. */
+export function drawRings(): void {
+    for (const id of ringed) {
+        document.getElementById(id)?.classList.toggle("highlight", !isClosed(id));
+    }
+    placeRings();
 }
 
 /** New pages ring nothing. */
@@ -65,7 +71,7 @@ export function placeRings(): void {
     const boxes: { box: DOMRect; page: number }[] = [];
     for (const id of ringed) {
         const element = document.getElementById(id);
-        if (element === null || element.closest("#focus")) {
+        if (element === null || element.closest("#focus") || isClosed(id)) {
             continue;
         }
         // The box goes round the notehead, not the stem, so neighbouring notes keep their own boxes.
