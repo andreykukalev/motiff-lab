@@ -21,9 +21,13 @@ let shown: { ids: Set<string>; start: number; end: number; rhythm: boolean; labe
  */
 export function closed({ notes, start, end, rhythm, label }: Parameters<PageCommands["closed"]>[0]): number {
     const ids = new Set(notes ?? []);
+    // Nothing closed before nor now (Swift tells it after every render): no part to show again, no walk of the pages.
+    if (shown === null && ids.size === 0) {
+        return 0;
+    }
     shown = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0, rhythm: rhythm === true, label: label ?? "" };
-    const count = drawClosed();
-    drawCardClosed();
+    const count = closePages();
+    closeCard();
     drawRings();
     return count;
 }
@@ -33,16 +37,33 @@ export function isClosed(id: string): boolean {
     return shown !== null && standsFor(id, shown.ids);
 }
 
-/** The pages' closed notes drawn: after `closed`, and after the pages are engraved again (page-layout.ts `show`). */
-export function drawClosed(): number {
-    const pages = [...document.querySelectorAll("#pages > .page > svg")] as unknown as EngravedElement[];
-    return closeNotes(pages, stretch(state.timeline, 0));
+/** The pages engraved again (page-layout.ts `show`) closed as before; nothing to do on new pages while nothing is closed. */
+export function drawClosed(): void {
+    if (shown !== null) {
+        closePages();
+    }
 }
 
-/** The card's closed notes drawn: after `closed`, and after a new card (page-card.ts `showCard`). */
+/** A new card in focus (page-card.ts `showCard`) closed as the pages are. */
 export function drawCardClosed(): void {
-    const pages = [...cardScore.querySelectorAll(":scope > .card-page > svg")] as unknown as EngravedElement[];
-    closeNotes(pages, stretch(card.timeline, card.offset));
+    if (shown !== null) {
+        closeCard();
+    }
+}
+
+/** The pages marked as `shown` says; how many engraved notes hide. */
+function closePages(): number {
+    return closeNotes(pagesIn(document, "#pages > .page > svg"), stretch(state.timeline, 0));
+}
+
+/** The card's pages marked as `shown` says, its ticks counted from `card.offset` in the piece. */
+function closeCard(): void {
+    closeNotes(pagesIn(cardScore, ":scope > .card-page > svg"), stretch(card.timeline, card.offset));
+}
+
+/** The engraved pages under `root`, as the rule reads them. */
+function pagesIn(root: ParentNode, selector: string): EngravedElement[] {
+    return [...root.querySelectorAll(selector)] as unknown as EngravedElement[];
 }
 
 /** The stretch closed as the rule reads it, on a timeline whose ticks start `offset` into the piece (the card's). */

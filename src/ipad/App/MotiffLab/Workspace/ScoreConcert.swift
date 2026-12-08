@@ -26,7 +26,6 @@ extension ScoreWorkspace {
         score.showConcert(on)
         guard on else { return }
         closedNotes.end() // the plan's «Что не меняется»: concert mode opens closed notes
-
         if player.state != .stopped { player.toggle() }
         Metronome.shared.stop()
         sources.listening.stop()
