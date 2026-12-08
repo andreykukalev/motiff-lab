@@ -115,7 +115,7 @@
   "credit.starter": "Pieces in the app",
   "credit.mutopia": "editions of The Mutopia Project, converted to MusicXML for Motiff Lab",
   "report.title": "Report a problem",
-  "report.hint": "An email with the app's version, iPadOS and iPad model. None of your pieces or files go in it.",
+  "report.hint": "An email with the app's version and build, iPadOS, the iPad model and the interface language. None of your pieces or files go in it.",
   "report.subject": "Motiff Lab {0}: a problem",
   "report.prompt": "What happened? Describe it here:",
   "report.device": "Device",

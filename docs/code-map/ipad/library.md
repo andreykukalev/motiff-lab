@@ -68,7 +68,7 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
 
 ## The contract others may rely on
 
-- Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openExample`, `openDownloaded`
+- Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openStarter` (Für Elise and the other pieces the app carries), `openDownloaded`
   (Get it here, the download run inside the opening), `openProject` (a line, a folder's piece), `openFound`,
   `openFile(_:at:)` (a screen's file in its place, the language's reopen) and `switchView(from:to:)` (PDF | Notes, only
   from the screen shown). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.

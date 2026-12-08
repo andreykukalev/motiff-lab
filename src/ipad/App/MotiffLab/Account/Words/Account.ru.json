@@ -117,7 +117,7 @@
   "credit.starter": "Пьесы в приложении",
   "credit.mutopia": "издания The Mutopia Project, переведённые в MusicXML для Motiff Lab",
   "report.title": "Написать о проблеме",
-  "report.hint": "Письмо с версией приложения, iPadOS и моделью iPad. Ваши пьесы и файлы в него не попадают.",
+  "report.hint": "Письмо с версией и сборкой приложения, iPadOS, моделью iPad и языком интерфейса. Ваши пьесы и файлы в него не попадают.",
   "report.subject": "Motiff Lab {0}: проблема",
   "report.prompt": "Что случилось? Опишите здесь:",
   "report.device": "Устройство",
