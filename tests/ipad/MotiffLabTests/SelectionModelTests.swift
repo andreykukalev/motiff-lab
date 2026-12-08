@@ -272,6 +272,24 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertEqual(score.selectionModel.steps.done.count, stepsBefore + 1, "one step of the selection's history: this tap's")
     }
 
+    /// The path memory's dots (v1.16, E-path-1): a phrase a place the player worked at meets has "worked" and says it to
+    /// VoiceOver; the others none.
+    func testAPhraseWorkedInHasItsDot() async throws {
+        let example = try XCTUnwrap(OpenPiece.example, "the example piece is in the app")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let score = ScoreController()
+        score.scorePage = RecordingScorePage()
+        score.show(piece, dark: false)
+        await score.selectionModel.loadPhrases(of: piece.id)
+        let second = try XCTUnwrap(score.selectionModel.phrases?.unit(2))
+        score.workedPlaces = { [second.onset..<(second.onset + 1)] }
+        let marks = try XCTUnwrap(score.phraseMarks["phrases"] as? [[String: Any]])
+        XCTAssertEqual(marks.map { $0["worked"] as? Bool ?? false }.enumerated().filter(\.element).map(\.offset), [1], "phrase 2 alone")
+        XCTAssertTrue((marks[1]["label"] as? String ?? "").hasSuffix("; you worked here"))
+        XCTAssertFalse((marks[0]["label"] as? String ?? "").contains("worked"))
+    }
+
     /// «Вся фраза» (the phrases spec, decision 5): only for a selection inside one phrase that is not that phrase exactly.
     func testTheWholePhraseIsOfferedOnlyInsideOnePhrase() throws {
         let answer = #"{"units": [{"number": 1, "onset": 0, "end": 1920}, {"number": 2, "onset": 1920, "end": 3840}], "anchors": [], "unmatched": 0}"#

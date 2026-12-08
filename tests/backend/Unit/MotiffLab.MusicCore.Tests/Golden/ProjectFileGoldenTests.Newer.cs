@@ -7,6 +7,21 @@ namespace MotiffLab.MusicCore.Tests.Golden;
 /// <summary>What today's reader does with a file of a later version (#314, #315): it opens read-only, or is refused.</summary>
 public partial class ProjectFileGoldenTests
 {
+    /// <summary>The future file made while version 18 was today's: the version 18 file with version 19 and a "minReader" of 18 (#314, #315).</summary>
+    private const string Future18 = "v19-future.motiff.json";
+
+    /// <summary>The future file made while version 19 was today's: the version 19 file with version 20, a "minReader" of 18 and the changes of <see cref="Future18"/>.</summary>
+    private const string Future19 = "v20-future.motiff.json";
+
+    /// <summary>The future file made while version 20 was today's: the version 20 file with version 21, a "minReader" of 18 and the changes of <see cref="Future18"/>.</summary>
+    private const string Future20 = "v21-future.motiff.json";
+
+    /// <summary>The future file made while version 21 was today's: the version 21 file with version 22, a "minReader" of 18 and the changes of <see cref="Future18"/>.</summary>
+    private const string Future21 = "v22-future.motiff.json";
+
+    /// <summary>The future file of today: the version 22 file with version 23 and a "minReader" of 18, the changes of <see cref="Future18"/>.</summary>
+    private const string Future = "v23-future.motiff.json";
+
     /// <summary>
     /// The future file made while version 18 was today's (#314, #315): the version 18 file with version 19 and "minReader"
     /// 18, an unknown field at the top level, in the workspace and in an entity of each workspace list a note piece keeps,

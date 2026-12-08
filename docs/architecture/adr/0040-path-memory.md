@@ -58,4 +58,4 @@ the player uses, without ever judging how well the player did.
 A build before 1.16 cannot change a piece saved by 1.16 until it is updated (it opens read-only). A place with a door
 a later build adds within version 22 (0026 S6) is kept whole as unknown and written back; the merge, as for drafts,
 carries such a place of the copy that lost only through the copy kept beside: `MergeCheck` misses it, so the merge is not
-sent (the lead's decision B of 1.6) and nothing is lost. Edge cases: `docs/ui-edge-cases.md`, E-path-1 to E-path-9.
+sent (the lead's decision B of 1.6) and nothing is lost. Edge cases: `docs/ui-edge-cases.md`, E-path-1 to E-path-12.

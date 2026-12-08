@@ -154,13 +154,13 @@ internal static class WorkspaceCodec
     }
 
     /// <summary>
-    /// The places of "path" (version 22); none when it is absent, as in every earlier file. A place with no door, a door twice,
+    /// The places of "path" (version 22); none when it is absent, as in every earlier file, and before version 16's layout. A place with no door, a door twice,
     /// a last door it did not pass or a span that is no span is damage; one with a door that is a name this build does not
     /// know (a later build's) is kept whole as unknown (0026 S6). Two on one span read as one (<see cref="PathMemory.Ordered"/>).
     /// </summary>
-    private static IReadOnlyList<PathPlace> ReadPath(JsonElement work, Unknowns unknowns)
+    private static IReadOnlyList<PathPlace> ReadPath(JsonElement work, int version, Unknowns unknowns)
     {
-        if (!work.TryGetProperty(PathList, out JsonElement list))
+        if (version < 16 || !work.TryGetProperty(PathList, out JsonElement list))
         {
             return [];
         }
@@ -365,7 +365,7 @@ internal static class WorkspaceCodec
             Drafts = ReadDrafts(work, version, unknowns),
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
-            PathPlaces = version >= 16 ? ReadPath(work, unknowns) : [],
+            PathPlaces = ReadPath(work, version, unknowns),
         }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithAnchorsIn(work, version);
     }
 

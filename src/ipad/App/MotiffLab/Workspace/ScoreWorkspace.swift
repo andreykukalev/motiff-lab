@@ -25,7 +25,7 @@ final class ScoreWorkspace: ObservableObject {
     let contents = ContentsController()
     /// «Знакомство» (v1.15): whether the piece held work as it opened, and its line on a first open.
     let intro = PieceIntro()
-    /// The door to open next for the selection (v1.15), this visit only.
+    /// The door to open next for the selection (v1.15), from the doors passed at its place before (v1.16 path memory).
     let doorPath = DoorPath()
     /// The piece's originals on this iPad (version 0.3): where each one is, and the PDF linked where it lies in Files; known
     /// from the piece's opening, so PDF | Notes is whole from the first frame (#495 BUG-02).
@@ -125,6 +125,15 @@ final class ScoreWorkspace: ObservableObject {
         score.checkModel.editsKept = { [piece] in ScoreWorkspace.editsKept(of: piece) }
         contents.changed = { [weak self] shelf in self?.bookmarksChanged(shelf) }
         contents.mapRead = { [weak self] map in self?.mapRead(map) }
+        // The path memory (v1.16): the phrases' dots read the places, and are drawn again when one is added.
+        score.workedPlaces = { [weak self] in self?.doorPath.memory?.places.map(\.span) ?? [] }
+        doorPath.placesAdded = { [weak self] in self?.placesAdded() }
+    }
+
+    /// A place the player worked at is new in the path memory (`DoorPath`), or the places were read: the phrases' numbers
+    /// drawn again with their dots. Sends the page the marks.
+    func placesAdded() {
+        Task { await score.drawPhraseMarks() }
     }
 
     /// The piece's map read (the Contents' memo or the map itself): its memo in one line is kept on this iPad for its

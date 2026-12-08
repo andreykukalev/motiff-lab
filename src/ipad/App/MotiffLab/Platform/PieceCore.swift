@@ -195,6 +195,18 @@ struct PieceCore: Sendable {
         await typed("largerNotes.set", facadeRequest(["step": step]))
     }
 
+    /// `path` (v1.16, decision record 0040): the places the player worked at, named by music-core in `language`.
+    func path(language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
+        await typed("path", facadeRequest(["language": language]))
+    }
+
+    /// `path.step`: the door `door` passed at `span`, kept in the project, which `project.save` writes; answered as `path`.
+    /// A view only shown over the piece answers `readOnly` and keeps nothing.
+    func keepPathStep(_ span: Range<Double>, door: String, language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
+        let fields: [String: Any] = ["span": ["onset": Int(span.lowerBound), "end": Int(span.upperBound)], "door": door, "language": language]
+        return await typed("path.step", facadeRequest(fields))
+    }
+
     /// The call `name` on this piece and its typed answer, read on the core's thread. Every typed call above takes the
     /// caller's isolation to here and on to `MusicCore.run`, so it is queued as it is issued and keeps its order with the
     /// caller's other calls (the note editor's begin, then an edit, then Save).

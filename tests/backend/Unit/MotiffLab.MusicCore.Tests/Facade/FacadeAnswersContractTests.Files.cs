@@ -297,6 +297,14 @@ public partial class FacadeAnswersContractTests
         // The suggested piano fingering (version 1.10, fingering-core, decision record 0039): bars 1–4, both hands, every
         // strategy (those giving the same fingers answered once), each note's finger inferred with its confidence, the facts.
         ["fingering.suggest"] = [("fingering.suggest", """{"bars":{"first":1,"last":4}}""")],
+        // The path memory (version 1.16, decision record 0040, project file 22): «Как сыграть» opened at the first bars, the
+        // next bars heard whole, and the places named in English, the latest the place heard.
+        ["path"] =
+        [
+            ("path.step", """{"span":{"onset":0,"end":2880},"door":"howToPlay","now":"2026-12-08T10:00:00Z"}"""),
+            ("path.step", """{"span":{"onset":2880,"end":6000},"door":"listen","now":"2026-12-08T10:05:00Z"}"""),
+            ("path", """{"language":"en"}"""),
+        ],
         // The guitar draft (version 1.9, я-2, decision record 0038 section 8, project file 21): «Сохранить для гитары» with
         // the guitar version shown (the sources with the draft's "guitar"), its bars 1–4 read with the draft's places, the
         // first E on the 5th fret of string 2 («другая струна», the player's step), bar 1 read with it chosen and its fact,

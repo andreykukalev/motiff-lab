@@ -63,6 +63,16 @@ public static class PathMemory
         return Ordered((others.Count < MaxPlaces ? others : others.OrderByDescending(static place => place.At).Take(MaxPlaces - 1)).Append(placed));
     }
 
+    /// <summary>
+    /// <paramref name="project"/> with <paramref name="door"/> passed at <paramref name="span"/> at <paramref name="at"/>
+    /// (<see cref="Step"/>); an extension, so <see cref="Project"/> holds only the places.
+    /// </summary>
+    public static Project WithPathStep(this Project project, TickSpan span, PathDoor door, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return project with { PathPlaces = Step(project.PathPlaces, span, door, at) };
+    }
+
     /// <summary>The place with the latest <see cref="PathPlace.At"/>, the later span on a tie; null for none.</summary>
     public static PathPlace? Latest(IReadOnlyList<PathPlace> places) =>
         places.OrderBy(static place => place.At).ThenBy(static place => place.Span.Onset).ThenBy(static place => place.Span.Duration).LastOrDefault();

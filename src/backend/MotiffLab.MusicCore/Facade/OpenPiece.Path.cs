@@ -16,7 +16,7 @@ namespace MotiffLab.MusicCore.Facade;
 /// <remarks>
 /// Both answer {"places": [{"onset", "end", "doors" (passed, in their order: "listen", "howToPlay", "understand", "own",
 /// "next"), "last", "next" (the first not passed, null when every one was), "at", "firstBar", "lastBar", "bars" («такты
-/// 9–12»), "name" («Середина раздела A», empty without a form), "short" («середина A», empty without a form)}] in time order,
+/// 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order,
 /// "latest": the index of the place passed last, null for none}. "language" ("ru", "en"; the piece's when left out) names
 /// the places in it.
 /// </remarks>
@@ -80,9 +80,11 @@ internal sealed partial class OpenPiece
         json.WriteString("at", place.At.ToString("O", CultureInfo.InvariantCulture));
         json.WriteNumber("firstBar", bars.FirstBar);
         json.WriteNumber("lastBar", bars.LastBar);
-        json.WriteString("bars", words.Bars(bars.FirstBar, bars.LastBar));
-        json.WriteString("name", FormPlaces.Name(form, place.Span, words));
-        json.WriteString("short", FormPlaces.Short(form, place.Span, words));
+        string barsText = words.Bars(bars.FirstBar, bars.LastBar);
+        json.WriteString("bars", barsText);
+        // Without a form the place is its bars: the app never makes up a name.
+        json.WriteString("name", FormPlaces.Name(form, place.Span, words) is { Length: > 0 } name ? name : Words.Capitalize(barsText));
+        json.WriteString("short", FormPlaces.Short(form, place.Span, words) is { Length: > 0 } brief ? brief : barsText);
         json.WriteEndObject();
     }
 }
