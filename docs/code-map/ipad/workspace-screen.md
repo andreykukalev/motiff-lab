@@ -82,7 +82,7 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
   the piece map by `openDna`, the one way it opens (the piece's door, «Знакомство», the Contents' memo by
   `openMapFromContents`; plain Back to the notes), and its «Сыграть
-  сразу» by `playFromMap` (v1.15), a place's «Медленно» by `slowlyFromMap`, the linked PDF, the Reference, «Жесты», Settings).
+  сразу» by `playFromMap` (v1.15), a place's «Медленно» by `slowlyAt`, the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page

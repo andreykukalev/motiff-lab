@@ -162,6 +162,26 @@ internal static partial class HarmonyAnalyzer
 
     private static readonly ChordQuality[] s_qualities = Enum.GetValues<ChordQuality>();
 
+    /// <summary>
+    /// The chord of <paramref name="chords"/> (in time order) that sounds longest in <paramref name="bar"/>, the first on a
+    /// tie; null where none sounds there. The one rule of a bar's chord: the map's harmony lane and the hands' figures.
+    /// </summary>
+    internal static ChordSpan? HeldLongest(IReadOnlyList<ChordSpan> chords, TickSpan bar)
+    {
+        ChordSpan? best = null;
+        long longest = 0;
+        foreach (ChordSpan chord in chords.TakeWhile(chord => chord.Span.Onset < bar.End))
+        {
+            long overlap = Math.Min(chord.Span.End.Value, bar.End.Value) - Math.Max(chord.Span.Onset.Value, bar.Onset.Value);
+            if (overlap > longest)
+            {
+                (best, longest) = (chord, overlap);
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>The chords of the notes in a span, in time order; empty when fewer than two pitch classes ever sound together.</summary>
     /// <param name="key">The key, whose scale tips a near tie towards the chord in it (A minor rather than A major over A and E in A minor); null for none.</param>
     public static IReadOnlyList<ChordSpan> FindChords(IReadOnlyList<Note> notes, MeterMap meter, TickSpan span, MusicalKey? key = null)

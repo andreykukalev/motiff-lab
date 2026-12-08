@@ -168,7 +168,6 @@
   "term.lens.howToPlay": "How to play",
   "howto.less": "Less to learn than it seems",
   "howto.hands": "Hands",
-  "howto.leaps": "Jumps",
   "howto.right": "Right",
   "howto.left": "Left",
   "howto.fingers": "Fingers",
@@ -178,5 +177,12 @@
   "howto.keyboard": "Where on the keyboard",
   "howto.focusRoll": "Focus with the roll",
   "howto.simpler": "Simpler first",
-  "howto.asWritten": "Now as written"
+  "howto.asWritten": "Now as written",
+  "howto.pieces": "What it is made of",
+  "howto.hard": "Where it is hard",
+  "howto.slowlyHere": "Slowly here",
+  "howto.slowlyHereHint": "Selects this place and loops it, speeding up",
+  "howto.handsGuessed": "Hands worked out by the app: check them",
+  "howto.signs": "How to read these signs",
+  "howto.signsMore": "{0} more"
 }

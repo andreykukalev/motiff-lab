@@ -2,7 +2,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// «Как сыграть» (v1.15 plan item 2): its rows come only from what music-core states for the selection (E-howto-1).
+/// «Как сыграть» (v1.15 plan item 2, v1.16 items 1–3): its rows come only from what music-core states for the selection
+/// (E-howto-1).
 final class HowToPlayTests: XCTestCase {
     private func understanding(recurrencePlaces: String, simplify: Bool) throws -> Understanding {
         let tries = simplify ? #"[{"id": "v11.passing", "label": "Passing notes"}, {"id": "v6.simplify", "label": "Simplify"}]"# : "[]"
@@ -28,16 +29,42 @@ final class HowToPlayTests: XCTestCase {
         XCTAssertEqual(simpler.way, Fact.Try(id: "v6.simplify", label: "Simplify"), "music-core's label")
     }
 
-    /// v1.15: «Прыжки» is music-core's `character.leaps`, a place each; no row where it names none.
-    func testTheJumpsRowIsMusicCoresFact() throws {
-        let leaps = #"{"id": "character.leaps", "lens": "character", "text": "Hand jumps, an octave or more within a beat: left hand, bars 23–26: 4 jumps.", "brief": "Left hand, bars 23–26: 4 jumps.", "places": [{"label": "left hand, bars 23–26: 4 jumps", "onset": 0, "end": 1920}]}"#
+    /// v1.16: «Из каких кусков» is music-core's `character.figures`, a place a line with its bars; «Где трудно» its
+    /// `character.work`, a place each, or its line that there is none (E-howto-6); the hands' guess said (E-howto-8).
+    func testThePiecesAndTheWorkRowsAreMusicCoresFacts() throws {
+        let figures = #"{"id": "character.figures", "lens": "character", "certainty": "inferred", "text": "Левая: аккорды целиком.", "places": [{"label": "Левая: аккорды целиком", "bars": "такты 32–33, 35–36", "onset": 0, "end": 1920}]}"#
+        let work = #"{"id": "character.work", "lens": "character", "text": "Середина раздела B: правая бежит тридцать вторыми.", "places": [{"label": "Середина раздела B: правая бежит тридцать вторыми", "bars": "такты 31–37", "onset": 10800, "end": 13320}]}"#
         let read = try XCTUnwrap(Understanding(answer: """
-        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(leaps)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
+        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(figures), \(work)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
         """))
-        XCTAssertEqual(HowToPlay.leaps(read)?.claim, "Left hand, bars 23–26: 4 jumps.")
-        XCTAssertEqual(HowToPlay.leaps(read)?.places.count, 1, "«Показать в нотах» rings each place")
-        let calm = try understanding(recurrencePlaces: "[]", simplify: false)
-        XCTAssertNil(HowToPlay.leaps(calm), "no jump: no row")
+        let pieces = try XCTUnwrap(HowToPlay.figures(read))
+        XCTAssertEqual(pieces.places.map(\.bars), ["такты 32–33, 35–36"], "the bars said small after the line")
+        XCTAssertEqual(pieces.certainty, "inferred", "«Руки определены приложением» under it")
+        let hard = try XCTUnwrap(HowToPlay.work(read))
+        XCTAssertEqual(hard.places.first?.label, "Середина раздела B: правая бежит тридцать вторыми")
+        XCTAssertEqual(hard.places.first.map { $0.onset..<$0.end }, 10800.0..<13320.0, "«Медленно здесь» selects and loops this")
+
+        let none = #"{"id": "character.work", "lens": "character", "text": "Быстрых пробегов, прыжков и плотных аккордов здесь нет.", "places": []}"#
+        let calm = try XCTUnwrap(Understanding(answer: """
+        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(none)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
+        """))
+        XCTAssertEqual(HowToPlay.work(calm)?.claim, "Быстрых пробегов, прыжков и плотных аккордов здесь нет.", "the honest line, no place")
+        XCTAssertNil(HowToPlay.figures(calm), "no figure named: no row")
+        let untimed = try understanding(recurrencePlaces: "[]", simplify: false)
+        XCTAssertNil(HowToPlay.work(untimed), "no tempo, no work fact: no row")
+    }
+
+    /// v1.16: «Как читать эти знаки» lists music-core's signs as it states them, in its order (E-signs-1).
+    func testTheSignsAreMusicCoresInItsOrder() throws {
+        let read = try XCTUnwrap(Understanding(answer: """
+        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": [],
+         "signs": [{"kind": "timeSignature", "text": "Размер 3/8: в такте 3 восьмых, считайте до 3", "where": "такт 1"},
+                   {"kind": "treble", "text": "Скрипичный ключ: нота на второй линии снизу — соль первой октавы", "where": "в начале каждой строки"}]}
+        """))
+        XCTAssertEqual(read.signs.map(\.kind), ["timeSignature", "treble"])
+        XCTAssertEqual(read.signs.last?.place, "в начале каждой строки")
+        let unsigned = try understanding(recurrencePlaces: "[]", simplify: false)
+        XCTAssertEqual(unsigned.signs, [], "none drawn: no row")
     }
 
     /// E-howto-1: a passage heard nowhere else has no «Учить меньше»; a way music-core does not offer is not offered.

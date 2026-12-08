@@ -20,6 +20,9 @@ public class PieceWorkTests
     /// <summary>♩ = 120 in tenths of a quarter a minute: a sixteenth is 8 notes a second.</summary>
     private const int Allegro = 1200;
 
+    /// <summary>♩ = 90: a sixteenth is 6 notes a second, no fast run.</summary>
+    private const int Andante = 900;
+
     private static int s_id;
 
     private static Note N(int pitch, long onset, long duration, Hand? hand = Hand.Right, bool detected = false) => new()
@@ -73,22 +76,22 @@ public class PieceWorkTests
     [Fact]
     public void Six_notes_of_one_hand_at_eight_a_second_are_a_fast_run_and_five_or_slower_are_not()
     {
-        WorkPlace place = Assert.Single(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, s_run), MeterMap.Default, Allegro, default));
+        WorkPlace place = Assert.Single(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, s_run), MeterMap.Default, Allegro));
         WorkEvent run = Assert.Single(place.Events);
         Assert.Equal((WorkKind.Fast, Hand.Right, 3, 3, 1, 8), (run.Kind, run.Hand, run.FirstBar, run.LastBar, run.Count, run.Size));
 
-        Assert.Empty(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, 60, 62, 64, 65, 67), MeterMap.Default, Allegro, default));
-        Assert.Empty(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, s_run), MeterMap.Default, 1190, default));
+        Assert.Empty(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, 60, 62, 64, 65, 67), MeterMap.Default, Allegro));
+        Assert.Empty(WorkPlaces.Of(With(Calm(10), 3, Sixteenth, s_run), MeterMap.Default, 1190));
     }
 
     [Fact]
     public void A_hand_covering_more_than_an_octave_and_a_half_in_six_onsets_travels_and_a_held_chord_does_not()
     {
         // Eighths up an arpeggio C4 to G5, 19 semitones: a travel; to F♯5, 18: not; the same span in five onsets: not.
-        WorkEvent travel = Assert.Single(Assert.Single(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 76, 79, 76, 72), MeterMap.Default, Allegro, default)).Events);
+        WorkEvent travel = Assert.Single(Assert.Single(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 76, 79, 76, 72), MeterMap.Default, Allegro)).Events);
         Assert.Equal((WorkKind.Travel, 4, 1, 19), (travel.Kind, travel.FirstBar, travel.Count, travel.Size));
-        Assert.Empty(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 76, 78, 76, 72), MeterMap.Default, Allegro, default));
-        Assert.Empty(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 79), MeterMap.Default, Allegro, default));
+        Assert.Empty(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 76, 78, 76, 72), MeterMap.Default, Allegro));
+        Assert.Empty(WorkPlaces.Of(With(Calm(10), 4, 2 * Sixteenth, 60, 64, 67, 72, 79), MeterMap.Default, Allegro));
     }
 
     [Fact]
@@ -96,7 +99,7 @@ public class PieceWorkTests
     {
         List<Note> notes = With(With(With(Calm(20), 3, Sixteenth, s_run), 5, 2 * Sixteenth, 60, 64, 67, 72, 76, 79, 76, 72), 12, Sixteenth, s_run);
 
-        IReadOnlyList<WorkPlace> places = WorkPlaces.Of(notes, MeterMap.Default, Allegro, default);
+        IReadOnlyList<WorkPlace> places = WorkPlaces.Of(notes, MeterMap.Default, Allegro);
 
         Assert.Equal([(3, 5, 1, true), (12, 12, 0, false)], places.Select(place => (place.FirstBar, place.LastBar, place.Number, place.Main)));
         Assert.Equal([WorkKind.Fast, WorkKind.Travel], places[0].Kinds);
@@ -115,7 +118,7 @@ public class PieceWorkTests
 
         notes = With(With(notes, 40, Sixteenth, s_run), 41, 2 * Sixteenth, 60, 64, 67, 72, 76, 79, 76, 72);
 
-        IReadOnlyList<WorkPlace> places = WorkPlaces.Of(notes, MeterMap.Default, Allegro, default);
+        IReadOnlyList<WorkPlace> places = WorkPlaces.Of(notes, MeterMap.Default, Allegro);
 
         Assert.Equal([2, 10, 18, 26, 40], places.Select(place => place.FirstBar));
         // The place of two kinds first, then the earliest two of four equal ones; numbered in time order.
@@ -153,7 +156,7 @@ public class PieceWorkTests
         Assert.Equal("Конец раздела C, перед возвращением A", ru["places"]![1]!["place"]!.GetValue<string>());
         Assert.Equal("правая поднимается на 3 октавы и чистую квинту", ru["places"]![1]!["what"]!.GetValue<string>());
         Assert.Equal("Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106", ru["memo"]!.GetValue<string>());
-        Assert.Contains("Не оцениваем растяжки, аккорды, полифонию, педаль и аппликатуру.", ru["basis"]!.GetValue<string>());
+        Assert.Contains("Не оцениваем растяжки, полифонию, педаль и аппликатуру.", ru["basis"]!.GetValue<string>());
     }
 
     [Fact]
@@ -220,7 +223,7 @@ public class PieceWorkTests
 
         PieceWork even = Work(Calm(12), 12, 12);
         Assert.Equal((WorkVerdict.Even, "An even piece:"), (even.Verdict, even.Head));
-        Assert.Equal("прыжков, быстрых мест и перемещений руки дальше полутора октав за такт нет.", Work(Calm(12), 12, 12, words: Words.Russian).Text);
+        Assert.Equal("прыжков, быстрых мест, перемещений руки дальше полутора октав за такт, плотных аккордов и разного деления доли нет.", Work(Calm(12), 12, 12, words: Words.Russian).Text);
         Assert.Equal("12 new bars of 12", even.Memo);
     }
 
@@ -257,6 +260,74 @@ public class PieceWorkTests
         Assert.Null(Assert.Single(NoteDoubt.Of(scanned, MeterMap.Default, [9]).On(map).Work!.Places).Doubt);
 
         Assert.Null(PieceWork.Of(Map(7, 7), Calm(7), MeterMap.Default, Allegro, heard: false, default));
+    }
+
+    /// <summary>The left hand's notes in bar <paramref name="bar"/> (from 1) replaced by <paramref name="chords"/>, one each <paramref name="step"/> ticks.</summary>
+    private static List<Note> WithLeft(List<Note> notes, int bar, long step, params int[][] chords)
+    {
+        long start = (bar - 1) * Bar;
+        List<Note> kept = [.. notes.Where(note => note.Hand?.Value != Hand.Left || note.Span.Onset.Value < start || note.Span.Onset.Value >= start + Bar)];
+        kept.AddRange(chords.SelectMany((chord, i) => chord.Select(pitch => N(pitch, start + (i * step), step, Hand.Left))));
+        return kept;
+    }
+
+    [Fact]
+    public void Three_chords_of_four_notes_or_wider_than_an_octave_in_one_hand_are_dense_and_two_or_an_octave_are_not()
+    {
+        WorkEvent dense = Assert.Single(Assert.Single(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [36, 40, 43, 48], [36, 40, 43, 48], [35, 41, 43, 47]), MeterMap.Default, Allegro)).Events);
+        Assert.Equal((WorkKind.Dense, Hand.Left, 2, 2, 1, 12), (dense.Kind, dense.Hand, dense.FirstBar, dense.LastBar, dense.Count, dense.Size));
+        List<Note> fours = WithLeft(Calm(6), 2, Quarter, [36, 40, 43, 48], [36, 40, 43, 48], [35, 41, 43, 47]);
+        Assert.Equal("Левая играет аккорды от 4 нот", Assert.Single(PieceWork.SelectionFact(fours, StaffHands.Of(fours), MeterMap.Default, Allegro, [], figures: true, Words.Russian).Places).Label);
+        Assert.Equal(WorkKind.Dense, Assert.Single(Assert.Single(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [48, 62], [48, 62], [48, 62]), MeterMap.Default, Allegro)).Events).Kind);
+        List<Note> wide = WithLeft(Calm(6), 2, Quarter, [48, 62], [48, 62], [48, 62]);
+        Assert.EndsWith("plays dense chords, the widest an octave and a major 2nd", Assert.Single(PieceWork.SelectionFact(wide, StaffHands.Of(wide), MeterMap.Default, Allegro, [], figures: true, Words.English).Places).Label);
+
+        Assert.Empty(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [36, 40, 43, 48], [36, 40, 43, 48]), MeterMap.Default, Allegro));
+        Assert.Empty(WorkPlaces.Of(WithLeft(Calm(6), 2, Quarter, [48, 60], [48, 60], [48, 60]), MeterMap.Default, Allegro));
+    }
+
+    [Fact]
+    public void Triplets_in_one_hand_against_eighths_or_sixteenths_in_the_other_on_two_beats_are_cross_rhythm()
+    {
+        // Bar 2: triplet eighths in the right hand on beats 1–2, then quarters.
+        const long Triplet = Quarter / 3;
+        List<Note> triplets = With(Calm(6), 2, Triplet, 72, 71, 72, 74, 72, 71);
+        triplets.AddRange([N(69, Bar + (2 * Quarter), Quarter), N(67, Bar + (3 * Quarter), Quarter)]);
+
+        WorkEvent twos = Assert.Single(Assert.Single(WorkPlaces.Of(WithLeft(triplets, 2, Quarter / 2, [48], [55], [52], [55]), MeterMap.Default, Allegro)).Events);
+        Assert.Equal((WorkKind.CrossRhythm, Hand.Right, 2, 2, 2), (twos.Kind, twos.Hand, twos.FirstBar, twos.LastBar, twos.Against));
+        List<Note> threeTwo = WithLeft(triplets, 2, Quarter / 2, [48], [55], [52], [55]);
+        Assert.Equal("Руки делят долю по-разному — три против двух, триоли в правой", Assert.Single(PieceWork.SelectionFact(threeTwo, StaffHands.Of(threeTwo), MeterMap.Default, Allegro, [], figures: true, Words.Russian).Places).Label);
+        WorkEvent fours = Assert.Single(Assert.Single(WorkPlaces.Of(WithLeft(triplets, 2, Sixteenth, [48], [55], [52], [55], [48], [55], [52], [55]), MeterMap.Default, Andante)).Events);
+        Assert.Equal((WorkKind.CrossRhythm, 4), (fours.Kind, fours.Against));
+
+        // One beat of three against two is a passing figure, not a place to work on.
+        Assert.Empty(WorkPlaces.Of(WithLeft(triplets, 2, Quarter / 2, [48], [55]), MeterMap.Default, Allegro));
+    }
+
+    [Fact]
+    public void The_selections_places_of_work_are_named_by_their_role_in_the_form_three_at_most()
+    {
+        DnaSection[] form = [Section("s1", "A", 1, 8), Section("s2", "B", 9, 16)];
+        List<Note> runs = With(With(With(With(Calm(16), 2, Sixteenth, s_run), 6, Sixteenth, s_run), 10, Sixteenth, s_run), 14, Sixteenth, s_run);
+
+        MotifFact work = PieceWork.SelectionFact(runs, StaffHands.Of(runs), MeterMap.Default, Allegro, form, figures: true, Words.Russian);
+        Assert.Equal((PieceWork.FactId, FactCertainty.Detected, 3), (work.Id, work.Certainty, work.Places.Count));
+        Assert.Equal("Начало раздела A: правая бежит шестнадцатыми вверх и обратно, около 8 нот в секунду", work.Places[0].Label);
+        Assert.Equal("такт 2", work.Places[0].Bars);
+        Assert.EndsWith(". И ещё 1 место поменьше.", work.Text);
+        Assert.EndsWith(". And 1 more smaller place.", PieceWork.SelectionFact(runs, StaffHands.Of(runs), MeterMap.Default, Allegro, form, figures: true, Words.English).Text);
+
+        // A stride bass whose hands the app worked out: its jumps, named by their bars with no form, and the doubt said.
+        List<Note> guessed = [.. Calm(4).Where(static note => note.Hand?.Value == Hand.Right)];
+        guessed.AddRange(Enumerable.Range(0, 8).SelectMany(i => (i % 2 == 0 ? [36] : new[] { 48, 52, 55 }).Select(pitch => N(pitch, i * Quarter, Quarter, hand: null))));
+        MotifFact jumps = PieceWork.SelectionFact(guessed, StaffHands.Of(guessed), MeterMap.Default, Allegro, [], figures: true, Words.Russian);
+        Assert.Equal((FactCertainty.Inferred, "Левая рука: 7 прыжков, самый большой — на октаву и большую терцию", "такты 1–2"), (jumps.Certainty, Assert.Single(jumps.Places).Label, jumps.Places[0].Bars));
+        Assert.EndsWith("Руки определены приложением, проверьте.", jumps.Basis);
+
+        // With none, the honest line: never a guess at what is hard.
+        Assert.Equal("Быстрых пробегов, прыжков и плотных аккордов здесь нет: всё складывается из рисунков рук.", PieceWork.SelectionFact(Calm(4), StaffHands.Of(Calm(4)), MeterMap.Default, Allegro, form, figures: true, Words.Russian).Text);
+        Assert.Equal("No fast runs, jumps or dense chords here.", PieceWork.SelectionFact(Calm(4), StaffHands.Of(Calm(4)), MeterMap.Default, Allegro, form, figures: false, Words.English).Text);
     }
 
     private static JsonObject FurElise(string language)

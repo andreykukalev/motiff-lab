@@ -1426,3 +1426,36 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lib-7` · 200 pieces and more · the drafts are counted in the same music-core reading as the summary
   (`project.drafts`), again only for a file whose bytes changed (`ProjectFileCache`); the list is lazy and reads
   nothing as it scrolls · as the summaries since v0.6.5 · v1.13 library-cards
+
+## «Как сыграть» of 1.16 (lane howto)
+
+- `E-howto-5` · «Из каких кусков», «Где трудно» and «Как читать эти знаки» on a guitar version · left out: the figures
+  and the places of work are the piano's hands, the signs the piano score's (the tablature's are not listed) · as
+  «Прыжки» and «Пальцы» on the guitar's notes (`E-howto-1`) · v1.16 howto
+- `E-howto-6` · «Где трудно» on a selection with no fast run, jump, travel, dense chords or cross rhythm · music-core's
+  one line «Быстрых пробегов, прыжков и плотных аккордов здесь нет: всё складывается из рисунков рук.» (without the end
+  when no figure is named), never an empty row or a guess at what is hard; a piece with no tempo has no such fact and no
+  row; more than three places: the three with the most kinds, then the most counted, in time order, and «И ещё N мест
+  поменьше» · as the map's work strip (its rules and words, `PieceWork`) · v1.16 howto (`PieceWorkTests`)
+- `E-howto-7` · «Медленно здесь» on a place of «Где трудно» inside a longer selection · the place becomes the selection
+  (in view) and loops speeding up, as the map's «Медленно» (`slowlyAt`); the stream then reads the place itself · the
+  transport loops the selection, one model (`E-howto-3`) · v1.16 howto
+- `E-howto-8` · «Из каких кусков» or «Где трудно» where the hands are the app's guess (a MIDI on one track, a scan) ·
+  the lines as music-core states them with «Руки определены приложением: проверьте» under them; a hand that two tracks
+  share has no line; a bar whose figure the rules do not name (voices, a mixed texture) has none and breaks the run; at
+  most two lines a hand, a both-hands line counting in each (four at most), those over the most bars, a hand's lines with the same words over bars apart joined («такты
+  32–33, 35–36»); the chords said as a move only where every bar's chord is clear · as the inferred facts' certainty
+  (CLAUDE.md, «Every event carries provenance») · v1.16 howto (`HandFiguresTests`)
+- `E-signs-1` · «Как читать эти знаки» with more than six kinds of sign · the first six in the order first drawn, then
+  «Ещё N», which opens the rest in place; another selection folds them again; none drawn: no row · as «Ещё» lists
+  elsewhere in the stream · v1.16 howto (`HowToPlayTests`)
+- `E-signs-2` · A sign the source file has but the score does not draw (staccato, 8va, repeats, a slur or dynamics of a
+  MusicXML score, which the score leaves out) · not listed: the signs are read from the MEI the score is drawn from, each
+  kind once, where first drawn; the clefs and the key signature in force count as drawn («в начале каждой строки»), the
+  time signature only where it is written · v1.16 howto (`DrawnSignsTests`)
+- `E-signs-3` · A selection from bar 1 of a piece with a pickup, or from a bar after a time or key change · the time
+  signature is listed in the bar after the pickup (they share the line where it is written); a change at the selection's
+  first bar is listed as new there, the key before it not at all · v1.16 howto (`DrawnSignsTests`)
+- `E-signs-4` · The key shown changed («Тональность») while «Как сыграть» is open · the signs are read again in the key
+  shown (its key signature and accidentals), the facts, the choice and a way tried left as they are · as the score and the
+  roll, which follow the key shown · v1.16 howto

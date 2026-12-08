@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Motifs;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 using MotiffLab.MusicCore.Variations;
@@ -22,7 +23,7 @@ internal sealed partial class OpenPiece
         public static readonly FacadeCall<OpenPiece>[] Selection =
         [
             new("select", static (piece, request) => piece.Select(request), CallFlags.Showing | CallFlags.OpenFirst),
-            new("understand", static (piece, _) => piece.Understand(), CallFlags.OpenFirst),
+            new("understand", static (piece, request) => piece.Understand(request), CallFlags.OpenFirst),
             new("circle", static (piece, _) => piece.Circle(), CallFlags.OpenFirst),
             new("try", static (piece, request) => piece.ChainAnswer(piece.Selection.Try(piece.State, request.Required("chip"))), CallFlags.OpenFirst),
             new("variation", static (piece, _) => piece.ChainAnswer(piece.Selection.Variation())),
@@ -83,10 +84,16 @@ internal sealed partial class OpenPiece
     private void SelectionAnswer(Utf8JsonWriter json, MotifSelection selection) =>
         Answer.Selection(json, "selection", selection, KeySignature.InForce(Piece.Keys, selection.Span.Onset), Piece.Meter);
 
-    private string Understand()
+    /// <summary>understand: what was understood about the selection and the signs drawn in its bars, "semitones" for the key shown (v1.16).</summary>
+    private string Understand(Request request)
     {
         SelectionUnderstanding understood = Selection.Understand(State);
-        return Answer.Write(json => Answer.Understanding(json, understood.Context, understood.SentenceFacts, understood.Chips));
+        IReadOnlyList<DrawnSign> signs = Signs(request, understood.Context.Selection);
+        return Answer.Write(json =>
+        {
+            Answer.Understanding(json, understood.Context, understood.SentenceFacts, understood.Chips);
+            Answer.Signs(json, signs);
+        });
     }
 
     private string Circle()

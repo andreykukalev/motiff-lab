@@ -66,8 +66,14 @@ public sealed record FactPlace(string Label, TickSpan Span, IReadOnlyList<string
         return new FactPlace(label, TickSpan.FromBounds(ordered[0].Span.Onset, ordered.Max(note => note.Span.End)), [.. ordered.Select(note => note.Id)]);
     }
 
+    /// <summary>
+    /// "bars 1–4"; «такты 1–4»: the place's bars in words, said small after its label (v1.16, «Как сыграть»: a place is
+    /// named by what happens there, its bars after); null where the label names the place itself.
+    /// </summary>
+    public string? Bars { get; init; }
+
     public bool Equals(FactPlace? other) =>
-        other is not null && Label == other.Label && Span == other.Span && NoteIds.SequenceEqual(other.NoteIds, StringComparer.Ordinal);
+        other is not null && Label == other.Label && Span == other.Span && Bars == other.Bars && NoteIds.SequenceEqual(other.NoteIds, StringComparer.Ordinal);
 
     public override int GetHashCode() => HashCode.Combine(Label, Span, NoteIds.Count);
 }
