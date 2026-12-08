@@ -189,16 +189,7 @@ struct HowToPlayRows: View {
     /// then the original as written.
     @ViewBuilder private var simpler: some View {
         if let simpler = HowToPlay.simpler(understanding) {
-            row(text["howto.simpler"]) {
-                if insights.trial?.way == simpler.way, insights.trial?.factId == simpler.fact.id {
-                    Button(text["howto.asWritten"]) { Task { await insights.leave() } }
-                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                } else {
-                    Button(simpler.way.label) { Task { await insights.tryWay(simpler.way, of: simpler.fact) } }
-                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                        .disabled(insights.starting != nil) // E-howto-2
-                }
-            }
+            row(text["howto.simpler"]) { SimplerButton(insights: insights, simpler: simpler, text: text) }
         }
     }
 
@@ -220,5 +211,24 @@ struct HowToPlayRows: View {
             Label { Text(title) } icon: { Icon(name: "play", size: CGFloat.ds("icon-s")) }
         }
         .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+    }
+}
+
+/// «Сначала проще» (v1.16 «Как сыграть», v1.18 «Сам»): music-core's «Упростить» tried on the selection, then, while it
+/// sounds, «Теперь как написано», the original again. Changes the stream's trial and what sounds.
+struct SimplerButton: View {
+    @ObservedObject var insights: InsightsController
+    let simpler: (fact: Fact, way: Fact.Try)
+    let text: UIText
+
+    var body: some View {
+        if insights.trial?.way == simpler.way, insights.trial?.factId == simpler.fact.id {
+            Button(text["howto.asWritten"]) { Task { await insights.leave() } }
+                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+        } else {
+            Button(simpler.way.label) { Task { await insights.tryWay(simpler.way, of: simpler.fact) } }
+                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                .disabled(insights.starting != nil) // E-howto-2
+        }
     }
 }

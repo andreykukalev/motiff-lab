@@ -46,6 +46,7 @@ extension ScoreScreenContent {
                 reattach: piece.shownOnly ? nil : { score.reattachPhrases() },
                 trials: guitar.offered && guitar.draft == nil && guitar.shown != nil ? AnyView(GuitarTrialsRow(score: score, guitar: guitar, text: text)) : nil,
                 howToPlay: howToPlay,
+                tryFirst: tryFirst,
                 keyNote: keyModel.factsNote(text)
             ) { change(.close(.insights)) }
         }
@@ -71,6 +72,32 @@ extension ScoreScreenContent {
                 score.focusModel.showAsRoll(true)
                 score.focusModel.enter()
             }
+        )
+    }
+
+    /// What the rows of «Сам» do on the score (v1.18): the selection or a hand looped as «Как сыграть» plays them, the
+    /// loop speeding up, the notes opened (the door passed, `DoorPath`) and closed again by `ClosedNotes`, the Pen's amber
+    /// colour bars for «Здесь было иначе», the roll's drawer for «В ролле». Each changes what the control it stands for does.
+    var tryFirst: TryFirst.Actions {
+        let selection = selectionModel.selection
+        return TryFirst.Actions(
+            closed: score.closedNotes, memory: workspace.tryFirstMemory,
+            whole: {
+                if player.handsHeld.canSeparate { player.hands = .both }
+                score.playSelection(looped: true, on: player)
+            },
+            hear: howToPlay.hear, slowly: playSlowly,
+            openNotes: {
+                score.closedNotes.open()
+                workspace.doorPath.open(.tryFirst)
+            },
+            closeAgain: { if let selection { score.closedNotes.close(selection, hands: score.closedNotes.hands) } },
+            markDifferent: {
+                penModel.chooseFromPalette(.colour)
+                penModel.chooseFromPalette(barColour: .amber)
+            },
+            showRoll: { change(.open(.roll)) },
+            long: selection.map { $0.lastBar - $0.firstBar + 1 > TryFirst.longBars } ?? false
         )
     }
 

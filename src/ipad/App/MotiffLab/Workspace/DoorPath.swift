@@ -6,7 +6,8 @@ import Foundation
 /// on any day and either iPad, and each door opened, or the place heard whole, is kept with the piece through music-core
 /// (`path.step`, saved by the piece's `project.save`); the places are music-core's (`memory`). The one owner of that
 /// state (CLAUDE.md rule 3), the workspace's: `load` as the screen appears, `start` from `selectionChanged`, `hear` from
-/// `playerMoved`, `open` from the doors (`SelectionActions`).
+/// `playerMoved`, `open` from the doors (`SelectionActions`) and, for «Сам» (v1.18), from «Открыть ноты» alone: a try
+/// without the check is no step (plan default 4).
 @MainActor
 final class DoorPath: ObservableObject {
     /// Whether the selection has sounded whole since it was made, or was heard whole at its place before.
@@ -25,14 +26,23 @@ final class DoorPath: ObservableObject {
     private var keeping = false
 
     /// The selection's doors that music-core keeps, in its order; the piece's doors are not kept.
-    static let keptDoors: [SelectionActions.Action] = [.howToPlay, .understand, .own, .next]
+    static let keptDoors: [SelectionActions.Action] = [.tryFirst, .howToPlay, .understand, .own, .next]
 
-    /// The door filled among `doors`: the first not opened, once the selection was heard whole; nil before.
-    static func emphasised(_ doors: [SelectionActions.Action], heard: Bool, opened: Set<SelectionActions.Action>) -> SelectionActions.Action? {
-        heard ? doors.first { !opened.contains($0) } : nil
+    /// The door filled among `doors`: the first not opened, once the selection was heard whole or its notes were opened
+    /// after «Сам»; nil before. «Сам» is filled only where the piece was `tried` (plan default 2): before, the advice
+    /// starts with «Как сыграть» as in 1.16.
+    static func emphasised(_ doors: [SelectionActions.Action], heard: Bool, opened: Set<SelectionActions.Action>, tried: Bool) -> SelectionActions.Action? {
+        guard heard || opened.contains(.tryFirst) else { return nil }
+        return doors.first { !opened.contains($0) && (tried || $0 != .tryFirst) }
     }
 
-    /// The «Продолжить» card's line of the place passed last (v1.16): «Середина раздела A: послушали. Дальше — как
+    /// Whether «Сам» was passed at some place of the piece: for this selection now, or at a place music-core keeps
+    /// (as its `path`'s next door, `PathMemory.Tried`).
+    var tried: Bool {
+        opened.contains(.tryFirst) || memory?.places.contains { $0.doors.contains(Self.name(.tryFirst)) } == true
+    }
+
+    /// The «Продолжить» card's line of the place passed last (v1.16): «Середина раздела A: пробовали сами. Дальше — как
     /// сыграть», in `text`'s language, the place as music-core names it, the last door as what was done there
     /// (`path.done.*`), the next as the door (`path.door.*`); empty where none is kept.
     static func cardLine(_ memory: PathAnswer?, _ text: UIText) -> String {

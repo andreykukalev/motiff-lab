@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 ## Files
 
 `Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo` (`.swift`).
+`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst` (`.swift`).
 
 - The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over nine files (split from `Dna.swift` in v0.10
   d-1, #723):
@@ -76,7 +76,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     hand alone, «Аппликатура», the ramp, a place selected and looped slowly (`slowlyAt`), Focus with the roll, built by
     `Workspace/ScoreScreenPanels.howToPlay`) and `HowToPlayRows`, shown by the stream while filtered to it. The signs are
     read in the key shown (`InsightsController.rereadInKeyShown`, on a key change). A place's line, `PlaceLine`
-    (`FactRow.swift`), is shared with the returns' row.
+    (`FactRow.swift`), is shared with the returns' row; «Сначала проще», `SimplerButton`, with «Сам».
+  - `TryFirst.swift` (v1.18 «Сначала сам», plan items 1, 3, 4, 6): the lens «Сам» (`TryFirst.lens`, first among the chips
+    while the door has closed the notes: `InsightsController.closedShown`, the workspace's `ClosedNotes`), its rules over
+    music-core's `Understanding.tryFirst` (understand's "tryFirst", not one of the facts; read again in the key shown):
+    `hints` (the ladder, a hint music-core cannot answer left out), `part` (what a hint draws on the closed notes),
+    `words`; `TryFirst.Actions` (built by `Workspace/ScoreScreenPanels.tryFirst`: the selection or a hand looped, the
+    ramp, «Открыть ноты» passing the door through `DoorPath`, «Закрыть снова», «Здесь было иначе» the Pen's amber colour
+    bars, «В ролле» the roll's drawer) and `TryFirstRows`, shown by the stream while filtered to it; the hints opened are
+    `Workspace/TryFirstMemory`'s.
   - `HarmonyReturns.swift` (v1.17 plan item 1): `HarmonyReturnsRow`, «Где ещё звучит эта гармония» after Main
     (`InsightsController.returnsShown`: all lenses or «Гармония»), music-core's `Understanding.returns` (understand's
     "returns", not one of the facts), each place with «Показать в нотах», «Слушать подряд» (`hearInTurn`: the workspace's
@@ -91,7 +99,7 @@ The piece map opens only by `ScoreScreenContent.openDna()` (`Workspace/ScoreScre
 «Знакомство», the Contents' memo). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount` (said only where `repeatsCounted`: never for notes heard), and the places of work `DnaMap.work?.main` (in time order, each named by `place`, its role in the form; its bars where empty). A way tried with
 no fact (`InsightsController.tryWay(_:)`, the map's «Сыграть сразу») has `Trial.factId` empty, stands at the stream's top
 (`trialFilteredOut`) and is kept with no `factId`. The stream opens on a lens by `InsightsController.show(lens:)`, which
-sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`).
+sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`; «Сам»: `TryFirst.lens`).
 
 ## The state it owns
 
@@ -118,4 +126,4 @@ size since i-12 nor Piece DNA's since d-1. Tests: `InsightsControllerTests` (the
 `FacadeTests.testInsightsListMusicCoresFactsByLens`,
 `FacadeTests.testPieceDnaReadsTheFormKeyHarmonyDensityAndTheIdeasFound` (`DnaMap`), `DnaPlayingTests`,
 `DnaBookmarksTests`, `DnaPlayheadTests` (`fraction`, `tick(at:)`), `GuitarInsightsTests` (the «Гитара» group),
-`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`, `PlacesInTurnTests`.
+`DnaIntroTests` (v1.15: the rules over a map, and the map read through music-core), `HowToPlayTests`, `PlacesInTurnTests`, `TryFirstTests` (v1.18).

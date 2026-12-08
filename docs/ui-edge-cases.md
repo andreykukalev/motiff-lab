@@ -1565,3 +1565,38 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   changes nothing · v1.18 closed (`ClosedNotesTests`)
 - `E-closed-15` · VoiceOver over closed bars · each bar with closed notes is read as «Ноты закрыты» («Notes closed») ·
   plan «Края» · v1.18 closed (`closed-notes.test.mjs`)
+
+## «Сначала сам» of 1.18 (lane self)
+
+- `E-self-1` · Where the door «Сам» stands · first among the selection's doors wherever «Как сыграть» stands (Insights reads
+  the passage: notes selected on the piece's own notes or a draft's screen); not on a guitar version, nor on a view only
+  shown over the piece (other Notes, a version, a draft's view), where Insights reads nothing; no door without a
+  selection. The PDF view has no selection and so no doors: the plan's «PDF view switches to Notes» has nothing to switch;
+  a PDF without notes has no door · plan item 1, defaults 7 and 8 · v1.18 self (`ShelfTests`)
+- `E-self-2` · The door pressed again while its lens shows · Insights closes, as a lit door does (E-doors-2); the notes stay
+  closed, as they belong to the selection, not to the sheet. The door pressed with the notes of that selection already
+  closed only opens the lens: the hand closed and the hints drawn stay · plan item 2 · v1.18 self
+- `E-self-3` · A hint music-core cannot answer · not offered, never a guess: no line in the top notes (fewer than two), no
+  key in the map's key lane at the selection, no clear chord, no figure, no «Упростить» that runs there;
+  «Правая рука» / «Левая рука» only where the hands can be told apart and that hand is closed · plan item 4 · v1.18 self
+  (`TryFirstHintsTests`, `TryFirstTests`)
+- `E-self-4` · A hint opened · it stays opened at that place on this iPad (by the file's name and the span), any order, one
+  tap each, never counted; one that draws on the notes («Ритм», «Первая нота», «В ролле», a hand) draws at once, and on
+  another visit or after «Закрыть снова» its row has «Показать в нотах»: the app never draws a hint by itself · plan item
+  4, default 6, lead decision 12 · v1.18 self (`TryFirstTests`)
+- `E-self-5` · The notes opened another way while the lens shows (a new selection, concert mode, another key, a view
+  switched; `ClosedNotes.end`) · the lens shows only «Закрыть снова»; with a new selection the stream falls back to every
+  lens, as «Сам» is offered only while something is closed · lane closed's E-closed-12 · v1.18 self
+- `E-self-6` · Notes with doubt marks (a scan, a recording), hands the app guessed, a key it guesses · each hint carries the
+  fact's doubt line; «Первая нота» says «Руки определены приложением: проверьте»; a guessed key reads «Похоже, …» ·
+  plan «Края» · v1.18 self (`TryFirstHintsTests`)
+- `E-self-7` · Another key shown · the hints are named in it («Си минор», «B4»), read again with the signs; the closed notes
+  themselves open, as lane closed ends them on a key change · plan «Края» · v1.18 self (`TryFirstHintsTests`)
+- `E-self-8` · The door passed · only by «Открыть ноты» (a try without the check is no step); kept as `tryFirst` with the
+  place in the project file (version 23); a view only shown or a project open read-only keeps no step, as 1.16. Then
+  «Как сыграть» is filled, heard whole or not; «Сам» is filled as advice only on a piece where it was passed somewhere ·
+  plan item 7, defaults 2 and 4 · v1.18 self (`DoorPathTests`, `PathMemoryTests`)
+- `E-self-9` · A selection longer than eight bars · one quiet line «Легче начать с двух–четырёх тактов», nothing locked ·
+  default 9 · v1.18 self
+- `E-self-10` · A build of 1.17 opening a file 1.18 saved · read-only (`minReader` 18); the place with «Сам» is kept whole
+  as unknown and written back, never saved, so the door is not lost · plan item 5 · v1.18 self (`Golden/README.md`)

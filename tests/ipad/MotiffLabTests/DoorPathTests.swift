@@ -27,10 +27,24 @@ final class DoorPathTests: XCTestCase {
 
     func testTheFirstDoorNotOpenedIsFilledOnceHeard() {
         let doors: [SelectionActions.Action] = [.howToPlay, .understand, .own, .next]
-        XCTAssertNil(DoorPath.emphasised(doors, heard: false, opened: []), "nothing before the selection sounded whole")
-        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: []), .howToPlay)
-        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: [.howToPlay, .own]), .understand)
-        XCTAssertNil(DoorPath.emphasised(doors, heard: true, opened: Set(doors)), "every door opened")
+        XCTAssertNil(DoorPath.emphasised(doors, heard: false, opened: [], tried: false), "nothing before the selection sounded whole")
+        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: [], tried: false), .howToPlay)
+        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: [.howToPlay, .own], tried: false), .understand)
+        XCTAssertNil(DoorPath.emphasised(doors, heard: true, opened: Set(doors), tried: false), "every door opened")
+    }
+
+    /// «Сам» (v1.18, plan defaults 2 and 4): advised only on a piece where it was passed; once the notes were opened after
+    /// it, «Как сыграть» is filled, the selection heard whole or not.
+    func testTryFirstIsAdvisedOnlyWhereItWasPassed() {
+        let doors: [SelectionActions.Action] = [.tryFirst, .howToPlay, .understand, .own, .next]
+        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: [], tried: false), .howToPlay, "never passed: as in 1.16")
+        XCTAssertEqual(DoorPath.emphasised(doors, heard: true, opened: [], tried: true), .tryFirst)
+        XCTAssertEqual(DoorPath.emphasised(doors, heard: false, opened: [.tryFirst], tried: true), .howToPlay)
+        let path = DoorPath()
+        path.start(ScoreSelection(onset: span.lowerBound, end: span.upperBound, firstBar: 5, lastBar: 8))
+        XCTAssertFalse(path.tried)
+        path.open(.tryFirst)
+        XCTAssertTrue(path.tried, "passed here: the piece was tried")
     }
 
     func testANewSelectionStartsOver() {
@@ -81,7 +95,7 @@ final class DoorPathTests: XCTestCase {
         tomorrow.start(selection)
         XCTAssertTrue(tomorrow.heard, "heard whole there before")
         XCTAssertEqual(tomorrow.opened, [.howToPlay])
-        XCTAssertEqual(DoorPath.emphasised([.howToPlay, .understand, .own, .next], heard: tomorrow.heard, opened: tomorrow.opened), .understand)
+        XCTAssertEqual(DoorPath.emphasised([.howToPlay, .understand, .own, .next], heard: tomorrow.heard, opened: tomorrow.opened, tried: tomorrow.tried), .understand)
         tomorrow.start(ScoreSelection(onset: 3840, end: 5760, firstBar: 9, lastBar: 12))
         XCTAssertFalse(tomorrow.heard, "another place starts over")
         XCTAssertEqual(tomorrow.opened, [])
@@ -131,5 +145,8 @@ final class DoorPathTests: XCTestCase {
         let english = UIText(language: "en")
         XCTAssertEqual(english.format("path.lineDone", "Middle of section A", english["path.done.own"]), "Middle of section A: made it yours.")
         XCTAssertEqual(english["path.door.own"], "make it yours", "the door's own name, «Make it yours»")
+        // v1.18: «Сам» passed last, the plan's line.
+        XCTAssertEqual(russian.format("path.line", "Середина раздела A", russian["path.done.tryFirst"], russian["path.door.howToPlay"]),
+                       "Середина раздела A: пробовали сами. Дальше — как сыграть")
     }
 }

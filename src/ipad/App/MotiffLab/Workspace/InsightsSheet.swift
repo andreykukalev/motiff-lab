@@ -21,6 +21,8 @@ struct InsightsSheet: View {
     var trials: AnyView?
     /// What the rows of «Как сыграть» do (v1.15, `ScoreScreenContent.howToPlay`).
     var howToPlay: HowToPlay.Actions?
+    /// What the rows of «Сам» do (v1.18, `ScoreScreenContent.tryFirst`).
+    var tryFirst: TryFirst.Actions?
     /// While the notes show in another key (v1.10), the line on top of the stream that its facts are the written key's
     /// («Факты — в оригинальной тональности (ля минор)»); nil as written.
     var keyNote: String?
@@ -58,7 +60,7 @@ struct InsightsSheet: View {
                         InsightsStream(
                             insights: insights, text: text, hasSelection: !(selectionModel.selection?.noteIds.isEmpty ?? true),
                             noNotes: selectionModel.selection?.noteIds.isEmpty ?? false, phrases: selectionModel.phrases, reattach: reattach, trials: trials,
-                            howToPlay: howToPlay, margins: Self.margins
+                            howToPlay: howToPlay, tryFirst: tryFirst, margins: Self.margins
                         )
                         // The assistant is the stream's last voice: its foot leads to the assistant's panel (#582 item 17.1).
                         Button(text["padAssistant.open"] + " ›") { assistant.open(wholePiece: false, selection: selectionModel.selection) }
