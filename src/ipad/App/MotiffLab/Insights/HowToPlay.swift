@@ -131,18 +131,8 @@ struct HowToPlayRows: View {
     /// (E-howto-8).
     @ViewBuilder private func places(_ fact: Fact, slowly: Bool) -> some View {
         ForEach(Array(fact.places.enumerated()), id: \.offset) { index, place in
-            let on = insights.chosen?.fact == fact && insights.chosen?.place == index
             VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                Button { insights.choosePlace(index, of: fact) } label: {
-                    (Text(place.label) + (place.bars.map(DnaIntro.small) ?? Text("")))
-                        .dsType(.body).foregroundStyle(Color.ds(on ? "accent-hover" : "ink-2"))
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(text["understand.placeHint"])
-                .accessibilityAddTraits(on ? .isSelected : [])
+                PlaceLine(fact: fact, index: index, insights: insights, text: text)
                 if slowly, let slowlyAt = actions.slowlyAt {
                     HStack(spacing: CGFloat.ds("s-2")) {
                         Button(text["circle.show"]) { insights.choosePlace(index, of: fact) }

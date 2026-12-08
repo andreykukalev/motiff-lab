@@ -208,11 +208,7 @@ public sealed partial record PieceDna(
             return new PieceDna(1, 1, DnaStatus.NotYet, [], DnaStatus.NotYet, [], DnaStatus.NotYet, [], DnaStatus.NotYet, []);
         }
 
-        Tick first = notes.Min(note => note.Span.Onset);
-        Tick last = Later(end, notes.Max(note => note.Span.End));
-        int firstBar = meter.BarAt(first).Number;
-        int lastBar = meter.BarAt(new Tick(Math.Max(first.Value, last.Value - 1))).Number;
-
+        (Tick first, Tick last, int firstBar, int lastBar) = Bounds(notes, meter, end);
         IReadOnlyList<DnaKey> keyLane = KeyLane(notes, meter, keys, first, last);
         IReadOnlyList<int> newBars = StructureAnalyzer.NewMaterialBars(notes, meter);
         IReadOnlyList<DnaSection> form = piece?.Sections ?? [];
@@ -237,7 +233,7 @@ public sealed partial record PieceDna(
             DnaStatus.Ready,
             newBars)
         {
-            BarStarts = [.. Enumerable.Range(firstBar, lastBar - firstBar + 1).Select(number => meter.GetBar(number).Span.Onset.Value), meter.GetBar(lastBar).Span.End.Value],
+            BarStarts = BarStartsOf(meter, firstBar, lastBar),
             Meter = MeterLane(meter, firstBar, lastBar),
             HarmonyStatus = harmony.Count > 0 ? DnaStatus.Partial : DnaStatus.NotYet,
             Harmony = harmony,

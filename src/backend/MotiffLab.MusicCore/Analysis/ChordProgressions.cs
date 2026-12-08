@@ -13,12 +13,10 @@ public sealed record ProgressionPassage(int FirstBar, int LastBar, TickSpan Span
 public sealed record ChordProgression(IReadOnlyList<ProgressionChord> Chords, IReadOnlyList<ProgressionPassage> Passages, IReadOnlyList<string> Sections)
 {
     /// <summary>"Am → E → Am".</summary>
-    public string Symbols => string.Join(" → ", Chords.Select(static chord => chord.Symbol));
+    public string Symbols => ChordProgressions.SymbolsOf(Chords);
 
-    /// <summary>"T → D → T" where every chord has a function, else the steps, "I7 → iv".</summary>
-    public string Steps => Chords.All(static chord => chord.Function != HarmonicFunction.None)
-        ? string.Join(" → ", Chords.Select(static chord => Letter(chord.Function)))
-        : string.Join(" → ", Chords.Select(static chord => chord.Degree));
+    /// <summary>"T → D → T" where every chord has a function, else the steps, "V7 → D к iv" (<see cref="ChordProgressions.StepsOf"/>).</summary>
+    public string Steps { get; init; } = "";
 
     /// <summary>
     /// The map's line: "Section A stands on Am → E → Am · T → D → T · 6 times, also in C"; «Раздел A стоит на Am → E → Am ·
@@ -28,13 +26,6 @@ public sealed record ChordProgression(IReadOnlyList<ProgressionChord> Chords, IR
 
     /// <summary>It comes back to its first chord or ends on the tonic: a motion that closes.</summary>
     internal bool Closes => Chords[^1].Symbol == Chords[0].Symbol || Chords[^1].Function == HarmonicFunction.Tonic;
-
-    private static string Letter(HarmonicFunction function) => function switch
-    {
-        HarmonicFunction.Tonic => "T",
-        HarmonicFunction.Subdominant => "S",
-        _ => "D",
-    };
 }
 
 /// <summary>The piece's characteristic progressions and what each section of the form stands on (<see cref="ChordProgressions"/>).</summary>
@@ -65,8 +56,8 @@ internal static class ChordProgressions
     /// <summary>Heard this often, a progression is characteristic even where it neither opens nor closes a section.</summary>
     private const int Often = 3;
 
-    /// <summary>A chord of a chain: its bars, and whether it is its section's first or last.</summary>
-    private sealed record Link(ProgressionChord Chord, int FirstBar, int LastBar)
+    /// <summary>A chord of a chain: as a progression names it, the lane's chord it was read from (its first bar's), its bars, and whether it is its section's first or last.</summary>
+    internal sealed record Link(ProgressionChord Chord, DnaChord Source, int FirstBar, int LastBar)
     {
         public bool Opens { get; init; }
 
@@ -75,8 +66,11 @@ internal static class ChordProgressions
 
     private sealed record Heard(int Stretch, int FirstBar, int LastBar, bool OpensOrCloses);
 
-    private sealed record Candidate(ProgressionChord[] Chords, List<Heard> Heard)
+    /// <summary>A succession counted: the links where it was first heard, and every place it is heard.</summary>
+    private sealed record Candidate(Link[] Links, List<Heard> Heard)
     {
+        public ProgressionChord[] Chords { get; } = [.. Links.Select(static link => link.Chord)];
+
         public string Key => Of(Chords);
     }
 
@@ -89,11 +83,10 @@ internal static class ChordProgressions
         Stretch[] stretches = dna.Form.Count > 0
             ? [.. dna.Form.Select(static section => new Stretch(section.Id, section.Label, section.FirstBar, section.LastBar))]
             : [new Stretch("", "", dna.FirstBar, dna.LastBar)];
-        Dictionary<int, DnaChord> chords = dna.Harmony.ToDictionary(static chord => chord.Bar);
         var found = new Dictionary<string, Candidate>(StringComparer.Ordinal);
         for (int i = 0; i < stretches.Length; i++)
         {
-            foreach (List<Link> chain in Chains(chords, stretches[i]))
+            foreach (List<Link> chain in Chains(dna, stretches[i].FirstBar, stretches[i].LastBar))
             {
                 Count(chain, i, found);
             }
@@ -105,7 +98,7 @@ internal static class ChordProgressions
         Candidate[] kept = [.. longest.Where(candidate => Round(candidate) is not { } round || longest.Where(other => Round(other) == round)
             .OrderByDescending(static other => other.Chords[^1].Function == HarmonicFunction.Tonic).ThenByDescending(static other => other.Heard.Count).ThenBy(static other => other.Heard[0].FirstBar)
             .First() == candidate)];
-        Dictionary<string, ChordProgression> made = kept.ToDictionary(static candidate => candidate.Key, candidate => Made(candidate, dna, stretches), StringComparer.Ordinal);
+        Dictionary<string, ChordProgression> made = kept.ToDictionary(static candidate => candidate.Key, candidate => Made(candidate, dna, stretches, w), StringComparer.Ordinal);
 
         var stands = new Dictionary<string, ChordProgression>(StringComparer.Ordinal);
         for (int i = 0; i < stretches.Length; i++)
@@ -132,15 +125,19 @@ internal static class ChordProgressions
     }
 
     /// <summary>
-    /// The chains of a stretch's bars: a link a chord, held over the bars that repeat it; an unclear chord or two bars
-    /// without one in a row end a chain.
+    /// The chains of bars <paramref name="firstBar"/> to <paramref name="lastBar"/> of the map's harmony lane, in time order:
+    /// a link a chord, held over the bars that repeat it; an unclear chord or two bars without one in a row end a chain. The
+    /// one chain rule: the progressions read a section's, the harmony's returns a selection's and the whole piece's
+    /// (<see cref="HarmonyReturns"/>).
     /// </summary>
-    private static List<List<Link>> Chains(Dictionary<int, DnaChord> chords, Stretch stretch)
+    internal static List<List<Link>> Chains(PieceDna dna, int firstBar, int lastBar)
     {
+        ArgumentNullException.ThrowIfNull(dna);
+        Dictionary<int, DnaChord> chords = dna.Harmony.Where(chord => chord.Bar >= firstBar && chord.Bar <= lastBar).ToDictionary(static chord => chord.Bar);
         var chains = new List<List<Link>>();
         var chain = new List<Link>();
         int empty = 0;
-        for (int bar = stretch.FirstBar; bar <= stretch.LastBar; bar++)
+        for (int bar = firstBar; bar <= lastBar; bar++)
         {
             DnaChord? chord = chords.GetValueOrDefault(bar);
             empty = chord is null ? empty + 1 : 0;
@@ -153,7 +150,7 @@ internal static class ChordProgressions
                 }
                 else
                 {
-                    chain.Add(new Link(link, bar, bar) { Opens = chains.Count == 0 && chain.Count == 0 });
+                    chain.Add(new Link(link, chord, bar, bar) { Opens = chains.Count == 0 && chain.Count == 0 });
                 }
 
                 continue;
@@ -200,7 +197,7 @@ internal static class ChordProgressions
                 string key = Of(chords);
                 if (!found.TryGetValue(key, out Candidate? candidate))
                 {
-                    found[key] = candidate = new Candidate(chords, []);
+                    found[key] = candidate = new Candidate(links, []);
                 }
 
                 candidate.Heard.Add(new Heard(stretch, links[0].FirstBar, links[^1].LastBar, links[0].Opens || links[^1].Ends));
@@ -225,14 +222,58 @@ internal static class ChordProgressions
             .FirstOrDefault();
     }
 
-    private static ChordProgression Made(Candidate candidate, PieceDna dna, Stretch[] stretches) =>
+    private static ChordProgression Made(Candidate candidate, PieceDna dna, Stretch[] stretches, Words w) =>
         new(
             candidate.Chords,
             [.. candidate.Heard.Select(heard => new ProgressionPassage(heard.FirstBar, heard.LastBar, Span(dna, heard.FirstBar, heard.LastBar))).Distinct()],
-            [.. candidate.Heard.Select(static heard => heard.Stretch).Distinct().Order().Select(index => stretches[index].Id).Where(static id => id.Length > 0)]);
+            [.. candidate.Heard.Select(static heard => heard.Stretch).Distinct().Order().Select(index => stretches[index].Id).Where(static id => id.Length > 0)])
+        {
+            Steps = StepsOf(candidate.Links, w),
+        };
+
+    /// <summary>"Am → E → Am": the chords of a move by their symbols.</summary>
+    internal static string SymbolsOf(IEnumerable<ProgressionChord> chords) => string.Join(" → ", chords.Select(static chord => chord.Symbol));
+
+    /// <summary>
+    /// The steps of a move, the one place that text is built (the map's progressions and the memo, the harmony's returns): "T → D
+    /// → T" where every chord has a function, else the steps of the key, a secondary dominant and the chord it leads to said as
+    /// one (v1.17 plan item 4г: «I7 → iv» said nothing to a player), «D к iv» ("D of iv"): "A7 → Dm" in A minor reads «D к iv»,
+    /// "E7 → A7 → Dm" «V7 → D к iv» (<see cref="HarmonyAnalyzer.IsSecondaryDominant"/>).
+    /// </summary>
+    internal static string StepsOf(IReadOnlyList<Link> links, Words w)
+    {
+        ArgumentNullException.ThrowIfNull(links);
+        if (links.All(static link => link.Chord.Function != HarmonicFunction.None))
+        {
+            return string.Join(" → ", links.Select(static link => Letter(link.Chord.Function)));
+        }
+
+        var steps = new List<string>();
+        for (int i = 0; i < links.Count; i++)
+        {
+            if (i + 1 < links.Count && links[i].Source.Key == links[i + 1].Source.Key
+                && HarmonyAnalyzer.IsSecondaryDominant(Triad(links[i].Source.Chord), Triad(links[i + 1].Source.Chord), links[i].Source.Key))
+            {
+                steps.Add(w.T($"D of {links[i + 1].Chord.Degree}", $"D к {links[i + 1].Chord.Degree}"));
+                i++;
+                continue;
+            }
+
+            steps.Add(links[i].Chord.Degree);
+        }
+
+        return string.Join(" → ", steps);
+    }
+
+    private static string Letter(HarmonicFunction function) => function switch
+    {
+        HarmonicFunction.Tonic => "T",
+        HarmonicFunction.Subdominant => "S",
+        _ => "D",
+    };
 
     /// <summary>From the start of bar <paramref name="first"/> to the end of bar <paramref name="last"/>, by the map's bar starts.</summary>
-    private static TickSpan Span(PieceDna dna, int first, int last) =>
+    internal static TickSpan Span(PieceDna dna, int first, int last) =>
         TickSpan.FromBounds(new Tick(dna.BarStarts[first - dna.FirstBar]), new Tick(dna.BarStarts[last - dna.FirstBar + 1]));
 
     /// <summary>

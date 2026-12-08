@@ -27,10 +27,13 @@ public class ChordProgressionsTests
         ["E"] = (new ChordLabel(4, ChordQuality.Major), s_aMinor),
         ["Emaj7"] = (new ChordLabel(4, ChordQuality.Major7), s_aMinor),
         ["A7"] = (new ChordLabel(9, ChordQuality.Dominant7), new MusicalKey(3, KeyMode.Major)),
+        ["D7"] = (new ChordLabel(2, ChordQuality.Dominant7), MusicalKey.CMajor),
+        ["Em"] = (new ChordLabel(4, ChordQuality.Minor), new MusicalKey(1, KeyMode.Minor)),
+        ["B"] = (new ChordLabel(11, ChordQuality.Major), new MusicalKey(1, KeyMode.Minor)),
     };
 
     /// <summary>A map whose harmony lane holds a chord a bar from bar 1: "-" for a bar without one, "?" after a symbol for an unclear one.</summary>
-    private static PieceDna Map(IReadOnlyList<DnaSection> form, params string[] bars) =>
+    internal static PieceDna Map(IReadOnlyList<DnaSection> form, params string[] bars) =>
         new PieceDna(1, bars.Length, DnaStatus.Partial, form, DnaStatus.NotYet, [], DnaStatus.Partial, [], DnaStatus.Ready, [])
         {
             BarStarts = [.. Enumerable.Range(0, bars.Length + 1).Select(static i => i * Bar)],
@@ -48,7 +51,7 @@ public class ChordProgressionsTests
             })],
         };
 
-    private static DnaSection Section(string id, string label, int first, int last) =>
+    internal static DnaSection Section(string id, string label, int first, int last) =>
         new(id, label, new TickSpan(new Tick((first - 1) * Bar), (last - first + 1) * Bar), first, last, []);
 
     [Fact]
@@ -57,7 +60,7 @@ public class ChordProgressionsTests
         JsonObject ru = Harmony("ru");
         JsonArray progressions = ru["progressions"]!.AsArray();
         Assert.Equal(
-            ["Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", "В разделе C: A7 → Dm · I7 → iv · 2 раза"],
+            ["Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", "В разделе C: A7 → Dm · D к iv · 2 раза"],
             progressions.Select(progression => progression!["line"]!.GetValue<string>()));
         JsonObject main = progressions[0]!.AsObject();
         Assert.Equal(["i", "V", "i"], main["chords"]!.AsArray().Select(chord => chord!["degree"]!.GetValue<string>()));
@@ -73,6 +76,7 @@ public class ChordProgressionsTests
         Assert.Equal("Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", sections[0]!["stands"]!["line"]!.GetValue<string>());
 
         Assert.Equal("Section A stands on Am → E → Am · T → D → T · 6 times, also in C", Harmony("en")["progressions"]![0]!["line"]!.GetValue<string>());
+        Assert.Equal("A7 → Dm · D of iv", Harmony("en")["progressions"]![1]!["symbols"]!.GetValue<string>() + " · " + Harmony("en")["progressions"]![1]!["steps"]!.GetValue<string>());
     }
 
     [Fact]
@@ -153,6 +157,29 @@ public class ChordProgressionsTests
 
         Assert.Equal("В разделах A и B: A7 → C · I7 → I · 2 раза", Assert.Single(found.Piece).Line);
         Assert.Empty(found.Stands);
+    }
+
+    [Fact]
+    public void A_secondary_dominant_and_the_chord_it_leads_to_read_as_one_step_D_of_it()
+    {
+        // D7 → G in C major lends G a dominant: «D к V», not «II7 → V»; the key's own G → C keeps its letters elsewhere.
+        ChordProgression move = Assert.Single(ChordProgressions.Of(Map([], "C", "D7", "G", "C", "-", "C", "D7", "G", "C"), Words.Russian).Piece);
+        Assert.Equal(("C → D7 → G → C", "I → D к V → I"), (move.Symbols, move.Steps));
+        Assert.Equal("I → D of V → I", ChordProgressions.Of(Map([], "C", "D7", "G", "C", "-", "C", "D7", "G", "C"), Words.English).Piece[0].Steps);
+        Assert.Equal("T → S → D → T", ChordProgressions.Of(Map([], "C", "F", "G", "C", "F", "G", "C"), Words.Russian).Piece[0].Steps);
+    }
+
+    [Theory]
+    [InlineData(9, ChordQuality.Dominant7, 2, ChordQuality.Minor, 0, KeyMode.Minor, true)] // A7 → Dm in A minor: D of iv
+    [InlineData(2, ChordQuality.Major, 7, ChordQuality.Major, 0, KeyMode.Major, true)] // D → G in C: D of V
+    [InlineData(4, ChordQuality.Dominant7, 9, ChordQuality.Minor, 0, KeyMode.Major, true)] // E7 → Am in C: D of vi
+    [InlineData(4, ChordQuality.Dominant7, 9, ChordQuality.Minor, 0, KeyMode.Minor, false)] // E7 → Am in A minor: the key's own dominant
+    [InlineData(7, ChordQuality.Dominant7, 0, ChordQuality.Major, 0, KeyMode.Major, false)] // G7 → C: the dominant to the tonic
+    [InlineData(9, ChordQuality.Dominant7, 2, ChordQuality.Diminished, 0, KeyMode.Major, false)] // to a diminished chord: no key lent
+    [InlineData(2, ChordQuality.Minor, 7, ChordQuality.Major, 0, KeyMode.Major, false)] // Dm → G: ii → V, of the key
+    public void A_secondary_dominant_is_a_major_chord_out_of_the_key_a_fifth_above_a_chord_of_the_key_not_its_tonic(int root, ChordQuality quality, int nextRoot, ChordQuality nextQuality, int fifths, KeyMode mode, bool secondary)
+    {
+        Assert.Equal(secondary, HarmonyAnalyzer.IsSecondaryDominant(new ChordLabel(root, quality), new ChordLabel(nextRoot, nextQuality), new MusicalKey(fifths, mode)));
     }
 
     private static JsonObject Harmony(string language)

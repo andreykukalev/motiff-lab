@@ -27,6 +27,8 @@ final class ScoreWorkspace: ObservableObject {
     let intro = PieceIntro()
     /// The door to open next for the selection (v1.15), from the doors passed at its place before (v1.16 path memory).
     let doorPath = DoorPath()
+    /// «Слушать подряд» (v1.17): the places of the harmony's returns heard one after another through the player.
+    let inTurn = PlacesInTurn()
     /// The piece's originals on this iPad (version 0.3): where each one is, and the PDF linked where it lies in Files; known
     /// from the piece's opening, so PDF | Notes is whole from the first frame (#495 BUG-02).
     let originals: OriginalsController
@@ -108,6 +110,10 @@ final class ScoreWorkspace: ObservableObject {
         insights.keyShown = { [weak self] in self?.score.keyModel.shown ?? 0 }
         insights.variationLeft = { [weak self] in self?.variationLeft() }
         insights.ideaKept = { [weak self] in self?.ideaKept() }
+        insights.placesInTurn = { [weak self] places in self?.hearInTurn(places) }
+        insights.placesInTurnStop = { [weak self] in self?.stopInTurn() }
+        inTurn.changed = { [weak self] index in self?.insights.inTurnChanged(index) }
+        inTurn.ended = { [weak self] in self?.inTurnEnded() }
         insights.keepsIdeas = !piece.shownOnly
         // How the guitar version on the page was made is the Insights stream's «Гитара» group (v1.9 и-3): as it is now, then
         // each time it changes.
@@ -150,6 +156,7 @@ final class ScoreWorkspace: ObservableObject {
     /// A tap on the page plays nothing (#338): the music starts only with Play or Loop. With the sheet open, a tap that
     /// selects nothing puts it away; the selection stays as it is (0018 section 6).
     func blankTapped() {
+        stopInTurn() // E-harmony-9: a touch of the notes stops «Слушать подряд», its sound too
         change(.close(.insights))
     }
 
@@ -158,6 +165,7 @@ final class ScoreWorkspace: ObservableObject {
     /// passage, as on Expand's roll, and starts nothing (finding 2 of the 0.8 test, Andrei's answer 4 of 2026-11-18), the
     /// model outside Expand left as it is (T18). Notes are edited only in the roll (#479 item 23).
     func placeTapped(_ beat: Range<Double>) {
+        stopInTurn() // E-harmony-9
         if let passage = score.expandPassage {
             player.move(to: beat.lowerBound, play: false, within: passage)
         } else {
@@ -215,6 +223,7 @@ final class ScoreWorkspace: ObservableObject {
     // MARK: - Insights
 
     func placeChosen(_ tick: Double) {
+        stopInTurn() // E-harmony-10: showing a place ends «Слушать подряд» first, as a touch of the notes does
         player.seek(to: tick)
     }
 
@@ -224,6 +233,29 @@ final class ScoreWorkspace: ObservableObject {
 
     func scaleStop() {
         player.stopAlone()
+    }
+
+    /// «Слушать подряд» (v1.17): `places` heard in turn, each once (`PlacesInTurn`). Changes the player's loop and plays.
+    func hearInTurn(_ places: [Range<Double>]) {
+        inTurn.start(places, on: player)
+    }
+
+    /// Its Stop, and a touch of the notes during it (E-harmony-9): the sound pauses and the run ends, the selection's
+    /// loop given back (`inTurnEnded`). Nothing while no run is under way: ordinary playback goes on as it was.
+    /// Pauses the player.
+    func stopInTurn() {
+        guard inTurn.current != nil else { return }
+        if player.state == .playing { player.toggle() }
+        inTurn.stop()
+    }
+
+    /// The run ended while the player still looped its place: the loop the selection wants comes back, as out of Expand.
+    func inTurnEnded() {
+        if score.holdsSelection {
+            player.hold(selection: score.focusModel.playRange?.range)
+        } else {
+            player.setLoop(nil)
+        }
     }
 
     /// A way tried sounds at once, looping the selection to the variation's end, and the card in focus shows it as the
