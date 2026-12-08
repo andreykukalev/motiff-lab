@@ -113,5 +113,18 @@
   "about.testing": "Для проверки",
   "about.testingHint": "Настройки для проверки распознавания. Удерживайте номер версии, чтобы скрыть этот раздел.",
   "about.testingShow": "Показать «Для проверки»",
-  "about.testingHide": "Скрыть «Для проверки»"
+  "about.testingHide": "Скрыть «Для проверки»",
+  "credit.starter": "Пьесы в приложении",
+  "credit.mutopia": "издания The Mutopia Project, переведённые в MusicXML для Motiff Lab",
+  "report.title": "Написать о проблеме",
+  "report.hint": "Письмо с версией приложения, iPadOS и моделью iPad. Ваши пьесы и файлы в него не попадают.",
+  "report.subject": "Motiff Lab {0}: проблема",
+  "report.prompt": "Что случилось? Опишите здесь:",
+  "report.device": "Устройство",
+  "report.language": "Язык интерфейса",
+  "report.noMail": "На этом iPad не настроена Почта. Скопируйте письмо и отправьте его любым удобным способом.",
+  "report.to": "Кому",
+  "report.subjectLabel": "Тема",
+  "report.copy": "Скопировать",
+  "report.copied": "Скопировано"
 }

@@ -196,6 +196,16 @@ struct PieceSummary: Equatable, Sendable {
     /// The composer the player set in the library, if they did.
     var playersComposer: String? { composerFrom == "player" ? composer : nil }
 
+    /// Whether the piece's notes were imported from a file the app carries, `fileName` of `bytes` bytes, from no folder:
+    /// the example piece or another of «Начать с классики» as the app gives it (E-first-5, E-starter-3). Known by the
+    /// file's name and size (music-core gives the imported file's length, no fingerprint), so a copy made on another iPad
+    /// is one too, and the player's own file of the same name is not.
+    func isCopy(of fileName: String, bytes: Int64) -> Bool {
+        originals.contains { original in
+            original.id == OriginalEntry.sourceFileId && original.fileName == fileName && original.folder == nil && original.bytes == bytes
+        }
+    }
+
     /// The summary in a facade answer: {"project": {…}}.
     init?(answer: String) {
         guard let object = facadeObject(answer), let project = object["project"] as? [String: Any] else { return nil }

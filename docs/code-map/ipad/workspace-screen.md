@@ -15,12 +15,13 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
 - `LibraryLaunch.swift`: the launch on the piece left last (`reopenLast` under `LaunchDesk`), the panel over the piece
   (`panelLayer`, `openPanel` keeps the page's picture, `openLibrary` in the environment of `PieceScreen`), and
   `replacingPiece`: a piece from the panel or Add piece takes the place of the one on screen, which goes first as Back
-  took it so its screen saves; `openDemo`, the example piece the same way. `FirstPiecePage.swift` (v1.12): «Начать с
-  «К Элизе»» first and largest, the ways in as cards (`Import/AddRoute`) that set the library's `way`, which
+  took it so its screen saves; `openDemo` and `openStarter`, the example and the other pieces the app carries the same
+  way, and `starterShelf` («Начать с классики» under a small library, v1.17). `FirstPiecePage.swift` (v1.12): «Начать с
+  «К Элизе»» first and largest, «Начать с классики» under it (v1.17), the ways in as cards (`Import/AddRoute`) that set the library's `way`, which
   `addingPieces` presents, and the copies online while there is no piece.
 - `FirstHints.swift` (v1.12): `FirstHint` (play, select, insights; v1.14 `place`, the draft's, apart from `onExample`, shown by `current(in:)`) and `FirstHints`, the one owner of which are gone on
   this iPad (`motiff.firstHints.done`), and `onExample`, the example known by its original `FurElise.musicxml` of the
-  bundled example's size; `FirstHintStrip.swift`: the hint shown now, docked in the top strip under the bar
+  bundled example's size (`PieceSummary.isCopy`, `StarterPieces.example`); `FirstHintStrip.swift`: the hint shown now, docked in the top strip under the bar
   (`topStrip`), one height while any hint is left, never in «Фокус», on a view over the piece or in concert mode; done
   by the music starting, a selection, Insights opened (since v1.15 the third names the doors), or its ✕; its row,
   `HintStripRow`, is «Знакомство»'s too. `PieceIntro.swift` (v1.15 doors): whether the piece held work as it opened

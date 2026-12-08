@@ -229,4 +229,56 @@ final class LibraryModelTests: XCTestCase {
         library.piece = nil
         XCTAssertEqual(onScreen.last, .some(nil), "Back: none")
     }
+
+    /// «Начать с классики» (v1.17, E-starter-3, E-starter-4): a piece the app carries becomes an ordinary piece of the
+    /// library, titled, with its composer and the tag «Классика» in its project file; tapped again it opens that copy, not
+    /// a second; deleted, the next tap adds it anew.
+    func testAStarterPieceIsAddedOnceWithItsTitleComposerAndTag() async throws {
+        let library = model()
+        let minuet = try XCTUnwrap(StarterPieces.all.first { $0.id == "petzold-minuet-g" }, "the minuet is in the app")
+        await library.openStarter(minuet)
+        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        opened.append(piece.id)
+        XCTAssertEqual(piece.title, "Minuet in G major, BWV Anh. 114")
+        let file = try XCTUnwrap(piece.file)
+        let entry = try XCTUnwrap(library.entries.first)
+        XCTAssertEqual(library.entries.count, 1)
+        XCTAssertEqual(entry.title, "Minuet in G major, BWV Anh. 114")
+        XCTAssertEqual(entry.composer, "Christian Petzold")
+        XCTAssertEqual(entry.tags, ["Classical"])
+        XCTAssertEqual(library.copy(of: minuet), file, "known as the app's minuet by its original")
+        let example = try XCTUnwrap(StarterPieces.example)
+        XCTAssertNil(library.copy(of: example), "Für Elise is not here")
+
+        library.piece = nil
+        await library.openStarter(minuet)
+        let again = try XCTUnwrap(library.piece, library.problem ?? "not opened again")
+        opened.append(again.id)
+        XCTAssertEqual(again.file, file, "the copy here opens")
+        XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "no second copy")
+
+        library.piece = nil
+        await library.delete(file)
+        XCTAssertNil(library.copy(of: minuet), "deleted: no copy")
+        await library.openStarter(minuet)
+        let anew = try XCTUnwrap(library.piece, library.problem ?? "not added anew")
+        opened.append(anew.id)
+        XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "added anew")
+        XCTAssertEqual(library.copy(of: minuet), anew.file)
+    }
+
+    /// Für Elise is the first piece the app carries and goes the same way (E-starter-1): titled «Für Elise», Beethoven's,
+    /// and still the example with the first hints (E-first-5).
+    func testFurEliseIsAddedAsTheExampleWithTheFirstHints() async throws {
+        let library = model()
+        let example = try XCTUnwrap(StarterPieces.example, "Für Elise is in the app")
+        XCTAssertEqual(StarterPieces.all.first, example, "first on the list")
+        await library.openStarter(example)
+        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        opened.append(piece.id)
+        XCTAssertEqual(piece.title, "Für Elise")
+        XCTAssertEqual(piece.file?.lastPathComponent, "Für Elise.motiff.json", "the file's name as before 1.17")
+        XCTAssertEqual(library.entries.first?.composer, "Ludwig van Beethoven")
+        XCTAssertTrue(FirstHints.onExample(piece), "the example, with its hints")
+    }
 }

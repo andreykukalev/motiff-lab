@@ -170,4 +170,17 @@ struct OpenPiece: Identifiable, Sendable {
 
     /// The example's file, as its piece's original keeps its name (the first hints know the example by it, v1.12).
     static let exampleFileName = "FurElise.musicxml"
+
+    /// A piece the app carries (v1.17, «Начать с классики»), opened from its file as a new piece: titled in the interface's
+    /// language, with its composer and the tag «Классика» set on the piece open in music-core (`project.metadata`), so the
+    /// project file it is first saved to has them, as if the player had typed them in its properties.
+    static func starter(_ piece: StarterPiece, text: UIText) async -> Result<OpenPiece, EngraveError> {
+        guard let data = piece.data else { return .failure(EngraveError(message: text["opening.failed"])) }
+        let details = StarterPieces.details(piece, text)
+        let opened = await open(fileName: piece.file, data: data, language: text.language, title: details["title"] as? String)
+        guard case .success(let shown) = opened else { return opened }
+        let request = facadeRequest(details)
+        _ = await MusicCore.run { PieceCore(piece: shown.id).send(.projectMetadata, request) }
+        return opened
+    }
 }

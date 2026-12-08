@@ -37,6 +37,10 @@ targets:
       # whole, from the Mutopia Project's public-domain edition (tools/fur-elise/build.mjs).
       - path: ../../shared/Playback/FurElise.musicxml
         buildPhase: resources
+      # «Начать с классики» (v1.17, #62): the other pieces the app carries and their list, StarterLibrary.json, as a group,
+      # so each file lies at the app's top beside FurElise.musicxml (`StarterPieces`).
+      - path: ../../shared/Playback/Starter
+        buildPhase: resources
       - path: ../../../design/kit/tokens.css
         buildPhase: resources
       # The kit's faces, Source Sans 3 and Source Serif 4 (SIL Open Font License), registered at launch.

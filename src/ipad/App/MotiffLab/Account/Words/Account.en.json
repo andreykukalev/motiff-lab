@@ -111,5 +111,18 @@
   "about.testing": "For testing",
   "about.testingHint": "Settings for testing recognition. Hold the version number to hide this section.",
   "about.testingShow": "Show For testing",
-  "about.testingHide": "Hide For testing"
+  "about.testingHide": "Hide For testing",
+  "credit.starter": "Pieces in the app",
+  "credit.mutopia": "editions of The Mutopia Project, converted to MusicXML for Motiff Lab",
+  "report.title": "Report a problem",
+  "report.hint": "An email with the app's version, iPadOS and iPad model. None of your pieces or files go in it.",
+  "report.subject": "Motiff Lab {0}: a problem",
+  "report.prompt": "What happened? Describe it here:",
+  "report.device": "Device",
+  "report.language": "Interface language",
+  "report.noMail": "Mail isn't set up on this iPad. Copy the letter and send it any way you like.",
+  "report.to": "To",
+  "report.subjectLabel": "Subject",
+  "report.copy": "Copy",
+  "report.copied": "Copied"
 }
