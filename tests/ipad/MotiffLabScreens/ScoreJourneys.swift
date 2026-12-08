@@ -311,6 +311,34 @@ extension Walk {
         }
     }
 
+    /// A tap on the notes beside an open popover only closes it (E-popover-1, the lead's decision 6 of v1.17). In Navigate a
+    /// tap on a beat moves the black playhead there: with nothing open, a tap aside and then one beside «Вид» each move it,
+    /// so both land on the notes; with «Вид» open, the same tap beside it closes it, and the playhead and the selection stay
+    /// where the tap aside left them. Before, the notes took the tap and the popover stayed (PR #964).
+    func tapBesidePopover() throws {
+        if probe()?["mode"] != "navigate" {
+            try chooseMode("navigate")
+            try until("Navigate chosen") { $0["mode"] == "navigate" }
+        }
+        let window = app.windows.firstMatch
+        let aside = window.coordinate(withNormalizedOffset: CGVector(dx: 0.80, dy: Self.selectRow))
+        // Left of «Вид»'s popover, which hangs under its button in the bar's right half, on the first page's row of notes.
+        let beside = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: Self.selectRow))
+        aside.tap()
+        pause(1)
+        let atAside = try until("the black playhead on the beat tapped aside, nothing selected") { !$0.playing && $0["sel"] == "none" }
+        beside.tap()
+        try until("with nothing open, the tap beside «Вид» moves the black playhead: it lands on the notes") { $0.tick != atAside.tick }
+        aside.tap()
+        let before = try until("the black playhead back on the beat aside") { $0.tick == atAside.tick && $0["sel"] == "none" }
+        try openView()
+        beside.tap()
+        try gone(app.otherElements["PopoverDismissRegion"], "«Вид» after a tap on the notes beside it (E-popover-1)")
+        try holds(for: 1.5, "a tap on the notes beside an open popover only closes it: the playhead and the selection stay (E-popover-1)") {
+            $0.tick == before.tick && $0["sel"] == before["sel"]
+        }
+    }
+
     /// The assistant's panel opened from More on the whole piece, and closed; then the pill's assistant opens it and closes
     /// it.
     func assistantPanel() throws {

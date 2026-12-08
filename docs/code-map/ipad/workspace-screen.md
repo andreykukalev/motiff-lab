@@ -103,4 +103,4 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   the library opened), else Back (a view shown over the piece).
 - `Strips.swift` (v1.7 e-2): `Strips`, the one column of every view (the top strip round the bar, its width the
   screen's less `DockedStrip.margin`; the room; the shelf; the keyboard ignored), the read-only line under the top strip
-  (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`; it writes the room's frame to `Platform/PieceRoom`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.
+  (`readOnlyLine`, v1.6 c-14a), `hungUnderTopStrip`; the room's `PopoverShield` while a strip's popover is open (E-popover-1, v1.17); it writes the room's frame to `Platform/PieceRoom`. Users: `ScoreScreenContent`, `PdfScreen`, `RecordingScreen`.

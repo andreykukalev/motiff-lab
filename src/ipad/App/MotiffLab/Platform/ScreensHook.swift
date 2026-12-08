@@ -123,10 +123,10 @@ enum ScreensProbe {
         // The pen's gesture (#939): whether a stroke is being written (`down`, cleared only when its end or cancel reaches
         // the pen), the gesture's state (UIGestureRecognizer.State: 0 possible, 2 changed, 3 ended, 4 cancelled) and its
         // points. A stroke drawn and not kept: `1/2/…` its end never came, `1/0/0` the gesture was reset without its end
-        // reaching the pen, `0/…` the end came and the keeping did not follow.
+        // reaching the pen, `0/…` the end came and the keeping did not follow. `touch`: the stroke's touch, its phase and recognizers.
         let ink = score.ink
         line += " ink=\(score.marksModel.markCount) undo=\(score.penModel.canUndo ? 1 : 0)"
-        line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count)"
+        line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
         line += " scroll=\(Int(score.webView.scrollView.contentOffset.y))"
         line += " key=\(score.keyModel.shown) guitar=\(score.guitar.shown == nil ? 0 : 1)"
         let zoom = roll?.zoom.map { "\($0.bars)x\($0.octaves)" } ?? "none"
