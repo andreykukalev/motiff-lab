@@ -14,7 +14,7 @@ extension Walk {
         shot("02-library-empty")
         try press(button("Добавить пьесу"), "«Добавить пьесу»")
         let demo = button("Демо-пьеса «К Элизе»")
-        try need(demo, "«Добавить пьесу»'s menu, the example last")
+        try need(demo, "«Добавить пьесу»'s menu, the example after the ways in")
         shot("03-add-piece")
         // At the page's left margin, where no card is: a tap outside a menu only closes it.
         app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).tap()

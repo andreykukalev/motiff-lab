@@ -1,11 +1,13 @@
 # The player's glossary
 
-**Status (2026-12-08, v1.16 «Как сыграть», plan item 5):** current. The rows of «Как сыграть» «Из каких кусков», «Где
-трудно» and «Как читать эти знаки», the piece's door «Продолжить · …», the words of the «Продолжить» card's path line and
-the phrase's dot «здесь вы работали» added; «выучено» never said of a place. Before: 2026-12-07, v1.15 «Путь фразы», plan
-item 6: the piece map, «Знакомство», the doors on the shelf and the piece memo added; «Карта пьесы» replaces «ДНК пьесы»;
-«Понять» / Understand is a door now, no longer a word never said. Before: 2026-12-05, v1.11 plan item 4, the lead's
-decision 8, new.
+**Status (2026-12-08, v1.17 «Перед 2.0», the lead's baseline and glossary pull request):** current. «Где ещё звучит эта
+гармония» and «Слушать подряд», «вальсовый бас», the step «D к …» of a secondary dominant, «Начать с классики» with «Об
+источнике», «В библиотеке» and the tag «Классика», «Написать о проблеме» and «Скопировать» added. Before: 2026-12-08,
+v1.16 «Как сыграть», plan item 5: the rows of «Как сыграть» «Из каких кусков», «Где трудно» and «Как читать эти знаки»,
+the piece's door «Продолжить · …», the words of the «Продолжить» card's path line and the phrase's dot «здесь вы
+работали» added; «выучено» never said of a place. Before: 2026-12-07, v1.15 «Путь фразы», plan item 6: the piece map,
+«Знакомство», the doors on the shelf and the piece memo added; «Карта пьесы» replaces «ДНК пьесы»; «Понять» / Understand
+is a door now, no longer a word never said. Before: 2026-12-05, v1.11 plan item 4, the lead's decision 8, new.
 
 One name for one concept, in Russian and in English, for every text the iPad shows: buttons, menus, hints, VoiceOver,
 messages, the assistant's fixed texts. A new text uses these words; a word in «Never say» does not appear on the screen
@@ -35,15 +37,23 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | What the app found about the music | Инсайты | Insights | «Исследовать»; EN Explore | One stream, no tabs. The doors «Понять» and «Как сыграть» open it (below) |
 | The lens of Insights on learning the passage | Как сыграть | How to play | | Its first filter chip (v1.15): what it is made of, where the passage is heard again, the hands, where it is hard, the fingers, slowly, the signs (v1.16) |
 | What each hand plays in the selection, the first row of «Как сыграть» | Из каких кусков | What it is made of | | v1.16: a line a figure, bars with the same figure together, «Левая: разложенный аккорд вверх, по аккорду на такт: Am → E → Am»; at most four lines; «Руки определены приложением: проверьте» / "Hands worked out by the app: check them" where they are a guess |
+| A left hand's bass note on the beat, then the chord above it twice, a figure of «Из каких кусков» | вальсовый бас («вальсовый бас (бас, потом аккорд дважды)») | waltz bass ("waltz bass (a bass note, then the chord twice)") | | v1.17: in 3/4 and 3/8 over a bar, in compound time over each beat group; with the chord moves as the other figures |
 | Where the selection needs work, a row of «Как сыграть» | Где трудно | Where it is hard | | v1.16, in place of «Прыжки» / "Jumps": the map's «Где работа» on the selection (fast runs, a hand's travel, jumps, dense chords, three against two), each place by its role in the form; «Медленно здесь» / "Slowly here" loops a place speeding up |
 | The signs drawn in the selected bars, the last row of «Как сыграть» | Как читать эти знаки | How to read these signs | | v1.16: a line a sign, what it is and how to play it; six, then «Ещё N» / "N more" |
 | The map of the whole piece | Карта пьесы | Piece map | ДНК пьесы; EN Piece DNA | Its key, metre, harmony, form and where the work is (v1.15, «ДНК пьесы» until then). The piece's door on the shelf with nothing selected |
 | The map's first band, and the line on a piece's first open | Знакомство | Getting to know it | | The piece understood before its phrases (v1.15) |
 | How much work the piece holds and where | Где работа | Where the work is | | The first row of «Знакомство»: one verdict, at most three places, each named by its role in the form («Середина раздела B»), its bars after it; in the line on the first open «Работа:» / "Work:" |
 | The chords as they follow one another, by sections | Ходы гармонии | Harmony's moves | | «Am → E → Am · T → D → T», in place of a bare list of chords (v1.15) |
+| A secondary dominant as a step of a move: the dominant of the chord it leads to | D к … («A7 → Dm · D к iv») | D of … ("A7 → Dm · D of iv") | | v1.17, in place of «I7 → iv»: in «Ходы гармонии», the memo's «Гармония:» and «Где ещё звучит эта гармония»; one place builds the steps' text |
+| Where else the piece plays the selection's chord move, a row of the «Понять» stream | Где ещё звучит эта гармония | Where else this harmony is heard | | v1.17: «Am → E → Am · T → D → T звучит ещё 6 раз.» / "… is heard 6 more times.", each place by its role in the form, «в ми миноре» where in another key; «…: этот ход больше нигде не звучит.» / "…: this move is heard nowhere else."; «здесь первые 8» / "the first 8 here" |
+| The places of that row heard one after another | Слушать подряд | Hear them in turn | | v1.17: each place once with a short pause; «Стоп» / "Stop" while it plays; a touch of the notes stops it |
 | The piece in a few lines atop the Contents | памятка пьесы («Памятка» as a heading) | piece memo ("Memo" as a heading) | | Key, metre and tempo, the harmony, the form, the work; «Вся карта» / "Whole map". One line of it on the «Продолжить» card |
 | Where the player worked last, the line under the memo's on the «Продолжить» card | «{место}: {что сделали}. Дальше — {дверь}» | "{place}: {what was done}. Next: {door}" | | v1.16: «Середина раздела A: разбирали, как сыграть. Дальше — понять», the place's full name; «…: перешли дальше.» / "…: moved on." once every door was passed. What was done: «послушали», «разбирали, как сыграть», «разбирали, как устроено», «сделали своё», «перешли дальше» / "listened", "worked on how to play", "looked at how it is built", "made it yours", "moved on"; the next door: «послушать», «как сыграть», «понять», «сделать своё», «следующие такты» / "listen", "how to play", "understand", "make it yours", "the following bars" |
 | A phrase in whose bars the player worked: a quiet dot at its number | здесь вы работали | you worked here | выучено, освоено; EN learned, mastered | v1.16, said to VoiceOver after the phrase's name; the dot tells where, never how well |
+| The pieces the app carries, added to the library with a tap | Начать с классики | Start with the classics | | v1.17: on the first-launch page, under a small library and in «Добавить пьесу»'s menu; Für Elise is «Начать с «К Элизе»» |
+| Where a carried piece's notes come from: ⓘ on its card | Об источнике | About the source | | v1.17: the edition, «По изданию» / "Based on", «Набор» / "Typeset by", «Лицензия» / "Licence" and «Страница издания на Mutopia» / "The edition on Mutopia" |
+| A carried piece whose copy is in the library: its card's mark | В библиотеке | In your library | | v1.17: a tap then opens that copy |
+| The tag a carried piece is added with | Классика | Classical | | v1.17: in the language of the moment it is added; the player's to change like any tag |
 | The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server", which relays to the AI (below) |
 | How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
 | The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct. Its control is «Тональность» on the bottom shelf (v1.13): «Тональность: ля минор», moved «ля минор → си минор»; back with «Как написано» / "As written" |
@@ -71,6 +81,8 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The server that saves projects online and relays a question to the AI | сервер Motiff Lab | Motiff Lab's server | API | Not the scan server: one phrase names one server. Only the saving, account and assistant texts name it (`tests/shared/glossary.test.mjs`) |
 | Where scans go, one line in Settings · «Аккаунт» | Распознавание: сервер распознавания Motiff Lab; свой сервер распознавания, <host>; выключено | Recognition: Motiff Lab's scan server; your own scan server, <host>; off | «Распознавание: сервер Motiff Lab» (that is the other server) | v1.13 plan item 4. Only the own server and «выключено» say where the address is set |
 | The part of Settings · «О приложении» for testing recognition: the scan server's address and the engine | Для проверки | For testing | Экспериментальное, Для разработчиков | v1.13 plan item 4: hidden until a long press on the version, kept on this iPad. Since v1.13 it is the Settings' place that names the engines and where the player sets the scan server; a text pointing there says «Настройки: «О приложении» → «Для проверки»» / "Settings: About → For testing" |
+| A letter about a problem, from Settings · «О приложении» | Написать о проблеме | Report a problem | | v1.17: the subject «Motiff Lab {версия}: проблема» / "Motiff Lab {version}: a problem", «Что случилось? Опишите здесь:» / "What happened? Describe it here:" |
+| Putting the letter on the clipboard where Mail is not set up | Скопировать, then «Скопировано» | Copy, then "Copied" | | v1.17, on the letter's sheet |
 
 ## Words for the hands
 
