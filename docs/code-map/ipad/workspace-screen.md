@@ -22,7 +22,17 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   this iPad (`motiff.firstHints.done`), and `onExample`, the example known by its original `FurElise.musicxml` of the
   bundled example's size; `FirstHintStrip.swift`: the hint shown now, docked in the top strip under the bar
   (`topStrip`), one height while any hint is left, never in «Фокус», on a view over the piece or in concert mode; done
-  by the music starting, a selection, Insights opened, or its ✕.
+  by the music starting, a selection, Insights opened (since v1.15 the third names the doors), or its ✕; its row,
+  `HintStripRow`, is «Знакомство»'s too. `PieceIntro.swift` (v1.15 doors): whether the piece held work as it opened
+  (`worked`: marks, bookmarks, drafts, a guitar version, read by `PieceSummary.read(_:drafts:)` from its file), the one
+  owner of «Знакомство»'s line, offered on a first open and kept once shown by file name (`motiff.pieceIntro.done`;
+  the walk sees it only with `-ml-screens-intro`), read by `ScoreWorkspace.introduce`, ended by `selectionChanged`,
+  `fillsMap` until the map is opened (`openDna`); `PieceIntroStrip.swift`: the line
+  (`lines`: sections, phrases, new bars where repeats are counted; `work`: the main places by their role in the form,
+  `DnaMap.Work.Place.place`, the bars after it small, the bars alone without a form) and its ways in, after the first
+  hints in `topStrip`, gone at ✕ or «Я её знаю» (E-doors-12). `DoorPath.swift` (v1.15 doors): the
+  door filled once the selection was heard whole (`WholeHearing`), the first not opened, this visit only, written by
+  `selectionChanged`, `playerMoved`, `playerStateChanged` and the doors (E-doors-11).
   `GesturesSheet.swift`: «Жесты» from More (the `.gestures` panel, presented in `ScoreScreenReactions` beside the
   Reference), every gesture and «Показать подсказки снова».
 - `PieceScreen.swift`: the screen the library opens, by what the piece is: `PdfScreen`, `RecordingScreen`, else
@@ -66,15 +76,16 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   slide, 1.7.1), `shownViewScreen`, and `ShownSwitch`, the piece's switch in the bar of other Notes or a draft shown
   over it, E-bar-3);
   `ScoreScreenReactions.swift` (`wired`, `watching`, `checking`, `following`, with the covers and sheets they present:
-  the piece map by `openDna`, the one way it opens (More, the Contents' memo by `openMapFromContents`), and its «Сыграть
+  the piece map by `openDna`, the one way it opens (the piece's door, «Знакомство», the Contents' memo by
+  `openMapFromContents`; plain Back to the notes), and its «Сыграть
   сразу» by `playFromMap` (v1.15), a place's «Медленно» by `slowlyFromMap`, the linked PDF, the Reference, «Жесты», Settings).
 - Its views, each in its own file, handed what they show and the actions they call, so a new layout can place them
   elsewhere without touching what they do: `ScoreBar.swift` (`TopBar` docked, at most eight targets since v1.11: Back,
   the title (the Contents), the switch, the pages, the mode (`ModeButton.swift`: `ModeButton`, `ModeGroup`), «Вид» (the page
   view, the recording notes' part, `RecordingFrameInfo.swift`, v1.8 з-6, and the layers), «Инструмент», Insights, More with
-  Sources, Piece DNA, Ask, the Circle and «Жесты» (its own sheet, v1.12)); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл (held: «Постепенно ускорять», `Playback/CycleControl`, v1.13), ‹ › | the tempo, «Тональность» (`KeyButton`, v1.13, [key](workspace-key.md)), the
-  hands, the metronome, or with a selection the hands and `SelectionActions` | the roll, the assistant; `fits`: full (with the key's words, its name, then the key in «⋯», E-key-18), compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover by `stripPopover`); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
-  `ShelfHistory.swift` (the shelf's Undo and Redo, the score's one pair: `ScoreController.undoKey`, `canUndoKey`, observing the roll for Edit notes, v1.11); `SelectionActions.swift` (the selection's actions on the shelf with their words and its «Ещё…», `ClearSelectionButton`; `offered`, `offersFingering`, `actions`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
+  Sources, Ask, the Circle and «Жесты» (its own sheet, v1.12; Piece DNA left it in v1.15 for the piece's door)); `Pill.swift` (Undo, Redo | Play with the place in words, the chip back to the playing, Цикл (held: «Постепенно ускорять», `Playback/CycleControl`, v1.13), ‹ › | the tempo, «Тональность» (`KeyButton`, v1.13, [key](workspace-key.md)), the
+  hands, the metronome, and `SelectionActions`, the doors (v1.15: a selection's, or the piece's with none; not in «Фокус», concert mode or with the roll's drawer, `ScoreScreen.doorsShown`) | the roll, the assistant; `fits`: full (with the key's words, its name, then the key in «⋯», E-key-18), compact with «⋯», tight, then tight with one action fewer at a time, E-shelf-2; 44 pt by `itemReach`, 0 in the tempo's popover by `stripPopover`); `PillItems.swift` (`iconItem`, `wordItem`, `stepItem`, `ItemDivider`, also `DraftAssemblyPill`'s);
+  `ShelfHistory.swift` (the shelf's Undo and Redo, the score's one pair: `ScoreController.undoKey`, `canUndoKey`, observing the roll for Edit notes, v1.11); `SelectionActions.swift` (the doors on the shelf, v1.15 «Путь фразы»: «Как сыграть», «Понять», «Своё», «Дальше» with a selection, «Карта пьесы» and «С фразы N» without, and «Ещё…» with Фокус, Аппликатура, Черновик and the menu's items, `ClearSelectionButton`; `offered`, `offersFingering`, `doors`, `pieceDoors`; «Что не так?» in «Ещё…» on notes read from a PDF, v1.6 c-14b3; E-doors-1 to E-doors-10); `SelectionNext.swift` («Дальше»'s items by the selection's own length or by phrases, clamped at the piece's end, `startPhrase` for «С фразы N», and `ScoreController.select(_:)`, which selects and reveals; tests: `ShelfTests`); `SelectionCard.swift` (the cards those actions open at the selection, placed by the page's menuPlace, nothing while none is open); `FocusBar.swift` (with `FocusShowAs`,
   `FocusRollCard`); `HearingSwitch.swift` (also the Insights sheet's); `InsightsSheet.swift`
   ([`insights.md`](insights.md)); `SourcesSheet.swift` ([`sources.md`](sources.md), v1.6 i-13); `SettingsSheet.swift`
   («Моя гитара» in «Инструмент», v1.9 и-4, v1.12; also the library's and the PDF's, [`account.md`](account.md), v1.6 i-14); `MorePanel.swift`

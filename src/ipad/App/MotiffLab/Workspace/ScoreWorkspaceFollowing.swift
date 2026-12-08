@@ -38,22 +38,30 @@ extension ScoreWorkspace {
         if place != nil { showRollPosition() }
     }
 
-    /// Where the music is, on the page and on the roll while it is on screen (the reaction on `player.tick`).
+    /// Where the music is, on the page and on the roll while it is on screen, and whether the selection has sounded whole
+    /// (`DoorPath`; the reaction on `player.tick`).
     func playerMoved(_ tick: Double) {
         score.playhead(tick, playing: player.state == .playing)
         if rollShown { showRollPosition() }
+        doorPath.hear(tick, playing: player.state == .playing)
     }
 
     /// A new Play follows the music again, even after the player scrolled away by hand (the reaction on `player.state`).
     func playerStateChanged(from old: TransportState, to state: TransportState) {
         score.playhead(player.tick, playing: state == .playing, follow: old != .playing && state == .playing)
         if rollShown { showRollPosition() }
+        doorPath.hear(player.tick, playing: state == .playing)
     }
 
     /// The selection changed (the reaction on `score.selectionModel.selection`): the roll shows it, and what was started on the one
-    /// before goes.
+    /// before goes, «Знакомство» too. Changes `intro`.
     func selectionChanged(_ selection: ScoreSelection?) {
         roll.showSelection(selection, loop: player.loop)
+        // A new selection starts the doors' path over (E-doors-11).
+        doorPath.start(selection)
+        // The first selection ends «Знакомство» (E-doors-12), but not one Für Elise's first hints ask for while they hold
+        // the strip: the newcomer meets the piece once the hints are done (the map first, Andrei 2026-12-07 18:18Z).
+        if selection != nil, !(FirstHints.onExample(piece) && FirstHints.shared.current != nil) { intro.finish() }
         // A bookmark being made belongs to the selection it was started on, and so does a note.
         if let draft = contents.draft, draft.id == nil { contents.cancel() }
         if let note = score.marksModel.noteDraft, note.onset != selection?.onset || note.end != selection?.end { score.marksModel.noteDraft = nil }

@@ -5,7 +5,8 @@ import SwiftUI
 /// `.onDisappear`, `.onChange(of: scenePhase)`).
 extension ScoreWorkspace {
     /// The controllers get their callbacks (`wire`), then the piece's bookmarks, conversations and sound are read and the
-    /// player is back where the piece was left. The screen's `.task`.
+    /// player is back where the piece was left; last, whether the piece held work («Знакомство», `introduce`). The screen's
+    /// `.task`.
     func appeared() async {
         wire()
         await contents.load(piece: piece.id)
@@ -14,6 +15,15 @@ extension ScoreWorkspace {
         applyModel()
         await resume()
         await returnToNotesView()
+        await introduce()
+    }
+
+    /// «Знакомство» (v1.15, `PieceIntro`): whether the piece held work, read from its file as it opened, and where its line
+    /// is offered, the map it tells of (`ContentsController.loadMap`, which keeps the memo line too). Changes `intro` and
+    /// the Contents' map.
+    func introduce() async {
+        await intro.read(piece, selected: score.selectionModel.selection != nil)
+        if intro.offered { await contents.loadMap() }
     }
 
     /// The screen goes (its `.onDisappear`): playback stops, and the "Notes" view, the resume point and the project file

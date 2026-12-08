@@ -23,7 +23,8 @@ extension Walk {
 
     /// The first hints (the lead's decision 2), on the example launched with them as the iPad keeps them (`Start.hints`):
     /// brought back from «Жесты» in More if an earlier walk left them gone. One at a time in the top strip, the page between
-    /// the strips: playing ends the first, a selection the second, Insights the third; none is left after.
+    /// the strips: playing ends the first, a selection the second, Insights the third, opened by the door it names, «Понять»
+    /// (v1.15); none is left after.
     func firstHints() throws {
         try press(more, "More in the score's bar")
         try pressRow(button("Жесты"), "«Жесты» in More")
@@ -63,12 +64,32 @@ extension Walk {
         let insightsHint = element(id: "ml-first-hint-insights")
         try need(insightsHint, "the third hint, Insights")
         shot("77-hint-insights", settle: 1)
-        try press(button("Инсайты"), "Insights")
+        guard insightsHint.label.contains("«Понять»") else { throw miss("the third hint does not name the doors: «\(insightsHint.label)»") }
+        try press(selectionAction("Понять"), "the door «Понять», as the third hint says")
         try need(button(beginning: "Спросить ассистента"), "the Insights sheet")
         try gone(insightsHint, "the third hint once Insights opened")
         try press(button("Инсайты"), "Insights again")
         try gone(button(beginning: "Спросить ассистента"), "the Insights sheet")
         try clearSelection()
         shot("78-hints-done", settle: 1)
+    }
+
+    /// «Знакомство» (v1.15 doors, part 3), launched to see it (`Start.intro`): on the example's first open one line in the
+    /// top strip says the piece in music-core's numbers, with «Целиком», «Карта пьесы», «С фразы 1» and «Я её знаю»; «С
+    /// фразы 1» selects the first phrase and the line goes with the first selection, the page between the strips.
+    func pieceIntro() throws {
+        let line = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'ml-intro' AND label CONTAINS 'Новых тактов'")).firstMatch
+        try need(line, "«Знакомство» in the top strip with the piece's new bars, on its first open", timeout: 20)
+        for (id, word) in [("whole", "Целиком"), ("map", "Карта пьесы"), ("known", "Я её знаю")] {
+            let way = try need(button(id: "ml-intro-\(id)"), "«\(word)» in «Знакомство»")
+            guard way.label == word else { throw miss("«\(way.label)» in «Знакомство» where «\(word)» stands") }
+        }
+        try pageBetweenStrips()
+        shot("79-piece-intro", settle: 1)
+        try press(button(id: "ml-intro-phrase"), "«С фразы 1» in «Знакомство»")
+        try until("«С фразы 1» selects the first phrase") { $0.span("sel") != nil }
+        try gone(element(id: "ml-intro"), "«Знакомство» once a selection is made")
+        try clearSelection()
+        if element(id: "ml-intro").exists { throw miss("«Знакомство» came back after the selection went") }
     }
 }

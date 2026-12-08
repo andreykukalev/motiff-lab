@@ -46,7 +46,6 @@ extension ScoreScreenContent {
                 if let map = dna {
                     DnaScreen(
                         map: map, title: piece.title, player: player, text: text,
-                        back: dnaFromMore ? (label: text["bar.more"], action: { dna = nil; backToMore(nil) }) : nil,
                         close: { dna = nil },
                         showInScore: { range, openInsights in
                             dna = nil
@@ -117,11 +116,11 @@ extension ScoreScreenContent {
             .onChange(of: focusModel.playRange) { old, new in workspace.whatPlaysChanged(from: old, to: new) }
     }
 
-    /// The piece's map («Карта пьесы», v1.15; Piece DNA before), the one way to open it, from More or the Contents' memo (and
-    /// the doors lane's piece door): the map music-core gives for the piece as it is now, with its tempo, the selection as
-    /// its first idea.
-    func openDna(fromMore: Bool) {
-        // E-dna-1: asked again while the map of a long piece is still worked out (More closes at once), nothing more starts.
+    /// The piece's map («Карта пьесы», v1.15; Piece DNA before), the one way to open it, from the shelf's piece door
+    /// (`SelectionActions`) or the Contents' memo: the map music-core gives for the piece as it is now, with its tempo, the
+    /// selection as its first idea. Tells `PieceIntro` the map was opened («Карта пьесы» filled no more).
+    func openDna() {
+        // E-dna-1: asked again while the map of a long piece is still worked out (the door pressed twice), nothing more starts.
         guard !dnaOpening else { return }
         dnaOpening = true
         let id = piece.id
@@ -130,7 +129,7 @@ extension ScoreScreenContent {
             dnaOpening = false
             guard let map else { return }
             workspace.mapRead(map)
-            dnaFromMore = fromMore
+            workspace.intro.openedMap()
             dna = map
         }
     }
@@ -145,7 +144,7 @@ extension ScoreScreenContent {
     /// «Вся карта» on the Contents' memo (v1.15 plan item 3): the Contents close and the map opens over the score.
     func openMapFromContents() {
         change(.close(.contents)) // E-memo-2: at once; the map opens once (openDna, E-dna-1)
-        openDna(fromMore: false)
+        openDna()
     }
 
     /// «Медленно» on a place of work on the map (v1.15 «Полоса работы»): the map gives way to the notes with the place's bars

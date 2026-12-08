@@ -46,6 +46,8 @@ const NEVER = {
 const ALLOWED = new Map([
     ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
     ["settings.scanEngineHint", "Settings · «О приложении» · «Для проверки», where the player picks the scan server's engines, names them (docs/glossary.md)"],
+    ["doors.understand", "v1.15 plan item 6: «Понять» / Understand is a door of its own on the shelf, which opens Insights on every lens; Insights keeps its name"],
+    ["hints.insights", "v1.15 doors, part 6: the third first hint names the doors, «Понять» / Understand among them"],
 ]);
 
 const breaks = (language, text) =>

@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-07, v1.15 map; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -242,6 +242,59 @@ Version 1.11 (bottom-shelf, plan items 2 and 3, the lead's decisions 4–7):
   pill stands in its place while open, as before · a shelf with room labels its items (the lead's decision 6, the readable
   shelf); the notes' shelf keeps the metronome's icon alone beside the tempo and the hands, where room is short
   (finding 22) · v1.11 bottom-shelf
+
+## Doors
+
+Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
+
+- `E-doors-1` · A selection where a door has nothing to open: a view only shown over the piece, a passage with no notes ·
+  «Как сыграть» and «Понять» only where Insights reads the passage (over notes, not on a view only shown); «Своё» only
+  where one of its three works (the tries, the key, a draft) and only with those items; «Дальше» always · the selection's
+  actions' rule (`SelectionActions.offered`, SEL-05): never a control that answers with a refusal · v1.15 doors
+  (`ShelfTests`)
+- `E-doors-2` · «Как сыграть» or «Понять» pressed again while Insights shows its lens · Insights closes, as the bar's
+  «Инсайты» pressed again; the other door pressed while one is lit changes the lens and keeps the sheet · a toggle
+  button lit while its view shows (Apple HIG, toggles) · v1.15 doors
+- `E-doors-3` · «Дальше» near the piece's end, where fewer bars are left than the selection's length · its items say
+  the bars there are («Следующие 2 такта» for a 4-bar selection with 2 left), never past the last bar · a step clamped
+  to the document's end, as the phrases' ‹ › · v1.15 doors (`ShelfTests`)
+- `E-doors-4` · «Дальше» at the piece's last bar, or on its last phrase · the menu still opens: its items are dimmed and
+  one line says why, «Дальше нот нет: это конец пьесы.» · a menu item dimmed rather than removed, with the reason (Apple
+  HIG, menus) · v1.15 doors (`ShelfTests`)
+- `E-doors-5` · «Дальше» or «С фразы N» where music-core refuses the passage (past its 32 bars, `selection.tooLong`) ·
+  its toast says so, and the selection and the page stay as they were; a passage accepted is brought into view as the
+  phrases' ‹ › bring theirs · music-core's one limit, no second copy of it on the iPad · v1.15 doors
+- `E-doors-6` · «Другая тональность» in «Своё», wherever the shelf's «Тональность» stands (on the shelf or in its «⋯») ·
+  the key's own popover opens at the doors · one popover for one control, anchored at what asked for it (Apple HIG,
+  popovers) · v1.15 doors
+- `E-doors-7` · A shelf too short for the doors (portrait, iPad mini, a large text size, guitar's notes) · the doors go
+  into «Ещё…» from the last, «Дальше» first, after the tempo, the metronome and the roll went into «⋯» (E-shelf-2);
+  «Своё» and «Дальше» there are submenus; the piece's doors the same with nothing selected; no word is cut · as
+  `E-shelf-2` · v1.15 doors
+- `E-doors-8` · «С фразы N» with nothing selected · N is the phrase the black playhead stands in (where the player
+  stopped), else the first; a piece with no phrases found has «Карта пьесы» alone; «Карта пьесы» is dimmed while
+  music-core works out the map (`E-dna-1`) · as the phrases' ‹ ›, which start from the playhead · v1.15 doors
+- `E-doors-9` · A PDF without notes, on a short shelf · «Распознать ноты» stays on the shelf with its word and its Pro
+  tag, and the line of what it opens goes first; while the piece is recognised in the background it goes, as it did
+  from the bar · a toolbar's label before its item (Apple HIG, toolbars) · v1.15 doors
+- `E-doors-10` · «Дальше» while Цикл loops or the music plays · Цикл follows the new selection as it follows any
+  (PLAY-04), the playing going to its start; in «Фокус», concert mode or with the roll's drawer open there are no doors,
+  as there were no actions (E-shelf-4) · the loop's rule, not a second one · v1.15 doors
+- `E-doors-11` · Which door is filled, and when · none until the selection has sounded whole once: the playing began
+  within a sixteenth of its start and reached within a sixteenth of its end, or came round to its start with Цикл (a
+  stop or a move back by hand starts over); then the first door not yet opened for it (run, or an item of its menu
+  chosen) among those on the shelf, never one moved into «Ещё…» (`E-shelf-2`), in the chip's fill and border with ink,
+  never a colour of its own, cobalt winning while a door is lit; a new selection starts over, nothing is kept past the
+  visit · one suggested next step at a time, quietly (Apple HIG,
+  buttons: a prominent style for the most likely action) · v1.15 doors (`DoorPathTests`, `ShelfTests`)
+- `E-doors-12` · «Знакомство» and what else wants the strip · the first hints on Für Elise win while any is left; it is
+  never on a PDF, a recording, a draft's or another view shown over the piece, in «Фокус» or concert mode, nor where the
+  piece opened with a selection or holds marks, bookmarks, drafts or a guitar version (then the piece is not new, and
+  «Карта пьесы» is not filled either; it is filled no more once the map was opened this visit); once shown it never comes back for that file on this iPad, and it goes at ✕,
+  «Я её знаю» or the first selection, made while the file was still read or while it stands (a selection Für Elise's first hints ask for while they hold the strip does not end it: it comes once the hints are done)
+  included; a part music-core says nothing of is left out (no repeats claimed of
+  notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
+  (`PieceIntroTests`, `ShelfTests`)
 
 ## Loop's tempo ramp
 

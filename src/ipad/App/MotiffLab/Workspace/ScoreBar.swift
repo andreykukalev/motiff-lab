@@ -4,7 +4,7 @@ import SwiftUI
 /// v1.11 («Спокойный экран», plan item 1, the lead's decisions 1–3) at most eight targets, each a fingertip (TopBar): back to
 /// the library and the title, which opens the Contents the way a reader opens a book at its contents, the switch of views,
 /// the pages in view; at the right the mode, «Вид» (the page view and the layers), «Инструмент», Insights and More (Sources,
-/// Piece DNA, the question about the piece, the Circle and the rest).
+/// the question about the piece, the Circle and the rest; the piece's map is the shelf's door since v1.15).
 /// It shows what it is handed and calls the actions it is handed, and holds no controller (v1.6 i-10): the layers list
 /// comes made, the mode gets the mode and the Pen; where it stands is the screen's (`ScoreScreenContent.topStrip`).
 struct ScoreBar: View {
@@ -24,8 +24,6 @@ struct ScoreBar: View {
     let change: (PanelState.Intent) -> Void
     /// PDF | Notes (0023): goes to the PDF the notes were read from; nil for notes with none.
     let pdf: (() -> Void)?
-    /// Piece DNA from More.
-    let openDna: () -> Void
     /// The Reference's circle of fifths, from More; nil where there is none.
     var openReference: (() -> Void)?
     /// What went wrong, if anything did, which More says (the player's, else the score's).
@@ -96,16 +94,13 @@ struct ScoreBar: View {
         more
     }
 
-    /// More: Sources, Piece DNA, the question about the piece, the Circle and the rest (MorePanel).
+    /// More: Sources, the question about the piece, the Circle and the rest (MorePanel).
     @ViewBuilder private var more: some View {
         BarMoreButton(open: panels.binding(.more, change: change), text: text) {
             MorePanel(checkModel: checkModel, text: text, problem: problem, openCheck: {
                 change(.openFromMore(.check))
             }, openVersions: viewing == nil ? openSources : nil, openSettings: {
                 change(.openFromMore(.settings))
-            }, openDna: {
-                change(.close(.more))
-                openDna()
             }, askAboutPiece: {
                 change(.close(.more))
                 askAboutPiece()
@@ -121,7 +116,7 @@ struct ScoreBar: View {
         change(.openFromMore(.versions))
     }
 
-    /// The Circle from More: More goes, then the Reference opens, as Piece DNA does (no way back to More, E-bar-5).
+    /// The Circle from More: More goes, then the Reference opens (no way back to More, E-bar-5).
     private var referenceFromMore: (() -> Void)? {
         guard let openReference else { return nil }
         return {

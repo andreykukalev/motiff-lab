@@ -17,6 +17,9 @@ enum ScreensHook {
     static let active = ProcessInfo.processInfo.arguments.contains("-ml-screens")
     private static let bothViews = ProcessInfo.processInfo.arguments.contains("-ml-screens-both")
     private static let recording = ProcessInfo.processInfo.arguments.contains("-ml-screens-recording")
+    /// `-ml-screens-intro`: «Знакомство» offered on a first open (`PieceIntro`); without it the walk never sees it, as it
+    /// sees the first hints only in their own journey, so every other journey sees the page as it always did.
+    static let intro = ProcessInfo.processInfo.arguments.contains("-ml-screens-intro")
 
     static func start(arguments: [String] = ProcessInfo.processInfo.arguments) -> URL? {
         guard !used else { return nil }

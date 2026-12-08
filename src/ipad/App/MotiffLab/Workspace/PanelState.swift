@@ -23,8 +23,9 @@ struct PanelState: Equatable, Sendable {
         case toggle(Panel)
         /// Check, Sources or Settings from More: More goes, and the place shows "‹ More".
         case openFromMore(Panel)
-        /// "‹ More": the place opened from More goes (nil for Piece DNA, which is none of these), and the way back with it.
-        case backToMore(Panel?)
+        /// "‹ More": the place opened from More goes, and the way back with it. (The piece's map left More in v1.15: its
+        /// Back is plain.)
+        case backToMore(Panel)
         /// Expand on the roll's drawer (#521 19.1): the drawer goes, to come back with Collapse.
         case expandFromDrawer
         /// The assistant's panel opened: one thing at a time on the right, so the sheet goes and Insights does not come back.
@@ -109,7 +110,7 @@ struct PanelState: Equatable, Sendable {
             next.set(panel, true)
             next.fromMore.insert(panel)
         case .backToMore(let panel):
-            if let panel { next.set(panel, false) }
+            next.set(panel, false)
             next.fromMore = []
         case .expandFromDrawer:
             next.rollBeforeFocus = true

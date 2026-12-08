@@ -402,20 +402,28 @@ struct DSItemStyle: ButtonStyle {
     /// Plum on its tint, as the kit's saved tag (ds.css `.tag.saved`): what the app made shows, the shelf's key while the
     /// notes show moved (v1.13); it stays plum while on, since plum, not cobalt, says what it is.
     var moved = false
+    /// The one door to open next (v1.15 doors, E-doors-11): ink on the chip's fill with its border (ds.css `.chip`), no
+    /// colour of its own; cobalt still wins while it is on.
+    var filled = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.itemReach) private var reach
 
     func makeBody(configuration: Configuration) -> some View {
         SteadyLabel(label: configuration.label, on: on)
-            .foregroundStyle(moved ? Color.ds("plum") : on ? Color.ds("accent") : Color.ds("ink-2"))
+            .foregroundStyle(moved ? Color.ds("plum") : on ? Color.ds("accent") : fill ? Color.ds("ink") : Color.ds("ink-2"))
             .padding(.horizontal, CGFloat.ds("s-3"))
             .frame(minHeight: 36)
-            .background(moved ? Color.ds("plum-tint") : on || configuration.isPressed ? Color.ds("accent-tint") : .clear, in: outline.shape)
+            .background(moved ? Color.ds("plum-tint") : on || configuration.isPressed ? Color.ds("accent-tint") : fill ? Color.ds("surface-2") : .clear,
+                        in: outline.shape)
+            .overlay { if fill { outline.shape.stroke(Color.ds("hairline-strong")) } }
             // Where the shelf asks for a fingertip (`itemReach`), the touch takes its whole height round the tint.
             .frame(minHeight: reach)
             .opacity(isEnabled ? 1 : 0.38)
             .contentShape(reach > 0 ? AnyShape(Rectangle()) : outline.shape)
     }
+
+    /// `filled` where neither cobalt nor plum says more.
+    private var fill: Bool { filled && !on && !moved }
 }
 
 /// An item of the pill or the menu as its icon alone (ds.css `.pill .it`, v0.5.2 #495 UX-11): a fingertip's square,

@@ -23,6 +23,10 @@ final class ScoreWorkspace: ObservableObject {
     /// draft's screen's, handed to each screen its view opens again on (v1.4).
     let assistant: AssistantController
     let contents = ContentsController()
+    /// «Знакомство» (v1.15): whether the piece held work as it opened, and its line on a first open.
+    let intro = PieceIntro()
+    /// The door to open next for the selection (v1.15), this visit only.
+    let doorPath = DoorPath()
     /// The piece's originals on this iPad (version 0.3): where each one is, and the PDF linked where it lies in Files; known
     /// from the piece's opening, so PDF | Notes is whole from the first frame (#495 BUG-02).
     let originals: OriginalsController
@@ -73,7 +77,7 @@ final class ScoreWorkspace: ObservableObject {
     }
 
     /// ‹ More: the place opened from More goes, and More opens again once it has (after a sheet's dismissal, so the popover can show).
-    func backToMore(_ panel: PanelState.Panel?) {
+    func backToMore(_ panel: PanelState.Panel) {
         change(.backToMore(panel))
         Task {
             try? await Task.sleep(for: .milliseconds(350))

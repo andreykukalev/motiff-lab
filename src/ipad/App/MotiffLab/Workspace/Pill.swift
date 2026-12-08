@@ -1,19 +1,21 @@
 import SwiftUI
 
 /// The pill, since v1.7 e-1 the bottom shelf of «Пюпитр» (spec score-reading §3.2): at the left end Undo and Redo
-/// (`ShelfHistory`, v1.11, the lead's decision 4), then Play with the place in words («такт 7, доля 2»), the chip back to
-/// the playing while the page is scrolled away from it, with a selection Цикл with its bars and the phrase's ‹ ›; in the
-/// middle the tempo, the hands and the metronome; at the right the piano roll and the assistant, where the hand looks for
-/// them (Andrei's 0.8 test, findings 7 and 8). Beside the tempo the key, «Тональность: ля минор» (`KeyButton`, v1.13
-/// plan item 1), on the piece's own notes out of «Фокус». With a selection the middle holds the hands and the selection's
-/// actions, each its icon and its word (`SelectionActions`, v1.11, the lead's decision 6: they were the menu over the next
-/// system), beside the tempo and the metronome where the shelf has room for all. Its other controls show their icons
-/// alone, their words for VoiceOver and the pointer's tip (v0.10, finding 22); what shows a value keeps it: the place,
-/// Цикл's bars, the tempo, the key and the hands, which say the mode. Where it has no room, the key says its name alone,
-/// then goes into «⋯» (E-key-18), then the tempo, the metronome and the roll go there too (Andrei's answer A), then the
-/// phrase's steps, then the selection's actions one by one into its «Ещё…» (E-shelf-2), and last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the chip back to the playing
-/// stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It shows what it is handed and
-/// calls the actions it is handed; the shelf it lies on is the screen's (`ScoreScreenContent.bottomShelf`).
+/// (`ShelfHistory`, v1.11, the lead's decision 4), then Play with the place in words («такт 7, доля 2»), the chip back
+/// to the playing while the page is scrolled away from it, with a selection Цикл with its bars and the phrase's ‹ ›; in
+/// the middle the tempo, the hands and the metronome; at the right the piano roll and the assistant, where the hand
+/// looks for them (Andrei's 0.8 test, findings 7 and 8). Beside the tempo the key, «Тональность: ля минор»
+/// (`KeyButton`, v1.13 plan item 1), on the piece's own notes out of «Фокус». The middle holds the hands and the doors,
+/// each its icon and its word (`SelectionActions`: the selection's actions since v1.11, the lead's decision 6; the
+/// doors since v1.15, a selection's or with none the piece's), beside the tempo and the metronome where the shelf has
+/// room for all. Its other controls show their icons alone, their words for VoiceOver and the pointer's tip (v0.10,
+/// finding 22); what shows a value keeps it: the place, Цикл's bars, the tempo, the key and the hands, which say the
+/// mode. Where it has no room, the key says its name alone, then goes into «⋯» (E-key-18), then the tempo, the
+/// metronome and the roll go there too (Andrei's answer A), then the phrase's steps, then the doors one by one into its
+/// «Ещё…» (E-shelf-2), and last the place shows its bar alone and Цикл its icon alone (E-shelf-6); Undo, Redo and the
+/// chip back to the playing stay beside Play. Every control takes a fingertip (`h-touch`, the shelf's `itemReach`). It
+/// shows what it is handed and calls the actions it is handed; the shelf it lies on is the screen's
+/// (`ScoreScreenContent.bottomShelf`).
 struct Pill: View {
     @ObservedObject var player: Player
     @ObservedObject var selectionModel: SelectionModel
@@ -40,9 +42,9 @@ struct Pill: View {
     let assistantOpen: Bool
     /// Undo and Redo of the tool in force, at the left end.
     let history: ShelfHistory
-    /// The selection's actions while the selection has them (a selection out of focus, the roll's drawer closed, as the
-    /// menu over it was); nil otherwise, and the shelf is as without a selection.
-    let selection: SelectionActions?
+    /// The doors where they stand (out of focus, the roll's drawer closed, as the menu over the selection was): a
+    /// selection's, or with none the piece's; nil otherwise.
+    let doors: SelectionActions?
     /// «Тональность» (v1.13) where the key is offered (the piece's own notes, out of «Фокус»); nil otherwise.
     let key: KeyButton?
     /// The assistant's button: its panel with the conversation it had, or closed (ScoreWorkspace.assistantPressed).
@@ -61,7 +63,7 @@ struct Pill: View {
     /// with the tempo.
     enum KeyRoom { case words, name, more }
 
-    /// One way to lay the shelf out: its room, how many of the selection's actions stand on it (nil: no selection), whether
+    /// One way to lay the shelf out: its room, how many of the doors stand on it (nil: no doors), whether
     /// the place and Цикл are short (`PositionTransport.short`), and how the key stands.
     struct Fit: Hashable {
         var room: Room
@@ -70,9 +72,9 @@ struct Pill: View {
         var key = KeyRoom.words
     }
 
-    /// The layouts tried, roomiest first. Without a selection: full, compact, tight. With one, the same rooms with every
-    /// action beside them (a wide landscape shelf keeps the tempo, the metronome and the roll), then tight with one action
-    /// fewer at a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6). With the key,
+    /// The layouts tried, roomiest first. Without doors: full, compact, tight. With them, the same rooms with every door
+    /// beside them (a wide landscape shelf keeps the tempo, the metronome and the roll), then tight with one door fewer at
+    /// a time, down to «Ещё…» alone (E-shelf-2). Last, that with the place and Цикл short (E-shelf-6). With the key,
     /// the full room is tried with its words, its name alone and with it in «⋯», before the tempo gives way (E-key-18).
     static func fits(actions count: Int?, key: Bool = false) -> [Fit] {
         let full = (key ? [KeyRoom.words, .name, .more] : [.words]).map { Fit(room: .full, actions: count, key: $0) }
@@ -90,11 +92,11 @@ struct Pill: View {
     var body: some View {
         // As built while it fits; with no room (a narrow Split View, portrait with a selection, a large text size), the
         // tempo, the metronome and the roll go into «⋯» and play, the place, Цикл and the hands stay (finding 22, Andrei's
-        // answer A of 2026-11-19 09:55 UTC), then the phrase's steps too, then the selection's actions, and last the place
+        // answer A of 2026-11-19 09:55 UTC), then the phrase's steps too, then the doors, and last the place
         // and Цикл go short; Undo, Redo and the chip back to the playing never go (E-score-7, E-shelf-1, E-shelf-6).
         // SwiftUI measures: the first that fits the width the shelf gives, else the last.
         ViewThatFits(in: .horizontal) {
-            ForEach(Self.fits(actions: selection?.count, key: key != nil), id: \.self) { items($0) }
+            ForEach(Self.fits(actions: doors?.count, key: key != nil), id: \.self) { items($0) }
         }
         // A bar's type stops growing at the largest of the standard sizes, as the iPad's own bars do; at the accessibility
         // sizes the place and Цикл show large on a long press (Apple HIG, the large content viewer; E-shelf-6).
@@ -109,7 +111,7 @@ struct Pill: View {
     private func items(_ fit: Fit) -> some View {
         HStack(spacing: CGFloat.ds("s-4")) {
             start(fit).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
-            middle(fit, actions: fit.actions.flatMap { shown in selection?.showing(shown) }).fixedSize()
+            middle(fit, actions: fit.actions.flatMap { shown in doors?.showing(shown) }).fixedSize()
             end(fit).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
@@ -147,8 +149,8 @@ struct Pill: View {
         }
     }
 
-    /// The tempo, the key, the hands and the metronome; without room the hands alone, the rest in «⋯»; the key and, with a
-    /// selection, the selection's actions after them do not wait for the player.
+    /// The tempo, the key, the hands and the metronome; without room the hands alone, the rest in «⋯»; the key and the
+    /// doors after them do not wait for the player.
     private func middle(_ fit: Fit, actions: SelectionActions?) -> some View {
         HStack(spacing: CGFloat.ds("s-1")) {
             if fit.room == .full {
