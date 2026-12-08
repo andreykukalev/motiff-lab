@@ -222,6 +222,15 @@ final class InkGesture: UIGestureRecognizer {
     /// Whether the stroke is the Pencil's.
     var byPencil: Bool { tracked?.type == .pencil }
 
+    /// For the walk's probe (#939): the stroke's touch as the iPad sees it now, `none` without one, else its phase
+    /// (UITouch.Phase: 0 began, 1 moved, 2 stationary, 3 ended, 4 cancelled) and the recognizers it is delivered to, so a
+    /// stroke whose end never reached this gesture shows whether the touch ended elsewhere or never ended at all.
+    var trackedTouch: String {
+        guard let tracked else { return "none" }
+        let names = (tracked.gestureRecognizers ?? []).map { String(describing: type(of: $0)) }
+        return "\(tracked.phase.rawValue):\(names.joined(separator: ","))"
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesBegan(touches, with: event)
         if let tracked, tracked.type == .pencil {
