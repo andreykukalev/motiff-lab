@@ -5,7 +5,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 ## Files
 
 `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `PlaybackEngine`, `PlaybackPosition`,
-`PlaybackScore`, `Player`, `PlayheadDrag`, `PositionTransport`, `Practice`, `Tempo`, `TempoRamp` (`.swift`).
+`PlaybackScore`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`, `Practice`, `Tempo`, `TempoRamp` (`.swift`).
+
+- `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
+  pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`
+  (`followed`, the rule `step`), ended by a touch of the notes, another loop or a pause; it gives the selection's loop back
+  only while it still holds the loop (`ended`). Tests: `PlacesInTurnTests`.
 
 - `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
   `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's

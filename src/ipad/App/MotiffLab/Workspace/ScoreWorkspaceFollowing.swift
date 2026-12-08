@@ -51,12 +51,15 @@ extension ScoreWorkspace {
         score.playhead(player.tick, playing: state == .playing, follow: old != .playing && state == .playing)
         if rollShown { showRollPosition() }
         doorPath.hear(player.tick, playing: state == .playing)
+        inTurn.followed(state: state, loop: player.loop, tick: player.tick)
     }
 
     /// The selection changed (the reaction on `score.selectionModel.selection`): the roll shows it, and what was started on the one
     /// before goes, «Знакомство» too. Changes `intro`.
     func selectionChanged(_ selection: ScoreSelection?) {
         roll.showSelection(selection, loop: player.loop)
+        // «Слушать подряд» belongs to the selection whose harmony it plays (E-harmony-9).
+        inTurn.stop()
         // A new selection starts the doors' path over (E-doors-11).
         doorPath.start(selection)
         // The first selection ends «Знакомство» (E-doors-12), but not one Für Elise's first hints ask for while they hold
@@ -81,6 +84,7 @@ extension ScoreWorkspace {
     func loopChanged(_ loop: Range<Double>?) {
         roll.showSelection(score.selectionModel.selection, loop: loop)
         syncPlayheads()
+        inTurn.followed(state: player.state, loop: loop, tick: player.tick)
     }
 
     /// The note editor on the roll (testing item 15): a press on its notes edits them while it is open. The reaction on

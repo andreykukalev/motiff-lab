@@ -184,5 +184,8 @@
   "howto.slowlyHereHint": "Selects this place and loops it, speeding up",
   "howto.handsGuessed": "Hands worked out by the app: check them",
   "howto.signs": "How to read these signs",
-  "howto.signsMore": "{0} more"
+  "howto.signsMore": "{0} more",
+  "returns.title": "Where else this harmony is heard",
+  "returns.inTurn": "Hear them in turn",
+  "returns.inTurnHint": "Plays each place once, one after another; a touch on the notes stops it"
 }

@@ -7,15 +7,15 @@ using MotiffLab.MusicCore.Pieces;
 namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
-/// understand's "signs" and "returns". The "signs" (v1.16 plan item 3, «Как читать эти знаки»): the signs the score draws in the selection's bars, read
-/// from the notation music-core writes for them as `notation` writes the page (the request's "semitones" for the key shown,
-/// the player's own fingers), so the list is what the player sees (<see cref="DrawnSigns"/>).
+/// understand's "signs" and "returns". The "signs" (v1.16 plan item 3, «Как читать эти знаки»): the signs the score draws
+/// in the selection's bars, read from the notation music-core writes for them as `notation` writes the page (the request's
+/// "semitones" for the key shown, the player's own fingers), so the list is what the player sees (<see cref="DrawnSigns"/>).
 /// </summary>
 internal sealed partial class OpenPiece
 {
     /// <summary>
-    /// The signs drawn in <paramref name="selection"/>'s bars in the key shown (<paramref name="view"/>): an excerpt written from the bar before them, so a time signature
-    /// or key signature changed at their first bar is seen as written there.
+    /// The signs drawn in <paramref name="selection"/>'s bars in the key shown (<paramref name="view"/>): an excerpt written
+    /// from the bar before them, so a time signature or key signature changed at their first bar is seen as written there.
     /// </summary>
     private IReadOnlyList<DrawnSign> Signs(Request request, KeyView view, MotifSelection selection)
     {

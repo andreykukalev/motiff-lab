@@ -4,9 +4,9 @@ import SwiftUI
 // controller's rules; the sheet around it (its head, what sounds, the assistant's foot) is Workspace/InsightsSheet.swift.
 
 /// The stream itself: «Границы фраз изменились» while phrase anchors match no phrase (#318), the ideas kept on the
-/// selection's phrases, filter chips, Main (the harmonic motion, the texture, the strongest of the rest), on a guitar
-/// version how the engine made it (v1.9 и-3), then Details, the other facts folded by lens with their count (testing
-/// item 14).
+/// selection's phrases, filter chips, Main (the harmonic motion, the texture, the strongest of the rest), «Где ещё
+/// звучит эта гармония» (v1.17, `HarmonyReturnsRow`), on a guitar version how the engine made it (v1.9 и-3), then
+/// Details, the other facts folded by lens with their count (testing item 14).
 struct InsightsStream: View {
     @ObservedObject var insights: InsightsController
     let text: UIText
@@ -66,6 +66,11 @@ struct InsightsStream: View {
                         ForEach(main) { fact in
                             FactRow(fact: fact, insights: insights, text: text)
                         }
+                    }
+                }
+                if let returns = insights.returnsShown {
+                    group(text["returns.title"]) {
+                        HarmonyReturnsRow(fact: returns, insights: insights, text: text)
                     }
                 }
                 guitarGroup

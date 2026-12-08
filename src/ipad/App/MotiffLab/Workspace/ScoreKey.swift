@@ -190,12 +190,12 @@ extension ScoreController {
 extension ScoreWorkspace {
     /// The key shown changed (`KeyViewModel.shown`): the player sounds the notes moved from the same place, what loops
     /// looping on (`Player.semitones`), the roll shows and names them moved (`RollController.semitones`), and «Как читать
-    /// эти знаки» reads the signs drawn in it (`InsightsController.rereadSignsInKeyShown`); the notes keep their ids, so the
-    /// selection stays.
+    /// эти знаки» reads the signs drawn in it and the harmony's returns name its chords (`InsightsController.rereadInKeyShown`);
+    /// the notes keep their ids, so the selection stays.
     func keyShown(_ semitones: Int) {
         player.semitones = semitones
         roll.semitones = semitones
-        Task { [weak self] in await self?.insights.rereadSignsInKeyShown() }
+        Task { [weak self] in await self?.insights.rereadInKeyShown() }
         // A way tried in Insights sounds on in the new key, from where it is, as the piece's notes do.
         Task { [weak self] in
             guard let notes = await self?.insights.trialHeardAgain() else { return }

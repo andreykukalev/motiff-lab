@@ -1459,3 +1459,45 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-signs-4` · The key shown changed («Тональность») while «Как сыграть» is open · the signs are read again in the key
   shown (its key signature and accidentals), the facts, the choice and a way tried left as they are · as the score and the
   roll, which follow the key shown · v1.16 howto
+
+## «Где ещё звучит эта гармония» of 1.17 (lane harmony)
+
+- `E-harmony-1` · A selection inside one chord, in one bar, or over bars without a clear chord · no row: the move needs two
+  chords of one chain (`ChordProgressions`, the map's chain rule), and music-core sends no `returns`; a selection of two
+  or more chords that no other place repeats gets one line, «Am → E → Am · T → D → T: этот ход больше нигде не звучит.»,
+  never an empty list · v1.17 harmony (`HarmonyReturnsTests`, `InsightsControllerTests`)
+- `E-harmony-2` · A selection across a section boundary, or longer than 32 bars · the move is the longest chain over the
+  selection's bars, built as the map builds a section's (an unclear chord or two empty bars end it, one empty bar is
+  passed over, a held chord is one link), whatever the sections; a long move is searched whole and said up to six chords
+  with « → …»; more than eight places: the first eight in time order, the total said («звучит ещё 9 раз; здесь первые
+  8.») · v1.17 harmony (`HarmonyReturnsTests`)
+- `E-harmony-3` · The move heard again in another key (a return in the relative minor, a modulating middle) · found by
+  scale step and function in each place's own key (the key-signature lane), so a return in another key counts; its place
+  says the key: «Середина раздела B, в ми миноре»; a place in the selection's key names no key · v1.17 harmony
+  (`HarmonyReturnsTests`)
+- `E-harmony-4` · Uncertain chords: a chord the analysis marks unclear, or one on recognised notes still to check
+  (`NoteDoubt`) · never matches and breaks the move, in the selection and elsewhere; the selection itself and a place
+  that overlaps it or the place before are not listed; the fact is marked inferred, never stated as the score's · as the
+  map's chains and the inferred facts' certainty (CLAUDE.md) · v1.17 harmony (`HarmonyReturnsTests`)
+- `E-harmony-5` · A guitar version on the page · the row shows as on the piano's notes: the harmony is the music's, read
+  from the piece's notes, and «Слушать подряд» plays the version the page plays; the «Гитара» lens hides it as it hides
+  the other facts of the selection · as the stream's other understand facts · v1.17 harmony
+- `E-harmony-6` · The key shown changed («Тональность»), and a MIDI without spelling · the chords and keys are named in the
+  key shown, read again on the change (with the signs, `E-signs-4`), a place of the returns chosen put away with its
+  rings; a MIDI's chords are spelt in the key its lane reads from the notes; the places do not move · as the score and
+  the roll, which follow the key shown; the other facts stay in the written key (`E-key-16`) · v1.17 harmony
+  (`HarmonyReturnsTests`)
+- `E-harmony-7` · A draft's view, a PDF without notes, concert mode · no row: understand is not asked on a view only
+  shown, a PDF without notes has no harmony lane, concert mode has no stream · as the stream's other facts · v1.17 harmony
+- `E-harmony-8` · «Показать в нотах» on a place · rings the place's notes and brings it into view, as a place of «Как
+  сыграть» (`PlaceLine`, `choosePlace`); the selection stays · one choice, `Choice` · v1.17 harmony
+- `E-harmony-9` · «Слушать подряд» during play or a loop, and what ends it · it takes the transport: each place once, in
+  time order, an 800 ms pause between, the score following and the place sounding ringed; pressed again («Стоп»), a
+  touch of the notes, another selection or loop (the map, Expand), a pause, or Play during a pause end it; the
+  selection's loop comes back only while the run still holds the transport · the one playback owner (`Player`), as
+  the map's «Слушать» · v1.17 harmony (`PlacesInTurnTests`, `InsightsControllerTests`)
+- `E-howto-9` · The waltz bass in «Из каких кусков»: bass, then the chord twice · named in 3/4 and 3/8 over a bar, in 6/8
+  and other compound time over each beat group, only when every group is a single low note on its start and two chords
+  above it on the next beats; else the bar keeps its other figure or none; said with the chord moves as the other
+  figures («Левая: вальсовый бас (бас, потом аккорд дважды), по аккорду на такт: …») · v1.17 harmony
+  (`HandFiguresTests`)

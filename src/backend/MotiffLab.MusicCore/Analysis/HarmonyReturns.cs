@@ -4,7 +4,7 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// «Где ещё звучит эта гармония» (v1.17 plan item 1, lead decision 1): the selection's chords as a move, by the one chain rule
+/// «Где ещё звучит эта гармония» (v1.17 plan item 1): the selection's chords as a move, by the one chain rule
 /// the map's progressions are made of (<see cref="ChordProgressions.Chains"/>; the longest chain of its bars, two chords at
 /// least), and every other place of the piece where the same succession is heard by step and function in the key of that
 /// place, so a return in another key is found and says which. An unclear chord breaks a chain, so it never matches; the
