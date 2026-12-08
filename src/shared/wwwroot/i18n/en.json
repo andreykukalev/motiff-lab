@@ -160,6 +160,5 @@
   "drafts.new": "New draft",
   "pageView.next": "Next page",
   "pageView.previous": "Previous page",
-  "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it).",
-  "howto.leaps": "Jumps"
+  "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it)."
 }
