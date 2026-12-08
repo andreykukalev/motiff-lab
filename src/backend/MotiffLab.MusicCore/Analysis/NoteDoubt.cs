@@ -111,6 +111,19 @@ public sealed class NoteDoubt
             $"Опирается на распознанные ноты, которые ещё нужно проверить: {where}.");
     }
 
+    /// <summary>"The notes in bar 5 are still to check."; «Ноты в такте 5 ещё не проверены.» for the bars given; null for none.</summary>
+    public string? Unchecked(IReadOnlyList<int> bars)
+    {
+        ArgumentNullException.ThrowIfNull(bars);
+        if (bars.Count == 0)
+        {
+            return null;
+        }
+
+        string where = _words.InBars(_words.Joined([.. bars.Select(static bar => bar.ToString(System.Globalization.CultureInfo.InvariantCulture))]), bars.Count == 1);
+        return _words.T($"The notes {where} are still to check.", $"Ноты {where} ещё не проверены.");
+    }
+
     /// <summary>
     /// The fact with the doubt of the notes it rests on: the notes of its places, or the whole selection when it names
     /// none. A detected or inferred fact becomes uncertain; an interpretation stays a reading. Either way it says
@@ -191,7 +204,7 @@ public sealed class NoteDoubt
     /// <summary>
     /// Piece DNA with the doubt in its harmony lane, its keys and its circles: a bar's chord over doubtful notes is drawn
     /// as uncertain and says so; a key read from the notes of a stretch with doubtful notes says so too, and so does the
-    /// circle of fifths of such a stretch, drawn as uncertain.
+    /// circle of fifths of such a stretch, drawn as uncertain; a place of work on such notes says in which bars (v1.15).
     /// </summary>
     public PieceDna On(PieceDna dna)
     {
@@ -208,6 +221,9 @@ public sealed class NoteDoubt
         DnaCircle[] circles = [.. dna.Circles.Select(circle => circle.Circle.Certainty == FactCertainty.Inferred && Sentence(BarsIn(circle.Span)) is { } doubt
             ? circle with { Circle = circle.Circle with { Certainty = FactCertainty.Uncertain }, Doubt = doubt }
             : circle)];
-        return dna with { Harmony = harmony, Keys = keys, Circles = circles };
+        PieceWork? work = dna.Work is { } measured
+            ? measured with { Places = [.. measured.Places.Select(place => place with { Doubt = Unchecked(BarsOf(place.NoteIds)) })] }
+            : null;
+        return dna with { Harmony = harmony, Keys = keys, Circles = circles, Work = work };
     }
 }

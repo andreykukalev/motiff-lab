@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -66,7 +67,7 @@ internal static class TupletBeats
     }
 
     /// <summary>Whether beats of a signature can be written as triplets: a simple metre (6/8, 9/8, 12/8 already divide by three) with a beat of whole 24ths.</summary>
-    private static bool Holds(TimeSignature signature) => !BarValues.IsCompound(signature) && signature.BeatTicks % 24 == 0;
+    private static bool Holds(TimeSignature signature) => !FeltPulse.IsCompound(signature) && signature.BeatTicks % 24 == 0;
 
     /// <summary>
     /// A tick on its triplet beat's grid, or on <paramref name="grid"/> outside triplets; a tick just before a

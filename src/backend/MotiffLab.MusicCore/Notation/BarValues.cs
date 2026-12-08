@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -18,22 +19,15 @@ internal static class BarValues
         (180, 16, 1), (120, 16, 0), (60, 32, 0), (30, 64, 0), (15, 128, 0),
     ];
 
-    /// <summary>The span a note value has to start on a multiple of: the beat, or three beats in compound meters (6/8, 9/8, 12/16).</summary>
-    public static long Pulse(TimeSignature signature) =>
-        IsCompound(signature) ? 3 * signature.BeatTicks : signature.BeatTicks;
-
     /// <summary>
     /// The middle of a bar of four beats or pulses (4/4, 12/8): only a value that starts the bar may
     /// cross it, so the second half of the bar stays visible. Zero for other meters.
     /// </summary>
     public static long Middle(TimeSignature signature)
     {
-        int pulses = IsCompound(signature) ? signature.Numerator / 3 : signature.Numerator;
+        int pulses = FeltPulse.IsCompound(signature) ? signature.Numerator / 3 : signature.Numerator;
         return pulses >= 4 && pulses % 2 == 0 ? signature.BarTicks / 2 : 0;
     }
-
-    public static bool IsCompound(TimeSignature signature) =>
-        signature.Denominator >= 8 && signature.Numerator > 3 && signature.Numerator % 3 == 0;
 
     public static IEnumerable<(long Start, long Ticks, int Dur, int Dots)> Decompose(long from, long to, ValueGrid grid)
     {

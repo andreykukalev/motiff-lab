@@ -44,7 +44,7 @@ internal sealed partial record FingeringSuggestion(
         ArgumentNullException.ThrowIfNull(notes);
         ArgumentNullException.ThrowIfNull(strategies);
         Dictionary<string, Hand> hands = StaffHands.Of(piece ?? notes);
-        bool inferred = notes.Any(static note => note.Hand is not { } hand || hand.Attribution.Provenance is Provenance.Inferred or Provenance.Detected);
+        bool inferred = notes.Any(StaffHands.IsInferred);
         var context = new FingeringContext(size, own, phraseStarts, tempos, tonic);
         HandFingering[][] byHand = [.. new[] { Hand.Right, Hand.Left }
             .Where(hand => only is null || hand == only)
@@ -83,6 +83,6 @@ internal sealed partial record FingeringSuggestion(
         }
 
         double sure = Differ.Contains(note.Id) ? 0.6 : 0.8;
-        return Attribution.Inferred(note.Hand is { Attribution.Provenance: Provenance.Imported or Provenance.UserConfirmed or Provenance.UserEdited } ? sure : Math.Min(sure, 0.5));
+        return Attribution.Inferred(StaffHands.IsInferred(note) ? Math.Min(sure, 0.5) : sure);
     }
 }

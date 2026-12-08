@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -8,9 +9,9 @@ internal static class Beaming
     /// <summary>The span eighths and shorter are beamed within.</summary>
     public static long BeamGroup(TimeSignature signature)
     {
-        if (BarValues.IsCompound(signature))
+        if (FeltPulse.IsCompound(signature))
         {
-            return 3 * signature.BeatTicks;
+            return FeltPulse.Ticks(signature);
         }
 
         if (signature.BeatTicks >= CanonicalTime.TicksPerQuarter)

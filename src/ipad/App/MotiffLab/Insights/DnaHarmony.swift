@@ -164,7 +164,7 @@ extension DnaScreen {
     private func cadenceRow(_ width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(Array(shownCadences(width).enumerated()), id: \.offset) { _, cadence in
-                let words = text[cadence.full ? "dna.cadFull" : "dna.cadHalf"]
+                let words = cadence.kind(text)
                 let on = explained != nil && explainedRange == map.bar(cadence.bar)
                 Button {
                     explain(cadence)
@@ -195,7 +195,7 @@ extension DnaScreen {
         var edge = -CGFloat.infinity
         var shown: [DnaMap.Cadence] = []
         for cadence in map.cadences {
-            let room = CGFloat(text[cadence.full ? "dna.cadFull" : "dna.cadHalf"].count + 4) * 8
+            let room = CGFloat(cadence.kind(text).count + 4) * 8
             let centre = x(cadence.at, width)
             guard centre - room / 2 >= edge else { continue }
             edge = centre + room / 2
@@ -270,7 +270,7 @@ extension DnaScreen {
     private func explain(_ cadence: DnaMap.Cadence) {
         circle = nil
         chosenChord = nil
-        explained = cadence.explanation.isEmpty ? text[cadence.full ? "dna.cadFull" : "dna.cadHalf"] : cadence.explanation
+        explained = cadence.explanation.isEmpty ? cadence.kind(text) : cadence.explanation
         explainedRange = map.bar(cadence.bar)
     }
 

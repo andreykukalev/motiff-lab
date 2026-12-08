@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
@@ -14,7 +15,7 @@ internal static class PrintedTuplets
     {
         PrintedItem[] grouped = [.. items];
         bool brackets = grouped.Any(item => item.Writing?.TupletStart == true);
-        long pulse = BarValues.Pulse(bar.Signature);
+        long pulse = FeltPulse.Ticks(bar.Signature);
         int open = -1;
         for (int index = 0; index < grouped.Length; index++)
         {

@@ -224,6 +224,7 @@
        "id": "idea_1",
        "fromSelection": false,
        "title": "Idea 1 · bars 0–1",
+       "name": "",
        "summary": "Heard 11 times, always exactly. Opens A twice.",
        "passage": {
         "onset": 0,
@@ -468,6 +469,7 @@
        "id": "idea_2",
        "fromSelection": false,
        "title": "Idea 2 · bar 9",
+       "name": "",
        "summary": "Heard 4 times, always exactly. Only in A.",
        "passage": {
         "onset": 5760,
@@ -562,6 +564,7 @@
        "id": "idea_3",
        "fromSelection": false,
        "title": "Idea 3 · bar 32",
+       "name": "",
        "summary": "Heard twice, always exactly. Only in B.",
        "passage": {
         "onset": 22320,
@@ -638,6 +641,7 @@
        "id": "idea_4",
        "fromSelection": false,
        "title": "Idea 4 · bar 61",
+       "name": "",
        "summary": "Heard twice, always exactly. Opens C.",
        "passage": {
         "onset": 43200,
@@ -1497,6 +1501,114 @@
        ]
       }
      ],
+     "progressions": [
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        }
+       ],
+       "symbols": "Am → E → Am",
+       "steps": "T → D → T",
+       "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+       "sections": [
+        "section_1",
+        "section_3",
+        "section_4",
+        "section_5"
+       ],
+       "passages": [
+        {
+         "onset": 960,
+         "end": 4560,
+         "firstBar": 2,
+         "lastBar": 6
+        },
+        {
+         "onset": 11520,
+         "end": 15120,
+         "firstBar": 17,
+         "lastBar": 21
+        },
+        {
+         "onset": 28800,
+         "end": 32400,
+         "firstBar": 41,
+         "lastBar": 45
+        },
+        {
+         "onset": 38880,
+         "end": 42480,
+         "firstBar": 55,
+         "lastBar": 59
+        },
+        {
+         "onset": 54720,
+         "end": 59040,
+         "firstBar": 77,
+         "lastBar": 82
+        },
+        {
+         "onset": 60480,
+         "end": 64080,
+         "firstBar": 85,
+         "lastBar": 89
+        },
+        {
+         "onset": 70560,
+         "end": 74160,
+         "firstBar": 99,
+         "lastBar": 103
+        }
+       ]
+      },
+      {
+       "chords": [
+        {
+         "symbol": "A7",
+         "degree": "I7",
+         "function": "none"
+        },
+        {
+         "symbol": "Dm",
+         "degree": "iv",
+         "function": "subdominant"
+        }
+       ],
+       "symbols": "A7 → Dm",
+       "steps": "I7 → iv",
+       "line": "In section C: A7 → Dm · I7 → iv · twice",
+       "sections": [
+        "section_4"
+       ],
+       "passages": [
+        {
+         "onset": 43920,
+         "end": 45360,
+         "firstBar": 62,
+         "lastBar": 63
+        },
+        {
+         "onset": 49680,
+         "end": 51840,
+         "firstBar": 70,
+         "lastBar": 72
+        }
+       ]
+      }
+     ],
      "sections": [
       {
        "id": "section_1",
@@ -1545,7 +1657,79 @@
           10
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       },
       {
        "id": "section_2",
@@ -1592,7 +1776,8 @@
           32
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_3",
@@ -1641,7 +1826,79 @@
           48
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       },
       {
        "id": "section_4",
@@ -1703,7 +1960,8 @@
           67
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_5",
@@ -1752,7 +2010,79 @@
           92
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       }
      ],
      "cadences": [
@@ -1760,84 +2090,98 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 4 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
        "at": 5520,
        "kind": "full",
+       "title": "End of the second phrase of A: full close",
        "explanation": "Bar 8 · Am. A full close: the phrase's melody comes to the tonic (A3), and the music comes to rest."
       },
       {
        "bar": 19,
        "at": 13320,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 19 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 31,
        "at": 22260,
        "kind": "half",
+       "title": "End of the first phrase of B: half close",
        "explanation": "Bar 31 · C/G. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 43,
        "at": 30600,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 43 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 46,
        "at": 33000,
        "kind": "half",
+       "title": "End of the second phrase of A: half close",
        "explanation": "Bar 46 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 57,
        "at": 40680,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 57 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 60,
        "at": 43080,
        "kind": "half",
+       "title": "End of section A: half close",
        "explanation": "Bar 60 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on. Then section C."
       },
       {
        "bar": 68,
        "at": 48840,
        "kind": "half",
+       "title": "End of the first phrase of C: half close",
        "explanation": "Bar 68 · Am/E. A half close: the phrase's melody stops on G♯2, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 77,
        "at": 54720,
        "kind": "full",
+       "title": "End of the second phrase of C: full close",
        "explanation": "Bar 77 · Am/C. A full close: the phrase's melody comes to the tonic (A4), and the music comes to rest."
       },
       {
        "bar": 87,
        "at": 62280,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 87 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 90,
        "at": 64680,
        "kind": "half",
+       "title": "End of the second phrase of A: half close",
        "explanation": "Bar 90 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 101,
        "at": 72360,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 101 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 105,
        "at": 74880,
        "kind": "full",
+       "title": "End of section A: full close",
        "explanation": "Bar 105. A full close: the phrase's melody comes to the tonic (A4), and the music comes to rest."
       }
      ]
@@ -4677,6 +5021,61 @@
     "dynamics": {
      "status": "notYet",
      "bars": []
+    },
+    "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Less to learn than it seems:",
+     "text": "41 new bars of 106, the rest repeats; no hand jumps anywhere. The work is in two places, both in the right hand.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 1,
+       "passage": {
+        "onset": 22260,
+        "end": 26280,
+        "firstBar": 31,
+        "lastBar": 37
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "fast"
+       ],
+       "count": 7,
+       "inferred": false,
+       "bars": "Bars 31–37",
+       "place": "Middle of section B",
+       "what": "the right hand runs in thirty-second-notes up and back, about 10 notes a second",
+       "short": "middle of B: right, fast notes · bars 31–37"
+      },
+      {
+       "number": 2,
+       "passage": {
+        "onset": 56160,
+        "end": 58320,
+        "firstBar": 79,
+        "lastBar": 81
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "travel"
+       ],
+       "count": 3,
+       "inferred": false,
+       "bars": "Bars 79–81",
+       "place": "End of section C, before A returns",
+       "what": "the right hand climbs 3 octaves and a perfect 5th",
+       "short": "end of C: right, travel of 3 octaves and a perfect 5th · bars 79–81"
+      }
+     ],
+     "smaller": "",
+     "caveats": [],
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
     "playNow": {
      "section": "section_1",
@@ -7843,6 +8242,7 @@
        "id": "idea_1",
        "fromSelection": true,
        "title": "Your selection, bars 1–4",
+       "name": "",
        "summary": "Heard again 5 times: 5 exact.",
        "passage": {
         "onset": 240,
@@ -8105,6 +8505,7 @@
        "id": "idea_2",
        "fromSelection": false,
        "title": "Contrast · B · bars 24–31",
+       "name": "Contrast · B",
        "summary": "Section B begins here, with material not heard in A: denser (3.9 notes a beat against 2.2) and reaching 6 semitones higher.",
        "passage": {
         "onset": 16560,
@@ -8321,6 +8722,7 @@
        "id": "idea_3",
        "fromSelection": false,
        "title": "Highest point · bars 78–83",
+       "name": "Highest point",
        "summary": "Holds the highest note of the piece, in bar 81, 2 octaves above anything in the theme.",
        "passage": {
         "onset": 55440,
@@ -9286,6 +9688,114 @@
        ]
       }
      ],
+     "progressions": [
+      {
+       "chords": [
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        },
+        {
+         "symbol": "E",
+         "degree": "V",
+         "function": "dominant"
+        },
+        {
+         "symbol": "Am",
+         "degree": "i",
+         "function": "tonic"
+        }
+       ],
+       "symbols": "Am → E → Am",
+       "steps": "T → D → T",
+       "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+       "sections": [
+        "section_1",
+        "section_3",
+        "section_4",
+        "section_5"
+       ],
+       "passages": [
+        {
+         "onset": 960,
+         "end": 4560,
+         "firstBar": 2,
+         "lastBar": 6
+        },
+        {
+         "onset": 11520,
+         "end": 15120,
+         "firstBar": 17,
+         "lastBar": 21
+        },
+        {
+         "onset": 28800,
+         "end": 32400,
+         "firstBar": 41,
+         "lastBar": 45
+        },
+        {
+         "onset": 38880,
+         "end": 42480,
+         "firstBar": 55,
+         "lastBar": 59
+        },
+        {
+         "onset": 54720,
+         "end": 59040,
+         "firstBar": 77,
+         "lastBar": 82
+        },
+        {
+         "onset": 60480,
+         "end": 64080,
+         "firstBar": 85,
+         "lastBar": 89
+        },
+        {
+         "onset": 70560,
+         "end": 74160,
+         "firstBar": 99,
+         "lastBar": 103
+        }
+       ]
+      },
+      {
+       "chords": [
+        {
+         "symbol": "A7",
+         "degree": "I7",
+         "function": "none"
+        },
+        {
+         "symbol": "Dm",
+         "degree": "iv",
+         "function": "subdominant"
+        }
+       ],
+       "symbols": "A7 → Dm",
+       "steps": "I7 → iv",
+       "line": "In section C: A7 → Dm · I7 → iv · twice",
+       "sections": [
+        "section_4"
+       ],
+       "passages": [
+        {
+         "onset": 43920,
+         "end": 45360,
+         "firstBar": 62,
+         "lastBar": 63
+        },
+        {
+         "onset": 49680,
+         "end": 51840,
+         "firstBar": 70,
+         "lastBar": 72
+        }
+       ]
+      }
+     ],
      "sections": [
       {
        "id": "section_1",
@@ -9334,7 +9844,79 @@
           10
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       },
       {
        "id": "section_2",
@@ -9381,7 +9963,8 @@
           32
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_3",
@@ -9430,7 +10013,79 @@
           48
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       },
       {
        "id": "section_4",
@@ -9492,7 +10147,8 @@
           67
          ]
         }
-       ]
+       ],
+       "stands": null
       },
       {
        "id": "section_5",
@@ -9541,7 +10197,79 @@
           92
          ]
         }
-       ]
+       ],
+       "stands": {
+        "chords": [
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         },
+         {
+          "symbol": "E",
+          "degree": "V",
+          "function": "dominant"
+         },
+         {
+          "symbol": "Am",
+          "degree": "i",
+          "function": "tonic"
+         }
+        ],
+        "symbols": "Am → E → Am",
+        "steps": "T → D → T",
+        "line": "Section A stands on Am → E → Am · T → D → T · 6 times, also in C",
+        "sections": [
+         "section_1",
+         "section_3",
+         "section_4",
+         "section_5"
+        ],
+        "passages": [
+         {
+          "onset": 960,
+          "end": 4560,
+          "firstBar": 2,
+          "lastBar": 6
+         },
+         {
+          "onset": 11520,
+          "end": 15120,
+          "firstBar": 17,
+          "lastBar": 21
+         },
+         {
+          "onset": 28800,
+          "end": 32400,
+          "firstBar": 41,
+          "lastBar": 45
+         },
+         {
+          "onset": 38880,
+          "end": 42480,
+          "firstBar": 55,
+          "lastBar": 59
+         },
+         {
+          "onset": 54720,
+          "end": 59040,
+          "firstBar": 77,
+          "lastBar": 82
+         },
+         {
+          "onset": 60480,
+          "end": 64080,
+          "firstBar": 85,
+          "lastBar": 89
+         },
+         {
+          "onset": 70560,
+          "end": 74160,
+          "firstBar": 99,
+          "lastBar": 103
+         }
+        ]
+       }
       }
      ],
      "cadences": [
@@ -9549,84 +10277,98 @@
        "bar": 4,
        "at": 2760,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 4 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
        "at": 5520,
        "kind": "full",
+       "title": "End of the second phrase of A: full close",
        "explanation": "Bar 8 · Am. A full close: the phrase's melody comes to the tonic (A3), and the music comes to rest."
       },
       {
        "bar": 19,
        "at": 13320,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 19 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 31,
        "at": 22260,
        "kind": "half",
+       "title": "End of the first phrase of B: half close",
        "explanation": "Bar 31 · C/G. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 43,
        "at": 30600,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 43 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 46,
        "at": 33000,
        "kind": "half",
+       "title": "End of the second phrase of A: half close",
        "explanation": "Bar 46 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 57,
        "at": 40680,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 57 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 60,
        "at": 43080,
        "kind": "half",
+       "title": "End of section A: half close",
        "explanation": "Bar 60 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on. Then section C."
       },
       {
        "bar": 68,
        "at": 48840,
        "kind": "half",
+       "title": "End of the first phrase of C: half close",
        "explanation": "Bar 68 · Am/E. A half close: the phrase's melody stops on G♯2, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 77,
        "at": 54720,
        "kind": "full",
+       "title": "End of the second phrase of C: full close",
        "explanation": "Bar 77 · Am/C. A full close: the phrase's melody comes to the tonic (A4), and the music comes to rest."
       },
       {
        "bar": 87,
        "at": 62280,
        "kind": "half",
+       "title": "End of the first phrase of A: half close",
        "explanation": "Bar 87 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 90,
        "at": 64680,
        "kind": "half",
+       "title": "End of the second phrase of A: half close",
        "explanation": "Bar 90 · E. A half close: the phrase's melody stops on B4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 101,
        "at": 72360,
        "kind": "half",
+       "title": "End of the fourth phrase of A: half close",
        "explanation": "Bar 101 · Am. A half close: the phrase's melody stops on E4, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 105,
        "at": 74880,
        "kind": "full",
+       "title": "End of section A: full close",
        "explanation": "Bar 105. A full close: the phrase's melody comes to the tonic (A4), and the music comes to rest."
       }
      ]
@@ -12466,6 +13208,61 @@
     "dynamics": {
      "status": "notYet",
      "bars": []
+    },
+    "peak": null,
+    "work": {
+     "verdict": "less",
+     "head": "Less to learn than it seems:",
+     "text": "41 new bars of 106, the rest repeats; no hand jumps anywhere. The work is in two places, both in the right hand.",
+     "repeatsCounted": true,
+     "places": [
+      {
+       "number": 1,
+       "passage": {
+        "onset": 22260,
+        "end": 26280,
+        "firstBar": 31,
+        "lastBar": 37
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "fast"
+       ],
+       "count": 7,
+       "inferred": false,
+       "bars": "Bars 31–37",
+       "place": "Middle of section B",
+       "what": "the right hand runs in thirty-second-notes up and back, about 10 notes a second",
+       "short": "middle of B: right, fast notes · bars 31–37"
+      },
+      {
+       "number": 2,
+       "passage": {
+        "onset": 56160,
+        "end": 58320,
+        "firstBar": 79,
+        "lastBar": 81
+       },
+       "hands": [
+        "right"
+       ],
+       "kinds": [
+        "travel"
+       ],
+       "count": 3,
+       "inferred": false,
+       "bars": "Bars 79–81",
+       "place": "End of section C, before A returns",
+       "what": "the right hand climbs 3 octaves and a perfect 5th",
+       "short": "end of C: right, travel of 3 octaves and a perfect 5th · bars 79–81"
+      }
+     ],
+     "smaller": "",
+     "caveats": [],
+     "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, and bars where a hand covers more than an octave and a half in 6 onsets or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, chords, voices, pedal, fingering.",
+     "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
     "playNow": {
      "section": "section_1",

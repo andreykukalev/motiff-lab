@@ -1,14 +1,24 @@
 import SwiftUI
 
 /// The map's «Знакомство» and «Сыграть сразу» (v1.15 plan item 4, Andrei 2026-12-07 18:18Z–18:29Z): the piece understood
-/// first, as a musician starts one: its key and where it changes, its metre and tempo, the chords it is built on with
-/// their functions, what the opening is made of and the form; then two or three things to play at once, the left hand's
-/// bass first. Only words over music-core's answers (`dna`, `tempo`); what is played is music-core's Try chips and the
-/// first idea. Playing it on the notes is the screen's (`playNow`), which closes the map.
+/// first, as a musician starts one: how much work it holds and where (the work strip, `DnaWork.swift`, 19:39Z), its key and
+/// where it changes, its metre and tempo, how its harmony moves (20:54Z: the progressions, not a list of chords), what the
+/// opening is made of and the form, where the music closes; then two or three things to play at once, the left hand's bass
+/// first. A place is said by its role in the form first, its bars after it, small (20:53Z). Only words over music-core's
+/// answers (`dna`, `tempo`); what is played is music-core's Try chips and the first idea. Playing it on the notes is the
+/// screen's (`playNow`), which closes the map.
 extension DnaScreen {
     var intro: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             Text(text["map.intro"]).overline().accessibilityAddTraits(.isHeader)
+            work // on the bar axis, as wide as the lanes
+            points.frame(maxWidth: wordsWidth, alignment: .leading)
+        }
+    }
+
+    /// The points under the work strip, each into its lane or the notes.
+    @ViewBuilder private var points: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
             let memo = PieceMemo(map: map, text: text)
             if !memo.key.isEmpty {
                 point(text["dna.key"], memo.key) { scrollToLane(text["dna.key"]) }
@@ -22,9 +32,9 @@ extension DnaScreen {
             if !map.form.isEmpty {
                 formPoint
             }
+            cadencesPoint
             playNowBlock
         }
-        .frame(maxWidth: wordsWidth, alignment: .leading)
     }
 
     /// A point: its name and what the map says, a tap leading to its lane when it has one.
@@ -42,7 +52,7 @@ extension DnaScreen {
     }
 
     /// A point's name, in the column of the lanes' names.
-    private func pointName(_ name: String) -> some View {
+    func pointName(_ name: String) -> some View {
         Text(name).dsType(.label).foregroundStyle(Color.ds("ink-2")).frame(width: nameWidth, alignment: .leading)
     }
 
@@ -53,10 +63,10 @@ extension DnaScreen {
         if !meters.isEmpty || !tempos.isEmpty {
             FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
                 ForEach(Array(meters.prefix(DnaIntro.mostChanges).enumerated()), id: \.offset) { _, span in
-                    inNotes(text.format("map.meterFrom", bars(span.firstBar, span.firstBar), span.signature), bar: span.firstBar)
+                    inNotes(Text(text.format("map.meterFrom", bars(span.firstBar, span.firstBar), span.signature)), bar: span.firstBar)
                 }
                 ForEach(Array(tempos.prefix(DnaIntro.mostChanges).enumerated()), id: \.offset) { _, change in
-                    inNotes(change.text, bar: change.firstBar)
+                    inNotes(Text(change.text), bar: change.firstBar)
                 }
             }
             .padding(.leading, nameWidth + CGFloat.ds("s-2"))
@@ -64,16 +74,54 @@ extension DnaScreen {
     }
 
     /// A place named in words that selects its bar in the notes.
-    private func inNotes(_ words: String, bar number: Int) -> some View {
-        Button(words) {
+    private func inNotes(_ words: Text, bar number: Int) -> some View {
+        Button {
             if let range = map.bar(number) { leave(range, insights: false) }
+        } label: {
+            words
         }
         .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
         .accessibilityHint(text["dna.inScore"])
     }
 
-    /// The chords the piece is built on, each heard on its first bar and lit on the harmony lane's chords.
+    /// «Ходы гармонии»: music-core's progressions, each heard once where it is first heard and into the notes there; the
+    /// chords the piece is built on only where no progression is heard again (E-map-12).
     @ViewBuilder private var chordsPoint: some View {
+        if map.progressions.isEmpty {
+            mainChordsPoint
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.progressions"])
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                    ForEach(Array(map.progressions.enumerated()), id: \.offset) { _, progression in
+                        if let first = progression.passages.first { progressionRow(progression, first.onset..<first.end, bars(first.firstBar, first.lastBar)) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A progression: its line (a tap hears it once where it is first heard, a tap while it sounds stops it, as a card's
+    /// Hear; E-map-12), its bars small, and «В нотах».
+    private func progressionRow(_ progression: DnaMap.Progression, _ range: Range<Double>, _ bars: String) -> some View {
+        let sounding = DnaPlaying.card(range, heard: cardHeard, loop: player.loop, state: player.state)
+        return HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+            Button {
+                if sounding { stop() } else { hearOnce(range) }
+            } label: {
+                DnaIntro.placed(progression.line, bars)
+                    .dsType(.body).foregroundStyle(Color.ds(sounding ? "accent" : "ink"))
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(text["map.progressionHint"])
+            Button(text["dna.inScore"]) { leave(range, insights: false) }
+                .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+        }
+    }
+
+    /// The chords the piece is built on, each heard on its first bar and lit on the harmony lane's chords.
+    @ViewBuilder private var mainChordsPoint: some View {
         HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
             pointName(text["map.chords"])
             if map.mainChords.isEmpty {
@@ -91,24 +139,16 @@ extension DnaScreen {
         }
     }
 
-    /// What the opening is made of: the first idea and where it returns, and how much of the piece is new.
+    /// What the opening is made of: the first idea and where it returns (how much of the piece is new is the work strip's).
     @ViewBuilder private var openingPoint: some View {
-        let idea = DnaIntro.mainIdea(map)
-        if idea != nil || !map.newMaterial.isEmpty {
+        if let idea = DnaIntro.mainIdea(map) {
             HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
                 pointName(text["map.opening"])
                 VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
-                    if let idea {
-                        Text("\(idea.title). \(idea.summary)").dsType(.body).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !map.newMaterial.isEmpty {
-                        Text(text.format("map.newOf", String(map.newBarCount), String(map.barCount)))
-                            .dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let idea {
-                        Button(text["dna.inScore"]) { leave(idea.onset..<idea.end, insights: false) }
-                            .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
-                    }
+                    DnaIntro.opening(idea, bars: DnaIntro.originalBars(idea).map { bars($0.first, $0.last) })
+                        .dsType(.body).fixedSize(horizontal: false, vertical: true)
+                    Button(text["dna.inScore"]) { leave(idea.onset..<idea.end, insights: false) }
+                        .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
                 }
             }
         }
@@ -121,14 +161,50 @@ extension DnaScreen {
             pointName(text["dna.form"])
             FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
                 ForEach(map.form) { section in
-                    Button("\(section.label) · \(bars(section.firstBar, section.lastBar))") {
+                    Button {
                         leave(section.selectableOnset..<section.selectableEnd, insights: false)
+                    } label: {
+                        DnaIntro.placed(section.label, bars(section.firstBar, section.lastBar))
                     }
                     .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
                     .accessibilityHint(text["dna.inScore"])
                 }
             }
         }
+    }
+
+    /// «Где музыка выдыхает»: the phrases' full and half closes in time order, each into the notes at its bar, and why they
+    /// matter in one line.
+    @ViewBuilder private var cadencesPoint: some View {
+        if !map.cadences.isEmpty {
+            let listed = DnaIntro.shown(map.cadences, open: introOpen.contains("map.cadences"))
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.cadences"])
+                VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
+                    FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
+                        ForEach(Array(listed.items.enumerated()), id: \.offset) { _, cadence in
+                            inNotes(cadence.title.isEmpty ? Text("\(bars(cadence.bar, cadence.bar)) · \(cadence.kind(text))")
+                                : DnaIntro.placed(cadence.title, bars(cadence.bar, cadence.bar)), bar: cadence.bar)
+                                .accessibilityLabel(cadence.explanation.isEmpty ? cadence.kind(text) : cadence.explanation)
+                        }
+                        moreButton("map.cadences", listed.more)
+                    }
+                    caption(text["map.cadencesWhy"])
+                }
+            }
+        }
+    }
+
+    /// «ещё N»: the point's whole list, in place (E-map-5); nothing where none is left out.
+    @ViewBuilder private func moreButton(_ point: String, _ more: Int) -> some View {
+        if more > 0 {
+            Button(text.format("map.more", String(more))) { introOpen.insert(point) }
+                .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
+        }
+    }
+
+    func caption(_ words: String) -> some View {
+        Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
     }
 
     /// «Сыграть сразу»: the bass, the section's chords, the main motif; «Играть вместе» where the hands can be told apart.
@@ -140,7 +216,7 @@ extension DnaScreen {
                 let bass = entries.filter { $0.kind == .bass }
                 if !bass.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                        Text(text["map.bass"]).dsType(.label)
+                        Text(DnaIntro.bassName(map, text)).dsType(.label)
                         FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
                             ForEach(bass) { entry in entryButton(entry) }
                         }
@@ -162,10 +238,15 @@ extension DnaScreen {
         }
     }
 
+    /// An entry by what it is; the motif's bars after it, small (E-map-13).
     private func entryButton(_ entry: DnaIntro.Entry) -> some View {
-        Button(DnaIntro.label(entry, map, text, short: entry.kind == .bass)) {
+        let words = DnaIntro.label(entry, map, text, short: entry.kind == .bass)
+        let motifBars = entry.kind == .motif ? DnaIntro.mainIdea(map).flatMap(DnaIntro.originalBars).map { bars($0.first, $0.last) } : nil
+        return Button {
             stop() // E-map-3: the map's sound first
             playNow(entry, DnaIntro.label(entry, map, text, short: false), together && entry.kind != .motif)
+        } label: {
+            if let motifBars { DnaIntro.placed(words, motifBars) } else { Text(words) }
         }
         .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
         .accessibilityLabel(DnaIntro.label(entry, map, text, short: false))
@@ -239,6 +320,14 @@ enum DnaIntro {
         return entries
     }
 
+    /// The most entries a point of «Знакомство» lists before «ещё N» (the band stays short).
+    static let mostShown = 3
+
+    /// The entries a point shows, and how many «ещё N» stands for: all of them once the player opened it (E-map-5).
+    static func shown<Item>(_ items: [Item], open: Bool) -> (items: [Item], more: Int) {
+        open || items.count <= mostShown ? (items, 0) : (Array(items.prefix(mostShown)), items.count - mostShown)
+    }
+
     /// The later stretches of the metre: where it changes, and to what.
     static func meterChanges(_ map: DnaMap) -> [DnaMap.MeterSpan] {
         Array(map.meter.dropFirst())
@@ -256,6 +345,34 @@ enum DnaIntro {
         default: return text["map.motif"]
         }
         return short ? part : text.format("map.bassWay", part)
+    }
+
+    /// «Бас раздела A:», the bass ways' row named by the section they run over (Andrei 2026-12-07 20:53Z: a place by its role).
+    static func bassName(_ map: DnaMap, _ text: UIText) -> String {
+        text.format("map.bass", firstSection(map)?.label ?? "")
+    }
+
+    /// The bars an idea is first heard in, music-core's "original" mark; nil where none is marked.
+    static func originalBars(_ idea: DnaMap.Idea) -> (first: Int, last: Int)? {
+        idea.marks.first { $0.kind == "original" }.map { ($0.firstBar, $0.lastBar) }
+    }
+
+    /// A place in words, its role first and its bars after it, small (v1.15; Andrei 2026-12-07 20:53Z: bare bars do not stick).
+    static func placed(_ role: String, _ bars: String) -> Text {
+        Text(role) + small(bars)
+    }
+
+    /// «Тема. Первые две фразы … · такты 0–7»: the opening's idea by what it is, then why, its bars small; its title where
+    /// music-core names it only by number.
+    static func opening(_ idea: DnaMap.Idea, bars: String?) -> Text {
+        let said = idea.name.isEmpty ? Text("\(idea.title). \(idea.summary)") : Text(idea.name).fontWeight(.semibold) + Text(". \(idea.summary)")
+        guard let bars, !idea.name.isEmpty else { return said }
+        return said + small(bars)
+    }
+
+    /// « · такты 31–37» in the caption's size and the second ink.
+    static func small(_ bars: String) -> Text {
+        Text(" · " + bars).font(DSType.caption.token.font).foregroundStyle(Color.ds("ink-2"))
     }
 
     /// "Am, i, tonic, 27 bars" for VoiceOver.

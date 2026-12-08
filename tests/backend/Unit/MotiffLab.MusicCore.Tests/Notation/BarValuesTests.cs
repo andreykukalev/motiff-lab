@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Time;
 
@@ -6,7 +7,7 @@ namespace MotiffLab.MusicCore.Tests.Notation;
 /// <summary>The note values a span of a bar is written in (<see cref="BarValues"/>).</summary>
 public class BarValuesTests
 {
-    private static ValueGrid Grid(TimeSignature signature, long origin = 0) => new(origin, BarValues.Pulse(signature), BarValues.Middle(signature));
+    private static ValueGrid Grid(TimeSignature signature, long origin = 0) => new(origin, FeltPulse.Ticks(signature), BarValues.Middle(signature));
 
     private static (long Start, int Dur, int Dots)[] Values(long from, long to, ValueGrid grid) =>
         [.. BarValues.Decompose(from, to, grid).Select(value => (value.Start, value.Dur, value.Dots))];
@@ -23,7 +24,7 @@ public class BarValuesTests
     {
         var signature = new TimeSignature(numerator, denominator);
 
-        Assert.Equal((compound, pulse, middle), (BarValues.IsCompound(signature), BarValues.Pulse(signature), BarValues.Middle(signature)));
+        Assert.Equal((compound, pulse, middle), (FeltPulse.IsCompound(signature), FeltPulse.Ticks(signature), BarValues.Middle(signature)));
     }
 
     [Fact]
