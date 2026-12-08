@@ -118,10 +118,17 @@ final class DoorPathTests: XCTestCase {
         XCTAssertEqual(memory.places.map(\.span), [0..<2880, 2880..<6000])
         XCTAssertEqual([memory.latestPlace?.last, memory.latestPlace?.next, memory.latestPlace?.short], ["listen", "howToPlay", "middle of A"])
         XCTAssertEqual(memory.latestPlace?.name, "Middle of section A")
-        XCTAssertEqual(DoorPath.cardLine(memory, UIText(language: "en")), "Middle of section A: listen. Next: how to play")
+        XCTAssertEqual(memory.latestPlace?.nameInLine, "middle of section A", "said after «Continue ·» by VoiceOver")
+        XCTAssertEqual(DoorPath.cardLine(memory, UIText(language: "en")), "Middle of section A: listened. Next: how to play")
         XCTAssertEqual(DoorPath.cardLine(nil, UIText(language: "en")), "", "nothing kept: no line")
         let russian = UIText(language: "ru")
-        XCTAssertEqual(russian.format("path.line", "Середина раздела A", russian["path.door.howToPlay"], russian["path.door.understand"]),
-                       "Середина раздела A: как сыграть. Дальше — понять")
+        XCTAssertEqual(russian.format("path.line", "Середина раздела A", russian["path.done.howToPlay"], russian["path.door.understand"]),
+                       "Середина раздела A: разбирали, как сыграть. Дальше — понять")
+        // «Своё» and «Дальше» passed last read as what was done there, never «…: своё.» (the review of 2026-12-08).
+        XCTAssertEqual(russian.format("path.line", "Середина раздела A", russian["path.done.own"], russian["path.door.next"]),
+                       "Середина раздела A: сделали своё. Дальше — следующие такты")
+        XCTAssertEqual(russian.format("path.lineDone", "Середина раздела A", russian["path.done.next"]), "Середина раздела A: перешли дальше.")
+        let english = UIText(language: "en")
+        XCTAssertEqual(english.format("path.lineDone", "Middle of section A", english["path.done.own"]), "Middle of section A: made it your own.")
     }
 }

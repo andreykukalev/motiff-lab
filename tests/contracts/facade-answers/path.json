@@ -27,6 +27,7 @@
       "lastBar": 4,
       "bars": "bars 0–4",
       "name": "Start of section A",
+      "nameInLine": "start of section A",
       "short": "start of A"
      }
     ],
@@ -58,6 +59,7 @@
       "lastBar": 4,
       "bars": "bars 0–4",
       "name": "Start of section A",
+      "nameInLine": "start of section A",
       "short": "start of A"
      },
      {
@@ -73,6 +75,7 @@
       "lastBar": 9,
       "bars": "bars 4–9",
       "name": "Middle of section A",
+      "nameInLine": "middle of section A",
       "short": "middle of A"
      }
     ],
@@ -99,6 +102,7 @@
       "lastBar": 4,
       "bars": "bars 0–4",
       "name": "Start of section A",
+      "nameInLine": "start of section A",
       "short": "start of A"
      },
      {
@@ -114,6 +118,7 @@
       "lastBar": 9,
       "bars": "bars 4–9",
       "name": "Middle of section A",
+      "nameInLine": "middle of section A",
       "short": "middle of A"
      }
     ],

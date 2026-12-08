@@ -200,10 +200,10 @@ struct PieceCore: Sendable {
         await typed("path", facadeRequest(["language": language]))
     }
 
-    /// `path.step`: the door `door` passed at `span`, kept in the project, which `project.save` writes; answered as `path`.
-    /// A view only shown over the piece answers `readOnly` and keeps nothing.
-    func keepPathStep(_ span: Range<Double>, door: String, language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
-        let fields: [String: Any] = ["span": ["onset": Int(span.lowerBound), "end": Int(span.upperBound)], "door": door, "language": language]
+    /// `path.step`: the door `door` passed at `span` at `now` (the device's time, ISO 8601), kept in the project, which
+    /// `project.save` writes; answered as `path`. A view only shown over the piece answers `readOnly` and keeps nothing.
+    func keepPathStep(_ span: Range<Double>, door: String, now: String, language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
+        let fields: [String: Any] = ["span": ["onset": Int(span.lowerBound), "end": Int(span.upperBound)], "door": door, "now": now, "language": language]
         return await typed("path.step", facadeRequest(fields))
     }
 

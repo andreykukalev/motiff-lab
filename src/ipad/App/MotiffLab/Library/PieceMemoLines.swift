@@ -3,7 +3,7 @@ import Foundation
 /// The piece's memo in one line on its «Продолжить» card, «ля минор · 3/8 · Am E C» (v1.15 plan item 3, the lead's decision
 /// 6): written on this iPad whenever the piece's map is read (`ScoreWorkspace.mapRead`), kept in the device's settings for
 /// each environment's folder, as `RecentPieces`, never in a project file and never online. Under it the path's line,
-/// «Середина раздела A: как сыграть. Дальше — понять» (v1.16, `Kind.path`), written as the piece closes
+/// «Середина раздела A: разбирали, как сыграть. Дальше — понять» (v1.16, `Kind.path`), written as the piece closes
 /// (`ScoreWorkspace.keepPathLine`). A piece the player deletes, or whose file has gone, takes its lines with it (`LibraryModel`).
 enum PieceMemoLines {
     /// Which line: the memo's (v1.15) or the path's (v1.16).

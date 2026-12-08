@@ -22,8 +22,14 @@ the player uses, without ever judging how well the player did.
    `PathPlace`). «Послушать» counts once the place sounded whole. Only that a door was passed is kept: no score,
    grade, count or percentage.
 3. **Names are never kept.** music-core names a place by its role in the form each time it is shown (`FormPlaces`:
-   «Середина раздела A», short «середина A»), its bars small and after; the iPad never makes one up.
+   «Середина раздела A», in a line «середина раздела A», short «середина A»), its bars small and after; the iPad never
+   makes one up. The lead's decision of 2026-12-08: the shelf's door keeps the short place, «Продолжить · середина A»
+   (the shelf has little room); its VoiceOver label says the full name, «Продолжить · середина раздела A» (music-core's
+   `nameInLine`), and the library card's line keeps the full name too.
 4. **At most 200 places** a piece; a step past that drops the place passed longest ago, never the one just worked.
+   A merge does not apply the cap: two devices that each kept 200 different places merge to up to 400, until the next
+   step kept trims them. Trimming in the merge would drop a place one copy passed since the base, and `MergeCheck` (the
+   merged file holds every change of each copy, 0026 C5) would then fail and the merge not be sent.
 5. **The work follows the notes.** When other Notes become the working ones, or a page is put into the notes, the places
    move with their bars as bookmarks do (`FollowedWork`), and tell nothing in the toast; two that land on one span
    are one.
@@ -42,8 +48,10 @@ the player uses, without ever judging how well the player did.
    keeps each door opened or heard whole through `path.step`. Quiet dots (`ink-3`) mark the phrase numbers where the
    player worked, never in concert mode; a dot means «вы здесь работали», never «выучено». With no selection the door
    «С фразы N» becomes «Продолжить · {place}», which selects the place passed last, its next door emphasised as advice:
-   every door stays open. The library's «Продолжить» card says «{place}: {last door}. Дальше — {next}» in a line kept
-   on the device when the piece closes, as 1.15's map line is (`PieceMemoLines`).
+   every door stays open. A lit door pressed again only closes its panel (E-doors-2) and keeps no step. The library's
+   «Продолжить» card says «{place}: {what was done last}. Дальше — {next door}» («Середина раздела A: сделали своё.
+   Дальше — следующие такты») in a line kept on the device when the piece closes, as 1.15's map line is
+   (`PieceMemoLines`).
 
 ## Alternatives
 

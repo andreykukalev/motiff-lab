@@ -152,6 +152,7 @@ struct SelectionActions: View {
         default:
             wordItem(icon(action), word(action), on: lit(action), filled: action == emphasised) { run(action) }
                 .disabled(action == .map && mapOpening)
+                .accessibilityLabel(spoken(action))
                 .accessibilityHint(hint(action))
                 .accessibilityIdentifier("ml-door-\(action)")
         }
@@ -163,7 +164,7 @@ struct SelectionActions: View {
             Section(pathName) {
                 // The tries live on the facts, so «Попробовать» is Insights on every lens (the brief's lane «doors» 1).
                 if offered.contains(.insights) {
-                    Button { own { show(lens: nil, closing: false) } } label: { Label(text["doors.try"], image: "ic-insight") }
+                    Button { own { show(lens: nil) } } label: { Label(text["doors.try"], image: "ic-insight") }
                 }
                 if key != nil {
                     Button { own { keyAsked = true } } label: { Label(text["doors.otherKey"], image: "ic-keysig") }
@@ -202,6 +203,13 @@ struct SelectionActions: View {
         }
     }
 
+    /// A door's name for VoiceOver: its word, but «Продолжить · середина раздела A» with the place's full name as
+    /// music-core says it after other words, where the shelf shows the short one (the lead, 2026-12-08, E-path-7).
+    private func spoken(_ action: Action) -> String {
+        guard action == .goOn, let place = path.memory?.latestPlace else { return word(action) }
+        return text.format("doors.goOn", place.nameInLine)
+    }
+
     /// What a door opens, for VoiceOver.
     private func hint(_ action: Action) -> String {
         switch action {
@@ -228,12 +236,17 @@ struct SelectionActions: View {
         }
     }
 
-    /// A door run: told to the path (`DoorPath.open`), then done.
+    /// A door run: told to the path (`DoorPath.open`), then done. A lit door pressed again closes Insights, as the bar's
+    /// Insights does (E-doors-2): nothing opens, so the path is not told and no step is kept (E-path-5). Changes the panels.
     private func run(_ action: Action) {
+        if lit(action) {
+            insightsOpen = false
+            return
+        }
         path.open(action)
         switch action {
-        case .howToPlay: show(lens: HowToPlay.lens, closing: true)
-        case .understand: show(lens: nil, closing: true)
+        case .howToPlay: show(lens: HowToPlay.lens)
+        case .understand: show(lens: nil)
         case .map: openMap()
         case .fromPhrase: if let unit = startUnit { go(.span(unit.selectableOnset..<unit.selectableEnd)) }
         // The place passed last, where its doors are as they were left (`DoorPath.start`).
@@ -244,13 +257,8 @@ struct SelectionActions: View {
     }
 
     /// Insights open on `lens` («Как сыграть»), or on every lens (`nil`, «Понять», «Попробовать»): the lens set, never
-    /// toggled off (`InsightsController.show(lens:)`, `filter(nil)`). `closing`: a door pressed while it is lit closes the
-    /// sheet, as the bar's Insights does (E-doors-2). Changes the Insights' lens and the panels.
-    private func show(lens: String?, closing: Bool) {
-        if closing, lit(lens == nil ? .understand : .howToPlay) {
-            insightsOpen = false
-            return
-        }
+    /// toggled off (`InsightsController.show(lens:)`, `filter(nil)`). Changes the Insights' lens and the panels.
+    private func show(lens: String?) {
         if let lens { insights.show(lens: lens) } else { insights.filter(nil) }
         insightsOpen = true
     }
@@ -305,6 +313,7 @@ struct SelectionActions: View {
                         Menu { items(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
                     default:
                         Button { run(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
+                            .accessibilityLabel(spoken(action))
                     }
                 }
                 if selected { selectionItems }

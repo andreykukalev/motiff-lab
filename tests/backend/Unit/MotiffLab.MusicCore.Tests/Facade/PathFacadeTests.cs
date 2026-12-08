@@ -66,6 +66,9 @@ public class PathFacadeTests
         int firstBar = place.GetProperty("firstBar").GetInt32(), lastBar = place.GetProperty("lastBar").GetInt32();
         Assert.Equal(Words.Russian.Bars(firstBar, lastBar), place.GetProperty("bars").GetString());
         Assert.NotEmpty(place.GetProperty("name").GetString()!);
+        string inLine = place.GetProperty("nameInLine").GetString()!;
+        Assert.Equal(place.GetProperty("name").GetString(), Words.Capitalize(inLine));
+        Assert.True(char.IsLower(inLine[0]), $"said after other words: {inLine}");
         Assert.NotEmpty(place.GetProperty("short").GetString()!);
 
         JsonElement english = Call(facade, "path", """{"language": "en"}""").GetProperty("places")[0];

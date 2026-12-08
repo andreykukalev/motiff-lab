@@ -29,8 +29,11 @@ internal static class FormPlaces
     private static readonly string[] s_russianOrdinals = ["первой", "второй", "третьей", "четвёртой", "пятой", "шестой", "седьмой", "восьмой", "девятой", "десятой"];
 
     /// <summary>"Middle of section B"; «Середина раздела B», «Конец раздела C, перед возвращением A», «Переход от A к B»; empty without a form.</summary>
-    public static string Name(IReadOnlyList<DnaSection> form, TickSpan span, Words w) =>
-        Of(form, span) is { } where ? Words.Capitalize(Named(where, w)) : "";
+    public static string Name(IReadOnlyList<DnaSection> form, TickSpan span, Words w) => Words.Capitalize(NameInLine(form, span, w));
+
+    /// <summary>"middle of section B"; «середина раздела B»: <see cref="Name"/> said after other words, «Продолжить · середина раздела B»; empty without a form.</summary>
+    public static string NameInLine(IReadOnlyList<DnaSection> form, TickSpan span, Words w) =>
+        Of(form, span) is { } where ? Named(where, w) : "";
 
     /// <summary>"in the middle of section B"; «в середине раздела B», «на переходе от A к B»: the place inside a sentence; empty without a form.</summary>
     public static string In(IReadOnlyList<DnaSection> form, TickSpan span, Words w) =>

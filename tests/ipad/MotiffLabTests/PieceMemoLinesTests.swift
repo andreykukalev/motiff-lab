@@ -42,9 +42,9 @@ final class PieceMemoLinesTests: XCTestCase {
         let elise = folder.appendingPathComponent("elise.motiff")
         PieceMemoLines.keep("A minor · 3/8", language: "en", for: elise, in: defaults)
         XCTAssertNil(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "closed with no place worked at")
-        PieceMemoLines.keep("Middle of section A: listen. Next: how to play", language: "en", for: elise, kind: .path, in: defaults)
+        PieceMemoLines.keep("Middle of section A: listened. Next: how to play", language: "en", for: elise, kind: .path, in: defaults)
         XCTAssertEqual(PieceMemoLines.line(for: elise, language: "en", in: defaults), "A minor · 3/8", "the memo stays")
-        XCTAssertEqual(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "Middle of section A: listen. Next: how to play")
+        XCTAssertEqual(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "Middle of section A: listened. Next: how to play")
         PieceMemoLines.forget(["elise.motiff"], folder: folder, in: defaults)
         XCTAssertNil(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "a piece gone takes both lines")
     }

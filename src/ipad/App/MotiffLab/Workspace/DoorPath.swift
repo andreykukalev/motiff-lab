@@ -32,11 +32,12 @@ final class DoorPath: ObservableObject {
         heard ? doors.first { !opened.contains($0) } : nil
     }
 
-    /// The «Продолжить» card's line of the place passed last (v1.16): «Середина раздела A: как сыграть. Дальше — понять»,
-    /// in `text`'s language, the place as music-core names it; empty where none is kept.
+    /// The «Продолжить» card's line of the place passed last (v1.16): «Середина раздела A: послушали. Дальше — как
+    /// сыграть», in `text`'s language, the place as music-core names it, the last door as what was done there
+    /// (`path.done.*`), the next as the door (`path.door.*`); empty where none is kept.
     static func cardLine(_ memory: PathAnswer?, _ text: UIText) -> String {
         guard let place = memory?.latestPlace else { return "" }
-        let last = text["path.door.\(place.last)"]
+        let last = text["path.done.\(place.last)"]
         guard let next = place.next else { return text.format("path.lineDone", place.name, last) }
         return text.format("path.line", place.name, last, text["path.door.\(next)"])
     }
@@ -73,8 +74,8 @@ final class DoorPath: ObservableObject {
         keepStep("listen", at: hearing.span)
     }
 
-    /// A door opened for the selection, kept with the piece where it is one of the selection's. Changes `opened` and the
-    /// project.
+    /// A door opened for the selection, kept with the piece where it is one of the selection's; a lit door pressed only to
+    /// close its panel is not opened and is not told here (`SelectionActions.run`). Changes `opened` and the project.
     func open(_ door: SelectionActions.Action) {
         if !opened.contains(door) { opened.insert(door) }
         if let span = hearing?.span, Self.keptDoors.contains(door) { keepStep(Self.name(door), at: span) }
@@ -85,13 +86,14 @@ final class DoorPath: ObservableObject {
         String(describing: door)
     }
 
-    /// `door` passed at `span`, kept through music-core (`path.step`); the places as it answers them then, the phrases'
-    /// dots told when the places changed (one new, or the oldest dropped for it). Changes `memory` and the project, which
-    /// the piece's save writes.
+    /// `door` passed at `span` now (the device's time), kept through music-core (`path.step`); the places as it answers
+    /// them then, the phrases' dots told when the places changed (one new, or the oldest dropped for it). Changes `memory`
+    /// and the project, which the piece's save writes.
     private func keepStep(_ door: String, at span: Range<Double>) {
         guard let core, keeping else { return }
+        let now = SourcesController.now()
         Task {
-            guard let answer = await core.keepPathStep(span, door: door, language: UIText.current.language).value else { return }
+            guard let answer = await core.keepPathStep(span, door: door, now: now, language: UIText.current.language).value else { return }
             let added = answer.places.map(\.span) != memory?.places.map(\.span)
             memory = answer
             if added { placesAdded?() }

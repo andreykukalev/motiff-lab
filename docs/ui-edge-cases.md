@@ -317,17 +317,22 @@ shows it (`DoorPath`).
   is its journal (0034) · v1.16 path (`PathFacadeTests`)
 - `E-path-5` · The same place selected again, on another visit or the other iPad · its doors as they were left: heard
   whole there before, the first door not passed is filled at once; not heard, nothing until it sounds whole (E-doors-11);
-  every door stays open, the fill is advice · the app suggests, never limits (Andrei) · v1.16 path (`DoorPathTests`)
+  every door stays open, the fill is advice; a lit door pressed again only closes Insights (E-doors-2), and keeps no
+  step · the app suggests, never limits (Andrei) · v1.16 path (`DoorPathTests`)
 - `E-path-6` · Other Notes or a version shown over the piece; the guitar version; the piece in another key · a view
   shown over the piece keeps no memory, as a draft's; the guitar version and «Другая тональность» show the piece's own
   notes in its ticks, so they read and keep the piece's places, and a place worked on the guitar is the same place on the
   piano · one place, one span · v1.16 path
 - `E-path-7` · «Продолжить · …» · with nothing selected, «С фразы N» becomes «Продолжить · середина A» once the piece
   remembers a place, the place passed last named as music-core names it (its bars where the piece has no form), and
-  selects it (E-path-5 for its doors); a piece with no phrases found has it too · places are named only by music-core
-  (`FormPlaces`) · v1.16 path (`ShelfTests`)
-- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Середина раздела A: как сыграть. Дальше —
-  понять», in each language, kept on this iPad as the piece closes; «…: как сыграть.» alone when every door was passed;
+  selects it (E-path-5 for its doors); a piece with no phrases found has it too. The door shows the short place (the
+  shelf has little room); VoiceOver says the full one, «Продолжить · середина раздела A» (`nameInLine`), as the card's
+  line does (the lead's decision, 2026-12-08) · places are named only by music-core (`FormPlaces`) · v1.16 path
+  (`ShelfTests`, `DoorPathTests`)
+- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Середина раздела A: разбирали, как
+  сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
+  «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
+  was passed;
   none before a place was worked at; it goes with the piece; a piece handed to its PDF view keeps the line it had
   until it closes from its notes; worked on the other iPad, the line here waits for the piece to close here · as the
   memo line (E-memo) · v1.16 path (`PieceMemoLinesTests`, `DoorPathTests`)
