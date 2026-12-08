@@ -1,6 +1,6 @@
 # Golden project files
 
-What today's reader and writer (`src/backend/MotiffLab.MusicCore/Projects/ProjectFile.cs` and `Projects/File/`, project file version 21) do with
+What today's reader and writer (`src/backend/MotiffLab.MusicCore/Projects/ProjectFile.cs` and `Projects/File/`, project file version 22) do with
 files of earlier, current and later versions (task #293; basis rules S6 and S7 and pre-build checks 1 and 2 of the
 project-continuity council, 2026-11-08), with the tolerant reader for enum values (#313). The tests are
 `ProjectFileGoldenTests.cs` and `AnalysisParityTests.cs` in this folder.
@@ -11,7 +11,7 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | --- | --- | --- |
 | `v12-paterlini-all-my-joy.motiff.json` | 12 | A project Andrei made in the app from a transcription (transkun 2.0.1): one motif over bar 1, two resume points, no bars worked out. |
 | `v12-einaudi-santiago.motiff.json` | 12 | A project Andrei made from a transcription, with the bars and the beat-by-beat tempo worked out for it (0016), one resume point, no motifs. |
-| `v12-*.written.motiff.json` | 20 | What today's writer makes of each version 12 file. |
+| `v12-*.written.motiff.json` | 22 | What today's writer makes of each version 12 file. |
 | `v15-worked.motiff.json` | 15 | Written by today's writer from a project built in code on the minuet fixture (`Import/MusicXml/Fixtures/importer-grand-staff.musicxml`), so that it holds every kind of entity a note piece can keep, see below. |
 | `v15-originals.motiff.json`, `v15-originals-online.motiff.json` | 15 | Written by version 0.3 (`Projects/PieceOriginalTests.cs`): a PDF read by the scan server with a recording version, with the originals' descriptions, fingerprints, the web's holding marks and the `from`/`at` links, as kept on the device and as sent online (no PDF). Version 0.2's reader, built from the tag `v0.2`, opened both, opened their notes and wrote them back (2026-11-12, see "Version 0.2 reads version 0.3's files"). |
 | `v15-photos-parts.motiff.json` | 15 | Written by version 0.4 (`Projects/PhotosAndPartsFormatTests.cs`): a waltz made from pages 6–7 of a photographed songbook, its two photos as a PDF (`kind: images`), read page by page with the scan server's report on each (`scan.pages`), the dim second page's bars flagged `PageQuality`, `partOf` naming the songbook's original, and a stroke in the left margin (`margin`). Versions 0.2 and 0.3, built from their tags, opened it, opened its notes and wrote it back (2026-11-12, see "Versions 0.2 and 0.3 read version 0.4's files"). |
@@ -36,9 +36,12 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v20-worked.motiff.json`, `v20-edits-meters`, `v20-photos-parts`, `v20-linked-pdf`, `v20-folder-notes`, `v20-originals`, `v20-originals-online`, `v20-pdf-online`, `v20-sources`, `v20-variants`, `v20-recording`, `v20-drafts`, `v20-rekeyed`, `v20-anchors` (`.motiff.json`) | 20 | What version 1.8 made of the `v19-` file of the same name (and of the earlier ones, where there are): the version raised to 20 and nothing else; none of them has a frame from the Notes (`frameReference`, `frameEntered`; see `v20-frame`). Inputs since version 21. |
 | `v20-frame.motiff.json` | 20 | Written by version 1.8 (`Projects/RecordingFrameFormatTests.cs`, decision record 0037): four bars of a march heard in a recording (synthetic, generated in code) whose bars were taken from Notes since removed (`n_2`), with every field of the frame: `frameReference` (the Notes' fingerprint and name, two anchors, a bar outside the Notes, an inserted bar «2а», the share matched, a transposition, the bars laid by the player's metre, a key, each bar's rhythm or none, two grey notes) and `frameEntered` (signature, tempo, pickup), on the Notes entry after `transcription`, where builds 1.6 and 1.7 keep a Notes' unknown fields whole. It fixes the encoding byte for byte. |
 | `v21-future.motiff.json` | 21 | Made while version 20 was today's: `v20-worked.motiff.json` with version 21, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 21 is today's, it opens to be saved, every unknown kept and written back whole. |
-| `v21-worked.motiff.json`, `v21-edits-meters`, `v21-photos-parts`, `v21-linked-pdf`, `v21-folder-notes`, `v21-originals`, `v21-originals-online`, `v21-pdf-online`, `v21-sources`, `v21-variants`, `v21-recording`, `v21-drafts`, `v21-rekeyed`, `v21-anchors`, `v21-frame` (`.motiff.json`) | 21 | What today's writer makes of the `v20-` file of the same name (and of the earlier ones, where there are): the version raised to 21 and nothing else; none of them has a guitar draft (see `v21-guitar`). The `v20-` files are inputs since version 21. |
-| `v21-guitar.motiff.json` | 21 | Written by version 1.9 (`Projects/GuitarDraftFormatTests.cs`, decision record 0038, section 8): a synthetic two-bar line in a guitar draft at «Мелодия и бас» with the capo on fret 2 as asked, each note's string and fret as the engine chose them and two «другая струна» steps, one in a group, proposed by the assistant. It fixes the encoding byte for byte. |
-| `v22-future.motiff.json` | 22 | Today's future file: `v21-worked.motiff.json` with version 22, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v21-worked.motiff.json`, `v21-edits-meters`, `v21-photos-parts`, `v21-linked-pdf`, `v21-folder-notes`, `v21-originals`, `v21-originals-online`, `v21-pdf-online`, `v21-sources`, `v21-variants`, `v21-recording`, `v21-drafts`, `v21-rekeyed`, `v21-anchors`, `v21-frame` (`.motiff.json`) | 21 | What versions 1.9 to 1.15 made of the `v20-` file of the same name (and of the earlier ones, where there are): the version raised to 21 and nothing else; none of them has a guitar draft (see `v21-guitar`). Inputs since version 22. |
+| `v21-guitar.motiff.json` | 21 | Written by version 1.9 (`Projects/GuitarDraftFormatTests.cs`, decision record 0038, section 8): a synthetic two-bar line in a guitar draft at «Мелодия и бас» with the capo on fret 2 as asked, each note's string and fret as the engine chose them and two «другая струна» steps, one in a group, proposed by the assistant. It fixes the encoding byte for byte. An input since version 22. |
+| `v22-future.motiff.json` | 22 | Made while version 21 was today's: `v21-worked.motiff.json` with version 22, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 22 is today's, it opens to be saved, every unknown kept and written back whole. |
+| `v22-worked.motiff.json`, `v22-edits-meters`, `v22-photos-parts`, `v22-linked-pdf`, `v22-folder-notes`, `v22-originals`, `v22-originals-online`, `v22-pdf-online`, `v22-sources`, `v22-variants`, `v22-recording`, `v22-drafts`, `v22-rekeyed`, `v22-anchors`, `v22-frame`, `v22-guitar` (`.motiff.json`) | 22 | What today's writer makes of the `v21-` file of the same name (and of the earlier ones, where there are): the version raised to 22 and nothing else; none of them has a path (see `v22-path`). |
+| `v22-path.motiff.json` | 22 | Written by version 1.16 (`Projects/PathFormatTests.cs`, decision record 0040): `v22-edits-meters.motiff.json` with two places of the path memory (`workspace.path`): its opening heard whole and taken «Как сыграть», then its first 7/8 bars opened «Понять». It fixes the encoding byte for byte. See "Version 1.15 reads version 1.16's files". |
+| `v23-future.motiff.json` | 23 | Today's future file: `v22-worked.motiff.json` with version 23, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.playlists.json` | playlists 1 | Not a project file: the playlists file of version 1.7 ([docs/playlists-file.md](../../../../../docs/playlists-file.md)), as today's writer makes three playlists, two with pieces and one empty (`Projects/Playlists/PlaylistsFileTests.cs`). |
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
 
@@ -71,16 +74,16 @@ kinds of piece; the Einaudi file holds a transcription.
 
 ## What the tests record
 
-- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 21; laid out at
+- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 22; laid out at
   the top level again, only the version, an empty `performances` and the originals' descriptions differ.
-- **Version 15**: the file reads and is written as `v21-worked.motiff.json`, which laid out at the top level again is
-  the version 15 file. **Versions 16 to 20**: `v16-worked.motiff.json` to `v20-worked.motiff.json` read and are written as the version 21
-  file, with only the version, `minReader` and the phrase level changed. **Version 21**: that file reads, opens (3 motifs, 11
+- **Version 15**: the file reads and is written as `v22-worked.motiff.json`, which laid out at the top level again is
+  the version 15 file. **Versions 16 to 21**: `v16-worked.motiff.json` to `v21-worked.motiff.json` read and are written as the version 22
+  file, with only the version, `minReader` and the phrase level changed, and no path. **Version 22**: that file reads, opens (3 motifs, 11
   variations) and is written back unchanged.
-- **The future file opens read-only** (#315, flipping council fact V3): `v22-future.motiff.json` keeps every unknown field,
-  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 21, or of version 22
+- **The future file opens read-only** (#315, flipping council fact V3): `v23-future.motiff.json` keeps every unknown field,
+  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 22, or of version 23
   without one, is refused before any field is read: "This project was saved by a newer version of Motiff Lab."
-- **One unknown enum value** in a version 16 to 21 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
+- **One unknown enum value** in a version 16 to 22 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
   opens, the entity holding the value is kept as unknown and the file is written back unchanged. For PerformanceSource,
   MergeChoice and Provenance, and for Hand and KeyMode on a note correction, a compared Notes or the assembly, the file
   is still "damaged": those change the notes that sound (Andrei's decision on #313, option A). A version 16 file is
@@ -143,11 +146,21 @@ Checked the same way on 2026-11-12, with music-core of `v0.2`, `v0.3` and `v0.4`
 The same builds refuse `v15-pdf-online.motiff.json` as damaged ("its source cannot be read"), for the same reason: no
 notes and no PDF.
 
+## Version 1.15 reads version 1.16's files
+
+The path memory of version 1.16 (`workspace.path`, decision record 0040) raised the file to version 22 with `minReader`
+18, so versions 1.6 to 1.15 open a file of 1.16 read-only and keep `path` as an unknown field of the workspace. Checked on
+2026-12-08 with the music-core of 1.15 (`origin/develop` at `1236968f`, project file 21), the same way as above (a reader
+that calls `ProjectFile.Read`, `OpenedProject.Open`, `ProjectFile.Write`, `ProjectFile.Read` again and `ProjectFile.Save`),
+reading `v22-path.motiff.json` and `v22-worked.motiff.json`: both open read-only with their notes (75 and 14), are written
+back equal to the file read, `path` included, and read again the same; saving them is refused ("This project was saved by
+a newer version of Motiff Lab: it opens read-only here and is not saved.").
+
 ## Changing a golden
 
 The input files (`v12-*.motiff.json` without `.written`, every `v15-*.motiff.json` and `v16-*.motiff.json`,
-every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json`, `v21-future.motiff.json`, `v22-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
+every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, `v22-future.motiff.json`, `v23-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
 pictured then. When the format changes on purpose, run the tests with `MOTIFF_UPDATE_SNAPSHOTS=1` to write the
-`*.written.motiff.json` files, the `v21-*` goldens and the analysis goldens again, and review the difference; when the
-writer moves past version 21, the `v21-` files become inputs and the writer's answers get files of their own, as the
-`v20-` files did when it moved to version 21.
+`*.written.motiff.json` files, the `v22-*` goldens and the analysis goldens again, and review the difference; when the
+writer moves past version 22, the `v22-` files become inputs and the writer's answers get files of their own, as the
+`v21-` files did when it moved to version 22.

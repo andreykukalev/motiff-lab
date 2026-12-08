@@ -1,0 +1,129 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "path.step",
+   "request": {
+    "span": {
+     "onset": 0,
+     "end": 2880
+    },
+    "door": "howToPlay",
+    "now": "2026-12-08T10:00:00Z"
+   },
+   "answer": {
+    "places": [
+     {
+      "onset": 0,
+      "end": 2880,
+      "doors": [
+       "howToPlay"
+      ],
+      "last": "howToPlay",
+      "next": "listen",
+      "at": "2026-12-08T10:00:00.0000000+00:00",
+      "firstBar": 0,
+      "lastBar": 4,
+      "bars": "bars 0–4",
+      "name": "Start of section A",
+      "nameInLine": "start of section A",
+      "short": "start of A"
+     }
+    ],
+    "latest": 0
+   }
+  },
+  {
+   "call": "path.step",
+   "request": {
+    "span": {
+     "onset": 2880,
+     "end": 6000
+    },
+    "door": "listen",
+    "now": "2026-12-08T10:05:00Z"
+   },
+   "answer": {
+    "places": [
+     {
+      "onset": 0,
+      "end": 2880,
+      "doors": [
+       "howToPlay"
+      ],
+      "last": "howToPlay",
+      "next": "listen",
+      "at": "2026-12-08T10:00:00.0000000+00:00",
+      "firstBar": 0,
+      "lastBar": 4,
+      "bars": "bars 0–4",
+      "name": "Start of section A",
+      "nameInLine": "start of section A",
+      "short": "start of A"
+     },
+     {
+      "onset": 2880,
+      "end": 6000,
+      "doors": [
+       "listen"
+      ],
+      "last": "listen",
+      "next": "howToPlay",
+      "at": "2026-12-08T10:05:00.0000000+00:00",
+      "firstBar": 4,
+      "lastBar": 9,
+      "bars": "bars 4–9",
+      "name": "Middle of section A",
+      "nameInLine": "middle of section A",
+      "short": "middle of A"
+     }
+    ],
+    "latest": 1
+   }
+  },
+  {
+   "call": "path",
+   "request": {
+    "language": "en"
+   },
+   "answer": {
+    "places": [
+     {
+      "onset": 0,
+      "end": 2880,
+      "doors": [
+       "howToPlay"
+      ],
+      "last": "howToPlay",
+      "next": "listen",
+      "at": "2026-12-08T10:00:00.0000000+00:00",
+      "firstBar": 0,
+      "lastBar": 4,
+      "bars": "bars 0–4",
+      "name": "Start of section A",
+      "nameInLine": "start of section A",
+      "short": "start of A"
+     },
+     {
+      "onset": 2880,
+      "end": 6000,
+      "doors": [
+       "listen"
+      ],
+      "last": "listen",
+      "next": "howToPlay",
+      "at": "2026-12-08T10:05:00.0000000+00:00",
+      "firstBar": 4,
+      "lastBar": 9,
+      "bars": "bars 4–9",
+      "name": "Middle of section A",
+      "nameInLine": "middle of section A",
+      "short": "middle of A"
+     }
+    ],
+    "latest": 1
+   }
+  }
+ ]
+}

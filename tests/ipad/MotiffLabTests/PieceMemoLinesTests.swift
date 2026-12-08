@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The memo line on a «Продолжить» card (v1.15 plan item 3, the lead's decision 6): kept on this iPad by file for each
-/// environment's folder, replaced when the map is read again, gone with the piece.
+/// environment's folder, replaced when the map is read again, gone with the piece; the path's line beside it (v1.16).
 final class PieceMemoLinesTests: XCTestCase {
     private var defaults: UserDefaults!
     private let folder = URL(fileURLWithPath: "/Documents", isDirectory: true)
@@ -35,6 +35,18 @@ final class PieceMemoLinesTests: XCTestCase {
         XCTAssertEqual(PieceMemoLines.line(for: elise, language: "ru", in: defaults), "ля минор · 3/8")
         PieceMemoLines.forget(["elise.motiff"], folder: folder, in: defaults)
         XCTAssertNil(PieceMemoLines.line(for: elise, language: "ru", in: defaults), "a piece gone takes both")
+    }
+
+    /// The path's line (v1.16, E-path-8) is kept apart from the memo's, as 1.15 kept the memo, and goes with the piece.
+    func testThePathsLineIsKeptBesideTheMemo() {
+        let elise = folder.appendingPathComponent("elise.motiff")
+        PieceMemoLines.keep("A minor · 3/8", language: "en", for: elise, in: defaults)
+        XCTAssertNil(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "closed with no place worked at")
+        PieceMemoLines.keep("Middle of section A: listened. Next: how to play", language: "en", for: elise, kind: .path, in: defaults)
+        XCTAssertEqual(PieceMemoLines.line(for: elise, language: "en", in: defaults), "A minor · 3/8", "the memo stays")
+        XCTAssertEqual(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "Middle of section A: listened. Next: how to play")
+        PieceMemoLines.forget(["elise.motiff"], folder: folder, in: defaults)
+        XCTAssertNil(PieceMemoLines.line(for: elise, language: "en", kind: .path, in: defaults), "a piece gone takes both lines")
     }
 
     func testAPieceGoneTakesItsLine() {

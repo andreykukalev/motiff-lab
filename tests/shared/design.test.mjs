@@ -77,7 +77,8 @@ test("colours from the tokens are read, made translucent and mixed for the canva
 // 4.5 : 1; notes and other graphics (the selection's band, handles, edges and ticks, the playheads) at 3 : 1 (WCAG 1.4.11).
 // Text on a ground of its own (another version's label on the plum tint, a taken приём's number on plum) is measured on
 // that ground laid over the paper. The quieter phrase marks (dimmed while another phrase plays, a moved start's ghost, a
-// motif's comma) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate keep their colours.
+// motif's comma, the dot of a phrase worked in, v1.16) recede on purpose: 3 : 1, the lead's decision. Daylight and Slate
+// keep their colours.
 test("the app's inks on the page read on the paper in Daylight, Night and on the Slate page", () => {
     const tokens = read("design/kit/tokens.css").toString().replace(/\/\*[\s\S]*?\*\//g, "");
     const block = (opening) => {
@@ -129,6 +130,7 @@ test("the app's inks on the page read on the paper in Daylight, Night and on the
         ["body[data-phrases-playing] .phrase-ink:not(.current)", "color"],
         [".phrase-ink.ghost", "color"],
         [".phrase-ink.comma.motif", "color"],
+        [".phrase-ink.number.worked::after", "background"],
     ];
     const graphics = [
         ...quiet,
