@@ -179,6 +179,8 @@ test("a beam only partly closed stays, with the stems of its closed notes under 
     assert.ok(hidden(part("a2", "notehead")) && hidden(part("a2", "accid")));
     assert.ok(!hidden(part("a2", "stem")));
     assert.ok(page.all("beam")[0].children.filter((child) => child.tagName === "polygon").every((bar) => !hidden(bar)));
+    const first = close(["a1"], { start: 0, end: 360 });
+    assert.ok(!first.hidden(first.part("a1", "stem")) && first.hidden(first.part("a1", "dots")), "the stem stays, the dot by the head goes");
 });
 
 test("«Ритм» puts back stems, flags, beams, dots, tuplets, ties and rests; heads, accidentals, ledger lines, slurs and dynamics stay hidden", () => {

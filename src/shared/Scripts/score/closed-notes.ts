@@ -42,6 +42,11 @@ const ON_STAVES = ["dynam", "dir", "hairpin", "fermata", "pedal", "harm", "octav
 /** What the rhythm puts back of a note or chord: its stem (with the flag inside it) and its dots. */
 const RHYTHM_PARTS = ["stem", "dots"];
 
+/** Whether a note's or chord's part the rhythm puts back hides: its stem stays under a beam still drawn (E-closed-2). */
+function rhythmPartHides(part: EngravedElement, closed: boolean, rhythm: boolean, keepStems: boolean): boolean {
+    return closed && !rhythm && !(keepStems && part.classList.contains("stem"));
+}
+
 interface Point {
     x: number;
     y: number;
@@ -157,7 +162,7 @@ function markGroup(group: EngravedElement, all: boolean, rhythm: boolean, keepSt
         if (part.classList.contains("artic")) {
             hide(part, all);
         } else if (hasClass(part, RHYTHM_PARTS)) {
-            hide(part, all && !rhythm && !keepStems);
+            hide(part, rhythmPartHides(part, all, rhythm, keepStems));
         } else if (part.tagName.toLowerCase() === "polygon" || hasClass(part, ["tupletNum", "tupletBracket"])) {
             hide(part, all && !rhythm);
         }
@@ -175,7 +180,7 @@ function readNote(note: EngravedElement, stretch: ClosedStretch | null, keepStem
         if (hasClass(part, ["notehead", "accid", "artic"])) {
             hide(part, hidden);
         } else if (hasClass(part, RHYTHM_PARTS)) {
-            hide(part, hidden && stretch?.rhythm !== true && !keepStems);
+            hide(part, rhythmPartHides(part, hidden, stretch?.rhythm === true, keepStems));
         }
     }
     return { ...at, hidden, within: stretch?.within(note.id) === true };
