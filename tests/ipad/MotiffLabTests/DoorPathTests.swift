@@ -129,6 +129,7 @@ final class DoorPathTests: XCTestCase {
                        "Середина раздела A: сделали своё. Дальше — следующие такты")
         XCTAssertEqual(russian.format("path.lineDone", "Середина раздела A", russian["path.done.next"]), "Середина раздела A: перешли дальше.")
         let english = UIText(language: "en")
-        XCTAssertEqual(english.format("path.lineDone", "Middle of section A", english["path.done.own"]), "Middle of section A: made it your own.")
+        XCTAssertEqual(english.format("path.lineDone", "Middle of section A", english["path.done.own"]), "Middle of section A: made it yours.")
+        XCTAssertEqual(english["path.door.own"], "make it yours", "the door's own name, «Make it yours»")
     }
 }
