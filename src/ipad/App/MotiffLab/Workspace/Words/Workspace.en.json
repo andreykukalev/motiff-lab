@@ -525,5 +525,6 @@
   "doors.toPhrase": "To phrase {0}",
   "doors.withPhrase": "With phrase {0}",
   "doors.atEnd": "No more notes: this is the end of the piece.",
-  "pdf.readNotesLine": "Notes from the pages, to play, select and learn them."
+  "pdf.readNotesLine": "Notes from the pages, to play, select and learn them.",
+  "closed.label": "Notes closed"
 }

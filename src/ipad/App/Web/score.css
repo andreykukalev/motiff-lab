@@ -297,6 +297,10 @@ body[data-concert] .page :is(g.note, g.chord, g.rest):is(.sel-picked, .highlight
 /* Notes that are not the written ones (v1.10: a guitar version, the piece in another key; ipad-page/page-ink-hidden.ts):
    the pen's strokes lie over the written notes, so they do not show; they stay kept. */
 body[data-ink-hidden] :is(#ink, #ahead .ink) { display: none; }
+/* Closed notes (v1.18 «Сначала сам», ipad-page/page-closed.ts, Scripts/score/closed-notes.ts): the parts of the notes the
+   player closed vanish and keep their place, so the page is not laid out again; the staves, clefs, signatures, barlines
+   and every mark over the pages stay. */
+.page svg .closed, #focus .card-score svg .closed { visibility: hidden; }
 /* The guitar view (v1.9 и-1, ADR 0038, ipad-page/page-guitar.ts): the marks the player wrote on the piano's notes would lie
    in the wrong places on the guitar's (UX «Гитара в приложении»), so the colouring and the margin notes do not show
    either (the pen's strokes: `data-ink-hidden`). The chord names the engine found (harm type="inferred", in Verovio's italic) are grey, «?» after one it is

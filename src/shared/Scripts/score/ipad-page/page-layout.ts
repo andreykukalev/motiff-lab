@@ -19,6 +19,7 @@ import { drawHeads, reportPlace } from "./page-playheads.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
+import { drawClosed } from "./page-closed.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { hideAhead } from "./page-ahead.js";
 
@@ -50,6 +51,8 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     // The tuplets as blocks for the selection's grid, here and on the roll (Swift passes them on, v0.6.4).
     post({ tuplets: keepTuplets() });
     tintUnheard();
+    // Closed notes stay closed on pages engraved again (a turn of the iPad, «Вид страницы»), with no frame of them shown.
+    drawClosed();
     return layout();
 }
 

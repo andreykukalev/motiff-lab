@@ -54,6 +54,7 @@ extension ScoreWorkspace {
         sources.reopen = nil
         // A reading of the marked pages stops with the screen, its job deleted (E-scan-20).
         markedReading.stop()
+        closedNotes.end()
         let now = resumeNow()
         let view = notesViewNow()
         // Handed to its other view, the piece was saved and closed already (#511 section 10); the metronome goes on.
