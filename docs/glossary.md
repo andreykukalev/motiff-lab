@@ -1,6 +1,8 @@
 # The player's glossary
 
-**Status (2026-12-05, v1.11 plan item 4, the lead's decision 8):** current. New; replaces nothing.
+**Status (2026-12-07, v1.15 «Путь фразы», plan item 6):** current. The piece map, «Знакомство», the doors on the shelf
+and the piece memo added; «Карта пьесы» replaces «ДНК пьесы»; «Понять» / Understand is a door now, no longer a word
+never said. Before: 2026-12-05, v1.11 plan item 4, the lead's decision 8, new.
 
 One name for one concept, in Russian and in English, for every text the iPad shows: buttons, menus, hints, VoiceOver,
 messages, the assistant's fixed texts. A new text uses these words; a word in «Never say» does not appear on the screen
@@ -27,7 +29,13 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | What the player wrote on the notes: ink, margin notes, highlights, fingers | ваши пометки | your marks | | The library's quiet mark; the drafts' is «Черновики» / "Drafts" (v1.13) |
 | What the notes were made from | Источники | Sources | слои (for Sources) | One of them is an «оригинал» / "original": a PDF, scan, recording or file |
 | The views of one piece | ноты, PDF, запись | notes, PDF, recording | | The switch between them reads «Показать» / "Show" to VoiceOver, not «Вид» |
-| What the app found about the music | Инсайты | Insights | «Понять», «Исследовать»; EN Understand, Explore | One stream, no tabs |
+| What the app found about the music | Инсайты | Insights | «Исследовать»; EN Explore | One stream, no tabs. The doors «Понять» and «Как сыграть» open it (below) |
+| The lens of Insights on learning the passage | Как сыграть | How to play | | Its first filter chip (v1.15): where the passage is heard again, the hands, the fingers, slowly |
+| The map of the whole piece | Карта пьесы | Piece map | ДНК пьесы; EN Piece DNA | Its key, metre, harmony, form and where the work is (v1.15, «ДНК пьесы» until then). The piece's door on the shelf with nothing selected |
+| The map's first band, and the line on a piece's first open | Знакомство | Getting to know it | | The piece understood before its phrases (v1.15) |
+| How much work the piece holds and where | Где работа | Where the work is | | The first row of «Знакомство»: one verdict, at most three places, each named by its role in the form («Середина раздела B»), its bars after it; in the line on the first open «Работа:» / "Work:" |
+| The chords as they follow one another, by sections | Ходы гармонии | Harmony's moves | | «Am → E → Am · T → D → T», in place of a bare list of chords (v1.15) |
+| The piece in a few lines atop the Contents | памятка пьесы («Памятка» as a heading) | piece memo ("Memo" as a heading) | | Key, metre and tempo, the harmony, the form, the work; «Вся карта» / "Whole map". One line of it on the «Продолжить» card |
 | The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server", which relays to the AI (below) |
 | How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
 | The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct. Its control is «Тональность» on the bottom shelf (v1.13): «Тональность: ля минор», moved «ля минор → си минор»; back with «Как написано» / "As written" |
@@ -44,7 +52,12 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | Only the pages, nothing else on the screen | концертный режим | concert mode | | |
 | The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar and their settings; the key is the shelf's «Тональность» since v1.13 |
 | The top bar's last menu | Ещё | More | | The selection's own is «Ещё…» on the shelf |
-| The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11 |
+| The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11; since v1.15 the doors, with the rest in «Ещё…» |
+| The doors on the shelf: what to do with the selection | двери: Как сыграть, Понять, Своё, Дальше | the doors: How to play, Understand, Make it yours, Next | | v1.15, the same on two bars or sixteen. With nothing selected the piece's: «Карта пьесы», «С фразы N» / "From phrase N" |
+| The door to learn the passage | Как сыграть | How to play | | Insights on its lens «Как сыграть» |
+| The door to what happens in the passage | Понять | Understand | | Insights on every lens; the stream keeps its name «Инсайты» |
+| The door to the player's own take | Своё | Make it yours | | «Попробовать» / "Try", «Другая тональность» / "Another key", «Черновик» / "Draft" |
+| The door on to the next bars | Дальше | Next | | By the selection's own length: «Следующие 2 такта» / "Next 2 bars", «Вместе со следующими 2 тактами» / "With the next 2 bars"; on a phrase «К фразе 4» / "To phrase 4" |
 | The service that reads PDFs, photos and recordings | сервер распознавания | scan server | homr, copisteria and other engines, outside Settings | Motiff Lab's hosted one is «сервер распознавания Motiff Lab» / "Motiff Lab's scan server", never the bare «сервер Motiff Lab». Named only where a file goes (privacy), where it fails, and in Settings, where the player sets it |
 | The server that saves projects online and relays a question to the AI | сервер Motiff Lab | Motiff Lab's server | API | Not the scan server: one phrase names one server. Only the saving, account and assistant texts name it (`tests/shared/glossary.test.mjs`) |
 | Where scans go, one line in Settings · «Аккаунт» | Распознавание: сервер распознавания Motiff Lab; свой сервер распознавания, <host>; выключено | Recognition: Motiff Lab's scan server; your own scan server, <host>; off | «Распознавание: сервер Motiff Lab» (that is the other server) | v1.13 plan item 4. Only the own server and «выключено» say where the address is set |
