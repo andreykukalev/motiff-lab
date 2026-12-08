@@ -34,10 +34,13 @@ internal static class WorkspaceCodec
     internal static readonly HashSet<string> s_workspaceFields = new(StringComparer.Ordinal)
     {
         "working", "metadata", "partOf", "editsOff", "tempo", "largerNotes", "motifs", "variations", "observations", "phrases", "marks", "bookmarks",
-        "resumePoints", "assembly", "drafts", "settings", "hiddenViews",
+        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList,
     };
 
     internal const string WorkspacePath = "workspace";
+
+    /// <summary>The path memory's places (version 22, decision record 0040), and the list a place a later build wrote is kept in as unknown.</summary>
+    internal const string PathList = "path";
 
     /// <summary>The fields of an idea this build reads; a file's others are kept (version 18).</summary>
     private static readonly HashSet<string> s_observationFields = new(StringComparer.Ordinal)
@@ -85,6 +88,7 @@ internal static class WorkspaceCodec
             JsonWrite.Texts(json, "hiddenViews", project.HiddenViews);
         }
 
+        WritePath(json, project);
         WriteUnknownFields(json, project.UnknownFieldsAt(WorkspacePath));
         json.WriteEndObject();
     }
@@ -123,6 +127,62 @@ internal static class WorkspaceCodec
         {
             json.WriteNumber("largerNotes", project.LargerNotes);
         }
+    }
+
+    /// <summary>
+    /// "path" (version 22, decision record 0040): each place the player worked at, {"onset", "duration", "doors" (each passed,
+    /// in their order, lower camel case: "listen", "howToPlay", "understand", "own", "next"), "last", "at"}, in time order;
+    /// a place a later build wrote with a door this build does not know written back where it stood. Left out while there is none.
+    /// </summary>
+    private static void WritePath(Utf8JsonWriter json, Project project)
+    {
+        List<UnknownEntity> unknown = KeptUnknown(project.Unknown, PathList, [], null, out _);
+        if (project.PathPlaces.Count == 0 && unknown.Count == 0)
+        {
+            return;
+        }
+
+        WriteList(json, PathList, project.PathPlaces, unknown, place =>
+        {
+            json.WriteStartObject();
+            WriteSpan(json, place.Span);
+            JsonWrite.Texts(json, "doors", place.Doors.Select(static door => JsonWrite.Name(door)));
+            json.WriteString("last", JsonWrite.Name(place.Last));
+            json.WriteString("at", place.At.ToString("O", CultureInfo.InvariantCulture));
+            json.WriteEndObject();
+        });
+    }
+
+    /// <summary>
+    /// The places of "path" (version 22); none when it is absent, as in every earlier file. A place with no door, a door twice,
+    /// a last door it did not pass or a span that is no span is damage; one with a door that is a name this build does not
+    /// know (a later build's) is kept whole as unknown (0026 S6). Two on one span read as one (<see cref="PathMemory.Ordered"/>).
+    /// </summary>
+    private static IReadOnlyList<PathPlace> ReadPath(JsonElement work, Unknowns unknowns)
+    {
+        if (!work.TryGetProperty(PathList, out JsonElement list))
+        {
+            return [];
+        }
+
+        Expect(list, JsonValueKind.Array, "path");
+        return PathMemory.Ordered(ReadList(list, PathList, ReadPlace, unknowns));
+    }
+
+    private static PathPlace ReadPlace(JsonElement place)
+    {
+        Expect(place, JsonValueKind.Object, "path");
+        List<PathDoor> doors = [.. Elements(Property(place, "doors", JsonValueKind.Array), "path doors").Select(static door =>
+        {
+            string text = door.ValueKind == JsonValueKind.String ? door.GetString()! : throw Damaged("path doors");
+            return Enum.GetNames<PathDoor>().FirstOrDefault(name => string.Equals(name, text, StringComparison.OrdinalIgnoreCase)) is { } known
+                ? Enum.Parse<PathDoor>(known)
+                : throw Unknown<PathDoor>("path doors", text);
+        })];
+        PathDoor last = LowerName<PathDoor>(place, "last");
+        return doors.Count > 0 && doors.Distinct().Count() == doors.Count && doors.Contains(last)
+            ? new PathPlace(ReadSpan(place, "path place"), [.. doors.Order()], last, JsonRead.Time(place, "at"))
+            : throw Damaged("path");
     }
 
     /// <summary>"partOf": {"original", "pages": [first, last]} or {"original", "ms": [from, to]}; left out for a piece of its own.</summary>
@@ -310,6 +370,7 @@ internal static class WorkspaceCodec
             Drafts = ReadDrafts(work, version, unknowns),
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
+            PathPlaces = version >= 16 ? ReadPath(work, unknowns) : [],
         }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithAnchorsIn(work, version);
     }
 
