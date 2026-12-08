@@ -51,7 +51,7 @@ struct SelectionActions: View {
     /// «Другая тональность» chosen in «Своё»: the key's popover, at the doors.
     @State private var keyAsked = false
 
-    /// The doors, in their order on the shelf; a selection's four, or the piece's two.
+    /// The doors, in their order on the shelf; a selection's five, or the piece's two.
     enum Action: Hashable { case tryFirst, howToPlay, understand, own, next, map, fromPhrase, goOn }
 
     /// The other items, as the menu offered them: Note and Bookmark, Insights over notes, and More. On a view only to be
