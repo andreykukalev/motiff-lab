@@ -93,7 +93,7 @@ private struct PenLayersButton: View {
         .accessibilityLabel(text["layers.title"])
         .help(text["layers.title"])
         .buttonStyle(DSIconItemStyle(on: open || marksHidden))
-        .popover(isPresented: $open) {
+        .stripPopover(isPresented: $open) {
             LayersList(score: score, marksModel: score.marksModel, checkModel: score.checkModel, text: text, hasVersions: hasVersions)
                 .padding(CGFloat.ds("s-4"))
                 .frame(width: 300, alignment: .leading)

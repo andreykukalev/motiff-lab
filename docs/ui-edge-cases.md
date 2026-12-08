@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-08, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -795,6 +795,19 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 
 ## Menus, sheets and popovers
 
+- `E-popover-1` · A tap, a drag, a pinch or the Pencil on the notes, a PDF's pages, the roll or a sheet beside an open
+  popover of the strips («Вид», «Инструмент», the mode, More, the switch of views, the Contents of a PDF or a recording,
+  the shelf's tempo and key, the pen palette's layers) · the touch only closes the popover: the playhead does not move,
+  nothing is selected, written, scrolled or turned; the next touch is the page's. Before, SwiftUI handed the touch on to
+  the web view or the PDF's view under it, which took it as its own while the popover stayed open (walk run 47931147621)
+  · HIG: popovers, a tap outside closes it; as `TypingShield` for the keyboard (`PopoverShield` over `Strips`' room) ·
+  v1.17 fixes (the lead's decision 6); journey `popover-tap-outside`, `PopoverShieldTests`
+- `E-popover-2` · Another item of the top strip or the bottom shelf pressed while a popover is open · the strips are not
+  shielded: it acts as SwiftUI lets it (the popover goes, the item does what it does) · a bar's items stay live beside its
+  popover on iPadOS (UIKit's passthrough views of a bar) · v1.17 fixes
+- `E-popover-3` · The system's menus (the doors' «Своё», «Дальше», «Ещё…», Цикл's menu), the cards at a mark and the
+  pencil palette · not shielded by E-popover-1: the menus are the system's own, a card at a mark closes from the page
+  (`DraftCardAtMark`), and the pencil palette's first touch outside acts on purpose (#543 8) · v1.17 fixes
 - `E-sheet-1` · Undo on the toast of «Сделать рабочими» in the Sources sheet · writes the project file back as it was
   just before, rather than making the earlier notes working again: the bookmarks and phrases that followed their bars
   (`FollowedWork`) may not map back exactly (a place in a bar with no match, a bar read shorter) · as the sheet's
@@ -1459,6 +1472,53 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-signs-4` · The key shown changed («Тональность») while «Как сыграть» is open · the signs are read again in the key
   shown (its key signature and accidentals), the facts, the choice and a way tried left as they are · as the score and the
   roll, which follow the key shown · v1.16 howto
+
+## «Где ещё звучит эта гармония» of 1.17 (lane harmony)
+
+- `E-harmony-1` · A selection inside one chord, in one bar, or over bars without a clear chord · no row: the move needs two
+  chords of one chain (`ChordProgressions`, the map's chain rule), and music-core sends no `returns`; a selection of two
+  or more chords that no other place repeats gets one line, «Am → E → Am · T → D → T: этот ход больше нигде не звучит.»,
+  never an empty list · v1.17 harmony (`HarmonyReturnsTests`, `InsightsControllerTests`)
+- `E-harmony-2` · A selection across a section boundary, or longer than 32 bars · the move is the longest chain over the
+  selection's bars, built as the map builds a section's (an unclear chord or two empty bars end it, one empty bar is
+  passed over, a held chord is one link), whatever the sections; a long move is searched whole and said up to six chords
+  with « → …»; more than eight places: the first eight in time order, the total said («звучит ещё 9 раз; здесь первые
+  8.») · v1.17 harmony (`HarmonyReturnsTests`)
+- `E-harmony-3` · The move heard again in another key (a return in the relative minor, a modulating middle) · found by
+  scale step and function in each place's own key (the key-signature lane), so a return in another key counts; its place
+  says the key: «Середина раздела B, в ми миноре»; a place in the selection's key names no key · v1.17 harmony
+  (`HarmonyReturnsTests`)
+- `E-harmony-4` · Uncertain chords: a chord the analysis marks unclear, or one on recognised notes still to check
+  (`NoteDoubt`) · never matches and breaks the move, in the selection and elsewhere; the selection itself and a place
+  that overlaps it or the place before are not listed; the fact is marked inferred, never stated as the score's · as the
+  map's chains and the inferred facts' certainty (CLAUDE.md) · v1.17 harmony (`HarmonyReturnsTests`)
+- `E-harmony-5` · A guitar version on the page · the row shows as on the piano's notes: the harmony is the music's, read
+  from the piece's notes, and «Слушать подряд» plays the version the page plays; the «Гитара» lens hides it as it hides
+  the other facts of the selection · as the stream's other understand facts · v1.17 harmony
+- `E-harmony-6` · The key shown changed («Тональность»), and a MIDI without spelling · the chords and keys are named in the
+  key shown, read again on the change (with the signs, `E-signs-4`), a place of the returns chosen put away with its
+  rings; a MIDI's chords are spelt in the key its lane reads from the notes; the places do not move · as the score and
+  the roll, which follow the key shown; the other facts stay in the written key (`E-key-16`) · v1.17 harmony
+  (`HarmonyReturnsTests`)
+- `E-harmony-7` · A draft's view, a PDF without notes, concert mode · no row: understand is not asked on a view only
+  shown, a PDF without notes has no harmony lane, concert mode has no stream · as the stream's other facts · v1.17 harmony
+- `E-harmony-8` · «Показать в нотах» on a place · rings the place's notes and brings it into view, as a place of «Как
+  сыграть» (`PlaceLine`, `choosePlace`); the selection stays · one choice, `Choice` · v1.17 harmony
+- `E-harmony-9` · «Слушать подряд» during play or a loop, and what ends it · it takes the transport: each place once, in
+  time order, an 800 ms pause between, the score following and the place sounding ringed; pressed again («Стоп»), a
+  touch of the notes (a tap on the paper or on a beat) or another selection end it and pause its sound, a tapped beat
+  where the playhead then stands (the plan lead's decision 2); another loop (the map, Expand), a pause, or Play during a
+  pause end it and leave the transport to what asked; the selection's loop comes back only while the run still holds
+  the transport; with no run under way a touch acts as it did · the one playback owner (`Player`), as the map's
+  «Слушать» · v1.17 harmony (`PlacesInTurnTests`, `InsightsControllerTests`)
+- `E-harmony-10` · «Показать в нотах» on a place while «Слушать подряд» plays · the run ends first, its sound paused, as
+  a touch of the notes ends it (`E-harmony-9`); then the place is ringed and the playhead goes to its start, as with no
+  run (`E-harmony-8`) · as a touch of the notes · v1.17 harmony (`PlacesInTurnTests`)
+- `E-howto-9` · The waltz bass in «Из каких кусков»: bass, then the chord twice · named in 3/4 and 3/8 over a bar, in 6/8
+  and other compound time over each beat group, only when every group is a single low note on its start and two chords
+  above it on the next beats; else the bar keeps its other figure or none; said with the chord moves as the other
+  figures («Левая: вальсовый бас (бас, потом аккорд дважды), по аккорду на такт: …») · v1.17 harmony
+  (`HandFiguresTests`)
 
 ## «Начать с классики» and «Написать о проблеме» (v1.17 lane starter)
 

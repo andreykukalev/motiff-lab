@@ -59,6 +59,46 @@ public class HandFiguresTests
         Assert.Null(Of(Hand.Right, [60, 64], [67], [65], [60, 64, 67], [62, 65]));
     }
 
+    /// <summary>One hand's notes in a meter: each bar a list of (onset in eighths from the bar's start, pitches).</summary>
+    private static List<Note> InMeter(TimeSignature signature, Hand hand, params (int Eighth, int[] Pitches)[][] bars) =>
+        [.. bars.SelectMany((bar, b) => bar.SelectMany(onset => onset.Pitches.Select(pitch => N(pitch, (b * signature.BarTicks) + (onset.Eighth * Eighth), Eighth, hand))))];
+
+    private static Figure? OfBar(TimeSignature signature, Hand hand, params (int Eighth, int[] Pitches)[] onsets)
+    {
+        var meter = new MeterMap([new MeterChange(Tick.Zero, signature)]);
+        return HandFigures.Of(HandLeaps.Struck(InMeter(signature, hand, onsets)), hand, meter.GetBar(1));
+    }
+
+    [Fact]
+    public void A_bass_note_then_a_chord_twice_in_each_group_of_three_beats_is_the_waltz_bass()
+    {
+        var waltz = new Figure(FigureKind.Waltz);
+        Assert.Equal(waltz, OfBar(new TimeSignature(3, 4), Hand.Left, (0, [36]), (2, [52, 55]), (4, [52, 55])));
+        Assert.Equal(waltz, OfBar(new TimeSignature(3, 8), Hand.Left, (0, [36]), (1, [52, 55, 60]), (2, [52, 55, 60])));
+        Assert.Equal(waltz, OfBar(new TimeSignature(6, 8), Hand.Left, (0, [36]), (1, [52, 55]), (2, [52, 55]), (3, [43]), (4, [53, 59]), (5, [53, 59])));
+
+        // Not in three, a chord under its bass, or a group off its beat: no name, never a guess.
+        Assert.Null(OfBar(new TimeSignature(4, 4), Hand.Left, (0, [36]), (2, [52, 55]), (4, [52, 55])));
+        Assert.Null(OfBar(new TimeSignature(3, 4), Hand.Left, (0, [60]), (2, [52, 55]), (4, [52, 55])));
+        Assert.Null(OfBar(new TimeSignature(6, 8), Hand.Left, (1, [36]), (2, [52, 55]), (3, [52, 55])));
+
+        // Without the bar, as before 1.17: a bass and a chord in turn or nothing.
+        Assert.Null(HandFigures.Of(HandLeaps.Struck(InMeter(new TimeSignature(3, 4), Hand.Left, [(0, [36]), (2, [52, 55]), (4, [52, 55])])), Hand.Left));
+    }
+
+    [Fact]
+    public void The_waltz_bass_is_said_in_words_with_its_bars()
+    {
+        var threeFour = new TimeSignature(3, 4);
+        List<Note> notes = InMeter(threeFour, Hand.Left, [(0, [36]), (2, [52, 55]), (4, [52, 55])], [(0, [43]), (2, [53, 59]), (4, [53, 59])]);
+        var meter = new MeterMap([new MeterChange(Tick.Zero, threeFour)]);
+
+        MotifFact fact = HandFigures.Fact(notes, StaffHands.Of(notes), meter, [], MusicalKey.CMajor, Words.Russian)!;
+
+        Assert.Equal(("Левая: вальсовый бас (бас, потом аккорд дважды)", "такты 1–2"), (fact.Places[0].Label, fact.Places[0].Bars));
+        Assert.Equal("Left hand: waltz bass (a bass note, then the chord twice).", HandFigures.Fact(notes, StaffHands.Of(notes), meter, [], MusicalKey.CMajor, Words.English)!.Text);
+    }
+
     [Fact]
     public void Bars_with_the_same_figure_are_one_line_and_no_move_is_said_where_a_bars_chord_is_unclear()
     {

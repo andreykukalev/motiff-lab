@@ -84,15 +84,22 @@ internal sealed partial class OpenPiece
     private void SelectionAnswer(Utf8JsonWriter json, MotifSelection selection) =>
         Answer.Selection(json, "selection", selection, KeySignature.InForce(Piece.Keys, selection.Span.Onset), Piece.Meter);
 
-    /// <summary>understand: what was understood about the selection and the signs drawn in its bars, "semitones" for the key shown (v1.16).</summary>
+    /// <summary>
+    /// understand: what was understood about the selection, the signs drawn in its bars (v1.16) and where else its harmony is
+    /// heard (v1.17), both in the key shown ("semitones").
+    /// </summary>
     private string Understand(Request request)
     {
         SelectionUnderstanding understood = Selection.Understand(State);
-        IReadOnlyList<DrawnSign> signs = Signs(request, understood.Context.Selection);
+        MotifSelection selection = understood.Context.Selection;
+        KeyView view = InKey(request);
+        IReadOnlyList<DrawnSign> signs = Signs(request, view, selection);
+        MotifFact? returns = HarmonyReturned(view, selection);
         return Answer.Write(json =>
         {
             Answer.Understanding(json, understood.Context, understood.SentenceFacts, understood.Chips);
             Answer.Signs(json, signs);
+            Answer.Returns(json, returns, Words);
         });
     }
 

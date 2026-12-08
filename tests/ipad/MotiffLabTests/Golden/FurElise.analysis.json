@@ -3983,8 +3983,8 @@
         }
        ],
        "symbols": "A7 → Dm",
-       "steps": "I7 → iv",
-       "line": "In section C: A7 → Dm · I7 → iv · twice",
+       "steps": "D of iv",
+       "line": "In section C: A7 → Dm · D of iv · twice",
        "sections": [
         "section_4"
        ],
@@ -11463,8 +11463,8 @@
         }
        ],
        "symbols": "A7 → Dm",
-       "steps": "I7 → iv",
-       "line": "В разделе C: A7 → Dm · I7 → iv · 2 раза",
+       "steps": "D к iv",
+       "line": "В разделе C: A7 → Dm · D к iv · 2 раза",
        "sections": [
         "section_4"
        ],

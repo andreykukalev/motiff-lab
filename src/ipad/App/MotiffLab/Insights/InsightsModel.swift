@@ -108,6 +108,10 @@ struct Understanding: Equatable, Sendable {
     var inStream: [String]
     /// The signs drawn in the selected bars, in the key shown when it was read, in the order first drawn.
     var signs: [Sign]
+    /// Where else the selection's harmony is heard (facade `understand` "returns", v1.17, music-core's `HarmonyReturns`): its
+    /// move and the places, or the line that it is heard nowhere else, in the key shown when it was read; nil where the
+    /// selection holds fewer than two clear chords in a row. Not one of `facts`: the stream shows it in its own row.
+    var returns: Fact?
 
     init?(answer: String) {
         guard let object = facadeObject(answer), object["error"] == nil else { return nil }
@@ -123,6 +127,7 @@ struct Understanding: Equatable, Sendable {
             guard let kind = sign["kind"] as? String, let text = sign["text"] as? String else { return nil }
             return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "")
         }
+        returns = (object["returns"] as? [String: Any]).flatMap(Fact.init(answer:))
     }
 
     /// The lenses that have facts, in the stream's order.

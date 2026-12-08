@@ -41,34 +41,56 @@ internal static partial class Answer
         json.WriteStartArray(name);
         foreach (MotifFact fact in facts)
         {
-            json.WriteStartObject();
-            json.WriteString("id", fact.Id);
-            json.WriteString("lens", JsonWrite.Name(fact.Lens));
-            json.WriteString("certainty", JsonWrite.Name(fact.Certainty));
-            json.WriteString("text", fact.Text);
-            if (fact.Brief is { } brief)
-            {
-                json.WriteString("brief", brief);
-            }
-
-            json.WriteString("basis", fact.Basis);
-            Doubt(json, fact.Doubt);
-            json.WriteStartArray("places");
-            foreach (FactPlace place in fact.Places)
-            {
-                PlaceOfFact(json, place);
-            }
-
-            json.WriteEndArray();
-            if (chips is not null)
-            {
-                Chips(json, "tryChips", chips(fact), words);
-            }
-
-            json.WriteEndObject();
+            Fact(json, fact, chips, words);
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// "returns" (v1.17, «Где ещё звучит эта гармония»): written as a fact ({"id": "harmony.returns", "lens", "certainty", "text",
+    /// "basis", "places"}), or null where the selection holds fewer than two clear chords in a row.
+    /// </summary>
+    public static void Returns(Utf8JsonWriter json, MotifFact? returns, Words words)
+    {
+        if (returns is null)
+        {
+            json.WriteNull("returns");
+            return;
+        }
+
+        json.WritePropertyName("returns");
+        Fact(json, returns, null, words);
+    }
+
+    /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "places", "tryChips" (with <paramref name="chips"/>)}.</summary>
+    private static void Fact(Utf8JsonWriter json, MotifFact fact, Func<MotifFact, IReadOnlyList<TryChip>>? chips, Words words)
+    {
+        json.WriteStartObject();
+        json.WriteString("id", fact.Id);
+        json.WriteString("lens", JsonWrite.Name(fact.Lens));
+        json.WriteString("certainty", JsonWrite.Name(fact.Certainty));
+        json.WriteString("text", fact.Text);
+        if (fact.Brief is { } brief)
+        {
+            json.WriteString("brief", brief);
+        }
+
+        json.WriteString("basis", fact.Basis);
+        Doubt(json, fact.Doubt);
+        json.WriteStartArray("places");
+        foreach (FactPlace place in fact.Places)
+        {
+            PlaceOfFact(json, place);
+        }
+
+        json.WriteEndArray();
+        if (chips is not null)
+        {
+            Chips(json, "tryChips", chips(fact), words);
+        }
+
+        json.WriteEndObject();
     }
 
     /// <summary>"facts": each {"id", "text", "places"}, as the guitar's and the fingering's answers write them.</summary>

@@ -12,15 +12,14 @@ namespace MotiffLab.MusicCore.Facade;
 internal sealed partial class OpenPiece
 {
     /// <summary>
-    /// The signs drawn in <paramref name="selection"/>'s bars: an excerpt written from the bar before them, so a time signature
-    /// or key signature changed at their first bar is seen as written there.
+    /// The signs drawn in <paramref name="selection"/>'s bars in the key shown (<paramref name="view"/>): an excerpt written
+    /// from the bar before them, so a time signature or key signature changed at their first bar is seen as written there.
     /// </summary>
-    private IReadOnlyList<DrawnSign> Signs(Request request, MotifSelection selection)
+    private IReadOnlyList<DrawnSign> Signs(Request request, KeyView view, MotifSelection selection)
     {
         BarRange bars = BarRange.Of(Piece.Meter, selection.Span);
         // E-signs-3: the opening bar after a pickup shares its line, where the time signature stands.
         bool atStart = bars.FirstBar <= Piece.Meter.FirstBarNumber + (Piece.Meter.HasPickup ? 1 : 0);
-        KeyView view = InKey(request);
         GeneratedNotation notation = Generate(
             view, view.Notes, Piece.End, "", Transcribed.IsHeard(Piece), readable: true,
             atStart ? bars : new BarRange(bars.FirstBar - 1, bars.LastBar), recording: true, fingers: WrittenFingers(request, own: view.Semitones == 0));
