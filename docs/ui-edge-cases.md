@@ -1493,9 +1493,14 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   сыграть» (`PlaceLine`, `choosePlace`); the selection stays · one choice, `Choice` · v1.17 harmony
 - `E-harmony-9` · «Слушать подряд» during play or a loop, and what ends it · it takes the transport: each place once, in
   time order, an 800 ms pause between, the score following and the place sounding ringed; pressed again («Стоп»), a
-  touch of the notes, another selection or loop (the map, Expand), a pause, or Play during a pause end it; the
-  selection's loop comes back only while the run still holds the transport · the one playback owner (`Player`), as
-  the map's «Слушать» · v1.17 harmony (`PlacesInTurnTests`, `InsightsControllerTests`)
+  touch of the notes (a tap on the paper or on a beat) or another selection end it and pause its sound, a tapped beat
+  where the playhead then stands (the plan lead's decision 2); another loop (the map, Expand), a pause, or Play during a
+  pause end it and leave the transport to what asked; the selection's loop comes back only while the run still holds
+  the transport; with no run under way a touch acts as it did · the one playback owner (`Player`), as the map's
+  «Слушать» · v1.17 harmony (`PlacesInTurnTests`, `InsightsControllerTests`)
+- `E-harmony-10` · «Показать в нотах» on a place while «Слушать подряд» plays · the run ends first, its sound paused, as
+  a touch of the notes ends it (`E-harmony-9`); then the place is ringed and the playhead goes to its start, as with no
+  run (`E-harmony-8`) · as a touch of the notes · v1.17 harmony (`PlacesInTurnTests`)
 - `E-howto-9` · The waltz bass in «Из каких кусков»: bass, then the chord twice · named in 3/4 and 3/8 over a bar, in 6/8
   and other compound time over each beat group, only when every group is a single low note on its start and two chords
   above it on the next beats; else the bar keeps its other figure or none; said with the chord moves as the other

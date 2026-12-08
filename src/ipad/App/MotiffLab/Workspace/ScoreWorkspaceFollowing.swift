@@ -55,11 +55,11 @@ extension ScoreWorkspace {
     }
 
     /// The selection changed (the reaction on `score.selectionModel.selection`): the roll shows it, and what was started on the one
-    /// before goes, «Знакомство» too. Changes `intro`.
+    /// before goes, «Знакомство» too. Changes `intro`; pauses the sound of «Слушать подряд» under way.
     func selectionChanged(_ selection: ScoreSelection?) {
         roll.showSelection(selection, loop: player.loop)
-        // «Слушать подряд» belongs to the selection whose harmony it plays (E-harmony-9).
-        inTurn.stop()
+        // «Слушать подряд» belongs to the selection whose harmony it plays: it stops, its sound too (E-harmony-9).
+        stopInTurn()
         // A new selection starts the doors' path over (E-doors-11).
         doorPath.start(selection)
         // The first selection ends «Знакомство» (E-doors-12), but not one Für Elise's first hints ask for while they hold

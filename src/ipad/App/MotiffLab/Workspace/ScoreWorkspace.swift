@@ -156,7 +156,7 @@ final class ScoreWorkspace: ObservableObject {
     /// A tap on the page plays nothing (#338): the music starts only with Play or Loop. With the sheet open, a tap that
     /// selects nothing puts it away; the selection stays as it is (0018 section 6).
     func blankTapped() {
-        inTurn.stop() // E-harmony-9: a touch of the notes ends «Слушать подряд»
+        stopInTurn() // E-harmony-9: a touch of the notes stops «Слушать подряд», its sound too
         change(.close(.insights))
     }
 
@@ -165,7 +165,7 @@ final class ScoreWorkspace: ObservableObject {
     /// passage, as on Expand's roll, and starts nothing (finding 2 of the 0.8 test, Andrei's answer 4 of 2026-11-18), the
     /// model outside Expand left as it is (T18). Notes are edited only in the roll (#479 item 23).
     func placeTapped(_ beat: Range<Double>) {
-        inTurn.stop() // E-harmony-9
+        stopInTurn() // E-harmony-9
         if let passage = score.expandPassage {
             player.move(to: beat.lowerBound, play: false, within: passage)
         } else {
@@ -223,6 +223,7 @@ final class ScoreWorkspace: ObservableObject {
     // MARK: - Insights
 
     func placeChosen(_ tick: Double) {
+        stopInTurn() // E-harmony-10: showing a place ends «Слушать подряд» first, as a touch of the notes does
         player.seek(to: tick)
     }
 
@@ -239,8 +240,11 @@ final class ScoreWorkspace: ObservableObject {
         inTurn.start(places, on: player)
     }
 
-    /// Its Stop: the sound pauses and the run ends, the selection's loop given back (`inTurnEnded`).
+    /// Its Stop, and a touch of the notes during it (E-harmony-9): the sound pauses and the run ends, the selection's
+    /// loop given back (`inTurnEnded`). Nothing while no run is under way: ordinary playback goes on as it was.
+    /// Pauses the player.
     func stopInTurn() {
+        guard inTurn.current != nil else { return }
         if player.state == .playing { player.toggle() }
         inTurn.stop()
     }

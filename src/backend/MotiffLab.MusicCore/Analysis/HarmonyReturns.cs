@@ -29,11 +29,10 @@ internal static class HarmonyReturns
     /// </summary>
     /// <param name="map">The piece's harmony lane and form (<see cref="PieceDna.HarmonyOf"/>).</param>
     /// <param name="notes">The notes the lane was read from, which each place rings.</param>
-    public static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, MeterMap meter, int firstBar, int lastBar, Words w)
+    public static MotifFact? Fact(PieceDna map, IReadOnlyList<Note> notes, int firstBar, int lastBar, Words w)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(notes);
-        ArgumentNullException.ThrowIfNull(meter);
         if (ChordProgressions.Chains(map, firstBar, lastBar).MaxBy(static chain => chain.Count) is not { Count: >= 2 } moves)
         {
             return null;

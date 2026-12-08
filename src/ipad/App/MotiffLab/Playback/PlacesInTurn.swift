@@ -4,7 +4,8 @@ import Foundation
 /// with a short pause between them, through the one player (`Player.setLoop(_:from:play:once:)`), the score following as
 /// it follows any playback. It holds only which place sounds; the transport and the loop stay the player's.
 /// Anything else the player is asked meanwhile ends it (E-harmony-9): another loop (a selection, the map, Expand), a pause,
-/// or the workspace's `stop` on a touch of the notes. Owned by the score's workspace, asked through Insights' callbacks.
+/// or the workspace's `stopInTurn` on a touch of the notes, which pauses the sound too. Owned by the score's workspace,
+/// asked through Insights' callbacks.
 @MainActor
 final class PlacesInTurn {
     /// What a change of the transport or the loop means for the place that sounds.

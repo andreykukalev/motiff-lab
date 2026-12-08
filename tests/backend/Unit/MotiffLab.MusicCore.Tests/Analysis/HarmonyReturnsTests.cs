@@ -30,7 +30,7 @@ public class HarmonyReturnsTests
         })];
 
     private static MotifFact? Fact(PieceDna map, int first, int last, Words w) =>
-        HarmonyReturns.Fact(map, Notes(map.LastBar), MeterMap.Default, first, last, w);
+        HarmonyReturns.Fact(map, Notes(map.LastBar), first, last, w);
 
     [Fact]
     public void A_move_is_found_again_in_its_own_key_and_in_another_which_the_place_names()
