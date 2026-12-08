@@ -59,9 +59,6 @@ enum HowToPlay {
         understanding.facts.first { $0.id == workFact }
     }
 
-    /// The 1.15 name of «Прыжки», which the UX baseline of 1.15 (INS-02) still asks for; goes with the baseline of 1.16.
-    static func leaps(_ understanding: Understanding) -> Fact? { work(understanding) }
-
     /// «Упростить» as music-core offers it on one of the selection's facts, with that fact; nil where it offers it on none
     /// (its step would not run there).
     static func simpler(_ understanding: Understanding) -> (fact: Fact, way: Fact.Try)? {
