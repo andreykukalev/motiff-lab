@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The doors on the bottom shelf (v1.15 «Путь фразы», plan item 1; the selection's actions since v1.11, the lead's
 /// decision 6): with a selection, the same on two bars or sixteen, «Как сыграть», «Понять», «Своё» and «Дальше», each its
-/// icon and its word; with none, the piece's, «Карта пьесы» and «С фразы N» (plan item 3). «Как сыграть» opens Insights on
+/// icon and its word; with none, the piece's, «Карта пьесы» and «С фразы N» (plan item 3), or, once the piece remembers a
+/// place worked at, «Продолжить · середина A» in its place (v1.16, `DoorPath.memory`). «Как сыграть» opens Insights on
 /// its lens (`HowToPlay.lens`), «Понять» on every lens; «Своё» is a short menu, «Попробовать», «Другая тональность» and
 /// «Черновик»; «Дальше» moves the selection on by its own length (`SelectionNext`). Playing is the shelf's Play and Цикл,
 /// no door. «Ещё…» keeps Заметка, Закладка, «Вся фраза», Спросить, «Начать фразу здесь» and «Что не так?» and holds
@@ -22,7 +23,8 @@ struct SelectionActions: View {
     @ObservedObject var contents: ContentsController
     /// The lens «Как сыграть» and «Понять» open Insights on, which lights the door of the one open.
     @ObservedObject var insights: InsightsController
-    /// The door to open next, filled once the selection was heard whole (`DoorPath`); told each door opened.
+    /// The door to open next, filled once the selection was heard whole (`DoorPath`); told each door opened; the place
+    /// passed last, which «Продолжить» selects.
     @ObservedObject var path: DoorPath
     /// Whether the piece had no work in it as it opened (`PieceIntro`): «Карта пьесы» is filled then.
     @ObservedObject var intro: PieceIntro
@@ -49,7 +51,7 @@ struct SelectionActions: View {
     @State private var keyAsked = false
 
     /// The doors, in their order on the shelf; a selection's four, or the piece's two.
-    enum Action: Hashable { case howToPlay, understand, own, next, map, fromPhrase }
+    enum Action: Hashable { case howToPlay, understand, own, next, map, fromPhrase, goOn }
 
     /// The other items, as the menu offered them: Note and Bookmark, Insights over notes, and More. On a view only to be
     /// shown, none of them, as music-core refuses them there (v1.1). On the guitar's notes no Note: margin notes are the
@@ -78,9 +80,11 @@ struct SelectionActions: View {
         return doors + [.next]
     }
 
-    /// The piece's doors with nothing selected (plan item 3): «Карта пьесы», and «С фразы N» where the piece has phrases.
-    static func pieceDoors(phrases: Bool) -> [Action] {
-        phrases ? [.map, .fromPhrase] : [.map]
+    /// The piece's doors with nothing selected (plan item 3): «Карта пьесы», and «С фразы N» where the piece has phrases;
+    /// «Продолжить · …» in its place where the piece remembers a place worked at (`goOn`, v1.16).
+    static func pieceDoors(phrases: Bool, goOn: Bool = false) -> [Action] {
+        if goOn { return [.map, .goOn] }
+        return phrases ? [.map, .fromPhrase] : [.map]
     }
 
     /// How many doors there are: the shelf tries each count down from it.
@@ -119,7 +123,7 @@ struct SelectionActions: View {
     private var fingering: Bool { Self.offersFingering(notes: notes, guitar: onGuitar) }
 
     private var actions: [Action] {
-        guard selected else { return Self.pieceDoors(phrases: startUnit != nil) }
+        guard selected else { return Self.pieceDoors(phrases: startUnit != nil, goOn: path.memory?.latestPlace != nil) }
         return Self.doors(offered: offered, key: key != nil, draft: toDraft != nil)
     }
 
@@ -148,6 +152,7 @@ struct SelectionActions: View {
         default:
             wordItem(icon(action), word(action), on: lit(action), filled: action == emphasised) { run(action) }
                 .disabled(action == .map && mapOpening)
+                .accessibilityLabel(spoken(action))
                 .accessibilityHint(hint(action))
                 .accessibilityIdentifier("ml-door-\(action)")
         }
@@ -159,7 +164,7 @@ struct SelectionActions: View {
             Section(pathName) {
                 // The tries live on the facts, so «Попробовать» is Insights on every lens (the brief's lane «doors» 1).
                 if offered.contains(.insights) {
-                    Button { own { show(lens: nil, closing: false) } } label: { Label(text["doors.try"], image: "ic-insight") }
+                    Button { own { show(lens: nil) } } label: { Label(text["doors.try"], image: "ic-insight") }
                 }
                 if key != nil {
                     Button { own { keyAsked = true } } label: { Label(text["doors.otherKey"], image: "ic-keysig") }
@@ -193,7 +198,16 @@ struct SelectionActions: View {
         case .next: text["doors.next"]
         case .map: text["dna.title"]
         case .fromPhrase: text.format("doors.fromPhrase", String(startUnit?.number ?? 1))
+        // The place as music-core names it, by its role in the form (decision record 0040), never made up here.
+        case .goOn: text.format("doors.goOn", path.memory?.latestPlace?.short ?? "")
         }
+    }
+
+    /// A door's name for VoiceOver: its word, but «Продолжить · середина раздела A» with the place's full name as
+    /// music-core says it after other words, where the shelf shows the short one (the lead, 2026-12-08, E-path-7).
+    private func spoken(_ action: Action) -> String {
+        guard action == .goOn, let place = path.memory?.latestPlace else { return word(action) }
+        return text.format("doors.goOn", place.nameInLine)
     }
 
     /// What a door opens, for VoiceOver.
@@ -205,11 +219,12 @@ struct SelectionActions: View {
         case .next: text["doors.nextHint"]
         case .map: text["doors.mapHint"]
         case .fromPhrase: text["doors.fromPhraseHint"]
+        case .goOn: text["doors.goOnHint"]
         }
     }
 
     /// Each door's kit icon: «Как сыграть» practice's, «Понять» Insights' (the bar's Insights opens the same stream),
-    /// «Своё» the draft's `assemble`, «Дальше» the step's `fwd`, the map Piece DNA's, «С фразы» the phrases'.
+    /// «Своё» the draft's `assemble`, «Дальше» the step's `fwd`, the map Piece DNA's, «С фразы» and «Продолжить» the phrases'.
     private func icon(_ action: Action) -> String {
         switch action {
         case .howToPlay: "practice"
@@ -217,31 +232,33 @@ struct SelectionActions: View {
         case .own: "assemble"
         case .next: "fwd"
         case .map: "dna"
-        case .fromPhrase: "phrases"
+        case .fromPhrase, .goOn: "phrases"
         }
     }
 
-    /// A door run: told to the path (`DoorPath.open`), then done.
+    /// A door run: told to the path (`DoorPath.open`), then done. A lit door pressed again closes Insights, as the bar's
+    /// Insights does (E-doors-2): nothing opens, so the path is not told and no step is kept (E-path-5). Changes the panels.
     private func run(_ action: Action) {
+        if lit(action) {
+            insightsOpen = false
+            return
+        }
         path.open(action)
         switch action {
-        case .howToPlay: show(lens: HowToPlay.lens, closing: true)
-        case .understand: show(lens: nil, closing: true)
+        case .howToPlay: show(lens: HowToPlay.lens)
+        case .understand: show(lens: nil)
         case .map: openMap()
         case .fromPhrase: if let unit = startUnit { go(.span(unit.selectableOnset..<unit.selectableEnd)) }
+        // The place passed last, where its doors are as they were left (`DoorPath.start`).
+        case .goOn: if let place = path.memory?.latestPlace { go(.span(place.span)) }
         // Menus: their items act (`items`).
         case .own, .next: break
         }
     }
 
     /// Insights open on `lens` («Как сыграть»), or on every lens (`nil`, «Понять», «Попробовать»): the lens set, never
-    /// toggled off (`InsightsController.show(lens:)`, `filter(nil)`). `closing`: a door pressed while it is lit closes the
-    /// sheet, as the bar's Insights does (E-doors-2). Changes the Insights' lens and the panels.
-    private func show(lens: String?, closing: Bool) {
-        if closing, lit(lens == nil ? .understand : .howToPlay) {
-            insightsOpen = false
-            return
-        }
+    /// toggled off (`InsightsController.show(lens:)`, `filter(nil)`). Changes the Insights' lens and the panels.
+    private func show(lens: String?) {
         if let lens { insights.show(lens: lens) } else { insights.filter(nil) }
         insightsOpen = true
     }
@@ -296,6 +313,7 @@ struct SelectionActions: View {
                         Menu { items(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
                     default:
                         Button { run(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
+                            .accessibilityLabel(spoken(action))
                     }
                 }
                 if selected { selectionItems }

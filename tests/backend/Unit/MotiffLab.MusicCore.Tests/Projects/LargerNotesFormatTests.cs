@@ -11,7 +11,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LargerNotesFormatTests
 {
-    private static JsonObject Worked() => JsonNode.Parse(GoldenFiles.Kept("v21-worked.motiff.json"))!.AsObject();
+    private static JsonObject Worked() => JsonNode.Parse(GoldenFiles.Kept("v22-worked.motiff.json"))!.AsObject();
 
     private static Project Read(JsonObject file) => ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString()));
 
@@ -28,7 +28,7 @@ public class LargerNotesFormatTests
         List<string> fields = [.. workspace.Select(static field => field.Key)];
         Assert.Equal(fields.IndexOf("motifs") - 1, fields.IndexOf("largerNotes"));
         Assert.Equal(7, ProjectFile.Read(ProjectFile.Write(project)).LargerNotes);
-        Assert.Equal(21, Written(project)["version"]!.GetValue<int>());
+        Assert.Equal(22, Written(project)["version"]!.GetValue<int>());
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class LargerNotesFormatTests
     [InlineData("\"big\"", 0)]
     public void A_later_versions_step_is_read_into_range_and_written_back_as_its_file_held_it(string value, int read)
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v22-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v23-future.motiff.json"))!.AsObject();
         file["workspace"]!["largerNotes"] = JsonNode.Parse(value);
 
         Project project = Read(file);

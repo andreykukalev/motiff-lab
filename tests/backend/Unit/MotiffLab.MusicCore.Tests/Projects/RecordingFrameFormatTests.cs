@@ -18,7 +18,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class RecordingFrameFormatTests
 {
-    private const string Golden = "v21-frame.motiff.json";
+    private const string Golden = "v22-frame.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 2, 10, 0, 0, TimeSpan.Zero);
 
@@ -67,7 +67,7 @@ public class RecordingFrameFormatTests
 
     [Fact]
     public void The_file_written_is_the_golden_and_reads_back_unchanged() =>
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Framed()), ["v20-frame.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Framed()), ["v20-frame.motiff.json", "v21-frame.motiff.json"]);
 
     [Fact]
     public void A_frame_with_every_field_has_this_shape_and_reads_back_the_same()

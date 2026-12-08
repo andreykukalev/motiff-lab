@@ -97,6 +97,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The player's beats with their bar and beat (`setBarBeats`): what a dragged phrase mark's caption writes
     /// (ScorePhraseEdits.swift).
     var barBeats = BarBeats()
+    /// The places the player worked at, the path memory's (v1.16, `DoorPath.memory`): a phrase with one in its bars has a
+    /// quiet dot at its number (ScorePhraseMarks.swift).
+    var workedPlaces: (@MainActor () -> [Range<Double>])?
     /// A phrase's mark held, whose menu is open under its number (ScorePhraseEdits.swift); nil for none.
     @Published var phraseMenu: PhraseMarkPick?
     /// How high the mark is that a card opens at, as the page last told it with the mark's place (a tap on it, a move):
