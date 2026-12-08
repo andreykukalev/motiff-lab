@@ -235,7 +235,12 @@ jobs:
           xcodebuild -list -project MotiffLab.xcodeproj 2>&1 | tee list.log
           if grep -q "member of multiple groups" list.log; then echo "::error::The generated project puts a file in two groups"; exit 1; fi
 
-      # The Swift packages (MSAL) are fetched once per project.yml, not on every run.
+      # The Swift packages (MSAL) are fetched once per project.yml, not on every run. The Mac keeps its working folder
+      # between runs, and the cache is unpacked over what a run before left there: a folder a stopped or failed run left
+      # half updated broke the next runs («no XCFramework found at …MSAL.xcframework», «untracked working tree files
+      # would be overwritten», runs 47957489948 and 47959133747). So the folder goes first and the cache alone fills it.
+      - name: Start the Swift packages from the cache alone
+        run: rm -rf src/ipad/build/packages
       - uses: actions/cache@v4
         with:
           path: src/ipad/build/packages
