@@ -8,6 +8,7 @@ using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Projects;
 
@@ -171,6 +172,45 @@ public class ProjectMergeTests
         // A boundary set on both stays once; one taken away on one side since the base goes.
         Project removed = Edited(merged, file => ((JsonArray)file["workspace"]!["phrases"]!["added"]!).RemoveAt(0));
         Assert.Equal([3840], Merge(removed, merged, merged).Project.Phrases.Added.Select(static tick => tick.Value));
+    }
+
+    [Fact]
+    public void Two_devices_places_of_the_path_merge_their_doors_united_and_the_later_time_says_the_last_door()
+    {
+        // Decision record 0040: never a conflict; the merge passes its own check and is sent.
+        TickSpan opening = new(new Tick(0), 3840), middle = new(new Tick(15360), 7680);
+        Project @base = Piece().WithPathStep(opening, PathDoor.Listen, s_now);
+        Project here = @base.WithPathStep(opening, PathDoor.HowToPlay, s_now.AddMinutes(20));
+        Project online = @base.WithPathStep(opening, PathDoor.Understand, s_now.AddMinutes(10)).WithPathStep(middle, PathDoor.Own, s_now.AddMinutes(11));
+
+        foreach (Project? before in new[] { @base, null })
+        {
+            // The online copy, saved last, wins the file; the later step, made here, still says the last door.
+            SyncResolution resolved = ProjectSync.Resolve(online, s_now.AddMinutes(30), here, s_now, CopyTitle, "p_copy", null, before);
+            Assert.True(resolved.Merged);
+            Assert.Empty(resolved.Conflicts);
+            Assert.Null(resolved.PreviousCopy);
+            Assert.Equal([opening, middle], resolved.Kept.PathPlaces.Select(static place => place.Span));
+            PathPlace first = resolved.Kept.PathPlaces[0];
+            Assert.Equal([PathDoor.Listen, PathDoor.HowToPlay, PathDoor.Understand], first.Doors);
+            Assert.Equal((PathDoor.HowToPlay, s_now.AddMinutes(20)), (first.Last, first.At));
+        }
+    }
+
+    [Fact]
+    public void A_place_of_the_path_with_a_later_builds_door_on_the_copy_that_lost_stops_the_merge_and_stays_beside()
+    {
+        // Decision record 0040, consequences: as for a draft, such a place is not merged in, so the merge is not sent.
+        TickSpan opening = new(new Tick(0), 3840);
+        Project @base = Piece();
+        Project here = @base.WithPathStep(opening, PathDoor.Listen, s_now);
+        Project online = Edited(@base.WithPathStep(opening, PathDoor.Own, s_now), file =>
+            file["workspace"]!["path"]![0]!["doors"]!.AsArray().Add(UnknownValueTests.UnknownValue));
+
+        Assert.Null(ProjectMerge.Merged(here, online, @base));
+        SyncResolution resolved = Resolve(here, online, @base);
+        Assert.False(resolved.Upload);
+        Assert.NotNull(resolved.PreviousCopy);
     }
 
     [Fact]

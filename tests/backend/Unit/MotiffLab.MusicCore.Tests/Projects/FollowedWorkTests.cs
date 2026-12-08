@@ -62,6 +62,31 @@ public class FollowedWorkTests
     }
 
     [Fact]
+    public void The_places_of_the_path_move_with_their_bars_and_back_and_two_landing_on_one_span_are_one()
+    {
+        // Decision record 0040: the path memory follows the working notes as the bookmarks do, and tells nothing.
+        Project project = Piece("E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5")
+            .WithPathStep(Bars(2, 3), PathDoor.Listen, s_now)
+            .WithPathStep(Bars(2, 3), PathDoor.HowToPlay, s_now.AddMinutes(1));
+
+        Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
+
+        PathPlace place = Assert.Single(swapped.PathPlaces);
+        Assert.Equal((Bars(3, 4), PathDoor.HowToPlay), (place.Span, place.Last));
+        Assert.Equal([PathDoor.Listen, PathDoor.HowToPlay], place.Doors);
+        Assert.Null(followed!.Text(Words.English));
+        Assert.Equal(project.PathPlaces, swapped.MakeWorking("n_1", out _).PathPlaces);
+
+        Project two = Piece("E4 F4 G4 A4 | B4 C5 D5 E5 | F5 G5 A5 B5", "E4 F4 G4 A4 | F5 G5 A5 B5")
+            .WithPathStep(Bars(2, 2), PathDoor.Listen, s_now)
+            .WithPathStep(Bars(1, 1), PathDoor.Own, s_now.AddMinutes(2));
+        IReadOnlyList<PathPlace> places = two.WithPathStep(Bars(3, 3), PathDoor.Understand, s_now.AddMinutes(1)).MakeWorking("n_2", out _).PathPlaces;
+        Assert.Equal([Bars(1, 1), Bars(2, 2)], places.Select(static each => each.Span));
+        Assert.Equal([PathDoor.Listen, PathDoor.Understand], places[1].Doors);
+        Assert.Equal(PathDoor.Understand, places[1].Last);
+    }
+
+    [Fact]
     public void A_phrase_anchor_moves_with_its_bars_and_keeps_its_id_when_nothing_else_would_follow()
     {
         PhraseAnchor anchor = PhraseAnchor.Mint(Bars(2, 2), []);

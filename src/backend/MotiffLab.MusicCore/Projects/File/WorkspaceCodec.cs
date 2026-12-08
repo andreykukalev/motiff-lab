@@ -173,12 +173,7 @@ internal static class WorkspaceCodec
     {
         Expect(place, JsonValueKind.Object, "path");
         List<PathDoor> doors = [.. Elements(Property(place, "doors", JsonValueKind.Array), "path doors").Select(static door =>
-        {
-            string text = door.ValueKind == JsonValueKind.String ? door.GetString()! : throw Damaged("path doors");
-            return Enum.GetNames<PathDoor>().FirstOrDefault(name => string.Equals(name, text, StringComparison.OrdinalIgnoreCase)) is { } known
-                ? Enum.Parse<PathDoor>(known)
-                : throw Unknown<PathDoor>("path doors", text);
-        })];
+            LowerName<PathDoor>("path doors", door.ValueKind == JsonValueKind.String ? door.GetString()! : throw Damaged("path doors")))];
         PathDoor last = LowerName<PathDoor>(place, "last");
         return doors.Count > 0 && doors.Distinct().Count() == doors.Count && doors.Contains(last)
             ? new PathPlace(ReadSpan(place, "path place"), [.. doors.Order()], last, JsonRead.Time(place, "at"))

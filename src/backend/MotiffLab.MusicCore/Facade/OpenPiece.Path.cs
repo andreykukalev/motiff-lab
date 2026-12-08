@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
@@ -61,8 +62,7 @@ internal sealed partial class OpenPiece
 
     private void WritePlace(Utf8JsonWriter json, PathPlace place, IReadOnlyList<DnaSection> form, Words words)
     {
-        int first = Piece.Meter.BarAt(place.Span.Onset).Number;
-        int last = Piece.Meter.BarAt(new Tick(place.Span.End.Value - 1)).Number;
+        BarRange bars = BarRange.Of(Piece.Meter, place.Span);
         json.WriteStartObject();
         json.WriteNumber("onset", place.Span.Onset.Value);
         json.WriteNumber("end", place.Span.End.Value);
@@ -78,9 +78,9 @@ internal sealed partial class OpenPiece
         }
 
         json.WriteString("at", place.At.ToString("O", CultureInfo.InvariantCulture));
-        json.WriteNumber("firstBar", first);
-        json.WriteNumber("lastBar", last);
-        json.WriteString("bars", words.Bars(first, last));
+        json.WriteNumber("firstBar", bars.FirstBar);
+        json.WriteNumber("lastBar", bars.LastBar);
+        json.WriteString("bars", words.Bars(bars.FirstBar, bars.LastBar));
         json.WriteString("name", FormPlaces.Name(form, place.Span, words));
         json.WriteString("short", FormPlaces.Short(form, place.Span, words));
         json.WriteEndObject();

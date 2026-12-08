@@ -49,7 +49,8 @@ public static class PathMemory
 
     /// <summary>
     /// <paramref name="places"/> with <paramref name="door"/> passed at <paramref name="span"/> at <paramref name="at"/>: the
-    /// place of that span takes it as its last door, or a new place starts with it; then the oldest beyond <see cref="MaxPlaces"/> go.
+    /// place of that span takes it as its last door, or a new place starts with it; then the oldest of the others beyond
+    /// <see cref="MaxPlaces"/> go, never the place just worked.
     /// </summary>
     public static IReadOnlyList<PathPlace> Step(IReadOnlyList<PathPlace> places, TickSpan span, PathDoor door, DateTimeOffset at)
     {
@@ -58,8 +59,8 @@ public static class PathMemory
         PathPlace? kept = places.FirstOrDefault(place => place.Span == span);
         // The step is the latest, whatever the time it was given: it says the last door.
         PathPlace placed = kept is null ? step : step with { Doors = Doors(kept.Doors.Append(door)) };
-        IEnumerable<PathPlace> all = places.Where(place => place.Span != span).Append(placed);
-        return Ordered(all.Count() > MaxPlaces ? all.OrderByDescending(static place => place.At).Take(MaxPlaces) : all);
+        List<PathPlace> others = [.. places.Where(place => place.Span != span)];
+        return Ordered((others.Count < MaxPlaces ? others : others.OrderByDescending(static place => place.At).Take(MaxPlaces - 1)).Append(placed));
     }
 
     /// <summary>The place with the latest <see cref="PathPlace.At"/>, the later span on a tie; null for none.</summary>

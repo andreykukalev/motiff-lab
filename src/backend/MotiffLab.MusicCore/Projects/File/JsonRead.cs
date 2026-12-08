@@ -85,11 +85,12 @@ internal static class JsonRead
     }
 
     internal static T LowerName<T>(JsonElement parent, string name)
-        where T : struct, Enum
-    {
-        string text = Text(parent, name);
-        return Enum.GetNames<T>().FirstOrDefault(known => string.Equals(known, text, StringComparison.OrdinalIgnoreCase)) is { } match ? Enum.Parse<T>(match) : throw Unknown<T>(name, text);
-    }
+        where T : struct, Enum => LowerName<T>(name, Text(parent, name));
+
+    /// <summary><paramref name="text"/>, the value of <paramref name="name"/>, as one of <typeparamref name="T"/>'s names in any case; else unknown.</summary>
+    internal static T LowerName<T>(string name, string text)
+        where T : struct, Enum =>
+        Enum.GetNames<T>().FirstOrDefault(known => string.Equals(known, text, StringComparison.OrdinalIgnoreCase)) is { } match ? Enum.Parse<T>(match) : throw Unknown<T>(name, text);
 
     /// <summary>
     /// The reason for a value that is none of the enum's names: "damaged", as for any field, marked with the enum's type
