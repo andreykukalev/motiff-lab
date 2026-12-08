@@ -17,7 +17,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class GuitarDraftFormatTests
 {
-    private const string Golden = "v22-guitar.motiff.json";
+    private const string Golden = "v23-guitar.motiff.json";
 
     /// <summary>
     /// The drafts' two bars as a guitar draft «Мелодия и бас», capo 2 asked for, with two «другая струна»: the player's, and
@@ -42,7 +42,7 @@ public class GuitarDraftFormatTests
     public void The_file_written_is_the_golden_of_version_21_and_reads_back_as_the_same_guitar_draft()
     {
         Draft worked = Worked();
-        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Piece(worked)), ["v21-guitar.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, ProjectFile.Write(Piece(worked)), ["v21-guitar.motiff.json", "v22-guitar.motiff.json"]);
 
         Draft read = Assert.Single(ProjectFile.Read(GoldenFiles.Kept(Golden)).Drafts);
         DraftGuitar guitar = read.Guitar!;

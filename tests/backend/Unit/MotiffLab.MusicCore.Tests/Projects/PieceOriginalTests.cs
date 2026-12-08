@@ -273,12 +273,12 @@ public class PieceOriginalTests
     /// opened those (see the README). Run with MOTIFF_UPDATE_SNAPSHOTS=1 to write them again when the format changes on purpose.
     /// </summary>
     [Theory]
-    [InlineData("v22-originals.motiff.json", false)]
-    [InlineData("v22-originals-online.motiff.json", true)]
+    [InlineData("v23-originals.motiff.json", false)]
+    [InlineData("v23-originals-online.motiff.json", true)]
     public void The_files_written_are_the_goldens_and_what_the_files_of_version_0_3_become(string golden, bool online)
     {
         Project project = online ? Recognised().ForOnline()! : Recognised();
-        GoldenFiles.AssertIs(golden, ProjectFile.Write(project), [golden.Replace("v22-", "v15-", StringComparison.Ordinal), golden.Replace("v22-", "v16-", StringComparison.Ordinal), golden.Replace("v22-", "v17-", StringComparison.Ordinal), golden.Replace("v22-", "v18-", StringComparison.Ordinal), golden.Replace("v22-", "v19-", StringComparison.Ordinal), golden.Replace("v22-", "v20-", StringComparison.Ordinal), golden.Replace("v22-", "v21-", StringComparison.Ordinal)]);
+        GoldenFiles.AssertIs(golden, ProjectFile.Write(project), [golden.Replace("v23-", "v15-", StringComparison.Ordinal), golden.Replace("v23-", "v16-", StringComparison.Ordinal), golden.Replace("v23-", "v17-", StringComparison.Ordinal), golden.Replace("v23-", "v18-", StringComparison.Ordinal), golden.Replace("v23-", "v19-", StringComparison.Ordinal), golden.Replace("v23-", "v20-", StringComparison.Ordinal), golden.Replace("v23-", "v21-", StringComparison.Ordinal), golden.Replace("v23-", "v22-", StringComparison.Ordinal)]);
     }
 
     /// <summary>
