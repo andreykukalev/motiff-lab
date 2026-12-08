@@ -147,7 +147,7 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>The selection's notes, picked from the piece's by id, in time order, then by pitch and id.</summary>
-    private static Note[] Chosen(IEnumerable<Note> notes, MotifSelection selection)
+    internal static Note[] Chosen(IEnumerable<Note> notes, MotifSelection selection)
     {
         var byId = new Dictionary<string, Note>(StringComparer.Ordinal);
         foreach (Note note in notes)

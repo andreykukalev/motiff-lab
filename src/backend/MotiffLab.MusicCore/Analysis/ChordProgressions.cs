@@ -287,18 +287,21 @@ internal static class ChordProgressions
     /// </summary>
     private static ProgressionChord Named(DnaChord chord)
     {
-        ChordLabel triad = chord.Chord with
-        {
-            Quality = chord.Chord.Quality switch
-            {
-                ChordQuality.Major7 => ChordQuality.Major,
-                ChordQuality.Minor7 => ChordQuality.Minor,
-                ChordQuality.HalfDiminished7 => ChordQuality.Diminished,
-                ChordQuality quality => quality,
-            },
-        };
+        ChordLabel triad = Triad(chord.Chord);
         return new ProgressionChord(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
     }
+
+    /// <summary>A chord as a move names it (also the hands' figures, <see cref="HandFigures"/>): its triad, a dominant and a diminished seventh kept.</summary>
+    internal static ChordLabel Triad(ChordLabel chord) => chord with
+    {
+        Quality = chord.Quality switch
+        {
+            ChordQuality.Major7 => ChordQuality.Major,
+            ChordQuality.Minor7 => ChordQuality.Minor,
+            ChordQuality.HalfDiminished7 => ChordQuality.Diminished,
+            ChordQuality quality => quality,
+        },
+    };
 
     private static string Of(IEnumerable<ProgressionChord> chords) => string.Join(" ", chords.Select(static chord => $"{chord.Symbol}|{chord.Degree}"));
 
