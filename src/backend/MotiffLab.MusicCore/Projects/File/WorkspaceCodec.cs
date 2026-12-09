@@ -131,7 +131,8 @@ internal static class WorkspaceCodec
 
     /// <summary>
     /// "path" (version 22, decision record 0040): each place the player worked at, {"onset", "duration", "doors" (each passed,
-    /// in their order, lower camel case: "listen", "howToPlay", "understand", "own", "next"), "last", "at"}, in time order;
+    /// in their order, lower camel case: "listen", "tryFirst" (version 23), "howToPlay", "understand", "own", "next"), "last",
+    /// "at"}, in time order;
     /// a place a later build wrote with a door this build does not know written back where it stood. Left out while there is none.
     /// </summary>
     private static void WritePath(Utf8JsonWriter json, Project project)

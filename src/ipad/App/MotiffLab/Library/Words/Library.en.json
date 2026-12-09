@@ -82,5 +82,21 @@
   "library.source.scanned": "Notes recognised from pages",
   "library.source.heard": "Notes recognised from a recording",
   "library.source.marks": "Your marks",
-  "library.source.drafts": "Drafts"
+  "library.source.drafts": "Drafts",
+  "starter.title": "Start with the classics",
+  "starter.line": "Pieces from open editions, already in the app, no internet needed. A tap adds a copy to your library and opens it.",
+  "starter.added": "In your library",
+  "starter.addHint": "Adds a copy to your library and opens it",
+  "starter.openCopyHint": "Opens your copy from the library",
+  "starter.about": "About the source",
+  "starter.edition": "Edition",
+  "starter.basedOn": "Based on",
+  "starter.typesetBy": "Typeset by",
+  "starter.licence": "Licence",
+  "starter.page": "The edition on Mutopia",
+  "starter.period.baroque": "Baroque",
+  "starter.period.classical": "Classical",
+  "starter.period.romantic": "Romantic",
+  "starter.level.beginner": "Beginner",
+  "starter.level.intermediate": "Intermediate"
 }

@@ -9,11 +9,12 @@ namespace MotiffLab.MusicCore.Assistant.Conversation;
 /// <summary>
 /// What a question is asked about, as the device sends it (0028 section 5; the consent lists exactly this): for a passage,
 /// its facts digest and its notes by address (pitch, place in the bar, length, velocity); for the whole piece, the piece's
-/// digest only. Never the file, its name or the rest of the piece's notes.
+/// digest only. Never the file, its name or the rest of the piece's notes. Beside them, the app's own list of the music
+/// terms an answer may link (<see cref="AnswerTerms"/>, "terms"), which says nothing of the piece.
 /// </summary>
 public static class AssistantContext
 {
-    /// <summary>{"digest": the passage's facts digest, "notes": its notes}, as <c>facts.get</c> and <c>notes.list</c> write them.</summary>
+    /// <summary>{"digest": the passage's facts digest, "notes": its notes, as <c>facts.get</c> and <c>notes.list</c> write them, "terms"}.</summary>
     public static JsonElement OfRange(AssistantPiece piece, int from, int to, Hand? hand = null)
     {
         ArgumentNullException.ThrowIfNull(piece);
@@ -28,6 +29,7 @@ public static class AssistantContext
             FactsDigest.OfRange(piece, from, to, hand).Write(json);
             json.WritePropertyName("notes");
             ReadingTools.WriteNotes(json, piece, piece.Read(from, to, hand));
+            AnswerTerms.Write(json, piece.Words);
         });
     }
 
@@ -73,7 +75,7 @@ public static class AssistantContext
 
     private static void AllNotes(Utf8JsonWriter json, AssistantPiece piece) => ReadingTools.WriteNotes(json, piece, piece.Read(piece.FirstBar, piece.LastBar));
 
-    /// <summary>{"digest": the whole piece's digest}.</summary>
+    /// <summary>{"digest": the whole piece's digest, "terms"}.</summary>
     public static JsonElement OfPiece(AssistantPiece piece)
     {
         ArgumentNullException.ThrowIfNull(piece);
@@ -81,6 +83,7 @@ public static class AssistantContext
         {
             json.WritePropertyName("digest");
             FactsDigest.OfPiece(piece).Write(json);
+            AnswerTerms.Write(json, piece.Words);
         });
     }
 

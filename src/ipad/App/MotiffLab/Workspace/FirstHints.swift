@@ -80,13 +80,7 @@ final class FirstHints: ObservableObject {
     /// named as the example's (E-first-5).
     static func onExample(_ piece: OpenPiece) -> Bool {
         guard !piece.shownOnly, piece.draft == nil, !piece.isDocument, piece.recording == nil, let own = piece.own,
-              let bytes = exampleBytes else { return false }
-        return own.originals.contains { original in
-            original.id == OriginalEntry.sourceFileId && original.fileName == OpenPiece.exampleFileName && original.folder == nil
-                && original.bytes == bytes
-        }
+              let bytes = StarterPieces.example?.bytes else { return false }
+        return own.isCopy(of: OpenPiece.exampleFileName, bytes: bytes)
     }
-
-    /// The size of the example the app carries, read once: the screen asks at every render.
-    private static let exampleBytes: Int64? = OpenPiece.example.map { Int64($0.data.count) }
 }

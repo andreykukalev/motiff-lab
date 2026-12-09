@@ -27,12 +27,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   Expand is handed, v1.6 i-10b).
 - The piece. `OpenPiece.swift`: a piece opened in music-core, engraved, a PDF piece (`isDocument`), a recording only
   (`recording`), a draft shown (`draft`); `readablePdf`, the one test of a PDF this iPad can show; `title(of:given:own:)`,
-  the one title a piece opens with (a new file's music-core's, its name cleaned; a project file's own name, v1.13). `ProjectFiles.swift`:
+  the one title a piece opens with (a new file's music-core's, its name cleaned; a project file's own name, v1.13);
+  `starter`, a piece the app carries opened with its title, composer and tag set (`project.metadata` on the open piece,
+  v1.17). `StarterPieces.swift` (v1.17): `StarterPiece` and `StarterPieces`, the list the app carries
+  (`src/shared/Playback/Starter/StarterLibrary.json`, Für Elise first; `others`, `details`). `ProjectFiles.swift`:
   `ProjectFileCache`, the projects' folder, `save`, `saveNew`, `newURL(for:)` (the one naming of a new project file, by
-  the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
+  the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
   `opened`). `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
-  this iPad (`ScanReviewStore`), `ScanVariant`. `BackgroundReading.swift`: the library's recognition as a piece's
+  this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
@@ -60,7 +63,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   words with no scan server, said by Import, Sources and Check).
   `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.
 - Look and input. `Design.swift` reads `design/kit/tokens.css`. Kit views more than one folder uses: `FlowLayout`
-  (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `PageStepper` (− a number +, held to step on; a page, a place's bars, «Ноты крупнее»'s percent; from `Pdf/` in v1.7 e-6), `MoreItem` (a row of More, icon and word, on the notes, the PDF and the recording, v1.11), `CheckedMenuRow` (a row that shows its choice: the mode's menu, the switch of views', the draft sheet's; v1.11), `ItemReach` (`itemReach`, a strip's fingertip, and `stripPopover`, a popover under a strip's item that leaves it behind; v1.11), `FieldLook` (ds.css `.field`, the
+  (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `PageStepper` (− a number +, held to step on; a page, a place's bars, «Ноты крупнее»'s percent; from `Pdf/` in v1.7 e-6), `MoreItem` (a row of More, icon and word, on the notes, the PDF and the recording, v1.11), `CheckedMenuRow` (a row that shows its choice: the mode's menu, the switch of views', the draft sheet's; v1.11), `ItemReach` (`itemReach`, a strip's fingertip, and `stripPopover`, a popover under a strip's item that leaves it behind; v1.11; open, it says so, v1.17), `PopoverShield` (`OpenPopovers` gathered by `OpenPopoversKey` from `stripPopover`, and the shield `Strips` lays over the room while one is open: a touch there only closes it, E-popover-1, v1.17), `FieldLook` (ds.css `.field`, the
   one-line fields of Library, Pdf and Account, v1.6 i-14), `CheckBox` (ds.css `.check`, the one tick box of Library and
   Import; v1.7 p-4 review 1, out of `Import/FolderFoundSheet` with Library's `TickBox` merged into it). `HighlightInk.swift` (a highlight's four inks),
   `Recolouring.swift` (a change of the highlights by value, kept in the Pen's history). `TypingFocus.swift` (`Typing`,

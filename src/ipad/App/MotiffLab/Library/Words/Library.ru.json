@@ -83,5 +83,21 @@
   "library.source.scanned": "Ноты распознаны со страниц",
   "library.source.heard": "Ноты распознаны по записи",
   "library.source.marks": "Ваши пометки",
-  "library.source.drafts": "Черновики"
+  "library.source.drafts": "Черновики",
+  "starter.title": "Начать с классики",
+  "starter.line": "Пьесы из открытых изданий уже в приложении, без интернета. Касание добавляет копию в вашу библиотеку и открывает её.",
+  "starter.added": "В библиотеке",
+  "starter.addHint": "Добавляет копию в библиотеку и открывает её",
+  "starter.openCopyHint": "Открывает вашу копию из библиотеки",
+  "starter.about": "Об источнике",
+  "starter.edition": "Издание",
+  "starter.basedOn": "По изданию",
+  "starter.typesetBy": "Набор",
+  "starter.licence": "Лицензия",
+  "starter.page": "Страница издания на Mutopia",
+  "starter.period.baroque": "Барокко",
+  "starter.period.classical": "Классицизм",
+  "starter.period.romantic": "Романтизм",
+  "starter.level.beginner": "Начальный уровень",
+  "starter.level.intermediate": "Средний уровень"
 }

@@ -143,6 +143,25 @@ final class RollPage {
 }
 
 extension RollAnswer {
+    /// How many numbers each note takes in `notes`.
+    static let noteFields = 7
+
+    /// The answer without the notes `hidden` (closed notes, v1.18): their ids, numbers and names left out, every other
+    /// field as music-core wrote it; the answer itself when none is hidden.
+    func without(_ hidden: Set<String>) -> RollAnswer {
+        let kept = ids.indices.filter { !hidden.contains(ids[$0]) }
+        guard kept.count < ids.count else { return self }
+        let fields = Self.noteFields
+        let each = { (names: [String]) in kept.compactMap { names.indices.contains($0) ? names[$0] : nil } }
+        let spelled = Names(
+            notes: each(names.notes), keyTicks: names.keyTicks, rows: names.rows, short: each(names.short), shortRows: names.shortRows,
+            octaves: names.octaves, voices: names.voices
+        )
+        return RollAnswer(
+            ids: kept.map { ids[$0] }, notes: kept.flatMap { notes.dropFirst($0 * fields).prefix(fields) }, bars: bars, end: end, names: spelled
+        )
+    }
+
     /// The answer as `load` passes it to the page: music-core's fields with their names, as `roll-model.ts` reads them.
     var argument: [String: Any] {
         let spelled: [String: Any] = [

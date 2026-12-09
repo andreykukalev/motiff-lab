@@ -53,37 +53,18 @@ internal static partial class HarmonyAnalyzer
     /// </summary>
     public static string Numeral(ChordLabel chord, MusicalKey key)
     {
-        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
-        (int degree, string accidental) = key.Mode == KeyMode.Major
-            ? interval switch
-            {
-                0 => (1, ""),
-                1 => (2, "♭"),
-                2 => (2, ""),
-                3 => (3, "♭"),
-                4 => (3, ""),
-                5 => (4, ""),
-                6 => (4, "♯"),
-                7 => (5, ""),
-                8 => (6, "♭"),
-                9 => (6, ""),
-                10 => (7, "♭"),
-                _ => (7, ""),
-            }
-            : interval switch
-            {
-                0 => (1, ""),
-                1 => (2, "♭"),
-                2 => (2, ""),
-                3 => (3, ""),
-                4 => (3, "♯"),
-                5 => (4, ""),
-                6 => (4, "♯"),
-                7 => (5, ""),
-                8 => (6, ""),
-                9 => (6, "♯"),
-                _ => (7, ""),
-            };
+        // The step by the root's letter as the chord is spelled (E-hmap-2): E♭ in A minor is ♭V, D♯ is ♯iv.
+        int degree = ((chord.SpelledIn(key)[0].Step - PitchSpeller.Spell(60 + key.TonicPitchClass, key.Fifths).Step) % 7 + 7) % 7 + 1;
+        int off = ((chord.Root - key.TonicPitchClass - ScaleSteps.Scale(key)[degree - 1]) % 12 + 12 + 6) % 12 - 6;
+        // The minor's raised seventh, its leading note, is a step of the key.
+        string accidental = key.Mode == KeyMode.Minor && degree == 7 && off == 1 ? "" : off switch
+        {
+            -2 => "𝄫",
+            -1 => "♭",
+            1 => "♯",
+            2 => "𝄪",
+            _ => "",
+        };
         string roman = degree switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", _ => "VII" };
         bool upper = chord.Quality is ChordQuality.Major or ChordQuality.Augmented or ChordQuality.Dominant7 or ChordQuality.Major7 or ChordQuality.Suspended4;
         string suffix = chord.Quality switch
@@ -103,17 +84,23 @@ internal static partial class HarmonyAnalyzer
 
     /// <summary>
     /// What a chord does in the key: the tonic on the first step, the subdominant on the fourth and second, the dominant
-    /// on the fifth and the seventh (the leading note's diminished chords); none for a chord with a note outside the key's
-    /// scale (the minor's raised sixth and seventh count as in it).
+    /// on the fifth and the seventh (the leading note's diminished chords, a major key's vii°7 with its borrowed seventh,
+    /// B D F A♭ in C, among them); none for a chord with a note outside the key's scale (the minor's raised sixth and
+    /// seventh count as in it).
     /// </summary>
     public static HarmonicFunction FunctionOf(ChordLabel chord, MusicalKey key)
     {
+        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
+        if (chord.Quality == ChordQuality.Diminished7 && interval == 11)
+        {
+            return HarmonicFunction.Dominant;
+        }
+
         if (!IsDiatonic(chord, key))
         {
             return HarmonicFunction.None;
         }
 
-        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
         return interval switch
         {
             0 => HarmonicFunction.Tonic,
@@ -122,6 +109,24 @@ internal static partial class HarmonyAnalyzer
             11 when chord.Quality is ChordQuality.Diminished or ChordQuality.Diminished7 or ChordQuality.HalfDiminished7 => HarmonicFunction.Dominant,
             _ => HarmonicFunction.None,
         };
+    }
+
+    /// <summary>
+    /// The chord with its root read in a key: a diminished seventh is four minor thirds, the same notes on any of its tones,
+    /// so its root is the one a semitone below a step of the key, the leading tone of that step: the tonic's first, then the
+    /// others by fifths above it (V, ii, vi, iii, vii, IV). C♯°7 over G in C major is C♯ E G B♭ (vii°7 of ii), not G B♭ D♭
+    /// F♭; G♯°7 over B in A minor is the key's own vii°7 (E-hmap-14). Any other chord, or one with no such tone, as it is.
+    /// </summary>
+    public static ChordLabel RootedIn(ChordLabel chord, MusicalKey key)
+    {
+        if (chord.Quality != ChordQuality.Diminished7)
+        {
+            return chord;
+        }
+
+        IReadOnlyList<int> scale = ScaleSteps.Scale(key);
+        int[] leading = [.. new[] { 0, 4, 1, 5, 2, 6, 3 }.Select(step => (key.TonicPitchClass + scale[step] + 11) % 12).Where(chord.Contains)];
+        return leading.Length > 0 ? chord with { Root = leading[0] } : chord;
     }
 
     /// <summary>How a progression of chords ends in a key, from its last two different chords.</summary>

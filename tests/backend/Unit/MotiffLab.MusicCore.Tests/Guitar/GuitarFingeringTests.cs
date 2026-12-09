@@ -137,18 +137,19 @@ public class GuitarFingeringTests
     }
 
     [Fact]
-    public void Fur_elises_bass_held_in_bars_15_and_16_is_fingered_in_the_position_the_hand_moves_to()
+    public void Fur_elises_bass_held_in_bar_36_is_fingered_in_the_position_the_hand_moves_to()
     {
         GuitarVersion version = GuitarVersion.Of(FurElise.Notes, FurElise.Meter, FurEliseKey, new GuitarRequest(GuitarLevel.MelodyAndBass, null, FingeringStrategy.Comfortable));
         GuitarFingering fingering = version.Fingering();
 
-        // The bass on the 6th fret of string 5, struck at 10200 and held to 11520, under the melody on the 4th, 5th and 7th
-        // frets: the hand is at the 4th from the bass on.
-        Assert.Contains(new HandPosition(new Tick(10200), 4), fingering.Positions);
-        Assert.Equal(new FretPosition(5, 6), version.Notes.Single(note => note.Note.Id == "n_0096").Position);
-        Assert.Equal(3, fingering.Fingers["n_0096"]);
-        Assert.All(version.Notes.Where(note => note.Note.Span.Onset.Value is > 10200 and < 11520 && note.Position.Fret > 0), note =>
-            Assert.Equal(note.Position.Fret - 4 + 1, fingering.Fingers[note.Note.Id]));
+        // The bass G♯ on the 4th fret of string 6, struck at 25200 and held to 25920, under the melody on the 4th and 6th
+        // frets: the hand is at the 3rd from the bass on. (Until v1.19 the example was a D♯ held in bars 15–16, the bass of an
+        // «Emaj7» the chord finder no longer reads: the E–D♯ there is a neighbour note's turn, E-hmap-1.)
+        Assert.Contains(new HandPosition(new Tick(25200), 3), fingering.Positions);
+        Assert.Equal(new FretPosition(6, 4), version.Notes.Single(note => note.Note.Id == "n_0328").Position);
+        Assert.Equal(2, fingering.Fingers["n_0328"]);
+        Assert.All(version.Notes.Where(note => note.Note.Span.Onset.Value is > 25200 and < 25920 && note.Position.Fret > 0), note =>
+            Assert.Equal(note.Position.Fret - 3 + 1, fingering.Fingers[note.Note.Id]));
     }
 
     [Theory]

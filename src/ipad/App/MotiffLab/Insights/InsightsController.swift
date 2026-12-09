@@ -74,6 +74,8 @@ final class InsightsController: ObservableObject {
     /// How many semitones from the written notes the notes sound (v1.10, the score's `KeyViewModel.shown`, wired by the
     /// workspace): a way tried sounds in the key shown, as the card's ossia shows it; nil, as written.
     var keyShown: (@MainActor () -> Int)?
+    /// Whether the door «Сам» has closed the selection's notes (v1.18, the workspace's `ClosedNotes`): its lens is offered.
+    var closedShown: (@MainActor () -> Bool)?
     /// The variation left: the original sounds again.
     var variationLeft: (@MainActor () -> Void)?
     /// Hear the scale on the circle: the scale's notes, played once where they sound.
@@ -143,15 +145,27 @@ final class InsightsController: ObservableObject {
         }
     }
 
-    /// music-core's reading of the selection, its signs those drawn in the key shown (`keyShown`, v1.16).
+    /// music-core's reading of the selection, its signs those drawn in the key shown (`keyShown`, v1.16), «Сам»'s notes
+    /// named as the roll names them (v1.18).
     private func understand(_ piece: Int32) async -> String {
-        let request = facadeRequest(KeyChoice.fields([:], moved: keyShown?() ?? 0))
+        let request = facadeRequest(KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: keyShown?() ?? 0))
         return await MusicCore.run { PieceCore(piece: piece).send(.understand, request) }
     }
 
-    /// The key shown changed: the signs of «Как читать эти знаки» and the harmony's returns are read again in it, the
+    /// The hint «Ритм» of «Сам» (v1.18, the lead's decision 14): music-core's MEI of the selection's rhythm without pitch, a
+    /// line for each hand or only `right`'s (true) or the left's (false), with the doubt of its notes; nil where it cannot.
+    func rhythm(right: Bool?) async -> TryFirst.Rhythm? {
+        let piece = piece
+        let fields: [String: Any] = right.map { ["hand": $0 ? "right" : "left"] } ?? [:]
+        let request = facadeRequest(fields)
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.tryFirstRhythm, request) }
+        guard let object = facadeObject(answer), let mei = object["mei"] as? String, !mei.isEmpty else { return nil }
+        return TryFirst.Rhythm(mei: mei, doubt: object["doubt"] as? String)
+    }
+
+    /// The key shown changed: the signs of «Как читать эти знаки», the harmony's returns and «Сам»'s hints are read again in it, the
     /// facts and a way tried left as they are (E-signs-4, E-harmony-6); a place of the returns chosen is put away, its
-    /// rings with it, as its names changed. Changes `understanding`'s signs and returns, and the choice.
+    /// rings with it, as its names changed. Changes `understanding`'s signs, returns and hints, and the choice.
     func rereadInKeyShown() async {
         guard let selection = understood, understanding != nil else { return }
         let answer = await understand(piece)
@@ -159,6 +173,7 @@ final class InsightsController: ObservableObject {
         if let chosen, chosen.fact == understanding?.returns { self.chosen = nil }
         understanding?.signs = read.signs
         understanding?.returns = read.returns
+        understanding?.tryFirst = read.tryFirst
     }
 
     /// The guitar version shown on the page changed (`facts`, its facts; none for the piano's notes): the «Гитара» group
@@ -431,11 +446,12 @@ final class InsightsController: ObservableObject {
         lens == nil || lens == fact.lens
     }
 
-    /// The lenses the filter chips offer, in the stream's order: «Как сыграть» first once the selection is read (v1.15),
-    /// the selection's that have facts, then «Гитара» while a guitar version shows and «Аппликатура» while a fingering
-    /// suggestion does.
+    /// The lenses the filter chips offer, in the stream's order: «Сам» first while the selection's notes are closed (v1.18),
+    /// then «Как сыграть» once the selection is read (v1.15), the selection's that have facts, then «Гитара» while a guitar
+    /// version shows and «Аппликатура» while a fingering suggestion does.
     var lenses: [String] {
-        let read = understanding.map { [HowToPlay.lens] + $0.lensesShown } ?? []
+        let closed = closedShown?() == true ? [TryFirst.lens] : []
+        let read = understanding.map { closed + [HowToPlay.lens] + $0.lensesShown } ?? []
         return read + (guitar.isEmpty ? [] : [Fact.guitarLens]) + (fingering.isEmpty ? [] : [Fact.fingeringLens])
     }
 

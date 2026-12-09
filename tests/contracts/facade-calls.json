@@ -192,6 +192,7 @@
     { "name": "tempo", "on": ["piece"] },
     { "name": "tempo.set", "on": ["piece"] },
     { "name": "try", "on": ["piece"] },
+    { "name": "tryFirst.rhythm", "on": ["piece"] },
     { "name": "understand", "on": ["piece"] },
     { "name": "variation", "on": ["piece"] },
     { "name": "variation.clear", "on": ["piece"] },

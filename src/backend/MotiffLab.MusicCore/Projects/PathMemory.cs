@@ -4,12 +4,14 @@ namespace MotiffLab.MusicCore.Projects;
 
 /// <summary>
 /// A door of the path at a place the player worked (v1.16 plan item 4, decision record 0040): «Послушать» (the place sounded
-/// whole), «Как сыграть», «Понять», «Своё» and «Дальше», in the order the shelf offers them. Only the fact that a door was
-/// passed, never how well (the plan's lead decision 2). The file names them in lower camel case ("howToPlay").
+/// whole), «Сам» (v1.18, project file 23: the notes closed, then opened to check), «Как сыграть», «Понять», «Своё» and
+/// «Дальше», in the order the shelf offers them. Only the fact that a door was passed, never how well (the plan's lead
+/// decision 2). The file names them in lower camel case ("howToPlay", "tryFirst").
 /// </summary>
 public enum PathDoor
 {
     Listen,
+    TryFirst,
     HowToPlay,
     Understand,
     Own,
@@ -27,8 +29,16 @@ public enum PathDoor
 /// <param name="At">When <paramref name="Last"/> was passed, as the app gave it.</param>
 public sealed record PathPlace(TickSpan Span, IReadOnlyList<PathDoor> Doors, PathDoor Last, DateTimeOffset At)
 {
-    /// <summary>The next door: the first in <see cref="PathDoor"/>'s order not passed here; null when every one was.</summary>
-    public PathDoor? Next => Enum.GetValues<PathDoor>().Cast<PathDoor?>().FirstOrDefault(door => !Doors.Contains(door!.Value));
+    /// <summary>
+    /// The next door: the first in <see cref="PathDoor"/>'s order not passed here; null when every one was. «Сам» is advised
+    /// only on a piece where it was passed somewhere (<paramref name="tried"/>, <see cref="PathMemory.Tried"/>; the 1.18 plan's
+    /// default 2): before that the advice starts, as in 1.16, with «Как сыграть». «Сам» passed here passes «Послушать» too:
+    /// trying it on one's own began by listening, so the next is «Как сыграть», as the shelf fills it (the 1.18 plan's item 7).
+    /// </summary>
+    public PathDoor? Next(bool tried) =>
+        Enum.GetValues<PathDoor>().Cast<PathDoor?>().FirstOrDefault(door => !Passed(door!.Value) && (tried || door != PathDoor.TryFirst));
+
+    private bool Passed(PathDoor door) => Doors.Contains(door) || (door == PathDoor.Listen && Doors.Contains(PathDoor.TryFirst));
 
     public bool Equals(PathPlace? other) =>
         other is not null && Span == other.Span && Doors.SequenceEqual(other.Doors) && Last == other.Last && At == other.At;
@@ -71,6 +81,13 @@ public static class PathMemory
     {
         ArgumentNullException.ThrowIfNull(project);
         return project with { PathPlaces = Step(project.PathPlaces, span, door, at) };
+    }
+
+    /// <summary>Whether «Сам» was passed at any of <paramref name="places"/>: then it is advised where it was not (<see cref="PathPlace.Next"/>).</summary>
+    public static bool Tried(IReadOnlyList<PathPlace> places)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        return places.Any(static place => place.Doors.Contains(PathDoor.TryFirst));
     }
 
     /// <summary>The place with the latest <see cref="PathPlace.At"/>, the later span on a tie; null for none.</summary>

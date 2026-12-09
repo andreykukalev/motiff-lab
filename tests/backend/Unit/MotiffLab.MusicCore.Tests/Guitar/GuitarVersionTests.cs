@@ -63,10 +63,12 @@ public class GuitarVersionTests
         Assert.InRange(version.Chords.Count, 60, 94);
         Assert.True(version.Chords.Count(chord => chord.Shape.IsEasy) * 4 >= version.Chords.Count * 3);
         Assert.Equal("Am", version.Chords[0].Chord.Symbol(version.Key));
-        // Bar 14's E chord carries the D♯ only as a neighbour note in the left hand: it is named E, as the prototype names it.
-        GuitarChord[] bar14 = [.. version.Chords.Where(chord => FurElise.Meter.BarAt(chord.Span.Onset).Number == 14)];
-        Assert.Contains(bar14, chord => chord.Chord == new ChordLabel(4, ChordQuality.Major) && chord.Simplified);
-        Assert.DoesNotContain(bar14, chord => chord.Chord.Quality == ChordQuality.Major7);
+        // Bar 14's E chord carries the D♯ only as a neighbour note in the left hand: it is named E, as the prototype names it
+        // (since v1.19 the chord finder reads it so, the E of bar 13 lasting through the turn, E-hmap-1).
+        TickSpan bar14 = FurElise.Meter.GetBar(14).Span;
+        GuitarChord[] sounding = [.. version.Chords.Where(chord => chord.Span.Onset < bar14.End && chord.Span.End > bar14.Onset)];
+        Assert.Contains(sounding, chord => chord.Chord == new ChordLabel(4, ChordQuality.Major));
+        Assert.DoesNotContain(sounding, chord => chord.Chord.Quality == ChordQuality.Major7);
     }
 
     [Theory]

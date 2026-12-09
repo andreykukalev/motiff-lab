@@ -22,6 +22,18 @@ internal readonly record struct SpelledName(int Step, int Alter)
     /// <summary>"F♯" with letters, "фа♯" with the Russian syllables (the note naming setting, <see cref="NoteNames"/>).</summary>
     public string Name(NoteNaming naming) => naming == NoteNaming.Syllables ? $"{s_syllables[Step]}{Accidental}" : Letter;
 
+    /// <summary>The name said in words: "F♯"; «фа-диез», «си-бемоль» (a key's tonic, a chord's root).</summary>
+    public string Said(Words words) => words.IsRussian
+        ? s_syllables[Step] + Alter switch
+        {
+            -2 => "-дубль-бемоль",
+            -1 => "-бемоль",
+            1 => "-диез",
+            2 => "-дубль-диез",
+            _ => "",
+        }
+        : Letter;
+
     private string Accidental => Alter switch
     {
         -2 => "𝄫",

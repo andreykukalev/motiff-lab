@@ -83,6 +83,24 @@ struct DictationFlow: Equatable {
         Locale(identifier: language == "ru" ? "ru-RU" : "en-US")
     }
 
+    /// The music words a question to the assistant uses, given to the recogniser as words to expect (its
+    /// `contextualStrings`), so «квинтовый круг» is not heard as «квантовый круг» (Andrei, 2026-12-08): the terms an answer
+    /// may link (music-core's AnswerTerms) and the words of keys, chords and the score.
+    static func musicWords(language: String) -> [String] {
+        language == "ru" ? [
+            "квинтовый круг", "тональность", "ключевые знаки", "параллельная тональность", "одноимённая тональность", "мажор", "минор",
+            "тоника", "субдоминанта", "доминанта", "трезвучие", "септаккорд", "доминантсептаккорд", "обращение", "аккорд", "аккорды",
+            "гармонический минор", "мелодический минор", "гамма", "арпеджио", "альбертиевы басы", "каденция", "модуляция", "форма",
+            "мотив", "фраза", "секвенция", "синкопа", "затакт", "органный пункт", "такт", "такты", "левая рука", "правая рука",
+            "аппликатура", "до мажор", "ля минор", "диез", "бемоль",
+        ] : [
+            "circle of fifths", "key", "key signature", "relative key", "parallel key", "major", "minor", "tonic", "subdominant",
+            "dominant", "triad", "seventh chord", "dominant seventh", "inversion", "chord", "chords", "harmonic minor",
+            "melodic minor", "scale", "arpeggio", "Alberti bass", "cadence", "modulation", "form", "motif", "phrase", "sequence",
+            "syncopation", "upbeat", "pedal point", "bar", "bars", "left hand", "right hand", "fingering", "sharp", "flat",
+        ]
+    }
+
     /// The dictation after `event`, with what the field holds now (`draft`), and what the controller does next.
     @discardableResult
     mutating func apply(_ event: Event, draft: String = "") -> Command? {
@@ -145,9 +163,13 @@ final class Dictation: ObservableObject {
     /// Each press that starts one: a start still asking for permissions when another press came gives way to it.
     private var attempt = 0
 
+    /// What the recogniser is told to expect (`DictationFlow.musicWords`).
+    private let expected: [String]
+
     init(language: String) {
         let recognizer = SFSpeechRecognizer(locale: DictationFlow.locale(language: language))
         self.recognizer = recognizer
+        expected = DictationFlow.musicWords(language: language)
         flow = DictationFlow(problem: Self.problem(recognizer))
     }
 
@@ -201,6 +223,7 @@ final class Dictation: ObservableObject {
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
         request.addsPunctuation = true
+        request.contextualStrings = expected
         do {
             let session = AVAudioSession.sharedInstance()
             recording = true

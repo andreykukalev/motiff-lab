@@ -28,16 +28,39 @@ public class PathMemoryTests
         PathPlace worked = places[2];
         Assert.Equal([PathDoor.Listen, PathDoor.HowToPlay], worked.Doors);
         Assert.Equal((PathDoor.Listen, s_now.AddMinutes(2)), (worked.Last, worked.At));
-        Assert.Equal(PathDoor.Understand, worked.Next);
+        Assert.Equal(PathDoor.Understand, worked.Next(tried: false));
         Assert.Equal(Bars(9, 9), PathMemory.Latest(places)!.Span);
     }
 
     [Fact]
     public void The_next_door_is_the_first_not_passed_and_none_when_every_one_was()
     {
-        Assert.Equal(PathDoor.Listen, Place(Bars(1, 1), PathDoor.Own, 0, PathDoor.Own).Next);
-        Assert.Null(Place(Bars(1, 1), PathDoor.Next, 0, Enum.GetValues<PathDoor>()).Next);
+        Assert.Equal(PathDoor.Listen, Place(Bars(1, 1), PathDoor.Own, 0, PathDoor.Own).Next(tried: false));
+        Assert.Null(Place(Bars(1, 1), PathDoor.Next, 0, Enum.GetValues<PathDoor>()).Next(tried: true));
         Assert.Null(PathMemory.Latest([]));
+    }
+
+    [Fact]
+    public void Try_first_is_advised_only_on_a_piece_where_it_was_passed_somewhere()
+    {
+        // The 1.18 plan's default 2: before «Сам» was passed anywhere in the piece, the advice after listening is «Как сыграть».
+        PathPlace heard = Place(Bars(1, 4), PathDoor.Listen, 0, PathDoor.Listen);
+        PathPlace tried = Place(Bars(5, 8), PathDoor.TryFirst, 1, PathDoor.Listen, PathDoor.TryFirst);
+        Assert.False(PathMemory.Tried([heard]));
+        Assert.Equal(PathDoor.HowToPlay, heard.Next(PathMemory.Tried([heard])));
+        Assert.True(PathMemory.Tried([heard, tried]));
+        Assert.Equal(PathDoor.TryFirst, heard.Next(PathMemory.Tried([heard, tried])));
+        Assert.Equal(PathDoor.HowToPlay, tried.Next(tried: true));
+        Assert.Null(Place(Bars(1, 1), PathDoor.Next, 0, [.. Enum.GetValues<PathDoor>().Where(static door => door != PathDoor.TryFirst)]).Next(tried: false));
+    }
+
+    [Fact]
+    public void Try_first_passed_passes_listening_so_the_next_is_how_to_play()
+    {
+        // The 1.18 plan's item 7: «пробовали сами. Дальше — как сыграть», the place heard whole or not, as the shelf fills it.
+        Assert.Equal(PathDoor.HowToPlay, Place(Bars(5, 8), PathDoor.TryFirst, 0, PathDoor.TryFirst).Next(tried: true));
+        Assert.Null(Place(Bars(5, 8), PathDoor.Next, 0, [.. Enum.GetValues<PathDoor>().Where(static door => door != PathDoor.Listen)]).Next(tried: true));
+        Assert.Equal(PathDoor.Listen, Place(Bars(5, 8), PathDoor.HowToPlay, 0, PathDoor.HowToPlay).Next(tried: true));
     }
 
     [Fact]

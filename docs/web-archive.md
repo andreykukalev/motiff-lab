@@ -32,6 +32,7 @@ maintained by iPad work. The rest is in `archive/web`, frozen.
 | `wwwroot/audio/piano` | The piano samples the iPad plays |
 | `wwwroot/lib/verovio` | The npm build of Verovio the score scripts were written against (`tools/verovio`) |
 | `Playback/FurElise.musicxml` | The iPad's example piece |
+| `Playback/Starter/` | The other pieces the iPad carries, «Начать с классики» (v1.17), and their list |
 | `tests/shared` (node tests) | Cover the shared modules; in `build-test` |
 
 | Frozen, in `archive/web` | What it is |

@@ -64,6 +64,7 @@ extension ScoreController {
             await sendGuitarNow()
             await sendFingeringNow()
             await sendInkHiddenNow()
+            await sendClosedNow()
             focusPage()
             // From the PDF's page in PDF | Notes (0023), as the piece first shows: the page of the notes where it starts; on a
             // new layout for «Ноты крупнее», the page that holds the place in view (E-score-17).

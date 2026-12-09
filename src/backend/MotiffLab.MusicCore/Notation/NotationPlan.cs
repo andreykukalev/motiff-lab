@@ -38,12 +38,17 @@ internal static class NotationPlan
     /// <param name="recording">With <paramref name="asHeard"/>: a recording's own notes, which take the reading rules (<see cref="NotationGenerator.Generate"/>).</param>
     /// <param name="places">With <paramref name="recording"/>: each bar's rhythm in the piece's Notes (<see cref="NotationGenerator.Generate"/>).</param>
     /// <param name="fretted">For a guitar version: its staves (<see cref="FrettedNotation.Staves"/>) in place of a piano's or a track's.</param>
-    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null)
+    /// <param name="rhythm">Each staff planned a rhythm line (<see cref="Clef.Rhythm"/>), its notes' pitches not shown.</param>
+    public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null, bool rhythm = false)
     {
         Bar[] bars = written.Bars;
         var shown = input.Select(note => new ShownNote(note, NotationGenerator.Snap(note.Span.Onset.Value), NotationGenerator.Snap(note.Span.End.Value))).ToArray();
 
         List<StaffPlan> planned = fretted is null ? Shown(StaffVoices.PlanStaves(shown, firstStaff), written, firstStaff, ossia) : fretted.Staves(shown, firstStaff);
+        if (rhythm)
+        {
+            planned = [.. planned.Select(static staff => staff with { Clef = Clef.Rhythm })];
+        }
 
         // Beats whose onsets fit three or six to the beat better than 16ths are written as triplets.
         List<StaffPlan> staves = [.. planned.Select(staff => staff with { Tuplets = TupletBeats.Find(staff.Notes, bars) })];

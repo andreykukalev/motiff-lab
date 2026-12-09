@@ -117,9 +117,18 @@ internal static partial class Answer
         json.WriteEndObject();
     }
 
-    public static void Passage(Utf8JsonWriter json, string name, TickSpan span, int firstBar, int lastBar)
+    /// <summary>A passage {"onset", "end", "firstBar", "lastBar"}: the value of <paramref name="name"/>, or with no name an element of the array being written.</summary>
+    public static void Passage(Utf8JsonWriter json, string? name, TickSpan span, int firstBar, int lastBar)
     {
-        json.WriteStartObject(name);
+        if (name is null)
+        {
+            json.WriteStartObject();
+        }
+        else
+        {
+            json.WriteStartObject(name);
+        }
+
         json.WriteNumber("onset", span.Onset.Value);
         json.WriteNumber("end", span.End.Value);
         json.WriteNumber("firstBar", firstBar);

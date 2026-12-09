@@ -39,9 +39,10 @@ extension PieceCore {
         case bookmarkChange = "bookmark.change"
         case bookmarkRemove = "bookmark.remove"
         case bookmarkForm = "bookmark.form"
-        // Insights: the map, understanding, the circle, Try and its ideas; the reference's key on the piece.
+        // Insights: the map, understanding and «Сам»'s rhythm, the circle, Try and its ideas; the reference's key on the piece.
         case dna = "dna"
         case understand = "understand"
+        case tryFirstRhythm = "tryFirst.rhythm"
         case circle = "circle"
         case tryWay = "try"
         case ideaKeep = "idea.keep"
@@ -97,6 +98,7 @@ extension PieceCore {
         case draftsContext = "drafts.context"
         // The project file, a PDF piece's document, its ink and bookmarks, and its pieces.
         case projectSave = "project.save"
+        case projectMetadata = "project.metadata"
         case project = "project"
         case document = "document"
         case documentRead = "document.read"

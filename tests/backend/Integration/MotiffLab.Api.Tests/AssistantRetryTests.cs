@@ -130,8 +130,8 @@ public sealed class AssistantRetryTests(AssistantRetryTests.WithQuickModel api) 
 
         Assert.False(reply.GetProperty("fallback").GetBoolean());
         string instructions = api.Model.Seen(asked).Instructions;
-        Assert.Equal("proposer-v2", AssistantPrompts.VersionOf(AssistantRole.Proposer));
-        Assert.Contains(api.Logs, line => line.Contains("prompt proposer-v2", StringComparison.Ordinal));
+        Assert.Equal("proposer-v3", AssistantPrompts.VersionOf(AssistantRole.Proposer));
+        Assert.Contains(api.Logs, line => line.Contains("prompt proposer-v3", StringComparison.Ordinal));
         Assert.Contains("how to learn,\npractise or play it", instructions.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.Contains("An answer without a citation", instructions, StringComparison.Ordinal);
         Assert.Contains("is not shown to the player", instructions, StringComparison.Ordinal);

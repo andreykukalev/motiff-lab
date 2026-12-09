@@ -12,8 +12,8 @@ struct AssistantTurns {
 
     enum Outcome: Equatable {
         /// The conversation with the question and its answer, the answer's text (citing facts as [[id]]), whether it is
-        /// the engine's template and why, when the API says.
-        case answered(AssistantChat, text: String, fallback: Bool, reason: String?)
+        /// the engine's template and why, when the API says, and its questions to ask next and actions (`AnswerExtras`).
+        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, extras: AnswerExtras = AnswerExtras())
         /// Why there is no answer, as a UI text key; nothing changed.
         case unanswered(String)
     }
@@ -42,8 +42,8 @@ struct AssistantTurns {
                     results.append(AssistantToolOutcome(id: call.id, name: call.name, content: content))
                 }
                 session = session.called(calls).resulted(results)
-            case let .answer(text, fallback, reason)?:
-                return .answered(session.answered(text), text: text, fallback: fallback, reason: reason)
+            case let .answer(text, fallback, reason, extras)?:
+                return .answered(session.answered(text), text: text, fallback: fallback, reason: reason, extras: extras)
             }
         }
         return .unanswered("mentor.unreachable")

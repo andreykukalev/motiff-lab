@@ -112,6 +112,10 @@ struct Understanding: Equatable, Sendable {
     /// move and the places, or the line that it is heard nowhere else, in the key shown when it was read; nil where the
     /// selection holds fewer than two clear chords in a row. Not one of `facts`: the stream shows it in its own row.
     var returns: Fact?
+    /// The hints of the lens «Сам» music-core can answer (facade `understand` "tryFirst", v1.18, `TryFirstHints`): where the
+    /// line goes, the first note of each hand, the key and its home, the chords, in the key shown when it was read. Not
+    /// one of `facts`: only the lens shows them, each behind its closed row (`TryFirstRows`).
+    var tryFirst: [Fact]
 
     init?(answer: String) {
         guard let object = facadeObject(answer), object["error"] == nil else { return nil }
@@ -128,6 +132,7 @@ struct Understanding: Equatable, Sendable {
             return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "")
         }
         returns = (object["returns"] as? [String: Any]).flatMap(Fact.init(answer:))
+        tryFirst = read(object["tryFirst"])
     }
 
     /// The lenses that have facts, in the stream's order.
