@@ -8245,7 +8245,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
         },
         {
          "id": "c2",
@@ -8276,7 +8282,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
         }
        ],
        "steps": [
@@ -8467,7 +8479,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
         },
         {
          "id": "c2",
@@ -8498,7 +8516,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
         },
         {
          "id": "c3",
@@ -8529,7 +8553,13 @@
           60,
           64,
           67
-         ]
+         ],
+         "card": {
+          "step": 0,
+          "alter": 0,
+          "type": "major",
+          "role": "III"
+         }
         }
        ],
        "steps": [
@@ -9195,7 +9225,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
         },
         {
          "id": "c2",
@@ -9226,7 +9262,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
         }
        ],
        "steps": [
@@ -17593,7 +17635,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
         },
         {
          "id": "c2",
@@ -17624,7 +17672,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
         }
        ],
        "steps": [
@@ -17815,7 +17869,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
         },
         {
          "id": "c2",
@@ -17846,7 +17906,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
         },
         {
          "id": "c3",
@@ -17877,7 +17943,13 @@
           60,
           64,
           67
-         ]
+         ],
+         "card": {
+          "step": 0,
+          "alter": 0,
+          "type": "major",
+          "role": "III"
+         }
         }
        ],
        "steps": [
@@ -18543,7 +18615,13 @@
           57,
           60,
           64
-         ]
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
         },
         {
          "id": "c2",
@@ -18574,7 +18652,13 @@
           64,
           68,
           71
-         ]
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
         }
        ],
        "steps": [
