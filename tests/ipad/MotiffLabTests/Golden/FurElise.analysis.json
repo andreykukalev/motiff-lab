@@ -3242,24 +3242,17 @@
       },
       {
        "bar": 14,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 15,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 16,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 17,
@@ -3466,24 +3459,17 @@
       },
       {
        "bar": 52,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 53,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 54,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 55,
@@ -3739,24 +3725,17 @@
       },
       {
        "bar": 96,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 97,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 98,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 99,
@@ -3850,22 +3829,6 @@
        ]
       },
       {
-       "symbol": "Emaj7",
-       "degree": "Vmaj7",
-       "function": "none",
-       "bars": [
-        14,
-        15,
-        16,
-        52,
-        53,
-        54,
-        96,
-        97,
-        98
-       ]
-      },
-      {
        "symbol": "C",
        "degree": "III",
        "function": "none",
@@ -3893,6 +3856,15 @@
        "bars": [
         25,
         29
+       ]
+      },
+      {
+       "symbol": "A7",
+       "degree": "I7",
+       "function": "none",
+       "bars": [
+        62,
+        70
        ]
       }
      ],
@@ -4032,16 +4004,6 @@
           7,
           18,
           22
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          14,
-          15,
-          16
          ]
         },
         {
@@ -4201,16 +4163,6 @@
           46,
           56,
           60
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          52,
-          53,
-          54
          ]
         },
         {
@@ -4385,16 +4337,6 @@
           90,
           100,
           104
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          96,
-          97,
-          98
          ]
         },
         {
@@ -4818,36 +4760,6 @@
            "n_0070"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 in A minor, outside the tonic, subdominant and dominant.",
-         "place": {
-          "label": "Emaj7, from bar 14, beat 2",
-          "onset": 9600,
-          "end": 11280,
-          "noteIds": [
-           "n_0091",
-           "n_0092",
-           "n_0093",
-           "n_0094",
-           "n_0095",
-           "n_0096",
-           "n_0097",
-           "n_0098",
-           "n_0099",
-           "n_0100",
-           "n_0101",
-           "n_0102",
-           "n_0103",
-           "n_0104"
-          ]
-         }
         }
        ],
        "scale": [
@@ -4905,7 +4817,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "The chords of the section: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",
@@ -5576,36 +5488,6 @@
            "n_0419"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 in A minor, outside the tonic, subdominant and dominant.",
-         "place": {
-          "label": "Emaj7, from bar 52, beat 2",
-          "onset": 36960,
-          "end": 38640,
-          "noteIds": [
-           "n_0440",
-           "n_0441",
-           "n_0442",
-           "n_0443",
-           "n_0444",
-           "n_0445",
-           "n_0446",
-           "n_0447",
-           "n_0448",
-           "n_0449",
-           "n_0450",
-           "n_0451",
-           "n_0452",
-           "n_0453"
-          ]
-         }
         }
        ],
        "scale": [
@@ -5663,7 +5545,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "The chords of the section: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",
@@ -6343,36 +6225,6 @@
            "n_0822"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 in A minor, outside the tonic, subdominant and dominant.",
-         "place": {
-          "label": "Emaj7, from bar 96, beat 2",
-          "onset": 68640,
-          "end": 70320,
-          "noteIds": [
-           "n_0843",
-           "n_0844",
-           "n_0845",
-           "n_0846",
-           "n_0847",
-           "n_0848",
-           "n_0849",
-           "n_0850",
-           "n_0851",
-           "n_0852",
-           "n_0853",
-           "n_0854",
-           "n_0855",
-           "n_0856"
-          ]
-         }
         }
        ],
        "scale": [
@@ -6430,7 +6282,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "The chords of the section: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",
@@ -10722,24 +10574,17 @@
       },
       {
        "bar": 14,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 15,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 16,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 17,
@@ -10946,24 +10791,17 @@
       },
       {
        "bar": 52,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 53,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 54,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 55,
@@ -11219,24 +11057,17 @@
       },
       {
        "bar": 96,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 97,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
-      },
-      {
-       "bar": 98,
-       "symbol": "Emaj7",
-       "clear": true,
-       "degree": "Vmaj7",
-       "function": "none"
+       "symbol": "E",
+       "clear": false,
+       "degree": "V",
+       "function": "dominant"
       },
       {
        "bar": 99,
@@ -11330,22 +11161,6 @@
        ]
       },
       {
-       "symbol": "Emaj7",
-       "degree": "Vmaj7",
-       "function": "none",
-       "bars": [
-        14,
-        15,
-        16,
-        52,
-        53,
-        54,
-        96,
-        97,
-        98
-       ]
-      },
-      {
        "symbol": "C",
        "degree": "III",
        "function": "none",
@@ -11373,6 +11188,15 @@
        "bars": [
         25,
         29
+       ]
+      },
+      {
+       "symbol": "A7",
+       "degree": "I7",
+       "function": "none",
+       "bars": [
+        62,
+        70
        ]
       }
      ],
@@ -11512,16 +11336,6 @@
           7,
           18,
           22
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          14,
-          15,
-          16
          ]
         },
         {
@@ -11681,16 +11495,6 @@
           46,
           56,
           60
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          52,
-          53,
-          54
          ]
         },
         {
@@ -11865,16 +11669,6 @@
           90,
           100,
           104
-         ]
-        },
-        {
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "function": "none",
-         "bars": [
-          96,
-          97,
-          98
          ]
         },
         {
@@ -12298,36 +12092,6 @@
            "n_0070"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 в тональности ля минор, вне тоники, субдоминанты и доминанты.",
-         "place": {
-          "label": "Emaj7, с доли 2 такта 14",
-          "onset": 9600,
-          "end": 11280,
-          "noteIds": [
-           "n_0091",
-           "n_0092",
-           "n_0093",
-           "n_0094",
-           "n_0095",
-           "n_0096",
-           "n_0097",
-           "n_0098",
-           "n_0099",
-           "n_0100",
-           "n_0101",
-           "n_0102",
-           "n_0103",
-           "n_0104"
-          ]
-         }
         }
        ],
        "scale": [
@@ -12385,7 +12149,7 @@
        "lines": [
         "Ля минор: без диезов и бемолей, как у параллельной тональности, до мажор.",
         "Соседи по кругу отличаются на один знак: ми минор (доминанта) и ре минор (субдоминанта).",
-        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",
@@ -13056,36 +12820,6 @@
            "n_0419"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 в тональности ля минор, вне тоники, субдоминанты и доминанты.",
-         "place": {
-          "label": "Emaj7, с доли 2 такта 52",
-          "onset": 36960,
-          "end": 38640,
-          "noteIds": [
-           "n_0440",
-           "n_0441",
-           "n_0442",
-           "n_0443",
-           "n_0444",
-           "n_0445",
-           "n_0446",
-           "n_0447",
-           "n_0448",
-           "n_0449",
-           "n_0450",
-           "n_0451",
-           "n_0452",
-           "n_0453"
-          ]
-         }
         }
        ],
        "scale": [
@@ -13143,7 +12877,7 @@
        "lines": [
         "Ля минор: без диезов и бемолей, как у параллельной тональности, до мажор.",
         "Соседи по кругу отличаются на один знак: ми минор (доминанта) и ре минор (субдоминанта).",
-        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",
@@ -13823,36 +13557,6 @@
            "n_0822"
           ]
          }
-        },
-        {
-         "number": 5,
-         "symbol": "Emaj7",
-         "degree": "Vmaj7",
-         "position": 4,
-         "ring": "major",
-         "function": "none",
-         "role": "Emaj7: Vmaj7 в тональности ля минор, вне тоники, субдоминанты и доминанты.",
-         "place": {
-          "label": "Emaj7, с доли 2 такта 96",
-          "onset": 68640,
-          "end": 70320,
-          "noteIds": [
-           "n_0843",
-           "n_0844",
-           "n_0845",
-           "n_0846",
-           "n_0847",
-           "n_0848",
-           "n_0849",
-           "n_0850",
-           "n_0851",
-           "n_0852",
-           "n_0853",
-           "n_0854",
-           "n_0855",
-           "n_0856"
-          ]
-         }
         }
        ],
        "scale": [
@@ -13910,7 +13614,7 @@
        "lines": [
         "Ля минор: без диезов и бемолей, как у параллельной тональности, до мажор.",
         "Соседи по кругу отличаются на один знак: ми минор (доминанта) и ре минор (субдоминанта).",
-        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII) → Emaj7 (Vmaj7)."
+        "Аккорды раздела: Am (i) → E (V) → C (III) → G (VII)."
        ],
        "zones": [
         "tonic",

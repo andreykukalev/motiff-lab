@@ -85,6 +85,23 @@ public class HarmonyAnalyzerTests
         Assert.All(russian.Facts, fact => Assert.Matches("[А-Яа-я]", fact.Text));
     }
 
+    /// <summary>
+    /// v1.19 plan item 1: where the hands take turns on E and D♯ over the E of bar 13 (Für Elise, bars 14–15) the E lasts
+    /// through the turn, no «Emaj7», and bar 16, the melody alone, holds none: a neighbour note is not a chord tone (E-hmap-1).
+    /// </summary>
+    [Fact]
+    public void A_semitone_turned_between_the_hands_is_no_chord_of_its_own()
+    {
+        ImportedPiece piece = PieceImporter.Import("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"))).Piece!;
+        TickSpan span = TickSpan.FromBounds(piece.Meter.GetBar(13).Span.Onset, piece.Meter.GetBar(17).Span.End);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(piece.Notes, piece.Meter, span, new MusicalKey(0, KeyMode.Minor));
+
+        Assert.Equal(["E", "Am"], chords.Select(chord => chord.Chord.Symbol(new MusicalKey(0, KeyMode.Minor))));
+        Assert.Equal([13, 17], chords.Select(chord => piece.Meter.BarAt(chord.Span.Onset).Number));
+        Assert.Equal(15, piece.Meter.BarAt(new Tick(chords[0].Span.End.Value - 1)).Number);
+    }
+
     [Fact]
     public void A_single_line_has_no_chords()
     {

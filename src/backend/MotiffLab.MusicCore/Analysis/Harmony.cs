@@ -213,7 +213,9 @@ internal static partial class HarmonyAnalyzer
                 continue;
             }
 
-            Reading? own = window.Distinct >= 2 && window.Together ? Best(window) : null;
+            // Two pitch classes a semitone apart alone are a neighbour note and the tone it turns around (Für Elise's E–D♯
+            // between the hands), not a chord of their own (v1.19 plan item 1, E-hmap-1).
+            Reading? own = window.Distinct >= 2 && window.Together && !window.IsNeighbourPair ? Best(window) : null;
             if (current is null)
             {
                 current = own is null ? null : window;
@@ -221,6 +223,13 @@ internal static partial class HarmonyAnalyzer
             }
 
             ChordLabel chord = Best(current)!.Value.Chord;
+            if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+            {
+                // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
+                current = current.Through(window);
+                continue;
+            }
+
             bool fits = window.PitchClasses.All(chord.Contains);
             Segment merged = current.With(window);
             if ((own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord))
@@ -486,6 +495,9 @@ internal static partial class HarmonyAnalyzer
 
         public IEnumerable<int> PitchClasses => Enumerable.Range(0, 12).Where(pc => Weights[pc] > 0);
 
+        /// <summary>Exactly two pitch classes sound, a semitone apart.</summary>
+        public bool IsNeighbourPair => Distinct == 2 && PitchClasses.ToArray() is [int low, int high] && (high - low == 1 || high - low == 11);
+
         public static Segment Of(Note[] notes, long from, long to, IReadOnlySet<string> lineOnly, int[] scale)
         {
             var weights = new long[12];
@@ -514,6 +526,9 @@ internal static partial class HarmonyAnalyzer
 
             return new Segment(from, to, weights, lowestAtStart != int.MaxValue ? lowestAtStart : bass == int.MaxValue ? 0 : bass, together, scale);
         }
+
+        /// <summary>This stretch lasting to the end of <paramref name="next"/>, with its own weights: a neighbour note's turn passed over.</summary>
+        public Segment Through(Segment next) => new(From, next.To, Weights, Bass, Together, Scale);
 
         /// <summary>This stretch and the next one after it, with this one's bass.</summary>
         public Segment With(Segment next) => new(From, next.To, [.. Weights.Zip(next.Weights, static (a, b) => a + b)], Bass, Together || next.Together, Scale);
