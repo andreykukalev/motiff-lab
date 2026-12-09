@@ -57,7 +57,8 @@ internal static class ScaleSteps
         return MidiNumber(key, position with { Step = position.Step + steps });
     }
 
-    private static int[] Scale(MusicalKey key) => key.Mode == KeyMode.Major ? s_major : s_minor;
+    /// <summary>Semitones from the tonic to each step of the key's scale: the major, or the natural minor.</summary>
+    public static int[] Scale(MusicalKey key) => key.Mode == KeyMode.Major ? s_major : s_minor;
 
     private static bool InScale(int[] scale, int fromTonic) => scale.Contains(((fromTonic % 12) + 12) % 12);
 

@@ -73,22 +73,54 @@ public readonly record struct ChordLabel(int Root, ChordQuality Quality)
     /// <summary>The chord symbol, spelled for a key, with the bass after a slash when it is not the root: "Am", "E/G♯", "Bdim7".</summary>
     public string Symbol(MusicalKey spelling, int? bassPitchClass = null)
     {
-        string suffix = Quality switch
+        IReadOnlyList<SpelledName> tones = SpelledIn(spelling);
+        string symbol = $"{tones[0].Letter}{ChordReference.Suffix(Type)}";
+        if (bassPitchClass is not int bass || ((bass % 12) + 12) % 12 == Root)
         {
-            ChordQuality.Major => "",
-            ChordQuality.Minor => "m",
-            ChordQuality.Diminished => "dim",
-            ChordQuality.Augmented => "+",
-            ChordQuality.Suspended4 => "sus4",
-            ChordQuality.Dominant7 => "7",
-            ChordQuality.Major7 => "maj7",
-            ChordQuality.Minor7 => "m7",
-            ChordQuality.HalfDiminished7 => "m7♭5",
-            ChordQuality.Diminished7 => "dim7",
-            _ => throw new ArgumentOutOfRangeException(nameof(Quality), Quality, "Unknown chord quality."),
-        };
-        string symbol = $"{spelling.SpellClass(Root)}{suffix}";
-        return bassPitchClass is int bass && ((bass % 12) + 12) % 12 != Root ? $"{symbol}/{spelling.SpellClass(bass)}" : symbol;
+            return symbol;
+        }
+
+        int position = Position(bass);
+        return $"{symbol}/{(position >= 0 ? tones[position].Letter : spelling.SpellClass(bass))}";
+    }
+
+    /// <summary>The same chord as the Reference names it.</summary>
+    internal ChordType Type => Quality switch
+    {
+        ChordQuality.Major => ChordType.Major,
+        ChordQuality.Minor => ChordType.Minor,
+        ChordQuality.Diminished => ChordType.Diminished,
+        ChordQuality.Augmented => ChordType.Augmented,
+        ChordQuality.Suspended4 => ChordType.Sus4,
+        ChordQuality.Dominant7 => ChordType.Dominant7,
+        ChordQuality.Major7 => ChordType.Major7,
+        ChordQuality.Minor7 => ChordType.Minor7,
+        ChordQuality.HalfDiminished7 => ChordType.HalfDiminished7,
+        ChordQuality.Diminished7 => ChordType.Diminished7,
+        _ => throw new ArgumentOutOfRangeException(nameof(Quality), Quality, "Unknown chord quality."),
+    };
+
+    /// <summary>
+    /// The chord's tones spelled in a key, in the order of <see cref="Intervals"/>, each on its own letter from the root
+    /// (<see cref="ChordReference.Spell"/>; v1.19, E-hmap-2): a root of the key's scale as the key writes it, a white key
+    /// outside it natural, a black key on the letter whose tones stray least from the key signature, the key's own
+    /// spelling on a tie. Für Elise's B♭ in A minor is B♭ D F, not A♯ C𝄪 E♯; Chopin's F of op. 28/4 stays F, not E♯.
+    /// </summary>
+    internal IReadOnlyList<SpelledName> SpelledIn(MusicalKey key)
+    {
+        int[] signature = PitchSpeller.KeyAlterations(key.Fifths);
+        SpelledPitch written = PitchSpeller.Spell(60 + Root, key.Fifths);
+        var inKey = new SpelledName(written.Step, written.Alter);
+        ChordType type = Type;
+        if (written.Alter == signature[written.Step] || written.Alter == 0)
+        {
+            return ChordReference.Spell(inKey, type);
+        }
+
+        int root = Root;
+        return new[] { inKey, SpelledName.On(written.Step + written.Alter, root) }
+            .Select(name => ChordReference.Spell(name, type))
+            .MinBy(tones => tones.Sum(tone => Math.Abs(tone.Alter - signature[tone.Step])))!;
     }
 }
 
@@ -213,7 +245,9 @@ internal static partial class HarmonyAnalyzer
                 continue;
             }
 
-            Reading? own = window.Distinct >= 2 && window.Together ? Best(window) : null;
+            // Two pitch classes a semitone apart alone are a neighbour note and the tone it turns around (Für Elise's E–D♯
+            // between the hands), not a chord of their own (v1.19 plan item 1, E-hmap-1).
+            Reading? own = window.Distinct >= 2 && window.Together && !window.IsNeighbourPair ? Best(window) : null;
             if (current is null)
             {
                 current = own is null ? null : window;
@@ -221,6 +255,13 @@ internal static partial class HarmonyAnalyzer
             }
 
             ChordLabel chord = Best(current)!.Value.Chord;
+            if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+            {
+                // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
+                current = current.Through(window);
+                continue;
+            }
+
             bool fits = window.PitchClasses.All(chord.Contains);
             Segment merged = current.With(window);
             if ((own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord))
@@ -486,6 +527,9 @@ internal static partial class HarmonyAnalyzer
 
         public IEnumerable<int> PitchClasses => Enumerable.Range(0, 12).Where(pc => Weights[pc] > 0);
 
+        /// <summary>Exactly two pitch classes sound, a semitone apart.</summary>
+        public bool IsNeighbourPair => Distinct == 2 && PitchClasses.ToArray() is [int low, int high] && (high - low == 1 || high - low == 11);
+
         public static Segment Of(Note[] notes, long from, long to, IReadOnlySet<string> lineOnly, int[] scale)
         {
             var weights = new long[12];
@@ -514,6 +558,9 @@ internal static partial class HarmonyAnalyzer
 
             return new Segment(from, to, weights, lowestAtStart != int.MaxValue ? lowestAtStart : bass == int.MaxValue ? 0 : bass, together, scale);
         }
+
+        /// <summary>This stretch lasting to the end of <paramref name="next"/>, with its own weights: a neighbour note's turn passed over.</summary>
+        public Segment Through(Segment next) => new(From, next.To, Weights, Bass, Together, Scale);
 
         /// <summary>This stretch and the next one after it, with this one's bass.</summary>
         public Segment With(Segment next) => new(From, next.To, [.. Weights.Zip(next.Weights, static (a, b) => a + b)], Bass, Together || next.Together, Scale);
