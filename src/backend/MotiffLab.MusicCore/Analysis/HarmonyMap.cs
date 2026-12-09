@@ -51,7 +51,7 @@ internal enum MoveKind
 }
 
 /// <summary>A node of the scheme: one chord of the stretch with its forms (C, C/E, Cmaj7 are one node), heard clear.</summary>
-/// <param name="Symbol">As a move names it (<see cref="ChordProgressions.Named"/>): "Am", "E7".</param>
+/// <param name="Symbol">As the scheme names it: as a move does (<see cref="ChordProgressions.Named(DnaChord)"/>), "Am", "E7", but G7 one node with G where the stretch holds both doing the same.</param>
 /// <param name="Variants">The forms the harmony lane spells it in, the most held first: "Am", "Am/C".</param>
 /// <param name="Voicings">Each variant in close position around middle C, from its bass up, as MIDI numbers.</param>
 /// <param name="Name">In words: «ля минор», "E major".</param>
@@ -208,7 +208,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
     private static int[] Cuts(PieceDna dna, int firstBar, int lastBar)
     {
         DnaChord[] chords = [.. dna.Harmony.Where(chord => chord.Bar >= firstBar && chord.Bar <= lastBar)];
-        if (lastBar - firstBar + 1 <= LongBars || chords.Where(static chord => chord.Clear).Select(ChordProgressions.Named).Distinct().Count() <= ManyChords)
+        if (lastBar - firstBar + 1 <= LongBars || chords.Where(static chord => chord.Clear).Select(new Names(chords).Named).Distinct().Count() <= ManyChords)
         {
             return [];
         }

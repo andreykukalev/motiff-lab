@@ -151,6 +151,28 @@ public class HarmonyMapTests
         Assert.Equal("", stretch.Label);
     }
 
+    /// <summary>
+    /// The lead's decision on the 1.19 review: a triad and its own dominant seventh doing the same in the key are one node,
+    /// named by the triad (G and G7 «G», E and E7 when both are the dominant); C7 (I7, no function) stays apart from C. The
+    /// scheme's alone: the chains the progressions and the returns read keep G7 a chord of its own.
+    /// </summary>
+    [Fact]
+    public void A_triad_and_its_dominant_seventh_doing_the_same_are_one_node_on_the_scheme_alone()
+    {
+        PieceDna map = Map(MusicalKey.CMajor, [], ["C", "G7/B", "C", "G", "C", "C7", "F", "G7", "C"]);
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal(["C", "G", "C7", "F"], stretch.Chords.Select(static chord => chord.Symbol));
+        MapChord g = stretch.Chords[1];
+        Assert.Equal((3, "G major", ChordZone.Tension), (g.Bars, g.Name, g.Zone));
+        Assert.Equal(["G7/B", "G", "G7"], g.Variants);
+        Assert.Equal(["C", "G7", "C", "G", "C", "C7", "F", "G7", "C"], ChordProgressions.Chains(map, 1, 9).SelectMany(static chain => chain).Select(static link => link.Chord.Symbol));
+
+        PieceDna minor = Map(s_aMinor, [], ["Am", "E", "Am", "E7", "Am"]);
+        Assert.Equal(["Am", "E"], HarmonyMap.Of(minor, [], Words.English).Stretches[0].Chords.Select(static chord => chord.Symbol));
+    }
+
     /// <summary>A chord's name reads as a musician says it: «септаккорд от ми», not «ми, септаккорд».</summary>
     [Fact]
     public void A_chords_name_reads_as_a_musician_says_it()

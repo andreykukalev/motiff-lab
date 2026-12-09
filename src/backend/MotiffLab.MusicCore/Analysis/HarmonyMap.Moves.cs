@@ -22,11 +22,11 @@ internal sealed partial record HarmonyMap
     /// The successions the stretch holds again and again (<see cref="ChordProgressions.Recurring"/>), most heard first, each
     /// a move when it claims a step no move before it has: the steps returned say which move each belongs to.
     /// </summary>
-    private static (List<MapMove> Moves, List<MapStep> Steps) Moves(PieceDna dna, Part part, List<Node> nodes, List<MapStep> steps, Note[] left, MusicalKey key, Words w)
+    private static (List<MapMove> Moves, List<MapStep> Steps) Moves(PieceDna dna, Part part, List<Node> nodes, List<MapStep> steps, Note[] left, MusicalKey key, Names names, Words w)
     {
         var moves = new List<MapMove>();
         List<MapStep> claimed = [.. steps];
-        foreach ((IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages) in ChordProgressions.Recurring(dna, part.FirstBar, part.LastBar))
+        foreach ((IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages) in ChordProgressions.Recurring(dna, part.FirstBar, part.LastBar, names.Named))
         {
             Node[] chords = [.. links.Select(link => nodes.First(node => node.Named == link.Chord))];
             string id = $"m{moves.Count + 1}";
@@ -43,13 +43,13 @@ internal sealed partial record HarmonyMap
                 claimed[at] = claimed[at] with { Move = id };
             }
 
-            moves.Add(Move(dna, part, id, chords, links, passages, left, key, w));
+            moves.Add(Move(dna, part, id, chords, links, passages, left, key, names, w));
         }
 
         return (moves, claimed);
     }
 
-    private static MapMove Move(PieceDna dna, Part part, string id, Node[] chords, IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages, Note[] left, MusicalKey key, Words w)
+    private static MapMove Move(PieceDna dna, Part part, string id, Node[] chords, IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages, Note[] left, MusicalKey key, Names names, Words w)
     {
         MoveKind kind = KindOf(chords);
         WrittenTone[][]? written = Written(dna, links, left);
@@ -73,7 +73,7 @@ internal sealed partial record HarmonyMap
             [.. hand.Select(static voicing => (IReadOnlyList<int>)[.. voicing.Select(static tone => tone.Midi)])],
             written is not null,
             HandWords(hand, w),
-            Where(dna, part, [.. chords.Select(static chord => chord.Named)], passages.Count, w),
+            Where(dna, part, [.. chords.Select(static chord => chord.Named)], passages.Count, names, w),
             passages,
             score.Build(MicrosecondsPerQuarter, []).Mei);
     }
@@ -157,15 +157,15 @@ internal sealed partial record HarmonyMap
     }
 
     /// <summary>«Так 6 раз в разделе A и ещё в C.»: the places in the sections with the stretch's letter, and the other letters it is heard in.</summary>
-    private static string Where(PieceDna dna, Part part, ProgressionChord[] chords, int heard, Words w)
+    private static string Where(PieceDna dna, Part part, ProgressionChord[] chords, int heard, Names names, Words w)
     {
         if (part.Section is not { } section)
         {
             return w.T($"Like this {w.Times(heard)} in the piece.", $"Так {w.Times(heard)} в пьесе.");
         }
 
-        int here = dna.Form.Where(other => other.Label == section.Label).Sum(other => ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar).Count);
-        string[] also = [.. dna.Form.Where(other => other.Label != section.Label && ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar).Count > 0)
+        int here = dna.Form.Where(other => other.Label == section.Label).Sum(other => ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count);
+        string[] also = [.. dna.Form.Where(other => other.Label != section.Label && ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count > 0)
             .Select(static other => other.Label).Distinct(StringComparer.Ordinal)];
         return also.Length == 0
             ? w.T($"Like this {w.Times(here)} in section {section.Label}.", $"Так {w.Times(here)} в разделе {section.Label}.")
