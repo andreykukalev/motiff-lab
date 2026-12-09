@@ -346,6 +346,9 @@ public class HarmonyMapTests
         Assert.Equal(["home", "tension", "aside"], a["chords"]!.AsArray().Select(static chord => chord!["zone"]!.GetValue<string>()));
         JsonObject move = a["moves"]![0]!.AsObject();
         Assert.Equal(("Уйти и вернуться", "Так 6 раз в разделе A и ещё в C."), (move["name"]!.GetValue<string>(), move["where"]!.GetValue<string>()));
+        // Bar 76's diminished seventh is the key's own, G♯°7 over B (E-hmap-14), in tension; not «Bdim7» aside.
+        JsonObject dim = stretches[3]!["chords"]!.AsArray().Single(static chord => chord!["degree"]!.GetValue<string>() == "vii°7")!.AsObject();
+        Assert.Equal(("G♯dim7", "tension", "dominant"), (dim["symbol"]!.GetValue<string>(), dim["zone"]!.GetValue<string>(), dim["function"]!.GetValue<string>()));
         Assert.Equal("Section A moves between two chords, Am and E, and goes into C major once.", HarmonyMapOf("en")["stretches"]![0]!["lead"]!.GetValue<string>());
         Assert.Equal("Раздел B ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", stretches[1]!["lead"]!.GetValue<string>());
     }

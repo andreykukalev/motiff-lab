@@ -278,7 +278,7 @@ public sealed partial record PieceDna(
 
     /// <summary>
     /// The chord each bar holds longest, from the chords of the whole piece (<see cref="HarmonyAnalyzer.FindChords"/>),
-    /// read and spelt in the key of the bar's lane.
+    /// read, rooted (<see cref="ChordLabel.RootedIn"/>) and spelt in the key of the bar's lane.
     /// </summary>
     private static List<(DnaChord Chord, ChordSpan Span)> HarmonyLane(IReadOnlyList<Note> notes, MeterMap meter, IReadOnlyList<DnaKey> keys, int firstBar, int lastBar, Tick first, Tick last)
     {
@@ -293,12 +293,13 @@ public sealed partial record PieceDna(
         for (int number = firstBar; number <= lastBar; number++)
         {
             TickSpan bar = meter.GetBar(number).Span;
-            if (HarmonyAnalyzer.HeldLongest(chords, bar) is not { } best)
+            if (HarmonyAnalyzer.HeldLongest(chords, bar) is not { } held)
             {
                 continue;
             }
 
             MusicalKey spelling = keys.LastOrDefault(key => key.Span.Onset <= bar.Onset)?.Key ?? opening ?? MusicalKey.CMajor;
+            ChordSpan best = held with { Chord = held.Chord.RootedIn(spelling) };
             var chord = new DnaChord(number, best.Span, best.Symbol(spelling), best.Confidence >= HarmonyAnalyzer.ClearConfidence)
             {
                 Degree = HarmonyAnalyzer.Numeral(best.Chord, spelling),

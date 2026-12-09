@@ -84,17 +84,23 @@ internal static partial class HarmonyAnalyzer
 
     /// <summary>
     /// What a chord does in the key: the tonic on the first step, the subdominant on the fourth and second, the dominant
-    /// on the fifth and the seventh (the leading note's diminished chords); none for a chord with a note outside the key's
-    /// scale (the minor's raised sixth and seventh count as in it).
+    /// on the fifth and the seventh (the leading note's diminished chords, a major key's vii°7 with its borrowed seventh,
+    /// B D F A♭ in C, among them); none for a chord with a note outside the key's scale (the minor's raised sixth and
+    /// seventh count as in it).
     /// </summary>
     public static HarmonicFunction FunctionOf(ChordLabel chord, MusicalKey key)
     {
+        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
+        if (chord.Quality == ChordQuality.Diminished7 && interval == 11)
+        {
+            return HarmonicFunction.Dominant;
+        }
+
         if (!IsDiatonic(chord, key))
         {
             return HarmonicFunction.None;
         }
 
-        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
         return interval switch
         {
             0 => HarmonicFunction.Tonic,

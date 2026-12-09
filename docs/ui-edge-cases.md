@@ -1657,3 +1657,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   the figure (bar 3 G7/B, not G/B and Bdim; bar 9 Am7 sure; bar 23 G♯dim7, not Fm/A♭); where no chord holds them all
   (bar 26, G C D F) the usual reading of the whole bar · a broken chord repeated is the chord spelled out, no passing
   notes · v1.19 core (`HarmonyAnalyzerTests`)
+- `E-hmap-14` · A diminished seventh, the same four notes on any of its tones · its root read in the bar's key, the
+  leading tone of a step (a semitone below it), the tonic's first, then V, ii, vi, iii, vii, IV; the bass after the
+  slash; a leading tone's vii°7 is the dominant also in a major key with its borrowed seventh, so it stands in tension.
+  Bach's prelude in C bar 12 C♯°7/G (was «Gdim7»), bar 14 B°7/F (was «Fdim7»), bar 23 B°7/A♭ (was «G♯dim7»); Für Elise
+  bar 76 G♯°7/B (was «Bdim7», ii°7 subdominant) · as written in the score and as a theory book names it · v1.19 core
+  (`HarmonyAnalyzerTests`, `HarmonyMapTests`)

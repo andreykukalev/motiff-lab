@@ -123,6 +123,32 @@ public class HarmonyAnalyzerTests
     public void A_chord_is_spelled_by_its_letters_in_the_key(int root, ChordQuality quality, int fifths, KeyMode mode, int? bass, string symbol) =>
         Assert.Equal(symbol, new ChordLabel(root, quality).Symbol(new MusicalKey(fifths, mode), bass));
 
+    /// <summary>
+    /// v1.19 (E-hmap-14): a diminished seventh is the same four notes on any of its tones, so its root is read in the key,
+    /// the leading tone of a step (the tonic's first), not the bass the finder heard: Bach's prelude in C, bar 12, is C♯°7
+    /// over G (C♯ E G B♭ as written), bar 14 B°7 over F, bar 23 B°7 over A♭, bar 22 F♯°7 as it was; Für Elise, bar 76,
+    /// G♯°7 over B and bar 67 D♯°7 as it was. Any other chord keeps its root.
+    /// </summary>
+    [Theory]
+    [InlineData(7, ChordQuality.Diminished7, 0, KeyMode.Major, "C♯dim7/G")]
+    [InlineData(5, ChordQuality.Diminished7, 0, KeyMode.Major, "Bdim7/F")]
+    [InlineData(8, ChordQuality.Diminished7, 0, KeyMode.Major, "Bdim7/A♭")]
+    [InlineData(6, ChordQuality.Diminished7, 0, KeyMode.Major, "F♯dim7")]
+    [InlineData(11, ChordQuality.Diminished7, 0, KeyMode.Minor, "G♯dim7/B")]
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, "D♯dim7")]
+    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, "Fm")]
+    public void A_diminished_seventh_is_rooted_on_a_leading_tone_of_the_key(int root, ChordQuality quality, int fifths, KeyMode mode, string symbol)
+    {
+        var key = new MusicalKey(fifths, mode);
+
+        Assert.Equal(symbol, new ChordLabel(root, quality).RootedIn(key).Symbol(key, root));
+    }
+
+    /// <summary>The leading tone's diminished seventh is the dominant also in a major key, where its seventh is borrowed (B D F A♭ in C).</summary>
+    [Fact]
+    public void A_major_keys_leading_tone_diminished_seventh_is_a_dominant() =>
+        Assert.Equal(HarmonicFunction.Dominant, HarmonyAnalyzer.FunctionOf(new ChordLabel(11, ChordQuality.Diminished7), s_cMajor));
+
     /// <summary>The step follows the letter the chord is spelled on: Für Elise's E♭ of bar 74 is ♭V in A minor, not ♯IV.</summary>
     [Theory]
     [InlineData(3, ChordQuality.Major, 0, KeyMode.Minor, "♭V")]
