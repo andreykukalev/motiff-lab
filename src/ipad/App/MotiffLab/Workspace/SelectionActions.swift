@@ -10,8 +10,9 @@ import SwiftUI
 /// no door. «Ещё…» keeps Заметка, Закладка, «Вся фраза», Спросить, «Начать фразу здесь» and «Что не так?» and holds
 /// Фокус, Аппликатура and Черновик, the shelf's actions of 1.11, so each stays reachable; then Clear selection. The cards
 /// they open open at the selection as before (`SelectionCard`). Where the shelf has no room, the doors go into «Ещё…» from
-/// the last (`shown`, E-shelf-2). It holds only what applies and what works where it is (`offered`). One door at most is
-/// filled: the next to open once the selection was heard whole (`DoorPath`), or «Карта пьесы» on a piece never worked on.
+/// the last (`shown`, E-shelf-2), the piece's into the shelf's «⋯» first (`droppedPieceDoors`, E-doors-13). It holds
+/// only what applies and what works where it is (`offered`). One door at most is filled: the next to open once the
+/// selection was heard whole (`DoorPath`), or «Карта пьесы» on a piece never worked on.
 struct SelectionActions: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var selectionModel: SelectionModel
@@ -314,14 +315,26 @@ struct SelectionActions: View {
         Task { await score.select(target) }
     }
 
+    /// Whether «Ещё…» stands: a selection's, with the doors that have no room or its own items. With nothing selected
+    /// never: the piece's doors with no room are rows of the shelf's «⋯» (`droppedPieceDoors`, E-doors-13).
     private func hasMore(_ actions: [Action]) -> Bool {
-        guard actions.count <= shown else { return true }
         guard selected else { return false }
+        guard actions.count <= shown else { return true }
         return !penModel.penOn || fingering || toDraft != nil || !offered.isEmpty || wholePhrase != nil
     }
 
+    /// The piece's doors that have no room on the shelf (nothing selected), as rows of the shelf's «⋯» (`Pill`,
+    /// E-doors-13): they give way before the tempo, the key and the roll; the map is a tap away under the title too.
+    @ViewBuilder var droppedPieceDoors: some View {
+        if !selected {
+            ForEach(Array(actions.dropFirst(shown)), id: \.self) { action in
+                Button { run(action) } label: { Label(word(action), image: Icon.asset(icon(action))) }
+            }
+        }
+    }
+
     /// «Ещё…» with the doors that have no room on the shelf, Фокус, Аппликатура and Черновик (the shelf's until 1.15), and
-    /// what the menu's More held, under the selection's name; with nothing selected, the piece's doors that have no room.
+    /// what the menu's More held, under the selection's name.
     private func more(_ dropped: [Action]) -> some View {
         Menu {
             Section(pathName) {
