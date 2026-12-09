@@ -674,17 +674,17 @@
      },
      {
       "id": "guitar.chords",
-      "text": "75 chords found from the notes, 65 of them easy open shapes.",
+      "text": "71 chords found from the notes, 62 of them easy open shapes.",
       "places": []
      },
      {
       "id": "guitar.seventh",
-      "text": "In bars 14, 33, 52 and 96 the seventh is left out of the chord: only short passing and neighbour notes carry it.",
+      "text": "In bar 33 the seventh is left out of the chord: only short passing and neighbour notes carry it.",
       "places": []
      },
      {
       "id": "guitar.capo",
-      "text": "No capo: 65 of 75 chords are easy open shapes as written.",
+      "text": "No capo: 62 of 71 chords are easy open shapes as written.",
       "places": []
      },
      {
@@ -1132,7 +1132,7 @@
      },
      {
       "id": "guitar.positions",
-      "text": "The left hand changes position 39 times in bars 13–15, 17, 26–27, 33, 35–36, 40 and 5 more; its first finger rests from fret 1 to fret 17.",
+      "text": "The left hand changes position 39 times in bars 13–16, 26–27, 33, 35–36, 40, 51–54 and 2 more; its first finger rests from fret 1 to fret 17.",
       "places": [
        {
         "label": "position at fret 5",
@@ -1167,19 +1167,19 @@
         ]
        },
        {
-        "label": "position at fret 4",
+        "label": "position at fret 3",
         "onset": 10200,
-        "end": 11520,
+        "end": 10800,
         "noteIds": [
          "n_0096"
         ]
        },
        {
         "label": "position at fret 1",
-        "onset": 12000,
-        "end": 12120,
+        "onset": 11400,
+        "end": 11520,
         "noteIds": [
-         "n_0112"
+         "n_0106"
         ]
        },
        {
@@ -1281,19 +1281,19 @@
         ]
        },
        {
-        "label": "position at fret 4",
+        "label": "position at fret 3",
         "onset": 37560,
-        "end": 38880,
+        "end": 38160,
         "noteIds": [
          "n_0445"
         ]
        },
        {
         "label": "position at fret 1",
-        "onset": 39360,
-        "end": 39480,
+        "onset": 38760,
+        "end": 38880,
         "noteIds": [
-         "n_0461"
+         "n_0455"
         ]
        },
        {
@@ -1434,19 +1434,19 @@
         ]
        },
        {
-        "label": "position at fret 4",
+        "label": "position at fret 3",
         "onset": 69240,
-        "end": 70560,
+        "end": 69840,
         "noteIds": [
          "n_0848"
         ]
        },
        {
         "label": "position at fret 1",
-        "onset": 71040,
-        "end": 71160,
+        "onset": 70440,
+        "end": 70560,
         "noteIds": [
-         "n_0864"
+         "n_0858"
         ]
        }
       ]

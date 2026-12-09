@@ -88,8 +88,8 @@ internal static class HarmonyReturns
 
     private static (string, HarmonicFunction) Step(ChordProgressions.Link link) => (link.Chord.Degree, link.Chord.Function);
 
-    /// <summary>"Am → E → Am · T → D → T": the move by its chords and its steps, cut after <see cref="MostNamed"/> chords.</summary>
-    private static string Said(List<ChordProgressions.Link> moves, Words w)
+    /// <summary>"Am → E → Am · T → D → T": the move by its chords and its steps, cut after <see cref="MostNamed"/> chords; also «Сам»'s «Аккорды» (<see cref="TryFirstHints"/>).</summary>
+    internal static string Said(IReadOnlyList<ChordProgressions.Link> moves, Words w)
     {
         ChordProgressions.Link[] named = [.. moves.Take(MostNamed)];
         string more = moves.Count > MostNamed ? " → …" : "";

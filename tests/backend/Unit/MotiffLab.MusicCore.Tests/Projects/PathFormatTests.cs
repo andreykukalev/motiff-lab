@@ -7,13 +7,14 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Tests.Projects;
 
 /// <summary>
-/// The path memory in the project file (version 22, decision record 0040): "workspace.path", the places the player worked at
-/// with the doors passed, read and written back; none in a file of 21 or earlier; a place with a later build's door kept
-/// whole as unknown; damage refused; a later build's file keeping it read-only.
+/// The path memory in the project file (version 22, decision record 0040; the door «Сам», "tryFirst", since version 23):
+/// "workspace.path", the places the player worked at with the doors passed, read and written back; none in a file of 21 or
+/// earlier; a file of 22 read as it was; a place with a later build's door kept whole as unknown; damage refused; a later
+/// build's file keeping it read-only.
 /// </summary>
 public class PathFormatTests
 {
-    private const string Golden = "v22-path.motiff.json";
+    private const string Golden = "v23-path.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
@@ -21,11 +22,15 @@ public class PathFormatTests
 
     private static readonly TickSpan s_turn = TickSpan.FromBounds(new Tick(960 + (4 * 1920)), new Tick(960 + (4 * 1920) + 1680));
 
-    /// <summary>The recording of <see cref="EditsAndMetersFormatTests"/> with two places worked at: its opening heard whole and taken by hand, then the first 7/8 bar opened to understand.</summary>
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v22-edits-meters.motiff.json"))
+    /// <summary>
+    /// The recording of <see cref="EditsAndMetersFormatTests"/> with two places worked at: its opening heard whole and taken by
+    /// hand, then the first 7/8 bar opened to understand and tried first, the notes closed and opened (v1.18).
+    /// </summary>
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v23-edits-meters.motiff.json"))
         .WithPathStep(s_opening, PathDoor.Listen, s_now)
         .WithPathStep(s_opening, PathDoor.HowToPlay, s_now.AddMinutes(4))
-        .WithPathStep(s_turn, PathDoor.Understand, s_now.AddMinutes(9));
+        .WithPathStep(s_turn, PathDoor.Understand, s_now.AddMinutes(9))
+        .WithPathStep(s_turn, PathDoor.TryFirst, s_now.AddMinutes(12));
 
     private static JsonObject File() => JsonNode.Parse(GoldenFiles.Kept(Golden))!.AsObject();
 
@@ -41,10 +46,25 @@ public class PathFormatTests
         Project project = ProjectFile.Read(GoldenFiles.Kept(Golden));
         Assert.Equal(Worked().PathPlaces, project.PathPlaces);
         PathPlace opening = project.PathPlaces[0];
-        Assert.Equal((s_opening, PathDoor.HowToPlay, PathDoor.Understand), (opening.Span, opening.Last, opening.Next));
+        Assert.Equal((s_opening, PathDoor.HowToPlay, PathDoor.Understand), (opening.Span, opening.Last, opening.Next(tried: false)));
         Assert.Equal([PathDoor.Listen, PathDoor.HowToPlay], opening.Doors);
         Assert.Equal(s_turn, PathMemory.Latest(project.PathPlaces)!.Span);
         Assert.Equal("[\"listen\",\"howToPlay\"]", Places(File())[0]!["doors"]!.ToJsonString());
+        Assert.Equal(("[\"tryFirst\",\"understand\"]", "tryFirst"), (Places(File())[1]!["doors"]!.ToJsonString(), Places(File())[1]!["last"]!.GetValue<string>()));
+        // «Сам» was passed on this piece, so it is advised where it was not (the 1.18 plan's default 2).
+        Assert.Equal(PathDoor.TryFirst, opening.Next(PathMemory.Tried(project.PathPlaces)));
+    }
+
+    [Fact]
+    public void A_file_of_version_22_reads_as_it_was_and_is_written_as_version_23()
+    {
+        byte[] earlier = GoldenFiles.Kept("v22-path.motiff.json");
+        JsonObject written = JsonNode.Parse(ProjectFile.Write(ProjectFile.Read(earlier)))!.AsObject();
+        JsonObject expected = JsonNode.Parse(earlier)!.AsObject();
+        expected["version"] = ProjectFile.Version;
+
+        Assert.True(JsonNode.DeepEquals(expected, written), "the version 22 file is written back with only its version raised");
+        Assert.DoesNotContain(PathDoor.TryFirst, ProjectFile.Read(earlier).PathPlaces.SelectMany(static place => place.Doors));
     }
 
     [Fact]

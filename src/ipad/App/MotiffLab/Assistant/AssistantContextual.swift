@@ -17,8 +17,9 @@ struct AssistantHereCard: View {
     @ObservedObject var selectionModel: SelectionModel
     let text: UIText
     let ask: (String) -> Void
-    /// An answer's practice action tapped: the score and the transport take it.
-    let practise: (AssistantPracticeOffer) -> Void
+    /// An answer's link, action or question to ask next tapped: a question is asked here, the rest the score, the
+    /// transport, the Reference or the map take.
+    let act: (AnswerAction) -> Void
     @State private var flow = AskFlow(surface: .contextual)
     @EnvironmentObject private var account: Account
 
@@ -89,7 +90,9 @@ struct AssistantHereCard: View {
 
     private func answer(_ exchange: AssistantExchange) -> some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            AssistantExchangeView(exchange: exchange, text: text, enabled: canAsk, signIn: signIn, retry: { ask(exchange.question) }, practise: practise)
+            AssistantExchangeView(exchange: exchange, text: text, enabled: canAsk, signIn: signIn, retry: { ask(exchange.question) }, act: { action in
+                if case let .ask(question) = action { ask(question) } else { act(action) }
+            })
             ForEach(exchange.drafts ?? []) { draft in
                 AssistantDraftCard(draft: draft, text: text, busy: assistant.busy) {
                     // Accepted, it stays with Undo until the player moves on; refused, it says why.

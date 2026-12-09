@@ -13,8 +13,8 @@ internal static class AssistantPrompts
     /// <summary>The version of the role's instructions, the name of its file, logged with its turns.</summary>
     public static string VersionOf(AssistantRole role) => role switch
     {
-        AssistantRole.Mentor => "mentor-v2",
-        AssistantRole.Proposer => "proposer-v2",
+        AssistantRole.Mentor => "mentor-v3",
+        AssistantRole.Proposer => "proposer-v3",
         AssistantRole.PlaceAssembler => "place-assembler-v1",
         AssistantRole.Explainer => "explainer-v1",
         AssistantRole.SeamChooser => "seam-chooser-v1",

@@ -87,6 +87,9 @@ internal enum Clef
 
     /// <summary>A guitar's tablature: six lines, a string each, the frets written on them (decision record 0038).</summary>
     Tab,
+
+    /// <summary>A rhythm without pitch: one line and a percussion clef (<see cref="RhythmLine"/>, v1.18).</summary>
+    Rhythm,
 }
 
 /// <summary>Which marks of the playing a score of notes heard in a recording carries, with the tempo that follows the playing.</summary>

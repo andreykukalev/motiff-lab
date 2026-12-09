@@ -168,6 +168,12 @@ final class RollController: NSObject, ObservableObject {
         didSet { if oldValue != semitones { notesChanged() } }
     }
 
+    /// The notes closed (v1.18, `ClosedNotes.hiddenOnRoll`): the roll shows none of them, loaded again without them, its
+    /// zoom, view and selection kept, as for a note edited.
+    var hidden: Set<String> = [] {
+        didSet { if oldValue != hidden { notesChanged() } }
+    }
+
     /// The piece's notes changed (bars of another version taken into the score or restored, 0022): the roll loads them again.
     func notesChanged() {
         guard loaded else { return }
@@ -359,7 +365,7 @@ final class RollController: NSObject, ObservableObject {
         let fields = KeyChoice.fields(named, moved: semitones)
         let asked = fields.isEmpty ? nil : facadeRequest(fields)
         let answer = await PieceCore(piece: id).roll(asked)
-        guard let roll = answer.value else {
+        guard let roll = answer.value?.without(hidden) else {
             problem = answer.message ?? "music-core gave no piano roll."
             return
         }

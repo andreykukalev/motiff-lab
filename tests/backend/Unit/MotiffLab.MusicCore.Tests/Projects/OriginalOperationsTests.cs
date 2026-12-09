@@ -152,6 +152,6 @@ public class OriginalOperationsTests
 
         Assert.Equal(("n_2", "n_1"), (project.NotesId, Assert.Single(project.Sources.Notes).Id));
         Assert.Equal(ScannedPdf().Edits, project.Sources.Notes[0].Edits);
-        GoldenFiles.AssertIs("v22-sources.motiff.json", ProjectFile.Write(project), ["v16-sources.motiff.json", "v17-sources.motiff.json", "v18-sources.motiff.json", "v19-sources.motiff.json", "v20-sources.motiff.json", "v21-sources.motiff.json"]);
+        GoldenFiles.AssertIs("v23-sources.motiff.json", ProjectFile.Write(project), ["v16-sources.motiff.json", "v17-sources.motiff.json", "v18-sources.motiff.json", "v19-sources.motiff.json", "v20-sources.motiff.json", "v21-sources.motiff.json", "v22-sources.motiff.json"]);
     }
 }

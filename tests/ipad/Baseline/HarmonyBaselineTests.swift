@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// INS-03, INS-02, MAP-01 and MAP-03 as 1.17 changed them (docs/ux-baseline.md; the plan of 1.17 «Перед 2.0», items 1, 4в
+/// INS-04, INS-02, MAP-01 and MAP-03 as 1.17 changed them (docs/ux-baseline.md; the plan of 1.17 «Перед 2.0», items 1, 4в
 /// and 4г, Andrei's «поищи ещё, что осталось, и доделай» of 2026-12-08 09:28 UTC; built by the lane harmony, #973): where
 /// else the selection's harmony is heard and «Слушать подряд», the waltz bass named in «Из каких кусков», and a secondary
 /// dominant said «D к iv» in the map's «Ходы гармонии» and the memo, in Russian, over music-core's answers for the pieces
@@ -44,12 +44,12 @@ final class HarmonyBaselineTests: XCTestCase {
         return (insights, selection)
     }
 
-    /// INS-03: bars 1–4 of Für Elise move Am → E → Am; the row says the move with its steps and how often it is heard again,
+    /// INS-04: bars 1–4 of Für Elise move Am → E → Am; the row says the move with its steps and how often it is heard again,
     /// and its places in the piece's order, each by its role in the form with its bars small after it, never the selection
     /// itself; on every lens and «Гармония», not on «Как сыграть». More than eight: the first eight, the total said. A move
     /// heard nowhere else: one line and no place; fewer than two clear chords: no row. «Слушать подряд» hands the player
     /// the places in turn, the one sounding ringed, and pressed while they sound it is «Стоп».
-    func testINS03WhereElseThisHarmonyIsHeard() async throws {
+    func testINS04WhereElseThisHarmonyIsHeard() async throws {
         XCTAssertEqual([russian["returns.title"], russian["returns.inTurn"], russian["circle.show"], russian["dna.stop"]],
                        ["Где ещё звучит эта гармония", "Слушать подряд", "Показать в нотах", "Стоп"])
         let elise = try await furElise()
@@ -97,9 +97,9 @@ final class HarmonyBaselineTests: XCTestCase {
         XCTAssertEqual(nowhere.places, [], "no place, so no «Слушать подряд»")
     }
 
-    /// INS-03, «Слушать подряд» (the plan lead's decision 2): each place once, a short pause, then the next, through the one
+    /// INS-04, «Слушать подряд» (the plan lead's decision 2): each place once, a short pause, then the next, through the one
     /// player; a pause in the middle ends the run; on the score's workspace, a touch of the notes stops the run and its sound.
-    func testINS03HeardInTurnEachPlaceOnceAndATouchOfTheNotesStopsIt() async throws {
+    func testINS04HeardInTurnEachPlaceOnceAndATouchOfTheNotesStopsIt() async throws {
         let places: [Range<Double>] = [1920..<5760, 7680..<11_520]
         let player = Player()
         players.append(player)

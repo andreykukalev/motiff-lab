@@ -130,6 +130,24 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertEqual(InsightsController().lenses, [], "nothing read: no «Как сыграть»")
     }
 
+    /// «Сам» (v1.18): first among the chips only while the door has closed the notes; its hints are music-core's
+    /// "tryFirst", none of them one of the stream's facts, so the lens lists no facts of its own.
+    func testTryFirstIsTheFirstLensWhileTheNotesAreClosed() async throws {
+        let (insights, _) = try await loaded()
+        let understanding = try XCTUnwrap(insights.understanding)
+        var closed = false
+        insights.closedShown = { closed }
+        XCTAssertEqual(insights.lenses.first, HowToPlay.lens, "nothing closed: no «Сам»")
+        closed = true
+        XCTAssertEqual(insights.lenses, [TryFirst.lens, HowToPlay.lens] + understanding.lensesShown)
+        insights.show(lens: TryFirst.lens)
+        XCTAssertEqual(insights.mainShown, [])
+        XCTAssertEqual(insights.detailsShown, [])
+        XCTAssertEqual(understanding.tryFirst.first?.id, TryFirst.contourFact, "\(understanding.tryFirst.map(\.id))")
+        XCTAssertNotNil(TryFirst.fact(TryFirst.firstNotesFact, understanding), "the first note of each hand")
+        XCTAssertTrue(understanding.tryFirst.allSatisfy { fact in !understanding.facts.contains(fact) }, "not one of the stream's facts")
+    }
+
     /// «Где ещё звучит эта гармония» (v1.17): music-core's returns of bars 4–12's move, shown with every lens or «Гармония»,
     /// never on another lens; «Слушать подряд» hands the workspace the places in the piece's order, each place sounding is
     /// ringed, and pressed while they sound it is Stop (E-harmony-9).

@@ -321,17 +321,21 @@ final class Walk {
     /// The control is there, takes a press, and stands still: its middle in the same place, within a few points, at two
     /// looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still moving in is not
     /// pressed or measured on its way (a label that changes, as the pill's place while it plays, may shift it a little),
-    /// within `standing` seconds of being there. Its frame then.
+    /// within `standing` seconds of being there; a look then that found it pressable gets the next, as late as twice that.
+    /// Its frame then.
     @discardableResult
     func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
         try need(element, what, timeout: timeout)
+        let window = app.windows.firstMatch.frame
         let start = Date()
         var last: CGPoint?
         repeat {
-            // isHittable fails the whole test, not this step, for an element with no point on the screen (a control still
-            // under a sheet that is going): asked only once its frame meets the window.
-            if element.exists && app.windows.firstMatch.frame.intersects(element.frame) && element.isHittable {
-                let frame = element.frame
+            // One snapshot says whether it is there and where, where `exists` and two `frame`s took a query of the tree
+            // each: with Insights or a popover open a query took about 0.7 s (run 47931147621), so a look of five queries
+            // took 3 s and the look that finds it standing still never came. isHittable fails the whole test, not this
+            // step, for an element with no point on the screen (a control still under a sheet that is going): asked only
+            // once its frame meets the window.
+            if let frame = try? element.snapshot().frame, window.intersects(frame), element.isHittable {
                 let middle = CGPoint(x: frame.midX, y: frame.midY)
                 if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return frame }
                 last = middle
@@ -339,7 +343,7 @@ final class Walk {
                 last = nil
             }
             pause(0.25)
-        } while Date().timeIntervalSince(start) < standing
+        } while Date().timeIntervalSince(start) < standing || (last != nil && Date().timeIntervalSince(start) < 2 * standing)
         throw miss("\(what) is there but cannot be pressed where it stands")
     }
 
@@ -387,11 +391,18 @@ final class Walk {
         }
     }
 
-    /// A popover closes on a tap outside it, and has gone before the next step.
+    /// Where a tap outside a popover lands, as shares of the window: on the top strip's row between the title and the mode
+    /// button, where nothing stands in either orientation (SCREEN-BAR: the title from 126, the mode from 565 in portrait
+    /// and 909 in landscape), above every popover the bar opens and away from the shelf's.
+    static let outsidePopover = CGVector(dx: 0.48, dy: 0.045)
+
+    /// A popover closes on a tap outside it, and has gone before the next step. Not a tap on the dismiss region, which
+    /// XCTest makes at the middle of the region's first part: in run 47931147621 that lay on the notes beside a tall
+    /// popover («Вид» in portrait, «Инструмент» in landscape), the tap moved the playhead or selected a bar there, and the
+    /// popover stayed; nor the window's bottom left corner, the shelf's Undo.
     func dismissPopover() throws {
-        let region = app.otherElements["PopoverDismissRegion"]
-        if region.exists { region.tap() } else { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).tap() }
-        try gone(region, "the popover after a tap outside it")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: Self.outsidePopover).tap()
+        try gone(app.otherElements["PopoverDismissRegion"], "the popover after a tap outside it")
     }
 
     /// A finger held on `element` `inset` points in from its top right corner for `seconds`, then lifted (concert mode's

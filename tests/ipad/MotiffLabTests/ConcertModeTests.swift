@@ -178,6 +178,16 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertFalse(workspace.score.concertWanted)
     }
 
+    /// Concert mode opens closed notes (v1.18, the plan's «Что не меняется», E-closed-12): only the notes, all of them.
+    func testComingOnOpensClosedNotes() {
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))
+        workspace.closedNotes.close(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1, noteIds: ["n1"]), hands: .both)
+        workspace.concertChanged(true)
+        XCTAssertNil(workspace.closedNotes.span)
+        XCTAssertEqual(workspace.closedNotes.hidden, [])
+        workspace.concertChanged(false)
+    }
+
     /// «Жесты» (v1.12) is one of the screen's panels, so concert mode puts it away as it does the others.
     func testComingOnPutsAwayGestures() {
         let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))

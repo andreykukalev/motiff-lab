@@ -39,9 +39,12 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v21-worked.motiff.json`, `v21-edits-meters`, `v21-photos-parts`, `v21-linked-pdf`, `v21-folder-notes`, `v21-originals`, `v21-originals-online`, `v21-pdf-online`, `v21-sources`, `v21-variants`, `v21-recording`, `v21-drafts`, `v21-rekeyed`, `v21-anchors`, `v21-frame` (`.motiff.json`) | 21 | What versions 1.9 to 1.15 made of the `v20-` file of the same name (and of the earlier ones, where there are): the version raised to 21 and nothing else; none of them has a guitar draft (see `v21-guitar`). Inputs since version 22. |
 | `v21-guitar.motiff.json` | 21 | Written by version 1.9 (`Projects/GuitarDraftFormatTests.cs`, decision record 0038, section 8): a synthetic two-bar line in a guitar draft at «Мелодия и бас» with the capo on fret 2 as asked, each note's string and fret as the engine chose them and two «другая струна» steps, one in a group, proposed by the assistant. It fixes the encoding byte for byte. An input since version 22. |
 | `v22-future.motiff.json` | 22 | Made while version 21 was today's: `v21-worked.motiff.json` with version 22, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 22 is today's, it opens to be saved, every unknown kept and written back whole. |
-| `v22-worked.motiff.json`, `v22-edits-meters`, `v22-photos-parts`, `v22-linked-pdf`, `v22-folder-notes`, `v22-originals`, `v22-originals-online`, `v22-pdf-online`, `v22-sources`, `v22-variants`, `v22-recording`, `v22-drafts`, `v22-rekeyed`, `v22-anchors`, `v22-frame`, `v22-guitar` (`.motiff.json`) | 22 | What today's writer makes of the `v21-` file of the same name (and of the earlier ones, where there are): the version raised to 22 and nothing else; none of them has a path (see `v22-path`). |
-| `v22-path.motiff.json` | 22 | Written by version 1.16 (`Projects/PathFormatTests.cs`, decision record 0040): `v22-edits-meters.motiff.json` with two places of the path memory (`workspace.path`): its opening heard whole and taken «Как сыграть», then its first 7/8 bars opened «Понять». It fixes the encoding byte for byte. See "Version 1.15 reads version 1.16's files". |
-| `v23-future.motiff.json` | 23 | Today's future file: `v22-worked.motiff.json` with version 23, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v22-worked.motiff.json`, `v22-edits-meters`, `v22-photos-parts`, `v22-linked-pdf`, `v22-folder-notes`, `v22-originals`, `v22-originals-online`, `v22-pdf-online`, `v22-sources`, `v22-variants`, `v22-recording`, `v22-drafts`, `v22-rekeyed`, `v22-anchors`, `v22-frame`, `v22-guitar` (`.motiff.json`) | 22 | What versions 1.16 and 1.17 made of the `v21-` file of the same name (and of the earlier ones, where there are): the version raised to 22 and nothing else; none of them has a path (see `v22-path`). Inputs since version 23. |
+| `v22-path.motiff.json` | 22 | Written by version 1.16 (`Projects/PathFormatTests.cs`, decision record 0040): `v22-edits-meters.motiff.json` with two places of the path memory (`workspace.path`): its opening heard whole and taken «Как сыграть», then its first 7/8 bars opened «Понять». It fixes the encoding byte for byte; an input since version 23. See "Version 1.15 reads version 1.16's files". |
+| `v23-future.motiff.json` | 23 | Made while version 22 was today's: `v22-worked.motiff.json` with version 23, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 23 is today's, it opens to be saved, every unknown kept and written back whole. |
+| `v23-worked.motiff.json`, `v23-edits-meters`, `v23-photos-parts`, `v23-linked-pdf`, `v23-folder-notes`, `v23-originals`, `v23-originals-online`, `v23-pdf-online`, `v23-sources`, `v23-variants`, `v23-recording`, `v23-drafts`, `v23-rekeyed`, `v23-anchors`, `v23-frame`, `v23-guitar` (`.motiff.json`) | 23 | What today's writer makes of the `v22-` file of the same name (and of the earlier ones, where there are): the version raised to 23 and nothing else. |
+| `v23-path.motiff.json` | 23 | Written by version 1.18 (`Projects/PathFormatTests.cs`, decision record 0040 as amended for «Сам»): `v22-path.motiff.json` with version 23 and the door «Сам» (`tryFirst`) passed last on its first 7/8 bars. It fixes the encoding byte for byte. See "Version 1.17 reads version 1.18's files". |
+| `v24-future.motiff.json` | 24 | Today's future file: `v23-worked.motiff.json` with version 24, `minReader` 18 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.playlists.json` | playlists 1 | Not a project file: the playlists file of version 1.7 ([docs/playlists-file.md](../../../../../docs/playlists-file.md)), as today's writer makes three playlists, two with pieces and one empty (`Projects/Playlists/PlaylistsFileTests.cs`). |
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
 
@@ -74,16 +77,16 @@ kinds of piece; the Einaudi file holds a transcription.
 
 ## What the tests record
 
-- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 22; laid out at
+- **Version 12**: both files read, open (the motif still matches its notes) and are written as version 23; laid out at
   the top level again, only the version, an empty `performances` and the originals' descriptions differ.
-- **Version 15**: the file reads and is written as `v22-worked.motiff.json`, which laid out at the top level again is
-  the version 15 file. **Versions 16 to 21**: `v16-worked.motiff.json` to `v21-worked.motiff.json` read and are written as the version 22
-  file, with only the version, `minReader` and the phrase level changed, and no path. **Version 22**: that file reads, opens (3 motifs, 11
+- **Version 15**: the file reads and is written as `v23-worked.motiff.json`, which laid out at the top level again is
+  the version 15 file. **Versions 16 to 22**: `v16-worked.motiff.json` to `v22-worked.motiff.json` read and are written as the version 23
+  file, with only the version, `minReader` and the phrase level changed, and no path. **Version 23**: that file reads, opens (3 motifs, 11
   variations) and is written back unchanged.
-- **The future file opens read-only** (#315, flipping council fact V3): `v23-future.motiff.json` keeps every unknown field,
-  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 22, or of version 23
+- **The future file opens read-only** (#315, flipping council fact V3): `v24-future.motiff.json` keeps every unknown field,
+  setting and operation, is written back whole and is never saved. A file whose `minReader` is above 23, or of version 24
   without one, is refused before any field is read: "This project was saved by a newer version of Motiff Lab."
-- **One unknown enum value** in a version 16 to 22 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
+- **One unknown enum value** in a version 16 to 23 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
   opens, the entity holding the value is kept as unknown and the file is written back unchanged. For PerformanceSource,
   MergeChoice and Provenance, and for Hand and KeyMode on a note correction, a compared Notes or the assembly, the file
   is still "damaged": those change the notes that sound (Andrei's decision on #313, option A). A version 16 file is
@@ -156,11 +159,21 @@ reading `v22-path.motiff.json` and `v22-worked.motiff.json`: both open read-only
 back equal to the file read, `path` included, and read again the same; saving them is refused ("This project was saved by
 a newer version of Motiff Lab: it opens read-only here and is not saved.").
 
+## Version 1.17 reads version 1.18's files
+
+The door «Сам» of version 1.18 (`tryFirst` in a place's `doors` and `last`, decision record 0040 as amended) raised the
+file to version 23 with `minReader` still 18, so versions 1.6 to 1.17 open a file of 1.18 read-only. Checked on 2026-12-08
+with the music-core of 1.17 (`origin/develop` at `61530103`, project file 22), the same way as above, reading
+`v23-path.motiff.json` and `v23-worked.motiff.json`: both open read-only with their notes (75 and 14); in `v23-path` the
+place whose doors include `tryFirst` is kept whole as an unknown entity (only the opening shows in the path memory), and
+both are written back equal to the file read, that place included, read again the same, and saving them is refused. A
+build of 1.17 never saves the file, so it cannot lose the door: the minimum reader is not raised.
+
 ## Changing a golden
 
 The input files (`v12-*.motiff.json` without `.written`, every `v15-*.motiff.json` and `v16-*.motiff.json`,
-every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, `v22-future.motiff.json`, `v23-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
+every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, every `v22-*.motiff.json`, `v23-future.motiff.json`, `v24-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
 pictured then. When the format changes on purpose, run the tests with `MOTIFF_UPDATE_SNAPSHOTS=1` to write the
-`*.written.motiff.json` files, the `v22-*` goldens and the analysis goldens again, and review the difference; when the
-writer moves past version 22, the `v22-` files become inputs and the writer's answers get files of their own, as the
-`v21-` files did when it moved to version 22.
+`*.written.motiff.json` files, the `v23-*` goldens and the analysis goldens again, and review the difference; when the
+writer moves past version 23, the `v23-` files become inputs and the writer's answers get files of their own, as the
+`v22-` files did when it moved to version 23.

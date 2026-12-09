@@ -1,13 +1,16 @@
 # The player's glossary
 
-**Status (2026-12-08, v1.17 «Перед 2.0», the lead's baseline and glossary pull request):** current. «Где ещё звучит эта
+**Status (2026-12-09, v1.17 «Перед 2.0», the lead's baseline and glossary pull request):** current. «Где ещё звучит эта
 гармония» and «Слушать подряд», «вальсовый бас», the step «D к …» of a secondary dominant, «Начать с классики» with «Об
-источнике», «В библиотеке» and the tag «Классика», «Написать о проблеме» and «Скопировать» added. Before: 2026-12-08,
-v1.16 «Как сыграть», plan item 5: the rows of «Как сыграть» «Из каких кусков», «Где трудно» and «Как читать эти знаки»,
-the piece's door «Продолжить · …», the words of the «Продолжить» card's path line and the phrase's dot «здесь вы
-работали» added; «выучено» never said of a place. Before: 2026-12-07, v1.15 «Путь фразы», plan item 6: the piece map,
-«Знакомство», the doors on the shelf and the piece memo added; «Карта пьесы» replaces «ДНК пьесы»; «Понять» / Understand
-is a door now, no longer a word never said. Before: 2026-12-05, v1.11 plan item 4, the lead's decision 8, new.
+источнике», «В библиотеке» and the tag «Классика», «Написать о проблеме» and «Скопировать» added. Before: 2026-12-09,
+v1.18 «Сначала сам», plan item 8: The door and lens «Сам», «Ноты закрыты», «Открыть ноты», «Закрыть снова», «Здесь было
+иначе», the names of the lens's hints and «пробовали сами» of the «Продолжить» card added; the doors are five. Before:
+2026-12-08, v1.16 «Как сыграть», plan item 5: The rows of «Как сыграть» «Из каких кусков», «Где трудно» and «Как читать
+эти знаки», the piece's door «Продолжить · …», the words of the «Продолжить» card's path line and the phrase's dot
+«здесь вы работали» added; «выучено» never said of a place. Before: 2026-12-07, v1.15 «Путь фразы», plan item 6: the
+piece map, «Знакомство», the doors on the shelf and the piece memo added; «Карта пьесы» replaces «ДНК пьесы»; «Понять» /
+Understand is a door now, no longer a word never said. Before: 2026-12-05, v1.11 plan item 4, the lead's decision 8,
+new.
 
 One name for one concept, in Russian and in English, for every text the iPad shows: buttons, menus, hints, VoiceOver,
 messages, the assistant's fixed texts. A new text uses these words; a word in «Never say» does not appear on the screen
@@ -40,6 +43,9 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | A left hand's bass note on the beat, then the chord above it twice, a figure of «Из каких кусков» | вальсовый бас («вальсовый бас (бас, потом аккорд дважды)») | waltz bass ("waltz bass (a bass note, then the chord twice)") | | v1.17: in 3/4 and 3/8 over a bar, in compound time over each beat group; with the chord moves as the other figures |
 | Where the selection needs work, a row of «Как сыграть» | Где трудно | Where it is hard | | v1.16, in place of «Прыжки» / "Jumps": the map's «Где работа» on the selection (fast runs, a hand's travel, jumps, dense chords, three against two), each place by its role in the form; «Медленно здесь» / "Slowly here" loops a place speeding up |
 | The signs drawn in the selected bars, the last row of «Как сыграть» | Как читать эти знаки | How to read these signs | | v1.16: a line a sign, what it is and how to play it; six, then «Ещё N» / "N more" |
+| The lens of Insights on finding the passage by ear before reading it | Сам | On your own | | v1.18: its chip first while the door «Сам» has closed the notes; the advice «Послушайте, не играя, и напойте…», «Целиком» / "Whole", «Медленно», «Правая», «Левая», «Закрыты: обе руки · правая · левая» / "Closed: both hands · right · left", the hints, «Открыть ноты» |
+| The hints of «Сам», closed rows opened one at a time, from the lightest | Куда идёт мелодия, Ритм, Первая нота, Тональность и дом, Аккорды, Из каких кусков, Сначала проще, В ролле, Правая рука, Левая рука | Where the melody goes, Rhythm, First note, Key and home, Chords, What it is made of, Simpler first, On the roll, Right hand, Left hand | | v1.18: a hint opened stays opened at its place on this iPad and is never counted; one that draws on the notes is drawn again only with «Показать в нотах» / "Show on the score" |
+| The selected notes hidden by «Сам», the staves, bar numbers and the player's marks left | ноты закрыты («Ноты закрыты»); закрыть ноты | notes closed ("Notes closed"); close the notes | | v1.18: what VoiceOver says of a bar with closed notes; they belong to the selection and open with another one, concert mode, another key or view |
 | The map of the whole piece | Карта пьесы | Piece map | ДНК пьесы; EN Piece DNA | Its key, metre, harmony, form and where the work is (v1.15, «ДНК пьесы» until then). The piece's door on the shelf with nothing selected |
 | The map's first band, and the line on a piece's first open | Знакомство | Getting to know it | | The piece understood before its phrases (v1.15) |
 | How much work the piece holds and where | Где работа | Where the work is | | The first row of «Знакомство»: one verdict, at most three places, each named by its role in the form («Середина раздела B»), its bars after it; in the line on the first open «Работа:» / "Work:" |
@@ -49,6 +55,7 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The places of that row heard one after another | Слушать подряд | Hear them in turn | | v1.17: each place once with a short pause; «Стоп» / "Stop" while it plays; a touch of the notes stops it |
 | The piece in a few lines atop the Contents | памятка пьесы («Памятка» as a heading) | piece memo ("Memo" as a heading) | | Key, metre and tempo, the harmony, the form, the work; «Вся карта» / "Whole map". One line of it on the «Продолжить» card |
 | Where the player worked last, the line under the memo's on the «Продолжить» card | «{место}: {что сделали}. Дальше — {дверь}» | "{place}: {what was done}. Next: {door}" | | v1.16: «Середина раздела A: разбирали, как сыграть. Дальше — понять», the place's full name; «…: перешли дальше.» / "…: moved on." once every door was passed. What was done: «послушали», «разбирали, как сыграть», «разбирали, как устроено», «сделали своё», «перешли дальше» / "listened", "worked on how to play", "looked at how it is built", "made it yours", "moved on"; the next door: «послушать», «как сыграть», «понять», «сделать своё», «следующие такты» / "listen", "how to play", "understand", "make it yours", "the following bars" |
+| «Сам» passed at a place, in the «Продолжить» card's line | пробовали сами; the next door: попробовать самим | tried it on your own; the next door: try it on your own | | v1.18: «Середина раздела A: пробовали сами. Дальше — как сыграть» / "Middle of section A: tried it on your own. Next: how to play" |
 | A phrase in whose bars the player worked: a quiet dot at its number | здесь вы работали | you worked here | выучено, освоено; EN learned, mastered | v1.16, said to VoiceOver after the phrase's name; the dot tells where, never how well |
 | The pieces the app carries, added to the library with a tap | Начать с классики | Start with the classics | | v1.17: on the first-launch page, under a small library and in «Добавить пьесу»'s menu; Für Elise is «Начать с «К Элизе»» |
 | Where a carried piece's notes come from: ⓘ on its card | Об источнике | About the source | | v1.17: the edition, «По изданию» / "Based on", «Набор» / "Typeset by", «Лицензия» / "Licence" and «Страница издания на Mutopia» / "The edition on Mutopia" |
@@ -71,8 +78,12 @@ Each choice is what the screens said most in v1.10, the kit's names (`design/kit
 | The instrument the notes are shown for | Инструмент | Instrument | | Piano or guitar and their settings; the key is the shelf's «Тональность» since v1.13 |
 | The top bar's last menu | Ещё | More | | The selection's own is «Ещё…» on the shelf |
 | The selection's actions | действия выделения (in the bottom shelf) | the selection's actions | меню выделения, selection menu | No menu floats over the notes since v1.11; since v1.15 the doors, with the rest in «Ещё…» |
-| The doors on the shelf: what to do with the selection | двери: Как сыграть, Понять, Своё, Дальше | the doors: How to play, Understand, Make it yours, Next | | v1.15, the same on two bars or sixteen. With nothing selected the piece's: «Карта пьесы», «С фразы N» / "From phrase N", or «Продолжить · …» (below) |
+| The doors on the shelf: what to do with the selection | двери: Сам, Как сыграть, Понять, Своё, Дальше | the doors: On your own, How to play, Understand, Make it yours, Next | | v1.15, the same on two bars or sixteen; «Сам» first since v1.18, not on a guitar version. With nothing selected the piece's: «Карта пьесы», «С фразы N» / "From phrase N", or «Продолжить · …» (below) |
 | The piece's door to the place worked at last | Продолжить · середина A | Continue · middle of A | | v1.16: in place of «С фразы N» once the piece remembers a place; the place's short name on the shelf, the full one to VoiceOver («Продолжить · середина раздела A» / "Continue · middle of section A"); without a form its bars («такты 9–12») |
+| The door to find the passage by ear first | Сам | On your own | | v1.18: closes the selection's notes and opens Insights on its lens «Сам»; passed only by «Открыть ноты» |
+| Showing the notes closed by «Сам» again, to check | Открыть ноты | Open the notes | | v1.18, the lens's primary button; then «▶ Эти ноты» / "These notes", «Медленно здесь» / "Slowly here", «Здесь было иначе», «Закрыть снова» |
+| The same notes closed again, to play from memory | Закрыть снова | Close again | | v1.18, after «Открыть ноты»; no hint drawn |
+| The player marking where they played it otherwise | Здесь было иначе | It went otherwise here | | v1.18: the Pen on with «Закрасить такты» in amber; the app marks nothing |
 | The door to learn the passage | Как сыграть | How to play | | Insights on its lens «Как сыграть» |
 | The door to what happens in the passage | Понять | Understand | | Insights on every lens; the stream keeps its name «Инсайты» |
 | The door to the player's own take | Своё | Make it yours | | «Попробовать» / "Try", «Другая тональность» / "Another key", «Черновик» / "Draft" |

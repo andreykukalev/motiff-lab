@@ -31,6 +31,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
   `MenuDrag`), so its answer scrolls by finger and Pencil.
 - `AssistantPractice.swift` (v1.2): `AssistantPracticeOffer`, a `practice.suggest` result; `AssistantPracticeChip`, the
   answer's action chip, whose tap the screen routes to Workspace's `ScoreController.practiseSuggestion` (`ScorePractice.swift`).
+- `AnswerLinks.swift` (the Assistant links, 2026-12-09): `AnswerLink` (what a cited fact or a term opens: a chord, a key,
+  a place, a term, from the digest item's "shows", "chord", "key", "bars" or the context's "terms"; `AnswerPiece.link`),
+  `AnswerExtras` (the reply's "asks" and "actions"), `AnswerActionOffer`, `AnswerAction` (every tap in an answer, routed
+  by Workspace's `ScoreScreenContent.answerAction` in `ScoreScreenAnswers.swift`, a question to ask next by its own chat),
+  `AnswerText` (the words with links: accent and dotted underline only for a link), `AnswerLinkCard` (the card under the
+  answer, a chord's `ChordGlance`), `AnswerActionsRow` (practice, the engine's actions, the questions to ask next).
+  `AssistantExchangeView(acts:act:)` opens a card and rings its place (`ScoreController.ring`), the selection kept; in a
+  draft (`acts` false) only the questions are taken. Dictation expects `DictationFlow.musicWords`.
 - `AssistantDraftPlace.swift` (v1.2 step 8, ADR 0034 section 6): `AssistantDraftPlace` (a draft's place and its `basis`;
   `AssistantAsk.place` sends `drafts.context` and runs tools by `drafts.call`; `roles`: `placeAssembler`, `explainer`, a
   bridge place's `seamChooser`, v1.4), `AssistantInDraft` (v1.4: the place's conversation, an `AssistantChat` in one role,

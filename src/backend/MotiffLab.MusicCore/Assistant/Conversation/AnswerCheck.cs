@@ -4,15 +4,22 @@ using System.Text.RegularExpressions;
 
 namespace MotiffLab.MusicCore.Assistant.Conversation;
 
-/// <summary>A piece of an answer: text, and the fact id it cites when it is a citation.</summary>
-/// <param name="Cites">The fact id; null for plain text.</param>
-public sealed record AnswerPart(string Text, string? Cites);
+/// <summary>A piece of an answer: text, the fact id it cites when it is a citation, or the term it links.</summary>
+/// <param name="Cites">The fact id; null for plain text and a term.</param>
+/// <param name="Term">The id of the <see cref="AnswerTerms"/> term the words <see cref="Text"/> link; null otherwise.</param>
+public sealed record AnswerPart(string Text, string? Cites, string? Term = null);
 
 /// <summary>An answer as checked: its parts, whether it is the engine's template instead of the model's words, and why.</summary>
 public sealed record CheckedAnswer(IReadOnlyList<AnswerPart> Parts, bool FellBack, string? Reason)
 {
-    /// <summary>The answer as text, each citation written back as [[id]].</summary>
-    public string Text => string.Concat(Parts.Select(static part => part.Cites is { } id ? $"[[{id}]]" : part.Text));
+    /// <summary>Up to <see cref="AnswerCheck.MaxAsks"/> questions the player may ask next, the model's, taken out of its text; none with the template.</summary>
+    public IReadOnlyList<string> Asks { get; init; } = [];
+
+    /// <summary>What the facts it cites lead to (<see cref="AnswerActions"/>), the engine's.</summary>
+    public IReadOnlyList<AnswerAction> Actions { get; init; } = [];
+
+    /// <summary>The answer as text, each citation written back as [[id]], each term as [[term.id|words]].</summary>
+    public string Text => string.Concat(Parts.Select(static part => part.Cites is { } id ? $"[[{id}]]" : part.Term is { } term ? $"[[term.{term}|{part.Text}]]" : part.Text));
 }
 
 /// <summary>
@@ -22,6 +29,9 @@ public sealed record CheckedAnswer(IReadOnlyList<AnswerPart> Parts, bool FellBac
 /// <see cref="FactsDigest.Unknown"/>), and it must be no longer than <see cref="MaxLength"/>. An answer that fails is
 /// replaced by the engine's template: the digest's facts nearest to the question (<see cref="NearestFacts"/>) in the
 /// engine's own words, each cited. Pure; the server and the device check the same way.
+/// Since the Assistant links (2026-12-09) an answer may also link a term the context lists as [[term.id|its words]]
+/// (<see cref="AnswerTerms"/>: a term not listed, or words that do not name it, stay plain words) and end with up to
+/// <see cref="MaxAsks"/> questions to ask next as [[ask|question]], which are taken out of its text. Neither counts as a citation.
 /// </summary>
 public static partial class AnswerCheck
 {
@@ -30,6 +40,12 @@ public static partial class AnswerCheck
 
     /// <summary>How many facts the template lists.</summary>
     internal const int TemplateFacts = 4;
+
+    /// <summary>The most questions to ask next an answer offers.</summary>
+    public const int MaxAsks = 2;
+
+    /// <summary>The longest question to ask next, in characters; a longer one is left out.</summary>
+    public const int MaxAskLength = 120;
 
     // Why an answer is the template (CheckedAnswer.Reason, the reply's "reason"): first the check's own reasons ...
 
@@ -97,15 +113,46 @@ public static partial class AnswerCheck
     public static CheckedAnswer Check(string? text, IReadOnlySet<string> known, JsonElement context, Words words, bool drafted = false, string? question = null)
     {
         ArgumentNullException.ThrowIfNull(known);
-        string answer = (text ?? "").Trim();
+        (string answer, IReadOnlyList<string> asks) = TakeAsks((text ?? "").Trim());
+        answer = LinkTerms(answer, AnswerTerms.Offered(context), words);
         IReadOnlyList<string> cited = Cited(answer);
         string? reason = answer.Length == 0 ? Empty
             : answer.Length > MaxLength ? TooLong
             : cited.Count == 0 && !drafted ? NoCitation
             : cited.Any(id => !known.Contains(id)) ? UnknownFact
             : null;
-        return reason is null ? new CheckedAnswer(Parts(answer), false, null) : Template(context, words, reason, question);
+        return reason is null
+            ? new CheckedAnswer(Parts(answer), false, null) { Asks = asks, Actions = AnswerActions.Of(cited, context, words) }
+            : Template(context, words, reason, question);
     }
+
+    /// <summary>The text without its [[ask|…]] markers, and the questions they hold: each once, at most <see cref="MaxAsks"/>, none longer than <see cref="MaxAskLength"/>.</summary>
+    internal static (string Text, IReadOnlyList<string> Asks) TakeAsks(string text)
+    {
+        string[] asks = [.. AskPattern().Matches(text).Select(static match => match.Groups[1].Value.Trim())
+            .Where(static ask => ask.Length is > 0 and <= MaxAskLength).Distinct(StringComparer.Ordinal).Take(MaxAsks)];
+        string rest = AskPattern().Replace(text, "");
+        rest = BlankLines().Replace(TrailingSpaces().Replace(rest, "\n"), "\n\n").Trim();
+        return (rest, asks);
+    }
+
+    /// <summary>
+    /// Each [[term.id|words]] as written when <paramref name="offered"/> lists the term and the words name it
+    /// (<see cref="AnswerTerm.IsNamedBy"/>); [[term.id]] with the term's name; else the words alone, as plain text.
+    /// </summary>
+    internal static string LinkTerms(string text, IReadOnlySet<string> offered, Words words) => TermPattern().Replace(text, match =>
+    {
+        string id = match.Groups[1].Value;
+        string? label = match.Groups[2].Success ? match.Groups[2].Value.Trim() : null;
+        AnswerTerm? term = offered.Contains(id) ? AnswerTerms.Find(id) : null;
+        return (term, label) switch
+        {
+            (null, _) => label ?? "",
+            (_, null or "") => $"[[term.{id}|{term.Name(words)}]]",
+            _ when term.IsNamedBy(label) => $"[[term.{id}|{label}]]",
+            _ => label,
+        };
+    });
 
     /// <summary>The engine's template: a line that says the answer could not be checked, then the digest's facts nearest to <paramref name="question"/>, each cited.</summary>
     public static CheckedAnswer Template(JsonElement context, Words words, string reason, string? question = null)
@@ -114,27 +161,31 @@ public static partial class AnswerCheck
             "The assistant's answer could not be checked against the engine's facts, so here is what the engine found:",
             "Ответ ассистента не удалось сверить с фактами движка, поэтому вот что нашёл движок:"));
         JsonElement digest = context.ValueKind == JsonValueKind.Object && context.TryGetProperty("digest", out JsonElement found) ? found : default;
+        var cited = new List<string>();
         foreach ((string id, string line) in NearestFacts.Of(digest, question).Take(TemplateFacts))
         {
             text.Append('\n').Append("· ").Append(line).Append(" [[").Append(id).Append("]]");
+            cited.Add(id);
         }
 
-        return new CheckedAnswer(Parts(text.ToString()), true, reason);
+        return new CheckedAnswer(Parts(text.ToString()), true, reason) { Actions = AnswerActions.Of(cited, context, words) };
     }
 
-    /// <summary>The answer cut into text and citations.</summary>
+    /// <summary>The answer cut into text, citations and the terms it links.</summary>
     public static IReadOnlyList<AnswerPart> Parts(string text)
     {
         var parts = new List<AnswerPart>();
         int at = 0;
-        foreach (Match match in CitationPattern().Matches(text ?? ""))
+        foreach (Match match in PartPattern().Matches(text ?? ""))
         {
             if (match.Index > at)
             {
                 parts.Add(new AnswerPart(text![at..match.Index], null));
             }
 
-            parts.Add(new AnswerPart(match.Value, match.Groups[1].Value));
+            parts.Add(match.Groups["term"].Success
+                ? new AnswerPart(match.Groups["words"].Value, null, match.Groups["term"].Value)
+                : new AnswerPart(match.Value, match.Groups["id"].Value));
             at = match.Index + match.Length;
         }
 
@@ -171,6 +222,25 @@ public static partial class AnswerCheck
         }
     }
 
-    [GeneratedRegex(@"\[\[([^\[\]\s]{1,80})\]\]", RegexOptions.CultureInvariant, 100)]
+    /// <summary>[[id]]: no space, bar or bracket in the id, and never a term's.</summary>
+    [GeneratedRegex(@"\[\[(?!term\.)([^\[\]\s|]{1,80})\]\]", RegexOptions.CultureInvariant, 100)]
     private static partial Regex CitationPattern();
+
+    /// <summary>[[term.id|words]] or [[term.id]].</summary>
+    [GeneratedRegex(@"\[\[term\.([A-Za-z0-9]{1,40})(?:\|([^\[\]|\n]{0,60}))?\]\]", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex TermPattern();
+
+    /// <summary>A citation or a linked term, as <see cref="LinkTerms"/> leaves them.</summary>
+    [GeneratedRegex(@"\[\[(?:term\.(?<term>[A-Za-z0-9]{1,40})\|(?<words>[^\[\]|\n]{1,60})|(?!term\.)(?<id>[^\[\]\s|]{1,80}))\]\]", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex PartPattern();
+
+    /// <summary>[[ask|question]].</summary>
+    [GeneratedRegex(@"\[\[ask\|([^\[\]\n]{0,400})\]\]", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex AskPattern();
+
+    [GeneratedRegex(@"[ \t]+\n", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex TrailingSpaces();
+
+    [GeneratedRegex(@"\n{3,}", RegexOptions.CultureInvariant, 100)]
+    private static partial Regex BlankLines();
 }

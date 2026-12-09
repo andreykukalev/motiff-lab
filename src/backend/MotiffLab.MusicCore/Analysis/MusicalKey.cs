@@ -9,8 +9,6 @@ public readonly record struct MusicalKey
 {
     private static readonly string[] s_steps = ["C", "D", "E", "F", "G", "A", "B"];
 
-    private static readonly string[] s_russianSteps = ["до", "ре", "ми", "фа", "соль", "ля", "си"];
-
     /// <param name="fifths">Sharps (positive) or flats (negative) of its key signature, −7 to 7.</param>
     public MusicalKey(int fifths, KeyMode mode)
     {
@@ -47,13 +45,7 @@ public readonly record struct MusicalKey
         }
 
         SpelledPitch tonic = PitchSpeller.Spell(60 + TonicPitchClass, Fifths);
-        string accidental = tonic.Alter switch
-        {
-            -1 => "-бемоль",
-            1 => "-диез",
-            _ => "",
-        };
-        return $"{s_russianSteps[tonic.Step]}{accidental} {(Mode == KeyMode.Major ? "мажор" : "минор")}";
+        return $"{new SpelledName(tonic.Step, tonic.Alter).Said(words)} {(Mode == KeyMode.Major ? "мажор" : "минор")}";
     }
 
     /// <summary>The key after "in": "in A minor"; «в ля миноре», «в ми-бемоль мажоре» (version 1.10, «Пьеса написана в ля миноре»).</summary>

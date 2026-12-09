@@ -138,6 +138,7 @@ extension ScoreScreenContent {
     /// Shows a view of the switch over the score, or (nil) the score again, in place: no cover slides up or down, as the
     /// switch changes what the page shows rather than opening a screen (1.7.1).
     func switchShown(to view: ShownView?) {
+        workspace.viewShownOver(view)
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { shownView = view }

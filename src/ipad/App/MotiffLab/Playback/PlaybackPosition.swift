@@ -339,6 +339,19 @@ struct BarBeats: Equatable, Sendable {
         return [BarBeat(bar: eights(marks.last?.place.bar ?? 88), beat: beat), BarBeat(bar: 0, beat: beat)].map { short ? $0.barWords(text) : $0.words(text) }
     }
 
+    /// The stretch of time of bars `first` to `last`: from the first beat of the first to the first beat after the last,
+    /// or to the end of the last beat at the piece's end, a beat taken as long as the one before it; nil when the beats hold
+    /// none of those bars.
+    func span(bars: ClosedRange<Int>) -> Range<Double>? {
+        guard let start = marks.firstIndex(where: { bars.contains($0.place.bar) }) else { return nil }
+        if let after = marks[start...].firstIndex(where: { $0.place.bar > bars.upperBound }) {
+            return marks[start].at..<marks[after].at
+        }
+        let last = marks[marks.count - 1].at
+        let beat = marks.count > 1 ? last - marks[marks.count - 2].at : 480
+        return marks[start].at..<(last + beat)
+    }
+
     /// The beat a span starts in and the last beat that starts inside it.
     private func ends(_ selection: Range<Double>) -> (first: BarBeat, last: BarBeat)? {
         guard let first = at(selection.lowerBound), let last = at(max(selection.lowerBound, selection.upperBound - 1)) else { return nil }

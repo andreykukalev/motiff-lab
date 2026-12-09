@@ -70,7 +70,7 @@ public class LargerNotesFacadeTests
     [Fact]
     public void A_later_builds_copy_pulled_from_online_keeps_its_step_as_it_came()
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v23-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v24-future.motiff.json"))!.AsObject();
         file["workspace"]!["largerNotes"] = 25;
 
         JsonElement pulled = Json(new MusicCoreFacade().Call(0, "project.pulled", JsonSerializer.Serialize(new { file = file.ToJsonString() })));
