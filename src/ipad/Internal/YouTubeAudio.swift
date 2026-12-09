@@ -11,6 +11,11 @@ import YouTubeKit
 /// never see this: the product takes only the player's own file (2026-10-31), and the App Store refuses a YouTube
 /// download (App Review Guidelines 5.2.3).
 enum YouTubeAudio {
+    /// The way's words in Add piece (`AddPieceWay.youtube`), in Words/Internal.{en,ru}.json beside this file: the app's own
+    /// word files, which tests/shared/i18n.test.mjs checks, carry nothing of a build for testing.
+    static let titleKey = "youtube.title", lineKey = "youtube.line", detailKey = "youtube.detail"
+    static let promptKey = "youtube.prompt", addKey = "youtube.add"
+
     /// The piece made of the video's sound at `link`, or why there is none.
     static func piece(_ link: String, text: UIText) async -> Result<URL, ProjectError> {
         guard let video = videoLink(link) else { return .failure(ProjectError(message: text["youtube.notLink"])) }

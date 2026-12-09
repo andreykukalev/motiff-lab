@@ -37,7 +37,7 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .photos: text["photos.addTitle"]
         case .recording: text["library.fromRecording"]
         #if INTERNAL_TOOLS
-        case .youtube: text["youtube.title"]
+        case .youtube: text[YouTubeAudio.titleKey]
         #endif
         }
     }
@@ -50,7 +50,7 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .photos: text["addPiece.photosLine"]
         case .recording: text["addPiece.recordingLine"]
         #if INTERNAL_TOOLS
-        case .youtube: text["youtube.line"]
+        case .youtube: text[YouTubeAudio.lineKey]
         #endif
         }
     }
@@ -63,7 +63,7 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .photos: text["photos.addHint"]
         case .recording: text["library.fromRecordingHint"]
         #if INTERNAL_TOOLS
-        case .youtube: text["youtube.detail"]
+        case .youtube: text[YouTubeAudio.detailKey]
         #endif
         }
     }
@@ -123,19 +123,19 @@ struct AddPieceWays: ViewModifier {
             // recording picked in Files is (`YouTubeAudio`).
             .background {
                 Color.clear
-                    .alert(text["youtube.title"], isPresented: shown(.youtube)) {
+                    .alert(text[YouTubeAudio.titleKey], isPresented: shown(.youtube)) {
                         TextField("https://youtu.be/…", text: $link)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        Button(text["youtube.add"]) {
+                        Button(text[YouTubeAudio.addKey]) {
                             let given = link
                             link = ""
                             Task { await make { await YouTubeAudio.piece(given, text: text) } }
                         }
                         Button(text["common.cancel"], role: .cancel) { link = "" }
                     } message: {
-                        Text(text["youtube.prompt"])
+                        Text(text[YouTubeAudio.promptKey])
                     }
                     .accessibilityHidden(true)
             }
