@@ -148,6 +148,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
     {
         ArgumentNullException.ThrowIfNull(dna);
         ArgumentNullException.ThrowIfNull(notes);
+        // No chords to draw (a single line, no notes) or no key to place them in: no scheme (E-hmap-10).
         if (dna.Harmony.Count == 0 || dna.Keys.Count == 0)
         {
             return new HarmonyMap(DnaStatus.NotYet, []);
@@ -158,6 +159,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
         var stretches = new List<HarmonyStretch>();
         foreach (Part part in Parts(dna))
         {
+            // A later section with the same letter shows the first one's scheme with its own bars (E-hmap-6).
             HarmonyStretch? same = stretches.FirstOrDefault(stretch => stretch.Label == part.Label && stretch.SameAs is null && part.Label.Length > 0);
             stretches.Add(Stretch(dna, part, same, left, w));
         }
@@ -173,6 +175,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
     {
         if (dna.Form.Count == 0)
         {
+            // Without a form the whole piece is one stretch, said as «Пьеса» (E-hmap-9).
             return [new Part("h1", null, "", dna.FirstBar, dna.LastBar, ChordProgressions.Span(dna, dna.FirstBar, dna.LastBar))];
         }
 
@@ -196,7 +199,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
 
     /// <summary>
     /// Where a long section with many chords is cut: after each close home that leaves <see cref="FewestBars"/> bars or more
-    /// on both sides. None for a section that keeps one scheme.
+    /// on both sides. None for a section that keeps one scheme, or one with no such close (E-hmap-8).
     /// </summary>
     private static int[] Cuts(PieceDna dna, int firstBar, int lastBar)
     {

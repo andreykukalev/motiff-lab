@@ -21,13 +21,28 @@ public class HarmonyMapTests
 
     private static readonly Dictionary<string, int> s_roots = new(StringComparer.Ordinal)
     {
-        ["C"] = 0, ["D"] = 2, ["E♭"] = 3, ["E"] = 4, ["F"] = 5, ["F♯"] = 6, ["G"] = 7, ["G♯"] = 8, ["A"] = 9, ["B♭"] = 10, ["B"] = 11,
+        ["C"] = 0,
+        ["D"] = 2,
+        ["E♭"] = 3,
+        ["E"] = 4,
+        ["F"] = 5,
+        ["F♯"] = 6,
+        ["G"] = 7,
+        ["G♯"] = 8,
+        ["A"] = 9,
+        ["B♭"] = 10,
+        ["B"] = 11,
     };
 
     private static readonly Dictionary<string, ChordQuality> s_qualities = new(StringComparer.Ordinal)
     {
-        [""] = ChordQuality.Major, ["m"] = ChordQuality.Minor, ["7"] = ChordQuality.Dominant7, ["maj7"] = ChordQuality.Major7,
-        ["dim"] = ChordQuality.Diminished, ["dim7"] = ChordQuality.Diminished7, ["m7"] = ChordQuality.Minor7,
+        [""] = ChordQuality.Major,
+        ["m"] = ChordQuality.Minor,
+        ["7"] = ChordQuality.Dominant7,
+        ["maj7"] = ChordQuality.Major7,
+        ["dim"] = ChordQuality.Diminished,
+        ["dim7"] = ChordQuality.Diminished7,
+        ["m7"] = ChordQuality.Minor7,
     };
 
     /// <summary>
@@ -211,6 +226,18 @@ public class HarmonyMapTests
         Assert.True(move.HandWritten);
         Assert.Equal([[48, 52, 55], [47, 50, 55], [48, 52, 55]], move.Hand);
         Assert.Equal("G stays under the finger. C goes down to B, E goes down to D, and back again.", move.HandWords);
+    }
+
+    [Fact]
+    public void A_piece_without_a_form_is_one_stretch_said_as_the_piece()
+    {
+        PieceDna map = Map(s_aMinor, [], ["Am", "E", "Am", "E", "Am"]);
+
+        HarmonyStretch stretch = Assert.Single(HarmonyMap.Of(map, [], Words.Russian).Stretches);
+
+        Assert.Equal(("h1", null, "", 1, 5), (stretch.Id, stretch.Section, stretch.Label, stretch.FirstBar, stretch.LastBar));
+        Assert.Equal("Пьеса ходит между двумя аккордами, Am и E.", stretch.Lead);
+        Assert.Equal("Так 2 раза в пьесе.", stretch.Moves[0].Where);
     }
 
     [Fact]

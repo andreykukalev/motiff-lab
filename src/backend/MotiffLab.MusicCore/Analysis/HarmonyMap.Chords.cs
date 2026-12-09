@@ -34,7 +34,7 @@ internal sealed partial record HarmonyMap
         }
 
         nodes = [.. nodes.Select(node => node with { Chord = node.Chord with { Pull = PullOf(node, nodes, steps, key) } })];
-        // An unclear stretch shows no scheme, so its bars name no node.
+        // An unclear stretch shows no scheme, so its bars name no node (E-hmap-7).
         IReadOnlyList<MapChord> shown = kind == StretchKind.Unclear ? [] : same?.Chords ?? [.. nodes.Select(static node => node.Chord)];
         List<MapBead> descent = kind == StretchKind.Descent ? Descent(dna, lane, shown) : [];
         string lead = Lead(part, kind, nodes, chains, moves, descent, key, w);
@@ -59,7 +59,7 @@ internal sealed partial record HarmonyMap
 
     /// <summary>
     /// What the stretch's scheme draws: only the line when its chords are unsure, beads when it goes through
-    /// <see cref="DescentChords"/> chords or more and hardly comes back, else the web.
+    /// <see cref="DescentChords"/> chords or more and hardly comes back (E-hmap-12), else the web.
     /// </summary>
     private static StretchKind Shape(PieceDna dna, Part part, List<Node> nodes, List<List<ChordProgressions.Link>> chains) =>
         !MainChords.AreClear(dna, part.FirstBar, part.LastBar) ? StretchKind.Unclear

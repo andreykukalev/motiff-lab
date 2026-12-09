@@ -1611,3 +1611,41 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   one stroke; a line for each hand where both are closed and the hands can be told apart (the right above, said under
   it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
   doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)
+
+## «Схема гармонии» of 1.19 (lane core)
+
+- `E-hmap-1` · A semitone turned between the hands, two pitch classes alone (Für Elise's E–D♯) · no chord of its own: the
+  chord before lasts through the turn when one of the two is its tone, its weights as they were; else no chord · as a
+  neighbour note in harmony teaching · v1.19 core (`HarmonyAnalyzerTests`)
+- `E-hmap-2` · A chord whose root is a black key, or a chord outside the key · each tone on its own letter from the root;
+  a root of the key's scale as the key writes it, a white key outside it natural, a black key on the letter whose tones
+  stray least from the key signature (the key's own on a tie); the step counted by the root's letter (E♭ in A minor ♭V)
+  · as a theory book spells chords · v1.19 core (`HarmonyAnalyzerTests`)
+- `E-hmap-3` · No return of the opening as a whole phrase, but a later phrase starts as the piece did (Chopin op. 28/4);
+  a last part under four bars · two halves A A′ where the halves are within three quarters of each other in length;
+  the short last part is the tail of the section before · as a teacher reads a two-part prelude · v1.19 core
+  (`FormAnalyzerTests`)
+- `E-hmap-4` · A piece read as one sentence whose phrases bring nothing back (Bach's prelude in C) · one section A, not a
+  letter for each phrase · through-composed, as a teacher says it · v1.19 core (`FormAnalyzerTests`)
+- `E-hmap-5` · An augmented or a suspended chord with a tone missing · not read: any two of its tones are part of a
+  plainer chord (D and B♭ are B♭ without its fifth, not D+) · v1.19 core (`HarmonyAnalyzerTests`)
+- `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first: it shows that
+  scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty · plan, «одна
+  схема на букву» · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-7` · A section whose main chords are not clear (Bach's prelude in C, 16 of 35 bars clear) · kind "unclear": no
+  nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
+  "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-8` · A section over 16 bars with more than 8 chords · cut after each close home (a full close, or a clear tonic
+  in root position after a dominant) that leaves 8 bars or more on both sides, labelled «A · 1», «A · 2»; with no such
+  close it stays one stretch (Für Elise's C, 23 bars and 8 chords, stays whole) · plan default, «длинный раздел» · v1.19
+  core (`HarmonyMapTests`)
+- `E-hmap-9` · A piece with no form · one stretch over the whole piece, no section, an empty label, said as «Пьеса …»,
+  its moves «Так 2 раза в пьесе.» · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-10` · A piece with no harmony (one line) or no key · "harmonyMap" "notYet" with no stretches · as the other
+  lanes of the map · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-11` · A move's hand · the left hand's block chords as written at the move's first place (3 notes or more struck
+  together, all the chord's tones, "handWritten" true); where one chord has none, voicings the app composes, the first
+  close from middle C, each next the nearest from the G below · plan default 3 · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-12` · A section of 4 chords or more that comes back to an earlier one at most once (Chopin op. 28/4) · kind
+  "descent": a bead at each chord change, at its bass, an unsure chord a bead with no name · plan answer 6 · v1.19 core
+  (`HarmonyMapTests`)
