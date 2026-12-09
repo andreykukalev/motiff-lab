@@ -215,6 +215,20 @@ public class HarmonyAnalyzerTests
         Assert.Equal(["C", "Am/C"], halves.Select(chord => chord.Symbol(s_cMajor)));
     }
 
+    /// <summary>Two bars in a row of one figure each on the same chord are that chord held, no change between them (E-hmap-13).</summary>
+    [Fact]
+    public void Two_bars_of_one_figure_on_the_same_chord_are_one_chord()
+    {
+        int[] c = [48, 52, 55, 60, 64];
+        int[] cHigh = [48, 55, 60, 64, 67];
+        Note[] notes = Prelude(c, c, cHigh, cHigh);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(2 * Bar)), s_cMajor);
+
+        ChordSpan chord = Assert.Single(chords);
+        Assert.Equal(("C", 0L, 2 * Bar), (chord.Symbol(s_cMajor), chord.Span.Onset.Value, chord.Span.End.Value));
+    }
+
     [Fact]
     public void A_single_line_has_no_chords()
     {

@@ -283,11 +283,28 @@ internal static partial class HarmonyAnalyzer
         // Two pitch classes a semitone apart alone are a neighbour note and the tone it turns around (Für Elise's E–D♯
         // between the hands), not a chord of their own (v1.19 plan item 1, E-hmap-1).
         Reading? own = window.Distinct >= 2 && window.Together && !window.IsNeighbourPair ? Best(window) : null;
+        if (current is { Figure: true })
+        {
+            // A bar of one figure carries nothing on but the next bar of one figure on the same chord: that chord held, no
+            // change (E-hmap-13).
+            if (window.Figure && own?.Chord == Best(current)?.Chord)
+            {
+                return current.With(window);
+            }
+
+            closed.Add(Close(current, notes));
+            current = null;
+        }
+
         if (window.Figure && own is not null)
         {
             // A bar that plays one figure twice is one chord of its own (E-hmap-13).
-            closed.AddRange(current is null ? [Close(window, notes)] : [Close(current, notes), Close(window, notes)]);
-            return null;
+            if (current is not null)
+            {
+                closed.Add(Close(current, notes));
+            }
+
+            return window;
         }
 
         if (current is not null && Carried(current, window, own) is { } carried)
@@ -601,7 +618,7 @@ internal static partial class HarmonyAnalyzer
         /// <summary>This stretch lasting to the end of <paramref name="next"/>, with its own weights: a neighbour note's turn passed over.</summary>
         public Segment Through(Segment next) => new(From, next.To, Weights, Bass, Together, Scale);
 
-        /// <summary>This stretch and the next one after it, with this one's bass.</summary>
-        public Segment With(Segment next) => new(From, next.To, [.. Weights.Zip(next.Weights, static (a, b) => a + b)], Bass, Together || next.Together, Scale);
+        /// <summary>This stretch and the next one after it, with this one's bass; a figure still where both are.</summary>
+        public Segment With(Segment next) => new(From, next.To, [.. Weights.Zip(next.Weights, static (a, b) => a + b)], Bass, Together || next.Together, Scale, Figure && next.Figure);
     }
 }
