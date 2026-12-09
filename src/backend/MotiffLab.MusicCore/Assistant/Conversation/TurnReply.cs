@@ -35,6 +35,12 @@ public sealed record TurnReply(TurnReplyKind Kind)
     /// </summary>
     public string? Reason { get; init; }
 
+    /// <summary>The questions to ask next the answer offers (<see cref="CheckedAnswer.Asks"/>), written as "asks" when there are any (since the Assistant links, 2026-12-09).</summary>
+    public IReadOnlyList<string> Asks { get; init; } = [];
+
+    /// <summary>The actions under the answer (<see cref="CheckedAnswer.Actions"/>), written as "actions" when there are any; a device that does not read them shows the answer as before.</summary>
+    public IReadOnlyList<AnswerAction> Actions { get; init; } = [];
+
     public static TurnReply NotConfigured { get; } = new(TurnReplyKind.NotConfigured);
 
     public static TurnReply Called(IReadOnlyList<ToolCall> calls) => new(TurnReplyKind.ToolCalls) { Calls = calls };
@@ -42,7 +48,7 @@ public sealed record TurnReply(TurnReplyKind Kind)
     public static TurnReply Answered(CheckedAnswer answer)
     {
         ArgumentNullException.ThrowIfNull(answer);
-        return new(TurnReplyKind.Answer) { Text = answer.Text, Fallback = answer.FellBack, Reason = answer.FellBack ? answer.Reason : null };
+        return new(TurnReplyKind.Answer) { Text = answer.Text, Fallback = answer.FellBack, Reason = answer.FellBack ? answer.Reason : null, Asks = answer.Asks, Actions = answer.Actions };
     }
 
     public void Write(Utf8JsonWriter json)
@@ -62,6 +68,22 @@ public sealed record TurnReply(TurnReplyKind Kind)
             if (Fallback && Reason is not null)
             {
                 json.WriteString("reason", Reason);
+            }
+
+            if (Asks.Count > 0)
+            {
+                JsonWrite.Texts(json, "asks", Asks);
+            }
+
+            if (Actions.Count > 0)
+            {
+                json.WriteStartArray("actions");
+                foreach (AnswerAction action in Actions)
+                {
+                    action.Write(json);
+                }
+
+                json.WriteEndArray();
             }
         }
 
@@ -85,6 +107,9 @@ public sealed record TurnReply(TurnReplyKind Kind)
                     Text = text.GetString(),
                     Fallback = json.TryGetProperty("fallback", out JsonElement fallback) && fallback.ValueKind == JsonValueKind.True,
                     Reason = json.TryGetProperty("reason", out JsonElement reason) && reason.ValueKind == JsonValueKind.String ? reason.GetString() : null,
+                    Asks = json.TryGetProperty("asks", out JsonElement asks) && asks.ValueKind == JsonValueKind.Array
+                        ? [.. asks.EnumerateArray().Where(static ask => ask.ValueKind == JsonValueKind.String).Select(static ask => ask.GetString()!)]
+                        : [],
                 },
             "toolCalls" when json.TryGetProperty("entry", out JsonElement entry) && TurnEntry.Read(entry) is { Kind: TurnEntryKind.ToolCalls } called => Called(called.Calls),
             _ => null,

@@ -8198,6 +8198,1189 @@
      "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
      "memo": "14 new bars of 97"
     },
+    "harmonyMap": {
+     "status": "ready",
+     "stretches": [
+      {
+       "id": "h1",
+       "section": "section_1",
+       "label": "A",
+       "sameAs": null,
+       "passage": {
+        "onset": 0,
+        "end": 8640,
+        "firstBar": 0,
+        "lastBar": 12
+       },
+       "lead": "Section A moves between two chords, Am and E.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 5,
+         "first": {
+          "onset": 960,
+          "end": 1680,
+          "firstBar": 2,
+          "lastBar": 2
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 1680,
+          "end": 2400,
+          "firstBar": 3,
+          "lastBar": 3
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 3,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 2,
+         "move": "m1"
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Away and back",
+         "kind": "awayAndBack",
+         "chords": [
+          "c1",
+          "c2",
+          "c1"
+         ],
+         "terms": "Am → E → Am · tonic → dominant → tonic",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "E stays under the finger. C goes down to B, A goes down to G♯, and back again.",
+         "where": "Like this 8 times in section A, and also in A′.",
+         "passages": [
+          {
+           "onset": 960,
+           "end": 4560,
+           "firstBar": 2,
+           "lastBar": 6
+          },
+          {
+           "onset": 6720,
+           "end": 8880,
+           "firstBar": 10,
+           "lastBar": 12
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-7\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 0,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 1,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 2,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 3,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 4,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 5,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 6,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 7,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 8,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 9,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 10,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 11,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h2",
+       "section": "section_2",
+       "label": "B",
+       "sameAs": null,
+       "passage": {
+        "onset": 8640,
+        "end": 16080,
+        "firstBar": 12,
+        "lastBar": 22
+       },
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 8160,
+          "end": 8880,
+          "firstBar": 12,
+          "lastBar": 12
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 10320,
+          "end": 11040,
+          "firstBar": 15,
+          "lastBar": 15
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "C major",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 11760,
+          "end": 12480,
+          "firstBar": 17,
+          "lastBar": 17
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ],
+         "card": {
+          "step": 0,
+          "alter": 0,
+          "type": "major",
+          "role": "III"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [],
+       "order": [
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 13,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 14,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 15,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 16,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 17,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 18,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 19,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 20,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 21,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 22,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h3",
+       "section": "section_3",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 16080,
+        "end": 24480,
+        "firstBar": 23,
+        "lastBar": 34
+       },
+       "lead": "Section A moves between two chords, Am and E.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 23,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 24,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 25,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 26,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 27,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 29,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 30,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 31,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 32,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 33,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 34,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h4",
+       "section": "section_4",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 24480,
+        "end": 31920,
+        "firstBar": 34,
+        "lastBar": 44
+       },
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 34,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 35,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 36,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 37,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 38,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 39,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 40,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 41,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 42,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 43,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 44,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h5",
+       "section": "section_5",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 31920,
+        "end": 40320,
+        "firstBar": 45,
+        "lastBar": 56
+       },
+       "lead": "Section A moves between two chords, Am and E.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 45,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 46,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 47,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 48,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 49,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 50,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 51,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 52,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 53,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 54,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 55,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 56,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h6",
+       "section": "section_6",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 40320,
+        "end": 47760,
+        "firstBar": 56,
+        "lastBar": 66
+       },
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 56,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 57,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 58,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 59,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 60,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 61,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 62,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 63,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 64,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 65,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 66,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h7",
+       "section": "section_7",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 47760,
+        "end": 56160,
+        "firstBar": 67,
+        "lastBar": 78
+       },
+       "lead": "Section A moves between two chords, Am and E.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 67,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 68,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 69,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 70,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 71,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 72,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 73,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 74,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 75,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 76,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 77,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 78,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h8",
+       "section": "section_8",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 56160,
+        "end": 63600,
+        "firstBar": 78,
+        "lastBar": 88
+       },
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 78,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 79,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 80,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 81,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 82,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 83,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 84,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 85,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 86,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 87,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 88,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h9",
+       "section": "section_9",
+       "label": "A′",
+       "sameAs": null,
+       "passage": {
+        "onset": 63600,
+        "end": 69360,
+        "firstBar": 89,
+        "lastBar": 96
+       },
+       "lead": "Section A′ moves between two chords, Am and E.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 64320,
+          "end": 65040,
+          "firstBar": 90,
+          "lastBar": 90
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · tonic"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 65040,
+          "end": 65760,
+          "firstBar": 91,
+          "lastBar": 91
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · dominant"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 2,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Am → E",
+         "kind": "plain",
+         "chords": [
+          "c1",
+          "c2"
+         ],
+         "terms": "Am → E · tonic → dominant",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "E stays under the finger. C goes down to B, A goes down to G♯.",
+         "where": "Like this twice in section A′, and also in A and B.",
+         "passages": [
+          {
+           "onset": 64320,
+           "end": 65760,
+           "firstBar": 90,
+           "lastBar": 91
+          },
+          {
+           "onset": 65760,
+           "end": 68640,
+           "firstBar": 92,
+           "lastBar": 95
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 89,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 90,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 91,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 92,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 93,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 94,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 95,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 96,
+         "chord": null,
+         "unsure": true,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      }
+     ]
+    },
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -16404,6 +17587,1189 @@
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за 6 атак и больше, аккорды одной руки от 4 нот или шире октавы на 3 атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на 2 долях и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, полифонию, педаль и аппликатуру.",
      "memo": "14 новых тактов из 97"
+    },
+    "harmonyMap": {
+     "status": "ready",
+     "stretches": [
+      {
+       "id": "h1",
+       "section": "section_1",
+       "label": "A",
+       "sameAs": null,
+       "passage": {
+        "onset": 0,
+        "end": 8640,
+        "firstBar": 0,
+        "lastBar": 12
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 5,
+         "first": {
+          "onset": 960,
+          "end": 1680,
+          "firstBar": 2,
+          "lastBar": 2
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 1680,
+          "end": 2400,
+          "firstBar": 3,
+          "lastBar": 3
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 3,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 2,
+         "move": "m1"
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Уйти и вернуться",
+         "kind": "awayAndBack",
+         "chords": [
+          "c1",
+          "c2",
+          "c1"
+         ],
+         "terms": "Am → E → Am · тоника → доминанта → тоника",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "Ми остаётся под пальцем. До опускается на си, ля опускается на соль-диез и обратно.",
+         "where": "Так 8 раз в разделе A и ещё в A′.",
+         "passages": [
+          {
+           "onset": 960,
+           "end": 4560,
+           "firstBar": 2,
+           "lastBar": 6
+          },
+          {
+           "onset": 6720,
+           "end": 8880,
+           "firstBar": 10,
+           "lastBar": 12
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-7\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 0,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 1,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 2,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 3,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 4,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 5,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 6,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 7,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 8,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 9,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 10,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 11,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h2",
+       "section": "section_2",
+       "label": "B",
+       "sameAs": null,
+       "passage": {
+        "onset": 8640,
+        "end": 16080,
+        "firstBar": 12,
+        "lastBar": 22
+       },
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 8160,
+          "end": 8880,
+          "firstBar": 12,
+          "lastBar": 12
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 10320,
+          "end": 11040,
+          "firstBar": 15,
+          "lastBar": 15
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "до мажор",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 11760,
+          "end": 12480,
+          "firstBar": 17,
+          "lastBar": 17
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ],
+         "card": {
+          "step": 0,
+          "alter": 0,
+          "type": "major",
+          "role": "III"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [],
+       "order": [
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 13,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 14,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 15,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 16,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 17,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 18,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 19,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 20,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 21,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 22,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h3",
+       "section": "section_3",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 16080,
+        "end": 24480,
+        "firstBar": 23,
+        "lastBar": 34
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 23,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 24,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 25,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 26,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 27,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 29,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 30,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 31,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 32,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 33,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 34,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h4",
+       "section": "section_4",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 24480,
+        "end": 31920,
+        "firstBar": 34,
+        "lastBar": 44
+       },
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 34,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 35,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 36,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 37,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 38,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 39,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 40,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 41,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 42,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 43,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 44,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h5",
+       "section": "section_5",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 31920,
+        "end": 40320,
+        "firstBar": 45,
+        "lastBar": 56
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 45,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 46,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 47,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 48,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 49,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 50,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 51,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 52,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 53,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 54,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 55,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 56,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h6",
+       "section": "section_6",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 40320,
+        "end": 47760,
+        "firstBar": 56,
+        "lastBar": 66
+       },
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 56,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 57,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 58,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 59,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 60,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 61,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 62,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 63,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 64,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 65,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 66,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h7",
+       "section": "section_7",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 47760,
+        "end": 56160,
+        "firstBar": 67,
+        "lastBar": 78
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 67,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 68,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 69,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 70,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 71,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 72,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 73,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 74,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 75,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 76,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 77,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 78,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h8",
+       "section": "section_8",
+       "label": "B",
+       "sameAs": "h2",
+       "passage": {
+        "onset": 56160,
+        "end": 63600,
+        "firstBar": 78,
+        "lastBar": 88
+       },
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 78,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 79,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 80,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 81,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 82,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 83,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 84,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 85,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 86,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 87,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 88,
+         "chord": null,
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h9",
+       "section": "section_9",
+       "label": "A′",
+       "sameAs": null,
+       "passage": {
+        "onset": 63600,
+        "end": 69360,
+        "firstBar": 89,
+        "lastBar": 96
+       },
+       "lead": "Раздел A′ ходит между двумя аккордами, Am и E.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 64320,
+          "end": 65040,
+          "firstBar": 90,
+          "lastBar": 90
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ],
+         "card": {
+          "step": 5,
+          "alter": 0,
+          "type": "minor",
+          "role": "i · тоника"
+         }
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 65040,
+          "end": 65760,
+          "firstBar": 91,
+          "lastBar": 91
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ],
+         "card": {
+          "step": 2,
+          "alter": 0,
+          "type": "major",
+          "role": "V · доминанта"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 2,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Am → E",
+         "kind": "plain",
+         "chords": [
+          "c1",
+          "c2"
+         ],
+         "terms": "Am → E · тоника → доминанта",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "Ми остаётся под пальцем. До опускается на си, ля опускается на соль-диез.",
+         "where": "Так 2 раза в разделе A′ и ещё в A и B.",
+         "passages": [
+          {
+           "onset": 64320,
+           "end": 65760,
+           "firstBar": 90,
+           "lastBar": 91
+          },
+          {
+           "onset": 65760,
+           "end": 68640,
+           "firstBar": 92,
+           "lastBar": 95
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 89,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 90,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 91,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 92,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 93,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 94,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 95,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 96,
+         "chord": null,
+         "unsure": true,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      }
+     ]
     },
     "playNow": {
      "section": "section_1",

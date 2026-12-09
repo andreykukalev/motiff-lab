@@ -63,8 +63,10 @@ extension ScoreScreenContent {
                         keyNote: keyModel.factsNote(text),
                         playNow: playFromMap,
                         slowly: slowlyAt,
-                        guitar: guitar.shown != nil
+                        guitar: guitar.shown != nil,
+                        art: .reference
                     )
+                    .environment(\.chordCard, .glance(text)) // the one chord card, on the scheme's chords too
                 }
             }
             // The PDF linked where it lies in Files (version 0.3): read from there, shown, never written into the piece.
@@ -83,8 +85,8 @@ extension ScoreScreenContent {
                     .modifier(FloatingSurface())
                 }
             }
-            .sheet(isPresented: panel(.reference)) {
-                ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text))
+            .sheet(isPresented: panel(.reference), onDismiss: { referenceStart = nil }) {
+                ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text), start: referenceStart)
             }
             // «Жесты» from More (v1.12): every gesture, and the first hints again.
             .sheet(isPresented: panel(.gestures)) {

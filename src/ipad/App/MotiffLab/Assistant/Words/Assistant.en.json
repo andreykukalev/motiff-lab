@@ -83,5 +83,13 @@
   "mentor.draftConsentNot": "Never sent: a recording's sound, files and their names, the piece's title, the notes of the draft's other places, your marks, notes, bookmarks and data.",
   "mentor.placeTooLong": "The place or its variant is longer than 32 bars, more than a question in a draft takes. Nothing was sent.",
   "mentor.placeTooLarge": "The place and its variant are too dense for one question. Nothing was sent.",
-  "mentor.placeUnread": "The draft's place could not be read. Nothing was sent."
+  "mentor.placeUnread": "The draft's place could not be read. Nothing was sent.",
+  "answer.closeCard": "Close the card",
+  "answer.select": "Select {0}",
+  "answer.listen": "Listen",
+  "answer.inReference": "In the Reference",
+  "answer.circle": "Circle of fifths",
+  "answer.inExplorer": "In the Explorer",
+  "answer.map": "Piece map",
+  "answer.askHint": "Ask the Assistant this question"
 }

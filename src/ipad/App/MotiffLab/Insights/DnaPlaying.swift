@@ -13,6 +13,7 @@ extension DnaScreen {
 
     /// A mark or a section: its passage loops until another is chosen, the map's Stop is pressed or the map is left.
     private func hear(_ range: Range<Double>) {
+        handsGivenBack()
         heard = range
         cardHeard = nil
         playing = true
@@ -21,6 +22,7 @@ extension DnaScreen {
 
     /// A card's Hear: its passage plays once from its start and stops at its end.
     func hearOnce(_ range: Range<Double>) {
+        handsGivenBack()
         heard = range
         cardHeard = range
         playing = true
@@ -35,6 +37,7 @@ extension DnaScreen {
             stop()
             return
         }
+        handsGivenBack()
         player.setLoop(nil)
         cardHeard = nil
         playing = true
@@ -51,11 +54,20 @@ extension DnaScreen {
     }
 
     func stop() {
+        handsGivenBack()
         guard playing else { return }
         playing = false
         cardHeard = nil
         player.setLoop(nil)
         if player.state != .stopped { player.toggle() }
+    }
+
+    /// The player's hands back as they were before «Сыграть раздел» played the melody alone (E-scheme-8): once it stops or
+    /// another passage or the piece starts.
+    /// Changes the player's hands.
+    func handsGivenBack() {
+        handsBack?()
+        handsBack = nil
     }
 
     func leave(_ range: Range<Double>, insights: Bool) {

@@ -74,7 +74,8 @@ public class HarmonyAnalyzerTests
         Assert.Equal(FactLens.Harmony, chords.Lens);
         Assert.Equal("6 chords read from the notes: Am from bar 2, E from bar 3, Am from bar 4, Am from bar 6, E from bar 7, Am from bar 8.", chords.Text);
         Assert.Equal(["Am", "E", "Am", "Am", "E", "Am"], harmony.Chords.Select(chord => chord.Symbol(new MusicalKey(0, KeyMode.Minor))));
-        Assert.Contains("A or Asus4", chords.Basis, StringComparison.Ordinal);
+        // The bare fifth A–E of bar 8 is Am or A; Asus4 without its fourth is no longer a reading (v1.19, E-hmap-5).
+        Assert.Contains("Am from bar 8: A.", chords.Basis, StringComparison.Ordinal);
         Assert.Equal(FactCertainty.Uncertain, chords.Certainty);
         Assert.Equal("The chord changes 4 times in 8 bars: about every 2 bars.", harmony.Facts.Single(fact => fact.Id == "harmony.rhythm").Text);
         Assert.StartsWith("The bass plays 6 notes: A2 E2 A2 A2 E2 A2.", harmony.Facts.Single(fact => fact.Id == "harmony.bass").Text, StringComparison.Ordinal);
@@ -83,6 +84,149 @@ public class HarmonyAnalyzerTests
         HarmonyAnalysis russian = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, new MusicalKey(0, KeyMode.Minor), Words.Russian);
         Assert.Equal(harmony.Facts.Select(fact => fact.Id), russian.Facts.Select(fact => fact.Id));
         Assert.All(russian.Facts, fact => Assert.Matches("[А-Яа-я]", fact.Text));
+    }
+
+    /// <summary>
+    /// v1.19 plan item 1: where the hands take turns on E and D♯ over the E of bar 13 (Für Elise, bars 14–15) the E lasts
+    /// through the turn, no «Emaj7», and bar 16, the melody alone, holds none: a neighbour note is not a chord tone (E-hmap-1).
+    /// </summary>
+    [Fact]
+    public void A_semitone_turned_between_the_hands_is_no_chord_of_its_own()
+    {
+        ImportedPiece piece = PieceImporter.Import("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"))).Piece!;
+        TickSpan span = TickSpan.FromBounds(piece.Meter.GetBar(13).Span.Onset, piece.Meter.GetBar(17).Span.End);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(piece.Notes, piece.Meter, span, new MusicalKey(0, KeyMode.Minor));
+
+        Assert.Equal(["E", "Am"], chords.Select(chord => chord.Chord.Symbol(new MusicalKey(0, KeyMode.Minor))));
+        Assert.Equal([13, 17], chords.Select(chord => piece.Meter.BarAt(chord.Span.Onset).Number));
+        Assert.Equal(15, piece.Meter.BarAt(new Tick(chords[0].Span.End.Value - 1)).Number);
+    }
+
+    /// <summary>
+    /// v1.19 plan item 1: a chord is spelled by its letters in the key, root, third, fifth and seventh each on its own
+    /// letter, so Für Elise's B♭ is no «A♯» and the bass after the slash is the chord tone it is (E-hmap-2).
+    /// </summary>
+    [Theory]
+    [InlineData(10, ChordQuality.Major, 0, KeyMode.Minor, null, "B♭")] // Für Elise, bar 73
+    [InlineData(3, ChordQuality.Major, 0, KeyMode.Minor, 10, "E♭/B♭")] // Für Elise, bar 74
+    [InlineData(10, ChordQuality.Major7, 0, KeyMode.Minor, 5, "B♭maj7/F")] // Für Elise, bar 28
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, null, "D♯dim7")] // Für Elise, bar 67
+    [InlineData(8, ChordQuality.Minor, 0, KeyMode.Minor, null, "G♯m")]
+    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, 8, "Fm/A♭")] // a black-key bass on the letter of its chord tone
+    [InlineData(0, ChordQuality.Dominant7, 1, KeyMode.Minor, 10, "C7/B♭")] // Chopin, op. 28/4, bar 23
+    [InlineData(6, ChordQuality.Diminished, -2, KeyMode.Minor, null, "F♯dim")] // Tchaikovsky, Old French Song, bar 7
+    [InlineData(6, ChordQuality.Augmented, 1, KeyMode.Major, null, "F♯+")] // a tone of the key keeps the key's letter
+    [InlineData(5, ChordQuality.HalfDiminished7, 1, KeyMode.Minor, null, "Fm7♭5")] // Chopin, op. 28/4, bar 15: a white key stays natural
+    [InlineData(1, ChordQuality.Major, 0, KeyMode.Major, null, "D♭")]
+    [InlineData(7, ChordQuality.Major, 0, KeyMode.Minor, 6, "G/F♯")] // a bass outside the chord is spelled by the key
+    public void A_chord_is_spelled_by_its_letters_in_the_key(int root, ChordQuality quality, int fifths, KeyMode mode, int? bass, string symbol) =>
+        Assert.Equal(symbol, new ChordLabel(root, quality).Symbol(new MusicalKey(fifths, mode), bass));
+
+    /// <summary>
+    /// v1.19 (E-hmap-14): a diminished seventh is the same four notes on any of its tones, so its root is read in the key,
+    /// the leading tone of a step (the tonic's first), not the bass the finder heard: Bach's prelude in C, bar 12, is C♯°7
+    /// over G (C♯ E G B♭ as written), bar 14 B°7 over F, bar 23 B°7 over A♭, bar 22 F♯°7 as it was; Für Elise, bar 76,
+    /// G♯°7 over B and bar 67 D♯°7 as it was. Any other chord keeps its root.
+    /// </summary>
+    [Theory]
+    [InlineData(7, ChordQuality.Diminished7, 0, KeyMode.Major, "C♯dim7/G")]
+    [InlineData(5, ChordQuality.Diminished7, 0, KeyMode.Major, "Bdim7/F")]
+    [InlineData(8, ChordQuality.Diminished7, 0, KeyMode.Major, "Bdim7/A♭")]
+    [InlineData(6, ChordQuality.Diminished7, 0, KeyMode.Major, "F♯dim7")]
+    [InlineData(11, ChordQuality.Diminished7, 0, KeyMode.Minor, "G♯dim7/B")]
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, "D♯dim7")]
+    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, "Fm")]
+    public void A_diminished_seventh_is_rooted_on_a_leading_tone_of_the_key(int root, ChordQuality quality, int fifths, KeyMode mode, string symbol)
+    {
+        var key = new MusicalKey(fifths, mode);
+
+        Assert.Equal(symbol, HarmonyAnalyzer.RootedIn(new ChordLabel(root, quality), key).Symbol(key, root));
+    }
+
+    /// <summary>The leading tone's diminished seventh is the dominant also in a major key, where its seventh is borrowed (B D F A♭ in C).</summary>
+    [Fact]
+    public void A_major_keys_leading_tone_diminished_seventh_is_a_dominant() =>
+        Assert.Equal(HarmonicFunction.Dominant, HarmonyAnalyzer.FunctionOf(new ChordLabel(11, ChordQuality.Diminished7), s_cMajor));
+
+    /// <summary>The step follows the letter the chord is spelled on: Für Elise's E♭ of bar 74 is ♭V in A minor, not ♯IV.</summary>
+    [Theory]
+    [InlineData(3, ChordQuality.Major, 0, KeyMode.Minor, "♭V")]
+    [InlineData(10, ChordQuality.Major, 0, KeyMode.Minor, "♭II")]
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, "♯iv°7")]
+    [InlineData(8, ChordQuality.Diminished, 0, KeyMode.Minor, "vii°")]
+    [InlineData(6, ChordQuality.Major, 0, KeyMode.Major, "♯IV")]
+    [InlineData(1, ChordQuality.Major, 0, KeyMode.Major, "♭II")]
+    public void A_chord_s_step_is_counted_by_its_letter(int root, ChordQuality quality, int fifths, KeyMode mode, string numeral) =>
+        Assert.Equal(numeral, HarmonyAnalyzer.Numeral(new ChordLabel(root, quality), new MusicalKey(fifths, mode)));
+
+    /// <summary>
+    /// v1.19 plan item 1 (E-hmap-5): any two tones of an augmented or a suspended chord belong to a plainer chord, so it is
+    /// read only when all its tones sound. Für Elise, bar 26: D over B♭ is B♭, not D+; bar 30: E and A are Am, not Esus4.
+    /// </summary>
+    [Fact]
+    public void An_augmented_or_suspended_chord_is_read_only_when_all_its_tones_sound()
+    {
+        Note[] sixth = [N("d", 62, 0, Bar), N("b", 70, 0, Bar)];
+        Note[] fourth = [N("e", 52, 0, Bar), N("a", 57, 0, Bar), N("e2", 76, 0, Bar)];
+        Note[] whole = [N("c", 48, 0, Bar), N("f", 53, 0, Bar), N("g", 55, 0, Bar)];
+        MusicalKey aMinor = new(0, KeyMode.Minor);
+
+        Assert.Equal("B♭/D", HarmonyAnalyzer.FindChords(sixth, MeterMap.Default, All(sixth).Span, aMinor).Single().Symbol(aMinor));
+        Assert.Equal("Am/E", HarmonyAnalyzer.FindChords(fourth, MeterMap.Default, All(fourth).Span, aMinor).Single().Symbol(aMinor));
+        Assert.Equal("Csus4", HarmonyAnalyzer.FindChords(whole, MeterMap.Default, All(whole).Span, s_cMajor).Single().Symbol(s_cMajor));
+    }
+
+    /// <summary>
+    /// Bach's figure in BWV 846, bar by bar: the bass held for a half bar, the tenor a sixteenth later, three sixteenths
+    /// above played twice, and the half bar again; <paramref name="halves"/> gives each half bar's five pitches.
+    /// </summary>
+    private static Note[] Prelude(params int[][] halves) =>
+        [.. halves.SelectMany((pitches, half) =>
+        {
+            long at = half * (Bar / 2);
+            long sixteenth = Quarter / 4;
+            return (Note[])[
+                N($"h{half}.bass", pitches[0], at, Bar / 2),
+                N($"h{half}.tenor", pitches[1], at + sixteenth, (Bar / 2) - sixteenth),
+                .. Enumerable.Range(2, 6).Select(step => N($"h{half}.{step}", pitches[2 + ((step - 2) % 3)], at + (step * sixteenth), sixteenth)),
+            ];
+        })];
+
+    /// <summary>
+    /// v1.19 (E-hmap-13): a bar that plays one figure twice is one chord, every tone of its figure a chord tone. Bach's G7/B
+    /// shows its seventh only from the second beat: it was G/B, Bdim, G/B, Bdim, all unsure; Am7's G was too short to be sure.
+    /// A bar whose halves differ keeps a chord a half.
+    /// </summary>
+    [Fact]
+    public void A_bar_that_plays_one_figure_twice_is_one_chord()
+    {
+        int[] g7 = [47, 50, 55, 62, 65];
+        int[] am7 = [45, 48, 64, 67, 72];
+        Note[] repeated = Prelude(g7, g7, am7, am7);
+        Note[] changing = Prelude([48, 52, 55, 60, 64], [48, 52, 57, 60, 64]);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(repeated, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(2 * Bar)), s_cMajor);
+        IReadOnlyList<ChordSpan> halves = HarmonyAnalyzer.FindChords(changing, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), s_cMajor);
+
+        Assert.Equal(["G7/B", "Am7"], chords.Select(chord => chord.Symbol(s_cMajor)));
+        Assert.Equal([0, Bar], chords.Select(chord => chord.Span.Onset.Value));
+        Assert.All(chords, chord => Assert.False(chord.IsUncertain));
+        Assert.Equal(["C", "Am/C"], halves.Select(chord => chord.Symbol(s_cMajor)));
+    }
+
+    /// <summary>Two bars in a row of one figure each on the same chord are that chord held, no change between them (E-hmap-13).</summary>
+    [Fact]
+    public void Two_bars_of_one_figure_on_the_same_chord_are_one_chord()
+    {
+        int[] c = [48, 52, 55, 60, 64];
+        int[] cHigh = [48, 55, 60, 64, 67];
+        Note[] notes = Prelude(c, c, cHigh, cHigh);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(2 * Bar)), s_cMajor);
+
+        ChordSpan chord = Assert.Single(chords);
+        Assert.Equal(("C", 0L, 2 * Bar), (chord.Symbol(s_cMajor), chord.Span.Onset.Value, chord.Span.End.Value));
     }
 
     [Fact]

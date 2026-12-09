@@ -75,9 +75,9 @@ extension DnaScreen {
         return height
     }
 
-    /// The symbol of the chord picked on the open circle, else of the one tapped in «Знакомство», lit on the chords row.
+    /// The symbol of the chord picked on the open circle, lit on the chords row.
     private var pickedSymbol: String? {
-        guard let circle, let chosenChord else { return litChord }
+        guard let circle, let chosenChord else { return nil }
         return circle.circle.chords.first { $0.number == chosenChord }?.symbol
     }
 

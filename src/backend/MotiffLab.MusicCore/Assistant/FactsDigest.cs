@@ -137,7 +137,8 @@ public sealed partial class FactsDigest
             Doubt = chord.Doubt,
             Bars = (at.Bar, at.Bar),
             Places = [new DigestPlace(place, [.. chord.NoteIds.Select(piece.Addresses.TextOf).OfType<string>()])],
-        };
+            Shows = chord.Symbol(spelling),
+        }.WithChord(chord.Chord, reading.Motif.Key?.Key, spelling, piece.Words);
     }
 
     private static IEnumerable<DigestItem> ChecksIn(AssistantPiece piece, int from, int to, HashSet<string> ids, bool openOnly) => piece.Check
@@ -199,6 +200,21 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
     /// <summary>A section's letter ("A′"), so a question that names the section finds it; null for other items.</summary>
     public string? Label { get; init; }
 
+    /// <summary>
+    /// The words an answer shows where it cites the item, as a link (the Assistant links proposal, 2026-12-09): "Am", "ля
+    /// минор", "фраза 2"; null for a fact told in a sentence, which the answer tells in its own words.
+    /// </summary>
+    public string? Shows { get; init; }
+
+    /// <summary>A chord item's chord as the Reference's chord card takes it, and its role in the key.</summary>
+    public DigestChord? Chord { get; init; }
+
+    /// <summary>A key item's key, as the Reference's keys take it.</summary>
+    public MusicalKey? Key { get; init; }
+
+    /// <summary>The item with its chord (<see cref="DigestChord.Of"/>).</summary>
+    public DigestItem WithChord(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words) => this with { Chord = DigestChord.Of(chord, key, spelling, words) };
+
     internal void Write(Utf8JsonWriter json)
     {
         json.WriteStartObject();
@@ -209,6 +225,17 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
         if (Label is not null)
         {
             json.WriteString("label", Label);
+        }
+
+        if (Shows is not null)
+        {
+            json.WriteString("shows", Shows);
+        }
+
+        Chord?.Write(json);
+        if (Key is { } key)
+        {
+            DigestChord.WriteKey(json, key);
         }
 
         if (Doubt is not null)
@@ -249,6 +276,71 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
             json.WriteEndArray();
         }
 
+        json.WriteEndObject();
+    }
+}
+
+/// <summary>
+/// A chord as the Reference's chord card takes it (reference.chord's "step", "alter" and "type") and, in a known key, its
+/// step and function there as the key's card writes its chords ("numeral", "function", "functionName"), so the app can
+/// open the chord's card where an answer names it.
+/// </summary>
+internal sealed record DigestChord(int Step, int Alter, string Type, MusicalKey? Key)
+{
+    /// <summary>"i", "V7": the chord's step in <see cref="Key"/>; null without a key.</summary>
+    public string? Numeral { get; init; }
+
+    public HarmonicFunction Function { get; init; }
+
+    /// <summary>"тоника": <see cref="Function"/> in words; null without one.</summary>
+    public string? FunctionName { get; init; }
+
+    /// <summary>The chord spelled for <paramref name="spelling"/>; its step and function when <paramref name="key"/> is known.</summary>
+    public static DigestChord Of(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words)
+    {
+        SpelledPitch root = PitchSpeller.Spell(60 + chord.Root, spelling.Fifths);
+        var digest = new DigestChord(root.Step, root.Alter, ChordReference.Id(chord.Type), key);
+        if (key is not { } known)
+        {
+            return digest;
+        }
+
+        HarmonicFunction function = HarmonyAnalyzer.FunctionOf(chord, known);
+        return digest with
+        {
+            Numeral = HarmonyAnalyzer.Numeral(chord, known),
+            Function = function,
+            FunctionName = function == HarmonicFunction.None ? null : HarmonyAnalyzer.FunctionName(function, words),
+        };
+    }
+
+    /// <summary>"chord": {"step", "alter", "type", and in a key "key", "numeral", "function" and "functionName"?}.</summary>
+    public void Write(Utf8JsonWriter json)
+    {
+        json.WriteStartObject("chord");
+        json.WriteNumber("step", Step);
+        json.WriteNumber("alter", Alter);
+        json.WriteString("type", Type);
+        if (Key is { } key)
+        {
+            WriteKey(json, key);
+            json.WriteString("numeral", Numeral);
+            json.WriteString("function", Function.ToString().ToLowerInvariant());
+            if (FunctionName is not null)
+            {
+                json.WriteString("functionName", FunctionName);
+            }
+        }
+
+        json.WriteEndObject();
+    }
+
+    /// <summary>"key": {"fifths", "mode"}, as reference.key takes it.</summary>
+    public static void WriteKey(Utf8JsonWriter json, MusicalKey key)
+    {
+        json.WriteStartObject("key");
+        json.WriteNumber("fifths", key.Fifths);
+        json.WriteString("mode", key.Mode == KeyMode.Minor ? "minor" : "major");
         json.WriteEndObject();
     }
 }

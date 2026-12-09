@@ -10,11 +10,13 @@ struct SelectionCard: View {
     @ObservedObject var score: ScoreController
     @ObservedObject var selectionModel: SelectionModel
     @ObservedObject var marksModel: MarksModel
-    @ObservedObject var player: Player
     @ObservedObject var contents: ContentsController
     let text: UIText
     /// Piano fingering (v1.10): its card while a suggestion is open for the selection.
     @ObservedObject var fingering: FingeringModel
+    /// An answer's link, action or question to ask next of the assistant at the selection: the screen routes it
+    /// (`ScoreScreenContent.answerAction`), a question to ask next excepted, asked here.
+    let act: (AnswerAction) -> Void
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var assistant: AssistantController
 
@@ -40,9 +42,7 @@ struct SelectionCard: View {
                 FingeringCard(fingering: fingering, text: text, own: score.ownFingersShown, choose: { score.chooseFingering($0) }, keep: { score.keepFingering() }, close: { score.closeFingering() })
             } else if assistant.here != nil, selectionModel.selection != nil {
                 // The assistant at the selection (#582 items 17.2 and 17.4).
-                AssistantHereCard(assistant: assistant, score: score, selectionModel: selectionModel, text: text, ask: askHere) { offer in
-                    Task { await score.practiseSuggestion(offer, on: player) }
-                }
+                AssistantHereCard(assistant: assistant, score: score, selectionModel: selectionModel, text: text, ask: askHere, act: act)
             } else if let offer = selectionModel.phraseOffer {
                 // The phrase the selection was changed by an edit: its new boundaries offered (ScorePhraseEdits.swift).
                 PhraseOfferCard(score: score, offer: offer, text: text)
