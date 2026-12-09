@@ -244,7 +244,7 @@ struct AssistantProblemLine: View {
 }
 
 /// A question and its answer: the answer's words with each fact it cites in the engine's words, what opens something as a
-/// link (`AnswerLink`, the Assistant links: a tap opens its card under the answer and rings its place in the notes), and
+/// link (`AnswerLink`, the Assistant links: a tap opens its card after the word's sentence and rings its place in the notes), and
 /// under it the actions and the questions to ask next (`AnswerActionsRow`); or why there is no answer and what to do.
 struct AssistantExchangeView: View {
     let exchange: AssistantExchange
@@ -273,34 +273,41 @@ struct AssistantExchangeView: View {
                 if let reason = exchange.reasonKey {
                     Text(text[reason]).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(AnswerText.attributed(exchange.answer, opened: opened))
-                    .dsType(.body)
-                    .foregroundStyle(Color.ds("ink"))
-                    .tint(Color.ds("accent"))
-                    .environment(\.openURL, OpenURLAction { url in
-                        guard let index = AnswerText.index(of: url), exchange.answer.indices.contains(index) else { return .discarded }
-                        open(index)
-                        return .handled
-                    })
+                let words = AnswerText.split(exchange.answer, opened: opened)
+                answerWords(words.head)
                 if let opened, exchange.answer.indices.contains(opened), let link = exchange.answer[opened].link {
-                    AnswerLinkCard(link: link, bars: exchange.answer[opened].bars, text: text, act: acts ? act : nil) { self.opened = nil }
+                    AnswerLinkCard(link: link, bars: exchange.answer[opened].bars, text: text, act: acts ? act : nil) { turn(nil) }
                 }
+                if let tail = words.tail { answerWords(tail) }
                 AnswerActionsRow(exchange: exchange, text: text, acts: acts, act: act)
             }
         }
         .padding(CGFloat.ds("s-3"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
+        // The conversation closed or the answer gone with its card open: the card's ring goes with it (E-links-3).
+        .onDisappear { turn(nil) }
     }
 
-    /// A link tapped: its card opens, or closes when it was open; a place's bars are ringed in the notes, the selection left
-    /// as it is (Andrei's answer 3), a key's (most of the piece) not.
-    private func open(_ index: Int) {
-        opened = opened == index ? nil : index
-        let piece = exchange.answer[index]
-        if acts, opened != nil, let bars = piece.bars, piece.link?.kind != .key, piece.link?.kind != .term {
-            act(.highlight(bars))
-        }
+    /// The answer's words, or the part before or after an open card, with its links tappable.
+    private func answerWords(_ words: AttributedString) -> some View {
+        Text(words)
+            .dsType(.body)
+            .foregroundStyle(Color.ds("ink"))
+            .tint(Color.ds("accent"))
+            .environment(\.openURL, OpenURLAction { url in
+                guard let index = AnswerText.index(of: url), exchange.answer.indices.contains(index) else { return .discarded }
+                turn(index)
+                return .handled
+            })
+    }
+
+    /// A link tapped (`tapped`) or its card closed (nil): its card opens, or closes when it was open; its ring in the notes
+    /// follows (`AnswerText.turn`), the selection left as it is (Andrei's answer 3).
+    private func turn(_ tapped: Int?) {
+        let next = AnswerText.turn(exchange.answer, opened: opened, tapped: tapped)
+        opened = next.opened
+        if acts, let ring = next.ring { act(ring) }
     }
 }
 

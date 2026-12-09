@@ -165,8 +165,9 @@ enum AnswerAction: Equatable, Sendable {
     case listen(ClosedRange<Int>)
     /// The bars selected.
     case select(ClosedRange<Int>)
-    /// The bars ringed and brought into view, the selection left as it is (Andrei's answer 3).
-    case highlight(ClosedRange<Int>)
+    /// The bars ringed and brought into view, the selection left as it is (Andrei's answer 3); nil when the card that rang
+    /// them closes: the ring is put away and the fact chosen in Insights, the rings' owner, ringed again.
+    case highlight(ClosedRange<Int>?)
     case reference(ReferenceStart)
     case map
     /// A question to ask next, asked in the same conversation.
@@ -177,6 +178,20 @@ enum AnswerAction: Equatable, Sendable {
 /// tint; a citation with nothing to open in the secondary ink, so blue always means a tap does something.
 enum AnswerText {
     static let scheme = "motiff-answer"
+
+    /// A link tapped (`tapped`) or its card closed (nil): the card open next, and the ring it changes in the notes. A place's
+    /// or a chord's bars are ringed while its card is open; a key (most of the piece) and a term ring none; a ring is put
+    /// away when its card closes or another opens without one, so no answer leaves a ring behind (E-links-3).
+    static func turn(_ pieces: [AnswerPiece], opened: Int?, tapped: Int?) -> (opened: Int?, ring: AnswerAction?) {
+        let next = tapped == opened ? nil : tapped
+        if let next, let bars = rings(pieces, next) { return (next, .highlight(bars)) }
+        return (next, opened.flatMap { rings(pieces, $0) } == nil ? nil : .highlight(nil))
+    }
+
+    private static func rings(_ pieces: [AnswerPiece], _ index: Int) -> ClosedRange<Int>? {
+        guard pieces.indices.contains(index), let kind = pieces[index].link?.kind, kind != .key, kind != .term else { return nil }
+        return pieces[index].bars
+    }
 
     static func attributed(_ pieces: [AnswerPiece], opened: Int?) -> AttributedString {
         pieces.enumerated().reduce(into: AttributedString()) { words, item in
@@ -193,6 +208,36 @@ enum AnswerText {
         }
     }
 
+    /// The answer cut where an open link's card goes: right after the sentence or line that holds the link, so the card
+    /// opens at the word (Andrei's answer 1), the rest of the answer under it; whole when no card is open or the
+    /// sentence ends the answer.
+    static func split(_ pieces: [AnswerPiece], opened: Int?) -> (head: AttributedString, tail: AttributedString?) {
+        let whole = attributed(pieces, opened: opened)
+        guard let opened, pieces.indices.contains(opened) else { return (whole, nil) }
+        let characters = Array(whole.characters)
+        let after = min(pieces[...opened].reduce(0) { $0 + $1.shown.count }, characters.count)
+        guard let cut = sentenceEnd(characters, from: after) else { return (whole, nil) }
+        var rest = cut
+        while rest < characters.count, characters[rest].isWhitespace { rest += 1 }
+        guard rest < characters.count else { return (whole, nil) }
+        let view = whole.characters
+        return (AttributedString(whole[view.startIndex..<view.index(view.startIndex, offsetBy: cut)]),
+                AttributedString(whole[view.index(view.startIndex, offsetBy: rest)...]))
+    }
+
+    /// Where the sentence going on at `from` ends: before a line break, or after its . ! ? or … when a space or the end
+    /// follows (so "1.5" goes on); nil when the answer ends first.
+    private static func sentenceEnd(_ characters: [Character], from: Int) -> Int? {
+        var index = from
+        while index < characters.count {
+            let character = characters[index]
+            if character.isNewline { return index }
+            if ".!?…".contains(character), index + 1 == characters.count || characters[index + 1].isWhitespace { return index + 1 }
+            index += 1
+        }
+        return nil
+    }
+
     /// The piece a link's address names.
     static func index(of url: URL) -> Int? {
         guard url.scheme == scheme else { return nil }
@@ -200,7 +245,7 @@ enum AnswerText {
     }
 }
 
-/// The card a link opens, under the answer (Andrei's answer 1: a card at the word, not a jump away): a chord's own card
+/// The card a link opens, right after the word's sentence (Andrei's answer 1: a card at the word, not a jump away): a chord's own card
 /// with its sound, a key, a term's line, a place's line; with the ways on that the screen behind can take, none where it
 /// takes none (`act` nil, in a draft).
 struct AnswerLinkCard: View {

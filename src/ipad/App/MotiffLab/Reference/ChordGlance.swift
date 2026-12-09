@@ -27,7 +27,7 @@ struct ChordGlance: View {
                 Text(card.notes.joined(separator: " ")).dsType(.body).foregroundStyle(Color.ds("ink"))
                 if let shown = reference.chordShown {
                     MiniKeyboard(sound: shown)
-                        .frame(maxWidth: 280, alignment: .leading)
+                        .frame(maxWidth: CGFloat.ds("s-12") * 11, alignment: .leading)
                         .accessibilityLabel(text.format("reference.keys", shown.notes.joined(separator: " ")))
                 }
                 if let position = card.positions.first {

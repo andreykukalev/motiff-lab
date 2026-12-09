@@ -88,6 +88,53 @@ final class AnswerLinksTests: XCTestCase {
         XCTAssertEqual(AnswerLinkCard(link: pieces[4].link!, bars: 5...8, text: ru, act: { _ in }, close: {}).ways.first?.label, "Выделить такты 5–8")
     }
 
+    /// E-links-3: an open link's card goes right after the sentence that holds the word, the rest of the answer under it.
+    func testALinksCardOpensAfterTheSentenceThatHoldsTheWord() {
+        let pieces = AssistantChat.pieces(of: "Начало на [[chord.1.1]] в [[key.1]]. Потом [[phrase.2]] на 1.5 такта. [[summary]]", context: context, results: [])
+        func split(_ opened: Int?) -> [String] {
+            let words = AnswerText.split(pieces, opened: opened)
+            return [String(words.head.characters)] + (words.tail.map { [String($0.characters)] } ?? [])
+        }
+
+        XCTAssertEqual(split(nil), ["Начало на Am в ля минор. Потом фраза 2 на 1.5 такта. Пьеса в двух частях"])
+        XCTAssertEqual(split(1), ["Начало на Am в ля минор.", "Потом фраза 2 на 1.5 такта. Пьеса в двух частях"])
+        XCTAssertEqual(split(5), ["Начало на Am в ля минор. Потом фраза 2 на 1.5 такта.", "Пьеса в двух частях"], "1.5 goes on")
+        XCTAssertEqual(split(7).count, 1, "the last sentence: the card after the whole answer")
+        XCTAssertEqual(AnswerText.split(pieces, opened: 1).tail?.runs.compactMap(\.link), [URL(string: "motiff-answer:5")!], "a link after the card keeps its own address")
+    }
+
+    /// E-links-3: a place's or a chord's bars are ringed while its card is open, a key and a term ring none, and the ring is
+    /// put away when its card closes or another opens without one.
+    func testALinksCardRingsItsBarsOnlyWhileItIsOpen() {
+        let pieces = AssistantChat.pieces(of: "[[chord.1.1]] [[key.1]] [[phrase.2]] [[term.albertiBass|альбертиевы басы]]", context: context, results: [])
+        func turn(_ opened: Int?, _ tapped: Int?) -> AnswerAction? { AnswerText.turn(pieces, opened: opened, tapped: tapped).ring }
+
+        XCTAssertEqual(AnswerText.turn(pieces, opened: nil, tapped: 4).opened, 4)
+        XCTAssertEqual(turn(nil, 4), .highlight(5...8))
+        XCTAssertEqual(turn(nil, 0), .highlight(1...1))
+        XCTAssertEqual(turn(4, 0), .highlight(1...1), "another place's ring replaces it")
+        XCTAssertNil(AnswerText.turn(pieces, opened: 4, tapped: 4).opened, "tapped again, it closes")
+        XCTAssertEqual(turn(4, 4), .highlight(nil))
+        XCTAssertEqual(turn(4, nil), .highlight(nil), "closed with ✕ or gone from the screen")
+        XCTAssertEqual(turn(4, 2), .highlight(nil), "a key's card rings nothing and takes the ring away")
+        XCTAssertNil(turn(nil, 2))
+        XCTAssertNil(turn(2, 6), "a term's card after a key's: no ring before or after")
+        XCTAssertNil(turn(nil, nil))
+    }
+
+    /// A term's «В Справочнике» opens «Аккорды и гаммы» on the scale or the chord it names, not the other one.
+    func testTheReferenceOpensOnTheScaleOrTheChordALinkNames() async {
+        let reference = ReferenceController()
+        await reference.open(.scale("harmonicMinor"), language: "en", naming: "letters")
+        XCTAssertEqual(reference.mode, "chords")
+        XCTAssertTrue(reference.sounding.scale)
+        XCTAssertEqual(reference.scales?.scale?.form, "harmonicMinor")
+
+        await reference.open(.chordType("dominant7"), language: "en", naming: "letters")
+        XCTAssertFalse(reference.sounding.scale)
+        XCTAssertEqual(reference.chords?.chord?.type, "dominant7")
+    }
+
     func testAPlacesBarsAreTheirStretchOfTime() {
         let beats = BarBeats(marks: [0, 1, 2].flatMap { bar in [1, 2, 3].map { BarBeats.Mark(at: Double(bar * 1440 + ($0 - 1) * 480), place: BarBeat(bar: bar + 1, beat: $0)) } })
         XCTAssertEqual(beats.span(bars: 2...2), 1440..<2880)
