@@ -218,6 +218,15 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void Bars_of_a_melody_alone_do_not_make_a_stretch_unclear()
+    {
+        // Four bars of the melody alone, then three clear chords: nothing is unsure, so the scheme is drawn.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 7)], ["-", "-", "-", "-", "Am", "E", "Am"]);
+
+        Assert.Equal(StretchKind.Web, HarmonyMap.Of(map, [], Words.English).Stretches[0].Kind);
+    }
+
+    [Fact]
     public void A_long_section_with_many_chords_is_cut_at_its_close_home()
     {
         // 18 bars, nine chords; the C of bar 9 after G closes home, with eight bars or more on each side.

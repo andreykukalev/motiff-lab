@@ -1633,7 +1633,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty · plan, «одна
   схема на букву» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-7` · A section where more than half the bars hold an unsure chord (a recording's notes; Bach's prelude in C
-  until E-hmap-13, 16 of 35 bars clear) · kind "unclear": no
+  until E-hmap-13, 16 of 35 bars clear; a bar of the melody alone is not unsure, plan default 5) · kind "unclear": no
   nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
   "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-8` · A section over 16 bars AND with more than 8 chords (lead decision 10: «and», not the plan's «or», so Für

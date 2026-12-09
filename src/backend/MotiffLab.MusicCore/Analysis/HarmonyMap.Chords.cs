@@ -25,7 +25,7 @@ internal sealed partial record HarmonyMap
         List<List<ChordProgressions.Link>> chains = ChordProgressions.Chains(dna, part.FirstBar, part.LastBar);
         DnaChord[] lane = [.. dna.Harmony.Where(chord => chord.Bar >= part.FirstBar && chord.Bar <= part.LastBar)];
         List<Node> nodes = Nodes(dna, lane, w);
-        StretchKind kind = Shape(dna, part, nodes, chains);
+        StretchKind kind = Shape(part, lane, nodes, chains);
         // An unclear stretch shows no scheme: no steps or moves, and its bars name no node (E-hmap-7).
         List<MapStep> steps = [];
         List<MapMove> moves = [];
@@ -58,11 +58,12 @@ internal sealed partial record HarmonyMap
     }
 
     /// <summary>
-    /// What the stretch's scheme draws: only the line when its chords are unsure, beads when it goes through
-    /// <see cref="DescentChords"/> chords or more and hardly comes back (E-hmap-12), else the web.
+    /// What the stretch's scheme draws: only the line when more than half its bars hold an unsure chord (plan default 5; a
+    /// bar of a melody alone is not unsure, E-hmap-7), beads when it goes through <see cref="DescentChords"/> chords or
+    /// more and hardly comes back (E-hmap-12), else the web.
     /// </summary>
-    private static StretchKind Shape(PieceDna dna, Part part, List<Node> nodes, List<List<ChordProgressions.Link>> chains) =>
-        !MainChords.AreClear(dna, part.FirstBar, part.LastBar) ? StretchKind.Unclear
+    private static StretchKind Shape(Part part, DnaChord[] lane, List<Node> nodes, List<List<ChordProgressions.Link>> chains) =>
+        lane.Count(static chord => !chord.Clear) * 2 > part.LastBar - part.FirstBar + 1 ? StretchKind.Unclear
             : nodes.Count >= DescentChords && Returns(chains) <= FewestReturns ? StretchKind.Descent
             : StretchKind.Web;
 
