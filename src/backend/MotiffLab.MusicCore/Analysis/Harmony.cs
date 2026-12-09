@@ -173,8 +173,8 @@ public sealed record HarmonyAnalysis(IReadOnlyList<ChordSpan> Chords, IReadOnlyL
 /// how long it sounds in the beat. It scores every root and <see cref="ChordQuality"/> against those weights: the
 /// chord's tones count for it, other tones against it, a missing tone and above all a missing root against it,
 /// and the lowest note as the root for it; sevenths and the rarer triads pay a little, so a plain triad wins a
-/// near tie. A beat whose notes all fit the chord before it joins that chord, so an arpeggio or a melody over a
-/// held chord is one chord, not one per note.
+/// near tie; an augmented or a suspended chord counts only when all its tones sound. A beat whose notes all fit the
+/// chord before it joins that chord, so an arpeggio or a melody over a held chord is one chord, not one per note.
 /// </para>
 /// <para>
 /// Pure and deterministic: the same notes, meter and span give the same chords, ties broken by quality and then
@@ -254,19 +254,9 @@ internal static partial class HarmonyAnalyzer
                 continue;
             }
 
-            ChordLabel chord = Best(current)!.Value.Chord;
-            if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+            if (Carried(current, window, own) is { } carried)
             {
-                // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
-                current = current.Through(window);
-                continue;
-            }
-
-            bool fits = window.PitchClasses.All(chord.Contains);
-            Segment merged = current.With(window);
-            if ((own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord))
-            {
-                current = merged;
+                current = carried;
                 continue;
             }
 
@@ -280,6 +270,24 @@ internal static partial class HarmonyAnalyzer
         }
 
         return chords;
+    }
+
+    /// <summary>
+    /// The chord before with <paramref name="window"/> in it, when the window carries that chord on: its notes fit it, or
+    /// read as it, or the hands only turn around one of its tones; null when the window ends it.
+    /// </summary>
+    private static Segment? Carried(Segment current, Segment window, Reading? own)
+    {
+        ChordLabel chord = Best(current)!.Value.Chord;
+        if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+        {
+            // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
+            return current.Through(window);
+        }
+
+        bool fits = window.PitchClasses.All(chord.Contains);
+        Segment merged = current.With(window);
+        return (own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord) ? merged : null;
     }
 
     /// <summary>The chords and bass of a selection, with their facts; <see cref="HarmonyAnalysis.None"/> for a single line.</summary>
@@ -475,6 +483,13 @@ internal static partial class HarmonyAnalyzer
         {
             inside += segment.Weights[tone];
             missing += segment.Weights[tone] == 0 ? 1 : 0;
+        }
+
+        // Any two tones of an augmented or a suspended chord are a third, a sixth, a fourth or a fifth of a plainer one, so
+        // it is read only when all its tones sound: D and B♭ are B♭ without its fifth, not D+ without its third (E-hmap-5).
+        if (missing > 0 && chord.Quality is ChordQuality.Augmented or ChordQuality.Suspended4)
+        {
+            return long.MinValue / 2;
         }
 
         long outside = total - inside;

@@ -92,12 +92,7 @@ internal static class ChordProgressions
             }
         }
 
-        Candidate[] heard = [.. found.Values.Where(static candidate => candidate.Heard.Count >= 2)];
-        Candidate[] longest = [.. heard.Where(candidate => !heard.Any(longer => longer.Chords.Length > candidate.Chords.Length
-            && Within(candidate.Chords, longer.Chords) && 2 * longer.Heard.Count >= candidate.Heard.Count))];
-        Candidate[] kept = [.. longest.Where(candidate => Round(candidate) is not { } round || longest.Where(other => Round(other) == round)
-            .OrderByDescending(static other => other.Chords[^1].Function == HarmonicFunction.Tonic).ThenByDescending(static other => other.Heard.Count).ThenBy(static other => other.Heard[0].FirstBar)
-            .First() == candidate)];
+        Candidate[] kept = Kept(found);
         Dictionary<string, ChordProgression> made = kept.ToDictionary(static candidate => candidate.Key, candidate => Made(candidate, dna, stretches, w), StringComparer.Ordinal);
 
         var stands = new Dictionary<string, ChordProgression>(StringComparer.Ordinal);
@@ -122,6 +117,44 @@ internal static class ChordProgressions
         return new PieceProgressions(
             [.. piece.Select(progression => progression with { Line = Line(progression, stretches.Where(stretch => stands.GetValueOrDefault(stretch.Id) == progression).ToArray(), stretches, w) })],
             stands.ToDictionary(static pair => pair.Key, pair => pair.Value with { Line = Line(pair.Value, [.. stretches.Where(stretch => stretch.Id == pair.Key)], stretches, w) }, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The successions bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold again and again, as <see cref="Of"/>
+    /// keeps them for a section (v1.19, the harmony scheme's moves, <see cref="HarmonyMap"/>): each with the links where it
+    /// is first heard and every place it is heard there, the most heard first, then the longest, then the earliest.
+    /// </summary>
+    internal static IReadOnlyList<(IReadOnlyList<Link> Links, IReadOnlyList<ProgressionPassage> Passages)> Recurring(PieceDna dna, int firstBar, int lastBar)
+    {
+        var found = new Dictionary<string, Candidate>(StringComparer.Ordinal);
+        foreach (List<Link> chain in Chains(dna, firstBar, lastBar))
+        {
+            Count(chain, 0, found);
+        }
+
+        return [.. Kept(found)
+            .OrderByDescending(static candidate => candidate.Heard.Count).ThenByDescending(static candidate => candidate.Chords.Length).ThenBy(static candidate => candidate.Heard[0].FirstBar)
+            .Select(candidate => ((IReadOnlyList<Link>)candidate.Links, (IReadOnlyList<ProgressionPassage>)[.. candidate.Heard.Select(heard => new ProgressionPassage(heard.FirstBar, heard.LastBar, Span(dna, heard.FirstBar, heard.LastBar)))]))];
+    }
+
+    /// <summary>The places bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold <paramref name="chords"/> in a row, as the chains link them.</summary>
+    internal static IReadOnlyList<ProgressionPassage> PlacesOf(PieceDna dna, IReadOnlyList<ProgressionChord> chords, int firstBar, int lastBar) =>
+        [.. Chains(dna, firstBar, lastBar).SelectMany(chain => Enumerable.Range(0, Math.Max(0, chain.Count - chords.Count + 1))
+            .Where(start => chain.Skip(start).Take(chords.Count).Select(static link => link.Chord).SequenceEqual(chords))
+            .Select(start => new ProgressionPassage(chain[start].FirstBar, chain[start + chords.Count - 1].LastBar, Span(dna, chain[start].FirstBar, chain[start + chords.Count - 1].LastBar))))];
+
+    /// <summary>
+    /// The successions heard twice or more, each in its longest form (not one heard as part of a longer one at least half
+    /// as often), of the rounds of the same chords in turn only one.
+    /// </summary>
+    private static Candidate[] Kept(Dictionary<string, Candidate> found)
+    {
+        Candidate[] heard = [.. found.Values.Where(static candidate => candidate.Heard.Count >= 2)];
+        Candidate[] longest = [.. heard.Where(candidate => !heard.Any(longer => longer.Chords.Length > candidate.Chords.Length
+            && Within(candidate.Chords, longer.Chords) && 2 * longer.Heard.Count >= candidate.Heard.Count))];
+        return [.. longest.Where(candidate => Round(candidate) is not { } round || longest.Where(other => Round(other) == round)
+            .OrderByDescending(static other => other.Chords[^1].Function == HarmonicFunction.Tonic).ThenByDescending(static other => other.Heard.Count).ThenBy(static other => other.Heard[0].FirstBar)
+            .First() == candidate)];
     }
 
     /// <summary>
@@ -326,7 +359,7 @@ internal static class ChordProgressions
     /// A bar's chord as a progression names it: by its triad, with its symbol, step and function in the key it is spelt
     /// in, without the bass of an inversion; only a dominant and a diminished seventh keep their seventh (Emaj7 is E · V · D).
     /// </summary>
-    private static ProgressionChord Named(DnaChord chord)
+    internal static ProgressionChord Named(DnaChord chord)
     {
         ChordLabel triad = Triad(chord.Chord);
         return new ProgressionChord(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));

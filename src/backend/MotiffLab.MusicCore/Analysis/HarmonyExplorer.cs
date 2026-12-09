@@ -120,7 +120,7 @@ internal static class HarmonyExplorer
 
             IReadOnlyList<WrittenTone> position = ChordReference.Close(chord.Root, chord.Type, step.Inversion);
             WrittenTone bass = position[0] with { Midi = LowestBass + ((((position[0].Midi - LowestBass) % 12) + 12) % 12) };
-            WrittenTone[] hand = RightHand(chord, position, previous);
+            WrittenTone[] hand = RightHand(position, previous);
             previous = hand;
             WrittenTone[] played = spacing == ChordSpacing.Open ? [.. ReferenceSounding.Spread(hand).Select(tone => tone with { Midi = tone.Midi + 12 })] : hand;
             int bar = bars.Count;
@@ -161,33 +161,8 @@ internal static class HarmonyExplorer
     /// The right hand's three tones in close position: a triad's three, or a seventh's without the bass. Of the three ways
     /// to stack them, the one nearest the hand before (the first from the G below middle C up).
     /// </summary>
-    private static WrittenTone[] RightHand(ExplorerChord chord, IReadOnlyList<WrittenTone> position, WrittenTone[]? previous)
-    {
-        WrittenTone[] tones = position.Count > 3 ? [.. position.Skip(1)] : [.. position];
-        WrittenTone[][] stacks = [.. Enumerable.Range(0, tones.Length).Select(turn => Stack(tones, turn))];
-        if (previous is null)
-        {
-            return stacks.OrderBy(stack => stack[0].Midi).First();
-        }
-
-        return stacks.OrderBy(stack => stack.Select((tone, index) => Math.Abs(tone.Midi - previous[index].Midi)).Sum()).ThenBy(stack => stack[0].Midi).First();
-    }
-
-    /// <summary>The tones in close position from the one at <paramref name="turn"/>, its lowest from <see cref="LowestRightHand"/> up.</summary>
-    private static WrittenTone[] Stack(WrittenTone[] tones, int turn)
-    {
-        var stack = new WrittenTone[tones.Length];
-        int previous = LowestRightHand - 1;
-        for (int index = 0; index < tones.Length; index++)
-        {
-            WrittenTone tone = tones[(turn + index) % tones.Length];
-            int pitch = previous + 1 + ((((tone.Midi - previous - 1) % 12) + 12) % 12);
-            stack[index] = tone with { Midi = pitch };
-            previous = pitch;
-        }
-
-        return stack;
-    }
+    private static WrittenTone[] RightHand(IReadOnlyList<WrittenTone> position, WrittenTone[]? previous) =>
+        ChordReference.Nearest(position.Count > 3 ? [.. position.Skip(1)] : position, previous, LowestRightHand);
 
     /// <summary>A bar of quavers over the hand's tones from the lowest, with the chord tone next above the top as the octave.</summary>
     private static WrittenTone[] Figure(WrittenTone[] hand, ExplorerTexture texture)

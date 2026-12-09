@@ -277,7 +277,8 @@ internal sealed class SelectionSession
 
     /// <summary>
     /// dna: Piece DNA of the notes and the selection, with the musical ideas when <paramref name="musicalIdeas"/>, and the
-    /// work in it (<see cref="PieceWork"/>) at the piece's usual tempo, its repeats not counted for notes heard in a recording.
+    /// work in it (<see cref="PieceWork"/>) at the piece's usual tempo, its repeats not counted for notes heard in a recording,
+    /// and the harmony scheme (<see cref="HarmonyMap"/>) of its lane as the doubts leave it.
     /// </summary>
     public PieceDna Dna(SessionPiece piece, bool musicalIdeas)
     {
@@ -286,7 +287,8 @@ internal sealed class SelectionSession
         PieceWork? work = TempoProfile.OfPiece(imported) is { } tempo
             ? PieceWork.Of(dna, piece.Notes, imported.Meter, tempo.Usual, Transcribed.IsHeard(imported), piece.Words)
             : null;
-        return piece.Doubt().On(dna with { Work = work });
+        PieceDna doubted = piece.Doubt().On(dna with { Work = work });
+        return doubted with { HarmonyMap = HarmonyMap.Of(doubted, piece.Notes, piece.Words) };
     }
 
     /// <summary>
