@@ -8438,14 +8438,7 @@
        "kind": "unclear",
        "key": "A minor",
        "chords": [],
-       "steps": [
-        {
-         "from": "c1",
-         "to": "c2",
-         "count": 1,
-         "move": null
-        }
-       ],
+       "steps": [],
        "moves": [],
        "order": [
         {
@@ -17692,14 +17685,7 @@
        "kind": "unclear",
        "key": "ля минор",
        "chords": [],
-       "steps": [
-        {
-         "from": "c1",
-         "to": "c2",
-         "count": 1,
-         "move": null
-        }
-       ],
+       "steps": [],
        "moves": [],
        "order": [
         {

@@ -26,15 +26,15 @@ internal sealed partial record HarmonyMap
         DnaChord[] lane = [.. dna.Harmony.Where(chord => chord.Bar >= part.FirstBar && chord.Bar <= part.LastBar)];
         List<Node> nodes = Nodes(dna, lane, w);
         StretchKind kind = Shape(dna, part, nodes, chains);
-        List<MapStep> steps = Steps(chains, nodes);
+        // An unclear stretch shows no scheme: no steps or moves, and its bars name no node (E-hmap-7).
+        List<MapStep> steps = [];
         List<MapMove> moves = [];
         if (kind != StretchKind.Unclear)
         {
-            (moves, steps) = Moves(dna, part, nodes, steps, left, key, w);
+            (moves, steps) = Moves(dna, part, nodes, Steps(chains, nodes), left, key, w);
         }
 
         nodes = [.. nodes.Select(node => node with { Chord = node.Chord with { Pull = PullOf(node, nodes, steps, key) } })];
-        // An unclear stretch shows no scheme, so its bars name no node (E-hmap-7).
         IReadOnlyList<MapChord> shown = kind == StretchKind.Unclear ? [] : same?.Chords ?? [.. nodes.Select(static node => node.Chord)];
         List<MapBead> descent = kind == StretchKind.Descent ? Descent(dna, lane, shown) : [];
         string lead = Lead(part, kind, nodes, chains, moves, descent, key, w);

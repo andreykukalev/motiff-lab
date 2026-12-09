@@ -180,12 +180,13 @@ public class HarmonyMapTests
     [Fact]
     public void A_stretch_with_more_than_half_its_bars_unsure_has_no_scheme_only_its_line()
     {
-        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 6)], ["Am", "E?", "Am?", "E?", "Am", "E?"]);
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 6)], ["Am", "E", "Am?", "E?", "Am?", "E?"]);
 
         HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.Russian).Stretches[0];
 
         Assert.Equal((StretchKind.Unclear, "Аккорды раздела A найдены неуверенно."), (stretch.Kind, stretch.Lead));
         Assert.Empty(stretch.Chords);
+        Assert.Empty(stretch.Steps);
         Assert.Empty(stretch.Moves);
         Assert.All(stretch.Order, static bar => Assert.Null(bar.Chord));
         Assert.Equal(DnaStatus.Partial, HarmonyMap.Of(map, [], Words.Russian).Status);
