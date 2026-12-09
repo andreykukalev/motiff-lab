@@ -1582,10 +1582,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   key in the map's key lane at the selection, no clear chord, no figure, no «Упростить» that runs there;
   «Правая рука» / «Левая рука» only where the hands can be told apart and that hand is closed · plan item 4 · v1.18 self
   (`TryFirstHintsTests`, `TryFirstTests`)
-- `E-self-4` · A hint opened · it stays opened at that place on this iPad (by the file's name and the span), any order, one
-  tap each, never counted; one that draws on the notes («Первая нота», «В ролле», a hand) draws at once, and on
-  another visit or after «Закрыть снова» its row has «Показать в нотах»: the app never draws a hint by itself · plan item
-  4, default 6, lead decision 12 · v1.18 self (`TryFirstTests`)
+- `E-self-4` · A hint opened · it stays opened at that place on this iPad (by the project, its id else its file's whole
+  path, so two pieces whose files share a name never share them, and the span), any order, one tap each, never counted;
+  one that draws on the notes («Первая нота», «В ролле», a hand) draws at once, and on another visit or after «Закрыть
+  снова» its row has «Показать в нотах»: the app never draws a hint by itself · plan item 4, default 6, lead decision 12
+  · v1.18 self (`TryFirstTests`)
 - `E-self-5` · The notes opened another way while the lens shows (a new selection, concert mode, another key, a view
   switched; `ClosedNotes.end`) · the lens shows only «Закрыть снова»; with a new selection the stream falls back to every
   lens, as «Сам» is offered only while something is closed · lane closed's E-closed-12 · v1.18 self

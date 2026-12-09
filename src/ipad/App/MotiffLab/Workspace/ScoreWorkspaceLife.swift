@@ -33,7 +33,7 @@ extension ScoreWorkspace {
     private func loadPath() async {
         await doorPath.load(piece.shownOnly ? nil : PieceCore(piece: piece.id), keeping: piece.own?.readOnly != true)
         // «Сам»'s hints opened, on this iPad (v1.18): a view shown over the piece keeps them for the visit only.
-        tryFirstMemory.load(file: piece.shownOnly ? nil : piece.file?.lastPathComponent)
+        tryFirstMemory.load(project: TryFirstMemory.project(of: piece))
         if doorPath.memory?.places.isEmpty == false { placesAdded() }
     }
 

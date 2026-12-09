@@ -37,9 +37,8 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   shown, no step kept in a project open read-only), `memory` (music-core's places, `PathAnswer`), a place worked at
   before starting from its doors, each door and the place heard whole kept by `path.step` (`keepStep`), `placesAdded`
   for the phrases' dots, `cardLine` for the library's card (E-path-1 to E-path-12); since v1.18 the door «Сам»
-  (`tryFirst`), passed only by «Открыть ноты», and `tried`, «Сам» advised only on a piece where it was passed.
-  `TryFirstMemory.swift` (v1.18): «Сам»'s hints opened at each place, on this iPad only (by the file's name and the span,
-  in the device's settings; for the visit on a view shown over the piece), loaded with the path (`loadPath`).
+  (`tryFirst`), passed only by «Открыть ноты», and `tried` (music-core's `path` answer's `tried`, or passed here now),
+  «Сам» advised only on a piece where it was passed.
   `ClosedNotes.swift` (v1.18 «Сначала сам»): the one owner of closed notes (`ScoreController.closedNotes`, the workspace's
   `closedNotes`): `close(selection, hands:)` (`PlayerHands`), `setHands`, `show(part)` (notes by id, a hand, the roll),
   `open`, `end` (called by `selectionChanged`, `concertChanged`, `keyShown`, `guitarShownChanged`, `viewShownOver` from

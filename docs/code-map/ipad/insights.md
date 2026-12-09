@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 ## Files
 
 `Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst` (`.swift`).
+`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst`, `TryFirstMemory` (`.swift`).
 
 - The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over nine files (split from `Dna.swift` in v0.10
   d-1, #723):
@@ -84,9 +84,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `words`; `TryFirst.Actions` (built by `Workspace/ScoreScreenPanels.tryFirst`: the selection or a hand looped, the
     ramp, «Открыть ноты» passing the door through `DoorPath`, «Закрыть снова», «Здесь было иначе» the Pen's amber colour
     bars, «В ролле» the roll's drawer) and `TryFirstRows`, shown by the stream while filtered to it; the hints opened are
-    `Workspace/TryFirstMemory`'s. «Ритм» (the lead's decision 14) draws nothing on the notes: `InsightsController.rhythm`
-    reads music-core's `tryFirst.rhythm` (`TryFirst.Rhythm`, a line per hand closed), engraved by the Reference's
-    `ReferenceNotation` in `TryFirstRows`' `RhythmLine`.
+    `TryFirstMemory`'s (on this iPad only, by the project, its id else its file's whole path, and the span, in the device's
+    settings; for the visit on a view shown over the piece; loaded with the path, the workspace's `loadPath`). «Ритм»
+    (the lead's decision 14) draws nothing on the notes: `InsightsController.rhythm` reads music-core's `tryFirst.rhythm`
+    (`TryFirst.Rhythm`, a line per hand closed), engraved by the Reference's `ReferenceNotation` in `TryFirstRows`'
+    `RhythmLine`.
   - `HarmonyReturns.swift` (v1.17 plan item 1): `HarmonyReturnsRow`, «Где ещё звучит эта гармония» after Main
     (`InsightsController.returnsShown`: all lenses or «Гармония»), music-core's `Understanding.returns` (understand's
     "returns", not one of the facts), each place with «Показать в нотах», «Слушать подряд» (`hearInTurn`: the workspace's

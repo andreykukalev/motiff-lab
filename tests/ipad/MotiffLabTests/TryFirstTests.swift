@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// «Сам» (v1.18 «Сначала сам», plan items 4 and 7, defaults 6): which hints the lens offers from what music-core answers
-/// (E-self-3), what each draws on the closed notes, and the hints opened at a place kept on this iPad only, by the file
+/// (E-self-3), what each draws on the closed notes, and the hints opened at a place kept on this iPad only, by the project
 /// and the span (`TryFirstMemory`).
 @MainActor
 final class TryFirstTests: XCTestCase {
@@ -39,22 +39,36 @@ final class TryFirstTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         let span = 1920.0..<3840.0
         let memory = TryFirstMemory(defaults: defaults)
-        memory.load(file: "elise.motiff.json")
+        memory.load(project: "elise-id")
         memory.open(.rhythm, at: span)
         memory.open(.key, at: span)
         XCTAssertEqual(memory.opened(at: span), [.rhythm, .key])
         XCTAssertEqual(memory.opened(at: 3840.0..<5760.0), [], "another place")
         let tomorrow = TryFirstMemory(defaults: defaults)
-        tomorrow.load(file: "elise.motiff.json")
+        tomorrow.load(project: "elise-id")
         XCTAssertEqual(tomorrow.opened(at: span), [.rhythm, .key], "kept on this iPad")
-        tomorrow.load(file: "other.motiff.json")
+        tomorrow.load(project: "other-id")
         XCTAssertEqual(tomorrow.opened(at: span), [], "another piece")
         let shown = TryFirstMemory(defaults: defaults)
-        shown.load(file: nil)
+        shown.load(project: nil)
         shown.open(.chords, at: span)
         XCTAssertEqual(shown.opened(at: span), [.chords], "a view shown over the piece: for the visit")
         let again = TryFirstMemory(defaults: defaults)
-        again.load(file: "elise.motiff.json")
+        again.load(project: "elise-id")
         XCTAssertEqual(again.opened(at: span), [.rhythm, .key], "and never kept")
+    }
+
+    /// A piece's hints are kept by its project's id, else its file's whole path: two pieces whose files share a name in
+    /// different folders never share them; a view shown over the piece keeps none.
+    func testHintsAreKeptByTheProjectNotTheFileName() throws {
+        var piece = OpenPiece(id: 7, title: "Elise", pages: [], timemap: "")
+        piece.file = URL(fileURLWithPath: "/Documents/Бах/elise.motiff.json")
+        var other = piece
+        other.file = URL(fileURLWithPath: "/Documents/Шопен/elise.motiff.json")
+        XCTAssertNotEqual(TryFirstMemory.project(of: piece), TryFirstMemory.project(of: other), "the same file name")
+        piece.own = try XCTUnwrap(PieceSummary(answer: #"{"project": {"id": "p-1"}}"#))
+        XCTAssertEqual(TryFirstMemory.project(of: piece), "p-1")
+        piece.shownOnly = true
+        XCTAssertNil(TryFirstMemory.project(of: piece))
     }
 }

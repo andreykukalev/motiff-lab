@@ -36,10 +36,10 @@ final class DoorPath: ObservableObject {
         return doors.first { !opened.contains($0) && (tried || $0 != .tryFirst) }
     }
 
-    /// Whether «Сам» was passed at some place of the piece: for this selection now, or at a place music-core keeps
-    /// (as its `path`'s next door, `PathMemory.Tried`).
+    /// Whether «Сам» was passed at some place of the piece: for this selection now (before music-core keeps it, or where
+    /// nothing is kept), or as music-core's `path` answers it (`tried`, the rule its next door follows).
     var tried: Bool {
-        opened.contains(.tryFirst) || memory?.places.contains { $0.doors.contains(Self.name(.tryFirst)) } == true
+        opened.contains(.tryFirst) || memory?.tried == true
     }
 
     /// The «Продолжить» card's line of the place passed last (v1.16): «Середина раздела A: пробовали сами. Дальше — как

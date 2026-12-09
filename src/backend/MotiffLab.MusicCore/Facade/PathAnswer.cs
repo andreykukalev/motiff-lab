@@ -19,7 +19,9 @@ namespace MotiffLab.MusicCore.Facade;
 /// passed somewhere, <see cref="PathMemory.Tried"/>; null when every one was), "at", "firstBar", "lastBar", "bars" («такты
 /// 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»), "nameInLine" (the name said after other words,
 /// «середина раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the
-/// index of the place passed last, null for none}. "language" ("ru", "en"; the piece's when left out) names the places in it.
+/// index of the place passed last, null for none, "tried": whether «Сам» was passed at some place of the piece (v1.18,
+/// <see cref="PathMemory.Tried"/>, the rule "next" follows, so the app reads it rather than working it out again)}.
+/// "language" ("ru", "en"; the piece's when left out) names the places in it.
 /// </remarks>
 internal static class PathAnswer
 {
@@ -59,6 +61,8 @@ internal static class PathAnswer
             {
                 json.WriteNumber("latest", places.ToList().IndexOf(latest));
             }
+
+            json.WriteBoolean("tried", tried);
         });
     }
 

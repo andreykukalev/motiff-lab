@@ -42,15 +42,15 @@ final class ShelfTests: XCTestCase {
     /// piece's (plan item 3). Фокус, Аппликатура and Черновик are in «Ещё…» since.
     func testTheShelfHoldsTheDoorsInTheirOrder() {
         let notes = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true), [.tryFirst, .howToPlay, .understand, .own, .next])
-        XCTAssertEqual(SelectionActions.doors(offered: notes, key: false, draft: false), [.tryFirst, .howToPlay, .understand, .own, .next], "«Попробовать»")
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true, guitar: false), [.tryFirst, .howToPlay, .understand, .own, .next])
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: false, draft: false, guitar: false), [.tryFirst, .howToPlay, .understand, .own, .next], "«Попробовать»")
         let guitar = SelectionActions.offered(viewOnly: false, notes: true, guitar: true)
         XCTAssertEqual(SelectionActions.doors(offered: guitar, key: true, draft: true, guitar: true), [.howToPlay, .understand, .own, .next], "no «Сам» on a guitar version")
         let rests = SelectionActions.offered(viewOnly: false, notes: false, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: rests, key: true, draft: false), [.own, .next], "no notes: nothing for Insights to read")
-        XCTAssertEqual(SelectionActions.doors(offered: rests, key: false, draft: false), [.next])
-        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: true), [.own, .next], "other Notes shown over the piece: «Черновик»")
-        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false), [.next], "a draft's view")
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: true, draft: false, guitar: false), [.own, .next], "no notes: nothing for Insights to read")
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: false, draft: false, guitar: false), [.next])
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: true, guitar: false), [.own, .next], "other Notes shown over the piece: «Черновик»")
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false, guitar: false), [.next], "a draft's view")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: true), [.map, .fromPhrase])
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map])
         // v1.16 path memory: «С фразы N» becomes «Продолжить · …» once the piece remembers a place (E-path-7).

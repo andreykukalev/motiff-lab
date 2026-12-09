@@ -74,7 +74,7 @@ struct SelectionActions: View {
     /// A selection's doors, in their order: «Сам», but not on a guitar version (plan default 8), «Как сыграть» and «Понять»
     /// where Insights reads the passage (over notes, not on a view only shown, E-self-1); «Своё» where one of its three works
     /// there (Insights' tries, the key, a draft); «Дальше» always (E-doors-1).
-    static func doors(offered: [Item], key: Bool, draft: Bool, guitar: Bool = false) -> [Action] {
+    static func doors(offered: [Item], key: Bool, draft: Bool, guitar: Bool) -> [Action] {
         let reads = offered.contains(.insights)
         var doors: [Action] = reads && !guitar ? [.tryFirst] : []
         if reads { doors += [.howToPlay, .understand] }

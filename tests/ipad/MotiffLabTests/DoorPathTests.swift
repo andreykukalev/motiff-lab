@@ -99,6 +99,16 @@ final class DoorPathTests: XCTestCase {
         tomorrow.start(ScoreSelection(onset: 3840, end: 5760, firstBar: 9, lastBar: 12))
         XCTAssertFalse(tomorrow.heard, "another place starts over")
         XCTAssertEqual(tomorrow.opened, [])
+        XCTAssertFalse(tomorrow.tried, "«Сам» passed nowhere")
+
+        // «Сам» passed at one place: the piece was tried at every other place too, as music-core's `path` says (`tried`).
+        path.open(.tryFirst)
+        for _ in 0..<100 where path.memory?.tried != true { try await Task.sleep(for: .milliseconds(20)) }
+        let later = DoorPath()
+        await later.load(PieceCore(piece: piece.id), keeping: true)
+        later.start(ScoreSelection(onset: 3840, end: 5760, firstBar: 9, lastBar: 12))
+        XCTAssertEqual(later.opened, [])
+        XCTAssertTrue(later.tried, "music-core's answer, not passed here")
     }
 
     /// Nothing is kept where the piece keeps no path: a view only shown over it (no core) or a project open read-only.

@@ -23,6 +23,9 @@ struct PathAnswer: Decodable, Equatable, Sendable {
     let places: [Place]
     /// The index in `places` of the place passed last; nil for none.
     let latest: Int?
+    /// Whether «Сам» was passed at some place of the piece (v1.18, `PathMemory.Tried`): music-core's rule, which `next`
+    /// follows.
+    let tried: Bool
 
     /// The place passed last; nil before any.
     var latestPlace: Place? {
