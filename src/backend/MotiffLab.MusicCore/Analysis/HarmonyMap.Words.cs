@@ -14,7 +14,10 @@ internal sealed partial record HarmonyMap
     /// <summary>The most steps of a move the hand's words follow.</summary>
     private const int MostSaidSteps = 3;
 
-    /// <summary>A chord in words, by its root in the key: «ля минор», «ми, септаккорд»; "A minor", "E seventh".</summary>
+    /// <summary>
+    /// A chord in words, by its root in the key: «ля минор», «септаккорд от ми», «уменьшённое трезвучие от си»; "A minor",
+    /// "E seven", "B diminished".
+    /// </summary>
     private static string Name(ChordLabel triad, MusicalKey key, Words w)
     {
         string root = triad.SpelledIn(key)[0].Said(w);
@@ -22,11 +25,11 @@ internal sealed partial record HarmonyMap
         {
             ChordQuality.Major => w.T($"{root} major", $"{root} мажор"),
             ChordQuality.Minor => w.T($"{root} minor", $"{root} минор"),
-            ChordQuality.Diminished => w.T($"{root} diminished", $"{root} уменьшённый"),
-            ChordQuality.Augmented => w.T($"{root} augmented", $"{root} увеличенный"),
-            ChordQuality.Suspended4 => w.T($"{root} with a fourth", $"{root} с квартой"),
-            ChordQuality.Dominant7 => w.T($"{root} seventh", $"{root}, септаккорд"),
-            _ => w.T($"{root} diminished seventh", $"{root}, уменьшённый септаккорд"),
+            ChordQuality.Diminished => w.T($"{root} diminished", $"уменьшённое трезвучие от {root}"),
+            ChordQuality.Augmented => w.T($"{root} augmented", $"увеличенное трезвучие от {root}"),
+            ChordQuality.Suspended4 => w.T($"{root} with a fourth (sus4)", $"{root} с квартой (sus4)"),
+            ChordQuality.Dominant7 => w.T($"{root} seven", $"септаккорд от {root}"),
+            _ => w.T($"{root} diminished seventh", $"уменьшённый септаккорд от {root}"),
         };
     }
 
@@ -86,7 +89,7 @@ internal sealed partial record HarmonyMap
         (WrittenTone Tone, WrittenTone Partner)[] led = come.Length == 0 ? [] : ChordReference.Partners(come, gone);
         string[] said =
         [
-            .. come.Length == 0 ? gone.Select(tone => w.T($"{tone.Name.Said(w)} is let go", $"{tone.Name.Said(w)} снимается")) : [],
+            .. come.Length == 0 ? gone.Select(tone => w.T($"{tone.Name.Said(w)} is lifted", $"{tone.Name.Said(w)} снимается")) : [],
             .. led.Select(pair => pair.Partner.Midi > pair.Tone.Midi
                 ? w.T($"{pair.Tone.Name.Said(w)} goes up to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} поднимается на {pair.Partner.Name.Said(w)}")
                 : w.T($"{pair.Tone.Name.Said(w)} goes down to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} опускается на {pair.Partner.Name.Said(w)}")),

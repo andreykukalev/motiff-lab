@@ -8097,7 +8097,7 @@
            67
           ]
          ],
-         "name": "A seventh",
+         "name": "A seven",
          "degree": "I7",
          "function": "none",
          "zone": "aside",
@@ -16869,7 +16869,7 @@
            67
           ]
          ],
-         "name": "ля, септаккорд",
+         "name": "септаккорд от ля",
          "degree": "I7",
          "function": "none",
          "zone": "aside",
@@ -16982,7 +16982,7 @@
            72
           ]
          ],
-         "name": "ре-диез, уменьшённый септаккорд",
+         "name": "уменьшённый септаккорд от ре-диез",
          "degree": "♯iv°7",
          "function": "none",
          "zone": "aside",
@@ -17077,7 +17077,7 @@
            68
           ]
          ],
-         "name": "соль-диез, уменьшённый септаккорд",
+         "name": "уменьшённый септаккорд от соль-диез",
          "degree": "vii°7",
          "function": "dominant",
          "zone": "tension",

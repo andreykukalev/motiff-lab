@@ -44,6 +44,8 @@ public class HarmonyMapTests
         ["dim"] = ChordQuality.Diminished,
         ["dim7"] = ChordQuality.Diminished7,
         ["m7"] = ChordQuality.Minor7,
+        ["+"] = ChordQuality.Augmented,
+        ["sus4"] = ChordQuality.Suspended4,
     };
 
     /// <summary>
@@ -144,9 +146,23 @@ public class HarmonyMapTests
         Assert.Equal(["C", "C/E", "Cmaj7"], c.Variants);
         Assert.Equal([[60, 64, 67], [64, 67, 72], [60, 64, 67, 71]], c.Voicings);
         MapChord a7 = stretch.Chords.Single(static chord => chord.Symbol == "A7");
-        Assert.Equal((ChordZone.Aside, "Dm", "A seventh"), (a7.Zone, a7.Pull, a7.Name));
+        Assert.Equal((ChordZone.Aside, "Dm", "A seven"), (a7.Zone, a7.Pull, a7.Name));
         Assert.Null(stretch.Section);
         Assert.Equal("", stretch.Label);
+    }
+
+    /// <summary>A chord's name reads as a musician says it: «септаккорд от ми», not «ми, септаккорд».</summary>
+    [Fact]
+    public void A_chords_name_reads_as_a_musician_says_it()
+    {
+        PieceDna map = Map(s_aMinor, [], ["E7", "G♯dim7", "Bdim", "C+", "Gsus4", "Am"]);
+
+        Assert.Equal(
+            ["септаккорд от ми", "уменьшённый септаккорд от соль-диез", "уменьшённое трезвучие от си", "увеличенное трезвучие от до", "соль с квартой (sus4)", "ля минор"],
+            HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Chords.Select(static chord => chord.Name));
+        Assert.Equal(
+            ["E seven", "G♯ diminished seventh", "B diminished", "C augmented", "G with a fourth (sus4)", "A minor"],
+            HarmonyMap.Of(map, [], Words.English).Stretches[0].Chords.Select(static chord => chord.Name));
     }
 
     [Fact]
@@ -312,6 +328,10 @@ public class HarmonyMapTests
 
         Assert.Equal([[62, 65, 69], [62, 65, 67, 71], [64, 67, 72]], move.Hand);
         Assert.Equal("Ля опускается на соль, добавляется си. Потом ре поднимается на ми, фа опускается на ми, си поднимается на до.", move.HandWords);
+
+        // A note with nowhere to go is lifted.
+        PieceDna lifted = Map(MusicalKey.CMajor, [], ["C7", "C", "-", "-", "C7", "C"]);
+        Assert.Equal("C, E and G stay under the fingers. B♭ is lifted.", HarmonyMap.Of(lifted, [], Words.English).Stretches[0].Moves[0].HandWords);
     }
 
     [Fact]
