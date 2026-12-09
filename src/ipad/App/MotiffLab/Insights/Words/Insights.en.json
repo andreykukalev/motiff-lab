@@ -208,6 +208,7 @@
   "scheme.unclear": "The chords of this section were found unsure.",
   "scheme.play": "Play the section",
   "scheme.playHint": "Plays the section once, its path lit on the scheme and in «In order»",
+  "scheme.playHintUnclear": "Plays the section once",
   "scheme.otherRows": "Other rows",
   "scheme.open": "open",
   "scheme.closed": "closed",

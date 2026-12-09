@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-09, v1.19 scheme E-scheme-1 to 11; 2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1705,7 +1705,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card, though
   music-core keeps its clear chords (E-hmap-7): the line «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По
-  порядку» is not shown, «Сыграть раздел» stays. A recording's notes, mostly unsure, end here; a stretch with the same
+  порядку» is not shown, «Сыграть раздел» stays, its VoiceOver hint naming no path to light. A recording's notes, mostly unsure, end here; a stretch with the same
   material never shows one read unsure (E-hmap-6 shares only a clear scheme); a section of the form music-core gives no
   stretch for is in the strip, dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`,
   `HarmonySchemeLayoutTests`)
@@ -1713,8 +1713,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
   scheme (`HarmonySchemeTests`)
 - `E-scheme-6` · A touch on «По порядку» · the nearer cell, never none; a cell with a chord chooses that chord (the one way
-  in, `onChordTapped`), an empty or unsure cell is heard once, its button reading Stop as a card's Hear does (#582 item
-  14) · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
+  in, `onChordTapped`); an empty or unsure cell has nothing to show, so its bar is heard once, as a card's Hear plays a
+  passage (#582 item 14), the header's Stop stopping it · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
 - `E-scheme-7` · A descent · the home node stands for the first home chord struck where at most two chords come before it
   (an upbeat: Chopin's second half opens on B7), the tension node for the last tension chord struck where at most two come
   after it (Bsus4, not the B7 of the upbeat), and those chords and what lies outside them are no beads; the line runs from

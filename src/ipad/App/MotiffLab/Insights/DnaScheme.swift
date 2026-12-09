@@ -155,7 +155,8 @@ extension DnaScreen {
                 }
             }
             .buttonStyle(DSButtonStyle(kind: .primary))
-            .accessibilityHint(text["scheme.playHint"])
+            // An unclear stretch has no scheme and no «По порядку» to light (E-scheme-4).
+            .accessibilityHint(text[stretch.unclear ? "scheme.playHintUnclear" : "scheme.playHint"])
             if player.handsHeld.canSeparate {
                 togetherSwitch
             }

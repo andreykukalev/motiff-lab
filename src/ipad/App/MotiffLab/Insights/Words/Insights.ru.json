@@ -215,6 +215,7 @@
   "scheme.unclear": "Аккорды этого раздела найдены неуверенно.",
   "scheme.play": "Сыграть раздел",
   "scheme.playHint": "Играет раздел один раз, путь загорается на схеме и в строке «По порядку»",
+  "scheme.playHintUnclear": "Играет раздел один раз",
   "scheme.otherRows": "Другие ряды",
   "scheme.open": "открыто",
   "scheme.closed": "закрыто",
