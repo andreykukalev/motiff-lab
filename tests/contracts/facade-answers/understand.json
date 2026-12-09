@@ -4912,7 +4912,7 @@
         "firstBar": 0,
         "lastBar": 23
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -5231,7 +5231,7 @@
         "firstBar": 24,
         "lastBar": 39
        },
-       "lead": "Section B moves between two chords, F and Am, and goes into the major once.",
+       "lead": "Section B moves between two chords, F and Am, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -5531,7 +5531,7 @@
         "firstBar": 39,
         "lastBar": 60
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -6225,7 +6225,7 @@
         "firstBar": 84,
         "lastBar": 105
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -14836,7 +14836,7 @@
         "firstBar": 0,
         "lastBar": 23
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -15155,7 +15155,7 @@
         "firstBar": 24,
         "lastBar": 39
        },
-       "lead": "Section B moves between two chords, F and Am, and goes into the major once.",
+       "lead": "Section B moves between two chords, F and Am, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -15455,7 +15455,7 @@
         "firstBar": 39,
         "lastBar": 60
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -16149,7 +16149,7 @@
         "firstBar": 84,
         "lastBar": 105
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],

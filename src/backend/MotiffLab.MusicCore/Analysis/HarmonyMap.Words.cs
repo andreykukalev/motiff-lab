@@ -129,12 +129,16 @@ internal sealed partial record HarmonyMap
         Node[] main = [.. nodes.OrderByDescending(static node => node.Chord.Bars).Take(2)];
         if (main.Length == 2 && main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
         {
-            int major = key.Mode == KeyMode.Minor
-                ? chains.SelectMany(static chain => chain).Count(link => ChordProgressions.Triad(link.Source.Chord) is { Quality: ChordQuality.Major } triad && Mod12(triad.Root - key.TonicPitchClass) == 3)
-                : 0;
             string between = w.T($"{subject} moves between two chords, {main[0].Chord.Symbol} and {main[1].Chord.Symbol}", $"{subject} ходит между двумя аккордами, {main[0].Chord.Symbol} и {main[1].Chord.Symbol}");
+            // In a minor key, the visits to its relative major, named (Für Elise's B moves between F, itself major, and Am):
+            // «и один раз заходит в до мажор»; none said when that chord is one of the two.
+            ChordLabel relative = new((key.TonicPitchClass + 3) % 12, ChordQuality.Major);
+            int major = key.Mode == KeyMode.Minor && !main.Any(node => node.Triad == relative)
+                ? chains.SelectMany(static chain => chain).Count(link => ChordProgressions.Triad(link.Source.Chord) == relative)
+                : 0;
+            string name = Name(relative, key, w);
             return major == 0 ? $"{between}."
-                : w.T($"{between}, and goes into the major {w.Times(major)}.", $"{between}, и {(major == 1 ? "один раз" : w.Times(major))} заходит в мажор.");
+                : w.T($"{between}, and goes into {name} {w.Times(major)}.", $"{between}, и {(major == 1 ? "один раз" : w.Times(major))} заходит в {name}.");
         }
 
         string chords = w.Count(nodes.Count, "chord", "chords", "аккорд", "аккорда", "аккордов");

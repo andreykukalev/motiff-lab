@@ -253,6 +253,19 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void The_lead_names_the_relative_major_it_goes_into_unless_it_is_one_of_the_two_chords()
+    {
+        // F is major itself: «заходит в мажор» would not say which; the visit to C is named.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 9)], ["F", "Am", "F", "Am", "F", "Am", "C", "F", "Am"]);
+        Assert.Equal("Раздел A ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Lead);
+        Assert.Equal("Section A moves between two chords, F and Am, and goes into C major once.", HarmonyMap.Of(map, [], Words.English).Stretches[0].Lead);
+
+        // Between Am and C itself: no visit to say.
+        PieceDna between = Map(s_aMinor, [Section("section_1", "A", 1, 6)], ["Am", "C", "Am", "C", "Am", "C"]);
+        Assert.Equal("Раздел A ходит между двумя аккордами, Am и C.", HarmonyMap.Of(between, [], Words.Russian).Stretches[0].Lead);
+    }
+
+    [Fact]
     public void A_section_of_many_chords_says_how_many_and_where_home_is()
     {
         // No two chords hold two thirds of it, no circle and no descent: the count and home. A split's number never runs
@@ -317,11 +330,12 @@ public class HarmonyMapTests
         Assert.Equal(["A", "B", "A", "C", "A"], stretches.Select(static stretch => stretch!["label"]!.GetValue<string>()));
         Assert.Equal([null, null, "h1", null, "h1"], stretches.Select(static stretch => stretch!["sameAs"]?.GetValue<string>()));
         JsonObject a = stretches[0]!.AsObject();
-        Assert.Equal("Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в мажор.", a["lead"]!.GetValue<string>());
+        Assert.Equal("Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.", a["lead"]!.GetValue<string>());
         Assert.Equal(["home", "tension", "aside"], a["chords"]!.AsArray().Select(static chord => chord!["zone"]!.GetValue<string>()));
         JsonObject move = a["moves"]![0]!.AsObject();
         Assert.Equal(("Уйти и вернуться", "Так 6 раз в разделе A и ещё в C."), (move["name"]!.GetValue<string>(), move["where"]!.GetValue<string>()));
-        Assert.Equal("Section A moves between two chords, Am and E, and goes into the major once.", HarmonyMapOf("en")["stretches"]![0]!["lead"]!.GetValue<string>());
+        Assert.Equal("Section A moves between two chords, Am and E, and goes into C major once.", HarmonyMapOf("en")["stretches"]![0]!["lead"]!.GetValue<string>());
+        Assert.Equal("Раздел B ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", stretches[1]!["lead"]!.GetValue<string>());
     }
 
     private static JsonObject HarmonyMapOf(string language)

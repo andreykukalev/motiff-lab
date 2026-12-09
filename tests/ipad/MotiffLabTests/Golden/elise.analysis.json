@@ -8434,7 +8434,7 @@
         "firstBar": 12,
         "lastBar": 22
        },
-       "lead": "Section B moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -8715,7 +8715,7 @@
         "firstBar": 34,
         "lastBar": 44
        },
-       "lead": "Section B moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -8895,7 +8895,7 @@
         "firstBar": 56,
         "lastBar": 66
        },
-       "lead": "Section B moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -9075,7 +9075,7 @@
         "firstBar": 78,
         "lastBar": 88
        },
-       "lead": "Section B moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -17782,7 +17782,7 @@
         "firstBar": 12,
         "lastBar": 22
        },
-       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
        "kind": "web",
        "key": "ля минор",
        "chords": [
@@ -18063,7 +18063,7 @@
         "firstBar": 34,
         "lastBar": 44
        },
-       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
        "kind": "web",
        "key": "ля минор",
        "chords": [],
@@ -18243,7 +18243,7 @@
         "firstBar": 56,
         "lastBar": 66
        },
-       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
        "kind": "web",
        "key": "ля минор",
        "chords": [],
@@ -18423,7 +18423,7 @@
         "firstBar": 78,
         "lastBar": 88
        },
-       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
        "kind": "web",
        "key": "ля минор",
        "chords": [],
