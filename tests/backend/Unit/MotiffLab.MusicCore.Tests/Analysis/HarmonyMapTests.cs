@@ -173,6 +173,23 @@ public class HarmonyMapTests
         Assert.Equal(["Am", "E"], HarmonyMap.Of(minor, [], Words.English).Stretches[0].Chords.Select(static chord => chord.Symbol));
     }
 
+    /// <summary>
+    /// Bach's A · 1 in small: C → Am → D7 → G → C turned twice, then Dm → G → C. The move sets out from home (not G → C → Am
+    /// → D7, the same round from its dominant), and a move whose steps an earlier one holds is none: «Домой» keeps its own.
+    /// </summary>
+    [Fact]
+    public void Moves_set_out_from_home_and_never_share_a_step()
+    {
+        PieceDna map = Map(MusicalKey.CMajor, [], ["C", "Dm", "G", "C", "Am", "D7", "G", "C", "Am", "D7", "G", "Dm", "G", "C"]);
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal(["C → Am → D7 → G", "Home"], stretch.Moves.Select(static move => move.Name));
+        Assert.All(stretch.Moves, move => Assert.All(
+            Enumerable.Range(1, move.Chords.Count - 1),
+            i => Assert.Equal(move.Id, stretch.Steps.Single(step => step.From == move.Chords[i - 1] && step.To == move.Chords[i]).Move)));
+    }
+
     /// <summary>A chord's name reads as a musician says it: «септаккорд от ми», not «ми, септаккорд».</summary>
     [Fact]
     public void A_chords_name_reads_as_a_musician_says_it()

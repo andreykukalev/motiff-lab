@@ -122,8 +122,8 @@ internal static class ChordProgressions
     /// <summary>
     /// The successions bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold again and again, as <see cref="Of"/>
     /// keeps them for a section (v1.19, the harmony scheme's moves, <see cref="HarmonyMap"/>): each with the links where it
-    /// is first heard and every place it is heard there, the most heard first, then the longest, then the earliest. The
-    /// chords named as <see cref="Chains"/> names them.
+    /// is first heard and every place it is heard there, the most heard first, then the longest, then one that sets out from
+    /// the tonic, then the earliest. The chords named as <see cref="Chains"/> names them.
     /// </summary>
     internal static IReadOnlyList<(IReadOnlyList<Link> Links, IReadOnlyList<ProgressionPassage> Passages)> Recurring(PieceDna dna, int firstBar, int lastBar, Func<DnaChord, ProgressionChord>? named = null)
     {
@@ -134,7 +134,8 @@ internal static class ChordProgressions
         }
 
         return [.. Kept(found)
-            .OrderByDescending(static candidate => candidate.Heard.Count).ThenByDescending(static candidate => candidate.Chords.Length).ThenBy(static candidate => candidate.Heard[0].FirstBar)
+            .OrderByDescending(static candidate => candidate.Heard.Count).ThenByDescending(static candidate => candidate.Chords.Length)
+            .ThenByDescending(static candidate => candidate.Chords[0].Function == HarmonicFunction.Tonic).ThenBy(static candidate => candidate.Heard[0].FirstBar)
             .Select(candidate => ((IReadOnlyList<Link>)candidate.Links, (IReadOnlyList<ProgressionPassage>)[.. candidate.Heard.Select(heard => new ProgressionPassage(heard.FirstBar, heard.LastBar, Span(dna, heard.FirstBar, heard.LastBar)))]))];
     }
 

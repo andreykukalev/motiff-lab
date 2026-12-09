@@ -20,7 +20,8 @@ internal sealed partial record HarmonyMap
 
     /// <summary>
     /// The successions the stretch holds again and again (<see cref="ChordProgressions.Recurring"/>), most heard first, each
-    /// a move when it claims a step no move before it has: the steps returned say which move each belongs to.
+    /// a move when none of its steps belongs to a move before it (a step is one move's, all of a move's steps its own): the
+    /// steps returned say which move each belongs to.
     /// </summary>
     private static (List<MapMove> Moves, List<MapStep> Steps) Moves(PieceDna dna, Part part, List<Node> nodes, List<MapStep> steps, Note[] left, MusicalKey key, Names names, Words w)
     {
@@ -29,18 +30,17 @@ internal sealed partial record HarmonyMap
         foreach ((IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages) in ChordProgressions.Recurring(dna, part.FirstBar, part.LastBar, names.Named))
         {
             Node[] chords = [.. links.Select(link => nodes.First(node => node.Named == link.Chord))];
-            string id = $"m{moves.Count + 1}";
-            int[] free = [.. Enumerable.Range(1, chords.Length - 1)
-                .Select(i => claimed.FindIndex(step => step.From == chords[i - 1].Chord.Id && step.To == chords[i].Chord.Id && step.Move is null))
-                .Where(static at => at >= 0)];
-            if (free.Length == 0)
+            int[] at = [.. Enumerable.Range(1, chords.Length - 1)
+                .Select(i => claimed.FindIndex(step => step.From == chords[i - 1].Chord.Id && step.To == chords[i].Chord.Id))];
+            if (at.Any(index => claimed[index].Move is not null))
             {
                 continue;
             }
 
-            foreach (int at in free)
+            string id = $"m{moves.Count + 1}";
+            foreach (int index in at)
             {
-                claimed[at] = claimed[at] with { Move = id };
+                claimed[index] = claimed[index] with { Move = id };
             }
 
             moves.Add(Move(dna, part, id, chords, links, passages, left, key, names, w));
