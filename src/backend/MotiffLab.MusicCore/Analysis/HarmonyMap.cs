@@ -28,17 +28,20 @@ internal enum ChordZone
 /// <summary>What a move of the scheme does, checked in this order (<see cref="HarmonyMap"/>, plan item 3).</summary>
 internal enum MoveKind
 {
-    /// <summary>Each chord to the next moves one note a step, the others held: «Аккорд сползает по одной ноте».</summary>
-    Slide,
-
     /// <summary>From a minor chord through its relative major and back: «Через мажор и обратно».</summary>
     MajorAndBack,
 
     /// <summary>From a chord through two or more others, the dominant among them, back to it: «Круг через соль».</summary>
     CircleThrough,
 
-    /// <summary>To one other chord and back: «Уйти и вернуться».</summary>
+    /// <summary>To one other chord and back: «Уйти и вернуться» (i–V–i, i–VI–i, I–vi–I).</summary>
     AwayAndBack,
+
+    /// <summary>
+    /// A path that never comes back to a chord, each chord to the next by one note a semitone, the others held: «Аккорд
+    /// сползает по одной ноте» (Chopin's op. 28/4).
+    /// </summary>
+    Slide,
 
     /// <summary>Arriving at the tonic from elsewhere: «Домой».</summary>
     Home,

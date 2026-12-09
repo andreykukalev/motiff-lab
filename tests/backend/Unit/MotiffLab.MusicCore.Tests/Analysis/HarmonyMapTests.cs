@@ -29,6 +29,7 @@ public class HarmonyMapTests
         ["F♯"] = 6,
         ["G"] = 7,
         ["G♯"] = 8,
+        ["A♭"] = 8,
         ["A"] = 9,
         ["B♭"] = 10,
         ["B"] = 11,
@@ -104,6 +105,30 @@ public class HarmonyMapTests
         Assert.Equal(("Уйти и вернуться", "Am → E → Am · тоника → доминанта → тоника"), (russian.Moves[0].Name, russian.Moves[0].Terms));
         Assert.Equal("Ми остаётся под пальцем. До опускается на си, ля опускается на соль-диез и обратно.", russian.Moves[0].HandWords);
         Assert.Equal("Так 3 раза в разделе A.", russian.Moves[0].Where);
+    }
+
+    /// <summary>
+    /// Each kind of move on a built map, the path heard twice with two empty bars between: a path that comes back is checked
+    /// first, so i–VI–i and I–vi–I go away and back (one note moves, but they return), and only a path that never comes back
+    /// by semitones slides.
+    /// </summary>
+    [Theory]
+    [InlineData("Am E Am E Am", "A minor", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("Am F Am F Am", "A minor", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("C Am C Am C", "C major", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("Am C Am C Am", "A minor", nameof(MoveKind.MajorAndBack), "Through the major and back")]
+    [InlineData("Am C E Am - - Am C E Am", "A minor", nameof(MoveKind.MajorAndBack), "Through the major and back")]
+    [InlineData("C F G C - - C F G C", "C major", nameof(MoveKind.CircleThrough), "A circle through G")]
+    [InlineData("C Cm A♭ - - C Cm A♭", "C major", nameof(MoveKind.Slide), "The chord slides one note at a time")]
+    [InlineData("Dm G C - - Dm G C", "C major", nameof(MoveKind.Home), "Home")]
+    [InlineData("C Am D7 G - - C Am D7 G", "C major", nameof(MoveKind.Plain), "C → Am → D7 → G")]
+    public void Each_kind_of_move_is_named_on_a_built_map(string bars, string key, string kind, string name)
+    {
+        PieceDna map = Map(key == "C major" ? MusicalKey.CMajor : s_aMinor, [], bars.Split(' '));
+
+        MapMove move = HarmonyMap.Of(map, [], Words.English).Stretches[0].Moves[0];
+
+        Assert.Equal((kind, name), (move.Kind.ToString(), move.Name));
     }
 
     [Fact]

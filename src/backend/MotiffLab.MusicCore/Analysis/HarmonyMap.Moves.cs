@@ -78,38 +78,42 @@ internal sealed partial record HarmonyMap
             score.Build(MicrosecondsPerQuarter, []).Mei);
     }
 
-    /// <summary>What a move does, checked in the order of <see cref="MoveKind"/>.</summary>
+    /// <summary>What a move does, checked in the order of <see cref="MoveKind"/>: the paths that come back first, a slide only on one that does not.</summary>
     private static MoveKind KindOf(Node[] chords)
     {
+        string[] ids = [.. chords.Select(static chord => chord.Chord.Id)];
         ChordLabel[] triads = [.. chords.Select(static chord => chord.Triad)];
-        bool round = chords.Length > 2 && chords[0] == chords[^1];
+        bool round = ids.Length > 2 && ids[0] == ids[^1];
         Node[] between = round ? chords[1..^1] : [];
-        if (Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
-        {
-            return MoveKind.Slide;
-        }
-
         if (round && triads[0].Quality == ChordQuality.Minor && between.Any(chord => chord.Triad.Quality == ChordQuality.Major && Mod12(chord.Triad.Root - triads[0].Root) == 3))
         {
             return MoveKind.MajorAndBack;
         }
 
-        if (round && between.Distinct().Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
+        if (round && between.Select(static chord => chord.Chord.Id).Distinct().Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
         {
             return MoveKind.CircleThrough;
         }
 
-        return round && between.Length == 1 ? MoveKind.AwayAndBack
-            : chords[^1].Named.Function == HarmonicFunction.Tonic && chords[0].Named.Function != HarmonicFunction.Tonic ? MoveKind.Home
-            : MoveKind.Plain;
+        if (round && between.Length == 1)
+        {
+            return MoveKind.AwayAndBack;
+        }
+
+        if (ids.Distinct().Count() == ids.Length && Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
+        {
+            return MoveKind.Slide;
+        }
+
+        return chords[^1].Named.Function == HarmonicFunction.Tonic && chords[0].Named.Function != HarmonicFunction.Tonic ? MoveKind.Home : MoveKind.Plain;
     }
 
-    /// <summary>Whether one chord goes to the next by a single tone moving a step, the others held.</summary>
+    /// <summary>Whether one chord goes to the next by a single tone moving a semitone, the others held.</summary>
     private static bool Slides(ChordLabel from, ChordLabel to)
     {
         int[] gone = [.. from.PitchClasses.Except(to.PitchClasses)];
         int[] come = [.. to.PitchClasses.Except(from.PitchClasses)];
-        return from.PitchClasses.Count == to.PitchClasses.Count && gone.Length == 1 && come.Length == 1 && Math.Min(Mod12(gone[0] - come[0]), Mod12(come[0] - gone[0])) <= 2;
+        return from.PitchClasses.Count == to.PitchClasses.Count && gone.Length == 1 && come.Length == 1 && Math.Min(Mod12(gone[0] - come[0]), Mod12(come[0] - gone[0])) == 1;
     }
 
     /// <summary>
