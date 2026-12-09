@@ -67,6 +67,32 @@ internal static class FormAnalyzer
         Sentence[]? byReturns = ByReturns(phrases, closed, bars);
         Sentence[]? halves = byReturns is null ? Halves(phrases, bars, meter) : null;
         Sentence[] parts = Joined(byReturns ?? halves ?? (sentences.Sentences.Count > 1 ? [.. sentences.Sentences] : phrases));
+        List<(Sentence Sentence, int Group, string Label)> sections = Lettered(parts, halves is not null, bars, openings, meter);
+
+        // Phrases shown for a piece read as one sentence that bring nothing back are one section, through-composed
+        // (Bach's prelude in C, E-hmap-4): a letter for each phrase would say nothing about its form.
+        if (byReturns is null && halves is null && sentences.Sentences.Count == 1 && sections.DistinctBy(static section => section.Group).Count() == sections.Count && sections.Count > 1)
+        {
+            Sentence whole = Merged(parts) with { Number = 1 };
+            sections = [(whole, 0, Letter(0))];
+        }
+
+        return [.. sections.Select(section => new DnaSection(
+            Id(section.Sentence),
+            section.Label,
+            section.Sentence.Span,
+            section.Sentence.FirstBar,
+            section.Sentence.LastBar,
+            [.. sections.Where(other => other.Group == section.Group && other.Sentence != section.Sentence).Select(other => Id(other.Sentence))]))];
+    }
+
+    /// <summary>
+    /// A letter for each part: a part that brings an earlier one back takes its letter, with a prime when it comes back
+    /// changed; with <paramref name="halves"/> the second part brings the first back, however far it goes its own way after
+    /// its start.
+    /// </summary>
+    private static List<(Sentence Sentence, int Group, string Label)> Lettered(Sentence[] parts, bool halves, Dictionary<int, (string Pitches, string Shape)?> bars, Dictionary<int, string[]> openings, MeterMap meter)
+    {
         List<(Sentence Sentence, int Group, string Label)> sections = [];
         var own = new List<List<(string Pitches, string Shape)>>();
         // Each letter's first section, which a return is unchanged against, and how many times it came back changed.
@@ -98,8 +124,7 @@ internal static class FormAnalyzer
 
         foreach (Sentence sentence in parts)
         {
-            // The second of two halves brings the first back, however far it goes its own way after its start.
-            (int group, bool unchanged) = halves is not null && sections.Count == 1
+            (int group, bool unchanged) = halves && sections.Count == 1
                 ? (0, Unchanged(groups[0].First, sentence, bars, openings, meter))
                 : Brings(sentence);
             own.Add(Own(sentence, own.SelectMany(bars => bars), bars));
@@ -115,21 +140,7 @@ internal static class FormAnalyzer
             sections.Add((sentence, group, unchanged ? Letter(group) : Letter(group) + Primes(returns)));
         }
 
-        // Phrases shown for a piece read as one sentence that bring nothing back are one section, through-composed
-        // (Bach's prelude in C, E-hmap-4): a letter for each phrase would say nothing about its form.
-        if (byReturns is null && halves is null && sentences.Sentences.Count == 1 && groups.Count == sections.Count && sections.Count > 1)
-        {
-            Sentence whole = Merged(parts) with { Number = 1 };
-            sections = [(whole, 0, Letter(0))];
-        }
-
-        return [.. sections.Select(section => new DnaSection(
-            Id(section.Sentence),
-            section.Label,
-            section.Sentence.Span,
-            section.Sentence.FirstBar,
-            section.Sentence.LastBar,
-            [.. sections.Where(other => other.Group == section.Group && other.Sentence != section.Sentence).Select(other => Id(other.Sentence))]))];
+        return sections;
     }
 
     /// <summary>

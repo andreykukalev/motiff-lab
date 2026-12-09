@@ -254,19 +254,9 @@ internal static partial class HarmonyAnalyzer
                 continue;
             }
 
-            ChordLabel chord = Best(current)!.Value.Chord;
-            if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+            if (Carried(current, window, own) is { } carried)
             {
-                // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
-                current = current.Through(window);
-                continue;
-            }
-
-            bool fits = window.PitchClasses.All(chord.Contains);
-            Segment merged = current.With(window);
-            if ((own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord))
-            {
-                current = merged;
+                current = carried;
                 continue;
             }
 
@@ -280,6 +270,24 @@ internal static partial class HarmonyAnalyzer
         }
 
         return chords;
+    }
+
+    /// <summary>
+    /// The chord before with <paramref name="window"/> in it, when the window carries that chord on: its notes fit it, or
+    /// read as it, or the hands only turn around one of its tones; null when the window ends it.
+    /// </summary>
+    private static Segment? Carried(Segment current, Segment window, Reading? own)
+    {
+        ChordLabel chord = Best(current)!.Value.Chord;
+        if (window.Together && window.IsNeighbourPair && window.PitchClasses.Any(chord.Contains))
+        {
+            // The hands' turn around a tone of the chord before: that chord lasts through it, its weights left as they are.
+            return current.Through(window);
+        }
+
+        bool fits = window.PitchClasses.All(chord.Contains);
+        Segment merged = current.With(window);
+        return (own is null && fits) || own?.Chord == chord || (fits && Best(merged)?.Chord == chord) ? merged : null;
     }
 
     /// <summary>The chords and bass of a selection, with their facts; <see cref="HarmonyAnalysis.None"/> for a single line.</summary>
