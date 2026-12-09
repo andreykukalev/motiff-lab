@@ -150,11 +150,12 @@ struct HarmonySchemeView: View {
                     .offset(y: CGFloat.ds("s-5"))
             }
         }
-        .position(node.center)
+        // VoiceOver's frame is the node's own: its modifiers before `position`, which takes the whole scheme.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(chord.map { chordSaid($0) } ?? "")
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { tapped(.node(node.id)) }
+        .position(node.center)
     }
 
     /// «Am, ля минор, тянет к G, 6 тактов».
@@ -172,12 +173,12 @@ struct HarmonySchemeView: View {
                 let step = stretch.steps[arrow.step]
                 Color.clear
                     .frame(width: metrics.touch, height: metrics.touch)
-                    .position(arrow.point(0.5))
                     .accessibilityElement()
                     .accessibilityLabel(HarmonyScheme.said(step, stretch, text))
                     .accessibilityValue(stretch.move(step.move)?.name ?? "")
                     .accessibilityAddTraits(step.move == nil ? .isStaticText : .isButton)
                     .accessibilityAction { if step.move != nil { tapped(.step(arrow.step)) } }
+                    .position(arrow.point(0.5))
             }
         }
         .accessibilityElement(children: .contain)
@@ -190,11 +191,11 @@ struct HarmonySchemeView: View {
             let entry = stretch.beads[bead.entry]
             Color.clear
                 .frame(width: metrics.touch, height: metrics.touch)
-                .position(bead.center)
                 .accessibilityElement()
                 .accessibilityLabel(entry.unsure ? text["scheme.unsureChord"] : entry.symbol ?? text["scheme.unsureChord"])
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { tapped(.bead(bead.entry)) }
+                .position(bead.center)
         }
     }
 }
