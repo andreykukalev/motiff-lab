@@ -320,6 +320,7 @@ public class HarmonyMapTests
 
         Assert.Equal("A minor", stretch.Key);
         Assert.Equal([("Am", ChordZone.Home), ("E", ChordZone.Tension), ("C", ChordZone.Home), ("G", ChordZone.Tension)], stretch.Chords.Select(static chord => (chord.Symbol, chord.Zone)));
+        Assert.All(stretch.Chords, static chord => Assert.Null(chord.Pull)); // G is C major's own dominant, no pull
     }
 
     [Fact]

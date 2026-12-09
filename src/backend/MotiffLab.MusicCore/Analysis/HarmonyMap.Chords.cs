@@ -66,7 +66,7 @@ internal sealed partial record HarmonyMap
             (moves, steps) = Moves(dna, part, nodes, Steps(chains, nodes), left, key, names, w);
         }
 
-        nodes = [.. nodes.Select(node => node with { Chord = node.Chord with { Pull = PullOf(node, nodes, steps, key) } })];
+        nodes = [.. nodes.Select(node => node with { Chord = node.Chord with { Pull = PullOf(node, nodes, steps) } })];
         IReadOnlyList<MapChord> shown = same?.Chords ?? [.. nodes.Select(static node => node.Chord)];
         List<MapBead> descent = kind == StretchKind.Descent ? Descent(dna, lane, shown, shownNames) : [];
         string lead = Lead(part, kind, nodes, chains, moves, descent, key, w);
@@ -197,11 +197,14 @@ internal sealed partial record HarmonyMap
 
     private static string IdOf(List<Node> nodes, ProgressionChord chord) => nodes.First(node => node.Named == chord).Chord.Id;
 
-    /// <summary>For a secondary dominant, the chord one of its steps leads it to (<see cref="HarmonyAnalyzer.IsSecondaryDominant"/>); null otherwise.</summary>
-    private static string? PullOf(Node node, List<Node> nodes, List<MapStep> steps, MusicalKey key) =>
+    /// <summary>
+    /// For a secondary dominant, the chord one of its steps leads it to (<see cref="HarmonyAnalyzer.IsSecondaryDominant"/>),
+    /// read in the key of the chord's own bars as its zone is (E-hmap-15); null otherwise.
+    /// </summary>
+    private static string? PullOf(Node node, List<Node> nodes, List<MapStep> steps) =>
         steps.Where(step => step.From == node.Chord.Id)
             .Select(step => nodes.First(other => other.Chord.Id == step.To))
-            .FirstOrDefault(target => HarmonyAnalyzer.IsSecondaryDominant(node.Triad, target.Triad, key))?.Chord.Symbol;
+            .FirstOrDefault(target => HarmonyAnalyzer.IsSecondaryDominant(node.Triad, target.Triad, node.First.Key))?.Chord.Symbol;
 
     /// <summary>«По порядку»: each bar's node (the shown scheme's), unsure where its chord is, and the close it ends on.</summary>
     private static List<MapBar> Order(PieceDna dna, Part part, DnaChord[] lane, IReadOnlyList<MapChord> shown, Names names) =>
