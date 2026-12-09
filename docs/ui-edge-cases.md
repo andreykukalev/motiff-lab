@@ -1632,7 +1632,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first: it shows that
   scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty · plan, «одна
   схема на букву» · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-7` · A section whose main chords are not clear (Bach's prelude in C, 16 of 35 bars clear) · kind "unclear": no
+- `E-hmap-7` · A section where more than half the bars hold an unsure chord (a recording's notes; Bach's prelude in C
+  until E-hmap-13, 16 of 35 bars clear) · kind "unclear": no
   nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
   "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-8` · A section over 16 bars with more than 8 chords · cut after each close home (a full close, or a clear tonic
@@ -1649,3 +1650,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-hmap-12` · A section of 4 chords or more that comes back to an earlier one at most once (Chopin op. 28/4) · kind
   "descent": a bead at each chord change, at its bass, an unsure chord a bead with no name · plan answer 6 · v1.19 core
   (`HarmonyMapTests`)
+- `E-hmap-13` · A bar that plays one figure twice, its second half the first note for note and no note across the middle
+  or the bar line (Bach's prelude in C, bar by bar) · one chord for the bar, read among the chords that hold every tone of
+  the figure (bar 3 G7/B, not G/B and Bdim; bar 9 Am7 sure; bar 23 G♯dim7, not Fm/A♭); where no chord holds them all
+  (bar 26, G C D F) the usual reading of the whole bar · a broken chord repeated is the chord spelled out, no passing
+  notes · v1.19 core (`HarmonyAnalyzerTests`)

@@ -113,7 +113,7 @@ public class HarmonyAnalyzerTests
     [InlineData(10, ChordQuality.Major7, 0, KeyMode.Minor, 5, "B♭maj7/F")] // Für Elise, bar 28
     [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, null, "D♯dim7")] // Für Elise, bar 67
     [InlineData(8, ChordQuality.Minor, 0, KeyMode.Minor, null, "G♯m")]
-    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, 8, "Fm/A♭")] // Bach, BWV 846, bar 23
+    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, 8, "Fm/A♭")] // a black-key bass on the letter of its chord tone
     [InlineData(0, ChordQuality.Dominant7, 1, KeyMode.Minor, 10, "C7/B♭")] // Chopin, op. 28/4, bar 23
     [InlineData(6, ChordQuality.Diminished, -2, KeyMode.Minor, null, "F♯dim")] // Tchaikovsky, Old French Song, bar 7
     [InlineData(6, ChordQuality.Augmented, 1, KeyMode.Major, null, "F♯+")] // a tone of the key keeps the key's letter
@@ -149,6 +149,44 @@ public class HarmonyAnalyzerTests
         Assert.Equal("B♭/D", HarmonyAnalyzer.FindChords(sixth, MeterMap.Default, All(sixth).Span, aMinor).Single().Symbol(aMinor));
         Assert.Equal("Am/E", HarmonyAnalyzer.FindChords(fourth, MeterMap.Default, All(fourth).Span, aMinor).Single().Symbol(aMinor));
         Assert.Equal("Csus4", HarmonyAnalyzer.FindChords(whole, MeterMap.Default, All(whole).Span, s_cMajor).Single().Symbol(s_cMajor));
+    }
+
+    /// <summary>
+    /// Bach's figure in BWV 846, bar by bar: the bass held for a half bar, the tenor a sixteenth later, three sixteenths
+    /// above played twice, and the half bar again; <paramref name="halves"/> gives each half bar's five pitches.
+    /// </summary>
+    private static Note[] Prelude(params int[][] halves) =>
+        [.. halves.SelectMany((pitches, half) =>
+        {
+            long at = half * (Bar / 2);
+            long sixteenth = Quarter / 4;
+            return (Note[])[
+                N($"h{half}.bass", pitches[0], at, Bar / 2),
+                N($"h{half}.tenor", pitches[1], at + sixteenth, (Bar / 2) - sixteenth),
+                .. Enumerable.Range(2, 6).Select(step => N($"h{half}.{step}", pitches[2 + ((step - 2) % 3)], at + (step * sixteenth), sixteenth)),
+            ];
+        })];
+
+    /// <summary>
+    /// v1.19 (E-hmap-13): a bar that plays one figure twice is one chord, every tone of its figure a chord tone. Bach's G7/B
+    /// shows its seventh only from the second beat: it was G/B, Bdim, G/B, Bdim, all unsure; Am7's G was too short to be sure.
+    /// A bar whose halves differ keeps a chord a half.
+    /// </summary>
+    [Fact]
+    public void A_bar_that_plays_one_figure_twice_is_one_chord()
+    {
+        int[] g7 = [47, 50, 55, 62, 65];
+        int[] am7 = [45, 48, 64, 67, 72];
+        Note[] repeated = Prelude(g7, g7, am7, am7);
+        Note[] changing = Prelude([48, 52, 55, 60, 64], [48, 52, 57, 60, 64]);
+
+        IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(repeated, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(2 * Bar)), s_cMajor);
+        IReadOnlyList<ChordSpan> halves = HarmonyAnalyzer.FindChords(changing, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), s_cMajor);
+
+        Assert.Equal(["G7/B", "Am7"], chords.Select(chord => chord.Symbol(s_cMajor)));
+        Assert.Equal([0, Bar], chords.Select(chord => chord.Span.Onset.Value));
+        Assert.All(chords, chord => Assert.False(chord.IsUncertain));
+        Assert.Equal(["C", "Am/C"], halves.Select(chord => chord.Symbol(s_cMajor)));
     }
 
     [Fact]

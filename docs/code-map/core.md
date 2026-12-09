@@ -28,7 +28,7 @@ through the facade; the API references it.
   keys and spelling, `Of`, `By`, `Moved`, `Spelling`, `WrittenIn` (notes heard with no key written in the key worked out as moved), read by the view in another key and a draft's `transpose` step); an analyser's measuring apart from its fact sentences
   (W1.8, c-12b): `StructureAnalyzer` (recurrences, phrase spans, new material, into `Measures`) and
   `StructureAnalyzer.Facts` (the sentences from `Measures` alone, no notes or meter); `SentenceMap.Grouping` (the rules
-  as data, `GroupReason`, chosen by `After`) and `SentenceMap.Facts` (`GroupBasis` words them); `HarmonyAnalyzer`: the chord model and finder in `Harmony.cs` with
+  as data, `GroupReason`, chosen by `After`) and `SentenceMap.Facts` (`GroupBasis` words them); `HarmonyAnalyzer`: the chord model and finder in `Harmony.cs` (its beats, and a bar of one figure played twice, in `Harmony.Windows`) with
   `Measure` (into `Measures`: steps and cadence, bass moves and pedal, spreads, changes and shared notes), the motion's
   rules in `Harmony.Motion` (`Numeral`, `FunctionOf`, `CadenceOf`, `Steps`), the sentences in `Harmony.Facts` (also
   `From`, `InversionName`, `FunctionName`); `MusicalIdeas` (each idea measured into `ThemeFound`, `ContrastFound`,
