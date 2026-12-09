@@ -268,6 +268,22 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void A_stretch_says_the_key_at_its_start_and_each_chord_stands_in_its_own_bars_key()
+    {
+        // A minor for four bars, then C major: the stretch is «A minor», and C, the tonic of its own bars, is home.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 8)], ["Am", "E", "Am", "E", "C", "G", "C", "G"]) with
+        {
+            Keys = [new DnaKey(s_aMinor, new TickSpan(Tick.Zero, 4 * Bar), 1, 4, false), new DnaKey(MusicalKey.CMajor, new TickSpan(new Tick(4 * Bar), 4 * Bar), 5, 8, false)],
+        };
+        map = map with { Harmony = [.. map.Harmony.Select(chord => chord.Bar <= 4 ? chord : Chord(chord.Symbol, chord.Bar, MusicalKey.CMajor))] };
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal("A minor", stretch.Key);
+        Assert.Equal([("Am", ChordZone.Home), ("E", ChordZone.Tension), ("C", ChordZone.Home), ("G", ChordZone.Tension)], stretch.Chords.Select(static chord => (chord.Symbol, chord.Zone)));
+    }
+
+    [Fact]
     public void A_long_section_with_many_chords_is_cut_at_its_close_home()
     {
         // 18 bars, nine chords; the C of bar 9 after G closes home, with eight bars or more on each side.

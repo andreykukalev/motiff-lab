@@ -105,7 +105,7 @@ internal sealed record MapBead(string? Chord, string? Symbol, int Low, long At, 
 /// <param name="Section">The form section's id; null without a form.</param>
 /// <param name="Label">The section's letter, "A · 2" for a part of a long one; empty without a form.</param>
 /// <param name="SameAs">The stretch whose scheme this one shows, a section with the same letter; null for its own.</param>
-/// <param name="Key">The stretch's key in words.</param>
+/// <param name="Key">The stretch's key in words: the key lane's at its start (each chord's degree, function and zone are its own bar's key's).</param>
 internal sealed record HarmonyStretch(
     string Id,
     string? Section,

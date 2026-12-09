@@ -117,8 +117,9 @@ internal sealed partial record HarmonyMap
     }
 
     /// <summary>
-    /// The left hand's chords as written at the move's first place: for each chord, the first notes it strikes at once there,
-    /// <see cref="BlockNotes"/> or more, all tones of the chord; null where one chord has none, and the app composes the hand (E-hmap-11).
+    /// The left hand's chords as written at the move's first place: for each chord, the first <see cref="BlockNotes"/> notes
+    /// or more the left hand strikes at once in that chord's bars, every one of them a tone of the chord (not every tone need
+    /// sound); null where one chord has none, and the app composes the hand (E-hmap-11).
     /// </summary>
     private static WrittenTone[][]? Written(PieceDna dna, IReadOnlyList<ChordProgressions.Link> links, Note[] left)
     {

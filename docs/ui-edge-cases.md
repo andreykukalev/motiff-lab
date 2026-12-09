@@ -1649,8 +1649,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   its moves «Так 2 раза в пьесе.» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-10` · A piece with no harmony (one line) or no key · "harmonyMap" "notYet" with no stretches · as the other
   lanes of the map · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-11` · A move's hand · the left hand's block chords as written at the move's first place (3 notes or more struck
-  together, all the chord's tones, "handWritten" true); where one chord has none, voicings the app composes, the first
+- `E-hmap-11` · A move's hand · the left hand's block chords as written at the move's first place (for each chord, the
+  first 3 notes or more the left hand strikes together in its bars, every one a tone of the chord, not necessarily all of
+  its tones; "handWritten" true); where one chord has none, voicings the app composes, the first
   close from middle C, each next the nearest from the G below · plan default 3 · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-12` · A section of 4 chords or more that comes back to an earlier one at most once (Chopin op. 28/4) · kind
   "descent": a bead at each chord change, at its bass, an unsure chord a bead with no name · plan answer 6 · v1.19 core
@@ -1666,3 +1667,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   Bach's prelude in C bar 12 C♯°7/G (was «Gdim7»), bar 14 B°7/F (was «Fdim7»), bar 23 B°7/A♭ (was «G♯dim7»); Für Elise
   bar 76 G♯°7/B (was «Bdim7», ii°7 subdominant) · as written in the score and as a theory book names it · v1.19 core
   (`HarmonyAnalyzerTests`, `HarmonyMapTests`)
+- `E-hmap-15` · A section whose key moves inside it (the key lane changes within its bars) · its "key" is the key
+  lane's at its start; each chord's "degree", "function" and "zone" are read in its own bar's key, as the harmony lane
+  reads them, so a chord is home where its bar's key has it as tonic · the scheme draws what the lanes say, no second key
+  rule · v1.19 core (`HarmonyMapTests`)
