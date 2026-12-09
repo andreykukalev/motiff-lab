@@ -5,8 +5,13 @@ import UniformTypeIdentifiers
 /// finding 29: a recording too, recognised later in Sources). Since v1.12 (plan item 5, the lead's decision 1) the ways
 /// are chosen where the player is, «Добавить пьесу»'s menu (`AddPieceMenu`) in the library and its panel, or a card of the
 /// first-launch page, and one host presents the way chosen (`addingPieces`): never a sheet of the same cards over them.
+/// Andrei's own builds add «По ссылке YouTube» (`youtube`, src/ipad/App/project.internal.yml): a video's sound fetched by the
+/// iPad becomes a recording piece; no other build has it.
 enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
     case file, folder, photos, recording
+    #if INTERNAL_TOOLS
+    case youtube
+    #endif
 
     var id: String { rawValue }
 
@@ -19,6 +24,9 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .folder: "folder"
         case .photos: "camera"
         case .recording: "mic"
+        #if INTERNAL_TOOLS
+        case .youtube: "fromRec"
+        #endif
         }
     }
 
@@ -28,6 +36,9 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .folder: text["folderImport.addFolder"]
         case .photos: text["photos.addTitle"]
         case .recording: text["library.fromRecording"]
+        #if INTERNAL_TOOLS
+        case .youtube: text[YouTubeAudio.titleKey]
+        #endif
         }
     }
 
@@ -38,6 +49,9 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .folder: text["addPiece.folderLine"]
         case .photos: text["addPiece.photosLine"]
         case .recording: text["addPiece.recordingLine"]
+        #if INTERNAL_TOOLS
+        case .youtube: text[YouTubeAudio.lineKey]
+        #endif
         }
     }
 
@@ -48,6 +62,9 @@ enum AddPieceWay: String, CaseIterable, Identifiable, Sendable {
         case .folder: text["folderImport.addFolderHint"]
         case .photos: text["photos.addHint"]
         case .recording: text["library.fromRecordingHint"]
+        #if INTERNAL_TOOLS
+        case .youtube: text[YouTubeAudio.detailKey]
+        #endif
         }
     }
 }
@@ -76,6 +93,10 @@ struct AddPieceWays: ViewModifier {
     @State private var making = false
     /// Why the picture or the recording picked made no piece.
     @State private var problem: String?
+    #if INTERNAL_TOOLS
+    /// The YouTube link being typed or pasted (`youtube`, Andrei's own builds).
+    @State private var link = ""
+    #endif
 
     func body(content: Content) -> some View {
         content
@@ -97,6 +118,28 @@ struct AddPieceWays: ViewModifier {
                     Task { await make { await RecordingPiece.make(url, text: text) } }
                 }
             }
+            #if INTERNAL_TOOLS
+            // From a YouTube link (Andrei's own builds): the link asked for, the video's sound fetched and made a piece as a
+            // recording picked in Files is (`YouTubeAudio`).
+            .background {
+                Color.clear
+                    .alert(text[YouTubeAudio.titleKey], isPresented: shown(.youtube)) {
+                        TextField("https://youtu.be/…", text: $link)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button(text[YouTubeAudio.addKey]) {
+                            let given = link
+                            link = ""
+                            Task { await make { await YouTubeAudio.piece(given, text: text) } }
+                        }
+                        Button(text["common.cancel"], role: .cancel) { link = "" }
+                    } message: {
+                        Text(text[YouTubeAudio.promptKey])
+                    }
+                    .accessibilityHidden(true)
+            }
+            #endif
             // Photos of pages (v0.4): pages photographed in a row, or picked in Photos or Files, become one PDF piece.
             .fullScreenCover(isPresented: shown(.photos)) {
                 PhotoReviewScreen(text: text) { url in picked(.success(url)) }
