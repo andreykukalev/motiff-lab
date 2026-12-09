@@ -102,6 +102,37 @@ public class HarmonyAnalyzerTests
         Assert.Equal(15, piece.Meter.BarAt(new Tick(chords[0].Span.End.Value - 1)).Number);
     }
 
+    /// <summary>
+    /// v1.19 plan item 1: a chord is spelled by its letters in the key, root, third, fifth and seventh each on its own
+    /// letter, so Für Elise's B♭ is no «A♯» and the bass after the slash is the chord tone it is (E-hmap-2).
+    /// </summary>
+    [Theory]
+    [InlineData(10, ChordQuality.Major, 0, KeyMode.Minor, null, "B♭")] // Für Elise, bar 73
+    [InlineData(3, ChordQuality.Major, 0, KeyMode.Minor, 10, "E♭/B♭")] // Für Elise, bar 74
+    [InlineData(10, ChordQuality.Major7, 0, KeyMode.Minor, 5, "B♭maj7/F")] // Für Elise, bar 28
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, null, "D♯dim7")] // Für Elise, bar 67
+    [InlineData(8, ChordQuality.Minor, 0, KeyMode.Minor, null, "G♯m")]
+    [InlineData(5, ChordQuality.Minor, 0, KeyMode.Major, 8, "Fm/A♭")] // Bach, BWV 846, bar 23
+    [InlineData(0, ChordQuality.Dominant7, 1, KeyMode.Minor, 10, "C7/B♭")] // Chopin, op. 28/4, bar 23
+    [InlineData(6, ChordQuality.Diminished, -2, KeyMode.Minor, null, "F♯dim")] // Tchaikovsky, Old French Song, bar 7
+    [InlineData(6, ChordQuality.Augmented, 1, KeyMode.Major, null, "F♯+")] // a tone of the key keeps the key's letter
+    [InlineData(5, ChordQuality.HalfDiminished7, 1, KeyMode.Minor, null, "Fm7♭5")] // Chopin, op. 28/4, bar 15: a white key stays natural
+    [InlineData(1, ChordQuality.Major, 0, KeyMode.Major, null, "D♭")]
+    [InlineData(7, ChordQuality.Major, 0, KeyMode.Minor, 6, "G/F♯")] // a bass outside the chord is spelled by the key
+    public void A_chord_is_spelled_by_its_letters_in_the_key(int root, ChordQuality quality, int fifths, KeyMode mode, int? bass, string symbol) =>
+        Assert.Equal(symbol, new ChordLabel(root, quality).Symbol(new MusicalKey(fifths, mode), bass));
+
+    /// <summary>The step follows the letter the chord is spelled on: Für Elise's E♭ of bar 74 is ♭V in A minor, not ♯IV.</summary>
+    [Theory]
+    [InlineData(3, ChordQuality.Major, 0, KeyMode.Minor, "♭V")]
+    [InlineData(10, ChordQuality.Major, 0, KeyMode.Minor, "♭II")]
+    [InlineData(3, ChordQuality.Diminished7, 0, KeyMode.Minor, "♯iv°7")]
+    [InlineData(8, ChordQuality.Diminished, 0, KeyMode.Minor, "vii°")]
+    [InlineData(6, ChordQuality.Major, 0, KeyMode.Major, "♯IV")]
+    [InlineData(1, ChordQuality.Major, 0, KeyMode.Major, "♭II")]
+    public void A_chord_s_step_is_counted_by_its_letter(int root, ChordQuality quality, int fifths, KeyMode mode, string numeral) =>
+        Assert.Equal(numeral, HarmonyAnalyzer.Numeral(new ChordLabel(root, quality), new MusicalKey(fifths, mode)));
+
     [Fact]
     public void A_single_line_has_no_chords()
     {

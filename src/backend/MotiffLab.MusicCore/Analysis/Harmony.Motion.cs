@@ -53,37 +53,18 @@ internal static partial class HarmonyAnalyzer
     /// </summary>
     public static string Numeral(ChordLabel chord, MusicalKey key)
     {
-        int interval = ((chord.Root - key.TonicPitchClass) % 12 + 12) % 12;
-        (int degree, string accidental) = key.Mode == KeyMode.Major
-            ? interval switch
-            {
-                0 => (1, ""),
-                1 => (2, "♭"),
-                2 => (2, ""),
-                3 => (3, "♭"),
-                4 => (3, ""),
-                5 => (4, ""),
-                6 => (4, "♯"),
-                7 => (5, ""),
-                8 => (6, "♭"),
-                9 => (6, ""),
-                10 => (7, "♭"),
-                _ => (7, ""),
-            }
-            : interval switch
-            {
-                0 => (1, ""),
-                1 => (2, "♭"),
-                2 => (2, ""),
-                3 => (3, ""),
-                4 => (3, "♯"),
-                5 => (4, ""),
-                6 => (4, "♯"),
-                7 => (5, ""),
-                8 => (6, ""),
-                9 => (6, "♯"),
-                _ => (7, ""),
-            };
+        // The step by the root's letter as the chord is spelled (E-hmap-2): E♭ in A minor is ♭V, D♯ is ♯iv.
+        int degree = ((chord.SpelledIn(key)[0].Step - PitchSpeller.Spell(60 + key.TonicPitchClass, key.Fifths).Step) % 7 + 7) % 7 + 1;
+        int off = ((chord.Root - key.TonicPitchClass - ScaleSteps.Scale(key)[degree - 1]) % 12 + 12 + 6) % 12 - 6;
+        // The minor's raised seventh, its leading note, is a step of the key.
+        string accidental = key.Mode == KeyMode.Minor && degree == 7 && off == 1 ? "" : off switch
+        {
+            -2 => "𝄫",
+            -1 => "♭",
+            1 => "♯",
+            2 => "𝄪",
+            _ => "",
+        };
         string roman = degree switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", _ => "VII" };
         bool upper = chord.Quality is ChordQuality.Major or ChordQuality.Augmented or ChordQuality.Dominant7 or ChordQuality.Major7 or ChordQuality.Suspended4;
         string suffix = chord.Quality switch

@@ -73,22 +73,54 @@ public readonly record struct ChordLabel(int Root, ChordQuality Quality)
     /// <summary>The chord symbol, spelled for a key, with the bass after a slash when it is not the root: "Am", "E/G♯", "Bdim7".</summary>
     public string Symbol(MusicalKey spelling, int? bassPitchClass = null)
     {
-        string suffix = Quality switch
+        IReadOnlyList<SpelledName> tones = SpelledIn(spelling);
+        string symbol = $"{tones[0].Letter}{ChordReference.Suffix(Type)}";
+        if (bassPitchClass is not int bass || ((bass % 12) + 12) % 12 == Root)
         {
-            ChordQuality.Major => "",
-            ChordQuality.Minor => "m",
-            ChordQuality.Diminished => "dim",
-            ChordQuality.Augmented => "+",
-            ChordQuality.Suspended4 => "sus4",
-            ChordQuality.Dominant7 => "7",
-            ChordQuality.Major7 => "maj7",
-            ChordQuality.Minor7 => "m7",
-            ChordQuality.HalfDiminished7 => "m7♭5",
-            ChordQuality.Diminished7 => "dim7",
-            _ => throw new ArgumentOutOfRangeException(nameof(Quality), Quality, "Unknown chord quality."),
-        };
-        string symbol = $"{spelling.SpellClass(Root)}{suffix}";
-        return bassPitchClass is int bass && ((bass % 12) + 12) % 12 != Root ? $"{symbol}/{spelling.SpellClass(bass)}" : symbol;
+            return symbol;
+        }
+
+        int position = Position(bass);
+        return $"{symbol}/{(position >= 0 ? tones[position].Letter : spelling.SpellClass(bass))}";
+    }
+
+    /// <summary>The same chord as the Reference names it.</summary>
+    internal ChordType Type => Quality switch
+    {
+        ChordQuality.Major => ChordType.Major,
+        ChordQuality.Minor => ChordType.Minor,
+        ChordQuality.Diminished => ChordType.Diminished,
+        ChordQuality.Augmented => ChordType.Augmented,
+        ChordQuality.Suspended4 => ChordType.Sus4,
+        ChordQuality.Dominant7 => ChordType.Dominant7,
+        ChordQuality.Major7 => ChordType.Major7,
+        ChordQuality.Minor7 => ChordType.Minor7,
+        ChordQuality.HalfDiminished7 => ChordType.HalfDiminished7,
+        ChordQuality.Diminished7 => ChordType.Diminished7,
+        _ => throw new ArgumentOutOfRangeException(nameof(Quality), Quality, "Unknown chord quality."),
+    };
+
+    /// <summary>
+    /// The chord's tones spelled in a key, in the order of <see cref="Intervals"/>, each on its own letter from the root
+    /// (<see cref="ChordReference.Spell"/>; v1.19, E-hmap-2): a root of the key's scale as the key writes it, a white key
+    /// outside it natural, a black key on the letter whose tones stray least from the key signature, the key's own
+    /// spelling on a tie. Für Elise's B♭ in A minor is B♭ D F, not A♯ C𝄪 E♯; Chopin's F of op. 28/4 stays F, not E♯.
+    /// </summary>
+    internal IReadOnlyList<SpelledName> SpelledIn(MusicalKey key)
+    {
+        int[] signature = PitchSpeller.KeyAlterations(key.Fifths);
+        SpelledPitch written = PitchSpeller.Spell(60 + Root, key.Fifths);
+        var inKey = new SpelledName(written.Step, written.Alter);
+        ChordType type = Type;
+        if (written.Alter == signature[written.Step] || written.Alter == 0)
+        {
+            return ChordReference.Spell(inKey, type);
+        }
+
+        int root = Root;
+        return new[] { inKey, SpelledName.On(written.Step + written.Alter, root) }
+            .Select(name => ChordReference.Spell(name, type))
+            .MinBy(tones => tones.Sum(tone => Math.Abs(tone.Alter - signature[tone.Step])))!;
     }
 }
 

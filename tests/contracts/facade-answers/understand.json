@@ -931,7 +931,7 @@
       },
       {
        "bar": 28,
-       "symbol": "A♯maj7/F",
+       "symbol": "B♭maj7/F",
        "clear": false,
        "degree": "♭IImaj7",
        "function": "none"
@@ -1190,21 +1190,21 @@
       },
       {
        "bar": 73,
-       "symbol": "A♯",
+       "symbol": "B♭",
        "clear": true,
        "degree": "♭II",
        "function": "none"
       },
       {
        "bar": 74,
-       "symbol": "D♯/A♯",
+       "symbol": "E♭/B♭",
        "clear": true,
-       "degree": "♯IV",
+       "degree": "♭V",
        "function": "none"
       },
       {
        "bar": 75,
-       "symbol": "A♯",
+       "symbol": "B♭",
        "clear": true,
        "degree": "♭II",
        "function": "none"
@@ -1888,7 +1888,7 @@
          ]
         },
         {
-         "symbol": "A♯",
+         "symbol": "B♭",
          "degree": "♭II",
          "function": "none",
          "bars": [
@@ -2681,14 +2681,14 @@
         },
         {
          "number": 5,
-         "symbol": "A♯maj7/F",
+         "symbol": "B♭maj7/F",
          "degree": null,
          "position": 10,
          "ring": "major",
          "function": "none",
-         "role": "A♯maj7/F: ♭IImaj7 in A minor, outside the tonic, subdominant and dominant.",
+         "role": "B♭maj7/F: ♭IImaj7 in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "A♯maj7/F, from bar 28",
+          "label": "B♭maj7/F, from bar 28",
           "onset": 19440,
           "end": 19680,
           "noteIds": [
@@ -2839,7 +2839,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → A♯maj7/F → Esus4 (V) …."
+        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → B♭maj7/F → Esus4 (V) …."
        ],
        "zones": [
         "tonic",
@@ -3428,14 +3428,14 @@
         },
         {
          "number": 5,
-         "symbol": "A♯",
+         "symbol": "B♭",
          "degree": null,
          "position": 10,
          "ring": "major",
          "function": "none",
-         "role": "A♯: ♭II in A minor, outside the tonic, subdominant and dominant.",
+         "role": "B♭: ♭II in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "A♯, from bar 73",
+          "label": "B♭, from bar 73",
           "onset": 51840,
           "end": 52560,
           "noteIds": [
@@ -3452,14 +3452,14 @@
         },
         {
          "number": 6,
-         "symbol": "D♯/A♯",
+         "symbol": "E♭/B♭",
          "degree": null,
          "position": 9,
          "ring": "major",
          "function": "none",
-         "role": "D♯/A♯: ♯IV in A minor, outside the tonic, subdominant and dominant.",
+         "role": "E♭/B♭: ♭V in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "D♯/A♯, from bar 74",
+          "label": "E♭/B♭, from bar 74",
           "onset": 52560,
           "end": 53040,
           "noteIds": [
@@ -3576,7 +3576,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: A7 (I7) → Dm/A (iv) → Am (i) → D♯dim7 → A♯ → D♯/A♯ …."
+        "The chords of the section: A7 (I7) → Dm/A (iv) → Am (i) → D♯dim7 → B♭ → E♭/B♭ …."
        ],
        "zones": [
         "tonic",
@@ -9415,7 +9415,7 @@
       },
       {
        "bar": 28,
-       "symbol": "A♯maj7/F",
+       "symbol": "B♭maj7/F",
        "clear": false,
        "degree": "♭IImaj7",
        "function": "none"
@@ -9674,21 +9674,21 @@
       },
       {
        "bar": 73,
-       "symbol": "A♯",
+       "symbol": "B♭",
        "clear": true,
        "degree": "♭II",
        "function": "none"
       },
       {
        "bar": 74,
-       "symbol": "D♯/A♯",
+       "symbol": "E♭/B♭",
        "clear": true,
-       "degree": "♯IV",
+       "degree": "♭V",
        "function": "none"
       },
       {
        "bar": 75,
-       "symbol": "A♯",
+       "symbol": "B♭",
        "clear": true,
        "degree": "♭II",
        "function": "none"
@@ -10372,7 +10372,7 @@
          ]
         },
         {
-         "symbol": "A♯",
+         "symbol": "B♭",
          "degree": "♭II",
          "function": "none",
          "bars": [
@@ -11165,14 +11165,14 @@
         },
         {
          "number": 5,
-         "symbol": "A♯maj7/F",
+         "symbol": "B♭maj7/F",
          "degree": null,
          "position": 10,
          "ring": "major",
          "function": "none",
-         "role": "A♯maj7/F: ♭IImaj7 in A minor, outside the tonic, subdominant and dominant.",
+         "role": "B♭maj7/F: ♭IImaj7 in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "A♯maj7/F, from bar 28",
+          "label": "B♭maj7/F, from bar 28",
           "onset": 19440,
           "end": 19680,
           "noteIds": [
@@ -11323,7 +11323,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → A♯maj7/F → Esus4 (V) …."
+        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → B♭maj7/F → Esus4 (V) …."
        ],
        "zones": [
         "tonic",
@@ -11912,14 +11912,14 @@
         },
         {
          "number": 5,
-         "symbol": "A♯",
+         "symbol": "B♭",
          "degree": null,
          "position": 10,
          "ring": "major",
          "function": "none",
-         "role": "A♯: ♭II in A minor, outside the tonic, subdominant and dominant.",
+         "role": "B♭: ♭II in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "A♯, from bar 73",
+          "label": "B♭, from bar 73",
           "onset": 51840,
           "end": 52560,
           "noteIds": [
@@ -11936,14 +11936,14 @@
         },
         {
          "number": 6,
-         "symbol": "D♯/A♯",
+         "symbol": "E♭/B♭",
          "degree": null,
          "position": 9,
          "ring": "major",
          "function": "none",
-         "role": "D♯/A♯: ♯IV in A minor, outside the tonic, subdominant and dominant.",
+         "role": "E♭/B♭: ♭V in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "D♯/A♯, from bar 74",
+          "label": "E♭/B♭, from bar 74",
           "onset": 52560,
           "end": 53040,
           "noteIds": [
@@ -12060,7 +12060,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: A7 (I7) → Dm/A (iv) → Am (i) → D♯dim7 → A♯ → D♯/A♯ …."
+        "The chords of the section: A7 (I7) → Dm/A (iv) → Am (i) → D♯dim7 → B♭ → E♭/B♭ …."
        ],
        "zones": [
         "tonic",
