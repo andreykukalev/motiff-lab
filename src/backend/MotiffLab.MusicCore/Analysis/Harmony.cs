@@ -173,8 +173,8 @@ public sealed record HarmonyAnalysis(IReadOnlyList<ChordSpan> Chords, IReadOnlyL
 /// how long it sounds in the beat. It scores every root and <see cref="ChordQuality"/> against those weights: the
 /// chord's tones count for it, other tones against it, a missing tone and above all a missing root against it,
 /// and the lowest note as the root for it; sevenths and the rarer triads pay a little, so a plain triad wins a
-/// near tie. A beat whose notes all fit the chord before it joins that chord, so an arpeggio or a melody over a
-/// held chord is one chord, not one per note.
+/// near tie; an augmented or a suspended chord counts only when all its tones sound. A beat whose notes all fit the
+/// chord before it joins that chord, so an arpeggio or a melody over a held chord is one chord, not one per note.
 /// </para>
 /// <para>
 /// Pure and deterministic: the same notes, meter and span give the same chords, ties broken by quality and then
@@ -475,6 +475,13 @@ internal static partial class HarmonyAnalyzer
         {
             inside += segment.Weights[tone];
             missing += segment.Weights[tone] == 0 ? 1 : 0;
+        }
+
+        // Any two tones of an augmented or a suspended chord are a third, a sixth, a fourth or a fifth of a plainer one, so
+        // it is read only when all its tones sound: D and B♭ are B♭ without its fifth, not D+ without its third (E-hmap-5).
+        if (missing > 0 && chord.Quality is ChordQuality.Augmented or ChordQuality.Suspended4)
+        {
+            return long.MinValue / 2;
         }
 
         long outside = total - inside;

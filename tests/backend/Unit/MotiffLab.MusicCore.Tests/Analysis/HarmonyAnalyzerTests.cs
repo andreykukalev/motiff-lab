@@ -74,7 +74,8 @@ public class HarmonyAnalyzerTests
         Assert.Equal(FactLens.Harmony, chords.Lens);
         Assert.Equal("6 chords read from the notes: Am from bar 2, E from bar 3, Am from bar 4, Am from bar 6, E from bar 7, Am from bar 8.", chords.Text);
         Assert.Equal(["Am", "E", "Am", "Am", "E", "Am"], harmony.Chords.Select(chord => chord.Symbol(new MusicalKey(0, KeyMode.Minor))));
-        Assert.Contains("A or Asus4", chords.Basis, StringComparison.Ordinal);
+        // The bare fifth A–E of bar 8 is Am or A; Asus4 without its fourth is no longer a reading (v1.19, E-hmap-5).
+        Assert.Contains("Am from bar 8: A.", chords.Basis, StringComparison.Ordinal);
         Assert.Equal(FactCertainty.Uncertain, chords.Certainty);
         Assert.Equal("The chord changes 4 times in 8 bars: about every 2 bars.", harmony.Facts.Single(fact => fact.Id == "harmony.rhythm").Text);
         Assert.StartsWith("The bass plays 6 notes: A2 E2 A2 A2 E2 A2.", harmony.Facts.Single(fact => fact.Id == "harmony.bass").Text, StringComparison.Ordinal);
@@ -132,6 +133,23 @@ public class HarmonyAnalyzerTests
     [InlineData(1, ChordQuality.Major, 0, KeyMode.Major, "♭II")]
     public void A_chord_s_step_is_counted_by_its_letter(int root, ChordQuality quality, int fifths, KeyMode mode, string numeral) =>
         Assert.Equal(numeral, HarmonyAnalyzer.Numeral(new ChordLabel(root, quality), new MusicalKey(fifths, mode)));
+
+    /// <summary>
+    /// v1.19 plan item 1 (E-hmap-5): any two tones of an augmented or a suspended chord belong to a plainer chord, so it is
+    /// read only when all its tones sound. Für Elise, bar 26: D over B♭ is B♭, not D+; bar 30: E and A are Am, not Esus4.
+    /// </summary>
+    [Fact]
+    public void An_augmented_or_suspended_chord_is_read_only_when_all_its_tones_sound()
+    {
+        Note[] sixth = [N("d", 62, 0, Bar), N("b", 70, 0, Bar)];
+        Note[] fourth = [N("e", 52, 0, Bar), N("a", 57, 0, Bar), N("e2", 76, 0, Bar)];
+        Note[] whole = [N("c", 48, 0, Bar), N("f", 53, 0, Bar), N("g", 55, 0, Bar)];
+        MusicalKey aMinor = new(0, KeyMode.Minor);
+
+        Assert.Equal("B♭/D", HarmonyAnalyzer.FindChords(sixth, MeterMap.Default, All(sixth).Span, aMinor).Single().Symbol(aMinor));
+        Assert.Equal("Am/E", HarmonyAnalyzer.FindChords(fourth, MeterMap.Default, All(fourth).Span, aMinor).Single().Symbol(aMinor));
+        Assert.Equal("Csus4", HarmonyAnalyzer.FindChords(whole, MeterMap.Default, All(whole).Span, s_cMajor).Single().Symbol(s_cMajor));
+    }
 
     [Fact]
     public void A_single_line_has_no_chords()

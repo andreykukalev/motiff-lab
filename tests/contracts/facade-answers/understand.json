@@ -917,9 +917,9 @@
       },
       {
        "bar": 26,
-       "symbol": "D+",
-       "clear": false,
-       "degree": "IV+",
+       "symbol": "Fmaj7/C",
+       "clear": true,
+       "degree": "VImaj7",
        "function": "none"
       },
       {
@@ -932,7 +932,7 @@
       {
        "bar": 28,
        "symbol": "B♭maj7/F",
-       "clear": false,
+       "clear": true,
        "degree": "♭IImaj7",
        "function": "none"
       },
@@ -945,10 +945,10 @@
       },
       {
        "bar": 30,
-       "symbol": "Esus4",
-       "clear": false,
-       "degree": "Vsus4",
-       "function": "dominant"
+       "symbol": "Am/E",
+       "clear": true,
+       "degree": "i",
+       "function": "tonic"
       },
       {
        "bar": 31,
@@ -1464,12 +1464,12 @@
        ]
       },
       {
-       "symbol": "A7",
-       "degree": "I7",
-       "function": "none",
+       "symbol": "Am/E",
+       "degree": "i",
+       "function": "tonic",
        "bars": [
-        62,
-        70
+        30,
+        68
        ]
       }
      ],
@@ -1695,7 +1695,7 @@
       },
       {
        "id": "section_2",
-       "clear": false,
+       "clear": true,
        "main": [
         {
          "symbol": "F",
@@ -1715,6 +1715,14 @@
          ]
         },
         {
+         "symbol": "Fmaj7/C",
+         "degree": "VImaj7",
+         "function": "none",
+         "bars": [
+          26
+         ]
+        },
+        {
          "symbol": "Fmaj7",
          "degree": "VImaj7",
          "function": "none",
@@ -1723,19 +1731,19 @@
          ]
         },
         {
-         "symbol": "C/G",
-         "degree": "III",
+         "symbol": "B♭maj7/F",
+         "degree": "♭IImaj7",
          "function": "none",
          "bars": [
-          31
+          28
          ]
         },
         {
-         "symbol": "C",
-         "degree": "III",
-         "function": "none",
+         "symbol": "Am/E",
+         "degree": "i",
+         "function": "tonic",
          "bars": [
-          32
+          30
          ]
         }
        ],
@@ -2638,49 +2646,29 @@
         },
         {
          "number": 3,
-         "symbol": "D+",
-         "degree": "IV+",
-         "position": 2,
+         "symbol": "Fmaj7/C",
+         "degree": "VImaj7",
+         "position": 11,
          "ring": "major",
          "function": "none",
-         "role": "D+: IV+ in A minor, outside the tonic, subdominant and dominant.",
+         "role": "Fmaj7/C: VImaj7 in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "D+, from bar 26, beat 2",
-          "onset": 18240,
-          "end": 18720,
+          "label": "Fmaj7/C, from bar 25, beat 3",
+          "onset": 17760,
+          "end": 18240,
           "noteIds": [
-           "n_0185",
-           "n_0186",
-           "n_0187",
-           "n_0188",
-           "n_0189",
-           "n_0190",
-           "n_0191"
+           "n_0178",
+           "n_0179",
+           "n_0180",
+           "n_0181",
+           "n_0182",
+           "n_0183",
+           "n_0184"
           ]
          }
         },
         {
          "number": 4,
-         "symbol": "Fmaj7",
-         "degree": "VImaj7",
-         "position": 11,
-         "ring": "major",
-         "function": "none",
-         "role": "Fmaj7: VImaj7 in A minor, outside the tonic, subdominant and dominant.",
-         "place": {
-          "label": "Fmaj7, from bar 27",
-          "onset": 18720,
-          "end": 18960,
-          "noteIds": [
-           "n_0192",
-           "n_0193",
-           "n_0194",
-           "n_0195"
-          ]
-         }
-        },
-        {
-         "number": 5,
          "symbol": "B♭maj7/F",
          "degree": null,
          "position": 10,
@@ -2699,26 +2687,7 @@
          }
         },
         {
-         "number": 6,
-         "symbol": "Esus4",
-         "degree": "V",
-         "position": 4,
-         "ring": "major",
-         "function": "dominant",
-         "role": "Esus4: V in A minor, the dominant.",
-         "place": {
-          "label": "Esus4, from bar 30",
-          "onset": 20880,
-          "end": 21120,
-          "noteIds": [
-           "n_0229",
-           "n_0230",
-           "n_0231"
-          ]
-         }
-        },
-        {
-         "number": 7,
+         "number": 5,
          "symbol": "C/G",
          "degree": "III",
          "position": 0,
@@ -2739,7 +2708,7 @@
          }
         },
         {
-         "number": 8,
+         "number": 6,
          "symbol": "Cmaj7",
          "degree": "IIImaj7",
          "position": 0,
@@ -2762,7 +2731,7 @@
          }
         },
         {
-         "number": 9,
+         "number": 7,
          "symbol": "G♯m",
          "degree": null,
          "position": 5,
@@ -2839,7 +2808,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → B♭maj7/F → Esus4 (V) …."
+        "The chords of the section: Am (i) → F (VI) → Fmaj7/C (VImaj7) → B♭maj7/F → C/G (III) → Cmaj7 (IIImaj7) …."
        ],
        "zones": [
         "tonic",
@@ -9401,9 +9370,9 @@
       },
       {
        "bar": 26,
-       "symbol": "D+",
-       "clear": false,
-       "degree": "IV+",
+       "symbol": "Fmaj7/C",
+       "clear": true,
+       "degree": "VImaj7",
        "function": "none"
       },
       {
@@ -9416,7 +9385,7 @@
       {
        "bar": 28,
        "symbol": "B♭maj7/F",
-       "clear": false,
+       "clear": true,
        "degree": "♭IImaj7",
        "function": "none"
       },
@@ -9429,10 +9398,10 @@
       },
       {
        "bar": 30,
-       "symbol": "Esus4",
-       "clear": false,
-       "degree": "Vsus4",
-       "function": "dominant"
+       "symbol": "Am/E",
+       "clear": true,
+       "degree": "i",
+       "function": "tonic"
       },
       {
        "bar": 31,
@@ -9948,12 +9917,12 @@
        ]
       },
       {
-       "symbol": "A7",
-       "degree": "I7",
-       "function": "none",
+       "symbol": "Am/E",
+       "degree": "i",
+       "function": "tonic",
        "bars": [
-        62,
-        70
+        30,
+        68
        ]
       }
      ],
@@ -10179,7 +10148,7 @@
       },
       {
        "id": "section_2",
-       "clear": false,
+       "clear": true,
        "main": [
         {
          "symbol": "F",
@@ -10199,6 +10168,14 @@
          ]
         },
         {
+         "symbol": "Fmaj7/C",
+         "degree": "VImaj7",
+         "function": "none",
+         "bars": [
+          26
+         ]
+        },
+        {
          "symbol": "Fmaj7",
          "degree": "VImaj7",
          "function": "none",
@@ -10207,19 +10184,19 @@
          ]
         },
         {
-         "symbol": "C/G",
-         "degree": "III",
+         "symbol": "B♭maj7/F",
+         "degree": "♭IImaj7",
          "function": "none",
          "bars": [
-          31
+          28
          ]
         },
         {
-         "symbol": "C",
-         "degree": "III",
-         "function": "none",
+         "symbol": "Am/E",
+         "degree": "i",
+         "function": "tonic",
          "bars": [
-          32
+          30
          ]
         }
        ],
@@ -11122,49 +11099,29 @@
         },
         {
          "number": 3,
-         "symbol": "D+",
-         "degree": "IV+",
-         "position": 2,
+         "symbol": "Fmaj7/C",
+         "degree": "VImaj7",
+         "position": 11,
          "ring": "major",
          "function": "none",
-         "role": "D+: IV+ in A minor, outside the tonic, subdominant and dominant.",
+         "role": "Fmaj7/C: VImaj7 in A minor, outside the tonic, subdominant and dominant.",
          "place": {
-          "label": "D+, from bar 26, beat 2",
-          "onset": 18240,
-          "end": 18720,
+          "label": "Fmaj7/C, from bar 25, beat 3",
+          "onset": 17760,
+          "end": 18240,
           "noteIds": [
-           "n_0185",
-           "n_0186",
-           "n_0187",
-           "n_0188",
-           "n_0189",
-           "n_0190",
-           "n_0191"
+           "n_0178",
+           "n_0179",
+           "n_0180",
+           "n_0181",
+           "n_0182",
+           "n_0183",
+           "n_0184"
           ]
          }
         },
         {
          "number": 4,
-         "symbol": "Fmaj7",
-         "degree": "VImaj7",
-         "position": 11,
-         "ring": "major",
-         "function": "none",
-         "role": "Fmaj7: VImaj7 in A minor, outside the tonic, subdominant and dominant.",
-         "place": {
-          "label": "Fmaj7, from bar 27",
-          "onset": 18720,
-          "end": 18960,
-          "noteIds": [
-           "n_0192",
-           "n_0193",
-           "n_0194",
-           "n_0195"
-          ]
-         }
-        },
-        {
-         "number": 5,
          "symbol": "B♭maj7/F",
          "degree": null,
          "position": 10,
@@ -11183,26 +11140,7 @@
          }
         },
         {
-         "number": 6,
-         "symbol": "Esus4",
-         "degree": "V",
-         "position": 4,
-         "ring": "major",
-         "function": "dominant",
-         "role": "Esus4: V in A minor, the dominant.",
-         "place": {
-          "label": "Esus4, from bar 30",
-          "onset": 20880,
-          "end": 21120,
-          "noteIds": [
-           "n_0229",
-           "n_0230",
-           "n_0231"
-          ]
-         }
-        },
-        {
-         "number": 7,
+         "number": 5,
          "symbol": "C/G",
          "degree": "III",
          "position": 0,
@@ -11223,7 +11161,7 @@
          }
         },
         {
-         "number": 8,
+         "number": 6,
          "symbol": "Cmaj7",
          "degree": "IIImaj7",
          "position": 0,
@@ -11246,7 +11184,7 @@
          }
         },
         {
-         "number": 9,
+         "number": 7,
          "symbol": "G♯m",
          "degree": null,
          "position": 5,
@@ -11323,7 +11261,7 @@
        "lines": [
         "A minor: no sharps or flats, the same as its relative key, C major.",
         "Its neighbours on the circle differ by one sharp or flat: E minor (dominant) and D minor (subdominant).",
-        "The chords of the section: Am (i) → F (VI) → D+ (IV+) → Fmaj7 (VImaj7) → B♭maj7/F → Esus4 (V) …."
+        "The chords of the section: Am (i) → F (VI) → Fmaj7/C (VImaj7) → B♭maj7/F → C/G (III) → Cmaj7 (IIImaj7) …."
        ],
        "zones": [
         "tonic",

@@ -46,7 +46,7 @@ sentence.2 | sentence | inferred | Предложение 2, такты 9–23: 
 sentence.3 | sentence | inferred | Предложение 3, такты 24–77: фразы 6–15 | 24–77
 sentence.4 | sentence | inferred | Предложение 4, такты 78–105: фразы 16–21 | 78–105
 chords.section_1 | chords | inferred | Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1 | 0–23
-chords.section_2 | chords | inferred | Аккорды части B (такты 24–39), тактов у каждого: F (VI) 2, C (III) 2, Cmaj7 (IIImaj7) 2, Am (i) 1, D+ (IV+) 1, Fmaj7 (VImaj7) 1 и ещё 4 | 24–39
+chords.section_2 | chords | inferred | Аккорды части B (такты 24–39), тактов у каждого: F (VI) 2, C (III) 2, Cmaj7 (IIImaj7) 2, Am (i) 1, Fmaj7/C (VImaj7) 1, Fmaj7 (VImaj7) 1 и ещё 4 | 24–39
 chords.section_3 | chords | inferred | Аккорды части A (такты 39–60), тактов у каждого: Am (i) 8, E (V) 7, C (III) 1, G (VII) 1 | 39–60
 chords.section_4 | chords | inferred | Аккорды части C (такты 61–83), тактов у каждого: Am (i) 6, Dm/A (iv) 4, A7 (I7) 2, B♭ (♭II) 2, Dm (iv) 1, D♯dim7 (♯iv°7) 1 и ещё 5 | 61–83
 chords.section_5 | chords | inferred | Аккорды части A (такты 84–105), тактов у каждого: Am (i) 8, E (V) 7, C (III) 1, G (VII) 1 | 84–105
