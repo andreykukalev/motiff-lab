@@ -7293,6 +7293,1477 @@
      "basis": "Counted: hand jumps of an octave or more within a beat, runs of 6 notes or more in one hand at 8 notes a second or faster at the piece's tempo, bars where a hand covers more than an octave and a half in 6 onsets or more, chords of 4 notes or more or wider than an octave in one hand on 3 onsets or more, and beats the hands divide differently, three against two or four, on 2 beats or more. A place is numbered with 3 jumps or bars or more, or two kinds. Repeats are counted bar by bar, by the top line. Not judged: stretches, voices, pedal, fingering.",
      "memo": "Work: middle of B (31–37), end of C (79–81) · 41 new bars of 106"
     },
+    "harmonyMap": {
+     "status": "ready",
+     "stretches": [
+      {
+       "id": "h1",
+       "section": "section_1",
+       "label": "A",
+       "sameAs": null,
+       "passage": {
+        "onset": 0,
+        "end": 16560,
+        "firstBar": 0,
+        "lastBar": 23
+       },
+       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 7,
+         "first": {
+          "onset": 960,
+          "end": 1680,
+          "firstBar": 2,
+          "lastBar": 2
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 1680,
+          "end": 2400,
+          "firstBar": 3,
+          "lastBar": 3
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "C major",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 6480,
+          "end": 7200,
+          "firstBar": 10,
+          "lastBar": 10
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 4,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 2,
+         "move": "m1"
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Away and back",
+         "kind": "awayAndBack",
+         "chords": [
+          "c1",
+          "c2",
+          "c1"
+         ],
+         "terms": "Am → E → Am · tonic → dominant → tonic",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "E stays under the finger. C goes down to B, A goes down to G♯, and back again.",
+         "where": "Like this 6 times in section A, and also in C.",
+         "passages": [
+          {
+           "onset": 960,
+           "end": 4560,
+           "firstBar": 2,
+           "lastBar": 6
+          },
+          {
+           "onset": 11520,
+           "end": 15120,
+           "firstBar": 17,
+           "lastBar": 21
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-7\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 0,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 1,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 2,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 3,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 4,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 5,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 6,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 7,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 8,
+         "chord": null,
+         "unsure": true,
+         "close": "full"
+        },
+        {
+         "bar": 9,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 10,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 11,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 13,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 14,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 15,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 16,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 17,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 18,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 19,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 20,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 21,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 22,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 23,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h2",
+       "section": "section_2",
+       "label": "B",
+       "sameAs": null,
+       "passage": {
+        "onset": 16560,
+        "end": 27840,
+        "firstBar": 24,
+        "lastBar": 39
+       },
+       "lead": "Section B moves between two chords, F and Am, and goes into the major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am",
+          "Am/E"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ],
+          [
+           64,
+           69,
+           72
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 16560,
+          "end": 17280,
+          "firstBar": 24,
+          "lastBar": 24
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "F",
+         "variants": [
+          "F",
+          "Fmaj7/C",
+          "Fmaj7"
+         ],
+         "voicings": [
+          [
+           65,
+           69,
+           72
+          ],
+          [
+           72,
+           76,
+           77,
+           81
+          ],
+          [
+           65,
+           69,
+           72,
+           76
+          ]
+         ],
+         "name": "F major",
+         "degree": "VI",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 17280,
+          "end": 18000,
+          "firstBar": 25,
+          "lastBar": 25
+         },
+         "voicing": [
+          65,
+          69,
+          72
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "B♭",
+         "variants": [
+          "B♭maj7/F"
+         ],
+         "voicings": [
+          [
+           65,
+           69,
+           70,
+           74
+          ]
+         ],
+         "name": "B♭ major",
+         "degree": "♭II",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 19440,
+          "end": 20160,
+          "firstBar": 28,
+          "lastBar": 28
+         },
+         "voicing": [
+          58,
+          62,
+          65
+         ]
+        },
+        {
+         "id": "c4",
+         "symbol": "C",
+         "variants": [
+          "C/G",
+          "C"
+         ],
+         "voicings": [
+          [
+           67,
+           72,
+           76
+          ],
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "C major",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 21600,
+          "end": 22320,
+          "firstBar": 31,
+          "lastBar": 31
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c3",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c1",
+         "to": "c4",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [],
+       "order": [
+        {
+         "bar": 24,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 25,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 26,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 27,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 29,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 30,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 31,
+         "chord": "c4",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 32,
+         "chord": "c4",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 33,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 34,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 35,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 36,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 37,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 38,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 39,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h3",
+       "section": "section_3",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 27840,
+        "end": 43200,
+        "firstBar": 39,
+        "lastBar": 60
+       },
+       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 39,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 40,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 41,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 42,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 43,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 44,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 45,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 46,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 47,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 48,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 49,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 50,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 51,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 52,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 53,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 54,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 55,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 56,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 57,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 58,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 59,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 60,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h4",
+       "section": "section_4",
+       "label": "C",
+       "sameAs": null,
+       "passage": {
+        "onset": 43200,
+        "end": 59760,
+        "firstBar": 61,
+        "lastBar": 83
+       },
+       "lead": "Section C has 8 chords; home is A minor.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "A7",
+         "variants": [
+          "A7"
+         ],
+         "voicings": [
+          [
+           57,
+           61,
+           64,
+           67
+          ]
+         ],
+         "name": "A seventh",
+         "degree": "I7",
+         "function": "none",
+         "zone": "aside",
+         "pull": "Dm",
+         "bars": 2,
+         "first": {
+          "onset": 43920,
+          "end": 44640,
+          "firstBar": 62,
+          "lastBar": 62
+         },
+         "voicing": [
+          57,
+          61,
+          64,
+          67
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "Dm",
+         "variants": [
+          "Dm/A",
+          "Dm"
+         ],
+         "voicings": [
+          [
+           69,
+           74,
+           77
+          ],
+          [
+           62,
+           65,
+           69
+          ]
+         ],
+         "name": "D minor",
+         "degree": "iv",
+         "function": "subdominant",
+         "zone": "aside",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 44640,
+          "end": 45360,
+          "firstBar": 63,
+          "lastBar": 63
+         },
+         "voicing": [
+          62,
+          65,
+          69
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "Am",
+         "variants": [
+          "Am",
+          "Am/E",
+          "Am/C"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ],
+          [
+           64,
+           69,
+           72
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 7,
+         "first": {
+          "onset": 46080,
+          "end": 46800,
+          "firstBar": 65,
+          "lastBar": 65
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c4",
+         "symbol": "D♯dim7",
+         "variants": [
+          "D♯dim7"
+         ],
+         "voicings": [
+          [
+           63,
+           66,
+           69,
+           72
+          ]
+         ],
+         "name": "D♯ diminished seventh",
+         "degree": "♯iv°7",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 47520,
+          "end": 48240,
+          "firstBar": 67,
+          "lastBar": 67
+         },
+         "voicing": [
+          63,
+          66,
+          69,
+          72
+         ]
+        },
+        {
+         "id": "c5",
+         "symbol": "B♭",
+         "variants": [
+          "B♭"
+         ],
+         "voicings": [
+          [
+           58,
+           62,
+           65
+          ]
+         ],
+         "name": "B♭ major",
+         "degree": "♭II",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 51840,
+          "end": 52560,
+          "firstBar": 73,
+          "lastBar": 73
+         },
+         "voicing": [
+          58,
+          62,
+          65
+         ]
+        },
+        {
+         "id": "c6",
+         "symbol": "E♭",
+         "variants": [
+          "E♭/B♭"
+         ],
+         "voicings": [
+          [
+           70,
+           75,
+           79
+          ]
+         ],
+         "name": "E♭ major",
+         "degree": "♭V",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 52560,
+          "end": 53280,
+          "firstBar": 74,
+          "lastBar": 74
+         },
+         "voicing": [
+          63,
+          67,
+          70
+         ]
+        },
+        {
+         "id": "c7",
+         "symbol": "Bdim7",
+         "variants": [
+          "Bdim7"
+         ],
+         "voicings": [
+          [
+           59,
+           62,
+           65,
+           68
+          ]
+         ],
+         "name": "B diminished seventh",
+         "degree": "ii°7",
+         "function": "subdominant",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 54000,
+          "end": 54720,
+          "firstBar": 76,
+          "lastBar": 76
+         },
+         "voicing": [
+          59,
+          62,
+          65,
+          68
+         ]
+        },
+        {
+         "id": "c8",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 55440,
+          "end": 56160,
+          "firstBar": 78,
+          "lastBar": 78
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 2,
+         "move": "m1"
+        },
+        {
+         "from": "c3",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c4",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c4",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c5",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c5",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
+         "to": "c5",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c5",
+         "to": "c7",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c7",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c3",
+         "to": "c8",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c8",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "A7 → Dm",
+         "kind": "plain",
+         "chords": [
+          "c1",
+          "c2"
+         ],
+         "terms": "A7 → Dm · D of iv",
+         "hand": [
+          [
+           61,
+           64,
+           67,
+           69
+          ],
+          [
+           62,
+           65,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "A stays under the finger. C♯ goes up to D, E goes up to F, G is let go.",
+         "where": "Like this twice in section C.",
+         "passages": [
+          {
+           "onset": 43920,
+           "end": 45360,
+           "firstBar": 62,
+           "lastBar": 63
+          },
+          {
+           "onset": 49680,
+           "end": 51840,
+           "firstBar": 70,
+           "lastBar": 72
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" accid=\"s\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"g\" oct=\"4\" /><note xml:id=\"ref-3\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-4-c\" dur=\"1\"><note xml:id=\"ref-4\" pname=\"d\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"f\" oct=\"4\" /><note xml:id=\"ref-6\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 61,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 62,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 63,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 64,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 65,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 66,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 67,
+         "chord": "c4",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 68,
+         "chord": "c3",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 69,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 70,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 71,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 72,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 73,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 74,
+         "chord": "c6",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 75,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 76,
+         "chord": "c7",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 77,
+         "chord": "c3",
+         "unsure": false,
+         "close": "full"
+        },
+        {
+         "bar": 78,
+         "chord": "c8",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 79,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 80,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 81,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 82,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 83,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h5",
+       "section": "section_5",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 59760,
+        "end": 75600,
+        "firstBar": 84,
+        "lastBar": 105
+       },
+       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "kind": "web",
+       "key": "A minor",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 84,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 85,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 86,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 87,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 88,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 89,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 90,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 91,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 92,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 93,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 94,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 95,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 96,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 97,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 98,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 99,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 100,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 101,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 102,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 103,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 104,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 105,
+         "chord": null,
+         "unsure": false,
+         "close": "full"
+        }
+       ],
+       "descent": []
+      }
+     ]
+    },
     "playNow": {
      "section": "section_1",
      "chips": [
@@ -14593,6 +16064,1477 @@
      "caveats": [],
      "basis": "Считаем прыжки руки на октаву и больше быстрее доли, места, где одна рука играет 6 нот подряд и больше со скоростью от 8 нот в секунду в темпе пьесы, такты, где рука проходит больше полутора октав за 6 атак и больше, аккорды одной руки от 4 нот или шире октавы на 3 атаках и больше и доли, которые руки делят по-разному (три против двух или четырёх), на 2 долях и больше. Место получает номер, если в нём 3 прыжка или такта и больше или два вида. Повторы считаем по тактам, по верхнему голосу. Не оцениваем растяжки, полифонию, педаль и аппликатуру.",
      "memo": "Работа: середина B (31–37), конец C (79–81) · 41 новый такт из 106"
+    },
+    "harmonyMap": {
+     "status": "ready",
+     "stretches": [
+      {
+       "id": "h1",
+       "section": "section_1",
+       "label": "A",
+       "sameAs": null,
+       "passage": {
+        "onset": 0,
+        "end": 16560,
+        "firstBar": 0,
+        "lastBar": 23
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 7,
+         "first": {
+          "onset": 960,
+          "end": 1680,
+          "firstBar": 2,
+          "lastBar": 2
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 1680,
+          "end": 2400,
+          "firstBar": 3,
+          "lastBar": 3
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "до мажор",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 6480,
+          "end": 7200,
+          "firstBar": 10,
+          "lastBar": 10
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 4,
+         "move": "m1"
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 2,
+         "move": "m1"
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "Уйти и вернуться",
+         "kind": "awayAndBack",
+         "chords": [
+          "c1",
+          "c2",
+          "c1"
+         ],
+         "terms": "Am → E → Am · тоника → доминанта → тоника",
+         "hand": [
+          [
+           60,
+           64,
+           69
+          ],
+          [
+           59,
+           64,
+           68
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "Ми остаётся под пальцем. До опускается на си, ля опускается на соль-диез и обратно.",
+         "where": "Так 6 раз в разделе A и ещё в C.",
+         "passages": [
+          {
+           "onset": 960,
+           "end": 4560,
+           "firstBar": 2,
+           "lastBar": 6
+          },
+          {
+           "onset": 11520,
+           "end": 15120,
+           "firstBar": 17,
+           "lastBar": 21
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-3-c\" dur=\"1\"><note xml:id=\"ref-3\" pname=\"b\" oct=\"3\" /><note xml:id=\"ref-4\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure n=\"3\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-6-c\" dur=\"1\"><note xml:id=\"ref-6\" pname=\"c\" oct=\"4\" /><note xml:id=\"ref-7\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-8\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 0,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 1,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 2,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 3,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 4,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 5,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 6,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 7,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 8,
+         "chord": null,
+         "unsure": true,
+         "close": "full"
+        },
+        {
+         "bar": 9,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 10,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 11,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 12,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 13,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 14,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 15,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 16,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 17,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 18,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 19,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 20,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 21,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 22,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 23,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h2",
+       "section": "section_2",
+       "label": "B",
+       "sameAs": null,
+       "passage": {
+        "onset": 16560,
+        "end": 27840,
+        "firstBar": 24,
+        "lastBar": 39
+       },
+       "lead": "Раздел B ходит между двумя аккордами, F и Am, и один раз заходит в мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am",
+          "Am/E"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ],
+          [
+           64,
+           69,
+           72
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 16560,
+          "end": 17280,
+          "firstBar": 24,
+          "lastBar": 24
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "F",
+         "variants": [
+          "F",
+          "Fmaj7/C",
+          "Fmaj7"
+         ],
+         "voicings": [
+          [
+           65,
+           69,
+           72
+          ],
+          [
+           72,
+           76,
+           77,
+           81
+          ],
+          [
+           65,
+           69,
+           72,
+           76
+          ]
+         ],
+         "name": "фа мажор",
+         "degree": "VI",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 17280,
+          "end": 18000,
+          "firstBar": 25,
+          "lastBar": 25
+         },
+         "voicing": [
+          65,
+          69,
+          72
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "B♭",
+         "variants": [
+          "B♭maj7/F"
+         ],
+         "voicings": [
+          [
+           65,
+           69,
+           70,
+           74
+          ]
+         ],
+         "name": "си-бемоль мажор",
+         "degree": "♭II",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 19440,
+          "end": 20160,
+          "firstBar": 28,
+          "lastBar": 28
+         },
+         "voicing": [
+          58,
+          62,
+          65
+         ]
+        },
+        {
+         "id": "c4",
+         "symbol": "C",
+         "variants": [
+          "C/G",
+          "C"
+         ],
+         "voicings": [
+          [
+           67,
+           72,
+           76
+          ],
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "до мажор",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 21600,
+          "end": 22320,
+          "firstBar": 31,
+          "lastBar": 31
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c3",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c1",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c1",
+         "to": "c4",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [],
+       "order": [
+        {
+         "bar": 24,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 25,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 26,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 27,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 28,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 29,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 30,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 31,
+         "chord": "c4",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 32,
+         "chord": "c4",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 33,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 34,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 35,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 36,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 37,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 38,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 39,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h3",
+       "section": "section_3",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 27840,
+        "end": 43200,
+        "firstBar": 39,
+        "lastBar": 60
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 39,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 40,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 41,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 42,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 43,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 44,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 45,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 46,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 47,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 48,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 49,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 50,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 51,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 52,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 53,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 54,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 55,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 56,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 57,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 58,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 59,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 60,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h4",
+       "section": "section_4",
+       "label": "C",
+       "sameAs": null,
+       "passage": {
+        "onset": 43200,
+        "end": 59760,
+        "firstBar": 61,
+        "lastBar": 83
+       },
+       "lead": "В разделе C 8 аккордов, дом — ля минор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "A7",
+         "variants": [
+          "A7"
+         ],
+         "voicings": [
+          [
+           57,
+           61,
+           64,
+           67
+          ]
+         ],
+         "name": "ля, септаккорд",
+         "degree": "I7",
+         "function": "none",
+         "zone": "aside",
+         "pull": "Dm",
+         "bars": 2,
+         "first": {
+          "onset": 43920,
+          "end": 44640,
+          "firstBar": 62,
+          "lastBar": 62
+         },
+         "voicing": [
+          57,
+          61,
+          64,
+          67
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "Dm",
+         "variants": [
+          "Dm/A",
+          "Dm"
+         ],
+         "voicings": [
+          [
+           69,
+           74,
+           77
+          ],
+          [
+           62,
+           65,
+           69
+          ]
+         ],
+         "name": "ре минор",
+         "degree": "iv",
+         "function": "subdominant",
+         "zone": "aside",
+         "pull": null,
+         "bars": 4,
+         "first": {
+          "onset": 44640,
+          "end": 45360,
+          "firstBar": 63,
+          "lastBar": 63
+         },
+         "voicing": [
+          62,
+          65,
+          69
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "Am",
+         "variants": [
+          "Am",
+          "Am/E",
+          "Am/C"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ],
+          [
+           64,
+           69,
+           72
+          ],
+          [
+           60,
+           64,
+           69
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 7,
+         "first": {
+          "onset": 46080,
+          "end": 46800,
+          "firstBar": 65,
+          "lastBar": 65
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c4",
+         "symbol": "D♯dim7",
+         "variants": [
+          "D♯dim7"
+         ],
+         "voicings": [
+          [
+           63,
+           66,
+           69,
+           72
+          ]
+         ],
+         "name": "ре-диез, уменьшённый септаккорд",
+         "degree": "♯iv°7",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 47520,
+          "end": 48240,
+          "firstBar": 67,
+          "lastBar": 67
+         },
+         "voicing": [
+          63,
+          66,
+          69,
+          72
+         ]
+        },
+        {
+         "id": "c5",
+         "symbol": "B♭",
+         "variants": [
+          "B♭"
+         ],
+         "voicings": [
+          [
+           58,
+           62,
+           65
+          ]
+         ],
+         "name": "си-бемоль мажор",
+         "degree": "♭II",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 2,
+         "first": {
+          "onset": 51840,
+          "end": 52560,
+          "firstBar": 73,
+          "lastBar": 73
+         },
+         "voicing": [
+          58,
+          62,
+          65
+         ]
+        },
+        {
+         "id": "c6",
+         "symbol": "E♭",
+         "variants": [
+          "E♭/B♭"
+         ],
+         "voicings": [
+          [
+           70,
+           75,
+           79
+          ]
+         ],
+         "name": "ми-бемоль мажор",
+         "degree": "♭V",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 52560,
+          "end": 53280,
+          "firstBar": 74,
+          "lastBar": 74
+         },
+         "voicing": [
+          63,
+          67,
+          70
+         ]
+        },
+        {
+         "id": "c7",
+         "symbol": "Bdim7",
+         "variants": [
+          "Bdim7"
+         ],
+         "voicings": [
+          [
+           59,
+           62,
+           65,
+           68
+          ]
+         ],
+         "name": "си, уменьшённый септаккорд",
+         "degree": "ii°7",
+         "function": "subdominant",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 54000,
+          "end": 54720,
+          "firstBar": 76,
+          "lastBar": 76
+         },
+         "voicing": [
+          59,
+          62,
+          65,
+          68
+         ]
+        },
+        {
+         "id": "c8",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 55440,
+          "end": 56160,
+          "firstBar": 78,
+          "lastBar": 78
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 2,
+         "move": "m1"
+        },
+        {
+         "from": "c3",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c4",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c4",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c2",
+         "to": "c5",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c5",
+         "to": "c6",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c6",
+         "to": "c5",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c5",
+         "to": "c7",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c7",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c3",
+         "to": "c8",
+         "count": 1,
+         "move": null
+        },
+        {
+         "from": "c8",
+         "to": "c3",
+         "count": 1,
+         "move": null
+        }
+       ],
+       "moves": [
+        {
+         "id": "m1",
+         "name": "A7 → Dm",
+         "kind": "plain",
+         "chords": [
+          "c1",
+          "c2"
+         ],
+         "terms": "A7 → Dm · D к iv",
+         "hand": [
+          [
+           61,
+           64,
+           67,
+           69
+          ],
+          [
+           62,
+           65,
+           69
+          ]
+         ],
+         "handWritten": false,
+         "handWords": "Ля остаётся под пальцем. До-диез поднимается на ре, ми поднимается на фа, соль снимается.",
+         "where": "Так 2 раза в разделе C.",
+         "passages": [
+          {
+           "onset": 43920,
+           "end": 45360,
+           "firstBar": 62,
+           "lastBar": 63
+          },
+          {
+           "onset": 49680,
+           "end": 51840,
+           "firstBar": 70,
+           "lastBar": 72
+          }
+         ],
+         "mei": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title /></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count=\"4\" meter.unit=\"4\" keysig=\"0\"><staffGrp><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" /></staffGrp></scoreDef><section><measure n=\"1\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-0-c\" dur=\"1\"><note xml:id=\"ref-0\" pname=\"c\" oct=\"4\" accid=\"s\" /><note xml:id=\"ref-1\" pname=\"e\" oct=\"4\" /><note xml:id=\"ref-2\" pname=\"g\" oct=\"4\" /><note xml:id=\"ref-3\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure n=\"2\"><staff n=\"1\"><layer n=\"1\"><chord xml:id=\"ref-4-c\" dur=\"1\"><note xml:id=\"ref-4\" pname=\"d\" oct=\"4\" /><note xml:id=\"ref-5\" pname=\"f\" oct=\"4\" /><note xml:id=\"ref-6\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>"
+        }
+       ],
+       "order": [
+        {
+         "bar": 61,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 62,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 63,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 64,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 65,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 66,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 67,
+         "chord": "c4",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 68,
+         "chord": "c3",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 69,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 70,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 71,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 72,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 73,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 74,
+         "chord": "c6",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 75,
+         "chord": "c5",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 76,
+         "chord": "c7",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 77,
+         "chord": "c3",
+         "unsure": false,
+         "close": "full"
+        },
+        {
+         "bar": 78,
+         "chord": "c8",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 79,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 80,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 81,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 82,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 83,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        }
+       ],
+       "descent": []
+      },
+      {
+       "id": "h5",
+       "section": "section_5",
+       "label": "A",
+       "sameAs": "h1",
+       "passage": {
+        "onset": 59760,
+        "end": 75600,
+        "firstBar": 84,
+        "lastBar": 105
+       },
+       "lead": "Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в мажор.",
+       "kind": "web",
+       "key": "ля минор",
+       "chords": [],
+       "steps": [],
+       "moves": [],
+       "order": [
+        {
+         "bar": 84,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 85,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 86,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 87,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 88,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 89,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 90,
+         "chord": "c2",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 91,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 92,
+         "chord": "c3",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 93,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 94,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 95,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 96,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 97,
+         "chord": null,
+         "unsure": true,
+         "close": null
+        },
+        {
+         "bar": 98,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 99,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 100,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 101,
+         "chord": "c1",
+         "unsure": false,
+         "close": "half"
+        },
+        {
+         "bar": 102,
+         "chord": null,
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 103,
+         "chord": "c1",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 104,
+         "chord": "c2",
+         "unsure": false,
+         "close": null
+        },
+        {
+         "bar": 105,
+         "chord": null,
+         "unsure": false,
+         "close": "full"
+        }
+       ],
+       "descent": []
+      }
+     ]
     },
     "playNow": {
      "section": "section_1",

@@ -187,7 +187,7 @@ internal static class ChordReference
     }
 
     /// <summary>How far the voices move from one hand to the next, in semitones.</summary>
-    internal static int Movement(IReadOnlyList<WrittenTone> next, IReadOnlyList<WrittenTone> previous) =>
+    private static int Movement(IReadOnlyList<WrittenTone> next, IReadOnlyList<WrittenTone> previous) =>
         next.Count == previous.Count
             ? next.Select((tone, index) => Math.Abs(tone.Midi - previous[index].Midi)).Sum()
             : next.Sum(tone => previous.Min(before => Math.Abs(tone.Midi - before.Midi)));

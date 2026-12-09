@@ -90,6 +90,9 @@ public sealed record DnaChord(int Bar, TickSpan Span, string Symbol, bool Clear)
 
     /// <summary>The key the chord is spelt in: the bar's key, or C major before any; not in the answer.</summary>
     internal MusicalKey Key { get; init; }
+
+    /// <summary>The lowest note where the chord starts, which gives its inversion (<see cref="ChordSpan.Bass"/>); not in the answer.</summary>
+    internal Pitch Bass { get; init; }
 }
 
 /// <summary>
@@ -302,6 +305,7 @@ public sealed partial record PieceDna(
                 Function = HarmonyAnalyzer.FunctionOf(best.Chord, spelling),
                 Chord = best.Chord,
                 Key = spelling,
+                Bass = best.Bass,
             };
             lane.Add((chord, best));
         }
