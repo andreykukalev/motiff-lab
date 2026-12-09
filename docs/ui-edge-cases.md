@@ -1724,7 +1724,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-8` · «Сыграть раздел» with «Играть вместе» on · the right hand alone sounds (the melody) and the player's hands
   come back as they were when the stretch ends, is stopped, another passage or the piece starts, or the map closes;
-  without hands to tell apart the switch is not shown · MAP-02's «Играть вместе» · v1.19 scheme
+  without hands to tell apart the switch is not shown. It is the map's one «Играть вместе»: «Сыграть сразу» and «Сыграть
+  самому» read it and show none of their own, except «Сыграть сразу» where no scheme shows (E-scheme-1); its words wrap
+  within the map's words' width · MAP-02's «Играть вместе», the lead's decision on the review · v1.19 scheme
 - `E-scheme-9` · «Сыграть самому» on a move · the map closes on the notes with the move's first place selected and the
   held chords tried there, as «Сыграть сразу» does, «Играть вместе» passed on · plan default 4 · v1.19 scheme
 - `E-scheme-10` · A crowded stretch (a dozen chords; Bach's «A · 1», eight) or a small room · the aside chords in a row

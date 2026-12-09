@@ -103,7 +103,17 @@ extension DnaScreen {
         Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
     }
 
-    /// «Сыграть сразу»: the bass, the section's chords, the main motif; «Играть вместе» where the hands can be told apart.
+    /// «Играть вместе» (v1.15): the app plays the melody while the player plays; as wide as the map's words, its label
+    /// wrapping there.
+    var togetherSwitch: some View {
+        Toggle(text["map.together"], isOn: $together)
+            .dsType(.label)
+            .tint(Color.ds("accent"))
+            .frame(maxWidth: wordsWidth, alignment: .leading)
+    }
+
+    /// «Сыграть сразу»: the bass, the section's chords, the main motif; «Играть вместе» where the hands can be told apart
+    /// and no scheme shows its switch.
     @ViewBuilder private var playNowBlock: some View {
         let entries = DnaIntro.entries(map)
         if !entries.isEmpty {
@@ -124,11 +134,10 @@ extension DnaScreen {
                     Text(text.format("map.chordsNotSure", section.label)).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if player.handsHeld.canSeparate, entries.contains(where: { $0.kind != .motif }) { // E-map-2
-                    Toggle(text["map.together"], isOn: $together)
-                        .dsType(.label)
-                        .tint(Color.ds("accent"))
-                        .frame(maxWidth: wordsWidth, alignment: .leading)
+                // One «Играть вместе» on the map: beside «Сыграть раздел», which these entries read too; here only where no
+                // scheme shows it (E-map-2, E-scheme-8).
+                if !schemeShown, player.handsHeld.canSeparate, entries.contains(where: { $0.kind != .motif }) {
+                    togetherSwitch
                 }
             }
         }

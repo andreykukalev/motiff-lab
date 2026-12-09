@@ -107,9 +107,14 @@ struct DnaScreen: View {
         .onDisappear { stop() }
     }
 
+    /// The harmony scheme shows atop the map (E-scheme-1).
+    var schemeShown: Bool {
+        HarmonyScheme.stretch(map.harmonyMap, chosen: nil) != nil
+    }
+
     /// Whether «Другие ряды» is open: as the player left it, else closed under a scheme and open where none shows.
     private var otherRowsOpen: Bool {
-        otherRows ?? (HarmonyScheme.stretch(map.harmonyMap, chosen: nil) == nil)
+        otherRows ?? !schemeShown
     }
 
     /// «Другие ряды» (v1.19 plan answer 2): what the map showed first before the scheme, under one button: the summary with

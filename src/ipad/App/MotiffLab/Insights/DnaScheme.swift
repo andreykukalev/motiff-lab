@@ -135,7 +135,8 @@ extension DnaScreen {
 
     // MARK: - Playing
 
-    /// «Сыграть раздел», Stop while the stretch sounds; «Играть вместе» beside it where the hands can be told apart (as MAP-02).
+    /// «Сыграть раздел», Stop while the stretch sounds; «Играть вместе» beside it where the hands can be told apart (as MAP-02),
+    /// the map's one switch, which «Сыграть сразу» and «Сыграть самому» read too.
     private func playRow(_ stretch: HarmonyMap.Stretch) -> some View {
         let sounding = stretchSounding(stretch)
         return FlowLayout(spacing: CGFloat.ds("s-4"), alignment: .center) {
@@ -150,10 +151,7 @@ extension DnaScreen {
             .buttonStyle(DSButtonStyle(kind: .primary))
             .accessibilityHint(text["scheme.playHint"])
             if player.handsHeld.canSeparate {
-                Toggle(text["map.together"], isOn: $together)
-                    .dsType(.label)
-                    .tint(Color.ds("accent"))
-                    .fixedSize()
+                togetherSwitch
             }
         }
     }
