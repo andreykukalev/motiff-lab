@@ -1581,7 +1581,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   «Правая рука» / «Левая рука» only where the hands can be told apart and that hand is closed · plan item 4 · v1.18 self
   (`TryFirstHintsTests`, `TryFirstTests`)
 - `E-self-4` · A hint opened · it stays opened at that place on this iPad (by the file's name and the span), any order, one
-  tap each, never counted; one that draws on the notes («Ритм», «Первая нота», «В ролле», a hand) draws at once, and on
+  tap each, never counted; one that draws on the notes («Первая нота», «В ролле», a hand) draws at once, and on
   another visit or after «Закрыть снова» its row has «Показать в нотах»: the app never draws a hint by itself · plan item
   4, default 6, lead decision 12 · v1.18 self (`TryFirstTests`)
 - `E-self-5` · The notes opened another way while the lens shows (a new selection, concert mode, another key, a view
@@ -1600,3 +1600,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   default 9 · v1.18 self
 - `E-self-10` · A build of 1.17 opening a file 1.18 saved · read-only (`minReader` 18); the place with «Сам» is kept whole
   as unknown and written back, never saved, so the door is not lost · plan item 5 · v1.18 self (`Golden/README.md`)
+- `E-self-11` · The hint «Ритм» · nothing drawn on the closed notes (without heads a half and a quarter look alike, a whole
+  note shows nothing): the lens shows the selection's rhythm engraved as the Reference's music, its bars, bar numbers,
+  time signatures and bar lines, rests, dots, ties and triplets as the score writes them, no pitch, notes struck together
+  one stroke; a line for each hand where both are closed and the hands can be told apart (the right above, said under
+  it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
+  doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)

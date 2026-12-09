@@ -112,12 +112,15 @@ private struct TryFirstLens: View {
         .accessibilityHint(text["self.hintClosed"])
     }
 
-    /// A hint opened here: its name, then what it says; a drawing hint not drawn now (closed again, or opened on another
-    /// visit) has «Показать в нотах»: the app never draws one by itself.
+    /// A hint opened here: its name, then what it says or shows; a drawing hint not drawn now (closed again, or opened on
+    /// another visit) has «Показать в нотах»: the app never draws one by itself.
     private func openedHint(_ hint: TryFirst.Hint) -> some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
             Text(TryFirst.title(hint, text)).dsType(.label).foregroundStyle(Color.ds("ink")).accessibilityAddTraits(.isHeader)
             if let fact = TryFirst.words(hint, understanding) { said(fact) }
+            if hint == .rhythm, let span = closed.span {
+                RhythmLine(insights: insights, span: span, hands: closed.hands, apart: closed.handsOffered, text: text)
+            }
             if hint == .pieces, let fact = HowToPlay.figures(understanding) {
                 ForEach(fact.places.indices, id: \.self) { PlaceLine(fact: fact, index: $0, insights: insights, text: text) }
             }
@@ -158,16 +161,49 @@ private struct TryFirstLens: View {
     }
 }
 
+/// The hint «Ритм» opened (the lead's decision 14): the selection's rhythm without pitch, as music-core writes it, engraved as
+/// the Reference's music (`ReferenceNotation`), a line for each hand closed, the right above; read again when the hands
+/// closed change. Nothing is drawn on the closed notes: without heads a half and a quarter look the same there.
+private struct RhythmLine: View {
+    @ObservedObject var insights: InsightsController
+    let span: Range<Double>
+    let hands: ClosedNotes.Hands
+    /// The hands can be told apart: with both closed, a line each.
+    let apart: Bool
+    let text: UIText
+    @State private var rhythm: TryFirst.Rhythm?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
+            if let rhythm {
+                ReferenceNotation(mei: rhythm.mei, stretch: true, label: label)
+                if apart, hands == .both {
+                    Text(text["self.rhythm.hands"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
+                }
+                if let doubt = rhythm.doubt {
+                    Text(doubt).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .task(id: "\(span)|\(hands.rawValue)") {
+            rhythm = await insights.rhythm(right: hands == .both ? nil : hands == .right)
+        }
+    }
+
+    private var label: String {
+        apart && hands == .both ? "\(text["self.rhythm"]). \(text["self.rhythm.hands"])" : text["self.rhythm"]
+    }
+}
+
 extension TryFirst {
     /// What a hint draws on the closed notes (`ClosedNotes.show`); nil for one that is words or sound only.
     static func part(_ hint: Hint, _ understanding: Understanding) -> ClosedNotes.Part? {
         switch hint {
-        case .rhythm: return .rhythm
         case .firstNote: return fact(firstNotesFact, understanding).map { ClosedNotes.Part.notes(Set($0.places.flatMap(\.noteIds))) }
         case .roll: return .roll
         case .right: return .hand(right: true)
         case .left: return .hand(right: false)
-        case .contour, .key, .chords, .pieces, .simpler: return nil
+        case .contour, .rhythm, .key, .chords, .pieces, .simpler: return nil
         }
     }
 }

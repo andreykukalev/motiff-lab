@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Notation;
@@ -24,6 +25,8 @@ internal sealed partial class OpenPiece
         [
             new("select", static (piece, request) => piece.Select(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("understand", static (piece, request) => piece.Understand(request), CallFlags.OpenFirst),
+            // tryFirst.rhythm: "hand" ("right", "left") for one hand's rhythm, both hands without it (TryFirstRhythm).
+            new("tryFirst.rhythm", static (piece, request) => TryFirstRhythm.Answer(piece.State, piece.Selection.Required(), request.Enum<Hand>("hand"))),
             new("circle", static (piece, _) => piece.Circle(), CallFlags.OpenFirst),
             new("try", static (piece, request) => piece.ChainAnswer(piece.Selection.Try(piece.State, request.Required("chip"))), CallFlags.OpenFirst),
             new("variation", static (piece, _) => piece.ChainAnswer(piece.Selection.Variation())),

@@ -238,6 +238,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `tempo` | piece |  |
 | `tempo.set` | piece | Showing |
 | `try` | piece | OpenFirst |
+| `tryFirst.rhythm` | piece |  |
 | `understand` | piece | OpenFirst |
 | `variation` | piece |  |
 | `variation.clear` | piece |  |
@@ -247,6 +248,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 ## History
 
 ### 17
+
+Also within 17 (version 1.18, lane self, the lead's decision 14, the hint «Ритм» of «Сам»): tryFirst.rhythm answers the selection's rhythm without pitch as {"mei", "doubt"?}: an MEI 5.1 document of the selection's bars (their numbers, time signatures and bar lines, a pickup as written) with a one-line staff (`lines="1"`, `clef.shape="perc"`, every stroke written at E4, no key signature) for each hand, the right above, where the selection holds both; "hand" ("right", "left") asks one hand's line, and notes with no hand make one line. A hand's notes starting together are one stroke, held to the end of the longest but not past the hand's next onset; rests, dots, ties and triplets as `notation` writes them, notes heard in a recording as heard. "doubt" as a fact's, where the selection rests on recognised notes still to check. Needs a selection (`noSelection`). A call added.
 
 Also within 17 (version 1.18, lane self, the 1.18 plan, «Сначала сам», decision record 0040 as amended, project file 23): understand takes "naming" ("letters", "syllables" or, by default, the language's, as the roll names notes) and answers "tryFirst": the hints of the lens «Сам», a list of facts ({"id", "lens", "certainty", "text", "basis", "places", "doubt"?}) in the ladder's order, each left out where music-core cannot say it: "tryFirst.contour" (where the top line goes: up or down, by steps or leaps, in waves, and its peak by name and bar; no places), "tryFirst.firstNotes" (the first note of each hand, the right hand's highest and the left hand's lowest where several start together, or the first note where no hand is known; a place per hand, its note), "tryFirst.key" (the key at the selection from the piece map's key lane, its home note and whether the passage ends on it; «Похоже, …» and uncertain where the key is guessed; no places) and "tryFirst.chords" (the selection's longest chain of clear chords by the chain rule of "returns", with their functions; no places), named in the key shown ("semitones", as "signs"); doubt marks carried as on every fact. path.step's "door" takes "tryFirst" («Сам», kept once the player opened the notes the door closed), between "listen" and "howToPlay" in a place's "doors"; path's "next" skips "tryFirst" unless some place of the piece passed it. Fields and a door value added; the project file is version 23, `minReader` 18.
 

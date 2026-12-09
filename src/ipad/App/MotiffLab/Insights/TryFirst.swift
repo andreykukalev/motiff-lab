@@ -21,6 +21,13 @@ enum TryFirst {
         case contour, rhythm, firstNote, key, chords, pieces, simpler, roll, right, left
     }
 
+    /// The hint «Ритм» as music-core writes it (`InsightsController.rhythm`): the MEI the Reference's engraving lays out
+    /// (`ReferenceNotation`) and the doubt of the notes it rests on.
+    struct Rhythm: Equatable, Sendable {
+        var mei: String
+        var doubt: String?
+    }
+
     static func fact(_ id: String, _ understanding: Understanding) -> Fact? {
         understanding.tryFirst.first { $0.id == id }
     }

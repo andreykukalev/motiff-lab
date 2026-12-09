@@ -552,5 +552,7 @@
   "self.theseNotes": "Эти ноты",
   "self.different": "Здесь было иначе",
   "self.differentHint": "Включает янтарную закраску тактов: отметьте, где сыграли не так.",
-  "self.closeAgain": "Закрыть снова"
+  "self.closeAgain": "Закрыть снова",
+  "self.rhythm": "Ритм выделенного без высоты нот",
+  "self.rhythm.hands": "Сверху правая рука, снизу левая"
 }

@@ -152,6 +152,17 @@ final class InsightsController: ObservableObject {
         return await MusicCore.run { PieceCore(piece: piece).send(.understand, request) }
     }
 
+    /// The hint «Ритм» of «Сам» (v1.18, the lead's decision 14): music-core's MEI of the selection's rhythm without pitch, a
+    /// line for each hand or only `right`'s (true) or the left's (false), with the doubt of its notes; nil where it cannot.
+    func rhythm(right: Bool?) async -> TryFirst.Rhythm? {
+        let piece = piece
+        let fields: [String: Any] = right.map { ["hand": $0 ? "right" : "left"] } ?? [:]
+        let request = facadeRequest(fields)
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.tryFirstRhythm, request) }
+        guard let object = facadeObject(answer), let mei = object["mei"] as? String, !mei.isEmpty else { return nil }
+        return TryFirst.Rhythm(mei: mei, doubt: object["doubt"] as? String)
+    }
+
     /// The key shown changed: the signs of «Как читать эти знаки», the harmony's returns and «Сам»'s hints are read again in it, the
     /// facts and a way tried left as they are (E-signs-4, E-harmony-6); a place of the returns chosen is put away, its
     /// rings with it, as its names changed. Changes `understanding`'s signs, returns and hints, and the choice.

@@ -543,5 +543,7 @@
   "self.theseNotes": "These notes",
   "self.different": "It went otherwise here",
   "self.differentHint": "Turns on the amber bar colour: mark where you played it differently.",
-  "self.closeAgain": "Close again"
+  "self.closeAgain": "Close again",
+  "self.rhythm": "The selection's rhythm without its pitches",
+  "self.rhythm.hands": "Right hand above, left hand below"
 }

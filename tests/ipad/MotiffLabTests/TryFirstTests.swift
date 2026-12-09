@@ -31,6 +31,7 @@ final class TryFirstTests: XCTestCase {
         XCTAssertEqual(TryFirst.part(.firstNote, full), .notes(["n_1"]))
         XCTAssertEqual(TryFirst.part(.right, full), .hand(right: true))
         XCTAssertNil(TryFirst.part(.key, full), "words only")
+        XCTAssertNil(TryFirst.part(.rhythm, full), "a line in the lens, nothing drawn on the closed notes (lead decision 14)")
         XCTAssertEqual(TryFirst.words(.chords, full)?.text, "Am → E → Am.")
     }
 
