@@ -5,9 +5,12 @@ import XCTest
 /// MAP-01, MAP-02, MAP-03 and INS-02 (docs/ux-baseline.md; the plan of 1.15 «Путь фразы», items 2 to 4, Andrei's
 /// «реализуй как понял» of 2026-12-07 18:32 UTC and his asks of 19:36–20:54 UTC; built in 1.15 by the map lanes, #959 and
 /// #961; the plan of 1.16 «Как сыграть», items 1 to 4, Andrei's «1.16 давай» of 2026-12-08 01:03 UTC, built by the lanes
-/// howto, #966, and path, #967): the piece map's «Знакомство», «Сыграть сразу» with the bass first, the piece's memo with
-/// the «Продолжить» card's lines, and the lens «Как сыграть», in Russian, through their words over music-core's answers as
-/// the iPad reads them. The map drawn, what a tap plays and the Contents are the device's.
+/// howto, #966, and path, #967; the plan of 1.19 «Схема гармонии», items 2 to 6, Andrei's «давай брать в работу карту
+/// пьесы» of 2026-12-09 08:13 UTC, built by the lanes core, #983, and scheme, #984): the piece map opening on its harmony
+/// scheme, then «Знакомство» and «Другие ряды», «Сыграть сразу» with the bass first and the map's one «Играть вместе», the
+/// piece's memo with the «Продолжить» card's lines, and the lens «Как сыграть», in Russian, through their words over
+/// music-core's answers as the iPad reads them (the scheme's over its real answer for Für Elise, `HarmonyMapFixture`). The
+/// map drawn, what a tap plays and the Contents are the device's.
 @MainActor
 final class PieceMapBaselineTests: XCTestCase {
     private let russian = UIText(language: "ru")
@@ -37,32 +40,102 @@ final class PieceMapBaselineTests: XCTestCase {
         """))
     }
 
-    /// MAP-01: «Знакомство» opens with «Где работа», music-core's one verdict and its main places by their role, bars
-    /// after; on a guitar version none. Then the key, metre and tempo, «Ходы гармонии», «Начало», the form and «Где
-    /// музыка выдыхает», each by its word, every word music-core's.
-    func testMAP01GettingToKnowThePieceOnItsMap() throws {
-        let map = try map()
-        XCTAssertEqual(["dna.title", "map.intro", "map.work", "dna.key", "map.meterTempo", "map.progressions", "map.opening", "dna.form",
-                        "map.cadences", "map.playNow", "dna.inScore", "map.slowly", "map.workBasis"].map { russian[$0] },
-                       ["Карта пьесы", "Знакомство", "Где работа", "Тональность", "Размер и темп", "Ходы гармонии", "Начало", "Форма",
-                        "Где музыка выдыхает", "Сыграть сразу", "В нотах", "Медленно", "Как посчитано"])
+    /// MAP-01 (v1.19): the map opens on the harmony scheme of the form's first stretch with one: its sentence, the line of
+    /// its key, the metre and the tempo, the form strip of letters, the chords in the zones «Дом», «В стороне» and
+    /// «Напряжение» with the steps between them and how often, the card of its first move (name, chords and functions,
+    /// where else it is heard), «По порядку» bar by bar and «Сыграть раздел»; a stretch of the same material draws the
+    /// other's scheme, a descent its beads, one read unsure only a line. Then «Знакомство» («Где работа», «Сыграть сразу»,
+    /// «Начало»), then «Другие ряды», closed under a scheme, with «Где музыка выдыхает» and «Где меняется». Every word
+    /// music-core's or the map's own.
+    func testMAP01TheMapOpensOnTheHarmonySchemeThenGettingToKnowIt() throws {
+        let words: [String] = ["dna.title", "scheme.title", "scheme.zone.home", "scheme.zone.aside", "scheme.zone.tension", "scheme.order",
+                               "scheme.play", "scheme.playYourself", "scheme.variants", "scheme.inferred", "scheme.asWritten", "map.intro",
+                               "map.work", "map.playNow", "map.opening", "scheme.otherRows", "map.cadences", "map.changes", "dna.inScore",
+                               "map.slowly", "map.workBasis"]
+        let said: [String] = ["Карта пьесы", "Схема гармонии", "Дом", "В стороне", "Напряжение", "По порядку", "Сыграть раздел",
+                              "Сыграть самому", "Как он звучит", "Аккорды выведены из нот", "как в нотах", "Знакомство", "Где работа",
+                              "Сыграть сразу", "Начало", "Другие ряды", "Где музыка выдыхает", "Где меняется", "В нотах", "Медленно",
+                              "Как посчитано"]
+        XCTAssertEqual(words.map { russian[$0] }, said)
+
+        // The scheme, over music-core's answer for Für Elise: the first section's stretch, A, shown first.
+        var elise = try XCTUnwrap(DnaMap(answer: HarmonyMapFixture.elise))
+        elise.tempo = MapTempo(quarterNotesPerMinute: 72)
+        let harmony = try XCTUnwrap(elise.harmonyMap)
+        let a = try XCTUnwrap(HarmonyScheme.stretch(harmony, chosen: nil))
+        XCTAssertEqual(a.label, "A")
+        XCTAssertEqual(a.lead, "Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.", "its sentence, music-core's")
+        let memo = HarmonyScheme.memo(a, elise, russian)
+        XCTAssertEqual(memo.heading, "ля минор · 3/8 · ♩ = 72", "one line in place of «Тональность» and «Размер и темп»")
+        XCTAssertEqual(HarmonyScheme.headingSaid(memo, russian), "Тональность: ля минор. Размер и темп: 3/8 · ♩ = 72")
+        let strip: [HarmonyScheme.StripSection] = HarmonyScheme.strip(elise.form, harmony)
+        XCTAssertEqual(strip.map { $0.section.label }, ["A", "B", "A", "C", "A"], "the form strip, in place of «Форма»")
+        XCTAssertEqual(russian.format("scheme.section", "A"), "Раздел A")
+        XCTAssertEqual(HarmonyScheme.stretch(harmony, chosen: "h2")?.label, "B", "a letter tapped chooses its stretch")
+        XCTAssertEqual(harmony.drawn(harmony.stretches[2]).id, "h1", "A again: the first A's scheme")
+
+        // The chords in their zones, the steps between them, in place of «Ходы гармонии».
+        XCTAssertEqual(a.chords.map { $0.symbol }, ["Am", "E", "C"])
+        XCTAssertEqual(a.chords.map { russian["scheme.zone.\($0.zone)"] }, ["Дом", "Напряжение", "В стороне"])
+        XCTAssertEqual(HarmonyScheme.words(a, russian, lettered: "scheme.caption", piece: "scheme.captionPiece", russian.count("scheme.chords", a.chords.count)),
+                       "Раздел A: 3 аккорда. Толщина стрелки показывает, как часто музыка так ходит. Пунктир: прочитано неуверенно.")
+        let amToE = a.steps[0]
+        XCTAssertEqual(HarmonyScheme.said(amToE, a, russian), "ля минор → ми мажор, 4 раза")
+        XCTAssertEqual(amToE.move, "m1", "the arrow Am → E opens its move")
+
+        // The card: the stretch's first move until something is chosen.
+        XCTAssertEqual(HarmonyScheme.choice(nil, in: a), .move("m1"))
+        let move = try XCTUnwrap(a.move("m1"))
+        XCTAssertEqual(HarmonyScheme.words(a, russian, lettered: "scheme.moveOf", piece: "scheme.moveOfPiece"), "Ход · раздел A")
+        XCTAssertEqual(move.name, "Уйти и вернуться")
+        XCTAssertEqual(move.terms, "Am → E → Am · тоника → доминанта → тоника")
+        XCTAssertEqual(move.where, "Так 6 раз в разделе A и ещё в C.")
+        XCTAssertEqual(HarmonyScheme.keys(of: move, step: 0)?.left, [60, 69], "on the keys: E stays under the finger")
+        XCTAssertEqual(russian.format("scheme.heldWay", move.name), "Аккорды хода «Уйти и вернуться»", "«Сыграть самому»: the held chords there")
+        let am = try XCTUnwrap(a.chord("c1"))
+        XCTAssertEqual(HarmonyScheme.words(a, russian, lettered: "scheme.chordOf", piece: "scheme.chordOfPiece"), "Аккорд · раздел A")
+        XCTAssertEqual(am.card.request, ChordCardRequest(step: 5, alter: 0, type: "minor", role: "i · тоника"), "the app's one chord card")
+        XCTAssertEqual(HarmonyScheme.words(a, russian, lettered: "scheme.chordBars", piece: "scheme.chordBarsPiece", russian.count("dna.bars", am.bars)),
+                       "Звучит 7 тактов в разделе A")
+
+        // «По порядку»: a cell a bar, none for a bar with no chord, dashed where read unsure.
+        XCTAssertEqual(a.order.count, 24)
+        XCTAssertNil(a.order[0].chord, "Für Elise opens on the melody alone")
+        XCTAssertFalse(a.order[0].unsure)
+        XCTAssertTrue(a.order[8].unsure)
+
+        // A descent where no chord is returned to; a stretch read unsure: only its line.
+        let chopin = try XCTUnwrap(DnaMap(answer: HarmonyMapFixture.chopin))
+        XCTAssertEqual(chopin.harmonyMap?.stretches.first?.isDescent, true)
+        XCTAssertTrue(a.readUnsure().unclear)
+        XCTAssertEqual(russian["scheme.unclear"], "Аккорды этого раздела найдены неуверенно.")
+
+        // «Знакомство»: «Где работа», music-core's one verdict and its main places by their role, bars after; on a guitar
+        // version none. Then «Сыграть сразу» (MAP-02) and «Начало».
+        var map = try map()
+        XCTAssertNil(HarmonyScheme.stretch(map.harmonyMap, chosen: nil), "no scheme: «Другие ряды» open (E-scheme-1)")
+        XCTAssertNotNil(HarmonyScheme.stretch(elise.harmonyMap, chosen: nil), "a scheme: «Другие ряды» closed")
         let work = try XCTUnwrap(map.work)
         XCTAssertEqual(work.head, "Работа собрана в одном месте:", "one verdict, music-core's")
         XCTAssertEqual(work.main.map(\.number), [1])
         XCTAssertEqual(DnaWork.said(work.main[0]), "Середина раздела B: правая бежит шестнадцатыми, Такты 13–16", "its role first, its bars after")
         XCTAssertEqual(map.span(13, 16), 8640..<11_520, "«В нотах» and «Медленно» take its whole bars")
         XCTAssertEqual(PieceMemo(map: map, text: russian, guitar: true).work, "", "on a guitar version: no places, the piano's hands")
-        XCTAssertEqual(map.progressions.map(\.line), ["Раздел A стоит на Am → E → Am · T → D → T · 4 раза"])
-        XCTAssertEqual(map.progressions.first?.passages.first?.firstBar, 1, "heard once where it is first heard")
         XCTAssertEqual(DnaIntro.mainIdea(map)?.id, "idea_1", "«Начало»: the first idea")
+
+        // «Другие ряды»: «Где музыка выдыхает», the closes, and «Где меняется», where the key, metre or tempo changes.
         XCTAssertEqual(map.cadences.map(\.bar), [8])
         XCTAssertEqual(map.cadences.first?.title, "Конец первой фразы A: полукаданс")
-        XCTAssertEqual(map.form.map(\.label), ["A", "B"])
+        XCTAssertEqual(DnaIntro.changes(map, russian), [], "nothing changes: no «Где меняется»")
+        map.meter.append(.init(signature: "2/4", firstBar: 17, lastBar: 24))
+        XCTAssertEqual(DnaIntro.changes(map, russian), [DnaIntro.Change(words: "размер 2/4", firstBar: 17, lastBar: 17)])
         XCTAssertEqual(DnaIntro.shown(Array(1...5), open: false).more, 2, "three, then «ещё N»")
     }
 
     /// MAP-02: «Сыграть сразу» over section A, the bass first, «одна нота», «октавы», «с квинтой», then «Аккорды раздела A»,
-    /// then «Главный мотив»; where the section's chords are not read surely, the motif alone and why.
+    /// then «Главный мотив»; where the section's chords are not read surely, the motif alone and why. The map's one «Играть
+    /// вместе» (v1.19) stands beside «Сыграть раздел» where a scheme shows (`DnaScreen.schemeShown`), in «Сыграть сразу» only
+    /// where none does.
     func testMAP02PlayRightAwayTheBassFirst() throws {
         let map = try map()
         let entries = DnaIntro.entries(map)
@@ -74,6 +147,10 @@ final class PieceMapBaselineTests: XCTestCase {
         XCTAssertEqual(entries.first?.range, 0..<5760, "played over section A")
         XCTAssertEqual(entries.last?.range, 0..<720, "the motif, the first idea")
         XCTAssertEqual(russian["map.together"], "Играть вместе: приложение играет мелодию")
+        XCTAssertNil(HarmonyScheme.stretch(map.harmonyMap, chosen: nil), "no scheme: the switch in «Сыграть сразу»")
+        let elise = try XCTUnwrap(DnaMap(answer: HarmonyMapFixture.elise))
+        XCTAssertNotNil(HarmonyScheme.stretch(elise.harmonyMap, chosen: nil), "a scheme: the switch beside «Сыграть раздел» alone")
+        XCTAssertEqual(russian["scheme.play"], "Сыграть раздел")
 
         var unsure = try self.map(chips: "[]")
         unsure.sectionHarmony = [.init(id: "section_1", clear: false, main: [])]

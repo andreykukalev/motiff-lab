@@ -50,7 +50,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   menus since v1.11: `chooseMode`, `openView`, `openSources`, by the ids `ml-bar-mode`, `ml-bar-view` and the rows'
   `ml-mode-<mode>`, `ml-instrument-<choice>`, the Settings sheet's `ml-settings-<section>` and `ml-settings-pane`;
   `pressRow` for a popover's row; `said(_:)` for words inside a longer label, as a text with links); the journeys are in `ScoreJourneys.swift`,
-  `SwitchJourneys.swift`, `PictureJourneys.swift` (1.7–1.10's places, for the pictures only) and `FirstRunJourneys.swift`
+  `SwitchJourneys.swift`, `PictureJourneys.swift` (1.7–1.10's places, for the pictures only), `MapJourneys.swift`
+  (v1.19: the map's harmony scheme, its «Сыграть раздел» by `ml-scheme-play`) and `FirstRunJourneys.swift`
   (v1.12: the first-launch page and the first hints, for the pictures; every other launch reads the hints as gone,
   `-motiff.firstHints.done`, and `Start.hints` launches with them); `ScreensPdf.swift` and
   `ScreensRecording.swift` write the PDF and the WAV it opens. The probe: `ScreensProbe.line()`
