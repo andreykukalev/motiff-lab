@@ -131,11 +131,13 @@ struct AddPieceWays: ViewModifier {
 }
 
 /// «Добавить пьесу»'s menu (the library's header and its panel, v1.12): each way its icon, name and plain line, then the
-/// example piece, which the sheet before held too, so «К Элизе» can be opened again once the library has pieces.
-struct AddPieceMenu: View {
+/// example piece, which the sheet before held too, so «К Элизе» can be opened again once the library has pieces, and
+/// after it what the library adds there (`more`: «Начать с классики», v1.17).
+struct AddPieceMenu<More: View>: View {
     let text: UIText
     let choose: (AddPieceWay) -> Void
     let demo: () -> Void
+    @ViewBuilder let more: () -> More
 
     var body: some View {
         Section {
@@ -152,6 +154,7 @@ struct AddPieceMenu: View {
             Button(action: demo) {
                 Label(text["library.demo"], image: Icon.asset("play"))
             }
+            more()
         }
     }
 }

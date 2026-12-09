@@ -75,7 +75,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   ADD-01, read by the baseline's test), presented by one host, `addingPieces`
   (`AddPieceWays`: the file importers, each on a view of its own, the photos' review, a picture or recording made a piece,
   why not in an alert), chosen on «Добавить пьесу»'s menu (`AddPieceMenu`, the library's header and panel, the example
-  last) or a card (`AddRoute`, the first-launch page); since v1.12 no sheet. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
+  last, then what the library hands it, «Начать с классики» since v1.17) or a card (`AddRoute`, the first-launch page); since v1.12 no sheet. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
   this iPad (`RecordingPiece.make`): nothing is heard or sent here, so the card has no Pro tag and no line on where the
   sound goes; that is said when it is recognised in Sources.
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",

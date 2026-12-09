@@ -36,8 +36,9 @@ struct BuildInfo: Equatable, Sendable {
     }
 }
 
-/// Settings · About: the version, the commit and the date of this build, and the environment the iPad works in; in Test,
-/// «Очистить всё»; «Для проверки» while it is shown (`TestingSection`); last the licences (`Licences`).
+/// Settings · About: the version, the commit and the date of this build, and the environment the iPad works in;
+/// «Написать о проблеме» (v1.17, `ProblemReportRow`); in Test, «Очистить всё»; «Для проверки» while it is shown
+/// (`TestingSection`); last the licences (`Licences`).
 struct AboutPanel<Testing: View>: View {
     @ObservedObject var account: Account
     let text: UIText
@@ -70,6 +71,8 @@ struct AboutPanel<Testing: View>: View {
                     EnvironmentMark(account: account, text: text)
                 }
             }
+            // E-report-4: «Написать о проблеме» here only, under the build's lines.
+            ProblemReportRow(text: text)
             if TestLibrary.offered(account) {
                 TestLibraryPanel(account: account, text: text)
             }

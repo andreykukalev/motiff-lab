@@ -60,6 +60,9 @@
     <None Include="..\..\..\contracts\facade-answers\*.json" Link="Contracts\facade-answers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The example piece of both apps (tools/fur-elise/build.mjs). -->
     <None Include="..\..\..\..\src\shared\Playback\FurElise.musicxml" Link="Import\MusicXml\Fixtures\FurElise.musicxml" CopyToOutputDirectory="PreserveNewest" />
+    <!-- «Начать с классики» (v1.17): the starter library's manifest and pieces, Für Elise beside them (StarterLibraryTests). -->
+    <None Include="..\..\..\..\src\shared\Playback\Starter\*" Link="Import\MusicXml\Starter\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\..\src\shared\Playback\FurElise.musicxml" Link="Import\MusicXml\Starter\FurElise.musicxml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

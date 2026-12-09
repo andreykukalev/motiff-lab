@@ -23,6 +23,8 @@ extension LibraryView {
                     way = chosen
                 } demo: {
                     openDemo()
+                } more: {
+                    StarterMenu(text: text) { starter in openStarter(starter) }
                 }
             } close: {
                 closePanel()
@@ -50,7 +52,19 @@ extension LibraryView {
 
     /// The example piece, Für Elise, from the first-launch page or «Добавить пьесу»'s menu, in place of the piece on screen.
     func openDemo() {
-        replacingPiece { await library.openExample() }
+        if let example = StarterPieces.example { openStarter(example) }
+    }
+
+    /// «Начать с классики» under a small library's pieces (v1.17): all the pieces the app carries, Für Elise first, those
+    /// with a copy here marked; from `StarterShelf.quietFrom` pieces on, only «Добавить пьесу»'s menu lists them.
+    var starterShelf: some View {
+        StarterShelf(text: text, pieces: StarterPieces.all, added: { library.copy(of: $0) != nil }, open: openStarter)
+    }
+
+    /// A piece the app carries (v1.17, «Начать с классики»), added or its copy found, in place of the piece on screen, as
+    /// the example is; one playing stops as its screen gives way (E-starter-5).
+    func openStarter(_ starter: StarterPiece) {
+        replacingPiece { await library.openStarter(starter) }
     }
 
     /// Opens a piece in place of the one on screen (from the panel or Add piece): the piece on screen goes first, as Back

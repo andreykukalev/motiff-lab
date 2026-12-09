@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1631,6 +1631,61 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   one stroke; a line for each hand where both are closed and the hands can be told apart (the right above, said under
   it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
   doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)
+
+## «Начать с классики» and «Написать о проблеме» (v1.17 lane starter)
+
+- `E-starter-1` · Für Elise among the pieces the app carries · it keeps its own card, «Начать с «К Элизе»», on the
+  first-launch page and «Демо-пьеса «К Элизе»» in «Добавить пьесу»'s menu; the row under the card shows the other four,
+  «Вся библиотека» all five with Für Elise first; it is added the same way as the others (one path,
+  `LibraryModel.openStarter`): titled «Für Elise» (its project file named as before 1.17), Beethoven's, tagged
+  «Классика», and still the example with its first hints (E-first-5) · one way in for one concept (CLAUDE.md, rule 2) ·
+  v1.17 starter
+- `E-starter-2` · Where the row shows · on the first-launch page, under «К Элизе»; in «Вся библиотека» under the pieces
+  while there are 1 to 4, a piece with its copy here marked «В библиотеке»; from 5 pieces on it is quiet there and
+  reached from «Добавить пьесу» → «Начать с классики» (after the example, in the library's header and its panel), which
+  is always there · the brief («quiet once the player has 5+ pieces, but still reachable»); HIG pull-down menus · v1.17
+  starter
+- `E-starter-3` · A piece added again · its copy here opens as the player left it (their marks, a title they changed),
+  never a second copy; the copy is known by its original, the app's file of that name and size from no folder (as the
+  example, E-first-5), so a copy synced from another iPad counts once it is here, and the player's own file of the same
+  name never does. A copy that is only online, not yet on this iPad, is not known: a new copy is added, and both stay,
+  as two pieces added from Files would · E-first-5's rule, no second · v1.17 starter
+- `E-starter-4` · A copy deleted, then added again · a new copy, as the first time; the deleted one left its playlists
+  as any piece does · Delete (E-library-5) · v1.17 starter
+- `E-starter-5` · Added while a piece is on screen or plays (from the panel's menu) · as «К Элизе» from the menu: the
+  piece on screen gives way as Back took it, saved, its music stopped, and the desk covers the change; a second tap
+  while one opens does nothing (`openOnce`) · `replacingPiece` (E-first-2) · v1.17 starter
+- `E-starter-6` · «Об источнике» · a popover from ⓘ beside the card's words, a target of its own (`h-touch`), VoiceOver
+  «Об источнике, <title>»: the edition, the printed edition it is based on (left out when Mutopia names none, as for
+  Bach's prelude, never an empty line), who typeset it, the licence linked to its text and the edition's page on
+  Mutopia; the links open Safari, which says itself when there is no network. Adding and opening need none: the files
+  are in the app · HIG popovers on iPad; the licences' links in «О приложении» · v1.17 starter
+- `E-starter-7` · Titles in two languages · a card says title and composer in the interface's language; a copy takes
+  them, and the tag «Классика» or «Classical», in the language of the moment it is added, and keeps them, the player's
+  to change in its properties like any piece's · a piece's title is its own (E-lib-3) · v1.17 starter
+- `E-starter-8` · iPad mini, portrait, large Dynamic Type · the cards flow in a grid at least 200 pt wide: four to a row
+  on an 11-inch iPad, two on a mini in portrait, one at the largest sizes; the words wrap, never cut; a card is one
+  VoiceOver element with its hint, «Добавляет копию в библиотеку и открывает её» or, with a copy here, «Открывает вашу
+  копию из библиотеки» · the ways' cards on the first-launch page · v1.17 starter
+- `E-starter-9` · A piece's file or the list missing from the app (a damaged build) · a piece whose file is missing says
+  «Этот файл не получилось открыть.» in the library's line; a list that cannot be read shows no row and no menu, and no
+  piece then has the first hints · as a file that cannot be read · v1.17 starter
+- `E-report-1` · What the letter holds · the subject «Motiff Lab {version}: проблема» («… : a problem»), a line for the
+  player's words, then the version, the commit (none for a build from Xcode alone), iPadOS, the model's identifier
+  («iPad14,1», never the name the player gave the iPad) and the interface's language; nothing of the pieces, files,
+  account, environment or analytics · the brief; CLAUDE.md (nothing the player imports leaves the device) · v1.17
+  starter
+- `E-report-2` · No Mail account on the iPad · a sheet with the same letter: the address when one is set, the subject and
+  the letter, selectable, and «Скопировать», which puts them on the clipboard and then says «Скопировано»; ✕ closes it ·
+  HIG: offer another way when Mail is not set up · v1.17 starter
+- `E-report-3` · No support address set yet (`SupportContact.address` empty) · Mail's letter opens with no recipient and
+  the sheet names none; nothing is invented; the lead sets the one constant before a release · the brief · v1.17
+  starter
+- `E-report-4` · Where it is · only Settings → «О приложении», under the build's lines; nothing on the notes, so none in
+  concert mode or «Фокус»; Settings opened from the library, the score's menu or the PDF shows it the same · CLAUDE.md
+  (concert mode: only the notes and the marks) · v1.17 starter
+- `E-report-5` · The letter sent, saved or cancelled · Mail's sheet closes and «О приложении» is as it was; the app is
+  told nothing of what became of it · `MFMailComposeViewControllerDelegate` · v1.17 starter
 
 ## «Схема гармонии» of 1.19 (lane core)
 
