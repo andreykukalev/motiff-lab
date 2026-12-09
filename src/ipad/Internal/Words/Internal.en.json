@@ -1,0 +1,10 @@
+{
+  "youtube.title": "From a YouTube link",
+  "youtube.line": "For testing: the video's sound becomes a recording piece",
+  "youtube.detail": "Only in builds made with build-version.sh. This iPad downloads the sound itself; its notes are recognised in Sources",
+  "youtube.prompt": "Paste a link to one video. The iPad downloads only its sound and adds it as a piece from a recording.",
+  "youtube.add": "Add",
+  "youtube.notLink": "This is not a link to a YouTube video.",
+  "youtube.noSound": "YouTube gave no sound for this video.",
+  "youtube.failed": "The sound was not downloaded: {0}"
+}

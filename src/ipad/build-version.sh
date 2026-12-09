@@ -113,6 +113,12 @@ dotnet build "$scripts" -v quiet -nologo > /tmp/motiff-web.log 2>&1 || { tail -2
 
 echo "==> The app"
 cd "$folder/App"
+# Andrei's own build carries what helps him test (project.internal.yml: «По ссылке YouTube»), in a version that has it; a
+# build for the App Store is never made with this script.
+if [[ -f project.internal.yml ]]; then
+  echo "    with the tools for testing (project.internal.yml)"
+  export MOTIFF_INTERNAL=YES
+fi
 xcodegen --quiet
 xcodebuild build -project MotiffLab.xcodeproj -scheme MotiffLab -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath ../build/derived -allowProvisioningUpdates \
