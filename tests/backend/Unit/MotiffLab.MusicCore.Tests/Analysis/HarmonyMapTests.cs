@@ -278,6 +278,18 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void The_hands_words_take_each_leaving_note_to_the_nearest_arriving_one_when_the_chords_differ_in_size()
+    {
+        // G7 in four voices to C in three (Bach's prelude): F falls to E, B rises to C, never «фа поднимается на до».
+        PieceDna map = Map(MusicalKey.CMajor, [], ["Dm", "G7", "C", "-", "-", "Dm", "G7", "C"]);
+
+        MapMove move = HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Moves[0];
+
+        Assert.Equal([[62, 65, 69], [62, 65, 67, 71], [64, 67, 72]], move.Hand);
+        Assert.Equal("Ля опускается на соль, добавляется си. Потом ре поднимается на ми, фа опускается на ми, си поднимается на до.", move.HandWords);
+    }
+
+    [Fact]
     public void Block_chords_of_the_left_hand_are_the_moves_hand_as_written()
     {
         PieceDna map = Map(MusicalKey.CMajor, [], ["C", "G", "C", "G", "C"]);

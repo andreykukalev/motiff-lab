@@ -74,26 +74,25 @@ internal sealed partial record HarmonyMap
         return string.Join(" ", sentences);
     }
 
-    /// <summary>The notes that leave one voicing for the next, lowest first: «до опускается на си, ля опускается на соль-диез».</summary>
+    /// <summary>
+    /// The notes that leave one voicing for the next, lowest first, each to the arriving note its voice goes to
+    /// (<see cref="ChordReference.Partners"/>), then the notes added: «ре поднимается на ми, фа опускается на ми, си
+    /// поднимается на до»; with nothing arriving, the notes lifted.
+    /// </summary>
     private static string? Moved(WrittenTone[] from, WrittenTone[] to, Words w)
     {
         WrittenTone[] gone = [.. from.Where(tone => !to.Any(other => other.Midi == tone.Midi)).OrderBy(static tone => tone.Midi)];
         WrittenTone[] come = [.. to.Where(tone => !from.Any(other => other.Midi == tone.Midi)).OrderBy(static tone => tone.Midi)];
-        var said = new List<string>();
-        for (int i = 0; i < Math.Max(gone.Length, come.Length); i++)
-        {
-            string? left = i < gone.Length ? gone[i].Name.Said(w) : null;
-            string? arrived = i < come.Length ? come[i].Name.Said(w) : null;
-            said.Add((left, arrived) switch
-            {
-                (null, _) => w.T($"{arrived} is added", $"добавляется {arrived}"),
-                (_, null) => w.T($"{left} is let go", $"{left} снимается"),
-                _ when come[i].Midi > gone[i].Midi => w.T($"{left} goes up to {arrived}", $"{left} поднимается на {arrived}"),
-                _ => w.T($"{left} goes down to {arrived}", $"{left} опускается на {arrived}"),
-            });
-        }
-
-        return said.Count == 0 ? null : string.Join(", ", said);
+        (WrittenTone Tone, WrittenTone Partner)[] led = come.Length == 0 ? [] : ChordReference.Partners(come, gone);
+        string[] said =
+        [
+            .. come.Length == 0 ? gone.Select(tone => w.T($"{tone.Name.Said(w)} is let go", $"{tone.Name.Said(w)} снимается")) : [],
+            .. led.Select(pair => pair.Partner.Midi > pair.Tone.Midi
+                ? w.T($"{pair.Tone.Name.Said(w)} goes up to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} поднимается на {pair.Partner.Name.Said(w)}")
+                : w.T($"{pair.Tone.Name.Said(w)} goes down to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} опускается на {pair.Partner.Name.Said(w)}")),
+            .. come.Where(tone => !led.Any(pair => pair.Partner.Midi == tone.Midi)).Select(tone => w.T($"{tone.Name.Said(w)} is added", $"добавляется {tone.Name.Said(w)}")),
+        ];
+        return said.Length == 0 ? null : string.Join(", ", said);
     }
 
     /// <summary>
