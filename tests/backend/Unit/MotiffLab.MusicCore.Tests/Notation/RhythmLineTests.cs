@@ -128,6 +128,16 @@ public class RhythmLineTests
     }
 
     [Fact]
+    public void A_chord_spread_in_a_recording_is_one_stroke_as_the_score_joins_it()
+    {
+        // Three notes within a 32nd, each still sounding: one spread chord heard, written as one stroke.
+        Note[] spread = [Note("a", 0, Quarter, 48), Note("b", 25, Quarter - 25, 55), Note("c", 50, Quarter - 50, 64), Note("d", 2 * Quarter, 2 * Quarter)];
+        var span = new TickSpan(Tick.Zero, 4 * Quarter);
+        Assert.Equal(["1: 4 r4 2"], Lines(RhythmLine.Of(spread, s_four, span, null, heard: true).Mei));
+        Assert.NotEqual(["1: 4 r4 2"], Lines(Rhythm(spread, span)));
+    }
+
+    [Fact]
     public void The_facade_answers_the_selections_rhythm_for_both_hands_or_one()
     {
         var facade = new MusicCoreFacade();
