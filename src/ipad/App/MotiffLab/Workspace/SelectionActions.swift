@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// The doors on the bottom shelf (v1.15 «Путь фразы», plan item 1; the selection's actions since v1.11, the lead's
-/// decision 6): with a selection, the same on two bars or sixteen, «Как сыграть», «Понять», «Своё» and «Дальше», each its
+/// decision 6): with a selection, the same on two bars or sixteen, «Сам» (v1.18), «Как сыграть», «Понять», «Своё» and «Дальше», each its
 /// icon and its word; with none, the piece's, «Карта пьесы» and «С фразы N» (plan item 3), or, once the piece remembers a
-/// place worked at, «Продолжить · середина A» in its place (v1.16, `DoorPath.memory`). «Как сыграть» opens Insights on
-/// its lens (`HowToPlay.lens`), «Понять» on every lens; «Своё» is a short menu, «Попробовать», «Другая тональность» and
+/// place worked at, «Продолжить · середина A» in its place (v1.16, `DoorPath.memory`). «Сам» closes the selection's
+/// notes (`ClosedNotes`) and opens Insights on its lens (`TryFirst.lens`), «Как сыграть» on its own (`HowToPlay.lens`),
+/// «Понять» on every lens; «Своё» is a short menu, «Попробовать», «Другая тональность» and
 /// «Черновик»; «Дальше» moves the selection on by its own length (`SelectionNext`). Playing is the shelf's Play and Цикл,
 /// no door. «Ещё…» keeps Заметка, Закладка, «Вся фраза», Спросить, «Начать фразу здесь» and «Что не так?» and holds
 /// Фокус, Аппликатура and Черновик, the shelf's actions of 1.11, so each stays reachable; then Clear selection. The cards
@@ -50,8 +51,8 @@ struct SelectionActions: View {
     /// «Другая тональность» chosen in «Своё»: the key's popover, at the doors.
     @State private var keyAsked = false
 
-    /// The doors, in their order on the shelf; a selection's four, or the piece's two.
-    enum Action: Hashable { case howToPlay, understand, own, next, map, fromPhrase, goOn }
+    /// The doors, in their order on the shelf; a selection's five, or the piece's two.
+    enum Action: Hashable { case tryFirst, howToPlay, understand, own, next, map, fromPhrase, goOn }
 
     /// The other items, as the menu offered them: Note and Bookmark, Insights over notes, and More. On a view only to be
     /// shown, none of them, as music-core refuses them there (v1.1). On the guitar's notes no Note: margin notes are the
@@ -70,12 +71,13 @@ struct SelectionActions: View {
         return guitar ? items.filter { $0 != .note } : items
     }
 
-    /// A selection's doors, in their order: «Как сыграть» and «Понять» where Insights reads the passage (over notes, not on
-    /// a view only shown); «Своё» where one of its three works there (Insights' tries, the key, a draft); «Дальше» always
-    /// (E-doors-1).
-    static func doors(offered: [Item], key: Bool, draft: Bool) -> [Action] {
+    /// A selection's doors, in their order: «Сам», but not on a guitar version (plan default 8), «Как сыграть» and «Понять»
+    /// where Insights reads the passage (over notes, not on a view only shown, E-self-1); «Своё» where one of its three works
+    /// there (Insights' tries, the key, a draft); «Дальше» always (E-doors-1).
+    static func doors(offered: [Item], key: Bool, draft: Bool, guitar: Bool) -> [Action] {
         let reads = offered.contains(.insights)
-        var doors: [Action] = reads ? [.howToPlay, .understand] : []
+        var doors: [Action] = reads && !guitar ? [.tryFirst] : []
+        if reads { doors += [.howToPlay, .understand] }
         if reads || key || draft { doors.append(.own) }
         return doors + [.next]
     }
@@ -124,7 +126,7 @@ struct SelectionActions: View {
 
     private var actions: [Action] {
         guard selected else { return Self.pieceDoors(phrases: startUnit != nil, goOn: path.memory?.latestPlace != nil) }
-        return Self.doors(offered: offered, key: key != nil, draft: toDraft != nil)
+        return Self.doors(offered: offered, key: key != nil, draft: toDraft != nil, guitar: onGuitar)
     }
 
     /// The phrase «С фразы N» selects (`SelectionNext.startPhrase`, E-doors-8).
@@ -192,6 +194,7 @@ struct SelectionActions: View {
 
     private func word(_ action: Action) -> String {
         switch action {
+        case .tryFirst: text["doors.tryFirst"]
         case .howToPlay: text["doors.howToPlay"]
         case .understand: text["doors.understand"]
         case .own: text["doors.own"]
@@ -213,6 +216,7 @@ struct SelectionActions: View {
     /// What a door opens, for VoiceOver.
     private func hint(_ action: Action) -> String {
         switch action {
+        case .tryFirst: text["doors.tryFirstHint"]
         case .howToPlay: text["doors.howToPlayHint"]
         case .understand: text["doors.understandHint"]
         case .own: text["doors.ownHint"]
@@ -223,10 +227,11 @@ struct SelectionActions: View {
         }
     }
 
-    /// Each door's kit icon: «Как сыграть» practice's, «Понять» Insights' (the bar's Insights opens the same stream),
+    /// Each door's kit icon: «Сам» the closed eye, «Как сыграть» practice's, «Понять» Insights' (the bar's Insights opens the same stream),
     /// «Своё» the draft's `assemble`, «Дальше» the step's `fwd`, the map Piece DNA's, «С фразы» and «Продолжить» the phrases'.
     private func icon(_ action: Action) -> String {
         switch action {
+        case .tryFirst: "eyeoff"
         case .howToPlay: "practice"
         case .understand: "insight"
         case .own: "assemble"
@@ -236,15 +241,19 @@ struct SelectionActions: View {
         }
     }
 
-    /// A door run: told to the path (`DoorPath.open`), then done. A lit door pressed again closes Insights, as the bar's
-    /// Insights does (E-doors-2): nothing opens, so the path is not told and no step is kept (E-path-5). Changes the panels.
+    /// A door run: told to the path (`DoorPath.open`), then done; «Сам» is told only by «Открыть ноты» (plan default 4).
+    /// A lit door pressed again closes Insights, as the bar's Insights does (E-doors-2): nothing opens, so the path is not
+    /// told and no step is kept (E-path-5). Changes the panels, and with «Сам» the closed notes.
     private func run(_ action: Action) {
         if lit(action) {
             insightsOpen = false
             return
         }
-        path.open(action)
+        if action != .tryFirst { path.open(action) }
         switch action {
+        case .tryFirst:
+            closeNotes()
+            show(lens: TryFirst.lens)
         case .howToPlay: show(lens: HowToPlay.lens)
         case .understand: show(lens: nil)
         case .map: openMap()
@@ -263,11 +272,19 @@ struct SelectionActions: View {
         insightsOpen = true
     }
 
-    /// «Как сыграть» is lit while Insights shows its lens, «Понять» while it shows any other.
+    /// «Сам» closes the selection's notes, both hands, unless they are closed already (its lens was only put away,
+    /// E-self-2): what was opened there stays. Changes the closed notes.
+    private func closeNotes() {
+        guard let selection = selectionModel.selection, score.closedNotes.span != selection.onset..<selection.end else { return }
+        score.closedNotes.close(selection, hands: .both)
+    }
+
+    /// «Сам» and «Как сыграть» are lit while Insights shows their lens, «Понять» while it shows any other.
     private func lit(_ action: Action) -> Bool {
         switch action {
+        case .tryFirst: insightsOpen && insights.lens == TryFirst.lens
         case .howToPlay: insightsOpen && insights.lens == HowToPlay.lens
-        case .understand: insightsOpen && insights.lens != HowToPlay.lens
+        case .understand: insightsOpen && insights.lens != HowToPlay.lens && insights.lens != TryFirst.lens
         default: false
         }
     }
@@ -279,16 +296,17 @@ struct SelectionActions: View {
     }
 
     private var emphasised: Action? {
-        Self.emphasised(actions, shown: shown, path: selected ? (path.heard, path.opened) : nil, fillsMap: intro.fillsMap)
+        Self.emphasised(actions, shown: shown, path: selected ? (path.heard, path.opened) : nil, tried: path.tried, fillsMap: intro.fillsMap)
     }
 
     /// The door filled (E-doors-11, E-doors-12), only one of the `shown` on the shelf, never one moved into «Ещё…»
-    /// (E-shelf-2): with a selection (its `path`), the first not opened once it was heard whole (`DoorPath.emphasised`);
-    /// with none, «Карта пьесы» while `fillsMap` (`PieceIntro.fillsMap`).
-    static func emphasised(_ actions: [Action], shown: Int, path: (heard: Bool, opened: Set<Action>)?, fillsMap: Bool) -> Action? {
+    /// (E-shelf-2): with a selection (its `path`), the first not opened once it was heard whole (`DoorPath.emphasised`),
+    /// «Сам» only where the piece was `tried` (`DoorPath.tried`; false, as before 1.18); with none, «Карта пьесы» while
+    /// `fillsMap` (`PieceIntro.fillsMap`).
+    static func emphasised(_ actions: [Action], shown: Int, path: (heard: Bool, opened: Set<Action>)?, tried: Bool = false, fillsMap: Bool) -> Action? {
         let onShelf = Array(actions.prefix(shown))
         guard let path else { return fillsMap && onShelf.contains(.map) ? .map : nil }
-        return DoorPath.emphasised(onShelf, heard: path.heard, opened: path.opened)
+        return DoorPath.emphasised(onShelf, heard: path.heard, opened: path.opened, tried: tried)
     }
 
     /// The selection moved on by «Дальше» or made by «С фразы N» (`ScoreController.select(_:)`). Changes the selection.

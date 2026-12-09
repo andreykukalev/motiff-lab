@@ -37,20 +37,20 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(Array(selected.dropFirst(3)), Array(Pill.fits(actions: 2).dropFirst()), "then as without the key")
     }
 
-    /// The doors (v1.15 plan item 1), in the order they give way to «Ещё…» from the last: «Как сыграть» and «Понять» where
-    /// Insights reads the passage, «Своё» where one of its three works there, «Дальше» always; with nothing selected the
+    /// The doors (v1.15 plan item 1), in the order they give way to «Ещё…» from the last: «Сам» (v1.18, not on a guitar
+    /// version), «Как сыграть» and «Понять» where Insights reads the passage, «Своё» where one of its three works there, «Дальше» always; with nothing selected the
     /// piece's (plan item 3). Фокус, Аппликатура and Черновик are in «Ещё…» since.
     func testTheShelfHoldsTheDoorsInTheirOrder() {
         let notes = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true), [.howToPlay, .understand, .own, .next])
-        XCTAssertEqual(SelectionActions.doors(offered: notes, key: false, draft: false), [.howToPlay, .understand, .own, .next], "«Попробовать»")
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true, guitar: false), [.tryFirst, .howToPlay, .understand, .own, .next])
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: false, draft: false, guitar: false), [.tryFirst, .howToPlay, .understand, .own, .next], "«Попробовать»")
         let guitar = SelectionActions.offered(viewOnly: false, notes: true, guitar: true)
-        XCTAssertEqual(SelectionActions.doors(offered: guitar, key: true, draft: true), [.howToPlay, .understand, .own, .next], "the same on a guitar version")
+        XCTAssertEqual(SelectionActions.doors(offered: guitar, key: true, draft: true, guitar: true), [.howToPlay, .understand, .own, .next], "no «Сам» on a guitar version")
         let rests = SelectionActions.offered(viewOnly: false, notes: false, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: rests, key: true, draft: false), [.own, .next], "no notes: nothing for Insights to read")
-        XCTAssertEqual(SelectionActions.doors(offered: rests, key: false, draft: false), [.next])
-        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: true), [.own, .next], "other Notes shown over the piece: «Черновик»")
-        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false), [.next], "a draft's view")
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: true, draft: false, guitar: false), [.own, .next], "no notes: nothing for Insights to read")
+        XCTAssertEqual(SelectionActions.doors(offered: rests, key: false, draft: false, guitar: false), [.next])
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: true, guitar: false), [.own, .next], "other Notes shown over the piece: «Черновик»")
+        XCTAssertEqual(SelectionActions.doors(offered: [], key: false, draft: false, guitar: false), [.next], "a draft's view")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: true), [.map, .fromPhrase])
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map])
         // v1.16 path memory: «С фразы N» becomes «Продолжить · …» once the piece remembers a place (E-path-7).
@@ -69,6 +69,12 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(SelectionActions.emphasised([.map, .fromPhrase], shown: 2, path: nil, fillsMap: true), .map)
         XCTAssertNil(SelectionActions.emphasised([.map, .fromPhrase], shown: 2, path: nil, fillsMap: false), "worked on, or the map seen")
         XCTAssertNil(SelectionActions.emphasised([.map, .fromPhrase], shown: 0, path: nil, fillsMap: true), "no room: both in «Ещё…»")
+        // v1.18: «Сам» is filled only on a piece where it was passed (plan default 2).
+        let withSelf: [SelectionActions.Action] = [.tryFirst] + doors
+        XCTAssertEqual(SelectionActions.emphasised(withSelf, shown: 5, path: (true, []), fillsMap: false), .howToPlay, "never tried: «Как сыграть»")
+        XCTAssertEqual(SelectionActions.emphasised(withSelf, shown: 5, path: (true, []), tried: true, fillsMap: false), .tryFirst)
+        XCTAssertEqual(SelectionActions.emphasised(withSelf, shown: 5, path: (false, [.tryFirst]), tried: true, fillsMap: false), .howToPlay,
+                       "the notes opened after «Сам»: «Как сыграть» next, heard whole or not")
     }
 
     /// «Дальше» (v1.15 plan item 1, Andrei 18:11Z «фраза у каждого своя»): by the bars the selection touches, within the

@@ -29,9 +29,11 @@ extension ScoreWorkspace {
 
     /// The path memory (v1.16, decision record 0040): the piece's own notes keep one, a view shown over the piece none
     /// (E-path-4, E-path-6), a project a later version saved shows its own and keeps no step (E-path-9). Changes
-    /// `doorPath` and, with places, the phrases' dots.
+    /// `doorPath`, `tryFirstMemory` and, with places, the phrases' dots.
     private func loadPath() async {
         await doorPath.load(piece.shownOnly ? nil : PieceCore(piece: piece.id), keeping: piece.own?.readOnly != true)
+        // «Сам»'s hints opened, on this iPad (v1.18): a view shown over the piece keeps them for the visit only.
+        tryFirstMemory.load(project: TryFirstMemory.project(of: piece))
         if doorPath.memory?.places.isEmpty == false { placesAdded() }
     }
 

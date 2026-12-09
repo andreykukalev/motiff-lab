@@ -202,8 +202,8 @@ public partial class ProjectIdTests
     {
         byte[] file = Worked(FurElise, $$"""{"id": "{{id}}", "now": "2026-11-01T10:00:00Z"}""", "2026-11-01T11:00:00Z");
         JsonElement root = Json(Encoding.UTF8.GetString(file));
-        Assert.Equal(22, ProjectFile.Version);
-        Assert.Equal(22, root.GetProperty("version").GetInt32());
+        Assert.Equal(23, ProjectFile.Version);
+        Assert.Equal(23, root.GetProperty("version").GetInt32());
         Assert.Equal(id, root.GetProperty("id").GetString());
 
         var facade = new MusicCoreFacade();

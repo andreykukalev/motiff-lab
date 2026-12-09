@@ -14,16 +14,19 @@ namespace MotiffLab.MusicCore.Facade;
 /// that one, like <see cref="DnaAnswer"/>.
 /// </summary>
 /// <remarks>
-/// Both answer {"places": [{"onset", "end", "doors" (passed, in their order: "listen", "howToPlay", "understand", "own",
-/// "next"), "last", "next" (the first not passed, null when every one was), "at", "firstBar", "lastBar", "bars" («такты
-/// 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»), "nameInLine" (the name said after other words,
-/// «середина раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the
-/// index of the place passed last, null for none}. "language" ("ru", "en"; the piece's when left out) names the places in it.
+/// Both answer {"places": [{"onset", "end", "doors" (passed, in their order: "listen", "tryFirst" (v1.18, project file
+/// 23), "howToPlay", "understand", "own", "next"), "last", "next" (<see cref="PathPlace.Next"/>: the first not passed, «Сам»
+/// only on a piece where it was passed somewhere, «Послушать» passed with «Сам»; null when every one was), "at",
+/// "firstBar", "lastBar", "bars" («такты 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»),
+/// "nameInLine" (the name said after other words, «середина раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the
+/// index of the place passed last, null for none, "tried": whether «Сам» was passed at some place of the piece (v1.18,
+/// <see cref="PathMemory.Tried"/>, the rule "next" follows, so the app reads it rather than working it out again)}.
+/// "language" ("ru", "en"; the piece's when left out) names the places in it.
 /// </remarks>
 internal static class PathAnswer
 {
     /// <summary>
-    /// "span" {onset, end} (else `badRequest`), "door" (one of the five, else `badRequest`) and "now": the project with the
+    /// "span" {onset, end} (else `badRequest`), "door" (one of the six, else `badRequest`) and "now": the project with the
     /// door passed at the span, joining the place of that span or starting one (<see cref="PathMemory.Step"/>).
     /// </summary>
     public static Project Step(Project project, Request request)
@@ -40,12 +43,13 @@ internal static class PathAnswer
         Words named = request.Text("language") is { } language ? Words.For(language) : words;
         IReadOnlyList<PathPlace> places = project.PathPlaces;
         PathPlace? latest = PathMemory.Latest(places);
+        bool tried = PathMemory.Tried(places);
         return Answer.Write(json =>
         {
             json.WriteStartArray("places");
             foreach (PathPlace place in places)
             {
-                WritePlace(json, place, form, meter, named);
+                WritePlace(json, place, place.Next(tried), form, meter, named);
             }
 
             json.WriteEndArray();
@@ -57,10 +61,12 @@ internal static class PathAnswer
             {
                 json.WriteNumber("latest", places.ToList().IndexOf(latest));
             }
+
+            json.WriteBoolean("tried", tried);
         });
     }
 
-    private static void WritePlace(Utf8JsonWriter json, PathPlace place, IReadOnlyList<DnaSection> form, MeterMap meter, Words words)
+    private static void WritePlace(Utf8JsonWriter json, PathPlace place, PathDoor? next, IReadOnlyList<DnaSection> form, MeterMap meter, Words words)
     {
         BarRange bars = BarRange.Of(meter, place.Span);
         json.WriteStartObject();
@@ -68,9 +74,9 @@ internal static class PathAnswer
         json.WriteNumber("end", place.Span.End.Value);
         JsonWrite.Texts(json, "doors", place.Doors.Select(static door => JsonWrite.Name(door)));
         json.WriteString("last", JsonWrite.Name(place.Last));
-        if (place.Next is { } next)
+        if (next is { } door)
         {
-            json.WriteString("next", JsonWrite.Name(next));
+            json.WriteString("next", JsonWrite.Name(door));
         }
         else
         {

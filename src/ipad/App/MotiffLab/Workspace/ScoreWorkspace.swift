@@ -27,6 +27,8 @@ final class ScoreWorkspace: ObservableObject {
     let intro = PieceIntro()
     /// The door to open next for the selection (v1.15), from the doors passed at its place before (v1.16 path memory).
     let doorPath = DoorPath()
+    /// «Сам»'s hints opened at each place, on this iPad (v1.18).
+    let tryFirstMemory = TryFirstMemory()
     /// «Слушать подряд» (v1.17): the places of the harmony's returns heard one after another through the player.
     let inTurn = PlacesInTurn()
     /// The piece's originals on this iPad (version 0.3): where each one is, and the PDF linked where it lies in Files; known
@@ -108,6 +110,7 @@ final class ScoreWorkspace: ObservableObject {
         insights.scaleStop = { [weak self] in self?.scaleStop() }
         insights.variationReady = { [weak self] notes, end in self?.variationReady(notes, end: end) }
         insights.keyShown = { [weak self] in self?.score.keyModel.shown ?? 0 }
+        insights.closedShown = { [weak self] in self?.closedNotes.span != nil }
         insights.variationLeft = { [weak self] in self?.variationLeft() }
         insights.ideaKept = { [weak self] in self?.ideaKept() }
         insights.placesInTurn = { [weak self] places in self?.hearInTurn(places) }

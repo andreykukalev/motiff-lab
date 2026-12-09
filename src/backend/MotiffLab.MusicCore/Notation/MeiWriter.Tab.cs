@@ -11,9 +11,17 @@ namespace MotiffLab.MusicCore.Notation;
 /// </summary>
 internal static partial class MeiWriter
 {
-    /// <summary>A staff's lines and clef: five lines with a treble (an 8 below for the guitar's) or bass clef, or six for tablature.</summary>
+    /// <summary>A staff's lines and clef: five lines with a treble (an 8 below for the guitar's) or bass clef, six for tablature, or one for a rhythm.</summary>
     private static void WriteClef(XmlWriter xml, Clef clef)
     {
+        if (clef == Clef.Rhythm)
+        {
+            // Verovio 6.3 sets E4 on the one line of a percussion clef: every stroke of RhythmLine is written there.
+            xml.WriteAttributeString("lines", "1");
+            xml.WriteAttributeString("clef.shape", "perc");
+            return;
+        }
+
         if (clef == Clef.Tab)
         {
             xml.WriteAttributeString("lines", "6");

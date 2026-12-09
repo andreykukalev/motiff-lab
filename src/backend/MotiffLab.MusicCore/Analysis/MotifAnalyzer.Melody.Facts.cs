@@ -14,7 +14,10 @@ internal static partial class MotifAnalyzer
     private const int MaxNamedIntervals = 12;
 
     /// <summary>How the line was read, the start of each melody fact's basis.</summary>
-    private static string LineBasis(LineMeasure line, Words w) => line.TopNotes
+    private static string LineBasis(LineMeasure line, Words w) => LineBasis(line.TopNotes, w);
+
+    /// <summary>How the line was read: the top line where notes sound together (<paramref name="topNotes"/>), else note by note; also «Куда идёт мелодия»'s (<see cref="LineContour"/>).</summary>
+    internal static string LineBasis(bool topNotes, Words w) => topNotes
         ? w.T(
             "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held.",
             "Ноты звучат вместе, поэтому мелодией считается верхний голос: самая высокая нота каждой атаки, среди нот правой руки, если они есть, без нот под ещё звучащей нотой мелодии.")

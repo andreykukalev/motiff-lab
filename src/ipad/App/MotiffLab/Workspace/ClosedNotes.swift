@@ -52,12 +52,14 @@ final class ClosedNotes: ObservableObject {
     /// before stays, E-closed-4), `hands` closed, every hint taken back. Reads the notes' hands; tells `changed`.
     func close(_ selection: ScoreSelection, hands: PlayerHands) {
         let span = selection.onset..<selection.end
+        // «Закрыть снова» on the same stretch keeps the hands already read, so one hand closes at once, never all shown first.
+        let again = span == self.span
         self.span = span
         self.hands = hands
         shown = []
         opened = false
         let ids = Set(selection.noteIds)
-        notes = selection.noteIds.map { Note(id: $0, onset: span.lowerBound, right: nil) }
+        if !again { notes = selection.noteIds.map { Note(id: $0, onset: span.lowerBound, right: nil) } }
         reading += 1
         let asked = reading
         changed?()
