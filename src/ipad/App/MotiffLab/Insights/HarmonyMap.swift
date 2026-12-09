@@ -270,7 +270,8 @@ enum HarmonyScheme {
     }
 
     /// A step of a move on the keys: the notes sounding, the notes the hand left (dashed), and an arc from each left
-    /// note to the nearest one it went to (the proposal's card, tools/shots.cjs `keyboard`).
+    /// note to the nearest one it went to (the proposal's card, tools/shots.cjs `keyboard`); `written` where the hand is the
+    /// left hand's block chords as written (the move's `handWritten`), drawn in ink rather than the composed plum.
     struct Keys: Equatable {
         struct Arc: Equatable {
             var from: Int
@@ -283,10 +284,11 @@ enum HarmonyScheme {
         /// The keyboard's span: the C at or below the lowest note to the B at or above the highest.
         var low: Int
         var high: Int
+        var written = false
     }
 
     /// From one voicing to the next; a chord alone (no `from`) shows its notes sounding.
-    static func keys(from: [Int]?, to: [Int]) -> Keys? {
+    static func keys(from: [Int]?, to: [Int], written: Bool = false) -> Keys? {
         let all = (from ?? []) + to
         guard let lowest = all.min(), let highest = all.max() else { return nil }
         let before = from ?? to
@@ -295,15 +297,15 @@ enum HarmonyScheme {
         let arcs = left.compactMap { note in
             came.min { abs($0 - note) < abs($1 - note) }.map { Keys.Arc(from: note, to: $0) }
         }
-        return Keys(sounding: to, left: left, arcs: arcs, low: lowest - lowest % 12, high: highest + 11 - highest % 12)
+        return Keys(sounding: to, left: left, arcs: arcs, low: lowest - lowest % 12, high: highest + 11 - highest % 12, written: written)
     }
 
     /// A move's step `index` on the keys, from the hand's voicing before it to the next (the last step where `index` runs
-    /// past it); a move of one voicing shows it sounding; nil without a hand.
+    /// past it); a move of one voicing shows it sounding; nil without a hand. Written where the hand is as written.
     static func keys(of move: HarmonyMap.Move, step index: Int) -> Keys? {
         guard let last = move.hand.indices.last else { return nil }
         let to = min(max(1, index + 1), last)
-        return keys(from: to > 0 ? move.hand[to - 1] : nil, to: move.hand[to])
+        return keys(from: to > 0 ? move.hand[to - 1] : nil, to: move.hand[to], written: move.handWritten)
     }
 
     /// A form of a chord on the keys: the `index`-th of its forms (the last where `index` runs past them), its symbol and

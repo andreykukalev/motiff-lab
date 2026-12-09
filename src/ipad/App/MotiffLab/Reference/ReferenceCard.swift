@@ -134,8 +134,8 @@ struct SignatureStaff: View {
 struct MiniKeyboard: View {
     let sound: ReferenceCard.Sound
     /// What a step from one chord to the next shows (v1.19, the map's move card): plum dots on the keys sounding, dashed
-    /// circles where a note left, a small arc over the keys from each to where it went. Nil, the default: the keys marked
-    /// in the accent, as before.
+    /// circles where a note left, a small arc over the keys from each to where it went; in ink where the notes are as
+    /// written (`written`), not composed. Nil, the default: the keys marked in the accent, as before.
     var marks: Marks? = nil
 
     struct Marks: Equatable {
@@ -146,6 +146,7 @@ struct MiniKeyboard: View {
 
         var left: [Int]
         var arcs: [Arc]
+        var written = false
     }
 
     private static let black: Set<Int> = [1, 3, 6, 8, 10]
@@ -184,16 +185,16 @@ struct MiniKeyboard: View {
             guard let index = whites.firstIndex(of: pitch + 1) else { return nil }
             return (CGPoint(x: CGFloat(index) * width, y: top + height * 0.48), width * 0.22)
         }
-        let plum = Color.ds("plum")
+        let colour = Color.ds(marks.written ? "ink" : "plum")
         for pitch in sound.pitches {
             guard let at = place(pitch) else { continue }
             context.fill(Path(ellipseIn: CGRect(x: at.point.x - at.radius, y: at.point.y - at.radius, width: 2 * at.radius, height: 2 * at.radius)),
-                         with: .color(plum))
+                         with: .color(colour))
         }
         for pitch in marks.left {
             guard let at = place(pitch) else { continue }
             context.stroke(Path(ellipseIn: CGRect(x: at.point.x - at.radius, y: at.point.y - at.radius, width: 2 * at.radius, height: 2 * at.radius)),
-                           with: .color(plum), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2]))
+                           with: .color(colour), style: StrokeStyle(lineWidth: 1.2, dash: [2, 2]))
         }
         for arc in marks.arcs {
             guard let from = place(arc.from)?.point.x, let to = place(arc.to)?.point.x else { continue }
@@ -201,7 +202,7 @@ struct MiniKeyboard: View {
             var path = Path()
             path.move(to: CGPoint(x: from, y: base))
             path.addQuadCurve(to: CGPoint(x: to, y: base), control: CGPoint(x: (from + to) / 2, y: base - 2 * rise))
-            context.stroke(path, with: .color(plum), lineWidth: 1.5)
+            context.stroke(path, with: .color(colour), lineWidth: 1.5)
             // The head along the curve's last direction, from its control point down to the key.
             let dx = (to - from) / 2, dy = 2 * rise, length = max(1, hypot(dx, dy)), head = min(4, rise)
             var tip = Path()
@@ -210,7 +211,7 @@ struct MiniKeyboard: View {
                 tip.move(to: CGPoint(x: to, y: base))
                 tip.addLine(to: CGPoint(x: to + back.x * head, y: base + back.y * head))
             }
-            context.stroke(tip, with: .color(plum), lineWidth: 1.5)
+            context.stroke(tip, with: .color(colour), lineWidth: 1.5)
         }
     }
 }

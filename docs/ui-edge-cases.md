@@ -1746,3 +1746,6 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-scheme-15` · A count «2 раза» with no room beside its arrow (two nodes side by side, Für Elise's A7 → Dm in a small
   room) · on the curve's other side, else not written (the card says how often; VoiceOver reads every step's count) · plan
   item 4 · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-16` · A move whose hand is the left hand's block chords as written (`handWritten`, E-hmap-11) · its keys' dots,
+  the dashed notes it left and the arcs in ink, not the plum of what the app composed, and «как в нотах» beside the
+  legend and in VoiceOver's words · the lead's colours (plum = what the app composed) · v1.19 scheme (`HarmonySchemeTests`)

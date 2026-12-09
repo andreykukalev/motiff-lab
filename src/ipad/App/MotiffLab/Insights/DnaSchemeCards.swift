@@ -134,24 +134,28 @@ extension DnaScreen {
         }
     }
 
-    /// The keys handed in by Workspace, read out by the chords they show, with what the plum marks mean under them.
+    /// The keys handed in by Workspace, read out by the chords they show, with what the marks mean under them: plum where
+    /// the app composed the voicing, ink and «как в нотах» where the hand is as written (E-scheme-16).
     @ViewBuilder private func keyboard(_ keys: HarmonyScheme.Keys, said: String) -> some View {
+        let written = keys.written ? text["scheme.asWritten"] : ""
         art.keys(keys)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text.format("scheme.keys", said))
+            .accessibilityLabel([text.format("scheme.keys", said), written].filter { !$0.isEmpty }.joined(separator: ", "))
         HStack(spacing: CGFloat.ds("s-3")) {
-            legend(dashed: false, text["scheme.sounding"])
-            if !keys.left.isEmpty { legend(dashed: true, text["scheme.left"]) }
+            legend(dashed: false, text["scheme.sounding"], written: keys.written)
+            if !keys.left.isEmpty { legend(dashed: true, text["scheme.left"], written: keys.written) }
+            if keys.written { Text(written).dsType(.caption).foregroundStyle(Color.ds("ink-2")) }
         }
         .accessibilityHidden(true)
     }
 
-    private func legend(dashed: Bool, _ words: String) -> some View {
-        HStack(spacing: CGFloat.ds("s-1")) {
+    private func legend(dashed: Bool, _ words: String, written: Bool) -> some View {
+        let colour = Color.ds(written ? "ink" : "plum")
+        return HStack(spacing: CGFloat.ds("s-1")) {
             Circle()
-                .strokeBorder(Color.ds("plum"), style: StrokeStyle(lineWidth: dashed ? 1.5 : 0, dash: [2, 2]))
-                .background(Circle().fill(dashed ? Color.clear : Color.ds("plum")))
+                .strokeBorder(colour, style: StrokeStyle(lineWidth: dashed ? 1.5 : 0, dash: [2, 2]))
+                .background(Circle().fill(dashed ? Color.clear : colour))
                 .frame(width: CGFloat.ds("s-3"), height: CGFloat.ds("s-3"))
             Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
         }

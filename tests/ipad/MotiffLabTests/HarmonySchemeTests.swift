@@ -273,6 +273,20 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(HarmonyScheme.keys(of: move, step: 0)?.left, [60, 69])
         XCTAssertEqual(HarmonyScheme.keys(of: move, step: 1)?.sounding, [60, 64, 69], "E → Am")
         XCTAssertEqual(HarmonyScheme.keys(of: move, step: 9)?.sounding, [60, 64, 69], "past the last: the last step")
+        XCTAssertEqual(HarmonyScheme.keys(of: move, step: 0)?.written, false, "the app's voicings: plum")
+    }
+
+    /// E-scheme-16: a hand taken from the left hand's block chords as written is drawn so (ink, «как в нотах»).
+    func testAHandAsWrittenIsShownAsWritten() throws {
+        let composed = try XCTUnwrap(try harmony(HarmonyMapFixture.elise).stretches[0].moves.first)
+        let written = HarmonyMap.Move(id: composed.id, name: composed.name, kind: composed.kind, chords: composed.chords, terms: composed.terms,
+                                      hand: [[48, 52, 55], [47, 50, 55], [48, 52, 55]], handWritten: true, handWords: composed.handWords,
+                                      where: composed.where, passages: composed.passages, mei: composed.mei)
+        let keys = try XCTUnwrap(HarmonyScheme.keys(of: written, step: 0))
+        XCTAssertTrue(keys.written)
+        XCTAssertEqual(keys.sounding, [47, 50, 55])
+        XCTAssertEqual(keys.left, [48, 52])
+        XCTAssertEqual(HarmonyScheme.keys(from: nil, to: [57, 60, 64])?.written, false, "a chord's forms are the app's")
     }
 
     /// A chord's forms one by one on the keys (plan item 5), each as music-core voices it (`voicings`).

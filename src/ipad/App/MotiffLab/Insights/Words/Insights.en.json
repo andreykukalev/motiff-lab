@@ -224,5 +224,6 @@
   "scheme.chordBarsPiece": "Heard {1} in the piece",
   "scheme.keys": "Keys: {0}",
   "scheme.sounding": "sounding",
-  "scheme.left": "where it left"
+  "scheme.left": "where it left",
+  "scheme.asWritten": "as written"
 }

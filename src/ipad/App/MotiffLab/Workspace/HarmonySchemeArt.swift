@@ -9,7 +9,8 @@ extension SchemeArt {
             notes: { mei, label in AnyView(ReferenceNotation(mei: mei, label: label)) },
             keys: { keys in
                 let sound = ReferenceCard.Sound(id: "scheme", title: "", notes: [], pitches: keys.sounding, low: keys.low, high: keys.high)
-                let marks = MiniKeyboard.Marks(left: keys.left, arcs: keys.arcs.map { MiniKeyboard.Marks.Arc(from: $0.from, to: $0.to) })
+                let marks = MiniKeyboard.Marks(left: keys.left, arcs: keys.arcs.map { MiniKeyboard.Marks.Arc(from: $0.from, to: $0.to) },
+                                               written: keys.written)
                 return AnyView(MiniKeyboard(sound: sound, marks: marks))
             }
         )

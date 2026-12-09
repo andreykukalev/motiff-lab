@@ -231,5 +231,6 @@
   "scheme.chordBarsPiece": "Звучит {1} в пьесе",
   "scheme.keys": "Клавиши: {0}",
   "scheme.sounding": "звучит",
-  "scheme.left": "откуда ушла"
+  "scheme.left": "откуда ушла",
+  "scheme.asWritten": "как в нотах"
 }
