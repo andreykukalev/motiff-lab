@@ -207,6 +207,18 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void A_section_of_many_chords_says_how_many_and_where_home_is()
+    {
+        // No two chords hold two thirds of it, no circle and no descent: the count and home. A split's number never runs
+        // into the count: «Раздел A · 1: 9 аккордов» (Bach's prelude), not «В разделе A · 1 9 аккордов».
+        string[] bars = ["C", "F", "Am", "Dm", "C", "F", "Am", "Dm", "C", "Em"];
+        PieceDna map = Map(MusicalKey.CMajor, [Section("section_1", "A", 1, 10)], bars);
+
+        Assert.Equal("Раздел A: 5 аккордов, дом — до мажор.", HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Lead);
+        Assert.Equal("Section A has 5 chords; home is C major.", HarmonyMap.Of(map, [], Words.English).Stretches[0].Lead);
+    }
+
+    [Fact]
     public void Block_chords_of_the_left_hand_are_the_moves_hand_as_written()
     {
         PieceDna map = Map(MusicalKey.CMajor, [], ["C", "G", "C", "G", "C"]);

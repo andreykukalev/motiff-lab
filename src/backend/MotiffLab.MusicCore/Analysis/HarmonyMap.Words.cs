@@ -138,7 +138,8 @@ internal sealed partial record HarmonyMap
         }
 
         string chords = w.Count(nodes.Count, "chord", "chords", "аккорд", "аккорда", "аккордов");
-        return form ? w.T($"Section {label} has {chords}; home is {key.NameIn(w)}.", $"В разделе {label} {chords}, дом — {key.NameIn(w)}.")
+        // «Раздел A · 1: 9 аккордов», not «В разделе A · 1 9 аккордов»: a split's number never runs into the count.
+        return form ? w.T($"Section {label} has {chords}; home is {key.NameIn(w)}.", $"Раздел {label}: {chords}, дом — {key.NameIn(w)}.")
             : w.T($"The piece has {chords}; home is {key.NameIn(w)}.", $"В пьесе {chords}, дом — {key.NameIn(w)}.");
     }
 }
