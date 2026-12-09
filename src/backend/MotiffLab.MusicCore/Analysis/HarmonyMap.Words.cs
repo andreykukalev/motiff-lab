@@ -5,11 +5,17 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <summary>The scheme's words (plan item 3): a chord's name, a move's name, the hand's words and the stretch's sentence.</summary>
 internal sealed partial record HarmonyMap
 {
-    /// <summary>Two chords holding this share of the stretch's clear bars or more: the stretch moves between them.</summary>
-    private const double TwoChordsShare = 2.0 / 3;
+    /// <summary>Two chords holding two thirds of the stretch's clear bars or more (this many in <see cref="TwoChordsShareOf"/>): the stretch moves between them.</summary>
+    private const int TwoChordsShare = 2;
 
-    /// <summary>The share of a descent's steps whose bass goes down or stays for it to slide down.</summary>
-    private const double DescentShare = 0.75;
+    /// <summary>The parts <see cref="TwoChordsShare"/> counts in.</summary>
+    private const int TwoChordsShareOf = 3;
+
+    /// <summary>The share of a descent's steps whose bass goes down or stays for it to slide down: this many in <see cref="DescentShareOf"/>.</summary>
+    private const int DescentShare = 3;
+
+    /// <summary>The parts <see cref="DescentShare"/> counts in.</summary>
+    private const int DescentShareOf = 4;
 
     /// <summary>The most steps of a move the hand's words follow.</summary>
     private const int MostSaidSteps = 3;
@@ -117,7 +123,7 @@ internal sealed partial record HarmonyMap
         {
             // A bass that keeps going down, or stays, from bead to bead (three steps in four or more): the chords slide down.
             int falling = Enumerable.Range(1, Math.Max(0, descent.Count - 1)).Count(i => descent[i].Low <= descent[i - 1].Low);
-            return falling >= DescentShare * (descent.Count - 1)
+            return DescentShareOf * falling >= DescentShare * (descent.Count - 1)
                 ? w.T($"{subject} slides down chord by chord and hardly comes back.", $"{subject} сползает вниз от аккорда к аккорду и почти не возвращается.")
                 : w.T($"{subject} goes from chord to chord and hardly comes back.", $"{subject} идёт от аккорда к аккорду и почти не возвращается.");
         }
@@ -129,7 +135,7 @@ internal sealed partial record HarmonyMap
         }
 
         Node[] main = [.. nodes.OrderByDescending(static node => node.Chord.Bars).Take(2)];
-        if (main.Length == 2 && main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
+        if (main.Length == 2 && TwoChordsShareOf * main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
         {
             string between = w.T($"{subject} moves between two chords, {main[0].Chord.Symbol} and {main[1].Chord.Symbol}", $"{subject} ходит между двумя аккордами, {main[0].Chord.Symbol} и {main[1].Chord.Symbol}");
             // In a minor key, the visits to its relative major, named (Für Elise's B moves between F, itself major, and Am):
