@@ -92,8 +92,8 @@ final class HarmonyBaselineTests: XCTestCase {
         let bach = try XCTUnwrap(StarterPieces.all.first { $0.id == "bach-prelude-c" }, "Bach's prelude is in the app")
         let prelude = try await open(bach.file, try XCTUnwrap(bach.data))
         let once = try await read(prelude, bars: 1, 4)
-        let nowhere = try XCTUnwrap(once.insights.returnsShown, "bars 1–4 move C → Dm")
-        XCTAssertEqual(nowhere.text, "C → Dm · T → S: этот ход больше нигде не звучит.", "one honest line")
+        let nowhere = try XCTUnwrap(once.insights.returnsShown, "bars 1–4 move C → Dm → G7 → C")
+        XCTAssertEqual(nowhere.text, "C → Dm → G7 → C · T → S → D → T: этот ход больше нигде не звучит.", "one honest line")
         XCTAssertEqual(nowhere.places, [], "no place, so no «Слушать подряд»")
     }
 
