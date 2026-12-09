@@ -94,7 +94,7 @@ through the facade; the API references it.
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and
   the step `DraftString`.
-- `Assistant` (its tools; the digest `FactsDigest`, `.Piece`, `.Draft`; the template's `NearestFacts`; `.Drafts`, in a
+- `Assistant` (its tools; the digest `FactsDigest`, `.Piece`, `.Draft`; the template's `NearestFacts`; the answer's links: `AnswerTerms` (the closed list of terms), `AnswerActions` (the actions under an answer, by the facts it cites); `.Drafts`, in a
   draft: `DraftScope`, `DraftTools`, `DraftProposal`), `Analytics`
   (`AnalyticsCatalogue`), `Settings` (`SettingsCatalogue`), `Accounts`, `Invitations`, `Assembly`, `Export`;
   `Words.cs`: the sentences in both languages, with `Words.Music.cs` the one module of the words they share (W1.8, v1.6 c-12: bars, their cases and runs, intervals, key signatures, the English article and count, a list cut short; internal); `JsonWrite.cs`: the JSON primitives of the answers and the file (D16).

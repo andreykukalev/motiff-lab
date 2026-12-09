@@ -1387,6 +1387,26 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   under the conversation it was asked in (a new one's too, kept with its answer), and its answer joins that one without
   opening it again. Pattern: nothing pulls the player back (ChatFollow); a stale answer never shown elsewhere. v1.6 r-3.
 
+## Assistant links (2026-12-09)
+
+- `E-links-1` · What is blue in an answer · only a link: a fact music-core gave that opens something (a chord, a key, a
+  place with bars, a section, a phrase) or a term the context listed whose words name it; a fact with nothing to open is
+  in the secondary ink, a term not listed or not named by its words plain text · the proposal's option А · (`AnswerLinksTests`)
+- `E-links-2` · The model names what it cites as well ("Am [[chord.5.1]]") · said once: the words before the link lose the
+  name when they end with it as a word of their own · (`AnswerLinksTests`)
+- `E-links-3` · A link tapped · its card opens right after the sentence or line that holds the word, the rest of the
+  answer under it (SwiftUI text cannot place a view at a word inside a paragraph); tapped again or ✕, it closes; another
+  link replaces it. A place's or a chord's bars are ringed on the page and brought into view, the selection and playback
+  left as they are; a key's (most of the piece) and a term's are not. The ring goes with its card (closed, replaced by
+  one without a ring, or the conversation closed), and the places of a fact chosen in Insights, the rings' owner, are
+  ringed again · Andrei's answers 1 and 3 · (`AnswerLinksTests`)
+- `E-links-4` · A draft's assistant · links and cards work, the chord heard; the ways on the score, the Reference and
+  the map are not offered there, only the questions to ask next · lead decision
+- `E-links-5` · An answer kept from before, or an API without the links · shown as before: no "asks" or "actions", no
+  link where the stored piece has none; the citation's line in the secondary ink · (`AnswerLinksTests`)
+- `E-links-6` · «Послушать» on bars that cannot be selected (another view, bars gone) · nothing changes, as the practice
+  action · (`ScorePractice`)
+
 ## Words
 
 - `E-words-1` · The roll's Expand and the selection's Focus both open the passage in Focus · both say «Фокус» / "Focus"
