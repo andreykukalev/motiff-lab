@@ -8,7 +8,7 @@ name: MotiffLab
 # CI and a store build, nothing of it is in the app.
 include:
   - path: project.internal.yml
-    enable: true
+    enable: ${MOTIFF_INTERNAL}
 options:
   deploymentTarget:
     iOS: "17.0"
