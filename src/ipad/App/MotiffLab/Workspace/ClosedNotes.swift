@@ -8,15 +8,9 @@ import Foundation
 /// Not here: the lens, its hints' words and which door is passed (`DoorPath`).
 @MainActor
 final class ClosedNotes: ObservableObject {
-    /// Which hand's notes are closed.
-    enum Hands: String, CaseIterable, Sendable {
-        case both, right, left
-    }
-
-    /// What a hint puts back: the rhythm (stems, beams, rests without heads), given notes by id (lane `self`'s «Первая
-    /// нота»), one hand's notes, or the roll's notes of the stretch.
+    /// What a hint puts back: given notes by id (lane `self`'s «Первая нота»), one hand's notes, or the roll's notes of the
+    /// stretch. The rhythm is not put back on the notes: it is a line of its own in the lens (lead decision 14, lane `self`).
     enum Part: Hashable, Sendable {
-        case rhythm
         case notes(Set<String>)
         case hand(right: Bool)
         case roll
@@ -32,7 +26,8 @@ final class ClosedNotes: ObservableObject {
 
     /// The closed stretch, the selection's span in ticks; nil while nothing is closed.
     @Published private(set) var span: Range<Double>?
-    @Published private(set) var hands = Hands.both
+    /// Which hand's notes are closed, as playback names the hands (one hand closed is what «▶ Правая» plays).
+    @Published private(set) var hands = PlayerHands.both
     /// The hints drawn on the notes and the roll; they stay until `open`, `close` again or `end`.
     @Published private(set) var shown: Set<Part> = []
     /// Closed, then «Открыть ноты»: the notes show for the check, the stretch kept for «Закрыть снова».
@@ -55,7 +50,7 @@ final class ClosedNotes: ObservableObject {
 
     /// The door «Сам», «Закрыть снова»: the selection's notes vanish (only those starting in it: a note held into it from
     /// before stays, E-closed-4), `hands` closed, every hint taken back. Reads the notes' hands; tells `changed`.
-    func close(_ selection: ScoreSelection, hands: Hands) {
+    func close(_ selection: ScoreSelection, hands: PlayerHands) {
         let span = selection.onset..<selection.end
         self.span = span
         self.hands = hands
@@ -77,7 +72,7 @@ final class ClosedNotes: ObservableObject {
     }
 
     /// Another hand closed (the lens's choice), the hints staying.
-    func setHands(_ hands: Hands) {
+    func setHands(_ hands: PlayerHands) {
         guard span != nil, hands != self.hands else { return }
         self.hands = hands
         changed?()
@@ -117,7 +112,7 @@ final class ClosedNotes: ObservableObject {
             switch part {
             case .notes(let ids): back.formUnion(ids)
             case .hand(let right): back.formUnion(notes.filter { $0.right == right }.map(\.id))
-            case .rhythm, .roll: break
+            case .roll: break
             }
         }
         return Set(notes.filter { closes($0) }.map(\.id)).subtracting(back)
@@ -137,12 +132,12 @@ final class ClosedNotes: ObservableObject {
         }
     }
 
-    /// What the page's `closed` is sent: the notes hidden (sorted, so the same state sends the same call), the stretch, the
-    /// rhythm and the bars' label; no notes while nothing is hidden.
+    /// What the page's `closed` is sent: the notes hidden (sorted, so the same state sends the same call), the stretch and the
+    /// bars' label; no notes while nothing is hidden.
     func pageArgument(label: String) -> [String: Any] {
         let hidden = self.hidden
         guard let span, !hidden.isEmpty else { return ["notes": [String]()] }
-        return ["notes": hidden.sorted(), "start": span.lowerBound, "end": span.upperBound, "rhythm": shown.contains(.rhythm), "label": label]
+        return ["notes": hidden.sorted(), "start": span.lowerBound, "end": span.upperBound, "label": label]
     }
 }
 
@@ -182,5 +177,11 @@ extension ScoreWorkspace {
     func closedChanged() {
         roll.hidden = closedNotes.hiddenOnRoll
         Task { await score.sendClosedNow() }
+    }
+
+    /// A view shown over the piece (a draft, other Notes; `ScoreScreenContent.switchShown`), or nil for the piece again:
+    /// another view of the notes opens the piece's closed notes (E-closed-12).
+    func viewShownOver(_ view: ScoreScreenContent.ShownView?) {
+        if view != nil { closedNotes.end() }
     }
 }
