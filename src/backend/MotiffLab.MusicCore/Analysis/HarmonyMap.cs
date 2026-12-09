@@ -131,9 +131,9 @@ internal sealed record HarmonyStretch(
 /// closes and keys; the notes only for the left hand's written block chords. Inferred throughout; pure.
 /// </summary>
 /// <remarks>
-/// A section longer than <see cref="LongBars"/> bars with more than <see cref="ManyChords"/> chords is cut at its closes
-/// home (a full close, or a clear tonic in root position after a dominant), each part at least <see cref="FewestBars"/>
-/// bars. A later section with the same letter as an earlier one shows that one's scheme (<see cref="HarmonyStretch.SameAs"/>).
+/// A section longer than <see cref="LongBars"/> bars AND with more than <see cref="ManyChords"/> chords is cut at its closes
+/// home (a full close, or a clear tonic in root position after a clear dominant), each part at least <see cref="FewestBars"/>
+/// bars (lead decision 10: «and», not the plan's «or», so Für Elise's A of 23 bars and three chords stays whole). A later section with the same letter as an earlier one shows that one's scheme (<see cref="HarmonyStretch.SameAs"/>).
 /// </remarks>
 internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<HarmonyStretch> Stretches)
 {
@@ -226,10 +226,14 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
         return [.. cuts];
     }
 
-    /// <summary>A close home: a clear tonic in root position on a full close, or after a bar whose chord is a dominant.</summary>
+    /// <summary>
+    /// A close home: a clear tonic in root position on a full close, or after a clear chord it closes on authentically
+    /// (<see cref="HarmonyAnalyzer.CadenceOf"/>: a dominant, V or vii°, to the tonic in the chord's key).
+    /// </summary>
     private static bool IsHome(PieceDna dna, DnaChord chord) =>
         chord is { Clear: true, Function: HarmonicFunction.Tonic }
         && chord.Chord.Position(chord.Bass.PitchClass) == 0
         && (dna.Cadences.Any(cadence => cadence.Bar == chord.Bar && cadence.Kind == CloseKind.Full)
-            || dna.Harmony.Any(before => before.Bar == chord.Bar - 1 && before.Function == HarmonicFunction.Dominant));
+            || (dna.Harmony.FirstOrDefault(before => before.Bar == chord.Bar - 1) is { Clear: true } before
+                && HarmonyAnalyzer.CadenceOf([before.Chord, chord.Chord], chord.Key) == Cadence.Authentic));
 }

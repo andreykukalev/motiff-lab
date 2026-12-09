@@ -232,6 +232,18 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void A_tonic_after_an_unsure_dominant_is_no_close_home_to_cut_at()
+    {
+        // As above, but the G of bar 8 is unsure: the C after it closes nothing that was heard surely.
+        string[] bars = ["C", "Dm", "Em", "F", "Am", "D7", "E", "G?", "C", "F", "Dm", "B♭", "Am", "Dm", "G", "C", "F", "C"];
+        PieceDna map = Map(MusicalKey.CMajor, [Section("section_1", "A", 1, 18)], bars);
+
+        HarmonyStretch stretch = Assert.Single(HarmonyMap.Of(map, [], Words.English).Stretches);
+
+        Assert.Equal(("A", 1, 18), (stretch.Label, stretch.FirstBar, stretch.LastBar));
+    }
+
+    [Fact]
     public void A_section_of_many_chords_says_how_many_and_where_home_is()
     {
         // No two chords hold two thirds of it, no circle and no descent: the count and home. A split's number never runs

@@ -1636,10 +1636,12 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   until E-hmap-13, 16 of 35 bars clear) · kind "unclear": no
   nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
   "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-8` · A section over 16 bars with more than 8 chords · cut after each close home (a full close, or a clear tonic
-  in root position after a dominant) that leaves 8 bars or more on both sides, labelled «A · 1», «A · 2»; with no such
-  close it stays one stretch (Für Elise's C, 23 bars and 8 chords, stays whole) · plan default, «длинный раздел» · v1.19
-  core (`HarmonyMapTests`)
+- `E-hmap-8` · A section over 16 bars AND with more than 8 chords (lead decision 10: «and», not the plan's «or», so Für
+  Elise's A, 23 bars and three chords, stays whole as the mockup draws it) · cut after each close home (a full close, or
+  a clear tonic in root position after a clear chord it closes on authentically, `HarmonyAnalyzer.CadenceOf`: V or vii°
+  to I; Bach's prelude in C at bar 19, G7 → C) that leaves 8 bars or more on both sides, labelled «A · 1», «A · 2»; with
+  no such close it stays one stretch (Für Elise's C, 23 bars and 8 chords, stays whole) · plan default 1, «длинный
+  раздел» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-9` · A piece with no form · one stretch over the whole piece, no section, an empty label, said as «Пьеса …»,
   its moves «Так 2 раза в пьесе.» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-10` · A piece with no harmony (one line) or no key · "harmonyMap" "notYet" with no stretches · as the other
