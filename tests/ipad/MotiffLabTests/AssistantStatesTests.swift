@@ -232,7 +232,7 @@ final class AssistantStatesTests: XCTestCase {
             return (.answer(text: "It stays in A minor [[key]]", fallback: false), nil)
         }, run: { _ in .null })
         let outcome = await turns.ask("Does it change?", in: before, context: context, language: "en")
-        guard case let .answered(answered, _, _, _) = outcome else { return XCTFail("answered") }
+        guard case let .answered(answered, _, _, _, _) = outcome else { return XCTFail("answered") }
         guard case let .array(history)? = sent?["history"] else { return XCTFail("a history") }
         XCTAssertEqual(history.count, 3, "the first question, its answer and the new question")
         XCTAssertEqual(sent?["context"], context, "the passage's facts digest goes with every turn")

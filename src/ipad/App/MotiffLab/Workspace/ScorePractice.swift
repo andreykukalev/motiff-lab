@@ -22,4 +22,26 @@ extension ScoreController {
         await reveal(selection.onset)
         playSelection(looped: offer.loop, on: player)
     }
+
+    /// An answer's «Послушать» (the Assistant links): its bars selected, brought into view and played once at the tempo the
+    /// player has; nothing changes when the bars cannot be selected. Changes the selection, Цикл and transport.
+    func listen(to bars: ClosedRange<Int>, on player: Player) async {
+        await select(request: Self.barsRequest(bars.lowerBound, bars.upperBound))
+        guard let selection = selectionModel.selection, selection.firstBar == bars.lowerBound, selection.lastBar == bars.upperBound else { return }
+        await reveal(selection.onset)
+        playSelection(looped: false, on: player)
+    }
+
+    /// An answer's «Выделить такты»: its bars selected and brought into view. Changes the selection.
+    func selectBars(_ bars: ClosedRange<Int>) async {
+        await select(request: Self.barsRequest(bars.lowerBound, bars.upperBound))
+        if let selection = selectionModel.selection { await reveal(selection.onset) }
+    }
+
+    /// A place an answer names, tapped (Andrei's answer 3 to the Assistant links): its bars ringed on the page and brought
+    /// into view, as a fact's place chosen in Insights is (`highlight`), the selection left as it is.
+    func ring(bars: ClosedRange<Int>, beats: BarBeats) {
+        guard let span = beats.span(bars: bars) else { return }
+        highlight([Fact.Place(label: "", onset: span.lowerBound, end: span.upperBound, noteIds: [])], scroll: true)
+    }
 }

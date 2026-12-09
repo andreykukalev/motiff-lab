@@ -147,6 +147,8 @@ struct DraftAssistantSection: View {
                     VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
                         AssistantExchangeView(exchange: exchange, text: text, enabled: canAsk, signIn: signIn, retry: {
                             if let question = assistant.forget(exchange) { ask(question) }
+                        }, acts: false, act: { action in
+                            if case let .ask(question) = action { ask(question) }
                         })
                         ForEach(exchange.proposals ?? []) { proposal in
                             // «Принять» waits while a step of the draft is on its way (`SourcesController.stepping`).

@@ -13,8 +13,9 @@ struct AssistantPanel: View {
     let selection: ScoreSelection?
     let label: String?
     let ask: (String) -> Void
-    /// An answer's practice action tapped: the score and the transport behind the panel take it; the conversation stays.
-    let practise: (AssistantPracticeOffer) -> Void
+    /// An answer's link, action or question to ask next tapped: a question is asked here, the rest the screen behind the
+    /// panel takes; the conversation stays.
+    let act: (AnswerAction) -> Void
     @State private var flow = AskFlow(surface: .panel)
     @EnvironmentObject private var account: Account
 
@@ -47,6 +48,11 @@ struct AssistantPanel: View {
         .task(id: account.player) { await assistant.check(account.assistant) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["padAssistant.title"])
+    }
+
+    /// A question to ask next is asked here; the rest goes to the screen behind.
+    private func answered(_ action: AnswerAction) {
+        if case let .ask(question) = action { ask(question) } else { act(action) }
     }
 
     private var head: some View {
@@ -91,7 +97,7 @@ struct AssistantPanel: View {
                 ForEach(exchanges) { exchange in
                     AssistantExchangeView(exchange: exchange, text: text, enabled: canAsk, signIn: signIn, retry: {
                         if let question = assistant.forget(exchange) { ask(question) }
-                    }, practise: practise)
+                    }, act: answered)
                     .id(exchange.id)
                     // The drafts its tool calls made, with «Помощник правит ноты» (#582 item 17.3).
                     ForEach(exchange.drafts ?? []) { draft in
@@ -237,8 +243,9 @@ struct AssistantProblemLine: View {
     }
 }
 
-/// A question and its answer: the answer's words with each fact it cites in the engine's words (in the accent, as a
-/// pointer to the app's facts), or why there is none and what to do about it.
+/// A question and its answer: the answer's words with each fact it cites in the engine's words, what opens something as a
+/// link (`AnswerLink`, the Assistant links: a tap opens its card under the answer and rings its place in the notes), and
+/// under it the actions and the questions to ask next (`AnswerActionsRow`); or why there is no answer and what to do.
 struct AssistantExchangeView: View {
     let exchange: AssistantExchange
     let text: UIText
@@ -246,8 +253,13 @@ struct AssistantExchangeView: View {
     var enabled = true
     var signIn: () -> Void = {}
     var retry: () -> Void = {}
-    /// One of its practice actions tapped (`practice.suggest`).
-    var practise: (AssistantPracticeOffer) -> Void = { _ in }
+    /// Whether the screen behind takes the answer's actions on the score, the Reference and the map (not in a draft,
+    /// where only a question to ask next is taken).
+    var acts = true
+    /// A link's way on, an action or a question to ask next tapped.
+    var act: (AnswerAction) -> Void = { _ in }
+    /// The link whose card is open, by its piece; nil for none.
+    @State private var opened: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat.ds("s-1")) {
@@ -261,10 +273,19 @@ struct AssistantExchangeView: View {
                 if let reason = exchange.reasonKey {
                     Text(text[reason]).dsType(.caption).foregroundStyle(Color.ds("ink-2")).fixedSize(horizontal: false, vertical: true)
                 }
-                answer.dsType(.body).foregroundStyle(Color.ds("ink"))
-                ForEach(Array((exchange.practice ?? []).enumerated()), id: \.offset) { _, offer in
-                    AssistantPracticeChip(offer: offer) { practise(offer) }
+                Text(AnswerText.attributed(exchange.answer, opened: opened))
+                    .dsType(.body)
+                    .foregroundStyle(Color.ds("ink"))
+                    .tint(Color.ds("accent"))
+                    .environment(\.openURL, OpenURLAction { url in
+                        guard let index = AnswerText.index(of: url), exchange.answer.indices.contains(index) else { return .discarded }
+                        open(index)
+                        return .handled
+                    })
+                if let opened, exchange.answer.indices.contains(opened), let link = exchange.answer[opened].link {
+                    AnswerLinkCard(link: link, bars: exchange.answer[opened].bars, text: text, act: acts ? act : nil) { self.opened = nil }
                 }
+                AnswerActionsRow(exchange: exchange, text: text, acts: acts, act: act)
             }
         }
         .padding(CGFloat.ds("s-3"))
@@ -272,9 +293,13 @@ struct AssistantExchangeView: View {
         .background(Color.ds("surface-2"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
     }
 
-    private var answer: Text {
-        exchange.answer.reduce(Text("")) { words, piece in
-            piece.cites == nil ? words + Text(piece.text) : words + Text("‹\(piece.text)›").foregroundStyle(Color.ds("accent"))
+    /// A link tapped: its card opens, or closes when it was open; a place's bars are ringed in the notes, the selection left
+    /// as it is (Andrei's answer 3), a key's (most of the piece) not.
+    private func open(_ index: Int) {
+        opened = opened == index ? nil : index
+        let piece = exchange.answer[index]
+        if acts, opened != nil, let bars = piece.bars, piece.link?.kind != .key, piece.link?.kind != .term {
+            act(.highlight(bars))
         }
     }
 }

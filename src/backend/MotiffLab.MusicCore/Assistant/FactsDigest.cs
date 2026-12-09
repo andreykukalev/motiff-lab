@@ -138,8 +138,7 @@ public sealed partial class FactsDigest
             Bars = (at.Bar, at.Bar),
             Places = [new DigestPlace(place, [.. chord.NoteIds.Select(piece.Addresses.TextOf).OfType<string>()])],
             Shows = chord.Symbol(spelling),
-            Chord = DigestChord.Of(chord.Chord, reading.Motif.Key?.Key, spelling, piece.Words),
-        };
+        }.WithChord(chord.Chord, reading.Motif.Key?.Key, spelling, piece.Words);
     }
 
     private static IEnumerable<DigestItem> ChecksIn(AssistantPiece piece, int from, int to, HashSet<string> ids, bool openOnly) => piece.Check
@@ -212,6 +211,9 @@ internal sealed record DigestItem(string Id, string Kind, string Certainty, stri
 
     /// <summary>A key item's key, as the Reference's keys take it.</summary>
     public MusicalKey? Key { get; init; }
+
+    /// <summary>The item with its chord (<see cref="DigestChord.Of"/>).</summary>
+    public DigestItem WithChord(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words) => this with { Chord = DigestChord.Of(chord, key, spelling, words) };
 
     internal void Write(Utf8JsonWriter json)
     {
