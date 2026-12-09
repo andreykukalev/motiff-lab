@@ -148,9 +148,10 @@ public class FactsDigestTests
             $"{item.GetProperty("id").GetString()} | {item.GetProperty("kind").GetString()} | {item.GetProperty("certainty").GetString()} | {item.GetProperty("text").GetString()}"
             + (item.TryGetProperty("bars", out JsonElement bars) ? $" | {bars.GetProperty("from").GetInt32()}–{bars.GetProperty("to").GetInt32()}" : "") + "\n")));
 
-        // About 2.8 thousand characters before (some 1–1.5 thousand tokens); the facts keep it near 3–5 thousand tokens.
+        // About 2.8 thousand characters before (some 1–1.5 thousand tokens); the facts keep it near 3–5 thousand tokens, and
+        // what an answer shows where it cites an item ("shows", the Assistant links) adds some 600 characters.
         string text = JsonSerializer.Serialize(Json(Written(digest)), new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-        Assert.InRange(text.Length, 6_000, 11_000);
+        Assert.InRange(text.Length, 6_000, 12_000);
         Assert.DoesNotContain("Elise", text, StringComparison.OrdinalIgnoreCase);
 
         // A question on the longest passage that also reads the piece's digest still fits one turn.

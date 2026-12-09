@@ -36,12 +36,7 @@ public sealed partial class FactsDigest
         items.AddRange(NewMaterialItems(dna.NewMaterialBars, ids, w));
         items.AddRange(PhrasingItems(piece, ids));
         items.AddRange(ChordItems(dna, ids, w));
-        items.AddRange(dna.Cadences.Select(cadence => new DigestItem(
-            Unique(string.Create(CultureInfo.InvariantCulture, $"cadence.{cadence.Bar}"), ids),
-            "cadence",
-            "inferred",
-            cadence.Kind == CloseKind.Full ? w.T($"full close in bar {cadence.Bar}", $"полная каденция в такте {cadence.Bar}") : w.T($"half close in bar {cadence.Bar}", $"половинная каденция в такте {cadence.Bar}"))
-        { Bars = (cadence.Bar, cadence.Bar) }));
+        items.AddRange(dna.Cadences.Select(cadence => CadenceItem(cadence.Bar, cadence.Kind == CloseKind.Full, ids, w)));
         items.AddRange(ChecksIn(piece, piece.FirstBar, piece.LastBar, ids, openOnly: true));
         return new FactsDigest("piece", piece.FirstBar, piece.LastBar, null, items, [("meter", Meters(piece.Meter, piece.FirstBar, piece.LastBar))]);
     }
@@ -56,7 +51,7 @@ public sealed partial class FactsDigest
                 "key",
                 key.KeyInferred || key.ModeInferred ? "inferred" : "detected",
                 $"{key.Key.NameIn(w)}, {w.Bars(key.FirstBar, key.LastBar)}")
-            { Bars = (key.FirstBar, key.LastBar) };
+            { Bars = (key.FirstBar, key.LastBar), Shows = key.Key.NameIn(w), Key = key.Key };
         }
 
         if (dna.Summary.Length > 0)
@@ -82,7 +77,10 @@ public sealed partial class FactsDigest
                 "sentence",
                 Certainty(sentence.Found),
                 w.T($"Sentence {sentence.Number}, {w.Bars(sentence.FirstBar, sentence.LastBar)}: {sentence.PhrasesIn(w)}", $"Предложение {sentence.Number}, {w.Bars(sentence.FirstBar, sentence.LastBar)}: {sentence.PhrasesIn(w)}"))
-            { Bars = (sentence.FirstBar, sentence.LastBar) }),
+            {
+                Bars = (sentence.FirstBar, sentence.LastBar),
+                Shows = w.T($"sentence {sentence.Number}", $"предложение {sentence.Number}"),
+            }),
         ];
     }
 
@@ -95,6 +93,7 @@ public sealed partial class FactsDigest
         {
             Bars = (section.FirstBar, section.LastBar),
             Label = section.Label,
+            Shows = w.T($"section {section.Label}", $"часть {section.Label}"),
         };
     }
 
@@ -135,7 +134,7 @@ public sealed partial class FactsDigest
                 "density",
                 "detected",
                 w.T($"Bar {level.Bar}, {rank}: {perBeat} per beat", $"Такт {level.Bar}, {rank}: {perBeat} на долю"))
-            { Bars = (level.Bar, level.Bar) };
+            { Bars = (level.Bar, level.Bar), Shows = w.Bars(level.Bar, level.Bar) };
         });
     }
 
@@ -146,7 +145,7 @@ public sealed partial class FactsDigest
             "newMaterial",
             "inferred",
             w.T($"new material in {w.Bars(run.First, run.Last)}", $"новый материал: {w.Bars(run.First, run.Last)}"))
-        { Bars = run });
+        { Bars = run, Shows = w.Bars(run.First, run.Last) });
 
     /// <summary>"Phrase 2, bars 4–8, from bar 4, beat 3": numbered as the marks on the score number it.</summary>
     private static DigestItem PhraseItem(Phrase phrase, AssistantPiece piece, HashSet<string> ids)
@@ -160,7 +159,17 @@ public sealed partial class FactsDigest
             w.T(
                 $"Phrase {phrase.Number}, {w.Bars(phrase.FirstBar, phrase.LastBar)}, from bar {start.Bar}, beat {start.Beat}",
                 $"Фраза {phrase.Number}, {w.Bars(phrase.FirstBar, phrase.LastBar)}, начало: такт {start.Bar}, доля {start.Beat}"))
-        { Bars = (phrase.FirstBar, phrase.LastBar) };
+        { Bars = (phrase.FirstBar, phrase.LastBar), Shows = w.T($"phrase {phrase.Number}", $"фраза {phrase.Number}") };
+    }
+
+    /// <summary>"полная каденция в такте 8": the close, shown as its own line where an answer cites it.</summary>
+    private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, Words w)
+    {
+        string text = full
+            ? w.T($"full close in bar {bar}", $"полная каденция в такте {bar}")
+            : w.T($"half close in bar {bar}", $"половинная каденция в такте {bar}");
+        return new DigestItem(Unique(string.Create(CultureInfo.InvariantCulture, $"cadence.{bar}"), ids), "cadence", "inferred", text)
+        { Bars = (bar, bar), Shows = text };
     }
 
     /// <summary>
