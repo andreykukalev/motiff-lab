@@ -168,6 +168,22 @@ public class FormAnalyzerTests
         Assert.Equal([("A", 1, 4), ("B", 5, 10)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
     }
 
+    /// <summary>
+    /// v1.19 plan item 1 (E-hmap-4), Bach's prelude in C, BWV 846: one sentence whose phrases bring nothing back is one
+    /// section, not a letter for each phrase.
+    /// </summary>
+    [Fact]
+    public void One_sentence_whose_phrases_bring_nothing_back_is_one_section()
+    {
+        (Note[] notes, SentenceMap sentences) = Piece(s_b, s_c, s_d);
+        Assert.Equal([(1, 12)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
+        Assert.Equal(3, sentences.Sentences[0].Phrases.Count);
+
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+
+        Assert.Equal([("A", 1, 12)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
+    }
+
     [Fact]
     public void A_piece_of_one_phrase_is_one_section_and_no_notes_none()
     {
