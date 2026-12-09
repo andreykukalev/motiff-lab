@@ -14,10 +14,12 @@ struct HarmonySchemeView: View {
     let tapped: (HarmonySchemeLayout.Hit) -> Void
 
     private let metrics = HarmonySchemeLayout.Metrics.kit
+    /// The layout, worked out once per stretch and room: while the stretch plays only `lit` changes.
+    @State private var layouts = HarmonySchemeLayout.Cache()
 
     var body: some View {
         GeometryReader { proxy in
-            let drawn = HarmonySchemeLayout.layout(stretch, in: proxy.size, metrics: metrics)
+            let drawn = layouts.layout(stretch, in: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
                 ForEach(drawn.zones, id: \.zone) { zone in
                     Text(text["scheme.zone.\(zone.zone)"]).overline().lineLimit(1).minimumScaleFactor(0.6)

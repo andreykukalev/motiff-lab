@@ -40,11 +40,12 @@ extension DnaScreen {
 
     @ViewBuilder private func schemeAndCard(_ stretch: HarmonyMap.Stretch, _ drawn: HarmonyMap.Stretch) -> some View {
         let choice = HarmonyScheme.choice(chosen, in: drawn)
+        let litNow = lit(stretch, drawn)
         let picture = VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
-            HarmonySchemeView(stretch: drawn, choice: choice, lit: lit(stretch, drawn), text: text) { hit in schemeTapped(hit, drawn) }
+            HarmonySchemeView(stretch: drawn, choice: choice, lit: litNow, text: text) { hit in schemeTapped(hit, drawn) }
                 .aspectRatio(5 / 3, contentMode: .fit)
             HarmonyOrderRow(order: stretch.order, stretch: drawn, chosen: HarmonyScheme.cells(choice, stretch, drawn: drawn, map),
-                            sounding: lit(stretch, drawn)?.cell, text: text) { index in cellTapped(index, stretch) }
+                            sounding: litNow?.cell, text: text) { index in cellTapped(index, stretch) }
         }
         .padding(CGFloat.ds("s-4"))
         .background(Color.ds("paper"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-l")))

@@ -220,6 +220,23 @@ final class HarmonySchemeLayoutTests: XCTestCase {
         }
     }
 
+    /// While the stretch plays the map is drawn about 30 times a second: the layout is worked out once per stretch and
+    /// room, again for another stretch, another room or another text size.
+    func testTheLayoutIsWorkedOutOncePerStretchAndRoom() throws {
+        let cache = HarmonySchemeLayout.Cache()
+        let a = try stretch(HarmonyMapFixture.elise), c = try stretch(HarmonyMapFixture.elise, 3)
+        let first = cache.layout(a, in: rooms[0], metrics: metrics)
+        for _ in 0..<30 { XCTAssertEqual(cache.layout(a, in: rooms[0], metrics: metrics), first) }
+        XCTAssertEqual(cache.made, 1, "a second of playing: one layout")
+        XCTAssertEqual(first, HarmonySchemeLayout.layout(a, in: rooms[0], metrics: metrics), "the layout itself")
+        _ = cache.layout(a, in: rooms[1], metrics: metrics)
+        _ = cache.layout(c, in: rooms[1], metrics: metrics)
+        var larger = metrics
+        larger.glyph = 2 * metrics.glyph
+        _ = cache.layout(c, in: rooms[1], metrics: larger)
+        XCTAssertEqual(cache.made, 4, "another room, another stretch, another text size")
+    }
+
     /// A stretch read unsure keeps its clear chords (E-hmap-7), and still no scheme is drawn of them (E-scheme-4).
     func testAnUnclearStretchOrNoRoomDrawsNothing() throws {
         let unclear = try stretch(HarmonyMapFixture.bach).readUnsure()

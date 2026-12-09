@@ -116,6 +116,33 @@ enum HarmonySchemeLayout {
         return drawn
     }
 
+    /// The layout of the stretch last drawn, kept while it is drawn again in the same room with the same lengths: the map
+    /// is drawn again about 30 times a second while it plays (the player's tick), and then only what is lit changes
+    /// (`HarmonySchemeView`). A stretch compares as a whole (its id and its chords, steps and beads), so a map read again,
+    /// in another language, is laid out again.
+    final class Cache {
+        private struct Key: Equatable {
+            var stretch: HarmonyMap.Stretch
+            var size: CGSize
+            var metrics: Metrics
+        }
+
+        private var key: Key?
+        private var kept: Drawn?
+        /// How many layouts it has worked out (HarmonySchemeLayoutTests).
+        private(set) var made = 0
+
+        func layout(_ stretch: HarmonyMap.Stretch, in size: CGSize, metrics: Metrics) -> Drawn {
+            let key = Key(stretch: stretch, size: size, metrics: metrics)
+            if key == self.key, let kept { return kept }
+            let drawn = HarmonySchemeLayout.layout(stretch, in: size, metrics: metrics)
+            self.key = key
+            kept = drawn
+            made += 1
+            return drawn
+        }
+    }
+
     /// What a touch lands on: a node, else a bead, else the nearest arrow within a fingertip; nil on empty paper
     /// (E-scheme-3: a miss acts on nothing).
     static func hit(_ point: CGPoint, in drawn: Drawn, metrics: Metrics = .kit) -> Hit? {
