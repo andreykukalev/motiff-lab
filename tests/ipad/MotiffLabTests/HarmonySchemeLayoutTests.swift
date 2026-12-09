@@ -242,7 +242,8 @@ final class HarmonySchemeLayoutTests: XCTestCase {
         let chords = zones.indices.map { index in
             HarmonyMap.Chord(id: "c\(index + 1)", symbol: "X\(index)", variants: [], voicings: [], name: "", degree: "", function: "none",
                              zone: zones[index], pull: index == 6 ? "G" : nil, bars: bars[index],
-                             first: .init(onset: 0, end: 720, firstBar: 1, lastBar: 1), voicing: [60])
+                             first: .init(onset: 0, end: 720, firstBar: 1, lastBar: 1), voicing: [60],
+                             card: .init(step: 0, alter: 0, type: "major", role: nil))
         }
         return HarmonyMap.Stretch(id: "h1", section: "s", label: "A", sameAs: nil, passage: .init(onset: 0, end: 7200, firstBar: 1, lastBar: 10),
                                   lead: "", kind: "web", key: "", chords: chords,

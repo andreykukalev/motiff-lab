@@ -66,6 +66,19 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
         let first: DnaMap.Passage
         /// Its notes, MIDI, close and near C4.
         let voicing: [Int]
+        /// The chord as the app's one chord card takes it (`ChordGlance`).
+        let card: Card
+
+        /// Its root (the letter "step" 0–6 from C, "alter"), its id as reference.chord takes it ("minor", "dominant7") and
+        /// its step and function in its key in words, «i · тоника» (nil without a step): music-core's.
+        struct Card: Decodable, Equatable, Sendable {
+            let step: Int
+            let alter: Int
+            let type: String
+            let role: String?
+
+            var request: ChordCardRequest { ChordCardRequest(step: step, alter: alter, type: type, role: role) }
+        }
     }
 
     /// Two neighbours in time, each pair once, and how often the music goes so.

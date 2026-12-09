@@ -35,6 +35,9 @@ struct DnaScreen: View {
     let guitar: Bool
     /// The Reference's views the scheme's cards draw with (v1.19), handed in by Workspace; none in a test.
     var art = SchemeArt.none
+    /// The app's one chord card (`ChordGlance`), which a chord chosen on the scheme shows, as the Assistant's links do;
+    /// given by Workspace, none in a test (the chord's own words then).
+    @Environment(\.chordCard) var sharedChordCard
 
     // The view's own state, not private: its extensions in the other Dna*.swift files read and write it.
     @State var heard: Range<Double>? = nil

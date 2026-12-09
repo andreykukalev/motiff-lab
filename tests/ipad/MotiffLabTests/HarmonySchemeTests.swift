@@ -42,6 +42,11 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(f.variants, ["F", "Fmaj7/C", "Fmaj7"])
         XCTAssertEqual(f.voicings.count, f.variants.count, "one voicing per form")
         XCTAssertEqual(read.stretches[3].chord("c1")?.pull, "Dm", "A7 pulls to Dm")
+        // Each chord as the app's one chord card takes it (`ChordGlance`, E-scheme-17).
+        let am = try XCTUnwrap(a.chord("c1"))
+        XCTAssertEqual(am.card.request, ChordCardRequest(step: 5, alter: 0, type: "minor", role: "i · тоника"))
+        let bFlat = try XCTUnwrap(read.stretches[3].chords.first { $0.symbol == "B♭" })
+        XCTAssertEqual(bFlat.card.request, ChordCardRequest(step: 6, alter: -1, type: "major", role: "♭II"), "B♭, spelled as its symbol")
     }
 
     /// A piece with no form: one stretch with no section and no letter (E-hmap-9), read, and its words without a letter.
@@ -299,7 +304,7 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(HarmonyScheme.form(f, 9).index, 2, "past the last: the last")
         XCTAssertEqual(HarmonyScheme.form(f, -1).index, 0)
         let bare = HarmonyMap.Chord(id: "c1", symbol: "Am", variants: [], voicings: [], name: "", degree: "", function: "tonic",
-                                    zone: "home", pull: nil, bars: 1, first: f.first, voicing: [57, 60, 64])
+                                    zone: "home", pull: nil, bars: 1, first: f.first, voicing: [57, 60, 64], card: f.card)
         XCTAssertEqual(HarmonyScheme.form(bare, 3).symbol, "Am", "no forms: the chord itself")
         XCTAssertEqual(HarmonyScheme.form(bare, 3).voicing, [57, 60, 64])
     }

@@ -1751,3 +1751,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-scheme-16` · A move whose hand is the left hand's block chords as written (`handWritten`, E-hmap-11) · its keys' dots,
   the dashed notes it left and the arcs in ink, not the plum of what the app composed, and «как в нотах» beside the
   legend and in VoiceOver's words · the lead's colours (plum = what the app composed) · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-17` · A chord chosen on the scheme (a node, a bead's chord, a chord's cell of «По порядку») · its card is the
+  app's one chord card (`ChordGlance`, as the Assistant's chord links open it: the chord, its step and function in its key,
+  its notes, a keyboard, heard struck or broken; music-core's `card`), then the chord in this stretch: «тянет к G», its forms
+  one by one on the keys where it has several (one form: the card's keyboard shows it), where it is heard, «Послушать»
+  there and «В нотах»; where no screen gives the card (a test), the chord's symbol, name and step and its one form on the
+  keys instead · Andrei: one chord card in the whole app, the map's included (2026-12-09) · v1.19 scheme
+  (`HarmonySchemeTests`)

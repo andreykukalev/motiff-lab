@@ -16,3 +16,11 @@ extension SchemeArt {
         )
     }
 }
+
+/// The app's one chord card (`ChordGlance`), given where a screen names a chord: the score screen, for the Assistant's
+/// answers, and the piece map's full-screen cover, for its harmony scheme (v1.19), which a cover is given again.
+extension ChordCard {
+    static func glance(_ text: UIText) -> ChordCard {
+        ChordCard(card: { chord in AnyView(ChordGlance(chord: chord, text: text)) })
+    }
+}

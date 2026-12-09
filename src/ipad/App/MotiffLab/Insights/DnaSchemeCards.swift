@@ -86,24 +86,32 @@ extension DnaScreen {
         }
     }
 
+    /// A chord: the app's one chord card (`ChordGlance`, from the screen's `chordCard`, as the Assistant's chord links open
+    /// it; the chord's own words where no screen gives one), then the chord in this stretch: «тянет к G», its forms one by
+    /// one on the keys (E-scheme-11; where the card shows the chord, only a chord of several forms), where it is heard,
+    /// «Послушать» there and «В нотах» (E-scheme-17).
     @ViewBuilder private func chordCard(_ chord: HarmonyMap.Chord, _ stretch: HarmonyMap.Stretch) -> some View {
         Text(HarmonyScheme.words(stretch, text, lettered: "scheme.chordOf", piece: "scheme.chordOfPiece")).overline()
-        HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-            Text(chord.symbol).dsType(.title)
-            Text(chord.name).dsType(.body).foregroundStyle(Color.ds("ink-2"))
+        if let glance = sharedChordCard.card {
+            glance(chord.card.request)
+            if let pull = chord.pull { caption(text.format("scheme.pull", pull)) }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                Text(chord.symbol).dsType(.title)
+                Text(chord.name).dsType(.body).foregroundStyle(Color.ds("ink-2"))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            let function = chord.function == "none" ? "" : text["dna.fnName.\(chord.function)"]
+            let terms = [chord.degree, function, chord.pull.map { text.format("scheme.pull", $0) } ?? ""].filter { !$0.isEmpty }
+            if !terms.isEmpty { caption(terms.joined(separator: " · ")) }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        let function = chord.function == "none" ? "" : text["dna.fnName.\(chord.function)"]
-        let terms = [chord.degree, function, chord.pull.map { text.format("scheme.pull", $0) } ?? ""].filter { !$0.isEmpty }
-        if !terms.isEmpty { caption(terms.joined(separator: " · ")) }
-        // E-scheme-11: its forms one by one on the keys, each as music-core voices it.
         let form = HarmonyScheme.form(chord, cardStep)
         if chord.variants.count > 1 {
             caption(text["scheme.variants"])
             chips(chord.variants, on: form.index)
         }
-        if let keys = HarmonyScheme.keys(from: nil, to: form.voicing) {
+        if chord.variants.count > 1 || sharedChordCard.card == nil, let keys = HarmonyScheme.keys(from: nil, to: form.voicing) {
             keyboard(keys, said: form.symbol)
         }
         caption(HarmonyScheme.words(stretch, text, lettered: "scheme.chordBars", piece: "scheme.chordBarsPiece",
