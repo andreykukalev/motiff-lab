@@ -65,10 +65,14 @@ const WHOLE_NOTEHEADS = new Set(["E0A2", "E0A0"]);
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
+/** The id of a fingering digit Verovio engraved: "fing-" and the note's id (music-core's notation, `<fing>`). */
+export const FING = "fing-";
+
 /** A box that holds nothing yet: the first box it is joined with becomes it. */
 const EMPTY: Rect = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
 
-function apply(m: Matrix, x: number, y: number): [number, number] {
+/** The point (x, y) drawn with the matrix `m`. */
+export function apply(m: Matrix, x: number, y: number): [number, number] {
     return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 }
 
@@ -97,13 +101,34 @@ function straightLine(d: string | undefined): [number, number, number, number] |
  * The matrix a nested svg with a view box adds: it fills its parent's viewport, scaled to fit and centred
  * (preserveAspectRatio xMidYMid meet, the default), as Verovio's "definition-scale" svg does.
  */
-function nestedViewBox(node: SvgNode, parentWidth: number, parentHeight: number): Matrix {
-    const box = (node.attrs.viewBox ?? "").trim().split(/[\s,]+/).map(Number);
+function nestedViewBox(viewBox: string | undefined, parentWidth: number, parentHeight: number): Matrix {
+    const box = (viewBox ?? "").trim().split(/[\s,]+/).map(Number);
     if (box.length !== 4 || !(box[2] > 0) || !(box[3] > 0)) {
         return IDENTITY;
     }
     const scale = Math.min(parentWidth / box[2], parentHeight / box[3]);
     return [scale, 0, 0, scale, (parentWidth - box[2] * scale) / 2 - box[0] * scale, (parentHeight - box[3] * scale) / 2 - box[1] * scale];
+}
+
+/**
+ * The matrix an element draws with inside its parent's `matrix`: its own `transform`, then, for an svg nested in a page
+ * (`nested`: its view box and the page's width and height), that view box fitted into the page. closed-notes.ts places the
+ * page's marks by it, in the same units as the heads read here.
+ */
+export function placedMatrix(
+    matrix: Matrix,
+    transform: string | undefined,
+    nested?: { viewBox: string | undefined; width: number; height: number },
+): Matrix {
+    let current = matrix;
+    const own = parseTransform(transform);
+    if (own !== null) {
+        current = multiply(current, own);
+    }
+    if (nested !== undefined) {
+        current = multiply(current, nestedViewBox(nested.viewBox, nested.width, nested.height));
+    }
+    return current;
 }
 
 function union(a: Rect, b: Rect): Rect {
@@ -199,15 +224,8 @@ class PageReader {
 
     /** The matrix a node draws with: its parent's, then its own transform, then a nested svg's view box. */
     private placed(node: SvgNode, matrix: Matrix): Matrix {
-        let current = matrix;
-        const transform = parseTransform(node.attrs.transform);
-        if (transform !== null) {
-            current = multiply(current, transform);
-        }
-        if (node.name === "svg" && node !== this.outer) {
-            current = multiply(current, nestedViewBox(node, this.page.width, this.page.height));
-        }
-        return current;
+        const nested = node.name === "svg" && node !== this.outer ? { viewBox: node.attrs.viewBox, width: this.page.width, height: this.page.height } : undefined;
+        return placedMatrix(matrix, node.attrs.transform, nested);
     }
 
     /** A system and its bars; one with no bar read is left out. */

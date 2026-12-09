@@ -134,6 +134,7 @@ final class ScoreWorkspace: ObservableObject {
         // The path memory (v1.16): the phrases' dots read the places, and are drawn again when one is added.
         score.workedPlaces = { [weak self] in self?.doorPath.memory?.places.map(\.span) ?? [] }
         doorPath.placesAdded = { [weak self] in self?.placesAdded() }
+        closedNotes.changed = { [weak self] in self?.closedChanged() }
     }
 
     /// A place the player worked at is new in the path memory (`DoorPath`), or the places were read: the phrases' numbers

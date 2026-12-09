@@ -193,6 +193,7 @@ extension ScoreWorkspace {
     /// эти знаки» reads the signs drawn in it and the harmony's returns name its chords (`InsightsController.rereadInKeyShown`);
     /// the notes keep their ids, so the selection stays.
     func keyShown(_ semitones: Int) {
+        closedNotes.end() // another view of the notes (brief, lane `closed`): what was closed opens
         player.semitones = semitones
         roll.semitones = semitones
         Task { [weak self] in await self?.insights.rereadInKeyShown() }

@@ -239,6 +239,9 @@ export interface PageCommands {
     /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;
+    /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
+     * for nothing closed; `label` is what a screen reader says of their bars. Answers how many engraved notes hide. */
+    closed(chosen: { notes?: string[]; start?: number; end?: number; label?: string }): number;
 }
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */

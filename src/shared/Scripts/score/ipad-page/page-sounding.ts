@@ -9,6 +9,7 @@ import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { showPhrasePlaying } from "./page-phrases.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain } from "./page-following.js";
+import { isClosed } from "./page-closed.js";
 
 /** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
 const FOLLOW_PAUSE_MS = 4000;
@@ -80,21 +81,24 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
         return null;
     }
     sounding.key = key;
-    sounding.page = mark(sounding.page, onPage, (id) => document.querySelector(`#pages [id="${CSS.escape(id)}"]`));
-    sounding.card = mark(sounding.card, onCard, (id) => cardScore.querySelector(`[id="${CSS.escape(id)}"]`));
+    const onPageElement = (id: string): Element | null => document.querySelector(`#pages [id="${CSS.escape(id)}"]`);
+    // Closed notes (v1.18, page-closed.ts) are not lit as they sound: the playhead alone moves over them.
+    sounding.page = mark(sounding.page, onPage.filter((id) => !isClosed(id)), onPageElement);
+    sounding.card = mark(sounding.card, onCard.filter((id) => !isClosed(id)), (id) => cardScore.querySelector(`[id="${CSS.escape(id)}"]`));
     if (playing && auto && !state.focus && onPage.length > 0 && performance.now() - sounding.byHand >= FOLLOW_PAUSE_MS) {
-        return followMusic(tick);
+        return followMusic(tick, onPageElement(onPage[0]!));
     }
     return null;
 }
 
 /**
  * The page follows the music at `tick`, scrolling or turning it: «По страницам» turns to the playhead where it is drawn,
- * across the row (spec §4.1); «Лентой» scrolls to the notes sounding, as before. The top scrolled to, or null.
+ * across the row (spec §4.1); «Лентой» scrolls to the notes sounding, as before, or to `first` of them where none is lit
+ * (all closed). The top scrolled to, or null.
  */
-function followMusic(tick: number): number | null {
+function followMusic(tick: number, first: Element | null): number | null {
     if (!turningPages()) {
-        return keepInView(document.querySelector("#pages .playing"));
+        return keepInView(document.querySelector("#pages .playing") ?? first);
     }
     return followPlaying(playheadAt(tick));
 }

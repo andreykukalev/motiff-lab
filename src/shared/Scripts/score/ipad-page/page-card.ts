@@ -22,6 +22,7 @@ import { tint } from "./page-marks.js";
 import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { placeCardPhrases } from "./page-phrases.js";
+import { drawCardClosed } from "./page-closed.js";
 
 /** Only a change of the card's width beyond this engraves it again, as in the web app. */
 const RELAYOUT_THRESHOLD_PX = 24;
@@ -227,6 +228,7 @@ export function showCard({ pages, timemap, start, ossias }: Parameters<PageComma
     card.ossias = ossias ?? [];
     placeOssias();
     tint(cardScore, card.timeline, new Set(card.ossias.flatMap((ossia) => ossia.added ?? [])), "version-added");
+    drawCardClosed();
     layoutCard();
     drawCardHeads();
     return card.timeline.spans.length;
