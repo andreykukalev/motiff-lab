@@ -139,13 +139,8 @@ struct MiniKeyboard: View {
     var marks: Marks? = nil
 
     struct Marks: Equatable {
-        struct Arc: Equatable {
-            var from: Int
-            var to: Int
-        }
-
         var left: [Int]
-        var arcs: [Arc]
+        var arcs: [KeyArc]
         var written = false
     }
 

@@ -162,7 +162,7 @@ extension DnaScreen {
         let colour = Color.ds(written ? "ink" : "plum")
         return HStack(spacing: CGFloat.ds("s-1")) {
             Circle()
-                .strokeBorder(colour, style: StrokeStyle(lineWidth: dashed ? 1.5 : 0, dash: [2, 2]))
+                .strokeBorder(colour, style: StrokeStyle(lineWidth: dashed ? SchemeStroke.line : 0, dash: SchemeStroke.dotted))
                 .background(Circle().fill(dashed ? Color.clear : colour))
                 .frame(width: CGFloat.ds("s-3"), height: CGFloat.ds("s-3"))
             Text(words).dsType(.caption).foregroundStyle(Color.ds("ink-2"))

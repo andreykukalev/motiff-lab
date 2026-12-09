@@ -84,8 +84,8 @@ extension DnaScreen {
                 ForEach(sections, id: \.section.id) { part in
                     let width = room * CGFloat(part.bars) / CGFloat(total)
                     if part.parts.count > 1 { // split at its closes home: «A · 1», «A · 2» under one letter, each by its bars
-                        let inner = max(0, width - CGFloat(part.parts.count - 1) * 2)
-                        HStack(spacing: 2) {
+                        let inner = max(0, width - CGFloat(part.parts.count - 1) * SchemeStroke.seam)
+                        HStack(spacing: SchemeStroke.seam) {
                             ForEach(part.parts.indices, id: \.self) { index in
                                 stripButton(part.parts[index].label, part.parts[index], shown: shown)
                                     .frame(width: inner * CGFloat(part.shares[index]))
@@ -115,7 +115,7 @@ extension DnaScreen {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.ds(on ? "accent-tint" : "surface"), in: shape)
                 .overlay(shape.strokeBorder(Color.ds(on ? "accent" : "hairline-strong"),
-                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch?.unclear ?? true) ? [] : [4, 3])))
+                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch?.unclear ?? true) ? [] : SchemeStroke.dashed)))
         }
         .buttonStyle(.plain)
         .disabled(stretch == nil)

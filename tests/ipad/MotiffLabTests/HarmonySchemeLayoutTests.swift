@@ -11,7 +11,7 @@ import XCTest
 /// one line; a step the music takes both ways is drawn as two curves apart. What only the iPad shows (calm to the eye) the
 /// walk checks.
 final class HarmonySchemeLayoutTests: XCTestCase {
-    private let metrics = HarmonySchemeLayout.Metrics(touch: 44, header: 32, margin: 16, gap: 8, bead: 8)
+    private let metrics = HarmonySchemeLayout.Metrics(touch: 44, header: 32, margin: 16, gap: 8, bead: 8, glyph: 7)
     /// The scheme's room on a 13-inch iPad in landscape, an 11-inch in landscape and upright, an iPad mini upright, and
     /// smaller ones down to half a screen and a narrow window.
     private let rooms = [CGSize(width: 934, height: 560), CGSize(width: 760, height: 456), CGSize(width: 700, height: 420),
@@ -181,6 +181,10 @@ final class HarmonySchemeLayoutTests: XCTestCase {
         XCTAssertEqual(ys, ys.sorted(), "lower notes lower down")
         XCTAssertEqual(drawn.beads.filter(\.named).map { stretch.beads[$0.entry].symbol }, ["E7", "Am7/E", "F♯m7♭5/E", "D7", "Dm7"].map(Optional.init),
                        "named only where music-core is sure, while there is room")
+        var larger = metrics
+        larger.glyph = 2 * metrics.glyph // the reader's text size made larger
+        let named = HarmonySchemeLayout.layout(stretch, in: rooms[0], metrics: larger).beads.filter(\.named).count
+        XCTAssertLessThan(named, drawn.beads.filter(\.named).count, "a larger text: fewer names, each with its room")
         XCTAssertEqual(drawn.arrows.map(\.step), [], "no way home in the steps: none drawn")
         XCTAssertEqual(drawn.line.count, drawn.beads.count + 2)
     }

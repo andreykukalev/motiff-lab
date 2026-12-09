@@ -93,7 +93,7 @@ struct HarmonySchemeView: View {
             let entry = stretch.beads[bead.entry]
             let disc = Path(ellipseIn: CGRect(x: bead.center.x - bead.radius, y: bead.center.y - bead.radius, width: 2 * bead.radius, height: 2 * bead.radius))
             if entry.unsure {
-                context.stroke(disc, with: .color(Color.ds("ink-3")), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                context.stroke(disc, with: .color(Color.ds("ink-3")), style: StrokeStyle(lineWidth: 1, dash: SchemeStroke.dotted))
             } else {
                 context.fill(disc, with: .color(Color.ds(HarmonyScheme.zoneColour(stretch.chord(entry.chord)?.zone ?? "aside"))))
             }
@@ -129,7 +129,7 @@ struct HarmonySchemeView: View {
         let roomy = node.radius >= 0.9 * metrics.touch
         return ZStack {
             Circle().fill(Color.ds(colour + "-tint"))
-            Circle().strokeBorder(Color.ds(colour), lineWidth: 1.5)
+            Circle().strokeBorder(Color.ds(colour), lineWidth: SchemeStroke.line)
             if on {
                 Circle().strokeBorder(Color.ds("accent"), lineWidth: 2).padding(-CGFloat.ds("s-1"))
             }
@@ -216,7 +216,7 @@ struct HarmonyOrderRow: View {
         HStack(alignment: .center, spacing: CGFloat.ds("s-3")) {
             Text(text["scheme.order"]).dsType(.label).foregroundStyle(Color.ds("ink-2")).fixedSize()
             GeometryReader { proxy in
-                HStack(spacing: 2) {
+                HStack(spacing: SchemeStroke.seam) {
                     ForEach(order.indices, id: \.self) { index in cell(index) }
                 }
                 .frame(height: proxy.size.height)
@@ -239,11 +239,12 @@ struct HarmonyOrderRow: View {
         return shape
             .fill(Color.ds(sounding == index ? "accent-tint-strong" : colour.map { $0 + "-tint" } ?? "surface"))
             .overlay(shape.strokeBorder(Color.ds(chosen.contains(index) ? "accent" : colour ?? "hairline-strong"),
-                                        style: StrokeStyle(lineWidth: chosen.contains(index) ? 2 : 1, dash: bar.unsure ? [3, 2] : [])))
+                                        style: StrokeStyle(lineWidth: chosen.contains(index) ? 2 : 1, dash: bar.unsure ? SchemeStroke.dashed : [])))
             .overlay(alignment: .trailing) {
                 if let close = bar.close { // the music closes here: a short stroke after the cell, a full close the bolder
-                    Rectangle().fill(Color.ds("ink-2")).frame(width: close == "full" ? 2 : 1).padding(.vertical, -CGFloat.ds("s-1"))
-                        .offset(x: 2)
+                    Rectangle().fill(Color.ds("ink-2")).frame(width: close == "full" ? SchemeStroke.seam : SchemeStroke.seam / 2)
+                        .padding(.vertical, -CGFloat.ds("s-1"))
+                        .offset(x: SchemeStroke.seam)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -260,4 +261,14 @@ struct HarmonyOrderRow: View {
         let close = bar.close.map { text["scheme.close.\($0)"] }
         return ["\(text.format("dna.bar", String(bar.bar))): \(what)", close ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
+}
+
+/// The scheme's lines from the kit's tokens: an outline as an icon's (`stroke-icon`), the seam between the cells of «По
+/// порядку» and the form strip's parts (half the smallest space), the dashes of what is read unsure and the dots of a
+/// small mark.
+enum SchemeStroke {
+    static var line: CGFloat { CGFloat.ds("stroke-icon") }
+    static var seam: CGFloat { CGFloat.ds("s-1") / 2 }
+    static var dashed: [CGFloat] { [CGFloat.ds("s-1"), CGFloat.ds("s-1")] }
+    static var dotted: [CGFloat] { [seam, seam] }
 }

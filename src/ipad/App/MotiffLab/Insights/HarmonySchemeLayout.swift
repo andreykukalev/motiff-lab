@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import UIKit
 
 /// The harmony scheme laid out (v1.19 plan item 4, lane scheme item 3; the proposal's mockups and their layout,
 /// product/research/piece-map-2026-12-08/tools/shots.cjs): the three zones as columns, home at the left and tension at the
@@ -19,10 +20,14 @@ enum HarmonySchemeLayout {
         var gap: CGFloat
         /// A bead's radius at most.
         var bead: CGFloat
+        /// A character of a bead's name, about: the caption's size as the reader's text size makes it, times the share of
+        /// its size a character of the UI face is wide on average.
+        var glyph: CGFloat
 
         static var kit: Metrics {
-            Metrics(touch: CGFloat.ds("h-touch"), header: CGFloat.ds("s-8"), margin: CGFloat.ds("s-4"), gap: CGFloat.ds("s-2"),
-                    bead: CGFloat.ds("s-2"))
+            let caption = UIFontMetrics(forTextStyle: .body).scaledValue(for: DSType.caption.token.size)
+            return Metrics(touch: CGFloat.ds("h-touch"), header: CGFloat.ds("s-8"), margin: CGFloat.ds("s-4"), gap: CGFloat.ds("s-2"),
+                           bead: CGFloat.ds("s-2"), glyph: 0.6 * caption)
         }
     }
 
@@ -309,7 +314,7 @@ enum HarmonySchemeLayout {
             let symbol = beads[entry].unsure ? nil : beads[entry].symbol
             var named = false
             if let symbol {
-                let room = CGFloat(symbol.count) * 7 + metrics.gap
+                let room = CGFloat(symbol.count) * metrics.glyph + metrics.gap
                 named = lastNamed.map { x - $0.x >= ($0.room + room) / 2 } ?? true
                 if named { lastNamed = (x, room) }
             }

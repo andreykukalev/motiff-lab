@@ -286,14 +286,9 @@ enum HarmonyScheme {
     /// note to the nearest one it went to (the proposal's card, tools/shots.cjs `keyboard`); `written` where the hand is the
     /// left hand's block chords as written (the move's `handWritten`), drawn in ink rather than the composed plum.
     struct Keys: Equatable {
-        struct Arc: Equatable {
-            var from: Int
-            var to: Int
-        }
-
         var sounding: [Int]
         var left: [Int]
-        var arcs: [Arc]
+        var arcs: [KeyArc]
         /// The keyboard's span: the C at or below the lowest note to the B at or above the highest.
         var low: Int
         var high: Int
@@ -308,7 +303,7 @@ enum HarmonyScheme {
         let left = before.filter { !to.contains($0) }
         let came = to.filter { !before.contains($0) }
         let arcs = left.compactMap { note in
-            came.min { abs($0 - note) < abs($1 - note) }.map { Keys.Arc(from: note, to: $0) }
+            came.min { abs($0 - note) < abs($1 - note) }.map { KeyArc(from: note, to: $0) }
         }
         return Keys(sounding: to, left: left, arcs: arcs, low: lowest - lowest % 12, high: highest + 11 - highest % 12, written: written)
     }
