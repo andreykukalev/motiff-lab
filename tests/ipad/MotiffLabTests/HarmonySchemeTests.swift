@@ -148,9 +148,14 @@ final class HarmonySchemeTests: XCTestCase {
         map.keys = [DnaMap.Key(label: "A minor", minor: true, inferred: false, onset: 0, end: 5760)]
         map.meter = [.init(signature: "3/8", firstBar: 1, lastBar: 48)]
         map.tempo = MapTempo(quarterNotesPerMinute: 72)
-        let line = HarmonyScheme.line(stretch, PieceMemo(map: map, text: russian), russian)
-        XCTAssertEqual(line.shown, "ля минор · 3/8 · ♩ = 72")
-        XCTAssertEqual(line.said, "Тональность: ля минор. Размер и темп: 3/8 · ♩ = 72")
+        let memo = HarmonyScheme.memo(stretch, map, russian)
+        XCTAssertEqual(memo.heading, "ля минор · 3/8 · ♩ = 72", "the stretch's key in place of the piece's")
+        XCTAssertEqual(HarmonyScheme.headingSaid(memo, russian), "Тональность: ля минор. Размер и темп: 3/8 · ♩ = 72")
+        // The memo's own heading: «→» where the metre changes; the piece's key where the stretch names none.
+        map.meter.append(.init(signature: "2/4", firstBar: 49, lastBar: 60))
+        let keyless = HarmonyMap.Stretch(id: "h9", section: nil, label: "", sameAs: nil, passage: stretch.passage, lead: "", kind: "web",
+                                         key: "", chords: [], steps: [], moves: [], order: [], descent: [])
+        XCTAssertEqual(HarmonyScheme.memo(keyless, map, russian).heading, "A minor · 3/8 → 2/4 · ♩ = 72")
     }
 
     // MARK: - Playing and «По порядку»

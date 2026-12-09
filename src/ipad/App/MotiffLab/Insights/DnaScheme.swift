@@ -15,9 +15,9 @@ extension DnaScreen {
                         .frame(maxWidth: wordsWidth, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                 }
-                let line = HarmonyScheme.line(stretch, PieceMemo(map: map, text: text), text)
-                if !line.shown.isEmpty {
-                    Text(line.shown).dsType(.body).foregroundStyle(Color.ds("ink-2")).accessibilityLabel(line.said)
+                let memo = HarmonyScheme.memo(stretch, map, text)
+                if !memo.heading.isEmpty {
+                    Text(memo.heading).dsType(.body).foregroundStyle(Color.ds("ink-2")).accessibilityLabel(HarmonyScheme.headingSaid(memo, text))
                 }
                 if !map.form.isEmpty {
                     formStrip(harmony, shown: stretch)

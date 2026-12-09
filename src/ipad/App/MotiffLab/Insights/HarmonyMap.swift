@@ -228,13 +228,22 @@ enum HarmonyScheme {
             .min { abs(Double($0) - point) < abs(Double($1) - point) }
     }
 
-    /// «ля минор · 3/8 · ♩ = 72»: the stretch's own key, else the piece's, its metre and tempo, and the same read out with
-    /// their names (the line that takes the place of «Тональность» and «Размер и темп», v1.19 plan item 4).
-    static func line(_ stretch: HarmonyMap.Stretch, _ memo: PieceMemo, _ text: UIText) -> (shown: String, said: String) {
-        let key = stretch.key.isEmpty ? memo.key : stretch.key
+    /// The piece's memo with the stretch's own key where music-core names one: its `heading` is the line that takes the
+    /// place of «Тональность» and «Размер и темп» (v1.19 plan item 4), «ля минор · 3/8 · ♩ = 72», «→» where the piece's
+    /// metre or tempo changes.
+    static func memo(_ stretch: HarmonyMap.Stretch, _ map: DnaMap, _ text: UIText) -> PieceMemo {
+        var memo = PieceMemo(map: map, text: text)
+        if !stretch.key.isEmpty { memo.key = stretch.key }
+        return memo
+    }
+
+    /// The memo's heading read out with the names of its parts: «Тональность: ля минор. Размер и темп: 3/8 · ♩ = 72».
+    static func headingSaid(_ memo: PieceMemo, _ text: UIText) -> String {
         let timing = [memo.meter, memo.tempo].filter { !$0.isEmpty }.joined(separator: " · ")
-        let said = [key.isEmpty ? "" : "\(text["dna.key"]): \(key)", timing.isEmpty ? "" : "\(text["map.meterTempo"]): \(timing)"]
-        return ([key, timing].filter { !$0.isEmpty }.joined(separator: " · "), said.filter { !$0.isEmpty }.joined(separator: ". "))
+        var said: [String] = []
+        if !memo.key.isEmpty { said.append("\(text["dna.key"]): \(memo.key)") }
+        if !timing.isEmpty { said.append("\(text["map.meterTempo"]): \(timing)") }
+        return said.joined(separator: ". ")
     }
 
     /// The cells of «По порядку» a choice points at: a move's first place, a chord's bars, a bead's bar.
