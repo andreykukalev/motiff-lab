@@ -183,16 +183,20 @@ extension DnaScreen {
         case .step(let index):
             // A step that is no move's is no target of its own (E-scheme-3).
             guard let move = drawn.steps[index].move else { return }
-            chosen = .move(move)
-            cardStep = 0
+            show(.move(move))
         case .bead(let index):
-            chosen = .bead(index)
+            show(.bead(index))
         }
     }
 
     /// A chord tapped on the scheme or in «По порядку»: the one way in (plan default 7), its card shown from its first form.
     func onChordTapped(_ id: String) {
-        chosen = .chord(id)
+        show(.chord(id))
+    }
+
+    /// Shows a choice's card from its first step or form (E-scheme-11): writes `chosen` and `cardStep`.
+    private func show(_ choice: SchemeChoice) {
+        chosen = choice
         cardStep = 0
     }
 

@@ -1735,8 +1735,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   frame; at most four counts written; an arrow bends the least way that clears the nodes and beads, clockwise first, and
   never into the zones' names · plan risk «тесно» · v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-11` · A chord with several forms (F, Fmaj7/C, Fmaj7) · its card has a chip per form, the first on the keys; a
-  chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord chosen anew starts at its
-  first form · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)
+  chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord, move or bead chosen anew
+  starts at its first form or step · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)
 - `E-scheme-12` · A stretch with the same material as another whose scheme is a descent, playing or a bead chosen · the
   bead lit is the drawn one with the same chord at the nearest point of the way to the stretch's own bead last struck (the
   same bead where the two are one), a bead chosen points at the stretch's own bar and is heard there; none where the drawn
