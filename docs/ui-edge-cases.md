@@ -1541,7 +1541,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   (lane self), not the rhythm drawn back on the closed notes, where a half and a quarter would both read as a bare stem
   and a whole note as nothing · v1.18 closed
 - `E-closed-6` · Rests in the stretch · hidden on a staff whose notes there are all closed, on every staff when every note
-  is; the open hand's staff keeps its rests; back with «Ритм» · as the notes · v1.18 closed (`closed-notes.test.mjs`)
+  is; the open hand's staff keeps its rests · as the notes · v1.18 closed (`closed-notes.test.mjs`)
 - `E-closed-7` · Ledger lines, which Verovio draws per staff, one dash per place · a dash hides where the heads over it are
   closed and no open head shares it · the plan's risk · v1.18 closed (`closed-notes.test.mjs`)
 - `E-closed-8` · Playing over closed bars · the playhead moves, no closed note lights as it sounds, the open ones do;

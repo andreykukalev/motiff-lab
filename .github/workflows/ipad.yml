@@ -134,10 +134,10 @@ jobs:
     # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
     # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    # An hour, or two and a half with the pictures: those alone take about an hour and three quarters since 1.15's
-    # journeys (four appearances of 25–27 minutes each; run 47957492945 hit the old step limit of 90 minutes in the
-    # fourth).
-    timeout-minutes: ${{ inputs.screenshots && 150 || 60 }}
+    # An hour and a half (nightly: the tests, the switch test and the walk), or two and a half with the pictures: those
+    # alone take about an hour and three quarters since 1.15's journeys (four appearances of 25–27 minutes each; run
+    # 47957492945 hit the old step limit of 90 minutes in the fourth).
+    timeout-minutes: ${{ inputs.screenshots && 150 || 90 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -239,8 +239,13 @@ jobs:
       # between runs, and the cache is unpacked over what a run before left there: a folder a stopped or failed run left
       # half updated broke the next runs («no XCFramework found at …MSAL.xcframework», «untracked working tree files
       # would be overwritten», runs 47957489948 and 47959133747). So the folder goes first and the cache alone fills it.
+      # The packages unpacked again are new files to Xcode, while its derived data keeps the precompiled modules built from
+      # them before: «MSALTokenParameters.h has been modified since the module file … was built» (run 48149067642). Those
+      # modules go with the packages; Xcode builds them again in a minute or two.
       - name: Start the Swift packages from the cache alone
-        run: rm -rf src/ipad/build/packages
+        run: |
+          rm -rf src/ipad/build/packages
+          rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/MotiffLab-*/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
       - uses: actions/cache@v4
         with:
           path: src/ipad/build/packages
@@ -283,13 +288,14 @@ jobs:
           grep -q "\*\* TEST SUCCEEDED \*\*" switch.log
 
       # The journeys of the walk (tests/ipad/MotiffLabScreens/ScreensUITests.swift) without pictures: without SCREENS_DIR
-      # the walk asserts in one appearance, a few minutes. On every tag (version.yml starts the tag's run by hand, so the
+      # the walk asserts in one appearance, about 25 minutes since 1.15's 22 journeys (the tag run 48148734719 hit the old
+      # limit of 10 minutes). On every tag (version.yml starts the tag's run by hand, so the
       # ref decides, not the event), nightly and when ticked; not when the pictures are asked for, which walk as well.
       # The switch test runs only when asked (above, and by its own variable). A stuck walk stops at the step's limit
       # instead of holding the only Mac for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
       - name: Walk the screens
         if: (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots
-        timeout-minutes: 10
+        timeout-minutes: 35
         working-directory: src/ipad/App
         run: |
           set -o pipefail
