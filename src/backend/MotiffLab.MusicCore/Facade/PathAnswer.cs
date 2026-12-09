@@ -15,10 +15,10 @@ namespace MotiffLab.MusicCore.Facade;
 /// </summary>
 /// <remarks>
 /// Both answer {"places": [{"onset", "end", "doors" (passed, in their order: "listen", "tryFirst" (v1.18, project file
-/// 23), "howToPlay", "understand", "own", "next"), "last", "next" (the first not passed, «Сам» only on a piece where it was
-/// passed somewhere, <see cref="PathMemory.Tried"/>; null when every one was), "at", "firstBar", "lastBar", "bars" («такты
-/// 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»), "nameInLine" (the name said after other words,
-/// «середина раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the
+/// 23), "howToPlay", "understand", "own", "next"), "last", "next" (<see cref="PathPlace.Next"/>: the first not passed, «Сам»
+/// only on a piece where it was passed somewhere, «Послушать» passed with «Сам»; null when every one was), "at",
+/// "firstBar", "lastBar", "bars" («такты 9–12»), "name" («Середина раздела A»; without a form, «Такты 9–12»),
+/// "nameInLine" (the name said after other words, «середина раздела A»; «такты 9–12»), "short" («середина A»; without a form, «такты 9–12»)}] in time order, "latest": the
 /// index of the place passed last, null for none, "tried": whether «Сам» was passed at some place of the piece (v1.18,
 /// <see cref="PathMemory.Tried"/>, the rule "next" follows, so the app reads it rather than working it out again)}.
 /// "language" ("ru", "en"; the piece's when left out) names the places in it.

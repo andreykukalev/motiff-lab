@@ -47,6 +47,7 @@ extension ScoreScreenContent {
                 trials: guitar.offered && guitar.draft == nil && guitar.shown != nil ? AnyView(GuitarTrialsRow(score: score, guitar: guitar, text: text)) : nil,
                 howToPlay: howToPlay,
                 tryFirst: AnyView(TryFirstRows(insights: insights, text: text, actions: tryFirst)),
+                tryFirstTop: AnyView(TryFirstTop(closed: score.closedNotes, text: text, actions: tryFirst)),
                 keyNote: keyModel.factsNote(text)
             ) { change(.close(.insights)) }
         }

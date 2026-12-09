@@ -59,7 +59,9 @@ the player uses, without ever judging how well the player did.
     18: builds 1.6 to 1.17 open a file of 23 read-only and keep a place with `tryFirst` whole as unknown, written back
     as it came (checked with 1.17's music-core, `Golden/README.md`), so they never lose the door. The next door
     (`PathPlace.Next(tried)`, `path`'s `next`) skips «Сам» unless the player passed it at some place of the piece
-    (`PathMemory.Tried`): the plan's default 2, «Сам» advised only on a piece where it was passed at least once.
+    (`PathMemory.Tried`): the plan's default 2, «Сам» advised only on a piece where it was passed at least once. «Сам»
+    passed at a place passes «Послушать» there for the next door (trying on one's own began by listening), so the next is
+    «Как сыграть», as the shelf fills it and the «Продолжить» card says (the plan's item 7); `doors` keep what was passed.
 
 ## Alternatives
 

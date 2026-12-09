@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The rows of «Сам» (`Insights/TryFirst.swift`), shown by the stream while filtered to it (`InsightsStream.tryFirst`):
-/// the workspace's, as they act on its closed notes (`ClosedNotes`), its player and its pen.
+/// The rows of «Сам» (`Insights/TryFirst.swift`), shown by the stream while filtered to it (`InsightsStream.tryFirst`), with
+/// their top (`TryFirstTop`) pinned above the stream: the workspace's, as they act on its closed notes (`ClosedNotes`), its
+/// player and its pen.
 struct TryFirstRows: View {
     /// What the screen does for the lens, built by Workspace, which holds the player, the score and the pen.
     struct Actions {
@@ -53,50 +54,23 @@ private struct TryFirstLens: View {
             }
             if let span = closed.span, !closed.opened {
                 closedRows(span)
-            } else {
-                openedRows(closed.span != nil)
             }
         }
     }
 
-    /// While the notes are closed: listening, the hands closed, the hints, and «Открыть ноты».
+    /// While the notes are closed: listening and the hints; the hands closed and «Открыть ноты» are the top's (`TryFirstTop`).
     @ViewBuilder private func closedRows(_ span: Range<Double>) -> some View {
         FlowLayout(spacing: CGFloat.ds("s-2")) {
-            play(text["self.whole"], action: actions.whole)
-            play(text["howto.slowly"], action: actions.slowly)
+            playButton(text["self.whole"], action: actions.whole)
+            playButton(text["howto.slowly"], action: actions.slowly)
             if let hear = actions.hear {
-                play(text["howto.right"]) { hear(true) }
-                play(text["howto.left"]) { hear(false) }
+                playButton(text["howto.right"]) { hear(true) }
+                playButton(text["howto.left"]) { hear(false) }
             }
-        }
-        if closed.handsOffered {
-            SegmentedChoice(
-                options: PlayerHands.allCases.map { ($0, text["self.hands.\($0.rawValue)"]) }, chosen: closed.hands,
-                label: text["self.hands"], choose: { closed.setHands($0) }
-            )
         }
         let opened = memory.opened(at: span)
         ForEach(TryFirst.hints(understanding, closed: closed.handsOffered ? (closed.hands != .left, closed.hands != .right) : nil), id: \.self) { hint in
             if opened.contains(hint) { openedHint(hint) } else { closedHint(hint, at: span) }
-        }
-        Button(text["self.open"], action: actions.openNotes)
-            .buttonStyle(DSButtonStyle(kind: .primary, compact: true))
-            .accessibilityIdentifier("ml-self-open")
-    }
-
-    /// Once the notes are open, the check: hear them, slowly, mark where it went otherwise, close again. With nothing closed
-    /// (the selection was closed and then opened by another way, E-self-5) only «Закрыть снова».
-    @ViewBuilder private func openedRows(_ checking: Bool) -> some View {
-        FlowLayout(spacing: CGFloat.ds("s-2")) {
-            if checking {
-                play(text["self.theseNotes"], action: actions.whole)
-                play(text["howto.slowlyHere"], action: actions.slowly)
-                Button(text["self.different"], action: actions.markDifferent)
-                    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                    .accessibilityHint(text["self.differentHint"])
-            }
-            Button(text["self.closeAgain"], action: actions.closeAgain)
-                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
         }
     }
 
@@ -110,6 +84,8 @@ private struct TryFirstLens: View {
         }
         .buttonStyle(DSButtonStyle(kind: .quiet, compact: true))
         .accessibilityHint(text["self.hintClosed"])
+        // The walk finds a hint by this, apart from the filter chip of the same word («Ритм»).
+        .accessibilityIdentifier("ml-self-hint-\(hint.rawValue)")
     }
 
     /// A hint opened here: its name, then what it says or shows; a drawing hint not drawn now (closed again, or opened on
@@ -152,13 +128,59 @@ private struct TryFirstLens: View {
         if let part = TryFirst.part(hint, understanding) { closed.show(part) }
         if hint == .roll { actions.showRoll() }
     }
+}
 
-    private func play(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label { Text(title) } icon: { Icon(name: "play", size: CGFloat.ds("icon-s")) }
+/// The top of «Сам», pinned under the Insights sheet's head above the stream while the lens shows (`InsightsSheet.tryFirstTop`),
+/// so it is in view without scrolling, whatever hints are open (the 1.18 plan's items 5, the hands' choice «вверху линзы», and
+/// 6, «Открыть ноты» «всегда на виду»): while the notes are closed the hands closed, where they can be told apart, and «Открыть ноты»;
+/// once open, the check; with nothing closed (closed, then opened another way, E-self-5) only «Закрыть снова». Needs no
+/// reading of the selection, so it is there while music-core reads it.
+struct TryFirstTop: View {
+    @ObservedObject var closed: ClosedNotes
+    let text: UIText
+    let actions: TryFirstRows.Actions
+
+    var body: some View {
+        if closed.span != nil, !closed.opened {
+            FlowLayout(spacing: CGFloat.ds("s-2")) {
+                if closed.handsOffered {
+                    SegmentedChoice(
+                        options: PlayerHands.allCases.map { ($0, text["self.hands.\($0.rawValue)"]) }, chosen: closed.hands,
+                        label: text["self.hands"], choose: { closed.setHands($0) }
+                    )
+                }
+                Button(text["self.open"], action: actions.openNotes)
+                    .buttonStyle(DSButtonStyle(kind: .primary, compact: true))
+                    .accessibilityIdentifier("ml-self-open")
+            }
+        } else {
+            checkRows(closed.span != nil)
         }
-        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
     }
+
+    /// Once the notes are open, the check: hear them, slowly, mark where it went otherwise, close again. With nothing closed
+    /// only «Закрыть снова».
+    private func checkRows(_ checking: Bool) -> some View {
+        FlowLayout(spacing: CGFloat.ds("s-2")) {
+            if checking {
+                playButton(text["self.theseNotes"], action: actions.whole)
+                playButton(text["howto.slowlyHere"], action: actions.slowly)
+                Button(text["self.different"], action: actions.markDifferent)
+                    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+                    .accessibilityHint(text["self.differentHint"])
+            }
+            Button(text["self.closeAgain"], action: actions.closeAgain)
+                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
+        }
+    }
+}
+
+/// A row's button that plays: its word after the play icon.
+@MainActor private func playButton(_ title: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+        Label { Text(title) } icon: { Icon(name: "play", size: CGFloat.ds("icon-s")) }
+    }
+    .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
 }
 
 /// The hint «Ритм» opened (the lead's decision 14): the selection's rhythm without pitch, as music-core writes it, engraved as

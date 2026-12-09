@@ -1597,8 +1597,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   themselves open, as lane closed ends them on a key change · plan «Края» · v1.18 self (`TryFirstHintsTests`)
 - `E-self-8` · The door passed · only by «Открыть ноты» (a try without the check is no step); kept as `tryFirst` with the
   place in the project file (version 23); a view only shown or a project open read-only keeps no step, as 1.16. Then
-  «Как сыграть» is filled, heard whole or not; «Сам» is filled as advice only on a piece where it was passed somewhere ·
-  plan item 7, defaults 2 and 4 · v1.18 self (`DoorPathTests`, `PathMemoryTests`)
+  «Как сыграть» is filled, heard whole or not, and music-core's next door there is «Как сыграть» too, never «Послушать»
+  (trying on one's own began by listening), so the shelf and the «Продолжить» card agree: «…: пробовали сами. Дальше —
+  как сыграть»; «Сам» is filled as advice only on a piece where it was passed somewhere · plan item 7, defaults 2 and 4 ·
+  v1.18 self (`DoorPathTests`, `PathMemoryTests`, `PathFacadeTests`)
 - `E-self-9` · A selection longer than eight bars · one quiet line «Легче начать с двух–четырёх тактов», nothing locked ·
   default 9 · v1.18 self
 - `E-self-10` · A build of 1.17 opening a file 1.18 saved · read-only (`minReader` 18); the place with «Сам» is kept whole

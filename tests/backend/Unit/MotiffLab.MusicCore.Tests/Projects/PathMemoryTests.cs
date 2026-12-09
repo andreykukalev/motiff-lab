@@ -55,6 +55,15 @@ public class PathMemoryTests
     }
 
     [Fact]
+    public void Try_first_passed_passes_listening_so_the_next_is_how_to_play()
+    {
+        // The 1.18 plan's item 7: «пробовали сами. Дальше — как сыграть», the place heard whole or not, as the shelf fills it.
+        Assert.Equal(PathDoor.HowToPlay, Place(Bars(5, 8), PathDoor.TryFirst, 0, PathDoor.TryFirst).Next(tried: true));
+        Assert.Null(Place(Bars(5, 8), PathDoor.Next, 0, [.. Enum.GetValues<PathDoor>().Where(static door => door != PathDoor.Listen)]).Next(tried: true));
+        Assert.Equal(PathDoor.Listen, Place(Bars(5, 8), PathDoor.HowToPlay, 0, PathDoor.HowToPlay).Next(tried: true));
+    }
+
+    [Fact]
     public void Past_the_most_places_the_oldest_goes_and_the_step_stays()
     {
         IReadOnlyList<PathPlace> places = [.. Enumerable.Range(1, PathMemory.MaxPlaces).Select(bar => Place(Bars(bar, bar), PathDoor.Listen, bar, PathDoor.Listen))];

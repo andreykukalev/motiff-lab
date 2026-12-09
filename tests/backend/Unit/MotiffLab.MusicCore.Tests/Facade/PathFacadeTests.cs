@@ -94,6 +94,7 @@ public class PathFacadeTests
         path = Call(facade, "path.step", Step(second, "tryFirst", 5));
         Assert.True(path.GetProperty("tried").GetBoolean());
         Assert.Equal("tryFirst", path.GetProperty("places")[0].GetProperty("next").GetString());
+        Assert.Equal("howToPlay", path.GetProperty("places")[1].GetProperty("next").GetString());
         Assert.True(Call(facade, "path").GetProperty("tried").GetBoolean());
     }
 

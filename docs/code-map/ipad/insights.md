@@ -83,7 +83,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `hints` (the ladder, a hint music-core cannot answer left out), `part` (what a hint draws on the closed notes),
     `words`; `TryFirst.Actions` (built by `Workspace/ScoreScreenPanels.tryFirst`: the selection or a hand looped, the
     ramp, «Открыть ноты» passing the door through `DoorPath`, «Закрыть снова», «Здесь было иначе» the Pen's amber colour
-    bars, «В ролле» the roll's drawer) and `TryFirstRows`, shown by the stream while filtered to it; the hints opened are
+    bars, «В ролле» the roll's drawer) and `TryFirstRows`, shown by the stream while filtered to it, with `TryFirstTop`
+    (the hands closed and «Открыть ноты», then the check) pinned above the stream by `InsightsSheet.tryFirstTop`, as
+    `HearingSwitch` is, so it is in view without scrolling (plan items 5, 6); the hints opened are
     `TryFirstMemory`'s (on this iPad only, by the project, its id else its file's whole path, and the span, in the device's
     settings; for the visit on a view shown over the piece; loaded with the path, the workspace's `loadPath`). «Ритм»
     (the lead's decision 14) draws nothing on the notes: `InsightsController.rhythm` reads music-core's `tryFirst.rhythm`

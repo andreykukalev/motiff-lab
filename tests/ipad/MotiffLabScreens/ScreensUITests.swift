@@ -37,6 +37,7 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "roll-and-expand", protects: ["ROLL-01", "PLAY-03"], start: .example, run: { try $0.rollAndExpand() }),
         Journey(name: "insights-and-try", protects: [], start: .example, run: { try $0.insightsAndTry() }),
         Journey(name: "doors-and-next", protects: ["SEL-05", "SEL-06", "INS-02"], start: .example, run: { try $0.doorsAndNext() }),
+        Journey(name: "try-first", protects: ["SEL-05", "VIEW-23", "INS-03"], start: .example, run: { try $0.tryFirst() }),
         Journey(name: "pen-and-eraser", protects: ["INK-01"], start: .example, run: { try $0.penAndEraser() }),
         Journey(name: "popover-tap-outside", protects: [], start: .example, run: { try $0.tapBesidePopover() }),
         Journey(name: "assistant-panel", protects: [], start: .example, run: { try $0.assistantPanel() }),

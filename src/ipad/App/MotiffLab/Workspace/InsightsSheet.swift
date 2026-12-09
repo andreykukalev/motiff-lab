@@ -23,6 +23,8 @@ struct InsightsSheet: View {
     var howToPlay: HowToPlay.Actions?
     /// The rows of «Сам» (v1.18, `ScoreScreenContent.tryFirst`).
     var tryFirst: AnyView?
+    /// The top of «Сам» (`TryFirstTop`), pinned above the stream while its lens shows: in view without scrolling.
+    var tryFirstTop: AnyView?
     /// While the notes show in another key (v1.10), the line on top of the stream that its facts are the written key's
     /// («Факты — в оригинальной тональности (ля минор)»); nil as written.
     var keyNote: String?
@@ -49,6 +51,12 @@ struct InsightsSheet: View {
                 HearingSwitch(player: player, range: range, text: text)
                     .padding(.leading, CGFloat.ds("s-6"))
                     .padding(.top, CGFloat.ds("s-2"))
+            }
+            if insights.lens == TryFirst.lens, let tryFirstTop {
+                tryFirstTop
+                    .padding(.leading, Self.margins.leading)
+                    .padding(.trailing, Self.margins.trailing)
+                    .padding(.top, CGFloat.ds("s-3"))
             }
             ScrollViewReader { reader in
                 ScrollView {

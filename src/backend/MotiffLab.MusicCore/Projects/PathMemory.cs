@@ -32,10 +32,13 @@ public sealed record PathPlace(TickSpan Span, IReadOnlyList<PathDoor> Doors, Pat
     /// <summary>
     /// The next door: the first in <see cref="PathDoor"/>'s order not passed here; null when every one was. «Сам» is advised
     /// only on a piece where it was passed somewhere (<paramref name="tried"/>, <see cref="PathMemory.Tried"/>; the 1.18 plan's
-    /// default 2): before that the advice starts, as in 1.16, with «Как сыграть».
+    /// default 2): before that the advice starts, as in 1.16, with «Как сыграть». «Сам» passed here passes «Послушать» too:
+    /// trying it on one's own began by listening, so the next is «Как сыграть», as the shelf fills it (the 1.18 plan's item 7).
     /// </summary>
     public PathDoor? Next(bool tried) =>
-        Enum.GetValues<PathDoor>().Cast<PathDoor?>().FirstOrDefault(door => !Doors.Contains(door!.Value) && (tried || door != PathDoor.TryFirst));
+        Enum.GetValues<PathDoor>().Cast<PathDoor?>().FirstOrDefault(door => !Passed(door!.Value) && (tried || door != PathDoor.TryFirst));
+
+    private bool Passed(PathDoor door) => Doors.Contains(door) || (door == PathDoor.Listen && Doors.Contains(PathDoor.TryFirst));
 
     public bool Equals(PathPlace? other) =>
         other is not null && Span == other.Span && Doors.SequenceEqual(other.Doors) && Last == other.Last && At == other.At;
