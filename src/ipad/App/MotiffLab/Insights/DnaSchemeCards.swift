@@ -64,7 +64,7 @@ extension DnaScreen {
         if let first = move.passages.first.map({ $0.onset..<$0.end }) {
             FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .center) {
                 hearButton(first, worded: true)
-                Button(text["scheme.playYourself"]) {
+                Button(text["scheme.playYourself"]) { // E-scheme-9: the held chords there, as «Сыграть сразу»
                     stop() // E-map-3: the map's sound first
                     playNow(DnaIntro.Entry(kind: .chords, chip: "v2.held", range: first), text.format("scheme.heldWay", move.name), together)
                 }
@@ -92,6 +92,7 @@ extension DnaScreen {
         let function = chord.function == "none" ? "" : text["dna.fnName.\(chord.function)"]
         let terms = [chord.degree, function, chord.pull.map { text.format("scheme.pull", $0) } ?? ""].filter { !$0.isEmpty }
         if !terms.isEmpty { caption(terms.joined(separator: " · ")) }
+        // E-scheme-11: the forms named, the one voicing music-core gives on the keys.
         if chord.variants.count > 1 { caption(text.format("scheme.variants", chord.variants.joined(separator: ", "))) }
         if let keys = HarmonyScheme.keys(from: nil, to: chord.voicing) {
             keyboard(keys, said: chord.symbol)

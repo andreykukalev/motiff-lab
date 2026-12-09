@@ -117,7 +117,7 @@ extension DnaScreen {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// The stretch read unsure: the line that says so and the notes (plan default 5).
+    /// The stretch read unsure: the line that says so and the notes (plan default 5, E-scheme-4).
     private func unclearLine(_ stretch: HarmonyMap.Stretch) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
             Text(text["scheme.unclear"]).dsType(.body).fixedSize(horizontal: false, vertical: true)
@@ -153,7 +153,7 @@ extension DnaScreen {
     }
 
     /// «Сыграть раздел»: the stretch once from its start, its path lit as it goes; with «Играть вместе» the right hand alone,
-    /// the melody, for the player to play the chords (D4), the hands back as they were when it stops (`handsGivenBack`).
+    /// the melody, for the player to play the chords, the hands back as they were when it stops (`handsGivenBack`, E-scheme-8).
     /// Changes the player's hands, loop and transport.
     private func playStretch(_ stretch: HarmonyMap.Stretch) {
         hearOnce(stretch.range)

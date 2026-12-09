@@ -116,7 +116,7 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
         let unsure: Bool
     }
 
-    /// The stretch whose scheme a stretch shows: the one it has the same material as, else itself.
+    /// The stretch whose scheme a stretch shows: the one it has the same material as, else itself (E-scheme-5).
     func drawn(_ stretch: Stretch) -> Stretch {
         stretch.sameAs.flatMap { same in stretches.first { $0.id == same } } ?? stretch
     }
@@ -205,7 +205,7 @@ enum HarmonyScheme {
     }
 
     /// «ля минор · 3/8 · ♩ = 72»: the stretch's own key, else the piece's, its metre and tempo, and the same read out with
-    /// their names (D5: the line that takes the place of «Тональность» and «Размер и темп»).
+    /// their names (the line that takes the place of «Тональность» and «Размер и темп», v1.19 plan item 4).
     static func line(_ stretch: HarmonyMap.Stretch, _ memo: PieceMemo, _ text: UIText) -> (shown: String, said: String) {
         let key = stretch.key.isEmpty ? memo.key : stretch.key
         let timing = [memo.meter, memo.tempo].filter { !$0.isEmpty }.joined(separator: " · ")

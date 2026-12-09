@@ -62,7 +62,7 @@ extension DnaScreen {
         if player.state != .stopped { player.toggle() }
     }
 
-    /// The player's hands back as they were before «Сыграть раздел» played the melody alone (v1.19 D4): once it stops or
+    /// The player's hands back as they were before «Сыграть раздел» played the melody alone (E-scheme-8): once it stops or
     /// another passage or the piece starts.
     /// Changes the player's hands.
     func handsGivenBack() {

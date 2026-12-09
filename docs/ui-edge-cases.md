@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-09, v1.19 scheme E-scheme-1 to 11; 2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1611,3 +1611,41 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   one stroke; a line for each hand where both are closed and the hands can be told apart (the right above, said under
   it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
   doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)
+
+## «Схема гармонии» of 1.19 (lane scheme)
+
+- `E-scheme-1` · music-core gives no `harmonyMap`, or «notYet», or no stretch · no scheme block: the map starts with
+  «Знакомство», and «Другие ряды» starts open, so the map never shows less than before; once the player opens or closes
+  it, it stays so while the map is open · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-2` · Nothing chosen on the scheme yet · the card shows the stretch's first move; a stretch without a move
+  shows its heaviest chord; choosing another stretch in the form strip starts again from its first move · the mockups
+  open on a move · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-3` · A touch on the scheme · a node first (within its circle, or a fingertip where it is smaller), else a bead,
+  else the nearest arrow within half a fingertip; an arrow that is no move's opens nothing; a touch on empty paper does
+  nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card: the line
+  «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По порядку» is not shown, «Сыграть раздел» stays. A
+  recording's notes, mostly unsure, end here; a section of the form music-core gives no stretch for is in the strip,
+  dashed, and takes no tap · plan default 5 · v1.19 scheme
+- `E-scheme-5` · A stretch with the same material as another (`sameAs`) · its letter chooses it; the scheme, its moves and
+  its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
+  scheme (`HarmonySchemeTests`)
+- `E-scheme-6` · A touch on «По порядку» · the nearer cell, never none; a cell with a chord chooses that chord (the one way
+  in, `onChordTapped`), an empty or unsure cell is heard once, its button reading Stop as a card's Hear does (#582 item
+  14) · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-7` · A descent · its first beads on the home chord and its last on the tension chord are those nodes; only the
+  arrow home is drawn, and only where music-core's steps hold it; a bead is named only where music-core is sure and the
+  name before it leaves room (VoiceOver reads every bead) · plan default 6, the proposal's Chopin mockup · v1.19 scheme
+  (`HarmonySchemeLayoutTests`)
+- `E-scheme-8` · «Сыграть раздел» with «Играть вместе» on · the right hand alone sounds (the melody) and the player's hands
+  come back as they were when the stretch ends, is stopped, another passage or the piece starts, or the map closes;
+  without hands to tell apart the switch is not shown · MAP-02's «Играть вместе» · v1.19 scheme
+- `E-scheme-9` · «Сыграть самому» on a move · the map closes on the notes with the move's first place selected and the
+  held chords tried there, as «Сыграть сразу» does, «Играть вместе» passed on · plan default 4 · v1.19 scheme
+- `E-scheme-10` · A crowded stretch (a dozen chords) or a small room · every node made smaller by one share until none
+  touches, all inside the frame; at most four counts written; an arrow bends the least way that clears the nodes and
+  beads, clockwise first, and never into the zones' names · plan risk «тесно» · v1.19 scheme
+  (`HarmonySchemeLayoutTests`)
+- `E-scheme-11` · A chord with several forms (C, C/E, Cmaj7) · its card names them in one line and shows the one voicing
+  music-core gives on the keys (the contract has one per chord) · lead's item «варианты по очереди» awaits voicings per
+  form · v1.19 scheme

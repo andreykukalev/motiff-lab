@@ -231,7 +231,7 @@ enum HarmonySchemeLayout {
     }
 
     /// The radii made smaller, all by one share, where two nodes would touch, and each kept inside the body under the zones'
-    /// names: the layout stays calm on a crowded stretch rather than overlapping (plan risk «тесно»).
+    /// names: the layout stays calm on a crowded stretch rather than overlapping (plan risk «тесно», E-scheme-10).
     static func fitted(_ nodes: [Node], in body: CGRect, metrics: Metrics) -> [Node] {
         var share: CGFloat = 1
         for (index, a) in nodes.enumerated() {

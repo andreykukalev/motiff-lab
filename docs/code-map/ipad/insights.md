@@ -4,46 +4,63 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 ## Files
 
-`Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScreen`,
-`FactRow`, `HarmonyReturns`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst`, `TryFirstMemory` (`.swift`).
+`Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScheme`,
+`DnaSchemeCards`, `DnaScreen`, `FactRow`, `HarmonyMap`, `HarmonyReturns`, `HarmonySchemeLayout`, `HarmonySchemeView`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst`, `TryFirstMemory` (`.swift`).
 
-- The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over nine files (split from `Dna.swift` in v0.10
-  d-1, #723):
+- The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over eleven files (split from `Dna.swift` in v0.10
+  d-1, #723), and its harmony scheme (v1.19) over three more:
   - `DnaModel.swift`: `DnaMap`, the typed `dna` answer (form, ideas and their marks, keys, chords, closes, the
     circles, density, new material, register, dynamics, `barStarts`, `bar(_:)`, `fraction(of:)` and `tick(at:)` along the
     bar axis, `tick(at:)` on the roll's sixteenth grid, `dragGrid`; since v1.15 the metre `meter`, the chords the piece and
     each section are built on `mainChords`, `sectionHarmony` (with the progression it `stands` on), the harmony's moves `progressions` (`Progression`, `Passage`), «Сыграть сразу» `playNow`, the work strip `work` (`Work`, `Work.Place`, `main`) and the peak `peak`, a stretch of bars `span(_:_:)`, the `tempo` answer beside it, the
-    counts `sectionCount`, `barCount`, `newBarCount`, `repeatsCounted`, `functionLetter`, `Key.name`). `DnaMap.read(piece:request:)` asks
+    counts `sectionCount`, `barCount`, `newBarCount`, `repeatsCounted`, `functionLetter`, `Key.name`; since v1.19 the
+    harmony scheme `harmonyMap`, read typed through `FacadeAnswer.decode`). `DnaMap.read(piece:request:)` asks
     `dna` and `tempo` in one turn: the one way the map is read (`init?(answer:)` reads each part by its own private
     `init(json:)`, so no body passes SwiftLint's 80 lines), by `Marks/Bookmarks.swift` (`ContentsController.loadMap`:
     the memo and the form's sections for the Contents) and `Workspace/ScoreScreenReactions.swift` (`openDna`).
   - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`, `keyNote`: Insights' line
     while the notes show in another key, v1.10 E-key-16; `playNow`: «Сыграть сразу», the screen's `playFromMap`; `slowly`: a
-    place's «Медленно», `slowlyAt`; `guitar`: a guitar version, E-map-11), its
-    view state, `body` and the header (v0.10 d-2: Back, the title, the counts, Play or Stop, Add Structure bookmarks,
-    Ask about the piece; what the last one did). The other files but `DnaPlayhead` are extensions of it.
-  - `DnaIntro.swift` (v1.15 plan item 4): «Знакомство» over the lanes (`intro`: the work strip first, then the key, the
-    metre and tempo with their changes into the notes, «Ходы гармонии» (music-core's progressions, each heard once and
-    into the notes; the chords heard and lit on the harmony lane where none is heard again, E-map-12), the opening, the
-    form's sections into the notes, the closes into their bars; a place by its role first, its bars after it small,
-    `DnaIntro.placed`, E-map-13; a list cut at three with «ещё N», `introOpen`) and
-    «Сыграть сразу» (`playNowBlock`, «Играть вместе»); its rules in `enum DnaIntro` (`entries`, `label`, `firstSection`,
-    `mainIdea`, `originalBars`, `bassName`, `meterChanges`, `chordName`, `shown`, `placed`, `opening`, `small`; `DnaIntroTests`).
+    place's «Медленно», `slowlyAt`; `guitar`: a guitar version, E-map-11; `art`: the Reference's views the scheme's cards
+    draw with, `Workspace/HarmonySchemeArt.swift`), its view state, `body` (the scheme, «Знакомство», then «Другие ряды»:
+    the summary, the closes, the lanes and the idea cards, closed under a scheme, E-scheme-1) and the header (v0.10 d-2:
+    Back, the title, the counts, Play or Stop, Add Structure bookmarks, Ask about the piece; what the last one did). The
+    other files but `DnaPlayhead`, `HarmonyMap`, `HarmonySchemeLayout` and `HarmonySchemeView` are extensions of it.
+  - `HarmonyMap.swift` (v1.19 «Схема гармонии»): `HarmonyMap`, music-core's `harmonyMap` decoded whole (stretches, chords,
+    steps, moves, «По порядку», a descent's beads; `drawn` for a stretch with the same material), `HarmonyAnswer`,
+    `SchemeChoice`, and the screen's rules in `enum HarmonyScheme` (`stretch`, `choice`, `strip`, `zoneColour`, `lit`,
+    `line`, `sounding`, `step`, `cells`, `cell`, `keys`, `said`; `HarmonySchemeTests` on `HarmonyMapFixture`).
+  - `HarmonySchemeLayout.swift`: where the scheme's nodes, arrows and beads stand, a pure function of a stretch and the
+    room (zones as columns; nodes sized by bars, the main two on one line, the bridge between them, rows; arrows bent
+    apart and clear of nodes; a descent's beads by their lowest note; `fitted`, `hit`; `HarmonySchemeLayoutTests`).
+  - `HarmonySchemeView.swift`: `HarmonySchemeView`, the scheme drawn from the layout (zones, arrows on a `Canvas`, nodes,
+    beads, counts, the choice and the playing path in cobalt, VoiceOver's nodes, steps in words and beads), and
+    `HarmonyOrderRow`, «По порядку».
+  - `DnaScheme.swift`: the scheme block at the top of the map (`scheme`: the sentence, the key · metre · tempo line, the
+    form strip, the scheme and its card side by side in landscape, «По порядку», «Сыграть раздел» with «Играть вместе»;
+    `onChordTapped`, the one way a chord is chosen).
+  - `DnaSchemeCards.swift`: `SchemeArt` (the Reference's views handed in) and the card beside the scheme (`schemeCard`: a
+    move's name, chords, notes, keys, words, «Послушать», «Сыграть самому», «В нотах»; a chord's; a bead's).
+  - `DnaIntro.swift` (v1.15 plan item 4; v1.19 the key, metre, harmony and form points gone to the scheme): «Знакомство»
+    under the scheme (`intro`: the work strip, «Сыграть сразу» (`playNowBlock`, «Играть вместе»), the opening; a place by
+    its role first, its bars after it small, `DnaIntro.placed`, E-map-13), and the closes into their bars under «Другие
+    ряды» (`cadencesPoint`, a list cut at three with «ещё N», `introOpen`); its rules in `enum DnaIntro` (`entries`,
+    `label`, `firstSection`, `mainIdea`, `originalBars`, `bassName`, `shown`, `placed`, `opening`, `small`; `DnaIntroTests`).
   - `DnaWork.swift` (v1.15 «Полоса работы», map-extras): the work strip, the first row of «Знакомство» on the bar axis
     (`work`: a cell per bar, new or repeated, one tone for notes heard; the form's letters; the main places numbered over
     brackets, smaller ones as dots; the peak; music-core's verdict, a row per main place with «В нотах» and «Медленно»,
     the smaller places, caveats and «Как посчитано»; places left out on a guitar version); its geometry in `enum DnaWork`
     (`cells`, `letters`, `spread`, a place's `row` and `said` by its role; `DnaIntroTests`). Every word is music-core's `dna`
     "work"; `Work.Place.place` (the role, «Середина раздела B») is also what the doors lane's «Работа:» line names.
-  - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`; a row is `.id`'d by its name for «Знакомство»), the playhead over them; `MarkShape`, `Arc`.
+  - `DnaLanes.swift`: the lanes on the bar axis (`lanes`, `row`, `x`), under «Другие ряды», the playhead over them; `MarkShape`, `Arc`.
   - `DnaPlayhead.swift`: `DnaPlayhead`, the player's position always shown, its handle on top drawn as the roll's
     marker and dragged as the roll's black playhead (`PlayheadGesture` through `Player.handle`, T14–T16); VoiceOver
     puts it down a bar on (`place`).
   - `DnaHarmony.swift`: the harmony rows (`chordRow`, `degreeRow`, `functionRow`, `cadenceRow`), their switches
     (`DeviceSettings`), and the card at the corner (`pop`): a section's circle of fifths, or a tapped close.
-  - `DnaCards.swift`: a card per idea (`hearButton`: Hear, In the score, In Insights).
+  - `DnaCards.swift`: a card per idea (`hearButton`, by its icon or with its words: Hear, In the score, In Insights).
   - `DnaPlaying.swift`: `tap`, `hear`, `hearOnce`, `playFromPlayhead` (the header's Play, from where the
-    player is), `playheadTaken` (a passage the map plays gives way), `stop`, `leave`, over `Player.setLoop` and
+    player is), `playheadTaken` (a passage the map plays gives way), `stop`, `handsGivenBack` (after «Сыграть раздел»
+    with «Играть вместе», E-scheme-8), `leave`, over `Player.setLoop` and
     `toggle`; `DnaPlaying`, which button reads Stop (`DnaPlayingTests`).
 - `PieceMemo.swift` (v1.15 plan item 3): `MapTempo` (the `tempo` answer), `PieceMemo` (the key, metre, tempo, the main
   progressions or else the main chords, form and music-core's work line in words, the work line left out on a guitar version) and `PieceMemoView`, the memo atop the Contents (`Marks/Bookmarks.swift`) with «Вся карта».
