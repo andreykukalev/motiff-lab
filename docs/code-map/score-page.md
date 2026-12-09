@@ -65,6 +65,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   where the suggestion's ways differ, `fing-differ`); `fingerAt` (a digit, `fing-` and the note's id) and `fingerNoteAt`,
   which `page-taps.ts` posts as `finger`, followed. The digits themselves are Verovio's (`g.fing`, `.suggested`). Test:
   `page-fingering`.
+- `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch, the bars'
+  label), drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
+  (`engravedPages`, `card.pages`), again by `show` and `showCard`;
+  `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
+  `closed-notes`, `page-closed`.
 - `page-ink-hidden.ts`: `inkHidden` (v1.10: `data-ink-hidden` hides the pen's strokes, not deleted, while the notes shown
   are not the written ones, a guitar version or another key; Swift's `ScoreController.penRefusal`). Test: `page-ink-hidden`.
 - `page-guitar.ts`: `guitar` (the guitar view, v1.9 и-1, ADR 0038): `data-guitar` (`Web/score.css` hides the marks written

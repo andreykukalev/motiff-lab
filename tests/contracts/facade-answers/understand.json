@@ -8110,7 +8110,58 @@
        ]
       }
      ]
-    }
+    },
+    "tryFirst": [
+     {
+      "id": "tryFirst.contour",
+      "lens": "melody",
+      "certainty": "inferred",
+      "text": "First down by steps and leaps, in waves, then up mostly by leaps, in waves. It starts on its peak, E5.",
+      "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held.",
+      "places": []
+     },
+     {
+      "id": "tryFirst.firstNotes",
+      "lens": "melody",
+      "certainty": "detected",
+      "text": "Right hand: E5; left hand: A2.",
+      "basis": "The first note each hand plays in the selection: the right hand's highest and the left hand's lowest where several start together.",
+      "places": [
+       {
+        "label": "right hand: E5",
+        "onset": 240,
+        "end": 360,
+        "noteIds": [
+         "n_0003"
+        ]
+       },
+       {
+        "label": "left hand: A2",
+        "onset": 960,
+        "end": 1080,
+        "noteIds": [
+         "n_0009"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tryFirst.key",
+      "lens": "key",
+      "certainty": "detected",
+      "text": "A minor. Home is A; the passage does not end on A.",
+      "basis": "The key the file states here.",
+      "places": []
+     },
+     {
+      "id": "tryFirst.chords",
+      "lens": "harmony",
+      "certainty": "inferred",
+      "text": "Am → E → Am · T → D → T.",
+      "basis": "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord is left out.",
+      "places": []
+     }
+    ]
    }
   },
   {

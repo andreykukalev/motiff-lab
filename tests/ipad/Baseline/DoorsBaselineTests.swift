@@ -23,27 +23,30 @@ final class DoorsBaselineTests: XCTestCase {
         files = []
     }
 
-    /// SEL-05: over notes «Как сыграть», «Понять», «Своё» and «Дальше», in that order, the same on a guitar version; on a
+    /// SEL-05: over notes «Сам», «Как сыграть», «Понять», «Своё» and «Дальше», in that order (v1.18 «Сначала сам»: «Сам»
+    /// first), on a guitar version without «Сам» (the plan of 1.18, default 8); on a
     /// view shown over the piece «Своё» (its «Черновик») and «Дальше», on a draft's view «Дальше» alone; with nothing
     /// selected the piece's «Карта пьесы» and «С фразы N», or «Продолжить · …» in its place once the piece remembers a place
     /// worked at, also with no phrases found (v1.16). «Своё» holds three; «Фокус», «Аппликатура» and «Черновик» are in
     /// «Ещё…», «Аппликатура» not on a guitar version.
     func testSEL05TheDoorsStandWhereTheSelectionsActionsStood() {
         let notes = SelectionActions.offered(viewOnly: false, notes: true, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true), [.howToPlay, .understand, .own, .next])
+        XCTAssertEqual(SelectionActions.doors(offered: notes, key: true, draft: true, guitar: false),
+                       [.tryFirst, .howToPlay, .understand, .own, .next])
         let guitar = SelectionActions.offered(viewOnly: false, notes: true, guitar: true)
-        XCTAssertEqual(SelectionActions.doors(offered: guitar, key: false, draft: true), [.howToPlay, .understand, .own, .next], "a guitar version")
+        XCTAssertEqual(SelectionActions.doors(offered: guitar, key: false, draft: true, guitar: true), [.howToPlay, .understand, .own, .next],
+                       "a guitar version: no «Сам»")
         let shownOver = SelectionActions.offered(viewOnly: true, notes: true, guitar: false)
-        XCTAssertEqual(SelectionActions.doors(offered: shownOver, key: false, draft: true), [.own, .next], "Notes shown over the piece")
-        XCTAssertEqual(SelectionActions.doors(offered: shownOver, key: false, draft: false), [.next], "a draft's view")
+        XCTAssertEqual(SelectionActions.doors(offered: shownOver, key: false, draft: true, guitar: false), [.own, .next], "Notes shown over the piece")
+        XCTAssertEqual(SelectionActions.doors(offered: shownOver, key: false, draft: false, guitar: false), [.next], "a draft's view")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: true), [.map, .fromPhrase], "nothing selected")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false), [.map], "no phrases: the map alone")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: true, goOn: true), [.map, .goOn], "a place remembered: «Продолжить» for «С фразы N»")
         XCTAssertEqual(SelectionActions.pieceDoors(phrases: false, goOn: true), [.map, .goOn], "also with no phrases found")
         XCTAssertEqual(russian.format("doors.goOn", "середина A"), "Продолжить · середина A", "the place's short name, music-core's")
 
-        XCTAssertEqual(["doors.howToPlay", "doors.understand", "doors.own", "doors.next"].map { russian[$0] },
-                       ["Как сыграть", "Понять", "Своё", "Дальше"])
+        XCTAssertEqual(["doors.tryFirst", "doors.howToPlay", "doors.understand", "doors.own", "doors.next"].map { russian[$0] },
+                       ["Сам", "Как сыграть", "Понять", "Своё", "Дальше"])
         XCTAssertEqual([russian["dna.title"], russian.format("doors.fromPhrase", "3")], ["Карта пьесы", "С фразы 3"])
         XCTAssertEqual(["doors.try", "doors.otherKey", "menu.draft"].map { russian[$0] }, ["Попробовать", "Другая тональность", "Черновик"],
                        "«Своё»")

@@ -55,8 +55,10 @@ extension ScoreWorkspace {
     }
 
     /// The selection changed (the reaction on `score.selectionModel.selection`): the roll shows it, and what was started on the one
-    /// before goes, «Знакомство» too. Changes `intro`; pauses the sound of «Слушать подряд» under way.
+    /// before goes, «Знакомство» too. Changes `intro`; pauses the sound of «Слушать подряд» under way; opens closed notes.
     func selectionChanged(_ selection: ScoreSelection?) {
+        // Closed notes belong to the selection they were closed on (plan item 2): another, or none, opens them.
+        closedNotes.end()
         roll.showSelection(selection, loop: player.loop)
         // «Слушать подряд» belongs to the selection whose harmony it plays: it stops, its sound too (E-harmony-9).
         stopInTurn()

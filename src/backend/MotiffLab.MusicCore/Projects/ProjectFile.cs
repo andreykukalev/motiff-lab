@@ -39,6 +39,10 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 23 (version 1.18, decision record 0040 amended) adds the door «Сам» to the path memory ("tryFirst" among a place's
+    /// "doors" and as its "last"): a file of 22 or earlier has none, and a build of 1.6 to 1.17 opens a file of 23 read-only
+    /// ("minReader" stays 18), keeping a place with that door whole as an unknown one of "path", written back as it came
+    /// (checked with 1.17's music-core, <c>Golden/README.md</c>);
     /// 22 (version 1.16, decision record 0040) keeps the path memory: the doors passed at each place the player worked
     /// ("workspace"."path": each place's span, the doors passed, the last and when); a file of 21 or earlier has none, and a
     /// build of 1.6 to 1.15 opens a file of 22 read-only ("minReader" stays 18), keeping "path" as an unknown field of the
@@ -90,7 +94,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 22;
+    public const int Version = 23;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader

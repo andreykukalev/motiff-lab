@@ -6,11 +6,10 @@
 // suggestion's ways give different fingers are marked (`DIFFER`). A guitar version's fingers (v1.10) are engraved the same
 // way, plum as a suggestion's, and take no tap.
 import type { PageCommands } from "../page-contract.js";
+import { FING } from "../page-reader.js";
 import { pieceNoteId } from "./page-guitar.js";
 import { noteIdOf } from "./page-selection.js";
 
-/** The id of a digit Verovio engraved: "fing-" and the note's id (music-core's notation). */
-const FING = "fing-";
 /** The class of a digit whose note the suggestion's ways finger differently (Web/score.css). */
 export const DIFFER = "fing-differ";
 

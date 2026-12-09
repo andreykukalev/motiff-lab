@@ -262,6 +262,42 @@ extension Walk {
         }
     }
 
+    /// «Сам» (v1.18 «Сначала сам», plan item 8): phrase 1 chosen by its number, the door «Сам», on the shelf or in its
+    /// «Ещё…», closes its notes (the probe's `closed`) and opens Insights on the lens «Сам»: «Открыть ноты» atop it and the
+    /// advice; two hints opened, «Куда идёт мелодия» and «Первая нота» where music-core offers them, else «Ритм», which it
+    /// always does, each found apart from the filter chips and checked by its word; «Открыть ноты» shows every note and
+    /// offers «Закрыть снова».
+    func tryFirst() throws {
+        try pickPhrase(1)
+        let door = button(id: "ml-door-tryFirst")
+        if door.exists {
+            guard door.label == "Сам" else { throw miss("the door «\(door.label)» where «Сам» stands") }
+            try press(door, "the door «Сам»")
+        } else {
+            try pressRow(selectionAction("Сам"), "the door «Сам» in «Ещё…» (E-shelf-2)")
+        }
+        try until("the phrase's notes closed by «Сам»", timeout: 10) { ($0.int("closed") ?? 0) > 0 }
+        let open = try need(button(id: "ml-self-open"), "«Открыть ноты» atop the lens «Сам»", timeout: 10)
+        guard open.label == "Открыть ноты" else { throw miss("«\(open.label)» where «Открыть ноты» stands") }
+        try need(said("Послушайте, не играя, и напойте"), "the lens's advice")
+        try need(button(id: "ml-self-hint-rhythm"), "the hints, «Ритм» always among them", timeout: 10)
+        let offered = [("contour", "Куда идёт мелодия"), ("firstNote", "Первая нота"), ("rhythm", "Ритм")]
+        for (id, word) in offered.filter({ button(id: "ml-self-hint-\($0.0)").exists }).prefix(2) {
+            let hint = button(id: "ml-self-hint-\(id)")
+            guard hint.label == word else { throw miss("the hint «\(hint.label)» where «\(word)» stands") }
+            try press(hint, "the hint «\(word)»")
+            try gone(hint, "the hint «\(word)»'s closed row after its tap opened it")
+        }
+        shot("17-try-first")
+
+        try press(open, "«Открыть ноты»")
+        try until("every note shown after «Открыть ноты»") { $0.int("closed") == 0 }
+        try need(button("Закрыть снова"), "«Закрыть снова» after «Открыть ноты»")
+        try press(button("Инсайты"), "Insights in the bar, which closes the sheet")
+        try gone(button(beginning: "Спросить ассистента"), "the Insights sheet")
+        try clearSelection()
+    }
+
     /// INK-01, the half the simulator sees: with the Pen a stroke writes and the page stands; the eraser drawn over it takes
     /// it away. The simulator has no stylus and runs with «Только Apple Pencil» off, where every pointer acts as a finger and
     /// a finger writes with the Pen (InputRules), as INK-01 says; «a finger scrolls» holds with the setting on, on the device.

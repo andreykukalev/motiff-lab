@@ -1520,6 +1520,98 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   figures («Левая: вальсовый бас (бас, потом аккорд дважды), по аккорду на такт: …») · v1.17 harmony
   (`HandFiguresTests`)
 
+## Closed notes of 1.18 (lane closed)
+
+- `E-closed-1` · The pages engraved again while notes are closed (the iPad turned, «Вид страницы», «Ноты крупнее») · the
+  page closes them again as it shows the new pages, so no frame shows them; a web view whose process was lost is told again
+  after its render (`sendClosedNow`), as the ink hidden is · as `inkHidden` and concert mode · v1.18 closed
+  (`page-closed.test.mjs` «pages engraved again close the same notes…»)
+- `E-closed-2` · A stretch that starts or ends inside a beam · the beam stays drawn with the stems of its closed notes, so
+  it does not hang from nothing; their heads, accidentals and ledger lines go; a beam whose notes are all closed goes ·
+  as engravers cut a beam (no beam without stems) · v1.18 closed (`closed-notes.test.mjs`)
+- `E-closed-3` · A mark placed by the beat on a staff (a dynamic, a hairpin, «cresc.», the pedal, a fermata) · hidden
+  where the nearest note of its staff across is closed; one between the two staves only where both staves' notes are, so
+  with one hand open a dynamic of both hands stays; a staff with no notes in the bar has no say · as the notes under it ·
+  v1.18 closed (`closed-notes.test.mjs`)
+- `E-closed-4` · A selection that starts in the middle of a bar, or a note held into it from before · only the notes that
+  start inside the stretch close; a note sounding into it stays; a slur or a tie hides with the note nearest its start,
+  so one begun before the stretch stays and one begun in it goes · the brief (lane closed 2) · v1.18 closed
+  (`ClosedNotesTests`, `closed-notes.test.mjs`)
+- `E-closed-5` · Replaced (lead decision 14 of 1.18): the hint «Ритм» is a small rhythm line of each hand in the lens
+  (lane self), not the rhythm drawn back on the closed notes, where a half and a quarter would both read as a bare stem
+  and a whole note as nothing · v1.18 closed
+- `E-closed-6` · Rests in the stretch · hidden on a staff whose notes there are all closed, on every staff when every note
+  is; the open hand's staff keeps its rests · as the notes · v1.18 closed (`closed-notes.test.mjs`)
+- `E-closed-7` · Ledger lines, which Verovio draws per staff, one dash per place · a dash hides where the heads over it are
+  closed and no open head shares it · the plan's risk · v1.18 closed (`closed-notes.test.mjs`)
+- `E-closed-8` · Playing over closed bars · the playhead moves, no closed note lights as it sounds, the open ones do;
+  «Лентой» still follows to the system of the notes sounding when all of them are closed; the roll has no notes there, so
+  no key lights · plan item 2 · v1.18 closed (`page-closed.test.mjs` «while the piece plays…», ««Лентой» follows…»)
+- `E-closed-9` · A fact of Insights chosen whose places are closed notes · neither coloured nor ringed while closed; they
+  show again as the notes open, with no new choice · plan item 2 · v1.18 closed (`page-closed.test.mjs` «a fact's notes
+  closed…»)
+- `E-closed-10` · A tap on a closed note's place, a fingering digit of a closed note · the digit is hidden; a hidden part
+  takes no touch, so the tap lands on the page as on empty paper · as hidden marks elsewhere · v1.18 closed
+- `E-closed-11` · «Фокус» opened on closed notes · its card hides the same notes, again on every new card · the page draws
+  what it is told everywhere it shows the notes · v1.18 closed (`page-closed.test.mjs` «pages engraved again…»)
+- `E-closed-12` · The selection changed or cleared, concert mode, another key shown, the guitar version, a draft or other
+  Notes shown over the piece, the screen gone · everything opens and is forgotten (`end`), never saved, never in undo ·
+  plan item 2, lead decision 11 · v1.18 closed (`ClosedNotesTests` testClosedNotesOpenWithAnotherSelectionOrView,
+  testTheScreenGoingOpensClosedNotes; `ConcertModeTests` testComingOnOpensClosedNotes; `KeyViewTests`
+  testAnotherKeyOpensClosedNotes)
+- `E-closed-13` · Notes that carry one hand, or none (a MIDI, one staff) · no choice of hands (`handsOffered` false); with
+  one hand closed a note of no hand stays, as «▶ Правая» does not play it · as the hands of playback · v1.18 closed
+  (`ClosedNotesTests`)
+- `E-closed-14` · Closed, then the hands' read from music-core comes back late, or after another close or the end · the
+  selection's notes hide at once, refined to those starting in it once read; a read for a stretch no longer closed
+  changes nothing · v1.18 closed (`ClosedNotesTests`)
+- `E-closed-15` · VoiceOver over closed bars · each bar with closed notes is read as «Ноты закрыты» («Notes closed») ·
+  plan «Края» · v1.18 closed (`closed-notes.test.mjs`)
+
+## «Сначала сам» of 1.18 (lane self)
+
+- `E-self-1` · Where the door «Сам» stands · first among the selection's doors wherever «Как сыграть» stands (Insights reads
+  the passage: notes selected on the piece's own notes or a draft's screen); not on a guitar version, nor on a view only
+  shown over the piece (other Notes, a version, a draft's view), where Insights reads nothing; no door without a
+  selection. The PDF view has no selection and so no doors: the plan's «PDF view switches to Notes» has nothing to switch;
+  a PDF without notes has no door · plan item 1, defaults 7 and 8 · v1.18 self (`ShelfTests`)
+- `E-self-2` · The door pressed again while its lens shows · Insights closes, as a lit door does (E-doors-2); the notes stay
+  closed, as they belong to the selection, not to the sheet. The door pressed with the notes of that selection already
+  closed only opens the lens: the hand closed and the hints drawn stay · plan item 2 · v1.18 self
+- `E-self-3` · A hint music-core cannot answer · not offered, never a guess: no line in the top notes (fewer than two), no
+  key in the map's key lane at the selection, no clear chord, no figure, no «Упростить» that runs there;
+  «Правая рука» / «Левая рука» only where the hands can be told apart and that hand is closed · plan item 4 · v1.18 self
+  (`TryFirstHintsTests`, `TryFirstTests`)
+- `E-self-4` · A hint opened · it stays opened at that place on this iPad (by the project, its id else its file's whole
+  path, so two pieces whose files share a name never share them, and the span), any order, one tap each, never counted;
+  one that draws on the notes («Первая нота», «В ролле», a hand) draws at once, and on another visit or after «Закрыть
+  снова» its row has «Показать в нотах»: the app never draws a hint by itself · plan item 4, default 6, lead decision 12
+  · v1.18 self (`TryFirstTests`)
+- `E-self-5` · The notes opened another way while the lens shows (a new selection, concert mode, another key, a view
+  switched; `ClosedNotes.end`) · the lens shows only «Закрыть снова»; with a new selection the stream falls back to every
+  lens, as «Сам» is offered only while something is closed · lane closed's E-closed-12 · v1.18 self
+- `E-self-6` · Notes with doubt marks (a scan, a recording), hands the app guessed, a key it guesses · each hint carries the
+  fact's doubt line; «Первая нота» says «Руки определены приложением: проверьте»; a guessed key reads «Похоже, …» ·
+  plan «Края» · v1.18 self (`TryFirstHintsTests`)
+- `E-self-7` · Another key shown · the hints are named in it («Си минор», «B4»), read again with the signs; the closed notes
+  themselves open, as lane closed ends them on a key change · plan «Края» · v1.18 self (`TryFirstHintsTests`)
+- `E-self-8` · The door passed · only by «Открыть ноты» (a try without the check is no step); kept as `tryFirst` with the
+  place in the project file (version 23); a view only shown or a project open read-only keeps no step, as 1.16. Then
+  «Как сыграть» is filled, heard whole or not, and music-core's next door there is «Как сыграть» too, never «Послушать»
+  (trying on one's own began by listening), so the shelf and the «Продолжить» card agree: «…: пробовали сами. Дальше —
+  как сыграть»; «Сам» is filled as advice only on a piece where it was passed somewhere · plan item 7, defaults 2 and 4 ·
+  v1.18 self (`DoorPathTests`, `PathMemoryTests`, `PathFacadeTests`)
+- `E-self-9` · A selection longer than eight bars · one quiet line «Легче начать с двух–четырёх тактов», nothing locked ·
+  default 9 · v1.18 self
+- `E-self-10` · A build of 1.17 opening a file 1.18 saved · read-only (`minReader` 18); the place with «Сам» is kept whole
+  as unknown and written back, never saved, so the door is not lost · plan item 5 · v1.18 self (`Golden/README.md`)
+- `E-self-11` · The hint «Ритм» · nothing drawn on the closed notes (without heads a half and a quarter look alike, a whole
+  note shows nothing): the lens shows the selection's rhythm engraved as the Reference's music, its bars, bar numbers,
+  time signatures and bar lines, rests, dots, ties and triplets as the score writes them, no pitch, notes struck together
+  one stroke; a line for each hand where both are closed and the hands can be told apart (the right above, said under
+  it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
+  doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)
+
 ## «Начать с классики» and «Написать о проблеме» (v1.17 lane starter)
 
 - `E-starter-1` · Für Elise among the pieces the app carries · it keeps its own card, «Начать с «К Элизе»», on the

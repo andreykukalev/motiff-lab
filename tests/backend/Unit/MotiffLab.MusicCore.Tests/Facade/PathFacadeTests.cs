@@ -76,6 +76,28 @@ public class PathFacadeTests
         Assert.NotEqual(place.GetProperty("name").GetString(), english.GetProperty("name").GetString());
     }
 
+    /// <summary>
+    /// «Сам» (v1.18, the plan's default 2): "tried" says whether some place passed it, the rule "next" follows, so the app
+    /// reads it rather than working it out again (`DoorPath.tried`).
+    /// </summary>
+    [Fact]
+    public void Tried_says_whether_some_place_passed_try_first_as_next_advises_it()
+    {
+        MusicCoreFacade facade = Open();
+        string first = Section(facade, 0), second = Section(facade, 1);
+        Assert.False(Call(facade, "path").GetProperty("tried").GetBoolean(), "no place yet");
+
+        JsonElement path = Call(facade, "path.step", Step(first, "listen", 0));
+        Assert.False(path.GetProperty("tried").GetBoolean());
+        Assert.Equal("howToPlay", path.GetProperty("places")[0].GetProperty("next").GetString());
+
+        path = Call(facade, "path.step", Step(second, "tryFirst", 5));
+        Assert.True(path.GetProperty("tried").GetBoolean());
+        Assert.Equal("tryFirst", path.GetProperty("places")[0].GetProperty("next").GetString());
+        Assert.Equal("howToPlay", path.GetProperty("places")[1].GetProperty("next").GetString());
+        Assert.True(Call(facade, "path").GetProperty("tried").GetBoolean());
+    }
+
     [Fact]
     public void Project_save_keeps_the_places_and_the_piece_opened_again_answers_them()
     {

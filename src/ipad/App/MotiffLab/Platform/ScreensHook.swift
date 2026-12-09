@@ -104,13 +104,14 @@ enum ScreensProbe {
     }
 
     /// The score's screen as the walk's journeys assert it, empty on any other screen: ` sel=480-2400 range=480-2400
-    /// focus=0 as=notes mode=navigate pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 guitar=0 roll=drawer zoom=8x4
+    /// focus=0 as=notes mode=navigate pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 guitar=0 closed=0 roll=drawer zoom=8x4
     /// play=stopped tick=0 cycle=1 sound=1 variation=0 assistant=0`. The selection and what Play takes for it in ticks
     /// (`none` without one), Expand and whether it shows the passage as a roll, the bar's mode, the Pen, the ink's strokes
     /// and whether the Pen's history has a step to undo (a stroke kept reaches it before its ink is counted), the pen's
     /// gesture (`stroke`), the page's scroll in points, the key shown in semitones from the written notes and whether a
-    /// guitar version shows («Инструмент»), where the roll is and its zoom (bars x octaves, `none` before it has drawn),
-    /// the transport, the playing tick, Цикл, the sound loaded, a variation heard, the assistant's panel.
+    /// guitar version shows («Инструмент»), the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), where the roll is and
+    /// its zoom (bars x octaves, `none` before it has drawn), the transport, the playing tick, Цикл, the sound loaded, a
+    /// variation heard, the assistant's panel.
     static func workspace() -> String {
         guard latest == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
@@ -128,7 +129,7 @@ enum ScreensProbe {
         line += " ink=\(score.marksModel.markCount) undo=\(score.penModel.canUndo ? 1 : 0)"
         line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
         line += " scroll=\(Int(score.webView.scrollView.contentOffset.y))"
-        line += " key=\(score.keyModel.shown) guitar=\(score.guitar.shown == nil ? 0 : 1)"
+        line += " key=\(score.keyModel.shown) guitar=\(score.guitar.shown == nil ? 0 : 1) closed=\(score.closedNotes.hidden.count)"
         let zoom = roll?.zoom.map { "\($0.bars)x\($0.octaves)" } ?? "none"
         line += " roll=\(roll?.place.map { $0 == .drawer ? "drawer" : "focus" } ?? "none") zoom=\(zoom)"
         if let player = Self.player {

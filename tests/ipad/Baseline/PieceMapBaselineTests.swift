@@ -108,7 +108,7 @@ final class PieceMapBaselineTests: XCTestCase {
 
         let memory = try XCTUnwrap(FacadeAnswer.decode(PathAnswer.self, """
         {"places": [{"onset": 5760, "end": 8640, "doors": ["listen", "howToPlay"], "last": "howToPlay", "next": "understand",
-                     "name": "Середина раздела A", "nameInLine": "середина раздела A", "short": "середина A"}], "latest": 0}
+                     "name": "Середина раздела A", "nameInLine": "середина раздела A", "short": "середина A"}], "latest": 0, "tried": false}
         """, of: "path"))
         let path = DoorPath.cardLine(memory, russian)
         XCTAssertEqual(path, "Середина раздела A: разбирали, как сыграть. Дальше — понять", "the full name, the last door done, the next")

@@ -226,6 +226,14 @@ final class KeyViewTests: XCTestCase {
         XCTAssertEqual(listening.speed, 1, "as recorded")
     }
 
+    /// Another key shown is another view of the notes: what was closed opens (v1.18, E-closed-12).
+    func testAnotherKeyOpensClosedNotes() {
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))
+        workspace.closedNotes.close(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1, noteIds: ["n1"]), hands: .both)
+        workspace.keyShown(3)
+        XCTAssertNil(workspace.closedNotes.span)
+    }
+
     /// «ДНК» describes the piece as written while the notes show in another key (spec «Другая тональность» 4, E-key-16): the
     /// map is asked as the app asks it, with no semitones, so its key is the written one, and it says so in Insights' line.
     func testDnaKeepsTheWrittenKeyAndSaysSoWhileMoved() async throws {
