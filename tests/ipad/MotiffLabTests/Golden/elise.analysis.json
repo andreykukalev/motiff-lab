@@ -8199,7 +8199,7 @@
      "memo": "14 new bars of 97"
     },
     "harmonyMap": {
-     "status": "partial",
+     "status": "ready",
      "stretches": [
       {
        "id": "h1",
@@ -8434,16 +8434,117 @@
         "firstBar": 12,
         "lastBar": 22
        },
-       "lead": "The chords of section B were found unsure.",
-       "kind": "unclear",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
        "key": "A minor",
-       "chords": [],
-       "steps": [],
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "A minor",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 8160,
+          "end": 8880,
+          "firstBar": 12,
+          "lastBar": 12
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "E major",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 10320,
+          "end": 11040,
+          "firstBar": 15,
+          "lastBar": 15
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "C major",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 11760,
+          "end": 12480,
+          "firstBar": 17,
+          "lastBar": 17
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        }
+       ],
        "moves": [],
        "order": [
         {
          "bar": 12,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -8455,13 +8556,13 @@
         },
         {
          "bar": 14,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 15,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -8473,7 +8574,7 @@
         },
         {
          "bar": 17,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -8485,7 +8586,7 @@
         },
         {
          "bar": 19,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -8614,8 +8715,8 @@
         "firstBar": 34,
         "lastBar": 44
        },
-       "lead": "The chords of section B were found unsure.",
-       "kind": "unclear",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
        "key": "A minor",
        "chords": [],
        "steps": [],
@@ -8623,7 +8724,7 @@
        "order": [
         {
          "bar": 34,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -8635,13 +8736,13 @@
         },
         {
          "bar": 36,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 37,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -8653,7 +8754,7 @@
         },
         {
          "bar": 39,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -8665,7 +8766,7 @@
         },
         {
          "bar": 41,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -8794,8 +8895,8 @@
         "firstBar": 56,
         "lastBar": 66
        },
-       "lead": "The chords of section B were found unsure.",
-       "kind": "unclear",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
        "key": "A minor",
        "chords": [],
        "steps": [],
@@ -8803,7 +8904,7 @@
        "order": [
         {
          "bar": 56,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -8815,13 +8916,13 @@
         },
         {
          "bar": 58,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 59,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -8833,7 +8934,7 @@
         },
         {
          "bar": 61,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -8845,7 +8946,7 @@
         },
         {
          "bar": 63,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -8974,8 +9075,8 @@
         "firstBar": 78,
         "lastBar": 88
        },
-       "lead": "The chords of section B were found unsure.",
-       "kind": "unclear",
+       "lead": "Section B moves between two chords, Am and E, and goes into C major once.",
+       "kind": "web",
        "key": "A minor",
        "chords": [],
        "steps": [],
@@ -8983,7 +9084,7 @@
        "order": [
         {
          "bar": 78,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -8995,13 +9096,13 @@
         },
         {
          "bar": 80,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 81,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -9013,7 +9114,7 @@
         },
         {
          "bar": 83,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -9025,7 +9126,7 @@
         },
         {
          "bar": 85,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -17446,7 +17547,7 @@
      "memo": "14 новых тактов из 97"
     },
     "harmonyMap": {
-     "status": "partial",
+     "status": "ready",
      "stretches": [
       {
        "id": "h1",
@@ -17681,16 +17782,117 @@
         "firstBar": 12,
         "lastBar": 22
        },
-       "lead": "Аккорды раздела B найдены неуверенно.",
-       "kind": "unclear",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
        "key": "ля минор",
-       "chords": [],
-       "steps": [],
+       "chords": [
+        {
+         "id": "c1",
+         "symbol": "Am",
+         "variants": [
+          "Am"
+         ],
+         "voicings": [
+          [
+           57,
+           60,
+           64
+          ]
+         ],
+         "name": "ля минор",
+         "degree": "i",
+         "function": "tonic",
+         "zone": "home",
+         "pull": null,
+         "bars": 3,
+         "first": {
+          "onset": 8160,
+          "end": 8880,
+          "firstBar": 12,
+          "lastBar": 12
+         },
+         "voicing": [
+          57,
+          60,
+          64
+         ]
+        },
+        {
+         "id": "c2",
+         "symbol": "E",
+         "variants": [
+          "E"
+         ],
+         "voicings": [
+          [
+           64,
+           68,
+           71
+          ]
+         ],
+         "name": "ми мажор",
+         "degree": "V",
+         "function": "dominant",
+         "zone": "tension",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 10320,
+          "end": 11040,
+          "firstBar": 15,
+          "lastBar": 15
+         },
+         "voicing": [
+          64,
+          68,
+          71
+         ]
+        },
+        {
+         "id": "c3",
+         "symbol": "C",
+         "variants": [
+          "C"
+         ],
+         "voicings": [
+          [
+           60,
+           64,
+           67
+          ]
+         ],
+         "name": "до мажор",
+         "degree": "III",
+         "function": "none",
+         "zone": "aside",
+         "pull": null,
+         "bars": 1,
+         "first": {
+          "onset": 11760,
+          "end": 12480,
+          "firstBar": 17,
+          "lastBar": 17
+         },
+         "voicing": [
+          60,
+          64,
+          67
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "from": "c1",
+         "to": "c2",
+         "count": 1,
+         "move": null
+        }
+       ],
        "moves": [],
        "order": [
         {
          "bar": 12,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -17702,13 +17904,13 @@
         },
         {
          "bar": 14,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 15,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -17720,7 +17922,7 @@
         },
         {
          "bar": 17,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -17732,7 +17934,7 @@
         },
         {
          "bar": 19,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -17861,8 +18063,8 @@
         "firstBar": 34,
         "lastBar": 44
        },
-       "lead": "Аккорды раздела B найдены неуверенно.",
-       "kind": "unclear",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
        "key": "ля минор",
        "chords": [],
        "steps": [],
@@ -17870,7 +18072,7 @@
        "order": [
         {
          "bar": 34,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -17882,13 +18084,13 @@
         },
         {
          "bar": 36,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 37,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -17900,7 +18102,7 @@
         },
         {
          "bar": 39,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -17912,7 +18114,7 @@
         },
         {
          "bar": 41,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -18041,8 +18243,8 @@
         "firstBar": 56,
         "lastBar": 66
        },
-       "lead": "Аккорды раздела B найдены неуверенно.",
-       "kind": "unclear",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
        "key": "ля минор",
        "chords": [],
        "steps": [],
@@ -18050,7 +18252,7 @@
        "order": [
         {
          "bar": 56,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -18062,13 +18264,13 @@
         },
         {
          "bar": 58,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 59,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -18080,7 +18282,7 @@
         },
         {
          "bar": 61,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -18092,7 +18294,7 @@
         },
         {
          "bar": 63,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
@@ -18221,8 +18423,8 @@
         "firstBar": 78,
         "lastBar": 88
        },
-       "lead": "Аккорды раздела B найдены неуверенно.",
-       "kind": "unclear",
+       "lead": "Раздел B ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.",
+       "kind": "web",
        "key": "ля минор",
        "chords": [],
        "steps": [],
@@ -18230,7 +18432,7 @@
        "order": [
         {
          "bar": 78,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": "half"
         },
@@ -18242,13 +18444,13 @@
         },
         {
          "bar": 80,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },
         {
          "bar": 81,
-         "chord": null,
+         "chord": "c2",
          "unsure": false,
          "close": null
         },
@@ -18260,7 +18462,7 @@
         },
         {
          "bar": 83,
-         "chord": null,
+         "chord": "c3",
          "unsure": false,
          "close": null
         },
@@ -18272,7 +18474,7 @@
         },
         {
          "bar": 85,
-         "chord": null,
+         "chord": "c1",
          "unsure": false,
          "close": null
         },

@@ -122,24 +122,26 @@ internal static class ChordProgressions
     /// <summary>
     /// The successions bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold again and again, as <see cref="Of"/>
     /// keeps them for a section (v1.19, the harmony scheme's moves, <see cref="HarmonyMap"/>): each with the links where it
-    /// is first heard and every place it is heard there, the most heard first, then the longest, then the earliest.
+    /// is first heard and every place it is heard there, the most heard first, then the longest, then one that sets out from
+    /// the tonic, then the earliest. The chords named as <see cref="Chains"/> names them.
     /// </summary>
-    internal static IReadOnlyList<(IReadOnlyList<Link> Links, IReadOnlyList<ProgressionPassage> Passages)> Recurring(PieceDna dna, int firstBar, int lastBar)
+    internal static IReadOnlyList<(IReadOnlyList<Link> Links, IReadOnlyList<ProgressionPassage> Passages)> Recurring(PieceDna dna, int firstBar, int lastBar, Func<DnaChord, ProgressionChord>? named = null)
     {
         var found = new Dictionary<string, Candidate>(StringComparer.Ordinal);
-        foreach (List<Link> chain in Chains(dna, firstBar, lastBar))
+        foreach (List<Link> chain in Chains(dna, firstBar, lastBar, named))
         {
             Count(chain, 0, found);
         }
 
         return [.. Kept(found)
-            .OrderByDescending(static candidate => candidate.Heard.Count).ThenByDescending(static candidate => candidate.Chords.Length).ThenBy(static candidate => candidate.Heard[0].FirstBar)
+            .OrderByDescending(static candidate => candidate.Heard.Count).ThenByDescending(static candidate => candidate.Chords.Length)
+            .ThenByDescending(static candidate => candidate.Chords[0].Function == HarmonicFunction.Tonic).ThenBy(static candidate => candidate.Heard[0].FirstBar)
             .Select(candidate => ((IReadOnlyList<Link>)candidate.Links, (IReadOnlyList<ProgressionPassage>)[.. candidate.Heard.Select(heard => new ProgressionPassage(heard.FirstBar, heard.LastBar, Span(dna, heard.FirstBar, heard.LastBar)))]))];
     }
 
-    /// <summary>The places bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold <paramref name="chords"/> in a row, as the chains link them.</summary>
-    internal static IReadOnlyList<ProgressionPassage> PlacesOf(PieceDna dna, IReadOnlyList<ProgressionChord> chords, int firstBar, int lastBar) =>
-        [.. Chains(dna, firstBar, lastBar).SelectMany(chain => Enumerable.Range(0, Math.Max(0, chain.Count - chords.Count + 1))
+    /// <summary>The places bars <paramref name="firstBar"/> to <paramref name="lastBar"/> hold <paramref name="chords"/> in a row, as the chains link and name them.</summary>
+    internal static IReadOnlyList<ProgressionPassage> PlacesOf(PieceDna dna, IReadOnlyList<ProgressionChord> chords, int firstBar, int lastBar, Func<DnaChord, ProgressionChord>? named = null) =>
+        [.. Chains(dna, firstBar, lastBar, named).SelectMany(chain => Enumerable.Range(0, Math.Max(0, chain.Count - chords.Count + 1))
             .Where(start => chain.Skip(start).Take(chords.Count).Select(static link => link.Chord).SequenceEqual(chords))
             .Select(start => new ProgressionPassage(chain[start].FirstBar, chain[start + chords.Count - 1].LastBar, Span(dna, chain[start].FirstBar, chain[start + chords.Count - 1].LastBar))))];
 
@@ -161,11 +163,13 @@ internal static class ChordProgressions
     /// The chains of bars <paramref name="firstBar"/> to <paramref name="lastBar"/> of the map's harmony lane, in time order:
     /// a link a chord, held over the bars that repeat it; an unclear chord or two bars without one in a row end a chain. The
     /// one chain rule: the progressions read a section's, the harmony's returns a selection's and the whole piece's
-    /// (<see cref="HarmonyReturns"/>).
+    /// (<see cref="HarmonyReturns"/>). Each chord as a move names it (<see cref="Named(DnaChord)"/>), or as
+    /// <paramref name="named"/> does: the harmony scheme's own names (<see cref="HarmonyMap"/>).
     /// </summary>
-    internal static List<List<Link>> Chains(PieceDna dna, int firstBar, int lastBar)
+    internal static List<List<Link>> Chains(PieceDna dna, int firstBar, int lastBar, Func<DnaChord, ProgressionChord>? named = null)
     {
         ArgumentNullException.ThrowIfNull(dna);
+        named ??= Named;
         Dictionary<int, DnaChord> chords = dna.Harmony.Where(chord => chord.Bar >= firstBar && chord.Bar <= lastBar).ToDictionary(static chord => chord.Bar);
         var chains = new List<List<Link>>();
         var chain = new List<Link>();
@@ -176,7 +180,7 @@ internal static class ChordProgressions
             empty = chord is null ? empty + 1 : 0;
             if (chord is { Clear: true })
             {
-                ProgressionChord link = Named(chord);
+                ProgressionChord link = named(chord);
                 if (chain.Count > 0 && chain[^1].Chord.Symbol == link.Symbol && chain[^1].Chord.Degree == link.Degree)
                 {
                     chain[^1] = chain[^1] with { LastBar = bar };
@@ -359,11 +363,11 @@ internal static class ChordProgressions
     /// A bar's chord as a progression names it: by its triad, with its symbol, step and function in the key it is spelt
     /// in, without the bass of an inversion; only a dominant and a diminished seventh keep their seventh (Emaj7 is E · V · D).
     /// </summary>
-    internal static ProgressionChord Named(DnaChord chord)
-    {
-        ChordLabel triad = Triad(chord.Chord);
-        return new ProgressionChord(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
-    }
+    internal static ProgressionChord Named(DnaChord chord) => Named(chord, Triad(chord.Chord));
+
+    /// <summary>A bar's chord named as <paramref name="triad"/>, its symbol, step and function in the key the chord is spelt in.</summary>
+    internal static ProgressionChord Named(DnaChord chord, ChordLabel triad) =>
+        new(triad.Symbol(chord.Key), HarmonyAnalyzer.Numeral(triad, chord.Key), HarmonyAnalyzer.FunctionOf(triad, chord.Key));
 
     /// <summary>A chord as a move names it (also the hands' figures, <see cref="HandFigures"/>): its triad, a dominant and a diminished seventh kept.</summary>
     internal static ChordLabel Triad(ChordLabel chord) => chord with

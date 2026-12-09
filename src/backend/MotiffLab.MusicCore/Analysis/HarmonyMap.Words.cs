@@ -5,16 +5,25 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <summary>The scheme's words (plan item 3): a chord's name, a move's name, the hand's words and the stretch's sentence.</summary>
 internal sealed partial record HarmonyMap
 {
-    /// <summary>Two chords holding this share of the stretch's clear bars or more: the stretch moves between them.</summary>
-    private const double TwoChordsShare = 2.0 / 3;
+    /// <summary>Two chords holding two thirds of the stretch's clear bars or more (this many in <see cref="TwoChordsShareOf"/>): the stretch moves between them.</summary>
+    private const int TwoChordsShare = 2;
 
-    /// <summary>The share of a descent's steps whose bass goes down or stays for it to slide down.</summary>
-    private const double DescentShare = 0.75;
+    /// <summary>The parts <see cref="TwoChordsShare"/> counts in.</summary>
+    private const int TwoChordsShareOf = 3;
+
+    /// <summary>The share of a descent's steps whose bass goes down or stays for it to slide down: this many in <see cref="DescentShareOf"/>.</summary>
+    private const int DescentShare = 3;
+
+    /// <summary>The parts <see cref="DescentShare"/> counts in.</summary>
+    private const int DescentShareOf = 4;
 
     /// <summary>The most steps of a move the hand's words follow.</summary>
     private const int MostSaidSteps = 3;
 
-    /// <summary>A chord in words, by its root in the key: «ля минор», «ми, септаккорд»; "A minor", "E seventh".</summary>
+    /// <summary>
+    /// A chord in words, by its root in the key: «ля минор», «септаккорд от ми», «уменьшённое трезвучие от си»; "A minor",
+    /// "E seven", "B diminished".
+    /// </summary>
     private static string Name(ChordLabel triad, MusicalKey key, Words w)
     {
         string root = triad.SpelledIn(key)[0].Said(w);
@@ -22,11 +31,11 @@ internal sealed partial record HarmonyMap
         {
             ChordQuality.Major => w.T($"{root} major", $"{root} мажор"),
             ChordQuality.Minor => w.T($"{root} minor", $"{root} минор"),
-            ChordQuality.Diminished => w.T($"{root} diminished", $"{root} уменьшённый"),
-            ChordQuality.Augmented => w.T($"{root} augmented", $"{root} увеличенный"),
-            ChordQuality.Suspended4 => w.T($"{root} with a fourth", $"{root} с квартой"),
-            ChordQuality.Dominant7 => w.T($"{root} seventh", $"{root}, септаккорд"),
-            _ => w.T($"{root} diminished seventh", $"{root}, уменьшённый септаккорд"),
+            ChordQuality.Diminished => w.T($"{root} diminished", $"уменьшённое трезвучие от {root}"),
+            ChordQuality.Augmented => w.T($"{root} augmented", $"увеличенное трезвучие от {root}"),
+            ChordQuality.Suspended4 => w.T($"{root} with a fourth (sus4)", $"{root} с квартой (sus4)"),
+            ChordQuality.Dominant7 => w.T($"{root} seven", $"септаккорд от {root}"),
+            _ => w.T($"{root} diminished seventh", $"уменьшённый септаккорд от {root}"),
         };
     }
 
@@ -74,26 +83,25 @@ internal sealed partial record HarmonyMap
         return string.Join(" ", sentences);
     }
 
-    /// <summary>The notes that leave one voicing for the next, lowest first: «до опускается на си, ля опускается на соль-диез».</summary>
+    /// <summary>
+    /// The notes that leave one voicing for the next, lowest first, each to the arriving note its voice goes to
+    /// (<see cref="ChordReference.Partners"/>), then the notes added: «ре поднимается на ми, фа опускается на ми, си
+    /// поднимается на до»; with nothing arriving, the notes lifted.
+    /// </summary>
     private static string? Moved(WrittenTone[] from, WrittenTone[] to, Words w)
     {
         WrittenTone[] gone = [.. from.Where(tone => !to.Any(other => other.Midi == tone.Midi)).OrderBy(static tone => tone.Midi)];
         WrittenTone[] come = [.. to.Where(tone => !from.Any(other => other.Midi == tone.Midi)).OrderBy(static tone => tone.Midi)];
-        var said = new List<string>();
-        for (int i = 0; i < Math.Max(gone.Length, come.Length); i++)
-        {
-            string? left = i < gone.Length ? gone[i].Name.Said(w) : null;
-            string? arrived = i < come.Length ? come[i].Name.Said(w) : null;
-            said.Add((left, arrived) switch
-            {
-                (null, _) => w.T($"{arrived} is added", $"добавляется {arrived}"),
-                (_, null) => w.T($"{left} is let go", $"{left} снимается"),
-                _ when come[i].Midi > gone[i].Midi => w.T($"{left} goes up to {arrived}", $"{left} поднимается на {arrived}"),
-                _ => w.T($"{left} goes down to {arrived}", $"{left} опускается на {arrived}"),
-            });
-        }
-
-        return said.Count == 0 ? null : string.Join(", ", said);
+        (WrittenTone Tone, WrittenTone Partner)[] led = come.Length == 0 ? [] : ChordReference.Partners(come, gone);
+        string[] said =
+        [
+            .. come.Length == 0 ? gone.Select(tone => w.T($"{tone.Name.Said(w)} is lifted", $"{tone.Name.Said(w)} снимается")) : [],
+            .. led.Select(pair => pair.Partner.Midi > pair.Tone.Midi
+                ? w.T($"{pair.Tone.Name.Said(w)} goes up to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} поднимается на {pair.Partner.Name.Said(w)}")
+                : w.T($"{pair.Tone.Name.Said(w)} goes down to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} опускается на {pair.Partner.Name.Said(w)}")),
+            .. come.Where(tone => !led.Any(pair => pair.Partner.Midi == tone.Midi)).Select(tone => w.T($"{tone.Name.Said(w)} is added", $"добавляется {tone.Name.Said(w)}")),
+        ];
+        return said.Length == 0 ? null : string.Join(", ", said);
     }
 
     /// <summary>
@@ -115,7 +123,7 @@ internal sealed partial record HarmonyMap
         {
             // A bass that keeps going down, or stays, from bead to bead (three steps in four or more): the chords slide down.
             int falling = Enumerable.Range(1, Math.Max(0, descent.Count - 1)).Count(i => descent[i].Low <= descent[i - 1].Low);
-            return falling >= DescentShare * (descent.Count - 1)
+            return DescentShareOf * falling >= DescentShare * (descent.Count - 1)
                 ? w.T($"{subject} slides down chord by chord and hardly comes back.", $"{subject} сползает вниз от аккорда к аккорду и почти не возвращается.")
                 : w.T($"{subject} goes from chord to chord and hardly comes back.", $"{subject} идёт от аккорда к аккорду и почти не возвращается.");
         }
@@ -127,18 +135,23 @@ internal sealed partial record HarmonyMap
         }
 
         Node[] main = [.. nodes.OrderByDescending(static node => node.Chord.Bars).Take(2)];
-        if (main.Length == 2 && main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
+        if (main.Length == 2 && TwoChordsShareOf * main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
         {
-            int major = key.Mode == KeyMode.Minor
-                ? chains.SelectMany(static chain => chain).Count(link => ChordProgressions.Triad(link.Source.Chord) is { Quality: ChordQuality.Major } triad && Mod12(triad.Root - key.TonicPitchClass) == 3)
-                : 0;
             string between = w.T($"{subject} moves between two chords, {main[0].Chord.Symbol} and {main[1].Chord.Symbol}", $"{subject} ходит между двумя аккордами, {main[0].Chord.Symbol} и {main[1].Chord.Symbol}");
+            // In a minor key, the visits to its relative major, named (Für Elise's B moves between F, itself major, and Am):
+            // «и один раз заходит в до мажор»; none said when that chord is one of the two.
+            ChordLabel relative = new((key.TonicPitchClass + 3) % 12, ChordQuality.Major);
+            int major = key.Mode == KeyMode.Minor && !main.Any(node => node.Triad == relative)
+                ? chains.SelectMany(static chain => chain).Count(link => ChordProgressions.Triad(link.Source.Chord) == relative)
+                : 0;
+            string name = Name(relative, key, w);
             return major == 0 ? $"{between}."
-                : w.T($"{between}, and goes into the major {w.Times(major)}.", $"{between}, и {(major == 1 ? "один раз" : w.Times(major))} заходит в мажор.");
+                : w.T($"{between}, and goes into {name} {w.Times(major)}.", $"{between}, и {(major == 1 ? "один раз" : w.Times(major))} заходит в {name}.");
         }
 
         string chords = w.Count(nodes.Count, "chord", "chords", "аккорд", "аккорда", "аккордов");
-        return form ? w.T($"Section {label} has {chords}; home is {key.NameIn(w)}.", $"В разделе {label} {chords}, дом — {key.NameIn(w)}.")
+        // «Раздел A · 1: 9 аккордов», not «В разделе A · 1 9 аккордов»: a split's number never runs into the count.
+        return form ? w.T($"Section {label} has {chords}; home is {key.NameIn(w)}.", $"Раздел {label}: {chords}, дом — {key.NameIn(w)}.")
             : w.T($"The piece has {chords}; home is {key.NameIn(w)}.", $"В пьесе {chords}, дом — {key.NameIn(w)}.");
     }
 }

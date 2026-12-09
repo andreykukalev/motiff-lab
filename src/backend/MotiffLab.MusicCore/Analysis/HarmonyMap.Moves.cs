@@ -20,36 +20,36 @@ internal sealed partial record HarmonyMap
 
     /// <summary>
     /// The successions the stretch holds again and again (<see cref="ChordProgressions.Recurring"/>), most heard first, each
-    /// a move when it claims a step no move before it has: the steps returned say which move each belongs to.
+    /// a move when none of its steps belongs to a move before it (a step is one move's, all of a move's steps its own): the
+    /// steps returned say which move each belongs to.
     /// </summary>
-    private static (List<MapMove> Moves, List<MapStep> Steps) Moves(PieceDna dna, Part part, List<Node> nodes, List<MapStep> steps, Note[] left, MusicalKey key, Words w)
+    private static (List<MapMove> Moves, List<MapStep> Steps) Moves(PieceDna dna, Part part, List<Node> nodes, List<MapStep> steps, Note[] left, MusicalKey key, Names names, Words w)
     {
         var moves = new List<MapMove>();
         List<MapStep> claimed = [.. steps];
-        foreach ((IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages) in ChordProgressions.Recurring(dna, part.FirstBar, part.LastBar))
+        foreach ((IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages) in ChordProgressions.Recurring(dna, part.FirstBar, part.LastBar, names.Named))
         {
             Node[] chords = [.. links.Select(link => nodes.First(node => node.Named == link.Chord))];
-            string id = $"m{moves.Count + 1}";
-            int[] free = [.. Enumerable.Range(1, chords.Length - 1)
-                .Select(i => claimed.FindIndex(step => step.From == chords[i - 1].Chord.Id && step.To == chords[i].Chord.Id && step.Move is null))
-                .Where(static at => at >= 0)];
-            if (free.Length == 0)
+            int[] at = [.. Enumerable.Range(1, chords.Length - 1)
+                .Select(i => claimed.FindIndex(step => step.From == chords[i - 1].Chord.Id && step.To == chords[i].Chord.Id))];
+            if (at.Any(index => claimed[index].Move is not null))
             {
                 continue;
             }
 
-            foreach (int at in free)
+            string id = $"m{moves.Count + 1}";
+            foreach (int index in at)
             {
-                claimed[at] = claimed[at] with { Move = id };
+                claimed[index] = claimed[index] with { Move = id };
             }
 
-            moves.Add(Move(dna, part, id, chords, links, passages, left, key, w));
+            moves.Add(Move(dna, part, id, chords, links, passages, left, key, names, w));
         }
 
         return (moves, claimed);
     }
 
-    private static MapMove Move(PieceDna dna, Part part, string id, Node[] chords, IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages, Note[] left, MusicalKey key, Words w)
+    private static MapMove Move(PieceDna dna, Part part, string id, Node[] chords, IReadOnlyList<ChordProgressions.Link> links, IReadOnlyList<ProgressionPassage> passages, Note[] left, MusicalKey key, Names names, Words w)
     {
         MoveKind kind = KindOf(chords);
         WrittenTone[][]? written = Written(dna, links, left);
@@ -73,48 +73,66 @@ internal sealed partial record HarmonyMap
             [.. hand.Select(static voicing => (IReadOnlyList<int>)[.. voicing.Select(static tone => tone.Midi)])],
             written is not null,
             HandWords(hand, w),
-            Where(dna, part, [.. chords.Select(static chord => chord.Named)], passages.Count, w),
+            Where(dna, part, [.. chords.Select(static chord => chord.Named)], passages.Count, names, w),
             passages,
             score.Build(MicrosecondsPerQuarter, []).Mei);
     }
 
-    /// <summary>What a move does, checked in the order of <see cref="MoveKind"/>.</summary>
+    /// <summary>What a move does, checked in the order of <see cref="MoveKind"/>: the paths that come back first, a slide only on one that does not.</summary>
     private static MoveKind KindOf(Node[] chords)
     {
+        if (Returning(chords) is { } kind)
+        {
+            return kind;
+        }
+
         ChordLabel[] triads = [.. chords.Select(static chord => chord.Triad)];
-        bool round = chords.Length > 2 && chords[0] == chords[^1];
-        Node[] between = round ? chords[1..^1] : [];
-        if (Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
+        if (chords.DistinctBy(static chord => chord.Chord.Id).Count() == chords.Length && Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
         {
             return MoveKind.Slide;
         }
 
-        if (round && triads[0].Quality == ChordQuality.Minor && between.Any(chord => chord.Triad.Quality == ChordQuality.Major && Mod12(chord.Triad.Root - triads[0].Root) == 3))
+        return chords[^1].Named.Function == HarmonicFunction.Tonic && chords[0].Named.Function != HarmonicFunction.Tonic ? MoveKind.Home : MoveKind.Plain;
+    }
+
+    /// <summary>
+    /// What a move that comes back to its first chord does: through the minor's relative major, round a circle through the
+    /// dominant, or away to one chord and back; null for a path that does not come back, or comes back otherwise.
+    /// </summary>
+    private static MoveKind? Returning(Node[] chords)
+    {
+        if (chords.Length <= 2 || chords[0].Chord.Id != chords[^1].Chord.Id)
+        {
+            return null;
+        }
+
+        ChordLabel first = chords[0].Triad;
+        Node[] between = chords[1..^1];
+        if (first.Quality == ChordQuality.Minor && between.Any(chord => chord.Triad.Quality == ChordQuality.Major && Mod12(chord.Triad.Root - first.Root) == 3))
         {
             return MoveKind.MajorAndBack;
         }
 
-        if (round && between.Distinct().Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
+        if (between.DistinctBy(static chord => chord.Chord.Id).Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
         {
             return MoveKind.CircleThrough;
         }
 
-        return round && between.Length == 1 ? MoveKind.AwayAndBack
-            : chords[^1].Named.Function == HarmonicFunction.Tonic && chords[0].Named.Function != HarmonicFunction.Tonic ? MoveKind.Home
-            : MoveKind.Plain;
+        return between.Length == 1 ? MoveKind.AwayAndBack : null;
     }
 
-    /// <summary>Whether one chord goes to the next by a single tone moving a step, the others held.</summary>
+    /// <summary>Whether one chord goes to the next by a single tone moving a semitone, the others held.</summary>
     private static bool Slides(ChordLabel from, ChordLabel to)
     {
         int[] gone = [.. from.PitchClasses.Except(to.PitchClasses)];
         int[] come = [.. to.PitchClasses.Except(from.PitchClasses)];
-        return from.PitchClasses.Count == to.PitchClasses.Count && gone.Length == 1 && come.Length == 1 && Math.Min(Mod12(gone[0] - come[0]), Mod12(come[0] - gone[0])) <= 2;
+        return from.PitchClasses.Count == to.PitchClasses.Count && gone.Length == 1 && come.Length == 1 && Math.Min(Mod12(gone[0] - come[0]), Mod12(come[0] - gone[0])) == 1;
     }
 
     /// <summary>
-    /// The left hand's chords as written at the move's first place: for each chord, the first notes it strikes at once there,
-    /// <see cref="BlockNotes"/> or more, all tones of the chord; null where one chord has none, and the app composes the hand (E-hmap-11).
+    /// The left hand's chords as written at the move's first place: for each chord, the first <see cref="BlockNotes"/> notes
+    /// or more the left hand strikes at once in that chord's bars, every one of them a tone of the chord (not every tone need
+    /// sound); null where one chord has none, and the app composes the hand (E-hmap-11).
     /// </summary>
     private static WrittenTone[][]? Written(PieceDna dna, IReadOnlyList<ChordProgressions.Link> links, Note[] left)
     {
@@ -152,15 +170,15 @@ internal sealed partial record HarmonyMap
     }
 
     /// <summary>«Так 6 раз в разделе A и ещё в C.»: the places in the sections with the stretch's letter, and the other letters it is heard in.</summary>
-    private static string Where(PieceDna dna, Part part, ProgressionChord[] chords, int heard, Words w)
+    private static string Where(PieceDna dna, Part part, ProgressionChord[] chords, int heard, Names names, Words w)
     {
         if (part.Section is not { } section)
         {
             return w.T($"Like this {w.Times(heard)} in the piece.", $"Так {w.Times(heard)} в пьесе.");
         }
 
-        int here = dna.Form.Where(other => other.Label == section.Label).Sum(other => ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar).Count);
-        string[] also = [.. dna.Form.Where(other => other.Label != section.Label && ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar).Count > 0)
+        int here = dna.Form.Where(other => other.Label == section.Label).Sum(other => ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count);
+        string[] also = [.. dna.Form.Where(other => other.Label != section.Label && ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count > 0)
             .Select(static other => other.Label).Distinct(StringComparer.Ordinal)];
         return also.Length == 0
             ? w.T($"Like this {w.Times(here)} in section {section.Label}.", $"Так {w.Times(here)} в разделе {section.Label}.")

@@ -31,18 +31,18 @@ internal static class ScaleSteps
     /// <summary>Where a MIDI note sits in the key's scale.</summary>
     public static ScalePosition Locate(MusicalKey key, int midiNumber)
     {
-        int[] scale = Scale(key);
+        IReadOnlyList<int> scale = Scale(key);
         int fromTonic = midiNumber - key.TonicPitchClass;
         int octave = FloorDiv(fromTonic, 12);
         int inOctave = fromTonic - (octave * 12);
-        int degree = Array.FindLastIndex(scale, semitones => semitones <= inOctave);
+        int degree = Enumerable.Range(0, scale.Count).Last(step => scale[step] <= inOctave);
         return new ScalePosition((octave * StepsPerOctave) + degree, inOctave - scale[degree]);
     }
 
     /// <summary>The MIDI note of a scale position; a raised note that would land on the next scale note is the plain scale note.</summary>
     public static int MidiNumber(MusicalKey key, ScalePosition position)
     {
-        int[] scale = Scale(key);
+        IReadOnlyList<int> scale = Scale(key);
         int octave = FloorDiv(position.Step, StepsPerOctave);
         int degree = position.Step - (octave * StepsPerOctave);
         int plain = key.TonicPitchClass + (octave * 12) + scale[degree];
@@ -58,9 +58,9 @@ internal static class ScaleSteps
     }
 
     /// <summary>Semitones from the tonic to each step of the key's scale: the major, or the natural minor.</summary>
-    public static int[] Scale(MusicalKey key) => key.Mode == KeyMode.Major ? s_major : s_minor;
+    public static IReadOnlyList<int> Scale(MusicalKey key) => key.Mode == KeyMode.Major ? s_major : s_minor;
 
-    private static bool InScale(int[] scale, int fromTonic) => scale.Contains(((fromTonic % 12) + 12) % 12);
+    private static bool InScale(IReadOnlyList<int> scale, int fromTonic) => scale.Contains(((fromTonic % 12) + 12) % 12);
 
     private static int FloorDiv(int value, int divisor) => value >= 0 ? value / divisor : -((-value + divisor - 1) / divisor);
 }

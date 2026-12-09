@@ -28,17 +28,20 @@ internal enum ChordZone
 /// <summary>What a move of the scheme does, checked in this order (<see cref="HarmonyMap"/>, plan item 3).</summary>
 internal enum MoveKind
 {
-    /// <summary>Each chord to the next moves one note a step, the others held: «Аккорд сползает по одной ноте».</summary>
-    Slide,
-
     /// <summary>From a minor chord through its relative major and back: «Через мажор и обратно».</summary>
     MajorAndBack,
 
     /// <summary>From a chord through two or more others, the dominant among them, back to it: «Круг через соль».</summary>
     CircleThrough,
 
-    /// <summary>To one other chord and back: «Уйти и вернуться».</summary>
+    /// <summary>To one other chord and back: «Уйти и вернуться» (i–V–i, i–VI–i, I–vi–I).</summary>
     AwayAndBack,
+
+    /// <summary>
+    /// A path that never comes back to a chord, each chord to the next by one note a semitone, the others held: «Аккорд
+    /// сползает по одной ноте» (Chopin's op. 28/4).
+    /// </summary>
+    Slide,
 
     /// <summary>Arriving at the tonic from elsewhere: «Домой».</summary>
     Home,
@@ -48,7 +51,7 @@ internal enum MoveKind
 }
 
 /// <summary>A node of the scheme: one chord of the stretch with its forms (C, C/E, Cmaj7 are one node), heard clear.</summary>
-/// <param name="Symbol">As a move names it (<see cref="ChordProgressions.Named"/>): "Am", "E7".</param>
+/// <param name="Symbol">As the scheme names it: as a move does (<see cref="ChordProgressions.Named(DnaChord)"/>), "Am", "E7", but G7 one node with G where the stretch holds both doing the same.</param>
 /// <param name="Variants">The forms the harmony lane spells it in, the most held first: "Am", "Am/C".</param>
 /// <param name="Voicings">Each variant in close position around middle C, from its bass up, as MIDI numbers.</param>
 /// <param name="Name">In words: «ля минор», "E major".</param>
@@ -102,7 +105,7 @@ internal sealed record MapBead(string? Chord, string? Symbol, int Low, long At, 
 /// <param name="Section">The form section's id; null without a form.</param>
 /// <param name="Label">The section's letter, "A · 2" for a part of a long one; empty without a form.</param>
 /// <param name="SameAs">The stretch whose scheme this one shows, a section with the same letter; null for its own.</param>
-/// <param name="Key">The stretch's key in words.</param>
+/// <param name="Key">The stretch's key in words: the key lane's at its start (each chord's degree, function and zone are its own bar's key's).</param>
 internal sealed record HarmonyStretch(
     string Id,
     string? Section,
@@ -128,9 +131,10 @@ internal sealed record HarmonyStretch(
 /// closes and keys; the notes only for the left hand's written block chords. Inferred throughout; pure.
 /// </summary>
 /// <remarks>
-/// A section longer than <see cref="LongBars"/> bars with more than <see cref="ManyChords"/> chords is cut at its closes
-/// home (a full close, or a clear tonic in root position after a dominant), each part at least <see cref="FewestBars"/>
-/// bars. A later section with the same letter as an earlier one shows that one's scheme (<see cref="HarmonyStretch.SameAs"/>).
+/// A section longer than <see cref="LongBars"/> bars AND with more than <see cref="ManyChords"/> chords is cut at its closes
+/// home (a full close, or a clear tonic in root position after a clear dominant), each part at least <see cref="FewestBars"/>
+/// bars (lead decision 10: «and», not the plan's «or», so Für Elise's A of 23 bars and three chords stays whole). A later
+/// section with the same letter as an earlier one shows that one's scheme where it holds its chords (<see cref="HarmonyStretch.SameAs"/>).
 /// </remarks>
 internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<HarmonyStretch> Stretches)
 {
@@ -159,8 +163,9 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
         var stretches = new List<HarmonyStretch>();
         foreach (Part part in Parts(dna))
         {
-            // A later section with the same letter shows the first one's scheme with its own bars (E-hmap-6).
-            HarmonyStretch? same = stretches.FirstOrDefault(stretch => stretch.Label == part.Label && stretch.SameAs is null && part.Label.Length > 0);
+            // A later section with the same letter may show the scheme of the first one of it that draws one (E-hmap-6).
+            HarmonyStretch? same = part.Label.Length == 0 ? null
+                : stretches.FirstOrDefault(stretch => stretch.Label == part.Label && stretch is { SameAs: null, Kind: not StretchKind.Unclear });
             stretches.Add(Stretch(dna, part, same, left, w));
         }
 
@@ -204,7 +209,7 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
     private static int[] Cuts(PieceDna dna, int firstBar, int lastBar)
     {
         DnaChord[] chords = [.. dna.Harmony.Where(chord => chord.Bar >= firstBar && chord.Bar <= lastBar)];
-        if (lastBar - firstBar + 1 <= LongBars || chords.Where(static chord => chord.Clear).Select(ChordProgressions.Named).Distinct().Count() <= ManyChords)
+        if (lastBar - firstBar + 1 <= LongBars || chords.Where(static chord => chord.Clear).Select(new Names(chords).Named).Distinct().Count() <= ManyChords)
         {
             return [];
         }
@@ -223,10 +228,14 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
         return [.. cuts];
     }
 
-    /// <summary>A close home: a clear tonic in root position on a full close, or after a bar whose chord is a dominant.</summary>
+    /// <summary>
+    /// A close home: a clear tonic in root position on a full close, or after a clear chord it closes on authentically
+    /// (<see cref="HarmonyAnalyzer.CadenceOf"/>: a dominant, V or vii°, to the tonic in the chord's key).
+    /// </summary>
     private static bool IsHome(PieceDna dna, DnaChord chord) =>
         chord is { Clear: true, Function: HarmonicFunction.Tonic }
         && chord.Chord.Position(chord.Bass.PitchClass) == 0
         && (dna.Cadences.Any(cadence => cadence.Bar == chord.Bar && cadence.Kind == CloseKind.Full)
-            || dna.Harmony.Any(before => before.Bar == chord.Bar - 1 && before.Function == HarmonicFunction.Dominant));
+            || (dna.Harmony.FirstOrDefault(before => before.Bar == chord.Bar - 1) is { Clear: true } before
+                && HarmonyAnalyzer.CadenceOf([before.Chord, chord.Chord], chord.Key) == Cadence.Authentic));
 }

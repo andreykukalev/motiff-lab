@@ -1211,10 +1211,10 @@
       },
       {
        "bar": 76,
-       "symbol": "Bdim7",
+       "symbol": "G♯dim7/B",
        "clear": true,
-       "degree": "ii°7",
-       "function": "subdominant"
+       "degree": "vii°7",
+       "function": "dominant"
       },
       {
        "bar": 77,
@@ -3443,14 +3443,14 @@
         },
         {
          "number": 7,
-         "symbol": "Bdim7",
-         "degree": "ii°7",
-         "position": 2,
+         "symbol": "G♯dim7/B",
+         "degree": null,
+         "position": 5,
          "ring": "minor",
-         "function": "subdominant",
-         "role": "Bdim7: ii°7 in A minor, the subdominant.",
+         "function": "dominant",
+         "role": "G♯dim7/B: vii°7 in A minor, the dominant.",
          "place": {
-          "label": "Bdim7, from bar 76",
+          "label": "G♯dim7/B, from bar 76",
           "onset": 54000,
           "end": 54720,
           "noteIds": [
@@ -4912,7 +4912,7 @@
         "firstBar": 0,
         "lastBar": 23
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -5231,7 +5231,7 @@
         "firstBar": 24,
         "lastBar": 39
        },
-       "lead": "Section B moves between two chords, F and Am, and goes into the major once.",
+       "lead": "Section B moves between two chords, F and Am, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -5531,7 +5531,7 @@
         "firstBar": 39,
         "lastBar": 60
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -5702,7 +5702,7 @@
            67
           ]
          ],
-         "name": "A seventh",
+         "name": "A seven",
          "degree": "I7",
          "function": "none",
          "zone": "aside",
@@ -5898,9 +5898,9 @@
         },
         {
          "id": "c7",
-         "symbol": "Bdim7",
+         "symbol": "G♯dim7",
          "variants": [
-          "Bdim7"
+          "G♯dim7/B"
          ],
          "voicings": [
           [
@@ -5910,10 +5910,10 @@
            68
           ]
          ],
-         "name": "B diminished seventh",
-         "degree": "ii°7",
-         "function": "subdominant",
-         "zone": "aside",
+         "name": "G♯ diminished seventh",
+         "degree": "vii°7",
+         "function": "dominant",
+         "zone": "tension",
          "pull": null,
          "bars": 1,
          "first": {
@@ -5923,10 +5923,10 @@
           "lastBar": 76
          },
          "voicing": [
+          56,
           59,
           62,
-          65,
-          68
+          65
          ]
         },
         {
@@ -6053,7 +6053,7 @@
           ]
          ],
          "handWritten": false,
-         "handWords": "A stays under the finger. C♯ goes up to D, E goes up to F, G is let go.",
+         "handWords": "A stays under the finger. C♯ goes up to D, E goes up to F, G goes down to F.",
          "where": "Like this twice in section C.",
          "passages": [
           {
@@ -6225,7 +6225,7 @@
         "firstBar": 84,
         "lastBar": 105
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -11135,10 +11135,10 @@
       },
       {
        "bar": 76,
-       "symbol": "Bdim7",
+       "symbol": "G♯dim7/B",
        "clear": true,
-       "degree": "ii°7",
-       "function": "subdominant"
+       "degree": "vii°7",
+       "function": "dominant"
       },
       {
        "bar": 77,
@@ -13367,14 +13367,14 @@
         },
         {
          "number": 7,
-         "symbol": "Bdim7",
-         "degree": "ii°7",
-         "position": 2,
+         "symbol": "G♯dim7/B",
+         "degree": null,
+         "position": 5,
          "ring": "minor",
-         "function": "subdominant",
-         "role": "Bdim7: ii°7 in A minor, the subdominant.",
+         "function": "dominant",
+         "role": "G♯dim7/B: vii°7 in A minor, the dominant.",
          "place": {
-          "label": "Bdim7, from bar 76",
+          "label": "G♯dim7/B, from bar 76",
           "onset": 54000,
           "end": 54720,
           "noteIds": [
@@ -14836,7 +14836,7 @@
         "firstBar": 0,
         "lastBar": 23
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -15155,7 +15155,7 @@
         "firstBar": 24,
         "lastBar": 39
        },
-       "lead": "Section B moves between two chords, F and Am, and goes into the major once.",
+       "lead": "Section B moves between two chords, F and Am, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [
@@ -15455,7 +15455,7 @@
         "firstBar": 39,
         "lastBar": 60
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],
@@ -15626,7 +15626,7 @@
            67
           ]
          ],
-         "name": "A seventh",
+         "name": "A seven",
          "degree": "I7",
          "function": "none",
          "zone": "aside",
@@ -15822,9 +15822,9 @@
         },
         {
          "id": "c7",
-         "symbol": "Bdim7",
+         "symbol": "G♯dim7",
          "variants": [
-          "Bdim7"
+          "G♯dim7/B"
          ],
          "voicings": [
           [
@@ -15834,10 +15834,10 @@
            68
           ]
          ],
-         "name": "B diminished seventh",
-         "degree": "ii°7",
-         "function": "subdominant",
-         "zone": "aside",
+         "name": "G♯ diminished seventh",
+         "degree": "vii°7",
+         "function": "dominant",
+         "zone": "tension",
          "pull": null,
          "bars": 1,
          "first": {
@@ -15847,10 +15847,10 @@
           "lastBar": 76
          },
          "voicing": [
+          56,
           59,
           62,
-          65,
-          68
+          65
          ]
         },
         {
@@ -15977,7 +15977,7 @@
           ]
          ],
          "handWritten": false,
-         "handWords": "A stays under the finger. C♯ goes up to D, E goes up to F, G is let go.",
+         "handWords": "A stays under the finger. C♯ goes up to D, E goes up to F, G goes down to F.",
          "where": "Like this twice in section C.",
          "passages": [
           {
@@ -16149,7 +16149,7 @@
         "firstBar": 84,
         "lastBar": 105
        },
-       "lead": "Section A moves between two chords, Am and E, and goes into the major once.",
+       "lead": "Section A moves between two chords, Am and E, and goes into C major once.",
        "kind": "web",
        "key": "A minor",
        "chords": [],

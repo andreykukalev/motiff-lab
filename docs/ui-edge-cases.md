@@ -1629,26 +1629,48 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   letter for each phrase · through-composed, as a teacher says it · v1.19 core (`FormAnalyzerTests`)
 - `E-hmap-5` · An augmented or a suspended chord with a tone missing · not read: any two of its tones are part of a
   plainer chord (D and B♭ are B♭ without its fifth, not D+) · v1.19 core (`HarmonyAnalyzerTests`)
-- `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first: it shows that
-  scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty · plan, «одна
-  схема на букву» · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-7` · A section whose main chords are not clear (Bach's prelude in C, 16 of 35 bars clear) · kind "unclear": no
-  nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
-  "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-8` · A section over 16 bars with more than 8 chords · cut after each close home (a full close, or a clear tonic
-  in root position after a dominant) that leaves 8 bars or more on both sides, labelled «A · 1», «A · 2»; with no such
-  close it stays one stretch (Für Elise's C, 23 bars and 8 chords, stays whole) · plan default, «длинный раздел» · v1.19
-  core (`HarmonyMapTests`)
+- `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first of that letter
+  that is not unclear, when the later one is clear itself and every clear chord of it is a node of that scheme: it shows
+  that scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty. A later
+  section that brings a chord the first lacks draws its own, so no clear chord is ever written as a bar without one ·
+  plan, «одна схема на букву» · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-7` · A section where more than half the bars hold an unsure chord (a recording's notes; Bach's prelude in C
+  until E-hmap-13, 16 of 35 bars clear; a bar of the melody alone is not unsure, plan default 5) · kind "unclear": no
+  steps or moves; its clear chords stay nodes so its bars in order name them (an unsure bar is "unsure", never a clear
+  chord written as no chord), the lead «Аккорды раздела A найдены неуверенно.», the map "partial" · as the map's lanes
+  say unsure · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-8` · A section over 16 bars AND with more than 8 chords (lead decision 10: «and», not the plan's «or», so Für
+  Elise's A, 23 bars and three chords, stays whole as the mockup draws it) · cut after each close home (a full close, or
+  a clear tonic in root position after a clear chord it closes on authentically, `HarmonyAnalyzer.CadenceOf`: V or vii°
+  to I; Bach's prelude in C at bar 19, G7 → C) that leaves 8 bars or more on both sides, labelled «A · 1», «A · 2»; with
+  no such close it stays one stretch (Für Elise's C, 23 bars and 8 chords, stays whole) · plan default 1, «длинный
+  раздел» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-9` · A piece with no form · one stretch over the whole piece, no section, an empty label, said as «Пьеса …»,
   its moves «Так 2 раза в пьесе.» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-10` · A piece with no harmony (one line) or no key · "harmonyMap" "notYet" with no stretches · as the other
   lanes of the map · v1.19 core (`HarmonyMapTests`)
-- `E-hmap-11` · A move's hand · the left hand's block chords as written at the move's first place (3 notes or more struck
-  together, all the chord's tones, "handWritten" true); where one chord has none, voicings the app composes, the first
+- `E-hmap-11` · A move's hand · the left hand's block chords as written at the move's first place (for each chord, the
+  first 3 notes or more the left hand strikes together in its bars, every one a tone of the chord, not necessarily all of
+  its tones; "handWritten" true); where one chord has none, voicings the app composes, the first
   close from middle C, each next the nearest from the G below · plan default 3 · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-12` · A section of 4 chords or more that comes back to an earlier one at most once (Chopin op. 28/4) · kind
   "descent": a bead at each chord change, at its bass, an unsure chord a bead with no name · plan answer 6 · v1.19 core
   (`HarmonyMapTests`)
+- `E-hmap-13` · A bar that plays one figure twice, its second half the first note for note and no note across the middle
+  or the bar line (Bach's prelude in C, bar by bar) · one chord for the bar, read among the chords that hold every tone of
+  the figure (bar 3 G7/B, not G/B and Bdim; bar 9 Am7 sure; bar 23 G♯dim7, not Fm/A♭); where no chord holds them all
+  (bar 26, G C D F) the usual reading of the whole bar · a broken chord repeated is the chord spelled out, no passing
+  notes · v1.19 core (`HarmonyAnalyzerTests`)
+- `E-hmap-14` · A diminished seventh, the same four notes on any of its tones · its root read in the bar's key, the
+  leading tone of a step (a semitone below it), the tonic's first, then V, ii, vi, iii, vii, IV; the bass after the
+  slash; a leading tone's vii°7 is the dominant also in a major key with its borrowed seventh, so it stands in tension.
+  Bach's prelude in C bar 12 C♯°7/G (was «Gdim7»), bar 14 B°7/F (was «Fdim7»), bar 23 B°7/A♭ (was «G♯dim7»); Für Elise
+  bar 76 G♯°7/B (was «Bdim7», ii°7 subdominant) · as written in the score and as a theory book names it · v1.19 core
+  (`HarmonyAnalyzerTests`, `HarmonyMapTests`)
+- `E-hmap-15` · A section whose key moves inside it (the key lane changes within its bars) · its "key" is the key
+  lane's at its start; each chord's "degree", "function" and "zone" are read in its own bar's key, as the harmony lane
+  reads them, so a chord is home where its bar's key has it as tonic · the scheme draws what the lanes say, no second key
+  rule · v1.19 core (`HarmonyMapTests`)
 
 ## «Схема гармонии» of 1.19 (lane scheme)
 

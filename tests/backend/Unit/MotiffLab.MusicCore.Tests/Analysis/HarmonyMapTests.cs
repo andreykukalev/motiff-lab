@@ -29,6 +29,7 @@ public class HarmonyMapTests
         ["F♯"] = 6,
         ["G"] = 7,
         ["G♯"] = 8,
+        ["A♭"] = 8,
         ["A"] = 9,
         ["B♭"] = 10,
         ["B"] = 11,
@@ -43,6 +44,8 @@ public class HarmonyMapTests
         ["dim"] = ChordQuality.Diminished,
         ["dim7"] = ChordQuality.Diminished7,
         ["m7"] = ChordQuality.Minor7,
+        ["+"] = ChordQuality.Augmented,
+        ["sus4"] = ChordQuality.Suspended4,
     };
 
     /// <summary>
@@ -106,6 +109,30 @@ public class HarmonyMapTests
         Assert.Equal("Так 3 раза в разделе A.", russian.Moves[0].Where);
     }
 
+    /// <summary>
+    /// Each kind of move on a built map, the path heard twice with two empty bars between: a path that comes back is checked
+    /// first, so i–VI–i and I–vi–I go away and back (one note moves, but they return), and only a path that never comes back
+    /// by semitones slides.
+    /// </summary>
+    [Theory]
+    [InlineData("Am E Am E Am", "A minor", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("Am F Am F Am", "A minor", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("C Am C Am C", "C major", nameof(MoveKind.AwayAndBack), "Away and back")]
+    [InlineData("Am C Am C Am", "A minor", nameof(MoveKind.MajorAndBack), "Through the major and back")]
+    [InlineData("Am C E Am - - Am C E Am", "A minor", nameof(MoveKind.MajorAndBack), "Through the major and back")]
+    [InlineData("C F G C - - C F G C", "C major", nameof(MoveKind.CircleThrough), "A circle through G")]
+    [InlineData("C Cm A♭ - - C Cm A♭", "C major", nameof(MoveKind.Slide), "The chord slides one note at a time")]
+    [InlineData("Dm G C - - Dm G C", "C major", nameof(MoveKind.Home), "Home")]
+    [InlineData("C Am D7 G - - C Am D7 G", "C major", nameof(MoveKind.Plain), "C → Am → D7 → G")]
+    public void Each_kind_of_move_is_named_on_a_built_map(string bars, string key, string kind, string name)
+    {
+        PieceDna map = Map(key == "C major" ? MusicalKey.CMajor : s_aMinor, [], bars.Split(' '));
+
+        MapMove move = HarmonyMap.Of(map, [], Words.English).Stretches[0].Moves[0];
+
+        Assert.Equal((kind, name), (move.Kind.ToString(), move.Name));
+    }
+
     [Fact]
     public void The_forms_of_one_chord_are_one_node_and_a_secondary_dominant_pulls_to_its_chord()
     {
@@ -119,9 +146,62 @@ public class HarmonyMapTests
         Assert.Equal(["C", "C/E", "Cmaj7"], c.Variants);
         Assert.Equal([[60, 64, 67], [64, 67, 72], [60, 64, 67, 71]], c.Voicings);
         MapChord a7 = stretch.Chords.Single(static chord => chord.Symbol == "A7");
-        Assert.Equal((ChordZone.Aside, "Dm", "A seventh"), (a7.Zone, a7.Pull, a7.Name));
+        Assert.Equal((ChordZone.Aside, "Dm", "A seven"), (a7.Zone, a7.Pull, a7.Name));
         Assert.Null(stretch.Section);
         Assert.Equal("", stretch.Label);
+    }
+
+    /// <summary>
+    /// The lead's decision on the 1.19 review: a triad and its own dominant seventh doing the same in the key are one node,
+    /// named by the triad (G and G7 «G», E and E7 when both are the dominant); C7 (I7, no function) stays apart from C. The
+    /// scheme's alone: the chains the progressions and the returns read keep G7 a chord of its own.
+    /// </summary>
+    [Fact]
+    public void A_triad_and_its_dominant_seventh_doing_the_same_are_one_node_on_the_scheme_alone()
+    {
+        PieceDna map = Map(MusicalKey.CMajor, [], ["C", "G7/B", "C", "G", "C", "C7", "F", "G7", "C"]);
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal(["C", "G", "C7", "F"], stretch.Chords.Select(static chord => chord.Symbol));
+        MapChord g = stretch.Chords[1];
+        Assert.Equal((3, "G major", ChordZone.Tension), (g.Bars, g.Name, g.Zone));
+        Assert.Equal(["G7/B", "G", "G7"], g.Variants);
+        Assert.Equal(["C", "G7", "C", "G", "C", "C7", "F", "G7", "C"], ChordProgressions.Chains(map, 1, 9).SelectMany(static chain => chain).Select(static link => link.Chord.Symbol));
+
+        PieceDna minor = Map(s_aMinor, [], ["Am", "E", "Am", "E7", "Am"]);
+        Assert.Equal(["Am", "E"], HarmonyMap.Of(minor, [], Words.English).Stretches[0].Chords.Select(static chord => chord.Symbol));
+    }
+
+    /// <summary>
+    /// Bach's A · 1 in small: C → Am → D7 → G → C turned twice, then Dm → G → C. The move sets out from home (not G → C → Am
+    /// → D7, the same round from its dominant), and a move whose steps an earlier one holds is none: «Домой» keeps its own.
+    /// </summary>
+    [Fact]
+    public void Moves_set_out_from_home_and_never_share_a_step()
+    {
+        PieceDna map = Map(MusicalKey.CMajor, [], ["C", "Dm", "G", "C", "Am", "D7", "G", "C", "Am", "D7", "G", "Dm", "G", "C"]);
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal(["C → Am → D7 → G", "Home"], stretch.Moves.Select(static move => move.Name));
+        Assert.All(stretch.Moves, move => Assert.All(
+            Enumerable.Range(1, move.Chords.Count - 1),
+            i => Assert.Equal(move.Id, stretch.Steps.Single(step => step.From == move.Chords[i - 1] && step.To == move.Chords[i]).Move)));
+    }
+
+    /// <summary>A chord's name reads as a musician says it: «септаккорд от ми», not «ми, септаккорд».</summary>
+    [Fact]
+    public void A_chords_name_reads_as_a_musician_says_it()
+    {
+        PieceDna map = Map(s_aMinor, [], ["E7", "G♯dim7", "Bdim", "C+", "Gsus4", "Am"]);
+
+        Assert.Equal(
+            ["септаккорд от ми", "уменьшённый септаккорд от соль-диез", "уменьшённое трезвучие от си", "увеличенное трезвучие от до", "соль с квартой (sus4)", "ля минор"],
+            HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Chords.Select(static chord => chord.Name));
+        Assert.Equal(
+            ["E seven", "G♯ diminished seventh", "B diminished", "C augmented", "G with a fourth (sus4)", "A minor"],
+            HarmonyMap.Of(map, [], Words.English).Stretches[0].Chords.Select(static chord => chord.Name));
     }
 
     [Fact]
@@ -150,6 +230,30 @@ public class HarmonyMapTests
         Assert.Empty(stretches[2].Moves);
         Assert.Equal(["c1", "c2", "c1", "c1"], stretches[2].Order.Select(static bar => bar.Chord));
         Assert.Equal("Like this 3 times in section A.", stretches[0].Moves[0].Where);
+    }
+
+    [Fact]
+    public void A_later_section_with_a_chord_the_first_scheme_lacks_draws_its_own()
+    {
+        // The second A brings F, which the first A never plays: sharing would write its F as a bar without a chord.
+        DnaSection[] form = [Section("section_1", "A", 1, 4), Section("section_2", "A", 5, 8)];
+        PieceDna map = Map(s_aMinor, form, ["Am", "E", "Am", "E", "Am", "F", "Am", "E"]);
+
+        IReadOnlyList<HarmonyStretch> stretches = HarmonyMap.Of(map, [], Words.English).Stretches;
+
+        Assert.Equal([null, null], stretches.Select(static stretch => stretch.SameAs));
+        Assert.Equal(["c1", "c2", "c1", "c3"], stretches[1].Order.Select(static bar => bar.Chord));
+    }
+
+    [Fact]
+    public void A_later_section_shares_the_scheme_of_the_first_of_its_letter_that_is_not_unclear()
+    {
+        DnaSection[] form = [Section("section_1", "A", 1, 4), Section("section_2", "A", 5, 8), Section("section_3", "A", 9, 12)];
+        PieceDna map = Map(s_aMinor, form, ["Am", "E?", "Am?", "E?", "Am", "E", "Am", "E", "Am", "E", "Am", "Am"]);
+
+        IReadOnlyList<HarmonyStretch> stretches = HarmonyMap.Of(map, [], Words.English).Stretches;
+
+        Assert.Equal([(StretchKind.Unclear, null), (StretchKind.Web, null), (StretchKind.Web, "h2")], stretches.Select(static stretch => (stretch.Kind, stretch.SameAs)));
     }
 
     [Fact]
@@ -185,11 +289,37 @@ public class HarmonyMapTests
         HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.Russian).Stretches[0];
 
         Assert.Equal((StretchKind.Unclear, "Аккорды раздела A найдены неуверенно."), (stretch.Kind, stretch.Lead));
-        Assert.Empty(stretch.Chords);
         Assert.Empty(stretch.Steps);
         Assert.Empty(stretch.Moves);
-        Assert.All(stretch.Order, static bar => Assert.Null(bar.Chord));
+        // Its clear chords stay nodes, so no clear bar reads as a melody alone.
+        Assert.Equal(["Am", "E"], stretch.Chords.Select(static chord => chord.Symbol));
+        Assert.Equal([("c1", false), ("c2", false), (null, true), (null, true), (null, true), (null, true)], stretch.Order.Select(static bar => (bar.Chord, bar.Unsure)));
         Assert.Equal(DnaStatus.Partial, HarmonyMap.Of(map, [], Words.Russian).Status);
+    }
+
+    [Fact]
+    public void Bars_of_a_melody_alone_do_not_make_a_stretch_unclear()
+    {
+        // Four bars of the melody alone, then three clear chords: nothing is unsure, so the scheme is drawn.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 7)], ["-", "-", "-", "-", "Am", "E", "Am"]);
+
+        Assert.Equal(StretchKind.Web, HarmonyMap.Of(map, [], Words.English).Stretches[0].Kind);
+    }
+
+    [Fact]
+    public void A_stretch_says_the_key_at_its_start_and_each_chord_stands_in_its_own_bars_key()
+    {
+        // A minor for four bars, then C major: the stretch is «A minor», and C, the tonic of its own bars, is home.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 8)], ["Am", "E", "Am", "E", "C", "G", "C", "G"]) with
+        {
+            Keys = [new DnaKey(s_aMinor, new TickSpan(Tick.Zero, 4 * Bar), 1, 4, false), new DnaKey(MusicalKey.CMajor, new TickSpan(new Tick(4 * Bar), 4 * Bar), 5, 8, false)],
+        };
+        map = map with { Harmony = [.. map.Harmony.Select(chord => chord.Bar <= 4 ? chord : Chord(chord.Symbol, chord.Bar, MusicalKey.CMajor))] };
+
+        HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.English).Stretches[0];
+
+        Assert.Equal("A minor", stretch.Key);
+        Assert.Equal([("Am", ChordZone.Home), ("E", ChordZone.Tension), ("C", ChordZone.Home), ("G", ChordZone.Tension)], stretch.Chords.Select(static chord => (chord.Symbol, chord.Zone)));
     }
 
     [Fact]
@@ -204,6 +334,59 @@ public class HarmonyMapTests
         Assert.Equal([("A · 1", 1, 9), ("A · 2", 10, 18)], stretches.Select(static stretch => (stretch.Label, stretch.FirstBar, stretch.LastBar)));
         Assert.Equal([0L, 9 * Bar], stretches.Select(static stretch => stretch.Span.Onset.Value));
         Assert.All(stretches, static stretch => Assert.Equal("section_1", stretch.Section));
+    }
+
+    [Fact]
+    public void A_tonic_after_an_unsure_dominant_is_no_close_home_to_cut_at()
+    {
+        // As above, but the G of bar 8 is unsure: the C after it closes nothing that was heard surely.
+        string[] bars = ["C", "Dm", "Em", "F", "Am", "D7", "E", "G?", "C", "F", "Dm", "B♭", "Am", "Dm", "G", "C", "F", "C"];
+        PieceDna map = Map(MusicalKey.CMajor, [Section("section_1", "A", 1, 18)], bars);
+
+        HarmonyStretch stretch = Assert.Single(HarmonyMap.Of(map, [], Words.English).Stretches);
+
+        Assert.Equal(("A", 1, 18), (stretch.Label, stretch.FirstBar, stretch.LastBar));
+    }
+
+    [Fact]
+    public void The_lead_names_the_relative_major_it_goes_into_unless_it_is_one_of_the_two_chords()
+    {
+        // F is major itself: «заходит в мажор» would not say which; the visit to C is named.
+        PieceDna map = Map(s_aMinor, [Section("section_1", "A", 1, 9)], ["F", "Am", "F", "Am", "F", "Am", "C", "F", "Am"]);
+        Assert.Equal("Раздел A ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Lead);
+        Assert.Equal("Section A moves between two chords, F and Am, and goes into C major once.", HarmonyMap.Of(map, [], Words.English).Stretches[0].Lead);
+
+        // Between Am and C itself: no visit to say.
+        PieceDna between = Map(s_aMinor, [Section("section_1", "A", 1, 6)], ["Am", "C", "Am", "C", "Am", "C"]);
+        Assert.Equal("Раздел A ходит между двумя аккордами, Am и C.", HarmonyMap.Of(between, [], Words.Russian).Stretches[0].Lead);
+    }
+
+    [Fact]
+    public void A_section_of_many_chords_says_how_many_and_where_home_is()
+    {
+        // No two chords hold two thirds of it, no circle and no descent: the count and home. A split's number never runs
+        // into the count: «Раздел A · 1: 9 аккордов» (Bach's prelude), not «В разделе A · 1 9 аккордов».
+        string[] bars = ["C", "F", "Am", "Dm", "C", "F", "Am", "Dm", "C", "Em"];
+        PieceDna map = Map(MusicalKey.CMajor, [Section("section_1", "A", 1, 10)], bars);
+
+        Assert.Equal("Раздел A: 5 аккордов, дом — до мажор.", HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Lead);
+        Assert.Equal("Section A has 5 chords; home is C major.", HarmonyMap.Of(map, [], Words.English).Stretches[0].Lead);
+    }
+
+    [Fact]
+    public void The_hands_words_take_each_leaving_note_to_the_nearest_arriving_one_when_the_chords_differ_in_size()
+    {
+        // G7 in four voices to C in three (Bach's prelude): F falls to E, B rises to C, never «фа поднимается на до».
+        PieceDna map = Map(MusicalKey.CMajor, [], ["Dm", "G7", "C", "-", "-", "Dm", "G7", "C"]);
+
+        MapMove move = HarmonyMap.Of(map, [], Words.Russian).Stretches[0].Moves[0];
+
+        Assert.Equal([[62, 65, 69], [62, 65, 67, 71], [64, 67, 72]], move.Hand);
+        Assert.Equal("Ля опускается на соль, добавляется си. Потом ре поднимается на ми, фа опускается на ми, си поднимается на до.", move.HandWords);
+
+        // A note with nowhere to go is lifted.
+        PieceDna lifted = Map(MusicalKey.CMajor, [], ["C7", "C", "-", "-", "C7", "C"]);
+        Assert.Equal("C, E and G stay under the fingers. B♭ is lifted.", HarmonyMap.Of(lifted, [], Words.English).Stretches[0].Moves[0].HandWords);
     }
 
     [Fact]
@@ -259,11 +442,15 @@ public class HarmonyMapTests
         Assert.Equal(["A", "B", "A", "C", "A"], stretches.Select(static stretch => stretch!["label"]!.GetValue<string>()));
         Assert.Equal([null, null, "h1", null, "h1"], stretches.Select(static stretch => stretch!["sameAs"]?.GetValue<string>()));
         JsonObject a = stretches[0]!.AsObject();
-        Assert.Equal("Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в мажор.", a["lead"]!.GetValue<string>());
+        Assert.Equal("Раздел A ходит между двумя аккордами, Am и E, и один раз заходит в до мажор.", a["lead"]!.GetValue<string>());
         Assert.Equal(["home", "tension", "aside"], a["chords"]!.AsArray().Select(static chord => chord!["zone"]!.GetValue<string>()));
         JsonObject move = a["moves"]![0]!.AsObject();
         Assert.Equal(("Уйти и вернуться", "Так 6 раз в разделе A и ещё в C."), (move["name"]!.GetValue<string>(), move["where"]!.GetValue<string>()));
-        Assert.Equal("Section A moves between two chords, Am and E, and goes into the major once.", HarmonyMapOf("en")["stretches"]![0]!["lead"]!.GetValue<string>());
+        // Bar 76's diminished seventh is the key's own, G♯°7 over B (E-hmap-14), in tension; not «Bdim7» aside.
+        JsonObject dim = stretches[3]!["chords"]!.AsArray().Single(static chord => chord!["degree"]!.GetValue<string>() == "vii°7")!.AsObject();
+        Assert.Equal(("G♯dim7", "tension", "dominant"), (dim["symbol"]!.GetValue<string>(), dim["zone"]!.GetValue<string>(), dim["function"]!.GetValue<string>()));
+        Assert.Equal("Section A moves between two chords, Am and E, and goes into C major once.", HarmonyMapOf("en")["stretches"]![0]!["lead"]!.GetValue<string>());
+        Assert.Equal("Раздел B ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", stretches[1]!["lead"]!.GetValue<string>());
     }
 
     private static JsonObject HarmonyMapOf(string language)

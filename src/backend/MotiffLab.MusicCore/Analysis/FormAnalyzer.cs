@@ -34,8 +34,11 @@ internal static class FormAnalyzer
     /// <summary>The fewest bars a section has; a shorter part joins its neighbour.</summary>
     public const int MinBars = 2;
 
-    /// <summary>How near in length two halves are: each at least three quarters of the other.</summary>
-    public const double HalvesShare = 0.75;
+    /// <summary>How near in length two halves are: each at least <see cref="HalvesShare"/> in <see cref="HalvesShareOf"/> (three quarters) of the other.</summary>
+    public const int HalvesShare = 3;
+
+    /// <summary>The parts <see cref="HalvesShare"/> counts in.</summary>
+    public const int HalvesShareOf = 4;
 
     /// <summary>The fewest bars the last section has; a shorter last part is the tail of the one before (E-hmap-3).</summary>
     public const int MinLastBars = 4;
@@ -263,7 +266,7 @@ internal static class FormAnalyzer
             int first = phrases[at].FirstBar - opening.FirstBar;
             int second = phrases[^1].LastBar - phrases[at].FirstBar + 1;
             bool starts = Enumerable.Range(phrases[at].FirstBar, 2).Any(bar => Repeats(one, bar) && Repeats(two, bar + 1));
-            if (starts && Math.Min(first, second) >= HalvesShare * Math.Max(first, second))
+            if (starts && HalvesShareOf * Math.Min(first, second) >= HalvesShare * Math.Max(first, second))
             {
                 return [Merged(phrases[..at]), Merged(phrases[at..])];
             }

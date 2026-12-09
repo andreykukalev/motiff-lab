@@ -188,9 +188,17 @@ internal static class ChordReference
 
     /// <summary>How far the voices move from one hand to the next, in semitones.</summary>
     private static int Movement(IReadOnlyList<WrittenTone> next, IReadOnlyList<WrittenTone> previous) =>
-        next.Count == previous.Count
-            ? next.Select((tone, index) => Math.Abs(tone.Midi - previous[index].Midi)).Sum()
-            : next.Sum(tone => previous.Min(before => Math.Abs(tone.Midi - before.Midi)));
+        Partners(previous, next).Sum(static pair => Math.Abs(pair.Tone.Midi - pair.Partner.Midi));
+
+    /// <summary>
+    /// Each of <paramref name="tones"/> with the one of <paramref name="among"/> its voice goes to or comes from: voice by
+    /// voice when both hold as many, else the nearest, the lower on a tie. The one voice-leading rule: how far a hand moves
+    /// (<see cref="Nearest"/>) and what the harmony scheme's words say each note does (<see cref="HarmonyMap"/>).
+    /// </summary>
+    internal static (WrittenTone Tone, WrittenTone Partner)[] Partners(IReadOnlyList<WrittenTone> among, IReadOnlyList<WrittenTone> tones) =>
+        among.Count == tones.Count
+            ? [.. tones.Select((tone, index) => (tone, among[index]))]
+            : [.. tones.Select(tone => (tone, among.OrderBy(other => Math.Abs(tone.Midi - other.Midi)).ThenBy(static other => other.Midi).First()))];
 
     /// <summary>The tones in close position from the one at <paramref name="turn"/>, its lowest from <paramref name="lowest"/> up.</summary>
     private static WrittenTone[] Stack(IReadOnlyList<WrittenTone> tones, int turn, int lowest)
