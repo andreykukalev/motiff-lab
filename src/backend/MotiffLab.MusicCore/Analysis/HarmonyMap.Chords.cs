@@ -20,9 +20,8 @@ internal sealed partial record HarmonyMap
     /// clear, on the same root in the same key and doing the same there (the same function, the tonic, subdominant or
     /// dominant), is one node with it, named by the triad: G and G7 «G», E and E7 where both are the dominant. C7 (I7, no
     /// function) stays apart from C, D7 from Dm, and Chopin's C and C7/B♭ (VI and VI7, no function) stay two steps of his
-    /// descent.
-    /// The scheme's alone, passed to the chains (<see cref="ChordProgressions.Chains"/>): the progressions, the returns,
-    /// «Сам»'s hints and the assistant's digest keep the move's names.
+    /// descent. The scheme's alone, passed to the chains (<see cref="ChordProgressions.Chains"/>): the progressions, the
+    /// returns, «Сам»'s hints and the assistant's digest keep the move's names.
     /// </summary>
     private sealed class Names(IEnumerable<DnaChord> lane)
     {
@@ -57,12 +56,7 @@ internal sealed partial record HarmonyMap
         List<List<ChordProgressions.Link>> chains = ChordProgressions.Chains(dna, part.FirstBar, part.LastBar, names.Named);
         List<Node> nodes = Nodes(dna, lane, names, w);
         StretchKind kind = Shape(part, lane, nodes, chains);
-        // The bars of a later same section are named as the first one's and its own together, so G7 finds the first one's «G».
-        Names shownNames = same is null ? names : new Names([.. dna.Harmony.Where(chord => chord.Bar >= same.FirstBar && chord.Bar <= same.LastBar), .. lane]);
-        if (same is not null && (kind == StretchKind.Unclear || lane.Any(chord => chord.Clear && Shown(same.Chords, shownNames.Named(chord)) is null)))
-        {
-            (same, shownNames) = (null, names);
-        }
+        (same, Names shownNames) = Shared(dna, same, kind, lane, names);
 
         // An unclear stretch shows no scheme: no steps or moves; its clear chords stay nodes, so its bars name them (E-hmap-7).
         List<MapStep> steps = [];
@@ -93,6 +87,22 @@ internal sealed partial record HarmonyMap
             own ? moves : [],
             Order(dna, part, lane, shown, shownNames),
             descent);
+    }
+
+    /// <summary>
+    /// The stretch whose scheme a later same section shows, and the names its bars are read by there: <paramref name="same"/>
+    /// when this one is clear and every clear chord of it is a node of that scheme, named with the first one's chords and
+    /// its own together (so its G7 finds the first one's «G»); else none, and its own names (E-hmap-6).
+    /// </summary>
+    private static (HarmonyStretch? Same, Names Names) Shared(PieceDna dna, HarmonyStretch? same, StretchKind kind, DnaChord[] lane, Names names)
+    {
+        if (same is null || kind == StretchKind.Unclear)
+        {
+            return (null, names);
+        }
+
+        var together = new Names([.. dna.Harmony.Where(chord => chord.Bar >= same.FirstBar && chord.Bar <= same.LastBar), .. lane]);
+        return lane.Any(chord => chord.Clear && Shown(same.Chords, together.Named(chord)) is null) ? (null, names) : (same, together);
     }
 
     /// <summary>

@@ -81,31 +81,44 @@ internal sealed partial record HarmonyMap
     /// <summary>What a move does, checked in the order of <see cref="MoveKind"/>: the paths that come back first, a slide only on one that does not.</summary>
     private static MoveKind KindOf(Node[] chords)
     {
-        string[] ids = [.. chords.Select(static chord => chord.Chord.Id)];
+        if (Returning(chords) is { } kind)
+        {
+            return kind;
+        }
+
         ChordLabel[] triads = [.. chords.Select(static chord => chord.Triad)];
-        bool round = ids.Length > 2 && ids[0] == ids[^1];
-        Node[] between = round ? chords[1..^1] : [];
-        if (round && triads[0].Quality == ChordQuality.Minor && between.Any(chord => chord.Triad.Quality == ChordQuality.Major && Mod12(chord.Triad.Root - triads[0].Root) == 3))
-        {
-            return MoveKind.MajorAndBack;
-        }
-
-        if (round && between.Select(static chord => chord.Chord.Id).Distinct().Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
-        {
-            return MoveKind.CircleThrough;
-        }
-
-        if (round && between.Length == 1)
-        {
-            return MoveKind.AwayAndBack;
-        }
-
-        if (ids.Distinct().Count() == ids.Length && Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
+        if (chords.DistinctBy(static chord => chord.Chord.Id).Count() == chords.Length && Enumerable.Range(1, triads.Length - 1).All(i => Slides(triads[i - 1], triads[i])))
         {
             return MoveKind.Slide;
         }
 
         return chords[^1].Named.Function == HarmonicFunction.Tonic && chords[0].Named.Function != HarmonicFunction.Tonic ? MoveKind.Home : MoveKind.Plain;
+    }
+
+    /// <summary>
+    /// What a move that comes back to its first chord does: through the minor's relative major, round a circle through the
+    /// dominant, or away to one chord and back; null for a path that does not come back, or comes back otherwise.
+    /// </summary>
+    private static MoveKind? Returning(Node[] chords)
+    {
+        if (chords.Length <= 2 || chords[0].Chord.Id != chords[^1].Chord.Id)
+        {
+            return null;
+        }
+
+        ChordLabel first = chords[0].Triad;
+        Node[] between = chords[1..^1];
+        if (first.Quality == ChordQuality.Minor && between.Any(chord => chord.Triad.Quality == ChordQuality.Major && Mod12(chord.Triad.Root - first.Root) == 3))
+        {
+            return MoveKind.MajorAndBack;
+        }
+
+        if (between.DistinctBy(static chord => chord.Chord.Id).Count() >= 2 && between.Any(static chord => chord.Named.Function == HarmonicFunction.Dominant))
+        {
+            return MoveKind.CircleThrough;
+        }
+
+        return between.Length == 1 ? MoveKind.AwayAndBack : null;
     }
 
     /// <summary>Whether one chord goes to the next by a single tone moving a semitone, the others held.</summary>

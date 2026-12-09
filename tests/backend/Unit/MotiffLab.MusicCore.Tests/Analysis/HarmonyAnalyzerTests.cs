@@ -141,7 +141,7 @@ public class HarmonyAnalyzerTests
     {
         var key = new MusicalKey(fifths, mode);
 
-        Assert.Equal(symbol, new ChordLabel(root, quality).RootedIn(key).Symbol(key, root));
+        Assert.Equal(symbol, HarmonyAnalyzer.RootedIn(new ChordLabel(root, quality), key).Symbol(key, root));
     }
 
     /// <summary>The leading tone's diminished seventh is the dominant also in a major key, where its seventh is borrowed (B D F A♭ in C).</summary>

@@ -133,7 +133,8 @@ internal sealed record HarmonyStretch(
 /// <remarks>
 /// A section longer than <see cref="LongBars"/> bars AND with more than <see cref="ManyChords"/> chords is cut at its closes
 /// home (a full close, or a clear tonic in root position after a clear dominant), each part at least <see cref="FewestBars"/>
-/// bars (lead decision 10: «and», not the plan's «or», so Für Elise's A of 23 bars and three chords stays whole). A later section with the same letter as an earlier one shows that one's scheme (<see cref="HarmonyStretch.SameAs"/>).
+/// bars (lead decision 10: «and», not the plan's «or», so Für Elise's A of 23 bars and three chords stays whole). A later
+/// section with the same letter as an earlier one shows that one's scheme where it holds its chords (<see cref="HarmonyStretch.SameAs"/>).
 /// </remarks>
 internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<HarmonyStretch> Stretches)
 {

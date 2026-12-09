@@ -101,25 +101,6 @@ public readonly record struct ChordLabel(int Root, ChordQuality Quality)
     };
 
     /// <summary>
-    /// The chord with its root read in a key: a diminished seventh is four minor thirds, the same notes on any of its tones,
-    /// so its root is the one a semitone below a step of the key, the leading tone of that step: the tonic's first, then the
-    /// others by fifths above it (V, ii, vi, iii, vii, IV). C♯°7 over G in C major is C♯ E G B♭ (vii°7 of ii), not G B♭ D♭
-    /// F♭; G♯°7 over B in A minor is the key's own vii°7 (E-hmap-14). Any other chord, or one with no such tone, as it is.
-    /// </summary>
-    internal ChordLabel RootedIn(MusicalKey key)
-    {
-        if (Quality != ChordQuality.Diminished7)
-        {
-            return this;
-        }
-
-        IReadOnlyList<int> scale = ScaleSteps.Scale(key);
-        ChordLabel chord = this;
-        int[] leading = [.. new[] { 0, 4, 1, 5, 2, 6, 3 }.Select(step => (key.TonicPitchClass + scale[step] + 11) % 12).Where(chord.Contains)];
-        return leading.Length > 0 ? this with { Root = leading[0] } : this;
-    }
-
-    /// <summary>
     /// The chord's tones spelled in a key, in the order of <see cref="Intervals"/>, each on its own letter from the root
     /// (<see cref="ChordReference.Spell"/>; v1.19, E-hmap-2): a root of the key's scale as the key writes it, a white key
     /// outside it natural, a black key on the letter whose tones stray least from the key signature, the key's own
@@ -283,28 +264,9 @@ internal static partial class HarmonyAnalyzer
         // Two pitch classes a semitone apart alone are a neighbour note and the tone it turns around (Für Elise's E–D♯
         // between the hands), not a chord of their own (v1.19 plan item 1, E-hmap-1).
         Reading? own = window.Distinct >= 2 && window.Together && !window.IsNeighbourPair ? Best(window) : null;
-        if (current is { Figure: true })
+        if (ReadFigure(ref current, window, own, notes, closed))
         {
-            // A bar of one figure carries nothing on but the next bar of one figure on the same chord: that chord held, no
-            // change (E-hmap-13).
-            if (window.Figure && own?.Chord == Best(current)?.Chord)
-            {
-                return current.With(window);
-            }
-
-            closed.Add(Close(current, notes));
-            current = null;
-        }
-
-        if (window.Figure && own is not null)
-        {
-            // A bar that plays one figure twice is one chord of its own (E-hmap-13).
-            if (current is not null)
-            {
-                closed.Add(Close(current, notes));
-            }
-
-            return window;
+            return current;
         }
 
         if (current is not null && Carried(current, window, own) is { } carried)

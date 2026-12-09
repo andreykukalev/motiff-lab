@@ -111,6 +111,24 @@ internal static partial class HarmonyAnalyzer
         };
     }
 
+    /// <summary>
+    /// The chord with its root read in a key: a diminished seventh is four minor thirds, the same notes on any of its tones,
+    /// so its root is the one a semitone below a step of the key, the leading tone of that step: the tonic's first, then the
+    /// others by fifths above it (V, ii, vi, iii, vii, IV). C♯°7 over G in C major is C♯ E G B♭ (vii°7 of ii), not G B♭ D♭
+    /// F♭; G♯°7 over B in A minor is the key's own vii°7 (E-hmap-14). Any other chord, or one with no such tone, as it is.
+    /// </summary>
+    public static ChordLabel RootedIn(ChordLabel chord, MusicalKey key)
+    {
+        if (chord.Quality != ChordQuality.Diminished7)
+        {
+            return chord;
+        }
+
+        IReadOnlyList<int> scale = ScaleSteps.Scale(key);
+        int[] leading = [.. new[] { 0, 4, 1, 5, 2, 6, 3 }.Select(step => (key.TonicPitchClass + scale[step] + 11) % 12).Where(chord.Contains)];
+        return leading.Length > 0 ? chord with { Root = leading[0] } : chord;
+    }
+
     /// <summary>How a progression of chords ends in a key, from its last two different chords.</summary>
     public static Cadence CadenceOf(IReadOnlyList<ChordLabel> progression, MusicalKey key)
     {

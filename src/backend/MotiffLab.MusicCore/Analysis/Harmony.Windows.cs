@@ -3,7 +3,7 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Analysis;
 
-/// <summary>The stretches the chord finder reads one at a time: beats, and a bar that plays one figure twice whole (v1.19, E-hmap-13).</summary>
+/// <summary>The stretches the chord finder reads one at a time: beats, and a bar that plays one figure twice whole, read as one chord (v1.19, E-hmap-13).</summary>
 internal static partial class HarmonyAnalyzer
 {
     /// <summary>
@@ -55,6 +55,40 @@ internal static partial class HarmonyAnalyzer
         (long, long, int)[] first = Placed(inBar.Where(note => note.Span.Onset.Value < middle), bar.Span.Onset.Value);
         (long, long, int)[] second = Placed(inBar.Where(note => note.Span.Onset.Value >= middle), middle);
         return first.Length >= 2 && first.SequenceEqual(second);
+    }
+
+    /// <summary>
+    /// Reads <paramref name="window"/> where a bar of one figure is in play (E-hmap-13), adding to <paramref name="closed"/>
+    /// the chords it ends: true, with <paramref name="current"/> the chord now read, when the window is such a bar, its own
+    /// chord or the bar before's held on where both play one figure on the same chord (no change); false when the window is
+    /// read as usual, a figure bar before it closed, as nothing carries on into or out of one.
+    /// </summary>
+    private static bool ReadFigure(ref Segment? current, Segment window, Reading? own, Note[] notes, List<ChordSpan> closed)
+    {
+        if (current is { Figure: true })
+        {
+            if (window.Figure && own?.Chord == Best(current)?.Chord)
+            {
+                current = current.With(window);
+                return true;
+            }
+
+            closed.Add(Close(current, notes));
+            current = null;
+        }
+
+        if (!window.Figure || own is null)
+        {
+            return false;
+        }
+
+        if (current is not null)
+        {
+            closed.Add(Close(current, notes));
+        }
+
+        current = window;
+        return true;
     }
 
     /// <summary>The notes from <paramref name="start"/> as (place, length, pitch), in time order and then by pitch.</summary>
