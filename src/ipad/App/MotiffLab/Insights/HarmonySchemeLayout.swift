@@ -132,20 +132,21 @@ enum HarmonySchemeLayout {
 
     // MARK: - Sizes
 
-    /// The nodes' radii by the bars each holds, between the least and the most the room allows.
+    /// The nodes' radii: a disc's area by the bars its chord holds, the heaviest the most the room allows, none under a
+    /// fingertip where the room has one (the mockups: Bach's F of one bar half as wide as C of five).
     struct Sizes {
         var most: CGFloat
         var least: CGFloat
         var heaviest: Int
 
         init(_ stretch: HarmonyMap.Stretch, zones: [Zone], body: CGRect, metrics: Metrics) {
-            most = max(1, min(zones[0].width * 0.38, body.height * 0.2))
-            least = min(most, max(metrics.touch / 2, most * 0.5))
+            most = max(1, min(zones[0].width * 0.3, body.height * 0.15))
+            least = min(most, metrics.touch / 2)
             heaviest = max(1, stretch.chords.map(\.bars).max() ?? 1)
         }
 
         func radius(_ chord: HarmonyMap.Chord) -> CGFloat {
-            least + (most - least) * CGFloat((Double(max(0, chord.bars)) / Double(heaviest)).squareRoot())
+            max(least, most * CGFloat((Double(max(0, chord.bars)) / Double(heaviest)).squareRoot()))
         }
     }
 
@@ -170,20 +171,23 @@ enum HarmonySchemeLayout {
         stretch.steps.filter { $0.from == id || $0.to == id }.reduce(0) { $0 + $1.count }
     }
 
-    /// The chords of a zone, the heaviest first (then the most heard, then in music-core's order).
-    private static func ranked(_ zone: String, _ stretch: HarmonyMap.Stretch) -> [HarmonyMap.Chord] {
+    /// The chords of a zone, the heaviest first (then the most heard with `toward`, then the most heard, then in music-core's
+    /// order).
+    private static func ranked(_ zone: String, _ stretch: HarmonyMap.Stretch, toward: String? = nil) -> [HarmonyMap.Chord] {
         let order = Dictionary(uniqueKeysWithValues: stretch.chords.enumerated().map { ($1.id, $0) })
-        return stretch.chords.filter { Self.zone($0) == zone }.sorted {
-            ($0.bars, strength($0.id, stretch), -(order[$0.id] ?? 0)) > ($1.bars, strength($1.id, stretch), -(order[$1.id] ?? 0))
+        let rank = { (chord: HarmonyMap.Chord) in
+            (chord.bars, between(chord.id, toward, stretch), strength(chord.id, stretch), -(order[chord.id] ?? 0))
         }
+        return stretch.chords.filter { Self.zone($0) == zone }.sorted { rank($0) > rank($1) }
     }
 
-    /// The nodes in their columns: the main home and tension nodes on the middle line, the other home and tension nodes
+    /// The nodes in their columns: the main home and tension nodes on the middle line (of tension chords as heavy, the one
+    /// heard most with home: Für Elise's C, E before G♯dim7), the other home and tension nodes
     /// above and below them; aside, the chord that carries the music from home to tension on the middle line where it
     /// does so more often than the music goes from home to tension straight, the rest in rows above and below, the most
     /// heard nearest the middle, the one that leans towards tension (a pull, more steps to it) at the right of its row.
     private static func web(_ stretch: HarmonyMap.Stretch, zones: [Zone], body: CGRect, sizes: Sizes, metrics: Metrics) -> [Node] {
-        let home = ranked("home", stretch), tension = ranked("tension", stretch)
+        let home = ranked("home", stretch), tension = ranked("tension", stretch, toward: home.first?.id)
         var aside = ranked("aside", stretch).sorted { strength($0.id, stretch) > strength($1.id, stretch) }
         let bridge = { (chord: HarmonyMap.Chord) in
             min(count(home.first?.id, chord.id, stretch), count(chord.id, tension.first?.id, stretch))
@@ -196,8 +200,10 @@ enum HarmonySchemeLayout {
         }
         aside.removeAll { $0.id == middle?.id }
         let half = body.height / 2
-        let fitRows = max(1, Int((half - sizes.least) / (2 * sizes.least + metrics.gap)))
+        // As many rows each side as the heaviest node leaves room for: one above and one below, as the mockups draw them.
+        let fitRows = max(1, Int((half - sizes.most) / (2 * sizes.most + metrics.gap)))
         let perRow = aside.count <= 2 ? 1 : max(2, Int((Double(aside.count) / Double(2 * fitRows)).rounded(.up)))
+        aside = together(aside, stretch, perRow: perRow)
         let rows = stride(from: 0, to: aside.count, by: perRow).map { Array(aside[$0..<min(aside.count, $0 + perRow)]) }
         // Slot 0 is the middle line, then one above, one below, two above…: the levels each side needs.
         let levels = { (slots: Int) in (slots + 1) / 2 }
@@ -206,7 +212,7 @@ enum HarmonySchemeLayout {
         // keep the room for their nodes besides.
         let lane = 2 * metrics.gap + metrics.touch / 2, levelsEachSide = CGFloat(sides)
         let rowStep = sides == 0 ? 0 : min(max((half - sizes.most - lane) / levelsEachSide,
-                                               min((half - sizes.most) / levelsEachSide, 2 * sizes.least + metrics.gap)),
+                                               min((half - sizes.most) / levelsEachSide, 1.6 * sizes.least + metrics.gap)),
                                            2.2 * sizes.most + metrics.gap)
         func y(_ slot: Int) -> CGFloat { body.midY + CGFloat(slot.isMultiple(of: 2) ? slot / 2 : -(slot + 1) / 2) * rowStep }
         var nodes: [Node] = []
@@ -230,16 +236,19 @@ enum HarmonySchemeLayout {
         return nodes
     }
 
-    /// A row with the two of its chords the music goes between most (twice or more) side by side: the second moved next to
-    /// the first, so their arrow stays short and passes no other node (Für Elise's C: A7 → Dm beside each other).
-    private static func together(_ row: [HarmonyMap.Chord], _ stretch: HarmonyMap.Stretch) -> [HarmonyMap.Chord] {
+    /// Chords with the two the music goes between most (twice or more) side by side, in one row of `perRow` where the list
+    /// is cut into rows: so their arrow stays short and passes no other node (Für Elise's C: A7 → Dm beside each other).
+    private static func together(_ row: [HarmonyMap.Chord], _ stretch: HarmonyMap.Stretch, perRow: Int = .max) -> [HarmonyMap.Chord] {
         let pairs = row.indices.flatMap { a in row.indices.filter { $0 > a }.map { b in (a: a, b: b, count: between(row[a].id, row[b].id, stretch)) } }
-        guard let strongest = pairs.filter({ $0.count >= 2 }).max(by: { $0.count < $1.count }), strongest.b - strongest.a > 1 else {
+        guard perRow > 1, let most = pairs.map({ $0.count }).max(), most >= 2, let strongest = pairs.first(where: { $0.count == most }),
+              strongest.b - strongest.a > 1 || strongest.a / perRow != strongest.b / perRow else {
             return row
         }
         var row = row
-        let moved = row.remove(at: strongest.b)
-        row.insert(moved, at: strongest.a + 1)
+        let second = row.remove(at: strongest.b), first = row.remove(at: strongest.a)
+        // The first the last of its row: the pair takes the row's last two places.
+        let start = strongest.a % perRow == perRow - 1 ? strongest.a - 1 : strongest.a
+        row.insert(contentsOf: [first, second], at: start)
         return row
     }
 
@@ -343,20 +352,23 @@ enum HarmonySchemeLayout {
         }
     }
 
-    /// Where «5 раз» stands: beside the curve's middle on its outer side, else its inner side, wherever the words clear every
-    /// node; nil where neither does (two nodes side by side: the card says how often).
+    /// Where «5 раз» stands: beside the curve's middle, across it, on its outer side, else its inner side (a straight arrow:
+    /// above it first), wherever the words clear every node; nil where neither does (two nodes side by side: the card says
+    /// how often).
     private static func label(_ arrow: Arrow, clearOf nodes: [Node], metrics: Metrics) -> CGPoint? {
         let mid = arrow.point(0.5), base = CGPoint(x: (arrow.start.x + arrow.end.x) / 2, y: (arrow.start.y + arrow.end.y) / 2)
-        var out = CGPoint(x: mid.x - base.x, y: mid.y - base.y)
-        if hypot(out.x, out.y) < 1 { out = CGPoint(x: 0, y: -1) } // a straight arrow: its label above it first
-        let length = hypot(out.x, out.y)
+        let dx = arrow.end.x - arrow.start.x, dy = arrow.end.y - arrow.start.y, length = max(1, hypot(dx, dy))
+        // The normal across the arrow that points up the screen; the bend's side of it where the curve bends.
+        let up = dx >= 0 ? CGPoint(x: dy / length, y: -dx / length) : CGPoint(x: -dy / length, y: dx / length)
+        let bend = (mid.x - base.x) * up.x + (mid.y - base.y) * up.y
+        let out = bend >= -1 ? up : CGPoint(x: -up.x, y: -up.y)
         let away = arrow.width / 2 + 1.5 * metrics.gap
         // The words as a box half a fingertip wide and a gap high each way, half a gap clear of a node.
         func clear(_ point: CGPoint, _ node: Node) -> Bool {
             hypot(max(abs(point.x - node.center.x) - metrics.touch / 2, 0), max(abs(point.y - node.center.y) - metrics.gap, 0))
                 >= node.radius + metrics.gap / 2
         }
-        return [CGFloat(1), -1].map { side in CGPoint(x: mid.x + side * out.x / length * away, y: mid.y + side * out.y / length * away) }
+        return [CGFloat(1), -1].map { side in CGPoint(x: mid.x + side * out.x * away, y: mid.y + side * out.y * away) }
             .first { point in nodes.allSatisfy { clear(point, $0) } }
     }
 

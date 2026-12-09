@@ -32,10 +32,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `cell`, `keys`, `form` (a chord's forms on the keys), `words` (a stretch's words with or without its letter), `said`;
     `HarmonySchemeTests` on `HarmonyMapFixture`, music-core's real answers).
   - `HarmonySchemeLayout.swift`: where the scheme's nodes, arrows and beads stand, a pure function of a stretch and the
-    room (zones as columns; nodes sized by bars, the main two on one line, the bridge between them, rows with the pair
-    heard most side by side; arrows bent apart and clear of nodes, their counts clear of them; a descent from home to
+    room (zones as columns; discs' areas by bars, the main two on one line, the bridge between them, a row above and one
+    below with the pair heard most side by side; arrows bent apart and clear of nodes, their counts clear of them; a descent from home to
     where it arrives in tension, its beads by their lowest note, its way home under them; `fitted`, `hit`;
-    `HarmonySchemeLayoutTests` on every real stretch in six rooms).
+    `HarmonySchemeLayoutTests` on every real stretch in seven rooms).
   - `HarmonySchemeView.swift`: `HarmonySchemeView`, the scheme drawn from the layout (zones, arrows on a `Canvas`, nodes,
     beads, counts, the choice and the playing path in cobalt, VoiceOver's nodes, steps in words and beads), and
     `HarmonyOrderRow`, «По порядку».

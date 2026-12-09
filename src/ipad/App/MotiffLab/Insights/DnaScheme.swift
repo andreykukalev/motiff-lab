@@ -22,7 +22,7 @@ extension DnaScreen {
                 if !map.form.isEmpty {
                     formStrip(harmony, shown: stretch)
                 }
-                if harmony.unclear(stretch) {
+                if stretch.unclear {
                     unclearLine(stretch)
                 } else {
                     caption(drawn.isDescent ? text["scheme.captionDescent"]
@@ -87,13 +87,13 @@ extension DnaScreen {
                         let inner = max(0, width - CGFloat(part.parts.count - 1) * 2)
                         HStack(spacing: 2) {
                             ForEach(part.parts.indices, id: \.self) { index in
-                                stripButton(part.parts[index].label, part.parts[index], harmony, shown: shown)
+                                stripButton(part.parts[index].label, part.parts[index], shown: shown)
                                     .frame(width: inner * CGFloat(part.shares[index]))
                             }
                         }
                         .frame(width: width)
                     } else {
-                        stripButton(part.section.label, part.parts.first, harmony, shown: shown).frame(width: width)
+                        stripButton(part.section.label, part.parts.first, shown: shown).frame(width: width)
                     }
                 }
             }
@@ -105,7 +105,7 @@ extension DnaScreen {
 
     /// A section, or a part of one: its letter, cobalt while shown, dashed where its chords are read unsure; a section
     /// music-core gives no scheme for takes no tap.
-    private func stripButton(_ label: String, _ stretch: HarmonyMap.Stretch?, _ harmony: HarmonyMap, shown: HarmonyMap.Stretch) -> some View {
+    private func stripButton(_ label: String, _ stretch: HarmonyMap.Stretch?, shown: HarmonyMap.Stretch) -> some View {
         let on = stretch?.id == shown.id
         let shape = RoundedRectangle(cornerRadius: CGFloat.ds("r-s"))
         return Button {
@@ -115,7 +115,7 @@ extension DnaScreen {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.ds(on ? "accent-tint" : "surface"), in: shape)
                 .overlay(shape.strokeBorder(Color.ds(on ? "accent" : "hairline-strong"),
-                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch.map(harmony.unclear) ?? true) ? [] : [4, 3])))
+                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch?.unclear ?? true) ? [] : [4, 3])))
         }
         .buttonStyle(.plain)
         .disabled(stretch == nil)

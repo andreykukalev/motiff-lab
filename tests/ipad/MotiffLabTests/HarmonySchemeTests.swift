@@ -86,9 +86,10 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(HarmonyScheme.stretch(map, chosen: nil)?.id, "h1")
         XCTAssertEqual(HarmonyScheme.stretch(map, chosen: "h4")?.id, "h4")
         XCTAssertEqual(HarmonyScheme.stretch(map, chosen: "gone")?.id, "h1")
-        let bach = try harmony(HarmonyMapFixture.bach)
-        XCTAssertEqual(HarmonyScheme.stretch(bach, chosen: nil)?.id, "h1", "an unclear stretch shows where it is the only one")
-        let unclearFirst = HarmonyMap(status: "partial", stretches: [bach.stretches[0], map.stretches[1]])
+        let unsure = try harmony(HarmonyMapFixture.bach).stretches[0].readUnsure()
+        XCTAssertEqual(HarmonyScheme.stretch(HarmonyMap(status: "partial", stretches: [unsure]), chosen: nil)?.id, "h1",
+                       "an unclear stretch shows where it is the only one")
+        let unclearFirst = HarmonyMap(status: "partial", stretches: [unsure, map.stretches[1]])
         XCTAssertEqual(HarmonyScheme.stretch(unclearFirst, chosen: nil)?.id, "h2", "the first with a scheme")
         XCTAssertNil(HarmonyScheme.stretch(HarmonyMap(status: "notYet", stretches: map.stretches), chosen: nil), "E-scheme-1")
         XCTAssertNil(HarmonyScheme.stretch(nil, chosen: nil))
@@ -97,14 +98,8 @@ final class HarmonySchemeTests: XCTestCase {
     func testAStretchWithTheSameMaterialDrawsTheOthersScheme() throws {
         let map = try harmony(HarmonyMapFixture.elise)
         XCTAssertEqual(map.stretches.map { map.drawn($0).id }, ["h1", "h2", "h1", "h4", "h1"])
-        XCTAssertEqual(map.stretches.map(map.unclear), [false, false, false, false, false])
-        // The other's chords read unsure: no scheme for either (E-scheme-4), though the return's own bars are clear.
-        let bach = try harmony(HarmonyMapFixture.bach).stretches[0]
-        let back = HarmonyMap.Stretch(id: "h2", section: "section_2", label: "A", sameAs: "h1", passage: bach.passage, lead: "", kind: "web",
-                                      key: "", chords: [], steps: [], moves: [], order: [], descent: [])
-        let both = HarmonyMap(status: "partial", stretches: [bach, back])
-        XCTAssertFalse(back.unclear)
-        XCTAssertTrue(both.unclear(back))
+        XCTAssertEqual(map.stretches.map { map.drawn($0).unclear }, [false, false, false, false, false],
+                       "music-core shares only a scheme read clear (E-hmap-6)")
     }
 
     func testTheCardShowsTheFirstMoveElseTheHeaviestChord() throws {
@@ -128,20 +123,18 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(none.map(\.parts.count), [0, 0, 0, 0, 0], "a section without a scheme stays in the strip")
     }
 
-    /// A section split at its closes home (E-hmap-8): «C · 1», «C · 2» under one letter, each as wide as its bars.
+    /// A section split at its closes home (E-hmap-8; Bach's prelude after the close of bar 19): «A · 1», «A · 2» under one
+    /// letter, each as wide as its bars.
     func testASplitSectionsPartsTakeItsWidthByTheirBars() throws {
-        let map = try map(HarmonyMapFixture.elise)
-        let c = try XCTUnwrap(map.harmonyMap).stretches[3]
-        func part(_ id: String, _ label: String, _ bars: ClosedRange<Int>) -> HarmonyMap.Stretch {
-            HarmonyMap.Stretch(id: id, section: c.section, label: label, sameAs: nil,
-                               passage: .init(onset: 0, end: 1, firstBar: bars.lowerBound, lastBar: bars.upperBound), lead: "", kind: "web",
-                               key: "", chords: [], steps: [], moves: [], order: [], descent: [])
-        }
-        let split = HarmonyMap(status: "ready", stretches: [part("h4", "C · 1", 61...76), part("h5", "C · 2", 77...83)])
-        let section = try XCTUnwrap(HarmonyScheme.strip(map.form, split).first { $0.section.label == "C" })
-        XCTAssertEqual(section.parts.map(\.label), ["C · 1", "C · 2"])
-        XCTAssertEqual(section.shares[0], 16.0 / 23, accuracy: 1e-9)
-        XCTAssertEqual(section.shares[1], 7.0 / 23, accuracy: 1e-9)
+        let map = try map(HarmonyMapFixture.bach)
+        let strip = HarmonyScheme.strip(map.form, try XCTUnwrap(map.harmonyMap))
+        XCTAssertEqual(strip.map(\.section.label), ["A"])
+        let section = try XCTUnwrap(strip.first)
+        XCTAssertEqual(section.bars, 35)
+        XCTAssertEqual(section.parts.map(\.label), ["A · 1", "A · 2"])
+        XCTAssertEqual(section.parts.map(\.bars), [19, 16])
+        XCTAssertEqual(section.shares[0], 19.0 / 35, accuracy: 1e-9)
+        XCTAssertEqual(section.shares[1], 16.0 / 35, accuracy: 1e-9)
     }
 
     func testTheZonesTakeTheFunctionsColours() {
@@ -298,5 +291,14 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(HarmonyScheme.said(stretch.steps[1], stretch, russian), "ми мажор → ля минор, 2 раза")
         XCTAssertEqual(HarmonyScheme.said(stretch.steps[0], stretch, UIText(language: "en")), "ля минор → ми мажор, 4 times",
                        "the chords' names are music-core's, in the piece's language")
+    }
+}
+
+extension HarmonyMap.Stretch {
+    /// This stretch as music-core gives one read unsure (E-hmap-7): kind «unclear», its clear chords kept as nodes for its
+    /// bars in order, no steps or moves.
+    func readUnsure() -> HarmonyMap.Stretch {
+        HarmonyMap.Stretch(id: id, section: section, label: label, sameAs: nil, passage: passage, lead: lead, kind: "unclear", key: key,
+                           chords: chords, steps: [], moves: [], order: order, descent: [])
     }
 }

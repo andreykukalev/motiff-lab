@@ -1683,11 +1683,12 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-scheme-3` · A touch on the scheme · a node first (within its circle, or a fingertip where it is smaller), else a bead,
   else the nearest arrow within half a fingertip; an arrow that is no move's opens nothing; a touch on empty paper does
   nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
-- `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card: the line
-  «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По порядку» is not shown, «Сыграть раздел» stays. A
-  recording's notes, mostly unsure, end here; so does a stretch with the same material as one read unsure (Bach's prelude,
-  one section read unsure, is the real case); a section of the form music-core gives no stretch for is in the strip,
-  dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card, though
+  music-core keeps its clear chords (E-hmap-7): the line «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По
+  порядку» is not shown, «Сыграть раздел» stays. A recording's notes, mostly unsure, end here; a stretch with the same
+  material never shows one read unsure (E-hmap-6 shares only a clear scheme); a section of the form music-core gives no
+  stretch for is in the strip, dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`,
+  `HarmonySchemeLayoutTests`)
 - `E-scheme-5` · A stretch with the same material as another (`sameAs`) · its letter chooses it; the scheme, its moves and
   its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
   scheme (`HarmonySchemeTests`)
@@ -1706,10 +1707,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   without hands to tell apart the switch is not shown · MAP-02's «Играть вместе» · v1.19 scheme
 - `E-scheme-9` · «Сыграть самому» on a move · the map closes on the notes with the move's first place selected and the
   held chords tried there, as «Сыграть сразу» does, «Играть вместе» passed on · plan default 4 · v1.19 scheme
-- `E-scheme-10` · A crowded stretch (a dozen chords) or a small room · every node made smaller by one share until none
-  touches, all inside the frame; at most four counts written; an arrow bends the least way that clears the nodes and
-  beads, clockwise first, and never into the zones' names · plan risk «тесно» · v1.19 scheme
-  (`HarmonySchemeLayoutTests`)
+- `E-scheme-10` · A crowded stretch (a dozen chords; Bach's «A · 1», eight) or a small room · the aside chords in a row
+  above the middle line and one below, the two heard together most in one row side by side; a disc's area by its bars,
+  none under a fingertip where the room has one; every node made smaller by one share until none touches, all inside the
+  frame; at most four counts written; an arrow bends the least way that clears the nodes and beads, clockwise first, and
+  never into the zones' names · plan risk «тесно» · v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-11` · A chord with several forms (F, Fmaj7/C, Fmaj7) · its card has a chip per form, the first on the keys; a
   chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord chosen anew starts at its
   first form · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)

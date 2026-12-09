@@ -21,7 +21,8 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
         let passage: DnaMap.Passage
         /// One sentence on how the stretch moves.
         let lead: String
-        /// "web", "descent" or "unclear" (more than half its bars unsure: no scheme).
+        /// "web", "descent" or "unclear" (more than half its bars unsure: no scheme, though its clear chords stay in `chords`
+        /// for «По порядку» to name; a stretch with the same material never shows one read unsure, E-hmap-6).
         let kind: String
         /// Its local key in words, «ля минор».
         let key: String
@@ -123,12 +124,6 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
     /// The stretch whose scheme a stretch shows: the one it has the same material as, else itself (E-scheme-5).
     func drawn(_ stretch: Stretch) -> Stretch {
         stretch.sameAs.flatMap { same in stretches.first { $0.id == same } } ?? stretch
-    }
-
-    /// A stretch shows no scheme where its own chords, or those of the stretch whose scheme it shows, are read unsure
-    /// (E-scheme-4: the line and «В нотах»).
-    func unclear(_ stretch: Stretch) -> Bool {
-        stretch.unclear || drawn(stretch).unclear
     }
 }
 
