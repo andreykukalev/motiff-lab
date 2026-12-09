@@ -2,8 +2,9 @@ import XCTest
 @testable import MotiffLab
 
 /// Closed notes (v1.18 «Сначала сам», `Workspace/ClosedNotes.swift`): the one owner of which of the selection's notes are
-/// closed; one hand as music-core's hands say, the hints putting back given notes or a hand, the roll's own hint, «Открыть
-/// ноты» and `end`; what the page is sent, and the roll's answer without the closed notes.
+/// closed; one hand as music-core's hands say (`PlayerHands`), the hints putting back given notes or a hand, the roll's own
+/// hint, «Открыть ноты» and `end`; what the page is sent, and the roll's answer without the closed notes. What opens them
+/// (E-closed-12): the workspace's reactions here, concert mode in ConcertModeTests, another key in KeyViewTests.
 @MainActor
 final class ClosedNotesTests: XCTestCase {
     /// Bars 2–3 of a piece: the right hand's n1, n2, the left hand's n3, a note with no hand n4, and n0 held in from before.
@@ -14,7 +15,7 @@ final class ClosedNotesTests: XCTestCase {
     ]
 
     /// Closed notes whose hands were read, and how many times the page and the roll were told.
-    private func closed(_ hands: ClosedNotes.Hands = .both) async -> (ClosedNotes, () -> Int) {
+    private func closed(_ hands: PlayerHands = .both) async -> (ClosedNotes, () -> Int) {
         let notes = ClosedNotes()
         var told = 0
         let read = read
@@ -53,14 +54,12 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertFalse(ClosedNotes().handsOffered, "nothing closed")
     }
 
-    func testHintsPutBackNotesAHandTheRhythmAndTheRoll() async {
+    func testHintsPutBackNotesAHandAndTheRoll() async {
         let (notes, _) = await closed()
         notes.show(.notes(["n1"]))
         notes.show(.hand(right: false))
         XCTAssertEqual(notes.hidden, ["n2", "n4"])
         XCTAssertEqual(notes.hiddenOnRoll, ["n2", "n4"], "the roll empty where the page is")
-        notes.show(.rhythm)
-        XCTAssertEqual(notes.pageArgument(label: "Ноты закрыты")["rhythm"] as? Bool, true)
         notes.show(.roll)
         XCTAssertEqual(notes.hiddenOnRoll, [], "«В ролле»")
         XCTAssertEqual(notes.hidden, ["n2", "n4"], "the page still closed")
@@ -68,7 +67,7 @@ final class ClosedNotesTests: XCTestCase {
 
     func testOpenShowsEverythingAndCloseAgainTakesTheHintsBack() async {
         let (notes, _) = await closed()
-        notes.show(.rhythm)
+        notes.show(.roll)
         notes.open()
         XCTAssertTrue(notes.opened)
         XCTAssertEqual(notes.hidden, [])
@@ -89,7 +88,7 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertNil(notes.span)
         XCTAssertEqual(notes.notes, [])
         XCTAssertEqual(notes.hidden, [])
-        notes.show(.rhythm)
+        notes.show(.roll)
         XCTAssertEqual(notes.shown, [], "no hint while nothing is closed")
     }
 
@@ -99,7 +98,6 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertEqual(argument["notes"] as? [String], ["n1", "n2", "n3", "n4"])
         XCTAssertEqual(argument["start"] as? Double, 960)
         XCTAssertEqual(argument["end"] as? Double, 2400)
-        XCTAssertEqual(argument["rhythm"] as? Bool, false)
         XCTAssertEqual(argument["label"] as? String, "Ноты закрыты")
     }
 
@@ -115,5 +113,38 @@ final class ClosedNotesTests: XCTestCase {
         XCTAssertEqual(roll.without([]).ids, roll.ids)
         XCTAssertEqual(ClosedNotes.Note.all(in: roll).map(\.right), [true, true, false], "hand 2 the right, 1 the left")
         XCTAssertEqual(ClosedNotes.Note.all(in: roll).map(\.onset), [0, 240, 480])
+    }
+
+    // MARK: - What opens them on the screen
+
+    /// Closed notes (v1.18, E-closed-12) belong to the selection and the view they were closed on: another selection or
+    /// none, the guitar version and a view shown over the piece each open them; the piece itself shown again does not.
+    func testClosedNotesOpenWithAnotherSelectionOrView() {
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))
+        let opening: [(String, () -> Void)] = [
+            ("another selection", { workspace.selectionChanged(ScoreSelection(onset: 0, end: 3840, firstBar: 1, lastBar: 2)) }),
+            ("no selection", { workspace.selectionChanged(nil) }),
+            ("the guitar version", { workspace.guitarShownChanged(true, dark: false) }),
+            ("a view shown over the piece", { workspace.viewShownOver(.init(piece: workspace.piece, pdf: false)) }),
+        ]
+        for (what, open) in opening {
+            workspace.closedNotes.close(selection, hands: .both)
+            XCTAssertNotNil(workspace.closedNotes.span, "closed before \(what)")
+            open()
+            XCTAssertNil(workspace.closedNotes.span, "\(what) opens them")
+        }
+        workspace.closedNotes.close(selection, hands: .both)
+        workspace.viewShownOver(nil)
+        XCTAssertNotNil(workspace.closedNotes.span, "the piece itself shown again keeps them")
+    }
+
+    /// Closed notes (v1.18, E-closed-12) go with the screen: open and forgotten, never kept.
+    func testTheScreenGoingOpensClosedNotes() async {
+        let workspace = ScoreWorkspace(piece: OpenPiece(id: 9_000_003, title: "Nocturne", pages: [], timemap: ""))
+        await ClosedPieces.close(workspace.piece.id)
+        workspace.closedNotes.close(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1, noteIds: ["n1"]), hands: .right)
+        workspace.disappeared()
+        XCTAssertNil(workspace.closedNotes.span)
+        XCTAssertEqual(workspace.closedNotes.hands, .both)
     }
 }

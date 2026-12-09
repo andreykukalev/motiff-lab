@@ -41,8 +41,9 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `TryFirstMemory.swift` (v1.18): «Сам»'s hints opened at each place, on this iPad only (by the file's name and the span,
   in the device's settings; for the visit on a view shown over the piece), loaded with the path (`loadPath`).
   `ClosedNotes.swift` (v1.18 «Сначала сам»): the one owner of closed notes (`ScoreController.closedNotes`, the workspace's
-  `closedNotes`): `close(selection, hands:)`, `setHands`, `show(part)` (rhythm, notes by id, a hand, the roll), `open`,
-  `end` (called by `selectionChanged`, `concertChanged`, `keyShown`, `guitarShownChanged`, `switchShown`, `disappeared`);
+  `closedNotes`): `close(selection, hands:)` (`PlayerHands`), `setHands`, `show(part)` (notes by id, a hand, the roll),
+  `open`, `end` (called by `selectionChanged`, `concertChanged`, `keyShown`, `guitarShownChanged`, `viewShownOver` from
+  `switchShown`, `disappeared`);
   the hands as music-core's `roll` gives them (`readClosedNotes`), so one hand closed is what «▶ Правая» plays; `changed`
   tells `closedChanged` (the page's `closed`, the roll's `hidden`); `sendClosedNow` after each render. Never saved, never in
   undo. Lane `self` only calls it (E-closed-1 to 15; tests: `ClosedNotesTests`).

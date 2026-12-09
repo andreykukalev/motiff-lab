@@ -71,7 +71,7 @@ private struct TryFirstLens: View {
         }
         if closed.handsOffered {
             SegmentedChoice(
-                options: ClosedNotes.Hands.allCases.map { ($0, text["self.hands.\($0.rawValue)"]) }, chosen: closed.hands,
+                options: PlayerHands.allCases.map { ($0, text["self.hands.\($0.rawValue)"]) }, chosen: closed.hands,
                 label: text["self.hands"], choose: { closed.setHands($0) }
             )
         }
@@ -167,7 +167,7 @@ private struct TryFirstLens: View {
 private struct RhythmLine: View {
     @ObservedObject var insights: InsightsController
     let span: Range<Double>
-    let hands: ClosedNotes.Hands
+    let hands: PlayerHands
     /// The hands can be told apart: with both closed, a line each.
     let apart: Bool
     let text: UIText
