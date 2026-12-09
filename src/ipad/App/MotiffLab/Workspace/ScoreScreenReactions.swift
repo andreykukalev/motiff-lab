@@ -83,8 +83,8 @@ extension ScoreScreenContent {
                     .modifier(FloatingSurface())
                 }
             }
-            .sheet(isPresented: panel(.reference)) {
-                ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text))
+            .sheet(isPresented: panel(.reference), onDismiss: { referenceStart = nil }) {
+                ReferenceSheet(text: text, settings: settings, piece: piece.id, keyNote: keyModel.factsNote(text), start: referenceStart)
             }
             // «Жесты» from More (v1.12): every gesture, and the first hints again.
             .sheet(isPresented: panel(.gestures)) {

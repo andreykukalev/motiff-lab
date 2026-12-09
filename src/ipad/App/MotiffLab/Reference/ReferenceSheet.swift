@@ -17,6 +17,8 @@ struct ReferenceSheet: View {
     /// While the score shows the notes in another key (v1.10), the line that the piece's key named here is the written one,
     /// as Insights and «ДНК» say it (`KeyViewModel.factsNote`, E-key-17); nil as written, from the library and on a PDF.
     let keyNote: String?
+    /// Where it opens when something opened it at a place (an answer's link, `ReferenceStart`); nil on the piece's key.
+    let start: ReferenceStart?
     @Environment(\.dismiss) private var dismiss
 
     /// The content's width from which the sheet lays its parts side by side in three columns, and in two.
@@ -24,9 +26,10 @@ struct ReferenceSheet: View {
     static let twoColumns: CGFloat = 600
 
     /// `piece`: the open piece, whose key the circle marks; 0 from the library.
-    init(text: UIText, settings: DeviceSettings, piece: Int32 = 0, keyNote: String? = nil) {
+    init(text: UIText, settings: DeviceSettings, piece: Int32 = 0, keyNote: String? = nil, start: ReferenceStart? = nil) {
         self.text = text
         self.keyNote = keyNote
+        self.start = start
         _settings = ObservedObject(wrappedValue: settings)
         _reference = StateObject(wrappedValue: ReferenceController(piece: piece))
         inPiece = piece != 0
@@ -48,7 +51,13 @@ struct ReferenceSheet: View {
         }
         .background(Color.ds("surface"))
         .modifier(ReferenceSheetSizing())
-        .task { await load(nil, minor: false) }
+        .task {
+            if let start {
+                await reference.open(start, language: text.language, naming: naming)
+            } else {
+                await load(nil, minor: false)
+            }
+        }
         .onDisappear { reference.stop() }
     }
 

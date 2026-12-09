@@ -88,17 +88,19 @@ enum JSONValue: Codable, Equatable, Sendable {
 
     var isTrue: Bool { self == .bool(true) }
 
+    /// {"from", "to"} as bars; nil when it is not.
+    var bars: ClosedRange<Int>? {
+        guard let from = self["from"]?.int, let to = self["to"]?.int, from <= to else { return nil }
+        return from...to
+    }
+
     /// The first object anywhere in the value with this "id" and a "text": a fact of a digest or of a tool result,
-    /// which a citation names.
-    func fact(_ id: String) -> (text: String, bars: ClosedRange<Int>?)? {
+    /// which a citation names, with the object itself (its "shows", "chord" and "key" since the Assistant links).
+    func fact(_ id: String) -> (text: String, bars: ClosedRange<Int>?, item: JSONValue)? {
         switch self {
         case let .object(object):
             if object["id"]?.string == id, let text = object["text"]?.string {
-                let bars = object["bars"].flatMap { bars -> ClosedRange<Int>? in
-                    guard let from = bars["from"]?.int, let to = bars["to"]?.int, from <= to else { return nil }
-                    return from...to
-                }
-                return (text, bars)
+                return (text, object["bars"]?.bars, self)
             }
             for key in object.keys.sorted() {
                 if let found = object[key]?.fact(id) { return found }
@@ -150,7 +152,7 @@ struct AssistantEntry: Codable, Equatable, Sendable {
 /// fallback answer says why the model's answer was not shown (`reason`, v1.2: AnswerCheck's reasons), when the API names it.
 enum AssistantReply: Equatable, Sendable {
     case toolCalls([AssistantToolCall])
-    case answer(text: String, fallback: Bool, reason: String? = nil)
+    case answer(text: String, fallback: Bool, reason: String? = nil, extras: AnswerExtras = AnswerExtras())
     case notConfigured
 
     init?(_ json: JSONValue) {
@@ -160,7 +162,7 @@ enum AssistantReply: Equatable, Sendable {
         case "answer":
             guard let text = json["text"]?.string else { return nil }
             let fallback = json["fallback"]?.isTrue ?? false
-            self = .answer(text: text, fallback: fallback, reason: fallback ? json["reason"]?.string : nil)
+            self = .answer(text: text, fallback: fallback, reason: fallback ? json["reason"]?.string : nil, extras: AnswerExtras(json))
         case "toolCalls":
             guard let entry = json["entry"], entry["kind"]?.string == "toolCalls" else { return nil }
             let calls = entry["calls"]?.items.compactMap { call -> AssistantToolCall? in
@@ -175,12 +177,18 @@ enum AssistantReply: Equatable, Sendable {
     }
 }
 
-/// A piece of an answer: its words, and the fact it cites (its id and the engine's line for it) where it is a citation.
+/// A piece of an answer: its words, and the fact it cites (its id and the engine's line for it) where it is a citation;
+/// where the piece opens something (a chord, a key, a place, a term: the Assistant links, 2026-12-09), its link.
 struct AnswerPiece: Codable, Equatable, Sendable {
     var text: String
     var cites: String?
     /// The bars the cited fact names, when it names some.
     var bars: ClosedRange<Int>?
+    /// What the piece opens; nil for plain words and a fact with nothing to open (an answer kept from before too).
+    var link: AnswerLink?
+
+    /// The words the answer shows for the piece: a link's own words, else the text.
+    var shown: String { link?.title ?? text }
 }
 
 /// A question and what came of it, as the conversation shows it.
@@ -205,6 +213,9 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var practice: [AssistantPracticeOffer]?
     /// The steps its tool calls proposed in a draft's place (v1.2 step 8), to hear and accept or refuse; nil when none.
     var proposals: [AssistantPlaceProposal]?
+    /// The questions to ask next and the engine's actions under the answer (the Assistant links); nil when none.
+    var asks: [String]?
+    var actions: [AnswerActionOffer]?
 
     /// The text key that says in words why the answer is the engine's template (v1.2, assistant option A item 4): one for
     /// each reason the API names, a general one for a reason this iPad does not know; nil when there is no fallback or the
@@ -346,15 +357,23 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     }
 
     /// An answer as the conversation shows it: its words and each [[id]] it cites, found where the turn gave it (the
-    /// context's digest or a tool result), as the engine's line for that fact; an id found nowhere is left out.
+    /// context's digest or a tool result), as the engine's line for that fact with what it opens (`AnswerLink`); an id
+    /// found nowhere is left out. A [[term.id|words]] is its words, linked to the term the context lists. Where the words
+    /// just before a citation already name what it shows ("Am [[chord.5.1]]"), they are not said twice.
     static func pieces(of answer: String, context: JSONValue, results: [AssistantToolOutcome]) -> [AnswerPiece] {
         var pieces: [AnswerPiece] = []
         var rest = Substring(answer)
         while let open = rest.range(of: "[["), let close = rest.range(of: "]]", range: open.upperBound..<rest.endIndex) {
             if open.lowerBound > rest.startIndex { pieces.append(AnswerPiece(text: String(rest[..<open.lowerBound]))) }
             let id = String(rest[open.upperBound..<close.lowerBound])
-            if let fact = context.fact(id) ?? results.lazy.compactMap({ $0.content.fact(id) }).first {
-                pieces.append(AnswerPiece(text: fact.text, cites: id, bars: fact.bars))
+            if AnswerLink.isTerm(id) {
+                pieces.append(AnswerLink.term(id, in: context))
+            } else if let fact = context.fact(id) ?? results.lazy.compactMap({ $0.content.fact(id) }).first {
+                let link = AnswerLink(fact.item)
+                if let link, let last = pieces.last, last.cites == nil, last.link == nil, let said = AnswerLink.saying(link.title, before: last.text) {
+                    pieces[pieces.count - 1].text = said
+                }
+                pieces.append(AnswerPiece(text: fact.text, cites: id, bars: fact.bars, link: link))
             }
             rest = rest[close.upperBound...]
         }

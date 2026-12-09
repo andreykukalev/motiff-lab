@@ -100,7 +100,7 @@ final class AssistantTests: XCTestCase {
 
         let turns = AssistantTurns(send: { _ in (.answer(text: "A minor [[key]]", fallback: true, reason: "timeout"), nil) }, run: { _ in .null })
         let outcome = await turns.ask("Why?", in: chat(), context: context, language: "en")
-        guard case let .answered(_, _, fallback, reason) = outcome else { return XCTFail("no answer") }
+        guard case let .answered(_, _, fallback, reason, _) = outcome else { return XCTFail("no answer") }
         XCTAssertTrue(fallback)
         XCTAssertEqual(reason, "timeout")
 
@@ -170,7 +170,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(ran, ["notes.read"])
         XCTAssertEqual(sent.count, 2)
         XCTAssertEqual(sent[1]["history"]?.items.map { $0["kind"]?.string }, ["question", "toolCalls", "toolResults"])
-        guard case let .answered(answered, text, fallback, _) = outcome else { return XCTFail("no answer") }
+        guard case let .answered(answered, text, fallback, _, _) = outcome else { return XCTFail("no answer") }
         XCTAssertEqual(text, "Four notes in [[key]].")
         XCTAssertFalse(fallback)
         XCTAssertEqual(answered.history.map(\.kind), [.question, .toolCalls, .toolResults, .answer])
@@ -202,7 +202,7 @@ final class AssistantTests: XCTestCase {
         )
         let outcome = await turns.ask("All of it", in: chat(), context: context, language: "ru")
         XCTAssertEqual(ran, AssistantChat.mostToolCalls)
-        guard case let .answered(answered, _, _, _) = outcome else { return XCTFail("no answer") }
+        guard case let .answered(answered, _, _, _, _) = outcome else { return XCTFail("no answer") }
         let refusals = answered.resultsInQuestion.filter { $0.content["ok"] == .bool(false) }
         XCTAssertEqual(refusals.count, 2)
         XCTAssertTrue(refusals[0].content["refusal"]?.string?.hasPrefix("На один вопрос") ?? false)

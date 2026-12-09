@@ -251,11 +251,13 @@ final class AssistantController: ObservableObject {
         let outcome = await answer(question, in: chat, about: ask)
         phase = .idle
         switch outcome {
-        case let .answered(answered, text, fallback, reason, context):
+        case let .answered(answered, text, fallback, reason, extras, context):
             standing = nil
             exchange.answer = AssistantChat.pieces(of: text, context: context, results: answered.resultsInQuestion)
             exchange.fallback = fallback
             exchange.reason = reason
+            exchange.asks = extras.asks.isEmpty ? nil : extras.asks
+            exchange.actions = extras.actions.isEmpty ? nil : extras.actions
             let drafts = AssistantDraftOffer.offers(in: answered)
             exchange.drafts = drafts.isEmpty ? nil : drafts
             let practice = AssistantPracticeOffer.offers(in: answered)
@@ -474,7 +476,7 @@ final class AssistantController: ObservableObject {
     }
 
     enum Answer {
-        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, context: JSONValue)
+        case answered(AssistantChat, text: String, fallback: Bool, reason: String?, extras: AnswerExtras, context: JSONValue)
         case unanswered(String)
     }
 
@@ -503,8 +505,8 @@ final class AssistantController: ObservableObject {
             }
         )
         switch await turns.ask(question, in: chat, context: context, language: ask.language) {
-        case let .answered(answered, text, fallback, reason):
-            return .answered(answered, text: text, fallback: fallback, reason: reason, context: context)
+        case let .answered(answered, text, fallback, reason, extras):
+            return .answered(answered, text: text, fallback: fallback, reason: reason, extras: extras, context: context)
         case let .unanswered(note):
             // Too large for one turn (its size, or the API's 413): in a draft no fewer bars can be selected.
             return .unanswered(place != nil && note == "mentor.tooLarge" ? "mentor.placeTooLarge" : note)

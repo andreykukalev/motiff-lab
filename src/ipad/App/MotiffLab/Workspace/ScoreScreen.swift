@@ -88,6 +88,8 @@ struct ScoreScreenContent: View {
     /// «Карта пьесы» (Piece DNA until v1.15; 0018 section 11, testing item 22), from the shelf's piece door or the Contents'
     /// memo: the map of the whole piece over the score; nil when closed.
     @State var dna: DnaMap?
+    /// Where the Reference opens when an answer's link or action opened it (`answerAction`); nil as it opens by itself.
+    @State var referenceStart: ReferenceStart?
     /// Piece DNA's map is being worked out by music-core (E-dna-1).
     @State var dnaOpening = false
     @ObservedObject var originals: OriginalsController
@@ -188,6 +190,8 @@ struct ScoreScreenContent: View {
             bottomShelf
         }
         .environmentObject(assistant)
+        // The one chord card, where the Assistant's answers name a chord (the Assistant links).
+        .environment(\.chordCard, ChordCard(card: { [text] chord in AnyView(ChordGlance(chord: chord, text: text)) }))
         // Concert mode on, or the screen opened in it: nothing plays, and what the player opened goes (E-concert-1).
         .onChange(of: concert, initial: true) { _, on in
             workspace.concertChanged(on)
@@ -323,7 +327,7 @@ struct ScoreScreenContent: View {
     /// while none is open (`SelectionCard`). While the roll's drawer is open it gives way to the drawer's head (#338).
     @ViewBuilder private var selectionCard: some View {
         if selectionActionsShown, let place = selectionModel.menuPlace {
-            SelectionCard(score: score, selectionModel: selectionModel, marksModel: marksModel, player: player, contents: contents, text: text, fingering: fingering)
+            SelectionCard(score: score, selectionModel: selectionModel, marksModel: marksModel, contents: contents, text: text, fingering: fingering, act: answerAction)
                 .modifier(MenuDrag(score: score))
                 .offset(x: place.x, y: place.y)
         }
@@ -387,9 +391,7 @@ struct ScoreScreenContent: View {
             .overlay(alignment: .bottomTrailing) {
                 // The full assistant beside the score, which layers narrowed for it (#582 item 17.1).
                 if assistant.panelOpen {
-                    AssistantSide(assistant: assistant, text: text, selection: selectionModel.selection, label: score.askLabel, landscape: landscape, drawer: drawer, ask: askAssistant) { offer in
-                        Task { await score.practiseSuggestion(offer, on: player) }
-                    }
+                    AssistantSide(assistant: assistant, text: text, selection: selectionModel.selection, label: score.askLabel, landscape: landscape, drawer: drawer, ask: askAssistant, act: answerAction)
                 }
             }
             .overlay(alignment: .bottom) {
