@@ -57,10 +57,12 @@ struct HarmonySchemeView: View {
 
     /// The chords of the chosen move, or the chord chosen.
     private var chosenChords: Set<String> {
-        switch choice {
-        case .move(let id): Set(stretch.move(id)?.chords ?? [])
-        case .chord(let id): [id]
-        default: []
+        if case .move(let id) = choice {
+            return Set(stretch.move(id)?.chords ?? [])
+        } else if case .chord(let id) = choice {
+            return [id]
+        } else {
+            return []
         }
     }
 
@@ -238,10 +240,18 @@ struct HarmonyOrderRow: View {
         let chord = bar.unsure ? nil : stretch.chord(bar.chord)
         let colour = chord.map { HarmonyScheme.zoneColour($0.zone) }
         let shape = RoundedRectangle(cornerRadius: CGFloat.ds("r-xs"))
+        let on = chosen.contains(index)
+        var fill = "surface"
+        if sounding == index {
+            fill = "accent-tint-strong"
+        } else if let colour {
+            fill = colour + "-tint"
+        }
+        let edge = on ? "accent" : colour ?? "hairline-strong"
+        let dash: [CGFloat] = bar.unsure ? SchemeStroke.dashed : []
         return shape
-            .fill(Color.ds(sounding == index ? "accent-tint-strong" : colour.map { $0 + "-tint" } ?? "surface"))
-            .overlay(shape.strokeBorder(Color.ds(chosen.contains(index) ? "accent" : colour ?? "hairline-strong"),
-                                        style: StrokeStyle(lineWidth: chosen.contains(index) ? 2 : 1, dash: bar.unsure ? SchemeStroke.dashed : [])))
+            .fill(Color.ds(fill))
+            .overlay(shape.strokeBorder(Color.ds(edge), style: StrokeStyle(lineWidth: on ? 2 : 1, dash: dash)))
             .overlay(alignment: .trailing) {
                 if let close = bar.close { // the music closes here: a short stroke after the cell, a full close the bolder
                     Rectangle().fill(Color.ds("ink-2")).frame(width: close == "full" ? SchemeStroke.seam : SchemeStroke.seam / 2)
@@ -253,7 +263,7 @@ struct HarmonyOrderRow: View {
             .frame(height: CGFloat.ds("h-compact"))
             .accessibilityElement()
             .accessibilityLabel(said(bar, chord))
-            .accessibilityAddTraits(chosen.contains(index) ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { tapped(index) }
     }
 

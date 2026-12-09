@@ -83,25 +83,30 @@ extension DnaScreen {
             let room = max(0, proxy.size.width - CGFloat(max(0, sections.count - 1)) * gap)
             HStack(spacing: gap) {
                 ForEach(sections, id: \.section.id) { part in
-                    let width = room * CGFloat(part.bars) / CGFloat(total)
-                    if part.parts.count > 1 { // split at its closes home: «A · 1», «A · 2» under one letter, each by its bars
-                        let inner = max(0, width - CGFloat(part.parts.count - 1) * SchemeStroke.seam)
-                        HStack(spacing: SchemeStroke.seam) {
-                            ForEach(part.parts.indices, id: \.self) { index in
-                                stripButton(part.parts[index].label, part.parts[index], shown: shown)
-                                    .frame(width: inner * CGFloat(part.shares[index]))
-                            }
-                        }
-                        .frame(width: width)
-                    } else {
-                        stripButton(part.section.label, part.parts.first, shown: shown).frame(width: width)
-                    }
+                    stripSection(part, width: room * CGFloat(part.bars) / CGFloat(total), shown: shown)
                 }
             }
         }
         .frame(height: CGFloat.ds("h-touch"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["dna.form"])
+    }
+
+    /// A section of the strip `width` wide; one split at its closes home as «A · 1», «A · 2» under its letter, each part as
+    /// wide as its bars (E-scheme-14).
+    @ViewBuilder private func stripSection(_ part: HarmonyScheme.StripSection, width: CGFloat, shown: HarmonyMap.Stretch) -> some View {
+        if part.parts.count > 1 {
+            let inner = max(0, width - CGFloat(part.parts.count - 1) * SchemeStroke.seam)
+            let shares = part.shares
+            HStack(spacing: SchemeStroke.seam) {
+                ForEach(Array(part.parts.enumerated()), id: \.element.id) { index, stretch in
+                    stripButton(stretch.label, stretch, shown: shown).frame(width: inner * CGFloat(shares[index]))
+                }
+            }
+            .frame(width: width)
+        } else {
+            stripButton(part.section.label, part.parts.first, shown: shown).frame(width: width)
+        }
     }
 
     /// A section, or a part of one: its letter, cobalt while shown, dashed where its chords are read unsure; a section

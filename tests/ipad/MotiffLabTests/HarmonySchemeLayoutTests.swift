@@ -56,8 +56,8 @@ final class HarmonySchemeLayoutTests: XCTestCase {
     }
 
     func testEveryRealSchemeLiesCalmInEveryRoom() throws {
-        let pieces = [("elise", HarmonyMapFixture.elise), ("bach", HarmonyMapFixture.bach), ("chopin", HarmonyMapFixture.chopin),
-                      ("petzold", HarmonyMapFixture.petzold), ("tchaikovsky", HarmonyMapFixture.tchaikovsky)]
+        let pieces: [(String, String)] = [("elise", HarmonyMapFixture.elise), ("bach", HarmonyMapFixture.bach), ("chopin", HarmonyMapFixture.chopin),
+                                          ("petzold", HarmonyMapFixture.petzold), ("tchaikovsky", HarmonyMapFixture.tchaikovsky)]
         var drawnCount = 0
         for (name, json) in pieces {
             for stretch in try harmony(json).stretches where stretch.sameAs == nil && !stretch.unclear {
@@ -85,10 +85,11 @@ final class HarmonySchemeLayoutTests: XCTestCase {
     }
 
     func testTheTwoMainNodesShareOneLine() throws {
-        for (json, index, home, tension) in [(HarmonyMapFixture.elise, 0, "c1", "c2"), (HarmonyMapFixture.petzold, 1, "c1", "c2"),
-                                             (HarmonyMapFixture.tchaikovsky, 1, "c1", "c2")] {
+        let cases: [(json: String, index: Int)] = [(HarmonyMapFixture.elise, 0), (HarmonyMapFixture.petzold, 1), (HarmonyMapFixture.tchaikovsky, 1)]
+        for (json, index) in cases {
             let drawn = HarmonySchemeLayout.layout(try stretch(json, index), in: rooms[2], metrics: metrics)
-            let a = try XCTUnwrap(drawn.node(home)), b = try XCTUnwrap(drawn.node(tension))
+            let a = try XCTUnwrap(drawn.node("c1"))
+            let b = try XCTUnwrap(drawn.node("c2"))
             XCTAssertEqual(a.center.y, b.center.y, accuracy: 0.001)
             XCTAssertLessThan(a.center.x, b.center.x)
         }
@@ -132,8 +133,15 @@ final class HarmonySchemeLayoutTests: XCTestCase {
         XCTAssertEqual(stretch.chords.map(\.symbol), ["C", "Dm", "G", "Am", "D7", "C♯dim7", "Bdim7", "F"])
         for room in rooms {
             let drawn = HarmonySchemeLayout.layout(stretch, in: room, metrics: metrics)
-            let at = { (id: String) in drawn.node(id)?.center ?? .zero }
-            let (c, dm, g, am, d7, cSharp, b, f) = (at("c1"), at("c2"), at("c3"), at("c4"), at("c5"), at("c6"), at("c7"), at("c8"))
+            func at(_ id: String) -> CGPoint { drawn.node(id)?.center ?? .zero }
+            let c = at("c1")
+            let dm = at("c2")
+            let g = at("c3")
+            let am = at("c4")
+            let d7 = at("c5")
+            let cSharp = at("c6")
+            let b = at("c7")
+            let f = at("c8")
             XCTAssertTrue(c.y == dm.y && dm.y == g.y && c.x < dm.x && dm.x < g.x, "C → Dm → G on one line, \(room)")
             XCTAssertTrue(am.y == d7.y && am.y < c.y && am.x < d7.x, "Am → D7 above, \(room)")
             XCTAssertTrue(f.y == cSharp.y && f.y > c.y && f.x < cSharp.x, "F and C♯dim7 below, \(room)")
@@ -206,8 +214,12 @@ final class HarmonySchemeLayoutTests: XCTestCase {
     }
 
     func testACrowdedStretchStillLiesCalm() {
-        let crowded = built(zones: ["home", "home", "tension", "tension"] + Array(repeating: "aside", count: 8), bars: Array((1...12).reversed()),
-                            steps: (1...11).map { ($0, $0 + 1, 1 + ($0 - 1) % 4) } + [(3, 1, 6)])
+        let zones: [String] = ["home", "home", "tension", "tension", "aside", "aside", "aside", "aside", "aside", "aside", "aside", "aside"]
+        let bars: [Int] = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+        // Each chord to the next, heard 1 to 4 times in turn, and tension home six times.
+        let steps: [(Int, Int, Int)] = [(1, 2, 1), (2, 3, 2), (3, 4, 3), (4, 5, 4), (5, 6, 1), (6, 7, 2), (7, 8, 3), (8, 9, 4),
+                                        (9, 10, 1), (10, 11, 2), (11, 12, 3), (3, 1, 6)]
+        let crowded = built(zones: zones, bars: bars, steps: steps)
         for room in rooms {
             let drawn = HarmonySchemeLayout.layout(crowded, in: room, metrics: metrics)
             XCTAssertEqual(drawn.nodes.count, 12)

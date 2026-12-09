@@ -132,7 +132,8 @@ extension DnaScreen {
                 chordCard(chord, stretch)
             } else {
                 Text(HarmonyScheme.words(stretch, text, lettered: "scheme.chordOf", piece: "scheme.chordOfPiece")).overline()
-                Text(bead.symbol.flatMap { bead.unsure ? nil : $0 } ?? text["scheme.unsureChord"]).dsType(.heading)
+                let named = bead.unsure ? nil : bead.symbol
+                Text(named ?? text["scheme.unsureChord"]).dsType(.heading)
                 // Heard where the stretch itself strikes it, also where it shows another's descent (E-scheme-5).
                 if let own = HarmonyScheme.matched(index, from: drawn.beads, to: stretch.beads),
                    let cell = HarmonyScheme.sounding(stretch.order, map, tick: stretch.beads[own].at), let range = map.bar(stretch.order[cell].bar) {

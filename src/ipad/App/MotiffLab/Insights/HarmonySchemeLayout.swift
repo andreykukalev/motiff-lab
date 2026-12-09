@@ -206,11 +206,16 @@ enum HarmonySchemeLayout {
     /// The chords of a zone, the heaviest first (then the most heard with `toward`, then the most heard, then in music-core's
     /// order).
     private static func ranked(_ zone: String, _ stretch: HarmonyMap.Stretch, toward: String? = nil) -> [HarmonyMap.Chord] {
-        let order = Dictionary(uniqueKeysWithValues: stretch.chords.enumerated().map { ($1.id, $0) })
-        let rank = { (chord: HarmonyMap.Chord) in
-            (chord.bars, between(chord.id, toward, stretch), strength(chord.id, stretch), -(order[chord.id] ?? 0))
+        let order = stretch.chords.map(\.id)
+        func before(_ a: HarmonyMap.Chord, _ b: HarmonyMap.Chord) -> Bool {
+            if a.bars != b.bars { return a.bars > b.bars }
+            let towardA = between(a.id, toward, stretch), towardB = between(b.id, toward, stretch)
+            if towardA != towardB { return towardA > towardB }
+            let heardA = strength(a.id, stretch), heardB = strength(b.id, stretch)
+            if heardA != heardB { return heardA > heardB }
+            return (order.firstIndex(of: a.id) ?? 0) < (order.firstIndex(of: b.id) ?? 0)
         }
-        return stretch.chords.filter { Self.zone($0) == zone }.sorted { rank($0) > rank($1) }
+        return stretch.chords.filter { Self.zone($0) == zone }.sorted(by: before)
     }
 
     /// The nodes in their columns: the main home and tension nodes on the middle line (of tension chords as heavy, the one
@@ -271,15 +276,26 @@ enum HarmonySchemeLayout {
     /// Chords with the two the music goes between most (twice or more) side by side, in one row of `perRow` where the list
     /// is cut into rows: so their arrow stays short and passes no other node (Für Elise's C: A7 → Dm beside each other).
     private static func together(_ row: [HarmonyMap.Chord], _ stretch: HarmonyMap.Stretch, perRow: Int = .max) -> [HarmonyMap.Chord] {
-        let pairs = row.indices.flatMap { a in row.indices.filter { $0 > a }.map { b in (a: a, b: b, count: between(row[a].id, row[b].id, stretch)) } }
-        guard perRow > 1, let most = pairs.map({ $0.count }).max(), most >= 2, let strongest = pairs.first(where: { $0.count == most }),
-              strongest.b - strongest.a > 1 || strongest.a / perRow != strongest.b / perRow else {
+        // The pair heard together most, the first such in the list's order.
+        var strongest: (a: Int, b: Int)?
+        var most = 1
+        for a in row.indices {
+            for b in row.indices where b > a {
+                let count = between(row[a].id, row[b].id, stretch)
+                if count > most {
+                    most = count
+                    strongest = (a, b)
+                }
+            }
+        }
+        guard perRow > 1, let pair = strongest, pair.b - pair.a > 1 || pair.a / perRow != pair.b / perRow else {
             return row
         }
         var row = row
-        let second = row.remove(at: strongest.b), first = row.remove(at: strongest.a)
+        let second = row.remove(at: pair.b)
+        let first = row.remove(at: pair.a)
         // The first the last of its row: the pair takes the row's last two places.
-        let start = strongest.a % perRow == perRow - 1 ? strongest.a - 1 : strongest.a
+        let start = pair.a % perRow == perRow - 1 ? pair.a - 1 : pair.a
         row.insert(contentsOf: [first, second], at: start)
         return row
     }
@@ -400,8 +416,12 @@ enum HarmonySchemeLayout {
             hypot(max(abs(point.x - node.center.x) - metrics.touch / 2, 0), max(abs(point.y - node.center.y) - metrics.gap, 0))
                 >= node.radius + metrics.gap / 2
         }
-        return [CGFloat(1), -1].map { side in CGPoint(x: mid.x + side * out.x * away, y: mid.y + side * out.y * away) }
-            .first { point in nodes.allSatisfy { clear(point, $0) } }
+        let sides: [CGFloat] = [1, -1]
+        for side in sides {
+            let point = CGPoint(x: mid.x + side * out.x * away, y: mid.y + side * out.y * away)
+            if nodes.allSatisfy({ clear(point, $0) }) { return point }
+        }
+        return nil
     }
 
     /// The curve from `a` to `b`: bent to one side where the music also goes back (each way on its own side), else straight

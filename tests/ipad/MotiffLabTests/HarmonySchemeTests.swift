@@ -123,7 +123,8 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(strip.map(\.section.label), ["A", "B", "A", "C", "A"])
         XCTAssertEqual(strip.map { $0.parts.map(\.id) }, [["h1"], ["h2"], ["h3"], ["h4"], ["h5"]])
         XCTAssertEqual(strip.map(\.bars), [24, 16, 22, 23, 22])
-        XCTAssertEqual(strip.map(\.shares), Array(repeating: [1], count: 5))
+        let whole: [[Double]] = [[1], [1], [1], [1], [1]]
+        XCTAssertEqual(strip.map(\.shares), whole)
         let none = HarmonyScheme.strip(map.form, HarmonyMap(status: "partial", stretches: []))
         XCTAssertEqual(none.map(\.parts.count), [0, 0, 0, 0, 0], "a section without a scheme stays in the strip")
     }
@@ -241,7 +242,9 @@ final class HarmonySchemeTests: XCTestCase {
 
     func testABeadIsMatchedByItsChordAtTheNearestPointOfTheWay() throws {
         let beads = try harmony(HarmonyMapFixture.chopin).stretches[0].beads
-        XCTAssertEqual(beads.indices.map { HarmonyScheme.matched($0, from: beads, to: beads) }, beads.indices.map { $0 }, "one descent: itself")
+        let itself: [Int?] = beads.indices.map { Optional($0) }
+        let matched: [Int?] = beads.indices.map { HarmonyScheme.matched($0, from: beads, to: beads) }
+        XCTAssertEqual(matched, itself, "one descent: itself")
         let later = Array(beads.dropFirst(2)) // two chords fewer at the start
         XCTAssertEqual(HarmonyScheme.matched(1, from: later, to: beads), 3, "E7 to E7")
         XCTAssertEqual(HarmonyScheme.matched(7, from: later, to: beads), 9, "B7 to B7")
