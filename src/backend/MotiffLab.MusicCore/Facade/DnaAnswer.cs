@@ -39,7 +39,7 @@ internal static partial class DnaAnswer
         Levels(json, "dynamics", dna.DynamicsStatus, dna.Dynamics);
         DnaPeak(json, dna);
         DnaWork(json, dna.Work);
-        DnaHarmonyMap(json, dna.HarmonyMap);
+        DnaHarmonyMap(json, dna.HarmonyMap, words);
         if (playNow is { } play)
         {
             json.WriteStartObject("playNow");

@@ -26,13 +26,17 @@ extension DnaScreen {
     }
 
     /// A card's Hear: it plays the passage once and shows Stop while it sounds, until it ends, is stopped or another starts
-    /// (#582 item 14); by its icon alone, so it keeps its width, its words for VoiceOver (Andrei, v0.8 finding 13).
-    func hearButton(_ range: Range<Double>) -> some View {
+    /// (#582 item 14); by its icon alone, so it keeps its width, its words for VoiceOver (Andrei, v0.8 finding 13), or with
+    /// its words beside the icon (`worded`, the scheme's cards, v1.19).
+    func hearButton(_ range: Range<Double>, worded: Bool = false) -> some View {
         let sounding = DnaPlaying.card(range, heard: cardHeard, loop: player.loop, state: player.state)
         return Button {
             if sounding { stop() } else { hearOnce(range) }
         } label: {
-            Icon(name: sounding ? "pause" : "play")
+            HStack(spacing: CGFloat.ds("s-2")) {
+                Icon(name: sounding ? "pause" : "play")
+                if worded { Text(text[sounding ? "dna.stop" : "dna.hear"]) }
+            }
         }
         .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
         .accessibilityLabel(text[sounding ? "dna.stop" : "dna.hear"])

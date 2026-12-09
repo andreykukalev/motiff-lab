@@ -191,7 +191,7 @@ struct ScoreScreenContent: View {
         }
         .environmentObject(assistant)
         // The one chord card, where the Assistant's answers name a chord (the Assistant links).
-        .environment(\.chordCard, ChordCard(card: { [text] chord in AnyView(ChordGlance(chord: chord, text: text)) }))
+        .environment(\.chordCard, .glance(text))
         // Concert mode on, or the screen opened in it: nothing plays, and what the player opened goes (E-concert-1).
         .onChange(of: concert, initial: true) { _, on in
             workspace.concertChanged(on)

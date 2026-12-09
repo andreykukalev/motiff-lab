@@ -141,7 +141,9 @@ internal sealed partial record HarmonyMap
                 null,
                 group.Count(),
                 new ProgressionPassage(first.Bar, first.Bar, ChordProgressions.Span(dna, first.Bar, first.Bar)),
-                [.. ChordReference.Close(triad.SpelledIn(first.Key)[0], triad.Type, 0).Select(static tone => tone.Midi)]);
+                [.. ChordReference.Close(triad.SpelledIn(first.Key)[0], triad.Type, 0).Select(static tone => tone.Midi)],
+                triad,
+                first.Key);
             nodes.Add(new Node(chord, group.Key, triad, first));
         }
 

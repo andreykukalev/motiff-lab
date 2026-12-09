@@ -63,8 +63,10 @@ extension ScoreScreenContent {
                         keyNote: keyModel.factsNote(text),
                         playNow: playFromMap,
                         slowly: slowlyAt,
-                        guitar: guitar.shown != nil
+                        guitar: guitar.shown != nil,
+                        art: .reference
                     )
+                    .environment(\.chordCard, .glance(text)) // the one chord card, on the scheme's chords too
                 }
             }
             // The PDF linked where it lies in Files (version 0.3): read from there, shown, never written into the piece.

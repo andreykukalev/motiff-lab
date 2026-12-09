@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Analysis.Phrasing;
+using MotiffLab.MusicCore.Assistant;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -12,7 +13,7 @@ internal static partial class DnaAnswer
     /// "harmonyMap": {"status", "stretches": [{"id", "section", "label", "sameAs", "passage", "lead", "kind", "key", "chords",
     /// "steps", "moves", "order", "descent"}]}; "notYet" with no stretches where the map has no scheme.
     /// </summary>
-    private static void DnaHarmonyMap(Utf8JsonWriter json, HarmonyMap? map)
+    private static void DnaHarmonyMap(Utf8JsonWriter json, HarmonyMap? map, Words words)
     {
         json.WriteStartObject("harmonyMap");
         json.WriteString("status", JsonWrite.Name(map?.Status ?? DnaStatus.NotYet));
@@ -28,7 +29,7 @@ internal static partial class DnaAnswer
             json.WriteString("lead", stretch.Lead);
             json.WriteString("kind", JsonWrite.Name(stretch.Kind));
             json.WriteString("key", stretch.Key);
-            SchemeChords(json, stretch.Chords);
+            SchemeChords(json, stretch.Chords, words);
             SchemeSteps(json, stretch.Steps);
             SchemeMoves(json, stretch.Moves);
             SchemeOrder(json, stretch.Order);
@@ -40,8 +41,8 @@ internal static partial class DnaAnswer
         json.WriteEndObject();
     }
 
-    /// <summary>"chords": [{"id", "symbol", "variants", "voicings", "name", "degree", "function", "zone", "pull", "bars", "first", "voicing"}].</summary>
-    private static void SchemeChords(Utf8JsonWriter json, IReadOnlyList<MapChord> chords)
+    /// <summary>"chords": [{"id", "symbol", "variants", "voicings", "name", "degree", "function", "zone", "pull", "bars", "first", "voicing", "card"}].</summary>
+    private static void SchemeChords(Utf8JsonWriter json, IReadOnlyList<MapChord> chords, Words words)
     {
         json.WriteStartArray("chords");
         foreach (MapChord chord in chords)
@@ -59,10 +60,29 @@ internal static partial class DnaAnswer
             json.WriteNumber("bars", chord.Bars);
             Answer.Passage(json, "first", chord.First.Span, chord.First.FirstBar, chord.First.LastBar);
             JsonWrite.Numbers(json, "voicing", chord.Voicing);
+            SchemeCard(json, chord, words);
             json.WriteEndObject();
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// "card": {"step", "alter", "type", "role"}: the node's chord as the app's one chord card takes it, as the Assistant's
+    /// chord items give it (<see cref="DigestChord.Of"/>, read in the key of its first bar: the Reference's type, and its
+    /// step and function there in words, "i · тоника"; "role" null where it has no step). The root is spelled by the
+    /// chord's letters in that key, as the node's symbol is (Für Elise's B♭, where the key signature alone spells A♯).
+    /// </summary>
+    private static void SchemeCard(Utf8JsonWriter json, MapChord chord, Words words)
+    {
+        DigestChord card = DigestChord.Of(chord.Triad, chord.Key, chord.Key, words);
+        SpelledName root = chord.Triad.SpelledIn(chord.Key)[0];
+        json.WriteStartObject("card");
+        json.WriteNumber("step", root.Step);
+        json.WriteNumber("alter", root.Alter);
+        json.WriteString("type", card.Type);
+        json.WriteString("role", card.Numeral is null ? null : string.Join(" · ", new[] { card.Numeral, card.FunctionName }.OfType<string>()));
+        json.WriteEndObject();
     }
 
     /// <summary>"steps": [{"from", "to", "count", "move"}].</summary>

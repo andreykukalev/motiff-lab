@@ -59,6 +59,8 @@ internal enum MoveKind
 /// <param name="Bars">The bars it holds: its weight.</param>
 /// <param name="First">The first bar it is heard in.</param>
 /// <param name="Voicing">The chord in root position around middle C, as MIDI numbers.</param>
+/// <param name="Triad">The chord <paramref name="Symbol"/> names, for the app's one chord card (dna's "card").</param>
+/// <param name="Key">The key of the bar it is first heard in, which its degree, function and zone are read in.</param>
 internal sealed record MapChord(
     string Id,
     string Symbol,
@@ -71,7 +73,9 @@ internal sealed record MapChord(
     string? Pull,
     int Bars,
     ProgressionPassage First,
-    IReadOnlyList<int> Voicing);
+    IReadOnlyList<int> Voicing,
+    ChordLabel Triad,
+    MusicalKey Key);
 
 /// <summary>Neighbours in time: how often <paramref name="From"/> goes to <paramref name="To"/>, and the move the step belongs to.</summary>
 internal sealed record MapStep(string From, string To, int Count, string? Move);

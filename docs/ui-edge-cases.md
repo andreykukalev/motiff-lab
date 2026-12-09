@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1691,3 +1691,70 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   lane's at its start; each chord's "degree", "function" and "zone" are read in its own bar's key, as the harmony lane
   reads them, so a chord is home where its bar's key has it as tonic · the scheme draws what the lanes say, no second key
   rule · v1.19 core (`HarmonyMapTests`)
+
+## «Схема гармонии» of 1.19 (lane scheme)
+
+- `E-scheme-1` · music-core gives no `harmonyMap`, or «notYet», or no stretch · no scheme block: the map starts with
+  «Знакомство», and «Другие ряды» starts open, so the map never shows less than before; once the player opens or closes
+  it, it stays so while the map is open · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-2` · Nothing chosen on the scheme yet · the card shows the stretch's first move; a stretch without a move
+  shows its heaviest chord; choosing another stretch in the form strip starts again from its first move · the mockups
+  open on a move · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-3` · A touch on the scheme · a node first (within its circle, or a fingertip where it is smaller), else a bead,
+  else the nearest arrow within half a fingertip; an arrow that is no move's opens nothing; a touch on empty paper does
+  nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card, though
+  music-core keeps its clear chords (E-hmap-7): the line «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По
+  порядку» is not shown, «Сыграть раздел» stays, its VoiceOver hint naming no path to light. A recording's notes, mostly unsure, end here; a stretch with the same
+  material never shows one read unsure (E-hmap-6 shares only a clear scheme); a section of the form music-core gives no
+  stretch for is in the strip, dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`,
+  `HarmonySchemeLayoutTests`)
+- `E-scheme-5` · A stretch with the same material as another (`sameAs`) · its letter chooses it; the scheme, its moves and
+  its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
+  scheme (`HarmonySchemeTests`)
+- `E-scheme-6` · A touch on «По порядку» · the nearer cell, never none; a cell with a chord chooses that chord (the one way
+  in, `onChordTapped`); an empty or unsure cell has nothing to show, so its bar is heard once, as a card's Hear plays a
+  passage (#582 item 14), the header's Stop stopping it · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-7` · A descent · the home node stands for the first home chord struck where at most two chords come before it
+  (an upbeat: Chopin's second half opens on B7), the tension node for the last tension chord struck where at most two come
+  after it (Bsus4, not the B7 of the upbeat), and those chords and what lies outside them are no beads; the line runs from
+  the one node to the other through the beads, their height by the lows of what is drawn; only the arrow home is drawn,
+  where music-core's steps hold it, bent away from the beads (under them); a bead is named only where music-core is sure
+  and the name before it leaves room (VoiceOver reads every bead drawn) · plan default 6, the proposal's Chopin mockup ·
+  v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-8` · «Сыграть раздел» with «Играть вместе» on · the right hand alone sounds (the melody) and the player's hands
+  come back as they were when the stretch ends, is stopped, another passage or the piece starts, or the map closes;
+  without hands to tell apart the switch is not shown. It is the map's one «Играть вместе»: «Сыграть сразу» and «Сыграть
+  самому» read it and show none of their own, except «Сыграть сразу» where no scheme shows (E-scheme-1); its words wrap
+  within the map's words' width · MAP-02's «Играть вместе», the lead's decision on the review · v1.19 scheme
+- `E-scheme-9` · «Сыграть самому» on a move · the map closes on the notes with the move's first place selected and the
+  held chords tried there, as «Сыграть сразу» does, «Играть вместе» passed on · plan default 4 · v1.19 scheme
+- `E-scheme-10` · A crowded stretch (a dozen chords; Bach's «A · 1», eight) or a small room · the aside chords in a row
+  above the middle line and one below, the two heard together most in one row side by side; a disc's area by its bars,
+  none under a fingertip where the room has one; every node made smaller by one share until none touches, all inside the
+  frame; at most four counts written; an arrow bends the least way that clears the nodes and beads, clockwise first, and
+  never into the zones' names · plan risk «тесно» · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-11` · A chord with several forms (F, Fmaj7/C, Fmaj7) · its card has a chip per form, the first on the keys; a
+  chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord, move or bead chosen anew
+  starts at its first form or step · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-12` · A stretch with the same material as another whose scheme is a descent, playing or a bead chosen · the
+  bead lit is the drawn one with the same chord at the nearest point of the way to the stretch's own bead last struck (the
+  same bead where the two are one), a bead chosen points at the stretch's own bar and is heard there; none where the drawn
+  descent has no such chord · E-scheme-5 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-13` · A piece with no form (one stretch, no section, no letter, E-hmap-9) · no form strip; the cards and the
+  caption say «Ход», «Аккорд», «Звучит 8 тактов в пьесе» without a section · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-14` · A section split in two (E-hmap-8) · its letter's width in the form strip holds «A · 1» and «A · 2», each
+  as wide as its bars · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-15` · A count «2 раза» with no room beside its arrow (two nodes side by side, Für Elise's A7 → Dm in a small
+  room) · on the curve's other side, else not written (the card says how often; VoiceOver reads every step's count) · plan
+  item 4 · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-16` · A move whose hand is the left hand's block chords as written (`handWritten`, E-hmap-11) · its keys' dots,
+  the dashed notes it left and the arcs in ink, not the plum of what the app composed, and «как в нотах» beside the
+  legend and in VoiceOver's words · the lead's colours (plum = what the app composed) · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-17` · A chord chosen on the scheme (a node, a bead's chord, a chord's cell of «По порядку») · its card is the
+  app's one chord card (`ChordGlance`, as the Assistant's chord links open it: the chord, its step and function in its key,
+  its notes, a keyboard, heard struck or broken; music-core's `card`), then the chord in this stretch: «тянет к G», its forms
+  one by one on the keys where it has several (one form: the card's keyboard shows it), where it is heard, «Послушать»
+  there and «В нотах»; where no screen gives the card (a test), the chord's symbol, name and step and its one form on the
+  keys instead · Andrei: one chord card in the whole app, the map's included (2026-12-09) · v1.19 scheme
+  (`HarmonySchemeTests`)
