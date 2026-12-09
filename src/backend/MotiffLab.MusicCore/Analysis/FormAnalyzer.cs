@@ -34,6 +34,12 @@ internal static class FormAnalyzer
     /// <summary>The fewest bars a section has; a shorter part joins its neighbour.</summary>
     public const int MinBars = 2;
 
+    /// <summary>How near in length two halves are: each at least three quarters of the other.</summary>
+    public const double HalvesShare = 0.75;
+
+    /// <summary>The fewest bars the last section has; a shorter last part is the tail of the one before (E-hmap-3).</summary>
+    public const int MinLastBars = 4;
+
     private static readonly string[] s_primes = ["", "′", "″", "‴"];
 
     private static readonly string[] s_superscripts = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
@@ -55,14 +61,18 @@ internal static class FormAnalyzer
         Sentence[] phrases = [.. sentences.Sentences.SelectMany(sentence => sentence.Phrases.Select(phrase =>
             sentence with { Span = phrase.Span, FirstBar = phrase.FirstBar, LastBar = phrase.LastBar, Phrases = [phrase] }))];
 
-        // Without a return of the opening, a piece read as one sentence shows its phrases instead (a a′ in a period).
+        // Without a return of the opening, two halves where the second starts as the first did; else a piece read as one
+        // sentence shows its phrases instead (a a′ in a period).
         HashSet<int> closed = [.. sentences.Closes.Where(close => close.Kind == CloseKind.Full).Select(close => close.Phrase.Number)];
-        Sentence[] parts = Joined(ByReturns(phrases, closed, bars) ?? (sentences.Sentences.Count > 1 ? [.. sentences.Sentences] : phrases));
+        Sentence[]? byReturns = ByReturns(phrases, closed, bars);
+        Sentence[]? halves = byReturns is null ? Halves(phrases, bars, meter) : null;
+        Sentence[] parts = Joined(byReturns ?? halves ?? (sentences.Sentences.Count > 1 ? [.. sentences.Sentences] : phrases));
         var sections = new List<(Sentence Sentence, int Group, string Label)>();
         var own = new List<List<(string Pitches, string Shape)>>();
         // Each letter's first section, which a return is unchanged against, and how many times it came back changed.
         var groups = new List<(Sentence First, int Returns)>();
-        foreach (Sentence sentence in parts)
+        // The section an earlier one comes back in, by the most bars repeating it, an unchanged return first on a tie.
+        (int Group, bool Unchanged) Brings(Sentence sentence)
         {
             int group = -1;
             double best = 0;
@@ -83,6 +93,15 @@ internal static class FormAnalyzer
                 }
             }
 
+            return (group, unchanged);
+        }
+
+        foreach (Sentence sentence in parts)
+        {
+            // The second of two halves brings the first back, however far it goes its own way after its start.
+            (int group, bool unchanged) = halves is not null && sections.Count == 1
+                ? (0, Unchanged(groups[0].First, sentence, bars, openings, meter))
+                : Brings(sentence);
             own.Add(Own(sentence, own.SelectMany(bars => bars), bars));
             if (group < 0)
             {
@@ -203,6 +222,38 @@ internal static class FormAnalyzer
     }
 
     /// <summary>
+    /// Two halves where the opening comes back only as the start of a longer phrase (Chopin's op. 28/4, E-hmap-3), or null:
+    /// the first phrase after the opening that starts with the opening's first two whole bars, in a row, from its first bar
+    /// or the one after it (past a lead-in), starts the second half, when each half has at least <see cref="HalvesShare"/>
+    /// of the other's bars. A bar repeats another as <see cref="Compare"/> counts it: the same line, or the same shape.
+    /// </summary>
+    private static Sentence[]? Halves(Sentence[] phrases, Dictionary<int, (string Pitches, string Shape)?> bars, MeterMap meter)
+    {
+        Sentence opening = phrases[0];
+        Bar firstBar = meter.GetBar(opening.FirstBar);
+        int from = firstBar.IsPickup || opening.Span.Onset > firstBar.Span.Onset ? opening.FirstBar + 1 : opening.FirstBar;
+        if (bars.GetValueOrDefault(from) is not { } one || bars.GetValueOrDefault(from + 1) is not { } two)
+        {
+            return null;
+        }
+
+        bool Repeats((string Pitches, string Shape) bar, int at) =>
+            bars.GetValueOrDefault(at) is { } line && (line.Pitches == bar.Pitches || line.Shape == bar.Shape);
+        for (int at = 1; at < phrases.Length; at++)
+        {
+            int first = phrases[at].FirstBar - opening.FirstBar;
+            int second = phrases[^1].LastBar - phrases[at].FirstBar + 1;
+            bool starts = Enumerable.Range(phrases[at].FirstBar, 2).Any(bar => Repeats(one, bar) && Repeats(two, bar + 1));
+            if (starts && Math.Min(first, second) >= HalvesShare * Math.Max(first, second))
+            {
+                return [Merged(phrases[..at]), Merged(phrases[at..])];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// The episode from phrase <paramref name="from"/> to <paramref name="to"/>, one section for each of its sentences; a
     /// last sentence whose last phrase ends on no full close leads back into the return at <paramref name="to"/> and
     /// joins the sentence before it.
@@ -218,13 +269,18 @@ internal static class FormAnalyzer
         return pieces.Select(Merged);
     }
 
-    /// <summary>A part shorter than <see cref="MinBars"/> is no section of its own: it joins the one before it, or the first the one after.</summary>
+    /// <summary>
+    /// A part shorter than <see cref="MinBars"/> is no section of its own: it joins the one before it, or the first the one
+    /// after; a last part shorter than <see cref="MinLastBars"/> is the tail of the one before.
+    /// </summary>
     private static Sentence[] Joined(Sentence[] parts)
     {
         var joined = new List<Sentence>();
-        foreach (Sentence part in parts)
+        for (int i = 0; i < parts.Length; i++)
         {
-            if (joined.Count > 0 && (part.BarCount < MinBars || joined[^1].BarCount < MinBars))
+            Sentence part = parts[i];
+            int least = i == parts.Length - 1 ? MinLastBars : MinBars;
+            if (joined.Count > 0 && (part.BarCount < least || joined[^1].BarCount < MinBars))
             {
                 joined[^1] = Merged([joined[^1], part]);
                 continue;

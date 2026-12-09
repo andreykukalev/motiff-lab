@@ -34,6 +34,12 @@ public class FormAnalyzerTests
 
     private static readonly int[] s_f = [48, 50, 52, 48, 53, 52, 50, 47, 48, 55, 52, 55, 48];
 
+    /// <summary>a's first three bars, then five of its own in one phrase: a second half that starts as the first did.</summary>
+    private static readonly int[] s_secondHalf = [.. s_a[..12], .. s_d[..12], .. s_e[..6], 60];
+
+    /// <summary>Two bars closing on the tonic: a tail.</summary>
+    private static readonly int[] s_tail = [67, 65, 64, 62, 59, 60];
+
     /// <summary>a's first two bars, then two bars of its own: a changed a.</summary>
     private static readonly int[] s_aChanged = [.. s_a[..8], 69, 72, 71, 74, 72];
 
@@ -135,6 +141,33 @@ public class FormAnalyzerTests
         Assert.Equal(["A", "B"], form.Select(section => section.Label));
     }
 
+    /// <summary>
+    /// v1.19 plan item 1 (E-hmap-3), Chopin's op. 28/4: the second half starts with the opening's first two bars and then
+    /// goes its own way in one long phrase, so no phrase repeats the opening as a whole; the halves are near the same length.
+    /// </summary>
+    [Fact]
+    public void A_second_half_that_starts_as_the_first_did_makes_two_halves()
+    {
+        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_b, s_secondHalf);
+        Assert.Equal([(1, 4), (5, 8), (9, 16)], sentences.Sentences.SelectMany(sentence => sentence.Phrases).Select(phrase => (phrase.FirstBar, phrase.LastBar)));
+
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+
+        Assert.Equal([("A", 1, 8), ("A′", 9, 16)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
+    }
+
+    /// <summary>v1.19 plan item 1 (E-hmap-3): a two-bar close after the last section is its tail, not a section of its own (Chopin's op. 28/4).</summary>
+    [Fact]
+    public void A_short_last_part_is_the_tail_of_the_section_before()
+    {
+        (Note[] notes, SentenceMap sentences) = Piece(s_a, s_d, s_tail);
+        Assert.Equal([(1, 4), (5, 8), (9, 10)], sentences.Sentences.Select(sentence => (sentence.FirstBar, sentence.LastBar)));
+
+        IReadOnlyList<DnaSection> form = FormAnalyzer.Sections(notes, MeterMap.Default, sentences);
+
+        Assert.Equal([("A", 1, 4), ("B", 5, 10)], form.Select(section => (section.Label, section.FirstBar, section.LastBar)));
+    }
+
     [Fact]
     public void A_piece_of_one_phrase_is_one_section_and_no_notes_none()
     {
@@ -154,10 +187,15 @@ public class FormAnalyzerTests
         return (notes, levels.Sentences);
     }
 
-    /// <summary>The phrases one after another, four bars each from bar 1, and the levels the piece is read in.</summary>
+    /// <summary>
+    /// The phrases one after another from bar 1, each a crotchet a note and its last a minim, each from the bar after the
+    /// one before ends (four bars for the thirteen notes of a, b and c), and the levels the piece is read in.
+    /// </summary>
     private static (Note[] Notes, PhraseLevels Levels) Built(params int[][] phrases)
     {
-        Note[] notes = [.. phrases.SelectMany((phrase, number) => phrase.Select((pitch, i) => (Pitch: pitch, At: (number * 16) + i, Last: i == phrase.Length - 1)))
+        // Each phrase starts on the bar line after the one before: its notes and the minim's second beat, in whole bars.
+        int[] starts = [.. phrases.Select((_, number) => phrases[..number].Sum(phrase => (phrase.Length + 4) / 4 * 4))];
+        Note[] notes = [.. phrases.SelectMany((phrase, number) => phrase.Select((pitch, i) => (Pitch: pitch, At: starts[number] + i, Last: i == phrase.Length - 1)))
             .Select((note, i) => new Note
             {
                 Id = $"n{i}",
@@ -167,7 +205,7 @@ public class FormAnalyzerTests
                 Track = 0,
                 Attribution = Attribution.Imported,
             })];
-        Tick end = new(phrases.Length * 16 * Quarter);
+        Tick end = new((starts[^1] + ((phrases[^1].Length + 4) / 4 * 4)) * Quarter);
         return (notes, PhraseLevels.Suggest(notes, MeterMap.Default, PhraseMarks.None, end, null));
     }
 }
