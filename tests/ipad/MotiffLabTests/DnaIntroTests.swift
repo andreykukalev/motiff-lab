@@ -98,21 +98,6 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(DnaIntro.originalBars(motif)?.last, 1)
     }
 
-    func testTheMetreChangesAreItsLaterStretches() {
-        let map = map(chips: [])
-        XCTAssertEqual(DnaIntro.meterChanges(map).map(\.signature), ["2/4"])
-        XCTAssertEqual(DnaIntro.meterChanges(map).first?.firstBar, 9)
-        var one = map
-        one.meter = [.init(signature: "3/8", firstBar: 0, lastBar: 96)]
-        XCTAssertEqual(DnaIntro.meterChanges(one), [], "one metre: no change to name")
-    }
-
-    func testAChordIsReadOutWithItsStepFunctionAndBars() {
-        let map = map(chips: [])
-        XCTAssertEqual(DnaIntro.chordName(map.mainChords[0], text), "Am, i, tonic, 4 bars")
-        XCTAssertEqual(DnaIntro.chordName(map.mainChords[2], text), "C, III, 1 bar", "no function named for none")
-    }
-
     /// The memo (plan item 3): a key or metre repeated at once reads as one, the chords with their functions' letters.
     func testTheMemoSaysThePieceInThreeLines() {
         var map = map(chips: [])

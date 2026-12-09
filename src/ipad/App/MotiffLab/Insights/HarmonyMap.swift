@@ -137,9 +137,10 @@ enum SchemeChoice: Equatable, Sendable {
 /// The scheme's rules over music-core's answer (HarmonySchemeTests): which stretch shows, the form strip, what is lit while
 /// the stretch plays, the keys a move's step shows. No chord, zone or count is worked out here.
 enum HarmonyScheme {
-    /// The stretch shown: the one chosen, else the first with a scheme, else the first.
+    /// The stretch shown: the one chosen, else the first with a scheme, else the first; nil where music-core has none yet
+    /// (E-scheme-1: no scheme block).
     static func stretch(_ map: HarmonyMap?, chosen: String?) -> HarmonyMap.Stretch? {
-        guard let map else { return nil }
+        guard let map, map.status != "notYet" else { return nil }
         return map.stretches.first { $0.id == chosen } ?? map.stretches.first { !$0.unclear } ?? map.stretches.first
     }
 
@@ -162,13 +163,10 @@ enum HarmonyScheme {
         form.map { section in StripSection(section: section, parts: map.stretches.filter { $0.section == section.id }) }
     }
 
-    /// A zone's colour token: home the tonic's, tension the dominant's, aside the subdominant's (the lead's decision 8).
+    /// A zone's colour token, the function's it stands for (`CircleDrawing.functionColour`): home the tonic's, tension the
+    /// dominant's, aside the subdominant's (the lead's decision 8); its tint with `-tint`.
     static func zoneColour(_ zone: String) -> String {
-        switch zone {
-        case "home": "fn-t"
-        case "tension": "fn-d"
-        default: "fn-s"
-        }
+        CircleDrawing.functionColour(zone == "home" ? "tonic" : zone == "tension" ? "dominant" : "subdominant")
     }
 
     /// The zones left to right, home first.
@@ -185,6 +183,34 @@ enum HarmonyScheme {
               let from = order[..<index].last(where: { $0.chord != nil && $0.chord != to })?.chord else { return nil }
         // The same chord held on over several bars stays lit on the step that brought it (bars without a chord between).
         return (from, to)
+    }
+
+    /// What «Сыграть раздел» lights in cobalt as the stretch plays: the cell of the bar sounding, its chord's node, the step
+    /// the music took into it, a descent's bead last struck.
+    struct Lit: Equatable {
+        var cell: Int
+        var chord: String?
+        /// The index of the step in the drawn stretch's `steps`.
+        var step: Int?
+        var bead: Int?
+    }
+
+    /// The path lit at a tick while the stretch plays; nil outside it.
+    static func lit(_ stretch: HarmonyMap.Stretch, drawn: HarmonyMap.Stretch, _ map: DnaMap, tick: Double) -> Lit? {
+        guard let cell = sounding(stretch.order, map, tick: tick) else { return nil }
+        let into = step(into: cell, stretch.order)
+        let bead = drawn.isDescent ? drawn.beads.lastIndex(where: { $0.at <= tick && stretch.range.contains($0.at) }) : nil
+        return Lit(cell: cell, chord: stretch.order[cell].unsure ? nil : stretch.order[cell].chord,
+                   step: into.flatMap { into in drawn.steps.firstIndex { $0.from == into.from && $0.to == into.to } }, bead: bead)
+    }
+
+    /// «ля минор · 3/8 · ♩ = 72»: the stretch's own key, else the piece's, its metre and tempo, and the same read out with
+    /// their names (D5: the line that takes the place of «Тональность» and «Размер и темп»).
+    static func line(_ stretch: HarmonyMap.Stretch, _ memo: PieceMemo, _ text: UIText) -> (shown: String, said: String) {
+        let key = stretch.key.isEmpty ? memo.key : stretch.key
+        let timing = [memo.meter, memo.tempo].filter { !$0.isEmpty }.joined(separator: " · ")
+        let said = [key.isEmpty ? "" : "\(text["dna.key"]): \(key)", timing.isEmpty ? "" : "\(text["map.meterTempo"]): \(timing)"]
+        return ([key, timing].filter { !$0.isEmpty }.joined(separator: " · "), said.filter { !$0.isEmpty }.joined(separator: ". "))
     }
 
     /// The cells of «По порядку» a choice points at: a move's first place, a chord's bars, a bead's bar.
@@ -237,6 +263,14 @@ enum HarmonyScheme {
             came.min { abs($0 - note) < abs($1 - note) }.map { Keys.Arc(from: note, to: $0) }
         }
         return Keys(sounding: to, left: left, arcs: arcs, low: lowest - lowest % 12, high: highest + 11 - highest % 12)
+    }
+
+    /// A move's step `index` on the keys, from the hand's voicing before it to the next (the last step where `index` runs
+    /// past it); a move of one voicing shows it sounding; nil without a hand.
+    static func keys(of move: HarmonyMap.Move, step index: Int) -> Keys? {
+        guard let last = move.hand.indices.last else { return nil }
+        let to = min(max(1, index + 1), last)
+        return keys(from: to > 0 ? move.hand[to - 1] : nil, to: move.hand[to])
     }
 
     /// A step read out: «ля минор → ми мажор, 5 раз».

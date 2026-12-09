@@ -63,7 +63,8 @@ extension ScoreScreenContent {
                         keyNote: keyModel.factsNote(text),
                         playNow: playFromMap,
                         slowly: slowlyAt,
-                        guitar: guitar.shown != nil
+                        guitar: guitar.shown != nil,
+                        art: .reference
                     )
                 }
             }

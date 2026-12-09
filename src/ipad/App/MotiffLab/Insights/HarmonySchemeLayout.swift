@@ -103,9 +103,11 @@ enum HarmonySchemeLayout {
         if stretch.isDescent {
             descent(stretch, into: &drawn, sizes: sizes, body: body, metrics: metrics)
         } else {
-            drawn.nodes = fitted(web(stretch, zones: zones, body: body, sizes: sizes, metrics: metrics), in: size, metrics: metrics)
+            drawn.nodes = fitted(web(stretch, zones: zones, body: body, sizes: sizes, metrics: metrics), in: body, metrics: metrics)
         }
-        drawn.arrows = arrows(stretch, drawn: drawn, metrics: metrics, homeOnly: stretch.isDescent)
+        // The arrows may use the margin under the body, never the zones' names over it.
+        let room = CGRect(x: 0, y: metrics.header, width: size.width, height: max(0, size.height - metrics.header))
+        drawn.arrows = arrows(stretch, drawn: drawn, room: room, metrics: metrics, homeOnly: stretch.isDescent)
         return drawn
     }
 
@@ -154,9 +156,14 @@ enum HarmonySchemeLayout {
         HarmonyScheme.zones.contains(chord.zone) ? chord.zone : "aside"
     }
 
+    /// How often the music goes from one chord to another.
+    private static func count(_ a: String?, _ b: String?, _ stretch: HarmonyMap.Stretch) -> Int {
+        stretch.steps.filter { $0.from == a && $0.to == b }.reduce(0) { $0 + $1.count }
+    }
+
     /// How often the music goes between two chords, both ways.
     private static func between(_ a: String?, _ b: String?, _ stretch: HarmonyMap.Stretch) -> Int {
-        stretch.steps.filter { ($0.from == a && $0.to == b) || ($0.from == b && $0.to == a) }.reduce(0) { $0 + $1.count }
+        count(a, b, stretch) + count(b, a, stretch)
     }
 
     private static func strength(_ id: String, _ stretch: HarmonyMap.Stretch) -> Int {
@@ -173,18 +180,18 @@ enum HarmonySchemeLayout {
 
     /// The nodes in their columns: the main home and tension nodes on the middle line, the other home and tension nodes
     /// above and below them; aside, the chord that carries the music from home to tension on the middle line where it
-    /// does so more often than the direct step, the rest in rows above and below, the most heard nearest the middle, the
-    /// one that leans towards tension (a pull, more steps to it) at the right of its row.
+    /// does so more often than the music goes from home to tension straight, the rest in rows above and below, the most
+    /// heard nearest the middle, the one that leans towards tension (a pull, more steps to it) at the right of its row.
     private static func web(_ stretch: HarmonyMap.Stretch, zones: [Zone], body: CGRect, sizes: Sizes, metrics: Metrics) -> [Node] {
         let home = ranked("home", stretch), tension = ranked("tension", stretch)
         var aside = ranked("aside", stretch).sorted { strength($0.id, stretch) > strength($1.id, stretch) }
         let bridge = { (chord: HarmonyMap.Chord) in
-            min(between(home.first?.id, chord.id, stretch), between(chord.id, tension.first?.id, stretch))
+            min(count(home.first?.id, chord.id, stretch), count(chord.id, tension.first?.id, stretch))
         }
         var middle: HarmonyMap.Chord?
         if home.isEmpty || tension.isEmpty {
             middle = aside.first // no line across: the most heard aside chord stands on it
-        } else if let best = aside.max(by: { bridge($0) < bridge($1) }), bridge(best) > between(home.first?.id, tension.first?.id, stretch) {
+        } else if let best = aside.max(by: { bridge($0) < bridge($1) }), bridge(best) > count(home.first?.id, tension.first?.id, stretch) {
             middle = best
         }
         aside.removeAll { $0.id == middle?.id }
@@ -195,7 +202,12 @@ enum HarmonySchemeLayout {
         // Slot 0 is the middle line, then one above, one below, two above…: the levels each side needs.
         let levels = { (slots: Int) in (slots + 1) / 2 }
         let sides = max(levels(rows.count), levels(max(home.count, tension.count) - 1))
-        let rowStep = sides == 0 ? 0 : min((half - sizes.least) / CGFloat(sides), 2.2 * sizes.most + metrics.gap)
+        // A lane is left outside the rows for the arrows that go round them (the way home under F in Bach), where the rows
+        // keep the room for their nodes besides.
+        let lane = 2 * metrics.gap + metrics.touch / 2, levelsEachSide = CGFloat(sides)
+        let rowStep = sides == 0 ? 0 : min(max((half - sizes.most - lane) / levelsEachSide,
+                                               min((half - sizes.most) / levelsEachSide, 2 * sizes.least + metrics.gap)),
+                                           2.2 * sizes.most + metrics.gap)
         func y(_ slot: Int) -> CGFloat { body.midY + CGFloat(slot.isMultiple(of: 2) ? slot / 2 : -(slot + 1) / 2) * rowStep }
         var nodes: [Node] = []
         for (column, chords) in [(zones[0], home), (zones[2], tension)] {
@@ -218,9 +230,9 @@ enum HarmonySchemeLayout {
         return nodes
     }
 
-    /// The radii made smaller, all by one share, where two nodes would touch, and each kept inside the frame: the layout
-    /// stays calm on a crowded stretch rather than overlapping (plan risk «тесно»).
-    static func fitted(_ nodes: [Node], in size: CGSize, metrics: Metrics) -> [Node] {
+    /// The radii made smaller, all by one share, where two nodes would touch, and each kept inside the body under the zones'
+    /// names: the layout stays calm on a crowded stretch rather than overlapping (plan risk «тесно»).
+    static func fitted(_ nodes: [Node], in body: CGRect, metrics: Metrics) -> [Node] {
         var share: CGFloat = 1
         for (index, a) in nodes.enumerated() {
             for b in nodes[(index + 1)...] {
@@ -230,7 +242,7 @@ enum HarmonySchemeLayout {
         }
         return nodes.map { node in
             var node = node
-            let room = min(node.center.x, size.width - node.center.x, node.center.y, size.height - node.center.y)
+            let room = min(node.center.x - body.minX, body.maxX - node.center.x, node.center.y - body.minY, body.maxY - node.center.y)
             node.radius = max(1, min(node.radius * share, room - 1))
             return node
         }
@@ -276,23 +288,24 @@ enum HarmonySchemeLayout {
             let at = min(max(y(low ?? highest), body.minY + r), body.maxY - r)
             nodes.append(Node(id: chord.id, center: CGPoint(x: zone.midX, y: at), radius: r))
         }
-        drawn.nodes = fitted(nodes, in: drawn.size, metrics: metrics)
+        drawn.nodes = fitted(nodes, in: body, metrics: metrics)
         drawn.line = [drawn.node(home?.id)?.center].compactMap { $0 } + drawn.beads.map(\.center) + [drawn.node(tension?.id)?.center].compactMap { $0 }
     }
 
     // MARK: - Arrows
 
     /// An arrow per step between two nodes drawn; in a descent only the way home, which the steps must hold (E-scheme-7).
-    private static func arrows(_ stretch: HarmonyMap.Stretch, drawn: Drawn, metrics: Metrics, homeOnly: Bool) -> [Arrow] {
+    private static func arrows(_ stretch: HarmonyMap.Stretch, drawn: Drawn, room: CGRect, metrics: Metrics, homeOnly: Bool) -> [Arrow] {
         let most = max(1, stretch.steps.map(\.count).max() ?? 1)
+        // What an arrow keeps clear of: the nodes and a descent's beads.
+        let obstacles = drawn.nodes + drawn.beads.map { Node(id: "", center: $0.center, radius: $0.radius) }
         let labelled = Set(stretch.steps.indices.filter { stretch.steps[$0].count >= 2 && 2 * stretch.steps[$0].count >= most }
             .sorted { stretch.steps[$0].count > stretch.steps[$1].count }.prefix(4))
         return stretch.steps.enumerated().compactMap { index, step in
             guard step.from != step.to, let a = drawn.node(step.from), let b = drawn.node(step.to) else { return nil }
             if homeOnly && !(stretch.chord(step.from)?.zone == "tension" && stretch.chord(step.to)?.zone == "home") { return nil }
             let both = stretch.steps.contains { $0.from == step.to && $0.to == step.from }
-            let bend = homeOnly ? (b.center.x > a.center.x ? 1 : -1) * 0.5 * hypot(b.center.x - a.center.x, b.center.y - a.center.y) : nil
-            var arrow = curve(a, b, both: both, forced: bend, others: drawn.nodes, metrics: metrics)
+            var arrow = curve(a, b, both: both, obstacles: obstacles, room: room, metrics: metrics)
             arrow.step = index
             arrow.width = min(5, 1 + 0.8 * CGFloat(step.count))
             arrow.pale = 3 * step.count < most || step.count < 2
@@ -309,15 +322,17 @@ enum HarmonySchemeLayout {
     }
 
     /// The curve from `a` to `b`: bent to one side where the music also goes back (each way on its own side), else straight
-    /// where it passes no other node, else bent the least way that clears them.
-    private static func curve(_ a: Node, _ b: Node, both: Bool, forced: CGFloat?, others: [Node], metrics: Metrics) -> Arrow {
+    /// where it passes no other node or bead, else bent the least way that clears them, clockwise first (the way out over
+    /// the top, the way home underneath, as the mockups draw it); always inside the room where a way inside is clear.
+    private static func curve(_ a: Node, _ b: Node, both: Bool, obstacles: [Node], room: CGRect, metrics: Metrics) -> Arrow {
         let dx = b.center.x - a.center.x, dy = b.center.y - a.center.y
         let length = max(1, hypot(dx, dy))
         let normal = CGPoint(x: -dy / length, y: dx / length)
         let mid = CGPoint(x: (a.center.x + b.center.x) / 2, y: (a.center.y + b.center.y) / 2)
-        let side: CGFloat = a.id < b.id ? 1 : -1
+        // Both ways: each bent to its own right of the way it goes, so the two lie apart.
         let bent = max(0.14 * length, 3 * metrics.gap)
-        let tries: [CGFloat] = forced.map { [$0] } ?? (both ? [side * bent, side * 2 * bent] : [0, 0.2 * length, -0.2 * length, 0.35 * length, -0.35 * length])
+        let tries: [CGFloat] = both ? [bent, 0.6 * bent, 0.35 * bent, 1.6 * bent]
+            : [0, -0.2, 0.2, -0.27, 0.27, -0.35, 0.35].map { $0 * length }
         func arrow(_ offset: CGFloat) -> Arrow {
             // The control twice as far out as the curve's middle goes.
             let control = CGPoint(x: mid.x + normal.x * 2 * offset, y: mid.y + normal.y * 2 * offset)
@@ -329,15 +344,15 @@ enum HarmonySchemeLayout {
             }
             return Arrow(step: 0, start: edge(a), control: control, end: edge(b), width: 1, pale: false, label: nil)
         }
-        func crossings(_ arrow: Arrow) -> Int {
-            others.filter { $0.id != a.id && $0.id != b.id }.filter { node in
-                stride(from: 0.1, through: 0.9, by: 0.05).contains { t in
-                    let p = arrow.point(CGFloat(t))
-                    return hypot(p.x - node.center.x, p.y - node.center.y) < node.radius + metrics.gap / 2
-                }
+        // How bad a try is: each node or bead it crosses, and far worse, leaving the room.
+        func cost(_ arrow: Arrow) -> Int {
+            let points = stride(from: 0.1, through: 0.9, by: 0.05).map { arrow.point(CGFloat($0)) }
+            let crossed = obstacles.filter { $0.id != a.id && $0.id != b.id }.filter { node in
+                points.contains { hypot($0.x - node.center.x, $0.y - node.center.y) < node.radius + metrics.gap / 2 }
             }.count
+            return crossed + (points.allSatisfy { room.contains($0) } ? 0 : 1000)
         }
         let made = tries.map(arrow)
-        return made.first { crossings($0) == 0 } ?? made.min { crossings($0) < crossings($1) } ?? arrow(0)
+        return made.first { cost($0) == 0 } ?? made.min { cost($0) < cost($1) } ?? arrow(0)
     }
 }
