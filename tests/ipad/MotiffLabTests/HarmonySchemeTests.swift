@@ -51,6 +51,17 @@ final class HarmonySchemeTests: XCTestCase {
         XCTAssertEqual(read.stretches[2].sameAs, "h1")
     }
 
+    /// A field of the contract renamed, as a rename in C# would send it: told as a broken contract, and no scheme read.
+    func testAFieldRenamedIsToldNotReadAsEmpty() throws {
+        var reported: [String] = []
+        FacadeAnswer.broken = { reported.append($0) }
+        defer { FacadeAnswer.broken = FacadeAnswer.loud }
+        let renamed = HarmonyMapFixture.elise.replacingOccurrences(of: "\"steps\":", with: "\"stepsRenamed\":")
+        let map = try XCTUnwrap(DnaMap(answer: #"{"firstBar":1,"lastBar":24,"barStarts":[0,720],"harmonyMap":"# + renamed + "}"))
+        XCTAssertNil(map.harmonyMap)
+        XCTAssertTrue(reported.contains { $0.contains("steps") }, "\(reported)")
+    }
+
     func testAnAnswerWithoutAHarmonyMapHasNone() throws {
         let map = try XCTUnwrap(DnaMap(answer: #"{"firstBar":1,"lastBar":2,"barStarts":[0,720,1440]}"#))
         XCTAssertNil(map.harmonyMap)
