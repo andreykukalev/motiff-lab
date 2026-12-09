@@ -299,7 +299,7 @@ internal sealed record DigestChord(int Step, int Alter, string Type, MusicalKey?
     public static DigestChord Of(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words)
     {
         SpelledPitch root = PitchSpeller.Spell(60 + chord.Root, spelling.Fifths);
-        var digest = new DigestChord(root.Step, root.Alter, ChordReference.Id(TypeOf(chord.Quality)), key);
+        var digest = new DigestChord(root.Step, root.Alter, ChordReference.Id(chord.Type), key);
         if (key is not { } known)
         {
             return digest;
@@ -313,22 +313,6 @@ internal sealed record DigestChord(int Step, int Alter, string Type, MusicalKey?
             FunctionName = function == HarmonicFunction.None ? null : HarmonyAnalyzer.FunctionName(function, words),
         };
     }
-
-    /// <summary>The Reference's chord for a quality the chord finder reads.</summary>
-    internal static ChordType TypeOf(ChordQuality quality) => quality switch
-    {
-        ChordQuality.Major => ChordType.Major,
-        ChordQuality.Minor => ChordType.Minor,
-        ChordQuality.Diminished => ChordType.Diminished,
-        ChordQuality.Augmented => ChordType.Augmented,
-        ChordQuality.Suspended4 => ChordType.Sus4,
-        ChordQuality.Dominant7 => ChordType.Dominant7,
-        ChordQuality.Major7 => ChordType.Major7,
-        ChordQuality.Minor7 => ChordType.Minor7,
-        ChordQuality.HalfDiminished7 => ChordType.HalfDiminished7,
-        ChordQuality.Diminished7 => ChordType.Diminished7,
-        _ => throw new ArgumentOutOfRangeException(nameof(quality), quality, "Unknown chord quality."),
-    };
 
     /// <summary>"chord": {"step", "alter", "type", and in a key "key", "numeral", "function" and "functionName"?}.</summary>
     public void Write(Utf8JsonWriter json)

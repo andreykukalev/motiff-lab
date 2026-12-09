@@ -102,9 +102,10 @@ public class HandFiguresTests
     [Fact]
     public void Bars_with_the_same_figure_are_one_line_and_no_move_is_said_where_a_bars_chord_is_unclear()
     {
-        // Left: C major broken up in bar 1, G major in bar 2, C major in bar 3, under a long C, B, C: the outer bars' chords
-        // come out unclear (a suspended or augmented guess), so the line names the figure and no move (Für Elise below has one).
-        List<Note> notes = [.. Played(Hand.Left, [[48], [52], [55], [60]], [[43], [47], [50], [55]], [[48], [52], [55], [60]]), .. Played(Hand.Right, [[72]], [[71]], [[72]])];
+        // Left: open fifths broken up, C and G in bar 1, G and D in bar 2, C and G in bar 3, under a long C, D, C: no third
+        // says major or minor, so the chords come out unclear and the line names the figure and no move (Für Elise below has
+        // one). Until v1.19 full C and G triads served here, read as a suspended or augmented guess (E-hmap-5).
+        List<Note> notes = [.. Played(Hand.Left, [[48], [55], [60], [67]], [[43], [50], [55], [62]], [[48], [55], [60], [67]]), .. Played(Hand.Right, [[72]], [[74]], [[72]])];
         IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(3 * Bar)), MusicalKey.CMajor);
         Assert.Contains(chords, static chord => chord.IsUncertain);
 

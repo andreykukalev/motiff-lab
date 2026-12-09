@@ -10,7 +10,7 @@ namespace MotiffLab.MusicCore.Facade;
 /// The dna answer, Piece DNA (0018 section 11), «Карта пьесы» since v1.15: every lane, the main chords and «Сыграть сразу».
 /// Its own class beside <see cref="Answer"/> (the shared shapes), so the map's many types stay out of that one.
 /// </summary>
-internal static class DnaAnswer
+internal static partial class DnaAnswer
 {
     /// <summary>
     /// Piece DNA (0018 section 11): every lane with its status (<c>notYet</c>, <c>partial</c>, <c>ready</c>), so the
@@ -39,6 +39,7 @@ internal static class DnaAnswer
         Levels(json, "dynamics", dna.DynamicsStatus, dna.Dynamics);
         DnaPeak(json, dna);
         DnaWork(json, dna.Work);
+        DnaHarmonyMap(json, dna.HarmonyMap);
         if (playNow is { } play)
         {
             json.WriteStartObject("playNow");
@@ -229,12 +230,7 @@ internal static class DnaAnswer
         json.WriteStartArray("passages");
         foreach (ProgressionPassage passage in progression.Passages)
         {
-            json.WriteStartObject();
-            json.WriteNumber("onset", passage.Span.Onset.Value);
-            json.WriteNumber("end", passage.Span.End.Value);
-            json.WriteNumber("firstBar", passage.FirstBar);
-            json.WriteNumber("lastBar", passage.LastBar);
-            json.WriteEndObject();
+            Answer.Passage(json, null, passage.Span, passage.FirstBar, passage.LastBar);
         }
 
         json.WriteEndArray();

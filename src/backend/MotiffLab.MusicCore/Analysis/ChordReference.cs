@@ -169,6 +169,53 @@ internal static class ChordReference
         return [.. Voicing(rootPosition, turning, inversion).Select(pitch => new WrittenTone(pitch, notes[Array.FindIndex(rootPosition, tone => (((pitch - tone) % 12) + 12) % 12 == 0)]))];
     }
 
+    /// <summary>
+    /// The tones in close position nearest the hand before: of the ways to stack them, each turn from <paramref name="lowest"/>
+    /// up, the one whose voices move least from <paramref name="previous"/>, voice by voice (each to the nearest when the two
+    /// hold a different number), the lower on a tie; without a hand before, the lowest. The Reference's progressions and the
+    /// harmony scheme's moves (<see cref="HarmonyMap"/>) lead their voices by it.
+    /// </summary>
+    internal static WrittenTone[] Nearest(IReadOnlyList<WrittenTone> tones, WrittenTone[]? previous, int lowest)
+    {
+        WrittenTone[][] stacks = [.. Enumerable.Range(0, tones.Count).Select(turn => Stack(tones, turn, lowest))];
+        if (previous is null)
+        {
+            return stacks.OrderBy(stack => stack[0].Midi).First();
+        }
+
+        return stacks.OrderBy(stack => Movement(stack, previous)).ThenBy(stack => stack[0].Midi).First();
+    }
+
+    /// <summary>How far the voices move from one hand to the next, in semitones.</summary>
+    private static int Movement(IReadOnlyList<WrittenTone> next, IReadOnlyList<WrittenTone> previous) =>
+        Partners(previous, next).Sum(static pair => Math.Abs(pair.Tone.Midi - pair.Partner.Midi));
+
+    /// <summary>
+    /// Each of <paramref name="tones"/> with the one of <paramref name="among"/> its voice goes to or comes from: voice by
+    /// voice when both hold as many, else the nearest, the lower on a tie. The one voice-leading rule: how far a hand moves
+    /// (<see cref="Nearest"/>) and what the harmony scheme's words say each note does (<see cref="HarmonyMap"/>).
+    /// </summary>
+    internal static (WrittenTone Tone, WrittenTone Partner)[] Partners(IReadOnlyList<WrittenTone> among, IReadOnlyList<WrittenTone> tones) =>
+        among.Count == tones.Count
+            ? [.. tones.Select((tone, index) => (tone, among[index]))]
+            : [.. tones.Select(tone => (tone, among.OrderBy(other => Math.Abs(tone.Midi - other.Midi)).ThenBy(static other => other.Midi).First()))];
+
+    /// <summary>The tones in close position from the one at <paramref name="turn"/>, its lowest from <paramref name="lowest"/> up.</summary>
+    private static WrittenTone[] Stack(IReadOnlyList<WrittenTone> tones, int turn, int lowest)
+    {
+        var stack = new WrittenTone[tones.Count];
+        int previous = lowest - 1;
+        for (int index = 0; index < tones.Count; index++)
+        {
+            WrittenTone tone = tones[(turn + index) % tones.Count];
+            int pitch = previous + 1 + ((((tone.Midi - previous - 1) % 12) + 12) % 12);
+            stack[index] = tone with { Midi = pitch };
+            previous = pitch;
+        }
+
+        return stack;
+    }
+
     /// <summary>How many positions the chord has: one for each tone, but an added ninth is no bass of its own.</summary>
     public static int Turning(ChordType type) => type == ChordType.Add9 ? 3 : Tones(type).Length;
 

@@ -130,7 +130,7 @@ public class FactsDigestTests
         Assert.Equal(piece.Structure.Levels.Phrases.Phrases.Count, ids.Count(id => id.StartsWith("phrase.", StringComparison.Ordinal)));
         Assert.Equal("Фраза 2, такты 4–8, начало: такт 4, доля 3", Text("phrase.2"));
         Assert.Equal("Предложение 1, такты 0–8: фразы 1–2", Text("sentence.1"));
-        Assert.Equal("Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 5, Emaj7 (Vmaj7) 3, C (III) 1, G (VII) 1", Text("chords.section_1"));
+        Assert.Equal("Аккорды части A (такты 0–23), тактов у каждого: Am (i) 10, E (V) 7, C (III) 1, G (VII) 1", Text("chords.section_1"));
         Assert.All(
             items.EnumerateArray().Where(item => item.GetProperty("kind").GetString() is not ("summary" or "range" or "tempo")),
             item => Assert.True(item.TryGetProperty("bars", out _), item.GetProperty("id").GetString()));
