@@ -73,7 +73,7 @@ struct DnaMap: Sendable {
     }
 
     /// From the start of a bar to the end of another, in ticks and bars.
-    struct Passage: Sendable, Equatable {
+    struct Passage: Sendable, Equatable, Decodable {
         var onset: Double
         var end: Double
         var firstBar: Int
@@ -238,6 +238,8 @@ struct DnaMap: Sendable {
     var peak: Peak?
     /// The piece's tempo, music-core's `tempo` answer read beside the map (`read`); nil until read or when refused.
     var tempo: MapTempo?
+    /// The harmony scheme of each stretch of the form (v1.19 «Схема гармонии»); nil where music-core gives none.
+    var harmonyMap: HarmonyMap?
 
     /// What the «Знакомство» line says of the piece (v1.15 plan item 4; read by the doors lane, the phrases from
     /// `PiecePhrases.units`): its sections, all its bars, and those that bring new material.
@@ -349,6 +351,8 @@ struct DnaMap: Sendable {
         }
         work = (object["work"] as? [String: Any]).map(Work.init(json:))
         peak = (object["peak"] as? [String: Any]).map(Peak.init(json:))
+        // Typed where it is read whole (step B5): a field of the contract missing is told, not read as empty.
+        harmonyMap = object["harmonyMap"] is [String: Any] ? FacadeAnswer.decode(HarmonyAnswer.self, answer, of: "dna")?.harmonyMap : nil
     }
 }
 

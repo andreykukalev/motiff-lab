@@ -1,0 +1,247 @@
+import Foundation
+
+/// The harmony scheme of each stretch of the form (v1.19 «Схема гармонии», plan items 2 to 5; the `dna` answer's
+/// `harmonyMap`, written by music-core's `HarmonyMap`): the chords as nodes in three zones, the steps between neighbours in
+/// time with how often each is heard, the moves named over them with the voicings a hand plays, the bars in order, and, where
+/// no chord is returned to, the descent. Every word, chord, zone, count and voicing is music-core's; this file reads them
+/// and holds the screen's rules over them (`HarmonyScheme`), never a musical rule of its own.
+struct HarmonyMap: Decodable, Equatable, Sendable {
+    /// "ready", "partial" or "notYet".
+    let status: String
+    let stretches: [Stretch]
+
+    struct Stretch: Decodable, Equatable, Sendable, Identifiable {
+        let id: String
+        /// The form section's id, and its letter, «A» or «A · 2» for a part of a section split at its full closes home.
+        let section: String
+        let label: String
+        /// The stretch whose scheme this one shows, having the same material; nil for its own.
+        let sameAs: String?
+        let passage: DnaMap.Passage
+        /// One sentence on how the stretch moves.
+        let lead: String
+        /// "web", "descent" or "unclear" (more than half its bars unsure: no scheme).
+        let kind: String
+        /// Its local key in words, «ля минор».
+        let key: String
+        let chords: [Chord]
+        let steps: [Step]
+        let moves: [Move]
+        let order: [Bar]
+        /// One bead per chord struck, for a descent only; nil or empty otherwise.
+        let descent: [Bead]?
+
+        var beads: [Bead] { descent ?? [] }
+        var unclear: Bool { kind == "unclear" }
+        var isDescent: Bool { kind == "descent" }
+        var bars: Int { max(1, passage.lastBar - passage.firstBar + 1) }
+        var range: Range<Double> { passage.onset..<passage.end }
+
+        func chord(_ id: String?) -> Chord? { chords.first { $0.id == id } }
+        func move(_ id: String?) -> Move? { moves.first { $0.id == id } }
+    }
+
+    struct Chord: Decodable, Equatable, Sendable, Identifiable {
+        let id: String
+        let symbol: String
+        /// The forms held in one node (C, C/E, Cmaj7), as music-core spells them.
+        let variants: [String]
+        /// «ля минор».
+        let name: String
+        let degree: String
+        /// "tonic", "subdominant", "dominant" or "none".
+        let function: String
+        /// "home", "aside" or "tension".
+        let zone: String
+        /// A secondary dominant: the chord it pulls to, «G»; nil otherwise.
+        let pull: String?
+        /// The bars it holds: its node's weight.
+        let bars: Int
+        /// Where it is first heard.
+        let first: DnaMap.Passage
+        /// Its notes, MIDI, close and near C4.
+        let voicing: [Int]
+    }
+
+    /// Two neighbours in time, each pair once, and how often the music goes so.
+    struct Step: Decodable, Equatable, Sendable {
+        let from: String
+        let to: String
+        let count: Int
+        /// The move this step belongs to; nil for none.
+        let move: String?
+    }
+
+    /// A recurring path of two to four chords, named («Уйти и вернуться»), or the chords themselves where unnamed.
+    struct Move: Decodable, Equatable, Sendable, Identifiable {
+        let id: String
+        let name: String
+        /// "awayAndBack", "circleThrough", "majorAndBack", "slide", "home" or "plain".
+        let kind: String
+        let chords: [String]
+        /// «Am → E → Am · тоника → доминанта → тоника».
+        let terms: String
+        /// One voicing per chord of the move, MIDI: what the hand holds.
+        let hand: [[Int]]
+        /// The left hand's block chords taken as written.
+        let handWritten: Bool
+        /// Which notes stay under the fingers and which move where.
+        let handWords: String
+        /// «Так 6 раз в разделе A и ещё в C.»
+        let `where`: String
+        /// Every place it is heard; the first is the one heard first.
+        let passages: [DnaMap.Passage]
+        /// The move's voicings engraved, for the card's notes.
+        let mei: String
+    }
+
+    /// A bar of «По порядку».
+    struct Bar: Decodable, Equatable, Sendable {
+        let bar: Int
+        /// Its chord's id; nil for a bar with no chord (a melody alone) or one read unsure.
+        let chord: String?
+        let unsure: Bool
+        /// "full" or "half" where the music closes in it; nil otherwise.
+        let close: String?
+    }
+
+    /// A chord struck in a descent: named only where music-core is sure.
+    struct Bead: Decodable, Equatable, Sendable {
+        let chord: String?
+        let symbol: String?
+        /// Its lowest note, MIDI: the bead's height.
+        let low: Int
+        /// When it is struck, in ticks.
+        let at: Double
+        let unsure: Bool
+    }
+
+    /// The stretch whose scheme a stretch shows: the one it has the same material as, else itself.
+    func drawn(_ stretch: Stretch) -> Stretch {
+        stretch.sameAs.flatMap { same in stretches.first { $0.id == same } } ?? stretch
+    }
+}
+
+/// The `dna` answer's `harmonyMap`, read as a typed answer (`FacadeAnswer.decode`): nil where music-core gives none.
+struct HarmonyAnswer: Decodable {
+    let harmonyMap: HarmonyMap?
+}
+
+/// What is chosen on the scheme: a move (from its step), a chord (its node, a cell of «По порядку») or a bead of a descent.
+enum SchemeChoice: Equatable, Sendable {
+    case move(String)
+    case chord(String)
+    case bead(Int)
+}
+
+/// The scheme's rules over music-core's answer (HarmonySchemeTests): which stretch shows, the form strip, what is lit while
+/// the stretch plays, the keys a move's step shows. No chord, zone or count is worked out here.
+enum HarmonyScheme {
+    /// The stretch shown: the one chosen, else the first with a scheme, else the first.
+    static func stretch(_ map: HarmonyMap?, chosen: String?) -> HarmonyMap.Stretch? {
+        guard let map else { return nil }
+        return map.stretches.first { $0.id == chosen } ?? map.stretches.first { !$0.unclear } ?? map.stretches.first
+    }
+
+    /// What the card shows when nothing is chosen yet: the stretch's first move, else its heaviest chord (E-scheme-2).
+    static func choice(_ chosen: SchemeChoice?, in stretch: HarmonyMap.Stretch) -> SchemeChoice? {
+        if let chosen { return chosen }
+        if let move = stretch.moves.first { return .move(move.id) }
+        return stretch.chords.max { $0.bars < $1.bars }.map { .chord($0.id) }
+    }
+
+    /// A section of the form strip: its letter and bars, and its stretches (more than one where it is split).
+    struct StripSection: Equatable {
+        var section: FormSection
+        var parts: [HarmonyMap.Stretch]
+        var bars: Int { max(1, section.lastBar - section.firstBar + 1) }
+    }
+
+    /// The form's sections in order, each with its stretches, a section music-core gives no stretch for kept with none.
+    static func strip(_ form: [FormSection], _ map: HarmonyMap) -> [StripSection] {
+        form.map { section in StripSection(section: section, parts: map.stretches.filter { $0.section == section.id }) }
+    }
+
+    /// A zone's colour token: home the tonic's, tension the dominant's, aside the subdominant's (the lead's decision 8).
+    static func zoneColour(_ zone: String) -> String {
+        switch zone {
+        case "home": "fn-t"
+        case "tension": "fn-d"
+        default: "fn-s"
+        }
+    }
+
+    /// The zones left to right, home first.
+    static let zones = ["home", "aside", "tension"]
+
+    /// The bar of «По порядку» sounding at a tick: the index of the bar that holds it; nil outside the stretch.
+    static func sounding(_ order: [HarmonyMap.Bar], _ map: DnaMap, tick: Double) -> Int? {
+        order.firstIndex { map.bar($0.bar)?.contains(tick) ?? false }
+    }
+
+    /// The step the music has just taken at a bar of «По порядку»: from the last chord before it that differs to its chord.
+    static func step(into index: Int, _ order: [HarmonyMap.Bar]) -> (from: String, to: String)? {
+        guard order.indices.contains(index), let to = order[index].chord,
+              let from = order[..<index].last(where: { $0.chord != nil && $0.chord != to })?.chord else { return nil }
+        // The same chord held on over several bars stays lit on the step that brought it (bars without a chord between).
+        return (from, to)
+    }
+
+    /// The cells of «По порядку» a choice points at: a move's first place, a chord's bars, a bead's bar.
+    static func cells(_ choice: SchemeChoice?, _ stretch: HarmonyMap.Stretch, drawn: HarmonyMap.Stretch, _ map: DnaMap) -> Set<Int> {
+        switch choice {
+        case .move(let id):
+            guard let first = drawn.move(id)?.passages.first else { return [] }
+            return Set(stretch.order.indices.filter { (first.firstBar...max(first.firstBar, first.lastBar)).contains(stretch.order[$0].bar) })
+        case .chord(let id):
+            return Set(stretch.order.indices.filter { stretch.order[$0].chord == id })
+        case .bead(let index):
+            guard drawn.beads.indices.contains(index) else { return [] }
+            return sounding(stretch.order, map, tick: drawn.beads[index].at).map { [$0] } ?? []
+        case nil:
+            return []
+        }
+    }
+
+    /// The cell of «По порядку» under a touch along a row `width` wide of `count` cells (E-scheme-6: a touch between two
+    /// cells takes the nearer, never none).
+    static func cell(at x: Double, width: Double, count: Int) -> Int? {
+        guard count > 0, width > 0 else { return nil }
+        return min(count - 1, max(0, Int(x / width * Double(count))))
+    }
+
+    /// A step of a move on the keys: the notes sounding, the notes the hand left (dashed), and an arc from each left
+    /// note to the nearest one it went to (the proposal's card, tools/shots.cjs `keyboard`).
+    struct Keys: Equatable {
+        struct Arc: Equatable {
+            var from: Int
+            var to: Int
+        }
+
+        var sounding: [Int]
+        var left: [Int]
+        var arcs: [Arc]
+        /// The keyboard's span: the C at or below the lowest note to the B at or above the highest.
+        var low: Int
+        var high: Int
+    }
+
+    /// From one voicing to the next; a chord alone (no `from`) shows its notes sounding.
+    static func keys(from: [Int]?, to: [Int]) -> Keys? {
+        let all = (from ?? []) + to
+        guard let lowest = all.min(), let highest = all.max() else { return nil }
+        let before = from ?? to
+        let left = before.filter { !to.contains($0) }
+        let came = to.filter { !before.contains($0) }
+        let arcs = left.compactMap { note in
+            came.min { abs($0 - note) < abs($1 - note) }.map { Keys.Arc(from: note, to: $0) }
+        }
+        return Keys(sounding: to, left: left, arcs: arcs, low: lowest - lowest % 12, high: highest + 11 - highest % 12)
+    }
+
+    /// A step read out: «ля минор → ми мажор, 5 раз».
+    static func said(_ step: HarmonyMap.Step, _ stretch: HarmonyMap.Stretch, _ text: UIText) -> String {
+        let name = { (id: String) in stretch.chord(id).map { $0.name.isEmpty ? $0.symbol : $0.name } ?? "" }
+        return "\(name(step.from)) → \(name(step.to)), \(text.count("scheme.times", step.count))"
+    }
+}
