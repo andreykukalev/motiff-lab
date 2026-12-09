@@ -27,11 +27,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     other files but `DnaPlayhead`, `HarmonyMap`, `HarmonySchemeLayout` and `HarmonySchemeView` are extensions of it.
   - `HarmonyMap.swift` (v1.19 «Схема гармонии»): `HarmonyMap`, music-core's `harmonyMap` decoded whole (stretches, chords,
     steps, moves, «По порядку», a descent's beads; `drawn` for a stretch with the same material), `HarmonyAnswer`,
-    `SchemeChoice`, and the screen's rules in `enum HarmonyScheme` (`stretch`, `choice`, `strip`, `zoneColour`, `lit`,
-    `line`, `sounding`, `step`, `cells`, `cell`, `keys`, `said`; `HarmonySchemeTests` on `HarmonyMapFixture`).
+    `SchemeChoice`, and the screen's rules in `enum HarmonyScheme` (`stretch`, `choice`, `strip` with each split part's
+    share, `zoneColour`, `lit`, `matched` (a bead of another stretch's descent), `line`, `sounding`, `step`, `cells`,
+    `cell`, `keys`, `form` (a chord's forms on the keys), `words` (a stretch's words with or without its letter), `said`;
+    `HarmonySchemeTests` on `HarmonyMapFixture`, music-core's real answers).
   - `HarmonySchemeLayout.swift`: where the scheme's nodes, arrows and beads stand, a pure function of a stretch and the
-    room (zones as columns; nodes sized by bars, the main two on one line, the bridge between them, rows; arrows bent
-    apart and clear of nodes; a descent's beads by their lowest note; `fitted`, `hit`; `HarmonySchemeLayoutTests`).
+    room (zones as columns; nodes sized by bars, the main two on one line, the bridge between them, rows with the pair
+    heard most side by side; arrows bent apart and clear of nodes, their counts clear of them; a descent from home to
+    where it arrives in tension, its beads by their lowest note, its way home under them; `fitted`, `hit`;
+    `HarmonySchemeLayoutTests` on every real stretch in six rooms).
   - `HarmonySchemeView.swift`: `HarmonySchemeView`, the scheme drawn from the layout (zones, arrows on a `Canvas`, nodes,
     beads, counts, the choice and the playing path in cobalt, VoiceOver's nodes, steps in words and beads), and
     `HarmonyOrderRow`, «По порядку».
@@ -39,7 +43,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     form strip, the scheme and its card side by side in landscape, «По порядку», «Сыграть раздел» with «Играть вместе»;
     `onChordTapped`, the one way a chord is chosen).
   - `DnaSchemeCards.swift`: `SchemeArt` (the Reference's views handed in) and the card beside the scheme (`schemeCard`: a
-    move's name, chords, notes, keys, words, «Послушать», «Сыграть самому», «В нотах»; a chord's; a bead's).
+    move's name, chords, notes, keys, words, «Послушать», «Сыграть самому», «В нотах»; a chord's, its forms one by one
+    on the keys; a bead's).
   - `DnaIntro.swift` (v1.15 plan item 4; v1.19 the key, metre, harmony and form points gone to the scheme): «Знакомство»
     under the scheme (`intro`: the work strip, «Сыграть сразу» (`playNowBlock`, «Играть вместе»), the opening; a place by
     its role first, its bars after it small, `DnaIntro.placed`, E-map-13), and the closes into their bars under «Другие

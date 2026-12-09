@@ -222,12 +222,25 @@ enum HarmonySchemeLayout {
             (chord.pull == nil ? 0 : 1000) + between(chord.id, tension.first?.id, stretch) - between(chord.id, home.first?.id, stretch)
         }
         for (index, row) in rows.enumerated() { // the middle line is the bridge's: the rows from slot 1, above first
-            for (place, chord) in row.sorted(by: { lean($0) < lean($1) }).enumerated() {
+            for (place, chord) in together(row.sorted(by: { lean($0) < lean($1) }), stretch).enumerated() {
                 let x = zones[1].minX + zones[1].width * CGFloat(place + 1) / CGFloat(row.count + 1)
                 nodes.append(Node(id: chord.id, center: CGPoint(x: x, y: y(index + 1)), radius: sizes.radius(chord)))
             }
         }
         return nodes
+    }
+
+    /// A row with the two of its chords the music goes between most (twice or more) side by side: the second moved next to
+    /// the first, so their arrow stays short and passes no other node (Für Elise's C: A7 → Dm beside each other).
+    private static func together(_ row: [HarmonyMap.Chord], _ stretch: HarmonyMap.Stretch) -> [HarmonyMap.Chord] {
+        let pairs = row.indices.flatMap { a in row.indices.filter { $0 > a }.map { b in (a: a, b: b, count: between(row[a].id, row[b].id, stretch)) } }
+        guard let strongest = pairs.filter({ $0.count >= 2 }).max(by: { $0.count < $1.count }), strongest.b - strongest.a > 1 else {
+            return row
+        }
+        var row = row
+        let moved = row.remove(at: strongest.b)
+        row.insert(moved, at: strongest.a + 1)
+        return row
     }
 
     /// The radii made smaller, all by one share, where two nodes would touch, and each kept inside the body under the zones'
@@ -250,16 +263,27 @@ enum HarmonySchemeLayout {
 
     // MARK: - The descent
 
-    /// The beads between home and tension: the chords struck one after the other, the first ones on the home chord and the
-    /// last ones on the tension chord taken into their nodes; a bead's height by its lowest note, named where music-core is
-    /// sure and the name before it leaves room.
+    /// The beads between home and tension: the chords struck one after the other, from the home chord to where the descent
+    /// arrives at tension. The home node stands for the first home chord struck where at most two chords come before it (an
+    /// upbeat, Chopin's second half opening on B7), the tension node for the last tension chord struck where at most two
+    /// come after it (the arrival home, which the arrow home draws); the line runs from the one to the other. A bead's
+    /// height by its lowest note, named where music-core is sure and the name before it leaves room.
     private static func descent(_ stretch: HarmonyMap.Stretch, into drawn: inout Drawn, sizes: Sizes, body: CGRect, metrics: Metrics) {
-        let home = ranked("home", stretch).first, tension = ranked("tension", stretch).first
-        let all = Array(stretch.beads.enumerated())
-        var entries = ArraySlice(all)
-        while let first = entries.first, first.element.chord != nil, first.element.chord == home?.id { entries.removeFirst() }
-        while let last = entries.last, last.element.chord != nil, last.element.chord == tension?.id { entries.removeLast() }
-        let lows = stretch.beads.map(\.low)
+        let beads = stretch.beads
+        let home = ranked("home", stretch).first
+        let arrival = beads.last { stretch.chord($0.chord)?.zone == "tension" }?.chord
+        let tension = stretch.chord(arrival) ?? ranked("tension", stretch).first
+        var kept = beads.indices
+        var homeLow: Int?, tensionLow: Int?
+        if let start = beads.firstIndex(where: { $0.chord != nil && $0.chord == home?.id }), start <= 2 {
+            kept = (beads[start...].firstIndex { $0.chord != home?.id } ?? beads.endIndex)..<kept.upperBound
+            homeLow = beads[start].low
+        }
+        if let end = beads[kept].lastIndex(where: { $0.chord != nil && $0.chord == tension?.id }), beads.count - 1 - end <= 2 {
+            kept = kept.lowerBound..<((beads[kept.lowerBound..<end].lastIndex { $0.chord != tension?.id }).map { $0 + 1 } ?? kept.lowerBound)
+            tensionLow = beads[end].low
+        }
+        let lows = beads[kept].map(\.low) + [homeLow, tensionLow].compactMap { $0 }
         let highest = lows.max() ?? 60, lowest = lows.min() ?? 60
         let top = body.minY + 2 * metrics.gap, bottom = body.maxY - metrics.gap
         func y(_ low: Int) -> CGFloat {
@@ -267,29 +291,31 @@ enum HarmonySchemeLayout {
         }
         let aside = drawn.zones[1]
         let pad = 2 * metrics.gap
-        let spacing = entries.count > 1 ? (aside.width - 2 * pad) / CGFloat(entries.count - 1) : 0
-        let radius = entries.count > 1 ? max(2, min(metrics.bead, spacing / 2 - 1)) : metrics.bead
+        let count = kept.count
+        let spacing = count > 1 ? (aside.width - 2 * pad) / CGFloat(count - 1) : 0
+        let radius = count > 1 ? max(2, min(metrics.bead, spacing / 2 - 1)) : metrics.bead
         var lastNamed: (x: CGFloat, room: CGFloat)?
-        drawn.beads = entries.enumerated().map { place, entry in
-            let x = entries.count > 1 ? aside.minX + pad + spacing * CGFloat(place) : aside.midX
-            let symbol = entry.element.unsure ? nil : entry.element.symbol
+        drawn.beads = kept.enumerated().map { place, entry in
+            let x = count > 1 ? aside.minX + pad + spacing * CGFloat(place) : aside.midX
+            let symbol = beads[entry].unsure ? nil : beads[entry].symbol
             var named = false
             if let symbol {
                 let room = CGFloat(symbol.count) * 7 + metrics.gap
                 named = lastNamed.map { x - $0.x >= ($0.room + room) / 2 } ?? true
                 if named { lastNamed = (x, room) }
             }
-            return Bead(entry: entry.offset, center: CGPoint(x: x, y: y(entry.element.low)), radius: radius, named: named)
+            return Bead(entry: entry, center: CGPoint(x: x, y: y(beads[entry].low)), radius: radius, named: named)
         }
         var nodes: [Node] = []
-        for (chord, zone, low) in [(home, drawn.zones[0], stretch.beads.first?.low), (tension, drawn.zones[2], stretch.beads.last?.low)] {
+        for (chord, zone, low) in [(home, drawn.zones[0], homeLow), (tension, drawn.zones[2], tensionLow)] {
             guard let chord else { continue }
             let r = sizes.radius(chord)
-            let at = min(max(y(low ?? highest), body.minY + r), body.maxY - r)
+            let at = min(max(low.map(y) ?? (y(highest) + y(lowest)) / 2, body.minY + r), body.maxY - r)
             nodes.append(Node(id: chord.id, center: CGPoint(x: zone.midX, y: at), radius: r))
         }
         drawn.nodes = fitted(nodes, in: body, metrics: metrics)
-        drawn.line = [drawn.node(home?.id)?.center].compactMap { $0 } + drawn.beads.map(\.center) + [drawn.node(tension?.id)?.center].compactMap { $0 }
+        let from = homeLow == nil ? nil : drawn.node(home?.id)?.center, to = tensionLow == nil ? nil : drawn.node(tension?.id)?.center
+        drawn.line = [from].compactMap { $0 } + drawn.beads.map(\.center) + [to].compactMap { $0 }
     }
 
     // MARK: - Arrows
@@ -299,40 +325,59 @@ enum HarmonySchemeLayout {
         let most = max(1, stretch.steps.map(\.count).max() ?? 1)
         // What an arrow keeps clear of: the nodes and a descent's beads.
         let obstacles = drawn.nodes + drawn.beads.map { Node(id: "", center: $0.center, radius: $0.radius) }
+        // A descent's way home bends away from its beads, under them as the mockup draws it.
+        let beadsMiddle = drawn.beads.isEmpty ? nil : CGPoint(x: drawn.beads.map(\.center.x).reduce(0, +) / CGFloat(drawn.beads.count),
+                                                              y: drawn.beads.map(\.center.y).reduce(0, +) / CGFloat(drawn.beads.count))
         let labelled = Set(stretch.steps.indices.filter { stretch.steps[$0].count >= 2 && 2 * stretch.steps[$0].count >= most }
             .sorted { stretch.steps[$0].count > stretch.steps[$1].count }.prefix(4))
         return stretch.steps.enumerated().compactMap { index, step in
             guard step.from != step.to, let a = drawn.node(step.from), let b = drawn.node(step.to) else { return nil }
             if homeOnly && !(stretch.chord(step.from)?.zone == "tension" && stretch.chord(step.to)?.zone == "home") { return nil }
             let both = stretch.steps.contains { $0.from == step.to && $0.to == step.from }
-            var arrow = curve(a, b, both: both, obstacles: obstacles, room: room, metrics: metrics)
+            var arrow = curve(a, b, both: both, away: homeOnly ? beadsMiddle : nil, obstacles: obstacles, room: room, metrics: metrics)
             arrow.step = index
             arrow.width = min(5, 1 + 0.8 * CGFloat(step.count))
             arrow.pale = 3 * step.count < most || step.count < 2
-            if labelled.contains(index) {
-                let mid = arrow.point(0.5), base = CGPoint(x: (arrow.start.x + arrow.end.x) / 2, y: (arrow.start.y + arrow.end.y) / 2)
-                var out = CGPoint(x: mid.x - base.x, y: mid.y - base.y)
-                if hypot(out.x, out.y) < 1 { out = CGPoint(x: 0, y: -1) } // a straight arrow: its label above it
-                let length = hypot(out.x, out.y)
-                let away = arrow.width / 2 + 1.5 * metrics.gap
-                arrow.label = CGPoint(x: mid.x + out.x / length * away, y: mid.y + out.y / length * away)
-            }
+            if labelled.contains(index) { arrow.label = label(arrow, clearOf: drawn.nodes, metrics: metrics) }
             return arrow
         }
     }
 
+    /// Where «5 раз» stands: beside the curve's middle on its outer side, else its inner side, wherever the words clear every
+    /// node; nil where neither does (two nodes side by side: the card says how often).
+    private static func label(_ arrow: Arrow, clearOf nodes: [Node], metrics: Metrics) -> CGPoint? {
+        let mid = arrow.point(0.5), base = CGPoint(x: (arrow.start.x + arrow.end.x) / 2, y: (arrow.start.y + arrow.end.y) / 2)
+        var out = CGPoint(x: mid.x - base.x, y: mid.y - base.y)
+        if hypot(out.x, out.y) < 1 { out = CGPoint(x: 0, y: -1) } // a straight arrow: its label above it first
+        let length = hypot(out.x, out.y)
+        let away = arrow.width / 2 + 1.5 * metrics.gap
+        // The words as a box half a fingertip wide and a gap high each way, half a gap clear of a node.
+        func clear(_ point: CGPoint, _ node: Node) -> Bool {
+            hypot(max(abs(point.x - node.center.x) - metrics.touch / 2, 0), max(abs(point.y - node.center.y) - metrics.gap, 0))
+                >= node.radius + metrics.gap / 2
+        }
+        return [CGFloat(1), -1].map { side in CGPoint(x: mid.x + side * out.x / length * away, y: mid.y + side * out.y / length * away) }
+            .first { point in nodes.allSatisfy { clear(point, $0) } }
+    }
+
     /// The curve from `a` to `b`: bent to one side where the music also goes back (each way on its own side), else straight
     /// where it passes no other node or bead, else bent the least way that clears them, clockwise first (the way out over
-    /// the top, the way home underneath, as the mockups draw it); always inside the room where a way inside is clear.
-    private static func curve(_ a: Node, _ b: Node, both: Bool, obstacles: [Node], room: CGRect, metrics: Metrics) -> Arrow {
+    /// the top, the way home underneath, as the mockups draw it); always inside the room where a way inside is clear. With
+    /// `away` (a descent's way home), bent well away from that point first.
+    private static func curve(_ a: Node, _ b: Node, both: Bool, away: CGPoint?, obstacles: [Node], room: CGRect, metrics: Metrics) -> Arrow {
         let dx = b.center.x - a.center.x, dy = b.center.y - a.center.y
         let length = max(1, hypot(dx, dy))
         let normal = CGPoint(x: -dy / length, y: dx / length)
         let mid = CGPoint(x: (a.center.x + b.center.x) / 2, y: (a.center.y + b.center.y) / 2)
         // Both ways: each bent to its own right of the way it goes, so the two lie apart.
         let bent = max(0.14 * length, 3 * metrics.gap)
-        let tries: [CGFloat] = both ? [bent, 0.6 * bent, 0.35 * bent, 1.6 * bent]
+        // Both ways: the gentlest last, under a node close above the line (Für Elise's C in a small room).
+        var tries: [CGFloat] = both ? [bent, 0.6 * bent, 0.35 * bent, 1.6 * bent, 0.2 * bent]
             : [0, -0.2, 0.2, -0.27, 0.27, -0.35, 0.35].map { $0 * length }
+        if let away {
+            let side: CGFloat = (away.x - mid.x) * normal.x + (away.y - mid.y) * normal.y > 0 ? -1 : 1
+            tries = [0.35, 0.27, 0.2].map { side * $0 * length } + tries
+        }
         func arrow(_ offset: CGFloat) -> Arrow {
             // The control twice as far out as the curve's middle goes.
             let control = CGPoint(x: mid.x + normal.x * 2 * offset, y: mid.y + normal.y * 2 * offset)

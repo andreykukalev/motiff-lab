@@ -22,11 +22,12 @@ extension DnaScreen {
                 if !map.form.isEmpty {
                     formStrip(harmony, shown: stretch)
                 }
-                if stretch.unclear {
+                if harmony.unclear(stretch) {
                     unclearLine(stretch)
                 } else {
                     caption(drawn.isDescent ? text["scheme.captionDescent"]
-                            : text.format("scheme.caption", stretch.label, text.count("scheme.chords", drawn.chords.count)))
+                            : HarmonyScheme.words(stretch, text, lettered: "scheme.caption", piece: "scheme.captionPiece",
+                                                  text.count("scheme.chords", drawn.chords.count)))
                     schemeAndCard(stretch, drawn)
                 }
                 playRow(stretch)
@@ -81,14 +82,19 @@ extension DnaScreen {
             let room = max(0, proxy.size.width - CGFloat(max(0, sections.count - 1)) * gap)
             HStack(spacing: gap) {
                 ForEach(sections, id: \.section.id) { part in
-                    HStack(spacing: 2) {
-                        if part.parts.count > 1 { // split at its closes home: «A · 1», «A · 2» under one letter
-                            ForEach(part.parts) { stretch in stripButton(stretch.label, stretch, shown: shown) }
-                        } else {
-                            stripButton(part.section.label, part.parts.first, shown: shown)
+                    let width = room * CGFloat(part.bars) / CGFloat(total)
+                    if part.parts.count > 1 { // split at its closes home: «A · 1», «A · 2» under one letter, each by its bars
+                        let inner = max(0, width - CGFloat(part.parts.count - 1) * 2)
+                        HStack(spacing: 2) {
+                            ForEach(part.parts.indices, id: \.self) { index in
+                                stripButton(part.parts[index].label, part.parts[index], harmony, shown: shown)
+                                    .frame(width: inner * CGFloat(part.shares[index]))
+                            }
                         }
+                        .frame(width: width)
+                    } else {
+                        stripButton(part.section.label, part.parts.first, harmony, shown: shown).frame(width: width)
                     }
-                    .frame(width: room * CGFloat(part.bars) / CGFloat(total))
                 }
             }
         }
@@ -99,7 +105,7 @@ extension DnaScreen {
 
     /// A section, or a part of one: its letter, cobalt while shown, dashed where its chords are read unsure; a section
     /// music-core gives no scheme for takes no tap.
-    private func stripButton(_ label: String, _ stretch: HarmonyMap.Stretch?, shown: HarmonyMap.Stretch) -> some View {
+    private func stripButton(_ label: String, _ stretch: HarmonyMap.Stretch?, _ harmony: HarmonyMap, shown: HarmonyMap.Stretch) -> some View {
         let on = stretch?.id == shown.id
         let shape = RoundedRectangle(cornerRadius: CGFloat.ds("r-s"))
         return Button {
@@ -109,7 +115,7 @@ extension DnaScreen {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.ds(on ? "accent-tint" : "surface"), in: shape)
                 .overlay(shape.strokeBorder(Color.ds(on ? "accent" : "hairline-strong"),
-                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch?.unclear ?? true) ? [] : [4, 3])))
+                                            style: StrokeStyle(lineWidth: on ? 2 : 1, dash: on || !(stretch.map(harmony.unclear) ?? true) ? [] : [4, 3])))
         }
         .buttonStyle(.plain)
         .disabled(stretch == nil)
@@ -169,7 +175,7 @@ extension DnaScreen {
         guard stretch.id != stretchId else { return }
         stretchId = stretch.id
         chosen = nil
-        moveStep = 0
+        cardStep = 0
     }
 
     private func schemeTapped(_ hit: HarmonySchemeLayout.Hit, _ drawn: HarmonyMap.Stretch) {
@@ -180,15 +186,16 @@ extension DnaScreen {
             // A step that is no move's is no target of its own (E-scheme-3).
             guard let move = drawn.steps[index].move else { return }
             chosen = .move(move)
-            moveStep = 0
+            cardStep = 0
         case .bead(let index):
             chosen = .bead(index)
         }
     }
 
-    /// A chord tapped on the scheme or in «По порядку»: the one way in (plan default 7), its card shown.
+    /// A chord tapped on the scheme or in «По порядку»: the one way in (plan default 7), its card shown from its first form.
     func onChordTapped(_ id: String) {
         chosen = .chord(id)
+        cardStep = 0
     }
 
     /// A cell of «По порядку»: its chord's card; a bar with no chord, or read unsure, heard once (E-scheme-6).

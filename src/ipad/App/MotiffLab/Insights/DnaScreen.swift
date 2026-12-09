@@ -56,8 +56,8 @@ struct DnaScreen: View {
     @State var stretchId: String? = nil
     /// What is chosen on the scheme, its card shown; nil for the stretch's first move (`HarmonyScheme.choice`).
     @State var chosen: SchemeChoice? = nil
-    /// The step of the chosen move the keys show.
-    @State var moveStep = 0
+    /// What the card shows on the keys: the step of the chosen move, or the form of the chosen chord.
+    @State var cardStep = 0
     /// «Другие ряды» opened or closed by the player; nil until then: closed under a scheme, open where none shows (E-scheme-1).
     @State var otherRows: Bool? = nil
     /// Puts the player's hands back as they were before «Сыграть раздел» with «Играть вместе» (`handsGivenBack`).

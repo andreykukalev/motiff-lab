@@ -1663,18 +1663,22 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card: the line
   «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По порядку» is not shown, «Сыграть раздел» stays. A
-  recording's notes, mostly unsure, end here; a section of the form music-core gives no stretch for is in the strip,
-  dashed, and takes no tap · plan default 5 · v1.19 scheme
+  recording's notes, mostly unsure, end here; so does a stretch with the same material as one read unsure (Bach's prelude,
+  one section read unsure, is the real case); a section of the form music-core gives no stretch for is in the strip,
+  dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`)
 - `E-scheme-5` · A stretch with the same material as another (`sameAs`) · its letter chooses it; the scheme, its moves and
   its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
   scheme (`HarmonySchemeTests`)
 - `E-scheme-6` · A touch on «По порядку» · the nearer cell, never none; a cell with a chord chooses that chord (the one way
   in, `onChordTapped`), an empty or unsure cell is heard once, its button reading Stop as a card's Hear does (#582 item
   14) · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
-- `E-scheme-7` · A descent · its first beads on the home chord and its last on the tension chord are those nodes; only the
-  arrow home is drawn, and only where music-core's steps hold it; a bead is named only where music-core is sure and the
-  name before it leaves room (VoiceOver reads every bead) · plan default 6, the proposal's Chopin mockup · v1.19 scheme
-  (`HarmonySchemeLayoutTests`)
+- `E-scheme-7` · A descent · the home node stands for the first home chord struck where at most two chords come before it
+  (an upbeat: Chopin's second half opens on B7), the tension node for the last tension chord struck where at most two come
+  after it (Bsus4, not the B7 of the upbeat), and those chords and what lies outside them are no beads; the line runs from
+  the one node to the other through the beads, their height by the lows of what is drawn; only the arrow home is drawn,
+  where music-core's steps hold it, bent away from the beads (under them); a bead is named only where music-core is sure
+  and the name before it leaves room (VoiceOver reads every bead drawn) · plan default 6, the proposal's Chopin mockup ·
+  v1.19 scheme (`HarmonySchemeLayoutTests`)
 - `E-scheme-8` · «Сыграть раздел» with «Играть вместе» on · the right hand alone sounds (the melody) and the player's hands
   come back as they were when the stretch ends, is stopped, another passage or the piece starts, or the map closes;
   without hands to tell apart the switch is not shown · MAP-02's «Играть вместе» · v1.19 scheme
@@ -1684,6 +1688,17 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   touches, all inside the frame; at most four counts written; an arrow bends the least way that clears the nodes and
   beads, clockwise first, and never into the zones' names · plan risk «тесно» · v1.19 scheme
   (`HarmonySchemeLayoutTests`)
-- `E-scheme-11` · A chord with several forms (C, C/E, Cmaj7) · its card names them in one line and shows the one voicing
-  music-core gives on the keys (the contract has one per chord) · lead's item «варианты по очереди» awaits voicings per
-  form · v1.19 scheme
+- `E-scheme-11` · A chord with several forms (F, Fmaj7/C, Fmaj7) · its card has a chip per form, the first on the keys; a
+  chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord chosen anew starts at its
+  first form · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-12` · A stretch with the same material as another whose scheme is a descent, playing or a bead chosen · the
+  bead lit is the drawn one with the same chord at the nearest point of the way to the stretch's own bead last struck (the
+  same bead where the two are one), a bead chosen points at the stretch's own bar and is heard there; none where the drawn
+  descent has no such chord · E-scheme-5 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-13` · A piece with no form (one stretch, no section, no letter, E-hmap-9) · no form strip; the cards and the
+  caption say «Ход», «Аккорд», «Звучит 8 тактов в пьесе» without a section · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-14` · A section split in two (E-hmap-8) · its letter's width in the form strip holds «A · 1» and «A · 2», each
+  as wide as its bars · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-15` · A count «2 раза» with no room beside its arrow (two nodes side by side, Für Elise's A7 → Dm in a small
+  room) · on the curve's other side, else not written (the card says how often; VoiceOver reads every step's count) · plan
+  item 4 · v1.19 scheme (`HarmonySchemeLayoutTests`)

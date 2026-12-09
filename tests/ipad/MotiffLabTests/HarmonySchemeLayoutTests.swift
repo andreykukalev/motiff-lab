@@ -4,50 +4,79 @@ import XCTest
 @testable import MotiffLab
 
 /// The harmony scheme's layout (v1.19 lane scheme item 3, plan risk «расстановка должна быть спокойной на любой пьесе»): on
-/// the mockups' stretches (Für Elise A, Bach, Chopin) and a crowded one, in a landscape and an upright room and a small one,
-/// no node or bead overlaps another and each stays inside the frame; the zones stand left to right, home, aside, tension;
-/// the two main nodes share one line; a step the music takes both ways is drawn as two curves apart. What only the iPad
-/// shows (calm to the eye on the starter pieces) the walk checks.
+/// music-core's real answers (Für Elise A, B, C; Chopin's two descents; Petzold; Tchaikovsky; Bach read unclear) and a
+/// crowded stretch, in the rooms the map gives it (beside the card in landscape, under it upright, on the smallest iPad and
+/// a narrow window), no node or bead overlaps another and each stays inside the frame, no arrow runs through a node it does
+/// not join and no count is written over one; the zones stand left to right, home, aside, tension; the two main nodes share
+/// one line; a step the music takes both ways is drawn as two curves apart. What only the iPad shows (calm to the eye) the
+/// walk checks.
 final class HarmonySchemeLayoutTests: XCTestCase {
     private let metrics = HarmonySchemeLayout.Metrics(touch: 44, header: 32, margin: 16, gap: 8, bead: 8)
-    /// The scheme's room beside the card in landscape, under it upright, and on the smallest iPad upright.
-    private let rooms = [CGSize(width: 900, height: 540), CGSize(width: 700, height: 420), CGSize(width: 420, height: 252)]
+    /// The scheme's room on a 13-inch iPad in landscape, an 11-inch in landscape and upright, an iPad mini upright, half a
+    /// screen, and a narrow window.
+    private let rooms = [CGSize(width: 934, height: 560), CGSize(width: 760, height: 456), CGSize(width: 700, height: 420),
+                         CGSize(width: 600, height: 360), CGSize(width: 420, height: 252), CGSize(width: 320, height: 192)]
 
-    private func stretch(_ json: String) throws -> HarmonyMap.Stretch {
-        try XCTUnwrap(try JSONDecoder().decode(HarmonyMap.self, from: Data(json.utf8)).stretches.first)
+    private func harmony(_ json: String) throws -> HarmonyMap {
+        try XCTUnwrap(try XCTUnwrap(DnaMap(answer: json)).harmonyMap)
+    }
+
+    private func stretch(_ json: String, _ index: Int = 0) throws -> HarmonyMap.Stretch {
+        try harmony(json).stretches[index]
     }
 
     private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
 
-    /// No two discs touch and each is inside the frame.
-    private func assertCalm(_ drawn: HarmonySchemeLayout.Drawn, _ name: String, file: StaticString = #filePath, line: UInt = #line) {
+    /// No two discs touch and each is inside the frame; no arrow passes through a node it does not join; no count on a node.
+    private func assertCalm(_ drawn: HarmonySchemeLayout.Drawn, _ stretch: HarmonyMap.Stretch, _ name: String,
+                            file: StaticString = #filePath, line: UInt = #line) {
         let discs = drawn.nodes.map { ($0.id, $0.center, $0.radius) } + drawn.beads.map { ("bead \($0.entry)", $0.center, $0.radius) }
         for (index, a) in discs.enumerated() {
             XCTAssertGreaterThan(a.2, 0, "\(name): \(a.0) is drawn", file: file, line: line)
-            XCTAssertTrue(a.1.x - a.2 >= 0 && a.1.x + a.2 <= drawn.size.width && a.1.y - a.2 >= 0 && a.1.y + a.2 <= drawn.size.height,
-                          "\(name): \(a.0) inside the frame", file: file, line: line)
+            XCTAssertTrue(a.1.x - a.2 >= 0 && a.1.x + a.2 <= drawn.size.width && a.1.y - a.2 >= metrics.header
+                            && a.1.y + a.2 <= drawn.size.height - metrics.margin,
+                          "\(name): \(a.0) inside the frame, under the zones' names", file: file, line: line)
             for b in discs[(index + 1)...] {
                 XCTAssertGreaterThanOrEqual(distance(a.1, b.1), a.2 + b.2, "\(name): \(a.0) and \(b.0) apart", file: file, line: line)
             }
         }
-    }
-
-    func testTheMockupsStretchesLieCalmInEveryRoom() throws {
-        for (name, json) in [("elise", HarmonyMapFixture.elise), ("bach", HarmonyMapFixture.bach), ("chopin", HarmonyMapFixture.chopin)] {
-            let stretch = try stretch(json)
-            for room in rooms {
-                let drawn = HarmonySchemeLayout.layout(stretch, in: room, metrics: metrics)
-                assertCalm(drawn, "\(name) \(Int(room.width))×\(Int(room.height))")
-                XCTAssertFalse(drawn.nodes.isEmpty, name)
+        for arrow in drawn.arrows {
+            let step = stretch.steps[arrow.step]
+            let points = stride(from: 0.1, through: 0.9, by: 0.05).map { arrow.point(CGFloat($0)) }
+            for node in drawn.nodes where node.id != step.from && node.id != step.to {
+                XCTAssertTrue(points.allSatisfy { distance($0, node.center) >= node.radius },
+                              "\(name): \(step.from) → \(step.to) clear of \(node.id)", file: file, line: line)
+            }
+            if let label = arrow.label {
+                XCTAssertTrue(drawn.nodes.allSatisfy { distance(label, $0.center) >= $0.radius + metrics.gap / 2 },
+                              "\(name): the count of \(step.from) → \(step.to) on no node", file: file, line: line)
             }
         }
     }
 
+    func testEveryRealSchemeLiesCalmInEveryRoom() throws {
+        let pieces = [("elise", HarmonyMapFixture.elise), ("chopin", HarmonyMapFixture.chopin), ("petzold", HarmonyMapFixture.petzold),
+                      ("tchaikovsky", HarmonyMapFixture.tchaikovsky)]
+        var drawnCount = 0
+        for (name, json) in pieces {
+            for stretch in try harmony(json).stretches where stretch.sameAs == nil && !stretch.unclear {
+                for room in rooms {
+                    let drawn = HarmonySchemeLayout.layout(stretch, in: room, metrics: metrics)
+                    assertCalm(drawn, stretch, "\(name) \(stretch.id) \(Int(room.width))×\(Int(room.height))")
+                    XCTAssertFalse(drawn.nodes.isEmpty, "\(name) \(stretch.id)")
+                }
+                drawnCount += 1
+            }
+        }
+        XCTAssertEqual(drawnCount, 10, "Für Elise A, B, C; Chopin's halves; Petzold A, B; Tchaikovsky A, B, A′")
+    }
+
     func testTheZonesStandHomeAsideTensionAndEachNodeInItsOwn() throws {
-        let stretch = try stretch(HarmonyMapFixture.bach)
-        let drawn = HarmonySchemeLayout.layout(stretch, in: rooms[0], metrics: metrics)
+        let stretch = try stretch(HarmonyMapFixture.elise, 3) // section C: eight chords
+        let drawn = HarmonySchemeLayout.layout(stretch, in: rooms[1], metrics: metrics)
         XCTAssertEqual(drawn.zones.map(\.zone), ["home", "aside", "tension"])
-        XCTAssertEqual(drawn.zones.last?.maxX ?? 0, rooms[0].width, accuracy: 0.001)
+        XCTAssertEqual(drawn.zones.last?.maxX ?? 0, rooms[1].width, accuracy: 0.001)
+        XCTAssertEqual(drawn.nodes.count, 8)
         for node in drawn.nodes {
             let zone = try XCTUnwrap(drawn.zones.first { $0.zone == stretch.chord(node.id)?.zone })
             XCTAssertTrue((zone.minX...zone.maxX).contains(node.center.x), "\(node.id) in \(zone.zone)")
@@ -55,85 +84,122 @@ final class HarmonySchemeLayoutTests: XCTestCase {
     }
 
     func testTheTwoMainNodesShareOneLine() throws {
-        for json in [HarmonyMapFixture.elise, HarmonyMapFixture.bach] {
-            let drawn = HarmonySchemeLayout.layout(try stretch(json), in: rooms[1], metrics: metrics)
-            let home = try XCTUnwrap(drawn.nodes.first), tension = try XCTUnwrap(drawn.nodes.dropFirst().first)
-            XCTAssertEqual(home.center.y, tension.center.y, accuracy: 0.001)
-            XCTAssertLessThan(home.center.x, tension.center.x)
+        for (json, index, home, tension) in [(HarmonyMapFixture.elise, 0, "c1", "c2"), (HarmonyMapFixture.petzold, 1, "c1", "c2"),
+                                             (HarmonyMapFixture.tchaikovsky, 1, "c1", "c2")] {
+            let drawn = HarmonySchemeLayout.layout(try stretch(json, index), in: rooms[2], metrics: metrics)
+            let a = try XCTUnwrap(drawn.node(home)), b = try XCTUnwrap(drawn.node(tension))
+            XCTAssertEqual(a.center.y, b.center.y, accuracy: 0.001)
+            XCTAssertLessThan(a.center.x, b.center.x)
         }
     }
 
-    func testTheBridgeBetweenHomeAndTensionStandsOnTheirLine() throws {
-        // Bach: C → Dm → G three times, C → G never straight: Dm carries the music on the middle line.
-        let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.bach), in: rooms[0], metrics: metrics)
-        let home = try XCTUnwrap(drawn.node("c1")), bridge = try XCTUnwrap(drawn.node("c3"))
-        XCTAssertEqual(bridge.center.y, home.center.y, accuracy: 0.001)
-        let above = try XCTUnwrap(drawn.node("c4")), below = try XCTUnwrap(drawn.node("c6"))
-        XCTAssertNotEqual(above.center.y, home.center.y)
-        XCTAssertNotEqual(below.center.y, home.center.y)
+    func testWithoutATensionChordTheMostHeardAsideChordStandsOnTheHomesLine() throws {
+        // Für Elise's B: Am at home, F, B♭ and C aside, nothing in tension: F, the most heard, on Am's line.
+        let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise, 1), in: rooms[1], metrics: metrics)
+        let am = try XCTUnwrap(drawn.node("c1")), f = try XCTUnwrap(drawn.node("c2"))
+        XCTAssertEqual(f.center.y, am.center.y, accuracy: 0.001)
+        XCTAssertNotEqual(try XCTUnwrap(drawn.node("c3")).center.y, am.center.y)
+        XCTAssertNotEqual(try XCTUnwrap(drawn.node("c4")).center.y, am.center.y)
+    }
+
+    /// A chord that carries the music from home to tension more often than it goes there straight stands between them.
+    func testTheBridgeBetweenHomeAndTensionStandsOnTheirLine() {
+        let stretch = built(zones: ["home", "tension", "aside", "aside", "aside"], bars: [6, 5, 3, 2, 1],
+                            steps: [(1, 3, 3), (3, 2, 3), (2, 1, 3), (1, 4, 2), (4, 2, 2), (1, 5, 1), (5, 2, 1)])
+        let drawn = HarmonySchemeLayout.layout(stretch, in: rooms[0], metrics: metrics)
+        let home = drawn.node("c1"), bridge = drawn.node("c3")
+        XCTAssertEqual(bridge?.center.y ?? 0, home?.center.y ?? 1, accuracy: 0.001)
+        XCTAssertNotEqual(drawn.node("c4")?.center.y, home?.center.y)
+        XCTAssertNotEqual(drawn.node("c5")?.center.y, home?.center.y)
+    }
+
+    /// Two chords of one row the music goes between most stand side by side (Für Elise's C: A7 → Dm twice).
+    func testTheChordsOfARowHeardTogetherStandSideBySide() throws {
+        let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise, 3), in: rooms[1], metrics: metrics)
+        let a7 = try XCTUnwrap(drawn.node("c1")), dm = try XCTUnwrap(drawn.node("c2"))
+        XCTAssertEqual(a7.center.y, dm.center.y, accuracy: 0.001)
+        let between = drawn.nodes.filter { abs($0.center.y - dm.center.y) < 0.001 && $0.center.x > min(a7.center.x, dm.center.x)
+            && $0.center.x < max(a7.center.x, dm.center.x) }
+        XCTAssertEqual(between.map(\.id), [], "no chord between them")
     }
 
     func testANodeIsSizedByTheBarsItHolds() throws {
         let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise), in: rooms[0], metrics: metrics)
         let am = try XCTUnwrap(drawn.node("c1")), e = try XCTUnwrap(drawn.node("c2")), c = try XCTUnwrap(drawn.node("c3"))
-        XCTAssertGreaterThan(am.radius, e.radius)
-        XCTAssertGreaterThan(e.radius, c.radius)
+        XCTAssertGreaterThan(am.radius, e.radius, "Am 7 bars, E 4")
+        XCTAssertGreaterThan(e.radius, c.radius, "C 1 bar")
         XCTAssertGreaterThanOrEqual(c.radius * 2, metrics.touch * 0.9, "the lightest still a fingertip where the room allows")
     }
 
     func testAStepBothWaysIsTwoCurvesApartTheStrongestNamedTheRarePale() throws {
-        let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise), in: rooms[0], metrics: metrics)
-        let there = try XCTUnwrap(drawn.arrows.first { $0.step == 0 }), back = try XCTUnwrap(drawn.arrows.first { $0.step == 1 })
-        let middle = (there.start.y + there.end.y) / 2
-        XCTAssertTrue((there.point(0.5).y - middle) * (back.point(0.5).y - middle) < 0, "one above the line, one below")
-        XCTAssertNotNil(there.label)
-        XCTAssertNotNil(back.label)
-        XCTAssertGreaterThan(there.width, drawn.arrows.first { $0.step == 2 }?.width ?? 0, "width by how often")
-        XCTAssertEqual(drawn.arrows.filter(\.pale).map(\.step), [2, 3, 4], "heard once: pale")
-        XCTAssertNil(drawn.arrows.first { $0.step == 2 }?.label, "«1 раз» left unsaid")
+        for room in rooms {
+            let drawn = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise), in: room, metrics: metrics)
+            let there = try XCTUnwrap(drawn.arrows.first { $0.step == 0 }), back = try XCTUnwrap(drawn.arrows.first { $0.step == 1 })
+            let middle = (there.start.y + there.end.y) / 2
+            XCTAssertTrue((there.point(0.5).y - middle) * (back.point(0.5).y - middle) < 0, "one above the line, one below, \(room)")
+            XCTAssertNotNil(there.label, "«4 раза», \(room)")
+            XCTAssertNotNil(back.label, "«2 раза», \(room)")
+            XCTAssertGreaterThan(there.width, back.width, "width by how often")
+            XCTAssertFalse(there.pale || back.pale)
+        }
+        // Tchaikovsky's A: Gm → F♯dim and back once each: pale, unsaid.
+        let once = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.tchaikovsky), in: rooms[0], metrics: metrics)
+        XCTAssertEqual(once.arrows.map(\.step), [0, 1])
+        XCTAssertTrue(once.arrows.allSatisfy { $0.pale && $0.label == nil }, "heard once: pale, «1 раз» left unsaid")
     }
 
-    func testADescentHasABeadPerChordStruckHomeAtTheStartTensionAtTheEnd() throws {
+    func testADescentRunsFromHomeToWhereItArrivesInTension() throws {
         let stretch = try stretch(HarmonyMapFixture.chopin)
         let drawn = HarmonySchemeLayout.layout(stretch, in: rooms[0], metrics: metrics)
-        XCTAssertEqual(drawn.beads.map(\.entry), Array(1...15), "the first, on Em, and the last, on B7, are their nodes")
-        let home = try XCTUnwrap(drawn.node("e1")), tension = try XCTUnwrap(drawn.node("b1"))
+        XCTAssertEqual(drawn.beads.map(\.entry), Array(1...8), "the first, on Em, and the last, on B7, are their nodes")
+        let home = try XCTUnwrap(drawn.node("c1")), tension = try XCTUnwrap(drawn.node("c7"))
         XCTAssertLessThan(home.center.x, drawn.zones[1].minX)
         XCTAssertGreaterThan(tension.center.x, drawn.zones[1].maxX)
         XCTAssertLessThan(home.center.y, tension.center.y, "the bass starts high and ends low")
         let ys = drawn.beads.map(\.center.y)
         XCTAssertEqual(ys, ys.sorted(), "lower notes lower down")
-        XCTAssertEqual(drawn.beads.filter(\.named).map { stretch.beads[$0.entry].symbol }, ["E7", "Am7", "F♯m7♭5", "D7", "Dm7"].map(Optional.init),
+        XCTAssertEqual(drawn.beads.filter(\.named).map { stretch.beads[$0.entry].symbol }, ["E7", "Am7/E", "F♯m7♭5/E", "D7", "Dm7"].map(Optional.init),
                        "named only where music-core is sure, while there is room")
-        XCTAssertEqual(drawn.arrows.map(\.step), [0], "only the way home")
+        XCTAssertEqual(drawn.arrows.map(\.step), [], "no way home in the steps: none drawn")
         XCTAssertEqual(drawn.line.count, drawn.beads.count + 2)
     }
 
-    func testACrowdedStretchStillLiesCalm() {
-        let ids = (1...12).map { "c\($0)" }
-        let zones = ["home", "home", "tension", "tension"] + Array(repeating: "aside", count: 8)
-        let chords = zip(ids, zones).enumerated().map { index, pair in
-            HarmonyMap.Chord(id: pair.0, symbol: "X\(index)", variants: [], name: "", degree: "", function: "none", zone: pair.1,
-                             pull: index == 6 ? "G" : nil, bars: 12 - index, first: .init(onset: 0, end: 720, firstBar: 1, lastBar: 1),
-                             voicing: [60])
+    /// Chopin's second half opens on B7 before Em, arrives on Bsus4 and goes home: the upbeat and the arrival home are no
+    /// beads, the tension node is Bsus4 where the descent arrives, and the way home bends under the beads.
+    func testADescentsUpbeatAndArrivalHomeAreNoBeads() throws {
+        let stretch = try stretch(HarmonyMapFixture.chopin, 1)
+        for room in rooms {
+            let drawn = HarmonySchemeLayout.layout(stretch, in: room, metrics: metrics)
+            XCTAssertEqual(drawn.beads.map(\.entry), Array(2...10), "\(room)")
+            XCTAssertEqual(drawn.nodes.map(\.id), ["c2", "c4"], "Em at home, Bsus4 in tension, not B7")
+            let home = try XCTUnwrap(drawn.arrows.first)
+            XCTAssertEqual(drawn.arrows.map(\.step), [4], "Bsus4 → Em")
+            let beadsMiddle = drawn.beads.map(\.center.y).reduce(0, +) / CGFloat(drawn.beads.count)
+            XCTAssertGreaterThan(home.point(0.5).y, beadsMiddle, "the way home under the beads, \(room)")
+            XCTAssertEqual(drawn.line.count, drawn.beads.count + 2)
         }
-        let steps = ids.indices.dropLast().map { HarmonyMap.Step(from: ids[$0], to: ids[$0 + 1], count: 1 + $0 % 4, move: nil) }
-            + [HarmonyMap.Step(from: "c3", to: "c1", count: 6, move: nil)]
-        let crowded = HarmonyMap.Stretch(id: "h1", section: "s", label: "A", sameAs: nil, passage: .init(onset: 0, end: 7200, firstBar: 1, lastBar: 10),
-                                         lead: "", kind: "web", key: "", chords: chords, steps: steps, moves: [], order: [], descent: nil)
+    }
+
+    func testACrowdedStretchStillLiesCalm() {
+        let crowded = built(zones: ["home", "home", "tension", "tension"] + Array(repeating: "aside", count: 8), bars: Array((1...12).reversed()),
+                            steps: (1...11).map { ($0, $0 + 1, 1 + ($0 - 1) % 4) } + [(3, 1, 6)])
         for room in rooms {
             let drawn = HarmonySchemeLayout.layout(crowded, in: room, metrics: metrics)
             XCTAssertEqual(drawn.nodes.count, 12)
-            assertCalm(drawn, "crowded \(Int(room.width))")
+            let discs = drawn.nodes.map { ($0.center, $0.radius) }
+            for (index, a) in discs.enumerated() {
+                XCTAssertTrue(a.0.x - a.1 >= 0 && a.0.x + a.1 <= room.width && a.0.y - a.1 >= 0 && a.0.y + a.1 <= room.height)
+                for b in discs[(index + 1)...] { XCTAssertGreaterThanOrEqual(distance(a.0, b.0), a.1 + b.1, "crowded \(Int(room.width))") }
+            }
             XCTAssertLessThanOrEqual(drawn.arrows.compactMap(\.label).count, 4, "at most four counts said")
         }
     }
 
     func testAnUnclearStretchOrNoRoomDrawsNothing() throws {
-        let unclear = try XCTUnwrap(try JSONDecoder().decode(HarmonyMap.self, from: Data(HarmonyMapFixture.elise.utf8)).stretches[1])
+        let unclear = try stretch(HarmonyMapFixture.bach)
+        XCTAssertTrue(unclear.unclear)
         XCTAssertTrue(HarmonySchemeLayout.layout(unclear, in: rooms[0], metrics: metrics).nodes.isEmpty)
-        let elise = try stretch(HarmonyMapFixture.elise)
-        XCTAssertTrue(HarmonySchemeLayout.layout(elise, in: .zero, metrics: metrics).nodes.isEmpty)
+        XCTAssertTrue(HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.elise), in: .zero, metrics: metrics).nodes.isEmpty)
     }
 
     func testATouchLandsOnANodeAStepABeadOrNothing() throws {
@@ -147,5 +213,18 @@ final class HarmonySchemeLayoutTests: XCTestCase {
         let descent = HarmonySchemeLayout.layout(try stretch(HarmonyMapFixture.chopin), in: rooms[0], metrics: metrics)
         let bead = try XCTUnwrap(descent.beads.first)
         XCTAssertEqual(HarmonySchemeLayout.hit(bead.center, in: descent, metrics: metrics), .bead(bead.entry))
+    }
+
+    /// A stretch built here: chords c1… in the zones given, weighted by `bars`, and steps (from, to, count) by their numbers.
+    private func built(zones: [String], bars: [Int], steps: [(Int, Int, Int)]) -> HarmonyMap.Stretch {
+        let chords = zones.indices.map { index in
+            HarmonyMap.Chord(id: "c\(index + 1)", symbol: "X\(index)", variants: [], voicings: [], name: "", degree: "", function: "none",
+                             zone: zones[index], pull: index == 6 ? "G" : nil, bars: bars[index],
+                             first: .init(onset: 0, end: 720, firstBar: 1, lastBar: 1), voicing: [60])
+        }
+        return HarmonyMap.Stretch(id: "h1", section: "s", label: "A", sameAs: nil, passage: .init(onset: 0, end: 7200, firstBar: 1, lastBar: 10),
+                                  lead: "", kind: "web", key: "", chords: chords,
+                                  steps: steps.map { HarmonyMap.Step(from: "c\($0.0)", to: "c\($0.1)", count: $0.2, move: nil) },
+                                  moves: [], order: [], descent: nil)
     }
 }

@@ -12,8 +12,9 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
 
     struct Stretch: Decodable, Equatable, Sendable, Identifiable {
         let id: String
-        /// The form section's id, and its letter, «A» or «A · 2» for a part of a section split at its full closes home.
-        let section: String
+        /// The form section's id (nil for a piece music-core finds no form in: one stretch over it all), and its letter,
+        /// «A» or «A · 2» for a part of a section split at its full closes home, empty without a form.
+        let section: String?
         let label: String
         /// The stretch whose scheme this one shows, having the same material; nil for its own.
         let sameAs: String?
@@ -28,7 +29,8 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
         let steps: [Step]
         let moves: [Move]
         let order: [Bar]
-        /// One bead per chord struck, for a descent only; nil or empty otherwise.
+        /// One bead per chord struck, for a descent only; empty otherwise. A stretch with the same material as another has
+        /// its own beads, struck where it is heard (`HarmonyScheme.matched`).
         let descent: [Bead]?
 
         var beads: [Bead] { descent ?? [] }
@@ -46,6 +48,8 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
         let symbol: String
         /// The forms held in one node (C, C/E, Cmaj7), as music-core spells them.
         let variants: [String]
+        /// One voicing per form, MIDI, from its bass: the forms one by one on the keys.
+        let voicings: [[Int]]
         /// «ля минор».
         let name: String
         let degree: String
@@ -120,6 +124,12 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
     func drawn(_ stretch: Stretch) -> Stretch {
         stretch.sameAs.flatMap { same in stretches.first { $0.id == same } } ?? stretch
     }
+
+    /// A stretch shows no scheme where its own chords, or those of the stretch whose scheme it shows, are read unsure
+    /// (E-scheme-4: the line and «В нотах»).
+    func unclear(_ stretch: Stretch) -> Bool {
+        stretch.unclear || drawn(stretch).unclear
+    }
 }
 
 /// The `dna` answer's `harmonyMap`, read as a typed answer (`FacadeAnswer.decode`): nil where music-core gives none.
@@ -156,6 +166,12 @@ enum HarmonyScheme {
         var section: FormSection
         var parts: [HarmonyMap.Stretch]
         var bars: Int { max(1, section.lastBar - section.firstBar + 1) }
+        /// The share of the section's width each part takes, by the bars it holds («A · 1» of 16 bars and «A · 2» of 8:
+        /// two thirds and one third).
+        var shares: [Double] {
+            let total = parts.reduce(0) { $0 + $1.bars }
+            return parts.map { Double($0.bars) / Double(max(1, total)) }
+        }
     }
 
     /// The form's sections in order, each with its stretches, a section music-core gives no stretch for kept with none.
@@ -195,13 +211,26 @@ enum HarmonyScheme {
         var bead: Int?
     }
 
-    /// The path lit at a tick while the stretch plays; nil outside it.
+    /// The path lit at a tick while the stretch plays; nil outside it. The bead lit is the drawn one that stands for the
+    /// stretch's own bead last struck (`matched`), so a stretch showing another's descent lights it too.
     static func lit(_ stretch: HarmonyMap.Stretch, drawn: HarmonyMap.Stretch, _ map: DnaMap, tick: Double) -> Lit? {
         guard let cell = sounding(stretch.order, map, tick: tick) else { return nil }
         let into = step(into: cell, stretch.order)
-        let bead = drawn.isDescent ? drawn.beads.lastIndex(where: { $0.at <= tick && stretch.range.contains($0.at) }) : nil
+        let struck = stretch.beads.lastIndex { $0.at <= tick && stretch.range.contains($0.at) }
+        let bead = drawn.isDescent ? struck.flatMap { matched($0, from: stretch.beads, to: drawn.beads) } : nil
         return Lit(cell: cell, chord: stretch.order[cell].unsure ? nil : stretch.order[cell].chord,
                    step: into.flatMap { into in drawn.steps.firstIndex { $0.from == into.from && $0.to == into.to } }, bead: bead)
+    }
+
+    /// The bead of `to` that stands for bead `index` of `from`, a descent shown for a stretch with the same material
+    /// (E-scheme-5): of the beads with the same chord (unsure with unsure), the one at the nearest point of the way; the same
+    /// index where the two descents are one. Nil where `to` has no such chord.
+    static func matched(_ index: Int, from: [HarmonyMap.Bead], to: [HarmonyMap.Bead]) -> Int? {
+        guard from.indices.contains(index) else { return nil }
+        let bead = from[index]
+        let point = from.count > 1 ? Double(index) / Double(from.count - 1) * Double(max(0, to.count - 1)) : 0
+        return to.indices.filter { to[$0].chord == bead.chord && to[$0].unsure == bead.unsure }
+            .min { abs(Double($0) - point) < abs(Double($1) - point) }
     }
 
     /// «ля минор · 3/8 · ♩ = 72»: the stretch's own key, else the piece's, its metre and tempo, and the same read out with
@@ -222,8 +251,8 @@ enum HarmonyScheme {
         case .chord(let id):
             return Set(stretch.order.indices.filter { stretch.order[$0].chord == id })
         case .bead(let index):
-            guard drawn.beads.indices.contains(index) else { return [] }
-            return sounding(stretch.order, map, tick: drawn.beads[index].at).map { [$0] } ?? []
+            guard let own = matched(index, from: drawn.beads, to: stretch.beads) else { return [] }
+            return sounding(stretch.order, map, tick: stretch.beads[own].at).map { [$0] } ?? []
         case nil:
             return []
         }
@@ -271,6 +300,20 @@ enum HarmonyScheme {
         guard let last = move.hand.indices.last else { return nil }
         let to = min(max(1, index + 1), last)
         return keys(from: to > 0 ? move.hand[to - 1] : nil, to: move.hand[to])
+    }
+
+    /// A form of a chord on the keys: the `index`-th of its forms (the last where `index` runs past them), its symbol and
+    /// music-core's voicing of it; the chord's own voicing where music-core gives none for the form.
+    static func form(_ chord: HarmonyMap.Chord, _ index: Int) -> (index: Int, symbol: String, voicing: [Int]) {
+        let at = min(max(0, index), max(0, chord.variants.count - 1))
+        let voicing = chord.voicings.indices.contains(at) ? chord.voicings[at] : chord.voicing
+        return (at, chord.variants.indices.contains(at) ? chord.variants[at] : chord.symbol, voicing.isEmpty ? chord.voicing : voicing)
+    }
+
+    /// A card's or caption's words of a stretch, «Ход · раздел A»: `lettered` with the stretch's letter first, or `piece`
+    /// where the piece has no form and the stretch no letter (E-scheme-13: «Ход»).
+    static func words(_ stretch: HarmonyMap.Stretch, _ text: UIText, lettered: String, piece: String, _ values: String...) -> String {
+        text.format(stretch.label.isEmpty ? piece : lettered, [stretch.label] + values)
     }
 
     /// A step read out: «ля минор → ми мажор, 5 раз».

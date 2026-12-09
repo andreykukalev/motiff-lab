@@ -40,19 +40,14 @@ extension DnaScreen {
     }
 
     @ViewBuilder private func moveCard(_ move: HarmonyMap.Move, _ stretch: HarmonyMap.Stretch, _ drawn: HarmonyMap.Stretch) -> some View {
-        Text(text.format("scheme.moveOf", stretch.label)).overline()
+        Text(HarmonyScheme.words(stretch, text, lettered: "scheme.moveOf", piece: "scheme.moveOfPiece")).overline()
         Text(move.name).dsType(.title).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
         if !move.terms.isEmpty { caption(move.terms) }
         if !move.mei.isEmpty { art.notes(move.mei, move.name) }
         let symbols = move.chords.map { drawn.chord($0)?.symbol ?? "" }
-        let step = min(moveStep, max(0, move.hand.count - 2))
+        let step = min(cardStep, max(0, move.hand.count - 2))
         if move.hand.count > 2 { // a move of three chords or more: its steps one by one
-            FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .center) {
-                ForEach(0..<(move.hand.count - 1), id: \.self) { index in
-                    Button(stepWords(symbols, index)) { moveStep = index }
-                        .buttonStyle(DSChipStyle(on: index == step))
-                }
-            }
+            chips((0..<(move.hand.count - 1)).map { stepWords(symbols, $0) }, on: step)
         }
         if let keys = HarmonyScheme.keys(of: move, step: step) {
             keyboard(keys, said: stepWords(symbols, step))
@@ -81,8 +76,18 @@ extension DnaScreen {
         symbols.indices.contains(index + 1) ? "\(symbols[index]) → \(symbols[index + 1])" : symbols.first ?? ""
     }
 
+    /// The steps of a move, or the forms of a chord, one chip each; the one on the keys `on`.
+    private func chips(_ labels: [String], on: Int) -> some View {
+        FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .center) {
+            ForEach(labels.indices, id: \.self) { index in
+                Button(labels[index]) { cardStep = index }
+                    .buttonStyle(DSChipStyle(on: index == on))
+            }
+        }
+    }
+
     @ViewBuilder private func chordCard(_ chord: HarmonyMap.Chord, _ stretch: HarmonyMap.Stretch) -> some View {
-        Text(text.format("scheme.chordOf", stretch.label)).overline()
+        Text(HarmonyScheme.words(stretch, text, lettered: "scheme.chordOf", piece: "scheme.chordOfPiece")).overline()
         HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
             Text(chord.symbol).dsType(.title)
             Text(chord.name).dsType(.body).foregroundStyle(Color.ds("ink-2"))
@@ -92,12 +97,17 @@ extension DnaScreen {
         let function = chord.function == "none" ? "" : text["dna.fnName.\(chord.function)"]
         let terms = [chord.degree, function, chord.pull.map { text.format("scheme.pull", $0) } ?? ""].filter { !$0.isEmpty }
         if !terms.isEmpty { caption(terms.joined(separator: " · ")) }
-        // E-scheme-11: the forms named, the one voicing music-core gives on the keys.
-        if chord.variants.count > 1 { caption(text.format("scheme.variants", chord.variants.joined(separator: ", "))) }
-        if let keys = HarmonyScheme.keys(from: nil, to: chord.voicing) {
-            keyboard(keys, said: chord.symbol)
+        // E-scheme-11: its forms one by one on the keys, each as music-core voices it.
+        let form = HarmonyScheme.form(chord, cardStep)
+        if chord.variants.count > 1 {
+            caption(text["scheme.variants"])
+            chips(chord.variants, on: form.index)
         }
-        caption(text.format("scheme.chordBars", text.count("dna.bars", chord.bars), stretch.label))
+        if let keys = HarmonyScheme.keys(from: nil, to: form.voicing) {
+            keyboard(keys, said: form.symbol)
+        }
+        caption(HarmonyScheme.words(stretch, text, lettered: "scheme.chordBars", piece: "scheme.chordBarsPiece",
+                                    text.count("dna.bars", chord.bars)))
         let first = chord.first.onset..<chord.first.end
         FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .center) {
             hearButton(first, worded: true)
@@ -113,9 +123,11 @@ extension DnaScreen {
             if !bead.unsure, let chord = drawn.chord(bead.chord) {
                 chordCard(chord, stretch)
             } else {
-                Text(text.format("scheme.chordOf", stretch.label)).overline()
+                Text(HarmonyScheme.words(stretch, text, lettered: "scheme.chordOf", piece: "scheme.chordOfPiece")).overline()
                 Text(bead.symbol.flatMap { bead.unsure ? nil : $0 } ?? text["scheme.unsureChord"]).dsType(.heading)
-                if let cell = HarmonyScheme.sounding(stretch.order, map, tick: bead.at), let range = map.bar(stretch.order[cell].bar) {
+                // Heard where the stretch itself strikes it, also where it shows another's descent (E-scheme-5).
+                if let own = HarmonyScheme.matched(index, from: drawn.beads, to: stretch.beads),
+                   let cell = HarmonyScheme.sounding(stretch.order, map, tick: stretch.beads[own].at), let range = map.bar(stretch.order[cell].bar) {
                     hearButton(range, worded: true)
                 }
             }
