@@ -1629,13 +1629,16 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   letter for each phrase · through-composed, as a teacher says it · v1.19 core (`FormAnalyzerTests`)
 - `E-hmap-5` · An augmented or a suspended chord with a tone missing · not read: any two of its tones are part of a
   plainer chord (D and B♭ are B♭ without its fifth, not D+) · v1.19 core (`HarmonyAnalyzerTests`)
-- `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first: it shows that
-  scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty · plan, «одна
-  схема на букву» · v1.19 core (`HarmonyMapTests`)
+- `E-hmap-6` · A later section with the same letter (Für Elise's second and third A) · "sameAs" the first of that letter
+  that is not unclear, when the later one is clear itself and every clear chord of it is a node of that scheme: it shows
+  that scheme, and only its own bars in order, lead, key and passage; its chords, steps and moves are empty. A later
+  section that brings a chord the first lacks draws its own, so no clear chord is ever written as a bar without one ·
+  plan, «одна схема на букву» · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-7` · A section where more than half the bars hold an unsure chord (a recording's notes; Bach's prelude in C
   until E-hmap-13, 16 of 35 bars clear; a bar of the melody alone is not unsure, plan default 5) · kind "unclear": no
-  nodes, steps or moves, its bars in order with no chord, the lead «Аккорды раздела A найдены неуверенно.», the map
-  "partial" · as the map's lanes say unsure · v1.19 core (`HarmonyMapTests`)
+  steps or moves; its clear chords stay nodes so its bars in order name them (an unsure bar is "unsure", never a clear
+  chord written as no chord), the lead «Аккорды раздела A найдены неуверенно.», the map "partial" · as the map's lanes
+  say unsure · v1.19 core (`HarmonyMapTests`)
 - `E-hmap-8` · A section over 16 bars AND with more than 8 chords (lead decision 10: «and», not the plan's «or», so Für
   Elise's A, 23 bars and three chords, stays whole as the mockup draws it) · cut after each close home (a full close, or
   a clear tonic in root position after a clear chord it closes on authentically, `HarmonyAnalyzer.CadenceOf`: V or vii°

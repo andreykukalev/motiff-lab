@@ -162,8 +162,9 @@ internal sealed partial record HarmonyMap(DnaStatus Status, IReadOnlyList<Harmon
         var stretches = new List<HarmonyStretch>();
         foreach (Part part in Parts(dna))
         {
-            // A later section with the same letter shows the first one's scheme with its own bars (E-hmap-6).
-            HarmonyStretch? same = stretches.FirstOrDefault(stretch => stretch.Label == part.Label && stretch.SameAs is null && part.Label.Length > 0);
+            // A later section with the same letter may show the scheme of the first one of it that draws one (E-hmap-6).
+            HarmonyStretch? same = part.Label.Length == 0 ? null
+                : stretches.FirstOrDefault(stretch => stretch.Label == part.Label && stretch is { SameAs: null, Kind: not StretchKind.Unclear });
             stretches.Add(Stretch(dna, part, same, left, w));
         }
 

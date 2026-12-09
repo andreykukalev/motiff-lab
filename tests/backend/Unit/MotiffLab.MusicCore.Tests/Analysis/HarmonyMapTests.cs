@@ -178,6 +178,30 @@ public class HarmonyMapTests
     }
 
     [Fact]
+    public void A_later_section_with_a_chord_the_first_scheme_lacks_draws_its_own()
+    {
+        // The second A brings F, which the first A never plays: sharing would write its F as a bar without a chord.
+        DnaSection[] form = [Section("section_1", "A", 1, 4), Section("section_2", "A", 5, 8)];
+        PieceDna map = Map(s_aMinor, form, ["Am", "E", "Am", "E", "Am", "F", "Am", "E"]);
+
+        IReadOnlyList<HarmonyStretch> stretches = HarmonyMap.Of(map, [], Words.English).Stretches;
+
+        Assert.Equal([null, null], stretches.Select(static stretch => stretch.SameAs));
+        Assert.Equal(["c1", "c2", "c1", "c3"], stretches[1].Order.Select(static bar => bar.Chord));
+    }
+
+    [Fact]
+    public void A_later_section_shares_the_scheme_of_the_first_of_its_letter_that_is_not_unclear()
+    {
+        DnaSection[] form = [Section("section_1", "A", 1, 4), Section("section_2", "A", 5, 8), Section("section_3", "A", 9, 12)];
+        PieceDna map = Map(s_aMinor, form, ["Am", "E?", "Am?", "E?", "Am", "E", "Am", "E", "Am", "E", "Am", "Am"]);
+
+        IReadOnlyList<HarmonyStretch> stretches = HarmonyMap.Of(map, [], Words.English).Stretches;
+
+        Assert.Equal([(StretchKind.Unclear, null), (StretchKind.Web, null), (StretchKind.Web, "h2")], stretches.Select(static stretch => (stretch.Kind, stretch.SameAs)));
+    }
+
+    [Fact]
     public void Bars_in_order_name_their_node_and_say_where_a_chord_is_unsure_or_missing_and_where_a_close_falls()
     {
         PieceDna map = Map(s_aMinor, [], ["-", "Am", "E?", "Am", "E", "Am"], 6);
@@ -210,10 +234,11 @@ public class HarmonyMapTests
         HarmonyStretch stretch = HarmonyMap.Of(map, [], Words.Russian).Stretches[0];
 
         Assert.Equal((StretchKind.Unclear, "Аккорды раздела A найдены неуверенно."), (stretch.Kind, stretch.Lead));
-        Assert.Empty(stretch.Chords);
         Assert.Empty(stretch.Steps);
         Assert.Empty(stretch.Moves);
-        Assert.All(stretch.Order, static bar => Assert.Null(bar.Chord));
+        // Its clear chords stay nodes, so no clear bar reads as a melody alone.
+        Assert.Equal(["Am", "E"], stretch.Chords.Select(static chord => chord.Symbol));
+        Assert.Equal([("c1", false), ("c2", false), (null, true), (null, true), (null, true), (null, true)], stretch.Order.Select(static bar => (bar.Chord, bar.Unsure)));
         Assert.Equal(DnaStatus.Partial, HarmonyMap.Of(map, [], Words.Russian).Status);
     }
 

@@ -18,15 +18,24 @@ internal sealed partial record HarmonyMap
         public ChordLabel Triad => ChordProgressions.Triad(First.Chord);
     }
 
-    /// <summary>One stretch read: its nodes, steps and moves, or a later same section's own bars over the first one's scheme.</summary>
+    /// <summary>
+    /// One stretch read: its nodes, steps and moves, or a later same section's own bars over the first one's scheme
+    /// (<paramref name="same"/>), when it is clear itself and that scheme holds every clear chord of it (E-hmap-6).
+    /// </summary>
     private static HarmonyStretch Stretch(PieceDna dna, Part part, HarmonyStretch? same, Note[] left, Words w)
     {
+        // The stretch's key is the key lane's at its start; each chord's degree, function and zone are its own bar's key's.
         MusicalKey key = (dna.Keys.LastOrDefault(lane => lane.Span.Onset <= part.Span.Onset) ?? dna.Keys[0]).Key;
         List<List<ChordProgressions.Link>> chains = ChordProgressions.Chains(dna, part.FirstBar, part.LastBar);
         DnaChord[] lane = [.. dna.Harmony.Where(chord => chord.Bar >= part.FirstBar && chord.Bar <= part.LastBar)];
         List<Node> nodes = Nodes(dna, lane, w);
         StretchKind kind = Shape(part, lane, nodes, chains);
-        // An unclear stretch shows no scheme: no steps or moves, and its bars name no node (E-hmap-7).
+        if (same is not null && (kind == StretchKind.Unclear || lane.Any(chord => chord.Clear && Shown(same.Chords, chord) is null)))
+        {
+            same = null;
+        }
+
+        // An unclear stretch shows no scheme: no steps or moves; its clear chords stay nodes, so its bars name them (E-hmap-7).
         List<MapStep> steps = [];
         List<MapMove> moves = [];
         if (kind != StretchKind.Unclear)
@@ -35,7 +44,7 @@ internal sealed partial record HarmonyMap
         }
 
         nodes = [.. nodes.Select(node => node with { Chord = node.Chord with { Pull = PullOf(node, nodes, steps, key) } })];
-        IReadOnlyList<MapChord> shown = kind == StretchKind.Unclear ? [] : same?.Chords ?? [.. nodes.Select(static node => node.Chord)];
+        IReadOnlyList<MapChord> shown = same?.Chords ?? [.. nodes.Select(static node => node.Chord)];
         List<MapBead> descent = kind == StretchKind.Descent ? Descent(dna, lane, shown) : [];
         string lead = Lead(part, kind, nodes, chains, moves, descent, key, w);
         bool own = same is null;
