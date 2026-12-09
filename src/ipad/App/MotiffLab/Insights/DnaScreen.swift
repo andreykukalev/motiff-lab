@@ -113,7 +113,7 @@ struct DnaScreen: View {
     }
 
     /// «Другие ряды» (v1.19 plan answer 2): what the map showed first before the scheme, under one button: the summary with
-    /// the closes, the lanes and the ideas' cards.
+    /// the closes and where the key, metre or tempo changes, the lanes and the ideas' cards.
     @ViewBuilder private var otherRowsBlock: some View {
         let open = otherRowsOpen
         Button {
@@ -134,6 +134,7 @@ struct DnaScreen: View {
                     .frame(maxWidth: wordsWidth, alignment: .leading)
             }
             cadencesPoint.frame(maxWidth: wordsWidth, alignment: .leading)
+            changesPoint.frame(maxWidth: wordsWidth, alignment: .leading)
             lanes
             if !map.ideas.isEmpty {
                 cards

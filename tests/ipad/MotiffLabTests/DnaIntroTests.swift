@@ -98,6 +98,28 @@ final class DnaIntroTests: XCTestCase {
         XCTAssertEqual(DnaIntro.originalBars(motif)?.last, 1)
     }
 
+    /// «Где меняется» under «Другие ряды» (v1.19): the key's and the metre's later stretches that name another, music-core's
+    /// tempo changes, in bar order, each with its bars.
+    func testTheKeyMetreAndTempoChangesAreListedInBarOrder() throws {
+        var map = map(chips: [])
+        map.keys[1].firstBar = 5
+        map.keys[2].firstBar = 7
+        map.tempo = MapTempo(quarterNotesPerMinute: 72, changes: [MapTempo.Change(firstBar: 9, lastBar: 12, text: "Slower")])
+        let expected: [DnaIntro.Change] = [
+            DnaIntro.Change(words: "C major", firstBar: 5, lastBar: 5),
+            DnaIntro.Change(words: "2/4 time", firstBar: 9, lastBar: 9),
+            DnaIntro.Change(words: "Slower", firstBar: 9, lastBar: 12),
+        ]
+        XCTAssertEqual(DnaIntro.changes(map, text), expected, "C major twice in a row is one change")
+        var one = map
+        one.keys = [map.keys[0]]
+        one.meter = [map.meter[0]]
+        one.tempo = MapTempo(quarterNotesPerMinute: 72)
+        XCTAssertEqual(DnaIntro.changes(one, text), [], "nothing changes: no point")
+        let read = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 8, "keys": {"status": "ready", "spans": [{"label": "C major", "passage": {"onset": 0, "end": 1440, "firstBar": 5, "lastBar": 8}}]}}"#))
+        XCTAssertEqual(read.keys.first?.firstBar, 5, "a key's first bar read from its passage")
+    }
+
     /// The memo (plan item 3): a key or metre repeated at once reads as one, the chords with their functions' letters.
     func testTheMemoSaysThePieceInThreeLines() {
         var map = map(chips: [])

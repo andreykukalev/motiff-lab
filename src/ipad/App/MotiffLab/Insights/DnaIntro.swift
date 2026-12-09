@@ -73,6 +73,24 @@ extension DnaScreen {
         }
     }
 
+    /// «Где меняется» (v1.19, under «Другие ряды» beside the closes; the scheme's line says the changes with «→»): where the
+    /// key, the metre or the tempo changes, its bars small after it, each into the notes at its first bar.
+    @ViewBuilder var changesPoint: some View {
+        let changes = DnaIntro.changes(map, text)
+        if !changes.isEmpty {
+            let listed = DnaIntro.shown(changes, open: introOpen.contains("map.changes"))
+            HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
+                pointName(text["map.changes"])
+                FlowLayout(spacing: CGFloat.ds("s-2"), alignment: .top) {
+                    ForEach(Array(listed.items.enumerated()), id: \.offset) { _, change in
+                        inNotes(DnaIntro.placed(change.words, bars(change.firstBar, change.lastBar)), bar: change.firstBar)
+                    }
+                    moreButton("map.changes", listed.more)
+                }
+            }
+        }
+    }
+
     /// «ещё N»: the point's whole list, in place (E-map-5); nothing where none is left out.
     @ViewBuilder private func moreButton(_ point: String, _ more: Int) -> some View {
         if more > 0 {
@@ -190,6 +208,36 @@ enum DnaIntro {
 
     /// The most entries a point of «Знакомство» lists before «ещё N» (the band stays short).
     static let mostShown = 3
+
+    /// A change of the key, the metre or the tempo: what it changes to, in words, and its bars.
+    struct Change: Equatable {
+        var words: String
+        var firstBar: Int
+        var lastBar: Int
+    }
+
+    /// Where the key, the metre or the tempo changes, in bar order (the key and the metre first where they change in one
+    /// bar): the key lane's and the metre's later stretches that name another, and music-core's tempo changes.
+    static func changes(_ map: DnaMap, _ text: UIText) -> [Change] {
+        var changes: [Change] = []
+        var key = map.keys.first?.name(text)
+        for span in map.keys.dropFirst() where span.name(text) != key {
+            key = span.name(text)
+            changes.append(Change(words: span.name(text), firstBar: span.firstBar, lastBar: span.firstBar))
+        }
+        var meter = map.meter.first?.signature
+        for span in map.meter.dropFirst() where span.signature != meter {
+            meter = span.signature
+            changes.append(Change(words: text.format("map.meterIs", span.signature), firstBar: span.firstBar, lastBar: span.firstBar))
+        }
+        for change in map.tempo?.changes ?? [] where !change.text.isEmpty {
+            changes.append(Change(words: change.text, firstBar: change.firstBar, lastBar: change.lastBar))
+        }
+        let ordered = changes.enumerated().sorted { a, b in
+            a.element.firstBar == b.element.firstBar ? a.offset < b.offset : a.element.firstBar < b.element.firstBar
+        }
+        return ordered.map { $0.element }
+    }
 
     /// The entries a point shows, and how many «ещё N» stands for: all of them once the player opened it (E-map-5).
     static func shown<Item>(_ items: [Item], open: Bool) -> (items: [Item], more: Int) {

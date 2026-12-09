@@ -140,6 +140,8 @@
   "map.slowlyHint": "Закрывает карту и повторяет эти такты, ускоряя",
   "map.workBasis": "Как посчитано",
   "map.meterTempo": "Размер и темп",
+  "map.changes": "Где меняется",
+  "map.meterIs": "размер {0}",
   "map.tempo": "♩ = {0}",
   "map.tempoAbout": "♩ ≈ {0}",
   "map.progressions": "Ходы гармонии",

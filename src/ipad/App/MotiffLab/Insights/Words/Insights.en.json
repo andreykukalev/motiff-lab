@@ -135,6 +135,8 @@
   "map.slowlyHint": "Closes the map and loops these bars, speeding up",
   "map.workBasis": "How it is counted",
   "map.meterTempo": "Metre and tempo",
+  "map.changes": "Where it changes",
+  "map.meterIs": "{0} time",
   "map.tempo": "♩ = {0}",
   "map.tempoAbout": "♩ ≈ {0}",
   "map.progressions": "Harmony's moves",

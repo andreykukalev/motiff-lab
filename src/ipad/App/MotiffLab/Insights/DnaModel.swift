@@ -34,6 +34,8 @@ struct DnaMap: Sendable {
         var end: Double
         /// Where the recognised notes still to check are when the key is read from them (#352); nil otherwise.
         var doubt: String? = nil
+        /// The bar it starts in (v1.19: «Другие ряды» names where the key changes).
+        var firstBar = 0
 
         /// «ля минор», or «ля минор, предположительно» when the app chose it.
         func name(_ text: UIText) -> String {
@@ -408,7 +410,7 @@ private extension DnaMap.Key {
         let mode = (key["key"] as? [String: Any])?["mode"] as? String
         self.init(label: key["label"] as? String ?? "", minor: mode == "minor",
                   inferred: (key["modeInferred"] as? Bool ?? false) || (key["keyInferred"] as? Bool ?? false), onset: at.onset, end: at.end,
-                  doubt: key["doubt"] as? String)
+                  doubt: key["doubt"] as? String, firstBar: at.firstBar)
     }
 }
 
