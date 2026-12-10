@@ -20,7 +20,7 @@ motiff-lab/
 │   └── shared/                   what the iPad bundles from the former web project; src/shared/README.md
 │       ├── Scripts/              TypeScript: score, roll, selection, layout, storage, playback (compiled to wwwroot/js)
 │       ├── wwwroot/              i18n (interface words), audio/piano and audio/guitar, lib/verovio
-│       ├── Playback/             FurElise.musicxml, the example piece
+│       ├── Playback/             FurElise.musicxml, the example piece; Starter/, the other pieces the app carries (v1.17)
 │       └── MotiffLab.Shared.csproj, tsconfig.json, package.json, eslint.config.mjs
 ├── tests/
 │   ├── backend/

@@ -25,6 +25,13 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   piece holds, its quiet icons: sources, recognised notes, the player's marks, drafts, the guitar last; v1.13).
 - `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
+- `StarterShelf.swift` (v1.17, «Начать с классики», #62): `StarterShelf`, the pieces the app carries as cards (title,
+  composer and years, period and level, «В библиотеке» once a copy is here) with ⓘ «Об источнике» (`StarterSource`: the
+  edition, the printed one it is based on, who typeset it, the licence and the edition's page), on the first-launch page
+  and in «Вся библиотека» below `quietFrom` (5) pieces; `StarterMenu`, the same pieces in «Добавить пьесу»'s menu after
+  the example. A tap is `LibraryModel.openStarter`: a copy here opens (`copy(of:)`, by the original's file name and size,
+  `PieceSummary.isCopy`), else `OpenPiece.starter` adds one, titled in the interface's language with its composer and the
+  tag «Классика», saved as a new piece.
 - `PieceMemoLines.swift` (v1.15): the piece's memo in one line for its card, by file in the device's settings
   (`motiff.pieceMemos.<folder>`), written by `Workspace/ScoreWorkspace.mapRead` whenever the map is read, forgotten with
   the piece (`LibraryModel.forgetRecent`); beside it (`Kind.path`, v1.16) the path's line, «Середина раздела A: как
@@ -61,7 +68,7 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
 
 ## The contract others may rely on
 
-- Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openExample`, `openDownloaded`
+- Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openStarter` (Für Elise and the other pieces the app carries), `openDownloaded`
   (Get it here, the download run inside the opening), `openProject` (a line, a folder's piece), `openFound`,
   `openFile(_:at:)` (a screen's file in its place, the language's reopen) and `switchView(from:to:)` (PDF | Notes, only
   from the screen shown). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
@@ -116,6 +123,6 @@ search's focus, picking to recognise) and the copies online.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s three to `Pdf` (`Landing`,
 `OtherView`, `PieceFamily`, moved from the screen).

@@ -1,0 +1,105 @@
+{
+  "about": "«Начать с классики» (v1.17, issue #62, docs/01-mvp-stage-1.md «Content sources and rights»): the pieces the app carries, Für Elise first. Only editions with a clear open licence; each file was checked note for note (pitch, onset, duration, staff) against the edition's own MIDI file. The iPad reads this file (Platform/StarterPieces.swift), music-core's tests open every file it lists (StarterLibraryTests).",
+  "pieces": [
+    {
+      "id": "fur-elise",
+      "file": "FurElise.musicxml",
+      "title": { "ru": "Für Elise", "en": "Für Elise" },
+      "composer": { "ru": "Людвиг ван Бетховен", "en": "Ludwig van Beethoven" },
+      "years": "1770–1827",
+      "period": "classical",
+      "level": "intermediate",
+      "bars": 105,
+      "source": {
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931",
+        "edition": "Mutopia-2015/08/18-931",
+        "basedOn": "Breitkopf & Härtel, 1888",
+        "typesetBy": "Stelios Samelis",
+        "licence": "Public Domain",
+        "licenceUrl": "https://creativecommons.org/licenses/publicdomain/",
+        "encodedBy": "tools/fur-elise/build.mjs, from the edition's MIDI file",
+        "checkedAgainst": "the edition's MIDI file (tests/shared/fur-elise.test.mjs)"
+      }
+    },
+    {
+      "id": "petzold-minuet-g",
+      "file": "Petzold-Minuet-G.musicxml",
+      "title": { "ru": "Менуэт соль мажор, BWV Anh. 114", "en": "Minuet in G major, BWV Anh. 114" },
+      "composer": { "ru": "Кристиан Петцольд", "en": "Christian Petzold" },
+      "years": "1677–1733",
+      "period": "baroque",
+      "level": "beginner",
+      "bars": 32,
+      "source": {
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75",
+        "edition": "Mutopia-2017/01/19-75",
+        "basedOn": "Bach-Gesellschaft",
+        "typesetBy": "Allen Garvin",
+        "licence": "Public Domain",
+        "licenceUrl": "https://creativecommons.org/licenses/publicdomain/",
+        "encodedBy": "Motiff Lab 1.17: the edition's LilyPond file read with python-ly and written as MusicXML",
+        "checkedAgainst": "the edition's MIDI file, anna-magdalena-04.mid: every note's pitch, onset, length and staff"
+      }
+    },
+    {
+      "id": "tchaikovsky-old-french-song",
+      "file": "Tchaikovsky-Old-French-Song.musicxml",
+      "title": { "ru": "Старинная французская песенка, op. 39 № 16", "en": "Old French Song, Op. 39 No. 16" },
+      "composer": { "ru": "Пётр Ильич Чайковский", "en": "Pyotr Ilyich Tchaikovsky" },
+      "years": "1840–1893",
+      "period": "romantic",
+      "level": "beginner",
+      "bars": 32,
+      "source": {
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080",
+        "edition": "Mutopia-2015/11/27-2080",
+        "basedOn": "Schirmer, 1904",
+        "typesetBy": "David McNamara",
+        "licence": "Public Domain",
+        "licenceUrl": "https://creativecommons.org/licenses/publicdomain/",
+        "encodedBy": "Motiff Lab 1.17: the edition's LilyPond file read with python-ly and written as MusicXML",
+        "checkedAgainst": "the edition's MIDI file, 16OldFrenchSong.mid: every note's pitch, onset, length and staff"
+      }
+    },
+    {
+      "id": "bach-prelude-c",
+      "file": "Bach-Prelude-C.musicxml",
+      "title": { "ru": "Прелюдия до мажор, BWV 846", "en": "Prelude in C major, BWV 846" },
+      "composer": { "ru": "Иоганн Себастьян Бах", "en": "Johann Sebastian Bach" },
+      "years": "1685–1750",
+      "period": "baroque",
+      "level": "intermediate",
+      "bars": 35,
+      "source": {
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5",
+        "edition": "Mutopia-2011/09/12-5",
+        "basedOn": "",
+        "typesetBy": "Tobias Erbsland",
+        "licence": "Public Domain",
+        "licenceUrl": "https://creativecommons.org/licenses/publicdomain/",
+        "encodedBy": "Motiff Lab 1.17: the edition's LilyPond file read with python-ly and written as MusicXML",
+        "checkedAgainst": "the edition's MIDI file, wtk1-prelude1.mid: every note's pitch, onset, length and staff"
+      }
+    },
+    {
+      "id": "chopin-prelude-e-minor",
+      "file": "Chopin-Prelude-E-Minor.musicxml",
+      "title": { "ru": "Прелюдия ми минор, op. 28 № 4", "en": "Prelude in E minor, Op. 28 No. 4" },
+      "composer": { "ru": "Фридерик Шопен", "en": "Frédéric Chopin" },
+      "years": "1810–1849",
+      "period": "romantic",
+      "level": "intermediate",
+      "bars": 25,
+      "source": {
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=468",
+        "edition": "Mutopia-2016/10/28-468",
+        "basedOn": "Peters, 1879",
+        "typesetBy": "Magnus Lewis-Smith",
+        "licence": "Public Domain",
+        "licenceUrl": "https://creativecommons.org/licenses/publicdomain/",
+        "encodedBy": "Motiff Lab 1.17: the edition's LilyPond file read with python-ly and written as MusicXML",
+        "checkedAgainst": "the edition's MIDI file, Chop-28-4.mid: every note's pitch, onset, length and staff"
+      }
+    }
+  ]
+}

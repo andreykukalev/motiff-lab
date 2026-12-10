@@ -40,7 +40,7 @@ final class ScreensUITests: XCTestCase {
         Journey(name: "try-first", protects: ["SEL-05", "VIEW-23", "INS-03"], start: .example, run: { try $0.tryFirst() }),
         Journey(name: "harmony-scheme", protects: ["MAP-01", "MAP-02"], start: .example, run: { try $0.harmonyScheme() }),
         Journey(name: "pen-and-eraser", protects: ["INK-01"], start: .example, run: { try $0.penAndEraser() }),
-        Journey(name: "popover-tap-outside", protects: [], start: .example, run: { try $0.tapBesidePopover() }),
+        Journey(name: "popover-tap-outside", protects: ["VIEW-24"], start: .example, run: { try $0.tapBesidePopover() }),
         Journey(name: "assistant-panel", protects: [], start: .example, run: { try $0.assistantPanel() }),
         Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
         Journey(name: "instrument", protects: [], start: .example, picturesOnly: true, run: { try $0.instrumentKeyAndGuitar() }),

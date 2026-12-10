@@ -75,9 +75,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   ADD-01, read by the baseline's test), presented by one host, `addingPieces`
   (`AddPieceWays`: the file importers, each on a view of its own, the photos' review, a picture or recording made a piece,
   why not in an alert), chosen on «Добавить пьесу»'s menu (`AddPieceMenu`, the library's header and panel, the example
-  last) or a card (`AddRoute`, the first-launch page); since v1.12 no sheet. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
+  last, then what the library hands it, «Начать с классики» since v1.17) or a card (`AddRoute`, the first-launch page); since v1.12 no sheet. «Из записи» (v1.1, finding 29) picks a recording and adds it as it is, free and on
   this iPad (`RecordingPiece.make`): nothing is heard or sent here, so the card has no Pro tag and no line on where the
   sound goes; that is said when it is recognised in Sources.
+  In Andrei's own builds only (`src/ipad/App/project.internal.yml`, which `build-version.sh` includes with
+  `MOTIFF_INTERNAL=YES`; Swift under `INTERNAL_TOOLS`) a fifth way, «По ссылке YouTube» (`AddPieceWay.youtube`): the
+  link asked in an alert, then `src/ipad/Internal/YouTubeAudio.swift` (YouTubeKit) fetches the video's sound on the iPad
+  into a temporary .m4a named by its title and makes it a recording piece by `RecordingPiece.make`; tests
+  `tests/ipad/Internal`. CI and any store build are made without it (App Review 5.2.3).
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled
   by the recording's name as music-core cleans it (`OpenPiece.title`, v1.13; a picture's `PhotoPiece` the same); no sound is kept for a piece not saved.

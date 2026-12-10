@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The first-launch page (spec library-on-call §4; v1.12 plan item 5, the lead's decision 1): while there is no piece, the
 /// library shows Für Elise first and largest, the way to start, whose three hints then show what to do on it
-/// (`FirstHints`); under it the ways a piece comes in, each a card with its name, a plain line and, quieter, what it takes
+/// (`FirstHints`); under it «Начать с классики», the other pieces the app carries (v1.17, `StarterShelf`); then the ways
+/// a piece comes in, each a card with its name, a plain line and, quieter, what it takes
 /// (`AddRoute`), two to a row where they fit. A card only chooses its way, which the library presents (`addingPieces`).
 /// The pieces saved online that are not here stay below as cards, and the account stays in the header's corner. Once a
 /// piece is here the list takes its place.
@@ -11,6 +12,8 @@ struct FirstPiecePage: View {
     /// The projects saved online that are not on this iPad.
     let online: [OnlineProject]
     let demo: () -> Void
+    /// A piece of «Начать с классики» tapped.
+    let starter: (StarterPiece) -> Void
     let choose: (AddPieceWay) -> Void
     let getHere: (OnlineProject) -> Void
 
@@ -29,6 +32,9 @@ struct FirstPiecePage: View {
                 heading(text["library.firstTitle"])
                 demoCard
             }
+            // No piece is here yet, so none is marked; Für Elise is the card above.
+            StarterShelf(text: text, pieces: StarterPieces.others, large: true, added: { _ in false }, open: starter)
+                .frame(maxWidth: Self.width, alignment: .leading)
             VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
                 VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
                     heading(text["library.firstOwn"])

@@ -111,7 +111,7 @@ struct LibraryView: View {
                     playlistsLine
                     if library.projects.isEmpty {
                         // No piece yet (spec library-on-call §4): the ways in, and the ones saved online as cards.
-                        FirstPiecePage(text: text, online: online, demo: openDemo, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
+                        FirstPiecePage(text: text, online: online, demo: openDemo, starter: openStarter, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
                     } else {
                         ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168, edit: { entry in
                             searching = false
@@ -131,6 +131,8 @@ struct LibraryView: View {
                         } delete: { url in
                             deleteHereAndOnline(url)
                         }
+                        // E-starter-2: «Начать с классики» under a small library; from five pieces on, in the menu only.
+                        if library.entries.count < StarterShelf.quietFrom { starterShelf }
                     }
                 }
                 .padding(.horizontal, CGFloat.ds("s-12"))
@@ -325,6 +327,11 @@ struct LibraryView: View {
                 } demo: {
                     searching = false
                     openDemo()
+                } more: {
+                    StarterMenu(text: text) { starter in
+                        searching = false
+                        openStarter(starter)
+                    }
                 }
             } label: {
                 HStack(spacing: CGFloat.ds("s-2")) {

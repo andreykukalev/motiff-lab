@@ -37,6 +37,24 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(Array(selected.dropFirst(3)), Array(Pill.fits(actions: 2).dropFirst()), "then as without the key")
     }
 
+    /// E-doors-13: with nothing selected the piece's doors give way first, one at a time into «⋯», before the key, the
+    /// tempo, the metronome and the roll (used at the instrument every minute; the map is under the title too); then the
+    /// shelf goes on as it does with no doors.
+    func testThePiecesDoorsGiveWayBeforeTheKeyTheTempoAndTheRoll() {
+        XCTAssertEqual(Pill.fits(actions: 2, key: true, piece: true), [
+            Pill.Fit(room: .full, actions: 2), Pill.Fit(room: .full, actions: 1), Pill.Fit(room: .full, actions: 0),
+            Pill.Fit(room: .full, actions: 0, key: .name), Pill.Fit(room: .full, actions: 0, key: .more),
+            Pill.Fit(room: .compact, actions: 0), Pill.Fit(room: .tight, actions: 0),
+            Pill.Fit(room: .tight, actions: 0, short: true),
+        ])
+        XCTAssertEqual(Pill.fits(actions: 1, piece: true), [
+            Pill.Fit(room: .full, actions: 1), Pill.Fit(room: .full, actions: 0), Pill.Fit(room: .compact, actions: 0),
+            Pill.Fit(room: .tight, actions: 0), Pill.Fit(room: .tight, actions: 0, short: true),
+        ])
+        XCTAssertEqual(Pill.fits(actions: nil, key: true, piece: true), Pill.fits(actions: nil, key: true), "no doors: as before")
+        XCTAssertEqual(Pill.fits(actions: 2, key: true).first, Pill.Fit(room: .full, actions: 2), "a selection's doors as before")
+    }
+
     /// The doors (v1.15 plan item 1), in the order they give way to «Ещё…» from the last: «Сам» (v1.18, not on a guitar
     /// version), «Как сыграть» and «Понять» where Insights reads the passage, «Своё» where one of its three works there, «Дальше» always; with nothing selected the
     /// piece's (plan item 3). Фокус, Аппликатура and Черновик are in «Ещё…» since.

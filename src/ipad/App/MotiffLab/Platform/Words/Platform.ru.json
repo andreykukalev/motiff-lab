@@ -14,5 +14,6 @@
   "bars.pickupBeat": "затакт, доля {0}",
   "notes.at": "такт {0}, доля {1}",
   "library.close": "Закрыть",
-  "nav.backTo": "Назад: {0}"
+  "nav.backTo": "Назад: {0}",
+  "starter.tag": "Классика"
 }

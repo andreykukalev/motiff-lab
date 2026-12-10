@@ -98,6 +98,7 @@ extension PieceCore {
         case draftsContext = "drafts.context"
         // The project file, a PDF piece's document, its ink and bookmarks, and its pieces.
         case projectSave = "project.save"
+        case projectMetadata = "project.metadata"
         case project = "project"
         case document = "document"
         case documentRead = "document.read"
