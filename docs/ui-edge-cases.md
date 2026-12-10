@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-08, v1.17 fixes E-popover-1 to 3; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -269,7 +269,7 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   popovers) · v1.15 doors
 - `E-doors-7` · A shelf too short for the doors (portrait, iPad mini, a large text size, guitar's notes) · the doors go
   into «Ещё…» from the last, «Дальше» first, after the tempo, the metronome and the roll went into «⋯» (E-shelf-2);
-  «Своё» and «Дальше» there are submenus; the piece's doors the same with nothing selected; no word is cut · as
+  «Своё» and «Дальше» there are submenus; the piece's doors give way sooner (`E-doors-13`); no word is cut · as
   `E-shelf-2` · v1.15 doors
 - `E-doors-8` · «С фразы N» with nothing selected · N is the phrase the black playhead stands in (where the player
   stopped), else the first; a piece with no phrases found has «Карта пьесы» alone; «Карта пьесы» is dimmed while
@@ -294,6 +294,11 @@ Version 1.15 «Путь фразы» (doors, plan items 1 to 3 and 5):
   «Я её знаю» or the first selection, made while the file was still read or while it stands (a selection Für Elise's first hints ask for while they hold the strip does not end it: it comes once the hints are done)
   included; a part music-core says nothing of is left out (no repeats claimed of
   notes heard in a recording) · as the first hints (`E-first-5` to `E-first-10`) and the memo (`E-memo-1`) · v1.15 doors
+- `E-doors-13` · The piece's doors on a short shelf (nothing selected: portrait, a narrow Split View) · they give way
+  first, «С фразы N» (or «Продолжить · …», v1.16) then «Карта пьесы», as rows of «⋯», before the key shortens and before the tempo, the metronome
+  and the roll go: those are used at the instrument every minute, and the map is a tap away under the title too (the
+  memo, `E-memo-2`); never an «Ещё…» of their own · the 1.13 lead's finding on the screens run of #964 (portrait
+  `open-and-play` found no roll on the shelf) · v1.15 shelf room
   (`PieceIntroTests`, `ShelfTests`)
 
 ## The path memory
@@ -1632,6 +1637,61 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   it), one line for the one hand closed or where the hands are not known; read again when the hands closed change; the
   doubt line of the notes it rests on · lead decision 14 (plan default 5's other way) · v1.18 self (`RhythmLineTests`)
 
+## «Начать с классики» and «Написать о проблеме» (v1.17 lane starter)
+
+- `E-starter-1` · Für Elise among the pieces the app carries · it keeps its own card, «Начать с «К Элизе»», on the
+  first-launch page and «Демо-пьеса «К Элизе»» in «Добавить пьесу»'s menu; the row under the card shows the other four,
+  «Вся библиотека» all five with Für Elise first; it is added the same way as the others (one path,
+  `LibraryModel.openStarter`): titled «Für Elise» (its project file named as before 1.17), Beethoven's, tagged
+  «Классика», and still the example with its first hints (E-first-5) · one way in for one concept (CLAUDE.md, rule 2) ·
+  v1.17 starter
+- `E-starter-2` · Where the row shows · on the first-launch page, under «К Элизе»; in «Вся библиотека» under the pieces
+  while there are 1 to 4, a piece with its copy here marked «В библиотеке»; from 5 pieces on it is quiet there and
+  reached from «Добавить пьесу» → «Начать с классики» (after the example, in the library's header and its panel), which
+  is always there · the brief («quiet once the player has 5+ pieces, but still reachable»); HIG pull-down menus · v1.17
+  starter
+- `E-starter-3` · A piece added again · its copy here opens as the player left it (their marks, a title they changed),
+  never a second copy; the copy is known by its original, the app's file of that name and size from no folder (as the
+  example, E-first-5), so a copy synced from another iPad counts once it is here, and the player's own file of the same
+  name never does. A copy that is only online, not yet on this iPad, is not known: a new copy is added, and both stay,
+  as two pieces added from Files would · E-first-5's rule, no second · v1.17 starter
+- `E-starter-4` · A copy deleted, then added again · a new copy, as the first time; the deleted one left its playlists
+  as any piece does · Delete (E-library-5) · v1.17 starter
+- `E-starter-5` · Added while a piece is on screen or plays (from the panel's menu) · as «К Элизе» from the menu: the
+  piece on screen gives way as Back took it, saved, its music stopped, and the desk covers the change; a second tap
+  while one opens does nothing (`openOnce`) · `replacingPiece` (E-first-2) · v1.17 starter
+- `E-starter-6` · «Об источнике» · a popover from ⓘ beside the card's words, a target of its own (`h-touch`), VoiceOver
+  «Об источнике, <title>»: the edition, the printed edition it is based on (left out when Mutopia names none, as for
+  Bach's prelude, never an empty line), who typeset it, the licence linked to its text and the edition's page on
+  Mutopia; the links open Safari, which says itself when there is no network. Adding and opening need none: the files
+  are in the app · HIG popovers on iPad; the licences' links in «О приложении» · v1.17 starter
+- `E-starter-7` · Titles in two languages · a card says title and composer in the interface's language; a copy takes
+  them, and the tag «Классика» or «Classical», in the language of the moment it is added, and keeps them, the player's
+  to change in its properties like any piece's · a piece's title is its own (E-lib-3) · v1.17 starter
+- `E-starter-8` · iPad mini, portrait, large Dynamic Type · the cards flow in a grid at least 200 pt wide: four to a row
+  on an 11-inch iPad, two on a mini in portrait, one at the largest sizes; the words wrap, never cut; a card is one
+  VoiceOver element with its hint, «Добавляет копию в библиотеку и открывает её» or, with a copy here, «Открывает вашу
+  копию из библиотеки» · the ways' cards on the first-launch page · v1.17 starter
+- `E-starter-9` · A piece's file or the list missing from the app (a damaged build) · a piece whose file is missing says
+  «Этот файл не получилось открыть.» in the library's line; a list that cannot be read shows no row and no menu, and no
+  piece then has the first hints · as a file that cannot be read · v1.17 starter
+- `E-report-1` · What the letter holds · the subject «Motiff Lab {version}: проблема» («… : a problem»), a line for the
+  player's words, then the version, the commit (none for a build from Xcode alone), iPadOS, the model's identifier
+  («iPad14,1», never the name the player gave the iPad) and the interface's language; nothing of the pieces, files,
+  account, environment or analytics · the brief; CLAUDE.md (nothing the player imports leaves the device) · v1.17
+  starter
+- `E-report-2` · No Mail account on the iPad · a sheet with the same letter: the address when one is set, the subject and
+  the letter, selectable, and «Скопировать», which puts them on the clipboard and then says «Скопировано»; ✕ closes it ·
+  HIG: offer another way when Mail is not set up · v1.17 starter
+- `E-report-3` · No support address set yet (`SupportContact.address` empty) · Mail's letter opens with no recipient and
+  the sheet names none; nothing is invented; the lead sets the one constant before a release · the brief · v1.17
+  starter
+- `E-report-4` · Where it is · only Settings → «О приложении», under the build's lines; nothing on the notes, so none in
+  concert mode or «Фокус»; Settings opened from the library, the score's menu or the PDF shows it the same · CLAUDE.md
+  (concert mode: only the notes and the marks) · v1.17 starter
+- `E-report-5` · The letter sent, saved or cancelled · Mail's sheet closes and «О приложении» is as it was; the app is
+  told nothing of what became of it · `MFMailComposeViewControllerDelegate` · v1.17 starter
+
 ## «Схема гармонии» of 1.19 (lane core)
 
 - `E-hmap-1` · A semitone turned between the hands, two pitch classes alone (Für Elise's E–D♯) · no chord of its own: the
@@ -1691,3 +1751,70 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   lane's at its start; each chord's "degree", "function" and "zone" are read in its own bar's key, as the harmony lane
   reads them, so a chord is home where its bar's key has it as tonic · the scheme draws what the lanes say, no second key
   rule · v1.19 core (`HarmonyMapTests`)
+
+## «Схема гармонии» of 1.19 (lane scheme)
+
+- `E-scheme-1` · music-core gives no `harmonyMap`, or «notYet», or no stretch · no scheme block: the map starts with
+  «Знакомство», and «Другие ряды» starts open, so the map never shows less than before; once the player opens or closes
+  it, it stays so while the map is open · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-2` · Nothing chosen on the scheme yet · the card shows the stretch's first move; a stretch without a move
+  shows its heaviest chord; choosing another stretch in the form strip starts again from its first move · the mockups
+  open on a move · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-3` · A touch on the scheme · a node first (within its circle, or a fingertip where it is smaller), else a bead,
+  else the nearest arrow within half a fingertip; an arrow that is no move's opens nothing; a touch on empty paper does
+  nothing · HIG: targets of 44 pt, a miss acts on nothing · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-4` · A stretch read unsure (`kind` «unclear»: more than half its bars) · no scheme and no card, though
+  music-core keeps its clear chords (E-hmap-7): the line «Аккорды этого раздела найдены неуверенно.» and «В нотах»; «По
+  порядку» is not shown, «Сыграть раздел» stays, its VoiceOver hint naming no path to light. A recording's notes, mostly unsure, end here; a stretch with the same
+  material never shows one read unsure (E-hmap-6 shares only a clear scheme); a section of the form music-core gives no
+  stretch for is in the strip, dashed, and takes no tap · plan default 5 · v1.19 scheme (`HarmonySchemeTests`,
+  `HarmonySchemeLayoutTests`)
+- `E-scheme-5` · A stretch with the same material as another (`sameAs`) · its letter chooses it; the scheme, its moves and
+  its chords are the other's, «По порядку», the sentence, the key and «Сыграть раздел» its own · plan item 2 · v1.19
+  scheme (`HarmonySchemeTests`)
+- `E-scheme-6` · A touch on «По порядку» · the nearer cell, never none; a cell with a chord chooses that chord (the one way
+  in, `onChordTapped`); an empty or unsure cell has nothing to show, so its bar is heard once, as a card's Hear plays a
+  passage (#582 item 14), the header's Stop stopping it · plan item 4, default 7 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-7` · A descent · the home node stands for the first home chord struck where at most two chords come before it
+  (an upbeat: Chopin's second half opens on B7), the tension node for the last tension chord struck where at most two come
+  after it (Bsus4, not the B7 of the upbeat), and those chords and what lies outside them are no beads; the line runs from
+  the one node to the other through the beads, their height by the lows of what is drawn; only the arrow home is drawn,
+  where music-core's steps hold it, bent away from the beads (under them); a bead is named only where music-core is sure
+  and the name before it leaves room (VoiceOver reads every bead drawn) · plan default 6, the proposal's Chopin mockup ·
+  v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-8` · «Сыграть раздел» with «Играть вместе» on · the right hand alone sounds (the melody) and the player's hands
+  come back as they were when the stretch ends, is stopped, another passage or the piece starts, or the map closes;
+  without hands to tell apart the switch is not shown. It is the map's one «Играть вместе»: «Сыграть сразу» and «Сыграть
+  самому» read it and show none of their own, except «Сыграть сразу» where no scheme shows (E-scheme-1); its words wrap
+  within the map's words' width · MAP-02's «Играть вместе», the lead's decision on the review · v1.19 scheme
+- `E-scheme-9` · «Сыграть самому» on a move · the map closes on the notes with the move's first place selected and the
+  held chords tried there, as «Сыграть сразу» does, «Играть вместе» passed on · plan default 4 · v1.19 scheme
+- `E-scheme-10` · A crowded stretch (a dozen chords; Bach's «A · 1», eight) or a small room · the aside chords in a row
+  above the middle line and one below, the two heard together most in one row side by side; a disc's area by its bars,
+  none under a fingertip where the room has one; every node made smaller by one share until none touches, all inside the
+  frame; at most four counts written; an arrow bends the least way that clears the nodes and beads, clockwise first, and
+  never into the zones' names · plan risk «тесно» · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-11` · A chord with several forms (F, Fmaj7/C, Fmaj7) · its card has a chip per form, the first on the keys; a
+  chip puts that form on the keys as music-core voices it (`voicings`, one per form), each chord, move or bead chosen anew
+  starts at its first form or step · plan item 5, «варианты по очереди на клавишах» · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-12` · A stretch with the same material as another whose scheme is a descent, playing or a bead chosen · the
+  bead lit is the drawn one with the same chord at the nearest point of the way to the stretch's own bead last struck (the
+  same bead where the two are one), a bead chosen points at the stretch's own bar and is heard there; none where the drawn
+  descent has no such chord · E-scheme-5 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-13` · A piece with no form (one stretch, no section, no letter, E-hmap-9) · no form strip; the cards and the
+  caption say «Ход», «Аккорд», «Звучит 8 тактов в пьесе» without a section · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-14` · A section split in two (E-hmap-8) · its letter's width in the form strip holds «A · 1» and «A · 2», each
+  as wide as its bars · plan item 4 · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-15` · A count «2 раза» with no room beside its arrow (two nodes side by side, Für Elise's A7 → Dm in a small
+  room) · on the curve's other side, else not written (the card says how often; VoiceOver reads every step's count) · plan
+  item 4 · v1.19 scheme (`HarmonySchemeLayoutTests`)
+- `E-scheme-16` · A move whose hand is the left hand's block chords as written (`handWritten`, E-hmap-11) · its keys' dots,
+  the dashed notes it left and the arcs in ink, not the plum of what the app composed, and «как в нотах» beside the
+  legend and in VoiceOver's words · the lead's colours (plum = what the app composed) · v1.19 scheme (`HarmonySchemeTests`)
+- `E-scheme-17` · A chord chosen on the scheme (a node, a bead's chord, a chord's cell of «По порядку») · its card is the
+  app's one chord card (`ChordGlance`, as the Assistant's chord links open it: the chord, its step and function in its key,
+  its notes, a keyboard, heard struck or broken; music-core's `card`), then the chord in this stretch: «тянет к G», its forms
+  one by one on the keys where it has several (one form: the card's keyboard shows it), where it is heard, «Послушать»
+  there and «В нотах»; where no screen gives the card (a test), the chord's symbol, name and step and its one form on the
+  keys instead · Andrei: one chord card in the whole app, the map's included (2026-12-09) · v1.19 scheme
+  (`HarmonySchemeTests`)

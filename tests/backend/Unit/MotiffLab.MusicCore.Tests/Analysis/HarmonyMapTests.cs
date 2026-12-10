@@ -454,6 +454,28 @@ public class HarmonyMapTests
         Assert.Equal("Раздел B ходит между двумя аккордами, F и Am, и один раз заходит в до мажор.", stretches[1]!["lead"]!.GetValue<string>());
     }
 
+    /// <summary>
+    /// Each node as the app's one chord card takes it (dna's "card", as the Assistant's chord items give a chord,
+    /// <c>DigestChord.Of</c>): its root spelled in its key (B♭, not A♯), the Reference's chord type, and its step and
+    /// function there in words.
+    /// </summary>
+    [Fact]
+    public void Each_node_carries_the_chord_card_the_app_opens_for_it()
+    {
+        JsonArray stretches = HarmonyMapOf("ru")["stretches"]!.AsArray();
+        Assert.Equal(["5 0 minor i · тоника", "2 0 major V · доминанта", "0 0 major III"], stretches[0]!["chords"]!.AsArray().Select(static chord => Card(chord!)));
+        JsonNode bFlat = stretches[3]!["chords"]!.AsArray().Single(static chord => chord!["symbol"]!.GetValue<string>() == "B♭")!;
+        Assert.Equal("6 -1 major ♭II", Card(bFlat));
+        Assert.Equal("2 0 major V · dominant", Card(HarmonyMapOf("en")["stretches"]![0]!["chords"]![1]!));
+    }
+
+    private static string Card(JsonNode chord)
+    {
+        JsonNode card = chord["card"]!;
+        string? role = card["role"]?.GetValue<string>();
+        return $"{card["step"]} {card["alter"]} {card["type"]}{(role is null ? "" : " " + role)}";
+    }
+
     private static JsonObject HarmonyMapOf(string language)
     {
         var facade = new MusicCoreFacade();

@@ -6,7 +6,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 ## Files
 
 `About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `Licences`, `OnlineProjects`, `PlaylistsSync`,
-`ProfileController`, `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
+`ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
 
 - `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
@@ -71,8 +71,13 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 - `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`AboutPanel`, `BuildInfo`, `TestingSection`), `TestLibrary.swift`:
   the sheet's other panels of this folder. `AboutPanel` holds «Для проверки» (v1.13): what the sheet hands it, shown by a
   long press on the version (id `ml-about-version`, a VoiceOver action too) and hidden by another, kept on this iPad
-  (`motiff.about.testing`, written only here, E-settings-9); its part's id `ml-about-testing`. `Licences.swift` (v1.12, More's small print until then): About's last part,
-  each work the app or the scan server uses with its licence linked to the full text (`Licences.entries`).
+  (`motiff.about.testing`, written only here, E-settings-9); its part's id `ml-about-testing`. `ProblemReport.swift` (v1.17): «Написать о проблеме» in About (`ProblemReportRow`, id `ml-about-report`): `ProblemReport`,
+  the letter (subject «Motiff Lab {version}: проблема», a line for the player's words, then version, commit, iPadOS, the
+  model's identifier and the interface's language, nothing else), Mail's letter when the iPad can send mail
+  (`MFMailComposeViewController`), else `ProblemReportSheet` with «Скопировать»; `SupportContact.address`, the one
+  recipient, empty until the lead sets it. `Licences.swift` (v1.12, More's small print until then): About's last part,
+  each work the app or the scan server uses with its licence linked to the full text (`Licences.entries`; the pieces
+  the app carries, `starterEntry`, v1.17).
 
 ## The contract others may rely on
 

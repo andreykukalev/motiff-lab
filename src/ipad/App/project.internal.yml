@@ -1,0 +1,23 @@
+# Andrei's own builds only (src/ipad/build-version.sh sets MOTIFF_INTERNAL=YES; project.yml includes this file then):
+# what helps him test and never goes into a build for the App Store or for other players. Today «По ссылке YouTube» in
+# Add piece (src/ipad/Internal/YouTubeAudio.swift): the iPad fetches a video's sound itself and adds it as a recording
+# piece. The App Store refuses an app that downloads from YouTube (App Review Guidelines 5.2.3), so a store build is made
+# without MOTIFF_INTERNAL.
+packages:
+  # YouTubeKit (MIT): the streams of a video, read on the iPad (JavaScriptCore solves YouTube's signatures), with the
+  # library author's server asked only when that fails. Not pinned closer: YouTube changes often, the fixes come as releases.
+  YouTubeKit:
+    url: https://github.com/alexeichhorn/YouTubeKit
+    from: 0.4.11
+targets:
+  MotiffLab:
+    sources:
+      - path: ../Internal
+    dependencies:
+      - package: YouTubeKit
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) INTERNAL_TOOLS
+  MotiffLabTests:
+    sources:
+      - path: ../../../tests/ipad/Internal

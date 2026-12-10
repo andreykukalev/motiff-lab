@@ -352,14 +352,22 @@ final class LibraryModel: ObservableObject {
         }
     }
 
-    func openExample() async {
-        guard let example = OpenPiece.example else { return }
-        let language = text.language
+    /// A piece the app carries (v1.17, «Начать с классики»; Für Elise, the example, is one): added as an ordinary piece of
+    /// the library, titled in the interface's language with its composer and the tag «Классика», and opened; a copy already
+    /// here, made on this iPad or synced from another, opens instead, as the player left it (E-starter-3).
+    func openStarter(_ starter: StarterPiece) async {
+        let text = text
         await openOnce {
-            await show(saveNew: true) {
-                await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: example.title)
-            }
+            if let existing = copy(of: starter) { return await project(existing) }
+            await show(saveNew: true) { await OpenPiece.starter(starter, text: text) }
         }
+    }
+
+    /// The copy of a piece the app carries that the library holds, the first on the shelf; nil when there is none
+    /// (`PieceSummary.isCopy`: a piece deleted, or one only online, is none).
+    func copy(of starter: StarterPiece) -> URL? {
+        guard let bytes = starter.bytes else { return nil }
+        return entries.first { summaries[$0.url]?.isCopy(of: starter.file, bytes: bytes) ?? false }?.url
     }
 
     /// Get it here (#335): a project saved online downloaded as a new project file and opened, from then on an ordinary
