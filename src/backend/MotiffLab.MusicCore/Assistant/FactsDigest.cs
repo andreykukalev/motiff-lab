@@ -295,10 +295,12 @@ internal sealed record DigestChord(int Step, int Alter, string Type, MusicalKey?
     /// <summary>"тоника": <see cref="Function"/> in words; null without one.</summary>
     public string? FunctionName { get; init; }
 
-    /// <summary>The chord spelled for <paramref name="spelling"/>; its step and function when <paramref name="key"/> is known.</summary>
+    /// <summary>The chord spelled for <paramref name="spelling"/> as its symbol is; its step and function when <paramref name="key"/> is known.</summary>
     public static DigestChord Of(ChordLabel chord, MusicalKey? key, MusicalKey spelling, Words words)
     {
-        SpelledPitch root = PitchSpeller.Spell(60 + chord.Root, spelling.Fifths);
+        // The root as the chord's symbol writes it (ChordLabel.SpelledIn), so the card opens on the chord the link names:
+        // Für Elise's ♭II in A minor is B♭, not the A♯ the key signature alone would give.
+        SpelledName root = chord.SpelledIn(spelling)[0];
         var digest = new DigestChord(root.Step, root.Alter, ChordReference.Id(chord.Type), key);
         if (key is not { } known)
         {
