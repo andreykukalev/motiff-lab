@@ -157,6 +157,7 @@ extension DnaScreen {
             .buttonStyle(DSButtonStyle(kind: .primary))
             // An unclear stretch has no scheme and no «По порядку» to light (E-scheme-4).
             .accessibilityHint(text[stretch.unclear ? "scheme.playHintUnclear" : "scheme.playHint"])
+            .accessibilityIdentifier("ml-scheme-play") // the walk's journey `harmony-scheme`: its label turns to «Стоп»
             if player.handsHeld.canSeparate {
                 togetherSwitch
             }
