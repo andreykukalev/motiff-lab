@@ -68,6 +68,11 @@ to Andrei (decision 3) and the architect first, and its first version is built w
 Andrei, 2026-12-11, after testing 1.19: features were added one by one into the same screens, each with its own
 controls, and nobody designed the screen as a whole, so the interface got worse with every version.
 
+- **One set of principles for everyone.** The kit (`design/kit`) says how things look; the UX designer also keeps
+  the interaction patterns every screen follows (`design/kit/docs/03-interaction-patterns.md`: how a sheet is built
+  and grouped, what reads as a button, how states change without controls jumping, how much text a card may hold,
+  words a musician uses instead of technical ones). Andrei approves them; mockups and code follow them, and a case
+  they do not cover goes back to the designer, never to the developer's own taste.
 - **Any change the player sees** (a new control, row, card, sheet, text block, or a change of where one lives or what
   it says) starts with the UX designer (`roles/ux-designer.md`): a mockup of the whole screen in every state the change
   touches, with what is already there, on the design kit and real notation. Andrei approves it; only then a developer
