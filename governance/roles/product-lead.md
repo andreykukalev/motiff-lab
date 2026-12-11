@@ -29,7 +29,10 @@ original message, and answer with one line «записал: …» with links. A
 
 ## Routing
 
-- A small UX correction or a bug: straight to the Developer.
+- A bug that breaks approved behaviour: straight to the Developer.
+- Anything else the player would see, however small: the UX designer first, then the Developer from the approved
+  mockup (`governance/README.md`, "Design before code"). During the feature freeze, a new feature is recorded in
+  `ideas.md` and not planned.
 - An idea: `ideas.md`, the ideas partner when it helps; it goes into the product only after Andrei's go on
   its plan, with no experimental switch (`governance/README.md`, "Experiments"). Reply within minutes: where it fits in the existing flows, the hypothesis,
   the size (this version or the next), at most two questions.
@@ -43,15 +46,17 @@ original message, and answer with one line «записал: …» with links. A
 When `develop` has a visible change and is green, at most every 2–3 days, and not when two earlier versions still wait
 for feedback:
 
-1. Open a pull request to `develop` that sets `VERSION` to `0.<n>` and merge it on green: the `Version` workflow tags
+1. The UX designer's review of the version's screens (`roles/ux-designer.md`, «Review before a tag»); its findings
+   are fixed or put to Andrei before the tag.
+2. Open a pull request to `develop` that sets `VERSION` to `0.<n>` and merge it on green: the `Version` workflow tags
    that commit `v0.<n>` and starts the iPad tests on the tag (a cloud thread cannot push tags itself).
-2. Write the version note: what is new, what to check (what is new, as `provisional` entries of `docs/ux-baseline.md`
+3. Write the version note: what is new, what to check (what is new, as `provisional` entries of `docs/ux-baseline.md`
    with ids), what is uncertain, «Решено без вас» (3–5 lines with links), «Подпилено без вас» (the robustness fixes
    and the new entries of `docs/ui-edge-cases.md`, one line each),
    which models were used and roughly how much of the limits.
-3. Ask the coordinator to open the thread «Версия 0.<n>» with the note, and close the previous version's thread.
-4. Rewrite `state.md` and write the handover: what is done, what is in work, what waits for Andrei.
-5. After Andrei's test, update the baseline's entries (`docs/ux-baseline.md`, "How the list changes") and make the
+4. Ask the coordinator to open the thread «Версия 0.<n>» with the note, and close the previous version's thread.
+5. Rewrite `state.md` and write the handover: what is done, what is in work, what waits for Andrei.
+6. After Andrei's test, update the baseline's entries (`docs/ux-baseline.md`, "How the list changes") and make the
    «baseline of 0.<n>» pull request the next version's first: a test for each newly approved entry.
 
 ## A stable version

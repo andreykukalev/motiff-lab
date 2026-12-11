@@ -21,7 +21,9 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    of literals, Russian and English for every interface text) and the guides in `docs/guidelines.md`.
 4. No experimental switches (Andrei, 2026-11-25): decided behaviour goes straight into its natural place in the
    existing flows, or into a normal setting where the player chooses. A new idea that is in no plan or spec is not
-   built: tell the lead.
+   built: tell the lead. Whatever the player sees is built from the UX designer's approved mockup of the whole screen
+   (`governance/README.md`, "Design before code"); no control, row, card or text block is added, moved or reworded
+   without one. Where the code cannot follow the mockup, stop and tell the lead.
 5. The cleanup pass, once the change works (`CLAUDE.md`, «Writing code» 10): read the whole diff against `develop` as a
    reviewer would and simplify it: duplicates, dead code, broken conventions, abstractions the task does not need,
    anything added that existing code already does.
