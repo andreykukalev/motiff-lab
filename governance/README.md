@@ -63,8 +63,20 @@ player has to change; the protected scenarios run with the defaults of a fresh i
 An idea that needs a shared change (saved data format, Music Core structure model) cannot hide behind a switch: it goes
 to Andrei (decision 3) and the architect first, and its first version is built without the format change where possible.
 
-UX: mockups first only for a big new screen; everything else is tried in the app behind the switch, sometimes two
-variants side by side.
+## Design before code
+
+Andrei, 2026-12-11, after testing 1.19: features were added one by one into the same screens, each with its own
+controls, and nobody designed the screen as a whole, so the interface got worse with every version.
+
+- **Any change the player sees** (a new control, row, card, sheet, text block, or a change of where one lives or what
+  it says) starts with the UX designer (`roles/ux-designer.md`): a mockup of the whole screen in every state the change
+  touches, with what is already there, on the design kit and real notation. Andrei approves it; only then a developer
+  codes it, from that mockup. A bug fix that restores approved behaviour and the edge cases of `roles/developer.md`
+  need no mockup.
+- **Before every version tag**: the UX designer reviews live screenshots of the screens the version touched, as a
+  newcomer and as an experienced musician. What it finds is fixed before the tag or goes to Andrei as a question.
+- **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
+  approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze.
 
 ## Feedback
 
@@ -106,6 +118,7 @@ Sonnet is not used. `model` and `effort` are set at the start of each thread by 
 | Recording chat messages | `roles/product-lead.md` | Each message in the project chat | Opus medium |
 | Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks | Opus high |
 | Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data | Opus high |
+| UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag | Opus high |
 | Developer | `roles/developer.md` | One per change | Opus high (features, Music Core, iPad, data); Opus medium (small UI, texts, a bug with a clear cause) |
 | Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test`; at most two rounds | Opus high |
 | Version mechanics | `roles/product-lead.md` | Tag, note, thread | Opus medium |
