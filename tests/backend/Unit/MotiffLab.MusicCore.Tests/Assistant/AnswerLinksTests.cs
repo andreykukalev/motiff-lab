@@ -1,8 +1,10 @@
 using System.Text;
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Events;
 
 using static MotiffLab.MusicCore.Tests.Assistant.AssistantScores;
 
@@ -130,11 +132,23 @@ public class AnswerLinksTests
         Assert.StartsWith(shows, chord.GetProperty("text").GetString(), StringComparison.Ordinal);
         JsonElement card = chord.GetProperty("chord");
         Assert.InRange(card.GetProperty("step").GetInt32(), 0, 6);
-        Assert.NotNull(MusicCore.Analysis.ChordReference.Parse(card.GetProperty("type").GetString()));
+        Assert.NotNull(ChordReference.Parse(card.GetProperty("type").GetString()));
         Assert.Equal("minor", card.GetProperty("key").GetProperty("mode").GetString());
         Assert.False(string.IsNullOrEmpty(card.GetProperty("numeral").GetString()));
         Assert.Equal(AnswerTerms.All.Count, context.GetProperty("terms").GetArrayLength());
         Assert.DoesNotContain(AnswerTerms.All, term => AnswerCheck.Known(context, []).Contains(term.Id));
+    }
+
+    [Fact]
+    public void A_chord_link_opens_the_chord_its_symbol_names_not_the_key_signatures_spelling()
+    {
+        var aMinor = new MusicalKey(0, KeyMode.Minor);
+        var flatTwo = new ChordLabel(10, ChordQuality.Major);
+
+        DigestChord card = DigestChord.Of(flatTwo, aMinor, aMinor, Words.English);
+
+        Assert.StartsWith("B♭", flatTwo.Symbol(aMinor), StringComparison.Ordinal);
+        Assert.Equal((6, -1), (card.Step, card.Alter));
     }
 
     [Fact]
