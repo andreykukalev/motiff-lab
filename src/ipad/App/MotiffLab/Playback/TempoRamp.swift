@@ -54,11 +54,6 @@ struct TempoRamp: Equatable, Codable, Sendable {
         if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
     }
 
-    /// «с 70 % до 100 %, +5 % каждые 2 круга»: the numbers in words, under «Постепенно ускорять».
-    func words(_ text: UIText) -> String {
-        text.format("ramp.summary", String(from), String(target), String(step), text.count("ramp.every", every))
-    }
-
     /// A ramp under way over the passage it was started on: its numbers and the times round counted since.
     struct Run: Equatable {
         var ramp: TempoRamp
@@ -67,6 +62,12 @@ struct TempoRamp: Equatable, Codable, Sendable {
 
         /// The pace the ramp has come to.
         var pace: Int { ramp.pace(after: laps) }
+    }
+
+    /// A step the ramp took (`TempoSetting.stepped`): the pace it came to, and whether that is the pace it holds at.
+    struct Step: Equatable, Sendable {
+        var pace: Int
+        var reached: Bool
     }
 }
 

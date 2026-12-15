@@ -42,3 +42,11 @@ extension OnlineFailure {
         }
     }
 }
+
+extension FacadeAnswer {
+    /// Why an answer was not read, for the screen's problem line: music-core's words for a refusal, else that it gave no
+    /// answer to read.
+    static func problem(_ text: String) -> String {
+        message(text) ?? UIText.current["parts.pdf.failedNoWord"]
+    }
+}

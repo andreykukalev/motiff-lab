@@ -99,6 +99,8 @@ final class ScoreWorkspace: ObservableObject {
         #if DEBUG
         ScreensProbe.wired(player: player, roll: roll, assistant: assistant)
         #endif
+        // E-ramp-5: VoiceOver hears each step of «Постепенно ускорять».
+        player.tempo.stepped = { $0.announce() }
         score.blankTapped = { [weak self] in self?.blankTapped() }
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.checkPicked = { [weak self] _ in self?.checkPicked() }

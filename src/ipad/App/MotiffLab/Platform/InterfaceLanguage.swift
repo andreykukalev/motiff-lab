@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// The interface's language on this iPad (Andrei, 2026-11-15): Русский or English, picked in Settings · Appearance
 /// (music-core's setting `appearance.language`) and kept on the device; until the player picks one, the iPad's own. The
@@ -62,18 +62,5 @@ final class InterfaceLanguage: ObservableObject {
     func takeReopen() -> Reopen? {
         defer { reopen = nil }
         return reopen
-    }
-}
-
-extension View {
-    /// A piece's screen hands its piece over while it shows, when the interface's language changes; nil hands nothing over.
-    @MainActor
-    func handsOver(piece: Int32?, _ handOver: @escaping @MainActor () async -> InterfaceLanguage.Reopen?) -> some View {
-        onAppear {
-            if let piece { InterfaceLanguage.shared.shows(piece: piece, handOver: handOver) }
-        }
-        .onDisappear {
-            if let piece { InterfaceLanguage.shared.left(piece: piece) }
-        }
     }
 }

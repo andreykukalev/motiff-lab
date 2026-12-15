@@ -1,6 +1,6 @@
 import AVFoundation
+import Foundation
 import QuartzCore
-import SwiftUI
 
 /// Playing a piece (decision record 0019 section 2.1): `AVAudioEngine` with an `AVAudioSourceNode` that runs
 /// `PlaybackEngine`, the Swift port of the web's engine, over music-core's playback score. The audio session's playback
@@ -18,8 +18,9 @@ final class Player: ObservableObject {
         barNumbers.last { $0.start <= tick }?.number ?? barNumbers.first?.number
     }
     @Published private(set) var ready = false
-    /// That the sound could not be loaded (`playback.failed`, in the interface's language); nil once it has.
-    @Published private(set) var problem: String?
+    /// That the sound or an instrument's samples could not be loaded: the interface says so in the player's language, not
+    /// the engine's or music-core's English (v1.4 r-1b; its words: PlaybackWords.swift).
+    @Published private(set) var soundFailed = false
     /// The playback tempo and the piece's (#511 section 17): an object of its own, so that the pill's tempo control observes
     /// it alone and is not drawn again with every position report while playing; a change applies to the engine at once.
     let tempo = TempoSetting()
@@ -60,7 +61,7 @@ final class Player: ObservableObject {
     /// The instrument every note the player plays sounds with: the piano, or the guitar a guitar version plays with
     /// (v1.9 з-1). A change applies at once, also while playing: the notes sounding ring on, the next ones take it, and the
     /// loop and the place stay. Its samples are read the first time it is chosen; samples that cannot be read are
-    /// `problem`, and the sound stays as it was.
+    /// `soundFailed`, and the sound stays as it was.
     @Published var instrument = Instrument.piano {
         didSet { if oldValue != instrument { Task { await applyInstrument() } } }
     }
@@ -143,8 +144,7 @@ final class Player: ObservableObject {
             if instrument != sound { await applyInstrument() }
             if notesRequest != asked { await applyNotes() }
         } catch {
-            // The player reads why in their own language, not the engine's or music-core's English (v1.4 r-1b).
-            problem = UIText.current["playback.failed"]
+            soundFailed = true
         }
     }
 
@@ -415,7 +415,7 @@ final class Player: ObservableObject {
             // Read once for the app (Instrument.samples), so a switch back sends them again without reading the files.
             regions = try await Task.detached(priority: .userInitiated) { try chosen.samples() }.value
         } catch {
-            if chosen == instrument && !shutDown { problem = UIText.current["playback.failed"] }
+            if chosen == instrument && !shutDown { soundFailed = true }
             return
         }
         guard chosen == instrument, !shutDown else { return }

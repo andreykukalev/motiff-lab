@@ -67,3 +67,16 @@ struct PieceScreen: View {
         return { landing in await openFile(file, landing) }
     }
 }
+
+extension View {
+    /// A piece's screen hands its piece over while it shows, when the interface's language changes; nil hands nothing over.
+    @MainActor
+    func handsOver(piece: Int32?, _ handOver: @escaping @MainActor () async -> InterfaceLanguage.Reopen?) -> some View {
+        onAppear {
+            if let piece { InterfaceLanguage.shared.shows(piece: piece, handOver: handOver) }
+        }
+        .onDisappear {
+            if let piece { InterfaceLanguage.shared.left(piece: piece) }
+        }
+    }
+}

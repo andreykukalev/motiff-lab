@@ -185,3 +185,10 @@ extension View {
         background(KeepsTypingMark().accessibilityHidden(true))
     }
 }
+
+extension PageTurnKey {
+    /// The page-turn keys, which leave a field with the focus its own keys.
+    convenience init() {
+        self.init(typing: { Typing.shared.focus.editing })
+    }
+}

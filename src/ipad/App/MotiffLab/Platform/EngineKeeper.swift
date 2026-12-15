@@ -24,7 +24,9 @@ final class EngineKeeper {
     /// plays at volume 0, so a test run on the Mac that runs the iPad workflow is not heard in the room.
     static let silent: Bool = {
         #if DEBUG
-        return ScreensHook.active || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        // The walk's argument read here, not through `ScreensHook.active`, the old interface's probe (v2.0 stage 0).
+        let process = ProcessInfo.processInfo
+        return process.arguments.contains("-ml-screens") || process.environment["XCTestConfigurationFilePath"] != nil
         #else
         return false
         #endif
