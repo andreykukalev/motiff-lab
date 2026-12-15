@@ -55,6 +55,9 @@ final class PolkaPieceUITests: XCTestCase {
         walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
         try walk.openFurElise()
+        // The notes on their page before the double tap, as the screen's own journey waits (landscape above).
+        try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
+        try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 20)
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.

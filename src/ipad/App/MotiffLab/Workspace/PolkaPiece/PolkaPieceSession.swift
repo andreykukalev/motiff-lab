@@ -208,10 +208,8 @@ final class PolkaPieceSession: ObservableObject {
         score.turn(by)
     }
 
-    /// The pages in view changed: the strip's frame follows, a turn under way has its answer, and an opening its first
-    /// pages drawn.
+    /// The pages in view changed: the strip's frame follows and a turn under way has its answer.
     private func pagesMoved() {
-        if score.pages.count > 0 { PolkaSpeed.endOpening() }
         if let turning {
             PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
             self.turning = nil

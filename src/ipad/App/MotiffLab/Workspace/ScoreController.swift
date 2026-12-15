@@ -509,11 +509,13 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; the notes' last
-    /// picture over them goes (NotesPicture).
+    /// picture over them goes (NotesPicture), and a piece opened from the library has its first pages on the screen
+    /// (`PolkaSpeed.endOpening`).
     func land() {
         ProbeCounts.shared.mark("land")
         webView.alpha = 1
         picture = nil
+        PolkaSpeed.endOpening()
     }
 }
 
