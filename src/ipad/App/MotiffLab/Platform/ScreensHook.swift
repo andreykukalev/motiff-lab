@@ -3,60 +3,42 @@ import SwiftUI
 import WebKit
 
 #if DEBUG
-/// The way in for the screenshot UI test (`MotiffLabScreens`, the `Screens` scheme), in Debug builds only:
-/// `-ml-screens-reset` removes the projects in Documents before the library first reads them, and
-/// `-ml-screens-open <path>` then opens that file as if it was picked in Files. Read once per launch. With
-/// `-ml-screens-both`, the PDF given is made into a piece with notes and that PDF inside it (Für Elise read into it, as
-/// Read the notes would), so PDF | Notes can be switched (SwitchUITests, v0.6.4 spec section 11); with
-/// `-ml-screens-recording`, the sound given is made into a piece that is only that recording, as Add piece's «Из записи»
-/// makes one (the walk's recording screen).
+/// The way in for the UI tests (`MotiffLabScreens`, the `Screens` scheme), in Debug builds only: `-ml-screens-reset`
+/// removes the projects in Documents before the library first reads them, and `-ml-screens-copies <n>` then fills it with
+/// n copies of the example piece, each a project file of its own as a player's would be (the speed tests' library of more
+/// than 200 pieces, docs/performance.md). Read once per launch.
 @MainActor
 enum ScreensHook {
     private static var used = false
 
     static let active = ProcessInfo.processInfo.arguments.contains("-ml-screens")
-    private static let bothViews = ProcessInfo.processInfo.arguments.contains("-ml-screens-both")
-    private static let recording = ProcessInfo.processInfo.arguments.contains("-ml-screens-recording")
     /// `-ml-screens-intro`: «Знакомство» offered on a first open (`PieceIntro`); without it the walk never sees it, as it
     /// sees the first hints only in their own journey, so every other journey sees the page as it always did.
     static let intro = ProcessInfo.processInfo.arguments.contains("-ml-screens-intro")
 
-    static func start(arguments: [String] = ProcessInfo.processInfo.arguments) -> URL? {
-        guard !used else { return nil }
+    static func start(arguments: [String] = ProcessInfo.processInfo.arguments) async {
+        guard !used else { return }
         used = true
         if arguments.contains("-ml-screens-reset") {
             for entry in ProjectFiles.list() { try? FileManager.default.removeItem(at: entry.url) }
         }
-        guard let index = arguments.firstIndex(of: "-ml-screens-open"), arguments.indices.contains(index + 1) else { return nil }
-        return URL(fileURLWithPath: arguments[index + 1])
-    }
-
-    /// The project file the file given is made into (`-ml-screens-both`, `-ml-screens-recording`), to open in its place;
-    /// nil where the file opens as picked, or could not be made into one. `recording` makes a recording's piece
-    /// (`RecordingPiece.make`, handed in by the library, as Platform may not name Import).
-    static func project(for file: URL, recording make: (URL) async -> URL?) async -> URL? {
-        if bothViews { return await withNotes(file) }
-        return recording ? await make(file) : nil
-    }
-
-    /// The PDF at `pdf` with the example piece's notes read into it, saved as a project file in Documents: a piece with
-    /// notes and a PDF kept inside it, which opens on its notes with PDF | Notes in the bar.
-    private static func withNotes(_ pdf: URL) async -> URL? {
-        guard let data = try? Data(contentsOf: pdf), let example = OpenPiece.example,
-              case .success(let opened) = await OpenPiece.open(fileName: pdf.lastPathComponent, data: data, language: UIText.current.language) else { return nil }
-        let id = opened.id
-        let request = DocumentRead.request(musicXml: example.data, engine: "homr", pages: 3, reports: nil, language: UIText.current.language, now: Date())
-        let answer = await DocumentRead.call(piece: id, request)
-        _ = await MusicCore.run { MusicCore.close(piece: id) }
-        guard let file = facadeObject(answer)?["file"] as? String else { return nil }
-        let url = ProjectFiles.newURL(for: example.title)
-        guard (try? Data(file.utf8).write(to: url, options: .atomic)) != nil else { return nil }
-        // `-ml-screens-copies <n>`: a library of n more such projects, each a file of its own as a player's would be.
-        let arguments = ProcessInfo.processInfo.arguments
-        if let index = arguments.firstIndex(of: "-ml-screens-copies"), arguments.indices.contains(index + 1), let copies = Int(arguments[index + 1]) {
-            for number in 0..<copies { try? Data(file.utf8).write(to: ProjectFiles.newURL(for: "\(example.title) \(number + 1)"), options: .atomic) }
+        if let index = arguments.firstIndex(of: "-ml-screens-copies"), arguments.indices.contains(index + 1),
+           let copies = Int(arguments[index + 1]) {
+            await fill(copies)
         }
-        return url
+    }
+
+    /// The example piece opened, saved as a project file, closed, and its file written `copies` times in all.
+    private static func fill(_ copies: Int) async {
+        guard copies > 0, let example = OpenPiece.example,
+              case .success(let opened) = await OpenPiece.open(fileName: example.fileName, data: example.data, language: UIText.current.language)
+        else { return }
+        let id = opened.id
+        let first = ProjectFiles.newURL(for: example.title)
+        let saved = (try? await ProjectFiles.save(piece: id, to: first)) != nil
+        _ = await MusicCore.run { MusicCore.close(piece: id) }
+        guard saved, let file = try? Data(contentsOf: first) else { return }
+        for _ in 1..<copies { try? file.write(to: ProjectFiles.newURL(for: example.title), options: .atomic) }
     }
 }
 

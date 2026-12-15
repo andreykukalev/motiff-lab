@@ -80,6 +80,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
         } footer: {
             EmptyView()
         }
+        .accessibilityIdentifier("ml-panel")
         .frame(width: layout.landscape ? PolkaSize.panelWidth : nil, height: layout.landscape ? nil : layout.height)
         .overlay(alignment: .top) { if !layout.landscape { grab } }
     }

@@ -167,6 +167,7 @@ struct PolkaLibraryScreen: View {
     /// A piece opened on its screen where it was left; one without notes, or one that did not open, is told.
     private func open(_ entry: LibraryEntry) {
         guard library.summaries[entry.url]?.hasNotes != false else { return tell(text.format("polkaLibrary.noNotes", entry.title)) }
+        PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)
             await library.openProject(entry.url)
@@ -176,6 +177,7 @@ struct PolkaLibraryScreen: View {
 
     /// A piece the app carries: added with the tag «Классика» (or its copy here found) and opened.
     private func openStarter(_ starter: StarterPiece) {
+        PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)
             await library.openStarter(starter, tag: text["polkaLibrary.starter.tag"])

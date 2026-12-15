@@ -67,7 +67,10 @@ struct PolkaPieceHeader: View {
         let text = session.text
         PolkaPieceTopBar(title: session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
-            Button { more = true } label: {
+            Button {
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                more = true
+            } label: {
                 PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             }
             .buttonStyle(PolkaPressStyle(surface: .paper))

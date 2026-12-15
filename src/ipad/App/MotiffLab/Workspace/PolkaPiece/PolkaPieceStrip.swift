@@ -30,6 +30,7 @@ struct PolkaPieceStrip: View {
         .padding(.top, PolkaSize.strip - PolkaSize.touchMin)
         .accessibilityElement()
         .accessibilityLabel(session.text["polkaPiece.strip"])
+        .accessibilityIdentifier("ml-strip")
         .accessibilityValue(session.text.format("polkaPiece.strip.value", String(score.pages.first), String(score.pages.count)))
         .accessibilityAdjustableAction { direction in session.turn(direction == .increment ? 1 : -1) }
     }

@@ -13,24 +13,18 @@ final class PolkaLibraryUITests: XCTestCase {
     func testLandscape() throws { try library(.landscapeLeft, dark: false) }
 
     func testPortrait() throws {
-        try picturesAsked()
+        try Walk.picturesAsked()
         try library(.portrait, dark: false)
     }
 
     func testLandscapeDark() throws {
-        try picturesAsked()
+        try Walk.picturesAsked()
         try library(.landscapeLeft, dark: true)
     }
 
     func testPortraitDark() throws {
-        try picturesAsked()
+        try Walk.picturesAsked()
         try library(.portrait, dark: true)
-    }
-
-    private func picturesAsked() throws {
-        guard let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty else {
-            throw XCTSkip("portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR)")
-        }
     }
 
     private func library(_ orientation: UIDeviceOrientation, dark: Bool) throws {

@@ -43,6 +43,7 @@ struct PolkaLibraryPieces<Footer: View>: View {
                 .padding(.trailing, indexed ? PolkaSize.touchMin : 0)
             }
             .scrollDismissesKeyboard(.immediately)
+            .accessibilityIdentifier("ml-library-list")
             .overlay(alignment: .trailing) {
                 if indexed {
                     PolkaLibraryIndex(letters: list.letters, language: text.language, text: text) { letter in

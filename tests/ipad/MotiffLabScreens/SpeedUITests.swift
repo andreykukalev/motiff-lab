@@ -1,0 +1,247 @@
+import UIKit
+import XCTest
+
+/// The interface's speed against docs/performance.md's budgets on the screens of «Полка» (version 2.0, stage 1); how to
+/// run it and read it: docs/performance-baseline.md. Each test times one kind of action `Speed.repetitions` times by the
+/// app's own clock, the intervals it marks (Workspace/PolkaPiece/PolkaSpeed.swift), which XCTest records and
+/// tests/ipad/speed-hitches.awk judges, so no number holds XCTest's own making of a tap; scrolling by its hitches. What the
+/// simulator or the app cannot time is a SPEED-GAP line. Runs in the `Screens` scheme only when the runner has SPEED_TEST
+/// (TEST_RUNNER_SPEED_TEST=1, the iPad workflow's `speed_test`); the walk skips it.
+@MainActor
+final class SpeedUITests: XCTestCase {
+    /// More than 200 pieces in the library (docs/performance.md, the search's budget).
+    private static let copies = 201
+    private static let library = "library\(copies)"
+
+    // MARK: - The library
+
+    /// A piece of the library opened until its first pages are drawn (`open-piece`), then «Библиотека» until the library's
+    /// first frame (`library.first-frame`); a piece further down «Все пьесы» each time.
+    func testOpenFromLibrary() throws {
+        try library { walk in
+            var turn = 0
+            var before: Int?
+            let marks = [SpeedMark(action: "open-piece.\(Self.library)", signpost: "open-piece", budget: .openPiece),
+                         SpeedMark(action: "library.first-frame.\(Self.library)", signpost: "library.first-frame", budget: .tap)]
+            Speed.signposts(marks, in: self, timeout: 60, act: {
+                turn += 1
+                before = walk.probe()?.int("piece")
+                walk.row(turn % 8).tap()
+                _ = Speed.wait(since: Speed.now(), timeout: 60) {
+                    walk.probe().map { $0.screen == "score" && $0.ready && $0.int("piece") != before } ?? false
+                }
+                walk.button("Библиотека").tap()
+            }, until: {
+                walk.element(id: "ml-library-sections").exists
+            }, back: {
+                walk.button(beginning: "Все пьесы").tap()
+                _ = walk.element(id: "ml-library-list").waitForExistence(timeout: 10)
+            })
+        }
+    }
+
+    /// The library's search, a key at a time: «e», which every piece holds, until the list says how many it found, then
+    /// the key taken back (`library-search`).
+    func testLibrarySearch() throws {
+        try library { walk in
+            let field = walk.app.textFields["Название, композитор, тег"]
+            try walk.press(field, "the library's search")
+            let found = walk.said("\(Self.copies) из \(Self.copies).")
+            Speed.signposts([SpeedMark(action: "library-search.\(Self.library)", signpost: "library-search", budget: .search)],
+                            in: self, act: {
+                field.typeText("e")
+            }, until: {
+                found.exists
+            }, back: {
+                field.typeText(XCUIKeyboardKey.delete.rawValue)
+                _ = Speed.wait(since: Speed.now()) { !found.exists }
+                walk.pause(0.5)
+            })
+        }
+    }
+
+    /// The library's list of 201 pieces flicked up and back.
+    func testLibraryScroll() throws {
+        try library { walk in
+            let low = CGVector(dx: 0.6, dy: 0.85), high = CGVector(dx: 0.6, dy: 0.3)
+            Speed.hitches("library-scroll.\(Self.library)", in: self,
+                          motion: { Speed.flick(in: walk.app, from: low, to: high) },
+                          back: { Speed.flick(in: walk.app, from: high, to: low) })
+        }
+    }
+
+    // MARK: - The piece screen
+
+    /// A tap on the notes, which puts the sound's start there (`tap`), until the frame that draws it.
+    func testTap() throws {
+        try piece { walk in
+            // On the first system of the first page, as PolkaPieceUITests chooses a bar there.
+            let notes = walk.app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25))
+            Speed.signposts([SpeedMark(action: "tap.notes", signpost: "tap", budget: .tap)], in: self, settle: 0.5, act: {
+                notes.tap()
+            }, until: { true }, back: { walk.pause(0.5) })
+        }
+    }
+
+    /// «Скорость» opened from the shelf's tempo until its first frame (`panel.first-frame`) with its content, beside the
+    /// notes in landscape.
+    func testSpeedPanelLandscape() throws {
+        try piece { walk in try speedPanel(walk, "panel.speed.land") }
+    }
+
+    /// «Скорость» from the bottom in portrait.
+    func testSpeedPanelPortrait() throws {
+        try piece(.portrait) { walk in try speedPanel(walk, "panel.speed.port") }
+    }
+
+    /// «Ещё» at the top bar's end until its popover's first frame (`panel.first-frame`), «Лентой» in it.
+    func testMore() throws {
+        try piece { walk in
+            let more = walk.button("Ещё: пьеса и настройки")
+            let scroll = walk.button("Лентой")
+            Speed.signposts([SpeedMark(action: "panel.more", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+                more.tap()
+            }, until: { scroll.exists }, back: {
+                walk.outside()
+                _ = Speed.wait(since: Speed.now()) { !scroll.exists }
+                walk.pause(0.5)
+            })
+        }
+    }
+
+    /// The page counter's «Следующая страница» until the pages in view are reported (`page-turn`), and back.
+    func testPageTurn() throws {
+        try piece { walk in
+            let strip = walk.element(id: "ml-strip")
+            let next = walk.button("Следующая страница")
+            let previous = walk.button("Предыдущая страница")
+            var first: String?
+            Speed.signposts([SpeedMark(action: "page-turn.button", signpost: "page-turn", budget: .pageTurn)], in: self, act: {
+                first = strip.value as? String
+                next.tap()
+            }, until: {
+                strip.value as? String != first
+            }, back: {
+                previous.tap()
+                _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
+                walk.pause(0.5)
+            })
+            Speed.gap("page-turn.swipe", .pageTurn, "a swipe, a tap at the edge and a pedal turn the page in the page itself: no mark from their start")
+        }
+    }
+
+    /// Play until the player plays (`play.sound`), then its Pause, not timed.
+    func testPlay() throws {
+        try piece { walk in
+            let play = walk.button("Слушать пьесу")
+            let pause = walk.button("Пауза")
+            Speed.signposts([SpeedMark(action: "play.sound", signpost: "play.sound", budget: .play)], in: self, act: {
+                play.tap()
+            }, until: { pause.exists }, back: {
+                pause.tap()
+                _ = play.waitForExistence(timeout: 10)
+                walk.pause(0.5)
+            })
+            Speed.gap("play.first-buffer", .play, "the mark ends as the player plays; the first sound heard is the iPad's own check")
+        }
+    }
+
+    /// The iPad turned to the other orientation each time, until the notes are back at the place in view
+    /// (`rotation.blank-frame`).
+    func testRotation() throws {
+        try piece { walk in
+            var landscape = true
+            Speed.signposts([SpeedMark(action: "rotation", signpost: "rotation.blank-frame", budget: .rotation)], in: self,
+                            settle: 1, act: {
+                landscape.toggle()
+                XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+            }, until: {
+                let window = walk.app.windows.firstMatch.frame
+                return (window.width > window.height) == landscape && walk.probe()?.ready == true
+            }, back: { walk.pause(0.5) })
+            Speed.gap("rotation.frames", .rotation, "a blank frame while turning is seen only on the iPad's screen (Instruments): the mark ends at the place in view")
+        }
+    }
+
+    /// The notes as one continuous document («Лентой»), flicked up and back.
+    func testScoreScroll() throws {
+        try piece { walk in
+            try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+            try walk.press(walk.button("Лентой"), "«Лентой» in «Ещё»")
+            walk.outside()
+            try walk.until("the notes as one document", timeout: 30) { $0.ready }
+            let low = CGVector(dx: 0.5, dy: 0.75), high = CGVector(dx: 0.5, dy: 0.3)
+            // A flick that moved nothing would time no scrolling.
+            let before = walk.probe()?.int("scroll")
+            Speed.flick(in: walk.app, from: low, to: high)
+            try walk.until("the notes scrolled by a flick") { $0.int("scroll") != before }
+            Speed.flick(in: walk.app, from: high, to: low)
+            Speed.hitches("score-scroll", in: self,
+                          motion: { Speed.flick(in: walk.app, from: low, to: high) },
+                          back: { Speed.flick(in: walk.app, from: high, to: low) })
+            Speed.gap("score-scroll.120hz", .scroll, "120 frames a second on ProMotion: the simulator has none, the iPad's own")
+            Speed.gap("drag", .scroll, "the place's handles, the pencil and a panel's edge are no scroll view: no hitch marks; the iPad's own check")
+        }
+    }
+
+    // MARK: - Helpers
+
+    /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
+    private func speedPanel(_ walk: Walk, _ action: String) throws {
+        let open = walk.button("Открыть скорость")
+        let ramp = walk.element("Ускоряться с каждым кругом")
+        let close = walk.button("Закрыть панель")
+        Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+            open.tap()
+        }, until: { ramp.exists }, back: {
+            close.tap()
+            _ = Speed.wait(since: Speed.now()) { !ramp.exists }
+            walk.pause(0.5)
+        })
+    }
+
+    /// The app in landscape and light on a library of 201 pieces (`-ml-screens-copies`), its list shown, put away
+    /// after `body`.
+    private func library(_ body: (Walk) throws -> Void) throws {
+        try session(.landscapeLeft, ["-ml-screens-reset", "-ml-screens-copies", String(Self.copies)]) { walk in
+            try walk.need(walk.element(id: "ml-library-list"), "the library of \(Self.copies) pieces", timeout: 120)
+            try body(walk)
+        }
+    }
+
+    /// Für Elise opened from the empty library's first-launch page in `orientation`, its notes ready and its sound loaded.
+    private func piece(_ orientation: UIDeviceOrientation = .landscapeLeft, _ body: (Walk) throws -> Void) throws {
+        try session(orientation, ["-ml-screens-reset"]) { walk in
+            try walk.openFurElise()
+            try walk.until("the notes ready", timeout: 60) { $0.screen == "score" && $0.ready }
+            let play = walk.button("Слушать пьесу")
+            try walk.see("the sound loaded", timeout: 60) { play.isEnabled }
+            try body(walk)
+        }
+    }
+
+    private func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
+        try Speed.asked()
+        continueAfterFailure = true
+        XCUIDevice.shared.orientation = orientation
+        let walk = Walk(tag: "speed", dark: false, test: self)
+        defer {
+            walk.app.terminate()
+            XCUIDevice.shared.orientation = .portrait
+        }
+        walk.launch(arguments)
+        try body(walk)
+    }
+}
+
+private extension Walk {
+    /// The library's row `index` from the top among those in view (Für Elise's copies).
+    func row(_ index: Int) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Für Elise")).element(boundBy: index)
+    }
+
+    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
+    func outside() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
+    }
+}

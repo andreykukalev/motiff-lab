@@ -21,9 +21,8 @@ final class PolkaPieceUITests: XCTestCase {
         let walk = Walk(tag: "polka-piece-panel", dark: false, test: self)
         walk.launch(["-ml-screens-reset", "-ml-polka-panel"])
         defer { walk.app.terminate() }
-        try openFurElise(walk)
+        try walk.openFurElise()
         try walk.need(walk.button("Закрыть панель"), "the sample panel", timeout: 20)
-        try notesShown(walk)
         walk.shot("polka-piece-panel-land")
         XCUIDevice.shared.orientation = .portrait
         try walk.need(walk.button("Панель выше или ниже: перетащите край или коснитесь"), "«Выше или ниже» in portrait")
@@ -38,20 +37,14 @@ final class PolkaPieceUITests: XCTestCase {
     func testShelfAndReading() throws { try shelfAndReading(.landscapeLeft, dark: false) }
 
     func testShelfAndReadingPortrait() throws {
-        try picturesAsked()
+        try Walk.picturesAsked()
         try shelfAndReading(.portrait, dark: false)
     }
 
     func testShelfAndReadingDark() throws {
-        try picturesAsked()
+        try Walk.picturesAsked()
         try shelfAndReading(.landscapeLeft, dark: true)
         try shelfAndReading(.portrait, dark: true)
-    }
-
-    private func picturesAsked() throws {
-        guard let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty else {
-            throw XCTSkip("portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR)")
-        }
     }
 
     private func shelfAndReading(_ orientation: UIDeviceOrientation, dark: Bool) throws {
@@ -61,8 +54,7 @@ final class PolkaPieceUITests: XCTestCase {
         let walk = Walk(tag: name, dark: dark, test: self)
         walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
-        try openFurElise(walk)
-        try notesShown(walk)
+        try walk.openFurElise()
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.
@@ -95,9 +87,8 @@ final class PolkaPieceUITests: XCTestCase {
         let walk = Walk(tag: "polka-piece-" + side, dark: false, test: self)
         walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
-        try openFurElise(walk)
+        try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
-        try notesShown(walk)
         try walk.need(walk.element("Вся пьеса одной линией: где вы сейчас и где ваши пометки"), "the whole-piece strip")
         try walk.need(walk.element("Дважды коснитесь такта, чтобы выбрать место"), "the shelf's hint with no place")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
@@ -110,14 +101,5 @@ final class PolkaPieceUITests: XCTestCase {
         XCUIDevice.shared.orientation = orientation.isLandscape ? .portrait : .landscapeLeft
         try walk.need(walk.button("Слушать место"), "the place kept through a turn")
         walk.shot("polka-piece-" + side + "-turned")
-    }
-
-    /// Für Elise from the empty library's first-launch page (B-99).
-    private func openFurElise(_ walk: Walk) throws {
-        try walk.press(walk.button(beginning: "Für Elise"), "Für Elise on the library's first-launch page", timeout: 20)
-    }
-
-    private func notesShown(_ walk: Walk) throws {
-        try walk.need(walk.element("Ноты"), "the notes", timeout: 20)
     }
 }
