@@ -102,6 +102,11 @@ final class SwitchUITests: XCTestCase {
             + "median live \(ms(median(notes))) ms, quickest live \(ms(notes.min() ?? 0)) ms, slowest live \(ms(notes.max() ?? 0)) ms; "
             + "to the PDF median \(ms(median(pdfs))) ms, slowest \(ms(pdfs.max() ?? 0)) ms; median picture taken \(ms(median(snapTimes))) ms; "
             + "over \(Int(limit)) s: \(slow) (the app's own times); \(line)")
+        // The same switches as the speed harness's lines (Speed.swift, docs/performance-baseline.md).
+        for (way, target) in [("pdf", "pdf"), ("notes", "score")] {
+            Speed.report("view-switch-\(tag).\(way).shown", .viewShown, (shownTimes[target] ?? []).map { $0 * 1000 }, by: "app")
+            Speed.report("view-switch-\(tag).\(way).live", .viewLive, (times[target] ?? []).map { $0 * 1000 }, by: "app")
+        }
     }
 
     // MARK: - Helpers
@@ -172,10 +177,9 @@ final class SwitchUITests: XCTestCase {
         print("SCREEN-SWITCH \(switched) popover: \(how): \(probe() ?? "no probe")")
     }
 
-    /// The middle of the times, as the summary has always taken it.
+    /// The middle of the times, as the summary has always taken it (SpeedStats).
     private func median(_ times: [TimeInterval]) -> TimeInterval {
-        let sorted = times.sorted()
-        return sorted.isEmpty ? 0 : sorted[sorted.count / 2]
+        SpeedStats(times).median ?? 0
     }
 
     private func probe() -> String? {
