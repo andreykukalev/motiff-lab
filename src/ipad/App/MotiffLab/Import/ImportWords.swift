@@ -6,6 +6,11 @@ import Foundation
 extension ScanProblem {
     /// What the player is told, in `text`'s language.
     func text(_ text: UIText) -> String {
+        connectionText(text) ?? readingText(text)
+    }
+
+    /// The words for a problem of reaching the server or the player's account; nil for the others.
+    private func connectionText(_ text: UIText) -> String? {
         switch self {
         // In the interface's language, as every problem here (v1.5 r-2b: these three were in English only).
         case .notAScanServer: text["scan.notAServer"]
@@ -19,6 +24,13 @@ extension ScanProblem {
         case .offline: text["scan.offline"]
         case .signInUnavailable: text["scan.signInUnavailable"]
         case .needsPro: text["scan.needsPro"]
+        default: nil
+        }
+    }
+
+    /// The words for a problem with the file, its pages or what was read; "" for the connection's (`connectionText`).
+    private func readingText(_ text: UIText) -> String {
+        switch self {
         case .tooLarge: text["import.scanTooLarge"] + " " + text["import.scanTooLargeTip"]
         case .tooManyPages(let pages): text.format("scan.tooManyPages", String(pages), String(ScanParts.mostPages))
         case .server(let message): message
@@ -31,7 +43,7 @@ extension ScanProblem {
         case .marksNotRead(let pages): text.format("scanMarked.notRead", pages.map(String.init).joined(separator: ", "))
         case .fileMissing: text["recognition.failMissing"]
         case .onPage(let page, let problem): text.format("scan.pageFailed", String(page), problem.text(text))
-        case .stopped: ""
+        default: ""
         }
     }
 
