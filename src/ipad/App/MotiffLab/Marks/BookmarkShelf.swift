@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 // The bookmarks' models (categories, a bookmark, the shelf the Contents list), cut from Bookmarks.swift in v1.15; the
 // Contents' views and controller stay there.
@@ -11,9 +11,6 @@ struct BookmarkCategory: Identifiable, Equatable, Sendable {
     /// "graphite", "carmine", "forest", "ochre" or "amber".
     var ink: String
     var builtIn: Bool
-
-    /// The ink's colour from the design kit.
-    var color: Color { HighlightInk.color(ink) }
 }
 
 /// A passage the player has named and filed (0018 section 5): its title, its category, where it is, and how many ideas
@@ -41,13 +38,6 @@ struct Bookmark: Identifiable, Equatable, Sendable {
         firstBar = Int(number(bars?["first"]) ?? 0)
         lastBar = Int(number(bars?["last"]) ?? 0)
         ideas = Int(number(answer["ideas"]) ?? 0)
-    }
-
-    /// "bars 9–12", or "bar 9".
-    func bars(_ text: UIText) -> String {
-        firstBar == lastBar
-            ? text.format("bars.one", String(firstBar))
-            : text.format("bars.range", String(firstBar), String(lastBar))
     }
 }
 

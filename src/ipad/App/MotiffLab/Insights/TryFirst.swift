@@ -51,15 +51,6 @@ enum TryFirst {
         }
     }
 
-    /// A hint's name: «Из каких кусков» and «Сначала проще» as «Как сыграть» names its rows.
-    static func title(_ hint: Hint, _ text: UIText) -> String {
-        switch hint {
-        case .pieces: text["howto.pieces"]
-        case .simpler: text["howto.simpler"]
-        default: text["self.hint.\(hint.rawValue)"]
-        }
-    }
-
     /// The fact a hint says in words; nil for one that only draws or sounds.
     static func words(_ hint: Hint, _ understanding: Understanding) -> Fact? {
         switch hint {

@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Reference`.
 ## Files
 
 `Reference`, `ReferenceCard`, `ReferenceChordsScales`, `ReferenceExplorer`, `ReferenceExplorerView`, `ReferenceLookup`,
-`ReferenceNotation`, `ReferenceSheet`, `ReferenceOpening`, `ChordGlance` (`.swift`).
+`ReferenceNotation`, `ReferenceNotationView`, `ReferenceSheet`, `ReferenceOpening`, `ChordGlance` (`.swift`).
 
 ## The contract others may rely on
 

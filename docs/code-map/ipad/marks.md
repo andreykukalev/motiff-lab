@@ -4,7 +4,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Marks`.
 
 ## Files
 
-`BookmarkShelf`, `Bookmarks`, `Check`, `CheckModel`, `EditsLayer`, `HighlightPaint`, `Marks`, `MarksModel`, `ReadingMarks`, `ScanReviewBlock` (`.swift`).
+`BookmarkShelf`, `Bookmarks`, `Check`, `CheckDrawer`, `CheckModel`, `EditsLayer`, `EditsLayerSection`, `HighlightPaint`, `Marks`,
+`MarksModel`, `MarksViews`, `MarksWords`, `ReadingMarks`, `ReadingMarksViews`, `ScanReviewBlock` (`.swift`). v2.0 stage 0:
+the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSection`, `MarksViews` (`NoteCard`,
+`LayersList`, `NotesList`) and `ReadingMarksViews`, their words to `MarksWords` (`docs/v20-kept-layer.md`).
 
 - `BookmarkShelf.swift`: `BookmarkCategory`, `Bookmark` and `BookmarkShelf`, the typed answer of every bookmark call (moved
   out of `Bookmarks.swift` in v1.15 when the Contents took the piece's memo). `Bookmarks.swift`: `ContentsController`

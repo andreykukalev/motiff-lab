@@ -5,7 +5,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
+`About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
 `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
@@ -76,7 +76,7 @@ in `AccountWords.swift`; the views of `Environments`, `OnlineProjects` and `Test
   when only spaces), the photo (`choosePhoto`: its middle square; the latest choice or removal wins, E-settings-3) and
   `save` (one at a time, E-settings-2; true once kept, else `message`). `ProfileEditor.swift` shows it; the photo
   picker's selection is cleared after each pick, so the same photo picked again is read again.
-- `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`AboutPanel`, `BuildInfo`, `TestingSection`), `TestLibrary.swift`:
+- `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`BuildInfo`), `AboutPanel.swift` (`AboutPanel`, `TestingSection`), `TestLibrary.swift`:
   the sheet's other panels of this folder. `AboutPanel` holds «Для проверки» (v1.13): what the sheet hands it, shown by a
   long press on the version (id `ml-about-version`, a VoiceOver action too) and hidden by another, kept on this iPad
   (`motiff.about.testing`, written only here, E-settings-9); its part's id `ml-about-testing`. `ProblemReport.swift` (v1.17): «Написать о проблеме» in About (`ProblemReportRow`, id `ml-about-report`): `ProblemReport`,

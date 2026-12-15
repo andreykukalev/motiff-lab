@@ -1,4 +1,4 @@
-import SwiftUI
+import UIKit
 import WebKit
 
 /// The notes' last picture (v1.12 switch-speed, the lead's decision 3): the score's page as the player left it for the
@@ -7,7 +7,7 @@ import WebKit
 /// given back when memory runs short, of the notes that went last; shown only by the PDF's switch back to them (`expect`),
 /// never where anything that shapes the notes changed meanwhile (the page's size, the theme, «Вид страницы», the Notes'
 /// instrument or key chosen on the PDF, this iPad's settings; E-switch-1, E-switch-3). What is drawn over the page
-/// (cards, toasts, the drawer) is not in it.
+/// (cards, toasts, the drawer) is not in it. `NotesPictureView` shows it.
 @MainActor
 enum NotesPicture {
     /// A picture of the page, the notes' file it is of and what it was taken under.
@@ -113,40 +113,5 @@ enum NotesPicture {
         kept.removeAllObjects()
         expected = nil
         asked += 1
-    }
-}
-
-/// The notes' last picture over the score's page while the page is held out of sight (`ScoreController.picture`), where
-/// it fits the page; it fades as the page lands. It never takes a touch: before the page lands nothing under it acts, and
-/// from then the page takes them (E-switch-2).
-struct NotesPictureView: View {
-    let picture: NotesPicture.Kept?
-    let dark: Bool
-    /// Whether the picture shows, decided on the page's first frame with a size: a page that comes to the picture's size
-    /// only later (the assistant's panel making room) never shows it mid-way; false for good once the page no longer fits.
-    @State private var shows: Bool?
-
-    var body: some View {
-        GeometryReader { page in
-            let fits = picture?.fits(page.size, dark: dark) ?? false
-            Color.clear
-                .overlay {
-                    if let picture, fits, shows == true {
-                        Image(uiImage: picture.image)
-                            .resizable()
-                            .transition(.opacity)
-                            .onAppear { ProbeCounts.shared.mark("picture") }
-                    }
-                }
-                .onChange(of: page.size, initial: true) { _, size in
-                    if shows == nil, size.width > 1, size.height > 1 { shows = picture?.fits(size, dark: dark) ?? false }
-                }
-                .onChange(of: fits) { _, now in
-                    if !now { shows = false }
-                }
-        }
-        .animation(.ds("t-fast"), value: picture == nil)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

@@ -118,3 +118,29 @@ extension UIText: FocusCardWords {
         format("focus.version", name)
     }
 }
+
+extension ExpandEntry {
+    /// The way back's word (#521 17): Back to page from the score, Collapse from the roll.
+    var backKey: String {
+        switch self {
+        case .notes: "focus.back"
+        case .roll: "focus.collapse"
+        }
+    }
+
+    /// What the way back does, for a hint and VoiceOver.
+    var backHintKey: String {
+        switch self {
+        case .notes: "focus.backHint"
+        case .roll: "focus.collapseHint"
+        }
+    }
+
+    /// The way back's icon: the page's back arrow, or the two arrows of Expand turned inwards (the kit's `collapse`).
+    var backIcon: String {
+        switch self {
+        case .notes: "back"
+        case .roll: "collapse"
+        }
+    }
+}

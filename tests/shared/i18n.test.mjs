@@ -135,6 +135,9 @@ function choices(id) {
  * (`"mode.\(rawValue)Hint"`), and the families fed by named lists, enums of music-core and its settings' choices.
  */
 function listedFamilies() {
+    const stringEnums = new Set(
+        swiftFiles.flatMap((file) => [...swift(file).matchAll(/\benum\s+(\w+)\s*:\s*String\b/g)].map((match) => match[1])),
+    );
     const families = [
         ["term.lens.", "", csharpEnum("Analysis/MotifFact.cs", "FactLens")],
         ["term.certainty.", "", csharpEnum("Analysis/MotifFact.cs", "FactCertainty")],
@@ -158,10 +161,12 @@ function listedFamilies() {
         for (const match of source.matchAll(mapped)) {
             families.push([match[2], match[3], words(match[1])]);
         }
-        for (const match of source.matchAll(/\benum\s+(\w+)\s*:\s*String\b[^{]*\{/g)) {
+        // A String enum's own keys, in its body or, where its words are the interface's (v2.0 stage 0), in an extension.
+        for (const match of source.matchAll(/\b(?:enum\s+(\w+)\s*:\s*String\b[^{]*|extension\s+(\w+)\s*)\{/g)) {
+            if (match[2] && !stringEnums.has(match[2])) continue;
             const body = bracketed(source, match.index + match[0].length - 1);
             for (const own of body.matchAll(/"([a-zA-Z]\w*(?:\.\w*)+)\\\(rawValue\)(\w*)"/g)) {
-                families.push([own[1], own[2], swiftEnum(match[1])]);
+                families.push([own[1], own[2], swiftEnum(match[1] ?? match[2])]);
             }
         }
     }

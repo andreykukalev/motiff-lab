@@ -10,8 +10,9 @@ final class DraftVisitPieces {
     private(set) var current: Int32?
     private let close: @MainActor (Int32) -> Void
 
-    /// `close` closes a number in music-core, after the screen's own leaving has read it (`ShownView.close`).
-    init(showing first: Int32, close: @escaping @MainActor (Int32) -> Void = ScoreScreenContent.ShownView.close) {
+    /// `close` closes a number in music-core, after the screen's own leaving has read it (the old screen's
+    /// `ScoreScreenContent.ShownView.close`).
+    init(showing first: Int32, close: @escaping @MainActor (Int32) -> Void) {
         current = first
         self.close = close
     }

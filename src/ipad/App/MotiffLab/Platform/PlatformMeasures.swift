@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-// The old interface's measures for what Platform's kept types lay out (v2.0 stage 0, docs/v20-kept-layer.md): the page
-// «Ноты крупнее» lays the notes out on, and the page-turn's taps at the edges. It goes with the kit's tokens at the
-// cutover, and no kept type reads it.
+// The old interface's measures and colours for what Platform's kept types lay out or name (v2.0 stage 0,
+// docs/v20-kept-layer.md): the page «Ноты крупнее» lays the notes out on, the page-turn's taps at the edges, and the
+// highlight inks' colours. It goes with the kit's tokens at the cutover, and no kept type reads it.
 
 extension ScreenPage.Room {
     /// The old interface's: both strips at the default text size (`DockedStrip.heights`), the page's margins and the
@@ -42,4 +42,13 @@ extension PageTurnGestures {
     static func edgeTurn(_ x: CGFloat, width: CGFloat) -> Int {
         edgeTurn(x, width: width, zone: CGFloat.ds("h-touch"))
     }
+}
+
+extension HighlightInk {
+    /// The kit's colour of an ink by its name: the amber highlighter's, or the ink's token ("ink-graphite" too).
+    static func color(_ name: String) -> Color {
+        name == "amber" ? .ds("amber") : .ds("ink-\(name)")
+    }
+
+    var color: Color { Self.color(rawValue) }
 }

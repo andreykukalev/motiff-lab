@@ -10,7 +10,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 v2.0 stage 0 (`docs/v20-kept-layer.md`): the models name no words and no view. Their words, the old interface's, are
 `PlaybackWords.swift` (`Player.problem` of `soundFailed`, the tempo's captions, `TempoRamp.Step.announce`, `BarBeats.bars`
-and `widest`, `FocusModel.position(in:)` and `UIText` as `FocusCardWords`); their views `MetronomePill.swift`
+and `widest`, `FocusModel.position(in:)`, `ExpandEntry`'s keys and icon and `UIText` as `FocusCardWords`); their views `MetronomePill.swift`
 (`MetronomePill`, `MetronomeHold`), `TempoControl.swift` (`TempoControl`, `TempoMenuItem`, `tempoPopover`) and
 `PositionTransportView.swift` (the pill's Play, `PositionTransport`).
 

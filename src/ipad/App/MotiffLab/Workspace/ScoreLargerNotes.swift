@@ -227,7 +227,7 @@ extension ScoreController {
             switch made {
             case .success(let engraving): return largerNotes.showing(options, engraving, semitones: semitones, fingers: fingers)
             case .failure(let error):
-                showProblem(error.message)
+                notEngraved(error)
                 wanted = nil
             }
         }
@@ -241,7 +241,7 @@ extension ScoreController {
         if !largerNotes.hasFailed(options, semitones: semitones, fingers: fingers) {
             switch await largerNotes.engraving(options, of: piece, semitones: semitones, fingers: fingers) {
             case .success(let moved): return largerNotes.showing(nil, moved, semitones: semitones, fingers: fingers)
-            case .failure(let error): showProblem(error.message)
+            case .failure(let error): notEngraved(error)
             }
         }
         return await a4Pages(piece, evenBars: evenBars, fingers: fingers)

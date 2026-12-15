@@ -12,7 +12,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   bars, the bars the app wrote: `Engraved.note`) and the piece's `info` (`SourcesInfo`). Draws the versions and acts on
   them (show, compare, add, rename, a marker's «Как в версии» and «Источники») through `SourcesScore`, which the score's
   root adopts. Not joined with the controller: it lives only with the score.
-- `Versions.swift`: `VersionShelf`, `VersionBar`, `SourcesInfo`, `VersionFiles`, `MarkerPopover`. A version picked opens
+- `Versions.swift`: `VersionShelf`, `VersionBar`, `SourcesInfo`, `VersionFiles`; `MarkerPopover.swift`. A version picked opens
   Sources and is compared (`SourcesModel.compareVersion`); the bar-by-bar merge left in v1.1 (ADR 0034 section 8).
 
 ## Controller
@@ -60,8 +60,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   handed in (`SourcesRow.signInAgain`).
 - `RecordingFrameChoice.swift` (v1.8 з-6, 0037): `FrameEntry` (metre, tempo, pickup entered), `FrameChoice` (the
   reference and the entries as sources.notes.hear's fields; `standard` among the Notes the `frame` call offers),
-  `FrameReferencePicker` (music-core's "offered"; «Без опоры» only in «Распознать»), `FrameEntryFields` (its
-  "signatures" and their bars in 16ths for the pickup); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
+  in `FrameChoiceViews.swift` `FrameReferencePicker` (music-core's "offered"; «Без опоры» only in «Распознать»),
+  `FrameEntryFields` (its "signatures" and their bars in 16ths for the pickup); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
 - `SourcesDialogs.swift` (`SourcesDialogs`, `DraftDialogs`), `DeleteOriginalDialog.swift`, `OriginalsViews.swift`
   (`OriginalPlaceLabel`).
 - `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`; Sources itself is
