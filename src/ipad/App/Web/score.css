@@ -138,6 +138,9 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
 :is(#focus, #menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, .phrase-ink, button.phrase-mark,
   .phrase-drag, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
+/* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
+   own): kept in the file and laid out, not shown until their stage colours them by the kit. */
+:is(#ink, #ahead .ink) { visibility: hidden; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place and
    the sound's position go, the notes in `ink`. */
