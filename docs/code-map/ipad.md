@@ -57,6 +57,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `ScreensRecording.swift` write the PDF and the WAV it opens. The probe: `ScreensProbe.line()`
   (`Platform/ScreensHook.swift`, Debug only, under `-ml-screens`); `ScreensHook.project(for:recording:)` makes the file
   given into a piece with notes and its PDF (`-ml-screens-both`) or a recording's piece (`-ml-screens-recording`).
+- The speed tests ([`../performance-baseline.md`](../performance-baseline.md)), only with `SPEED_TEST`: `Speed.swift`
+  the harness, no screen in it; `SpeedUITests.swift` and `SpeedJourneys.swift` 1.19's thin journeys.
 
 ## Rules not to break
 

@@ -20,6 +20,7 @@ Product concept and specification for Motiff Lab, exported from the shared speci
 | [glossary.md](glossary.md) | The player's glossary (v1.11): one name per concept in Russian and English, the words never said on screen |
 | [ui-edge-cases.md](ui-edge-cases.md) | The agents' register of edge cases no spec defines, decided by a common pattern (a miss, a tap outside, a cancelled gesture); never approved behaviour |
 | [guidelines.md](guidelines.md) | Code guidelines: the official sources and the project rules a linter cannot check (the pull request reviewer's checklist) |
+| [performance-baseline.md](performance-baseline.md) | How the interface's speed is measured against `performance.md`'s budgets (the speed tests, how to run them, what needs a signpost in the app) and 1.19's numbers |
 | [repository-structure.md](repository-structure.md) | Where everything lives: the folder tree, where new code and tests go, how the builds find shared files, and the table of the 2026-11-16 moves |
 | [web-archive.md](web-archive.md) | The archived web app: the restore point, what moved to `src/shared` because the iPad bundles it and what is frozen in `archive/web`, the workflows and infrastructure left out of active work, and how to reactivate the web |
 | [project-file.md](project-file.md) | The project file (`.motiff.json`) version 17, the contract between the web app, the iPad app and the API: originals, Notes with their provenance, the workspace (marks, bookmarks, resume points, ideas, Check, per-piece settings, drafts), the sync classes, and how older files open |

@@ -13,7 +13,8 @@
 # - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything, with the
 #   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
 #   pictures for the mockups (only with Screenshots ticked: every appearance, about an hour, during which the Mac
-#   takes no other run and pull requests queue behind it) and the switch test (ticked).
+#   takes no other run and pull requests queue behind it), the switch test (ticked) and the speed test (ticked;
+#   docs/performance-baseline.md).
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
 #   develop's own copy; it starts working once this file is released to main.
@@ -30,7 +31,7 @@ run-name: >-
   || github.event_name == 'push' && format('push to {0} (build only, no tests)', github.ref_name)
   || format('by hand on {0}', github.ref_name),
   format('{0}{1}', inputs.walk && ' + walk' || '', inputs.screenshots && ' + screenshots' || ''),
-  inputs.switch_test && ' + switch test' || '') }}
+  format('{0}{1}', inputs.switch_test && ' + switch test' || '', inputs.speed_test && ' + speed test' || '')) }}
 
 on:
   workflow_dispatch:
@@ -45,6 +46,14 @@ on:
         default: false
       switch_test:
         description: Switch PDF | Notes 40 times and measure each switch and the memory (tests/ipad/MotiffLabScreens/SwitchUITests.swift, ~30 min)
+        type: boolean
+        default: false
+      speed_test:
+        description: Time the interface against docs/performance.md's budgets (tests/ipad/MotiffLabScreens/SpeedUITests.swift, docs/performance-baseline.md, ~20 min)
+        type: boolean
+        default: false
+      speed_enforce:
+        description: With the speed test, fail the run on an action over its budget (version 2.0; off for a baseline)
         type: boolean
         default: false
       nightly:
@@ -287,6 +296,29 @@ jobs:
             -only-testing:MotiffLabScreens/SwitchUITests | tee switch.log | grep -E "SWITCH|Test Case|error:|\*\* TEST" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" switch.log
 
+      # The interface timed against docs/performance.md's budgets (docs/performance-baseline.md): only when ticked. Each
+      # action is a SPEED line; tests/ipad/speed-hitches.awk adds the scrolling's hitches, which only XCTest prints, and
+      # the lines go to the run's summary. Over a budget fails the run only with speed_enforce; a journey that breaks
+      # (a control not found) always does.
+      - name: Time the interface
+        if: inputs.speed_test
+        timeout-minutes: 45
+        working-directory: src/ipad/App
+        env:
+          TEST_RUNNER_SPEED_TEST: '1'
+          TEST_RUNNER_SPEED_ENFORCE: ${{ inputs.speed_enforce && '1' || '' }}
+        run: |
+          set -o pipefail
+          xcodebuild test -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" \
+            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO -only-testing:MotiffLabScreens/SpeedUITests \
+            | tee speed.log | grep -E "SPEED|measured \[|Test Case|error:|\*\* TEST" || true
+          status=0
+          awk -v enforce="$TEST_RUNNER_SPEED_ENFORCE" -f ../../../tests/ipad/speed-hitches.awk speed.log > speed.txt || status=$?
+          { echo "## Speed"; echo; echo '```'; cat speed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat speed.txt
+          [[ "$status" -eq 0 ]] || { echo "::error::A scrolling's hitches are over their budget or unmeasured (speed_enforce)"; exit 1; }
+          grep -q "\*\* TEST SUCCEEDED \*\*" speed.log
+
       # The journeys of the walk (tests/ipad/MotiffLabScreens/ScreensUITests.swift) without pictures: without SCREENS_DIR
       # the walk asserts in one appearance, about 25 minutes since 1.15's 22 journeys (the tag run 48148734719 hit the old
       # limit of 10 minutes). On every tag (version.yml starts the tag's run by hand, so the
@@ -411,6 +443,7 @@ jobs:
             src/ipad/App/test.log
             src/ipad/App/walk-build.log
             src/ipad/App/switch.log
+            src/ipad/App/speed.log
             src/ipad/App/walk.log
           if-no-files-found: ignore
           retention-days: 7
