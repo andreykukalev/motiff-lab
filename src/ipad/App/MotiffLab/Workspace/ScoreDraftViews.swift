@@ -382,7 +382,7 @@ struct ShownDraftScreen: View {
 
     init(piece: OpenPiece, owner: SourcesController, viewing: String, assisting: Bool = false) {
         _piece = State(initialValue: piece)
-        _visit = State(initialValue: DraftVisitPieces(showing: piece.id))
+        _visit = State(initialValue: DraftVisitPieces(showing: piece.id, close: ScoreScreenContent.ShownView.close))
         _map = State(initialValue: assisting ? .places : nil)
         self.owner = owner
         self.viewing = viewing

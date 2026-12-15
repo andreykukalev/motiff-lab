@@ -4,8 +4,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 ## Files
 
-`Circle`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScheme`,
-`DnaSchemeCards`, `DnaScreen`, `FactRow`, `HarmonyMap`, `HarmonyReturns`, `HarmonyScheme`, `HarmonySchemeLayout`, `HarmonySchemeView`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst`, `TryFirstMemory` (`.swift`).
+`Circle`, `CircleDrawing`, `DnaBookmarks`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaWork`, `DnaModel`, `DnaPlayhead`, `DnaPlaying`, `DnaScheme`,
+`DnaSchemeCards`, `DnaScreen`, `FactRow`, `HarmonyMap`, `HarmonyReturns`, `HarmonyScheme`, `HarmonySchemeLayout`, `HarmonySchemeView`, `HowToPlay`, `InsightsController`, `InsightsModel`, `InsightsWords`, `InsightsStream`, `KeyCircleCard`, `PieceMemo`, `TryFirst`, `TryFirstMemory` (`.swift`).
 
 - The piece map («Карта пьесы» since v1.15, Piece DNA before), one view over eleven files (split from `Dna.swift` in v0.10
   d-1, #723), and its harmony scheme (v1.19) over four more:
@@ -85,7 +85,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
   - `InsightsModel.swift`: `Fact` (with `Place`, `Try`) and `Understanding`, the typed `understand` answer (Main,
     the lenses in the stream's order, a lens's facts under Details); `KeptIdea` (`ideas`, v1.6 i-18) and its `Shown`.
     `Fact.Place` is also read by `Circle.swift`
-    (`KeyCircle`, `CircleDrawing`), `Roll/RollController.highlight`, `Workspace/ScoreController` and
+    (`KeyCircle`; its drawing `CircleDrawing.swift` since v2.0 stage 0), `Roll/RollController.highlight`, `Workspace/ScoreController` and
     `ScorePageLayout` (the rings); `Understanding` by `FacadeTests` and `PencilTests`.
   - `InsightsController.swift`: the stream's state and rules (below), its music-core calls (`understand`, `circle`,
     `try` then `playback` of `inPlace`, `idea.keep`, `variation.clear`, `ideas`), and the callbacks `ScoreWorkspace.wire()`

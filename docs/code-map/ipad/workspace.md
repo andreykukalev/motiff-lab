@@ -13,7 +13,7 @@ here the folder's files and the rules that hold across them.
 
 Screen ([screen](workspace-screen.md)): `LibraryOnline`, `LibrarySync`, `LibraryView`, `LibraryLaunch`, `FirstPiecePage`, `FirstHints`, `FirstHintStrip`, `PieceIntro`, `PieceIntroStrip`, `DoorPath`, `ClosedNotes`, `GesturesSheet`, `PanelState`, `PieceScreen`, `RecordingScreen`, `RecordingWave`, `ScoreScreen`,
 `ScoreScreenBars`, `ScoreScreenPanels`, `ScoreScreenReactions`, `ScoreScreenRoll`, `ScoreScreenSources`, `SourcesSheet`, `ScoreBar`,
-`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionNext`, `SelectionCard`, `FocusBar`, `MorePanel`, `NotesPicture`, `ScoreWebView`, `TopBar`, `ScoreWorkspace`,
+`ModeButton`, `Pill`, `PillItems`, `ShelfHistory`, `SelectionActions`, `SelectionNext`, `SelectionCard`, `FocusBar`, `MorePanel`, `NotesPicture`, `NotesPictureView`, `RecordingWaveView`, `ScoreWebView`, `TopBar`, `WorkspaceWords`, `ScoreWorkspace`,
 `ScoreWorkspaceDrafts`, `ScoreWorkspaceFollowing`, `ScoreWorkspaceLife`, `ScoreWorkspaceReactions`,
 `ScoreWorkspaceSources`. Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`,
 `ScoreFocus`, `ScoreInput`, `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`,

@@ -23,20 +23,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case eraser
     }
 
-    /// The four inks of the design kit (0018 section 5); the names are the project file's.
+    /// The four inks of the pencil; the names are the project file's. Their words and colours are the interface's
+    /// (`WorkspaceWords.swift` for the old one).
     enum Ink: String, CaseIterable {
         case graphite, carmine, forest, ochre
-
-        var labelKey: String {
-            switch self {
-            case .graphite: "pencil.penGraphite"
-            case .carmine: "pencil.penCarmine"
-            case .forest: "pencil.penForest"
-            case .ochre: "pencil.penOchre"
-            }
-        }
-
-        var color: UIColor { DesignTokens.color("ink-\(rawValue)") }
     }
 
     /// The mode the bar chose (version 0.5; the only model since v0.6.5), other than the Pen.
@@ -452,6 +442,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         problem = message
     }
 
+    /// The notes could not be engraved, in the problem line: the one place the root's parts hand an engraving's failure to
+    /// (ScoreLargerNotes.swift), so its words stay with the problem line (docs/v20-kept-layer.md, stage 1).
+    func notEngraved(_ error: EngraveError) {
+        problem = error.message
+    }
+
     // MARK: - The notes engraved
 
     /// The piece's tempo the player read in the printed notes, or nil to play it as it states again (version 0.5.4, #511
@@ -499,7 +495,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             await render()
             await focusModel.engraveCard()
         case .failure(let error):
-            problem = error.message
+            notEngraved(error)
         }
     }
 

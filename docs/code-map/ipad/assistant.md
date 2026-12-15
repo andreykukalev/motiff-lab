@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
 ## Files
 
 `AnswerLinks`, `AnswerLinkViews`, `AskField`, `AssistantChat`, `AssistantContextual`, `AssistantController`,
-`AssistantDraftCard`, `AssistantDraftPlace`, `AssistantDrafts`, `AssistantPanel`, `AssistantPractice`, `AssistantRelay`,
+`AssistantDraftCard`, `AssistantDraftPlace`, `AssistantDrafts`, `AssistantPanel`, `AssistantPractice`, `AssistantPracticeChip`, `AssistantRelay`,
 `AssistantSide`, `AssistantStates`, `AssistantStore`, `AssistantTurns`, `ChatFollow`, `Dictation`, `DictationButton` (`.swift`).
 
 - v2.0 stage 0 (`docs/v20-kept-layer.md`): `AnswerLinks`, `AssistantDrafts` and `Dictation` keep no words or views;
@@ -35,8 +35,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
   same height the player; scrolled up, nothing pulls back; a new answer from its start, the question on its way at the
   end), and `FollowingScroll`. The chat at the selection's card drags by its head only (`menuDragHandle`, Selection's
   `MenuDrag`), so its answer scrolls by finger and Pencil.
-- `AssistantPractice.swift` (v1.2): `AssistantPracticeOffer`, a `practice.suggest` result; `AssistantPracticeChip`, the
-  answer's action chip, whose tap the screen routes to Workspace's `ScoreController.practiseSuggestion` (`ScorePractice.swift`).
+- `AssistantPractice.swift` (v1.2): `AssistantPracticeOffer`, a `practice.suggest` result; `AssistantPracticeChip.swift`,
+  the answer's action chip (v2.0 stage 0: its own file), whose tap the screen routes to Workspace's `ScoreController.practiseSuggestion` (`ScorePractice.swift`).
 - `AnswerLinks.swift` (the Assistant links, 2026-12-09): `AnswerLink` (what a cited fact or a term opens: a chord, a key,
   a place, a term, from the digest item's "shows", "chord", "key", "bars" or the context's "terms"; `AnswerPiece.link`),
   `AnswerExtras` (the reply's "asks" and "actions"), `AnswerActionOffer`, `AnswerAction` (every tap in an answer, routed

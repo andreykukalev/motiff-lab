@@ -65,8 +65,8 @@ label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `con
 called by `LibraryModel.piece`'s `pieceLeft` as Back or another piece replaces it).
 In from `PageViewMenu`; `Strips(bare:)`; `Platform/ConcertCover.swift` over the pages takes every touch (halves and
 swipes through the view's `turn`, «Лентой» a proxy scroll view, the corner held, no swipe back, one VoiceOver element).
-`ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`) and what goes as it comes on
-(`ScoreWorkspace.concertChanged`; the PDF's `concertCame`). The label: `LibraryView`.
+`ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`); what goes as it comes on
+is `ScoreWorkspace.concertChanged` (`ScoreWorkspaceReactions.swift` since v2.0 stage 0; the PDF's `concertCame`). The label: `LibraryView`.
 
 ## Tests
 

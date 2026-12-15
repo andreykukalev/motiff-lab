@@ -1,9 +1,9 @@
-import SwiftUI
+import Foundation
 
 /// PDF | Notes (0023; Andrei, 2026-11-04): the two views of a piece with notes and a PDF kept inside it (testing item 16,
 /// since 2026-11-07), or, for notes read between 2026-11-05 and 2026-11-07, a PDF piece and the notes read from it, linked
 /// by the notes' `readFrom`. The switch in the bar goes from one to the other, landing roughly on the same stretch of music
-/// by where each of the PDF's pages starts in the notes, as the web app's `ViewSwitch` does.
+/// by where each of the PDF's pages starts in the notes, as the web app's `ViewSwitch` does (`PdfNotesSwitch`).
 struct PageMap: Equatable, Sendable {
     /// Where each page starts in the notes, in ticks, from page 1.
     let starts: [Double]
@@ -84,21 +84,5 @@ enum Landing: Equatable, Sendable {
     /// which shows once the "Notes" view is back (`returnToNotesView`).
     static func notesShowOnRender(_ landing: Landing?) -> Bool {
         landing != .kept
-    }
-}
-
-/// The two views of a recognised PDF in the bar (the web app's `ViewSwitch`): the printed pages as they are, and the notes
-/// read from them, as PDF | Notes («PDF | Ноты»). The words are the same in both views and on any width, so the switch
-/// keeps its size and place when the view changes (#479 item 11; it said Original PDF where the bar had room, which made
-/// it jump). Picking the other one calls `other`.
-struct PdfNotesSwitch: View {
-    let onPdf: Bool
-    let text: UIText
-    let other: () -> Void
-
-    var body: some View {
-        SegmentedChoice(options: [(true, text["pdf.viewPdfShort"]), (false, text["pdf.viewNotes"])], chosen: onPdf, label: text["pdf.views"]) { pdf in
-            if pdf != onPdf { other() }
-        }
     }
 }

@@ -288,7 +288,7 @@ test("every − and + that steps a number on the iPad steps on while held, off a
     const app = new URL("src/ipad/App/MotiffLab/", root);
     // Each step of a note's value in Check is a correction that engraves the score again: a hold would queue many and
     // could overshoot the bound music-core answers after, so these step once a press.
-    const once = new Set(["Marks/Check.swift:−", "Marks/Check.swift:+"]);
+    const once = new Set(["Marks/CheckDrawer.swift:−", "Marks/CheckDrawer.swift:+"]);
     const found = [];
     for (const name of readdirSync(app, { recursive: true }).filter((file) => file.endsWith(".swift")).sort()) {
         const source = readFileSync(new URL(name, app)).toString();
@@ -307,7 +307,7 @@ test("every − and + that steps a number on the iPad steps on while held, off a
         }
     }
     assert.deepEqual(found, [
-        "Marks/Check.swift:−", "Marks/Check.swift:+",
+        "Marks/CheckDrawer.swift:−", "Marks/CheckDrawer.swift:+",
         "Platform/PageStepper.swift:stepButton",
         "Playback/MetronomePill.swift:−", "Playback/MetronomePill.swift:+",
         "Playback/TempoControl.swift:stepButton",

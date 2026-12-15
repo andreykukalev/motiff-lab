@@ -6,7 +6,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 `AddPiece`, `DocumentCamera`, `FolderFoundSheet`, `FolderImport`, `FolderPlan`, `FolderReview`, `FolderScan`,
 `ImportBanner`, `ImportFolders`, `ImportJob`, `ImportWords`, `PartHearing`, `PhotoCapture`, `PhotoPages`, `PhotoReading`,
-`PhotoReadingPanel`, `PhotoReadings`, `PhotoReview`, `PhotoReviewScreen`, `Recognition`, `RecognitionViews`,
+`PhotoReadingPanel`, `PhotoReadings`, `PhotoReview`, `PhotoReviewScreen`, `ProTag`, `Recognition`, `RecognitionViews`,
 `Recording`, `RecordingPiece`, `Scan`, `ScanCrops`, `ScanJobs`, `ScanMarkedPages`, `ScanPageAgain`, `ScanPanels`,
 `ScanParts`, `ScanProgressBar`, `UnreadPagesRetry`, `VectorPages` (`.swift`).
 
@@ -103,7 +103,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 - `Recording.swift`: the sound read on the iPad a block at a time (`RecordingSound.read`, and `levels(of:)`, which keeps
   only the levels, for the waveform); hearing a recording kept in the piece part by part (`RecordingHearing.hear` →
   `HeardRecording`, its `request`) for its Notes (`SourcesController.hearFields` adds "tempo": "live");
-  `RecordingChooser.blocker`, what hearing needs first, said in Sources.
+  `RecordingChooser.blocker`, what hearing needs first, said in Sources. `ProTag.swift`: the plum «Pro» tag (out of
+  `Recording.swift` in v2.0 stage 0).
 
 ## The contract others may rely on
 
