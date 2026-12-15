@@ -1,0 +1,90 @@
+import Combine
+import SwiftUI
+import UIKit
+
+/// The piece screen's reading (canvas B-27, B-66, B-102 to B-104; brief 4.2): how the pages go (PageViewModel, the one
+/// owner of «Вид страницы»), the bars even or dense (the device's setting `score.evenBars`, the notes engraved again at the
+/// place in view), the notes' size («Ноты крупнее», `LargerNotesModel`), the way back from a fragment zoomed by a pinch,
+/// the way back to the playing, and sight-reading (concert mode of ADR 0036, only the pages and the musician's marks).
+extension PolkaPieceSession {
+    /// Half a page turned followed. Once, from `wire`.
+    func wireReading() {
+        score.$aheadArea.map { $0 != nil }.removeDuplicates().dropFirst().sink { [weak self] half in
+            if half { self?.tellHalfTurned() }
+        }.store(in: &following)
+    }
+
+    /// Half of the next page shows over this one (B-103): the next turn shows it whole.
+    private func tellHalfTurned() {
+        show(Notice(text: text.format("polkaPiece.halfTurned", String(score.pages.first + 1))))
+    }
+
+    /// «Обычный размер»: the chosen size back, on the view nearest.
+    func normalSize() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        score.restoreSize()
+    }
+
+    /// «Вернуться к игре»: the notes go to where the sound is and follow it again (B-66).
+    func returnToPlay() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        score.returnToPlayhead()
+    }
+
+    /// «Такты: ровные или плотные»: the device's setting, then the notes engraved again with it at the place in view.
+    func chooseEvenBars(_ even: Bool) {
+        let settings = DeviceSettings.shared
+        let value = even ? "on" : "off"
+        guard settings["score.evenBars"] != value else { return }
+        settings.set("score.evenBars", value)
+        settings.$values.first { $0["score.evenBars"] == value }.sink { [weak self] _ in
+            Task { await self?.engraveKeepingPlace() }
+        }.store(in: &following)
+    }
+
+    private func engraveKeepingPlace() async {
+        let at = await score.tickInView()
+        await score.engraveScore()
+        if let at { await score.reveal(at) }
+    }
+
+    /// «Игра с листа» (B-27): the sound stops, the chosen size comes back, and only the pages show until it is held to
+    /// leave. Changes the transport and PageViewModel's concert mode.
+    func startSightReading() {
+        if player.state == .playing { player.apply(.press) }
+        score.restoreSize()
+        PageViewModel.shared.choose(concert: true)
+    }
+
+    /// Sight-reading left by holding its label: the screen comes back and the mode is off, the library having no mark of
+    /// it for the next piece.
+    func endSightReading() {
+        PageViewModel.shared.choose(concert: false)
+    }
+}
+
+/// How far a pinch has zoomed the notes in from the chosen size, as the notice over them says it (B-104): «160 %», nil at
+/// the chosen size. Its own object, watched only by what stands over the notes, so a pinch draws nothing else again.
+@MainActor
+final class PolkaZoomWatch: ObservableObject {
+    @Published private(set) var shown: String?
+    private var watch: NSKeyValueObservation?
+    /// The percent in the interface's language, whole.
+    private static let percent = FloatingPointFormatStyle<Double>.Percent(locale: Locale(identifier: UIText.current.language))
+        .precision(.fractionLength(0))
+
+    init(score: ScoreController) {
+        // KVO tells on the thread of the change, the main one for a view.
+        watch = score.webView.scrollView.observe(\.zoomScale, options: [.new]) { [weak self, weak score] scroll, _ in
+            MainActor.assumeIsolated {
+                let zoomed = score?.zoomed ?? false
+                let scale = scroll.zoomScale / max(scroll.minimumZoomScale, .leastNonzeroMagnitude)
+                self?.changed(zoomed ? Double(scale).formatted(Self.percent) : nil)
+            }
+        }
+    }
+
+    private func changed(_ words: String?) {
+        if words != shown { shown = words }
+    }
+}

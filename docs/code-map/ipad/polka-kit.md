@@ -24,7 +24,7 @@ the 2.0 screens are built from it. As part of `Platform` it uses nothing above i
   place and a state take, once), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle`, the focus ring, selected
   and unavailable modifiers, `PolkaAction`, `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
-  screen or in a panel), `PolkaShelfControls.swift` (shelf item, Play), `PolkaTempo.swift`, `PolkaSegments.swift`,
+  screen or in a panel), `PolkaShelfControls.swift` (shelf item, Play), `PolkaTempo.swift` (its number a button with `open`), `PolkaSegments.swift`,
   `PolkaPlaceBlock.swift`, `PolkaChoices.swift` (toggle, choice row, dropdown), `PolkaCards.swift` (card, answer card
   with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (the notice, and the kit's own popover: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over

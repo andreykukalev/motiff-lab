@@ -41,6 +41,8 @@ struct PolkaPiecePanelHost<Content: View>: View {
     let layout: PolkaPiecePanelLayout
     let title: String
     let icon: PolkaIconName?
+    /// The place the panel is about, in its row under the header.
+    var place: PolkaPanelPlace?
     let text: UIText
     let close: () -> Void
     let resize: (CGFloat?) -> Void
@@ -48,7 +50,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
     @State private var dragFrom: CGFloat?
 
     var body: some View {
-        PolkaPanel(title: title, icon: icon, edge: layout.landscape ? .leading : .top,
+        PolkaPanel(title: title, icon: icon, place: place, edge: layout.landscape ? .leading : .top,
                    close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close)) {
             if !layout.landscape { higherOrLower }
         } content: {
