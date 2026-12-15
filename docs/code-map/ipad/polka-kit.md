@@ -1,8 +1,8 @@
 # Code map: iPad `Platform/Polka/` (the kit «Полка» in code)
 
 Index: [`../ipad.md`](../ipad.md), part of [`platform.md`](platform.md). Folder: `src/ipad/App/MotiffLab/Platform/Polka`.
-Version 2.0's kit (0041, `design/polka`) as typed tokens and SwiftUI components. No screen of the old interface reaches it;
-the 2.0 screens are built from it. As part of `Platform` it uses nothing above it.
+Version 2.0's kit (0041, `design/polka`) as typed tokens and SwiftUI components; since the cutover the only kit:
+every screen of the app is built from it. As part of `Platform` it uses nothing above it.
 
 ## Files
 

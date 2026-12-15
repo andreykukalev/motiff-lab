@@ -224,9 +224,11 @@ final class Walk {
         print("SCREEN \(name)-\(tag)")
     }
 
-    /// The screen comes in the device's portrait pixels; in landscape (left) it is turned so the picture reads upright.
+    /// The screen comes in the device's portrait pixels; in landscape (left), which the window's shape says at the moment
+    /// of the picture (a journey may turn the iPad), it is turned so the picture reads upright.
     private func upright(_ image: UIImage) -> Data {
-        guard tag.hasPrefix("land"), let cg = image.cgImage else { return image.pngData() ?? Data() }
+        let window = app.windows.firstMatch.frame
+        guard window.width > window.height, let cg = image.cgImage else { return image.pngData() ?? Data() }
         let turned = UIImage(cgImage: cg, scale: 1, orientation: .left)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

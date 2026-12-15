@@ -1,8 +1,8 @@
 import Foundation
 import os
 
-/// The speed marks of the piece screen and the library (docs/performance.md, docs/performance-baseline.md «Needs a
-/// signpost in the app»): `os_signpost` intervals under the subsystem `lab.motiff` and the category «speed», which
+/// The speed marks of the piece screen and the library (docs/performance.md, docs/performance-baseline.md «2.0 stage
+/// 1»): `os_signpost` intervals under the subsystem `lab.motiff` and the category «speed», which
 /// `XCTOSSignpostMetric` (tests/ipad/MotiffLabScreens/Speed.swift names the same two) and Instruments read by name. Each
 /// interval begins where the action is taken and ends where its answer is on the screen, as near as the app sees it; what
 /// it cannot see is said at the name.

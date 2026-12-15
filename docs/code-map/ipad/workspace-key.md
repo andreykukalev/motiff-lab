@@ -1,13 +1,9 @@
 # Code map: iPad `Workspace/`, another key
 
-**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
-names, `KeyButton` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
-
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 key-ipad, spec
-«Другая тональность», ADR 0027 section 10: «Тональность» (in «Инструмент» in v1.10, on the bottom shelf since v1.13
-plan item 1) shows and plays the piece's notes moved by a
-number of semitones that music-core works out per call ("semitones", facade 17). Nothing is saved in the project. Edge
-cases: `docs/ui-edge-cases.md` E-key-1 to 22.
+«Другая тональность», ADR 0027 section 10: the piece's notes shown and played moved by a number of semitones that music-core works out per call ("semitones", facade 17). Nothing is saved in the project. Edge
+cases: `docs/ui-edge-cases.md` E-key-1 to 22. The 2.0 cutover deleted its control (ADR 0041); the piece screen's
+header reads the written key from `KeyViewModel` (`PolkaPieceHeader`), and no 2.0 screen moves it yet.
 
 ## Swift
 
@@ -17,27 +13,13 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 22.
   `badge` «+3»/«−2»); `NotationKeyAnswer`, notation's "key" (original, shown, written, circle; `CircleKey.position`).
   `PieceCore.notationKey` asks it of bar 1.
 - `ScoreKey.swift`: `KeyViewModel` (the controller's `keyModel`), the one owner: `choice`, `offered` (a project id: the
-  piece's own notes, never a draft's view), `shown` (what every call sends), `answer`, `read`, `factsNote` (Insights' line, «ДНК»'s and the Reference's: `DnaScreen.keyNote`, `ReferenceSheet.keyNote`; the map itself is asked with
-  `DnaMap.request`, never moved).
-  Controller: `chooseKey` (refused while the roll's note editor is open; `notesShownChanged`, shared with the guitar, lays
-  out again and turns the Pen off), `penRefusal` / `penRefused` (one rule for notes not written: guitar or key; used by
-  `penTurned`), `noteEditRefusal` (`CheckScore`), `semitonesShown` (`FocusScore`: Expand's card, a version heard in focus; `chooseKey` engraves the card and reads the version again),
-  `sendInkHiddenNow` (page `inkHidden` after each render). Workspace: `keyShown` (from the screen's reaction on
-  `keyModel.shown`: `Player.semitones`, `RollController.semitones`, a way tried in Insights heard again,
-  `InsightsController.trialHeardAgain`; `InsightsController.keyShown` reads the key for `{"of": "inPlace"}`), `saveInKey` (`SourcesController.saveInKey`,
-  `drafts.newInKey`; `madeToast`, shared with «Сохранить для гитары»: `.draftMade`, whose Undo is `drafts.remove`,
-  `DraftStepToast` closes the view).
+  piece's own notes, never a draft's view), `shown` (what every call sends), `answer`, `read`.
+  Controller: `readKey` (as a piece opens), `penRefused` (one rule for notes not written: guitar
+  or key), `sendInkHiddenNow` (page `inkHidden` after each render). Guitar and key drafts:
+  `SourcesController.saveInKey` (`drafts.newInKey`).
 - Pages: `pagesToShow` → `notesPages(semitones:)`; `LargerNotesModel` keeps layouts by options and semitones
   (`engraving`, `hasFailed`, `showing` counts a key change as a new layout so the render lands in place);
-  `movedA4Pages`; `Engraver.engrave` / `engraveCard(semitones:)`; `GuitarViewModel.request(title:semitones:)`.
-- `KeyButton.swift` (v1.13): `KeyButton`, the shelf's «Тональность» (the `keysig` icon and `KeyViewModel.words`, its
-  width held at `widest`, plum by `DSItemStyle(moved:)`, `short` for a shelf short of room, `ml-shelf-key`), made by
-  `ScoreScreenContent.shelfKey` (the piece's own notes, out of «Фокус») and `PdfScreen.notesKeyButton` (the PDF's shelf,
-  a change opens the Notes); `KeyMenuItem`, its item in the shelf's «⋯»; `keyPopover`, «Тональность» under either.
-  Where it stands is `Pill`'s (`fits` with `key`, `KeyRoom`: words, name, «⋯», before the tempo goes, E-key-18). Its
-  words: `KeyViewModel.words`, `spoken`, `widest`, `originalName` and `KeyWords.say` (`ScoreKey.swift`, E-key-20).
-- PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` and
-  `notesKeyButton` (on its shelf beside the metronome, E-key-19) keep the change and call `toNotes`.
+  `movedA4Pages`; `Engraver.engrave` / `engraveCard(semitones:)`.
 - Guitar drafts in another key: `SourcesController.saveForGuitar(_:semitones:)`, `placeGuitarNoteFromPiece(…semitones:)`.
 
 ## The page
@@ -47,9 +29,7 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 22.
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the shelf's words, the requests, the answer decoded, a
-real piece read and moved, the Pen and the note editor refused, the draft and its toast, concert mode's pages, the
-recording as recorded, «ДНК» and the Reference in the written key); `PdfNotesTests` (the Notes'
-project); `ShelfTests` (the key's place on the shelf); the walk's journey `instrument` (the key from the shelf, then
-«Инструмент»); node `page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`.
-UX baseline: `KEY-01` to `KEY-06` (`Baseline/KeyBaselineTests`, over music-core on Für Elise in Russian).
+`tests/ipad/MotiffLabTests/KeyViewTests.swift` (kept per piece, the steps, the badge, the requests, the answer decoded,
+a real piece read and moved, the Pen refused, concert mode's pages); `PdfNotesTests` (the Notes' project); node
+`page-ink-hidden`, `page-guitar`; core `KeyFacadeTests`. UX baseline: `KEY-*` (`Baseline/KeyBaselineTests`, over
+music-core on Für Elise in Russian).
