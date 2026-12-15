@@ -1,0 +1,11 @@
+{
+  "$description": "The faces the app carries for the kit's four families (font.family in design/polka/tokens.json), only the weights its text styles use: the files in src/ipad/App/PolkaFonts (SIL Open Font License, each family's licence beside them), each with its PostScript name. tools/polka/build.mjs writes them into PolkaTokens.swift and as @font-face rules of the notes page; Config/Info.plist's UIAppFonts lists the same files.",
+  "faces": [
+    { "family": "ui", "weight": 400, "file": "GolosText-Regular.ttf", "postScript": "GolosText-Regular" },
+    { "family": "ui", "weight": 600, "file": "GolosText-SemiBold.ttf", "postScript": "GolosText-SemiBold" },
+    { "family": "ui", "weight": 700, "file": "GolosText-Bold.ttf", "postScript": "GolosText-Bold" },
+    { "family": "title", "weight": 700, "file": "OldStandard-Bold.ttf", "postScript": "OldStandardTT-Bold" },
+    { "family": "hand", "weight": 600, "file": "Caveat-SemiBold.ttf", "postScript": "Caveat-SemiBold" },
+    { "family": "music", "weight": 400, "file": "NotoMusic-Regular.ttf", "postScript": "NotoMusic-Regular" }
+  ]
+}

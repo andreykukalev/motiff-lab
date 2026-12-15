@@ -82,7 +82,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
   process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
-- `MotiffLabApp.swift` (the app, its settings and account in the environment); `ScreensHook.swift` (the Debug probe
+- `Polka/`: version 2.0's kit «Полка», its generated tokens and icons and its SwiftUI components, mapped in
+  [`polka-kit.md`](polka-kit.md).
+- `MotiffLabApp.swift` (the app, its settings and account in the environment; in Debug, `-ml-polka-gallery` opens the kit's
+  gallery in its place); `ScreensHook.swift` (the Debug probe
   `ScreensProbe`, under `-ml-screens`); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
   the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
 
