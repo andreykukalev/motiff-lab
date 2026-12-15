@@ -188,7 +188,7 @@ final class SpeedUITests: XCTestCase {
 
     /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
     private func speedPanel(_ walk: Walk, _ action: String) throws {
-        let open = walk.button("Открыть скорость")
+        let open = walk.tempo()
         let ramp = walk.element("Ускоряться с каждым кругом")
         let close = walk.button("Закрыть панель")
         Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {

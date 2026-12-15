@@ -34,6 +34,10 @@ struct PolkaLibraryRoot: View {
     @State private var launched = false
 
     init() {
+        #if DEBUG
+        // The walk's fresh library forgets the pieces opened last before the library reads them (ScreensHook.resets).
+        if ScreensHook.resets { RecentPieces.save([], ProjectFiles.folder, to: .standard) }
+        #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)

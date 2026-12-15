@@ -140,6 +140,12 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
+    /// The shelf's tempo, which opens «Скорость» at its middle, the number: one adjustable element for VoiceOver
+    /// («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own in the tree.
+    func tempo() -> XCUIElement {
+        element("Темп")
+    }
+
     /// Any element whose label holds `words` (a line of text with links, read whole).
     func said(_ words: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch

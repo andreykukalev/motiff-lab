@@ -85,7 +85,7 @@ final class ScreensUITests: XCTestCase {
         let first = strip.value as? String
         try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
-        try walk.press(walk.button("Открыть скорость"), "the tempo's «Скорость»")
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(walk.element(id: "ml-panel"), "the panel «Скорость»")
         // Read with the panel open: the notes it moves aside may show their pages two or one at a time.
         let page = strip.value as? String

@@ -64,7 +64,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Следующая фраза"), "the next stretch")
         try walk.press(walk.button("+ дальше, присоединить следующую фразу"), "«+ дальше»")
         walk.shot(name + "-joined")
-        try walk.press(walk.button("Открыть скорость"), "the tempo's «Скорость»")
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
         walk.shot(name + "-speed")
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
