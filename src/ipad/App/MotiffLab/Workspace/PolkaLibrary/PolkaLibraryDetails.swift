@@ -5,12 +5,14 @@ import SwiftUI
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
 /// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Готово» writes them through the kept
 /// paths (`PieceDetailsFile.save`, the title kept only when it is not the file's own; `LibraryModel.keepPlaylists`) and the
-/// library is read again. «Удалить пьесу…», which the canvas shows, is the deleting of stage 9 (a question).
+/// library is read again. A piece the app carries says its edition and licence, from the app's own list of them
+/// (`StarterPiece.source`). At the foot, «Удалить пьесу…», in `danger`, which asks first (`delete`: it cannot be undone).
 struct PolkaLibraryDetails: View {
     let entry: LibraryEntry
     @ObservedObject var library: LibraryModel
     let text: UIText
     let close: () -> Void
+    let delete: () -> Void
 
     private enum Field: Hashable { case title, composer, playlist }
 
@@ -26,12 +28,16 @@ struct PolkaLibraryDetails: View {
     @State private var saving = false
     @State private var problem: String?
     @FocusState private var focus: Field?
+    /// The piece the app carries this one is a copy of, for its edition and licence.
+    private let starter: StarterPiece?
 
-    init(entry: LibraryEntry, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
+    init(entry: LibraryEntry, library: LibraryModel, text: UIText, close: @escaping () -> Void, delete: @escaping () -> Void) {
         self.entry = entry
         self.library = library
         self.text = text
         self.close = close
+        self.delete = delete
+        starter = StarterPieces.all.first { library.copy(of: $0) == entry.url }
         let summary = library.summaries[entry.url]
         // The title as the library shows it: the player's, the one the score names, else the file's name.
         _title = State(initialValue: summary?.playersTitle ?? entry.title)
@@ -54,12 +60,18 @@ struct PolkaLibraryDetails: View {
                 composerField
                 PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text)
                 playlistsList
+                if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
                 if let problem {
                     Text(problem).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
                 }
             }
         } footer: {
-            EmptyView()
+            Button(text["polkaLibrary.delete.ask"], action: delete)
+                .buttonStyle(.polka(.danger))
+                .accessibilityHint(text["polkaLibrary.delete.hint"])
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(PolkaSpace.xl)
+                .overlay(alignment: .top) { PolkaRule() }
         }
         .task { await readFile() }
     }
@@ -178,6 +190,28 @@ struct PolkaLibraryDetails: View {
             return
         }
         close()
+    }
+}
+
+/// The edition and licence of a piece the app carries (brief 4.1.8; canvas B-99: «издание и лицензия в сведениях»): the
+/// edition and what it was made from, who typeset it, the licence linked to its text and the edition's page.
+struct PolkaLibraryEdition: View {
+    let source: StarterPiece.Source
+    let text: UIText
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            Text(text["polkaLibrary.source"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
+                .accessibilityAddTraits(.isHeader)
+            Text(text.format("polkaLibrary.source.edition", source.edition, source.basedOn, source.typesetBy))
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: PolkaSpace.md) {
+                Link(text.format("polkaLibrary.source.licence", source.licence), destination: source.licenceUrl)
+                Link(text["polkaLibrary.source.page"], destination: source.url)
+            }
+            .buttonStyle(.polka(.text))
+        }
     }
 }
 

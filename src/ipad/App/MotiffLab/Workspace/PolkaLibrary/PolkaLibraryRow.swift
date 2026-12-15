@@ -1,32 +1,51 @@
 import SwiftUI
 
-/// One piece in the library's list (brief 6.8.2 item 1, 4.1.7; canvas B-58, B-12, P-05): one compact row, its title in
-/// `title-item` and its composer under it, its tags (landscape), and what it is made of as small icons on `surface-3`
-/// tiles, each named for VoiceOver. A tap opens the piece; its details («Сведения о пьесе», B-61) are in the row's
-/// context menu and its VoiceOver actions. The key, the meter and where the musician stopped, which the canvas shows,
-/// are not in the library's summary of a piece yet (a question, track note claude-v20-s1-library).
+/// One piece in the library's list (brief 6.8.2 item 1, 4.1.2, 4.1.7; canvas B-58, B-12, P-05): one compact row, its title
+/// in `title-item` (the words searched for marked on `band`, B-59) and its composer under it; then in landscape its key and
+/// meter, its tags, what it is made of as small icons on `surface-3` tiles and where the musician stopped; in portrait the
+/// key and meter follow the composer and the tags are left out. A recent piece (B-12) says its tempo too, and «остановились:
+/// …» in words. Its card (`PolkaLibraryFacts`) is asked for as the row comes into view. While pieces are chosen («Выбрать»)
+/// a tick box leads the row and a tap ticks it; else a tap opens the piece, and its details («Сведения о пьесе», B-61) are in
+/// the row's context menu and its VoiceOver actions.
 struct PolkaLibraryRow: View {
     let entry: LibraryEntry
     let wide: Bool
+    var recent = false
+    /// The words searched for, marked in the title and the composer.
+    var marked: [String] = []
+    /// Ticked or not while pieces are chosen; nil otherwise.
+    var choice: Bool?
     let text: UIText
     let open: () -> Void
     let details: () -> Void
+    @EnvironmentObject private var facts: PolkaLibraryFacts
+
+    private var card: PolkaPieceCard? { facts.cards[entry.url] }
+    private var stopped: String { PolkaLibraryFactsWords.stopped(card, entry: entry, text: text) }
 
     var body: some View {
         Button(action: open) {
             HStack(spacing: PolkaSpace.md) {
+                if let choice { PolkaLibraryTick(on: choice) }
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                    Text(entry.title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    Text(entry.composer ?? text["polkaLibrary.noComposer"])
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                    PolkaLibraryMarked(words: entry.title, marked: marked)
+                        .polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    HStack(spacing: 0) {
+                        PolkaLibraryMarked(words: entry.composer ?? text["polkaLibrary.noComposer"], marked: marked)
+                        if !wide {
+                            Text(verbatim: PolkaLibraryFactsWords.separator)
+                            PolkaLibraryKeyLine(entry: entry, card: card, tempo: false, text: text)
+                        }
+                    }
+                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if wide {
-                    PolkaLibraryTags(tags: entry.tags)
-                        .frame(width: PolkaMeasure.libraryTagsColumn, alignment: .leading)
-                }
+                if wide { columns }
                 PolkaLibraryMaterials(sources: entry.sources, text: text)
                     .frame(width: PolkaMeasure.libraryMaterialsColumn, alignment: .leading)
+                if !recent || !wide {
+                    stoppedText.frame(width: PolkaMeasure.libraryStoppedColumn, alignment: .trailing)
+                }
             }
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.sm)
@@ -38,12 +57,44 @@ struct PolkaLibraryRow: View {
         .contextMenu {
             Button(action: details) { Label { Text(text["polkaLibrary.details"]) } icon: { PolkaIcon(.info) } }
         }
+        .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.row.spoken", entry.title, entry.composer ?? text["polkaLibrary.noComposer"]))
-        .accessibilityValue(PolkaLibraryMaterials.spoken(entry.sources, text))
-        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(spoken)
+        .accessibilityAddTraits(choice == true ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, open)
         .accessibilityAction(named: text["polkaLibrary.details"], details)
+    }
+
+    /// Landscape's columns between the piece and its materials: the key and meter, the tags and where it stopped (B-58);
+    /// for a recent piece the key, meter and tempo and «остановились: …» (B-12).
+    @ViewBuilder private var columns: some View {
+        if recent {
+            PolkaLibraryKeyLine(entry: entry, card: card, tempo: true, text: text)
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                .frame(width: PolkaMeasure.libraryRecentFactsColumn, alignment: .leading)
+            Text(text.format("polkaLibrary.stopped.line", stopped))
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                .frame(width: PolkaMeasure.libraryRecentStoppedColumn, alignment: .leading)
+        } else {
+            PolkaLibraryKeyLine(entry: entry, card: card, tempo: false, text: text)
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).lineLimit(1)
+                .frame(width: PolkaMeasure.libraryKeyColumn, alignment: .leading)
+            PolkaLibraryTags(tags: entry.tags)
+                .frame(width: PolkaMeasure.libraryTagsColumn, alignment: .leading)
+        }
+    }
+
+    private var stoppedText: some View {
+        Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+    }
+
+    /// The row's facts for VoiceOver: the key and meter (and whether the key is inferred), the materials, where it stopped.
+    private var spoken: String {
+        [PolkaLibraryFactsWords.spokenKey(entry: entry, card: card, text: text),
+         PolkaLibraryMaterials.spoken(entry.sources, text),
+         text.format("polkaLibrary.stopped.line", stopped)]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 

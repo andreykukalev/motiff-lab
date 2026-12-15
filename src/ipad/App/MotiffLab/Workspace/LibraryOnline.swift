@@ -16,7 +16,7 @@ extension LibraryView {
 
     /// The library's Delete, here and online (`LibrarySync.deleteHereAndOnline`).
     func deleteHereAndOnline(_ url: URL) {
-        sync.deleteHereAndOnline(url, account, library, syncOn: syncOn)
+        sync.deleteHereAndOnline([url], account, library, syncOn: syncOn)
     }
 
     /// Get it here (#335, `LibrarySync.getHere`).

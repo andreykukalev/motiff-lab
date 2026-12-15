@@ -51,11 +51,14 @@ extension View {
 
 /// The order and the filters over the pieces (brief 4.1.5, 4.1.6, 6.8.2 item 6; canvas B-58, B-59, B-60): «порядок» by
 /// title, by composer or by the date opened; one composer, one tag, one playlist and «Только PDF без нот»; a filter set
-/// has the kit's selected look (PolkaDropdown's `marked`); «Сбросить всё» clears the search and the filters at once.
+/// has the kit's selected look (PolkaDropdown's `marked`); while they or the search narrow the pieces, at the end
+/// «Сохранить подборку» (B-59: kept by name, it updates itself; not offered for a selection already saved) and «Сбросить
+/// всё», which clears the search and the filters at once.
 struct PolkaLibraryFilters: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
     let text: UIText
+    let saveSelection: () -> Void
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
@@ -68,6 +71,14 @@ struct PolkaLibraryFilters: View {
                 PolkaLibraryCheckbox(title: text["polkaLibrary.withoutNotes"], isOn: $library.query.withoutNotes)
             }
             if library.query.narrows {
+                Spacer(minLength: 0)
+                if browser.shownSelection == nil {
+                    Button(action: saveSelection) {
+                        Label { Text(text["polkaLibrary.selections.save"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
+                    }
+                    .buttonStyle(.polka(.normal, place: .panel))
+                    .accessibilityHint(text["polkaLibrary.selections.save.line"])
+                }
                 Button {
                     browser.clearAll()
                 } label: {

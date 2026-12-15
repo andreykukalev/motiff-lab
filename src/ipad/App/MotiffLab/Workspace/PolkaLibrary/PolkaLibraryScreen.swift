@@ -6,8 +6,8 @@ import SwiftUI
 /// count, the search, and over the pieces the order and the filters. Under them: the first-launch page while the library
 /// is empty (B-99), «Недавние» (B-12), or the pieces (B-58, B-60) or nothing found (B-143), with the pieces the app carries
 /// under a small library. A tap opens a piece on its screen (the root shows it); a piece without notes cannot open there
-/// in stage 1, and a notice says so. «Добавить пьесу» (B-26), the files not added (B-139) and «Сведения о пьесе» (B-61)
-/// are dialogs over it.
+/// in stage 1, and a notice says so. «Добавить пьесу» (B-26), the files not added (B-139), «Сведения о пьесе» (B-61) and
+/// what the library asks (`PolkaLibraryAsking`: a confirmation, a name, what to do to the pieces chosen) are dialogs over it.
 struct PolkaLibraryScreen: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var adding: PolkaLibraryAdding
@@ -15,6 +15,8 @@ struct PolkaLibraryScreen: View {
     let signedIn: Bool
     let online: Int
     let getOnline: () -> Void
+    /// Pieces deleted here and online (the root's sync).
+    let delete: ([URL]) -> Void
 
     @State private var choosingWay = false
     /// The way chosen in «Добавить пьесу», and Files open for it.
@@ -23,6 +25,7 @@ struct PolkaLibraryScreen: View {
     @State private var details: LibraryEntry?
     @State private var sectionsOpen = false
     @State private var notice: PolkaLibraryNotice?
+    @State private var asking: PolkaLibraryAsking?
 
     private var text: UIText { UIText.of(library.language) }
 
@@ -31,7 +34,7 @@ struct PolkaLibraryScreen: View {
             let wide = proxy.size.width > proxy.size.height
             HStack(spacing: 0) {
                 if wide {
-                    PolkaLibrarySections(library: library, browser: browser, text: text, add: { choosingWay = true })
+                    PolkaLibrarySections(library: library, browser: browser, text: text, add: { choosingWay = true }, ask: { asking = $0 })
                         .frame(width: PolkaSize.librarySidebar)
                 }
                 main(wide: wide)
@@ -46,6 +49,11 @@ struct PolkaLibraryScreen: View {
             add(result, as: way)
         }
         .onChange(of: library.query.search) { _, _ in browser.searched() }
+        .onChange(of: library.failure) { _, failure in
+            guard case .deleteFailed(let title) = failure else { return }
+            library.showProblem(nil)
+            tell(text.format("polkaLibrary.delete.failed", title))
+        }
         .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame) }
     }
 
@@ -56,7 +64,8 @@ struct PolkaLibraryScreen: View {
                                         sections: { sectionsOpen = true }, add: { choosingWay = true })
             }
             if !library.entries.isEmpty {
-                PolkaLibraryTop(library: library, browser: browser, wide: wide, title: title, count: count, text: text)
+                PolkaLibraryTop(library: library, browser: browser, wide: wide, title: title, count: count, text: text,
+                                ask: { asking = $0 })
             }
             content(wide: wide)
         }
@@ -84,7 +93,8 @@ struct PolkaLibraryScreen: View {
         } else {
             PolkaLibraryPieces(list: browser.list, wide: wide,
                                indexed: wide && library.query.sort == .title && library.query.search.isEmpty,
-                               text: text, folded: browser.folded, fold: browser.fold, open: open, details: { details = $0 }) {
+                               text: text, folded: browser.folded, fold: browser.fold, open: open, details: { details = $0 },
+                               chosen: browser.chosen, choose: browser.tick) {
                 let more = StarterPieces.all.filter { library.copy(of: $0) == nil }
                 if library.entries.count < StarterPieces.all.count && !library.query.narrows && !more.isEmpty {
                     PolkaLibraryStarters(pieces: more, first: false, text: text, open: openStarter)
@@ -97,6 +107,7 @@ struct PolkaLibraryScreen: View {
     private var title: String {
         if library.entries.isEmpty { return text["polkaLibrary.all"] }
         if browser.recentShown { return text["polkaLibrary.recent"] }
+        if let selection = browser.shownSelection { return selection.name }
         if let tag = browser.onlyTag { return text.format("polkaLibrary.title.tag", tag) }
         if let playlist = browser.onlyPlaylist { return playlist }
         return text["polkaLibrary.all"]
@@ -113,7 +124,7 @@ struct PolkaLibraryScreen: View {
             PolkaLibrarySections(library: library, browser: browser, text: text, add: {
                 sectionsOpen = false
                 choosingWay = true
-            }, chosen: { sectionsOpen = false })
+            }, ask: { asking = $0 }, chosen: { sectionsOpen = false })
             .frame(width: PolkaSize.librarySidebar)
             .polkaShadow(PolkaShadow.dialog)
             .accessibilityAddTraits(.isModal)
@@ -122,7 +133,10 @@ struct PolkaLibraryScreen: View {
     }
 
     @ViewBuilder private var dialogs: some View {
-        if choosingWay {
+        if let asking {
+            PolkaLibraryAskingDialog(asking: asking, library: library, browser: browser, text: text, delete: delete,
+                                     ask: { self.asking = $0 }, tell: tell)
+        } else if choosingWay {
             PolkaLibraryAddDialog(text: text, close: { choosingWay = false }) { chosen in
                 choosingWay = false
                 way = chosen
@@ -131,8 +145,11 @@ struct PolkaLibraryScreen: View {
         } else if let report = adding.notAdded {
             PolkaLibraryNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
         } else if let entry = details {
-            PolkaLibraryDetails(entry: entry, library: library, text: text) { details = nil }
-                .id(entry.url)
+            PolkaLibraryDetails(entry: entry, library: library, text: text, close: { details = nil }, delete: {
+                details = nil
+                asking = .delete([entry.url])
+            })
+            .id(entry.url)
         }
     }
 

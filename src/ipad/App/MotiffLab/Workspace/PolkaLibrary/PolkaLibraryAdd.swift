@@ -2,11 +2,11 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A way into the library that stage 1 has (brief 4.1.9, 4.1.13; canvas B-26): a file with notes, a PDF, a recording.
-/// The photos of pages and a folder have screens of their own in a later stage (the camera, «Что нашлось в папке»), so
-/// they are not offered yet (a question, track note claude-v20-s1-library).
+/// A way into the library that stage 1 has (brief 4.1.9, 4.1.13; canvas B-26): a file with notes, a PDF, photos of the
+/// pages (pictures picked in Files; the camera's screen is a later stage's), a recording. A folder is left out: what it
+/// adds is shown first on «Что нашлось в папке» (B-114), a later stage's screen (track note claude-v20-s1-library).
 enum PolkaLibraryWay: String, CaseIterable, Identifiable {
-    case notes, pdf, recording
+    case notes, pdf, photos, recording
 
     var id: String { rawValue }
 
@@ -14,33 +14,35 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
         switch self {
         case .notes: .note
         case .pdf: .pdf
+        case .photos: .camera
         case .recording: .wave
         }
     }
 
-    /// What Files offers for it: the kept ways in (`OpenPiece.openable`, `RecordingHearing.recordings`).
+    /// What Files offers for it: the kept ways in (`OpenPiece.openable`, `PhotoPiece.images`, `RecordingHearing.recordings`).
     var types: [UTType] {
         switch self {
         case .notes: OpenPiece.openable.filter { $0 != .pdf }
         case .pdf: [.pdf]
+        case .photos: PhotoPiece.images
         case .recording: RecordingHearing.recordings
         }
     }
 
-    /// Whether the way leads to Pro later (canvas B-26: «распознать скан», «ноты из записи»).
+    /// Whether the way leads to Pro later (canvas B-26: «распознать скан», «распознать ноты», «ноты из записи»).
     var pro: Bool { self != .notes }
 }
 
 /// Files picked to add, made into pieces one by one through the kept paths (brief 4.1.9: one way to add, whatever asks):
 /// a file with notes or a PDF as the library opens it (`LibraryModel.open`, saved as a new piece), a recording as a piece
-/// of its own (`RecordingPiece.make`). One file with notes opens on its screen; several stay in the library, and while
+/// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file with notes opens on its screen; several stay in the library, and while
 /// they are added no piece screen shows (`several`). What did not become a piece is told at the end, each file with what
 /// happened and what to do (brief 6.5; canvas B-139). The root owns it, so the piece screen waits for it.
 @MainActor
 final class PolkaLibraryAdding: ObservableObject {
     /// Why a file made no piece.
     enum Reason: Equatable {
-        case locked, unreadablePdf, unread(String?), notSaved, soundUnread(String?)
+        case locked, unreadablePdf, unread(String?), notSaved, soundUnread(String?), picture
     }
 
     struct File: Identifiable, Equatable {
@@ -64,16 +66,29 @@ final class PolkaLibraryAdding: ObservableObject {
         busy = true
         several = urls.count > 1
         var failed: [File] = []
-        for url in urls {
-            if let reason = await addOne(url, way, library) { failed.append(File(name: url.lastPathComponent, reason: reason)) }
+        if way == .photos {
+            if let reason = await addPhotos(urls, library) { failed = urls.map { File(name: $0.lastPathComponent, reason: reason) } }
+        } else {
+            for url in urls {
+                if let reason = await addOne(url, way, library) { failed.append(File(name: url.lastPathComponent, reason: reason)) }
+            }
         }
-        if way == .recording { await library.reload() }
+        if way == .recording || way == .photos { await library.reload() }
         // Several stay in the library; one that is no notes has no piece screen in stage 1.
         if several || !(library.piece.map(PolkaLibraryRoot.opensOnNotes) ?? true) { library.piece = nil }
         library.showProblem(nil)
         several = false
         busy = false
         if !failed.isEmpty { notAdded = NotAdded(picked: urls.count, files: failed) }
+    }
+
+    /// The pictures as the pages of one piece; none is made when one of them cannot be read.
+    private func addPhotos(_ urls: [URL], _ library: LibraryModel) async -> Reason? {
+        switch await PhotoPiece.make(images: urls, language: library.language) {
+        case .success: return nil
+        case .failure(.unreadable): return .picture
+        case .failure(.notMade): return .notSaved
+        }
     }
 
     private func addOne(_ url: URL, _ way: PolkaLibraryWay, _ library: LibraryModel) async -> Reason? {
@@ -204,12 +219,9 @@ struct PolkaLibraryNotAddedDialog: View {
                 }
             }
         } footer: {
-            HStack {
-                Spacer()
+            PolkaLibraryDialogButtons {
                 Button(text["polkaLibrary.notAdded.ok"], action: close).buttonStyle(.polka(.main))
             }
-            .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule() }
         }
         .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
     }
@@ -241,6 +253,7 @@ struct PolkaLibraryNotAddedDialog: View {
         case .unread(let words): (text["polkaLibrary.reason.unread"], words ?? text["polkaLibrary.reason.unread.todo"])
         case .notSaved: (text["polkaLibrary.reason.notSaved"], text["polkaLibrary.reason.notSaved.todo"])
         case .soundUnread(let words): (text["polkaLibrary.reason.sound"], words ?? text["polkaLibrary.reason.sound.todo"])
+        case .picture: (text["polkaLibrary.reason.picture"], text["polkaLibrary.reason.picture.todo"])
         }
     }
 }

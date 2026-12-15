@@ -190,6 +190,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `playlists.rename` | piece0 |  |
 | `playlists.resolve` | piece0 |  |
 | `project` | pdf, recording |  |
+| `project.card` | piece0 |  |
 | `project.drafts` | piece0 |  |
 | `project.join` | piece0 |  |
 | `project.metadata` | piece0, piece, pdf, recording |  |
@@ -248,6 +249,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 ## History
 
 ### 17
+
+Also within 17 (version 2.0, stage 1, the library of «Полка»: brief 4.1.2, 6.8.2 item 1; canvas B-12, B-58, B-99): project.card (piece 0) answers what a piece's line in the library says of its music, worked out from its notes and never saved, for a project file sent as "file" or a file the app carries sent as "fileName" and "source" (base64): {"card": {"key" ({"name", "inferred"}, the key the piece starts in as dna's key lane reads it, null without notes), "meter" ("3/8", the first bar's), "tempo" (the usual tempo in quarter notes a minute, whole, as `tempo`'s "usual"), "tempoInferred", "stopped" ({"firstBar", "lastBar", "start", "tempoPercent", "loop", "hands"}: the bars of the resume point worked from last and how it was played, "tempoPercent" null at the piece's own tempo; null for none)}}. Only the notes are imported (the corrections laid one by one); a source that no longer imports answers nulls; a file that is no project, or a "source" that is not base64, is `badRequest`. A call added; the project file unchanged.
 
 Also within 17 (version 1.19, lane scheme, the lead's decision on the review: one chord card in the whole app, the map's included): each chord of dna's "harmonyMap" also answers "card" {"step", "alter", "type", "role"}, the node's chord as the app's one chord card (`ChordGlance`, through reference.chord) takes it: the root spelled by the chord's letters in the key of its first bar, as its "symbol" is (Für Elise's B♭, step 6, alter −1), the type and the role as the Assistant's chord items give them (`DigestChord.Of` in that key: "type" as reference.chord takes it, "role" its step and function in words, "i · тоника", "♭II" where it has no function, null without a step). A field added; the project file is unchanged.
 

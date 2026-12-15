@@ -6,7 +6,9 @@ import SwiftUI
 /// library's query, and the groups folded. The query itself (search, filters, order) is the library's model's
 /// (`LibraryModel.query`), the one owner; this only writes it as a section is chosen. The list is made off the main
 /// thread for each change of the query or the pieces, the one before cancelled, and timed per key
-/// (`PolkaSpeed.librarySearch`), so typing never waits on it (docs/performance.md: within 100 ms of each key).
+/// (`PolkaSpeed.librarySearch`), so typing never waits on it (docs/performance.md: within 100 ms of each key); with it,
+/// how many pieces each saved selection finds now. It also owns the saved selections (`PolkaLibrarySelections`) and the
+/// pieces chosen with «Выбрать» (brief 6.8.2 items 7, 8).
 @MainActor
 final class PolkaLibraryBrowser: ObservableObject {
     enum Section: Equatable {
@@ -18,33 +20,45 @@ final class PolkaLibraryBrowser: ObservableObject {
     @Published private(set) var list = PolkaLibraryList.empty
     /// The groups folded by the musician (brief 6.8.2, item 5), by their ids; every group shows unfolded at first.
     @Published var folded: Set<String> = []
+    /// The saved selections, in the column's order, and how many pieces each finds now, by name.
+    @Published private(set) var selections: [PolkaLibrarySelection]
+    @Published private(set) var selectionCounts: [String: Int] = [:]
+    /// The pieces ticked while «Выбрать» is on; nil while it is off.
+    @Published private(set) var chosen: Set<URL>?
 
     let library: LibraryModel
     private let locale: Locale
+    private let defaults: UserDefaults
     private var listing: Task<Void, Never>?
     private var watching: AnyCancellable?
 
-    init(library: LibraryModel) {
+    init(library: LibraryModel, defaults: UserDefaults = .standard) {
         self.library = library
         locale = Locale(identifier: library.language)
-        watching = library.$query.combineLatest(library.$entries)
-            .sink { [weak self] query, entries in self?.relist(entries, query) }
+        self.defaults = defaults
+        selections = PolkaLibrarySelections.read(defaults)
+        watching = library.$query.combineLatest(library.$entries, $selections)
+            .sink { [weak self] query, entries, selections in self?.relist(entries, query, selections) }
     }
 
     /// The list made again for the query and pieces given (the model's values as they change), off the main thread.
-    private func relist(_ entries: [LibraryEntry], _ query: LibraryQuery) {
+    private func relist(_ entries: [LibraryEntry], _ query: LibraryQuery, _ selections: [PolkaLibrarySelection]) {
         listing?.cancel()
         let mark = PolkaSpeed.begin(PolkaSpeed.librarySearch)
         let locale = locale
         listing = Task { [weak self] in
-            let made = await Task.detached(priority: .userInitiated) {
-                PolkaLibraryList.of(entries, query, locale: locale, now: Date(), calendar: .current)
+            let (made, counts) = await Task.detached(priority: .userInitiated) {
+                let list = PolkaLibraryList.of(entries, query, locale: locale, now: Date(), calendar: .current)
+                let counts = Dictionary(selections.map { ($0.name, LibraryShelf.apply(entries, $0.query(sort: .title), locale: locale).count) },
+                                        uniquingKeysWith: { first, _ in first })
+                return (list, counts)
             }.value
             guard !Task.isCancelled, let self else {
                 PolkaSpeed.end(PolkaSpeed.librarySearch, mark)
                 return
             }
             list = made
+            selectionCounts = counts
             // The interval ends as the list is drawn, on the next turn of the main queue.
             DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.librarySearch, mark) }
         }
@@ -59,6 +73,7 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     func showRecent() {
         section = .recent
+        chosen = nil
     }
 
     /// «Все пьесы»: the search and filters cleared, the order kept.
@@ -91,13 +106,15 @@ final class PolkaLibraryBrowser: ObservableObject {
     /// The section's one filter, when the pieces are narrowed to a tag or a playlist alone (the column marks it).
     var onlyTag: String? {
         let query = library.query
-        guard !recentShown, query.search.isEmpty, query.composer == nil, query.playlist == nil, !query.withoutNotes else { return nil }
+        guard !recentShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.playlist == nil,
+              !query.withoutNotes else { return nil }
         return query.tag
     }
 
     var onlyPlaylist: String? {
         let query = library.query
-        guard !recentShown, query.search.isEmpty, query.composer == nil, query.tag == nil, !query.withoutNotes else { return nil }
+        guard !recentShown, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.tag == nil,
+              !query.withoutNotes else { return nil }
         return query.playlist
     }
 
@@ -121,5 +138,51 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     func fold(_ group: PolkaLibraryList.Group) {
         if folded.contains(group.id) { folded.remove(group.id) } else { folded.insert(group.id) }
+    }
+
+    // MARK: - Saved selections
+
+    /// The saved selection whose search and filters are the library's now (the column marks it, the title names it).
+    var shownSelection: PolkaLibrarySelection? {
+        guard !recentShown else { return nil }
+        return selections.first { $0.lists(library.query) }
+    }
+
+    /// «Сохранить подборку»: the search and filters now kept as `name` (one of that name takes them), written on the iPad.
+    func saveSelection(_ name: String) {
+        selections = PolkaLibrarySelections.saving(name, library.query, in: selections)
+        PolkaLibrarySelections.write(selections, defaults)
+    }
+
+    /// A selection of the column: its search and filters set, the order kept.
+    func showSelection(_ selection: PolkaLibrarySelection) {
+        section = .pieces
+        library.query = selection.query(sort: library.query.sort)
+    }
+
+    /// «Удалить подборку»: the selection goes; the pieces it found stay.
+    func deleteSelection(_ selection: PolkaLibrarySelection) {
+        selections.removeAll { $0.name == selection.name }
+        PolkaLibrarySelections.write(selections, defaults)
+    }
+
+    // MARK: - Choosing several pieces
+
+    /// «Выбрать»: on with none ticked, or off.
+    func choose(_ on: Bool) {
+        chosen = on ? [] : nil
+    }
+
+    /// A piece ticked, or unticked, while «Выбрать» is on.
+    func tick(_ entry: LibraryEntry) {
+        guard var ticked = chosen else { return }
+        if ticked.contains(entry.url) { ticked.remove(entry.url) } else { ticked.insert(entry.url) }
+        chosen = ticked
+    }
+
+    /// The pieces ticked that are still in the library, in its order (one ticked stays ticked while a search hides it).
+    var chosenPieces: [URL] {
+        guard let chosen else { return [] }
+        return library.entries.map(\.url).filter(chosen.contains)
     }
 }

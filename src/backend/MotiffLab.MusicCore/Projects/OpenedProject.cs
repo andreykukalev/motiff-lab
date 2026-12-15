@@ -120,7 +120,7 @@ internal sealed record OpenedProject(
     }
 
     /// <summary>The piece imported again, with its scan's Check, its transcription's bars and its assembly over it.</summary>
-    private static ImportedPiece Read(Project project)
+    internal static ImportedPiece Read(Project project)
     {
         if (!project.HasNotes)
         {

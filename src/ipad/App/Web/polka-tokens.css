@@ -138,6 +138,10 @@
   --polka-measure-library-search-width: 300px;
   --polka-measure-library-tags-column: 176px;
   --polka-measure-library-materials-column: 120px;
+  --polka-measure-library-key-column: 150px;
+  --polka-measure-library-stopped-column: 92px;
+  --polka-measure-library-recent-facts-column: 200px;
+  --polka-measure-library-recent-stopped-column: 190px;
   --polka-measure-material-tile: 26px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);

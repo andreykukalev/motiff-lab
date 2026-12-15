@@ -35,7 +35,16 @@ struct PolkaLibraryList: Equatable, Sendable {
         }
     }
 
+    /// Where the search's words were found in the pieces found (B-59: «Найдено по названию»), in this order.
+    enum Field: String, CaseIterable, Equatable, Sendable {
+        case title, composer, tags, playlists
+    }
+
     let groups: [Group]
+    /// The search's words, folded as the search folds them: the row marks them in its title and composer (B-59).
+    var searched: [String] = []
+    /// The fields the words were found in, over all the pieces found.
+    var matchedBy: [Field] = []
     /// The pieces found, and all the library's.
     let found: Int
     let total: Int
@@ -62,7 +71,51 @@ struct PolkaLibraryList: Equatable, Sendable {
         let searchAlone = found.isEmpty && filtered
             ? LibraryShelf.apply(entries, LibraryQuery(search: asked.search), locale: locale).count
             : nil
-        return PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
+        var list = PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
+        list.searched = Self.words(asked.search)
+        list.matchedBy = Self.matchedBy(found, list.searched)
+        return list
+    }
+
+    /// The query's words as the kept search splits and folds them (`LibraryShelf.apply`).
+    static func words(_ search: String) -> [String] {
+        LibraryShelf.fold(search).split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    /// The fields in which a word of the search is found in at least one of the pieces found.
+    static func matchedBy(_ found: [LibraryEntry], _ words: [String]) -> [Field] {
+        guard !words.isEmpty else { return [] }
+        var fields = Set<Field>()
+        for entry in found where fields.count < Field.allCases.count {
+            for field in Field.allCases where !fields.contains(field) {
+                let folded = LibraryShelf.fold(text(of: entry, field))
+                if words.contains(where: folded.contains) { fields.insert(field) }
+            }
+        }
+        return Field.allCases.filter(fields.contains)
+    }
+
+    private static func text(of entry: LibraryEntry, _ field: Field) -> String {
+        switch field {
+        case .title: entry.title
+        case .composer: entry.composer ?? ""
+        case .tags: entry.tags.joined(separator: "\n")
+        case .playlists: entry.playlists.joined(separator: "\n")
+        }
+    }
+
+    /// Where the folded `words` stand in `text`, whatever its letter case and accents («е» marks «ё»), for the band.
+    static func marks(in text: String, _ words: [String]) -> [Range<String.Index>] {
+        var ranges: [Range<String.Index>] = []
+        for word in words where !word.isEmpty {
+            var from = text.startIndex
+            while from < text.endIndex,
+                  let found = text.range(of: word, options: [.caseInsensitive, .diacriticInsensitive], range: from..<text.endIndex) {
+                ranges.append(found)
+                from = found.upperBound
+            }
+        }
+        return ranges
     }
 
     /// The groups' letters, in order, for the index at the list's edge.
@@ -75,7 +128,7 @@ struct PolkaLibraryList: Equatable, Sendable {
 
     /// How many of the pieces have the tag, whatever its letter case (the column's count, B-61's suggestions).
     static func tagged(_ tag: String, in entries: [LibraryEntry]) -> Int {
-        entries.filter { $0.tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame } }.count
+        PolkaLibraryTagEdit.pieces(with: tag, in: entries).count
     }
 
     /// The pieces in a row, in the order shown.

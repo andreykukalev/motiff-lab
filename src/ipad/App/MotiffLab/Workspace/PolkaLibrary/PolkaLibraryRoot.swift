@@ -47,6 +47,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var browser: PolkaLibraryBrowser
     @StateObject private var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
     @StateObject private var adding = PolkaLibraryAdding()
+    /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
+    @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
     @AppStorage(CloudSync.onKey) private var syncOn = true
     @Environment(\.scenePhase) private var phase
     @State private var launched = false
@@ -67,7 +69,9 @@ struct PolkaLibraryRoot: View {
                     .id(piece.id)
             } else {
                 PolkaLibraryScreen(library: library, adding: adding, browser: browser, signedIn: account.player != nil,
-                                   online: sync.online.count, getOnline: getOnline)
+                                   online: sync.online.count, getOnline: getOnline,
+                                   delete: { sync.deleteHereAndOnline($0, account, library, syncOn: syncOn) })
+                    .environmentObject(facts)
             }
         }
         .task { await launch() }
