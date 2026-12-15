@@ -127,13 +127,8 @@ func facadeObject(_ text: String) -> [String: Any]? {
 /// music-core always writes (its writer in src/backend/MotiffLab.MusicCore/Facade/Answer*.cs) that is missing or of another
 /// type is a broken contract, told to `broken` instead of read as a default.
 enum FacadeAnswer {
-    /// Why an answer was not read, for the screen's problem line: music-core's words for a refusal, else that it gave no
-    /// answer to read.
-    static func problem(_ text: String) -> String {
-        message(text) ?? UIText.current["parts.pdf.failedNoWord"]
-    }
-
-    /// music-core's words in an answer ("message", a refusal's); nil without them.
+    /// music-core's words in an answer ("message", a refusal's); nil without them. The screen's problem line says them, or
+    /// that music-core gave no answer to read (`problem`, PlatformWords.swift).
     static func message(_ text: String) -> String? {
         facadeObject(text)?["message"] as? String
     }

@@ -1,6 +1,6 @@
 # v2.0 «Полка»: the kept layer
 
-Status: current, 2026-12-15 (stage 0, first part: storage, library, cloud sync). Replaces nothing. Follows ADR 0041 (PR #997).
+Status: current, 2026-12-15 (stage 0, parts 1 and 2: storage, library, cloud sync; playback, platform). Replaces nothing. Follows ADR 0041 (PR #997).
 
 Version 2.0 replaces the whole iPad interface. Stage 1 deletes every old interface file in one switch and builds the new
 screens; only code with no interface survives. Stage 0 makes that code independent of the old interface first, with no
@@ -20,9 +20,16 @@ The old interface reads the codes through words adapters, files named `<Folder>W
 interface files: they go at the cutover with `UIText`, and no kept file reads them. Tests that call an adapter (the
 baseline's included) are rewritten with the interface they test.
 
+Where a kept type needs the interface's words or measures to do its work, the interface hands them in, and the old
+interface's adapter keeps the old call: words by a protocol the kept type names (`FocusCardWords`, which `UIText`
+conforms to, and `FocusModel(selection:)`), a value told back by a callback the interface sets (`TempoSetting.stepped`,
+said by the score's workspace), a measure as a parameter or a value set once as the app starts (`ScreenPage.room`,
+`PageTurnGestures.attach(to:swipes:edgeZone:)`, `PageTurnKey(typing:)`; the old ones in `PlatformMeasures.swift` and
+`TypingFocus.swift`).
+
 The folders stay as they are: the `dependencies` check's folder table (`IPAD_FOLDER_USES`) is unchanged, a file split
 keeps its kept part under its name and moves its views to a new file beside it (`OnlineShelf`, `EnvironmentPanel`,
-`TestLibraryPanel`, `AwayPieceSheet`), and a folder edge that moved with its code moved its baseline entry.
+`TestLibraryPanel`, `AwayPieceSheet`, `MetronomePill`, `TempoControl`, `PositionTransportView`), and a folder edge that moved with its code moved its baseline entry.
 
 ## Done
 
@@ -33,13 +40,18 @@ keeps its kept part under its name and moves its views to a new file beside it (
 - Cloud sync and account: `LibrarySync` (Workspace) owns the passes, what they found, Get it here and Delete here and
   online, which lived in the library's view (`LibraryOnline`); `Account` (`signInFailure`, `ProfileNotSaved`),
   `SyncConflict.Kind`, `TestLibrary.Refusal`, `OnlineFailure`; `Environments`, `OnlineProjects`, `TestLibrary` without views.
+- Playback: `Player` (`soundFailed`), `TempoSetting` (`stepped`, a `TempoRamp.Step`), `TempoReading`, `TempoRamp`,
+  `Metronome`, `FocusModel` (`place`, `FocusCardWords`), `BarBeats`, `PlaybackScope` without words or views; their words
+  `PlaybackWords`, their views `MetronomePill`, `TempoControl`, `PositionTransportView`.
+- Platform: `BarBeat` out of `UIText`, `ProbeCounts` (which kept code counts with) out of `ScreensHook`;
+  `FacadeAnswer.problem`'s words in `PlatformWords`; `InterfaceLanguage` without its view modifier (`handsOver`, now
+  `Workspace/PieceScreen`); `ScreenPage` and `PageTurnInput` without old tokens or `Typing`. `src/ipad/Internal/YouTubeAudio.swift` tells a typed `Failure` (`sound`); `InternalWords.swift` keeps
+  `piece(_:text:)`, which waits for `RecordingPiece` (Import) to take a language.
 
 ## What remains (later pull requests)
 
 By area, the `MIXED` files below:
 
-- Playback: `Player`, `Metronome`, `Tempo`, `TempoRamp`, `FocusModel`, `PlaybackPosition`, `PositionTransport` (engine
-  and view in one type or file; words in the models).
 - Scan and import: `Import/Scan` (the `ScanServer` client with `ScanPanel`, `ReadNotesPanel`; `ScanProblem.text`),
   `ImportJob` (a failed item's reason is `ProjectError.message`, the adapter's words), `ScanJobs`,
   `ScanParts`, `ScanPageAgain`, `ScanMarkedPages`, `VectorPages`, `Recognition`, `RecognitionViews`, the photos' files.
@@ -47,18 +59,16 @@ By area, the `MIXED` files below:
 - Piece and workspace: `ScoreWorkspace`, `ScoreController` and their extensions, `SourcesController` and its
   extensions, `SelectionModel` (`toast`, `menuPlace`), the models of Marks, Pdf, Insights, Roll and Reference that say
   words (`text:` parameters, `UIText.current`).
-- Platform: `MusicCore` (`FacadeAnswer.problem`'s fallback words), `UIText` (`BarBeat`, a kept value, in its file),
-  `InterfaceLanguage` (its view modifier), `PageTurnInput`, `ScreenPage`.
-- Outside the feature folders: `src/ipad/Internal/YouTubeAudio.swift` (words in its errors). `src/ipad/App/Web` and
-  the shared TypeScript stay; every `Words/*.json` and `src/shared/wwwroot/i18n` go with `UIText` unless the new
-  interface takes them over.
+- Outside the feature folders: `src/ipad/Internal/InternalWords.swift` (`YouTubeAudio.piece`, once `RecordingPiece`
+  takes a language). `src/ipad/App/Web` and the shared TypeScript stay; every `Words/*.json` and
+  `src/shared/wwwroot/i18n` go with `UIText` unless the new interface takes them over.
 
 ## The files (`src/ipad/App/MotiffLab`, by folder)
 
 Made by a scan (views, words and tokens, presentation state) and read by hand where it was unsure; a later pull
 request that splits a `MIXED` file moves it here.
 
-### KEEP (112)
+### KEEP (125)
 
 - `Account/`: Account, CloudSync, Environments, OnlineProjects, PlaylistsSync, ProfileController, SyncConflict, TestLibrary
 - `Assistant/`: AssistantChat, AssistantDraftPlace, AssistantRelay, AssistantStates, AssistantStore, AssistantTurns
@@ -67,14 +77,14 @@ request that splits a `MIXED` file moves it here.
 - `Insights/`: HarmonyMap, InsightsController, InsightsModel, TryFirstMemory
 - `Library/`: AwayPieces, LibraryModel, LibraryPlaylists, LibraryShelf, PieceMemoLines, PiecePictures, RecentPieces
 - `Marks/`: CheckPageStart, HighlightPaint
-- `Platform/`: AccessToken, AppLanguage, BackgroundTime, BundleSchemeHandler, CheckPageEntry, Connection, DeviceSettings, DraftAnswers, EngineKeeper, Engraver, FingeringAnswer, FormSection, GuitarAnswer, GuitarChoice, HighlightInk, IdeasAnswer, KeyArc, KeyChoice, OnlineFailure, OpenPiece, OriginalSounds, PageViewSettings, PathAnswer, PieceAnswers, PieceChoice, PieceCore, PieceCoreCalls, PlaylistsRecord, ProjectFiles, Recolouring, RecordingFrameAnswer, ReferenceStart, RollPage, ScanReview, ScorePage, StarterPieces, VersionEntry, ViewStates, WebContentWatch
-- `Playback/`: EngineReport, Expand, Instrument, PlacesInTurn, PlaybackEngine, PlaybackScore, PlayheadDrag, Practice
+- `Platform/`: AccessToken, AppLanguage, BackgroundTime, BarBeat, BundleSchemeHandler, CheckPageEntry, Connection, DeviceSettings, DraftAnswers, EngineKeeper, Engraver, FingeringAnswer, FormSection, GuitarAnswer, GuitarChoice, HighlightInk, IdeasAnswer, InterfaceLanguage, KeyArc, KeyChoice, MusicCore, OnlineFailure, OpenPiece, OriginalSounds, PageTurnInput, PageViewSettings, PathAnswer, PieceAnswers, PieceChoice, PieceCore, PieceCoreCalls, PlaylistsRecord, ProbeCounts, ProjectFiles, Recolouring, RecordingFrameAnswer, ReferenceStart, RollPage, ScanReview, ScorePage, ScreenPage, StarterPieces, VersionEntry, ViewStates, WebContentWatch
+- `Playback/`: EngineReport, Expand, FocusModel, Instrument, Metronome, PlacesInTurn, PlaybackEngine, PlaybackPosition, PlaybackScore, Player, PlayheadDrag, PositionTransport, Practice, Tempo, TempoRamp
 - `Reference/`: Reference, ReferenceExplorer, ReferenceOpening
 - `Selection/`: Phrases, SelectionHistory
 - `Sources/`: KeptCopies, OtherPieceDrafts, RecordingListening
 - `Workspace/`: DraftVisitPieces, LibrarySync, PieceIntro, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreFocus, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, ScoreWorkspaceDrafts, ScoreWorkspaceFollowing, ScoreWorkspaceLife
 
-### MIXED (126)
+### MIXED (114)
 
 - `Account/`: About
 - `Assistant/`: AnswerLinks, AskField, AssistantController, AssistantDrafts, AssistantPractice, ChatFollow, Dictation
@@ -83,15 +93,13 @@ request that splits a `MIXED` file moves it here.
 - `Insights/`: Circle, DnaBookmarks, DnaIntro, DnaModel, DnaPlaying, DnaSchemeCards, DnaWork, HarmonyScheme, HarmonySchemeLayout, HarmonySchemeView, HowToPlay, PieceMemo, TryFirst
 - `Marks/`: BookmarkShelf, Bookmarks, Check, CheckModel, EditsLayer, Marks, MarksModel, ReadingMarks
 - `Pdf/`: PdfController, PdfNotes, PdfPagesView, PdfPaging, PieceParts, PieceSplitter
-- `Platform/`: InterfaceLanguage, MusicCore, PageTurnInput, ScreenPage, UIText
-- `Playback/`: FocusModel, Metronome, PlaybackPosition, Player, PositionTransport, Tempo, TempoRamp
 - `Reference/`: ReferenceChordsScales, ReferenceLookup, ReferenceNotation
 - `Roll/`: RollController, RollPlace, RollTools
 - `Selection/`: PlaceSelection, SelectionModel, SelectionTools
 - `Sources/`: DraftAnchors, DraftSeams, DraftSheet, DraftStructure, DraftTechniques, Originals, OriginalsController, RecordingFrameChoice, SourceLayers, SourcesController, SourcesDrafts, SourcesFrame, SourcesHandover, SourcesModel, SourcesRecognising, SourcesRows, Versions
 - `Workspace/`: ClosedNotes, DoorPath, DraftMap, DraftPlaceChanges, FirstHints, Fretboard, FretboardBoard, GuitarCards, HarmonySchemeArt, NotesPicture, PageViewMenu, RecordingWave, ScoreController, ScoreFingering, ScoreGuitar, ScoreGuitarDraft, ScoreKey, ScoreMarkedReading, ScorePageLayout, ScorePaging, ScorePhraseEdits, ScorePhraseMarks, ScoreScreenPanels, ScoreScreenSources, ScoreSelecting, ScoreUnreadPages, ScoreWorkspace, ScoreWorkspaceReactions, ScoreWorkspaceSources, SelectionNext, TopBar, TryFirstRows
 
-### UI (120)
+### UI (126)
 
 - `Account/`: AccountPanel, AccountWords, EnvironmentPanel, Licences, OnlineShelf, ProblemReport, ProfileEditor, TestLibraryPanel
 - `Assistant/`: AssistantContextual, AssistantPanel, AssistantSide
@@ -101,8 +109,8 @@ request that splits a `MIXED` file moves it here.
 - `Library/`: AwayPieceSheet, LibraryList, LibraryPanel, LibraryShelfView, LibrarySwipe, LibraryTabs, LibraryWords, PieceCard, PiecePropertiesSheet, PlaylistDialogs, PlaylistViews, StarterShelf
 - `Marks/`: ScanReviewBlock
 - `Pdf/`: PdfContents, PdfMore, PiecePartsSheet
-- `Platform/`: BackgroundReading, CheckBox, CheckedMenuRow, ChordCard, ConcertCover, Design, FieldLook, FlowLayout, ItemReach, MoreItem, MotiffLabApp, PageStepper, PieceRoom, PlatformWords, PopoverShield, ScreensHook, SegmentedChoice, SheetLook, TypingFocus
-- `Playback/`: CycleControl
+- `Platform/`: BackgroundReading, CheckBox, CheckedMenuRow, ChordCard, ConcertCover, Design, FieldLook, FlowLayout, ItemReach, MoreItem, MotiffLabApp, PageStepper, PieceRoom, PlatformMeasures, PlatformWords, PopoverShield, ScreensHook, SegmentedChoice, SheetLook, TypingFocus, UIText
+- `Playback/`: CycleControl, MetronomePill, PlaybackWords, PositionTransportView, TempoControl
 - `Reference/`: ChordGlance, ReferenceCard, ReferenceExplorerView, ReferenceSheet
 - `Roll/`: DrawerFrame, RollDrawer
 - `Sources/`: DeleteOriginalDialog, OriginalsViews, PerformancePlayer, SourcesDialogs, SourcesRecognise, SourcesSwitch

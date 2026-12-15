@@ -51,7 +51,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   owner of the choice (`motiff.language`; `chosen(in:preferred:)`, `current`, `all`); `UIText` reads its words in it.
   `ProjectError` (`ProjectFiles.swift`) and `EngraveError` (`Engraver.swift`, with the language a piece was opened in)
   tell a `Reason`, music-core's words or a case; `OnlineFailure.swift`, why a project saved online did not come. Their
-  words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`), which goes with `UIText`.
+  words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`, `FacadeAnswer.problem`), which
+  goes with `UIText`. `BarBeat.swift`: a place as bar and beat (its words `words`, `barWords` in `UIText.swift`).
+  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
+  `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
+  `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on
   this iPad, music-core's `settings.state` from the values kept in `motiff.settings`, each change after the one before
   (`queueChange`, E-settings-1); `resolved(overrides:)` lays a piece's own over them; read by the score, the roll, the
@@ -66,7 +70,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
   `tests/shared/i18n.test.mjs`); `UIText.current` in the language picked (`motiff.language`), else the iPad's; `barsText`; `noScanServer` (v1.13, the
   words with no scan server, said by Import, Sources and Check).
-  `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again.
+  `InterfaceLanguage.swift`: a new choice saves the open piece, rebuilds the app under `.id(language)` and opens it again
+  (a screen hands its piece over by `handsOver`, `Workspace/PieceScreen.swift`).
 - Look and input. `Design.swift` reads `design/kit/tokens.css`. Kit views more than one folder uses: `FlowLayout`
   (rows that wrap, centred or topped, `alignment`; Marks' `FlowRow` merged into it, v1.6 i-16), `SegmentedChoice` (ds.css `.seg`, v1.6 i-13), `PageStepper` (− a number +, held to step on; a page, a place's bars, «Ноты крупнее»'s percent; from `Pdf/` in v1.7 e-6), `MoreItem` (a row of More, icon and word, on the notes, the PDF and the recording, v1.11), `CheckedMenuRow` (a row that shows its choice: the mode's menu, the switch of views', the draft sheet's; v1.11), `ItemReach` (`itemReach`, a strip's fingertip, and `stripPopover`, a popover under a strip's item that leaves it behind; v1.11; open, it says so, v1.17), `PopoverShield` (`OpenPopovers` gathered by `OpenPopoversKey` from `stripPopover`, and the shield `Strips` lays over the room while one is open: a touch there only closes it, E-popover-1, v1.17), `FieldLook` (ds.css `.field`, the
   one-line fields of Library, Pdf and Account, v1.6 i-14), `CheckBox` (ds.css `.check`, the one tick box of Library and
@@ -78,8 +83,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
 - `MotiffLabApp.swift` (the app, its settings and account in the environment); `ScreensHook.swift` (the Debug probe
-  `ScreensProbe`, under `-ml-screens`; `ProbeCounts`: the switch's phases, the main thread's longest stall `stall=`, the
-  files served `served=`).
+  `ScreensProbe`, under `-ml-screens`); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
+  the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
 
 ## The contract others may rely on
 

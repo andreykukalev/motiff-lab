@@ -325,20 +325,6 @@ struct BarBeats: Equatable, Sendable {
         ends(selection).map { ($0.first.text, $0.last.text) }
     }
 
-    /// The bars a span lies in, in words (v1.11 plan item 3): «такты 7–10», «такт 7», «затакт» (`barsText`).
-    func bars(_ selection: Range<Double>, _ text: UIText) -> String? {
-        ends(selection).map { barsText($0.first.bar, $0.last.bar, text) }
-    }
-
-    /// What the shelf's place can read at its widest in this piece, its longest bar and beat numbers in words and the
-    /// pickup's (with `short`, the bar alone, `BarBeat.barWords`): held hidden under the place, so the shelf never changes
-    /// size as the place moves. Each number as many eights as it has digits (the place's digits are monospaced).
-    func widest(_ text: UIText, short: Bool = false) -> [String] {
-        let eights = { (number: Int) in Int(String(repeating: "8", count: String(number).count)) ?? number }
-        let beat = eights(marks.map(\.place.beat).max() ?? 8)
-        return [BarBeat(bar: eights(marks.last?.place.bar ?? 88), beat: beat), BarBeat(bar: 0, beat: beat)].map { short ? $0.barWords(text) : $0.words(text) }
-    }
-
     /// The stretch of time of bars `first` to `last`: from the first beat of the first to the first beat after the last,
     /// or to the end of the last beat at the piece's end, a beat taken as long as the one before it; nil when the beats hold
     /// none of those bars.
@@ -353,7 +339,7 @@ struct BarBeats: Equatable, Sendable {
     }
 
     /// The beat a span starts in and the last beat that starts inside it.
-    private func ends(_ selection: Range<Double>) -> (first: BarBeat, last: BarBeat)? {
+    func ends(_ selection: Range<Double>) -> (first: BarBeat, last: BarBeat)? {
         guard let first = at(selection.lowerBound), let last = at(max(selection.lowerBound, selection.upperBound - 1)) else { return nil }
         return (first, last)
     }

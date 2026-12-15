@@ -81,7 +81,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   In Andrei's own builds only (`src/ipad/App/project.internal.yml`, which `build-version.sh` includes with
   `MOTIFF_INTERNAL=YES`; Swift under `INTERNAL_TOOLS`) a fifth way, «По ссылке YouTube» (`AddPieceWay.youtube`): the
   link asked in an alert, then `src/ipad/Internal/YouTubeAudio.swift` (YouTubeKit) fetches the video's sound on the iPad
-  into a temporary .m4a named by its title and makes it a recording piece by `RecordingPiece.make`; tests
+  into a temporary .m4a named by its title (`sound`, a typed `Failure`), and `InternalWords.swift` (`piece`, the words)
+  makes it a recording piece by `RecordingPiece.make`; tests
   `tests/ipad/Internal`. CI and any store build are made without it (App Review 5.2.3).
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled

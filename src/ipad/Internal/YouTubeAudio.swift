@@ -11,24 +11,25 @@ import YouTubeKit
 /// never see this: the product takes only the player's own file (2026-10-31), and the App Store refuses a YouTube
 /// download (App Review Guidelines 5.2.3).
 enum YouTubeAudio {
-    /// The way's words in Add piece (`AddPieceWay.youtube`), in Words/Internal.{en,ru}.json beside this file: the app's own
-    /// word files, which tests/shared/i18n.test.mjs checks, carry nothing of a build for testing.
-    static let titleKey = "youtube.title", lineKey = "youtube.line", detailKey = "youtube.detail"
-    static let promptKey = "youtube.prompt", addKey = "youtube.add"
+    /// Why a link gave no sound (its words: InternalWords.swift): not a video on YouTube, no sound to take, or what the
+    /// system or YouTubeKit said went wrong (nil: nothing said).
+    enum Failure: Error, Equatable, Sendable {
+        case notLink, noSound
+        case failed(String?)
+    }
 
-    /// The piece made of the video's sound at `link`, or why there is none.
-    static func piece(_ link: String, text: UIText) async -> Result<URL, ProjectError> {
-        guard let video = videoLink(link) else { return .failure(ProjectError(message: text["youtube.notLink"])) }
-        let sound: URL
+    /// The video's sound at `link`, copied into an .m4a file named by its title in a folder of its own under the temporary
+    /// folder, or why there is none. The caller removes the folder once a piece has its copy.
+    static func sound(_ link: String) async -> Result<URL, Failure> {
+        guard let video = videoLink(link) else { return .failure(.notLink) }
         do {
-            sound = try await fetch(video, text: text)
-        } catch let failure as ProjectError {
+            let sound = try await fetch(video)
+            return .success(sound)
+        } catch let failure as Failure {
             return .failure(failure)
         } catch {
-            return .failure(ProjectError(message: text.format("youtube.failed", error.localizedDescription)))
+            return .failure(.failed(error.localizedDescription))
         }
-        defer { try? FileManager.default.removeItem(at: sound.deletingLastPathComponent()) }
-        return await RecordingPiece.make(sound, text: text)
     }
 
     /// A link to one video on YouTube, as typed or pasted (spaces round it dropped; youtu.be, youtube.com and its music
@@ -54,19 +55,19 @@ enum YouTubeAudio {
     }
 
     /// The video's best AAC sound copied into `<title>.m4a` in a new folder under the temporary folder.
-    private static func fetch(_ link: URL, text: UIText) async throws -> URL {
+    private static func fetch(_ link: URL) async throws -> URL {
         let video = YouTube(url: link, methods: [.local, .remote])
-        guard !video.videoID.isEmpty else { throw ProjectError(message: text["youtube.notLink"]) }
+        guard !video.videoID.isEmpty else { throw Failure.notLink }
         let streams = try await video.streams
         guard let stream = streams.filterAudioOnly().filter({ $0.fileExtension == .m4a }).highestAudioBitrateStream() else {
-            throw ProjectError(message: text["youtube.noSound"])
+            throw Failure.noSound
         }
         let title = (try? await video.metadata)?.title ?? video.videoID
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("youtube-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let target = folder.appendingPathComponent(fileName(title)).appendingPathExtension("m4a")
         do {
-            try await copySound(stream.url, to: target, text: text)
+            try await copySound(stream.url, to: target)
         } catch {
             try? FileManager.default.removeItem(at: folder)
             throw error
@@ -76,15 +77,15 @@ enum YouTubeAudio {
 
     /// Copies the sound at `stream` into a plain .m4a at `target`: YouTube's audio comes in fragments (DASH), which
     /// AVFoundation streams but `AVAudioFile`, which reads a recording's sound (`RecordingSound`), may not open.
-    private static func copySound(_ stream: URL, to target: URL, text: UIText) async throws {
+    private static func copySound(_ stream: URL, to target: URL) async throws {
         guard let session = AVAssetExportSession(asset: AVURLAsset(url: stream), presetName: AVAssetExportPresetAppleM4A) else {
-            throw ProjectError(message: text["youtube.noSound"])
+            throw Failure.noSound
         }
         session.outputURL = target
         session.outputFileType = .m4a
         await session.export()
         guard session.status == .completed else {
-            throw ProjectError(message: text.format("youtube.failed", session.error?.localizedDescription ?? text["youtube.noSound"]))
+            throw Failure.failed(session.error?.localizedDescription)
         }
     }
 }

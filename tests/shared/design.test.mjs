@@ -268,7 +268,7 @@ test("the top bar: eight targets at most, each a fingertip, the layers in «Ви
         assert.doesNotMatch(code, /\.popover\(/, `${name}: a popover under the bar goes through stripPopover`);
     }
     // The shelf's tempo popover leaves the shelf's reach behind the same way, with no reset of its own.
-    const tempo = read("src/ipad/App/MotiffLab/Playback/Tempo.swift").toString();
+    const tempo = read("src/ipad/App/MotiffLab/Playback/TempoControl.swift").toString();
     assert.match(tempo, /func tempoPopover[\s\S]*?stripPopover\(isPresented:/, "the tempo's popover is a strip's popover");
     assert.doesNotMatch(tempo, /\\\.itemReach/, "the tempo resets no reach by hand");
     // E-bar-8: «Вид»'s menu is the button's own, so a bar laid out again closes it, as the mode's and «Инструмент»'s.
@@ -309,8 +309,8 @@ test("every − and + that steps a number on the iPad steps on while held, off a
     assert.deepEqual(found, [
         "Marks/Check.swift:−", "Marks/Check.swift:+",
         "Platform/PageStepper.swift:stepButton",
-        "Playback/Metronome.swift:−", "Playback/Metronome.swift:+",
-        "Playback/Tempo.swift:stepButton",
+        "Playback/MetronomePill.swift:−", "Playback/MetronomePill.swift:+",
+        "Playback/TempoControl.swift:stepButton",
     ], "the scan finds every stepper; a new one is listed here");
 });
 

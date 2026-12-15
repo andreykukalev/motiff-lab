@@ -4,8 +4,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `PlaybackEngine`, `PlaybackPosition`,
-`PlaybackScore`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`, `Practice`, `Tempo`, `TempoRamp` (`.swift`).
+`CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
+`PositionTransportView`, `Practice`, `Tempo`, `TempoControl`, `TempoRamp` (`.swift`).
+
+v2.0 stage 0 (`docs/v20-kept-layer.md`): the models name no words and no view. Their words, the old interface's, are
+`PlaybackWords.swift` (`Player.problem` of `soundFailed`, the tempo's captions, `TempoRamp.Step.announce`, `BarBeats.bars`
+and `widest`, `FocusModel.position(in:)` and `UIText` as `FocusCardWords`); their views `MetronomePill.swift`
+(`MetronomePill`, `MetronomeHold`), `TempoControl.swift` (`TempoControl`, `TempoMenuItem`, `tempoPopover`) and
+`PositionTransportView.swift` (the pill's Play, `PositionTransport`).
 
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
   pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`
@@ -15,7 +22,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 - `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
   `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
-  step ends it (E-ramp-3).
+  step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells VoiceOver.
   `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
   `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
   wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`.
@@ -32,9 +39,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   S7c). Since v1.6 i-10b it opens and leaves Expand on the page (`enter`, `expandRoll`, `leave`), steps (`step`), engraves
   the card (`engraveCard`, `showOssia`) and keeps the version in focus (`updateVersion`) through `FocusScore` (the page,
   the piece, the Pen on, the version shown as a `VersionEntry`, the page held still, a passage selected and revealed,
-  the problem line). Tests: `MotiffLabTests/FocusModelTests` (fake score); the protected baseline drives it as
+  the problem line); where the card is, `place` (`FocusPlace`), said by the `FocusCardWords` it is made with. Tests:
+  `MotiffLabTests/FocusModelTests` (fake score); the protected baseline drives it as
   `score.focusModel`.
-- `PositionTransport.swift`: the pill's one Play; `PlaybackScope`: the one model everywhere (the modes,
+- `PositionTransport.swift`: `PlaybackScope` (the pill's one Play is `PositionTransportView.swift`): the one model everywhere (the modes,
   `ScoreController.mode` never nil since v0.6.5), Expand over its passage (`expandPassage`); the page's selection and
   Цикл only out of it (`holdsSelection`). The card's black playhead: `ipad-page/page-card.ts` `drawCardHeads`/`cardGrabs` (v0.6.4 spec 8);
   a tap on the card (`cardTapped`, the page's `beatUnder`) posts `place`, which `ScoreWorkspace.placeTapped` keeps inside
@@ -50,7 +58,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   Play it cannot start is dropped). The app gone to the background or the headphones gone pause it as an interruption
   does (`EngineKeeper`, v1.4 a-1; the Reference's too); the metronome stops in the same cases, on its own too (its
   keeper, v1.5 a-2, answer 29), and one clicking with the piece stops before the pause unlocks it
-  (`Metronome.stopWithSystemPause`), not with the player's. A sound that cannot load is `problem`, `playback.failed` (ru, en). `instrument` (v1.9 з-1) is
+  (`Metronome.stopWithSystemPause`), not with the player's. A sound that cannot load is `soundFailed` (`problem`,
+`playback.failed`, ru and en). `instrument` (v1.9 з-1) is
   what every note it plays sounds with, the piano by default: a change sends the engine that instrument's samples (read
   once for the app, `Instrument.samples`), the notes sounding ring on with theirs and the next take the new; the
   loop, the place and the transport stay. Tests: `MotiffLabTests/PlayerHeardTests`, `PlayerInterruptionTests`,
