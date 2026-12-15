@@ -4,8 +4,9 @@ import XCTest
 /// The library of «Полка» (Workspace/PolkaLibrary, Debug builds only), launched with `-ml-polka` on a library cleared by
 /// the walk, and pictured: the first-launch page (B-99) and «Добавить пьесу» (B-26); Für Elise opened from it on the piece
 /// screen and back by «Библиотека» to «Недавние» (B-12); two more of the pieces the app carries added from under «Все
-/// пьесы» (B-58); the order by composer (B-60); a search that finds and one that finds nothing (B-59, B-143); and «Сведения
-/// о пьесе» (B-61). Landscape and light always; portrait (where «Разделы» opens the sections, P-05) and the dark theme as
+/// пьесы» (B-58); the order by composer (B-60); a search that finds, its words marked, saved as a selection (B-59), and one
+/// that finds nothing (B-143); «Выбрать» with a piece ticked, «Поставить тег» and the one confirmation of «Удалить…»;
+/// «Все теги»; and «Сведения о пьесе» (B-61) with the confirmation of «Удалить пьесу…». Landscape and light always; portrait (where «Разделы» opens the sections, P-05) and the dark theme as
 /// well when the pictures are asked for (SCREENS_DIR), as the gallery does.
 @MainActor
 final class PolkaLibraryUITests: XCTestCase {
@@ -69,6 +70,15 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(walk.button(beginning: "Für Elise"), "Für Elise found without its accent")
         XCTAssertFalse(walk.button(beginning: "Менуэт").exists, "the search narrows the list")
         walk.shot("library-search")
+        try walk.press(walk.button("Сохранить подборку"), "«Сохранить подборку»")
+        let name = walk.app.textFields["Название подборки"]
+        try walk.need(name, "the selection's name")
+        name.typeText("Бетховен")
+        walk.shot("library-selection-name")
+        try walk.press(walk.button("Сохранить"), "«Сохранить»")
+        let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
+        try walk.need(named, "the selection named over the list")
+        walk.shot("library-selection")
         try walk.press(walk.button("Очистить поиск"), "«Очистить поиск»")
         try walk.press(search, "the search")
         search.typeText("Карнавал")
@@ -76,12 +86,34 @@ final class PolkaLibraryUITests: XCTestCase {
         walk.shot("library-nothing")
         try walk.press(walk.button("Очистить поиск"), "«Очистить поиск»")
 
+        try walk.press(walk.button("Выбрать"), "«Выбрать»")
+        try walk.press(walk.button(beginning: "Für Elise"), "Für Elise ticked")
+        try walk.need(walk.element("Выбрано: 1"), "one piece chosen")
+        walk.shot("library-choose")
+        try walk.press(walk.button("Поставить тег"), "«Поставить тег»")
+        walk.shot("library-choose-tag")
+        try walk.press(walk.button("Отмена"), "«Отмена»")
+        try walk.press(walk.button("Удалить…"), "«Удалить…»")
+        try walk.need(walk.element("Удалить пьесу?"), "the one confirmation")
+        walk.shot("library-choose-delete")
+        try walk.press(walk.button("Отмена"), "«Отмена»")
+        try walk.press(walk.button("Готово"), "the end of the choosing")
+
+        try section(walk, wide: wide, beginning: "Все теги")
+        try walk.need(walk.button("Переименовать тег «Классика»"), "the tags with their rename")
+        walk.shot("library-tags")
+        try walk.press(walk.button("Закрыть"), "the close of «Все теги»")
+
         let row = try walk.need(walk.button(beginning: "Für Elise"), "Für Elise's row")
         row.press(forDuration: 1)
         try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in the row's menu")
         try walk.need(walk.element("Название"), "the piece's details")
         walk.shot("library-details")
-        try walk.press(walk.button("Готово"), "«Готово»")
+        try walk.press(walk.button("Удалить пьесу…"), "«Удалить пьесу…»")
+        try walk.need(walk.element("Удалить пьесу?"), "the confirmation of the deleting")
+        walk.shot("library-delete")
+        try walk.press(walk.button("Отмена"), "«Отмена»: the piece stays")
+        try walk.need(walk.button(beginning: "Für Elise"), "Für Elise still in the library")
     }
 
     /// A piece by the start of its title, opened on its screen, then the library again by «Библиотека».

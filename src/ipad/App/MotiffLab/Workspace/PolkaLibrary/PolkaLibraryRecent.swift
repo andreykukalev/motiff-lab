@@ -3,8 +3,9 @@ import SwiftUI
 /// «Недавние» (brief 4.1.1, 4.1.2, 4.1.7; canvas B-12): «Продолжить» with the piece opened last, then the pieces opened
 /// last on this iPad (up to eight, `RecentPieces.shown`), each a row that unfolds to what the piece is made of. A tap on
 /// «Продолжить» or a row opens the piece where it was left (its resume point, read by the piece screen); the sound does
-/// not start by itself (brief 6.8.7). The summary of the piece and where the musician stopped, which the canvas shows,
-/// are not in the library's summary yet (a question, track note claude-v20-s1-library).
+/// not start by itself (brief 6.8.7). Each row says its key, meter and tempo and where the musician stopped; «Продолжить»
+/// says the bars and how they were played («такты 1–8 · 70 % · повтор»). The phrase's name over the title, which the
+/// canvas shows in the hand face, is not kept with the resume point and is left out.
 struct PolkaLibraryRecent: View {
     let items: [ContinueItem]
     let wide: Bool
@@ -22,7 +23,7 @@ struct PolkaLibraryRecent: View {
                 }
                 ForEach(items) { item in
                     HStack(spacing: 0) {
-                        PolkaLibraryRow(entry: item.entry, wide: wide, text: text,
+                        PolkaLibraryRow(entry: item.entry, wide: wide, recent: true, text: text,
                                         open: { open(item.entry) }, details: { details(item.entry) })
                         unfold(item.entry)
                     }
@@ -51,11 +52,21 @@ struct PolkaLibraryRecent: View {
     }
 }
 
-/// «Продолжить» (canvas B-12): the brass Play circle, «Продолжить» over the piece's title, in an `ink` frame.
+/// «Продолжить» (canvas B-12): the brass Play circle, «Продолжить» over the piece's title, and at the end where the
+/// musician stopped and how it was played, in an `ink` frame.
 struct PolkaLibraryContinue: View {
     let entry: LibraryEntry
     let text: UIText
     let open: () -> Void
+    @EnvironmentObject private var facts: PolkaLibraryFacts
+
+    /// «такты 1–8 · 70 % · повтор / левая рука».
+    private var stopped: String {
+        let card = facts.cards[entry.url]
+        let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)
+        let place = PolkaLibraryFactsWords.stopped(card, entry: entry, text: text)
+        return ([place] + played).joined(separator: PolkaLibraryFactsWords.separator)
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
@@ -69,7 +80,8 @@ struct PolkaLibraryContinue: View {
                     Text(text["polkaLibrary.continue"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                     Text(entry.title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: PolkaSpace.md)
+                Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
             }
             .padding(PolkaSpace.md)
             .frame(maxWidth: .infinity)
@@ -79,6 +91,7 @@ struct PolkaLibraryContinue: View {
         .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.continue.spoken", entry.title))
+        .accessibilityValue(text.format("polkaLibrary.stopped.line", stopped))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
     }

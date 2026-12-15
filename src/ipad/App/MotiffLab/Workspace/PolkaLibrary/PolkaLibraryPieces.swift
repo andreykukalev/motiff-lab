@@ -4,7 +4,8 @@ import SwiftUI
 /// compact rows, so hundreds of pieces scroll without making a row out of sight; its columns named over it in landscape;
 /// the groups' headers stay at the top while their pieces scroll; a composer's or a date's group folds, its count beside
 /// it; ordered by title, the letters at the list's edge lead to a letter without scrolling the whole list. Under the
-/// pieces, `footer` (the pieces the app carries, while the library is small).
+/// pieces, `footer` (the pieces the app carries, while the library is small). While pieces are chosen («Выбрать», `chosen`
+/// not nil) a tap on a row ticks it instead of opening it.
 struct PolkaLibraryPieces<Footer: View>: View {
     let list: PolkaLibraryList
     let wide: Bool
@@ -14,6 +15,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
     let fold: (PolkaLibraryList.Group) -> Void
     let open: (LibraryEntry) -> Void
     let details: (LibraryEntry) -> Void
+    var chosen: Set<URL>?
+    var choose: (LibraryEntry) -> Void = { _ in }
     @ViewBuilder let footer: Footer
 
     var body: some View {
@@ -25,7 +28,9 @@ struct PolkaLibraryPieces<Footer: View>: View {
                         Section {
                             if !folded.contains(group.id) {
                                 ForEach(group.pieces) { entry in
-                                    PolkaLibraryRow(entry: entry, wide: wide, text: text, open: { open(entry) }, details: { details(entry) })
+                                    PolkaLibraryRow(entry: entry, wide: wide, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
+                                                    text: text, open: { chosen == nil ? open(entry) : choose(entry) },
+                                                    details: { details(entry) })
                                 }
                             }
                         } header: {
@@ -51,12 +56,15 @@ struct PolkaLibraryPieces<Footer: View>: View {
         }
     }
 
-    /// «Пьеса», «Теги», «Материалы» over the rows (canvas B-58).
+    /// «Пьеса», «Тональность · размер», «Теги», «Материалы», «Остановились» over the rows (canvas B-58).
     private var columns: some View {
         HStack(spacing: PolkaSpace.md) {
+            if chosen != nil { Color.clear.frame(width: PolkaMeasure.iconLarge) }
             Text(text["polkaLibrary.column.piece"]).frame(maxWidth: .infinity, alignment: .leading)
+            Text(text["polkaLibrary.column.key"]).frame(width: PolkaMeasure.libraryKeyColumn, alignment: .leading)
             Text(text["polkaLibrary.column.tags"]).frame(width: PolkaMeasure.libraryTagsColumn, alignment: .leading)
             Text(text["polkaLibrary.column.materials"]).frame(width: PolkaMeasure.libraryMaterialsColumn, alignment: .leading)
+            Text(text["polkaLibrary.column.stopped"]).frame(width: PolkaMeasure.libraryStoppedColumn, alignment: .trailing)
         }
         .polkaText(PolkaType.small)
         .foregroundStyle(PolkaColor.textMuted)

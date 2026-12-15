@@ -5,12 +5,14 @@ import SwiftUI
 /// «Классика» and opens it (`LibraryModel.openStarter`, a copy already here opens instead). While the library holds
 /// fewer pieces than the app carries, those not added yet stay under the list (brief 4.1.8), under their own heading.
 /// Below them on the first launch: «Добавить свои ноты» and «Загрузить сохранённые онлайн», which needs the sign-in and
-/// says so. The key and meter the canvas shows beside each are not in the app's list of them (a question).
+/// says so. Each card says its key and meter, as music-core reads them from the piece's own file (`PolkaLibraryFacts`),
+/// and that its edition and licence are in the details of the copy added.
 struct PolkaLibraryStarters: View {
     let pieces: [StarterPiece]
     let first: Bool
     let text: UIText
     let open: (StarterPiece) -> Void
+    @EnvironmentObject private var facts: PolkaLibraryFacts
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
@@ -23,6 +25,7 @@ struct PolkaLibraryStarters: View {
                 card(piece, chosen: first && piece.file == OpenPiece.exampleFileName)
             }
         }
+        .task(id: pieces.map(\.id)) { await facts.wantStarters(pieces) }
     }
 
     private func card(_ piece: StarterPiece, chosen: Bool) -> some View {
@@ -36,10 +39,13 @@ struct PolkaLibraryStarters: View {
                         Text(text.format("polkaLibrary.starter.composer", piece.composer.of(text.language), piece.years))
                             .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         Text(text.format("polkaLibrary.starter.kind", text["polkaLibrary.starter.period." + piece.period],
-                                         text["polkaLibrary.starter.level." + piece.level]))
+                                         text["polkaLibrary.starter.level." + piece.level], text["polkaLibrary.starter.inDetails"]))
                             .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     }
                     Spacer(minLength: PolkaSpace.md)
+                    if let line = PolkaLibraryFactsWords.line(facts.starters[piece.id]) {
+                        Text(verbatim: line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).lineLimit(1)
+                    }
                     if chosen {
                         Text(text["polkaLibrary.starter.begin"])
                             .polkaText(PolkaType.label)
