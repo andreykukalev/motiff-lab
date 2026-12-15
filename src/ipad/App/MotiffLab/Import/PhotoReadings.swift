@@ -74,11 +74,6 @@ struct PhotoReadings: Equatable, Sendable {
     var isBusy: Bool { pages.contains(.sending) }
     var allTried: Bool { !pages.contains(.waiting) && !isBusy }
 
-    /// «готово 3 из 6».
-    func progress(_ text: UIText) -> String {
-        text.format("photos.progress", String(done), String(pages.count))
-    }
-
     /// The pages read, from 1, in order.
     var readPages: [Int] { pages.indices.filter { pages[$0].isDone }.map { $0 + 1 } }
 
@@ -139,46 +134,6 @@ struct PhotoReadings: Equatable, Sendable {
             next += bars
         }
         return ranges
-    }
-
-    /// The summary after reading, one line a page: what was read and what is in doubt.
-    func summary(_ text: UIText) -> [PageSummaryLine] {
-        pages.indices.map { index in
-            let page = index + 1
-            switch pages[index] {
-            case .failed(let message, _):
-                return PageSummaryLine(page: page, text: text.format("photos.pageFailed", String(page), message), retake: true, unsure: true)
-            case .read:
-                guard let joined = joinedPages[page] else { return PageSummaryLine(page: page, text: text.format("photos.pageRead", String(page)), retake: false) }
-                return PageSummaryLine.of(page, joined, text)
-            case .waiting, .sending:
-                return PageSummaryLine(page: page, text: text.format("photos.pageWaiting", String(page)), retake: false)
-            }
-        }
-    }
-}
-
-/// One line of the summary: «Страница 4: 9 из 12 тактов под вопросом», and whether to offer «Переснять страницу».
-struct PageSummaryLine: Equatable, Sendable, Identifiable {
-    var page: Int
-    var text: String
-    var retake: Bool
-    /// Some of the page's bars are in doubt, or the page was not read.
-    var unsure = false
-    var id: Int { page }
-
-    static func of(_ page: Int, _ joined: JoinedPage, _ text: UIText) -> PageSummaryLine {
-        let form = UIText.pluralForm(text.language, joined.bars)
-        let number = String(page), bars = String(joined.bars), doubtful = String(joined.doubtful)
-        switch joined.quality {
-        case "poor":
-            return PageSummaryLine(page: page, text: text.format("photos.pagePoor.\(form)", number, doubtful, bars), retake: true, unsure: true)
-        case "weak":
-            return PageSummaryLine(page: page, text: text.format("photos.pageWeak.\(form)", number, doubtful, bars), retake: true, unsure: true)
-        default:
-            let key = joined.doubtful > 0 ? "photos.pageDoubtful.\(form)" : "photos.pageClean.\(form)"
-            return PageSummaryLine(page: page, text: text.format(key, number, doubtful, bars), retake: false, unsure: joined.doubtful > 0)
-        }
     }
 }
 

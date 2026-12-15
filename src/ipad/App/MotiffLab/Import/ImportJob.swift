@@ -247,7 +247,7 @@ final class ImportRunner: ObservableObject {
                 switch await PieceMaker.make(read.data, item: item, folder: folder, in: url, linked: linked, projects: projects(), links: links) {
                 case .failure(let problem):
                     item.state = .failed
-                    item.reason = problem.message
+                    item.reason = Self.reason(problem)
                 case .success(let made):
                     item.state = .added
                     item.file = made.url.lastPathComponent
@@ -259,6 +259,13 @@ final class ImportRunner: ObservableObject {
             }
         }
         return item
+    }
+
+    /// Why a piece could not be made of the file, kept as its reason: the key or the system's words PieceMaker said (it says
+    /// no other reason), else that the file is damaged.
+    static func reason(_ problem: ProjectError) -> String {
+        guard case .said(let words) = problem.reason else { return "folderImport.failDamaged" }
+        return words
     }
 
     static func reason(_ problem: LinkProblem) -> String {

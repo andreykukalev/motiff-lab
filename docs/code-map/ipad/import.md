@@ -4,9 +4,22 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 ## Files
 
-`AddPiece`, `FolderFoundSheet`, `FolderImport`, `FolderPlan`, `FolderReview`, `FolderScan`, `ImportBanner`,
-`ImportFolders`, `ImportJob`, `PartHearing`, `PhotoCapture`, `PhotoPages`, `PhotoReading`, `PhotoReadings`, `PhotoReview`,
-`Recognition`, `RecognitionViews`, `Recording`, `RecordingPiece`, `Scan`, `ScanCrops`, `ScanJobs`, `ScanMarkedPages`, `ScanPageAgain`, `ScanParts`, `VectorPages` (`.swift`).
+`AddPiece`, `DocumentCamera`, `FolderFoundSheet`, `FolderImport`, `FolderPlan`, `FolderReview`, `FolderScan`,
+`ImportBanner`, `ImportFolders`, `ImportJob`, `ImportWords`, `PartHearing`, `PhotoCapture`, `PhotoPages`, `PhotoReading`,
+`PhotoReadingPanel`, `PhotoReadings`, `PhotoReview`, `PhotoReviewScreen`, `Recognition`, `RecognitionViews`,
+`Recording`, `RecordingPiece`, `Scan`, `ScanCrops`, `ScanJobs`, `ScanMarkedPages`, `ScanPageAgain`, `ScanPanels`,
+`ScanParts`, `ScanProgressBar`, `UnreadPagesRetry`, `VectorPages` (`.swift`).
+
+- v2.0 stage 0 (`docs/v20-kept-layer.md`): the scan, the batch and the photos keep no words or views. `ScanProblem` is a
+  typed code (the server's or music-core's words stay `.server`; a page's problem is `on(page:)`), `ScanJobs.jobPlan`,
+  `ScanMarkedPages.Plan.here` and `ScanPageAgain.Outcome.why` give values, `RecordingPiece` and `PhotoPiece` tell a typed
+  `Failure` and take the language. The old interface's words are `ImportWords.swift` (`ScanProblem.text`, the old
+  `onPage`, `read(…text:)`, `make(…text:)`, `jobPlanLine`, `hereLine`, `ScanProgress`'s lines, `PageWarning.text`,
+  `PhotoReadings`' lines); the batch's stored reasons come from `RecognitionWords`, which `RecognitionLayer` hands in
+  as `RecognitionQueue.words` (`UIText` conforms there). Views split out: `ScanPanels` (`ScanPanel`, `ReadNotesPanel`),
+  `ScanProgressBar` (`ScanFeed`, `ProgressSegments`), `UnreadPagesRetry`, `DocumentCamera`, `PhotoReviewScreen`,
+  `PhotoReadingPanel` (`PhotoPagesCheck`); `RecognitionOffer` is in `Scan.swift`. Still mixed: `PhotoReader`
+  (`PhotoReading.swift`), `AddPiece`, `FolderImport`, `Recording`.
 
 - `ScanJobs.swift` (v1.3, the engine choice «Четыре движка», `ScanServer.allEngines`, the default since the 1.3 hotfix; decision record 0035 section 6): `ScanHealth` (`/health`'s
   seconds a page and queue, the estimate), `ScanJobPlan` (the pages the vector reader read here and those for the server,
@@ -52,12 +65,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   (`RecognitionQueue.recognise(again:)`), then the job deleted; a page again unread keeps the line with «Повторить» and the reason (`RecognitionItem.reason`, «Не вставлено: …»).
 - `ScanMarkedPages.swift` (v1.6 c-14b3): the pages of a PDF's notes with marks «что не так», and only those, read again
   for `scan.join`'s "replace": a page the vector reader reads stays on this iPad unless a bar of it is marked as read
-  badly (`split`, E-scan-19), known before the player's yes (`plan`, `Plan.hereLine`); the others go as one job of the
+  badly (`split`, E-scan-19), known before the player's yes (`plan`, `Plan.here`); the others go as one job of the
   whole file with its "pages" (`ScanServer.readJob`, the target asked only then) with their "bad" bars; a marked page no engine read fails the whole reading (E-scan-18). Run by `Workspace/ScoreMarkedReading`.
 
 - v1.5 i-7 (the v1.4 plan's answer 9): a page no engine read is marked in the notes (`Workspace/ScoreUnreadPages.swift`:
   `UnreadPage`, from `RecognitionItem.read` and `check`'s "pageStarts", drawn with the Check flags) and listed in Check
-  with «Показать» and «Повторить» (`UnreadPagesCheck`, `UnreadPagesRetry` in `ScanPageAgain.swift`); the server's estimate before sending
+  with «Показать» and «Повторить» (`UnreadPagesCheck`, `UnreadPagesRetry.swift`); the server's estimate before sending
   in the batch's consent (`ScanHealth.seconds(pieces:)`) and in Sources (`SourcesController.jobPlanLine`); photos of
   pages with «Четыре движка» go to the background recognition as a PDF does (`Workspace/PdfScreenReading.swift`), the job's page reports kept
   with the notes; the progress «страница 3 из 5 · около 1 мин 40 с» (`ScanProgress.secondsLeft`, `about(seconds:)`,
@@ -69,7 +82,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 - `PhotoReview.swift`: the photos of pages put in order and made one PDF piece (`PhotoPiece.make(pdf:pages:title:language:)`,
   opened as "photos", saved, closed); since v1.1 (finding 29) «Открыть файл» on Add piece also takes a JPEG or PNG
-  (`PhotoPiece.images`, `isImage`), made the same piece of one page by `PhotoPiece.make(image:text:)`, titled by its file
+  (`PhotoPiece.images`, `isImage`), made the same piece of one page by `PhotoPiece.make(image:language:)`, titled by its file
   name, and opened as the project file it was saved to.
 - `AddPiece.swift`: the ways in (`AddPieceWay`: its icon, name, plain line and quieter line on what it takes; `openable`,
   ADD-01, read by the baseline's test), presented by one host, `addingPieces`
@@ -81,8 +94,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   In Andrei's own builds only (`src/ipad/App/project.internal.yml`, which `build-version.sh` includes with
   `MOTIFF_INTERNAL=YES`; Swift under `INTERNAL_TOOLS`) a fifth way, «По ссылке YouTube» (`AddPieceWay.youtube`): the
   link asked in an alert, then `src/ipad/Internal/YouTubeAudio.swift` (YouTubeKit) fetches the video's sound on the iPad
-  into a temporary .m4a named by its title (`sound`, a typed `Failure`), and `InternalWords.swift` (`piece`, the words)
-  makes it a recording piece by `RecordingPiece.make`; tests
+  into a temporary .m4a named by its title (`sound`, a typed `Failure`) and makes it a recording piece by
+  `RecordingPiece.make` (`piece(_:language:)`, a typed `PieceFailure`; `InternalWords.swift` words it); tests
   `tests/ipad/Internal`. CI and any store build are made without it (App Review 5.2.3).
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled

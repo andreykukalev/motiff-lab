@@ -25,9 +25,9 @@ enum ScanMarkedPages {
 
         var pages: [Page] { device + server }
 
-        /// «2 страницы прочитаны на iPad.»: the pages read here, as a scan job's line says them; empty when none is.
-        func hereLine(_ text: UIText) -> String {
-            ScanJobPlan(device: vector.device.filter { number, _ in device.contains { $0.pdf == number } }).line(text, minutes: nil)
+        /// The pages read here, as a scan job's plan counts them (its line, «2 страницы прочитаны на iPad.»).
+        var here: ScanJobPlan {
+            ScanJobPlan(device: vector.device.filter { number, _ in device.contains { $0.pdf == number } })
         }
     }
 
@@ -58,7 +58,7 @@ enum ScanMarkedPages {
     /// with its "pages" to `target` (asked only when one goes; its problem refuses the reading), whose id `job.keep` hears
     /// for the caller to delete it. A page no engine read again fails the whole reading, so no page keeps a reading its
     /// marks were put into already (E-scan-18).
-    static func read(_ plan: Plan, pdf data: Data, to target: Result<ScanTarget, ScanProblem>, job: RecognitionJob, text: UIText) async -> Result<Reading, ScanProblem> {
+    static func read(_ plan: Plan, pdf data: Data, to target: Result<ScanTarget, ScanProblem>, job: RecognitionJob) async -> Result<Reading, ScanProblem> {
         var read: [[String: Any]] = []
         if !plan.server.isEmpty {
             let sent: ScanTarget
@@ -69,7 +69,7 @@ enum ScanMarkedPages {
             let numbers = plan.server.map(\.pdf)
             switch await ScanServer.takesJobs(sent, pages: numbers, hear: job.hear) {
             case .failure(let problem): return .failure(problem)
-            case .success(false): return .failure(.server(text["scanMarked.noJobs"]))
+            case .success(false): return .failure(.noJobs)
             case .success(true): break
             }
             switch await ScanServer.readJob(fileName: "score.pdf", data: data, pages: numbers, to: sent, job: nil, keep: job.keep, hear: job.hear, wanted: job.wanted, ready: job.ready) {
@@ -81,7 +81,7 @@ enum ScanMarkedPages {
         let joined = ScanJobs.joined(device: here, server: read)
         let pages = plan.pages
         let missing = pages.map(\.pdf).filter { !joined.numbers.contains($0) }
-        guard missing.isEmpty else { return .failure(.server(text.format("scanMarked.notRead", missing.map(String.init).joined(separator: ", ")))) }
+        guard missing.isEmpty else { return .failure(.marksNotRead(missing)) }
         let replace: [[String: Any]] = zip(joined.numbers, joined.pages).compactMap { number, page -> [String: Any]? in
             guard let marked = pages.first(where: { $0.pdf == number }) else { return nil }
             var entry = (page as? [String: Any]) ?? ["musicxml": page]

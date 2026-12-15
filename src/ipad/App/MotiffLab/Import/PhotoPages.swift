@@ -174,9 +174,4 @@ struct PageWarning: Equatable, Sendable {
         dark = look.isDark
         blurry = look.isBlurry
     }
-
-    func text(_ text: UIText) -> String {
-        let key = dark && blurry ? "photos.warnDarkBlurry" : dark ? "photos.warnDark" : "photos.warnBlurry"
-        return text.format(key, String(page))
-    }
 }

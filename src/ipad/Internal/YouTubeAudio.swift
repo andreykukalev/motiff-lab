@@ -18,6 +18,24 @@ enum YouTubeAudio {
         case failed(String?)
     }
 
+    /// Why no piece was made of a link: no sound from it, or no piece of its sound.
+    enum PieceFailure: Error, Equatable {
+        case sound(Failure)
+        case piece(RecordingPiece.Failure)
+    }
+
+    /// The piece made of the video's sound at `link` (`sound`), as a recording picked in Files is (`RecordingPiece`), music-core
+    /// writing in `language`, or why there is none.
+    static func piece(_ link: String, language: String) async -> Result<URL, PieceFailure> {
+        switch await sound(link) {
+        case .failure(let failure):
+            return .failure(.sound(failure))
+        case .success(let sound):
+            defer { try? FileManager.default.removeItem(at: sound.deletingLastPathComponent()) }
+            return await RecordingPiece.make(sound, language: language).mapError(PieceFailure.piece)
+        }
+    }
+
     /// The video's sound at `link`, copied into an .m4a file named by its title in a folder of its own under the temporary
     /// folder, or why there is none. The caller removes the folder once a piece has its copy.
     static func sound(_ link: String) async -> Result<URL, Failure> {
