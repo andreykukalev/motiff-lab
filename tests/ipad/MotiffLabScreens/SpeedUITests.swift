@@ -30,6 +30,10 @@ final class SpeedUITests: XCTestCase {
                 _ = Speed.wait(since: Speed.now(), timeout: 60) {
                     walk.probe().map { $0.screen == "score" && $0.ready && $0.int("piece") != before } ?? false
                 }
+                // Where the opening's time went, in milliseconds since the tap (ProbeCounts' phases).
+                if let probe = walk.probe() {
+                    print("SPEED-PHASES open-piece \(probe["phases"] ?? "-") stall=\(probe["stall"] ?? "-") served=\(probe["served"] ?? "-")")
+                }
                 walk.button("Библиотека").tap()
             }, until: {
                 walk.element(id: "ml-library-sections").exists

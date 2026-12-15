@@ -53,6 +53,7 @@ final class PolkaPieceSession: ObservableObject {
     private var turning: OSSignpostIntervalState?
 
     init(piece: OpenPiece) {
+        ProbeCounts.shared.mark("screen")
         self.piece = piece
         score = ScoreController(mode: .select, gestures: .kit)
         player = Player()

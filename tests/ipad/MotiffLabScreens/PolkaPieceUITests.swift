@@ -75,11 +75,12 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
         walk.shot(name + "-more")
         try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
-        try walk.need(walk.element("Игра с листа"), "the sight-reading cover")
+        let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
         XCTAssertFalse(walk.button("Библиотека").exists, "only the notes show while sight-reading")
         walk.shot(name + "-sight")
-        // Its label, held, leaves.
-        walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).press(forDuration: 1.5)
+        // Its label, held, leaves: the label stands at the cover's top, in the middle, the kit's `space.md` below its edge
+        // and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
+        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
     }
 
