@@ -24,6 +24,15 @@
 	<string>$(MOTIFF_BUILD_COMMIT)</string>
 	<key>MotiffBuildDate</key>
 	<string>$(MOTIFF_BUILD_DATE)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>PolkaFonts/GolosText-Regular.ttf</string>
+		<string>PolkaFonts/GolosText-SemiBold.ttf</string>
+		<string>PolkaFonts/GolosText-Bold.ttf</string>
+		<string>PolkaFonts/OldStandard-Bold.ttf</string>
+		<string>PolkaFonts/Caveat-SemiBold.ttf</string>
+		<string>PolkaFonts/NotoMusic-Regular.ttf</string>
+	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>msauthv2</string>

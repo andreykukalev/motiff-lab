@@ -1,0 +1,167 @@
+#if DEBUG
+import SwiftUI
+
+// The gallery's pages of cards, panels, floating things and the kit's values (PolkaGallery.swift).
+
+struct PolkaGalleryCards: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xl) {
+            PolkaGallerySample(name: "Карточка: обычная, выбранная") {
+                VStack(spacing: PolkaSpace.md) {
+                    PolkaCard { Text("Сейчас круг 3: 75 %, цель 100 %.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
+                    PolkaCard(selected: true) { Text("Темп пьесы: 72").polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink) }
+                }
+            }
+            PolkaGallerySample(name: "Карточка ответа: определено, предположение, не хватает данных") {
+                PolkaGalleryAnswers()
+            }
+        }
+    }
+}
+
+/// The three answers, as the canvas's B-03 has two of them.
+struct PolkaGalleryAnswers: View {
+    var body: some View {
+        VStack(spacing: PolkaSpace.md) {
+            PolkaAnswerCard(.determined, title: "Тональность", lead: "Ля минор. Дом здесь нота ля.") {
+                PolkaGalleryAnswerAction(words: "Послушать гамму")
+            }
+            PolkaAnswerCard(.assumed, title: "Куда идёт гармония",
+                            lead: "Похоже, она дважды уходит от дома и возвращается: Am → E → Am.",
+                            basis: "Последний аккорд, в такте 8, остался без имени: там звучат только ля и ми.") {
+                PolkaGalleryAnswerAction(words: "Сыграть этот ход")
+            }
+            PolkaAnswerCard(.missing, title: "Аккорд в такте 8", lead: "Звуков мало: аккорд остаётся без имени.") {
+                EmptyView()
+            }
+        }
+    }
+}
+
+struct PolkaGalleryAnswerAction: View {
+    let words: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PolkaRule()
+            Button(words) {}
+                .buttonStyle(.polka(.text, place: .panel))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, PolkaSpace.sm)
+        }
+    }
+}
+
+struct PolkaGalleryPanels: View {
+    /// The panel's height on the canvas: the screen less the top bar, the strip and the shelf (B-03, B-65).
+    private let height = PolkaSize.screenLandscape.height - PolkaSize.topbar - PolkaSize.strip - PolkaSize.shelf
+    private let place = PolkaPanelPlace(about: "о месте", name: "Тема", handwritten: true, bars: "такты 1–8")
+
+    var body: some View {
+        PolkaGalleryFlow {
+            PolkaGallerySample(name: "Панель справа") {
+                PolkaPanel(title: "Гармония и строение", icon: .chord, place: place, close: polkaGalleryAction("Закрыть панель")) {
+                    EmptyView()
+                } content: {
+                    PolkaGalleryAnswers()
+                } footer: {
+                    Button("Попробовать в нотах") {}
+                        .buttonStyle(.polka(.main, place: .panel))
+                        .padding(PolkaSpace.lg)
+                }
+                .frame(width: PolkaSize.panelWidth, height: height)
+            }
+            PolkaGallerySample(name: "Панель снизу, книжная") {
+                PolkaPanel(title: "Скорость", icon: .metro, place: place, edge: .top, close: polkaGalleryAction("Закрыть панель")) {
+                    Button("Выше или ниже") {}.buttonStyle(.polka(.text, place: .panel))
+                } content: {
+                    PolkaCard { Text("Сейчас круг 3: 75 %, цель 100 %.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
+                } footer: {
+                    EmptyView()
+                }
+                .frame(width: PolkaSize.panelWidth, height: height / 2)
+            }
+        }
+    }
+}
+
+struct PolkaGalleryFloating: View {
+    @State private var open = false
+    @State private var turning = "scroll"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xl) {
+            PolkaGallerySample(name: "Всплывающее окно: коснитесь, чтобы открыть") {
+                Button { open = true } label: { PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin) }
+                    .buttonStyle(PolkaPressStyle(surface: .paper))
+                    .accessibilityLabel("Ещё: пьеса и настройки")
+                    .polkaPopover(isPresented: $open) {
+                        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                            Text("Как читать").polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
+                            PolkaSegments(name: "Листать", options: [
+                                PolkaOption(value: "pages", title: "Страницами"), PolkaOption(value: "scroll", title: "Лентой"),
+                            ], selection: $turning)
+                            .fixedSize()
+                        }
+                    }
+            }
+            PolkaGallerySample(name: "Уведомление: с действием, без него") {
+                VStack(spacing: PolkaSpace.md) {
+                    PolkaNotice(text: "Выбраны такты 10–13. Прежнее место «Тема», такты 1–8, снято.",
+                                action: polkaGalleryAction("Вернуть прежнее"))
+                    PolkaNotice(text: "Звук загружается. Читать ноты и выбирать место уже можно.")
+                }
+            }
+        }
+    }
+}
+
+struct PolkaGalleryType: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xl) {
+            PolkaGallerySample(name: "Стили текста") {
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                    ForEach(PolkaType.all, id: \.name) { entry in
+                        Text("\(entry.name) · Тема ♩ ♯ ♭").polkaText(entry.style).foregroundStyle(PolkaColor.ink)
+                    }
+                }
+            }
+            PolkaGallerySample(name: "Цвета темы") {
+                PolkaGalleryFlow(spacing: PolkaSpace.sm) {
+                    ForEach(PolkaPalette.byName.keys.sorted(), id: \.self) { name in
+                        PolkaGallerySwatch(name: name, pair: PolkaPalette.byName[name] ?? PolkaPalette.ink)
+                    }
+                }
+            }
+            PolkaGallerySample(name: "Значки") {
+                PolkaGalleryFlow(spacing: PolkaSpace.sm) {
+                    ForEach(PolkaIconName.allCases, id: \.self) { icon in
+                        VStack(spacing: PolkaSpace.xs) {
+                            PolkaIcon(icon, size: PolkaMeasure.iconShelf)
+                            Text(icon.rawValue).polkaText(PolkaType.small)
+                        }
+                        .foregroundStyle(PolkaColor.ink)
+                        .frame(minWidth: PolkaMeasure.shelfItemWidth)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct PolkaGallerySwatch: View {
+    let name: String
+    let pair: PolkaColorPair
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            RoundedRectangle(cornerRadius: PolkaRadius.xs)
+                .fill(Color(polka: pair))
+                .overlay { RoundedRectangle(cornerRadius: PolkaRadius.xs).strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.lineWidth) }
+                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            Text(name).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
+        }
+        .frame(minWidth: PolkaMeasure.shelfItemWidth, alignment: .leading)
+    }
+}
+#endif

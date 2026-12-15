@@ -52,6 +52,12 @@ targets:
       - path: ../../../design/kit/fonts
         type: folder
         buildPhase: resources
+      # The kit «Полка»'s faces (SIL Open Font License, each with its licence): Golos Text from its project
+      # (github.com/googlefonts/golos-text, commit 58e7cb1), Old Standard TT and Noto Music from google/fonts, Caveat 600
+      # as Google Fonts serves it (fonts.gstatic.com). Registered by Config/Info.plist's UIAppFonts (PolkaFonts.swift).
+      - path: PolkaFonts
+        type: folder
+        buildPhase: resources
       - path: ../../shared/wwwroot/i18n
         type: folder
         buildPhase: resources

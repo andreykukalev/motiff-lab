@@ -21,7 +21,7 @@ entries that protect it (the UX baseline, `docs/ux-baseline.md`, by its area ids
 
 | Folder | Map | Holds |
 | --- | --- | --- |
-| `Platform/` | [platform](ipad/platform.md) | music-core's port, the score page's port, design tokens, words, project files, the app |
+| `Platform/` | [platform](ipad/platform.md) ([the kit «Полка»](ipad/polka-kit.md)) | music-core's port, the score page's port, design tokens, the 2.0 kit's tokens and components, words, project files, the app |
 | `Workspace/` | [workspace](ipad/workspace.md) ([screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the score's screen and its controller |
 | `Selection/` | [selection](ipad/selection.md) | the one selection, its tools and history, phrases |
 | `Playback/` | [playback](ipad/playback.md) | the player, the engine, the pill's Play, metronome, tempo, Expand |
