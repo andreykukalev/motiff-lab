@@ -23,7 +23,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.ink.value(in: .dark), PolkaRGBA(0xF4EFE4))
         XCTAssertEqual(PolkaPalette.ink.value(in: .light), PolkaRGBA(0x141414))
         XCTAssertEqual(PolkaPalette.nodata.value(in: .dark), PolkaPalette.nodata.light, "kit rules: no dark pair, the light value")
-        XCTAssertEqual(PolkaPalette.byName.count, 30)
+        XCTAssertEqual(PolkaPalette.byName.count, 35, "30 colours and 5 states")
         XCTAssertEqual(PolkaPalette.byName["text-2"], PolkaPalette.text2)
     }
 
@@ -33,6 +33,21 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(rgb(paper.resolvedColor(with: dark)), [0x1B, 0x19, 0x16].map { CGFloat($0) / 255 })
         let ledge2 = UIColor(PolkaColor.ledge2)
         XCTAssertEqual(rgb(ledge2.resolvedColor(with: light)), rgb(ledge2.resolvedColor(with: dark)))
+    }
+
+    /// Kit rules, «Нажатие и включение» and «Перья и маркер на тёмной странице» (15 December).
+    func testThePressedAndOnStatesAndTheDarkPagesPensAreTheKits() {
+        XCTAssertEqual(PolkaPalette.statePrimaryPressed.light, PolkaPalette.text2.light)
+        XCTAssertEqual(PolkaPalette.statePrimaryPressed.dark, PolkaPalette.text2.dark)
+        XCTAssertEqual(PolkaPalette.statePlayPressed.dark, PolkaPalette.edge.dark)
+        XCTAssertEqual(PolkaPalette.stateStepperPressed.value(in: .dark), PolkaPalette.ledge3.light, "the shelf is dark in both themes")
+        XCTAssertEqual(PolkaPalette.stateToggleOn.light, PolkaPalette.ink.light)
+        XCTAssertEqual(PolkaPalette.stateToggleOn.dark, PolkaPalette.brass.dark, "a brass track in the dark theme")
+        XCTAssertEqual(PolkaPalette.stateToggleThumb.dark, PolkaPalette.ledge.dark)
+        XCTAssertEqual(PolkaPalette.byName["state.toggle-thumb"], PolkaPalette.stateToggleThumb)
+        XCTAssertEqual(PolkaPen.graphite.dark, PolkaPalette.pencil.dark, "graphite becomes dark.pencil on the dark page")
+        XCTAssertEqual(PolkaPen.red.dark, PolkaPen.red.light)
+        XCTAssertEqual(PolkaMarker.yellow.dark, PolkaRGBA(0x716020))
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
@@ -60,7 +75,10 @@ final class PolkaTokensTests: XCTestCase {
 
     func testTouchTargetsAndDurationsAreTheKits() {
         XCTAssertEqual(PolkaSize.touchMin, 44)
-        XCTAssertGreaterThanOrEqual(PolkaMeasure.segmentHeight, PolkaSize.touchMin)
+        XCTAssertGreaterThanOrEqual(PolkaSize.segment, PolkaSize.touchMin)
+        XCTAssertEqual(PolkaSize.segmentGroup, 52)
+        XCTAssertEqual(PolkaSize.guessDash, [8, 5])
+        XCTAssertEqual(PolkaSize.placeSwatch, CGSize(width: 12, height: 20))
         XCTAssertEqual(PolkaMotion.panel, 0.22, accuracy: 0.0001)
     }
 

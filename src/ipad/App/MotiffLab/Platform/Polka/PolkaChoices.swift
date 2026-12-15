@@ -1,7 +1,9 @@
 import SwiftUI
+import UIKit
 
 /// A switch (kit rules: the system's UISwitch; canvas B-65, B-96): its title in `label` with a caption under it, in a
-/// row at least 48 high. On, off and unavailable, saying why. The switch takes `ink`, as the canvas draws it.
+/// row at least 48 high. On, off and unavailable, saying why. VoiceOver reads the switch, named by the title, its hint the
+/// reason it cannot act or else the caption.
 struct PolkaToggle: View {
     let title: String
     var detail: String?
@@ -9,12 +11,66 @@ struct PolkaToggle: View {
     var unavailable: String?
 
     var body: some View {
-        Toggle(isOn: $isOn) {
+        HStack(spacing: PolkaSpace.md) {
             PolkaTitleAndDetail(title: title, detail: detail, enabled: unavailable == nil)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            PolkaSwitch(isOn: $isOn, name: title, hint: unavailable ?? detail)
+                .fixedSize()
         }
-        .tint(PolkaColor.ink)
         .frame(minHeight: PolkaSize.control)
-        .polkaUnavailable(unavailable)
+        .disabled(unavailable != nil)
+    }
+}
+
+/// The system's switch, its motion, haptics and VoiceOver its own, in the kit's colours (kit rules, «Нажатие и
+/// включение»): on, the track `state.toggle-on` and the thumb `state.toggle-thumb` (in the dark theme a brass track with a
+/// dark thumb, a light thumb on `dark.ink` not showing); off, the system's. SwiftUI's Toggle cannot colour the thumb.
+struct PolkaSwitch: UIViewRepresentable {
+    @Binding var isOn: Bool
+    let name: String
+    let hint: String?
+
+    private static let track = UIColor.polka(PolkaPalette.stateToggleOn)
+    private static let thumb = UIColor.polka(PolkaPalette.stateToggleThumb)
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(isOn: $isOn)
+    }
+
+    func makeUIView(context: Context) -> UISwitch {
+        let view = UISwitch()
+        view.onTintColor = Self.track
+        view.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return view
+    }
+
+    func updateUIView(_ view: UISwitch, context: Context) {
+        context.coordinator.isOn = $isOn
+        if view.isOn != isOn { view.setOn(isOn, animated: !context.transaction.disablesAnimations) }
+        Self.paintThumb(view)
+        view.isEnabled = context.environment.isEnabled
+        view.accessibilityLabel = name
+        view.accessibilityHint = hint
+    }
+
+    /// The thumb takes the kit's colour while the switch is on, the system's while it is off.
+    static func paintThumb(_ view: UISwitch) {
+        view.thumbTintColor = view.isOn ? thumb : nil
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var isOn: Binding<Bool>
+
+        init(isOn: Binding<Bool>) {
+            self.isOn = isOn
+        }
+
+        /// The musician turned it: the binding takes the switch's state, the thumb its colour at once.
+        @objc func changed(_ sender: UISwitch) {
+            PolkaSwitch.paintThumb(sender)
+            isOn.wrappedValue = sender.isOn
+        }
     }
 }
 
@@ -94,7 +150,7 @@ struct PolkaChoiceRowStyle: ButtonStyle {
             .background(fill, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
             .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md, on: .paper)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 

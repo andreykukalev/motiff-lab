@@ -19,7 +19,7 @@ struct PolkaCard<Content: View>: View {
             .background(selected ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)
             .overlay {
                 shape.strokeBorder(selected ? PolkaColor.ink : PolkaColor.line,
-                                   lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaMeasure.lineWidth)
+                                   lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
             }
             .polkaSelected(selected)
     }
@@ -66,7 +66,7 @@ struct PolkaAnswerCard<Actions: View>: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .leading) { stripe }
         .clipShape(shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.lineWidth) }
+        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         .accessibilityElement(children: .contain)
     }
 
@@ -78,8 +78,8 @@ struct PolkaAnswerCard<Actions: View>: View {
             Rectangle().fill(PolkaColor.nodata).frame(width: PolkaMeasure.answerStripe)
         case .assumed:
             PolkaVerticalLine()
-                .stroke(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.answerStripe,
-                                                          dash: [PolkaMeasure.answerStripeDash, PolkaMeasure.answerStripeGap]))
+                .stroke(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.answerStripe, lineCap: PolkaSize.guessDashCap,
+                                                          dash: PolkaSize.guessDash))
                 .frame(width: PolkaMeasure.answerStripe)
         }
     }

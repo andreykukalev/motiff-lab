@@ -157,7 +157,7 @@ struct PolkaGallerySwatch: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             RoundedRectangle(cornerRadius: PolkaRadius.xs)
                 .fill(Color(polka: pair))
-                .overlay { RoundedRectangle(cornerRadius: PolkaRadius.xs).strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.lineWidth) }
+                .overlay { RoundedRectangle(cornerRadius: PolkaRadius.xs).strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaSize.lineWidth) }
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             Text(name).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
         }

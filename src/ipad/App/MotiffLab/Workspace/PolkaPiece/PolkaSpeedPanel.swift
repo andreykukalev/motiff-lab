@@ -104,10 +104,10 @@ struct PolkaSpeedPanelHost: View {
     let session: PolkaPieceSession
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (CGFloat?) -> Void
+    let resize: (PolkaPanelHeight) -> Void
     @ObservedObject var selection: SelectionModel
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, resize: @escaping (CGFloat?) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void) {
         self.session = session
         self.layout = layout
         self.close = close

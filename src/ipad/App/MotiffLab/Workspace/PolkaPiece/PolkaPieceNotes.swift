@@ -109,17 +109,14 @@ struct PolkaPieceNotes: View {
 
     /// The bars drawn in the notes' view now, from the page's frames of every bar, while VoiceOver runs; none otherwise.
     @MainActor private func readBars() async {
-        guard voiceOver, let frames = try? await score.scorePage.call(.frames) as? [[String: Any]] else {
+        guard voiceOver else {
             bars = []
             return
         }
         let room = CGRect(origin: .zero, size: score.webView.bounds.size)
-        bars = frames.compactMap { frame in
-            func number(_ key: String) -> CGFloat? { (frame[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
-            guard let tick = (frame["tick"] as? NSNumber)?.doubleValue, let left = number("left"), let right = number("right"),
-                  let top = number("top"), let bottom = number("bottom"), let bar = session.player.barNumber(at: tick) else { return nil }
-            let shown = score.inView(CGRect(x: left, y: top, width: right - left, height: bottom - top))
-            return shown.intersects(room) ? SpokenBar(id: tick, number: bar, frame: shown) : nil
+        bars = await session.barFrames().compactMap { bar in
+            guard bar.frame.intersects(room), let number = session.player.barNumber(at: bar.tick) else { return nil }
+            return SpokenBar(id: bar.tick, number: number, frame: bar.frame)
         }
     }
 }

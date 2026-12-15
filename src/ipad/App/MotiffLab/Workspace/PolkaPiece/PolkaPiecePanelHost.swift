@@ -1,31 +1,53 @@
 import SwiftUI
 
+/// The panel's height in portrait as the musician chose it (kit rules, «Панель в книжной, кнопка «Выше или ниже»»): the
+/// normal one, the high one, or where a drag of its edge left it. The screen keeps the choice through a turn of the iPad.
+enum PolkaPanelHeight: Equatable {
+    case normal
+    case high
+    case dragged(CGFloat)
+}
+
 /// Where the side panel stands (kit rules, «Области»: one at a time, it moves the notes aside and never covers them):
 /// in landscape on the right, 376 wide, between the top bar and the strip (B-65); in portrait from the bottom over the full
-/// width, its height the musician's: «Выше или ниже» in its header takes it between the canvas's height (P-02) and half
-/// the notes' room above it, and a drag of its grab handle sets any height between its header and the notes' header-high
-/// least.
+/// width, its height the musician's: «Выше или ниже» in its header goes between the normal height (`size.panel-portrait`,
+/// P-02: the notes and the panel share the screen about in half) and the high one, which leaves above it one system of
+/// notes, the one with the current place; a drag of its grab handle sets any height between its header and the notes'
+/// header-high least.
 struct PolkaPiecePanelLayout: Equatable {
     /// The room between the top bar and the strip.
     let room: CGSize
     let landscape: Bool
-    /// The height the musician gave the panel in portrait; nil for the canvas's.
-    var chosen: CGFloat?
+    var chosen = PolkaPanelHeight.normal
+    /// The height of the system of notes with the current place, in the notes' view as the page drew it
+    /// (`PolkaPiecePlaceLineReader`); nil until it is read.
+    var line: CGFloat?
 
     /// The panel's height in portrait.
     var height: CGFloat {
-        min(max(chosen ?? lower, least), most)
+        let wanted = switch chosen {
+        case .normal: normal
+        case .high: high
+        case .dragged(let height): height
+        }
+        return min(max(wanted, least), most)
     }
 
-    /// The canvas's height (P-02), and the higher one «Выше или ниже» goes to: half of what it leaves the notes.
-    var lower: CGFloat { min(PolkaMeasure.panelPortraitHeight, most) }
-    var higher: CGFloat { lower + (room.height - lower) / 2 }
+    /// The normal height, and the high one: the room less the system with the place, never under the normal one
+    /// (E-polka-panel-2); the normal one until the system is read.
+    var normal: CGFloat { min(PolkaSize.panelPortrait, most) }
+    var high: CGFloat { line.map { max(room.height - $0, normal) } ?? normal }
     var least: CGFloat { PolkaSize.panelHeader + PolkaSize.panelContext }
     var most: CGFloat { max(room.height - PolkaSize.panelHeader, least) }
 
-    /// What «Выше или ниже» chooses: the higher height from the lower half, else the lower.
-    var toggled: CGFloat {
-        height < (lower + higher) / 2 ? higher : lower
+    /// What «Выше или ниже» chooses: the other of the two; after a drag, the high one from below their middle
+    /// (E-polka-panel-3).
+    var toggled: PolkaPanelHeight {
+        switch chosen {
+        case .normal: .high
+        case .high: .normal
+        case .dragged(let height): height < (normal + high) / 2 ? .high : .normal
+        }
     }
 
     /// The notes' room the panel leaves: its width beside it in landscape, its height above it in portrait.
@@ -45,7 +67,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
     var place: PolkaPanelPlace?
     let text: UIText
     let close: () -> Void
-    let resize: (CGFloat?) -> Void
+    let resize: (PolkaPanelHeight) -> Void
     @ViewBuilder let content: Content
     @State private var dragFrom: CGFloat?
 
@@ -81,7 +103,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
                     .onChanged { drag in
                         let from = dragFrom ?? layout.height
                         dragFrom = from
-                        resize(from - drag.translation.height)
+                        resize(.dragged(from - drag.translation.height))
                     }
                     .onEnded { _ in dragFrom = nil }
             )

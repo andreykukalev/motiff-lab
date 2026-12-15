@@ -38,7 +38,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .frame(height: PolkaSize.topbar)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(PolkaColor.hair).frame(height: PolkaMeasure.lineWidth)
+            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
         }
     }
 }
