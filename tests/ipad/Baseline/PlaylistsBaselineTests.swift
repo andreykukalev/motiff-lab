@@ -26,7 +26,7 @@ final class PlaylistsBaselineTests: XCTestCase {
     /// A library on the folder, as the app opens one.
     private func openLibrary() async -> LibraryModel {
         let folder = folder!
-        let library = LibraryModel(text: UIText(language: "ru"), folder: { folder }, defaults: defaults)
+        let library = LibraryModel(language: "ru", folder: { folder }, defaults: defaults)
         await library.reload()
         return library
     }

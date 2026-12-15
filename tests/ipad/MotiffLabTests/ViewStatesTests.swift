@@ -158,10 +158,6 @@ final class ViewStatesTests: XCTestCase {
         XCTAssertNil(SourcesHandover.performance(for: file), "nothing heard, nothing handed")
     }
 
-    /// v0.10 s-2 review: the PDF screen and the notes show the recording under their bar while their switch shows; a screen
-    /// shown over the piece (a view, the PDF linked in Files) shows the piece's under its own.
-    @MainActor
-
     /// v0.6.4 spec section 13: the score's screen knows its model before its first frame: it opens in Navigate.
     @MainActor
     func testTheScoreOpensInItsModeBeforeItsFirstFrame() {

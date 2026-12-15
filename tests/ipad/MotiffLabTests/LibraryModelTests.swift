@@ -28,7 +28,7 @@ final class LibraryModelTests: XCTestCase {
 
     private func model(remove: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> LibraryModel {
         let folder = folder!
-        return LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults, remove: remove) { [weak self] file in
+        return LibraryModel(language: "en", folder: { folder }, defaults: defaults, remove: remove) { [weak self] file in
             self?.onScreen.append(file)
         }
     }
@@ -186,7 +186,7 @@ final class LibraryModelTests: XCTestCase {
     func testThePieceLeavesTheScreenForTheLibraryOrAnotherPieceOnly() {
         var left = 0
         let folder = folder!
-        let library = LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults, pieceLeft: { left += 1 })
+        let library = LibraryModel(language: "en", folder: { folder }, defaults: defaults, pieceLeft: { left += 1 })
         let notes = folder.appendingPathComponent("Nocturne.motiff.json"), pdf = folder.appendingPathComponent("Nocturne PDF.motiff.json")
         func piece(_ id: Int32, _ file: URL?, other: URL? = nil) -> OpenPiece {
             var piece = OpenPiece(id: id, title: "Nocturne", pages: [], timemap: "")
