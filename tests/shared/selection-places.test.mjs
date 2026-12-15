@@ -131,6 +131,30 @@ test("a finger beside the stylus scrolls; held on a bar it selects that bar, mov
     assert.equal(placeEnded(placePress("outside", "longPress")), "none", "a finger's tap is the page's own");
 });
 
+test("the kit «Полка»'s touch (2.0): it scrolls and holds as a finger beside the stylus, takes an edge at once, and every tap is the page's and half a double tap", () => {
+    const scrolls = placePress("outside", "touch");
+    assert.equal(placeMoved(scrolls, 7), "none", "within the hold's slop");
+    assert.equal(placeMoved(scrolls, 9), "pass", "one finger scrolls the notes");
+
+    const held = placePress("outside", "touch");
+    assert.equal(placeHeld(held), "bar", "held on a bar, that bar");
+    assert.equal(placeMoved(held, 50), "draw", "and moved on, the bars it passes");
+    assert.equal(placeEnded(held), "draw");
+
+    const edge = placePress("edge-end", "touch");
+    assert.equal(placeMoved(edge, 5), "none", "within the drag's distance");
+    assert.equal(placeMoved(edge, 7), "edge", "the edge's handle moves at once, without a hold");
+    assert.equal(placeEnded(edge), "edge");
+
+    const inside = placePress("inside", "touch");
+    assert.equal(placeMoved(inside, 9), "pass", "inside, a move scrolls too");
+
+    for (const place of ["outside", "inside", "margin", "edge-start"]) {
+        assert.equal(placeEnded(placePress(place, "touch")), "touchTap", `a tap ${place} is the page's own and counts for a double tap`);
+    }
+    assert.equal(placeChange("touchTap", true), "none", "a tap alone changes no selection");
+});
+
 test("how the selection changed: a new one over one there was is a replace, the margin with none is nothing", () => {
     assert.equal(placeChange("draw", true), "replace");
     assert.equal(placeChange("draw", false), "create");

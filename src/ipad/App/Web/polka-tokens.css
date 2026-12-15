@@ -125,6 +125,14 @@
   --polka-measure-panel-icon-tile: 34px;
   --polka-measure-panel-place-swatch-width: 12px;
   --polka-measure-panel-place-swatch-height: 20px;
+  --polka-measure-sound-line: 2.5px;
+  --polka-measure-sound-flag-width: 32px;
+  --polka-measure-sound-flag-height: 26px;
+  --polka-measure-place-knob: 20px;
+  --polka-measure-place-knob-border: 2.5px;
+  --polka-measure-grab-width: 40px;
+  --polka-measure-grab-height: 5px;
+  --polka-measure-panel-portrait-height: 482px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;

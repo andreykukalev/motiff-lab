@@ -38,7 +38,7 @@ struct MotiffLabApp: App {
     }
 
     private var app: some View {
-        LibraryView()
+        LibraryView.root
             // Built again in the language the player picks, the piece open then coming back where it was.
             .id(language.id)
             #if DEBUG

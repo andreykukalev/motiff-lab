@@ -86,12 +86,14 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 
 // "Never a hand-written value in UI code": the components name tokens; a number other than 0, 1 or 2 (a count, a half),
 // a colour or a system font outside the generated files is a value the kit does not give.
-test("the kit's components take every value from the tokens", () => {
+// The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece).
+test("the kit's components and the screens built of them take every value from the tokens", () => {
     const generated = new Set(["PolkaTokens.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
-    const sources = readdirSync(new URL(`${kit}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name));
-    assert.ok(sources.length > 10);
+    const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
+    const sources = [...swiftIn(kit), ...swiftIn("src/ipad/App/MotiffLab/Workspace/PolkaPiece")];
+    assert.ok(sources.length > 20);
     for (const name of sources) {
-        const code = read(`${kit}/${name}`).replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+        const code = read(name).replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');
         for (const match of code.matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)) {
             assert.ok(["0", "1", "2"].includes(match[0]), `${name}: ${match[0]} at ${code.slice(0, match.index).split("\n").length}`);
         }

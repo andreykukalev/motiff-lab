@@ -40,7 +40,7 @@ extension ScoreController {
     /// comes back, as the iPad's setting «Only draw with Apple Pencil» may have changed.
     func applyInput() {
         let tool = InputRules.Tool(mode: mode, penOn: penModel.penOn)
-        let rules = InputRules(stylus: InkInput.stylusPreferred, tool: tool, colour: penModel.pen.colouring?.rawValue)
+        let rules = InputRules(stylus: InkInput.stylusPreferred, tool: tool, colour: penModel.pen.colouring?.rawValue, gestures: gestures)
         ink.apply(rules)
         toolChanged?(mode, penModel.penOn)
         guard shown else { return }

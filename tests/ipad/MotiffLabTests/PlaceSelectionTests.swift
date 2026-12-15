@@ -60,6 +60,22 @@ final class PlaceSelectionTests: XCTestCase {
         XCTAssertEqual(rules.page["places"] as? Bool, false)
     }
 
+    func testTheKitsGesturesGoTheSameForTheFingerAndTheStylus() {
+        for stylus in [true, false] {
+            let rules = InputRules(stylus: stylus, tool: .select, gestures: .kit)
+            for pointer in InputRules.Pointer.allCases {
+                XCTAssertEqual(rules.selectStart(pointer), .touch, "2.0: one gesture table for every pointer")
+                XCTAssertTrue(rules.taps(pointer), "a tap sets the sound's place")
+                XCTAssertTrue(rules.takesHandles(pointer))
+                XCTAssertTrue(rules.scrolls(pointer))
+                XCTAssertFalse(rules.holdsPlayhead(pointer), "a hold chooses a bar")
+            }
+            XCTAssertEqual(rules.scrollFingers, 1)
+            XCTAssertEqual((rules.page["touch"] as? [String: Any])?["select"] as? String, "touch")
+        }
+        XCTAssertEqual(InputRules(stylus: false, tool: .select).scrollFingers, 2, "the modes stay as they are")
+    }
+
     func testThePagesMessagesSayAReplaceALengthRefusedAndWhereToZoom() {
         XCTAssertTrue(ScoreController.replaces(["how": "replace", "gesture": "g"]))
         XCTAssertFalse(ScoreController.replaces(["how": "edit"]))
