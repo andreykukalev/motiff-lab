@@ -185,7 +185,6 @@
   "photos.readLine": "Each photo goes on its own to the scan server at {0}, which deletes it once read. The photos stay here as they are.",
   "home.importProject": "Import a project file",
   "account.open": "Your account: {0}",
-  "testLibrary.clearedElsewhere": "Everything was cleared from another device for a new testing cycle, so the test library here is cleared too.",
   "online.overQuota": "Pieces on this device only: {0}. A free account keeps {1} pieces online; the others stay here.",
   "sync.previousCopy": "{0} (previous copy, {1})",
   "library.more": "More",

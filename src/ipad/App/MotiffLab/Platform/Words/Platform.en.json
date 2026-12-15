@@ -15,5 +15,8 @@
   "notes.at": "bar {0}, beat {1}",
   "library.close": "Close",
   "nav.backTo": "Back to {0}",
-  "starter.tag": "Classical"
+  "online.signInFirst": "Sign in on Settings to save projects online. They are kept on this device meanwhile.",
+  "online.offline": "Not saved online: no connection. The project is kept on this device and goes online with its next save.",
+  "online.notFound": "It is not saved online.",
+  "online.problem": "Saving online did not work this time. The project is kept on this device."
 }
