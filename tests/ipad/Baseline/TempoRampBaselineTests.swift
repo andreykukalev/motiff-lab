@@ -39,10 +39,6 @@ final class TempoRampBaselineTests: XCTestCase {
         let tempo = player.tempo
         XCTAssertNil(tempo.ramp, "off until turned on")
         XCTAssertEqual(tempo.rampNumbers, TempoRamp(from: 70, to: 100, step: 5, every: 2), "a fresh iPad's numbers")
-        XCTAssertEqual(russian["ramp.title"], "Постепенно ускорять")
-        XCTAssertEqual(tempo.rampNumbers.words(russian), "с 70 % до 100 %, +5 % каждые 2 круга")
-        XCTAssertEqual(["ramp.from", "ramp.to", "ramp.step", "ramp.often"].map { russian[$0] }, ["Начать с", "Ускорять до", "Шаг", "Как часто"])
-        XCTAssertTrue(russian["gestures.loopLine"].contains("Удерживайте, чтобы постепенно ускорять"), "listed in «Жесты»")
 
         player.startRamp()
         XCTAssertNil(tempo.ramp, "nothing selected: no loop to speed up")
@@ -60,10 +56,6 @@ final class TempoRampBaselineTests: XCTestCase {
         tempo.stepRamp(wraps: 2, looping: bars9to12)
         XCTAssertEqual(tempo.percent, 75, "+5 % after the second time round")
         XCTAssertEqual(barsText(9, 12, russian), "такты 9–12")
-        XCTAssertEqual(russian.format("ramp.pace", String(tempo.percent)), "· 75 %", "Цикл: «такты 9–12 · 75 %»")
-        XCTAssertEqual(russian.format("ramp.cycleLabel", russian.format("pill.cycle", barsText(9, 12, russian)), "75", "100"),
-                       "Цикл · такты 9–12, постепенно ускоряется: сейчас 75 %, до 100 %")
-        XCTAssertEqual(russian.format("ramp.stepSpoken", "75"), "Скорость игры 75 %")
 
         // Paused, and played again: still the same loop, so the ramp goes on with its count and its pace.
         player.apply(.press, from: PlaybackModel.State(selection: bars9to12, loop: true, tick: 16_000, transport: .playing))
@@ -74,7 +66,6 @@ final class TempoRampBaselineTests: XCTestCase {
         tempo.stepRamp(wraps: 30, looping: bars9to12)
         XCTAssertEqual(tempo.percent, 100, "held at the target")
         XCTAssertNotNil(tempo.ramp, "at the target it stays on")
-        XCTAssertEqual(russian.format("ramp.reachedSpoken", "100"), "Скорость игры 100 %: цель достигнута")
 
         player.tempoPercent = 90
         XCTAssertNil(tempo.ramp, "the hand on the pace ends it")
@@ -102,7 +93,6 @@ final class TempoRampBaselineTests: XCTestCase {
     func testPLAY09TheNumbersAreKeptOnThisIPadAndEachPieceOpensWithTheRampOff() {
         let first = Player()
         first.tempo.rampNumbers = TempoRamp(from: 60, to: 110, step: 10, every: 4)
-        XCTAssertEqual(first.tempo.rampNumbers.words(russian), "с 60 % до 110 %, +10 % каждые 4 круга")
         first.apply(.select(bars9to12))
         first.startRamp()
         XCTAssertEqual(first.tempoPercent, 60)

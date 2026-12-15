@@ -8,39 +8,6 @@ enum ActiveTool: String, CaseIterable, Equatable {
 
     /// The tools on a PDF's pages, which have no bars to colour.
     static let onPages: [ActiveTool] = [.pencil, .marker, .eraser]
-
-    var labelKey: String {
-        switch self {
-        case .pencil: "pencil.pen"
-        case .marker: "pencil.highlighter"
-        case .colour: "pencil.colourBars"
-        case .eraser: "pencil.eraser"
-        }
-    }
-
-    /// The kit's icon (design/kit/icons.js): drawings of their own (#533 9), the pencil with its cone and lead, the marker
-    /// with its chisel and its band, the colour bars the kit's highlight (the selection menu's «Выделить цветом» it
-    /// replaces), the eraser as a block; never the bar's Pen.
-    var icon: String {
-        switch self {
-        case .pencil: "pencil"
-        case .marker: "marker"
-        case .colour: "highlight"
-        case .eraser: "eraser"
-        }
-    }
-}
-
-/// The colour bars' colours (finding 31) are the highlight's inks; their names on the pen's palettes.
-extension HighlightInk {
-    var penLabelKey: String {
-        switch self {
-        case .amber: "pencil.colourAmber"
-        case .carmine: "pencil.colourCarmine"
-        case .forest: "pencil.colourForest"
-        case .ochre: "pencil.colourOchre"
-        }
-    }
 }
 
 /// What a tool keeps while another one is chosen: its thickness (an index into PenSizes) and, for the pencil, its ink.

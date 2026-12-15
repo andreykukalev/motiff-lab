@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// The library of «Полка» (Workspace/PolkaLibrary, Debug builds only), launched with `-ml-polka` on a library cleared by
+/// The library of «Полка» (Workspace/PolkaLibrary), launched on a library cleared by
 /// the walk, and pictured: the first-launch page (B-99) and «Добавить пьесу» (B-26); Für Elise opened from it on the piece
 /// screen and back by «Библиотека» to «Недавние» (B-12); two more of the pieces the app carries added from under «Все
 /// пьесы» (B-58); the order by composer (B-60); a search that finds, its words marked, saved as a selection (B-59), and one
@@ -38,7 +38,7 @@ final class PolkaLibraryUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let wide = orientation.isLandscape
         let walk = Walk(tag: "polka-library-" + (wide ? "land" : "port") + (dark ? "-dark" : ""), dark: dark, test: self)
-        walk.launch(["-ml-screens-reset", "-ml-polka"])
+        walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
 
         try walk.need(walk.element("Пять пьес, чтобы начать"), "the first-launch page", timeout: 20)

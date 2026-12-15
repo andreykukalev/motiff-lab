@@ -11,7 +11,7 @@ import { readPage, staffFrames } from "../../src/shared/wwwroot/js/score/page-re
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
-const FUR_ELISE = readFileSync(new URL("../../design/kit/elise.musicxml", import.meta.url), "utf8");
+const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
 
 let module;
 

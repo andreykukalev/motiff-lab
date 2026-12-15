@@ -175,9 +175,6 @@ final class OnlineProjectsTests: XCTestCase {
         XCTAssertEqual(StubAPI.requests.map { $0.url?.absoluteString }, [try url("projects")])
         assertOnlyReadWithTheToken()
 
-        XCTAssertEqual(UIText(language: "en")["home.onlineOnly"], "Saved online, not on this device", "the web's own string")
-        XCTAssertEqual(UIText(language: "ru")["home.onlineOnly"], "Сохранены онлайн, но не на этом устройстве")
-        XCTAssertNotEqual(UIText(language: "en")["home.getHere"], "home.getHere")
         XCTAssertEqual(OnlineProject.title(of: "piece.motiff.json"), "piece")
         XCTAssertEqual(OnlineProject.title(of: " Sonata.mid "), "Sonata")
         XCTAssertEqual(OnlineProject.title(of: "Op. 27.2"), "Op. 27.2")
@@ -292,11 +289,6 @@ final class OnlineProjectsTests: XCTestCase {
         XCTAssertEqual(down.failure, .problem)
         XCTAssertTrue(ProjectFiles.list(in: folder).isEmpty, "the library is as it was")
         assertOnlyReadWithTheToken()
-
-        let text = UIText(language: "en")
-        for failure in [OnlineFailure.signedOut, .notFound, .offline, .problem] {
-            XCTAssertNotEqual(text[failure.key], failure.key, "the web's own line for \(failure)")
-        }
     }
 }
 
@@ -323,38 +315,6 @@ final class OnlineDeleteTests: XCTestCase {
 
     private func url(_ path: String) throws -> String {
         try XCTUnwrap(account.request(path: path, token: "t")?.url?.absoluteString)
-    }
-
-    /// Everything online goes with one DELETE /me, and the player is signed out only once the API did it; nothing is asked
-    /// where the app may not write, or while nobody is signed in (`Account.deleteOnlineData`, E-settings-4).
-    func testEverythingOnlineGoesWithOneDeleteOfMeAndThenThePlayerIsSignedOut() async throws {
-        var signedOut = 0
-        let text = UIText(language: "en")
-        StubAPI.reset([try "DELETE " + url("me"): .init(status: 200, body: Data(#"{"deletedProjects":2}"#.utf8))])
-        let deleted = await Account.deleteOnlineData(online()) { signedOut += 1 }
-        XCTAssertEqual(deleted, .done)
-        XCTAssertEqual(signedOut, 1)
-        XCTAssertNil(deleted.problemKey)
-        XCTAssertEqual(StubAPI.requests.map { $0.httpMethod }, ["DELETE"])
-        XCTAssertEqual(StubAPI.requests.first?.value(forHTTPHeaderField: "Authorization"), "Bearer t")
-
-        StubAPI.reset([try "DELETE " + url("me"): .init(status: 503, body: Data())])
-        let failed = await Account.deleteOnlineData(online()) { signedOut += 1 }
-        XCTAssertEqual(failed, .failed)
-        XCTAssertEqual(signedOut, 1, "the server did not do it: the player stays signed in")
-        XCTAssertEqual(failed.problemKey.map { text[$0] }, text["account.deleteFailed"])
-
-        StubAPI.reset()
-        let refused = await Account.deleteOnlineData(online(writable: false)) { signedOut += 1 }
-        XCTAssertEqual(refused, .readOnly)
-        XCTAssertEqual(refused.problemKey.map { text[$0] }, text["account.deleteReadOnly"])
-        XCTAssertEqual(signedOut, 1)
-        XCTAssertTrue(StubAPI.requests.isEmpty, "Main in a version build: nothing is asked of the players' database")
-
-        let nobody = await account.deleteOnlineData()
-        XCTAssertEqual(nobody, .signedOut)
-        XCTAssertNil(nobody.problemKey)
-        XCTAssertTrue(StubAPI.requests.isEmpty)
     }
 
     func testAPieceIsDeletedOnlineOnlyAsLastSeenAndOneGoneAlreadyCountsAsGone() async throws {

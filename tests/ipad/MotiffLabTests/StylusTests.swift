@@ -210,22 +210,6 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual(RollInput(stylus: true, mode: .navigate).page["penSelects"] as? Bool, true)
     }
 
-    func testAGestureBelongsToOneToolSoThePensStylusDoesNothingOnTheRoll() {
-        // #521 10: with the Pen on the stylus neither moves the roll, nor edits, nor selects there; a finger does as before.
-        let edit = RollInput(stylus: true, mode: .edit, penOn: true)
-        XCTAssertFalse(edit.acts(.stylus))
-        XCTAssertFalse(edit.edits(.stylus), "the Pen's stylus never edits notes")
-        XCTAssertEqual(edit.page["pen"] as? Bool, false)
-        XCTAssertTrue(RollInput(stylus: true, mode: .edit).edits(.stylus), "out of the Pen the stylus edits as before")
-        XCTAssertTrue(RollInput(stylus: false, mode: .edit, penOn: true).edits(.finger))
-        // Edit notes and the Pen put each other away.
-        XCTAssertTrue(RollInput.penOff(choosing: .edit))
-        XCTAssertFalse(RollInput.penOff(choosing: .navigate))
-        XCTAssertTrue(RollInput.rollNavigates(penOn: true, mode: .edit))
-        XCTAssertFalse(RollInput.rollNavigates(penOn: true, mode: .navigate))
-        XCTAssertFalse(RollInput.rollNavigates(penOn: false, mode: .edit))
-    }
-
     // MARK: - The stroke's outline
 
     func testThePressureSetsTheThicknessForThePencilOnly() {
@@ -391,66 +375,6 @@ final class StylusTests: XCTestCase {
     /// The palette shows the active tool's settings as the palette under the bar does (#495 UX-06), the colour bars' four
     /// colours in the inks' places (finding 31); a colour chosen there keeps the tool and turns the Pen on.
     @MainActor
-    func testThePaletteShowsTheActiveToolsSettingsAndTheColourBarsColours() {
-        let widths: [PaletteSetting] = [.width(0), .width(1), .width(2)]
-        XCTAssertEqual(PaletteLayout.settings(of: PenState(active: .pencil)), ScoreController.Ink.allCases.map(PaletteSetting.ink) + widths)
-        XCTAssertEqual(PaletteLayout.settings(of: PenState(active: .marker)), widths, "the marker draws in amber alone")
-        XCTAssertEqual(PaletteLayout.settings(of: PenState(active: .eraser)), [])
-        let colours = PaletteLayout.settings(of: PenState(active: .colour))
-        XCTAssertEqual(colours, HighlightInk.allCases.map(PaletteSetting.barColour), "the four colours, no thickness")
-        XCTAssertEqual(colours.map(PaletteLayout.slot), [0, 1, 2, 3], "in the inks' places")
-        XCTAssertEqual(widths.map(PaletteLayout.slot), [5, 6, 7], "the thicknesses on the right, after a gap")
-
-        let score = PenModel()
-        let saved = PenMemory.saved()
-        defer { PenMemory.keep(saved) }
-        score.pen = PenState(active: .colour, previous: .pencil)
-        score.chooseFromPalette(.barColour(.ochre))
-        XCTAssertEqual(score.pen.active, .colour, "a colour chosen there keeps the tool")
-        XCTAssertEqual(score.pen.colouring, .ochre)
-        XCTAssertTrue(score.penOn)
-        score.chooseFromPalette(.width(2))
-        XCTAssertEqual(score.pen.pencil.width, PenSizes.defaultWidth, "the colour bars have no thickness")
-    }
-
-    func testThePaletteSpreadsItsButtonsOverAHalfCircleAndKeepsInside() {
-        let arc = PaletteLayout.arc(count: 3, radius: 10, upward: true)
-        XCTAssertEqual(arc[0].x, -10, accuracy: 1e-9)
-        XCTAssertEqual(arc[1].y, -10, accuracy: 1e-9, "upward, the middle button is above")
-        XCTAssertEqual(arc[2].x, 10, accuracy: 1e-9)
-        XCTAssertEqual(PaletteLayout.arc(count: 3, radius: 10, upward: false)[1].y, 10, accuracy: 1e-9)
-        XCTAssertEqual(PaletteLayout.arc(count: 1, radius: 10, upward: true)[0].y, -10, accuracy: 1e-9)
-        XCTAssertTrue(PaletteLayout.arc(count: 0, radius: 10, upward: true).isEmpty)
-
-        // One tool's controls side by side about the top, left to right, a spacing apart (#521 11).
-        let fan = PaletteLayout.fan(count: 3, radius: 100, spacing: 50, upward: true)
-        XCTAssertEqual(fan[1].x, 0, accuracy: 1e-9)
-        XCTAssertEqual(fan[1].y, -100, accuracy: 1e-9)
-        XCTAssertLessThan(fan[0].x, 0)
-        XCTAssertGreaterThan(fan[2].x, 0)
-        XCTAssertEqual(hypot(fan[1].x - fan[0].x, fan[1].y - fan[0].y), 50, accuracy: 1e-6)
-        XCTAssertEqual(PaletteLayout.fan(count: 1, radius: 100, spacing: 50, upward: false)[0].y, 100, accuracy: 1e-9)
-        XCTAssertTrue(PaletteLayout.fan(count: 0, radius: 100, spacing: 50, upward: true).isEmpty)
-
-        let size = CGSize(width: 1000, height: 800)
-        let top = PaletteLayout.centre(CGPoint(x: 500, y: 50), in: size, reach: 100)
-        XCTAssertFalse(top.upward, "no room above: it opens downward")
-        XCTAssertEqual(top.point, CGPoint(x: 500, y: 50))
-        let edge = PaletteLayout.centre(CGPoint(x: 20, y: 400), in: size, reach: 100)
-        XCTAssertTrue(edge.upward)
-        XCTAssertEqual(edge.point, CGPoint(x: 100, y: 400), "kept inside by its reach")
-    }
 
     // MARK: - The first touch outside the palette (#543 8)
-
-    func testATouchIsOnThePaletteOnlyOnOneOfItsRoundButtons() {
-        let places = [CGPoint(x: -60, y: 0), CGPoint(x: 0, y: -60), CGPoint(x: 60, y: 0), .zero]
-        XCTAssertTrue(PaletteLayout.onButtons(CGPoint(x: 0, y: -60), places: places, diameter: 44), "on a button's middle")
-        XCTAssertTrue(PaletteLayout.onButtons(CGPoint(x: 60, y: 22), places: places, diameter: 44), "at its edge")
-        XCTAssertTrue(PaletteLayout.onButtons(CGPoint(x: 5, y: 5), places: places, diameter: 44), "on Undo in the middle")
-        XCTAssertFalse(PaletteLayout.onButtons(CGPoint(x: 60 + 20, y: 20), places: places, diameter: 44), "a round button's corner is not it")
-        XCTAssertFalse(PaletteLayout.onButtons(CGPoint(x: -30, y: -30), places: places, diameter: 44), "the gap between two buttons is the workspace")
-        XCTAssertFalse(PaletteLayout.onButtons(CGPoint(x: 400, y: 300), places: places, diameter: 44), "far away is the workspace")
-        XCTAssertFalse(PaletteLayout.onButtons(.zero, places: [], diameter: 44), "no buttons, nothing is the palette")
-    }
 }

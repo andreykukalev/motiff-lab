@@ -83,9 +83,7 @@ final class ScoreTests: XCTestCase {
         XCTAssertFalse(error.message.isEmpty)
     }
 
-    func testTheInterfaceSpeaksTheWebAppsWords() {
-        XCTAssertEqual(UIText(language: "ru")["home.fromFile"], "Открыть файл")
-        XCTAssertEqual(UIText(language: "en")["home.fromFile"], "Open a file")
+    func testAKeyWithNoWordsIsSaidAsTheKey() {
         XCTAssertEqual(UIText(language: "en")["no.such.key"], "no.such.key")
     }
 }

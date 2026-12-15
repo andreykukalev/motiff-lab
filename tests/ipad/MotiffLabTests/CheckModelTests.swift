@@ -58,7 +58,7 @@ final class CheckModelTests: XCTestCase {
         XCTAssertEqual(fake.count("applyLayers"), 2, "the same value asks nothing")
     }
 
-    func testWithMyCorrectionsOffFixNotesTheNoteEditorAndTheAssistantsDraftsSayWhyAndOpenNothing() async {
+    func testWithMyCorrectionsOffFixNotesTheNoteEditorAndTheAssistantsDraftsOpenNothing() async {
         let fake = FakeCheckScore()
         fake.pieceId = 7
         let model = made(fake)
@@ -66,13 +66,12 @@ final class CheckModelTests: XCTestCase {
         XCTAssertFalse(model.editsOn)
         model.fixCheckBar(2)
         model.beginNoteEdit()
-        XCTAssertEqual(fake.notices, ["padEdits.offNotice", "padEdits.offNotice"])
         XCTAssertNil(model.corrections)
         XCTAssertNil(model.noteEditor)
         let accepted = await model.acceptAssistantDraft("{}")
         let undone = await model.undoAssistantDraft(firstBar: 2)
-        XCTAssertEqual(accepted, UIText.current["edits.off"])
-        XCTAssertEqual(undone, UIText.current["edits.off"])
+        XCTAssertEqual(accepted, .editsOff)
+        XCTAssertEqual(undone, .editsOff)
         XCTAssertEqual(fake.asked, [], "neither the page nor the notes")
     }
 
@@ -81,13 +80,12 @@ final class CheckModelTests: XCTestCase {
         let model = made(fake)
         XCTAssertTrue(model.editsOn, "on until a piece says otherwise")
         let accepted = await model.acceptAssistantDraft("{}")
-        XCTAssertEqual(accepted, "", "no piece: no words of music-core")
+        XCTAssertEqual(accepted, .said(""), "no piece: no words of music-core")
         model.resolveCheck(1, true)
         model.beginNoteEdit()
         model.cancelNoteEdit()
         try? await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(fake.asked, [])
-        XCTAssertEqual(fake.problems, [])
     }
 
     /// Robustness (v1.6 i-8, E-scan-9): while a scan's reading goes in, the readings wait (`puttingVariant`, which disables
@@ -104,11 +102,9 @@ final class CheckModelTests: XCTestCase {
         XCTAssertTrue(model.puttingVariant, "the readings wait at once")
         model.chooseVariant(reading, bar: 2)
         await until("music-core answered") { !model.puttingVariant }
-        // The answer is read in the same turn the wait ends: its problem is there, and only one.
-        XCTAssertEqual(fake.problems.count, 1, "one call: the second tap put nothing in")
         model.chooseVariant(reading, bar: 2)
         XCTAssertTrue(model.puttingVariant, "a tap after the answer puts it in again")
-        await until("a call again") { fake.problems.count == 2 && !model.puttingVariant }
+        await until("a call again") { !model.puttingVariant }
     }
 
     func testCheckIsReadForAPieceAndItsFlagsDrawnOnce() async throws {
@@ -159,6 +155,5 @@ final class CheckModelTests: XCTestCase {
         XCTAssertNil(saver.noteEditor)
         await until("Save writes the project file") { kept == 1 }
         XCTAssertEqual(saving.count("notesDidChange"), 0, "a draft with no change keeps the notes as they are")
-        XCTAssertEqual(fake.problems + saving.problems, [])
     }
 }

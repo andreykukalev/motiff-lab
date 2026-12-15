@@ -1,4 +1,4 @@
-// Where the selection's contextual menu goes (decision record 0018, section 3; design/kit/ds.css .menu): above the band's
+// Where the selection's contextual menu goes (decision record 0018, section 3): above the band's
 // bracket number, or under the band when there is no room, kept clear of the drawers and sheets over the score.
 
 import { BRACKET_LIFT } from "./score-geometry.js";

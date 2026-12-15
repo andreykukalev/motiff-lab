@@ -2,8 +2,8 @@ import Foundation
 
 /// ScoreController's part of the selection (#338, #349, #511 section 11; SelectionModel owns it): selecting through
 /// music-core by a span, by beats or by bars, clearing, the band drawn over it with the phrase it is, the beat lines it
-/// snaps to sent to the page, a passage selected and brought into view, the selection's words for the assistant and a new
-/// bookmark, and its Undo and Redo, what follows them (the play range, Expand's card) included.
+/// snaps to sent to the page, a passage selected and brought into view, and its Undo and Redo, what follows them (the play
+/// range, Expand's card) included.
 extension ScoreController {
     /// Selects a passage through music-core, which keeps it within what a selection may hold; with `gesture`, as part of
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
@@ -43,9 +43,9 @@ extension ScoreController {
     /// a new selection in place of the one there was (a replace with «Вернуть»).
     func select(request: String, gesture: String? = nil, step: Bool = true, picked: Bool = false, replaces: Bool = false) async {
         guard let piece else { return }
-        let refused = await selectionModel.select(in: piece.id, request: request, gesture: gesture, step: step, picked: picked, replaces: replaces)
-        if let message = refused {
-            if !softlyRefused(message) { showProblem(message) }
+        // Refused (#601 H 11): the band the page kept showing goes back to the selection there is, never clipped.
+        guard await selectionModel.select(in: piece.id, request: request, gesture: gesture, step: step, picked: picked, replaces: replaces) else {
+            await showSelection()
             return
         }
         await showSelection()
@@ -74,23 +74,6 @@ extension ScoreController {
         }
     }
 
-    /// The assistant's scope chip for the selection (testing item 23): "This phrase · bars 9–16" or "This selection · bar 3".
-    var askLabel: String? {
-        guard let selection = selectionModel.selection else { return nil }
-        let phrase = selectionModel.phrases?.unit(selected: selection) != nil
-        return text.format(phrase ? "ask.thisPhrase" : "ask.thisSelection", barsText(selection.firstBar, selection.lastBar, text))
-    }
-
-    /// The title a new bookmark starts with: "Phrase 3, bars 9–12" for a phrase selected exactly, else "Bars 9–12".
-    var bookmarkTitle: String {
-        guard let selection = selectionModel.selection else { return "" }
-        if let unit = selectionModel.phrases?.unit(selected: selection) {
-            return label(of: unit)
-        }
-        let bars = barsText(selection.firstBar, selection.lastBar, text)
-        return bars.prefix(1).uppercased() + bars.dropFirst()
-    }
-
     /// A passage selected, and brought into view.
     func showSpan(_ span: Range<Double>) {
         Task {
@@ -115,15 +98,6 @@ extension ScoreController {
             band = drawn
         }
         await scorePage.send(.select, band)
-    }
-
-    /// What a unit is called, as a screen reader and the assistant say it: "Phrase 3, bars 9–12".
-    private func label(of unit: PhraseUnit) -> String {
-        let name = unit.name.prefix(1).uppercased() + unit.name.dropFirst()
-        let bars = unit.firstBar == unit.lastBar
-            ? text.format("bars.one", String(unit.firstBar))
-            : text.format("bars.range", String(unit.firstBar), String(unit.lastBar))
-        return text.format("phrases.bracketLabel", name, String(unit.number), bars)
     }
 
     // MARK: - Undo and Redo (#511 section 11): the steps and the selecting are SelectionModel's, what follows the root's

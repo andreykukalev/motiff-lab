@@ -33,19 +33,6 @@ final class LargerNotesTests: XCTestCase {
                        "the same options are the same text, so a layout made is found again (the lead's decision 2)")
     }
 
-    /// The page is the screen's, not the window's (E-score-15): the screen either way round, less the safe area (24 pt
-    /// above, 20 below) and the strips' fixed 112 pt (`DockedStrip.heights`), gives the same page for an orientation; no
-    /// room, no page.
-    func testThePageIsTheScreensRoomForTheOrientation() {
-        let turned = CGSize(width: Self.screen.height, height: Self.screen.width)
-        XCTAssertEqual(DockedStrip.heights, 112, "52 pt above, 60 below")
-        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 112), Self.room)
-        XCTAssertEqual(ScreenPage.size(screen: turned, landscape: true, safeArea: 44, strips: 112), Self.room)
-        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: false, safeArea: 44, strips: 112), CGSize(width: 802, height: 1006))
-        XCTAssertEqual(ScreenPage.size(screen: CGSize(width: 834.4, height: 1194), landscape: false, safeArea: 44, strips: 112)?.width, 802, "whole points")
-        XCTAssertNil(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 900))
-    }
-
     /// A narrow window (Split View, Stage Manager) takes the screen's safe area, not its own: the first window as tall as
     /// the screen tells it, for good, so a status bar hidden later (concert mode) changes nothing; a shorter window, with
     /// insets of its own, uses the one kept, so its page is the full screen's (E-score-15). Before any window as tall as
@@ -60,7 +47,7 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertNil(ScreenPage.kept(nil, window: CGSize(width: 900, height: 700), screen: Self.screen, landscape: true, insets: 0),
                      "a Stage Manager window tells nothing")
         XCTAssertEqual(ScreenPage.kept(44, window: CGSize(width: 900, height: 700), screen: Self.screen, landscape: true, insets: 0), 44)
-        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 112), Self.room, "and so the full screen's page")
+        XCTAssertEqual(ScreenPage.size(screen: Self.screen, landscape: true, safeArea: 44, strips: 112, margin: 16), Self.room, "and so the full screen's page")
         XCTAssertEqual(ScreenPage.kept(nil, window: CGSize(width: 320, height: 1194), screen: Self.screen, landscape: false, insets: 44), 44,
                        "a slim window on a portrait iPad is as tall as it")
     }
@@ -83,14 +70,6 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(two.onScreenPages(false), two)
         let scrolled = PageViewSettings.Shown(turning: .scroll, size: .width)
         XCTAssertEqual(scrolled.onScreenPages(true), PageViewSettings.Shown(turning: .scroll, size: .page))
-    }
-
-    /// The strip names the layout for the screen beside its own page numbers (spec §4.3), in Russian and English.
-    func testTheStripSaysThePagesAreLarger() {
-        for (language, said) in [("ru", "с. 1 из 4 · крупно"), ("en", "p. 1 of 4 · larger")] {
-            let text = UIText(language: language)
-            XCTAssertEqual(text.format("pageView.largerPages", text.format("bar.page", "1", "4")), said)
-        }
     }
 
     /// The facade's answers as data (tests/contracts/facade-answers/marks.json): the step, its percent and the last step.

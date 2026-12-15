@@ -239,60 +239,6 @@ final class LibraryPlaylistsTests: XCTestCase {
         XCTAssertEqual(pieces(library, "Recital"), ["p_new"], "re-keyed (playlists.rekey)")
     }
 
-    /// E-playlists-6: a later build's file is shown with its one line, and nothing changes it.
-    func testALaterBuildsFileIsShownWithOneLineAndNeverChanged() async throws {
-        try piece("A waltz", id: "p_a", on: ["Recital"])
-        let library = model()
-        await library.reload()
-        let url = folder.appendingPathComponent(PlaylistsRecord.fileName)
-        let newer = try String(contentsOf: url, encoding: .utf8).replacingOccurrences(of: "\"version\": 1", with: "\"version\": 2")
-        try Data(newer.utf8).write(to: url)
-
-        await library.reloadPlaylists()
-
-        XCTAssertEqual(library.playlistsFile, .laterBuild)
-        XCTAssertEqual(names(library), ["Recital"], "shown")
-        XCTAssertFalse(library.playlistsEditable, "the controls are hidden")
-        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsReadOnly"])
-        library.playlistsNewerOnline = true
-        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsReadOnly"], "one line, never two")
-        let id = try XCTUnwrap(library.shelfPlaylists.first?.id)
-        let made = await library.createPlaylist("Bach")
-        let renamed = await library.renamePlaylist(id, to: "Concert")
-        let put = await library.playlistsRecord.put(["p_a"], on: ["Exam"])
-        XCTAssertEqual([made, renamed], [.failed, .failed])
-        XCTAssertFalse(put, "a folder import or a split says it could not")
-        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), newer, "nothing changed it")
-    }
-
-    /// Review 1, finding 2: a file that cannot be read is damaged, not absent: no playlist is made over it, the sync never
-    /// writes over it, and one line says so (E-playlists-6).
-    func testADamagedFileIsNeverWrittenOverAndSaysSoInOneLine() async throws {
-        try piece("A waltz", id: "p_a", on: ["Recital"])
-        let url = folder.appendingPathComponent(PlaylistsRecord.fileName)
-        let damaged = Data([0xFF, 0xFE, 0x00, 0xC3, 0x28])
-        try damaged.write(to: url)
-        let library = model()
-
-        await library.reload()
-
-        XCTAssertEqual(library.playlistsFile, .damaged)
-        XCTAssertTrue(library.shelfPlaylists.isEmpty)
-        XCTAssertFalse(library.playlistsEditable, "the controls are hidden")
-        library.playlistsNewerOnline = true
-        XCTAssertEqual(library.playlistsNote, library.text["library.playlistsDamaged"], "one line, and a true one")
-        let made = await library.createPlaylist("Bach")
-        XCTAssertEqual(made, .failed)
-        let record = library.playlistsRecord
-        let replaced = await record.replace(nil, with: "{}")
-        XCTAssertFalse(replaced, "the sync never writes over it")
-        let current = await record.current()
-        XCTAssertNil(current)
-        let put = await record.put(["p_a"], on: ["Exam"])
-        XCTAssertFalse(put)
-        XCTAssertEqual(try Data(contentsOf: url), damaged, "the bytes are as they were")
-    }
-
     /// An edit whose file changed while music-core worked on it (the sync wrote one meanwhile) is done again on the new
     /// file, so neither change is lost.
     func testAnEditIsDoneAgainOnAFileWrittenWhileMusicCoreWorked() async throws {

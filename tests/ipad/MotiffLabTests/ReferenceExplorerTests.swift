@@ -116,11 +116,4 @@ final class ReferenceExplorerTests: XCTestCase {
         XCTAssertEqual(engraving.height(at: 1800, stretch: false), 300)
         XCTAssertNil(ReferenceEngraving.viewBox("<svg/>"))
     }
-
-    func testAPositionIsNamedByItsTitleOrFigures() {
-        let text = UIText(language: "en")
-
-        XCTAssertEqual(ReferencePositionName.of(inversion: 0, title: "root position", figure: nil, text: text), "Root position")
-        XCTAssertEqual(ReferencePositionName.of(inversion: 1, title: "first inversion", figure: "6", text: text), "6")
-    }
 }

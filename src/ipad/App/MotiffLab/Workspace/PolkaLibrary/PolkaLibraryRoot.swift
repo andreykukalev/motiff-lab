@@ -1,21 +1,5 @@
 import SwiftUI
 
-extension LibraryView {
-    /// The app's root: the library; in a Debug build launched with `-ml-polka`, the library of «Полка» and its piece screen
-    /// in its place (PolkaLibraryRoot), until version 2.0 makes them the app's.
-    @ViewBuilder static var root: some View {
-        #if DEBUG
-        if PolkaLibraryRoot.requested {
-            PolkaLibraryRoot()
-        } else {
-            LibraryView()
-        }
-        #else
-        LibraryView()
-        #endif
-    }
-}
-
 /// The library of «Полка» and the piece screen it opens (version 2.0, stage 1; brief 4.1, 6.8.7): the one owner of the
 /// library's state (`LibraryModel`, the sync with the pieces online, the files being added). The app opens on the piece
 /// opened last when it opens on its notes, else on the library (the first-launch page while it is empty, B-99); a piece
@@ -23,10 +7,6 @@ extension LibraryView {
 /// in stage 1 (the piece screen is the notes'), so it stays in the library. The library is read again and synced as a
 /// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks.
 struct PolkaLibraryRoot: View {
-    #if DEBUG
-    static var requested: Bool { ProcessInfo.processInfo.arguments.contains("-ml-polka") }
-    #endif
-
     /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
     private static var samplePanel: String? {
         #if DEBUG

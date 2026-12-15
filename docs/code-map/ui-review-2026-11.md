@@ -1,5 +1,8 @@
 # UI review of the iPad app, November 2026 (v0.6.4, spec sections 11 and 13)
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `SwitchUITests` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 Scope: the iPad app's screens around PDF | Notes (`LibraryView`, `PdfScreen`, `ScoreScreen` and their controllers), their
 lifecycle, state and resources. Method: the code paths read end to end; music-core's calls of one switch timed in a loop
 on a project of 12 MB (a 6-page scanned PDF and Für Elise, `scratch/2026-11-15-v064-freeze/switchbench`); and a UI test

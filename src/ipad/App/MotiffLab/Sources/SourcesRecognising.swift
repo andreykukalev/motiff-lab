@@ -45,13 +45,6 @@ extension SourcesController {
         }
     }
 
-    /// The line before an original's pages are sent as a scan job (0035 section 6; v1.5 i-7, the 1.4 plan's answer 9: in
-    /// Sources too): what the iPad reads itself, what goes to the server and about how long; nil when the server takes no jobs.
-    func jobPlanLine(_ original: SourceLayers.Original, address: URL) async -> String? {
-        guard case .success(let kept) = await keptPdf(original) else { return nil }
-        return await ScanServer.jobPlanLine(data: kept.data, address: address, text: text)
-    }
-
     /// The original's pages, as kept in the piece, read by the scan server, for `sources.notes.recognise`.
     func readPages(_ original: SourceLayers.Original, address: URL, account: Account) async -> Result<Recognised, Refusal> {
         let kept: (data: Data, fileName: String)

@@ -147,11 +147,6 @@ final class PdfPagingTests: XCTestCase {
         XCTAssertEqual(PdfTurn.shown(a4, rotation: -180), a4)
     }
 
-    func testTheEdgeZoneIsTheKitsTouchSize() {
-        XCTAssertEqual(PageTurnGestures.edgeTurn(CGFloat.ds("h-touch") - 1, width: 834), -1, "the zone is the kit's h-touch, as on the notes")
-        XCTAssertEqual(PageTurnGestures.edgeTurn(CGFloat.ds("h-touch") + 1, width: 834), 0)
-    }
-
     /// A PDF of A4 pages, as most printed scores are.
     private func a4(_ count: Int) throws -> PDFDocument {
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842))
@@ -185,7 +180,7 @@ final class PdfPagingTests: XCTestCase {
         let view = BarPdfView()
         // PdfPages' page breaks: a page rests below its margin, the gap below the top strip.
         view.displaysPageBreaks = true
-        let margin = CGFloat.ds("s-4")
+        let margin = PolkaSpace.lg
         view.pageBreakMargins = UIEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
         view.apply(PageViewSettings.Shown(turning: .pages, size: size, ahead: ahead), landscape: landscape)
         view.document = try document ?? a4(3)

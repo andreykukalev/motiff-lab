@@ -62,26 +62,13 @@ enum ScreensHook {
 
 /// What the UI tests read from the app while they run (Debug builds, `-ml-screens`): the screen shown last and whether
 /// it is ready to read, the controllers alive, the score's renders, music-core's longest call and the app's memory (the
-/// switch test), and on the score's screen what the walk's journeys assert (ScreensUITests): the selection, Expand, the
-/// Pen and its ink, the roll's place, the playing.
+/// switch test), and on the score's screen its selection, the Pen and its ink.
 @MainActor
 enum ScreensProbe {
     /// The screen that showed a piece last: "score" or "pdf", as its controller took the piece.
     static var latest = "library"
     static weak var score: ScoreController? { didSet { latest = "score" } }
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
-    /// The score's screen's player, roll and assistant, as the screen wires them (ScoreWorkspace.wire).
-    static weak var player: Player?
-    static weak var roll: RollController?
-    static weak var assistant: AssistantController?
-
-    /// The score's screen hands over what the probe reads beside its page.
-    static func wired(player: Player, roll: RollController, assistant: AssistantController) {
-        self.player = player
-        self.roll = roll
-        self.assistant = assistant
-    }
-
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
     /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
     /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch.
@@ -103,15 +90,11 @@ enum ScreensProbe {
         return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(workspace()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
     }
 
-    /// The score's screen as the walk's journeys assert it, empty on any other screen: ` sel=480-2400 range=480-2400
-    /// focus=0 as=notes mode=navigate pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 guitar=0 closed=0 roll=drawer zoom=8x4
-    /// play=stopped tick=0 cycle=1 sound=1 variation=0 assistant=0`. The selection and what Play takes for it in ticks
-    /// (`none` without one), Expand and whether it shows the passage as a roll, the bar's mode, the Pen, the ink's strokes
-    /// and whether the Pen's history has a step to undo (a stroke kept reaches it before its ink is counted), the pen's
-    /// gesture (`stroke`), the page's scroll in points, the key shown in semitones from the written notes and whether a
-    /// guitar version shows («Инструмент»), the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), where the roll is and
-    /// its zoom (bars x octaves, `none` before it has drawn), the transport, the playing tick, Цикл, the sound loaded, a
-    /// variation heard, the assistant's panel.
+    /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
+    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 closed=0`. The selection and what Play takes for
+    /// it in ticks (`none` without one), Expand and whether it shows the passage as a roll, the mode, the Pen, the ink's
+    /// strokes and whether the Pen's history has a step to undo, the pen's gesture (`stroke`), the page's scroll in points,
+    /// the key shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18).
     static func workspace() -> String {
         guard latest == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
@@ -129,13 +112,7 @@ enum ScreensProbe {
         line += " ink=\(score.marksModel.markCount) undo=\(score.penModel.canUndo ? 1 : 0)"
         line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
         line += " scroll=\(Int(score.webView.scrollView.contentOffset.y))"
-        line += " key=\(score.keyModel.shown) guitar=\(score.guitar.shown == nil ? 0 : 1) closed=\(score.closedNotes.hidden.count)"
-        let zoom = roll?.zoom.map { "\($0.bars)x\($0.octaves)" } ?? "none"
-        line += " roll=\(roll?.place.map { $0 == .drawer ? "drawer" : "focus" } ?? "none") zoom=\(zoom)"
-        if let player = Self.player {
-            line += " play=\(player.state.rawValue) tick=\(Int(player.tick)) cycle=\(player.cycle ? 1 : 0) sound=\(player.ready ? 1 : 0) variation=\(player.hasVariation ? 1 : 0)"
-        }
-        return line + " assistant=\(assistant?.panelOpen == true ? 1 : 0)"
+        return line + " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
     }
 
     /// The app's own memory in MB, as the system counts it against the app (WebKit's processes not included).

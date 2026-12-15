@@ -1,5 +1,8 @@
 # Code map: iPad `Workspace/`, another key
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `KeyButton` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 Part of [`workspace.md`](workspace.md), beside [`workspace-guitar.md`](workspace-guitar.md). v1.10 key-ipad, spec
 «Другая тональность», ADR 0027 section 10: «Тональность» (in «Инструмент» in v1.10, on the bottom shelf since v1.13
 plan item 1) shows and plays the piece's notes moved by a
@@ -33,11 +36,6 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 22.
   a change opens the Notes); `KeyMenuItem`, its item in the shelf's «⋯»; `keyPopover`, «Тональность» under either.
   Where it stands is `Pill`'s (`fits` with `key`, `KeyRoom`: words, name, «⋯», before the tempo goes, E-key-18). Its
   words: `KeyViewModel.words`, `spoken`, `widest`, `originalName` and `KeyWords.say` (`ScoreKey.swift`, E-key-20).
-- `KeyMenuRow.swift`: the popover's content (the key shown by name, «−½» «+½», the line, the circle of fifths on `CircleDrawing` with
-  the Reference's short labels, `KeyViewModel.circle` from `reference.key` on piece 0: the original as its `PieceMark` in
-  ink, the shown key cobalt, a tap through `CircleDrawing.picked` / `place(at:in:)`, the Reference's too; «Как написано»,
-  «Сохранить в этой тональности»).
-  `save` nil on the PDF. `InstrumentMenu.swift` holds no key since v1.13 (no row, no badge).
 - PDF: `PdfScreen.notesInstrument`, `notesKey` opened by `OtherView.project`; `PdfScreenBar.instrumentButton` and
   `notesKeyButton` (on its shelf beside the metronome, E-key-19) keep the change and call `toNotes`.
 - Guitar drafts in another key: `SourcesController.saveForGuitar(_:semitones:)`, `placeGuitarNoteFromPiece(…semitones:)`.

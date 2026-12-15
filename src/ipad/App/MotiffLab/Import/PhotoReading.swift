@@ -91,7 +91,7 @@ final class PhotoReader: ObservableObject {
         let json = facadeRequest(request)
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanJoin, json) }
         guard let object = facadeObject(answer), readings.joined(object, from: read, reports: request["reports"] as? [String]) else {
-            problem = FacadeAnswer.problem(answer)
+            problem = FacadeAnswer.message(answer) ?? UIText.current["parts.pdf.failedNoWord"]
             return
         }
     }

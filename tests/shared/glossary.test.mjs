@@ -50,14 +50,13 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
-    ["settings.scanEngineHint", "Settings · «О приложении» · «Для проверки», where the player picks the scan server's engines, names them (docs/glossary.md)"],
 ]);
 
 const breaks = (language, text) =>
     [...NEVER[language], ...NEVER.both].filter(([word]) => word.test(text)).map(([word, instead]) => `${word} → ${instead}`);
 
 test("no interface text says a word the player's glossary never says", () => {
-    assert.ok(texts.length > 3000, `only ${texts.length} texts found: the files moved`);
+    assert.ok(texts.length > 1000, `only ${texts.length} texts found: the files moved`);
     const said = texts
         .filter(([, key]) => !ALLOWED.has(key))
         .flatMap(([language, key, text]) => breaks(language, text).map((word) => `${language} ${key}: ${word}`));
@@ -69,10 +68,11 @@ test("every text allowed a never-said word still says one, so the list keeps no 
     assert.deepEqual(needless, []);
 });
 
-/** The texts that name Motiff Lab's own server, which saves projects online and relays the assistant (docs/glossary.md). */
-const MOTIFF_SERVER_TEXTS = new Set([
-    "mentor.consentWhere", "mentor.sentNote", "drafts.assistantSentNote", "settings.planUnknown", "account.deleteMessage",
-]);
+/**
+ * The texts that name Motiff Lab's own server, which saves projects online and relays the assistant (docs/glossary.md):
+ * none of the screens of version 2.0 so far.
+ */
+const MOTIFF_SERVER_TEXTS = new Set([]);
 const namesMotiffServer = (text) => /сервер\S*\s+Motiff Lab|Motiff Lab(?:'s)? server/i.test(text);
 
 test("only the saving and assistant texts name Motiff Lab's server; scanning says the scan server", () => {

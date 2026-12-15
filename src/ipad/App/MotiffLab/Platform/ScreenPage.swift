@@ -9,7 +9,7 @@ import UIKit
 /// out again. The strips and the margins are the interface's (`room`).
 enum ScreenPage {
     /// What the interface takes of the screen around the page: its strips' heights together, the page's margin on each
-    /// side, and the status bar's height where it is hidden (the old interface's: PlatformMeasures.swift).
+    /// side, and the status bar's height where it is hidden (the piece screen's: `PolkaPieceScreen.pageRoom`).
     struct Room: Equatable, Sendable {
         var strips: CGFloat
         var margin: CGFloat

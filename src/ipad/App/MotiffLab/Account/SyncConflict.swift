@@ -2,7 +2,7 @@ import Foundation
 
 /// A piece a sync pass resolved with a conflict (v1.6 c-17b): what both devices changed differently, by where in the
 /// project file music-core says it is (the "in" of `project.resolve`'s "conflicts"), and the previous copy that keeps the
-/// other device's. Only what the library tells the player, by kind (its words: AccountWords.swift); the merge itself is
+/// other device's. Only what the library tells the player, by kind; the merge itself is
 /// music-core's (`ProjectMerge`).
 struct SyncConflict: Equatable, Sendable {
     /// The piece's title, as the library shows it.
@@ -12,7 +12,7 @@ struct SyncConflict: Equatable, Sendable {
     /// Where music-core found the conflicts: "workspace.observations", "notes.edits", "originals.marks.ink", ….
     let places: [String]
 
-    /// What the player calls a place in the file; the interface names each (`SyncConflict.Kind.key`, AccountWords.swift).
+    /// What the player calls a place in the file; the interface names each.
     enum Kind: CaseIterable, Sendable {
         case ideas, motifs, drafts, resumePoints, bookmarks, marks, phrases, notes, details, other
     }

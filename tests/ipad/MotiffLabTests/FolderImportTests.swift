@@ -249,16 +249,10 @@ final class FolderImportTests: XCTestCase {
 
     func testEveryWordTheImportNamesIsInBothLanguages() {
         var keys = FoundFilter.allCases.map { FoundFilter.key + $0.rawValue } + ["folderImport.filter.changed"]
-        keys += FolderMapping.allCases.map { "folderImport.folders." + $0.rawValue }
-        keys += ["fileName", "folder", "scoreHeader", "folderChoice", "player"].map { "folderImport.from." + $0 }
-        keys += ["waiting", "added", "failed", "skipped"].map { "folderImport.state." + $0 }
-        keys += ["offline", "folderLost"].map { "folderImport.paused." + $0 }
         keys += ["failDamaged", "failMissing", "failOffline", "failUnreadable", "skippedSame", "folderLostShort", "offlineTitle"].map { "folderImport." + $0 }
         for language in ["en", "ru"] {
             let text = UIText(language: language)
             for key in keys { XCTAssertNotEqual(text[key], key, "\(language): \(key)") }
         }
-        XCTAssertEqual(UIText(language: "ru").count("folderImport.addPieces", 3), "Добавить 3 пьесы")
-        XCTAssertEqual(UIText(language: "en").count("folderImport.addPieces", 1), "Add 1 piece")
     }
 }

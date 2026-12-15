@@ -66,41 +66,9 @@ final class AnswerLinksTests: XCTestCase {
         XCTAssertNil(exchange.actions)
     }
 
-    func testOnlyALinkIsAnAddressAndBlue() {
-        let pieces = AssistantChat.pieces(of: "На [[chord.1.1]]. [[summary]]", context: context, results: [])
-        let text = AnswerText.attributed(pieces, opened: 1)
-        let links = text.runs.compactMap(\.link)
-        XCTAssertEqual(links, [URL(string: "motiff-answer:1")!])
-        XCTAssertEqual(AnswerText.index(of: links[0]), 1)
+    func testOnlyALinksAddressIsReadAsAnAnswerIndex() {
+        XCTAssertEqual(AnswerText.index(of: URL(string: "motiff-answer:1")!), 1)
         XCTAssertNil(AnswerText.index(of: URL(string: "https://example.com")!))
-    }
-
-    func testALinksCardOffersOnlyTheWaysOnItsKindHas() {
-        let ru = UIText(language: "ru")
-        let pieces = AssistantChat.pieces(of: "[[chord.1.1]] [[key.1]] [[phrase.2]] [[term.albertiBass|альбертиевы басы]]", context: context, results: [])
-        func ways(_ index: Int) -> [AnswerAction] {
-            AnswerLinkCard(link: pieces[index].link!, bars: pieces[index].bars, text: ru, act: { _ in }, close: {}).ways.map(\.action)
-        }
-        XCTAssertEqual(ways(0), [.select(1...1), .listen(1...1), .reference(.chord(step: 5, alter: 0, type: "minor"))])
-        XCTAssertEqual(ways(2), [.reference(.key(fifths: 0, minor: true))])
-        XCTAssertEqual(ways(4), [.select(5...8), .listen(5...8)])
-        XCTAssertEqual(ways(6), [.reference(.explorer("alberti"))])
-        XCTAssertEqual(AnswerLinkCard(link: pieces[4].link!, bars: 5...8, text: ru, act: { _ in }, close: {}).ways.first?.label, "Выделить такты 5–8")
-    }
-
-    /// E-links-3: an open link's card goes right after the sentence that holds the word, the rest of the answer under it.
-    func testALinksCardOpensAfterTheSentenceThatHoldsTheWord() {
-        let pieces = AssistantChat.pieces(of: "Начало на [[chord.1.1]] в [[key.1]]. Потом [[phrase.2]] на 1.5 такта. [[summary]]", context: context, results: [])
-        func split(_ opened: Int?) -> [String] {
-            let words = AnswerText.split(pieces, opened: opened)
-            return [String(words.head.characters)] + (words.tail.map { [String($0.characters)] } ?? [])
-        }
-
-        XCTAssertEqual(split(nil), ["Начало на Am в ля минор. Потом фраза 2 на 1.5 такта. Пьеса в двух частях"])
-        XCTAssertEqual(split(1), ["Начало на Am в ля минор.", "Потом фраза 2 на 1.5 такта. Пьеса в двух частях"])
-        XCTAssertEqual(split(5), ["Начало на Am в ля минор. Потом фраза 2 на 1.5 такта.", "Пьеса в двух частях"], "1.5 goes on")
-        XCTAssertEqual(split(7).count, 1, "the last sentence: the card after the whole answer")
-        XCTAssertEqual(AnswerText.split(pieces, opened: 1).tail?.runs.compactMap(\.link), [URL(string: "motiff-answer:5")!], "a link after the card keeps its own address")
     }
 
     /// E-links-3: a place's or a chord's bars are ringed while its card is open, a key and a term ring none, and the ring is

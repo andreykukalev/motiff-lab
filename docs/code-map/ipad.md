@@ -1,5 +1,10 @@
 # Code map: the iPad app (`src/ipad/App`), index
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `FirstRunJourneys`, `MapJourneys`, `PictureJourneys`, `ScoreJourneys`, `ScreensPdf`, `ScreensRecording`,
+`SpeedJourneys`, `SpeedUITests`, `SwitchJourneys` (`.swift`) are gone with it. What is said of them is history; the kept
+files' entries stand.
+
 SwiftUI over the one C# music-core (NativeAOT framework, `src/ipad/Core`). The app's Swift is in feature folders under
 `src/ipad/App/MotiffLab` (blueprint v0.7, section 5.2; step B1). `project.yml` compiles every file below that folder, so a
 new file needs no project edit. `Account.json` and the asset catalogues (`AppIcon.xcassets`, `Icons.xcassets`, written by

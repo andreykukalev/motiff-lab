@@ -116,35 +116,4 @@ final class ClosedNotesTests: XCTestCase {
     }
 
     // MARK: - What opens them on the screen
-
-    /// Closed notes (v1.18, E-closed-12) belong to the selection and the view they were closed on: another selection or
-    /// none, the guitar version and a view shown over the piece each open them; the piece itself shown again does not.
-    func testClosedNotesOpenWithAnotherSelectionOrView() {
-        let workspace = ScoreWorkspace(piece: OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: ""))
-        let opening: [(String, () -> Void)] = [
-            ("another selection", { workspace.selectionChanged(ScoreSelection(onset: 0, end: 3840, firstBar: 1, lastBar: 2)) }),
-            ("no selection", { workspace.selectionChanged(nil) }),
-            ("the guitar version", { workspace.guitarShownChanged(true, dark: false) }),
-            ("a view shown over the piece", { workspace.viewShownOver(.init(piece: workspace.piece, pdf: false)) }),
-        ]
-        for (what, open) in opening {
-            workspace.closedNotes.close(selection, hands: .both)
-            XCTAssertNotNil(workspace.closedNotes.span, "closed before \(what)")
-            open()
-            XCTAssertNil(workspace.closedNotes.span, "\(what) opens them")
-        }
-        workspace.closedNotes.close(selection, hands: .both)
-        workspace.viewShownOver(nil)
-        XCTAssertNotNil(workspace.closedNotes.span, "the piece itself shown again keeps them")
-    }
-
-    /// Closed notes (v1.18, E-closed-12) go with the screen: open and forgotten, never kept.
-    func testTheScreenGoingOpensClosedNotes() async {
-        let workspace = ScoreWorkspace(piece: OpenPiece(id: 9_000_003, title: "Nocturne", pages: [], timemap: ""))
-        await ClosedPieces.close(workspace.piece.id)
-        workspace.closedNotes.close(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1, noteIds: ["n1"]), hands: .right)
-        workspace.disappeared()
-        XCTAssertNil(workspace.closedNotes.span)
-        XCTAssertEqual(workspace.closedNotes.hands, .both)
-    }
 }

@@ -2,13 +2,13 @@ import PDFKit
 import SwiftUI
 import UIKit
 
-/// Where a PDF's page brought to the top rests (#495 UX-12), as the notes' pages do (Web/score.css `--pad-top`, `showPage`
-/// of the score page, ipad-page/page-navigation.ts): a gap of `s-4` below the top strip, whose bottom edge is the top of
-/// the pages' view since v1.7 e-2 («Пюпитр»); the first page at the top of the document rests below PDFKit's own page
-/// break, also `s-4`. The rules are plain numbers, so the tests check them without a PDF view.
+/// Where a PDF's page brought to the top rests (#495 UX-12), as the notes' pages do (`showPage` of the score page,
+/// ipad-page/page-navigation.ts): a gap of `space.lg` below the top strip, whose bottom edge is the top of the pages' view
+/// since v1.7 e-2 («Пюпитр»); the first page at the top of the document rests below PDFKit's own page break, also
+/// `space.lg`. The rules are plain numbers, so the tests check them without a PDF view.
 enum PageRest {
     /// The gap between the top strip and a page at the top of the view, as on the notes.
-    static var gap: CGFloat { CGFloat.ds("s-4") }
+    static var gap: CGFloat { PolkaSpace.lg }
 
     /// The scroll offset that brings a page whose top is at `page` in the content to `pageTop`, within what the scroll
     /// view can reach: from `lowest` (its top) to `highest` (its end).
@@ -211,9 +211,9 @@ final class BookmarkTab: PDFAnnotation {
         let height = width * 3.2
         let bounds = CGRect(x: box.maxX - width, y: box.maxY - box.height * 0.06 - height, width: width, height: height)
         super.init(bounds: bounds, forType: .square, withProperties: nil)
-        // The page is paper in both appearances, so the tab takes the daylight carmine.
-        fill = DesignTokens.dynamicColor("ink-carmine").resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).cgColor
-        radius = min(width / 2, DesignTokens.length("r-xs"))
+        // The page is paper in both appearances, so the tab takes the daylight red of the kit's pen.
+        fill = PolkaPen.red.light.uiColor.cgColor
+        radius = min(width / 2, PolkaRadius.xs)
         shouldDisplay = true
         shouldPrint = false
     }
@@ -250,8 +250,8 @@ struct PdfPages: UIViewRepresentable {
         view.apply(shown, landscape: landscape)
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = true
-        view.pageBreakMargins = UIEdgeInsets(top: CGFloat.ds("s-4"), left: CGFloat.ds("s-4"), bottom: CGFloat.ds("s-4"), right: CGFloat.ds("s-4"))
-        view.backgroundColor = DesignTokens.dynamicColor("desk")
+        view.pageBreakMargins = UIEdgeInsets(top: PolkaSpace.lg, left: PolkaSpace.lg, bottom: PolkaSpace.lg, right: PolkaSpace.lg)
+        view.backgroundColor = .polka(PolkaPalette.ground)
         view.document = document
         view.autoScales = true
         controller.view = view

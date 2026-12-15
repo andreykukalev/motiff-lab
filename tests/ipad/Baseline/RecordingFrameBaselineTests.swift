@@ -88,42 +88,6 @@ final class RecordingFrameBaselineTests: XCTestCase {
         return try XCTUnwrap(CheckShelf(answer: answer))
     }
 
-    /// REC-01: «Распознать» on a recording of a piece with Notes offers «Опора ▾» over the Notes music-core offers, the
-    /// working ones first and «Без опоры» last, first set to the working Notes (E-frame-1) and only on the first read, so a
-    /// pick, «Без опоры» too, stays (E-frame-9); «Размер, темп, затакт» are optional: the metres are music-core's, the pickup
-    /// stops a 16th short of the bar, an empty or 0 tempo is not entered, and nothing entered sends nothing.
-    func testREC01RecogniseOffersTheReferenceAndTheOptionalMetreTempoAndPickup() async throws {
-        let (sources, recording, notes) = try await pieceWithRecording()
-        XCTAssertTrue(sources.canRecognise(recording), "«Распознать» on the recording's row")
-        let offer = try await frameAnswer(of: sources)
-        XCTAssertNil(offer.frame, "nothing heard yet")
-        XCTAssertEqual(offer.offered.map(\.id), [notes], "the piece's own Notes")
-        XCTAssertEqual(FrameChoice.kept(nil, first: true, offered: offer.offered), notes, "«Опора» first the working Notes")
-        XCTAssertEqual(FrameReferencePicker.choices(offer.offered, offersNone: true), [notes, nil], "«Без опоры» last")
-        XCTAssertNil(FrameChoice.kept(nil, first: false, offered: offer.offered), "E-frame-9: «Без опоры» picked stays")
-        XCTAssertEqual(FrameChoice.kept(notes, first: false, offered: offer.offered), notes)
-        XCTAssertNil(FrameChoice.standard([]), "E-frame-1: «Без опоры» only on a piece with no Notes to offer")
-
-        XCTAssertEqual(offer.signatures.first { $0.signature == "3/8" }?.sixteenths, 6, "the metres as music-core takes them")
-        XCTAssertEqual(FrameEntry(signature: "3/8").longestPickup(in: offer.signatures), 5, "E-frame-3: a 16th short of its bar")
-        XCTAssertEqual(FrameEntry().longestPickup(in: offer.signatures), 15, "no metre: a 16th short of the longest bar")
-        XCTAssertNil(FrameEntry.tempo(typed: ""), "E-frame-2: empty is not entered")
-        XCTAssertNil(FrameEntry.tempo(typed: "0"))
-        XCTAssertEqual(FrameEntry.tempo(typed: "66"), 66)
-        XCTAssertEqual(Array(FrameChoice(reference: notes).fields.keys), ["reference"], "nothing entered: no \"entered\"")
-        XCTAssertEqual(Array(FrameEntry(signature: "3/8", pickup: 0).fields.keys), ["signature"], "E-frame-8: no pickup sent")
-        let heard = HeardRecording(engine: "transkun", milliseconds: 1_000, parts: [(index: 0, midi: Data([1]))])
-        let sent = SourcesController.hearFields(heard, original: recording.id, hint: nil, now: "", frame: FrameChoice(reference: notes))
-        XCTAssertEqual(sent["reference"] as? String, notes, "the reference goes with Send")
-        XCTAssertNil(SourcesController.hearFields(heard, original: recording.id, hint: nil, now: "", frame: FrameChoice())["reference"], "«Без опоры»: guessed as before")
-
-        let russian = UIText(language: "ru")
-        XCTAssertEqual(russian["frame.reference"], "Опора")
-        XCTAssertEqual(russian["frame.referenceNone"], "Без опоры")
-        XCTAssertEqual(russian["frame.entered"], "Размер, темп, затакт")
-        XCTAssertEqual(russian["frame.notEntered"], "не указан")
-    }
-
     /// REC-02: heard with «Опора», the recording's notes are new Notes under it on the bars of the piece's Notes, with what
     /// was entered kept; a recording that matches too little of them is written by the recording and the toast says why;
     /// «Опора» on Notes removed meanwhile is written by the recording too and said so (E-frame-10), the hearing kept.
@@ -146,53 +110,6 @@ final class RecordingFrameBaselineTests: XCTestCase {
         await sources.remove(try XCTUnwrap(sources.layers.notes(notes)))
         _ = try await hear(try performance(), recording, in: sources, choice: FrameChoice(reference: notes))
         XCTAssertEqual(sources.toast?.text, sources.text["sources.sheet.toastHeard"] + " · Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи")
-    }
-
-    /// REC-03: «Вид» on working notes heard on the Notes' bars: «Ноты записи», the line of honesty, «Такты и ритм» by the Notes;
-    /// its «Опора» lists no «Без опоры» (switched off is that, E-frame-5); switched off and on again, the notes are written
-    /// again with a toast that undoes it, what was entered kept; with the Notes removed the line says «Опора удалена» and
-    /// the bars stay, and «Опора» has nothing left to offer (E-frame-10).
-    func testREC03TheInfoTellsWhoseBarsTheNotesHaveAndSwitchesThem() async throws {
-        let (sources, notes, heard, read) = try await heardOnTheNotes()
-        let frame = try XCTUnwrap(read.frame, "notes heard in a recording have their part in «Вид»")
-        XCTAssertEqual(frame.id, heard)
-        XCTAssertTrue(frame.applied)
-        XCTAssertEqual(frame.reference?.id, notes)
-        XCTAssertTrue(frame.line?.hasPrefix("Такты, размер и доли выведены из нот «") == true, frame.line ?? "no line")
-        XCTAssertEqual(frame.entered?.quarterNotesPerMinute, 66, "what was entered, kept")
-        XCTAssertEqual(RecordingFrameInfo.reference(of: frame, offered: read.offered), notes)
-        XCTAssertEqual(FrameChoice.standard(read.offered), notes, "E-frame-1: working notes heard, the first Notes offered")
-        XCTAssertFalse(FrameReferencePicker.choices(read.offered, offersNone: false).contains(nil), "no «Без опоры» in «Вид»")
-        let russian = UIText(language: "ru")
-        XCTAssertEqual(russian["frame.title"], "Ноты записи")
-        XCTAssertEqual(russian["frame.bars"], "Такты и ритм")
-        XCTAssertEqual(russian.format("frame.byNotes", "Henle"), "по нотам «Henle»")
-        XCTAssertEqual(russian["frame.byRecording"], "по записи")
-
-        let off = await sources.writeFrame(of: heard, reference: nil, entered: FrameEntry(frame.entered))
-        XCTAssertNil(off, sources.status ?? "written by the recording")
-        XCTAssertEqual(sources.toast?.text, sources.text["frame.toastByRecording"])
-        XCTAssertNotNil(sources.toast?.undo, "the toast undoes it")
-        let afterOff = try await frameAnswer(of: sources)
-        let byRecording = try XCTUnwrap(afterOff.frame)
-        XCTAssertFalse(byRecording.applied)
-        XCTAssertNil(byRecording.line)
-        XCTAssertEqual(FrameEntry(byRecording.entered), FrameEntry(quarterNotesPerMinute: 66), "what was entered stays")
-
-        let on = await sources.writeFrame(of: heard, reference: notes, entered: FrameEntry(byRecording.entered))
-        XCTAssertNil(on, sources.status ?? "written on the Notes again")
-        XCTAssertEqual(sources.toast?.text, sources.text.format("frame.toastByNotes", frame.reference?.name ?? ""))
-        let afterOn = try await frameAnswer(of: sources)
-        XCTAssertEqual(afterOn.frame?.line, frame.line, "the same bars as heard")
-
-        await sources.remove(try XCTUnwrap(sources.layers.notes(notes)))
-        let removed = try await frameAnswer(of: sources)
-        let kept = try XCTUnwrap(removed.frame)
-        XCTAssertTrue(kept.applied, "the bars stay as they were")
-        XCTAssertEqual(kept.reference?.removed, true)
-        XCTAssertTrue(kept.line?.hasSuffix("Опора удалена: такты остались как были.") == true, kept.line ?? "no line")
-        XCTAssertEqual(removed.offered, [], "nothing left to take the bars from")
-        XCTAssertNil(FrameChoice.kept(notes, first: false, offered: removed.offered), "E-frame-10: the Notes picked gone")
     }
 
     /// REC-04: the grey notes are the ones music-core takes for likely overtones: the frame's, counted in «Вид» («Вероятных

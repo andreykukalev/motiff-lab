@@ -44,102 +44,6 @@ final class HarmonyBaselineTests: XCTestCase {
         return (insights, selection)
     }
 
-    /// INS-04: bars 1–4 of Für Elise move Am → E → Am; the row says the move with its steps and how often it is heard again,
-    /// and its places in the piece's order, each by its role in the form with its bars small after it, never the selection
-    /// itself; on every lens and «Гармония», not on «Как сыграть». More than eight: the first eight, the total said. A move
-    /// heard nowhere else: one line and no place; fewer than two clear chords: no row. «Слушать подряд» hands the player
-    /// the places in turn, the one sounding ringed, and pressed while they sound it is «Стоп».
-    func testINS04WhereElseThisHarmonyIsHeard() async throws {
-        XCTAssertEqual([russian["returns.title"], russian["returns.inTurn"], russian["circle.show"], russian["dna.stop"]],
-                       ["Где ещё звучит эта гармония", "Слушать подряд", "Показать в нотах", "Стоп"])
-        let elise = try await furElise()
-        let (insights, selection) = try await read(elise, bars: 1, 4)
-        let returns = try XCTUnwrap(insights.returnsShown, "bars 1–4 move Am → E → Am")
-        XCTAssertEqual(returns.text, "Am → E → Am · T → D → T звучит ещё 6 раз.", "the chords as a move, its steps, how often")
-        XCTAssertEqual(returns.places.map(\.label), ["Конец раздела A", "Начало раздела A", "Конец раздела A",
-                                                     "Конец раздела C, перед возвращением A", "Начало раздела A", "Конец раздела A"],
-                       "each place by its role in the form, in the piece's order")
-        XCTAssertEqual(returns.places.first?.bars, "такты 17–21", "its bars small after it")
-        XCTAssertEqual(returns.certainty, "inferred", "the chords are the app's reading, said so")
-        XCTAssertFalse(returns.places.contains { $0.onset < selection.end && $0.end > selection.onset }, "never the selection itself")
-        let lenses: [String?] = [nil, "harmony", HowToPlay.lens]
-        let shownOn = lenses.map { lens -> Bool in
-            if let lens { insights.show(lens: lens) } else { insights.filter(nil) }
-            return insights.returnsShown == returns
-        }
-        XCTAssertEqual(shownOn, [true, true, false], "on every lens and «Гармония», not on «Как сыграть»")
-        insights.filter(nil)
-        XCTAssertNil(insights.understanding?.facts.first { $0.id == returns.id }, "a row of its own, not one of the facts")
-
-        var asked: (places: [Range<Double>], stops: Int) = ([], 0)
-        insights.placesInTurn = { asked.places = $0 }
-        insights.placesInTurnStop = { asked.stops += 1 }
-        insights.hearInTurn()
-        XCTAssertEqual(asked.places.count, 6, "«Слушать подряд»: each place")
-        XCTAssertEqual(asked.places.map(\.lowerBound), returns.places.map(\.onset), "in the piece's order")
-        insights.inTurnChanged(4)
-        XCTAssertEqual(insights.chosen?.place, 4, "the place sounding is ringed")
-        insights.hearInTurn()
-        XCTAssertEqual(asked.stops, 1, "pressed while they sound: «Стоп»")
-
-        let fiveToEight = try await read(elise, bars: 5, 8)
-        let many = try XCTUnwrap(fiveToEight.insights.returnsShown, "bars 5–8 move Am → E")
-        XCTAssertEqual(many.text, "Am → E · T → D звучит ещё 12 раз; здесь первые 8.")
-        XCTAssertEqual(many.places.count, 8, "eight at most")
-        let nineToTwelve = try await read(elise, bars: 9, 12)
-        XCTAssertNil(nineToTwelve.insights.returnsShown, "fewer than two clear chords in a row: no row")
-
-        let bach = try XCTUnwrap(StarterPieces.all.first { $0.id == "bach-prelude-c" }, "Bach's prelude is in the app")
-        let prelude = try await open(bach.file, try XCTUnwrap(bach.data))
-        let once = try await read(prelude, bars: 1, 4)
-        let nowhere = try XCTUnwrap(once.insights.returnsShown, "bars 1–4 move C → Dm → G7 → C")
-        XCTAssertEqual(nowhere.text, "C → Dm → G7 → C · T → S → D → T: этот ход больше нигде не звучит.", "one honest line")
-        XCTAssertEqual(nowhere.places, [], "no place, so no «Слушать подряд»")
-    }
-
-    /// INS-04, «Слушать подряд» (the plan lead's decision 2): each place once, a short pause, then the next, through the one
-    /// player; a pause in the middle ends the run; on the score's workspace, a touch of the notes stops the run and its sound.
-    func testINS04HeardInTurnEachPlaceOnceAndATouchOfTheNotesStopsIt() async throws {
-        let places: [Range<Double>] = [1920..<5760, 7680..<11_520]
-        let player = Player()
-        players.append(player)
-        let run = PlacesInTurn()
-        run.start(places, on: player)
-        XCTAssertEqual(player.loop, places[0], "the first place, played once")
-        run.followed(state: .playing, loop: places[0], tick: 2160)
-        run.followed(state: .stopped, loop: places[0], tick: 1920)
-        XCTAssertEqual(run.current, 0, "heard through: a short pause first")
-        XCTAssertEqual(PlacesInTurn.pause, .milliseconds(800))
-        await until { run.current == 1 }
-        let next = run.current
-        let looped = player.loop
-        XCTAssertEqual(next, 1, "then the next place")
-        XCTAssertEqual(looped, places[1])
-        run.followed(state: .playing, loop: places[1], tick: 7920)
-        run.followed(state: .stopped, loop: places[1], tick: 9000)
-        XCTAssertNil(run.current, "a pause in the middle is the player's: the run ends")
-
-        let kit = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let piece = try await open(kit.fileName, kit.data, title: kit.title)
-        let workspace = ScoreWorkspace(piece: piece)
-        players.append(workspace.player)
-        workspace.wire()
-        await workspace.player.load(piece: piece.id)
-        let ready = workspace.player.ready
-        XCTAssertTrue(ready, "the sound loaded")
-        workspace.hearInTurn(places)
-        await until { workspace.player.state == .playing && workspace.player.tick > places[0].lowerBound + 240 }
-        let sounding = workspace.insights.inTurn
-        XCTAssertEqual(sounding, 0, "the first place sounds, the button reads «Стоп»")
-        workspace.score.blankTapped?()
-        await until { workspace.player.state == .stopped }
-        try await Task.sleep(for: .milliseconds(300))
-        let state = workspace.player.state
-        let current = workspace.inTurn.current
-        XCTAssertEqual(state, .stopped, "a touch of the notes stops the sound, not only the run")
-        XCTAssertNil(current)
-    }
-
     /// INS-02 (1.17): in three, a low note on the bar's first beat and the chord above it on the next two is named «вальсовый
     /// бас» in «Из каких кусков», the bars with it together.
     func testINS02TheWaltzBassIsAFigureOfItsOwn() async throws {
@@ -150,19 +54,6 @@ final class HarmonyBaselineTests: XCTestCase {
         let left = try XCTUnwrap(pieces.places.first { $0.label.hasPrefix("Левая") }, "the left hand's line")
         XCTAssertEqual(left.label, "Левая: вальсовый бас (бас, потом аккорд дважды)")
         XCTAssertEqual(left.bars, "такты 1–4")
-    }
-
-    /// MAP-01 and MAP-03 (1.17): Für Elise's «Ходы гармонии» say the secondary dominant of section C as the dominant of the
-    /// chord it leads to, «A7 → Dm · D к iv», and so does the memo's «Гармония:».
-    func testMAP01AndMAP03ASecondaryDominantIsSaidAsTheDOfItsChord() async throws {
-        let elise = try await furElise()
-        let answer = await DnaMap.read(piece: elise.id)
-        let map = try XCTUnwrap(answer, "music-core's map of Für Elise")
-        XCTAssertEqual(map.progressions.map(\.line),
-                       ["Раздел A стоит на Am → E → Am · T → D → T · 6 раз, ещё в C", "В разделе C: A7 → Dm · D к iv · 2 раза"])
-        let memo = PieceMemo(map: map, text: russian)
-        XCTAssertEqual(russian.format("map.memoProgressions", memo.progressions.joined(separator: "; ")),
-                       "Гармония: Am → E → Am (T → D → T); A7 → Dm (D к iv)")
     }
 
     /// Four bars of 3/4: the right hand's tune, the left hand's bass on each first beat and the chord above it twice.

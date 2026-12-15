@@ -1,5 +1,9 @@
 # Code map: iPad `Library/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `AwayPieceSheet`, `LibraryWords`, `PlaylistDialogs`, `PlaylistViews` (`.swift`) are gone with it. What is said of
+them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Library`. Cut by model and views (W2.12, ADR 0031,
 v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace-screen.md`](workspace-screen.md)). Since
 the library on call (spec `product/specs/library-on-call.md`, Andrei 2026-12-01) the app opens on the piece left last, the
@@ -29,13 +33,6 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
 - `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
-- `StarterShelf.swift` (v1.17, «Начать с классики», #62): `StarterShelf`, the pieces the app carries as cards (title,
-  composer and years, period and level, «В библиотеке» once a copy is here) with ⓘ «Об источнике» (`StarterSource`: the
-  edition, the printed one it is based on, who typeset it, the licence and the edition's page), on the first-launch page
-  and in «Вся библиотека» below `quietFrom` (5) pieces; `StarterMenu`, the same pieces in «Добавить пьесу»'s menu after
-  the example. A tap is `LibraryModel.openStarter`: a copy here opens (`copy(of:)`, by the original's file name and size,
-  `PieceSummary.isCopy`), else `OpenPiece.starter` adds one, titled in the interface's language with its composer and the
-  tag «Классика», saved as a new piece.
 - `PieceMemoLines.swift` (v1.15): the piece's memo in one line for its card, by file in the device's settings
   (`motiff.pieceMemos.<folder>`), written by `Workspace/ScoreWorkspace.mapRead` whenever the map is read, forgotten with
   the piece (`LibraryModel.forgetRecent`); beside it (`Kind.path`, v1.16) the path's line, «Середина раздела A: как
@@ -43,24 +40,6 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `PieceMemoLinesTests`, `DoorPathTests`.
 - `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
   `Platform/PieceRoom` by the screen as the panel opens or the app goes to the background.
-- `LibraryPanel.swift`: `LibraryPanelState` (the tab, order and playlist kept between openings), `LibraryPanel` («Добавить
-  пьесу» a menu of the ways in handed in by the screen, `addWays`, v1.12),
-  `LibraryPanelList` (the pieces by title, by composer under their names or recent; the playlists; a playlist's pieces
-  numbered in its own order; the piece on screen marked) and `LibraryPanelLayer` (the dimmed notes behind, the slide from
-  the left, portrait about three quarters wide; no edge swipe).
-- `LibraryShelfView.swift`: the tabs, then the list with «Нет на этом iPad» at its end, or the playlists; the empty
-  states; `columns`, also the online shelf's (`Account/OnlineProjects`).
-- `LibraryTabs.swift`: `LibraryTabs`, `LibraryFilter`, `LibrarySearchField`, `LibraryIndex`: the ways to find a piece;
-  «Для гитары» (`LibraryQuery.forGuitar`, offered by `hasGuitar`, v1.9 и-4) beside «Без нот»; a piece with a guitar
-  draft has `LibrarySource.guitar` (from `PieceSummary.guitar`, music-core's summary), the last of its line's icons.
-- `LibraryList.swift`: `LibraryList`, `LibraryLine` (with picking to recognise), `SourceIcons`, `LineField`, `GroupList`.
-- `LibrarySwipe.swift`: a piece's actions: `LineSwipe` (the line's swipe) and `PieceActions` (the long press, Delete
-  asking once more).
-- `PieceCard.swift`: `ContinueShelf` («Продолжить», a row of cards; in «Вся библиотека» a card's long press is the line's
-  `PieceActions`, properties and Delete, v1.13 E-lib-1) and `PieceCard` (the picture or the icon of what the
-  piece is, its title, its composer or kind and when it was opened, its memo line once its map was read, v1.15, and the
-  path's line under it once the piece closed with a place worked at, v1.16; `kind`, a piece that is only its recording called a
-  recording, `PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there; what the library
   asks, `AwayPieceSheet.swift`.
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the

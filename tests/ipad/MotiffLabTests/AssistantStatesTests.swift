@@ -35,27 +35,6 @@ final class AssistantStatesTests: XCTestCase {
         AssistantAsk(piece: 0, selection: selection, wholePiece: selection == nil, scope: "Bar 3", language: "en", role: "mentor", relay: relay)
     }
 
-    func testTheBarsSelectedAfterAskAboutThePieceAreWhatTheNextQuestionIsAbout() {
-        XCTAssertTrue(AssistantScope.selection.isWholePiece(nil), "with nothing selected, the whole piece")
-        XCTAssertFalse(AssistantScope.selection.isWholePiece(bar3), "with bars selected, those bars")
-        let whole = AssistantScope.choose(wholePiece: true, selection: bar3)
-        XCTAssertTrue(whole.isWholePiece(bar3), "the whole piece, chosen while bar 3 stands")
-        XCTAssertFalse(whole.isWholePiece(bar4), "bar 4 selected after it: the question is about bar 4")
-        XCTAssertEqual(AssistantScope.choose(wholePiece: true, selection: nil), .selection)
-        XCTAssertEqual(AssistantScope.choose(wholePiece: false, selection: bar3), .selection)
-
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        assistant.open(wholePiece: true, selection: nil)
-        XCTAssertTrue(assistant.panelOpen)
-        XCTAssertTrue(assistant.scope.isWholePiece(nil))
-        XCTAssertFalse(assistant.scope.isWholePiece(bar3), "Ask about the piece, then bars selected: they reach the model")
-        assistant.choose(wholePiece: true, selection: bar3)
-        XCTAssertTrue(assistant.scope.isWholePiece(bar3))
-        assistant.open(wholePiece: false, selection: bar3)
-        XCTAssertFalse(assistant.scope.isWholePiece(bar3), "Ask on the selection looks at it")
-    }
-
     /// Andrei, 2026-11-18: picking the selected bars in the panel scrolls the score to them (the page's `reveal`, the one
     /// way the app brings a passage into view); the whole piece moves nothing, and nor does the panel opening on them.
     func testPickingTheSelectedBarsBringsThemIntoView() async {
@@ -102,7 +81,7 @@ final class AssistantStatesTests: XCTestCase {
     func testEveryStateAndProblemIsSaidInBothLanguages() {
         let problems: [RelayProblem] = [.notSignedIn, .unreachable, .notAllowed, .pro, .tooLarge, .dailyCap, .refused, .server]
         let notes = problems.map(\.note) + ["mentor.noConsent", "mentor.notConfigured", "mentor.tooManyBars"]
-        let keys = notes.map(AssistantRecovery.shown) + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key) + ["padAssistant.retry"]
+        let keys = notes.map(AssistantRecovery.shown) + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
         for language in ["en", "ru"] {
             let text = UIText(language: language)
@@ -167,10 +146,6 @@ final class AssistantStatesTests: XCTestCase {
         let declined = AssistantController(store: AssistantStore(folder: folder), defaults: defaults)
         XCTAssertFalse(declined.consentGiven)
         XCTAssertFalse(declined.consentAskedAgain, "withdrawn, it is asked as before a first question")
-        let text = UIText(language: "ru")
-        XCTAssertTrue(text["mentor.consentPiece"].contains("самые плотные такты"))
-        XCTAssertTrue(text["mentor.consentDigest"].contains("темп выделенных тактов"))
-        XCTAssertNotEqual(UIText(language: "en")["mentor.consentAgain"], "mentor.consentAgain")
     }
 
     func testWithoutConsentNothingIsAskedOfTheAPI() async {

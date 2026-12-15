@@ -44,15 +44,6 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertNil(ScanHealth(["status": "ok"]), "not a scan server")
     }
 
-    func testTheLineBeforeSendingSaysWhatTheIPadReadAndWhatGoesToTheServer() {
-        let plan = ScanJobPlan(device: [1: "a", 2: "b", 3: "c", 5: "d"], engine: "vector 1", server: [4, 6])
-
-        XCTAssertEqual(plan.line(russian, minutes: 3), "4 страницы прочитаны на iPad. 2 страницы отправим на распознавание, около 3 минут.")
-        XCTAssertEqual(plan.line(english, minutes: 1), "4 pages read on this iPad. 2 pages go to be recognised, about 1 minute.")
-        XCTAssertEqual(ScanJobPlan(server: [1]).line(russian, minutes: 1), "1 страницу отправим на распознавание, около 1 минуты.")
-        XCTAssertEqual(ScanJobPlan(device: [1: "a"]).line(russian, minutes: nil), "1 страница прочитана на iPad.", "nothing to send")
-    }
-
     func testAPageNoEngineReadIsPlacedBeforeTheNotesPageItComesBeforeOrAfterTheLastBar() throws {
         // Three pages of the notes, two bars of 4/4 each, read from PDF pages 1, 3 and 4 of five (v1.5 i-7).
         let answer = #"{"flags": [], "open": 0, "pageStarts": [{"page": 1, "bar": 1, "tick": 0, "lastBar": 2, "lastTick": 1920}, {"page": 2, "bar": 3, "tick": 3840, "lastBar": 4, "lastTick": 5760}, {"page": 3, "bar": 5, "tick": 7680, "lastBar": 6, "lastTick": 9600}]}"#
@@ -75,98 +66,12 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertEqual(flags[1]["label"] as? String, "Стр. 5 не распознана · её место после такта 6")
     }
 
-    func testRetryIsOfferedOnceTheReadingIsDoneAndNotAgainWhileThePagesAreReadAgain() {
-        // E-scan-3: while the pages are read again, no second «Повторить», only that each goes in once the piece is closed.
-        var item = RecognitionItem(file: "a.motiff.json", title: "A", pages: 5, state: .reading, unread: [2, 4], read: [1, 3, 5])
-        let reading = UnreadPagesRetry.shown(item, russian)
-        XCTAssertFalse(reading.retry)
-        XCTAssertEqual(reading.captions, ["Стр. 2 читается заново: она встанет в ноты, когда пьеса закроется", "Стр. 4 читается заново: она встанет в ноты, когда пьеса закроется"])
-
-        item.state = .done
-        XCTAssertTrue(UnreadPagesRetry.shown(item, russian).retry)
-        XCTAssertEqual(UnreadPagesRetry.shown(item, russian).captions, [], "nothing was refused: no reason")
-        item.reason = "правка перестала бы относиться к тем же нотам"
-        XCTAssertEqual(UnreadPagesRetry.shown(item, russian).captions, ["Не вставлено: правка перестала бы относиться к тем же нотам"])
-    }
-
-    func testTheBatchSaysAtMostTheServersWholeMinutesWhileAskingThatItAsksAndElseTheOldEstimate() {
-        // E-scan-4, review 1: an amount with no «около» after «Не дольше», minutes rounded up.
-        XCTAssertEqual(ScanHealth.minutes(seconds: 305), 6)
-        XCTAssertEqual(ScanHealth.minutes(seconds: 1), 1)
-        XCTAssertTrue(RecogniseConsentSheet.howLong(timed: 6, asking: false, pages: 5, russian).hasPrefix("Не дольше 6 минут, по замерам сервера распознавания"))
-        XCTAssertTrue(RecogniseConsentSheet.howLong(timed: 1, asking: false, pages: 5, english).hasPrefix("At most 1 minute, as the scan server times it"))
-        XCTAssertEqual(RecogniseConsentSheet.howLong(timed: nil, asking: true, pages: 5, russian), "Спрашиваю сервер распознавания, сколько это займёт…")
-        XCTAssertEqual(RecogniseConsentSheet.howLong(timed: nil, asking: false, pages: 5, russian), russian.format("recognition.howLongLine", String(DailyPages.minutes(5))), "no answer: the old estimate")
-        XCTAssertEqual(RecogniseConsentSheet.howLong(timed: 6, asking: true, pages: 5, russian), RecogniseConsentSheet.howLong(timed: 6, asking: false, pages: 5, russian), "the answer wins over asking")
-    }
-
-    func testTheTimeLeftIsSaidInMinutesAndSecondsRoundedUpToTen() {
-        XCTAssertEqual(ScanProgress.about(seconds: 100, russian), "около 1 мин 40 с")
-        XCTAssertEqual(ScanProgress.about(seconds: 95, english), "about 1 min 40 s")
-        XCTAssertEqual(ScanProgress.about(seconds: 35, russian), "около 40 с")
-        XCTAssertEqual(ScanProgress.about(seconds: 0, russian), "около 10 с", "never «0 с» while a job runs")
-        XCTAssertEqual(ScanProgress.about(seconds: 120, russian), "около 2 мин")
-        XCTAssertEqual(ScanProgress.about(seconds: 661, russian), "около 12 мин", "whole minutes from ten minutes on")
-        let banner = RecognitionBatch(address: "http://scan.test/", hosted: false, items: [RecognitionItem(file: "a.motiff.json", title: "A", pages: 5)])
-        let told = ScanProgress(pages: 5, done: 2, secondsLeft: 100)
-        XCTAssertEqual(RecognitionTop.reading(banner, (file: "a.motiff.json", progress: told), minutes: told.told, russian), "Пьеса 1 из 1 · страница 3 из 5 · около 1 мин 40 с", "the banner says the server's seconds too")
-    }
-
-    func testAJobsStateGivesThePagesEveryEngineIsDoneWithAndTheMinutesLeft() throws {
-        let object = try json("""
-        {"id": "j1", "state": "running", "progress": 0.4, "etaSeconds": 61,
-         "pages": [{"page": 4, "engines": {"homr": "read", "copisteria": "not_read"}}, {"page": 6, "engines": {"homr": "reading", "copisteria": "retrying"}}]}
-        """)
-        let status = try XCTUnwrap(ScanJobStatus(object))
-
-        XCTAssertFalse(status.finished)
-        XCTAssertEqual(status.progress.pages, 2)
-        XCTAssertEqual(status.progress.done, 1)
-        XCTAssertEqual(status.progress.minutesLeft, 2, "61 s is about 2 minutes")
-        // Spec part 2a (v1.5 i-7): the page being read and the server's seconds, «страница 3 из 5 · около 1 мин 40 с».
-        XCTAssertEqual(RecognitionTop.jobLine(status.progress, russian), "распознаётся · страница 2 из 2 · около 1 мин 10 с")
-        XCTAssertEqual(RecognitionTop.jobLine(status.progress, english), "being recognised · page 2 of 2 · about 1 min 10 s")
-        XCTAssertEqual(ScanJobDetail.engines(status.pages[1], russian), "homr: читает · copisteria: повторяет", "in the engines' order")
-        let done = ScanJobStatus(state: "done", pages: status.pages, etaSeconds: 0)
-        XCTAssertTrue(done.finished)
-        XCTAssertNil(done.progress.minutesLeft)
-        XCTAssertTrue(ScanJobStatus(state: "failed", pages: [], etaSeconds: 0).finished, "no page read: the result is fetched and the reason shown")
-    }
-
     func testTheStateIsAskedEveryTwoAndAHalfSecondsAndLessOftenWhileTheServerDoesNotAnswer() {
         XCTAssertEqual(ScanJobs.pause(misses: 0), 2.5)
         XCTAssertEqual(ScanJobs.pause(misses: 1), 5)
         XCTAssertEqual(ScanJobs.pause(misses: 3), 20)
         XCTAssertEqual(ScanJobs.pause(misses: 5), 60, "at most a minute")
         XCTAssertEqual(ScanJobs.pause(misses: 40), 60)
-    }
-
-    func testAJobsResultGoesToTheMergeAsReadingsInOrderWithItsEvidenceBesideTheDevicesPages() throws {
-        let result = try json("""
-        {"id": "j1", "pages": [
-          {"page": 3, "engines": {"homr": {"state": "not_read", "message": "Page 3 could not be read."}, "copisteria": {"state": "not_read"}}},
-          {"page": 2, "engines": {"transcoda": {"state": "read", "version": "2.1", "musicxml": "T"}, "homr": {"state": "read", "version": "0.7.0", "musicxml": "H"},
-            "audiveris": {"state": "not_read"}, "copisteria": {"state": "read", "version": "1.3.4", "musicxml": "C"}}, "evidence": {"evidence": 1, "page": 2}}]}
-        """)
-        let server = try XCTUnwrap(result["pages"] as? [[String: Any]])
-
-        let joined = ScanJobs.joined(device: [1: "V"], server: server)
-
-        XCTAssertEqual(joined.pages.count, 2, "page 3, which no engine read, is left out")
-        XCTAssertEqual(joined.pages.first as? String, "V", "a page read on the device goes as its MusicXML")
-        let merged = try XCTUnwrap(joined.pages.last as? [String: Any])
-        let readings = try XCTUnwrap(merged["readings"] as? [[String: String]])
-        XCTAssertEqual(readings.map { $0["engine"] }, ["homr", "copisteria", "transcoda"], "the engines that read, in a fixed order")
-        XCTAssertEqual(readings.map { $0["musicxml"] }, ["H", "C", "T"])
-        XCTAssertEqual((merged["evidence"] as? [String: Any])?["page"] as? Int, 2)
-        XCTAssertEqual(joined.engines, ["homr 0.7.0", "copisteria 1.3.4", "transcoda 2.1"])
-        XCTAssertEqual(joined.unread, [3])
-        XCTAssertEqual(RecognitionTop.unreadLine(joined.unread, russian), "стр. 3 не распознана")
-        XCTAssertEqual(RecognitionTop.unreadLine([3, 5], english), "pages 3, 5 not recognised")
-        XCTAssertNil(joined.reports, "the device's page has no report here, so none are passed on")
-        let one = try json(#"{"page": 1, "engines": {"homr": {"state": "read", "musicxml": "H"}}}"#)
-        let bare = ScanJobs.joined(device: [:], server: [one])
-        XCTAssertNil((bare.pages.first as? [String: Any])?["evidence"], "no evidence is sent when the server gave none")
     }
 
     func testEachPageJoinedKeepsItsPageReportAsRecogniseAndAutoPassThemOn() throws {
@@ -211,7 +116,7 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertEqual(again.unread, [2])
     }
 
-    func testScanJobsAreTheEngineChoiceFourEnginesTheDefaultAndTheirWordsAreInBothLanguages() async {
+    func testScanJobsAreTheEngineChoiceFourEnginesTheDefault() async {
         let settings = DeviceSettings(store: UserDefaults(suiteName: "ScanJobsTests-\(UUID().uuidString)")!)
         await settings.load()
         XCTAssertEqual(settings.catalogue[ScanServer.engineChoice]?.scope, "device")
@@ -222,18 +127,6 @@ final class ScanJobsTests: XCTestCase {
         await settings.update(["set": ["id": ScanServer.engineChoice, "value": "copisteria"]])
         XCTAssertFalse(ScanServer.jobsOn(settings), "one engine: /recognise as before")
         XCTAssertEqual(ScanServer.chosenEngine(settings), "copisteria")
-
-        var keys = ["pdf.readLineJob", "pdf.readLineHereJob", "pdf.readLineHostedJob", "recognition.whereHostedJob", "folderImport.recogniseHostedJob",
-                    "recognition.retry", "scanJob.page", "scanJob.engine", "scanJob.detailHint", "settings.scanEngineAll", "settings.scanEngineHint"]
-        keys += ["waiting", "reading", "read", "retrying", "not_read"].map { "scanJob.state." + $0 }
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in keys { XCTAssertNotEqual(text[key], key, "\(language): \(key)") }
-        }
-        XCTAssertEqual(russian["settings.scanEngineAll"], "Четыре движка")
-        XCTAssertTrue(english["recognition.whereHostedJob"].contains("at most 24 hours"), "the job path's promise (0035 section 4)")
-        XCTAssertTrue(russian["pdf.readLineHostedJob"].contains("не дольше 24 часов"))
-        XCTAssertTrue(english["recognition.whereHosted"].hasSuffix("deletes them once read."), "/recognise keeps its own")
     }
 
     // MARK: - The requests, against a stub server
@@ -309,31 +202,6 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertEqual(problem, .unreachable(server), "said at once, not tried again by /recognise")
         XCTAssertEqual(ScanSupport.sent("GET", "health"), 1)
         XCTAssertEqual(StubAPI.requests.count, 1, "nothing else is sent")
-    }
-
-    func testAServerSlowToAnswerIsSaidToBeWakingAndAQuickOneIsNot() async {
-        var waking = jobServer
-        waking.delay = ScanJobs.wakingAfter + 0.5
-        StubAPI.reset(["http://scan.test/health": waking])
-        var heard: [ScanJobStatus] = []
-
-        let slow = await ScanServer.takesJobs(target, pages: [1, 2], hear: { heard.append($0) })
-
-        XCTAssertEqual(slow, .success(true))
-        XCTAssertEqual(heard.map(\.state), ["waking", "sending"], "once it answers, no line says it still wakes")
-        XCTAssertEqual(heard.last.map { RecognitionTop.jobLine($0.progress, russian) }, "распознаётся · страница 1 из 2")
-        let line = heard.first?.progress
-        XCTAssertEqual(line.map { RecognitionTop.jobLine($0, russian) }, "Сервер распознавания просыпается…")
-        XCTAssertEqual(line?.caption(english), "The scan server is waking up…", "the panel's bar")
-        XCTAssertEqual(line?.pages, 2)
-        XCTAssertNil(line?.minutesLeft)
-
-        StubAPI.reset(["http://scan.test/health": jobServer])
-        heard = []
-        let quick = await ScanServer.takesJobs(target, pages: [1], hear: { heard.append($0) })
-
-        XCTAssertEqual(quick, .success(true))
-        XCTAssertTrue(heard.isEmpty, "an awake server answers before the line would change")
     }
 
     func testAServerWithoutJobsLeavesThePdfToRecogniseAsBefore() async {
@@ -439,7 +307,7 @@ final class ScanJobsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: file) }
         StubAPI.reset(["http://scan.test/health": jobServer, "POST http://scan.test/jobs": ScanSupport.answer(202, #"{"id": "j3"}"#),
                        "http://scan.test/jobs/j3": ScanSupport.answer(200, #"{"id": "j3", "state": "done", "etaSeconds": 0, "pages": []}"#), "http://scan.test/jobs/j3/result": ScanSupport.result("j3", [(2, nil)])])
-        let outcome = await ScanPageAgain.read([2], read: [1], pages: 2, file: file, pdf: notAPdf, to: target, job: follow(), text: english)
+        let outcome = await ScanPageAgain.read([2], read: [1], pages: 2, file: file, pdf: notAPdf, to: target, job: follow(), language: english.language)
 
         guard case .success(let read) = outcome else { return XCTFail("again: \(outcome)") }
         XCTAssertEqual(read.unread, [2], "the line keeps «Повторить»")
@@ -449,10 +317,6 @@ final class ScanJobsTests: XCTestCase {
         XCTAssertNil(read.why)
         XCTAssertEqual(ScanPageAgain.place(of: 3, read: [1, 2, 5]), 3, "after the pages the notes have before it")
         XCTAssertEqual(ScanPageAgain.place(of: 1, read: [2, 3]), 1)
-        for key in ["recognition.retryPagesHint", "recognition.againWhy"] {
-            XCTAssertNotEqual(english[key], key)
-            XCTAssertNotEqual(russian[key], key)
-        }
     }
 
     func testPagesReadAgainThatDidNotWorkLeaveThePieceWithItsNotesAndTheReasonOnItsLine() async throws {

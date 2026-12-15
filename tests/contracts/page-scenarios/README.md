@@ -1,6 +1,7 @@
 # Page scenarios
 
-What the iPad's two pages, `src/ipad/App/Web/score.html` and `roll.html`, do when they are pressed. Each scenario is a
+What the iPad's two pages, `src/ipad/App/Web/score.html` (the kit «Полка»'s notes page since the 2.0 cutover) and
+`roll.html`, do when they are pressed. Each scenario is a
 file of data, kept apart from the programs that replay it. It names the entries of `docs/ux-baseline.md` it protects.
 Two runners replay the same files:
 

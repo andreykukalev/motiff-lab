@@ -44,11 +44,5 @@ final class RecordingWaveTests: XCTestCase {
 
     func testVoiceOverStepsThroughTheRecordingFiveSecondsAtATime() {
         XCTAssertEqual(RecordingWave.step, 5_000)
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in ["recording.wave", "recording.waveHint", "recording.noContents", "recording.unreadable"] {
-                XCTAssertNotEqual(text[key], key, "\(language) \(key)")
-            }
-        }
     }
 }

@@ -564,10 +564,4 @@ final class PencilTests: XCTestCase {
         let shown = try await call(view, "showTick", ["tick": second.doubleValue + 1]) as? Bool
         XCTAssertEqual(shown, true)
     }
-
-    func testTheInksAreTheDesignKits() {
-        XCTAssertNotEqual(DesignTokens.color("ink-carmine"), .systemGray)
-        XCTAssertNotEqual(DesignTokens.color("amber"), .systemGray)
-        XCTAssertEqual(DesignTokens.color("no-such-token"), .systemGray)
-    }
 }

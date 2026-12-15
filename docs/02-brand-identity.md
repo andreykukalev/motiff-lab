@@ -103,6 +103,10 @@ When describing the AI, say what it does for the player ("suggests variations", 
 
 ## Visual direction
 
+**Status (2026-12-15):** the visual direction below is the redesign of 0018, whose kit (`design/kit`) was deleted with the
+old interface at the 2.0 cutover. Version 2.0's look is the kit «Полка» (`design/polka`, ADR 0041); the paths below are
+history.
+
 <!-- Replaced on 2026-11-01 by the redesign (decision record 0018, section 13): the earlier direction, a dark workspace with an Electric Lime accent, is in the git history and in docs/source/04-brand-identity-motiff-lab.md. -->
 
 **Blue pencil on cream paper.** Editors and conductors have always marked printed music with a blue pencil: it is visible on the page, it never competes with the engraving, and it washes out when the music is photographed. Motiff Lab borrows that convention. The score is black engraving on cream paper; everything the app itself points at is cobalt; everything the musician writes is pencil-coloured ink; everything the app has composed (a variation, an idea) is plum; everything the musician marked (highlighter, notes, flags) is amber. The interface around the page is the desk: warm, matte, slightly darker than the paper, so the page is always the brightest thing on screen.

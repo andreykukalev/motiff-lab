@@ -23,27 +23,6 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertNil(model.undo())
     }
 
-    func testAClearShowsTheToastThatUndoPutsAwayAndTheStepComesBack() throws {
-        let model = opened(9_101)
-        model.record(from: nil, to: one, gesture: nil)
-        model.record(from: one, to: nil, gesture: nil)
-        XCTAssertEqual(model.toast?.replaced, false)
-        XCTAssertEqual(model.toastKey, "selection.clearedToast")
-        let step = try XCTUnwrap(model.undo())
-        XCTAssertEqual(step.before, SelectionSpan(one))
-        XCTAssertNil(model.toast, "Undo puts the toast away")
-        let again = try XCTUnwrap(model.redo(), "Redo does the clear again")
-        XCTAssertNil(again.after)
-    }
-
-    func testAReplaceSaysSo() {
-        let model = opened(9_102)
-        model.record(from: nil, to: one, gesture: nil)
-        model.record(from: one, to: far, gesture: "g1", replaces: true)
-        XCTAssertEqual(model.toast?.replaced, true)
-        XCTAssertEqual(model.toastKey, "selection.replacedToast")
-    }
-
     func testAnyOtherStepPutsTheToastAway() {
         let model = opened(9_106)
         model.record(from: nil, to: one, gesture: nil)
@@ -76,26 +55,25 @@ final class SelectionModelTests: XCTestCase {
         return (model, piece)
     }
 
-    private func select(_ model: SelectionModel, in piece: Int32, _ request: String, step: Bool) async -> String? {
+    private func select(_ model: SelectionModel, in piece: Int32, _ request: String, step: Bool) async -> Bool {
         await model.select(in: piece, request: request, gesture: nil, step: step, picked: false, replaces: false)
     }
 
     func testASelectionThroughMusicCoreIsAStepUnlessSaidOtherwiseAndARefusalChangesNothing() async throws {
         let (model, piece) = try inMusicCore()
         let quiet = await select(model, in: piece, #"{"bars": {"first": 1, "last": 2}}"#, step: false)
-        XCTAssertNil(quiet)
+        XCTAssertTrue(quiet)
         XCTAssertEqual(model.selection?.firstBar, 1)
         XCTAssertFalse(model.steps.canUndo, "a selection the player did not make now is no step")
         let made = await select(model, in: piece, #"{"bars": {"first": 3, "last": 4}}"#, step: true)
-        XCTAssertNil(made)
+        XCTAssertTrue(made)
         let selected = try XCTUnwrap(model.selection)
         XCTAssertEqual(selected.firstBar, 3)
         XCTAssertTrue(model.steps.canUndo)
 
         let backwards = #"{"span": {"onset": 100, "end": 50}}"#
         let refused = await select(model, in: piece, backwards, step: true)
-        XCTAssertEqual(refused, FacadeAnswer.problem(MusicCore.call(piece: piece, "select", backwards)), "music-core's refusal as the player reads it")
-        XCTAssertNotNil(refused)
+        XCTAssertFalse(refused, "music-core refused")
         XCTAssertEqual(model.selection, selected, "a refusal leaves the selection as it was")
         XCTAssertEqual(model.undo()?.after, SelectionSpan(selected), "and makes no step")
     }
@@ -133,61 +111,6 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertEqual(edited.units.filter(\.own).map(\.number), [3], "drawn in amber")
     }
 
-    /// A mark dragged is one step of the phrases' own Undo and Redo (v1.2 i-3a, c-2's restore): Undo puts the found start
-    /// back, Redo moves it again, each with its toast; the selection stays exactly as it was throughout.
-    func testAPhraseEditIsOneStepOfItsUndoAndRedoAndLeavesTheSelection() async throws {
-        let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        _ = await select(model, in: piece, #"{"span": {"onset": \#(Int(second.selectableOnset)), "end": \#(Int(second.selectableEnd))}}"#, step: true)
-        let selected = model.selection
-
-        let refused = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(Int(second.onset) - 360)}}"#, done: "moved")
-        XCTAssertNil(refused)
-        let moved = try XCTUnwrap(model.phrases?.unit(2))
-        XCTAssertTrue(moved.own, "the player's boundary, amber")
-        XCTAssertEqual(moved.found?.at, second.onset, "the found start keeps its ghost")
-        XCTAssertEqual(model.selection, selected, "an edit never changes the selection")
-        XCTAssertEqual(model.phraseToast?.offer, .undo)
-        XCTAssertTrue(model.phraseSteps.canUndo)
-
-        let undone = await model.stepPhrases(in: piece, redo: false, done: "undone")
-        XCTAssertNil(undone)
-        XCTAssertEqual(model.phrases?.unit(2)?.onset, second.onset, "Undo: the found start again")
-        XCTAssertFalse(model.phrases?.unit(2)?.own ?? true)
-        XCTAssertEqual(model.phraseToast?.offer, .redo)
-        let redone = await model.stepPhrases(in: piece, redo: true, done: "redone")
-        XCTAssertNil(redone)
-        XCTAssertEqual(model.phrases?.unit(2)?.onset, moved.onset, "Redo: moved again")
-        XCTAssertEqual(model.selection, selected, "nor do Undo and Redo")
-    }
-
-    /// «Начать фразу здесь» where a phrase already starts changes no edit (c-2): no step, so its toast offers no Undo.
-    func testAnEditThatChangesNothingIsNoStep() async throws {
-        let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        let refused = await model.editPhrases(in: piece, #"{"start": \#(Int(second.onset))}"#, done: "started")
-        XCTAssertNil(refused)
-        XCTAssertNil(model.phraseToast?.offer, "nothing to take back")
-        XCTAssertFalse(model.phraseSteps.canUndo)
-    }
-
-    /// An Undo after the phrases changed elsewhere is refused (c-2: "unavailable"): its reason in the toast, and the step goes.
-    func testAnUndoThatCanNoLongerBeDoneSaysWhyAndGoes() async throws {
-        let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        _ = await model.editPhrases(in: piece, #"{"remove": \#(Int(second.onset))}"#, done: "removed")
-        _ = MusicCore.call(piece: piece, "phrases.edit", #"{"resetAll": true}"#)
-        let refused = await model.stepPhrases(in: piece, redo: false, done: "undone")
-        XCTAssertNotNil(refused)
-        XCTAssertEqual(model.phraseToast?.words, refused, "the reason, in the toast")
-        XCTAssertNil(model.phraseToast?.offer)
-        XCTAssertFalse(model.phraseSteps.canUndo)
-        XCTAssertFalse(model.phraseSteps.canRedo, "the step is gone")
-    }
-
     func testARevertedGestureLeavesNoStep() throws {
         let model = opened(9_105)
         model.record(from: nil, to: one, gesture: nil)
@@ -196,49 +119,6 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertEqual(step.before, SelectionSpan(one))
         XCTAssertNil(model.toast)
         XCTAssertNil(model.revert("g2"))
-    }
-
-    /// The card «Выделить её по новым границам?» (the phrases spec, «Player's boundaries» 4, v1.2 i-3b): after an edit that
-    /// changed the phrase the selection was exactly, it offers that phrase's new span; the selection itself never changes,
-    /// and the next selection puts the card away.
-    func testAnEditOfTheSelectedPhraseOffersItsNewBoundariesAndChangesNothing() async throws {
-        let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        _ = await select(model, in: piece, #"{"span": {"onset": \#(Int(second.selectableOnset)), "end": \#(Int(second.selectableEnd))}}"#, step: true)
-        let selected = model.selection
-
-        _ = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(Int(second.onset) - 360)}}"#, done: "moved")
-        let offer = try XCTUnwrap(model.phraseOffer, "the selection was phrase 2")
-        let moved = try XCTUnwrap(model.phrases?.unit(2))
-        XCTAssertEqual(offer.number, 2)
-        XCTAssertEqual([offer.onset, offer.end], [moved.selectableOnset, moved.selectableEnd], "its new boundaries")
-        XCTAssertEqual(model.selection, selected, "only «Выделить» changes the selection")
-
-        _ = await select(model, in: piece, #"{"span": {"onset": \#(Int(offer.onset)), "end": \#(Int(offer.end))}}"#, step: true)
-        XCTAssertNil(model.phraseOffer, "«Выделить» (or any other selection) puts it away")
-        XCTAssertEqual(model.phrases?.unit(selected: model.selection)?.number, 2, "the phrase by its new boundaries")
-        XCTAssertEqual(model.undo()?.before, SelectionSpan(selected), "one step of the selection's own history")
-    }
-
-    /// A selection that was not exactly a phrase gets no card; a reset is one edit, its Undo in the phrases' own history.
-    func testASelectionThatWasNoPhraseGetsNoCardAndAResetIsOneStep() async throws {
-        let (model, piece) = try inMusicCore()
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        _ = await select(model, in: piece, #"{"span": {"onset": \#(Int(second.selectableOnset)), "end": \#(Int(second.selectableEnd) - 240)}}"#, step: true)
-        XCTAssertEqual(model.phrases?.unit(enclosing: model.selection)?.number, 2, "«Вся фраза» offers phrase 2")
-
-        _ = await model.editPhrases(in: piece, #"{"remove": \#(Int(second.onset))}"#, done: "removed")
-        XCTAssertNil(model.phraseOffer, "not exactly a phrase: no card")
-        XCTAssertEqual(model.phrases?.own, 1, "«Ваших границ: 1»")
-
-        _ = await model.editPhrases(in: piece, #"{"resetAll": true}"#, done: "reset")
-        XCTAssertEqual(model.phrases?.own, 0)
-        XCTAssertEqual(model.phrases?.unit(2)?.onset, second.onset, "the found boundary again")
-        XCTAssertEqual(model.phraseToast?.offer, .undo)
-        _ = await model.stepPhrases(in: piece, redo: false, done: "undone")
-        XCTAssertEqual(model.phrases?.own, 1, "Undo takes the reset back in one step")
     }
 
     /// A motif's comma tapped in focus (the phrases spec, decision 2): the page gets each phrase's motifs from music-core with

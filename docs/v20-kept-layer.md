@@ -1,7 +1,32 @@
 # v2.0 «Полка»: the kept layer
 
-Status: current, 2026-12-15 (stage 0 done, parts 1 to 4: storage, library, cloud sync; playback, platform; scan, import,
-assistant; piece and workspace). Replaces nothing. Follows ADR 0041 (PR #997).
+Status: done, 2026-12-15 (stage 0 done, parts 1 to 4: storage, library, cloud sync; playback, platform; scan, import,
+assistant; piece and workspace; stage 1's cutover done: the `UI` files and the words adapters deleted, every `SPLIT AT THE
+CUTOVER` plan carried out, «Полка» is the app; see «Stage 1: what remains»). Replaces nothing. Follows ADR 0041 (PR #997).
+
+## Stage 1: what remains
+
+The cutover (branch `claude/v20-s1-cutover`) deleted every file listed `UI` below, the words adapters
+(`*Words.swift`, `PlatformMeasures.swift`, `TypingFocus`'s old measures), the old kit (`design/kit`, `DesignTokens`,
+`Color.ds`, `dsType`, `DSButtonStyle`, `Icon`, `Icons.xcassets`, `tools/icons`), the old score page (`Web/score.html`
+and `score.css`; the kit's page took their names) and every text key no Swift file reads. The app's root is
+`PolkaLibraryRoot` (`Workspace/MotiffLabApp.swift`), with no switch; the Debug gallery (`-ml-polka-gallery`) stays.
+Where a kept type needed a word the deleted adapters gave, the word moved into the kept type itself, by its code:
+`ScanProblem.text(_:)`, `AwayReason.text(_:)`, `EngraveError.message`, `ProjectError.message`; nothing else was
+re-homed. What is kept and not yet shown by a 2.0 screen, waiting for its stage:
+
+- Kept models and controllers with no screen yet, which still word what they tell through `UIText` (the one text
+  mechanism): `SourcesController`, `OriginalsController`, `MarkedReading`, `Recording`, `PhotoReading`, `PieceSplitter`,
+  `RecognitionQueue`, `FolderImport`, `AssistantController`, `RollController`, `InsightsController` and their parts.
+- The guitar's data (`Instrument.guitar`, `GuitarAnswer`, `GuitarChoice`, `audio/guitar`): ADR 0041 decision 5 drops
+  the guitar's interface; its sound and music-core's answers stay until a decision on them.
+- `InputRules.Gestures.modes`, the old gesture table, which `StylusTests` and `ScoreController`'s default still use;
+  the 2.0 piece screen uses `.kit`.
+- Protocols left with no conformer once their adapters went: `RecognitionWords` (`RecognitionQueue.words` is nil) and
+  `FocusCardWords`.
+- In `src/shared`: the page contract's old menu and guitar messages, and the old palette in `theme.ts` and the roll's,
+  which the kit's page and the roll still read until their stages give them the kit's look.
+
 
 Version 2.0 replaces the whole iPad interface. Stage 1 deletes every old interface file in one switch and builds the new
 screens; only code with no interface survives. Stage 0 makes that code independent of the old interface first, with no

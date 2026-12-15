@@ -14,7 +14,7 @@ import { ScoreTimeline } from "../../src/shared/wwwroot/js/score/score-timeline.
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
-const FUR_ELISE = readFileSync(new URL("../../design/kit/elise.musicxml", import.meta.url), "utf8");
+const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
 
 /** The strip as the score view lays it out (score-view.ts), for a view 1200 px wide. */
 const STRIP = {

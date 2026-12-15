@@ -191,13 +191,12 @@ final class InkMark: PDFAnnotation {
         let bounds = outlines.reduce(CGRect.null) { $0.union($1.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
         super.init(bounds: bounds.isNull ? .zero : bounds, forType: .square, withProperties: nil)
         self.outlines = outlines
-        let light = UITraitCollection(userInterfaceStyle: .light)
         // The page is paper in both appearances, so the inks are the daylight ones.
         if highlighter {
-            colour = DesignTokens.dynamicColor("amber").resolvedColor(with: light).cgColor
+            colour = InkPaint.marker.light.uiColor.cgColor
             layerAlpha = PenSizes.highlighterAlpha
         } else {
-            colour = DesignTokens.dynamicColor("ink-\(strokes.first?.colour ?? "graphite")").resolvedColor(with: light).cgColor
+            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").light.uiColor.cgColor
             // The page's coordinates run up from its bottom edge: the first tile's bottom is a tile below the top.
             grain = (origin: CGPoint(x: box.minX, y: box.maxY - InkPaint.tile), tile: InkPaint.tile)
         }
@@ -290,18 +289,17 @@ extension PdfController {
     private func liveStyle(at point: CGPoint) -> LiveInkView.Style? {
         guard let view, let on = page(at: point) else { return nil }
         let scale = Double(view.scaleFactor)
-        let light = UITraitCollection(userInterfaceStyle: .light)
         switch tool {
         case .pen(let colour):
             let origin = view.convert(CGPoint(x: on.box.minX, y: on.box.maxY), from: on.page)
             return LiveInkView.Style(
-                colour: DesignTokens.dynamicColor("ink-\(colour.rawValue)").resolvedColor(with: light),
+                colour: InkPaint.pen(colour.rawValue).light.uiColor,
                 radius: max(0.25, PenSizes.pen[pen.pencil.width] * on.space / 2) * scale, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale))
             )
         case .highlighter:
             return LiveInkView.Style(
-                colour: DesignTokens.dynamicColor("amber").resolvedColor(with: light),
+                colour: InkPaint.marker.light.uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * on.space / 2 * scale, followsPressure: false,
                 alpha: PenSizes.highlighterAlpha
             )

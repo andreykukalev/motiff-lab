@@ -1,4 +1,4 @@
-// The phrase card in focus (decision record 0018 section 4, design/kit/ds.css): the focused phrase engraved on
+// The phrase card in focus (decision record 0018 section 4): the focused phrase engraved on
 // its own across the card's width, from the excerpt music-core writes with any ossia above the original bar for
 // bar (0021). The ossia gets the kit's dashed plum frame and its name as an overline; the notes being heard
 // light up, those of the ossia only while the variation sounds; a note clicked moves playback to it. A long

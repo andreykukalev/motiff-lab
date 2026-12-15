@@ -299,8 +299,8 @@ struct ScanTarget {
     }
 }
 
-/// Why a scan did not give notes: a code the interface says in the player's words (ImportWords.swift), or the words the
-/// server, music-core or the system said.
+/// Why a scan did not give notes: a code said in the player's words (`text(_:)`), or the words the server, music-core
+/// or the system said.
 enum ScanProblem: Error, Equatable {
     case notAScanServer
     case unreachable(URL)
@@ -366,6 +366,48 @@ enum ScanProblem: Error, Equatable {
     /// The problem as one page of a PDF read a page a request met it: a page's own problem says which page.
     func on(page: Int) -> ScanProblem {
         failsOnlyItsPage ? .onPage(page, self) : self
+    }
+
+    /// What the player is told, in `text`'s language.
+    func text(_ text: UIText) -> String {
+        connectionText(text) ?? readingText(text)
+    }
+
+    /// The words for a problem of reaching the server or the player's account; nil for the others.
+    private func connectionText(_ text: UIText) -> String? {
+        switch self {
+        case .notAScanServer: text["scan.notAServer"]
+        // Motiff Lab's server is not the player's to start or set; their own is (v1.13 plan item 4).
+        case .unreachable(let address) where ScanServer.isOwn(address):
+            text.format("scan.unreachable", address.absoluteString) + " " + text["scan.whereAddress"]
+        case .unreachable: text["scan.unreachableHosted"]
+        case .slow: text["transcribe.tooLong"]
+        case .signIn: text["scan.signIn"]
+        case .signInAgain: text["account.signInAgain"]
+        case .offline: text["scan.offline"]
+        case .signInUnavailable: text["scan.signInUnavailable"]
+        case .needsPro: text["scan.needsPro"]
+        default: nil
+        }
+    }
+
+    /// The words for a problem with the file, its pages or what was read; "" for the connection's (`connectionText`).
+    private func readingText(_ text: UIText) -> String {
+        switch self {
+        case .tooLarge: text["import.scanTooLarge"] + " " + text["import.scanTooLargeTip"]
+        case .tooManyPages(let pages): text.format("scan.tooManyPages", String(pages), String(ScanParts.mostPages))
+        case .server(let message): message
+        case .engineMissing(let engine): text.format("scan.engineMissing", engine)
+        case .unreadableAnswer: text["scan.unreadable"]
+        case .unreadablePdf: text["pdf.unreadable"]
+        case .noneRead: text["pdf.readNone"]
+        case .notJoined: text["import.scanPagesNotJoined"]
+        case .noJobs: text["scanMarked.noJobs"]
+        case .marksNotRead(let pages): text.format("scanMarked.notRead", pages.map(String.init).joined(separator: ", "))
+        case .fileMissing: text["recognition.failMissing"]
+        case .onPage(let page, let problem): text.format("scan.pageFailed", String(page), problem.text(text))
+        default: ""
+        }
     }
 }
 

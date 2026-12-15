@@ -68,58 +68,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(facadeRequest(roll.argument), facadeRequest(try XCTUnwrap(facadeObject(text))), "what the page gets is the answer")
     }
 
-    func testTheSourceLayersDecode() throws {
-        let answers = try Self.answers("sources.layers")
-        XCTAssertEqual(answers.count, 9, "each call's answer but the version's, which only builds the state")
-        let read = try answers.map { try XCTUnwrap(SourceLayers(answer: $0.text), "\(reported)") }
-        XCTAssertEqual(reported, [])
-        XCTAssertEqual(read[0].views.map(\.id), ["n_1"], "the example alone: its file and its working notes")
-
-        let layers = read[7]
-        XCTAssertEqual(answers[7].request?["here"] as? [String], ["src_rec"])
-        XCTAssertEqual(layers.working, "n_1")
-        XCTAssertEqual(layers.hiddenCount, 1)
-        XCTAssertEqual(layers.liveCount, 3, "the removed PDF is listed, never counted")
-        let removed = try XCTUnwrap(layers.original("src_pdf_2"))
-        XCTAssertTrue(removed.isRemoved)
-        XCTAssertNotNil(removed.removedAt, "a tombstone keeps its time")
-        XCTAssertNil(try XCTUnwrap(layers.original("src_pdf")).removedAt)
-        XCTAssertEqual(layers.original("src_pdf")?.pages, 1)
-        XCTAssertEqual(layers.original("src_pdf")?.notes, ["n_2"])
-        XCTAssertEqual(layers.original("src_rec")?.durationMs, 161_000)
-        XCTAssertNil(layers.original("src_rec")?.pages)
-        XCTAssertTrue(layers.original("src_rec")?.isHere == true, "its sound is here")
-        XCTAssertEqual(read[8].original("src_rec")?.state, "nowhere", "without its sound")
-
-        let readAgain = try XCTUnwrap(layers.notes("n_2"))
-        XCTAssertEqual(readAgain.role, "other")
-        XCTAssertEqual(readAgain.engine, "homr 0.8.0")
-        XCTAssertNotNil(readAgain.at)
-        XCTAssertEqual(readAgain.original, "src_pdf")
-        XCTAssertTrue(readAgain.hidden)
-        let version = try XCTUnwrap(layers.notes("perf_1"))
-        XCTAssertEqual(version.role, "version")
-        XCTAssertNil(version.original)
-        XCTAssertNil(version.state)
-        XCTAssertNil(version.at)
-        XCTAssertEqual(layers.title(of: version, UIText.current), "Official", "Notes of no original take their name")
-        XCTAssertEqual(layers.listedNotes.first?.id, "n_1", "the working notes first")
-        // Andrei's v0.8 finding 19: each original with the Notes made from it, the working notes' group first.
-        XCTAssertEqual(layers.groups.map(\.id), ["src_file", "src_pdf", "src_rec", "src_pdf_2"])
-        XCTAssertEqual(layers.groups.map { $0.notes.map(\.id) }, [["n_1"], ["n_2"], [], []], "the PDF and the notes read from it together")
-        XCTAssertEqual(layers.looseNotes.map(\.id), ["perf_1"], "Notes of no original after the groups")
-        let english = UIText(language: "en")
-        XCTAssertEqual(layers.title(of: readAgain, english), "Nocturne.pdf", "in a list, Notes take their original's name")
-        XCTAssertEqual(layers.title(of: readAgain, english, underOriginal: true), "Notes · Recognised from a PDF", "under it, what tells them from it")
-        XCTAssertEqual(layers.title(of: version, english, underOriginal: true), "Official", "a name of their own stays")
-
-        XCTAssertNil(try XCTUnwrap(layers.views.first { $0.id == "perf_1" }).group, "Notes of no original are in no group")
-        XCTAssertEqual(layers.views.first { $0.id == "n_2" }?.group, "src_pdf")
-        XCTAssertEqual(layers.views.first { $0.id == "src_rec" }?.kind, "performance")
-        XCTAssertFalse(layers.shownViews.contains { $0.id == "n_2" }, "hidden from the switch")
-        XCTAssertFalse(read[8].views.contains { $0.kind == "performance" }, "no performance view without its sound")
-    }
-
     func testTheCorrectionsDecode() throws {
         let answers = try Self.answers("corrections")
         XCTAssertEqual(answers.count, 18, "each call's answer but the version's two, which only build the state")
@@ -135,7 +83,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertTrue(none.removed.isEmpty)
         XCTAssertNil(none.notes[0].place.offset, "on the beat")
         XCTAssertEqual(none.notes[2].place.offset, "1 sixteenth")
-        XCTAssertEqual(none.notes[2].place.text(UIText(language: "en")), UIText(language: "en").format("notes.atOffset", "2", "1", "1 sixteenth"))
         XCTAssertTrue(none.notes[1].canShorter)
         XCTAssertFalse(read[0].canUndo)
 
@@ -241,80 +188,11 @@ final class FacadeAnswerFixturesTests: XCTestCase {
     /// The drafts' calls (v1.1, ADR 0034): the «В черновик» sheet and what it offers first, the Sources group and the draft's
     /// view in the switch, and a draft opened with its places, read only from its "draft" block.
     @MainActor
-    func testTheDraftsDecode() throws {
-        let answers = try Self.answers("drafts")
-        XCTAssertEqual(answers.count, 7, "each call's answer")
-        let empty = try XCTUnwrap(FacadeAnswer.decode(DraftSheetAnswer.self, answers[0].text, of: "drafts.sheet"), "\(reported)")
-        XCTAssertEqual(empty.parts, ["all", "right", "left", "melody"])
-        XCTAssertEqual(DraftChoice.first(empty, part: empty.part).into, .new, "no draft yet")
-        let second = try XCTUnwrap(FacadeAnswer.decode(DraftSheetAnswer.self, answers[2].text, of: "drafts.sheet"), "\(reported)")
-        let choice = DraftChoice.first(second, part: second.part)
-        XCTAssertEqual(choice.into, .draft("d_0001"))
-        XCTAssertEqual(choice.way, DraftChoice.Way(drop: .variant, place: "pl_0001", label: "① Notes 1–4", percent: 100))
-
-        let layers = try [1, 3, 4, 6].map { try XCTUnwrap(SourceLayers(answer: answers[$0].text), "\(reported)") }
-        XCTAssertEqual(layers[1].drafts.first?.places, 2)
-        XCTAssertEqual(layers[2].drafts.first?.shelf, 1)
-        XCTAssertEqual(layers[3].drafts.first?.name, "Coda", "renamed")
-        let tab = try XCTUnwrap(layers[3].views.last)
-        XCTAssertEqual(tab.kind, "draft")
-        XCTAssertNil(tab.group)
-        XCTAssertEqual(SourceLayers.word(tab, UIText.current), "Coda")
-        XCTAssertEqual(layers[0].draft("d_0001")?.caption, "from the file's notes")
-        XCTAssertEqual(layers[3].drafts.first?.techniques, 0, "no приём yet: the caption has no tally")
-        let caption = try XCTUnwrap(layers[3].drafts.first)
-        XCTAssertEqual(SourcesDraftRow.caption(caption, UIText(language: "en")), "from the file's notes · " + UIText(language: "en").count("drafts.places", 2))
-
-        let view = try XCTUnwrap(FacadeAnswer.decode(DraftViewAnswer.self, answers[5].text, of: "drafts.open"), "\(reported)")
-        XCTAssertEqual(view.draft.places.map(\.label), ["① Notes 1–4", "② Notes 5–8"])
-        XCTAssertEqual(view.draft.places.map(\.firstBar), [1, 5])
-        XCTAssertEqual(view.draft.places[1].onset, view.draft.places[0].end, "the places follow one another")
-        XCTAssertEqual(reported, [])
-    }
 
     /// A place's приёмы (v1.1, ADR 0034 step 6): `drafts.techniques` before and after a take, decoded into the draft
     /// view's numbers with how many notes are in place and how the variant's side is heard (c-4b), the variant opened alone,
     /// and each step's answer read as the sources it carries, with the draft's tally.
     @MainActor
-    func testTheTechniquesDecode() throws {
-        let answers = try Self.answers("drafts.techniques")
-        XCTAssertEqual(answers.count, 13, "each call's answer")
-        let calls = [2, 5, 12].map { answers[$0] }
-        let read = try calls.map { try XCTUnwrap(FacadeAnswer.decode(DraftTechniquesAnswer.self, $0.text, of: "drafts.techniques"), "\(reported)") }
-        XCTAssertEqual(read.map(\.taken), [0, 1, 1])
-        let technique = try XCTUnwrap(read[0].techniques.first)
-        XCTAssertTrue(technique.inferred, "the kind is the engine's reading")
-        XCTAssertEqual(technique.label, "simplification")
-        XCTAssertEqual(technique.occurrences.map(\.firstBar), [4])
-        XCTAssertEqual(read[1].techniques.first?.occurrences.first?.state, "taken")
-        let occurrence = try XCTUnwrap(technique.occurrences.first)
-        XCTAssertEqual([occurrence.matched, occurrence.total], [3, 4])
-        XCTAssertEqual(read.map(\.base), ["v_0001", "v_0001", "v_0001"], "the place's base variant")
-        XCTAssertEqual(occurrence.inBase, DraftTechniquesAnswer.Span(onset: 2160, end: 2880))
-        XCTAssertEqual(occurrence.inVariant, DraftTechniquesAnswer.Span(onset: 2160, end: 2880))
-        XCTAssertNil(occurrence.recording, "the variant was not heard from a recording")
-        let variant = try XCTUnwrap(FacadeAnswer.decode(DraftVariantAnswer.self, answers[3].text, of: "drafts.open"), "\(reported)")
-        XCTAssertEqual(variant.variant, technique.variant)
-        XCTAssertGreaterThan(variant.piece, 0)
-
-        let model = DraftTechniquesModel()
-        model.keep([read[0]])
-        let marker = try XCTUnwrap(model.markers(UIText(language: "en")).first)
-        XCTAssertEqual(marker["text"] as? String, "1")
-        XCTAssertEqual(marker["technique"] as? String, "pl_0001/1/4")
-        XCTAssertEqual(marker["bar"] as? Int, 4)
-        XCTAssertEqual(marker["state"] as? String, "open")
-        let spot = try XCTUnwrap(model.spots.first)
-        let english = UIText(language: "en")
-        XCTAssertEqual(DraftTechniquesModel.status(spot, english), "sure · 3 of 4 notes in place", "no percentage: the notes in place")
-
-        let steps = try [4, 6, 7, 8, 9, 10, 11].map { try XCTUnwrap(SourceLayers(answer: answers[$0].text), "answer \($0): \(reported)") }
-        XCTAssertEqual(steps.map { $0.drafts.first?.taken }, [1, 0, 0, 0, 1, 0, 1], "taken, undone, left, undone, all sure, undone, a hand")
-        XCTAssertEqual(steps.map { $0.drafts.first?.techniques }, [1, 1, 1, 1, 1, 1, 1])
-        let taken = try XCTUnwrap(steps[0].drafts.first)
-        XCTAssertTrue(SourcesDraftRow.caption(taken, english).hasSuffix(" · 1 technique of 1 taken"), "«взято 1 приём из 1»")
-        XCTAssertEqual(reported, [])
-    }
 
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,
     /// and a simplification, each with the stretch of the recording it was heard from.
@@ -351,59 +229,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
     /// it is; only a seam where something differs shows a diamond, at the first bar after it, with its sides' facts and
     /// music-core's offers.
     @MainActor
-    func testTheSeamsDecode() throws {
-        let answers = try Self.answers("drafts.seams")
-        let read = try [2, 5, 7].map { try XCTUnwrap(FacadeAnswer.decode(DraftSeamsAnswer.self, answers[$0].text, of: "drafts.seams"), "\(reported)") }
-        let english = UIText(language: "en")
-        let model = DraftSeamsModel()
-        model.keep(read[0].seams)
-        XCTAssertEqual(read[0].seams.map(\.changes), [[]], "the same key, meter and tempo either side")
-        XCTAssertTrue(model.markers(english).isEmpty, "no diamond where nothing differs")
-
-        model.keep(read[1].seams)
-        let seam = try XCTUnwrap(model.shown.first)
-        XCTAssertEqual(seam.changes, ["key", "tempo"])
-        XCTAssertEqual(seam.offers.map(\.label), ["② to A minor", "Tempo as in ①"])
-        XCTAssertEqual(seam.offers.map(\.semitones), [-2, nil])
-        XCTAssertEqual(seam.offers.map(\.quarterNotesPerMinute), [nil, 72])
-        XCTAssertEqual(seam.listen, DraftSeamsAnswer.Span(onset: 2160, end: 3600), "the bar either side")
-        XCTAssertEqual(DraftSeamContent.facts(seam.sides[1], english), "B minor · 3/8 · ♩ = 60")
-        let marker = try XCTUnwrap(model.markers(english).first)
-        XCTAssertEqual(marker["seam"] as? String, "pl_0002")
-        XCTAssertEqual(marker["bar"] as? Int, 5)
-        XCTAssertEqual(marker["state"] as? String, "open")
-        XCTAssertEqual(marker["label"] as? String, "Seam of bars 4 and 5: key, tempo")
-        XCTAssertEqual(DraftSeamsModel.title(seam, english), "Seam · bars 4 and 5")
-        XCTAssertEqual(model.before("pl_0002"), seam, "on the map, between ① and ②")
-        XCTAssertEqual(model.pick("pl_0002", at: nil), seam)
-        XCTAssertNil(model.picked?.at, "picked on the map: its card opens there")
-
-        model.keep(read[2].seams)
-        XCTAssertEqual(model.picked?.seam.left, true, "still picked, now kept as it is")
-        XCTAssertEqual(model.markers(english).first?["state"] as? String, "left")
-
-        // The register (v1.2) is told of; a kind a later music-core names is left out: alone it shows no diamond.
-        let later: [(changes: [String], words: String?)] = [(["tempo", "register"], "tempo, register"), (["register"], "register"), (["later"], nil)]
-        for (changes, words) in later {
-            var answer = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(answers[5].text.utf8)) as? [String: Any])
-            var seams = try XCTUnwrap(answer["seams"] as? [[String: Any]])
-            seams[0]["changes"] = changes
-            answer["seams"] = seams
-            let text = String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self)
-            model.keep(try XCTUnwrap(FacadeAnswer.decode(DraftSeamsAnswer.self, text, of: "drafts.seams")).seams)
-            XCTAssertEqual(model.shown.first.map { DraftSeamsModel.changes($0, english) }, words, "\(changes)")
-        }
-        XCTAssertEqual(reported, [])
-    }
-
-    /// A side whose source states no key: its facts say so, as the card shows them.
-    func testASideWithNoKeySaysSo() throws {
-        let json = #"{"place": "pl_0002", "number": 2, "variant": "v_0002", "key": null, "meter": {"beats": 6, "beatType": 8, "label": "6/8"}, "tempo": {"perMinute": 90, "source": "assumed", "beat": "dottedQuarter", "beatsPerMinute": 60, "mark": null}}"#
-        let side = try JSONDecoder().decode(DraftSeamsAnswer.Side.self, from: Data(json.utf8))
-        XCTAssertNil(side.key)
-        XCTAssertEqual(DraftSeamContent.facts(side, UIText(language: "en")), "no key stated · 6/8 · ♩. ?")
-        XCTAssertEqual(DraftSeamContent.facts(side, UIText(language: "ru")), "тональность не указана · 6/8 · ♩. ?")
-    }
 
     /// The collage (v1.2, the plan's answer 5, c-6): another piece's drafts with its summary, as the «В черновик» sheet lists
     /// them, and a fragment added there, with that piece's project file to save in place of the one sent.
@@ -482,58 +307,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
     /// hidden), its menu picked by its key; removed and undone, each answered as the sources. «Сопоставить…» marks the
     /// variant's bar music-core matched with the occurrence.
     @MainActor
-    func testTheAnchorsDecode() throws {
-        let answers = try Self.answers("drafts.anchors")
-        let view = try XCTUnwrap(FacadeAnswer.decode(DraftViewAnswer.self, answers[4].text, of: "drafts.open"), "\(reported)")
-        XCTAssertNil(view.draft.places[0].variants[0].anchors, "the base has none")
-        XCTAssertEqual(view.draft.places[0].variants[1].anchors, [DraftViewAnswer.Anchor(base: 2880, variant: 0, at: 2880, bar: 5)])
-
-        let english = UIText(language: "en")
-        let marks = DraftAnchorsModel.marks(view.draft)
-        XCTAssertEqual(marks.map(\.key), ["pl_0001/v_0002/2880"])
-        let marker = try XCTUnwrap(DraftAnchorsModel.markers(view.draft, hidden: false, english).first)
-        XCTAssertEqual(marker["bar"] as? Int, 5)
-        XCTAssertEqual(marker["tick"] as? Int, 2880)
-        XCTAssertEqual(marker["anchor"] as? String, "pl_0001/v_0002/2880")
-        XCTAssertEqual(marker["label"] as? String, "Anchor in bar 5 · Notes 1–4")
-        XCTAssertTrue(DraftAnchorsModel.markers(view.draft, hidden: true, english).isEmpty, "hidden with the numbers")
-        XCTAssertTrue(DraftAnchorsModel.markers(nil, hidden: false, english).isEmpty, "no draft, no marks")
-
-        let model = DraftAnchorsModel()
-        XCTAssertNil(model.pick("pl_0001/v_0002/0", in: view.draft, at: .zero), "no anchor there")
-        XCTAssertEqual(model.pick("pl_0001/v_0002/2880", in: view.draft, at: CGPoint(x: 1, y: 2))?.anchor.bar, 5)
-        XCTAssertEqual(model.picked?.at, CGPoint(x: 1, y: 2))
-        model.close()
-        XCTAssertNil(model.picked)
-
-        // The draft answered again: a pick stays while its anchor is there, and goes with it (unpinned, or an Undo).
-        model.pick("pl_0001/v_0002/2880", in: view.draft, at: CGPoint(x: 1, y: 2))
-        model.keep(view.draft)
-        XCTAssertEqual(model.picked?.mark.key, "pl_0001/v_0002/2880", "still there")
-        XCTAssertEqual(model.picked?.at, CGPoint(x: 1, y: 2), "where it was")
-        let places = view.draft.places.map { place in
-            let variants = place.variants.map {
-                DraftViewAnswer.Variant(id: $0.id, label: $0.label, base: $0.base, steps: $0.steps, bridge: $0.bridge, explanation: $0.explanation, anchors: [])
-            }
-            return DraftViewAnswer.Place(
-                id: place.id, label: place.label, onset: place.onset, end: place.end, firstBar: place.firstBar, lastBar: place.lastBar, steps: place.steps,
-                bridge: place.bridge, variants: variants)
-        }
-        model.keep(DraftViewAnswer.Draft(id: view.draft.id, name: view.draft.name, places: places, shelf: view.draft.shelf))
-        XCTAssertNil(model.picked, "its anchor gone: the menu goes")
-
-        let steps = try [2, 5, 6].map { try XCTUnwrap(SourceLayers(answer: answers[$0].text), "answer \($0): \(reported)") }
-        XCTAssertEqual(steps.map { $0.drafts.first?.places }, [1, 1, 1], "anchors change no place")
-
-        let techniques = try XCTUnwrap(FacadeAnswer.decode(DraftTechniquesAnswer.self, answers[3].text, of: "drafts.techniques"), "\(reported)")
-        let technique = try XCTUnwrap(techniques.techniques.first)
-        let occurrence = try XCTUnwrap(technique.occurrences.first)
-        let spot = DraftTechniquesModel.Spot(draft: techniques.draft, place: techniques.place, base: techniques.base, technique: technique, occurrence: occurrence)
-        XCTAssertEqual(occurrence.inVariant.onset, 2160)
-        let bars = (0..<4).map { PlaybackAnswer.Bar(number: $0 + 1, onset: Double($0 * 720), beatTicks: 240, beatsPerBar: 3) }
-        XCTAssertEqual(bars.filter { DraftAnchorMatch.matched($0, in: bars, spot) }.map(\.number), [4], "the variant's bar 4 starts at 2160")
-        XCTAssertEqual(reported, [])
-    }
 
     /// A draft's map (v1.1 step 7): `drafts.open` lists each place's variants, the base marked, and the shelf; a variant put
     /// from the shelf into a place and as a new place, a new base, which drops the place's step, each answered as the

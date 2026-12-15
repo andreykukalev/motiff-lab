@@ -119,8 +119,8 @@ final class ScanReviewTests: XCTestCase {
         XCTAssertEqual((staff["notes"] as? [[String: Int]])?.map { $0["pitch"] }, [79, 81])
         XCTAssertEqual(variant.names(rest: "rest"), "G5 A5")
         let rest = try XCTUnwrap(ScanVariant(try json(#"{"engines": ["homr"], "staves": [{"part": 1, "staff": 1, "notes": []}, {"part": 1, "staff": 2, "notes": [{"onset": 0, "pitch": 48, "length": 1920, "name": "C3"}]}]}"#)))
-        XCTAssertEqual(rest.names(rest: UIText(language: "ru")["scanReview.rest"]), "пауза · C3")
-        XCTAssertEqual(rest.names(rest: UIText(language: "en")["scanReview.rest"]), "rest · C3")
+        XCTAssertEqual(rest.names(rest: "пауза"), "пауза · C3")
+        XCTAssertEqual(rest.names(rest: "rest"), "rest · C3")
         XCTAssertNil(ScanVariant(try json(#"{"staves": []}"#)))
     }
 
@@ -154,14 +154,6 @@ final class ScanReviewTests: XCTestCase {
 
         XCTAssertEqual(joined.numbers, [1, 3])
         XCTAssertEqual(joined.unread, [2])
-    }
-
-    func testThePanelsWordsAreInBothLanguages() {
-        for key in ["scanReview.rest", "scanReview.page", "scanReview.cropLabel", "scanReview.variants", "scanReview.variantHint", "scanReview.none", "scanReview.missing", "scanReview.chosen", "scanReview.undo"] {
-            for text in [UIText(language: "en"), UIText(language: "ru")] {
-                XCTAssertNotEqual(text[key], key, "\(text.language): \(key)")
-            }
-        }
     }
 
     func testAPagePutInLaterKeepsTheBarsToCheckOfTheNotesItWentIntoMovedOnWithTheirCrops() throws {

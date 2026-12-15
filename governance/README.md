@@ -68,8 +68,8 @@ to Andrei (decision 3) and the architect first, and its first version is built w
 Andrei, 2026-12-11, after testing 1.19: features were added one by one into the same screens, each with its own
 controls, and nobody designed the screen as a whole, so the interface got worse with every version.
 
-- **One set of principles for everyone.** The kit (`design/kit`) says how things look; the UX designer also keeps
-  the interaction patterns every screen follows (`design/kit/docs/03-interaction-patterns.md`: how a sheet is built
+- **One set of principles for everyone.** The kit «Полка» (`design/polka`, 0041) says how things look; the UX designer
+  also keeps the interaction patterns every screen follows (with the kit's rules, `design/polka/kit-rules.ru.md`: how a sheet is built
   and grouped, what reads as a button, how states change without controls jumping, how much text a card may hold,
   words a musician uses instead of technical ones). Andrei approves them; mockups and code follow them, and a case
   they do not cover goes back to the designer, never to the developer's own taste.

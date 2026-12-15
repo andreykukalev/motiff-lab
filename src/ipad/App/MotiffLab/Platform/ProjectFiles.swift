@@ -123,7 +123,7 @@ enum ProjectFiles {
 }
 
 /// Why a project file could not be saved, read or changed: music-core's or the system's words, or a reason the app knows,
-/// which the interface says (`message`, PlatformWords.swift). No words here.
+/// said in the interface's language (`message`).
 struct ProjectError: Error, Equatable, Sendable {
     enum Reason: Equatable, Sendable {
         /// Words already said: music-core's refusal, the system's, or a caller's.
@@ -145,6 +145,17 @@ struct ProjectError: Error, Equatable, Sendable {
     /// Words already said, as they are.
     init(message: String) {
         self.init(.said(message))
+    }
+
+    /// What the player is told, in the interface's language.
+    var message: String {
+        let text = UIText.current
+        switch reason {
+        case .said(let words): return words
+        case .notSaved: return text["opening.notSaved"]
+        case .unreadable: return text["opening.unreadable"]
+        case .noAnswer: return text["parts.pdf.failedNoWord"]
+        }
     }
 
     /// music-core's words when it gave some, else the reason.
