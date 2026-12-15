@@ -61,7 +61,6 @@ extension ScoreController {
             // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
             await sendConcertNow()
-            await sendGuitarNow()
             await sendFingeringNow()
             await sendInkHiddenNow()
             await sendClosedNow()
@@ -93,7 +92,6 @@ extension ScoreController {
             rendered = true
             ProbeCounts.shared.mark("rendered")
         } catch {
-            showProblem(error.localizedDescription)
             land()
         }
     }

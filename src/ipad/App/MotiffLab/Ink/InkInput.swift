@@ -376,6 +376,20 @@ enum InkPaint {
     /// A tile of grain, in the page's own units: the score page's 48 pixels, and as much of a PDF's page.
     static let tile: CGFloat = 48
 
+    /// The highlighter's colour: the kit's yellow marker (`color.marker.yellow`).
+    static let marker = PolkaMarker.yellow
+
+    /// An ink of the pencil, by its name in the project file, in the kit's pen colours (`color.pen`): carmine the red,
+    /// forest the green, ochre the orange, graphite and any other name graphite.
+    static func pen(_ name: String) -> PolkaColorPair {
+        switch name {
+        case "carmine": PolkaPen.red
+        case "forest": PolkaPen.green
+        case "ochre": PolkaPen.orange
+        default: PolkaPen.graphite
+        }
+    }
+
     static func fill(_ paths: [CGPath], colour: CGColor, alpha: CGFloat, grain: (origin: CGPoint, tile: CGFloat)?, in context: CGContext) {
         context.saveGState()
         context.setAlpha(alpha)

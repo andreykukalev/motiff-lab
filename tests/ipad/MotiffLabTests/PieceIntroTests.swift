@@ -47,19 +47,6 @@ final class PieceIntroTests: XCTestCase {
         XCTAssertFalse(selected.offered, "not where the piece opened with a selection")
     }
 
-    /// E-doors-12: the first selection ends the line at the workspace, its state's one owner, so also while the first hints
-    /// hold the strip and the line is not drawn.
-    func testTheFirstSelectionEndsItWhereverTheStripIs() async throws {
-        let piece = try await saved()
-        let workspace = ScoreWorkspace(piece: piece)
-        await workspace.intro.read(piece, selected: false)
-        XCTAssertTrue(workspace.intro.offered)
-        workspace.selectionChanged(nil)
-        XCTAssertTrue(workspace.intro.offered, "nothing selected: it stays")
-        workspace.selectionChanged(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1))
-        XCTAssertFalse(workspace.intro.offered, "a piece other than Für Elise: no hints hold it, the selection ends it")
-    }
-
     func testAViewShownOverThePieceOrAPieceWithNoFileHasNoLine() async throws {
         let example = try XCTUnwrap(OpenPiece.example)
         var piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
@@ -83,40 +70,5 @@ final class PieceIntroTests: XCTestCase {
         }
         let drafts = try XCTUnwrap(PieceSummary(answer: #"{"project": {}, "drafts": [{"id": "d1"}]}"#))
         XCTAssertTrue(PieceIntro.worked(drafts), "a draft")
-    }
-
-    func testTheLineSaysMusicCoresNumbers() throws {
-        let newBars = (1...41).map(String.init).joined(separator: ", ")
-        let map = try XCTUnwrap(DnaMap(answer: """
-            {"firstBar": 1, "lastBar": 106,
-             "form": {"sections": [{"id": "A"}, {"id": "B"}, {"id": "A2"}, {"id": "C"}]},
-             "newMaterial": {"bars": [\(newBars)]},
-             "work": {"repeatsCounted": true, "places": [
-               {"number": 1, "passage": {"firstBar": 31, "lastBar": 37}, "place": "Середина раздела B"},
-               {"number": 0, "passage": {"firstBar": 50, "lastBar": 50}, "place": "Начало раздела A2"},
-               {"number": 2, "passage": {"firstBar": 79, "lastBar": 81}, "place": "Конец раздела C, перед возвращением A"}]}}
-            """))
-        let ru = UIText(language: "ru")
-        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 12, text: ru), ["4 раздела, 12 фраз. Новых тактов около 41 из 106, остальное повторы."])
-        XCTAssertEqual(PieceIntroStrip.lines(map, phrases: 1, text: UIText(language: "en")),
-                       ["4 sections, 1 phrase. About 41 of 106 bars are new, the rest are repeats."])
-        // The main places by their role in the form, their bars after it, small (Andrei 2026-12-07 20:53Z).
-        XCTAssertEqual(PieceIntroStrip.work(map, text: ru), [
-            .init(words: "Работа: "), .init(words: "Середина раздела B"), .init(words: "такты 31–37", small: true),
-            .init(words: "; "), .init(words: "Конец раздела C, перед возвращением A"), .init(words: "такты 79–81", small: true),
-            .init(words: "."),
-        ])
-        let formless = try XCTUnwrap(DnaMap(answer: """
-            {"firstBar": 1, "lastBar": 20, "work": {"repeatsCounted": true, "places": [
-               {"number": 1, "passage": {"firstBar": 2, "lastBar": 3}}, {"number": 2, "passage": {"firstBar": 9, "lastBar": 9}}]}}
-            """))
-        XCTAssertEqual(PieceIntroStrip.work(formless, text: UIText(language: "en")).map(\.words).joined(), "Work: bars 2–3, bar 9.",
-                       "no form: the bars name the places")
-
-        let heard = try XCTUnwrap(DnaMap(answer: #"{"firstBar": 1, "lastBar": 20, "form": {"sections": [{"id": "A"}]}, "work": {"repeatsCounted": false}}"#))
-        XCTAssertEqual(PieceIntroStrip.lines(heard, phrases: 0, text: ru), ["1 раздел."], "no repeats claimed of notes heard in a recording")
-        XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 3, text: ru), ["3 фразы."], "before the map is read")
-        XCTAssertEqual(PieceIntroStrip.lines(nil, phrases: 0, text: ru), [])
-        XCTAssertEqual(PieceIntroStrip.work(heard, text: ru), [], "no main place")
     }
 }

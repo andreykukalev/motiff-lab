@@ -12,7 +12,7 @@ import type { Span } from "./roll-playhead.js";
 import { BAR_ROW, GUTTER } from "./roll-viewport.js";
 import { TICKS_PER_QUARTER } from "../score/score-timeline.js";
 
-/** A Check flag on the bar numbers: an amber square with "?" (design/kit/ds.css .flag). */
+/** A Check flag on the bar numbers: an amber square with "?". */
 export const CHECK_FLAG = 14;
 /** The playhead's handle under the bar numbers (Andrei, v0.2): drawn this wide and tall. */
 const KNOB_WIDTH = 12;

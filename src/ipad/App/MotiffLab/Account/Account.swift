@@ -131,14 +131,14 @@ struct PlayerProfile: Equatable, Sendable {
     }
 }
 
-/// Why a sign-in did not work (its words: AccountWords.swift): MSAL could not be set up, with the system's words, or the
+/// Why a sign-in did not work: MSAL could not be set up, with the system's words, or the
 /// sign-in itself failed.
 struct SignInFailure: Equatable, Sendable {
     /// The system's words when MSAL could not be set up; nil when the sign-in failed.
     let detail: String?
 }
 
-/// Why the player's name and photo were not kept (its words: AccountWords.swift): Main is read only in this build, the
+/// Why the player's name and photo were not kept: Main is read only in this build, the
 /// API did not take them, or the photo is too large.
 enum ProfileNotSaved: Equatable, Sendable {
     case readOnly, failed, photoTooLarge
@@ -170,7 +170,7 @@ final class Account: ObservableObject {
     /// The name and photo the player chose; nil while signed out, before the API answers, or when it cannot be reached.
     @Published private(set) var profile: PlayerProfile?
     @Published private(set) var busy = false
-    /// Why the last sign-in did not work; nil once one starts again (its words: AccountWords.swift).
+    /// Why the last sign-in did not work; nil once one starts again.
     @Published private(set) var signInFailure: SignInFailure?
     /// The server environment the app works in now, and whether writing to Main was allowed for this build.
     @Published private(set) var environment: ServerEnvironment

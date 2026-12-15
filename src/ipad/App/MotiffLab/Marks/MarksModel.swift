@@ -27,8 +27,6 @@ protocol MarksScore: AnyObject {
     func enterFocus()
     /// The versions drawn again: their markers follow the kinds of extra information shown.
     func drawVersions() async
-    /// What went wrong, in the screen's problem line; nil for nothing.
-    func showProblem(_ message: String?)
 }
 
 /// The player's marks on the score (ADR 0031 section 3, S6): the margin notes, highlights and inked bars as music-core
@@ -98,6 +96,7 @@ final class MarksModel: ObservableObject {
     private let selection: SelectionModel
     /// The settings in force for a piece with these overrides of its own: the device's, the piece's over them.
     private let resolved: @MainActor ([String: String]) -> [String: String]
+    /// The words of the labels the page draws beside the marks.
     private let text = UIText.current
 
     /// `resolved`: the device's settings with a piece's own over them (DeviceSettings.resolved).
@@ -107,13 +106,10 @@ final class MarksModel: ObservableObject {
     }
 
     /// Draws the marks music-core answered (`marks`, `ink.add`, `ink.remove`, a note or a highlight changed), and keeps
-    /// them with how many strokes of ink the piece has; a refusal goes to the problem line.
+    /// them with how many strokes of ink the piece has; a refusal changes nothing.
     func draw(_ answer: String) async {
         guard let object = facadeObject(answer) else { return }
-        if object["error"] != nil {
-            score?.showProblem(FacadeAnswer.message(answer))
-            return
-        }
+        if object["error"] != nil { return }
         let ink = object["ink"] as? [Any] ?? []
         let shelf = MarksShelf(object: object)
         markCount = ink.count
@@ -191,7 +187,7 @@ final class MarksModel: ObservableObject {
         bookmarkItems = bookmarks.map { bookmark in
             [
                 "id": bookmark.id, "start": bookmark.onset, "end": bookmark.end, "title": bookmark.title,
-                "ink": shelf?.category(of: bookmark)?.ink ?? "graphite", "label": text.format("bookmark.label", bookmark.title, bookmark.bars(text)),
+                "ink": shelf?.category(of: bookmark)?.ink ?? "graphite", "label": text.format("bookmark.label", bookmark.title, barsText(bookmark.firstBar, bookmark.lastBar, text)),
             ] as [String: Any]
         }
         guard let score, score.shown else { return }
@@ -255,10 +251,6 @@ final class MarksModel: ObservableObject {
             default: hasVersions
             }
         }
-    }
-
-    func layerName(_ layer: String) -> String {
-        Self.extra.contains(layer) ? text["extra.\(layer)"] : text["layers.\(layer)"]
     }
 
     /// Whether a kind of extra information shows: extra information is on, and that kind is.

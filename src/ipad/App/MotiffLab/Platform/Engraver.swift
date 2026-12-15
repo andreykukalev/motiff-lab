@@ -47,7 +47,7 @@ final class Engraver {
     }
 
     /// The web app's A4 page in Leland, the redesign's music font, with its paper margins: the options of `A4_LAYOUT` in
-    /// Scripts/score/score-page.ts (decision record 0017, design/kit/HANDOFF.md section 8), which the web's screen and PDF
+    /// Scripts/score/score-page.ts (decision record 0017), which the web's screen and PDF
     /// take too, so a piece breaks into the same systems and pages on both, and a resume point, a page bookmark or a page
     /// count means the same page. Version 0.5.5 (#521 section 14): 20 mm margins at the top and the bottom and the systems
     /// spread down each page but the last, as a typeset page has them; the notes keep their size, and the title stands
@@ -206,7 +206,7 @@ struct Engraving: Sendable {
 }
 
 /// Why a piece did not open or could not be laid out: music-core's own words, or a reason the app knows, with the
-/// language the piece was opened in, in which the interface says it (`message`, PlatformWords.swift). No words here.
+/// language the piece was opened in, in which it is said (`message`).
 struct EngraveError: Error, Equatable, Sendable {
     enum Reason: Equatable, Sendable {
         /// Words already said: music-core's refusal, or a caller's.
@@ -235,6 +235,19 @@ struct EngraveError: Error, Equatable, Sendable {
     /// Words already said, as they are.
     init(message: String) {
         self.init(.said(message))
+    }
+
+    /// What the player is told, in the language the piece was opened in.
+    var message: String {
+        let text = UIText.of(language)
+        switch reason {
+        case .said(let words): return words
+        case .unreadablePdf: return text["pdf.unreadable"]
+        case .noAnswer: return text["opening.noAnswer"]
+        case .notOpened: return text["opening.failed"]
+        case .noNotation: return text["opening.noNotation"]
+        case .notLaidOut: return text["opening.notLaidOut"]
+        }
     }
 
     /// music-core's words when it gave some, else the reason.

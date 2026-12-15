@@ -63,16 +63,6 @@ final class OriginalsTests: XCTestCase {
         XCTAssertEqual(OriginalBadge.nowhere.text(ru), ru["originals.nowhere"], "the web's own words")
     }
 
-    /// #582 item 5: Sources adds another source of the same piece with «Добавить», or «Добавить ещё» once it has one.
-    func testSourcesAddsMoreRatherThanAnOriginal() {
-        let ru = UIText(language: "ru")
-        let en = UIText(language: "en")
-        XCTAssertEqual(ru[SourcesSheet.addWord(liveOriginals: 0)], "Добавить")
-        XCTAssertEqual(ru[SourcesSheet.addWord(liveOriginals: 2)], "Добавить ещё")
-        XCTAssertEqual(en[SourcesSheet.addWord(liveOriginals: 0)], "Add")
-        XCTAssertEqual(en[SourcesSheet.addWord(liveOriginals: 1)], "Add more")
-    }
-
     /// The Sources sheet offers «Распознать» on a piece with working notes for the pages kept in the piece here (a PDF or
     /// photos) and, since v0.10 (findings 26, 28), for a recording whose sound is on this iPad; never for a linked or a
     /// deleted PDF, a recording heard elsewhere, MusicXML, nor the pages of a piece that is only its PDF; a piece that is
@@ -348,67 +338,6 @@ final class OriginalsTests: XCTestCase {
         XCTAssertEqual(after.first?.inFile, true)
     }
 
-    /// v1.1, finding 29 («в одну пьесу можно загрузить, например, PDF и аудиозапись, распознать оба»): a PDF piece with no
-    /// notes yet has Sources too, where a recording added is kept on this iPad and offered «Распознать · Pro»; its notes,
-    /// the piece's first, open it again as notes, and anything else at the page under the bar.
-    @MainActor
-    func testAPdfPieceWithNoNotesTakesARecordingToRecognise() async throws {
-        let pages = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842), format: UIGraphicsPDFRendererFormat()).pdfData { context in
-            context.beginPage()
-        }
-        let piece = try await OpenPiece.open(fileName: "Prelude.pdf", data: pages, language: "en").get()
-        XCTAssertTrue(piece.isDocument)
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appendingPathComponent("Prelude.motiff.json")
-        let sources = SourcesController()
-        await sources.load(piece: piece.id, file: file)
-        let project = try XCTUnwrap(sources.projectId, "a PDF piece answers sources")
-        defer {
-            MusicCore.close(piece: piece.id)
-            try? FileManager.default.removeItem(at: folder)
-            try? FileManager.default.removeItem(at: OriginalSounds.folder(project: project))
-        }
-        XCTAssertNil(sources.layers.working, "no notes yet")
-
-        let tone = (0..<22_050).map { Int16(8_000 * sin(Double($0) * 2 * .pi * 440 / RecordingSound.sampleRate)) }
-        let take = folder.appendingPathComponent("take.wav")
-        try RecordingSound.wav(tone[...]).write(to: take)
-        await sources.addRecording(take)
-        XCTAssertNil(sources.status, "the recording is added to the PDF piece")
-        let recording = try XCTUnwrap(sources.layers.originals.first { $0.isRecording && !$0.isRemoved })
-        XCTAssertNotNil(OriginalSounds.file(project: project, original: recording.id), "its sound is kept on this iPad")
-        XCTAssertTrue(sources.canRecognise(recording), "«Распознать · Pro» on its row")
-        XCTAssertNil(sources.layers.working, "adding it made no notes")
-        let noHint = await sources.gridHint()
-        XCTAssertNil(noHint, "no metre or tempo is sent for a piece with no notes")
-        XCTAssertTrue(sources.layers.shownViews.contains { $0.id == PdfScreen.documentView }, "the PDF is a view")
-        XCTAssertTrue(sources.layers.shownViews.contains { $0.id == recording.id && $0.kind == "performance" },
-                      "and the recording, so the switch draws and its capsule plays it, as on the score")
-
-        XCTAssertEqual(PdfScreen.reopening(hadNotes: false, hasNotes: true, page: 3), .tick(0), "the first notes open as notes")
-        XCTAssertEqual(PdfScreen.reopening(hadNotes: false, hasNotes: false, page: 3), .page(3), "an Undo stays on the PDF")
-        XCTAssertEqual(PdfScreen.reopening(hadNotes: true, hasNotes: true, page: 0), .page(1), "«Сделать рабочими» too")
-    }
-
-    /// A PDF piece with no notes yet lists in its switch only the PDF it shows and the recordings (v1.1, finding 29): photos
-    /// or a second PDF added in Sources are no view there, so picking one never leaves a view pending for a later screen.
-    @MainActor
-    func testAPdfWithNoNotesListsOnlyItselfAndItsRecordings() {
-        var layers = SourceLayers()
-        layers.views = [
-            SourceLayers.ViewEntry(id: "src_pdf", kind: "original", group: "src_pdf", working: false, hidden: false, op: "pdf"),
-            SourceLayers.ViewEntry(id: "src_photos", kind: "original", group: "src_photos", working: false, hidden: false, op: "pdf"),
-            SourceLayers.ViewEntry(id: "src_pdf_2", kind: "original", group: "src_pdf_2", working: false, hidden: false, op: "pdf"),
-            SourceLayers.ViewEntry(id: "src_rec", kind: "performance", group: "src_rec", working: false, hidden: false, op: "recording"),
-            SourceLayers.ViewEntry(id: "src_rec_2", kind: "performance", group: "src_rec_2", working: false, hidden: true, op: "recording"),
-        ]
-        let shown = layers.views(showing: PdfScreen.documentView)
-        XCTAssertEqual(shown.views.map(\.id), ["src_pdf", "src_rec", "src_rec_2"])
-        XCTAssertEqual(shown.shownViews.map(\.id), ["src_pdf", "src_rec"], "a recording the player hid stays hidden")
-        XCTAssertEqual(layers.views.count, 5, "the piece's own layers are as music-core lists them")
-    }
-
     /// Recognising a recording sends the working notes' metre and tempo as the grid's hint, the same `hint` music-core's
     /// playback gives (v0.10 s-3); a piece with no notes sends none (the PDF piece's test above).
     @MainActor
@@ -423,43 +352,6 @@ final class OriginalsTests: XCTestCase {
         let playback = await PieceCore(piece: piece.id).playback().value
         let direct = SourcesController.hint(playback)
         XCTAssertEqual(hint.map { NSDictionary(dictionary: $0) }, direct.map { NSDictionary(dictionary: $0) })
-    }
-
-    /// The panel before Send says what the heard notes become (v1.1, finding 29): beside the working notes, or, on a piece
-    /// with none yet, the piece's own notes, which it opens on; never that working notes stay as they are when it has none.
-    @MainActor
-    func testTheRecognisePanelSaysWhatTheHeardNotesBecome() {
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            var layers = SourceLayers()
-            XCTAssertEqual(SourcesRecognisePanel.hearLine(layers, text: text), text["sources.sheet.hearHostedFirst"], language)
-            XCTAssertNotEqual(text["sources.sheet.hearHostedFirst"], "sources.sheet.hearHostedFirst", language)
-            layers.working = "n_1"
-            XCTAssertEqual(SourcesRecognisePanel.hearLine(layers, text: text), text["sources.sheet.hearHosted"], language)
-        }
-        XCTAssertTrue(UIText(language: "en")["sources.sheet.hearHostedFirst"].contains("become this piece's notes"))
-        XCTAssertTrue(UIText(language: "ru")["sources.sheet.hearHostedFirst"].contains("станут нотами этой пьесы"))
-    }
-
-    /// E-sources-3: signed out while a recording is heard, the panel says so above the job's progress, which stays; once the
-    /// job ends only the blocking line is left, and Send waits for it.
-    func testWhatBlocksTheNextSendNeverHidesTheJobRunning() {
-        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: false, busy: false), "nothing blocks: Send")
-        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: true, busy: true), "signed out during the job: its progress stays")
-        XCTAssertFalse(SourcesRecognisePanel.showsSend(blocked: true, busy: false), "blocked and idle: only the line")
-        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: false, busy: true))
-    }
-
-    /// The panel before Send says how long only when it can ask (v1.5 i-7, E-scan-5).
-    @MainActor
-    func testSourcesAsksHowLongOnlyForPagesWithNothingBlockingAndAnAddress() throws {
-        // E-scan-5: no estimate for a recording, a blocked original, without «Четыре движка» or without an address.
-        let address = try XCTUnwrap(URL(string: "https://scan.test/"))
-        XCTAssertEqual(SourcesRecognisePanel.timedBy(jobs: true, recording: false, blocked: false, address: address), address)
-        XCTAssertNil(SourcesRecognisePanel.timedBy(jobs: true, recording: true, blocked: false, address: address))
-        XCTAssertNil(SourcesRecognisePanel.timedBy(jobs: true, recording: false, blocked: true, address: address))
-        XCTAssertNil(SourcesRecognisePanel.timedBy(jobs: false, recording: false, blocked: false, address: address))
-        XCTAssertNil(SourcesRecognisePanel.timedBy(jobs: true, recording: false, blocked: false, address: nil))
     }
 
     private func json(_ object: [String: Any]) -> String {

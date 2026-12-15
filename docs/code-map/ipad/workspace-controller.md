@@ -1,10 +1,5 @@
 # Code map: iPad `Workspace/`, the score's controller
 
-Part of [`workspace.md`](workspace.md). `ScoreController` is the composition root over the models (ADR 0031); its
-parts by concern are extensions in their own files. v2.0 stage 0: what it keeps and what goes at the cutover is
-`docs/v20-kept-layer.md` («Split, file by file»); an engraving's failure reaches the problem line by `notEngraved`, and
-the inks' words and colours are `WorkspaceWords.swift`'s.
-
 - `ScorePhraseMarks.swift` (v1.2 i-2, the phrases spec): `ScoreController`'s part of the phrases' marks: `phraseMarks`
   (what the page's `phraseMarks` draws, with the labels VoiceOver reads, and "worked", a quiet dot where a place of the
   path memory meets the phrase, read through `workedPlaces` from `DoorPath`, v1.16; none on a view only shown,

@@ -111,21 +111,6 @@ final class SelectionHistoryTests: XCTestCase {
         XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate, rollEditing: true), .noteEdits, "the roll in Edit notes")
     }
 
-    func testTheStylusMenuShowsOnlyTheChosenToolsControls() {
-        // #521 8, 11.
-        XCTAssertEqual(StylusRules.ringControls(.select), [.undo, .redo, .clearSelection])
-        XCTAssertEqual(StylusRules.ringControls(.pen), [.undo, .redo])
-        XCTAssertEqual(StylusRules.ringControls(.navigate), [], "Navigate has no history and no settings")
-    }
-
-    func testClearSelectionHasItsOwnIconAndNotTheCrossThatCloses() {
-        // #533 5: the same icon wherever the action is (tests/shared/design.test.mjs checks the catalogue holds every kit icon).
-        XCTAssertEqual(StylusRules.RingControl.clearSelection.icon, "deselect")
-        XCTAssertNotEqual(StylusRules.RingControl.clearSelection.icon, "close")
-        XCTAssertEqual(StylusRules.RingControl.undo.icon, "undo")
-        XCTAssertEqual(StylusRules.RingControl.redo.icon, "undo", "Redo draws Undo's mirrored")
-    }
-
     func testThePensHistoryUndoesAndRedoesAndANewStrokeDropsRedo() {
         var ink = InkHistory()
         XCTAssertFalse(ink.canUndo || ink.canRedo)

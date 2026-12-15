@@ -64,7 +64,7 @@ final class ScanPartsTests: XCTestCase {
         XCTAssertEqual(ScanProblem.notAScanServer.text(russian), "По этому адресу что-то отвечает, но это не сервер распознавания Motiff Lab.")
         XCTAssertEqual(ScanServer.problem(URLError(.timedOut), address: server), .slow)
         XCTAssertEqual(ScanProblem.slow.text(russian), "Сервер распознавания слишком долго не отвечал.")
-        XCTAssertEqual(ScanProblem.slow.onPage(3, russian), .server("Страница 3: Сервер распознавания слишком долго не отвечал."), "which page, as before")
+        XCTAssertEqual(ScanProblem.slow.on(page: 3).text(russian), "Страница 3: Сервер распознавания слишком долго не отвечал.", "which page, as before")
         XCTAssertEqual(ScanServer.problem(URLError(.cannotConnectToHost), address: server), .unreachable(server))
     }
 
@@ -87,9 +87,9 @@ final class ScanPartsTests: XCTestCase {
     }
 
     func testAPagesProblemSaysWhichPageAndTheStopsStayAsTheyAre() {
-        XCTAssertEqual(ScanProblem.server("The page is empty.").onPage(5, english), .server("Page 5: The page is empty."))
-        XCTAssertEqual(ScanProblem.server("The page is empty.").onPage(5, russian), .server("Страница 5: The page is empty."))
-        XCTAssertEqual(ScanProblem.signIn.onPage(5, english), .signIn)
+        XCTAssertEqual(ScanProblem.server("The page is empty.").on(page: 5).text(english), "Page 5: The page is empty.")
+        XCTAssertEqual(ScanProblem.server("The page is empty.").on(page: 5).text(russian), "Страница 5: The page is empty.")
+        XCTAssertEqual(ScanProblem.signIn.on(page: 5), .signIn)
     }
 
     func testPagesReadAreDoneThePageSentIsCurrentAndTheRestWait() {
@@ -118,36 +118,6 @@ final class ScanPartsTests: XCTestCase {
         XCTAssertNil(ScanProgress.minutes(measured: [], pagesLeft: 3))
         XCTAssertNil(ScanProgress.minutes(measured: [1_000], pagesLeft: 0))
         XCTAssertEqual(ScanProgress.minutes(measured: [1], pagesLeft: 1), 1, "at least one")
-    }
-
-    func testTheProgressSaysThePageInBothLanguages() {
-        let reading = ScanProgress(pages: 8).read(after: 30_000).read(after: 30_000)
-        let first = ScanProgress(pages: 8)
-        let all = ScanProgress(pages: 2).read(after: 1).read(after: 1)
-
-        XCTAssertEqual(first.caption(english), "Page 1 of 8")
-        XCTAssertEqual(first.caption(russian), "Страница 1 из 8")
-        XCTAssertEqual(reading.caption(english), "Page 3 of 8 · about 3 min. left")
-        XCTAssertEqual(reading.caption(russian), "Страница 3 из 8 · ещё около 3 мин.")
-        XCTAssertEqual(all.line(english), "All 2 pages read")
-        for key in ["scan.progressLabel", "pdf.readLineHosted", "recognition.left", "recognition.readingPage", "recognition.pieceOf", "recognition.pageOf"] {
-            XCTAssertNotEqual(english[key], key)
-            XCTAssertNotEqual(russian[key], key)
-        }
-    }
-
-    func testTheScanServerOnThisIPadIsOnThisDeviceNotAComputer() {
-        // Andrei, 2026-11-18 12:55 UTC (answer 4, after answer 12): the iPad says «на этом устройстве» / "this device".
-        let english = UIText(language: "en"), russian = UIText(language: "ru")
-        XCTAssertEqual(
-            english.format("pdf.readLineHere", "http://localhost:8000"),
-            "Recognise notes sends this PDF, up to 100 pages, to your scan server at http://localhost:8000 on this device, which deletes it once read. It stays here as it is."
-        )
-        XCTAssertEqual(
-            russian.format("pdf.readLineHere", "http://localhost:8000"),
-            "«Распознать ноты» отправит этот PDF, до 100 страниц, на ваш сервер распознавания http://localhost:8000 на этом устройстве, который удалит его после чтения. Здесь он останется как есть."
-        )
-        XCTAssertEqual(english["settings.scanElsewhere"], "This address is another computer, so pages and recordings you send leave this device. Each send asks first.")
     }
 
     /// The 1.6 plan's decision 14: a file goes to the scan server under a neutral name, as a recording does, never under the

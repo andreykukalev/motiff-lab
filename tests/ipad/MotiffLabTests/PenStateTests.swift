@@ -126,19 +126,8 @@ final class PenStateTests: XCTestCase {
         XCTAssertEqual(PenMemory.savedWidth(highlighter: false, in: defaults), PenSizes.defaultWidth, "a thickness out of range is the middle one")
     }
 
-    func testEachToolHasItsOwnIconAndTheSamplesKeepTheTrueProportions() {
-        // #533 9: drawings of their own, never the bar's Pen; the colour bars the highlight the selection menu had (finding 31).
-        XCTAssertEqual(ActiveTool.allCases.map(\.icon), ["pencil", "marker", "highlight", "eraser"])
+    func testAPdfsPagesHaveNoBarsToColour() {
         XCTAssertEqual(ActiveTool.onPages, [.pencil, .marker, .eraser], "a PDF's pages have no bars to colour")
-        // The thickness samples: each a share of the tool's thickest, in the order of the sizes.
-        let pen = PenSizes.shares(PenSizes.pen)
-        XCTAssertEqual(pen.last, 1)
-        XCTAssertEqual(pen[0], PenSizes.pen[0] / PenSizes.pen[2], accuracy: 1e-9)
-        XCTAssertEqual(pen, pen.sorted(), "thin to thick")
-        XCTAssertEqual(PenSizes.shares(PenSizes.highlighter).last, 1)
-        XCTAssertEqual(PenSizes.shares(PenSizes.highlighter)[1], 2.2 / 3.2, accuracy: 1e-9)
-        XCTAssertEqual(PenSizes.shares([]), [])
-        XCTAssertEqual(PenSizes.shares([0, 0]), [0, 0])
     }
 
     /// Finding 31 (v0.10): the colour bars are a tool of their own, with one of the four colours a highlight has, chosen

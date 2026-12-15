@@ -102,26 +102,6 @@ final class RecognitionTests: XCTestCase {
         XCTAssertEqual(RecognitionQueue.item(url, summary).pages, 12)
     }
 
-    func testTheBatchBarIsASegmentAPieceAndSaysThePieceAndPageBeingRead() {
-        var batch = RecognitionBatch(address: "https://scan.example.org/", hosted: false, items: [
-            RecognitionItem(file: "a.motiff.json", title: "A", pages: 2, state: .done),
-            RecognitionItem(file: "b.motiff.json", title: "B", pages: 4, state: .reading),
-            RecognitionItem(file: "c.motiff.json", title: "C", pages: 3),
-        ])
-        let reading = (file: "b.motiff.json", progress: ScanProgress(pages: 4).read(after: 40_000))
-        let english = UIText(language: "en")
-
-        XCTAssertEqual(RecognitionTop.segments(batch, reading), [
-            ProgressSegments.Segment(state: .done),
-            ProgressSegments.Segment(state: .current, filled: 0.25),
-            ProgressSegments.Segment(state: .waiting),
-        ])
-        XCTAssertEqual(RecognitionTop.reading(batch, reading, minutes: 4, english), "Piece 2 of 3 · page 2 of 4 · about 4 min. left")
-        XCTAssertNil(RecognitionTop.reading(batch, nil, minutes: nil, english), "no time is told before a page is timed")
-        batch.items[1].state = .failed
-        XCTAssertEqual(RecognitionTop.segments(batch, nil)[1], ProgressSegments.Segment(state: .done), "a piece that did not work is read too")
-    }
-
     func testTheTimeLeftComesOnlyFromThePagesTimed() {
         let queue = RecognitionQueue()
         queue.root = base
@@ -131,66 +111,28 @@ final class RecognitionTests: XCTestCase {
         queue.stop()
     }
 
-    func testTheWordsOfTheBatchAreInBothLanguages() {
-        var keys = ["queued", "reading", "done", "failed"].map { "recognition.state." + $0 }
-        keys += ["limit", "offline", "signIn", "signInAgain", "signInUnavailable", "needsPro", "unreachable"].map { "recognition.stopped." + $0 }
-        keys += ["recognition.selectAll", "folderImport.selectAll"]
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in keys { XCTAssertNotEqual(text[key], key, "\(language): \(key)") }
-        }
-        XCTAssertEqual(UIText(language: "ru")["recognition.recognise"], "Распознать ноты", "the consent's button, as on one PDF (#479)")
-        XCTAssertEqual(UIText(language: "en").format("recognition.running", "0", "1"), "Reading the notes: 0 of 1 done", "the banner, in the web app's words")
-        XCTAssertEqual(UIText(language: "ru").count("recognition.pieces", 8), "8 пьес")
-    }
-
-    func testTheConsentAndTheBatchSpeakInTheIPadsWordsNotTheComputers() {
-        // Andrei's answer 12 (2026-11-17): the iPad's own wording, «на этом устройстве», not the web's «на этом компьютере».
+    func testAPieceGoneFromTheLibraryIsSaidInBothLanguages() {
         let english = UIText(language: "en"), russian = UIText(language: "ru")
-        XCTAssertEqual(english.format("recognition.whereHere", "192.168.1.5"), "The PDFs go to the scan server on this device (192.168.1.5); they do not leave it.")
-        XCTAssertEqual(russian.format("recognition.whereHere", "192.168.1.5"), "PDF уйдут на сервер распознавания на этом устройстве (192.168.1.5) и не покинут его.")
-        XCTAssertEqual(english.format("recognition.whereOwn", "scan.example.org"), "The PDFs go to your scan server at scan.example.org.")
-        XCTAssertEqual(russian.format("recognition.whereOwn", "scan.example.org"), "PDF уйдут на ваш сервер распознавания scan.example.org.")
-        XCTAssertEqual(english["recognition.whereHosted"], "The PDFs go to Motiff Lab's scan server, which deletes them once read.")
-        XCTAssertEqual(russian["recognition.whereHosted"], "PDF уйдут на сервер распознавания Motiff Lab, который удалит их после чтения.")
-        XCTAssertEqual(english.format("recognition.todayLine", "3", "1000"), "3 of the 1000 pages a day on Motiff Lab's scan server")
-        XCTAssertEqual(russian.format("recognition.todayLine", "3", "1000"), "3 из 1000 страниц дневного лимита на сервере распознавания Motiff Lab")
-        XCTAssertEqual(english["recognition.whatLine"], "The notes go into these same pieces. The PDFs and the marks on them stay as they are.")
-        XCTAssertEqual(english.format("recognition.finished", "2", "3"), "Notes recognised: 2 of 3")
         XCTAssertEqual(english["recognition.failMissing"], "The piece is no longer in the library")
         XCTAssertEqual(russian["recognition.failMissing"], "Пьесы больше нет в библиотеке")
-    }
-
-    func testSelectAllPicksEveryPieceShownWithoutNotesOrNone() {
-        func entry(_ name: String, withoutNotes: Bool) -> LibraryEntry {
-            var entry = LibraryEntry(url: URL(fileURLWithPath: "/p/\(name)"), title: name, composer: nil, tags: [], modified: Date())
-            entry.withoutNotes = withoutNotes
-            return entry
-        }
-        let shown = [entry("a", withoutNotes: true), entry("b", withoutNotes: true), entry("c", withoutNotes: false)]
-        let a = shown[0].url, b = shown[1].url, other = URL(fileURLWithPath: "/p/other")
-
-        XCTAssertEqual(LibraryMarks.all([a, other], shown: shown), [a, b, other])
-        XCTAssertEqual(LibraryMarks.all([a, b, other], shown: shown), [other])
     }
 
     /// v1.5 r-2b: notes read for a piece the player deleted meanwhile are not written back, which made the piece come back,
     /// nor over the piece a new import of the same PDF saved under its file's name (review); the batch says it is no longer
     /// in the library. The piece that is still there, its id the one read at the start, is written.
     func testNotesReadForAPieceDeletedMeanwhileAreNotWrittenBack() async throws {
-        let russian = UIText(language: "ru")
-        let missing = RecognitionFailure(reason: "Пьесы больше нет в библиотеке")
+        let missing = RecognitionFailure(reason: "")
         let gone = base.appendingPathComponent("Gone.motiff.json")
-        let refused = await RecognitionQueue.write("{}", to: gone, project: "p_pages", text: russian)
+        let refused = await RecognitionQueue.write("{}", to: gone, project: "p_pages", words: nil)
         XCTAssertEqual(refused, missing)
         XCTAssertFalse(FileManager.default.fileExists(atPath: gone.path), "not made again")
 
         let here = try ScanSupport.pdfPiece(in: base)
         let theNewOne = try Data(contentsOf: here)
-        let overAnother = await RecognitionQueue.write("{}", to: here, project: "p_deleted", text: russian)
+        let overAnother = await RecognitionQueue.write("{}", to: here, project: "p_deleted", words: nil)
         XCTAssertEqual(overAnother, missing, "the file under the name is another piece's now")
         XCTAssertEqual(try Data(contentsOf: here), theNewOne, "and stays as it was")
-        let written = await RecognitionQueue.write("{}", to: here, project: "p_pages", text: russian)
+        let written = await RecognitionQueue.write("{}", to: here, project: "p_pages", words: nil)
         XCTAssertNil(written)
         XCTAssertEqual(try String(contentsOf: here, encoding: .utf8), "{}")
     }

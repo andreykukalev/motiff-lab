@@ -38,19 +38,13 @@ targets:
       # or folder needs no edit here.
       # Each folder's own words (<Folder>/Words/<Folder>.en.json, .ru.json) are resources at the app's top (UIText).
       - path: MotiffLab
-      # The example piece, the interface's words and the design tokens are shared files (src/shared, design/kit): Für Elise
-      # whole, from the Mutopia Project's public-domain edition (tools/fur-elise/build.mjs).
+      # The example piece and the interface's words are shared files (src/shared): Für Elise whole, from the Mutopia
+      # Project's public-domain edition (tools/fur-elise/build.mjs).
       - path: ../../shared/Playback/FurElise.musicxml
         buildPhase: resources
       # «Начать с классики» (v1.17, #62): the other pieces the app carries and their list, StarterLibrary.json, as a group,
       # so each file lies at the app's top beside FurElise.musicxml (`StarterPieces`).
       - path: ../../shared/Playback/Starter
-        buildPhase: resources
-      - path: ../../../design/kit/tokens.css
-        buildPhase: resources
-      # The kit's faces, Source Sans 3 and Source Serif 4 (SIL Open Font License), registered at launch.
-      - path: ../../../design/kit/fonts
-        type: folder
         buildPhase: resources
       # The kit «Полка»'s faces (SIL Open Font License, each with its licence): Golos Text from its project
       # (github.com/googlefonts/golos-text, commit 58e7cb1), Old Standard TT and Noto Music from google/fonts, Caveat 600
@@ -117,8 +111,8 @@ targets:
         INFOPLIST_FILE: Config/Info.plist
         TARGETED_DEVICE_FAMILY: "2"
         # The app's icon (product/icon/icon.svg, rendered at 1024 x 1024, opaque and full-bleed; iOS rounds the corners)
-        # is the "AppIcon" set in AppIcon.xcassets, a catalog of its own: Icons.xcassets is written again whole by
-        # tools/icons/build.mjs.
+        # is the "AppIcon" set in AppIcon.xcassets, a catalog of its own: PolkaIcons.xcassets is written again whole by
+        # tools/polka/build.mjs.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
@@ -146,8 +140,8 @@ targets:
       - path: ../../../tests/ipad/MotiffLabTests
       # The cases of the UX baseline (docs/ux-baseline.md), in the folder only Andrei's label changes.
       - path: ../../../tests/ipad/Baseline
-      # The design kit's 97 generated bars of Für Elise, which the tests were written against (KitPiece.swift).
-      - path: ../../../design/kit/elise.musicxml
+      # The old design kit's 97 generated bars of Für Elise, which the tests were written against (KitPiece.swift).
+      - path: ../../../tests/contracts/elise.musicxml
         buildPhase: resources
       # music-core's Transkun notes of a performance of the app's Für Elise (public domain), heard by the UX baseline's
       # recording notes (Baseline/RecordingFrameBaselineTests.swift).

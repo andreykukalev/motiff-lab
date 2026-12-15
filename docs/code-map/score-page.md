@@ -7,7 +7,7 @@ builds: [`score.md`](score.md).
 
 ## How the app loads it
 
-`ScoreController` loads `Web/score.html` (`BundleSchemeHandler`; `Web/polka-score.html` for the kit «Полка»'s piece screen, `InputRules.Gestures.kit`, with `polka-tokens.css` and `polka-score.css` in place of the old kit's CSS), which loads `Web/score.js`, now only the entry: one
+`ScoreController` loads `Web/score.html` (`BundleSchemeHandler`; the kit «Полка»'s page since the 2.0 cutover, its CSS `polka-tokens.css` and `score.css`), which loads `Web/score.js`, now only the entry: one
 `import "../score/ipad-page/page.js"`. `dotnet build src/shared` compiles the modules to `wwwroot/js/score/ipad-page/`,
 which `project.yml` bundles with the rest of `wwwroot/js/score` as `score/`. The `dependencies` check follows the imports
 from `Web/*.js` through these modules into the bundled folders.

@@ -70,53 +70,20 @@ final class PhraseAnchorsTests: XCTestCase {
         await model.loadPhrases(of: piece)
         XCTAssertEqual(model.phrases?.anchors.compactMap(\.phrase).sorted(), [2, 3], "an anchor on each phrase")
 
-        _ = await model.editPhrases(in: piece, #"{"remove": \#(Int(third.onset))}"#, done: "removed")
+        _ = await model.editPhrases(in: piece, #"{"remove": \#(Int(third.onset))}"#)
         let number = try XCTUnwrap(model.phrases?.step, "the step's number")
         XCTAssertEqual(model.phraseSteps.done.last?.after?.number, number, "kept with the step")
         XCTAssertEqual(model.phrases?.anchors.count, 1, "two anchors on one phrase are one")
 
-        let undone = await model.stepPhrases(in: piece, redo: false, done: "undone")
-        XCTAssertNil(undone)
+        let undone = await model.stepPhrases(in: piece, redo: false)
+        XCTAssertTrue(undone)
         XCTAssertEqual(model.phrases?.step, number, "the restore answers the step's number")
         XCTAssertEqual(model.phrases?.anchors.compactMap(\.phrase).sorted(), [2, 3], "the second phrase has its anchor back")
         XCTAssertEqual(model.phraseSteps.undone.last?.before?.number, number, "the Redo sends it too")
 
-        _ = await model.stepPhrases(in: piece, redo: true, done: "redone")
+        _ = await model.stepPhrases(in: piece, redo: true)
         XCTAssertEqual(model.phrases?.anchors.count, 1, "Redo joins them again")
         XCTAssertEqual(model.phrases?.step, number)
-    }
-
-    /// «Привязать заново» (#318): an anchor that matches no phrase (its span changed in the file) is counted, attached again
-    /// to the phrase there, and the toast says how many; a second tap while the first is on its way does nothing (E-insights-4).
-    func testReattachAttachesTheAnchorsThatMatchNoPhraseAndSaysHowMany() async throws {
-        let kit = try open()
-        let phrases = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: kit, "phrases")))
-        let second = try XCTUnwrap(phrases.unit(2))
-        resumeInFocus(on: second, of: kit)
-        var file = try XCTUnwrap(facadeObject(MusicCore.call(piece: kit, "project.save")))
-        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
-        var kept = try XCTUnwrap(workspace["phrases"] as? [String: Any])
-        var anchors = try XCTUnwrap(kept["anchors"] as? [[String: Any]])
-        XCTAssertEqual(anchors.count, 1)
-        // The anchor's span is no phrase now, as after the notes or their analysis changed.
-        anchors[0]["duration"] = ((anchors[0]["duration"] as? NSNumber)?.intValue ?? 0) + 240
-        kept["anchors"] = anchors
-        workspace["phrases"] = kept
-        file["workspace"] = workspace
-        let piece = try open("anchors.motiff.json", data: Data(facadeRequest(file).utf8))
-        let model = model(piece)
-        await model.loadPhrases(of: piece)
-        XCTAssertEqual(model.phrases?.unmatched, 1, "«Границы фраз изменились»")
-        XCTAssertNil(model.phrases?.anchors.first?.phrase)
-
-        let first = Task { await model.reattachPhrases(in: piece) { "attached \($0)" } }
-        await Task.yield()
-        await model.reattachPhrases(in: piece) { _ in "again" }
-        await first.value
-        XCTAssertEqual(model.phrases?.unmatched, 0)
-        XCTAssertEqual(model.phrases?.anchors.first?.phrase, 2, "on the phrase that holds its start")
-        XCTAssertEqual(model.phraseToast?.words, "attached 1", "how many, once")
-        XCTAssertNil(model.phraseToast?.offer, "no Undo: no boundary moved")
     }
 
     /// An idea shows in the stream on the phrase of its anchor (#318), not by the bars it was kept on: kept on phrase 2, whose
@@ -130,7 +97,7 @@ final class PhraseAnchorsTests: XCTestCase {
         XCTAssertNotNil(idea.anchor, "attached to its phrase's anchor")
 
         let later = Int(second.onset + (second.end - second.onset) / 2)
-        _ = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(later)}}"#, done: "moved")
+        _ = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(later)}}"#)
         let phrases = try XCTUnwrap(model.phrases)
         let first = try XCTUnwrap(phrases.unit(1))
         let moved = try XCTUnwrap(phrases.unit(2))
@@ -147,36 +114,6 @@ final class PhraseAnchorsTests: XCTestCase {
         XCTAssertEqual(shown.first?.phrase?.number, 2, "named by its anchor's phrase")
     }
 
-    /// Ideas follow a join with the sheet closed (#318): two phrases joined keep one anchor, and the idea on the other is
-    /// written to it; the workspace's reaction to the anchors reads the ideas again, so both show on the joined phrase,
-    /// where the ideas read before would leave one on an anchor that is no more.
-    func testAJoinWithTheSheetClosedReadsTheIdeasAgainOnTheJoinedPhrase() async throws {
-        let piece = try open()
-        let workspace = ScoreWorkspace(piece: OpenPiece(id: piece, title: "Für Elise", pages: [], timemap: ""))
-        workspace.wire()
-        let model = workspace.score.selectionModel
-        await model.loadPhrases(of: piece)
-        let second = try XCTUnwrap(model.phrases?.unit(2))
-        let third = try XCTUnwrap(model.phrases?.unit(3))
-        let ideas = try [keepIdea(on: second, of: piece).id, keepIdea(on: third, of: piece).id]
-        await model.loadPhrases(of: piece)
-        let insights = workspace.insights
-        await insights.load(piece: piece, selection: ScoreSelection(onset: second.onset, end: third.end, firstBar: second.firstBar, lastBar: third.lastBar))
-        XCTAssertEqual(insights.ideasShown(on: model.phrases).compactMap { $0.phrase?.number }.sorted(), [2, 3], "each on its phrase")
-        XCTAssertFalse(workspace.panels[.insights], "the sheet is closed")
-
-        _ = await model.editPhrases(in: piece, #"{"remove": \#(Int(third.onset))}"#, done: "removed")
-        let joined = try XCTUnwrap(model.phrases)
-        XCTAssertEqual(joined.anchors.count, 1, "one anchor kept")
-        XCTAssertEqual(insights.ideasShown(on: joined).compactMap(\.phrase).count, 1, "one idea on an anchor that is no more")
-
-        workspace.phraseAnchorsChanged()
-        _ = await insights.$ideas.values.first { Set($0.map(\.anchor)).count == 1 }
-        let shown = insights.ideasShown(on: joined)
-        XCTAssertEqual(shown.map(\.idea.id).sorted(), ideas.sorted())
-        XCTAssertEqual(shown.map { $0.phrase?.number }, [2, 2], "both on the joined phrase")
-    }
-
     /// A resume point in phrase focus follows its phrase when a boundary moves (c-14d), read from `resume` as before.
     func testAResumePointInFocusFollowsItsPhrase() async throws {
         let piece = try open()
@@ -185,7 +122,7 @@ final class PhraseAnchorsTests: XCTestCase {
         let second = try XCTUnwrap(model.phrases?.unit(2))
         resumeInFocus(on: second, of: piece)
         let earlier = Int(second.onset) - 240
-        _ = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(earlier)}}"#, done: "moved")
+        _ = await model.editPhrases(in: piece, #"{"move": {"from": \#(Int(second.onset)), "to": \#(earlier)}}"#)
         let moved = try XCTUnwrap(model.phrases?.unit(2))
         XCTAssertNotEqual(moved.onset, second.onset)
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: piece, "resume")))

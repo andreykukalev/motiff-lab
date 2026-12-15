@@ -5,15 +5,6 @@ import Foundation
 /// the app never works out a hand itself.
 enum PlayerHands: String, CaseIterable, Sendable {
     case both, right, left
-
-    /// The pill's words for it, the web app's.
-    var labelKey: String {
-        switch self {
-        case .both: "listen.bothHands"
-        case .right: "filter.rightHand"
-        case .left: "filter.leftHand"
-        }
-    }
 }
 
 /// Which of a guitar version's lines sounds (the pill's «Голоса» in place of «Руки», UX «Гитара в приложении» 1а): both,
@@ -21,9 +12,6 @@ enum PlayerHands: String, CaseIterable, Sendable {
 /// has two.
 enum GuitarVoices: String, CaseIterable, Sendable {
     case all, melody, bass
-
-    /// The pill's words for it.
-    var labelKey: String { "guitar.voices.\(rawValue)" }
 
     /// What is heard of it at `level`: as chosen at «Мелодия и бас»; at a level with one line that line whatever voice was
     /// chosen there, so a bass chosen at «Мелодия и бас» never leaves the melody silent.

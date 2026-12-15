@@ -130,33 +130,26 @@ extension ScoreController {
     }
 
     /// The mark whose card shows moved on the page (`point`, its bottom left now: a scroll, or the page laid out again on a
-    /// rotation or in Split View): the card goes with it, a version's marker's, a phrase's number's, a draft's (r-1) or a
-    /// guitar version's note's or chord's (v1.9 и-3). The page follows the mark tapped last, and one card at a mark shows
-    /// at a time. False when no card shows at a mark.
+    /// rotation or in Split View): the card goes with it, a version's marker's, a draft's (r-1) or the fingering's pad. The
+    /// page follows the mark tapped last, and one card at a mark shows at a time. False when no card shows at a mark.
     func moveCardAtMark(to point: CGPoint) -> Bool {
         var moved = false
         if let pick = sourcesModel.markerPick {
             sourcesModel.pickMarker(SourcesModel.MarkerPick(bar: pick.bar, left: point.x, bottom: point.y))
             moved = true
         }
-        if phraseMenu != nil {
-            phraseMenu?.at = point
-            moved = true
-        }
-        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), guitar.moveCard(to: point), fingering.movePad(to: point)]
+        let cards = [draftModel.moveCard(to: point), seamsModel.moveCard(to: point), anchorsModel.moveCard(to: point), fingering.movePad(to: point)]
         return moved || cards.contains(true)
     }
 
     /// The mark whose card shows left the visible part of the page (`markAway`: a scroll, playback turning the page): its
-    /// card goes as a tap beside it would put it away, a version's marker's, a phrase's number's, a draft's, a guitar
-    /// version's note's or chord's, or the fingering's pad (v1.10); a seam's card on the draft's map stays (v1.4 a-1, answer 14).
+    /// card goes as a tap beside it would put it away, a version's marker's, a draft's or the fingering's pad (v1.10); a
+    /// seam's card on the draft's map stays (v1.4 a-1, answer 14).
     func closeCardAtMark() {
         sourcesModel.pickMarker(nil)
-        closePhraseMenu()
         draftModel.closeCard()
         if seamsModel.label != nil || seamsModel.picked?.at != nil { seamsModel.close() }
         anchorsModel.close()
-        guitar.closeCard()
         fingering.closePad()
     }
 

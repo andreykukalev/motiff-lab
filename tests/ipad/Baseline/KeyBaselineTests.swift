@@ -49,7 +49,6 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertEqual(model.shownName, "ля минор", "as written")
         XCTAssertEqual(answer.circle.count, 12, "the twelve keys of the original's mode")
         XCTAssertEqual(answer.circle.map(\.position).sorted(), Array(0..<12), "one key in each place of the circle")
-        XCTAssertEqual(model.circle?.sectors.count, 12, "drawn as the Reference's circle")
         let cMinor = try XCTUnwrap(answer.circle.first { $0.name == "до минор" }, "the mode never changes")
         XCTAssertEqual(cMinor.semitones, 3, "the nearer way")
 
@@ -74,34 +73,8 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertFalse(model.offered, "a draft's view keeps its own key: no «Тональность»")
         XCTAssertEqual(model.shown, 0)
 
-        XCTAssertEqual(russian["key.title"], "Тональность")
         XCTAssertEqual(russian["key.down"], "−½")
         XCTAssertEqual(russian["key.up"], "+½")
-        XCTAssertEqual(russian["key.asWritten"], "Как написано")
-        XCTAssertEqual(russian["key.viewOnly"], "Пьеса не меняется: это вид нот, звук и ролл в другой тональности.")
-    }
-
-    /// KEY-02: the move with a true minus sign, none as written, and VoiceOver says it on the shelf's «Тональность» (v1.13);
-    /// the pages, what sounds and the guitar version come moved, the same notes three semitones up.
-    func testKEY02TheBadgeSaysTheMoveAndTheNotesSoundAndShowMoved() async throws {
-        XCTAssertEqual(KeyChoice.badge(3), "+3")
-        XCTAssertEqual(KeyChoice.badge(-2), "\u{2212}2")
-        XCTAssertNil(KeyChoice.badge(0), "no badge as written")
-        XCTAssertEqual(russian.format("key.movedLabel", "до минор", "+3", "ля минор"), "Тональность: до минор, перенесена на +3. Как написано: ля минор")
-
-        let (piece, title) = try await elise()
-        let moved = try Engraver.engrave(piece: piece.id, title: title, semitones: 3).get()
-        let written = try Engraver.engrave(piece: piece.id, title: title).get()
-        XCTAssertNotEqual(moved.pages, written.pages, "the pages are the notes moved")
-        let sounds = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece.id, "playback", Player.notesRequest(hands: .both, guitar: nil, voices: .all, semitones: 3))))
-        let asWritten = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece.id, "playback", nil)))
-        XCTAssertEqual(sounds.notes.map(\.pitch), asWritten.notes.map { $0.pitch + 3 }, "the same notes, three semitones up")
-
-        let guitar = GuitarViewModel(defaults: defaults)
-        guitar.open("elise")
-        XCTAssertTrue(guitar.choose { $0.instrument = .guitar })
-        let request = try XCTUnwrap(facadeObject(try XCTUnwrap(guitar.request(title: title, semitones: 3))))
-        XCTAssertEqual(request["semitones"] as? Int, 3, "the guitar version is worked out in the key shown")
     }
 
     /// KEY-03: on the PDF «Инструмент» is offered for the piece's Notes by their project id; a key chosen there is kept for
@@ -125,21 +98,6 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertNil(OtherView.of(file, own: pdfOnly, in: [:]), "no Notes: no button")
     }
 
-    /// KEY-04: while moved, Insights opens with the line that its facts are the written key's; none as written.
-    func testKEY04InsightsSaysItsFactsAreInTheOriginalKey() async throws {
-        let (piece, _) = try await elise()
-        let model = KeyViewModel(defaults: defaults)
-        model.open("elise")
-        await model.read(on: piece.id)
-        XCTAssertNil(model.factsNote(russian), "as written, no line")
-        XCTAssertTrue(model.choose(3))
-        await model.read(on: piece.id)
-        XCTAssertEqual(model.factsNote(russian), "Факты — в оригинальной тональности (ля минор)")
-        XCTAssertEqual(russian["key.factsOriginalNoKey"], "Факты — в оригинальной тональности")
-        XCTAssertTrue(model.choose(0))
-        XCTAssertNil(model.factsNote(russian))
-    }
-
     /// KEY-05: in another key the Pen is refused and goes off with the line why, the ink hidden; the roll's note editor is
     /// refused with its line; both come back with «Как написано»; turning the Pen off is never refused.
     func testKEY05ThePenAndTheNoteEditorAreRefusedInAnotherKeyWithTheLineWhy() {
@@ -153,12 +111,10 @@ final class KeyBaselineTests: XCTestCase {
         score.penModel.penOn = true
         XCTAssertTrue(score.penRefused(true))
         XCTAssertFalse(score.penModel.penOn, "the Pen goes off")
-        XCTAssertEqual(score.notice?.key, "key.noPen")
         XCTAssertFalse(score.penRefused(false), "turning it off is never refused")
         XCTAssertEqual(score.noteEditRefusal, "key.noEdit")
         XCTAssertEqual(russian["key.noPen"], "Пометки пером — в оригинальной тональности или в сохранённом черновике.")
         XCTAssertEqual(russian["key.noEdit"], "Ноты правятся в оригинальной тональности: верните «Как написано».")
-        XCTAssertEqual(russian["key.whileEditing"], "Сначала сохраните или отмените правку нот.")
         XCTAssertTrue(score.keyModel.choose(0), "«Как написано»")
         XCTAssertNil(score.penRefusal)
         XCTAssertNil(score.noteEditRefusal)
@@ -178,7 +134,6 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertEqual(sources.layers.draft(draft)?.name, "В до миноре")
         XCTAssertEqual(sources.toast?.undo, .draftMade(draft))
         XCTAssertEqual(russian.format("drafts.toastMade", "В до миноре"), "Создан черновик «В до миноре»")
-        XCTAssertEqual(russian["key.save"], "Сохранить в этой тональности")
         await sources.undo()
         XCTAssertNil(sources.layers.draft(draft), "«Отменить» takes the draft away")
         XCTAssertNil(sources.toast)

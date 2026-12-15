@@ -30,8 +30,8 @@ final class PlayerInterruptionTests: XCTestCase {
         let player = Player()
         await player.load(piece: piece.id)
         let ready = player.ready
-        let problem = player.problem ?? ""
-        XCTAssertTrue(ready, "the sound loaded: \(problem)")
+        let failed = player.soundFailed
+        XCTAssertTrue(ready, "the sound loaded (failed: \(failed))")
         player.setLoop(loop, play: false)
         player.toggle()
         await until { player.state == .playing && player.tick > 480 }
@@ -226,16 +226,15 @@ final class PlayerInterruptionTests: XCTestCase {
         XCTAssertTrue(again, "a running engine runs on")
     }
 
-    /// A sound that cannot load says so in the interface's language (v1.4 r-1b), not in music-core's English.
-    func testASoundThatCannotLoadSaysSoInTheInterfacesLanguage() async {
+    /// A sound that cannot load is marked failed (v1.4 r-1b), and the player is not ready.
+    func testASoundThatCannotLoadIsMarkedFailed() async {
         let player = Player()
         defer { player.shutdown() }
         // A piece music-core does not hold: no playback score.
         await player.load(piece: 9_000_779)
-        let problem = player.problem
+        let failed = player.soundFailed
         let ready = player.ready
-        XCTAssertEqual(problem, UIText.current["playback.failed"])
-        XCTAssertFalse(problem?.contains("music-core") ?? true)
+        XCTAssertTrue(failed)
         XCTAssertFalse(ready)
     }
 }

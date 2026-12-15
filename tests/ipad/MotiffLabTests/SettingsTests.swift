@@ -139,39 +139,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(profile.photo, try square(red), "the photo before stays")
     }
 
-    /// v1.13 plan item 4 (E-settings-9 to 11): Settings says where scans go in one line: Motiff Lab's scan server by the
-    /// glossary's name and with nothing to set, the player's own by its host and off, these two pointing to «Для проверки»,
-    /// where the address and the engine are, in both languages.
-    func testRecognitionIsOneLineAndOnlyTheOwnServerOrNonePointsToForTesting() throws {
-        let russian = UIText(language: "ru"), english = UIText(language: "en")
-        let hosted = try XCTUnwrap(ScanServer.parse("https://scan.example"))
-        let own = try XCTUnwrap(ScanServer.parse("http://192.168.1.20:8765"))
-
-        let motiff = SettingsSheet.recognitionLine(address: hosted, hosted: hosted, text: russian)
-        XCTAssertEqual(motiff.value, "сервер распознавания Motiff Lab", "docs/glossary.md: never the bare «сервер Motiff Lab»")
-        XCTAssertFalse(motiff.pointsToTesting, "a player with Motiff Lab's server never needs the address")
-        XCTAssertEqual(SettingsSheet.recognitionLine(address: hosted, hosted: hosted, text: english).value, "Motiff Lab's scan server")
-        let theirs = SettingsSheet.recognitionLine(address: own, hosted: hosted, text: russian)
-        XCTAssertEqual(theirs.value, "свой сервер распознавания, 192.168.1.20:8765", "its host, not the whole address")
-        XCTAssertTrue(theirs.pointsToTesting)
-        XCTAssertEqual(SettingsSheet.recognitionLine(address: own, hosted: nil, text: english).value, "your own scan server, 192.168.1.20:8765")
-        let none = SettingsSheet.recognitionLine(address: nil, hosted: nil, text: russian)
-        XCTAssertEqual(none.value, "выключено", "no server: said plainly")
-        XCTAssertTrue(none.pointsToTesting)
-        XCTAssertEqual(SettingsSheet.recognitionLine(address: nil, hosted: hosted, text: english).value, "off")
-
-        for text in [russian, english] {
-            for key in ["settings.recognition", "scan.whereAddress", "about.testing", "about.testingHint", "about.testingShow",
-                        "about.testingHide", "scan.unreachableHosted", "photos.readLineHosted"] {
-                XCTAssertNotEqual(text[key], key, "\(text.language): \(key)")
-            }
-        }
-        XCTAssertTrue(russian["scan.whereAddress"].contains("«О приложении» → «Для проверки»"))
-        XCTAssertTrue(english["scan.engineMissing"].contains("About → For testing"), "the engine is chosen there now")
-        XCTAssertFalse(russian["pdf.readLineHostedJob"].contains("Настройк"), "Motiff Lab's server is chosen nowhere")
-        XCTAssertEqual(TestingSection.key, "motiff.about.testing", "kept on this iPad, as the app's other choices")
-    }
-
     /// v1.13 plan item 4: Motiff Lab's scan server not answering is said without its address, which the player never set and
     /// cannot start; the player's own server, the address kept on this iPad, names its address and where it is set.
     func testMotiffLabsScanServerNotAnsweringNamesNoAddress() throws {

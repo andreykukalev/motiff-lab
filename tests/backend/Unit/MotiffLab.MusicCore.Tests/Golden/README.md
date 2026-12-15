@@ -97,7 +97,7 @@ kinds of piece; the Einaudi file holds a transcription.
 - **An unknown field** in a version 17 file is kept at the top level, in the workspace, in a Notes, an original and a
   provenance, and written back; one inside a known entity (a motif) is still lost (0026 S6). One in a version 15 file
   is lost, as before.
-- **Phrases, sentences, form and Piece DNA**: the facade's answers for the design kit's piece (`design/kit/elise.musicxml`)
+- **Phrases, sentences, form and Piece DNA**: the facade's answers for the old design kit's piece (`tests/contracts/elise.musicxml`)
   and the example piece of both apps (`src/shared/Playback/FurElise.musicxml`), in English and Russian, equal
   the golden in `tests/ipad/MotiffLabTests/Golden`. The iPad tests (`AnalysisParityTests.swift`) assert the same golden
   from music-core built with NativeAOT.

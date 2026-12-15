@@ -7,12 +7,12 @@ enum PlaylistsFileState: Equatable, Sendable {
 }
 
 /// The one quiet line about the playlists (E-playlists-6): the file here cannot be read, is a later build's, or the copy
-/// online is a later build's (its words: LibraryWords.swift).
+/// online is a later build's.
 enum PlaylistsNotice: Equatable, Sendable {
     case damaged, laterBuild, newerOnline
 }
 
-/// Why a step of the library did not work, for the line under its header (its words: LibraryWords.swift).
+/// Why a step of the library did not work, for the line under its header.
 enum LibraryProblem: Equatable, Sendable {
     /// A file that would not go (E-library-5): its piece's title.
     case deleteFailed(title: String)
@@ -39,7 +39,7 @@ enum LibraryProblem: Equatable, Sendable {
 /// each, the shelf made from them (its pieces, composers, tags and playlists, the search and filters, the tab and the
 /// composer or playlist picked on it), and the piece on screen. It is the one owner of opening a piece, whatever asks
 /// (a line, Add piece, Files, the example, a piece saved online, a screen's PDF | Notes), and of deleting one. The screen
-/// (`Workspace/LibraryView`) shows it and composes it with the account, the imports and the Reference. Since v1.7 (p-4)
+/// (`Workspace/PolkaLibrary`) shows it and composes it with the account, the imports and the Reference. Since v1.7 (p-4)
 /// the playlists are the library's playlists file (`PlaylistsRecord`), into which it moves the pieces' playlists of
 /// earlier builds and which it edits through music-core (`LibraryPlaylists.swift`).
 @MainActor

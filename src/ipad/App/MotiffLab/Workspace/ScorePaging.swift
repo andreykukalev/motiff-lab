@@ -86,7 +86,7 @@ extension ScoreController {
 /// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
 /// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before.
 final class TurningWebView: WKWebView {
-    let pageKeys = PageTurnKey()
+    let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
 
     override var keyCommands: [UIKeyCommand]? {
         pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))

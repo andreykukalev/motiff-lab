@@ -71,26 +71,6 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(taken)
     }
 
-    /// The notes opened again from the PDF («Сделать рабочими», Undo, the first notes heard: `reopenHere`) or in a new
-    /// language changed, or may have: the next switch back shows no picture of them before (E-switch-3).
-    func testNoPictureOnceTheNotesOpenAgainFromThePdf() async throws {
-        var pdfPiece = OpenPiece(id: Int32.max, title: "Nocturne", pages: [], timemap: "")
-        pdfPiece.file = file
-        var opened = 0
-        keep()
-        await PdfScreen(piece: pdfPiece, openRead: { _, _ in opened += 1 }).reopenHere()
-        XCTAssertEqual(opened, 1, "opened again in the PDF's place")
-        NotesPicture.expect(file)
-        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "«Сделать рабочими», Undo, the first notes heard")
-
-        keep()
-        let reopen = await PdfScreen(piece: pdfPiece).handOverForLanguage()
-        _ = ClosedPieces.take(pdfPiece.id)
-        XCTAssertNotNil(reopen)
-        NotesPicture.expect(file)
-        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "a new language")
-    }
-
     /// Only at the size and in the theme it was taken in, so the live page replaces it with no jump.
     func testThePictureFitsOnlyItsSizeAndTheme() throws {
         keep(dark: true)
@@ -99,44 +79,6 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertTrue(picture.fits(CGSize(width: 800.4, height: 600), dark: true))
         XCTAssertFalse(picture.fits(size, dark: false), "another theme")
         XCTAssertFalse(picture.fits(CGSize(width: 600, height: 800), dark: true), "the iPad turned")
-    }
-
-    /// The screen made coming back holds the picture until its pages land, then lets it go.
-    func testTheScreenHoldsThePictureUntilThePagesLand() throws {
-        keep()
-        NotesPicture.expect(file)
-        let workspace = ScoreWorkspace(piece: try piece(.kept))
-        XCTAssertNotNil(workspace.score.picture)
-        workspace.score.land()
-        XCTAssertNil(workspace.score.picture)
-        XCTAssertEqual(workspace.score.webView.alpha, 1)
-    }
-
-    /// Switched away again before the notes landed (E-switch-4): no place is read from pages the player has not seen, so
-    /// the view kept stays the one they were landing on, and no picture of them is kept.
-    func testPagesNotLandedKeepNoPlaceAndNoPicture() async throws {
-        keep()
-        let workspace = ScoreWorkspace(piece: try piece(nil))
-        workspace.score.rendered = true
-        workspace.score.webView.alpha = 0
-        let place = await workspace.score.viewPlace()
-        XCTAssertNil(place)
-        keep()
-        workspace.score.keepPicture()
-        NotesPicture.expect(file)
-        XCTAssertNil(NotesPicture.take(for: try piece(.kept)), "the picture before goes too")
-    }
-
-    /// The bar shows PDF chosen from the press until the PDF is on screen (the lead's decision 3), and the notes again where
-    /// the switch did not happen.
-    func testTheSwitchShowsThePdfChosenWhileItOpens() async {
-        var piece = OpenPiece(id: 7, title: "Nocturne", pages: [], timemap: "")
-        piece.other = OtherView(file: file, pages: PageMap(starts: [0]))
-        let workspace = ScoreWorkspace(piece: piece)
-        var asked: String?
-        await workspace.showPdf { _ in asked = workspace.viewAsked }
-        XCTAssertEqual(asked, PdfScreen.documentView, "PDF chosen in the bar while the switch runs")
-        XCTAssertNil(workspace.viewAsked, "the notes chosen again once it has run")
     }
 
     /// The picture is not waited for (run 47620071158: waiting held the way to the PDF ~0.5 s): one that comes once the

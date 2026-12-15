@@ -1,5 +1,9 @@
 # Code map: iPad `Workspace/`, «Вид страницы» and paging
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `ConcertBaselineTests`, `ConcertCover`, `PictureJourneys`, `ScoreJourneys`, `ScoreWorkspaceReactions` (`.swift`)
+are gone with it. What is said of them is history; the kept files' entries stand.
+
 Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
 screen shape, one choice for both views. «Ноты крупнее» (e-6), the notes laid out again for the screen:
@@ -17,10 +21,6 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
   the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
   with `edgeTaps` (the PDF) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
-- `PageViewMenu.swift`: `ViewButton` («Вид», v1.11: the `eye` icon (words item; Navigate keeps `scroll`) and its word in `ScoreBar` and the PDF's bar,
-  its menu «Вид страницы» and, on the notes, the layers ⓘ held) and
-  `PageViewMenu` (`SegmentedChoice`s; the sizes only with «По страницам», dimmed above 100 %, E-score-19; «Вернуть
-  размер» dimmed at the chosen size; the row «Ноты крупнее», `LargerNotesChoice` in a `PageStepper`, on the notes only).
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while nothing is typed in), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`). `TurningWebView`,
@@ -28,9 +28,6 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
   music reports holds it again, should WebKit have let it go.
-- `ScoreScreen.swift`: tells the controller the view as the screen opens, turns or changes shape
-  (`shown(landscape:)`), VoiceOver's next and previous page actions, and the page's focus back when a field lets go.
-  `Strips.swift` hands the top strip the screen's shape too.
 
 ## The PDF (v1.7 e-4)
 

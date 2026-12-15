@@ -4,7 +4,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The piece these tests were written against: the design kit's 97 generated bars of Für Elise
-/// (design/kit/elise.musicxml), bundled with the tests. The app's own example is the whole piece
+/// (tests/contracts/elise.musicxml), bundled with the tests. The app's own example is the whole piece
 /// (OpenPiece.example, ScoreTests.testTheAppsExampleIsTheWholePiece).
 enum KitPiece {
     private final class Marker {}

@@ -85,7 +85,7 @@
         },
         "loop": true
       },
-      "note": "Цикл on, as a selection made where there was none turns it on (PLAY-04)"
+      "note": "Цикл on, as a selection made where there was none turns it on"
     },
     {
       "call": "playing",
@@ -102,35 +102,35 @@
           "edges": [
             {
               "edge": "start",
-              "x": 333,
-              "top": 171,
-              "bottom": 302,
+              "x": 326,
+              "top": 176,
+              "bottom": 311,
               "handle": {
-                "x": 333,
-                "y": 236
+                "x": 327,
+                "y": 311
               }
             },
             {
               "edge": "end",
               "x": 570,
-              "top": 171,
-              "bottom": 302,
+              "top": 176,
+              "bottom": 311,
               "handle": {
-                "x": 570,
-                "y": 236
+                "x": 572,
+                "y": 311
               }
             }
           ],
           "grips": [
             {
               "handle": "black",
-              "x": 347,
-              "y": 237
+              "x": 342,
+              "y": 244
             },
             {
               "handle": "blue",
-              "x": 347,
-              "y": 159
+              "x": 341,
+              "y": 163
             }
           ]
         },

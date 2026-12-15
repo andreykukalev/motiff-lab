@@ -69,17 +69,6 @@ final class PdfNotesTests: XCTestCase {
         XCTAssertFalse(OriginalsController().canOpenLinkedPdf, "nothing said yet, nothing offered")
     }
 
-    func testThePdfsPagesRestBelowTheTopStripWhereTheNotesPagesDo() {
-        // Since v1.7 e-2 the pages' view starts at the top strip's edge: a page rests the notes' gap below it (s-4,
-        // score.css `--pad-top`), with no room kept for a bar floating over the pages.
-        let top = PageRest.gap
-        XCTAssertEqual(top, CGFloat.ds("s-4"), "the gap is the kit's s-4")
-        XCTAssertEqual(PageRest.offset(page: 16, pageTop: top, lowest: 0, highest: 5_000), 0, "page 1 brought to the top rests where the top of the document does")
-        XCTAssertEqual(PageRest.offset(page: 1_200, pageTop: top, lowest: 0, highest: 5_000), 1_200 - top, "a later page's top the gap below the strip")
-        XCTAssertEqual(PageRest.offset(page: 6_000, pageTop: top, lowest: 0, highest: 5_000), 5_000, "the last pages stop at the end")
-        XCTAssertEqual(PageRest.offset(page: 600, pageTop: top, lowest: 0, highest: -200), 0, "a short document stays at its top")
-    }
-
     /// A page photographed again loads the PDF again (`PhotoReadingPanel`): the pages' view shows the PDF loaded, at that
     /// page, not the pages it showed before, where the ink and the bookmarks' tabs would no longer be drawn.
     @MainActor

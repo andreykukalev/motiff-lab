@@ -29,12 +29,12 @@ final class FacadeAnswerTests: XCTestCase {
     func testARefusalIsNotASuccessAndNotABrokenAnswer() throws {
         let refusal = #"{"error": "noSelection", "message": "Select a passage first."}"#
         XCTAssertNil(FacadeAnswer.decode(SelectionAnswer.self, refusal, of: "select"))
-        XCTAssertEqual(FacadeAnswer.problem(refusal), "Select a passage first.", "the problem line keeps music-core's words")
+        XCTAssertEqual(FacadeAnswer.message(refusal), "Select a passage first.", "the refusal keeps music-core's words")
         XCTAssertEqual(reported, [], "a refusal is music-core's answer, not a broken one")
 
         XCTAssertNil(FacadeAnswer.decode(SelectionAnswer.self, "not JSON", of: "select"))
         XCTAssertEqual(reported.count, 1)
-        XCTAssertEqual(FacadeAnswer.problem("not JSON"), UIText.current["parts.pdf.failedNoWord"], "the problem line says music-core gave no answer")
+        XCTAssertNil(FacadeAnswer.message("not JSON"), "an answer not read has no words of music-core's")
     }
 
     // MARK: - The hot answers
@@ -134,7 +134,7 @@ final class FacadeAnswerTests: XCTestCase {
 
         let refused = MusicCore.call(piece: piece, "corrections", #"{"bar": 9999}"#)
         XCTAssertNil(correctionsAnswer(refused))
-        XCTAssertEqual(FacadeAnswer.problem(refused), facadeObject(refused)?["message"] as? String)
+        XCTAssertEqual(FacadeAnswer.message(refused), facadeObject(refused)?["message"] as? String)
         XCTAssertEqual(reported, [], "a refusal is not read as an empty bar")
     }
 

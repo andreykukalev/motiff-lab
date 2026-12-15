@@ -1,4 +1,4 @@
-import SwiftUI
+import Combine
 import UIKit
 
 /// Who has the keyboard, and what a press outside the field does (v0.6.4, Andrei 2026-11-15): wherever the iPad's keyboard
@@ -17,7 +17,7 @@ struct TypingFocus: Equatable {
         case keeper
         /// A menu the system shows over the field (Cut, Copy, Paste).
         case systemMenu
-        /// The score or the roll: the press only puts the keyboard away, the music does not hear it (TypingShield).
+        /// The score or the roll: the press only puts the keyboard away, the music does not hear it.
         case music
         /// Anywhere else: the chat's ground, a panel, a button, a list. The press goes on to what it landed on.
         case elsewhere
@@ -55,8 +55,8 @@ struct TypingFocus: Equatable {
 
 /// The app's one place for the keyboard's focus (TypingFocus): it follows every text field and text view as it takes and
 /// lets go of the focus, and, while one has it, watches the window's taps beside every other gesture (it never takes a
-/// touch from anyone) and puts the keyboard away on a tap outside the field. A drag (a scroll of the chat or a list) leaves
-/// the keyboard up; on the score and the roll any press puts it away and goes no further (TypingShield).
+/// touch from anyone) and puts the keyboard away on a tap outside the field. A drag (a scroll of a list) leaves the keyboard
+/// up.
 @MainActor
 final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     static let shared = Typing()
@@ -65,8 +65,6 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     private weak var editorView: UIView?
     private weak var pressed: UIView?
     private let tap = UITapGestureRecognizer()
-    /// The rows that keep the keyboard (KeepsTyping): the field's row with Send and the microphone.
-    private let keepers = NSHashTable<UIView>.weakObjects()
 
     private override init() {
         super.init()
@@ -94,10 +92,6 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
         }
     }
 
-    func keep(_ view: UIView) {
-        keepers.add(view)
-    }
-
     @objc private func began(_ note: Notification) {
         guard let view = note.object as? UIView else { return }
         editorView = view
@@ -116,18 +110,17 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
-        guard recognizer.state == .ended, let window = recognizer.view else { return }
-        if focus.hides(place(of: pressed, at: recognizer.location(in: window))) { hide() }
+        guard recognizer.state == .ended else { return }
+        if focus.hides(place(of: pressed)) { hide() }
     }
 
-    /// What a press at a point of the window landed on (TypingFocus.Place).
-    private func place(of view: UIView?, at point: CGPoint) -> TypingFocus.Place {
+    /// What a press of the window landed on (TypingFocus.Place).
+    private func place(of view: UIView?) -> TypingFocus.Place {
         guard let view else { return .elsewhere }
         let chain = Array(sequence(first: view, next: { $0.superview }))
         if let editorView, chain.contains(where: { $0 === editorView }) { return .editor }
         if chain.contains(where: { $0 is UITextField || $0 is UITextView }) { return .otherField }
         if chain.contains(where: { Self.isSystemMenu($0) }) { return .systemMenu }
-        if keepers.allObjects.contains(where: { $0.window != nil && $0.convert($0.bounds, to: nil).contains(point) }) { return .keeper }
         return .elsewhere
     }
 
@@ -148,47 +141,5 @@ final class Typing: NSObject, ObservableObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         true
-    }
-}
-
-/// Over the score's and the roll's web views while something is typed in (TypingFocus.shieldsMusic): the first press there,
-/// a tap or the start of a scroll, only puts the keyboard away; the shield then goes, so the next press is the music's.
-struct TypingShield: View {
-    @ObservedObject private var typing = Typing.shared
-
-    var body: some View {
-        if typing.focus.shieldsMusic {
-            Color.clear
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0).onChanged { _ in typing.hide() })
-                .accessibilityHidden(true)
-        }
-    }
-}
-
-/// Marks a row whose presses keep the keyboard up (Typing): a chat's field with Send and the microphone.
-private struct KeepsTypingMark: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-        Typing.shared.keep(view)
-        return view
-    }
-
-    func updateUIView(_ view: UIView, context: Context) {}
-}
-
-extension View {
-    /// Presses on this view keep the keyboard up (Typing): the field's own row.
-    func keepsTyping() -> some View {
-        background(KeepsTypingMark().accessibilityHidden(true))
-    }
-}
-
-extension PageTurnKey {
-    /// The page-turn keys, which leave a field with the focus its own keys.
-    convenience init() {
-        self.init(typing: { Typing.shared.focus.editing })
     }
 }

@@ -1,5 +1,9 @@
 # Code map: iPad `Roll/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `RollPickSwitch`, `WorkspaceSession` (`.swift`) are gone with it. What is said of them is history; the kept
+files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Roll`.
 
 ## Files
@@ -21,12 +25,6 @@ roll itself and the Swift side are mapped in [`../roll.md`](../roll.md).
   drawer's height, `RollPlace`, the mode switch, the zoom controls, the note editor's tools.
 - `RollPlace.swift`: `RollPickShape`, `RollPlaceInput` (`place`, `stylus` added to `RollInput.page`);
   `RollPickSwitch.swift`: «Рамка | Лассо» and the shapes' words (`RollPickShape.label`).
-- `DrawerFrame.swift` (v1.9 и-2): the bottom drawer itself, its surface, shadow and handle (drag to resize, tap to put
-  away), around the roll or, on a guitar version, «Гриф» (`Workspace/FretboardDrawer.swift`); `DrawerClearSelection`,
-  Clear selection in a drawer's head.
-- `RollDrawer.swift`: the roll's head, ending with «Свернуть» (`close`), over the roll; the pill's roll button opens the drawer. The
-  note editor comes to it as a plain value (`noteEditor`) from the screen that observes `CheckModel`, which the head's
-  tools call through `score.checkModel` (v1.6 i-8; Roll may not name Marks' model).
 
 ## The contract others may rely on
 

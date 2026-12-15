@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// The piece screen of the kit «Полка» (Workspace/PolkaPiece, Debug builds only), launched with `-ml-polka` on a library
+/// The piece screen of the kit «Полка» (Workspace/PolkaPiece), launched on a library
 /// cleared by the walk: Für Elise, the starter piece, opened from the library's first-launch page (PolkaLibraryUITests). In landscape and in portrait the frame is there (the
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
@@ -19,7 +19,7 @@ final class PolkaPieceUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         let walk = Walk(tag: "polka-piece-panel", dark: false, test: self)
-        walk.launch(["-ml-screens-reset", "-ml-polka", "-ml-polka-panel"])
+        walk.launch(["-ml-screens-reset", "-ml-polka-panel"])
         defer { walk.app.terminate() }
         try openFurElise(walk)
         try walk.need(walk.button("Закрыть панель"), "the sample panel", timeout: 20)
@@ -59,7 +59,7 @@ final class PolkaPieceUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let name = "polka-piece-shelf-" + (orientation.isLandscape ? "land" : "port") + (dark ? "-dark" : "")
         let walk = Walk(tag: name, dark: dark, test: self)
-        walk.launch(["-ml-screens-reset", "-ml-polka"])
+        walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
         try openFurElise(walk)
         try notesShown(walk)
@@ -93,7 +93,7 @@ final class PolkaPieceUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let side = orientation.isLandscape ? "land" : "port"
         let walk = Walk(tag: "polka-piece-" + side, dark: false, test: self)
-        walk.launch(["-ml-screens-reset", "-ml-polka"])
+        walk.launch(["-ml-screens-reset"])
         defer { walk.app.terminate() }
         try openFurElise(walk)
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)

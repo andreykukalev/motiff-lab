@@ -25,18 +25,6 @@ final class RollPlaceTests: XCTestCase {
         XCTAssertFalse(RollPickShape.shown(tool: .select, rollMode: .edit), "Edit notes adds notes, no box")
     }
 
-    func testTheSwitchSpeaksBothLanguages() {
-        for language in ["ru", "en"] {
-            let text = UIText(language: language)
-            for key in RollPickShape.allCases.map(\.label) + ["rollPick.label", "rollPick.hint"] {
-                XCTAssertNotEqual(text[key], key, "\(key) in \(language)")
-            }
-        }
-        XCTAssertEqual(UIText(language: "ru")[RollPickShape.box.label], "Рамка")
-        XCTAssertEqual(UIText(language: "ru")[RollPickShape.lasso.label], "Лассо")
-        XCTAssertEqual(UIText(language: "en")[RollPickShape.lasso.label], "Lasso")
-    }
-
     func testThePageIsToldThePlaceRuleIsOnAndWhetherAStylusIsUsed() {
         let page = RollInput(stylus: true, mode: .navigate, tool: .select).page
         let told = RollPlaceInput(stylus: true).added(to: page)

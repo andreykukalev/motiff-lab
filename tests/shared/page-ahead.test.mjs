@@ -1,11 +1,10 @@
 // Tests for the next page's top half on the iPad's score page (Scripts/score/ipad-page/page-ahead.ts, v1.7 e-5): the copy
 // of the next page brings nothing into the document that makes the browser work for every page of the piece again, so a
 // turn with the half stays as quick on a long piece as on a short one (the spec score-reading §8, check 8; v1.7 r-1). Run
-// in Node on the compiled module, over elements just big enough for the copy, and on Web/score.css:
+// in Node on the compiled module, over elements just big enough for the copy:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { pageCopy } from "../../src/shared/wwwroot/js/score/ipad-page/page-ahead.js";
@@ -92,13 +91,3 @@ test("the page is not changed by the copy", () => {
     assert.equal(page.querySelectorAll("[id]").length, 4);
 });
 
-test("the copy of the pencil's marks looks as the marks' layer does, without the layer's id (score.css)", () => {
-    const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
-    for (const rule of ["{ position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }", "g.highlights { opacity: 0.38;", ","]) {
-        const at = css.indexOf(rule === "," ? "body.hide-ink" : rule);
-        assert.ok(at > 0, rule);
-        const line = css.slice(css.lastIndexOf("\n", at) + 1, css.indexOf("\n", at));
-        assert.match(line, /:is\(#ink, #ahead \.ink\)/, line);
-    }
-    assert.doesNotMatch(css, /(?<!:is\()#ink[ ,{]/, "no rule styles the layer by its id alone");
-});

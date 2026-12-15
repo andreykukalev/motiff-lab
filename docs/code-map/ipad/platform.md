@@ -1,5 +1,10 @@
 # Code map: iPad `Platform/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `BackgroundReading`, `ChordCard`, `ConcertCover`, `Design`, `PieceRoom`, `PieceScreen`, `PlatformMeasures`,
+`PlatformWords`, `SettingsView`, `SheetLook` (`.swift`) are gone with it. What is said of them is history; the kept
+files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. What every folder may use; it may use none, and its known edges are baseline entries.
 
 ## Files

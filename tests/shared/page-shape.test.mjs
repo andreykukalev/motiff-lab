@@ -21,7 +21,7 @@ const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
 async function pagesOf(options) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
     toolkit.setOptions(options);
-    assert.ok(toolkit.loadData(readFileSync(new URL("design/kit/elise.musicxml", root), "utf8")));
+    assert.ok(toolkit.loadData(readFileSync(new URL("tests/contracts/elise.musicxml", root), "utf8")));
     return Array.from({ length: toolkit.getPageCount() }, (_, index) => readPage(toolkit.renderToSVG(index + 1), index + 1));
 }
 
@@ -62,7 +62,7 @@ test("score.css sizes every page by --page-ratio and shows pages for the screen 
     const column = css.match(/body\[data-screen\]:not\(\[data-turning="pages"\]\) #pages \{([^}]*)\}/);
     assert.ok(column, "the rule for «Лентой» over pages for the screen");
     assert.match(column[1], /grid-template-columns: auto;/);
-    assert.match(column[1], /--page-w: min\(calc\(100vw - var\(--s-4\) \* 2\), calc\(\(100vh - var\(--pad-top\) - var\(--pad-bottom\)\) \* var\(--page-ratio\)\)\);/);
+    assert.match(column[1], /--page-w: min\(calc\(100vw - var\(--polka-space-lg\) \* 2\), calc\(\(100vh - var\(--pad-top\) - var\(--pad-bottom\)\) \* var\(--page-ratio\)\)\);/);
     for (const rule of css.match(/--page-w: [^;]*;/g)) {
         if (rule.includes("100vh")) assert.match(rule, /var\(--page-ratio\)/, rule);
     }

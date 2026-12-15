@@ -355,7 +355,7 @@ struct BarBeats: Equatable, Sendable {
     }
 }
 
-/// What the score's page is told of the selection for its playheads (`motiff.playheads`, ScoreWorkspace.syncPlayheads): the span
+/// What the score's page is told of the selection for its playheads (`motiff.playheads`): the span
 /// the blue playhead keeps to, on every staff of the system (1.7.1: a selection is both hands).
 enum PlayheadsShown {
     static func selection(_ range: Range<Double>) -> [String: Any] {

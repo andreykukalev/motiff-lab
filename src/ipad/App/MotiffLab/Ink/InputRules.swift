@@ -200,17 +200,6 @@ struct InputRules: Equatable, Sendable {
 enum RollMode: String, CaseIterable, Sendable {
     case navigate, edit
 
-    /// The kit's icon: the page with arrows, as the bar's Navigate, and the note with a pen.
-    var icon: String {
-        switch self {
-        case .navigate: "scroll"
-        case .edit: "editnote"
-        }
-    }
-
-    var label: String { "rollMode.\(rawValue)" }
-    var hint: String { "rollMode.\(rawValue)Hint" }
-
     /// The mode the roll is in: Edit notes while the editor is open and chosen, else Navigate. Expanded (`bound` to the
     /// passage of Expand) always Navigate: Expand inspects a passage and edits no notes (#521 19.3); a draft waits for the
     /// drawer, where Edit notes comes back as it was.

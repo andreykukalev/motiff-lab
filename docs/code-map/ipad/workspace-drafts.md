@@ -1,5 +1,10 @@
 # Code map: iPad `Workspace/`, drafts' views
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `DraftAnchorCard`, `DraftAssistant`, `DraftBridgeCard`, `DraftMap`, `DraftPlaceCard`, `DraftSeamCard`,
+`DraftStructureControls`, `ScoreDraftViews`, `ScoreWorkspaceDrafts` (`.swift`) are gone with it. What is said of them is
+history; the kept files' entries stand.
+
 Part of [`workspace.md`](workspace.md). The drafts' models are in [`sources.md`](sources.md).
 
 - Drafts (v1.1): `ScoreDraftPlaces.swift`, a view's marks (`placeMarkers`, `pickMarker`), hearing, `playDraft`,

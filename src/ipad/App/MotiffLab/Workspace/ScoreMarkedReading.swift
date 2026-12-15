@@ -1,5 +1,5 @@
+import Combine
 import PDFKit
-import SwiftUI
 
 /// The pages of a scan's notes that carry the player's marks «что не так» (v1.6 c-14b3): each page of the notes (`check`'s
 /// "pageStarts") one of whose bars a mark lies on, with its page in the PDF (the notes' "readPages", else the same number)
@@ -42,8 +42,7 @@ struct MarkedPlan {
 /// project file), and kept as new Notes of their PDF beside the working ones (`sources.notes.recognise`, which answers
 /// what became of the marks, "marked", told in the toast as "carried" is). The working notes stay as they are; the player
 /// makes the new ones working in Sources. One recognition at a time: the run holds `SourcesController.reading` for its PDF
-/// (`setReading`), as Sources' «Распознать» does; it stops with the screen, its job deleted (E-scan-20). Owned by the
-/// screen's workspace (`ScoreWorkspace.markedReading`), shown in Check (`MarkedReadingCheck`).
+/// (`setReading`), as Sources' «Распознать» does; it stops with the screen, its job deleted (E-scan-20).
 @MainActor
 final class MarkedReading: ObservableObject {
     /// The pages are being read: a second tap does nothing (E-scan-17).
@@ -110,7 +109,7 @@ final class MarkedReading: ObservableObject {
             wanted: { !Task.isCancelled }, ready: { !Task.isCancelled }
         )
         let read: ScanMarkedPages.Reading
-        switch await ScanMarkedPages.read(plan.pages, pdf: plan.pdf, to: target, job: reading, text: text) {
+        switch await ScanMarkedPages.read(plan.pages, pdf: plan.pdf, to: target, job: reading) {
         case .failure(let problem): return problem.text(text)
         case .success(let done): read = done
         }
@@ -129,98 +128,5 @@ final class MarkedReading: ObservableObject {
         guard !Task.isCancelled else { return nil }
         let toast = text.count("markedReading.toast", plan.pages.pages.count)
         return await sources.keepRecognised(.sourcesNotesRecognise, SourcesController.Recognised(fields: fields, dropped: nil, toast: toast))
-    }
-}
-
-/// «Распознать заново с отметками» under the marks in Check (v1.6 c-14b3). Before the player's yes it says where the
-/// pages go (ADR 0011 section 2): those the vector reader reads stay on this iPad, the others go to the scan server chosen
-/// in Settings as Sources says it (`SourcesRecognisePanel.pagesOffer`), by a scan job of the whole file with only those
-/// pages read («Четыре движка»), Pro on Motiff Lab's; or why it waits or cannot: another recognition (here, in Sources or
-/// the library), the PDF not kept in the piece, its pages disagreeing with the notes'. While the pages are read, how far;
-/// after, why not (E-scan-17, E-scan-19).
-struct MarkedReadingCheck: View {
-    @ObservedObject var reading: MarkedReading
-    @ObservedObject var checkModel: CheckModel
-    @ObservedObject var sources: SourcesController
-    let text: UIText
-    @EnvironmentObject private var account: Account
-    @ObservedObject private var scan = ScanServer.shared
-    /// The library's recognition: one at a time (Andrei, 2026-11-25), as Sources' «Распознать».
-    @Environment(\.backgroundReading) private var background
-    /// What the reading would read, or why it cannot, found again when the marks or the working notes change; nil while
-    /// it is being found.
-    @State private var plan: Result<MarkedPlan, SourcesController.Refusal>?
-
-    /// What the button says before the player's yes: why it waits or cannot (nil when it can go; empty while the plan is
-    /// found), where the pages go, and whether that is Pro.
-    private struct Offer {
-        var blocker: String?
-        var line = ""
-        var pro = false
-    }
-
-    var body: some View {
-        let hosted = ScanServer.hosted(account)
-        let address = scan.address(hosted: hosted)
-        let offer = offered(address: address, hosted: address != nil && address == hosted)
-        let said = offer.blocker ?? offer.line
-        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            Button {
-                guard case .some(.success(let planned)) = plan else { return }
-                reading.start(planned, check: checkModel.check, sources: sources, target: target(address), text: text)
-            } label: {
-                HStack(spacing: CGFloat.ds("s-2")) {
-                    Text(text["markedReading.readAgain"])
-                    if offer.pro { ProTag() }
-                }
-            }
-            .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-            .disabled(reading.busy || offer.blocker != nil)
-            .accessibilityHint(text["markedReading.readAgainHint"])
-            if let progress = reading.progress {
-                ScanProgressBar(progress: progress, text: text)
-            } else if !reading.busy, !said.isEmpty {
-                caption(said, colour: "ink-2")
-            }
-            if let problem = reading.problem, !problem.isEmpty {
-                caption(problem, colour: "warning")
-            }
-        }
-        .padding(.top, CGFloat.ds("s-1"))
-        .task(id: checkModel.check.marks.map(\.id) + [sources.layers.working ?? ""]) {
-            plan = nil
-            plan = await reading.plan(checkModel.check, sources: sources, text: text)
-        }
-    }
-
-    private func offered(address: URL?, hosted: Bool) -> Offer {
-        // E-sources-1: one recognition at a time; while this one goes, its progress says so.
-        if !reading.busy, let other = SourcesController.readingOther(sources.reading, than: nil, in: sources.layers, text: text) {
-            return Offer(blocker: other)
-        }
-        let planned: MarkedPlan
-        switch plan {
-        case .none: return Offer(blocker: "")
-        case .some(.failure(let refusal)): return Offer(blocker: refusal.words)
-        case .some(.success(let found)): planned = found
-        }
-        let here = planned.pages.hereLine(text)
-        let server = planned.pages.server.count
-        guard server > 0 else { return Offer(blocker: background.busy.map { text.format("recognition.busy", $0) }, line: here) }
-        let sending = SourcesRecognisePanel.pagesOffer(server, busy: background.busy, address: address, hosted: hosted, jobs: true, account: account, text: text)
-        if let blocker = sending.blocker { return Offer(blocker: blocker, pro: hosted) }
-        // A bar read badly is read again by the other engines of a job (E-scan-19).
-        guard ScanServer.jobs else { return Offer(blocker: text["markedReading.needsJobs"], pro: hosted) }
-        return Offer(line: [here, sending.line].filter { !$0.isEmpty }.joined(separator: " "), pro: hosted)
-    }
-
-    /// The scan server chosen in Settings, which the pages that leave this iPad go to.
-    private func target(_ address: URL?) -> Result<ScanTarget, ScanProblem> {
-        guard let address else { return .failure(.server(text.noScanServer)) }
-        return .success(ScanTarget(address: address, account: account))
-    }
-
-    private func caption(_ words: String, colour: String) -> some View {
-        Text(words).dsType(.caption).foregroundStyle(Color.ds(colour)).fixedSize(horizontal: false, vertical: true)
     }
 }

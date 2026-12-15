@@ -10,7 +10,7 @@ build launched with `-ml-polka`; the old interface stays the app's.
 - The way in: the library of «Полка» opens the piece on this screen and its «Библиотека» comes back to it
   ([polka-library](polka-library.md), `PolkaLibraryRoot`, which also passes `-ml-polka-panel`'s sample panel).
 - `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select, gestures: .kit`, one web view while
-  the piece is open, `Web/polka-score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
+  the piece is open, `Web/score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
   sound's position, the place is what plays, the playheads follow); the notice over the shelf (`show`; the place's with
   «Вернуть прежнее»), the bar moves that stand for the gestures (`moveEdge`, `moveSound`, `chooseSoundBar`, `turn`), the
   stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
@@ -43,8 +43,8 @@ build launched with `-ml-polka`; the old interface stays the app's.
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` (category `speed`), the
   library's too.
-- The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/polka-score.html`
-  and `polka-score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
+- The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
+  and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
 ## The contract others may rely on
 

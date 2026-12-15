@@ -1,5 +1,9 @@
 # Code map: iPad `Workspace/`, the guitar view
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `FretboardTests`, `GuitarInsightsTests`, `GuitarTrials`, `ScoreGuitarDraft` (`.swift`) are gone with it. What is
+said of them is history; the kept files' entries stand.
+
 Part of [`workspace.md`](workspace.md), beside [`workspace-larger-notes.md`](workspace-larger-notes.md). v1.9 и-1, ADR
 0038, UX «Гитара в приложении» 1а/2б/3а: «Инструмент» in the top strip shows the piece's notes as a guitar version that
 music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is saved in the project. Edge cases:
@@ -12,38 +16,6 @@ music-core works out (`guitar.view`) and sounds it with the guitar. Nothing is s
   kept on this iPad by project id (`PieceChoice`, `motiff.guitar.<id>`); `asksPro(from:)` (weighed against what shows), `allowed(pro:)`
   (the free view: «Мелодия», the capo music-core chooses, «Удобная»). `GuitarPlay`: the fields `guitar.view` and
   `playback` take. `Platform/GuitarAnswer.swift`: `GuitarViewAnswer` (MEI, capo, chords, shapes, facts; for «Гриф» the notes' places and the instrument).
-- `ScoreGuitar.swift`: `GuitarViewModel` (the controller's `guitar`): the choice, `pro` (the account's plan, the same as
-  scanning's, `account.allows(.scan)`), `proAsked`, the version `shown`, the versions laid out by request and options (4
-  kept; failures kept until the notes change, `hasFailed` asked first so the problem line says it once),
-  `page` (what `page-guitar.ts` is told). The controller's part: `chooseGuitar`, `allowGuitar`, `guitarPages` (what
-  `pagesToShow` shows in place of the piano's notes, laid out with the same options, `Engraver.guitar` leaving room for
-  the legend), the Pen refused by `penRefusal` (one rule with another key, [key](workspace-key.md)), `sendGuitarNow` (after each render). `ScoreWorkspace.guitarSounds`: the player
-  follows the page (`Player.guitar`, `Player.instrument`).
-- `InstrumentMenu.swift`: `InstrumentButton` (neutral, `BarActionStyle`, beside the Circle in `ScoreBar`; the kit's `piano` or `guitar` icon for
-  the instrument on) and
-  `InstrumentMenu` (the popover, the instrument alone since v1.13, the key being the shelf's [key](workspace-key.md): «Фортепиано | Гитара», «Что играть», «Каподастр», «Запись», «Аппликатура», PRO tags,
-  the Pro line as scanning's). Shows `allowed`; offered on the piece's own notes only.
-- `Pill.swift`: «Голоса» in place of «Руки» at «Мелодия и бас»; none at one line; the drawer button with the
-  `fretboard` icon and «Гриф» while a guitar version shows (`fretboard`, from `GuitarViewModel.shown`). `Account/Licences.swift` (Settings · About, v1.12): the guitar's credit.
-- «Гриф» (v1.9 и-2, E-guitar-11 to 19): `ScoreScreenRoll.rollDrawer` puts `FretboardDrawer` in the drawer's frame
-  (`Roll/DrawerFrame.swift`) in place of the roll while the version shows (`GuitarViewModel.fretboard`, made with
-  `shown`); the roll is then off screen (`ScoreWorkspace.rollInDrawer`, `guitarShownChanged`). `Fretboard.swift`:
-  `Fretboard`, one for the version (`guitar.view`'s notes and `instrument`): the frets drawn, the selection's places worked
-  out once per selection, and `at(tick, selection:, voices:)` finding only the notes sounding (`GuitarVoices.heard`,
-  `holds`, `Player.guitarVoicesHeard`); `FretboardFrame`, what shows at a moment (places once, lit while they sound),
-  its words and the tap's rule (`pick`). `FretboardBoard.swift`: `FretboardLayout` (where the strings, frets and dots
-  are, `spot(at:of:)`) and `FretboardBoard`, the canvas, equal by its frame so it is drawn again only when that changes.
-  `FretboardDrawer.swift`: the head (name, place, Clear selection, «Свернуть»), the board, the line. The pill's button
-  follows `shown` too (`Pill.fretboard`).
-
-- Insights «Гитара» and the cards (v1.9 и-3, E-guitar-20 to 25): `GuitarViewModel.show` tells the version's facts
-  as they change (`factsShown`, wired in `ScoreWorkspace.wire` to `InsightsController.showGuitar`, [insights](insights.md)).
-  A tablature's number or a chord name tapped (`PageEvent.tabNote`, `.chordName`) goes to `ScoreController.pickOnGuitar`:
-  any card at a mark closes, `GuitarViewModel.pickNote` / `pickChord` open `card` (`GuitarCard`, the mark's place; moved
-  by `moveCardAtMark`, closed by `closeCardAtMark` and by another version). `GuitarCards.swift`: `GuitarCard`,
-  `GuitarCardContent` in `ScoreScreen.cardAtMark` (`DraftCardAtMark`), `GuitarNoteCard` (the place, `alternatives`,
-  «Поставить сюда», Pro, `put`), `GuitarChordCard` and `ChordDiagram` (from the shape's `baseFret`, music-core's, as the legend; drawn with
-  `FretboardBoard.swift`'s `GraphicsContext` helpers).
 
 - The guitar draft (v1.9 и-4, ADR 0038 section 8, E-guitar-26 to 31): `ScoreGuitarDraft.swift`:
   `ScoreWorkspace.saveForGuitar` («Сохранить для гитары» in `InstrumentMenu`, `save`) and `placeInGuitarDraft` («Поставить сюда» on the

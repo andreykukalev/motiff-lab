@@ -17,7 +17,7 @@ export interface InkPoint {
 export type MarkTool = "pen" | "highlighter";
 
 /**
- * The four inks of the design kit (0018, design/kit/tokens.css) and the highlighter's amber; the stylesheet gives each
+ * The four inks of the design kit (0018) and the highlighter's amber; the stylesheet gives each
  * its colour on paper. The names are the project file's (Projects/Marks.cs), so a stroke saved here is read there as it is.
  */
 export type MarkColour = "graphite" | "carmine" | "forest" | "ochre" | "amber";

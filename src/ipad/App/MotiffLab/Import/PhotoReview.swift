@@ -25,7 +25,7 @@ enum PhotoPiece {
         return images.contains { type.conforms(to: $0) }
     }
 
-    /// Why a picture made no piece (its words: ImportWords.swift): it could not be read as a picture, or the piece was not
+    /// Why a picture made no piece: it could not be read as a picture, or the piece was not
     /// made.
     enum Failure: Error, Equatable {
         case unreadable

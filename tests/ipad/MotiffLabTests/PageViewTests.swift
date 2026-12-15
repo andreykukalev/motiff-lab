@@ -112,19 +112,6 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(score.webView.scrollView.isDirectionalLockEnabled, "«Лентой» as before")
     }
 
-    /// #521 10: a palm sliding beside the Pencil while it writes never moves the row of pages under the stroke.
-    func testNoFingerMovesThePagesWhileAStrokeIsWritten() {
-        let score = ScoreController()
-        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
-        let pan = score.webView.scrollView.panGestureRecognizer
-        let before = pan.isEnabled
-        score.ink.hold(true, pencil: true)
-        XCTAssertTrue(score.ink.down)
-        XCTAssertFalse(pan.isEnabled, "a stroke is being written")
-        score.ink.hold(false, pencil: true)
-        XCTAssertEqual(pan.isEnabled, before, "the Pencil lifted")
-    }
-
     /// E-score-27: back from the PDF in «По страницам», the view that holds the place kept opens, whatever the row's offset
     /// kept was (from «Лентой», chosen on the PDF meanwhile, it would show the first page); «Лентой» scrolls to its line.
     func testThePlaceKeptOpensItsViewWhileThePagesTurn() async {
@@ -171,39 +158,6 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(score.ink.pinchHeld, "«Лентой» as before")
         score.playhead(960, playing: true)
         XCTAssertFalse(score.ink.pinchHeld)
-    }
-
-    /// The pen's input is the pinch's one writer: held by the host, let go again as it was.
-    func testThePensInputHoldsThePinchForTheHost() throws {
-        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
-        scroll.minimumZoomScale = 1
-        scroll.maximumZoomScale = 3
-        let pinch = try XCTUnwrap(scroll.pinchGestureRecognizer, "a scroll view that zooms has a pinch")
-        let ink = InkInput()
-        ink.attach(to: scroll, pan: scroll.panGestureRecognizer)
-        ink.pinchHeld = true
-        XCTAssertFalse(pinch.isEnabled)
-        ink.pinchHeld = false
-        XCTAssertTrue(pinch.isEnabled)
-    }
-
-    /// Decision 22: should WebKit take the pinch back as it updates its scroll view during a long play, the next position
-    /// the music reports lets it go again while it is held; let go, the pinch is left as it is.
-    func testThePinchIsLetGoAgainWhileHeldEachTimeTheHostSaysSo() throws {
-        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
-        scroll.minimumZoomScale = 1
-        scroll.maximumZoomScale = 3
-        let pinch = try XCTUnwrap(scroll.pinchGestureRecognizer)
-        let ink = InkInput()
-        ink.attach(to: scroll, pan: scroll.panGestureRecognizer)
-        ink.pinchHeld = true
-        pinch.isEnabled = true
-        ink.pinchHeld = true
-        XCTAssertFalse(pinch.isEnabled, "held again")
-        ink.pinchHeld = false
-        pinch.isEnabled = false
-        ink.pinchHeld = false
-        XCTAssertFalse(pinch.isEnabled, "not held: nothing written")
     }
 
     /// E-score-22: no stroke begins on the next page's top half shown over the page, where the page says it is, in the

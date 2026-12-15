@@ -127,6 +127,16 @@ struct PolkaPieceWebView: UIViewRepresentable {
     let piece: OpenPiece
     let dark: Bool
 
+    /// A web view made at launch, so the first piece does not wait for WebKit's process to start (0019).
+    @MainActor private static var warm: WKWebView?
+
+    @MainActor static func prewarm() {
+        guard warm == nil else { return }
+        let view = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        view.loadHTMLString("<!doctype html><title></title>", baseURL: nil)
+        warm = view
+    }
+
     func makeUIView(context: Context) -> WKWebView {
         score.webView
     }

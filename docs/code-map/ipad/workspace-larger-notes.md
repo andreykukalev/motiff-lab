@@ -1,5 +1,8 @@
 # Code map: iPad `Workspace/`, «Ноты крупнее»
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `Design`, `ScoreBar` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace-paging.md). v1.7 e-6, spec score-reading
 §4.3, ADR 0036 section 3: on the Notes view the player makes the notes 10 % larger a step, from the A4 layout (100 %) to
 200 %; above 100 % Verovio lays them out again with the A4 options on pages of the screen's room for its orientation.
@@ -25,8 +28,6 @@ Edge cases: `docs/ui-edge-cases.md` E-score-15 to 19.
   (E-score-17). `ShownPages`. The controller's part: `chooseLargerNotes` (from the menu; saved to the file at once),
   `screenShaped` (from `ScoreScreen` as the room changes size), `pagesToShow` (what `ScoreController.render` shows; a
   render asked only for a layout already shown is skipped, `scheduleRender(layoutOnly:)` in `ScoreRender.swift`).
-- `PageViewMenu.swift`: the row, `LargerNotesChoice` in a `Platform/PageStepper` with its percent; the sizes dimmed by
-  `shown`. `ScorePaging.sendPageViewNow`: one page whole over pages for the screen (`Shown.onScreenPages`).
 - `ScoreBar.swift` `pageText`: «с. 1 из 4 · крупно». `Marks/Bookmarks.swift`: the Contents' pages read again for a new
   layout, each picture at its page's shape. Notes shown over the piece have a screen and a model of their own, no step.
 

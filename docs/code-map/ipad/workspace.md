@@ -1,5 +1,8 @@
 # Code map: iPad `Workspace/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `ScoreScreen` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Workspace`. Split in v1.6 i-9: the screen and its
 workspace in [`workspace-screen.md`](workspace-screen.md), `ScoreController` and its parts in
 [`workspace-controller.md`](workspace-controller.md), drafts' views in [`workspace-drafts.md`](workspace-drafts.md),

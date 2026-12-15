@@ -4,7 +4,7 @@
 // design kit's tokens as fixed test values. Nothing here is the product's: it only lets a test drive PianoRoll as roll.js
 // does and read what it drew and posted.
 
-/** The tokens the roll reads (design/kit/tokens.css names), as fixed test values. */
+/** The tokens the roll reads, by name, as fixed test values. */
 const TOKENS = {
     surface: "#ffffff",
     "surface-2": "#f3f2ee",

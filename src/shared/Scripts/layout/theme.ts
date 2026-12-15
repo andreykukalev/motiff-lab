@@ -1,4 +1,4 @@
-// The theme (0018 section 13, design/kit/tokens.css): Daylight, Night stand, or Night stand with the Slate page, or Auto,
+// The theme (0018 section 13): Daylight, Night stand, or Night stand with the Slate page, or Auto,
 // which follows the device's light or dark appearance. The choice is the setting appearance.theme, kept on the device.
 // tokens.css holds the colours: Daylight on :root, Night stand on [data-theme="dark"], the Slate page on [data-page="slate"].
 // index.html applies the stored choice before the app starts, so the first frame is already in the right colours.

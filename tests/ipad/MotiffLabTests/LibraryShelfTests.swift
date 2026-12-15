@@ -309,7 +309,7 @@ final class PieceDetailsFileTests: XCTestCase {
     }
 
     /// v1.13 library-cards: «Открыта» is when the piece was last opened as its file says (`lastOpened`, written at each save,
-    /// also on another device), else the file's date; a time ahead of this iPad's clock is said as now (E-lib-4).
+    /// also on another device), else the file's date.
     func testALineSaysWhenThePieceWasOpenedFromItsFile() throws {
         let json = try JSONSerialization.data(withJSONObject: ["project": ["hasNotes": true, "lastOpened": "2026-11-15T08:00:00.0000000+00:00"]])
         let summary = try XCTUnwrap(PieceSummary(answer: String(decoding: json, as: UTF8.self)))
@@ -319,23 +319,5 @@ final class PieceDetailsFileTests: XCTestCase {
         let url = URL(fileURLWithPath: "/p/a.motiff.json")
         XCTAssertEqual(LibraryEntry.of(ProjectFiles.Entry(url: url, modified: saved), summary).modified, opened)
         XCTAssertEqual(LibraryEntry.of(ProjectFiles.Entry(url: url, modified: saved), nil).modified, saved, "unread: the file's date")
-
-        let now = Date()
-        let russian = UIText(language: "ru")
-        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(3600), russian, now: now), LibraryShelf.when(now, russian, now: now), "never «через час»")
-        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(-86_400), russian, now: now), "вчера")
-        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(-86_400), UIText(language: "en"), now: now), "yesterday")
-    }
-
-    func testEachSourceHasAnIconAndANameInBothLanguages() {
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for source in LibrarySource.allCases {
-                XCTAssertFalse(source.label(text).hasPrefix("library."), "\(language) \(source)")
-                XCTAssertNotNil(UIImage(named: "ic-\(source.icon)"), source.icon)
-            }
-        }
-        XCTAssertEqual(SourceIcons.label([.pdf, .notes, .recording], UIText(language: "ru")), "Источники: PDF, Ноты, Запись")
-        XCTAssertEqual(SourceIcons.label([.pdf, .notes], UIText(language: "en")), "Sources: PDF, Notes")
     }
 }
