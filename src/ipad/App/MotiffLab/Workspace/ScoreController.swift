@@ -174,10 +174,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         self.gestures = gestures
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
-        let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
-        let turning = TurningWebView(frame: .zero, configuration: configuration)
-        ProbeCounts.shared.mark("webview")
+        // The spare page, loaded before the piece opened, else one made now (ScorePageSpare).
+        let spare = ScorePageSpare.take()
+        let turning = spare?.webView ?? ScorePageSpare.make()
+        ProbeCounts.shared.mark(spare == nil ? "webview" : spare?.ready == true ? "spare" : "spareloading")
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
@@ -220,7 +220,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
-        webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        if spare?.ready == true {
+            pageDidLoad()
+        } else if spare == nil {
+            webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        }
     }
 
     /// The web view's process ended: nothing on the page is there any more, so it is drawn again in full once it loads.
@@ -516,6 +520,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         webView.alpha = 1
         picture = nil
         PolkaSpeed.endOpening()
+        // The next piece's page, made once this one's marks are drawn, not while it opens.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ScorePageSpare.prepare() }
     }
 }
 

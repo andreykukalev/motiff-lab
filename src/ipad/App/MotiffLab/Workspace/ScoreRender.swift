@@ -60,10 +60,15 @@ extension ScoreController {
             ProbeCounts.shared.mark("drawn")
             // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
+            ProbeCounts.shared.mark("pageview")
             await sendConcertNow()
+            ProbeCounts.shared.mark("concert")
             await sendFingeringNow()
+            ProbeCounts.shared.mark("fingers")
             await sendInkHiddenNow()
+            ProbeCounts.shared.mark("inkhidden")
             await sendClosedNow()
+            ProbeCounts.shared.mark("closedsent")
             focusPage()
             // From the PDF's page in PDF | Notes (0023), as the piece first shows: the page of the notes where it starts; on a
             // new layout for «Ноты крупнее», the page that holds the place in view (E-score-17).
