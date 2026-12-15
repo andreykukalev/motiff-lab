@@ -26,7 +26,9 @@ the 2.0 screens are built from it. As part of `Platform` it uses nothing above i
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfControls.swift` (shelf item, Play), `PolkaTempo.swift`, `PolkaSegments.swift`,
   `PolkaPlaceBlock.swift`, `PolkaChoices.swift` (toggle, choice row, dropdown), `PolkaCards.swift` (card, answer card
-  with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (popover, notice).
+  with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (the notice, and the kit's own popover: `polkaPopover`
+  hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
+  everything with its tip, closed by a touch outside or VoiceOver's escape).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryPages.swift`: every component in its
   states, opened in place of the app by `-ml-polka-gallery` (`-ml-polka-theme light|dark`), pictured by
   `tests/ipad/MotiffLabScreens/PolkaGalleryUITests.swift`.

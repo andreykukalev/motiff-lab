@@ -41,9 +41,17 @@ struct InputRules: Equatable, Sendable {
         case notes, pdf
     }
 
-    /// How a press starts a selection on the score: at once, after a long press, or not at all.
+    /// How a press starts a selection on the score: at once, after a long press, by the kit «Полка»'s touch (a handle at
+    /// once, a bar by a double tap or a hold, Scripts/selection/selection-places.ts), or not at all.
     enum SelectStart: String, Sendable {
-        case now, longPress, none
+        case now, longPress, touch, none
+    }
+
+    /// Whose gesture table the score follows: the bar's modes, or the kit «Полка»'s (2.0, design/polka/kit-rules.ru.md):
+    /// one tool for every pointer, the stylus going as a finger does, so a tap sets the sound's place, a double tap or a
+    /// hold chooses a bar, a drag after the hold chooses bars, a handle moves at once and one finger scrolls.
+    enum Gestures: Sendable {
+        case modes, kit
     }
 
     /// Whether the iPad is used with a stylus: the iPad's own setting «Only draw with Apple Pencil»
@@ -54,6 +62,7 @@ struct InputRules: Equatable, Sendable {
     /// The colour the Pen's colour bars lay ("amber", …) while they are its tool (finding 31); nil for any other tool. The
     /// pointers that take the Pen then colour through the page, as Select selects, instead of writing a stroke.
     var colour: String?
+    var gestures: Gestures = .modes
 
     /// The tool as this surface has it: a PDF has no bars to select or notes to edit, so there they move the pages.
     var effectiveTool: Tool {
@@ -62,7 +71,7 @@ struct InputRules: Equatable, Sendable {
 
     /// Whether a pointer is a finger in the rules: without a stylus the Pencil, if there is one, goes as a finger does.
     private func actsAsFinger(_ pointer: Pointer) -> Bool {
-        pointer == .finger || !stylus
+        pointer == .finger || !stylus || gestures == .kit
     }
 
     /// Whether the pointer writes with the pen.
@@ -89,7 +98,7 @@ struct InputRules: Equatable, Sendable {
 
     /// How many fingers scroll: one, unless one finger takes the tool (no stylus, any tool but Navigate), then two.
     var scrollFingers: Int {
-        if stylus { return 1 }
+        if stylus || gestures == .kit { return 1 }
         return effectiveTool == .navigate ? 1 : 2
     }
 
@@ -98,6 +107,7 @@ struct InputRules: Equatable, Sendable {
     /// intent to select). Never where the pointer writes, never on a PDF.
     func selectStart(_ pointer: Pointer) -> SelectStart {
         guard surface == .notes, !writes(pointer) else { return .none }
+        if gestures == .kit { return .touch }
         switch effectiveTool {
         case .select:
             return actsAsFinger(pointer) && stylus ? .longPress : .now

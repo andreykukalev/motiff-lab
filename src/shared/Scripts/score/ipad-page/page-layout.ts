@@ -31,9 +31,12 @@ let engraved: PageGeometry[] = [];
  * Verovio gave them (score.css `--page-ratio`: A4, or the room's for pages laid out for the screen, `screen`).
  */
 export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
-    document.documentElement.toggleAttribute("data-theme", false);
-    if (dark) {
-        document.documentElement.setAttribute("data-theme", "dark");
+    // The old page's theme (score.css) and the kit «Полка»'s (polka-tokens.css, on polka-score.html).
+    for (const name of ["data-theme", "data-polka-theme"]) {
+        document.documentElement.toggleAttribute(name, false);
+        if (dark) {
+            document.documentElement.setAttribute(name, "dark");
+        }
     }
     reported = "";
     forgetRings();

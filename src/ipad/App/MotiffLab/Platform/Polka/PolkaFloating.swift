@@ -4,17 +4,107 @@ import UIKit
 // What floats over the screen in the kit «Полка»: the popover and the notice.
 
 extension View {
-    /// A popover (kit rules, «Компоненты и состояния» and «Области»): sized by its content, with its tip at the control
-    /// that opened it, closed by a touch outside. The system's popover gives the tip, the place, the closing and
-    /// VoiceOver's modality; its content stands on `paper` with the kit's inner spacing, a popover even in a narrow window.
+    /// A popover (kit rules, «Компоненты и состояния» and «Области»; canvas B-102): sized by its content on `paper` with the
+    /// kit's inner spacing, a `line` frame, corners `radius.xl` and the `popover` shadow, its tip at the control that opened
+    /// it (`arrowEdge` is the popover's side the tip is on: `.top` opens it below the control), closed by a touch outside
+    /// or VoiceOver's escape, which reads it as modal. It is drawn by the screen's `polkaPopoverHost`, over everything.
     func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top,
                                      @ViewBuilder content: @escaping () -> Content) -> some View {
-        popover(isPresented: isPresented, arrowEdge: arrowEdge) {
-            content()
-                .padding(PolkaSpace.sm)
-                .presentationBackground(PolkaColor.paper)
-                .presentationCompactAdaptation(.popover)
+        anchorPreference(key: PolkaPopoverKey.self, value: .bounds) { source in
+            guard isPresented.wrappedValue else { return nil }
+            return PolkaPopoverItem(source: source, edge: arrowEdge, close: { isPresented.wrappedValue = false }, content: AnyView(content()))
         }
+    }
+
+    /// Where the popovers opened inside this view are drawn: on the screen's root, so one lies over every other view.
+    func polkaPopoverHost() -> some View {
+        overlayPreferenceValue(PolkaPopoverKey.self) { item in
+            if let item {
+                GeometryReader { proxy in
+                    PolkaPopoverLayer(item: item, source: proxy[item.source], room: proxy.size)
+                }
+            }
+        }
+    }
+}
+
+/// A popover open: where its control is, the side its tip is on, how it closes and what it holds.
+struct PolkaPopoverItem {
+    let source: Anchor<CGRect>
+    let edge: Edge
+    let close: () -> Void
+    let content: AnyView
+}
+
+/// The popover open inside a view, for its host; one at a time, the first.
+struct PolkaPopoverKey: PreferenceKey {
+    static var defaultValue: PolkaPopoverItem? { nil }
+
+    static func reduce(value: inout PolkaPopoverItem?, nextValue: () -> PolkaPopoverItem?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// The popover over the screen: a touch anywhere outside it closes it; it stands below its control (above it with its
+/// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle.
+struct PolkaPopoverLayer: View {
+    let item: PolkaPopoverItem
+    let source: CGRect
+    let room: CGSize
+    @State private var size = CGSize.zero
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(perform: item.close)
+                .accessibilityHidden(true)
+            bubble
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+                .offset(x: left, y: top)
+        }
+        .frame(width: room.width, height: room.height, alignment: .topLeading)
+    }
+
+    private var below: Bool { item.edge != .bottom }
+    private var tip: CGSize { CGSize(width: PolkaSpace.lg, height: PolkaSpace.sm) }
+    private var left: CGFloat {
+        min(max(source.midX - size.width / 2, PolkaSpace.sm), max(room.width - size.width - PolkaSpace.sm, PolkaSpace.sm))
+    }
+    private var top: CGFloat { below ? source.maxY + tip.height : source.minY - tip.height - size.height }
+
+    private var bubble: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        return item.content
+            .fixedSize()
+            .padding(PolkaSpace.sm)
+            .background(PolkaColor.paper, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.lineWidth) }
+            .overlay(alignment: below ? .topLeading : .bottomLeading) {
+                PolkaPopoverTip(up: below)
+                    .fill(PolkaColor.paper)
+                    .frame(width: tip.width, height: tip.height)
+                    .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
+                    .accessibilityHidden(true)
+            }
+            .polkaShadow(PolkaShadow.popover)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape, item.close)
+    }
+}
+
+/// The popover's tip: a triangle pointing up to its control, or down.
+struct PolkaPopoverTip: Shape {
+    let up: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: up ? rect.maxY : rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: up ? rect.minY : rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: up ? rect.maxY : rect.minY))
+        path.closeSubpath()
+        return path
     }
 }
 

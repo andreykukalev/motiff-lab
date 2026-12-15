@@ -91,7 +91,7 @@ export function installSelection(): void {
         rule: (pointerType) => {
             // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus does.
             const rule = pointerRules(pointerType)?.select ?? (pointerType === "mouse" ? "now" : undefined);
-            return rule === "now" || rule === "longPress" ? rule : "none";
+            return rule === "now" || rule === "longPress" || rule === "touch" ? rule : "none";
         },
         selection: () => (chosen ? { start: chosen.start, end: chosen.end } : null),
         show: (range) => selection.showPlaced(range),

@@ -360,4 +360,20 @@ enum PolkaMeasure {
     static let panelPlaceSwatchWidth: CGFloat = 12
     /// canvas B-03, B-65: образец места в строке «о месте» 12×20
     static let panelPlaceSwatchHeight: CGFloat = 20
+    /// canvas B-62: линия позиции звука 2.5
+    static let soundLine: CGFloat = 2.5
+    /// kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44
+    static let soundFlagWidth: CGFloat = 32
+    /// kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44
+    static let soundFlagHeight: CGFloat = 26
+    /// canvas B-62, B-63: латунная ручка места 20 в кружке
+    static let placeKnob: CGFloat = 20
+    /// canvas B-62, B-63: обводка ручки места edge 2.5
+    static let placeKnobBorder: CGFloat = 2.5
+    /// canvas P-02: ручка края панели 40×5
+    static let grabWidth: CGFloat = 40
+    /// canvas P-02: ручка края панели 40×5
+    static let grabHeight: CGFloat = 5
+    /// canvas P-02: панель в книжной ориентации от 560 до 1042
+    static let panelPortraitHeight: CGFloat = 482
 }

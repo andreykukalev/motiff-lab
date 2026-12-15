@@ -23,5 +23,13 @@
   "answer-stripe-gap": { "$type": "dimension", "$value": "5px", "$source": "canvas B-03: пунктир полосы предположения 5 промежуток" },
   "panel-icon-tile": { "$type": "dimension", "$value": "34px", "$source": "canvas B-03, B-65, P-02: плитка значка в шапке панели 34" },
   "panel-place-swatch-width": { "$type": "dimension", "$value": "12px", "$source": "canvas B-03, B-65: образец места в строке «о месте» 12×20" },
-  "panel-place-swatch-height": { "$type": "dimension", "$value": "20px", "$source": "canvas B-03, B-65: образец места в строке «о месте» 12×20" }
+  "panel-place-swatch-height": { "$type": "dimension", "$value": "20px", "$source": "canvas B-03, B-65: образец места в строке «о месте» 12×20" },
+  "sound-line": { "$type": "dimension", "$value": "2.5px", "$source": "canvas B-62: линия позиции звука 2.5" },
+  "sound-flag-width": { "$type": "dimension", "$value": "32px", "$source": "kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44" },
+  "sound-flag-height": { "$type": "dimension", "$value": "26px", "$source": "kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44" },
+  "place-knob": { "$type": "dimension", "$value": "20px", "$source": "canvas B-62, B-63: латунная ручка места 20 в кружке" },
+  "place-knob-border": { "$type": "dimension", "$value": "2.5px", "$source": "canvas B-62, B-63: обводка ручки места edge 2.5" },
+  "grab-width": { "$type": "dimension", "$value": "40px", "$source": "canvas P-02: ручка края панели 40×5" },
+  "grab-height": { "$type": "dimension", "$value": "5px", "$source": "canvas P-02: ручка края панели 40×5" },
+  "panel-portrait-height": { "$type": "dimension", "$value": "482px", "$source": "canvas P-02: панель в книжной ориентации от 560 до 1042" }
 }

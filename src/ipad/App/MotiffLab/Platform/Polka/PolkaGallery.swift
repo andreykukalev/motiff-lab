@@ -48,6 +48,7 @@ struct PolkaGalleryScreen: View {
             }
         }
         .background(PolkaColor.ground)
+        .polkaPopoverHost()
         .preferredColorScheme(PolkaGallery.appearance.colorScheme)
     }
 

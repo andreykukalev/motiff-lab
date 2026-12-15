@@ -43,7 +43,8 @@ export interface PagesInView {
 
 /** Who does what with one pointer (InputRules.swift, #479 item 18). */
 export interface PointerRules {
-    select?: "now" | "longPress" | "none";
+    /** `touch`: the kit «Полка»'s gesture table (2.0's piece screen, selection-places.ts `PlaceRule`). */
+    select?: "now" | "longPress" | "touch" | "none";
     tap: boolean;
     handles?: boolean;
     hold?: boolean;

@@ -143,6 +143,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     let webView: WKWebView
+    /// Whose gesture table the page follows (InputRules.Gestures): the kit's gets the kit's page, Web/polka-score.html.
+    let gestures: InputRules.Gestures
     /// The page in `webView`, the one way to its functions (`PageCommand`, 0031); a scenario test puts a recording one here.
     var scorePage: ScorePage
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).
@@ -185,8 +187,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// `mode` is the bar's mode the screen opens with, known before the screen's first frame (v0.6.4 spec section 13).
-    init(mode: InteractionMode = .navigate) {
+    init(mode: InteractionMode = .navigate, gestures: InputRules.Gestures = .modes) {
         _mode = Published(initialValue: mode)
+        self.gestures = gestures
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
         let configuration = WKWebViewConfiguration()
@@ -235,7 +238,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
-        webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        webView.load(URLRequest(url: BundleSchemeHandler.url(gestures == .kit ? "Web/polka-score.html" : "Web/score.html")))
     }
 
     /// The web view's process ended: nothing on the page is there any more, so it is drawn again in full once it loads.

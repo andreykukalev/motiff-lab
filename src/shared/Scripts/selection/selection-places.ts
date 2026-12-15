@@ -94,8 +94,17 @@ export function onEdgeHandle(handles: readonly EdgeHandle[], x: number, y: numbe
     return handles.some((handle) => Math.hypot(x - handle.x, y - handle.y) <= reach);
 }
 
-/** How a pointer selects: at once (the stylus, the mouse, one finger without a stylus), or a finger that scrolls and holds. */
-export type PlaceRule = "now" | "longPress";
+/**
+ * How a pointer selects: at once (the stylus, the mouse, one finger without a stylus), a finger that scrolls and holds, or
+ * a pointer of the kit «Полка»'s gesture table (2.0's piece screen, `touch`): it scrolls and holds as `longPress` does, but
+ * takes an edge of the place at once, and two taps on a bar select that bar; a tap alone is the page's (the sound position).
+ */
+export type PlaceRule = "now" | "longPress" | "touch";
+
+/** Whether a press under its rule does what its place says at once, as the stylus does: `touch` on an edge only. */
+function atOnce(gesture: PlaceGesture): boolean {
+    return gesture.rule === "now" || (gesture.rule === "touch" && (gesture.place === "edge-start" || gesture.place === "edge-end"));
+}
 
 /** A press under the place rule: where it landed, how its pointer selects, and what it has become. */
 export interface PlaceGesture {
@@ -136,7 +145,7 @@ function placeStep(place: Place, held: boolean): "edge" | "extend" | "draw" | "b
  * the hold, and held on a bar, past HOLD_SLOP after it draws from where it pressed, as the stylus does (Andrei, 2026-11-17).
  */
 export function placeMoved(gesture: PlaceGesture, distance: number): PlaceStep {
-    if (distance < (gesture.rule === "now" ? DRAG_DISTANCE : HOLD_SLOP)) {
+    if (distance < (atOnce(gesture) ? DRAG_DISTANCE : HOLD_SLOP)) {
         return "none";
     }
     if (gesture.phase === "bar") {
@@ -146,18 +155,18 @@ export function placeMoved(gesture: PlaceGesture, distance: number): PlaceStep {
     if (gesture.phase !== "pressed") {
         return "none";
     }
-    const step = gesture.rule === "now" ? placeStep(gesture.place, false) : "none";
+    const step = atOnce(gesture) ? placeStep(gesture.place, false) : "none";
     gesture.phase = step === "none" ? "passed" : step;
     return step === "none" ? "pass" : step;
 }
 
 /**
- * The press was held still for the long press: only a finger beside the stylus waits for it (the stylus never does). On a
- * bar outside it selects that bar, a move then draws from the press (placeMoved); on an edge or inside it moves the edge
- * or extends, as the stylus does at once.
+ * The press was held still for the long press: only a finger beside the stylus, and a pointer under the kit's `touch`, wait
+ * for it (the stylus never does). On a bar outside it selects that bar, a move then draws from the press (placeMoved); on
+ * an edge or inside it moves the edge or extends, as the stylus does at once.
  */
 export function placeHeld(gesture: PlaceGesture): PlaceStep {
-    if (gesture.phase !== "pressed" || gesture.rule !== "longPress") {
+    if (gesture.phase !== "pressed" || gesture.rule === "now") {
         return "none";
     }
     const step = placeStep(gesture.place, true);
@@ -167,8 +176,11 @@ export function placeHeld(gesture: PlaceGesture): PlaceStep {
     return step;
 }
 
-/** What a gesture ending now did: moved an edge, extended, drew or held a bar; a tap outside, inside or on the margin; nothing. */
-export type PlaceEnd = "edge" | "extend" | "draw" | "bar" | "tap" | "tapInside" | "clear" | "none";
+/**
+ * What a gesture ending now did: moved an edge, extended, drew or held a bar; a tap outside, inside or on the margin; a tap
+ * of the kit's `touch` rule anywhere (`touchTap`: the page's own, and half of a double tap that selects the bar); nothing.
+ */
+export type PlaceEnd = "edge" | "extend" | "draw" | "bar" | "tap" | "tapInside" | "touchTap" | "clear" | "none";
 
 /**
  * The gesture ends (section F, Отпускание): a gesture that moved or held ends as what it did. A tap by a pointer that
@@ -184,7 +196,7 @@ export function placeEnded(gesture: PlaceGesture): PlaceEnd {
             return gesture.phase;
         case "pressed":
             if (gesture.rule !== "now") {
-                return "none";
+                return gesture.rule === "touch" ? "touchTap" : "none";
             }
             return gesture.place === "outside" ? "tap" : gesture.place === "margin" ? "clear" : gesture.place === "inside" ? "tapInside" : "none";
         default:
