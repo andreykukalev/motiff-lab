@@ -371,10 +371,4 @@ final class StylusTests: XCTestCase {
         pdf.pencilGesture(.previous, at: nil)
         XCTAssertEqual(pdf.tool, .eraser, "«switch to previous» goes to the tool before")
     }
-
-    /// The palette shows the active tool's settings as the palette under the bar does (#495 UX-06), the colour bars' four
-    /// colours in the inks' places (finding 31); a colour chosen there keeps the tool and turns the Pen on.
-    @MainActor
-
-    // MARK: - The first touch outside the palette (#543 8)
 }

@@ -50,7 +50,6 @@ final class AssistantController: ObservableObject {
     /// draft's card out anew, and its field with it. Not observed: only the field made again reads it (`keepUnsent`). It
     /// goes with the place's assistant (`inDraft`).
     private(set) var unsentInDraft = ""
-""
 
     private let store: AssistantStore
     private let defaults: UserDefaults
