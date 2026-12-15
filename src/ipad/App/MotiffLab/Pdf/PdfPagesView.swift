@@ -39,7 +39,7 @@ final class BarPdfView: PDFView {
     /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
     var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
-    let pageKeys = PageTurnKey()
+    let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
     /// top).
     private var waiting: (page: PDFPage, fraction: CGFloat)?
