@@ -338,15 +338,6 @@ final class OriginalsTests: XCTestCase {
         XCTAssertEqual(after.first?.inFile, true)
     }
 
-    /// v1.1, finding 29 («в одну пьесу можно загрузить, например, PDF и аудиозапись, распознать оба»): a PDF piece with no
-    /// notes yet has Sources too, where a recording added is kept on this iPad and offered «Распознать · Pro»; its notes,
-    /// the piece's first, open it again as notes, and anything else at the page under the bar.
-    @MainActor
-
-    /// A PDF piece with no notes yet lists in its switch only the PDF it shows and the recordings (v1.1, finding 29): photos
-    /// or a second PDF added in Sources are no view there, so picking one never leaves a view pending for a later screen.
-    @MainActor
-
     /// Recognising a recording sends the working notes' metre and tempo as the grid's hint, the same `hint` music-core's
     /// playback gives (v0.10 s-3); a piece with no notes sends none (the PDF piece's test above).
     @MainActor
@@ -362,13 +353,6 @@ final class OriginalsTests: XCTestCase {
         let direct = SourcesController.hint(playback)
         XCTAssertEqual(hint.map { NSDictionary(dictionary: $0) }, direct.map { NSDictionary(dictionary: $0) })
     }
-
-    /// The panel before Send says what the heard notes become (v1.1, finding 29): beside the working notes, or, on a piece
-    /// with none yet, the piece's own notes, which it opens on; never that working notes stay as they are when it has none.
-    @MainActor
-
-    /// The panel before Send says how long only when it can ask (v1.5 i-7, E-scan-5).
-    @MainActor
 
     private func json(_ object: [String: Any]) -> String {
         String(decoding: (try? JSONSerialization.data(withJSONObject: object)) ?? Data("{}".utf8), as: UTF8.self)

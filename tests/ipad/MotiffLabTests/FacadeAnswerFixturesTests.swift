@@ -185,15 +185,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(read[4].changed.map { [$0.before.number, $0.after.number] }, [[4, 4], [5, 4]], "a boundary removed: two into one")
     }
 
-    /// The drafts' calls (v1.1, ADR 0034): the «В черновик» sheet and what it offers first, the Sources group and the draft's
-    /// view in the switch, and a draft opened with its places, read only from its "draft" block.
-    @MainActor
-
-    /// A place's приёмы (v1.1, ADR 0034 step 6): `drafts.techniques` before and after a take, decoded into the draft
-    /// view's numbers with how many notes are in place and how the variant's side is heard (c-4b), the variant opened alone,
-    /// and each step's answer read as the sources it carries, with the draft's tally.
-    @MainActor
-
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,
     /// and a simplification, each with the stretch of the recording it was heard from.
     @MainActor
@@ -224,11 +215,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(layers.map { $0.drafts.first?.techniques }, [0, 0, 0, 0, 0, 0], "two places, no variant: no приём")
         XCTAssertEqual(reported, [])
     }
-
-    /// A seam's card (v1.1 step 7): `drafts.seams` before and after the second place is transposed and slowed, then kept as
-    /// it is; only a seam where something differs shows a diamond, at the first bar after it, with its sides' facts and
-    /// music-core's offers.
-    @MainActor
 
     /// The collage (v1.2, the plan's answer 5, c-6): another piece's drafts with its summary, as the «В черновик» sheet lists
     /// them, and a fragment added there, with that piece's project file to save in place of the one sent.
@@ -301,12 +287,6 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertNil(model.label)
         XCTAssertEqual(reported, [])
     }
-
-    /// The anchors (v1.2, the plan's answer 4): a variant's bar 1 confirmed to sound with bar 5 of the base, listed by
-    /// `drafts.open` on the variant (none on the base), drawn as one amber mark over bar 5 (none while the numbers are
-    /// hidden), its menu picked by its key; removed and undone, each answered as the sources. «Сопоставить…» marks the
-    /// variant's bar music-core matched with the occurrence.
-    @MainActor
 
     /// A draft's map (v1.1 step 7): `drafts.open` lists each place's variants, the base marked, and the shelf; a variant put
     /// from the shelf into a place and as a new place, a new base, which drops the place's step, each answered as the

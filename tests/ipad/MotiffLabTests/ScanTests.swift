@@ -214,8 +214,6 @@ final class ScanTests: XCTestCase {
     }
 
     @MainActor
-
-    @MainActor
     func testReportsMusicCoreRefusesAreLeftOutAndTheNotesReadWithout() async throws {
         let piece = try pdfPiece(1, language: "en")
         defer { MusicCore.close(piece: piece) }

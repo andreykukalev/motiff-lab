@@ -24,7 +24,7 @@ final class LibraryPlaylistsTests: XCTestCase {
 
     private func model() -> LibraryModel {
         let folder = folder!
-        return LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults)
+        return LibraryModel(language: "en", folder: { folder }, defaults: defaults)
     }
 
     /// A project file of the kit's Für Elise titled `title`, with its id, as a build before 1.7 wrote it: the playlists
