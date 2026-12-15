@@ -236,7 +236,7 @@ final class LibraryModelTests: XCTestCase {
     func testAStarterPieceIsAddedOnceWithItsTitleComposerAndTag() async throws {
         let library = model()
         let minuet = try XCTUnwrap(StarterPieces.all.first { $0.id == "petzold-minuet-g" }, "the minuet is in the app")
-        await library.openStarter(minuet)
+        await library.openStarter(minuet, tag: "Classical")
         let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         XCTAssertEqual(piece.title, "Minuet in G major, BWV Anh. 114")
@@ -251,7 +251,7 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertNil(library.copy(of: example), "Für Elise is not here")
 
         library.piece = nil
-        await library.openStarter(minuet)
+        await library.openStarter(minuet, tag: "Classical")
         let again = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened again")
         opened.append(again.id)
         XCTAssertEqual(again.file, file, "the copy here opens")
@@ -260,7 +260,7 @@ final class LibraryModelTests: XCTestCase {
         library.piece = nil
         await library.delete(file)
         XCTAssertNil(library.copy(of: minuet), "deleted: no copy")
-        await library.openStarter(minuet)
+        await library.openStarter(minuet, tag: "Classical")
         let anew = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not added anew")
         opened.append(anew.id)
         XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "added anew")
