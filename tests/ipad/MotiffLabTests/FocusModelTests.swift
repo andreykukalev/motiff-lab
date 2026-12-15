@@ -72,8 +72,8 @@ final class FocusModelTests: XCTestCase {
 
     private func select(_ onset: Double, _ end: Double) async throws -> ScoreSelection {
         let request = "{\"span\": {\"onset\": \(Int(onset)), \"end\": \(Int(end))}}"
-        let refused = await selection.select(in: piece, request: request, gesture: nil, step: false, picked: false, replaces: false)
-        XCTAssertNil(refused)
+        let taken = await selection.select(in: piece, request: request, gesture: nil, step: false, picked: false, replaces: false)
+        XCTAssertTrue(taken, "music-core takes the span")
         return try XCTUnwrap(selection.selection)
     }
 

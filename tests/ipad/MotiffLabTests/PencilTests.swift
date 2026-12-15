@@ -110,8 +110,9 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(kept?.first?["bar"] as? NSNumber, mark["bar"] as? NSNumber)
     }
 
-    /// Highlighter strokes are one layer (#479 item 9): opaque inside it, under the pencil, the layer translucent as a
-    /// whole, so two strokes over the same place are no darker than one.
+    /// Highlighter strokes are one layer (#479 item 9): opaque inside it, under the pencil, so two strokes over the same
+    /// place are no darker than one. How translucent the layer is, is the look of the marks' stage of version 2.0, by
+    /// the kit «Полка» (Web/score.css keeps the strokes unseen until then).
     func testHighlighterStrokesAreOneFlatLayerUnderThePencil() async throws {
         let view = try await scorePage()
         let example = try XCTUnwrap(KitPiece.example)
@@ -143,7 +144,6 @@ final class PencilTests: XCTestCase {
             })()
             """) as? [String]
         XCTAssertEqual(style?.last, "1", "each stroke is opaque inside the layer")
-        XCTAssertEqual(Double(style?.first ?? "") ?? 0, Double(PenSizes.highlighterAlpha), accuracy: 0.001, "the layer is as translucent as amber-tint")
     }
 
     /// A stroke begun in a line's margin (v0.4) is kept against the line's first bar (u below 0) or its last (u above 1),
@@ -440,14 +440,10 @@ final class PencilTests: XCTestCase {
         let band = try await view.evaluateJavaScript("document.querySelector('body > .hl.ink-forest') !== null") as? Bool
         XCTAssertEqual(band, true)
 
-        // Hidden layers leave a clean page; shown again, the marks come back.
+        // The page takes the layers to hide and answers them in its order. What a hidden layer leaves on the page and what
+        // comes back is the look of the marks' stage of version 2.0 (Web/score.css shows none of these marks until then).
         let hidden = try await call(view, "layers", ["hidden": ["notes", "ink"]]) as? [String]
         XCTAssertEqual(hidden, ["ink", "notes"])
-        let gone = try await view.evaluateJavaScript("getComputedStyle(document.querySelector('body > .marker')).display") as? String
-        XCTAssertEqual(gone, "none")
-        _ = try await call(view, "layers", ["hidden": [String]()])
-        let back = try await view.evaluateJavaScript("getComputedStyle(document.querySelector('body > .marker')).display") as? String
-        XCTAssertNotEqual(back, "none")
     }
 
     func testCheckFlagsSitAtTheBarsTopRightBesideItsNotesAndHideAsALayer() async throws {
