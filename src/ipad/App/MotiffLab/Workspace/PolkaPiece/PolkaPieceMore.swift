@@ -1,0 +1,70 @@
+import SwiftUI
+
+/// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll, the
+/// bars even or dense and the notes' size, and «Игра с листа». Its other rows (what shows in the notes, another key, the
+/// settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's settings, the piece's step of
+/// «Ноты крупнее»; this only shows and asks them.
+struct PolkaPieceMore: View {
+    let session: PolkaPieceSession
+    let close: () -> Void
+    @ObservedObject private var pageViews = PageViewModel.shared
+    @ObservedObject private var settings = DeviceSettings.shared
+    @ObservedObject private var largerNotes: LargerNotesModel
+
+    init(session: PolkaPieceSession, close: @escaping () -> Void) {
+        self.session = session
+        self.close = close
+        largerNotes = session.score.largerNotes
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            Text(text["polkaPiece.more.reading"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
+                .accessibilityAddTraits(.isHeader)
+            row(text["polkaPiece.more.turning"]) {
+                PolkaSegments(name: text["polkaPiece.more.turning"], options: [
+                    PolkaOption(value: PageViewSettings.Turning.pages, title: text["polkaPiece.more.pages"]),
+                    PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
+                ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
+            }
+            row(text["polkaPiece.more.bars"]) {
+                PolkaSegments(name: text["polkaPiece.more.bars"], options: [
+                    PolkaOption(value: true, title: text["polkaPiece.more.even"]),
+                    PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
+                ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
+            }
+            if let size = largerNotes.answer {
+                row(text["polkaPiece.more.size"]) {
+                    PolkaTempo(value: text.format("polkaPiece.percent", String(size.percent)), caption: nil,
+                               name: text["polkaPiece.more.size"],
+                               slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
+                               faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
+                               canSlow: size.step > 0, canSpeed: size.step < size.maxStep, surface: .paper)
+                }
+            }
+            PolkaRule()
+            Button {
+                close()
+                session.startSightReading()
+            } label: {
+                PolkaTitleAndDetail(title: text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"])
+                    .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+                    .padding(.horizontal, PolkaSpace.sm)
+            }
+            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        }
+        .frame(width: PolkaSize.panelWidth)
+    }
+
+    /// A row of «Как читать»: its name, then its choice.
+    private func row<Choice: View>(_ name: String, @ViewBuilder choice: () -> Choice) -> some View {
+        HStack(spacing: PolkaSpace.md) {
+            Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            choice()
+        }
+    }
+}

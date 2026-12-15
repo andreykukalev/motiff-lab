@@ -58,7 +58,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   (`Platform/ScreensHook.swift`, Debug only, under `-ml-screens`); `ScreensHook.project(for:recording:)` makes the file
   given into a piece with notes and its PDF (`-ml-screens-both`) or a recording's piece (`-ml-screens-recording`).
 - `PolkaGalleryUITests.swift` pictures the kit «Полка»'s gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the
-  piece screen of «Полка» (`-ml-polka`, `-ml-polka-panel`) in both orientations ([polka-piece](ipad/polka-piece.md)),
+  piece screen of «Полка» (`-ml-polka`, `-ml-polka-panel`) in both orientations, its shelf, «Скорость», «Ещё» and
+  sight-reading, dark when the pictures are asked for ([polka-piece](ipad/polka-piece.md)),
   `PolkaLibraryUITests.swift` its library (`-ml-polka`) in both orientations and themes ([polka-library](ipad/polka-library.md)).
 - The speed tests ([`../performance-baseline.md`](../performance-baseline.md)), only with `SPEED_TEST`: `Speed.swift`
   the harness, no screen in it; `SpeedUITests.swift` and `SpeedJourneys.swift` 1.19's thin journeys.

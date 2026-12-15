@@ -41,8 +41,8 @@ extension PolkaPieceSession {
         }
     }
 
-    /// Back where the musician stopped (#327): the project's latest resume point, with its place, tempo and hands. Nothing
-    /// starts playing.
+    /// Back where the musician stopped (#327): the project's latest resume point, with its place, tempo, hands and repeat,
+    /// and a notice that says so (B-105). Nothing starts playing.
     private func resume() async {
         guard piece.landing == nil else { return }
         let id = piece.id
@@ -52,6 +52,9 @@ extension PolkaPieceSession {
         player.tempoPercent = place.tempoPercent
         if player.handsHeld.canSeparate { player.hands = place.hands }
         await score.arrive(at: place)
+        // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
+        if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
+        tellResumed(place)
     }
 
     /// Where the musician is now, read before the player stops.
