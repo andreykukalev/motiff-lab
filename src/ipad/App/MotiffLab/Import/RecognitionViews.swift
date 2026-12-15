@@ -304,29 +304,6 @@ struct RecognitionTop: View {
     }
 }
 
-/// Where the PDFs would go: the scan server the player chose, whether it is Motiff Lab's (Pro, with a daily limit), and
-/// whether the player may send to it now.
-struct RecognitionOffer: Equatable {
-    let address: URL
-    let hosted: Bool
-    let signedIn: Bool
-    let pro: Bool
-    /// Pages read today on Motiff Lab's server.
-    let usedToday: Int
-
-    var allowed: Bool { !hosted || (signedIn && pro) }
-    var leftToday: Int { max(0, DailyPages.limit - usedToday) }
-
-    @MainActor
-    static func of(_ account: Account, defaults: UserDefaults = .standard) -> RecognitionOffer? {
-        let hostedAddress = ScanServer.hosted(account)
-        guard let address = ScanServer.shared.address(hosted: hostedAddress) else { return nil }
-        let hosted = address == hostedAddress
-        let used = hosted ? account.player.map { DailyPages.used(player: $0, defaults: defaults) } ?? 0 : 0
-        return RecognitionOffer(address: address, hosted: hosted, signedIn: account.player != nil, pro: account.allows(.scan), usedToday: used)
-    }
-}
-
 /// One consent for the batch (import-ipad-4-consent): how many pieces and pages, where the PDFs go (the server set in
 /// Settings), how long it takes, what is left of today's limit on Motiff Lab's server, and what becomes of the notes. As on
 /// one PDF, pressing «Распознать ноты» is the player's yes (issue #479 item 17).
@@ -476,6 +453,7 @@ struct RecognitionLayer: ViewModifier {
             .onChange(of: queue.revision) { _, _ in Task { await reload() } }
             .task {
                 RecognitionQueue.shared.account = account
+                RecognitionQueue.shared.words = text
                 RecognitionQueue.shared.restoreAndFollowJobs()
                 ImportRunner.shared.added = { url in
                     guard let offer = RecognitionOffer.of(account), offer.allowed else { return }

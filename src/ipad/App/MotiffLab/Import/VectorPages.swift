@@ -36,7 +36,6 @@ extension ScanServer {
     /// a request, with its own engine; a page with no music is left out. The pages are joined in their order, and the engines
     /// that read them are named together ("vector 1 + homr 0.7.1").
     static func recogniseAuto(fileName: String, document: PDFDocument, vector: (engine: String, pages: [VectorPage]), address: URL, account: Account, report: ScanProgressListener?) async -> Result<ScanResult, ScanProblem> {
-        let text = UIText.current
         var read: [Int: (score: String, report: String?)] = [:]
         var engines: [String] = []
         for page in vector.pages {
@@ -50,13 +49,13 @@ extension ScanServer {
             for page in toServer {
                 report?(progress)
                 guard let part = document.pageCount == 1 ? document.dataRepresentation() : ScanParts.part(of: document, page.number...page.number) else {
-                    return .failure(.server(text["pdf.unreadable"]))
+                    return .failure(.unreadablePdf)
                 }
                 let start = Date()
                 let sent = await recognisePage(fileName: "\(name) \(page.number).pdf", data: part, address: address, account: account)
                 switch sent.result {
                 case .failure(let problem):
-                    return .failure(problem.onPage(page.number, text))
+                    return .failure(problem.on(page: page.number))
                 case .success(let scanned):
                     progress = progress.read(after: ScanProgress.since(start))
                     read[page.number] = (String(decoding: scanned.musicXml, as: UTF8.self), scanned.report)
@@ -65,12 +64,12 @@ extension ScanServer {
             }
             report?(progress)
         }
-        guard !read.isEmpty else { return .failure(.server(text["pdf.readNone"])) }
+        guard !read.isEmpty else { return .failure(.noneRead) }
         let ordered = read.keys.sorted().compactMap { read[$0] }
         let json = facadeRequest(["pages": ordered.map(\.score)])
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanJoin, json) }
         guard let object = facadeObject(answer), object["error"] == nil, let score = object["score"] as? String else {
-            return .failure(.server(text["import.scanPagesNotJoined"]))
+            return .failure(.notJoined)
         }
         let reports = ordered.compactMap(\.report)
         return .success(ScanResult(musicXml: Data(score.utf8), engine: engines.joined(separator: " + "), pages: document.pageCount, report: nil,

@@ -146,17 +146,6 @@ struct ScanJobPlan: Sendable {
         plan.engine = plan.device.isEmpty ? nil : vector.engine
         return plan
     }
-
-    /// «4 страницы прочитаны на iPad. 2 страницы отправим на распознавание, около 3 минут.»
-    func line(_ text: UIText, minutes: Int?) -> String {
-        var parts: [String] = []
-        if !device.isEmpty { parts.append(text.count("scanJob.readHere", device.count)) }
-        if !server.isEmpty {
-            let about = minutes.map { text.format("scanJob.about", text.count("scanJob.minutes", $0)) } ?? ""
-            parts.append(text.count("scanJob.toServer", server.count) + about + ".")
-        }
-        return parts.joined(separator: " ")
-    }
 }
 
 /// Scan jobs (decision record 0035): how often their state is asked, and what their result gives music-core to merge.
@@ -233,13 +222,13 @@ enum ScanJobs {
 }
 
 extension ScanServer {
-    /// The line before sending (0035 section 6): what the iPad read itself, what goes to the server, about how long; nil
-    /// when the file is not a PDF or the server takes no jobs.
-    static func jobPlanLine(data: Data?, address: URL?, text: UIText) async -> String? {
+    /// What the line before sending says (0035 section 6): what the iPad read itself, what goes to the server, and about how
+    /// many minutes that takes there; nil when the file is not a PDF or the server takes no jobs.
+    static func jobPlan(data: Data?, address: URL?) async -> (plan: ScanJobPlan, minutes: Int?)? {
         guard let data, let address, data.starts(with: Data("%PDF".utf8)), let document = PDFDocument(data: data) else { return nil }
         guard case .success(let server) = await health(address), server.takesJobs else { return nil }
         let plan = await ScanJobPlan.of(data, pages: document.pageCount)
-        return plan.line(text, minutes: server.minutes(pages: plan.server.count))
+        return (plan, server.minutes(pages: plan.server.count))
     }
 
     /// Whether the server takes scan jobs, asked on `/health` before one is sent (0035 section 6): false when it answers as a
@@ -311,13 +300,12 @@ extension ScanServer {
                 job = done.job
             }
         }
-        let text = UIText.current
         let joined = ScanJobs.joined(device: plan.device, reports: plan.reports, server: read)
-        guard !joined.pages.isEmpty else { return .failure(.server(text["pdf.readNone"])) }
+        guard !joined.pages.isEmpty else { return .failure(.noneRead) }
         let json = facadeRequest(["pages": joined.pages])
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.scanJoin, json) }
         guard let object = facadeObject(answer), object["error"] == nil, let score = object["score"] as? String else {
-            return .failure(.server(text["import.scanPagesNotJoined"]))
+            return .failure(.notJoined)
         }
         ScanCrops.keepReview(object, pages: joined.numbers, pdf: data)
         let engines = [plan.engine].compactMap { $0 } + joined.engines

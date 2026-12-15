@@ -117,3 +117,11 @@ extension AwayReason {
         }
     }
 }
+
+extension UIText {
+    /// Why a PDF could not be read where it lies (`AwayReason.text`), for a caller that holds it as an error (the library's
+    /// recognition, `RecognitionWords`); nil for another error.
+    func awayReason(_ error: Error) -> String? {
+        (error as? AwayReason)?.text(self)
+    }
+}

@@ -6,24 +6,32 @@ import Foundation
 /// saved to a new project file titled by the recording's name, cleaned (`OpenPiece.title`, v1.13). Nothing leaves the iPad
 /// here: the notes are recognised later with «Распознать · Pro» on its row in Sources, which says where the sound goes.
 enum RecordingPiece {
-    /// The new piece's project file, or why there is none. The player's file is only read.
-    static func make(_ picked: URL, text: UIText) async -> Result<URL, ProjectError> {
+    /// Why no piece was made (its words: ImportWords.swift): music-core did not open the recording (its words, nil when it
+    /// said none), its sound could not be kept on this iPad, or the project file was not saved.
+    enum Failure: Error, Equatable {
+        case unopened(String?)
+        case soundNotKept
+        case notSaved(ProjectError)
+    }
+
+    /// The new piece's project file, music-core writing in `language`, or why there is none. The player's file is only read.
+    static func make(_ picked: URL, language: String) async -> Result<URL, Failure> {
         let sound = await Task.detached(priority: .userInitiated) { OriginalSounds.picked(picked) }.value
-        let request = facadeRequest(request(sound, language: text.language, now: Date()))
+        let request = facadeRequest(request(sound, language: language, now: Date()))
         let opened = await MusicCore.run { MusicCore.open(fileName: sound.fileName, data: sound.data ?? Data(), request: request) }
         guard let object = facadeObject(opened), let piece = (object["piece"] as? NSNumber)?.int32Value, piece > 0 else {
-            return .failure(ProjectError(message: facadeObject(opened)?["message"] as? String ?? text["originals.unreadable"]))
+            return .failure(.unopened(facadeObject(opened)?["message"] as? String))
         }
         guard let project = (object["project"] as? [String: Any])?["id"] as? String,
               let original = (object["recording"] as? [String: Any])?["id"] as? String,
               OriginalSounds.keep(picked, project: project, original: original) else {
             _ = await MusicCore.run { MusicCore.close(piece: piece) }
-            return .failure(ProjectError(message: text["sources.sheet.soundNotKept"]))
+            return .failure(.soundNotKept)
         }
         let saved = await ProjectFiles.saveNew(piece: piece, title: OpenPiece.title(of: sound.fileName, given: nil, own: PieceSummary(answer: opened)))
         // A piece not saved keeps no sound on this iPad.
         if case .failure = saved { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: project)) }
-        return saved
+        return saved.mapError(Failure.notSaved)
     }
 
     /// The fields of `open` for the recording: the language, the time, this iPad as the device that keeps the sound, and

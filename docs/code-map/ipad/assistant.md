@@ -4,14 +4,20 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
 
 ## Files
 
-`AskField`, `AssistantChat`, `AssistantContextual`, `AssistantController`, `AssistantDraftPlace`, `AssistantDrafts`, `AssistantPanel`,
-`AssistantPractice`, `AssistantRelay`, `AssistantSide`, `AssistantStates`, `AssistantStore`, `AssistantTurns`, `ChatFollow`, `Dictation` (`.swift`).
+`AnswerLinks`, `AnswerLinkViews`, `AskField`, `AssistantChat`, `AssistantContextual`, `AssistantController`,
+`AssistantDraftCard`, `AssistantDraftPlace`, `AssistantDrafts`, `AssistantPanel`, `AssistantPractice`, `AssistantRelay`,
+`AssistantSide`, `AssistantStates`, `AssistantStore`, `AssistantTurns`, `ChatFollow`, `Dictation`, `DictationButton` (`.swift`).
+
+- v2.0 stage 0 (`docs/v20-kept-layer.md`): `AnswerLinks`, `AssistantDrafts` and `Dictation` keep no words or views;
+  their views are `AnswerLinkViews` (`AnswerText.attributed`, `AnswerLinkCard`, `AnswerActionsRow`),
+  `AssistantDraftCard` (`AssistantDraftOffer.words`) and `DictationButton`. The panel state stays on
+  `AssistantController` until stage 1.
 
 - `AskField.swift`: the chat's interaction model `AskFlow` (open → focus → keyboard → type → hide → go on), `AskField`
   (UITextView: wraps, grows from one line to `AskField.lines` then scrolls, top-leading text and placeholder; Scribble
   declined so the Pencil opens the keyboard; focused only by a press; return is Send), `AskInputRow` (the kit's field
   `DSFieldLook` with the microphone inside, Send under it at the trailing edge), `KeyboardRoom`. The keyboard rule itself: `Platform/TypingFocus.swift`.
-- `Dictation.swift` (always on since v0.6.5): `DictationFlow`, `Dictation` (SFSpeech on the device only).
+- `Dictation.swift` (always on since v0.6.5): `DictationFlow`, `Dictation` (SFSpeech on the device only); its button `DictationButton.swift`.
 - `AssistantStates.swift`: `AssistantScope` (core AskScope), `AssistantPhase` (no streaming), `AssistantRecovery`.
 - `AssistantController.swift`: panel state, `scope` (`choose`; the chips' `pickShowingBars` also scrolls the score to
   the selected bars by `ScoreController.reveal`), `phase`, `standing` (`check`: `/assistant/status`), the piece's
@@ -35,7 +41,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
   a place, a term, from the digest item's "shows", "chord", "key", "bars" or the context's "terms"; `AnswerPiece.link`),
   `AnswerExtras` (the reply's "asks" and "actions"), `AnswerActionOffer`, `AnswerAction` (every tap in an answer, routed
   by Workspace's `ScoreScreenContent.answerAction` in `ScoreScreenAnswers.swift`, a question to ask next by its own chat),
-  `AnswerText` (the words with links: accent and dotted underline only for a link), `AnswerLinkCard` (the card under the
+  `AnswerText` (the words with links; drawn in `AnswerLinkViews.swift`: accent and dotted underline only for a link), `AnswerLinkCard` (the card under the
   answer, a chord's `ChordGlance`), `AnswerActionsRow` (practice, the engine's actions, the questions to ask next).
   `AssistantExchangeView(acts:act:)` opens a card and rings its place (`ScoreController.ring`), the selection kept; in a
   draft (`acts` false) only the questions are taken. Dictation expects `DictationFlow.musicWords`.

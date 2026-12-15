@@ -109,6 +109,11 @@ enum DailyPages {
     static func minutes(_ pages: Int) -> Int { max(1, (pages * secondsPerPage + 59) / 60) }
 }
 
+/// The words of the reasons the batch keeps with a piece it could not read (`RecognitionItem.reason`, kept as they were
+/// said then: a scan's problem, `ScanProblem`, or why its PDF could not be read where it lies), which the interface hands
+/// in (the old one through ImportWords.swift).
+protocol RecognitionWords { func reason(_ problem: Error) -> String }
+
 /// Why one piece's notes were not read, and whether the batch stops there for it (no connection, no sign-in, no Pro, the
 /// server not answering).
 struct RecognitionFailure: Error, Equatable {
@@ -137,6 +142,8 @@ final class RecognitionQueue: ObservableObject {
     /// How long each page this batch read here took, from send to answer (v0.5.6, #533 section 1), for the time left.
     private(set) var measured: [Int] = []
     var account: Account?
+    /// The interface's words for the reasons kept with the pieces (`reason`), handed in with `account`.
+    var words: (any RecognitionWords)?
     var root = ImportFolders.root
     var links = OriginalLinks.folder
     var projects: () -> URL = { ProjectFiles.folder }
@@ -369,7 +376,7 @@ final class RecognitionQueue: ObservableObject {
                     self?.progress = (file, $0)
                 },
                 job: follow(item, index: index, batch: current.id),
-                again: item.unread, read: item.read, session: session,
+                again: item.unread, read: item.read, session: session, words: words,
                 isOpen: { self.open == file },
                 letGo: { [weak self] in
                     await self?.letGo(file) { self?.batch?.id == id && self?.batch?.paused == false } ?? false
@@ -442,51 +449,51 @@ final class RecognitionQueue: ObservableObject {
     /// are written, whether the piece is open on screen now; `progress` hears as each page is sent and read; `job`, the scan
     /// job it is read by (version 1.3), deleted on the server once the notes are written, its requests going by `session`;
     /// `again`, the pages of a piece with notes no engine read, read again into its notes (v1.3 i-1b); `letGo`, once the
-    /// notes are read while the piece is open, waits for its screen to let it go (false: not now).
-    static func recognise(_ url: URL, address: URL, account: Account, links: URL, folders: URL, progress: ScanProgressListener? = nil, job: RecognitionJob? = nil, again unread: [Int]? = nil, read notes: [Int]? = nil, session: URLSession = .shared, isOpen: () -> Bool, letGo: () async -> Bool = { false }) async -> Result<RecognitionRead, RecognitionFailure> {
-        let text = UIText.current
+    /// notes are read while the piece is open, waits for its screen to let it go (false: not now); `words`, the reasons'.
+    static func recognise(_ url: URL, address: URL, account: Account, links: URL, folders: URL, progress: ScanProgressListener? = nil, job: RecognitionJob? = nil, again unread: [Int]? = nil, read notes: [Int]? = nil, session: URLSession = .shared, words: (any RecognitionWords)? = nil, isOpen: () -> Bool, letGo: () async -> Bool = { false }) async -> Result<RecognitionRead, RecognitionFailure> {
+        let language = AppLanguage.current
         guard let summary = await PieceSummary.read(url), let project = try? Data(contentsOf: url) else {
-            return .failure(RecognitionFailure(reason: text["recognition.failMissing"]))
+            return .failure(RecognitionFailure(reason: reason(ScanProblem.fileMissing, words)))
         }
         if summary.hasNotes {
             guard let unread, !unread.isEmpty else { return .success(RecognitionRead()) }
-            guard let job, let notes else { return .failure(RecognitionFailure(reason: text["pdf.readNone"])) }
+            guard let job, let notes else { return .failure(RecognitionFailure(reason: reason(ScanProblem.noneRead, words))) }
             let pages = max(1, summary.originals.first(where: \.isDocument)?.pages ?? summary.documentPages.count)
-            return await readAgain(unread, read: notes, pages: pages, url: url, project: project, id: summary.id, to: ScanTarget(address: address, account: account, session: session), text: text, job: job, isOpen: isOpen)
+            return await readAgain(unread, read: notes, pages: pages, url: url, project: project, id: summary.id, to: ScanTarget(address: address, account: account, session: session), words: words, job: job, isOpen: isOpen)
         }
         var pdf: Data?
         if AwayPdf.isAway(summary) {
             switch await AwayPdf.read(url, summary, links: links, folders: folders) {
             case .success(let found): pdf = found.data
-            case .failure(let reason): return .failure(RecognitionFailure(reason: reason.text(text), stop: reason == .offline ? "offline" : nil))
+            case .failure(let away): return .failure(RecognitionFailure(reason: reason(away, words), stop: away == .offline ? "offline" : nil))
             }
         }
-        guard case .success(let open) = await OpenPiece.open(fileName: url.lastPathComponent, data: project, language: text.language, pdf: pdf), open.isDocument else {
-            return .failure(RecognitionFailure(reason: text["pdf.unreadable"]))
+        guard case .success(let open) = await OpenPiece.open(fileName: url.lastPathComponent, data: project, language: language, pdf: pdf), open.isDocument else {
+            return .failure(RecognitionFailure(reason: reason(ScanProblem.unreadablePdf, words)))
         }
         let piece = open.id
         let away = pdf
         // The file as it is once the notes are back: a piece open on screen while its job was read was saved there since.
         let current: () async -> Int32? = {
             guard let now = try? Data(contentsOf: url), now != project else { return piece }
-            guard case .success(let again) = await OpenPiece.open(fileName: url.lastPathComponent, data: now, language: text.language, pdf: away) else { return nil }
+            guard case .success(let again) = await OpenPiece.open(fileName: url.lastPathComponent, data: now, language: language, pdf: away) else { return nil }
             guard again.isDocument else {
                 _ = await MusicCore.run { MusicCore.close(piece: again.id) }
                 return nil
             }
             return again.id
         }
-        let outcome = await read(piece, url: url, id: summary.id, to: ScanTarget(address: address, account: account, session: session), text: text, progress: progress, job: job, current: current, isOpen: isOpen, letGo: letGo)
+        let outcome = await read(piece, url: url, id: summary.id, to: ScanTarget(address: address, account: account, session: session), words: words, progress: progress, job: job, current: current, isOpen: isOpen, letGo: letGo)
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         return outcome
     }
 
     /// `current` gives the piece as its file is when the notes are back: `piece` itself, or the file opened again when it
     /// was saved meanwhile, closed here once the notes are written into it.
-    private static func read(_ piece: Int32, url: URL, id: String?, to target: ScanTarget, text: UIText, progress: ScanProgressListener?, job: RecognitionJob?, current: () async -> Int32?, isOpen: () -> Bool, letGo: () async -> Bool) async -> Result<RecognitionRead, RecognitionFailure> {
+    private static func read(_ piece: Int32, url: URL, id: String?, to target: ScanTarget, words: (any RecognitionWords)?, progress: ScanProgressListener?, job: RecognitionJob?, current: () async -> Int32?, isOpen: () -> Bool, letGo: () async -> Bool) async -> Result<RecognitionRead, RecognitionFailure> {
         let document = await MusicCore.run { PieceCore(piece: piece).send(.document) }
         guard let object = facadeObject(document), let base64 = object["pdf"] as? String, let data = Data(base64Encoded: base64) else {
-            return .failure(RecognitionFailure(reason: text["pdf.unreadable"]))
+            return .failure(RecognitionFailure(reason: reason(ScanProblem.unreadablePdf, words)))
         }
         let name = (object["fileName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "score.pdf"
         let pages = max(1, PDFDocument(data: data)?.pageCount ?? 1)
@@ -503,22 +510,22 @@ final class RecognitionQueue: ObservableObject {
         case .failure(.stopped):
             return .failure(RecognitionFailure(reason: "", open: true))
         case .failure(let problem):
-            return .failure(RecognitionFailure(reason: problem.text(text), stop: stop(problem)))
+            return .failure(RecognitionFailure(reason: reason(problem, words), stop: stop(problem)))
         case .success(let scanned):
             // Read without a job too (a PDF read on the iPad, an older server, a long PDF in parts): the notes wait for the
             // open piece's screen as a job's do, rather than being read again.
             if isOpen(), !(await letGo()) { return .failure(RecognitionFailure(reason: "", open: true)) }
-            guard let into = await current() else { return .failure(RecognitionFailure(reason: text["pdf.unreadable"])) }
+            guard let into = await current() else { return .failure(RecognitionFailure(reason: reason(ScanProblem.unreadablePdf, words))) }
             // The pages' reports are kept with the notes, as the PDF's and the photos' own panels keep them (v1.5 i-7: photos
             // go by job now), so Check tells each page's quality; music-core's refusal of them leaves them out (DocumentRead.call).
-            let request = DocumentRead.request(scanned, pages: pages, language: text.language, now: Date())
+            let request = DocumentRead.request(scanned, pages: pages, language: AppLanguage.current, now: Date())
             let answer = await DocumentRead.call(piece: into, request)
             if into != piece { _ = await MusicCore.run { MusicCore.close(piece: into) } }
             guard let read = facadeObject(answer), read["error"] == nil, let file = read["file"] as? String else {
-                return .failure(RecognitionFailure(reason: facadeObject(answer)?["message"] as? String ?? text["pdf.readNone"]))
+                return .failure(RecognitionFailure(reason: facadeObject(answer)?["message"] as? String ?? reason(ScanProblem.noneRead, words)))
             }
             if isOpen() { return .failure(RecognitionFailure(reason: "", open: true)) }
-            if let failed = await write(file, to: url, project: id, text: text) { return .failure(failed) }
+            if let failed = await write(file, to: url, project: id, words: words) { return .failure(failed) }
             // Saved: the job goes from the server now, not after its 10 minutes' grace (lead's decision, version 1.3).
             if let sent { await ScanServer.deleteJob(sent.id, to: target) }
             return .success(RecognitionRead(pages: pages, unread: scanned.unread, read: scanned.read))
@@ -528,26 +535,27 @@ final class RecognitionQueue: ObservableObject {
     /// The pages of a piece with notes no engine read, read again and put into its notes (`ScanPageAgain`, v1.3 i-1b), its
     /// PDF of `pages` pages having `read` in the notes: the file written unless the piece is open on screen now, then the job
     /// deleted; the pages sent, those still unread and why.
-    private static func readAgain(_ unread: [Int], read notes: [Int], pages: Int, url: URL, project: Data, id: String?, to target: ScanTarget, text: UIText, job: RecognitionJob, isOpen: () -> Bool) async -> Result<RecognitionRead, RecognitionFailure> {
-        guard case .success(let open) = await OpenPiece.open(fileName: url.lastPathComponent, data: project, language: text.language, asPdf: true), open.isDocument else {
-            return .failure(RecognitionFailure(reason: text["pdf.unreadable"]))
+    private static func readAgain(_ unread: [Int], read notes: [Int], pages: Int, url: URL, project: Data, id: String?, to target: ScanTarget, words: (any RecognitionWords)?, job: RecognitionJob, isOpen: () -> Bool) async -> Result<RecognitionRead, RecognitionFailure> {
+        let language = AppLanguage.current
+        guard case .success(let open) = await OpenPiece.open(fileName: url.lastPathComponent, data: project, language: language, asPdf: true), open.isDocument else {
+            return .failure(RecognitionFailure(reason: reason(ScanProblem.unreadablePdf, words)))
         }
         let piece = open.id
         let document = await MusicCore.run { PieceCore(piece: piece).send(.document) }
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
         guard let base64 = facadeObject(document)?["pdf"] as? String, let data = Data(base64Encoded: base64) else {
-            return .failure(RecognitionFailure(reason: text["pdf.unreadable"]))
+            return .failure(RecognitionFailure(reason: reason(ScanProblem.unreadablePdf, words)))
         }
-        switch await ScanPageAgain.read(unread, read: notes, pages: pages, file: url, pdf: data, to: target, job: job, text: text) {
+        switch await ScanPageAgain.read(unread, read: notes, pages: pages, file: url, pdf: data, to: target, job: job, language: language) {
         case .failure(.stopped):
             return .failure(RecognitionFailure(reason: "", open: true))
         case .failure(let problem):
-            return .failure(RecognitionFailure(reason: problem.text(text), stop: stop(problem)))
+            return .failure(RecognitionFailure(reason: reason(problem, words), stop: stop(problem)))
         case .success(let outcome):
             if isOpen() { return .failure(RecognitionFailure(reason: "", open: true)) }
-            if let failed = await write(outcome.file, to: url, project: id, text: text) { return .failure(failed) }
+            if let failed = await write(outcome.file, to: url, project: id, words: words) { return .failure(failed) }
             await ScanServer.deleteJob(outcome.job.id, to: target)
-            return .success(RecognitionRead(pages: unread.count, unread: outcome.unread, read: outcome.read, why: outcome.why))
+            return .success(RecognitionRead(pages: unread.count, unread: outcome.unread, read: outcome.read, why: outcome.why.map { reason($0, words) }))
         }
     }
 
@@ -555,10 +563,10 @@ final class RecognitionQueue: ObservableObject {
     /// read is not written back (v1.5 r-2b: it came back with its notes), nor over another piece's file under its name (a new
     /// import of the same PDF): the file must still be the project `id` read at the start, when it had one. Else the batch
     /// says it is no longer in the library, and its job goes from the server as a job that did not work does.
-    static func write(_ file: String, to url: URL, project id: String?, text: UIText) async -> RecognitionFailure? {
+    static func write(_ file: String, to url: URL, project id: String?, words: (any RecognitionWords)?) async -> RecognitionFailure? {
         // E-scan-8: a piece the player deleted is never made again behind their back, nor written over the piece that took
         // its file's name.
-        let missing = RecognitionFailure(reason: text["recognition.failMissing"])
+        let missing = RecognitionFailure(reason: reason(ScanProblem.fileMissing, words))
         guard FileManager.default.fileExists(atPath: url.path) else { return missing }
         if let id, await PieceSummary.read(url)?.id != id { return missing }
         do {
@@ -567,6 +575,12 @@ final class RecognitionQueue: ObservableObject {
         } catch {
             return RecognitionFailure(reason: error.localizedDescription)
         }
+    }
+
+    /// A reason kept: the server's, music-core's or the system's words as they are, the app's own in `words` (none without).
+    static func reason(_ problem: Error, _ words: (any RecognitionWords)?) -> String {
+        if case .server(let said)? = problem as? ScanProblem { return said }
+        return words?.reason(problem) ?? ""
     }
 
     /// The problems that stop the batch rather than fail one piece: every piece after would meet them too.
@@ -578,7 +592,7 @@ final class RecognitionQueue: ObservableObject {
         case .offline: "offline"
         case .needsPro: "needsPro"
         case .unreachable, .notAScanServer: "unreachable"
-        case .tooLarge, .tooManyPages, .server, .slow, .stopped: nil
+        case .tooLarge, .tooManyPages, .server, .engineMissing, .unreadableAnswer, .unreadablePdf, .noneRead, .notJoined, .noJobs, .marksNotRead, .fileMissing, .onPage, .slow, .stopped: nil
         }
     }
 }
