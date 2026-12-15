@@ -30,7 +30,7 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
 
 - `PageViewSettings.ahead` (on by default, one choice for both shapes; kept over pages laid out for the screen,
   `onScreenPages`), its switch in `PageViewMenu` where one page shows whole.
-- `ScoreController.aheadArea` from the page's `ahead` event; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
+- `ScoreController.aheadArea` (published) from the page's `ahead` event; the piece screen of «Полка» names its halves; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
   stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
 - `ScoreScreenReactions.swift`: ДНК's «show in score» reveals the passage while the pages turn.
 - The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,

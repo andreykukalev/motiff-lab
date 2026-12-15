@@ -4,15 +4,22 @@ import SwiftUI
 /// P-02): the top bar, the notes at the width the panel leaves, the whole-piece strip and the shelf, in both orientations.
 /// One layout for both, so the notes' web view stays the same view through a turn of the iPad: the place in the notes
 /// (the page keeps its view on a resize, page-layout.ts `keepView`), the place chosen and the open panel all stay, and the
-/// page is told the view for the new shape («Вид страницы»). A notice over the shelf says when the place was replaced or
-/// cleared, with the way back.
+/// page is told the view for the new shape («Вид страницы»). A notice over the shelf says what changed (the place replaced
+/// or cleared, with the way back) and that the sound is loading (B-14). Over the notes stands what PolkaPieceOverNotes
+/// draws; in sight-reading (B-27) only the notes show, under their cover.
 struct PolkaPieceScreen: View {
+    /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
+    enum Panel: Equatable {
+        case speed
+        case sample(String)
+    }
+
     @StateObject private var session: PolkaPieceSession
     @ObservedObject private var pageViews = PageViewModel.shared
     let back: () -> Void
-    /// The open panel's title; nil while none is open. Stage 1 has no panel of its own: a Debug build opens a sample one
-    /// with `-ml-polka-panel`, for the pictures of its place (PolkaLibraryRoot).
-    @State private var panel: String?
+    /// The open panel; nil while none is open. A Debug build opens a sample one with `-ml-polka-panel`, for the pictures of
+    /// its place (PolkaLibraryRoot).
+    @State private var panel: Panel?
     @State private var panelHeight: CGFloat?
     @State private var landscape: Bool?
     @Environment(\.scenePhase) private var scenePhase
@@ -20,7 +27,7 @@ struct PolkaPieceScreen: View {
 
     init(piece: OpenPiece, panel: String? = nil, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
-        _panel = State(initialValue: panel)
+        _panel = State(initialValue: panel.map(Panel.sample))
         self.back = back
     }
 
@@ -29,22 +36,27 @@ struct PolkaPieceScreen: View {
     var body: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let shelf = PolkaPieceShelf<EmptyView, EmptyView>.height(landscape: wide)
-            let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - PolkaSize.topbar - PolkaSize.strip - shelf, 0))
+            let sight = pageViews.concertShown
+            let chrome = sight ? 0 : PolkaSize.topbar + PolkaSize.strip + PolkaPieceShelf.height(landscape: wide)
+            let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - chrome, 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight)
+            let open = sight ? nil : panel
             VStack(spacing: 0) {
-                PolkaPieceTopBar(title: session.piece.title, subtitle: session.piece.own?.composer,
-                                 back: PolkaAction(title: text["polkaPiece.library"], perform: back)) { EmptyView() }
+                if !sight { PolkaPieceHeader(session: session, landscape: wide, back: back) }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     PolkaPieceNotes(session: session, dark: colorScheme == .dark)
-                        .padding(panel == nil ? EdgeInsets() : layout.notesInset)
-                    if let panel { panelView(panel, layout: layout) }
+                        .accessibilityHidden(sight)
+                        .overlay { if sight { PolkaSightReading(session: session) } else { PolkaPieceOverNotes(session: session) } }
+                        .padding(open == nil ? EdgeInsets() : layout.notesInset)
+                    if let open { panelView(open, layout: layout) }
                 }
                 .frame(height: room.height)
                 .clipped()
-                PolkaPieceStrip(session: session)
-                PolkaPieceShelf(session: session, landscape: wide)
-                    .overlay(alignment: .top) { notice }
+                if !sight {
+                    PolkaPieceStrip(session: session)
+                    PolkaPieceShelf(session: session, landscape: wide, openSpeed: openSpeed)
+                        .overlay(alignment: .top) { notice }
+                }
             }
             .onChange(of: wide, initial: true) { _, now in turned(landscape: now) }
         }
@@ -54,23 +66,43 @@ struct PolkaPieceScreen: View {
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
+        .onChange(of: pageViews.concertShown, initial: true) { _, on in
+            session.score.showConcert(on)
+            showPageView()
+        }
     }
 
+    /// The notice over the shelf: what the session tells, else that the sound is still loading (B-14).
     @ViewBuilder private var notice: some View {
         if let shown = session.notice {
-            PolkaNotice(text: shown.text, action: PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack))
+            PolkaNotice(text: shown.text,
+                        action: shown.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack) : nil)
                 .padding(.horizontal, PolkaSpace.lg)
                 .alignmentGuide(.top) { $0[.bottom] + PolkaSpace.sm }
                 .id(shown.id)
+        } else if !session.ready, !session.soundFailed {
+            PolkaNotice(text: text["polkaPiece.soundLoading"])
+                .padding(.horizontal, PolkaSpace.lg)
+                .alignmentGuide(.top) { $0[.bottom] + PolkaSpace.sm }
         }
     }
 
-    private func panelView(_ title: String, layout: PolkaPiecePanelLayout) -> some View {
-        PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
-                            close: { panel = nil }, resize: { panelHeight = $0 }) {
-            EmptyView()
+    private func openSpeed() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        panel = .speed
+    }
+
+    @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
+        switch open {
+        case .speed:
+            PolkaSpeedPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+        case .sample(let title):
+            PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
+                                close: { panel = nil }, resize: { panelHeight = $0 }) {
+                EmptyView()
+            }
+            .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         }
-        .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
     }
 
     /// The iPad turned (or the screen first laid out): the page gets the view for the new shape; the notes keep their
@@ -90,7 +122,11 @@ struct PolkaPieceScreen: View {
         }
     }
 
+    /// «Вид страницы» for the screen's shape; sight-reading turns the pages one at a time, whatever was chosen, as its cover
+    /// turns them by a tap or a swipe.
     private func showPageView() {
-        session.score.showPageView(pageViews.settings.shown(landscape: landscape ?? true))
+        var shown = pageViews.settings.shown(landscape: landscape ?? true)
+        if pageViews.concertShown { shown.turning = .pages }
+        session.score.showPageView(shown)
     }
 }

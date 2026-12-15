@@ -42,3 +42,46 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         }
     }
 }
+
+/// The piece screen's top bar as stage 1 fills it (canvas B-62, P-01): what is known of the piece beside its title, read
+/// from music-core through the kept models (the composer from the project, the written key from KeyViewModel, the piece's
+/// own tempo from the playback score; landscape gives all three, portrait the key alone), and «Ещё» at its end (B-102).
+/// The meter waits for the library's card of the piece (its music-core call), so it is not read a second way here.
+struct PolkaPieceHeader: View {
+    let session: PolkaPieceSession
+    let landscape: Bool
+    let back: () -> Void
+    @ObservedObject private var key: KeyViewModel
+    @ObservedObject private var tempo: TempoSetting
+    @State private var more = false
+
+    init(session: PolkaPieceSession, landscape: Bool, back: @escaping () -> Void) {
+        self.session = session
+        self.landscape = landscape
+        self.back = back
+        key = session.score.keyModel
+        tempo = session.player.tempo
+    }
+
+    var body: some View {
+        let text = session.text
+        PolkaPieceTopBar(title: session.piece.title, subtitle: subtitle,
+                         back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+            Button { more = true } label: {
+                PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            }
+            .buttonStyle(PolkaPressStyle(surface: .paper))
+            .accessibilityLabel(text["polkaPiece.more"])
+            .polkaPopover(isPresented: $more) {
+                PolkaPieceMore(session: session) { more = false }
+            }
+        }
+    }
+
+    private var subtitle: String? {
+        let pieceTempo = tempo.reading.flatMap { $0.known && $0.pieceSource != "default" ? $0.pieceText : nil }
+        let known = landscape ? [session.piece.own?.composer, key.originalName, pieceTempo] : [key.originalName]
+        let words = known.compactMap { $0 }.filter { !$0.isEmpty }
+        return words.isEmpty ? nil : words.joined(separator: " · ")
+    }
+}

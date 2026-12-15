@@ -10,9 +10,10 @@ import SwiftUI
 /// in the models it calls.
 @MainActor
 final class PolkaPieceSession: ObservableObject {
-    /// A notice over the shelf (kit, «Уведомление»): the place replaced or cleared, with the way back.
+    /// A notice over the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
     struct Notice: Equatable {
         var text: String
+        var bringsBack = false
         var id = UUID()
     }
 
@@ -27,9 +28,25 @@ final class PolkaPieceSession: ObservableObject {
     /// Whether the sound plays and whether it could not load, as the shelf shows them (not every position report).
     @Published private(set) var playing = false
     @Published private(set) var soundFailed = false
+    /// The player's state the shelf shows, read from it (the player reports its position 30 times a second, so the shelf
+    /// does not observe it): the sound loaded, the place repeating, the hands heard and whether they can be heard apart.
+    @Published private(set) var ready = false
+    @Published private(set) var repeating = true
+    @Published private(set) var hands = PlayerHands.both
+    @Published private(set) var handsApart = false
+    /// «±1 такт» sounding: the place with a bar before and after, once (PolkaPiecePlaying.swift).
+    @Published var around = false
+    /// The place «+ дальше» made, which shows the item chosen while it stays the place (B-64).
+    @Published var joined: ScoreSelection?
     /// The resume point this visit keeps (music-core's id), once read or saved (PolkaPieceLife.swift).
     var resumeId: String?
-    private var following: Set<AnyCancellable> = []
+    /// The one run of «±1 такт» (the kept «Слушать подряд» with one place).
+    let inTurn = PlacesInTurn()
+    /// The ramp turned off by its switch, which needs no notice that it stopped.
+    var rampTurnedOff = false
+    /// The place «+ дальше» was pressed on, until its notice tells the join (`tellPlaceLeft`).
+    var joinFrom: ScoreSelection?
+    var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
     private var noticeEnds: Task<Void, Never>?
@@ -48,10 +65,16 @@ final class PolkaPieceSession: ObservableObject {
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)
         player.$soundFailed.removeDuplicates().assign(to: &$soundFailed)
+        player.$ready.removeDuplicates().assign(to: &$ready)
+        player.$cycle.removeDuplicates().assign(to: &$repeating)
+        player.$hands.removeDuplicates().assign(to: &$hands)
+        player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
+        wirePlaying()
+        wireReading()
     }
 
     // MARK: - The sound
@@ -102,9 +125,12 @@ final class PolkaPieceSession: ObservableObject {
     private func playerStateChanged(to state: TransportState) {
         playing = state == .playing
         score.playhead(player.tick, playing: state == .playing, follow: state == .playing)
+        inTurn.followed(state: state, loop: player.loop, tick: player.tick)
     }
 
+    /// The place changed: «±1 такт» under way ends and the model takes the new place.
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
+        inTurn.stop()
         player.apply(.select(range?.range))
         syncPlayheads()
     }
@@ -140,10 +166,14 @@ final class PolkaPieceSession: ObservableObject {
 
     private func tellPlaceLeft(_ before: ScoreSelection, replaced: Bool) {
         let old = bars(before.firstBar, before.lastBar)
+        let joining = joinFrom == before
+        joinFrom = nil
         if replaced, let now = score.selectionModel.selection {
-            show(Notice(text: text.format("polkaPiece.replaced", bars(now.firstBar, now.lastBar), old)))
+            joined = joining ? now : nil
+            let key = joining ? "polkaPiece.joined" : "polkaPiece.replaced"
+            show(Notice(text: text.format(key, bars(now.firstBar, now.lastBar), old), bringsBack: true))
         } else {
-            show(Notice(text: text.format("polkaPiece.cleared", old)))
+            show(Notice(text: text.format("polkaPiece.cleared", old), bringsBack: true))
         }
     }
 
@@ -153,7 +183,8 @@ final class PolkaPieceSession: ObservableObject {
         score.undoSelection()
     }
 
-    private func show(_ shown: Notice) {
+    /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    func show(_ shown: Notice) {
         notice = shown
         UIAccessibility.post(notification: .announcement, argument: shown.text)
         noticeEnds?.cancel()
