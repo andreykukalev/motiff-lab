@@ -3,7 +3,8 @@
 # XCTest prints, `measured [Hitch Time Ratio (Scroll_Dragging), ms per s] average: …, values: [...]`, become
 # `SPEED <action>.<phase> <median> <p90> budget <ms per s> <ok|over> worst <…> n <count> by xctest`, named and budgeted by
 # the `SPEED-HITCHES <action> budget <ms per s>` line the test printed before measuring. A measurement announced and
-# never printed is `unmeasured`. With `-v enforce=1` the script exits 1 when a hitch ratio is over its budget or
+# never printed is `unmeasured`, unless XCTest printed only the scroll's `Duration`: the simulator counts no hitches (a
+# device does), so that is a `SPEED-GAP` for the iPad, not a failure. With `-v enforce=1` the script exits 1 when a hitch ratio is over its budget or
 # unmeasured (version 2.0); without it, never (the 1.19 baseline). docs/performance-baseline.md.
 #
 #   awk -v enforce="$SPEED_ENFORCE" -f tests/ipad/speed-hitches.awk speed.log
@@ -27,6 +28,11 @@ index($0, "SPEED-HITCHES ") > 0 {
 
 match($0, /SPEED(-[A-Z]+)? /) {
     print substr($0, RSTART)
+    next
+}
+
+index($0, "measured [Duration (Scroll_") > 0 && action != "" {
+    timedOnly[action] = 1
     next
 }
 
@@ -58,7 +64,10 @@ index($0, "measured [Hitch Time Ratio") > 0 && action != "" {
 
 END {
     for (i = 1; i <= announcements; i++) {
-        if (!(announced[i] in measured)) {
+        if (announced[i] in measured) continue
+        if (announced[i] in timedOnly) {
+            printf "SPEED-GAP %s budget %s: the simulator times the scroll but counts no hitches: the iPad's own\n", announced[i], budgets[announced[i]]
+        } else {
             printf "SPEED %s - - budget %s unmeasured worst - n 0 by xctest\n", announced[i], budgets[announced[i]]
             failed++
         }

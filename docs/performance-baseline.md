@@ -47,7 +47,8 @@ SPEED-MISS <action> <repetition>: not done in time
   finer than the screen's `SPEED-FLOOR` (one query), and a timed tap holds XCTest's own making of a tap too
   (`SPEED-FLOOR score.tap`, a tap where nothing stands): together often more than 100 ms. `by xctest`: XCTest's scroll signposts, for the
   finger's drag (`.dragging`) and the coasting after it (`.deceleration`), which only XCTest prints;
-  `tests/ipad/speed-hitches.awk` turns them into SPEED lines and, with `speed_enforce`, fails the step on them.
+  `tests/ipad/speed-hitches.awk` turns them into SPEED lines and, with `speed_enforce`, fails the step on them. The simulator
+  prints only a scroll's duration, no hitches: those are a `SPEED-GAP` for the iPad.
 - The simulator runs on the Mac: its numbers guard against getting slower, the iPad is the judge (`performance.md`).
 
 ## What is measured
@@ -91,34 +92,42 @@ of the probe); each is a `SPEED-GAP` line in the run:
 
 ## 1.19's baseline
 
-To be filled by the lead from the first run on `develop` (1.19): the run's link, then each SPEED line.
-
-Run: _(link)_ · simulator: _(name)_ · repetitions: 5
+Run: [49519477033](https://github.com/andreykukalev/motiff-lab/actions/runs/49519477033) on `claude/v20-speed`
+(`develop` c6b5008b, 1.19 and the two pull requests after its tag, plus this harness) · simulator: iPad Pro 13-inch (M5)
+· repetitions: 5 (search: 30 keys, rotation: 10). Milliseconds.
 
 | Action | Median | p90 | Worst | Budget | Verdict | Clock |
 | --- | --- | --- | --- | --- | --- | --- |
-| `open-piece.library201` | | | | 1000 ms | | test |
-| `panel.library201` | | | | 150 ms | | test |
-| `library-scroll.library201.dragging` | | | | 5 ms/s | | xctest |
-| `library-scroll.library201.deceleration` | | | | 5 ms/s | | xctest |
-| `library-search.library201` | | | | 100 ms | | test |
-| `library-search-clear.library201` | | | | 100 ms | | test |
-| `score-scroll.dragging` | | | | 5 ms/s | | xctest |
-| `score-scroll.deceleration` | | | | 5 ms/s | | xctest |
-| `page-turn.dragging` | | | | 5 ms/s | | xctest |
-| `page-turn.deceleration` | | | | 5 ms/s | | xctest |
-| `panel.more` | | | | 150 ms | | test |
-| `panel.view` | | | | 150 ms | | test |
-| `panel.mode` | | | | 150 ms | | test |
-| `panel.settings` | | | | 150 ms | | test |
-| `panel.library` | | | | 150 ms | | test |
-| `panel.insights` | | | | 150 ms | | test |
-| `view-switch.pdf.shown` | | | | 300 ms | | app |
-| `view-switch.pdf.live` | | | | 1000 ms | | app |
-| `view-switch.notes.shown` | | | | 300 ms | | app |
-| `view-switch.notes.live` | | | | 1000 ms | | app |
-| `rotation` | | | | 500 ms | | test |
-| `play.state` | | | | 100 ms | | test |
-| `pause` | | | | 100 ms | | test |
+| `open-piece.library201` | 7473 | 11213 | 11213 | 1000 ms | over | test |
+| `panel.library201` | 1501 | 2013 | 2013 | 150 ms | over | test |
+| `library-scroll.library201` | — | — | — | 5 ms/s | iPad only | xctest |
+| `library-search.library201` | 2004 | 2104 | 2374 | 100 ms | over | test |
+| `library-search-clear.library201` | 1726 | 2805 | 2805 | 100 ms | over | test |
+| `score-scroll` | — | — | — | 5 ms/s | iPad only | xctest |
+| `page-turn` | — | — | — | 5 ms/s | iPad only | xctest |
+| `panel.more` | 1478 | 1480 | 1480 | 150 ms | over | test |
+| `panel.view` | 1675 | 1691 | 1691 | 150 ms | over | test |
+| `panel.mode` | 1647 | 1732 | 1732 | 150 ms | over | test |
+| `panel.settings` | 1986 | 2739 | 2739 | 150 ms | over | test |
+| `panel.library` | 1244 | 2478 | 2478 | 150 ms | over | test |
+| `panel.insights` | 1136 | 1715 | 1715 | 150 ms | over | test |
+| `view-switch.pdf.shown` | 229 | 313 | 313 | 300 ms | over | app |
+| `view-switch.pdf.live` | 229 | 313 | 313 | 1000 ms | ok | app |
+| `view-switch.notes.shown` | 260 | 276 | 276 | 300 ms | ok | app |
+| `view-switch.notes.live` | 4243 | 4707 | 4707 | 1000 ms | over | app |
+| `rotation` | 1986 | 2286 | 2313 | 500 ms | over | test |
+| `play.state` | 1362 | 1387 | 1387 | 100 ms | over | test |
+| `pause` | 1330 | 1344 | 1344 | 100 ms | over | test |
 
-Floors (`SPEED-FLOOR`, median / p90 ms): score _ / _, score.tap _ / _, library _ / _, notes _ / _.
+Floors (`SPEED-FLOOR`, median / p90 ms): score 16–23 / 16–26, score.tap 626 / 636, library 667 / 685, notes 28 / 28.
+
+How to read it:
+
+- A `by test` number holds XCTest's own tap (`score.tap`, about 630 ms) and its queries (the screen's floor, up to about
+  670 ms in the 201-piece library). Taking them off leaves a rough time of the app's own: a panel about 0.5–1.4 s, Play
+  and pause about 0.7 s, a key in the library's search about 1.3 s, a piece opened from 201 about 6.8 s (to `ready`,
+  after the marks and phrases). Every one is still over its budget; only the switch's numbers (`by app`) are exact.
+- Scrolling: the simulator prints how long each scroll took (dragging 0.6–1.1 s, coasting 0.9–1.9 s) but counts no
+  hitches; XCTest counts them on a device. `speed-hitches.awk` therefore makes these a `SPEED-GAP` for the iPad, not an
+  `unmeasured` failure; the iPad check before each stage's tag (`performance.md`) is their judge.
+- 1.19 is the floor 2.0 must leave behind, not a target: stage 1's journeys replace these and run with `speed_enforce`.
