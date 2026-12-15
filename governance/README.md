@@ -80,6 +80,10 @@ controls, and nobody designed the screen as a whole, so the interface got worse 
   need no mockup.
 - **Before every version tag**: the UX designer reviews live screenshots of the screens the version touched, as a
   newcomer and as an experienced musician. What it finds is fixed before the tag or goes to Andrei as a question.
+- **Version 2.0 «Полка»** (0041): the kit `design/polka` and the canvas «Полка» are the approved design of every
+  screen of 2.0, so its screens need no new mockup; a screen, state or text they do not show goes to Andrei as a
+  question, never to an agent's taste. The UX designer's review of live screenshots before each tag stays, against the
+  canvas and the kit, as does the speed check (`docs/performance.md`).
 - **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
   approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze.
 
