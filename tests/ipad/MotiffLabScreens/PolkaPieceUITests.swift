@@ -2,7 +2,7 @@ import UIKit
 import XCTest
 
 /// The piece screen of the kit «Полка» (Workspace/PolkaPiece, Debug builds only), launched with `-ml-polka` on a library
-/// cleared by the walk: Für Elise, the starter piece, opens on it. In landscape and in portrait the frame is there (the
+/// cleared by the walk: Für Elise, the starter piece, opened from the library's first-launch page (PolkaLibraryUITests). In landscape and in portrait the frame is there (the
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel.
@@ -18,6 +18,7 @@ final class PolkaPieceUITests: XCTestCase {
         let walk = Walk(tag: "polka-piece-panel", dark: false, test: self)
         walk.launch(["-ml-screens-reset", "-ml-polka", "-ml-polka-panel"])
         defer { walk.app.terminate() }
+        try openFurElise(walk)
         try walk.need(walk.button("Закрыть панель"), "the sample panel", timeout: 20)
         try notesShown(walk)
         walk.shot("polka-piece-panel-land")
@@ -38,6 +39,7 @@ final class PolkaPieceUITests: XCTestCase {
         let walk = Walk(tag: "polka-piece-" + side, dark: false, test: self)
         walk.launch(["-ml-screens-reset", "-ml-polka"])
         defer { walk.app.terminate() }
+        try openFurElise(walk)
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try notesShown(walk)
         try walk.need(walk.element("Вся пьеса одной линией: где вы сейчас и где ваши пометки"), "the whole-piece strip")
@@ -52,6 +54,11 @@ final class PolkaPieceUITests: XCTestCase {
         XCUIDevice.shared.orientation = orientation.isLandscape ? .portrait : .landscapeLeft
         try walk.need(walk.button("Слушать место"), "the place kept through a turn")
         walk.shot("polka-piece-" + side + "-turned")
+    }
+
+    /// Für Elise from the empty library's first-launch page (B-99).
+    private func openFurElise(_ walk: Walk) throws {
+        try walk.press(walk.button(beginning: "Für Elise"), "Für Elise on the library's first-launch page", timeout: 20)
     }
 
     private func notesShown(_ walk: Walk) throws {

@@ -3,7 +3,8 @@
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Library`. Cut by model and views (W2.12, ADR 0031,
 v1.6 i-11b); the screen that composes it is `Workspace/LibraryView` ([`workspace-screen.md`](workspace-screen.md)). Since
 the library on call (spec `product/specs/library-on-call.md`, Andrei 2026-12-01) the app opens on the piece left last, the
-library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся библиотека».
+library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся библиотека». Version 2.0's library ([polka-library](polka-library.md))
+is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 ## Files
 

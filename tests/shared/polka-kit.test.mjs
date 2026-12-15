@@ -86,11 +86,13 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 
 // "Never a hand-written value in UI code": the components name tokens; a number other than 0, 1 or 2 (a count, a half),
 // a colour or a system font outside the generated files is a value the kit does not give.
-// The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece).
+// The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece) and the library
+// (Workspace/PolkaLibrary).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
     const generated = new Set(["PolkaTokens.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
-    const sources = [...swiftIn(kit), ...swiftIn("src/ipad/App/MotiffLab/Workspace/PolkaPiece")];
+    const screens = ["PolkaPiece", "PolkaLibrary"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
+    const sources = [...swiftIn(kit), ...screens];
     assert.ok(sources.length > 20);
     for (const name of sources) {
         const code = read(name).replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');

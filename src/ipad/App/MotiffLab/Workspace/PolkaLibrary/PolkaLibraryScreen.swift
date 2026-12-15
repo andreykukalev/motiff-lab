@@ -1,0 +1,207 @@
+import SwiftUI
+
+/// The library of «Полка» (brief 4.1, 6.8.2, 6.8.7; kit rules «Области»; canvas B-12, B-58–B-61, B-99, B-143, P-05). In
+/// landscape its column of sections (304 wide, `surface-2`) beside the list; in portrait the list takes the width, and
+/// «Разделы» in its bar opens the column over it from the leading edge (P-05). Over the list: the section's title and
+/// count, the search, and over the pieces the order and the filters. Under them: the first-launch page while the library
+/// is empty (B-99), «Недавние» (B-12), or the pieces (B-58, B-60) or nothing found (B-143), with the pieces the app carries
+/// under a small library. A tap opens a piece on its screen (the root shows it); a piece without notes cannot open there
+/// in stage 1, and a notice says so. «Добавить пьесу» (B-26), the files not added (B-139) and «Сведения о пьесе» (B-61)
+/// are dialogs over it.
+struct PolkaLibraryScreen: View {
+    @ObservedObject var library: LibraryModel
+    @ObservedObject var adding: PolkaLibraryAdding
+    @ObservedObject var browser: PolkaLibraryBrowser
+    let signedIn: Bool
+    let online: Int
+    let getOnline: () -> Void
+
+    @State private var choosingWay = false
+    /// The way chosen in «Добавить пьесу», and Files open for it.
+    @State private var way = PolkaLibraryWay.notes
+    @State private var picking = false
+    @State private var details: LibraryEntry?
+    @State private var sectionsOpen = false
+    @State private var notice: PolkaLibraryNotice?
+
+    private var text: UIText { UIText.of(library.language) }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let wide = proxy.size.width > proxy.size.height
+            HStack(spacing: 0) {
+                if wide {
+                    PolkaLibrarySections(library: library, browser: browser, text: text, add: { choosingWay = true })
+                        .frame(width: PolkaSize.librarySidebar)
+                }
+                main(wide: wide)
+            }
+            .overlay(alignment: .leading) { if !wide && sectionsOpen { portraitSections } }
+            .overlay(alignment: .bottom) { noticeView }
+            .overlay { dialogs }
+        }
+        .background(PolkaColor.paper)
+        .polkaPopoverHost()
+        .fileImporter(isPresented: $picking, allowedContentTypes: way.types, allowsMultipleSelection: true) { result in
+            add(result, as: way)
+        }
+        .onChange(of: library.query.search) { _, _ in browser.searched() }
+        .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame) }
+    }
+
+    private func main(wide: Bool) -> some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            if !wide {
+                PolkaLibraryPortraitBar(title: title, count: count, text: text,
+                                        sections: { sectionsOpen = true }, add: { choosingWay = true })
+            }
+            if !library.entries.isEmpty {
+                PolkaLibraryTop(library: library, browser: browser, wide: wide, title: title, count: count, text: text)
+            }
+            content(wide: wide)
+        }
+        .padding(.horizontal, wide ? PolkaSpace.xxl : PolkaSpace.lg)
+        .padding(.top, wide ? PolkaSpace.lg : 0)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder private func content(wide: Bool) -> some View {
+        if library.entries.isEmpty {
+            ScrollView {
+                VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+                    PolkaLibraryStarters(pieces: StarterPieces.all, first: true, text: text, open: openStarter)
+                    PolkaLibraryFirstWays(signedIn: signedIn, online: online, text: text,
+                                          add: { choosingWay = true }, getOnline: getOnline)
+                }
+                .padding(.vertical, PolkaSpace.lg)
+            }
+        } else if browser.recentShown {
+            PolkaLibraryRecent(items: library.continuing, wide: wide, text: text, open: open, details: { details = $0 })
+        } else if browser.list.found == 0 && library.query.narrows {
+            PolkaLibraryNothingFound(query: library.query, withoutFilters: browser.list.withoutFilters, text: text,
+                                     clearFilters: browser.clearFilters)
+            Spacer(minLength: 0)
+        } else {
+            PolkaLibraryPieces(list: browser.list, wide: wide,
+                               indexed: wide && library.query.sort == .title && library.query.search.isEmpty,
+                               text: text, folded: browser.folded, fold: browser.fold, open: open, details: { details = $0 }) {
+                let more = StarterPieces.all.filter { library.copy(of: $0) == nil }
+                if library.entries.count < StarterPieces.all.count && !library.query.narrows && !more.isEmpty {
+                    PolkaLibraryStarters(pieces: more, first: false, text: text, open: openStarter)
+                }
+            }
+        }
+    }
+
+    /// The section shown: «Недавние», «Все пьесы», or the tag or playlist the pieces are narrowed to.
+    private var title: String {
+        if library.entries.isEmpty { return text["polkaLibrary.all"] }
+        if browser.recentShown { return text["polkaLibrary.recent"] }
+        if let tag = browser.onlyTag { return text.format("polkaLibrary.title.tag", tag) }
+        if let playlist = browser.onlyPlaylist { return playlist }
+        return text["polkaLibrary.all"]
+    }
+
+    private var count: Int {
+        browser.recentShown ? library.continuing.count : browser.list.total
+    }
+
+    /// The column over the list in portrait, on the scrim; a section chosen or a touch outside closes it.
+    private var portraitSections: some View {
+        ZStack(alignment: .leading) {
+            PolkaColor.scrim.ignoresSafeArea().onTapGesture { sectionsOpen = false }.accessibilityHidden(true)
+            PolkaLibrarySections(library: library, browser: browser, text: text, add: {
+                sectionsOpen = false
+                choosingWay = true
+            }, chosen: { sectionsOpen = false })
+            .frame(width: PolkaSize.librarySidebar)
+            .polkaShadow(PolkaShadow.dialog)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { sectionsOpen = false }
+        }
+    }
+
+    @ViewBuilder private var dialogs: some View {
+        if choosingWay {
+            PolkaLibraryAddDialog(text: text, close: { choosingWay = false }) { chosen in
+                choosingWay = false
+                way = chosen
+                picking = true
+            }
+        } else if let report = adding.notAdded {
+            PolkaLibraryNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
+        } else if let entry = details {
+            PolkaLibraryDetails(entry: entry, library: library, text: text) { details = nil }
+                .id(entry.url)
+        }
+    }
+
+    @ViewBuilder private var noticeView: some View {
+        if let notice {
+            PolkaNotice(text: notice.text)
+                .padding(PolkaSpace.lg)
+                .frame(maxWidth: PolkaMeasure.dialogWidth)
+                .id(notice.id)
+        }
+    }
+
+    // MARK: - Opening and adding
+
+    /// A piece opened on its screen where it was left; one without notes, or one that did not open, is told.
+    private func open(_ entry: LibraryEntry) {
+        guard library.summaries[entry.url]?.hasNotes != false else { return tell(text.format("polkaLibrary.noNotes", entry.title)) }
+        Task {
+            library.showProblem(nil)
+            await library.openProject(entry.url)
+            settled(entry.title)
+        }
+    }
+
+    /// A piece the app carries: added with the tag «Классика» (or its copy here found) and opened.
+    private func openStarter(_ starter: StarterPiece) {
+        Task {
+            library.showProblem(nil)
+            await library.openStarter(starter, tag: text["polkaLibrary.starter.tag"])
+            settled(starter.title.of(text.language))
+        }
+    }
+
+    /// After an opening: a piece that opened on no notes gives way to the library again, a failure is said.
+    private func settled(_ title: String) {
+        if let piece = library.piece, !PolkaLibraryRoot.opensOnNotes(piece) {
+            library.piece = nil
+            tell(text.format("polkaLibrary.noNotes", title))
+        } else if let problem = library.failure {
+            let (what, todo) = PolkaLibraryNotAddedDialog.words(PolkaLibraryAdding.reason(problem, nil), text)
+            library.showProblem(nil)
+            tell(what + " " + todo)
+        }
+    }
+
+    private func add(_ result: Result<[URL], Error>, as way: PolkaLibraryWay) {
+        switch result {
+        case .success(let urls):
+            Task { await adding.add(urls, as: way, to: library) }
+        case .failure:
+            tell(text["polkaLibrary.notPicked"])
+        }
+    }
+
+    /// A notice over the list for the kit's time, or until the next while VoiceOver runs, and said aloud.
+    private func tell(_ words: String) {
+        let shown = PolkaLibraryNotice(text: words)
+        notice = shown
+        UIAccessibility.post(notification: .announcement, argument: words)
+        guard let seconds = PolkaNotice.shownFor else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            if notice?.id == shown.id { notice = nil }
+        }
+    }
+}
+
+/// A notice of the library, each its own.
+struct PolkaLibraryNotice: Equatable {
+    let text: String
+    let id = UUID()
+}
