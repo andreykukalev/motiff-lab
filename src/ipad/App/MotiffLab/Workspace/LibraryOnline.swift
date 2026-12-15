@@ -48,7 +48,7 @@ extension LibrarySync {
     }
 
     /// "11.11.2026, 20:40" in the interface's language, for a previous copy's title.
-    private static func when(_ date: Date, language: String) -> String {
+    nonisolated private static func when(_ date: Date, language: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: language)
         formatter.dateStyle = .short
