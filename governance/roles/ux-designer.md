@@ -5,6 +5,8 @@ code"). Writes no product code.
 
 ## Before code
 
+0. In version 2.0 the sources are the kit `design/polka`, the canvas «Полка» and the brief (0041); the old kit and
+   screens below are not used for 2.0 screens.
 1. Read `design/kit/HANDOFF.md`, `design/kit/docs/01-ux-concept.md`, `design/kit/docs/02-design-system.md`, `docs/ux-baseline.md`,
    `docs/glossary.md`, `docs/ui-conventions.md`, the interaction patterns (`design/kit/docs/03-interaction-patterns.md`), and the current screen: its code and the latest screenshots.
 2. Design the whole screen the change lands on, not the change alone: every element already there, in every state the

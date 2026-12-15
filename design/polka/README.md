@@ -1,0 +1,16 @@
+# Kit «Полка»
+
+The design kit of version 2.0 of the iPad app (`docs/architecture/adr/0041-polka-interface.md`), as Andrei handed it
+over on 2026-12-15.
+
+| File | What it is |
+| --- | --- |
+| `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
+| `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion. Units are iOS points |
+| `icons/` | 78 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+
+The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
+brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all
+SIL Open Font License) are added with the code that uses them.
+
+Change these files only from a new version of the kit that Andrei hands over.
