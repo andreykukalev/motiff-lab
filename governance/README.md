@@ -34,7 +34,7 @@ to undo it), and each version note lists them under «Решено без вас
 
 ## Versions
 
-- A **test version** is a snapshot of `develop`, tagged `v0.<n>` (later `v<major>.<minor>`) by the `Version` workflow
+- A **test version** is a snapshot of `develop`, tagged `v<major>.<minor>` by the `Version` workflow
   when a pull request changes the file `VERSION` (agents cannot push tags from a cloud thread). It is cut when `develop`
   has at least one change Andrei can see and everything is green, at most once every 2–3 days. What has merged goes
   in; the rest waits for the next one. Nothing waits for a feature.
@@ -45,7 +45,7 @@ to undo it), and each version note lists them under «Решено без вас
 - A **hotfix**: branch from the stable tag, fix, tests and the quality checks, Andrei installs it and writes «ок», then
   a pull request to `main` that sets `VERSION` to `<x>.<y>.1` (the workflow tags it) and the same fix merged to `develop` at once. No release review.
 - **Bugs**: in a test version, fixed in `develop` and shipped with the next version; one that blocks testing (a crash, a
-  piece that will not open) gets a same-day version `v0.<n>.1`; in a stable version, a hotfix.
+  piece that will not open) gets a same-day version `v<major>.<minor>.1`; in a stable version, a hotfix.
 - **Rollback** of a broken version: Andrei installs the previous tag (iPad) or the release is reverted on `main`.
 - Where to see a version: the iPad app is built by Andrei on his Mac from the tag with one command
   (`src/ipad/build-version.sh`, no paid developer account, 7-day signing). The web test site and the main web address
@@ -119,24 +119,22 @@ How tracks use it: `roles/common.md`, "Platform focus".
 
 ## Agents and models
 
-Sonnet is not used. `model` and `effort` are set at the start of each thread by the project instructions.
+Which model and effort each role runs with is set only by the project instructions (Andrei, 2026-12-15); this file
+does not repeat them, so a change of models needs no pull request. The lead names the role when it starts a task and,
+when a task fails twice (CI or the quality checks red again, or going in circles), moves it to the stronger class the
+project instructions give.
 
-| Role | File | When | Model |
-| --- | --- | --- | --- |
-| Product lead | `roles/product-lead.md` | Always: one per version thread | Opus high |
-| Recording chat messages | `roles/product-lead.md` | Each message in the project chat | Opus medium |
-| Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks | Opus high |
-| Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data | Opus high |
-| UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag | Opus high |
-| Developer | `roles/developer.md` | One per change | Opus high (features, Music Core, iPad, data); Opus medium (small UI, texts, a bug with a clear cause) |
-| Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test`; at most two rounds | Opus high |
-| Version mechanics | `roles/product-lead.md` | Tag, note, thread | Opus medium |
-| Release reviewer | `roles/release-reviewer.md` | Before a release to `main` | Opus high |
-
-Fable 5.2 is used only for: rewriting the product concept (the one author who converges it), team mode on a decision
-that is costly to reverse, and a task that failed twice on Opus high (CI or the quality checks red again, or going in
-circles). The lead picks the class when it starts a task and steps up (medium → high → Fable) when a task proves
-harder.
+| Role | File | When |
+| --- | --- | --- |
+| Product lead | `roles/product-lead.md` | Always: one per version thread |
+| Recording chat messages | `roles/product-lead.md` | Each message in the project chat |
+| Ideas partner | `roles/ideas-partner.md` | When Andrei brings an idea or asks |
+| Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data |
+| UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag |
+| Developer | `roles/developer.md` | One per change |
+| Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test`; at most two rounds |
+| Version mechanics | `roles/product-lead.md` | Tag, note, thread |
+| Release reviewer | `roles/release-reviewer.md` | Before a release to `main` |
 
 One Developer by default; a second in parallel only when the tasks share no files and the limits allow. No threads or
 sub-agents for routine steps; `Explore` sub-agents for a survey of the code (`roles/common.md`, "Context and
