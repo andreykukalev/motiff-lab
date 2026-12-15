@@ -4,16 +4,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 `src/ipad/App/MotiffLab/Workspace/PolkaLibrary`. Version 2.0's library (0041, stage 1; brief 4.1, 6.8.2, 6.8.7; canvas
 B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit](polka-kit.md)) on the kept layer
 (`docs/v20-kept-layer.md`: `LibraryModel`, `LibraryShelf`'s rules, `LibrarySync`, `PieceDetailsFile`, `RecordingPiece`,
-`PhotoPiece`, `StarterPieces`, `ViewStates`) and music-core's `project.card` (docs/facade-contract.md). Until the cutover it opens only in a Debug build launched with `-ml-polka`; the old interface stays the
-app's.
+`PhotoPiece`, `StarterPieces`, `ViewStates`) and music-core's `project.card` (docs/facade-contract.md). Since the cutover it is the app's root.
 
 ## Files
 
-- `PolkaLibraryRoot.swift`: `LibraryView.root` (the app's root: the old library, or under `-ml-polka` this one) and
-  `PolkaLibraryRoot`, the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
+- `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
   `PolkaLibraryBrowser`, `PolkaLibraryFacts`): the launch (the piece opened last when it opens on its notes, `opensOnNotes`), the piece screen
   ([polka-piece](polka-piece.md)) while a piece is open, the sync passes, «Загрузить сохранённые онлайн», the deleting
-  here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces).
+  here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces); under `-ml-screens` it runs
+  `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
   in groups by letter, composer or date opened, the count without the filters (B-143), `tagged`; the search's words
   (`words`), the fields they were found in (`matchedBy`, «Найдено по названию») and where they stand in a line (`marks`,
@@ -33,7 +32,8 @@ app's.
   music face), `PolkaLibraryMarked` (the words searched for on `band`).
 - `PolkaLibraryScreen.swift`: both orientations (the column beside the list, or over it from «Разделы»), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
-  notice; signpost `library.first-frame`. `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters,
+  notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
+  starter opens). `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters,
   the choosing bar or «N из M. Найдено по …» (`PolkaLibraryFoundWords`); the portrait bar. `PolkaLibrarySections.swift`:
   the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the search field
   (`polkaLibraryField`), the filters, the order, the tick box.
@@ -52,6 +52,8 @@ app's.
   `PolkaLibraryChoosing.swift`: the choosing bar, «Поставить тег» and «Добавить в плейлист» for the pieces ticked.
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). `PolkaLibraryTagEdits.swift`:
   `PolkaLibraryTagEdit`, the tags of several pieces put on, renamed or taken off, written by `PieceDetailsFile.save`.
+- The accessibility ids the walk and the speed tests find: `ml-library-sections` (the column), `ml-library-list`
+  (the pieces' list).
 - The words: `polkaLibrary.*` in `Workspace/Words/Workspace.{en,ru}.json`.
 
 ## The contract others may rely on
@@ -70,7 +72,9 @@ notice. The query stays
 
 ## Baseline entries that protect it
 
-None yet. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
+None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `library-sections` in
+`tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it, `SpeedUITests.swift` times opening, searching and scrolling
+201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key), `PolkaLibraryRulesTests.swift` (marks, «Найдено по …», the card and its words, selections, tag edits),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
 `tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures), `PolkaPieceUITests.swift`

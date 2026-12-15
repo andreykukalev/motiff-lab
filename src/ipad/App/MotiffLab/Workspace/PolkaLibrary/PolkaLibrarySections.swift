@@ -64,6 +64,7 @@ struct PolkaLibrarySections: View {
         .background(PolkaColor.surface2)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaLibrary.sections"])
+        .accessibilityIdentifier("ml-library-sections")
     }
 
     /// «Подборки»: each saved selection with how many pieces it finds now.

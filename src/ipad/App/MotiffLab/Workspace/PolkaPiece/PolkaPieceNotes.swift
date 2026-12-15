@@ -52,6 +52,7 @@ struct PolkaPieceNotes: View {
                 .accessibilityElement()
                 .accessibilityLabel(text["polkaPiece.notes"])
                 .accessibilityHint(text["polkaPiece.notes.hint"])
+                .accessibilityIdentifier("ml-notes")
                 .accessibilityAction(named: text["pageView.next"]) { session.turn(1) }
                 .accessibilityAction(named: text["pageView.previous"]) { session.turn(-1) }
                 .accessibilityAction(named: text["polkaPiece.notes.chooseBar"]) { session.chooseSoundBar() }

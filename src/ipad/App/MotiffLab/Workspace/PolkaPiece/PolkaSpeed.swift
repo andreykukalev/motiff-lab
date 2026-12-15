@@ -1,10 +1,11 @@
 import Foundation
 import os
 
-/// The speed marks of the piece screen and the library (docs/performance.md, docs/performance-baseline.md «Needs a
-/// signpost in the app»): `os_signpost` intervals under the app's subsystem and the category «speed», which
-/// `XCTOSSignpostMetric` and Instruments read by name. Each interval begins where the action is taken and ends where its
-/// answer is on the screen, as near as the app sees it; what it cannot see is said at the name.
+/// The speed marks of the piece screen and the library (docs/performance.md, docs/performance-baseline.md «2.0 stage
+/// 1»): `os_signpost` intervals under the subsystem `lab.motiff` and the category «speed», which
+/// `XCTOSSignpostMetric` (tests/ipad/MotiffLabScreens/Speed.swift names the same two) and Instruments read by name. Each
+/// interval begins where the action is taken and ends where its answer is on the screen, as near as the app sees it; what
+/// it cannot see is said at the name.
 enum PolkaSpeed {
     /// A tap on the notes to the sound's position or the place drawn.
     static let tap: StaticString = "tap"
@@ -21,8 +22,13 @@ enum PolkaSpeed {
     static let librarySearch: StaticString = "library-search"
     /// The library's screen (launch, «Библиотека» on the piece screen) to its first frame.
     static let libraryFirstFrame: StaticString = "library.first-frame"
+    /// A piece tapped in the library to its first pages drawn on its screen (`beginOpening`, `endOpening`).
+    static let openPiece: StaticString = "open-piece"
 
-    private static let signposter = OSSignposter(subsystem: Bundle.main.bundleIdentifier ?? "MotiffLab", category: "speed")
+    /// A fixed name, not the bundle's identifier, which each Mac's signing may change: the speed tests name it.
+    private static let signposter = OSSignposter(subsystem: "lab.motiff", category: "speed")
+    /// The opening under way: begun by the library as a piece is tapped, ended by the piece's screen.
+    @MainActor private static var opening: OSSignpostIntervalState?
 
     /// Begins an interval; end it with `end` and the same name.
     static func begin(_ name: StaticString) -> OSSignpostIntervalState {
@@ -31,6 +37,18 @@ enum PolkaSpeed {
 
     static func end(_ name: StaticString, _ state: OSSignpostIntervalState) {
         signposter.endInterval(name, state)
+    }
+
+    /// Begins the interval of a piece opening, in place of one that never ended (a piece that did not open).
+    @MainActor static func beginOpening() {
+        opening = begin(openPiece)
+    }
+
+    /// Ends the interval of a piece opening, if one is under way: its pages are drawn.
+    @MainActor static func endOpening() {
+        guard let state = opening else { return }
+        opening = nil
+        end(openPiece, state)
     }
 
     /// An interval from now to the next turn of the main queue, when what was asked is drawn.

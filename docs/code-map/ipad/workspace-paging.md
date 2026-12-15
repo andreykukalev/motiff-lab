@@ -1,9 +1,5 @@
 # Code map: iPad `Workspace/`, «Вид страницы» and paging
 
-**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
-names, `ConcertBaselineTests`, `ConcertCover`, `PictureJourneys`, `ScoreJourneys`, `ScoreWorkspaceReactions` (`.swift`)
-are gone with it. What is said of them is history; the kept files' entries stand.
-
 Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
 screen shape, one choice for both views. «Ноты крупнее» (e-6), the notes laid out again for the screen:
@@ -14,7 +10,7 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 ## Swift
 
 - `Platform/PageViewSettings.swift` ([`platform.md`](platform.md)): what the player chose, kept on this iPad, its one
-  owner `PageViewModel.shared`; `Shown` is the view for one screen shape (a window wider than tall is landscape).
+  owner `PageViewModel.shared`, chosen in the piece screen's «Ещё» («Как идут страницы», `PolkaPieceMore`); `Shown` is the view for one screen shape (a window wider than tall is landscape).
 - `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
   per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
@@ -39,7 +35,7 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
   pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
   (its `pageTurns` with edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
-  `paging` and `first` and takes the keys; `PdfScreen` hands `PdfPages` the view, VoiceOver's actions and the focus back.
+  `paging` and `first` and takes the keys. No 2.0 screen shows the PDF until stage 6.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
   another page; «Лентой» is the continuous document of before.
 
@@ -57,17 +53,15 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 
 ## Concert mode (v1.7 e-7)
 
-ADR 0036 §4, spec §5, E-concert-1 to 8. `PageViewSettings.concert` (`choose(concert:)`; off only by the library's
-label); left on the piece open by the corner (`PageViewModel.leaveConcert`, `concertShown`; `pieceClosed`, decision 36,
-called by `LibraryModel.piece`'s `pieceLeft` as Back or another piece replaces it).
-In from `PageViewMenu`; `Strips(bare:)`; `Platform/ConcertCover.swift` over the pages takes every touch (halves and
-swipes through the view's `turn`, «Лентой» a proxy scroll view, the corner held, no swipe back, one VoiceOver element).
-`ScoreConcert.swift`: the page told (`ipad-page/page-concert.ts`, `score.css` `data-concert`); what goes as it comes on
-is `ScoreWorkspace.concertChanged` (`ScoreWorkspaceReactions.swift` since v2.0 stage 0; the PDF's `concertCame`). The label: `LibraryView`.
+ADR 0036 §4, spec §5. `PageViewSettings.concert` (`choose(concert:)`), on and off by the piece screen's «Игра с листа»
+(`PolkaPieceReading`, its cover `PolkaSightReading`, canvas B-27: only the pages turn, by a tap or a swipe; the label
+held to leave). `ScoreConcert.swift`: the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`,
+`score.css` `data-concert`).
 
 ## Tests
 
-`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, menu, keys, swipes, the pinch's hold), `ConcertModeTests.swift`, `PdfPagingTests.swift`
-(the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`;
-page scenarios `score-page-turn` (VIEW-12, VIEW-14, VIEW-15, VIEW-17) and `score-page-drag` (VIEW-12, VIEW-15); the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`
-(VIEW-12 to VIEW-14, VIEW-16) and `ConcertBaselineTests.swift` (VIEW-17); `MotiffLabScreens/ScoreJourneys.swift` presses «Вид страницы»; `PictureJourneys.swift` photographs its menu, «Лентой» and concert mode (left by the corner, turned off by the library's label).
+`tests/ipad/MotiffLabTests/PageViewTests.swift` (settings, keys, swipes, the pinch's hold), `ConcertModeTests.swift`,
+`PdfPagingTests.swift` (the PDF's rules, view, keys and strokes); node tests `page-turn`, `page-concert`; page scenarios
+`score-page-turn` and `score-page-drag`; the baseline's `tests/ipad/Baseline/PageViewBaselineTests.swift`;
+`MotiffLabScreens/PolkaPieceUITests.swift` (sight-reading), `ScreensUITests.swift` (`turn`: the page kept through a
+rotation; `half-page`), `SpeedUITests.swift` (`page-turn`).

@@ -10,7 +10,7 @@ struct WalkMiss: Error, CustomStringConvertible {
 }
 
 /// The app's own state as its Debug probe says it (`ScreensProbe.line()`, read from the element `ml-screens-probe`):
-/// `screen=score ready=1 … sel=480-2400 range=480-2400 focus=0 … play=stopped tick=0 cycle=1 …`.
+/// `screen=score ready=1 piece=3 … sel=480-2400 range=480-2400 focus=0 …`.
 struct Probe {
     let line: String
     private let fields: [String: String]
@@ -40,37 +40,6 @@ struct Probe {
 
     var screen: String { fields["screen"] ?? "" }
     var ready: Bool { on("ready") }
-    var playing: Bool { fields["play"] == "playing" }
-    var tick: Int { int("tick") ?? -1 }
-
-    /// The playing tick inside what Play takes for the selection (in Expand, its passage).
-    var insideRange: Bool { span("range")?.contains(tick) ?? false }
-
-    /// The last switch of views by the app's own clock (`phases=name@ms,…`, last in the line): each phase in seconds from
-    /// the press, in the order they came; none before any switch.
-    var phases: [(name: Substring, at: TimeInterval)] {
-        guard let listed = line.components(separatedBy: "phases=").dropFirst().last else { return [] }
-        return listed.split(separator: ",").compactMap { mark -> (name: Substring, at: TimeInterval)? in
-            let parts = mark.split(separator: "@")
-            guard parts.count == 2, let at = Double(parts[1]) else { return nil }
-            return (parts[0], at / 1000)
-        }
-    }
-
-    /// The last switch's phase `name`, in seconds from the press; nil where it did not come.
-    func phase(_ name: String) -> TimeInterval? {
-        phases.first { $0.name == name }?.at
-    }
-
-    /// The last switch of views by the app's own clock, in seconds from the press: «shown», the view on screen, live or the
-    /// notes' last picture (the phase `picture`), and «live», the view ready to take touches, its last phase but those the
-    /// switch does not wait for: the notes' picture asked on the way to the PDF (`snap…`) and the roll's page (`roll…`)
-    /// (the lead's decision 3 of 1.12); nil before any switch.
-    var switchTimes: (shown: TimeInterval, live: TimeInterval)? {
-        let own = phases.filter { !$0.name.hasPrefix("snap") && !$0.name.hasPrefix("roll") }
-        guard let live = own.map(\.at).max() else { return nil }
-        return (phase("picture") ?? live, live)
-    }
 }
 
 /// The app as the walk drives it (the «Полка» UI tests): launched in Russian in one appearance, the probe, and the steps
@@ -83,7 +52,17 @@ final class Walk {
     private(set) var app = XCUIApplication()
     /// Whether the pictures for the mockups are asked for (SCREENS_DIR): without them a journey takes none and waits for
     /// nothing to settle.
-    let pictures = !(ProcessInfo.processInfo.environment["SCREENS_DIR"] ?? "").isEmpty
+    let pictures = Walk.picturesWanted
+
+    nonisolated private static var picturesWanted: Bool { !(ProcessInfo.processInfo.environment["SCREENS_DIR"] ?? "").isEmpty }
+
+    /// A journey only for the pictures (portrait, the dark theme): skipped when they are not asked for, as the walk without
+    /// pictures asserts in one appearance.
+    static func picturesAsked() throws {
+        guard picturesWanted else {
+            throw XCTSkip("portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR)")
+        }
+    }
 
     init(tag: String, dark: Bool, test: XCTestCase) {
         self.tag = tag
@@ -132,13 +111,14 @@ final class Walk {
         throw WalkMiss(what: "\(what): not so after \(Int(timeout)) s", probe: last?.line)
     }
 
-    /// The probe says `holds` all along for `seconds`; a miss at the first line that does not.
-    func holds(for seconds: TimeInterval, _ what: String, _ holds: (Probe) -> Bool) throws {
+    /// Waits until `holds` (a look at the screen, not the probe); a miss naming `what` when it does not within `timeout`.
+    func see(_ what: String, timeout: TimeInterval = 5, _ holds: () -> Bool) throws {
         let start = Date()
         repeat {
-            if let probe = probe(), !holds(probe) { throw WalkMiss(what: what, probe: probe.line) }
+            if holds() { return }
             pause(0.25)
-        } while Date().timeIntervalSince(start) < seconds
+        } while Date().timeIntervalSince(start) < timeout
+        throw miss("\(what): not so after \(Int(timeout)) s")
     }
 
     func miss(_ what: String) -> WalkMiss {
@@ -153,10 +133,6 @@ final class Walk {
 
     func button(beginning prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
-    }
-
-    func button(id: String) -> XCUIElement {
-        app.buttons.matching(identifier: id).firstMatch
     }
 
     /// Any element by its label, whatever its kind (a waveform, a cover over the pages).
@@ -217,6 +193,14 @@ final class Walk {
         Thread.sleep(forTimeInterval: seconds)
     }
 
+    // MARK: - The places of «Полка»
+
+    /// Für Elise opened from the empty library's first-launch page (B-99) on the piece screen, its notes there.
+    func openFurElise() throws {
+        try press(button(beginning: "Für Elise"), "Für Elise on the library's first-launch page", timeout: 20)
+        try need(element(id: "ml-notes"), "the notes", timeout: 20)
+    }
+
     // MARK: - Pictures
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and
@@ -240,9 +224,11 @@ final class Walk {
         print("SCREEN \(name)-\(tag)")
     }
 
-    /// The screen comes in the device's portrait pixels; in landscape (left) it is turned so the picture reads upright.
+    /// The screen comes in the device's portrait pixels; in landscape (left), which the window's shape says at the moment
+    /// of the picture (a journey may turn the iPad), it is turned so the picture reads upright.
     private func upright(_ image: UIImage) -> Data {
-        guard tag.hasPrefix("land"), let cg = image.cgImage else { return image.pngData() ?? Data() }
+        let window = app.windows.firstMatch.frame
+        guard window.width > window.height, let cg = image.cgImage else { return image.pngData() ?? Data() }
         let turned = UIImage(cgImage: cg, scale: 1, orientation: .left)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -265,4 +251,3 @@ final class Walk {
     }
 }
 
-/// The bottom shelf (v1.11 bottom-shelf): the selection's actions, which stand on it by their words while it has room.

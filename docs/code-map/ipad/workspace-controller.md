@@ -2,15 +2,15 @@
 
 - `ScorePhraseMarks.swift` (v1.2 i-2, the phrases spec): `ScoreController`'s part of the phrases' marks: `phraseMarks`
   (what the page's `phraseMarks` draws, with the labels VoiceOver reads, and "worked", a quiet dot where a place of the
-  path memory meets the phrase, read through `workedPlaces` from `DoorPath`, v1.16; none on a view only shown,
+  path memory meets the phrase, read through `workedPlaces`, v1.16; none on a view only shown,
   `OpenPiece.shownOnly`: a draft's view, other Notes), `pickPhrase` and `pickSection` (a tap on a number
   or a letter: the phrase's or the section's selectable span as a new selection, a replace with «Вернуть»), `pickMotif`
   (a motif's comma on the card in focus, v1.2 i-3c: its span the same way, which Expand loops).
-- `ScorePhraseEdits.swift` (v1.2 i-3a): a mark held (`phraseHeld` → `phraseMenu`, `PhraseMarkMenu` in `DraftCardAtMark`)
-  or dragged (`phraseMoved` → `phrases.edit` move), «Убрать границу», «Вернуть найденную», the toast (`PhraseEditToast`,
-  the score's `UndoToast`) with Undo/Redo through `SelectionModel`; `setBarBeats` (the drag's caption). v1.2 i-3b:
-  «Выделить фразу», «Начать фразу здесь» (`startPhrase`, the menu's More), the reset (`resetPhrases`, «Вид»'s list),
-  «Вся фраза» (`selectWholePhrase`), `PhraseOfferCard` in the menu («Выделить» = `takePhraseOffer`, a selection step).
+- `ScorePhraseEdits.swift` (v1.2 i-3a): a mark held (`phraseHeld` → `phraseMenu`) or dragged (`phraseMoved` →
+  `phrases.edit` move), «Убрать границу», «Вернуть найденную», each with Undo/Redo through `SelectionModel`;
+  `setBarBeats` (the drag's caption). v1.2 i-3b: «Выделить фразу», «Начать фразу здесь» (`startPhrase`), the reset
+  (`resetPhrases`), «Вся фраза» (`selectWholePhrase`), `takePhraseOffer` (a selection step). The 2.0 cutover deleted
+  their menu, toast and card; phrases come back with their stage.
   v1.6 i-18: `reattachPhrases`, Insights' «Привязать заново» (#318), its count in the phrases' toast.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` and the assistant's practice action use; `practiseSuggestion` (the chip of `practice.suggest`: bars, tempo, hand).
@@ -46,11 +46,8 @@
 - `ScoreMarkedReading.swift` (v1.6 c-14b3, the 1.6 plan's decision 15): «Распознать заново с отметками». `MarkedPages`
   (the notes' pages a mark «что не так» lies on, with their PDF page and bars read badly, none when the notes' pages and
   the PDF's disagree; the working notes' music from the project file `project.save` answers), `MarkedPlan` (what a
-  reading reads, found before the press: `MarkedReading.plan`), `MarkedReading` (owned by `ScoreWorkspace.markedReading`;
-  its run holds `SourcesController.reading` through `setReading`, one recognition at a time: the marked pages
+  reading reads, found before the press: `MarkedReading.plan`), `MarkedReading` (no 2.0 screen holds it yet; its run holds `SourcesController.reading` through `setReading`, one recognition at a time: the marked pages
   read by `Import/ScanMarkedPages`, put into the working notes' music with the marks by `scan.join` with the project
   file, their bars to check kept (`ScanCrops.keepReview`) and kept as new Notes by `SourcesController.keepRecognised`
-  (`sources.notes.recognise`, whose "marked" the toast tells); the job deleted after; stopped with the screen) and
-  `MarkedReadingCheck` (the button in Check; before the press where the pages go, Sources' words for those that leave
-  the iPad, `SourcesRecognisePanel.pagesOffer`, Pro only then on the hosted server, or why it waits or cannot). Tests:
+  (`sources.notes.recognise`); the job deleted after; stopped with the screen). Tests:
   `MotiffLabTests/ReadingMarksTests`.

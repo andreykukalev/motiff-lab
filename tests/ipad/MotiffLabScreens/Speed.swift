@@ -1,9 +1,9 @@
 import XCTest
 
-// The speed harness (docs/performance.md, docs/performance-baseline.md): the budgets in code, the clock and the polling
-// that time an action from the touch to what proves it done, the numbers over several repetitions, and the one line
-// each measurement prints. It knows no screen, label or journey: those are the callers' (SpeedUITests), which change with
-// the interface while this stays.
+// The speed harness (docs/performance.md, docs/performance-baseline.md): the budgets in code, XCTest's measuring of the
+// app's own intervals (its signposts) and of scrolling's hitches over several repetitions, and the lines that announce
+// them for tests/ipad/speed-hitches.awk. It knows no screen, label or journey: those are the callers' (SpeedUITests),
+// which change with the interface while this stays.
 
 /// What an action may take on the iPad (docs/performance.md, «Budgets»): milliseconds; for scrolling, milliseconds of
 /// hitches per second of motion (Apple's hitch time ratio).
@@ -17,9 +17,6 @@ enum SpeedBudget {
     case pageTurn
     /// A piece from the library to its notes on screen.
     case openPiece
-    /// The piece's view switched (notes, PDF, recording): on screen, then answering touches.
-    case viewShown
-    case viewLive
     case rotation
     /// Play to sound.
     case play
@@ -31,45 +28,35 @@ enum SpeedBudget {
         case .tap, .pageTurn, .play, .search: 100
         case .scroll: 5
         case .panel: 150
-        case .viewShown: 300
         case .rotation: 500
-        case .openPiece, .viewLive: 1000
+        case .openPiece: 1000
         }
     }
 }
 
-/// Several timings of one action, in milliseconds: the middle one (the upper of the two middle ones for an even count, as
-/// the switch test's summary has always taken it), the 90th percentile by nearest rank, the worst.
-struct SpeedStats {
-    let sorted: [Double]
-
-    init(_ samples: [Double]) {
-        sorted = samples.sorted()
-    }
-
-    var median: Double? { sorted.isEmpty ? nil : sorted[sorted.count / 2] }
-
-    var p90: Double? {
-        guard !sorted.isEmpty else { return nil }
-        let rank = Int((Double(sorted.count) * 0.9).rounded(.up))
-        return sorted[min(max(rank, 1), sorted.count) - 1]
-    }
-
-    var worst: Double? { sorted.last }
+/// An action timed by the app's own clock: the interval it is marked with in the app (Workspace/PolkaPiece/PolkaSpeed.swift,
+/// by its name), the name it gets in the report and its budget.
+struct SpeedMark {
+    let action: String
+    let signpost: String
+    let budget: SpeedBudget
 }
 
-/// The clock, the waits and the report of the speed tests. Run only when asked (`SPEED_TEST`); an action over its budget
-/// fails its test only with `SPEED_ENFORCE` (version 2.0), never in a baseline run (1.19). Both come to the test runner
-/// as `TEST_RUNNER_SPEED_TEST` and `TEST_RUNNER_SPEED_ENFORCE` (the iPad workflow's `speed_test` and `speed_enforce`).
+/// The waits and the report of the speed tests. Run only when asked (`SPEED_TEST`); an action over its budget fails the
+/// run only with `SPEED_ENFORCE` (version 2.0), never in a baseline run (1.19). Both come to the test runner as
+/// `TEST_RUNNER_SPEED_TEST` and `TEST_RUNNER_SPEED_ENFORCE` (the iPad workflow's `speed_test` and `speed_enforce`); the
+/// verdicts are tests/ipad/speed-hitches.awk's, as XCTest prints the numbers only to the log.
 @MainActor
 enum Speed {
     private static let environment = ProcessInfo.processInfo.environment
 
+    /// The subsystem and category of the app's speed signposts (`PolkaSpeed` in the app): the two must stay the same.
+    static let subsystem = "lab.motiff"
+    static let category = "speed"
+
     static func asked() throws {
         guard isSet("SPEED_TEST") else { throw XCTSkip("the speed tests run when asked (SPEED_TEST)") }
     }
-
-    static var enforced: Bool { isSet("SPEED_ENFORCE") }
 
     /// How many times each action is timed: `SPEED_REPEAT`, 5 by default.
     static var repetitions: Int { max(Int(environment["SPEED_REPEAT"] ?? "") ?? 5, 1) }
@@ -78,55 +65,51 @@ enum Speed {
         !(environment[name] ?? "").isEmpty
     }
 
-    // MARK: - Timing
+    // MARK: - Waiting
 
     /// Seconds on a clock that only goes forward.
     static func now() -> TimeInterval {
         ProcessInfo.processInfo.systemUptime
     }
 
-    /// Milliseconds from `start` (`now()`) until `done` holds, asked again as soon as it answers (each ask is a query of the
-    /// app, which sets how finely this can time: `floor`); nil when it did not hold within `timeout` seconds of `start`.
-    static func wait(since start: TimeInterval, timeout: TimeInterval = 10, until done: () -> Bool) -> Double? {
+    /// Whether `done` held within `timeout` seconds of `start` (`now()`), asked again as soon as it answers (each ask is a
+    /// query of the app).
+    static func wait(since start: TimeInterval, timeout: TimeInterval = 10, until done: () -> Bool) -> Bool {
         repeat {
-            if done() { return (now() - start) * 1000 }
+            if done() { return true }
         } while now() - start < timeout
-        return nil
+        return false
     }
 
-    /// Milliseconds from the start of `act` until `done` holds; nil when it did not within `timeout` seconds.
-    static func time(timeout: TimeInterval = 10, _ act: () -> Void, until done: () -> Bool) -> Double? {
-        let start = now()
-        act()
-        return wait(since: start, timeout: timeout, until: done)
-    }
+    // MARK: - The app's own clock
 
-    /// A tap at the middle of `frame`, a place in the window's points found before the clock starts (so no search of the
-    /// screen is timed), and the milliseconds until `done` holds. XCTest makes the tap once the app is idle.
-    static func tap(_ frame: CGRect, in app: XCUIApplication, timeout: TimeInterval = 10, until done: () -> Bool) -> Double? {
-        let target = place(CGPoint(x: frame.midX, y: frame.midY), in: app)
-        return time(timeout: timeout, { target.tap() }, until: done)
-    }
-
-    /// A place in the window, given in its points, as XCTest's coordinate (one query of the window's frame).
-    static func place(_ point: CGPoint, in app: XCUIApplication) -> XCUICoordinate {
-        let window = app.windows.firstMatch
-        let frame = window.frame
-        return window.coordinate(withNormalizedOffset: CGVector(dx: (point.x - frame.minX) / frame.width, dy: (point.y - frame.minY) / frame.height))
-    }
-
-    /// `body` run `repetitions` times, each giving milliseconds or nil when what proves the action done never came: the
-    /// timings that came. A repetition that timed out is a `SPEED-MISS <action> <repetition>` line.
-    static func samples(_ action: String, _ body: (Int) throws -> Double?) rethrows -> [Double] {
-        var taken: [Double] = []
-        for repetition in 1...repetitions {
-            if let milliseconds = try body(repetition) {
-                taken.append(milliseconds)
-            } else {
-                print("SPEED-MISS \(action) \(repetition): not done in time")
-            }
+    /// The app's own timing of an action, `repetitions` times: the intervals of `marks` the app draws while `act` runs and
+    /// until `done` holds (within `timeout` seconds; a repetition where it never came is a `SPEED-MISS <actions>
+    /// <repetition>` line) and `settle` seconds more, for an interval that ends a moment after its answer shows, each
+    /// followed by `back`, not measured, which puts the screen back for the next. XCTest records
+    /// the intervals (XCTOSSignpostMetric) and prints their durations itself (`measured [Duration (<signpost>), s] …
+    /// values: […]`), giving no test a way to read them, so this announces each with `SPEED-SIGNPOST <action> <signpost>
+    /// budget <ms>`, and tests/ipad/speed-hitches.awk turns them into `SPEED … by app` lines and enforces the budgets. Each
+    /// repetition should draw each interval once. XCTest measures once per test method: one call of this, or of `hitches`,
+    /// per test.
+    static func signposts(_ marks: [SpeedMark], in test: XCTestCase, timeout: TimeInterval = 10, settle: TimeInterval = 0,
+                          act: @escaping () -> Void, until done: @escaping () -> Bool, back: @escaping () -> Void) {
+        for mark in marks { print("SPEED-SIGNPOST \(mark.action) \(mark.signpost) budget \(mark.budget.limit)") }
+        let metrics: [XCTMetric] = marks.map { XCTOSSignpostMetric(subsystem: subsystem, category: category, name: $0.signpost) }
+        let actions = marks.map(\.action).joined(separator: ",")
+        let options = XCTMeasureOptions()
+        options.invocationOptions = [.manuallyStop]
+        options.iterationCount = repetitions
+        var repetition = 0
+        test.measure(metrics: metrics, options: options) {
+            repetition += 1
+            let start = now()
+            act()
+            if !wait(since: start, timeout: timeout, until: done) { print("SPEED-MISS \(actions) \(repetition): not done in time") }
+            Thread.sleep(forTimeInterval: settle)
+            test.stopMeasuring()
+            back()
         }
-        return taken
     }
 
     // MARK: - Motion
@@ -158,51 +141,8 @@ enum Speed {
 
     // MARK: - Report
 
-    /// One line per action: `SPEED <action> <median ms> <p90 ms> budget <ms> <ok|over> worst <ms> n <count> by <clock>`,
-    /// `by` the clock that timed it (`app`, the app's own; `test`, the test's, from the touch to what XCTest sees). The
-    /// verdict is the 90th percentile's. With no timing `-` stands for the numbers and the verdict is `unmeasured`. With
-    /// `SPEED_ENFORCE` an action over its budget or unmeasured fails the test.
-    static func report(_ action: String, _ budget: SpeedBudget, _ samples: [Double], by clock: String,
-                       file: StaticString = #filePath, line: UInt = #line) {
-        let stats = SpeedStats(samples)
-        guard let median = stats.median, let p90 = stats.p90, let worst = stats.worst else {
-            print("SPEED \(action) - - budget \(budget.limit) unmeasured worst - n 0 by \(clock)")
-            if enforced { XCTFail("\(action): not measured", file: file, line: line) }
-            return
-        }
-        let over = p90 > Double(budget.limit)
-        print("SPEED \(action) \(ms(median)) \(ms(p90)) budget \(budget.limit) \(over ? "over" : "ok") worst \(ms(worst)) n \(samples.count) by \(clock)")
-        if over && enforced {
-            XCTFail("\(action): \(ms(p90)) ms at the 90th percentile, over its budget of \(budget.limit) ms", file: file, line: line)
-        }
-    }
-
-    /// How long XCTest takes here to say that `element`, on the screen already, is there: the least a timing by the test's
-    /// clock can show on this screen, `SPEED-FLOOR <where> <median ms> <p90 ms>`.
-    static func floor(_ place: String, _ element: XCUIElement) {
-        printFloor(place, samples("floor \(place)") { _ in time({}, until: { element.exists }) })
-    }
-
-    /// How long XCTest takes here to make a tap at `point` (shares of the window), where a tap does nothing: the part of
-    /// every tap's timing that is XCTest's own (it taps once the app is idle and waits for it to be idle again),
-    /// `SPEED-FLOOR <where>.tap <median ms> <p90 ms>`.
-    static func tapFloor(_ place: String, at point: CGVector, in app: XCUIApplication) {
-        let target = app.windows.firstMatch.coordinate(withNormalizedOffset: point)
-        printFloor("\(place).tap", samples("floor \(place).tap") { _ in time({ target.tap() }, until: { true }) })
-    }
-
-    private static func printFloor(_ name: String, _ samples: [Double]) {
-        let stats = SpeedStats(samples)
-        print("SPEED-FLOOR \(name) \(stats.median.map(ms) ?? "-") \(stats.p90.map(ms) ?? "-")")
-    }
-
-    /// What the tests cannot time without a mark in the app (an `os_signpost` interval, stage 1 of 2.0):
-    /// `SPEED-GAP <action> budget <ms>: <why>`.
+    /// What the tests cannot time without a mark in the app, or a device: `SPEED-GAP <action> budget <ms>: <why>`.
     static func gap(_ action: String, _ budget: SpeedBudget, _ why: String) {
         print("SPEED-GAP \(action) budget \(budget.limit): \(why)")
-    }
-
-    private nonisolated static func ms(_ milliseconds: Double) -> String {
-        String(Int(milliseconds.rounded()))
     }
 }

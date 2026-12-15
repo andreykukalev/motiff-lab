@@ -2,8 +2,7 @@
 
 Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folder:
 `src/ipad/App/MotiffLab/Workspace/PolkaPiece`. Version 2.0's piece screen (0041, stage 1), built of the kit
-([polka-kit](polka-kit.md)) on the kept layer (`docs/v20-kept-layer.md`). Until the cutover it opens only in a Debug
-build launched with `-ml-polka`; the old interface stays the app's.
+([polka-kit](polka-kit.md)) on the kept layer (`docs/v20-kept-layer.md`). Since the cutover it is the app's only piece screen.
 
 ## Files
 
@@ -41,8 +40,13 @@ build launched with `-ml-polka`; the old interface stays the app's.
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
-- `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` (category `speed`), the
-  library's too.
+- `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` («2.0 stage 1»; subsystem
+  `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel
+  and «Ещё»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
+  `open` (`beginOpening`) and ended by `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`).
+  `SpeedUITests` measures each through `XCTOSSignpostMetric`.
+- The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-strip` (its value
+  the stretch in view), `ml-panel`, `ml-page` (the page counter).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
@@ -63,6 +67,8 @@ stay their models' (`SelectionModel`, `Player`, `ScoreController.pages`).
 
 ## Baseline entries that protect it
 
-None yet. Tests: `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPlaceMovesTests.swift`,
+None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
+`tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
+`tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPlaceMovesTests.swift`,
 `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

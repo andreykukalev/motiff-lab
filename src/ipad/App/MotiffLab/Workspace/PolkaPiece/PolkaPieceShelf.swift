@@ -60,6 +60,7 @@ struct PolkaPieceShelf: View {
         .frame(height: Self.height(landscape: landscape))
         .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
         .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-shelf")
     }
 
     private var place: some View {

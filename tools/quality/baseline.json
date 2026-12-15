@@ -89,7 +89,6 @@
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ProjectFiles.swift","symbol":"Pdf: PartOfEntry","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ProjectFiles.swift","symbol":"Sources: OriginalEntry","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ScorePage.swift","symbol":"Playback: PlayheadGesture","why":"folder edge known when the check was added (B1b, #641)"},
-    {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ScreensHook.swift","symbol":"Import: DocumentRead","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ScreensHook.swift","symbol":"Pdf: PdfController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ScreensHook.swift","symbol":"Workspace: ScoreController","why":"folder edge known when the check was added (B1b, #641)"},
     {"tool":"dependencies","rule":"ipad-folder","file":"src/ipad/App/MotiffLab/Platform/ViewStates.swift","symbol":"Pdf: Landing","why":"folder edge known when the check was added (B1b, #641)"},

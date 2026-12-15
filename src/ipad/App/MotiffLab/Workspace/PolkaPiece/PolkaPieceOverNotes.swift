@@ -73,6 +73,7 @@ struct PolkaPieceOverNotes: View {
             if turns { turnButton(.left, by: -1, title: text["pageView.previous"], enabled: pages.first > 1) }
             Text(words).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
                 .padding(.horizontal, turns ? 0 : PolkaSpace.sm)
+                .accessibilityIdentifier("ml-page")
             if turns { turnButton(.right, by: 1, title: text["pageView.next"], enabled: pages.last < pages.count) }
         }
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))

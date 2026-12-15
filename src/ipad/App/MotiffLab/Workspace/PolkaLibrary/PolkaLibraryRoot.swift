@@ -62,11 +62,11 @@ struct PolkaLibraryRoot: View {
         .onChange(of: syncOn) { _, on in if on { Task { await refreshOnline() } } }
     }
 
-    /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it), then the piece opened last
-    /// when it opens on its notes.
+    /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
+    /// it), then the piece opened last when it opens on its notes.
     private func launch() async {
         #if DEBUG
-        if ScreensHook.active { _ = ScreensHook.start() }
+        if ScreensHook.active { await ScreensHook.start() }
         #endif
         await library.reload()
         if await library.reopenLast(), let piece = library.piece, !Self.opensOnNotes(piece) { library.piece = nil }
