@@ -53,7 +53,7 @@ struct PolkaLibraryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.xs))
-        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaMeasure.lineWidth) }
+        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
         .contextMenu {
             Button(action: details) { Label { Text(text["polkaLibrary.details"]) } icon: { PolkaIcon(.info) } }
         }
@@ -123,7 +123,7 @@ struct PolkaLibraryChip: View {
             .lineLimit(1)
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
-            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.xs).strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.lineWidth) }
+            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.xs).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
     }
 }
 

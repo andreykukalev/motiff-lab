@@ -20,7 +20,10 @@ struct PolkaPieceScreen: View {
     /// The open panel; nil while none is open. A Debug build opens a sample one with `-ml-polka-panel`, for the pictures of
     /// its place (PolkaLibraryRoot).
     @State private var panel: Panel?
-    @State private var panelHeight: CGFloat?
+    /// The panel's height in portrait as chosen, kept through a turn (kit rules, «Поворот сохраняет выбранную высоту»), and
+    /// the height of the system with the place the high one leaves above it, as last read.
+    @State private var panelHeight = PolkaPanelHeight.normal
+    @State private var placeLine: CGFloat?
     @State private var landscape: Bool?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -39,7 +42,7 @@ struct PolkaPieceScreen: View {
             let sight = pageViews.concertShown
             let chrome = sight ? 0 : PolkaSize.topbar + PolkaSize.strip + PolkaPieceShelf.height(landscape: wide)
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - chrome, 0))
-            let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight)
+            let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: placeLine)
             let open = sight ? nil : panel
             VStack(spacing: 0) {
                 if !sight { PolkaPieceHeader(session: session, landscape: wide, back: back) }
@@ -48,6 +51,8 @@ struct PolkaPieceScreen: View {
                         .accessibilityHidden(sight)
                         .overlay { if sight { PolkaSightReading(session: session) } else { PolkaPieceOverNotes(session: session) } }
                         .padding(open == nil ? EdgeInsets() : layout.notesInset)
+                        .modifier(PolkaPiecePlaceLineReader(session: session, active: !wide && open != nil && panelHeight == .high,
+                                                            notesHeight: room.height - layout.height) { placeLine = $0 })
                     if let open { panelView(open, layout: layout) }
                 }
                 .frame(height: room.height)

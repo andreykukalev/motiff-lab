@@ -3,7 +3,11 @@
    at a time or as one strip, as page-turning.ts lays them out (the same rules as score.css, in the kit's spacing). Only
    the marks of stage 1 show: the chosen place (kit rules, «Отметки в нотах»: `band` with `edge` lines and brass handles
    at its ends) and the sound's position (a `brass` line with a flag above the staves); every other mark the score modules
-   draw is hidden until its stage gives it the kit's look. */
+   draw is hidden until its stage gives it the kit's look. The pen and the marker are a later stage's: their colours are
+   `--polka-color-pen-*` and `--polka-color-marker-*`, which polka-tokens.css sets to the dark page's own under
+   data-polka-theme="dark" (kit rules, «Перья и маркер на тёмной странице»: graphite becomes dark.pencil; the dark
+   marker's values are ready, the light colour at 0.40 over dark.paper, so they are laid without further opacity), to be
+   checked on the real dark page when that stage draws them. */
 :root {
   --page-gap: var(--polka-space-lg);
   --pad-top: var(--polka-space-lg);
@@ -70,7 +74,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, a `hair`
    line under it where the page goes on. */
-#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-line-width) solid var(--polka-color-hair); }
+#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-size-line-width) solid var(--polka-color-hair); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
 /* The chosen place: the band over its bars on each system, an `edge` line down each end with a brass knob at its foot. A
@@ -93,7 +97,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .sel-edge.hot::after { background: var(--polka-color-edge); }
 .sel-ghost, .sel-add { position: absolute; box-sizing: border-box; border: var(--polka-measure-place-edge) dashed var(--polka-color-edge); border-radius: var(--polka-radius-xs); pointer-events: none; }
 .sel-add { background: var(--polka-color-band); }
-.sel-trace { position: absolute; z-index: 2; box-sizing: border-box; border: var(--polka-measure-line-width) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-xs); pointer-events: none; }
+.sel-trace { position: absolute; z-index: 2; box-sizing: border-box; border: var(--polka-size-line-width) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-xs); pointer-events: none; }
 .sel-target { position: absolute; z-index: 1; width: var(--polka-measure-place-edge); height: var(--polka-space-sm); background: var(--polka-color-edge); transform: translate(-50%, -100%); pointer-events: none; }
 
 /* The sound's position (kit rules, «Отметки в нотах», B-62): a brass line across the system with its flag above the

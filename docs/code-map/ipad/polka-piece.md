@@ -13,8 +13,8 @@ build launched with `-ml-polka`; the old interface stays the app's.
   the piece is open, `Web/polka-score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
   sound's position, the place is what plays, the playheads follow); the notice over the shelf (`show`; the place's with
   «Вернуть прежнее»), the bar moves that stand for the gestures (`moveEdge`, `moveSound`, `chooseSoundBar`, `turn`), the
-  stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`,
-  read from the player so the shelf does not observe its 30 position reports a second).
+  stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
+  the shelf does not observe the player's position reports).
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «±1 такт» (`listenAround`: the
   kept `PlacesInTurn` with one place, the loop given back after), the neighbouring stretches and «+ дальше»
   (`SelectionNext` with no phrases, `PolkaPlaceMoves.previous`), the tempo in 1 % steps and the ramp
@@ -25,25 +25,24 @@ build launched with `-ml-polka`; the old interface stays the app's.
   «Вернуться к игре», the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
-  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`, which goes at the cutover);
-  the resume point's place, tempo, hands and repeat, told in a notice.
+  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice.
 - `PolkaPieceScreen.swift`: one layout for both orientations (top bar, notes, strip, shelf; the panel beside the notes
   in landscape, under them in portrait), so the web view stays through a turn; the page told the view for the shape
   and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
   models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, the bars, the notes' size, «Игра с листа»),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
-  view from the page's `frames`, the place's edges over their handles and the sound's start, adjustable a bar at a time),
+  view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the page in view with its
   turn buttons, the two halves' names), `PolkaSightReading.swift` (B-27: the cover that turns by a tap or a swipe, its
   label held to leave), `PolkaPieceStrip.swift` (the whole piece in one line), `PolkaPieceShelf.swift` (B-62 to B-66:
   place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands; two rows in portrait),
   `PolkaSpeedPanel.swift` («Скорость», B-65, and `PolkaSpeedPanelHost` with the place's row),
-  `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands and its portrait height; the grab handle and
-  «Выше или ниже»).
-- `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` (category `speed`): `tap`,
-  `panel.first-frame`, `page-turn`, `rotation.blank-frame`, `play.sound`, and the library's `library-search` and
-  `library.first-frame`.
+  `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
+  normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
+  page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
+- `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` (category `speed`), the
+  library's too.
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/polka-score.html`
   and `polka-score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
@@ -57,12 +56,13 @@ build launched with `-ml-polka`; the old interface stays the app's.
 ## The state it owns
 
 The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
-sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel and its portrait height; the header:
-whether «Ещё» is open. Sight-reading is `PageViewModel`'s concert mode, the tempo and the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models'
-(`SelectionModel`, `Player`, `ScoreController.pages`).
+sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel, its portrait height as chosen (kept
+through a turn) and the place's system height last read; the header: whether «Ещё» is open. Sight-reading is
+`PageViewModel`'s concert mode, the tempo and the ramp `TempoSetting`'s. The place, the sound's position and the pages
+stay their models' (`SelectionModel`, `Player`, `ScoreController.pages`).
 
 ## Baseline entries that protect it
 
-None yet. Tests: `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `tests/ipad/MotiffLabTests/PolkaPlaceMovesTests.swift`,
-`tests/ipad/MotiffLabTests/PlaceSelectionTests.swift`
+None yet. Tests: `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPlaceMovesTests.swift`,
+`PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

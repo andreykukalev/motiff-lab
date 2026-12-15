@@ -76,7 +76,7 @@ struct PolkaPieceOverNotes: View {
             if turns { turnButton(.right, by: 1, title: text["pageView.next"], enabled: pages.last < pages.count) }
         }
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.lineWidth) }
+        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
         .opacity(pages.count > 0 ? 1 : 0)
     }
 

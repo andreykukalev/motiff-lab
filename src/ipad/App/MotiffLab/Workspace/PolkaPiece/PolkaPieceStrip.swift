@@ -43,7 +43,7 @@ struct PolkaPieceStrip: View {
     private func draw(in context: inout GraphicsContext, size: CGSize) {
         let whole = CGRect(origin: .zero, size: size)
         context.fill(Path(whole), with: .color(PolkaColor.ledge2))
-        context.fill(Path(CGRect(x: 0, y: size.height / 2, width: size.width, height: PolkaMeasure.lineWidth)), with: .color(PolkaColor.onLedgeMuted))
+        context.fill(Path(CGRect(x: 0, y: size.height / 2, width: size.width, height: PolkaSize.lineWidth)), with: .color(PolkaColor.onLedgeMuted))
         if let place = selection.selection {
             let frame = CGRect(x: x(place.onset, size.width), y: 0, width: max(x(place.end, size.width) - x(place.onset, size.width), PolkaMeasure.placeEdge), height: size.height)
             context.stroke(Path(frame.insetBy(dx: PolkaMeasure.placeEdge / 2, dy: PolkaMeasure.placeEdge / 2)), with: .color(PolkaColor.edge), lineWidth: PolkaMeasure.placeEdge)

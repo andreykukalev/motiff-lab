@@ -62,7 +62,7 @@ struct PolkaPanel<Content: View, Accessory: View, Footer: View>: View {
         HStack(spacing: PolkaSpace.md) {
             if let icon {
                 PolkaIcon(icon)
-                    .frame(width: PolkaMeasure.panelIconTile, height: PolkaMeasure.panelIconTile)
+                    .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
                     .foregroundStyle(PolkaColor.paper)
                     .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             }
@@ -102,7 +102,7 @@ struct PolkaPanelPlaceRow: View {
             Rectangle().fill(PolkaColor.band)
                 .overlay(alignment: .leading) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
                 .overlay(alignment: .trailing) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
-                .frame(width: PolkaMeasure.panelPlaceSwatchWidth, height: PolkaMeasure.panelPlaceSwatchHeight)
+                .frame(width: PolkaSize.placeSwatch.width, height: PolkaSize.placeSwatch.height)
                 .accessibilityHidden(true)
             Text(place.about).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             Text(place.name)
@@ -123,6 +123,6 @@ struct PolkaPanelPlaceRow: View {
 /// A thin `line` rule across its container (the panel's header and place row; an answer's actions).
 struct PolkaRule: View {
     var body: some View {
-        Rectangle().fill(PolkaColor.line).frame(height: PolkaMeasure.lineWidth)
+        Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
     }
 }

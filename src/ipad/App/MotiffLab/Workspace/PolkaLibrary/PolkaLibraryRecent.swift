@@ -123,7 +123,7 @@ struct PolkaLibraryMadeOf: View {
             }
         }
         .background(PolkaColor.surface3, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.lineWidth) }
+        .overlay { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
         .padding(.leading, PolkaSpace.sm)
     }
 }

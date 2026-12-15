@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, TOKENS, outputs, readIcons, readJson, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SWIFT_TOKENS, TOKENS, outputs, readIcons, readJson, resolve, swiftName } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -43,19 +43,63 @@ test("every one of the kit's 78 icons is a vector image set under its namespace,
     }
 });
 
+/** A colour group's tokens as the CSS names them: a colour by its name, a group's by the group and its name. */
+function colourNames(group) {
+    return Object.entries(group).filter(([name]) => !name.startsWith("$") && name !== "dark").flatMap(([name, token]) => (token.$value
+        ? [name] : Object.keys(token).filter((key) => !key.startsWith("$")).map((key) => `${name}-${key}`)));
+}
+
 test("the notes page's CSS has every colour of both themes and every measure", () => {
     const tokens = readJson(TOKENS);
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
-    for (const [name, token] of Object.entries(tokens.color)) {
-        if (name.startsWith("$") || !token.$value) continue;
-        assert.match(light, new RegExp(`--polka-color-${name}: `), name);
-    }
-    for (const name of Object.keys(tokens.color.dark).filter((name) => !name.startsWith("$"))) {
-        assert.match(dark, new RegExp(`--polka-color-${name}: `), `dark ${name}`);
-    }
+    for (const name of colourNames(tokens.color)) assert.match(light, new RegExp(`--polka-color-${name}: `), name);
+    for (const name of colourNames(tokens.color.dark)) assert.match(dark, new RegExp(`--polka-color-${name}: `), `dark ${name}`);
     for (const name of Object.keys(readJson(MEASURES)).filter((name) => !name.startsWith("$"))) {
         assert.match(light, new RegExp(`--polka-measure-${name}: `), name);
+    }
+});
+
+// The kit of 15 December (kit rules, «Нажатие и включение», «Перья и маркер на тёмной странице», «Размеры, которых не было
+// в таблице»): the states and the dark page's pens name other tokens, and the sizes the canvas alone gave are tokens now.
+test("the pressed and on states and the dark page's pens and markers are the tokens they name, in both themes", () => {
+    const tokens = readJson(TOKENS);
+    assert.equal(resolve(tokens, "{color.dark.text-2}"), tokens.color.dark["text-2"].$value);
+    assert.throws(() => resolve(tokens, "{color.none}"), /no token/);
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    const [light, dark] = css.split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let statePrimaryPressed = PolkaColorPair\(light: PolkaRGBA\(0x3F3B34\), dark: PolkaRGBA\(0xD8D1C3\)\)/);
+    assert.match(swift, /static let stateToggleOn = PolkaColorPair\(light: PolkaRGBA\(0x141414\), dark: PolkaRGBA\(0xE3B65B\)\)/);
+    assert.match(swift, /static let stateToggleThumb = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x0E0D0A\)\)/);
+    assert.match(swift, /static let graphite = PolkaColorPair\(light: PolkaRGBA\(0x555A63\), dark: PolkaRGBA\(0xB9BEC7\)\)/, "graphite: dark.pencil on the dark page");
+    assert.match(swift, /static let yellow = PolkaColorPair\(light: PolkaRGBA\(0xF2CB2E\), dark: PolkaRGBA\(0x716020\)\)/);
+    assert.match(light, /--polka-color-state-play-pressed: #A87820;/);
+    assert.match(dark, /--polka-color-state-play-pressed: #C99A3C;/);
+    assert.match(dark, /--polka-color-pen-graphite: #B9BEC7;/);
+    assert.match(dark, /--polka-color-marker-green: #405F45;/);
+    assert.doesNotMatch(css, /\{color\./, "no reference is left unresolved");
+});
+
+test("the sizes the kit gives as tokens come from tokens.json, and no measure repeats one", () => {
+    const tokens = readJson(TOKENS);
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    assert.match(swift, /static let segmentGroup: CGFloat = 52\n/);
+    assert.match(swift, /static let segment: CGFloat = 44\n/);
+    assert.match(swift, /static let placeSwatch = CGSize\(width: 12, height: 20\)/);
+    assert.match(swift, /static let guessDash: \[CGFloat\] = \[8, 5\]\n {4}static let guessDashCap: CGLineCap = \.butt/);
+    assert.match(swift, /static let shelfPortrait: CGFloat = 124\n/);
+    assert.match(swift, /static let panelPortrait: CGFloat = 482\n/);
+    assert.match(swift, /static let screenPortrait = CGSize\(width: 834, height: 1194\)/);
+    assert.match(css, /--polka-size-guess-dash: 8px 5px;\n {2}--polka-size-guess-dash-cap: butt;/);
+    assert.match(css, /--polka-size-place-swatch-width: 12px;\n {2}--polka-size-place-swatch-height: 20px;/);
+    const sized = new Set(Object.keys(tokens.size));
+    for (const name of Object.keys(readJson(MEASURES)).filter((name) => !name.startsWith("$"))) {
+        assert.equal(sized.has(name) || sized.has(name.replace(/-height$/, "")), false, `${name} is a token now: read size.${name}`);
+    }
+    for (const gone of ["segment-height", "segment-group-height", "line-width", "answer-stripe-dash", "panel-icon-tile", "panel-portrait-height"]) {
+        assert.equal(gone in readJson(MEASURES), false, gone);
     }
 });
 

@@ -79,7 +79,7 @@ struct PolkaPopoverLayer: View {
             .fixedSize()
             .padding(PolkaSpace.sm)
             .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.lineWidth) }
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
             .overlay(alignment: below ? .topLeading : .bottomLeading) {
                 PolkaPopoverTip(up: below)
                     .fill(PolkaColor.paper)
@@ -157,6 +157,6 @@ struct PolkaNoticeActionStyle: ButtonStyle {
             .background(state.pressed ? PolkaColor.ledge2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.brass, lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm, on: .shelf)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

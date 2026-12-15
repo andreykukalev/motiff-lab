@@ -39,16 +39,24 @@ struct PolkaColorPair: Equatable, Sendable {
     }
 }
 
-extension Color {
+extension UIColor {
     /// The pair as one colour the system resolves for the theme it draws in, the device's or the musician's choice
-    /// (`PolkaAppearance`). Made once per token (`PolkaColor`'s static lets), so a view's body builds no colour.
-    init(polka pair: PolkaColorPair) {
+    /// (`PolkaAppearance`): for a UIKit control (`PolkaSwitch`) as for SwiftUI.
+    static func polka(_ pair: PolkaColorPair) -> UIColor {
         let light = pair.light.uiColor
         let dark = pair.dark.uiColor
-        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+        return UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+    }
+}
+
+extension Color {
+    /// The pair as one colour the system resolves for the theme it draws in. Made once per token (`PolkaColor`'s static
+    /// lets), so a view's body builds no colour.
+    init(polka pair: PolkaColorPair) {
+        self.init(uiColor: .polka(pair))
     }
 
-    /// A colour the same in both themes: the pen's, the marker's and the fill's.
+    /// A colour the same in both themes: the fill's, and the dark theme's own (`dark.focus`).
     init(polka value: PolkaRGBA) {
         self.init(uiColor: value.uiColor)
     }

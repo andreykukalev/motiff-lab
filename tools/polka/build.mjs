@@ -1,6 +1,7 @@
-// The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules state
-// in words that tokens.json has no token for (kit-measures.json beside this file, each with its source), the faces the
-// app carries (faces.json) and the 78 icons of design/polka/icons. This writes
+// The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
+// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source; a measure
+// moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 78 icons of
+// design/polka/icons. This writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon, a template the app tints
@@ -50,6 +51,23 @@ function entries(group) {
     return Object.entries(group).filter(([key]) => !key.startsWith("$"));
 }
 
+/**
+ * A token's value with its references followed: `{color.dark.text-2}` is the value of that token (DTCG aliases; the kit's
+ * state, dark pen and dark marker colours name others so).
+ */
+export function resolve(tokens, value) {
+    const alias = typeof value === "string" ? /^\{([\w.-]+)\}$/.exec(value) : null;
+    if (!alias) return value;
+    const target = alias[1].split(".").reduce((group, key) => group?.[key], tokens);
+    if (target?.$value === undefined) throw new Error(`a reference to no token: ${value}`);
+    return resolve(tokens, target.$value);
+}
+
+/** A group's colours with a value, references followed: [name, value]. */
+function colourValues(tokens, group) {
+    return entries(group ?? {}).filter(([, token]) => token.$value !== undefined).map(([name, token]) => [name, resolve(tokens, token.$value)]);
+}
+
 /** A token's name as a Swift identifier: `text-2` → `text2`, `on-ledge-muted` → `onLedgeMuted`, `2xs` → `xxs`. */
 export function swiftName(name) {
     const spelled = name.replace(/^(\d)x/, (_, n) => "x".repeat(Number(n)));
@@ -87,43 +105,73 @@ function doc(text, indent = "    ") {
     return text ? [`${indent}/// ${text}`] : [];
 }
 
+/** A colour pair: the light value and the dark one (nil where the kit gives none: the light one stands in, kit rules). */
+function pair(light, dark) {
+    return `PolkaColorPair(light: ${swiftColour(light)}, dark: ${dark === undefined ? "nil" : swiftColour(dark)})`;
+}
+
+/** The colours of a group with their dark pairs in `dark`: [name in tokens.json, Swift name, description, pair]. */
+function pairs(tokens, group, dark, prefix = "") {
+    const darkValues = Object.fromEntries(colourValues(tokens, dark));
+    return colourValues(tokens, group).map(([name, value]) => [`${prefix}${name}`, swiftName(`${prefix}${name}`.replace(".", "-")),
+        group[name].$description, pair(value, darkValues[name])]);
+}
+
+/** The palette's pairs: the colours (`color`) and their pressed and on states (`color.state`), with `color.dark`'s. */
+function palettePairs(tokens) {
+    const c = tokens.color;
+    return [...pairs(tokens, c, c.dark), ...pairs(tokens, c.state, c.dark.state, "state.")];
+}
+
 /** The light colours with their dark pairs (`color.dark`), the light one again where the kit gives none (kit rules). */
-function palette(colour) {
-    const dark = Object.fromEntries(entries(colour.dark));
-    const lines = [];
-    const names = [];
-    for (const [name, token] of entries(colour)) {
-        if (!token.$value) continue;
-        const pair = dark[name] ? `dark: ${swiftColour(dark[name].$value)}` : "dark: nil";
-        lines.push(...doc(token.$description), `    static let ${swiftName(name)} = PolkaColorPair(light: ${swiftColour(token.$value)}, ${pair})`);
-        names.push(name);
-    }
-    for (const [name, token] of entries(colour.dark).filter(([name]) => !(name in colour))) {
-        lines.push(...doc(token.$description), `    static let dark${swiftName(`-${name}`)} = ${swiftColour(token.$value)}`);
+function palette(tokens) {
+    const colour = tokens.color;
+    const all = palettePairs(tokens);
+    const lines = all.flatMap(([, swift, description, value]) => [...doc(description), `    static let ${swift} = ${value}`]);
+    for (const [name, value] of colourValues(tokens, colour.dark).filter(([name]) => !(name in colour))) {
+        lines.push(...doc(colour.dark[name].$description), `    static let dark${swiftName(`-${name}`)} = ${swiftColour(value)}`);
     }
     lines.push("", "    /// Every pair above by its name in tokens.json, for the tests.",
-        "    static let byName: [String: PolkaColorPair] = [", ...names.map((n) => `        "${n}": ${swiftName(n)},`), "    ]");
+        "    static let byName: [String: PolkaColorPair] = [", ...all.map(([name, swift]) => `        "${name}": ${swift},`), "    ]");
     return lines;
 }
 
-function swatches(group) {
-    return entries(group).map(([name, token]) => `    static let ${swiftName(name)} = ${swiftColour(token.$value)}`);
+/** A palette the musician picks from (`color.pen`, `color.marker`), each with its value on the dark page (`color.dark.*`). */
+function swatches(tokens, group, dark) {
+    return pairs(tokens, group, dark).flatMap(([, swift, description, value]) => [...doc(description), `    static let ${swift} = ${value}`]);
+}
+
+/** The colours that fill bars (`color.fill`): one value in both themes. */
+function fills(tokens, group) {
+    return colourValues(tokens, group).map(([name, value]) => `    static let ${swiftName(name)} = ${swiftColour(value)}`);
 }
 
 /** The `Color`s the views use, one per pair, each resolved by the theme the view is drawn in. */
-function colours(colour) {
-    const names = entries(colour).filter(([, token]) => token.$value).map(([name]) => name);
-    return names.map((name) => `    static let ${swiftName(name)} = Color(polka: PolkaPalette.${swiftName(name)})`);
+function colours(tokens) {
+    return palettePairs(tokens).map(([, swift]) => `    static let ${swift} = Color(polka: PolkaPalette.${swift})`);
 }
 
-function dimensions(group, typeName = "CGFloat") {
+/**
+ * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize; a stroke
+ * style (`strokeStyle`) as its dash's lengths and its line cap.
+ */
+function dimensions(group) {
     return entries(group).flatMap(([name, token]) => {
         const value = token.$value;
-        const size = /^(\d+)x(\d+)$/.exec(value);
-        const line = size
-            ? `    static let ${swiftName(name)} = CGSize(width: ${size[1]}, height: ${size[2]})`
-            : `    static let ${swiftName(name)}: ${typeName} = ${points(value)}`;
-        return [...doc(token.$description ?? token.$source), line];
+        const id = swiftName(name);
+        const size = typeof value === "string" ? /^(\d+)x(\d+)$/.exec(value) : null;
+        let lines;
+        if (token.$type === "strokeStyle") {
+            lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
+                `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
+        } else if (typeof value === "object") {
+            lines = [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`];
+        } else if (size) {
+            lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
+        } else {
+            lines = [`    static let ${id}: CGFloat = ${points(value)}`];
+        }
+        return [...doc(token.$description ?? token.$source), ...lines];
     });
 }
 
@@ -181,11 +229,14 @@ export function swiftTokens(tokens, measures, faces) {
         "// The values of the kit «Полка» by name (design/polka/tokens.json, tools/polka/kit-measures.json); what they mean is",
         "// in design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.",
         "import SwiftUI",
-        ...swiftEnum("PolkaPalette", "The colours (`color`): each light value with its dark one (`color.dark`); nil where the kit gives none.", palette(c)),
-        ...swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(c)),
-        ...swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from.", swatches(c.pen)),
-        ...swiftEnum("PolkaMarker", "The marker's colours (`color.marker`).", swatches(c.marker)),
-        ...swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", swatches(c.fill)),
+        ...swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
+            palette(tokens)),
+        ...swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(tokens)),
+        ...swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page "
+            + "(`color.dark.pen`).", swatches(tokens, c.pen, c.dark.pen)),
+        ...swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).",
+            swatches(tokens, c.marker, c.dark.marker)),
+        ...swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
         ...swiftEnum("PolkaFontFamily", "The four families (`font.family`), each with its role.", families(tokens.font, faces)),
         ...swiftEnum("PolkaType", "The text styles (`typography`).", textStyles(tokens.typography)),
         ...swiftEnum("PolkaSpace", "Spacing (`space`), in points.", dimensions(tokens.space)),
@@ -246,10 +297,22 @@ export function catalogue(icons) {
     return files;
 }
 
-/** A colour as CSS: `#RRGGBB` or `rgba()` as the kit writes it. */
-function cssColours(colour, prefix = []) {
-    return entries(colour).filter(([name, token]) => token.$value && name !== "dark")
-        .map(([name, token]) => `  ${cssName("color", ...prefix, name)}: ${token.$value};`);
+/** A group's colours as CSS, `#RRGGBB` or `rgba()` as the kit writes them, references followed. */
+function cssColours(tokens, colour, prefix = []) {
+    return colourValues(tokens, colour).map(([name, value]) => `  ${cssName("color", ...prefix, name)}: ${value};`);
+}
+
+/** The colour groups each theme has under its own names: in the dark theme their dark values take the same names. */
+const COLOUR_GROUPS = ["state", "pen", "marker"];
+
+/** Sizes as CSS: a dimension; a width and a height as two (`-width`, `-height`); a stroke style as its dash and its cap. */
+function cssSizes(group) {
+    return entries(group).flatMap(([name, t]) => {
+        const v = t.$value;
+        if (t.$type === "strokeStyle") return [`  ${cssName("size", name)}: ${v.dashArray.join(" ")};`, `  ${cssName("size", name, "cap")}: ${v.lineCap};`];
+        if (typeof v === "object") return [`  ${cssName("size", name, "width")}: ${v.width};`, `  ${cssName("size", name, "height")}: ${v.height};`];
+        return v.endsWith("px") ? [`  ${cssName("size", name)}: ${v};`] : [];
+    });
 }
 
 /** The notes page's tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark". */
@@ -265,15 +328,15 @@ export function css(tokens, measures, faces) {
             + `src: url("../${FONTS.split("/").pop()}/${face.file}"); }`),
         "",
         ":root {",
-        ...cssColours(c),
-        ...["pen", "marker", "fill"].flatMap((group) => cssColours(c[group], [group])),
+        ...cssColours(tokens, c),
+        ...[...COLOUR_GROUPS, "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
         ...entries(tokens.font.family).map(([name, t]) => `  ${cssName("font", name)}: ${t.$value.map(quote).join(", ")};`),
         ...entries(tokens.typography).flatMap(([name, t]) => {
             const family = /^\{font\.family\.(\w+)\}$/.exec(t.$value.fontFamily)[1];
             return [`  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", family)});`];
         }),
         ...["space", "radius"].flatMap((group) => entries(tokens[group]).map(([name, t]) => `  ${cssName(group, name)}: ${t.$value};`)),
-        ...entries(tokens.size).filter(([, t]) => t.$value.endsWith("px")).map(([name, t]) => `  ${cssName("size", name)}: ${t.$value};`),
+        ...cssSizes(tokens.size),
         ...entries(measures).map(([name, t]) => `  ${cssName("measure", name)}: ${t.$value};`),
         ...entries(tokens.shadow).map(([name, t]) => {
             const v = t.$value;
@@ -283,7 +346,8 @@ export function css(tokens, measures, faces) {
         "}",
         "",
         ':root[data-polka-theme="dark"] {',
-        ...cssColours(c.dark),
+        ...cssColours(tokens, c.dark),
+        ...COLOUR_GROUPS.flatMap((group) => cssColours(tokens, c.dark[group], [group])),
         "}",
         "",
     ];

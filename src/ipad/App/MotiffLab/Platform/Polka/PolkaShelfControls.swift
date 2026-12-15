@@ -63,13 +63,13 @@ struct PolkaShelfItemStyle: ButtonStyle {
             .frame(minWidth: PolkaMeasure.shelfItemWidth, minHeight: PolkaMeasure.shelfItemHeight)
             .background(state.pressed ? PolkaColor.ledge2 : Color.clear, in: shape)
             .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md, on: .shelf)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 
 /// Play (kit rules, «Компоненты и состояния»): a brass circle of 58 with the icon in `on-brass`, play or pause as the
 /// sound goes. It cannot act in `nodata` on no fill with a `hair` ring, as the kit's «Недоступное» says for any
-/// control; pressed it takes `edge`, the kit giving no pressed value for brass (a question for Andrei).
+/// control; while the finger is on it, it takes `state.play-pressed` («Нажатие и включение»).
 struct PolkaPlayButton: View {
     let playing: Bool
     /// What it does now, the caller's words: «Слушать место», «Пауза».
@@ -95,13 +95,13 @@ struct PolkaPlayStyle: ButtonStyle {
     }
 
     static func look<Label: View>(state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let fill = !state.enabled ? Color.clear : state.pressed ? PolkaColor.edge : PolkaColor.brass
+        let fill = !state.enabled ? Color.clear : state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass
         return label()
             .foregroundStyle(state.enabled ? PolkaColor.onBrass : PolkaColor.nodata)
             .frame(width: PolkaSize.play, height: PolkaSize.play)
             .background(fill, in: Circle())
             .overlay { Circle().strokeBorder(state.enabled ? Color.clear : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(Circle())
-            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2, on: .shelf)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2)
     }
 }

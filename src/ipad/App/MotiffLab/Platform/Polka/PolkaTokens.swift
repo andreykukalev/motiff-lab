@@ -3,7 +3,7 @@
 // in design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.
 import SwiftUI
 
-/// The colours (`color`): each light value with its dark one (`color.dark`); nil where the kit gives none.
+/// The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.
 enum PolkaPalette {
     /// Основной текст и значки на бумаге
     static let ink = PolkaColorPair(light: PolkaRGBA(0x141414), dark: PolkaRGBA(0xF4EFE4))
@@ -65,6 +65,16 @@ enum PolkaPalette {
     static let nodata = PolkaColorPair(light: PolkaRGBA(0xA39C8C))
     /// Затемнение под диалогом
     static let scrim = PolkaColorPair(light: PolkaRGBA(0x16140F, alpha: 0.38))
+    /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
+    static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
+    /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
+    static let statePlayPressed = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
+    /// − и + в поле темпа на полке при нажатии; текст on-ledge, 11.43:1
+    static let stateStepperPressed = PolkaColorPair(light: PolkaRGBA(0x34302A), dark: PolkaRGBA(0x34302A))
+    /// Дорожка включённого переключателя
+    static let stateToggleOn = PolkaColorPair(light: PolkaRGBA(0x141414), dark: PolkaRGBA(0xE3B65B))
+    /// Бегунок переключателя
+    static let stateToggleThumb = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x0E0D0A))
     /// Кольцо фокуса на тёмных поверхностях (полка, тёмные кнопки, тёмная тема). Предложено 15.12.
     static let darkFocus = PolkaRGBA(0xAEB8FF)
 
@@ -100,6 +110,11 @@ enum PolkaPalette {
         "danger": danger,
         "nodata": nodata,
         "scrim": scrim,
+        "state.primary-pressed": statePrimaryPressed,
+        "state.play-pressed": statePlayPressed,
+        "state.stepper-pressed": stateStepperPressed,
+        "state.toggle-on": stateToggleOn,
+        "state.toggle-thumb": stateToggleThumb,
     ]
 }
 
@@ -135,24 +150,39 @@ enum PolkaColor {
     static let danger = Color(polka: PolkaPalette.danger)
     static let nodata = Color(polka: PolkaPalette.nodata)
     static let scrim = Color(polka: PolkaPalette.scrim)
+    static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
+    static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
+    static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
+    static let stateToggleOn = Color(polka: PolkaPalette.stateToggleOn)
+    static let stateToggleThumb = Color(polka: PolkaPalette.stateToggleThumb)
 }
 
-/// The pen's colours (`color.pen`), the musician's to choose from.
+/// The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page (`color.dark.pen`).
 enum PolkaPen {
-    static let graphite = PolkaRGBA(0x555A63)
-    static let red = PolkaRGBA(0xC8323C)
-    static let blue = PolkaRGBA(0x2F5FD0)
-    static let green = PolkaRGBA(0x2E8B57)
-    static let orange = PolkaRGBA(0xD9822B)
-    static let violet = PolkaRGBA(0x7A4FC9)
+    /// Перо
+    static let graphite = PolkaColorPair(light: PolkaRGBA(0x555A63), dark: PolkaRGBA(0xB9BEC7))
+    /// Перо
+    static let red = PolkaColorPair(light: PolkaRGBA(0xC8323C), dark: PolkaRGBA(0xC8323C))
+    /// Перо
+    static let blue = PolkaColorPair(light: PolkaRGBA(0x2F5FD0), dark: PolkaRGBA(0x2F5FD0))
+    /// Перо
+    static let green = PolkaColorPair(light: PolkaRGBA(0x2E8B57), dark: PolkaRGBA(0x2E8B57))
+    /// Перо
+    static let orange = PolkaColorPair(light: PolkaRGBA(0xD9822B), dark: PolkaRGBA(0xD9822B))
+    /// Перо
+    static let violet = PolkaColorPair(light: PolkaRGBA(0x7A4FC9), dark: PolkaRGBA(0x7A4FC9))
 }
 
-/// The marker's colours (`color.marker`).
+/// The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).
 enum PolkaMarker {
-    static let yellow = PolkaRGBA(0xF2CB2E)
-    static let blue = PolkaRGBA(0x6EAAF0)
-    static let pink = PolkaRGBA(0xE58FB0)
-    static let green = PolkaRGBA(0x78C88C)
+    /// Маркер, 45 % прозрачности
+    static let yellow = PolkaColorPair(light: PolkaRGBA(0xF2CB2E), dark: PolkaRGBA(0x716020))
+    /// Маркер
+    static let blue = PolkaColorPair(light: PolkaRGBA(0x6EAAF0), dark: PolkaRGBA(0x3C536D))
+    /// Маркер
+    static let pink = PolkaColorPair(light: PolkaRGBA(0xE58FB0), dark: PolkaRGBA(0x6C4854))
+    /// Маркер
+    static let green = PolkaColorPair(light: PolkaRGBA(0x78C88C), dark: PolkaRGBA(0x405F45))
 }
 
 /// The colours that fill bars (`color.fill`).
@@ -293,6 +323,25 @@ enum PolkaSize {
     static let referenceNav: CGFloat = 232
     /// iPad Pro 11" в точках; макеты нарисованы под него
     static let screenLandscape = CGSize(width: 1194, height: 834)
+    /// Высота группы сегментов в рамке
+    static let segmentGroup: CGFloat = 52
+    /// Высота сегмента внутри группы, по 4 pt сверху и снизу
+    static let segment: CGFloat = 44
+    /// Плитка значка в заголовке панели
+    static let panelIconTile: CGFloat = 34
+    /// Образец цвета места (метка такта, легенда)
+    static let placeSwatch = CGSize(width: 12, height: 20)
+    /// Обычная линия рамок и разделителей
+    static let lineWidth: CGFloat = 1
+    /// Пунктир «предположено» (аккорды, разделы, недочитанные такты)
+    static let guessDash: [CGFloat] = [8, 5]
+    static let guessDashCap: CGLineCap = .butt
+    /// Полка в книжной: два ряда
+    static let shelfPortrait: CGFloat = 124
+    /// Нижняя панель в книжной, обычная высота (P-02)
+    static let panelPortrait: CGFloat = 482
+    /// Книжная, iPad 11"
+    static let screenPortrait = CGSize(width: 834, height: 1194)
 }
 
 /// The two shadows (`shadow`).
@@ -332,16 +381,10 @@ enum PolkaMeasure {
     static let selectedBorder: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: обычная кнопка, рамка 1.5 control-border
     static let controlBorderWidth: CGFloat = 1.5
-    /// canvas B-03, B-61, B-65: рамки карточек и разделители цвета line, 1
-    static let lineWidth: CGFloat = 1
     /// kit rules, «Общие правила состояний»: кольцо 3 pt (предложено)
     static let focusRing: CGFloat = 3
     /// kit rules, «Общие правила состояний»: зазор 2 pt (предложено)
     static let focusGap: CGFloat = 2
-    /// kit rules, «Расхождения холста с китом»: сегмент 44 высотой
-    static let segmentHeight: CGFloat = 44
-    /// kit rules, «Расхождения холста с китом»: группа 52 (таблица компонентов: 48)
-    static let segmentGroupHeight: CGFloat = 52
     /// kit rules, «Расхождения холста с китом»: стрелки к соседней фразе 44×48
     static let neighbourWidth: CGFloat = 44
     /// kit rules, «Расхождения холста с китом»: стрелки к соседней фразе 44×48
@@ -350,16 +393,6 @@ enum PolkaMeasure {
     static let placeEdge: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева
     static let answerStripe: CGFloat = 4
-    /// canvas B-03: пунктир полосы предположения 8 штрих
-    static let answerStripeDash: CGFloat = 8
-    /// canvas B-03: пунктир полосы предположения 5 промежуток
-    static let answerStripeGap: CGFloat = 5
-    /// canvas B-03, B-65, P-02: плитка значка в шапке панели 34
-    static let panelIconTile: CGFloat = 34
-    /// canvas B-03, B-65: образец места в строке «о месте» 12×20
-    static let panelPlaceSwatchWidth: CGFloat = 12
-    /// canvas B-03, B-65: образец места в строке «о месте» 12×20
-    static let panelPlaceSwatchHeight: CGFloat = 20
     /// canvas B-62: линия позиции звука 2.5
     static let soundLine: CGFloat = 2.5
     /// kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44
@@ -374,8 +407,6 @@ enum PolkaMeasure {
     static let grabWidth: CGFloat = 40
     /// canvas P-02: ручка края панели 40×5
     static let grabHeight: CGFloat = 5
-    /// canvas P-02: панель в книжной ориентации от 560 до 1042
-    static let panelPortraitHeight: CGFloat = 482
     /// canvas B-26, B-139: диалог «Добавить пьесу», «Добавлены не все файлы» 718–720 шириной
     static let dialogWidth: CGFloat = 720
     /// canvas B-61: диалог «Сведения о пьесе» 560 шириной

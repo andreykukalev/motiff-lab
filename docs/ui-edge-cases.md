@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1818,3 +1818,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   there and «В нотах»; where no screen gives the card (a test), the chord's symbol, name and step and its one form on the
   keys instead · Andrei: one chord card in the whole app, the map's included (2026-12-09) · v1.19 scheme
   (`HarmonySchemeTests`)
+
+## The portrait panel of 2.0 «Полка» (stage 1, kit of 15 December)
+
+- `E-polka-panel-1` · «Выше или ниже» to the high panel with no place chosen: the system left above the panel is the
+  first one in view, the kit naming only «одна система нот с текущим местом» · as the notes' VoiceOver bars, which also
+  start from what is in view · 2.0 stage 1 kit update (`PolkaPanelLayoutTests`)
+- `E-polka-panel-2` · The system with the place taller than what the normal panel leaves (large notes): the high panel
+  stays at the normal height instead of going lower · «Выше» never makes the panel lower (HIG: a control does what its
+  name says) · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHighIsTheNormalHeightUntilTheSystemIsReadAndNeverLower`)
+- `E-polka-panel-3` · «Выше или ниже» after a drag of the panel's edge: below the middle of the normal and the high
+  heights it goes high, above it normal · as the drag's handle and the button of the system's sheets, which go to the
+  nearer detent's other · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHigherOrLowerGoesBetweenTheTwo`)
+- `E-polka-panel-4` · The high panel with the place on a page beside the view (pages turning): the page brings the
+  place into view by its own rule (`reveal`) instead of a scroll down the page · as every «show the place» of the notes
+  · 2.0 stage 1 kit update

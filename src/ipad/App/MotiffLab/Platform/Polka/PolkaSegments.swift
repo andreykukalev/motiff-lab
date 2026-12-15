@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Segments (kit rules, «Компоненты и состояния» and «Расхождения холста с китом»): a group in a `control-border` frame,
-/// 52 high, of segments 44 high in the `label` style; the chosen one filled (`on-ledge` with `ledge` text on the shelf,
+/// Segments (kit rules, «Компоненты и состояния»; `size.segment-group`, `size.segment`): a group in a `control-border`
+/// frame, 52 high, of segments 44 high in the `label` style; the chosen one filled (`on-ledge` with `ledge` text on the shelf,
 /// `ink` with `paper` text on paper, canvas B-96, B-102) and read by VoiceOver as selected. The group is named for
 /// VoiceOver («Какая рука звучит»).
 struct PolkaSegments<Value: Hashable>: View {
@@ -20,14 +20,14 @@ struct PolkaSegments<Value: Hashable>: View {
                         .polkaText(PolkaType.label)
                         .lineLimit(1)
                         .padding(.horizontal, PolkaSpace.md)
-                        .frame(maxWidth: .infinity, minHeight: PolkaMeasure.segmentHeight)
+                        .frame(maxWidth: .infinity, minHeight: PolkaSize.segment)
                 }
                 .buttonStyle(PolkaSegmentStyle(chosen: chosen, surface: surface))
                 .polkaSelected(chosen)
             }
         }
         .padding(PolkaSpace.xs)
-        .frame(minHeight: PolkaMeasure.segmentGroupHeight)
+        .frame(minHeight: PolkaSize.segmentGroup)
         .background(surface.raised, in: shape)
         .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .contain)
@@ -55,6 +55,6 @@ struct PolkaSegmentStyle: ButtonStyle {
             .foregroundStyle(ink)
             .background(fill, in: shape)
             .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm, on: surface)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

@@ -3,8 +3,8 @@ import SwiftUI
 /// The shelf (kit rules, «Области» and «Компоненты и состояния»: dark, always at the bottom, 72 high, Play 58; canvas B-62
 /// to B-66, B-14, P-01) of stage 1: the place's block with the neighbouring stretches, a `ledge-3` divider, Play,
 /// «Повтор», «±1 такт», «+ дальше», the tempo (its number opens «Скорость») and, where the piece's hands can be heard
-/// apart, which hand sounds. In portrait it has two rows of Play's height (P-01, kit rules «Платформа и экран»: nothing goes
-/// into «Ещё»), the hands in the second. While the sound loads (B-14) what needs it cannot act and says why; with no place
+/// apart, which hand sounds. In portrait it is two rows of Play's height, 124 high (P-01, kit rules «Платформа и экран»:
+/// nothing goes into «Ещё»), the hands in the second. While the sound loads (B-14) what needs it cannot act and says why; with no place
 /// its block says how to choose one, the place's items say they wait for one, and Play plays the piece from the sound's
 /// position. The metronome, the instruments and «Спросить» are later stages'.
 struct PolkaPieceShelf: View {
@@ -25,16 +25,16 @@ struct PolkaPieceShelf: View {
 
     private var text: UIText { session.text }
 
-    /// The shelf's height: one row of 72 in landscape, two of Play's height with the canvas's margins in portrait (P-01).
+    /// The shelf's height: one row in landscape, two in portrait (`size.shelf`, `size.shelf-portrait`).
     static func height(landscape: Bool) -> CGFloat {
-        landscape ? PolkaSize.shelf : PolkaSize.play * 2 + PolkaSpace.xxs + PolkaSpace.xs
+        landscape ? PolkaSize.shelf : PolkaSize.shelfPortrait
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: PolkaSpace.sm) {
                 place
-                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaMeasure.lineWidth, height: PolkaSize.touchMin)
+                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaSize.lineWidth, height: PolkaSize.touchMin)
                     .accessibilityHidden(true)
                 PolkaPlayButton(playing: session.playing, title: playTitle, unavailable: soundWaits, action: session.play)
                 placeItems
@@ -57,8 +57,6 @@ struct PolkaPieceShelf: View {
             }
         }
         .padding(.horizontal, PolkaSpace.md)
-        .padding(.top, landscape ? 0 : PolkaSpace.xxs)
-        .padding(.bottom, landscape ? 0 : PolkaSpace.xs)
         .frame(height: Self.height(landscape: landscape))
         .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
         .accessibilityElement(children: .contain)

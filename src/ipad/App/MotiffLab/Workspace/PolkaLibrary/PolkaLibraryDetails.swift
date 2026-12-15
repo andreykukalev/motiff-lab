@@ -320,7 +320,7 @@ struct PolkaLibrarySuggestions: View {
                     .overlay(alignment: .bottom) { if row.id != rows.last?.id { PolkaRule() } }
                 }
             }
-            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.lineWidth) }
+            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         }
     }
 }

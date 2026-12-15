@@ -31,8 +31,7 @@ struct PolkaButtonStyle: ButtonStyle {
             .background(fill(kind, state), in: shape)
             .overlay { shape.strokeBorder(frame(kind, state), lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(shape)
-            // The ring is `dark.focus` round a dark button (kit rules, «Итоги проверки 15 декабря»).
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md, on: kind == .main ? .shelf : .paper)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 
     /// Text: `nodata` when the button cannot act (kit rules, «Недоступное»).
@@ -45,10 +44,10 @@ struct PolkaButtonStyle: ButtonStyle {
         }
     }
 
-    /// Fill: pressed is `surface-2` on paper; the main button pressed takes `text-2`, the kit giving no pressed value
-    /// for a dark button on paper (a question for Andrei, track note claude-v20-s1-kit).
+    /// Fill: pressed is `surface-2` on paper, and `state.primary-pressed` for the main one while the finger is on it (kit
+    /// rules, «Нажатие и включение»).
     private static func fill(_ kind: Kind, _ state: PolkaControlState) -> Color {
-        if kind == .main && state.enabled { return state.pressed ? PolkaColor.text2 : PolkaColor.ink }
+        if kind == .main && state.enabled { return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink }
         if state.pressed { return PolkaColor.surface2 }
         return kind == .text ? Color.clear : PolkaColor.paper
     }

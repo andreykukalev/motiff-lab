@@ -20,8 +20,7 @@ enum PolkaAppearance: String, CaseIterable, Sendable {
 
 /// Where a control stands: on paper (the notes, panels, cards, the library) or on the dark shelf at the bottom.
 /// Kit rules, «Общие правила состояний»: pressed is `surface-2` on paper and `ledge-2` on the shelf; selected on the
-/// shelf is brass with a bar, on paper an ink frame on `surface-selected`; the focus ring is `app` on light surfaces
-/// and `dark.focus` on dark ones («Итоги проверки 15 декабря»).
+/// shelf is brass with a bar, on paper an ink frame on `surface-selected`.
 enum PolkaSurface: Sendable {
     case paper, shelf
 
@@ -34,16 +33,13 @@ enum PolkaSurface: Sendable {
     /// The fill of a group that stands out of its surface: the tempo's field and the segments (tokens.json, `ledge-2`:
     /// «поле темпа, сегменты»).
     var raised: Color { self == .paper ? PolkaColor.paper : PolkaColor.ledge2 }
-    /// A pressed control inside a raised group, which already has the plain pressed fill on the shelf.
-    var pressedRaised: Color { self == .paper ? PolkaColor.surface2 : PolkaColor.ledge3 }
+    /// A pressed control inside a raised group, which already has the plain pressed fill on the shelf: there the tempo's
+    /// − and + take `state.stepper-pressed` (kit rules, «Нажатие и включение»), and the group's other parts the same.
+    var pressedRaised: Color { self == .paper ? PolkaColor.surface2 : PolkaColor.stateStepperPressed }
     /// The chosen segment's fill and its text (kit: on the shelf `on-ledge` with `ledge` text; canvas B-96, B-102: on
     /// paper `ink` with `paper` text).
     var chosenFill: Color { self == .paper ? PolkaColor.ink : PolkaColor.onLedge }
     var chosenInk: Color { self == .paper ? PolkaColor.paper : PolkaColor.ledge }
-    /// The keyboard's focus ring.
-    var focus: Color { self == .paper ? PolkaColor.app : Self.darkFocus }
-
-    private static let darkFocus = Color(polka: PolkaPalette.darkFocus)
 }
 
 /// What a control shows of its state: pressed (from its button), enabled and keyboard focus (from the environment).
@@ -84,24 +80,40 @@ struct PolkaPressStyle: ButtonStyle {
                 .background(state.pressed ? (raised ? surface.pressedRaised : surface.pressed) : Color.clear,
                             in: RoundedRectangle(cornerRadius: cornerRadius))
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
-                .polkaFocusRing(state.focused, cornerRadius: cornerRadius, on: surface)
+                .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
         }
     }
 }
 
-extension View {
-    /// The keyboard's focus ring (kit rules, «Общие правила состояний», предложено): 3 pt with a 2 pt gap round the
-    /// control, in place of the system's halo.
-    func polkaFocusRing(_ focused: Bool, cornerRadius: CGFloat, on surface: PolkaSurface) -> some View {
+/// The keyboard's focus ring (kit rules, «Нажатие и включение», Andrei's answer of 15 December): in the light theme the
+/// iPad's own, in the dark one a ring of `dark.focus`, 3 pt with a 2 pt gap round the control («Общие правила состояний»,
+/// предложено), in place of the system's halo.
+private struct PolkaFocusRing: ViewModifier {
+    let focused: Bool
+    let cornerRadius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    private static let darkFocus = Color(polka: PolkaPalette.darkFocus)
+
+    func body(content: Content) -> some View {
         let outset = PolkaMeasure.focusGap + PolkaMeasure.focusRing / 2
-        return overlay {
-            if focused {
-                RoundedRectangle(cornerRadius: cornerRadius + outset)
-                    .stroke(surface.focus, lineWidth: PolkaMeasure.focusRing)
-                    .padding(-outset)
+        let drawn = scheme == .dark
+        return content
+            .overlay {
+                if drawn && focused {
+                    RoundedRectangle(cornerRadius: cornerRadius + outset)
+                        .stroke(Self.darkFocus, lineWidth: PolkaMeasure.focusRing)
+                        .padding(-outset)
+                }
             }
-        }
-        .focusEffectDisabled()
+            .focusEffectDisabled(drawn)
+    }
+}
+
+extension View {
+    /// The keyboard's focus ring round a control of the kit: the system's in the light theme, the kit's in the dark.
+    func polkaFocusRing(_ focused: Bool, cornerRadius: CGFloat) -> some View {
+        modifier(PolkaFocusRing(focused: focused, cornerRadius: cornerRadius))
     }
 
     /// The trait VoiceOver reads for a chosen item (kit rules: «передаётся признаком selected, не только цветом»).
