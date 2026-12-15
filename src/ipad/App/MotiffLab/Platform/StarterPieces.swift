@@ -73,8 +73,9 @@ enum StarterPieces {
     }
 
     /// The project details a copy is added with (v1.17): its title and composer in the interface's language and the tag
-    /// «Классика», as the player could have typed them in its properties (`project.metadata`).
-    static func details(_ piece: StarterPiece, _ text: UIText) -> [String: Any] {
-        ["title": piece.title.of(text.language), "composer": piece.composer.of(text.language), "tags": [text["starter.tag"]]]
+    /// «Классика» (`tag`, the interface's word for it, `starter.tag`), as the player could have typed them in its
+    /// properties (`project.metadata`).
+    static func details(_ piece: StarterPiece, language: String, tag: String) -> [String: Any] {
+        ["title": piece.title.of(language), "composer": piece.composer.of(language), "tags": [tag]]
     }
 }

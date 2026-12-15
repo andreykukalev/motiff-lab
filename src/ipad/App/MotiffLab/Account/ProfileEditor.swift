@@ -15,7 +15,7 @@ struct ProfileEditor: View {
         _account = ObservedObject(wrappedValue: account)
         self.text = text
         self.done = done
-        _profile = StateObject(wrappedValue: ProfileController(profile: account.profile) { await account.saveProfile(name: $0, photo: $1) })
+        _profile = StateObject(wrappedValue: ProfileController(profile: account.profile) { await account.saveProfile(name: $0, photo: $1)?.words(text) })
     }
 
     var body: some View {

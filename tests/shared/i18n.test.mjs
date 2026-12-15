@@ -144,7 +144,7 @@ function listedFamilies() {
         ["settings.rollColour.", "", choices("roll.colour")],
         ["roll.colour.", "", choices("roll.colour")],
         ["settings.theme.", "", choices("appearance.theme")],
-        ["settings.language.", "", swiftList("Platform/UIText.swift", "languages")],
+        ["settings.language.", "", swiftList("Platform/AppLanguage.swift", "all")],
         ["roll.js.", "", swiftList("Roll/RollController.swift", "names")],
         ["settings.preset.", "", swiftList("Workspace/SettingsSheet.swift", "presets")],
         ["settings.presetHint.", "", swiftList("Workspace/SettingsSheet.swift", "presets")],

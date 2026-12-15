@@ -10,21 +10,9 @@ struct UIText: Sendable {
     private let words: [String: String]
     private let fallback: [String: String]
 
-    /// The languages the interface speaks, music-core's choices for `appearance.language`, Russian first.
-    static let languages = ["ru", "en"]
-    /// Where the player's own choice is kept on this iPad; nothing is kept until they pick one (Andrei, 2026-11-15).
-    static let languageKey = "motiff.language"
-
-    /// The words in the interface's language now. Each screen takes them as it is made, so a new choice builds the screens
-    /// again (InterfaceLanguage).
-    static var current: UIText { of(language()) }
-
-    /// The interface's language: the one picked in Settings and kept in `store`, else Russian when the iPad prefers it,
-    /// else English.
-    static func language(in store: UserDefaults = .standard, preferred: [String] = Locale.preferredLanguages) -> String {
-        if let chosen = store.string(forKey: languageKey), languages.contains(chosen) { return chosen }
-        return preferred.first?.hasPrefix("ru") == true ? "ru" : "en"
-    }
+    /// The words in the interface's language now (`AppLanguage`). Each screen takes them as it is made, so a new choice
+    /// builds the screens again (InterfaceLanguage).
+    static var current: UIText { of(AppLanguage.current) }
 
     /// The words of one language, read from the app once.
     static func of(_ language: String) -> UIText { language == "ru" ? russian : english }

@@ -101,7 +101,7 @@ enum ProjectFiles {
     /// several MB nor its writing holds the screen.
     private static func write(_ text: String, to url: URL) async throws {
         if let failure = facadeObject(text), failure["error"] != nil {
-            throw ProjectError(message: failure["message"] as? String ?? UIText.current["opening.notSaved"])
+            throw ProjectError.core(failure["message"] as? String, else: .notSaved)
         }
         try Data(text.utf8).write(to: url, options: .atomic)
     }
@@ -122,8 +122,35 @@ enum ProjectFiles {
     }
 }
 
-struct ProjectError: Error {
-    let message: String
+/// Why a project file could not be saved, read or changed: music-core's or the system's words, or a reason the app knows,
+/// which the interface says (`message`, PlatformWords.swift). No words here.
+struct ProjectError: Error, Equatable, Sendable {
+    enum Reason: Equatable, Sendable {
+        /// Words already said: music-core's refusal, the system's, or a caller's.
+        case said(String)
+        /// music-core did not write the project file and said nothing.
+        case notSaved
+        /// The file is no text music-core can read.
+        case unreadable
+        /// music-core gave no answer to read.
+        case noAnswer
+    }
+
+    let reason: Reason
+
+    init(_ reason: Reason) {
+        self.reason = reason
+    }
+
+    /// Words already said, as they are.
+    init(message: String) {
+        self.init(.said(message))
+    }
+
+    /// music-core's words when it gave some, else the reason.
+    static func core(_ words: String?, else reason: Reason) -> ProjectError {
+        ProjectError(words.map(Reason.said) ?? reason)
+    }
 }
 
 /// What a library card says of a piece, read by music-core from its project file (`project.summary`, facade contract 4).
@@ -336,7 +363,7 @@ enum PieceDetailsFile {
     private static func change(_ url: URL, _ fields: [String: Any]) async throws -> (summary: PieceSummary, file: String) {
         let data = try Data(contentsOf: url)
         guard let file = String(data: data, encoding: .utf8) else {
-            throw ProjectError(message: UIText.current["opening.unreadable"])
+            throw ProjectError(.unreadable)
         }
         var request = fields
         request["file"] = file
@@ -344,7 +371,7 @@ enum PieceDetailsFile {
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectMetadata, body) }
         guard let object = facadeObject(answer), object["error"] == nil,
               let changed = object["file"] as? String, let summary = PieceSummary(answer: answer) else {
-            throw ProjectError(message: FacadeAnswer.problem(answer))
+            throw ProjectError.core(FacadeAnswer.message(answer), else: .noAnswer)
         }
         return (summary, changed)
     }

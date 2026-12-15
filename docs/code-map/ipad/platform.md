@@ -47,6 +47,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   false when the file could not take them); the sync's `PlaylistsFileStore` (`current`, `replace`, never over a file
   that cannot be read) and `PlaylistsCopy` (moved here from `Account/PlaylistsSync`); `ShelfPlaylist`, `PlaylistsEdit`.
   `PieceCore.answer` (`PieceCoreCalls.swift`): a piece-0 call with JSON fields, nil on an error (was `CloudSync.core`).
+- Language and errors (v2.0 stage 0, `docs/v20-kept-layer.md`). `AppLanguage.swift`: the interface's language, the one
+  owner of the choice (`motiff.language`; `chosen(in:preferred:)`, `current`, `all`); `UIText` reads its words in it.
+  `ProjectError` (`ProjectFiles.swift`) and `EngraveError` (`Engraver.swift`, with the language a piece was opened in)
+  tell a `Reason`, music-core's words or a case; `OnlineFailure.swift`, why a project saved online did not come. Their
+  words, the old interface's, are `PlatformWords.swift` (`message`, `OnlineFailure.key`), which goes with `UIText`.
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on
   this iPad, music-core's `settings.state` from the values kept in `motiff.settings`, each change after the one before
   (`queueChange`, E-settings-1); `resolved(overrides:)` lays a piece's own over them; read by the score, the roll, the

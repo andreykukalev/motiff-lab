@@ -98,5 +98,7 @@
   "starter.period.classical": "Classical",
   "starter.period.romantic": "Romantic",
   "starter.level.beginner": "Beginner",
-  "starter.level.intermediate": "Intermediate"
+  "starter.level.intermediate": "Intermediate",
+  "starter.tag": "Classical",
+  "testLibrary.clearedElsewhere": "Everything was cleared from another device for a new testing cycle, so the test library here is cleared too."
 }

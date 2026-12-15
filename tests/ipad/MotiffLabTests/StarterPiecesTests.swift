@@ -27,20 +27,20 @@ final class StarterPiecesTests: XCTestCase {
 
     /// A card's and «Об источнике»'s words, and the copy's title, composer and tag, in each language.
     func testEveryPieceIsSaidInBothLanguages() throws {
-        for language in UIText.languages {
+        for language in AppLanguage.all {
             let text = UIText(language: language)
             for piece in StarterPieces.all {
                 for key in ["starter.period.\(piece.period)", "starter.level.\(piece.level)"] {
                     XCTAssertNotEqual(text[key], key, "\(language): \(key)")
                 }
-                let details = StarterPieces.details(piece, text)
+                let details = StarterPieces.details(piece, language: language, tag: text["starter.tag"])
                 XCTAssertEqual(details["title"] as? String, piece.title.of(language))
                 XCTAssertEqual(details["composer"] as? String, piece.composer.of(language))
             }
         }
         let ru = UIText(language: "ru")
         let minuet = try XCTUnwrap(StarterPieces.all.first { $0.id == "petzold-minuet-g" })
-        let details = StarterPieces.details(minuet, ru)
+        let details = StarterPieces.details(minuet, language: "ru", tag: ru["starter.tag"])
         XCTAssertEqual(details["title"] as? String, "Менуэт соль мажор, BWV Anh. 114")
         XCTAssertEqual(details["composer"] as? String, "Кристиан Петцольд")
         XCTAssertEqual(details["tags"] as? [String], ["Классика"])

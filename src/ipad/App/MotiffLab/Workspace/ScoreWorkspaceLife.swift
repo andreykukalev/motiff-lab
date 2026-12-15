@@ -42,7 +42,7 @@ extension ScoreWorkspace {
     private func keepPathLine() async {
         guard let file = piece.file, !piece.shownOnly else { return }
         let core = PieceCore(piece: piece.id)
-        for language in UIText.languages {
+        for language in AppLanguage.all {
             let memory = await core.path(language: language).value
             PieceMemoLines.keep(DoorPath.cardLine(memory, .of(language)), language: language, for: file, kind: .path)
         }

@@ -6,6 +6,35 @@ enum PlaylistsFileState: Equatable, Sendable {
     case readable, laterBuild, damaged
 }
 
+/// The one quiet line about the playlists (E-playlists-6): the file here cannot be read, is a later build's, or the copy
+/// online is a later build's (its words: LibraryWords.swift).
+enum PlaylistsNotice: Equatable, Sendable {
+    case damaged, laterBuild, newerOnline
+}
+
+/// Why a step of the library did not work, for the line under its header (its words: LibraryWords.swift).
+enum LibraryProblem: Equatable, Sendable {
+    /// A file that would not go (E-library-5): its piece's title.
+    case deleteFailed(title: String)
+    /// An edit of the playlists file failed.
+    case playlistsFailed
+    /// Everything was cleared from another device (`TestReset`).
+    case clearedElsewhere
+    /// A project saved online did not come.
+    case notDownloaded(OnlineFailure)
+    /// A project file could not be saved, read or changed.
+    case project(ProjectError)
+    /// A piece did not open.
+    case opening(EngraveError)
+    /// What the system said (a file that could not be read, the file chooser's error).
+    case said(String)
+
+    /// A step's error: a project file's own, else the system's words.
+    static func of(_ error: Error) -> LibraryProblem {
+        (error as? ProjectError).map(LibraryProblem.project) ?? .said(error.localizedDescription)
+    }
+}
+
 /// The library's model (W2.12, ADR 0031): the project files in the environment's folder and what music-core reads from
 /// each, the shelf made from them (its pieces, composers, tags and playlists, the search and filters, the tab and the
 /// composer or playlist picked on it), and the piece on screen. It is the one owner of opening a piece, whatever asks
@@ -72,11 +101,12 @@ final class LibraryModel: ObservableObject {
     private var recentFolder: URL?
     /// A piece whose PDF could not be read where it lies (version 0.5), and what can be done.
     @Published var away: AwayPrompt?
-    @Published private(set) var problem: String?
+    @Published private(set) var failure: LibraryProblem?
     /// A piece is being opened: the library waits for it.
     @Published private(set) var opening = false
 
-    let text: UIText
+    /// The interface's language: the shelf's order, and the language music-core opens a piece in.
+    let language: String
     private let folder: () -> URL
     private let defaults: UserDefaults
     /// How a project file is removed from the folder.
@@ -90,14 +120,14 @@ final class LibraryModel: ObservableObject {
     private var reloads = 0
 
     init(
-        text: UIText = .current,
+        language: String,
         folder: @escaping () -> URL = { ProjectFiles.folder },
         defaults: UserDefaults = .standard,
         remove: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) },
         opened: @escaping @MainActor (URL?) -> Void = { _ in },
         pieceLeft: @escaping @MainActor () -> Void = {}
     ) {
-        self.text = text
+        self.language = language
         self.folder = folder
         self.defaults = defaults
         self.remove = remove
@@ -110,8 +140,8 @@ final class LibraryModel: ObservableObject {
     }
 
     /// A line under the library's header: why a step did not work, or nil.
-    func showProblem(_ problem: String?) {
-        self.problem = problem
+    func showProblem(_ problem: LibraryProblem?) {
+        failure = problem
     }
 
     // MARK: - The shelf
@@ -140,7 +170,7 @@ final class LibraryModel: ObservableObject {
     private func movedPlaylists(_ read: [URL: PieceSummary]) -> [(id: String, formerIds: [String], playlists: [String])] {
         guard read.values.contains(where: { !$0.playlists.isEmpty }) else { return [] }
         let lines = projects.map { LibraryEntry.of($0, read[$0.url]) }
-        return LibraryShelf.apply(lines, LibraryQuery(), locale: Locale(identifier: text.language))
+        return LibraryShelf.apply(lines, LibraryQuery(), locale: Locale(identifier: language))
             .compactMap { line in read[line.url].flatMap { summary in summary.id.map { (id: $0, formerIds: summary.formerIds, playlists: summary.playlists) } } }
     }
 
@@ -168,11 +198,11 @@ final class LibraryModel: ObservableObject {
 
     /// The one quiet line about the playlists (E-playlists-6), or nil: the file here cannot be read, is a later build's, or
     /// the copy online is a later build's.
-    var playlistsNote: String? {
+    var playlistsNotice: PlaylistsNotice? {
         switch playlistsFile {
-        case .damaged: text["library.playlistsDamaged"]
-        case .laterBuild: text["library.playlistsReadOnly"]
-        case .readable: playlistsNewerOnline ? text["library.playlistsNewerOnline"] : nil
+        case .damaged: .damaged
+        case .laterBuild: .laterBuild
+        case .readable: playlistsNewerOnline ? .newerOnline : nil
         }
     }
 
@@ -199,7 +229,7 @@ final class LibraryModel: ObservableObject {
     /// no piece has any more stops filtering, and a playlist picked is shown as it is now (an empty one stays, one deleted
     /// goes back to the list).
     private func shelve() {
-        let locale = Locale(identifier: text.language)
+        let locale = Locale(identifier: language)
         let names = playlistNames
         entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
         composers = LibraryShelf.composers(entries, locale: locale)
@@ -229,7 +259,7 @@ final class LibraryModel: ObservableObject {
         } catch {
             if FileManager.default.fileExists(atPath: url.path) {
                 let title = entries.first { $0.url == url }?.title ?? ProjectFiles.title(of: url.lastPathComponent)
-                problem = text.format("library.deleteFailed", title)
+                failure = .deleteFailed(title: title)
                 return
             }
         }
@@ -249,7 +279,7 @@ final class LibraryModel: ObservableObject {
             try await PieceDetailsFile.set(entry.url, field, to: LibraryShelf.clean(value))
             await reload()
         } catch {
-            problem = (error as? ProjectError)?.message ?? error.localizedDescription
+            failure = .of(error)
         }
     }
 
@@ -331,7 +361,7 @@ final class LibraryModel: ObservableObject {
         await openOnce {
             switch result {
             case .failure(let error):
-                problem = error.localizedDescription
+                failure = .said(error.localizedDescription)
             case .success(let url):
                 if ProjectFiles.isInFolder(url, folder: folder()) {
                     await project(url)
@@ -341,12 +371,12 @@ final class LibraryModel: ObservableObject {
                 defer { if lent { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let data = try Data(contentsOf: url)
-                    let language = text.language
+                    let language = self.language
                     let name = url.lastPathComponent
                     let original = ProjectFiles.isProject(name) ? data : nil
                     await show(saveNew: true, original: original) { await OpenPiece.open(fileName: name, data: data, language: language) }
                 } catch {
-                    problem = error.localizedDescription
+                    failure = .said(error.localizedDescription)
                 }
             }
         }
@@ -354,12 +384,13 @@ final class LibraryModel: ObservableObject {
 
     /// A piece the app carries (v1.17, «Начать с классики»; Für Elise, the example, is one): added as an ordinary piece of
     /// the library, titled in the interface's language with its composer and the tag «Классика», and opened; a copy already
-    /// here, made on this iPad or synced from another, opens instead, as the player left it (E-starter-3).
-    func openStarter(_ starter: StarterPiece) async {
-        let text = text
+    /// here, made on this iPad or synced from another, opens instead, as the player left it (E-starter-3). `tag` is the
+    /// interface's word for «Классика».
+    func openStarter(_ starter: StarterPiece, tag: String) async {
+        let language = self.language
         await openOnce {
             if let existing = copy(of: starter) { return await project(existing) }
-            await show(saveNew: true) { await OpenPiece.starter(starter, text: text) }
+            await show(saveNew: true) { await OpenPiece.starter(starter, language: language, tag: tag) }
         }
     }
 
@@ -372,14 +403,14 @@ final class LibraryModel: ObservableObject {
 
     /// Get it here (#335): a project saved online downloaded as a new project file and opened, from then on an ordinary
     /// project on this iPad. A failed download says so in one line and leaves the library as it was.
-    func openDownloaded(_ download: () async -> Result<URL, ProjectError>) async {
+    func openDownloaded(_ download: () async -> Result<URL, OnlineFailure>) async {
         await openOnce {
-            problem = nil
+            failure = nil
             switch await download() {
             case .success(let url):
                 await project(url)
-            case .failure(let failure):
-                problem = failure.message
+            case .failure(let error):
+                failure = .notDownloaded(error)
             }
         }
     }
@@ -413,13 +444,13 @@ final class LibraryModel: ObservableObject {
             defer { opened(piece?.file) }
             do {
                 let data = try Data(contentsOf: file)
-                let language = text.language
+                let language = self.language
                 let asPdf = landing.page != nil
                 await show(file: file, landing: landing) {
                     await OpenPiece.open(fileName: file.lastPathComponent, data: data, language: language, asPdf: asPdf)
                 }
             } catch {
-                problem = error.localizedDescription
+                failure = .said(error.localizedDescription)
             }
         }
     }
@@ -441,18 +472,18 @@ final class LibraryModel: ObservableObject {
         }
         do {
             let data = try Data(contentsOf: url)
-            let language = text.language
+            let language = self.language
             let title = summaries[url]?.playersTitle
             await show(file: url) { await OpenPiece.open(fileName: url.lastPathComponent, data: data, language: language, title: title) }
         } catch {
-            problem = error.localizedDescription
+            failure = .said(error.localizedDescription)
         }
     }
 
     /// A piece that is only a PDF, opened with its PDF found where it lies; saved to its own file, which never takes a
     /// linked PDF's bytes.
     private func showFound(_ url: URL, _ found: AwayFound, title: String?) async {
-        let language = text.language
+        let language = self.language
         await show(file: url) { await OpenPiece.open(fileName: url.lastPathComponent, data: Data(found.project.utf8), language: language, title: title, pdf: found.data) }
     }
 
@@ -471,7 +502,7 @@ final class LibraryModel: ObservableObject {
     private func show(
         file: URL? = nil, saveNew: Bool = false, original: Data? = nil, landing: Landing? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
     ) async {
-        problem = nil
+        failure = nil
         switch await opener() {
         case .success(var opened):
             if let file {
@@ -483,7 +514,7 @@ final class LibraryModel: ObservableObject {
                     opened.file = url
                     if let original { await movePlaylists(of: original, savedTo: url) }
                 } catch {
-                    problem = (error as? ProjectError)?.message ?? error.localizedDescription
+                    failure = .of(error)
                 }
             }
             // In a screen's place (a landing) only that file is read again; every project is read when the library shows again.
@@ -497,7 +528,7 @@ final class LibraryModel: ObservableObject {
             if let earlier = piece { await ClosedPieces.close(earlier.id) }
             piece = opened
         case .failure(let error):
-            problem = error.message
+            failure = .opening(error)
         }
     }
 }

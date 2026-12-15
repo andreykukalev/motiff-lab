@@ -64,7 +64,7 @@ struct OpenPiece: Identifiable, Sendable {
     ) async -> Result<OpenPiece, EngraveError> {
         // E-library-2: a PDF this iPad cannot show is refused before it becomes a piece, as a damaged MusicXML is: its
         // screen would only say it cannot be read, and the library would keep a piece that never opens.
-        if data.starts(with: pdfStart), readablePdf(data) == nil { return .failure(EngraveError(message: UIText.of(language)["pdf.unreadable"])) }
+        if data.starts(with: pdfStart), readablePdf(data) == nil { return .failure(EngraveError(.unreadablePdf, language: language)) }
         let fields = openRequest(language: language, asPdf: asPdf, pdf: pdf)
         let request = facadeRequest(fields)
         let evenBars = await MainActor.run { DeviceSettings.shared.isOn("score.evenBars") }
@@ -76,10 +76,10 @@ struct OpenPiece: Identifiable, Sendable {
             let answer = MusicCore.open(fileName: fileName, data: data, request: request)
             ProbeCounts.shared.mark("opened")
             guard let opened = facadeObject(answer) else {
-                return .failure(EngraveError(message: UIText.of(language)["opening.noAnswer"]))
+                return .failure(EngraveError(.noAnswer, language: language))
             }
             guard let piece = (opened["piece"] as? NSNumber)?.int32Value, piece > 0 else {
-                return .failure(EngraveError(message: opened["message"] as? String ?? UIText.of(language)["opening.failed"]))
+                return .failure(.core(opened["message"] as? String, else: .notOpened, language: language))
             }
             let own = PieceSummary(answer: answer)
             let title = Self.title(of: fileName, given: given, own: own)
@@ -94,7 +94,7 @@ struct OpenPiece: Identifiable, Sendable {
             let larger = screen.flatMap { page in
                 PieceCore(piece: piece).largerNotesHere().flatMap { $0.step > 0 ? Engraver.larger(percent: $0.percent, page: page, evenBars: evenBars) : nil }
             }
-            switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, text: UIText.of(language)) {
+            switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, language: language) {
             case .success(let engraving):
                 ProbeCounts.shared.mark("engraved")
                 return .success(OpenPiece(
@@ -173,11 +173,12 @@ struct OpenPiece: Identifiable, Sendable {
 
     /// A piece the app carries (v1.17, «Начать с классики»), opened from its file as a new piece: titled in the interface's
     /// language, with its composer and the tag «Классика» set on the piece open in music-core (`project.metadata`), so the
-    /// project file it is first saved to has them, as if the player had typed them in its properties.
-    static func starter(_ piece: StarterPiece, text: UIText) async -> Result<OpenPiece, EngraveError> {
-        guard let data = piece.data else { return .failure(EngraveError(message: text["opening.failed"])) }
-        let details = StarterPieces.details(piece, text)
-        let opened = await open(fileName: piece.file, data: data, language: text.language, title: details["title"] as? String)
+    /// project file it is first saved to has them, as if the player had typed them in its properties. `tag` is the tag's
+    /// word in `language`, as the interface says it.
+    static func starter(_ piece: StarterPiece, language: String, tag: String) async -> Result<OpenPiece, EngraveError> {
+        guard let data = piece.data else { return .failure(EngraveError(.notOpened, language: language)) }
+        let details = StarterPieces.details(piece, language: language, tag: tag)
+        let opened = await open(fileName: piece.file, data: data, language: language, title: details["title"] as? String)
         guard case .success(let shown) = opened else { return opened }
         let request = facadeRequest(details)
         _ = await MusicCore.run { PieceCore(piece: shown.id).send(.projectMetadata, request) }

@@ -291,17 +291,6 @@ enum LibraryShelf {
         return Array(composers.filter { fold($0).contains(wanted) }.prefix(5))
     }
 
-    /// When a piece was opened, in words relative to now in the interface's language: «вчера», «3 дня назад», "yesterday";
-    /// a time ahead of this iPad's clock (another device's) is said as now (E-lib-4). The line, the panel's row and the
-    /// card of «Продолжить» say it so.
-    static func when(_ date: Date, _ text: UIText, now: Date = Date()) -> String {
-        // The format style counts from the clock, not from `now`: the formatter counts from `now`.
-        let formatter = RelativeDateTimeFormatter()
-        formatter.dateTimeStyle = .named
-        formatter.locale = Locale(identifier: text.language)
-        return formatter.localizedString(for: min(date, now), relativeTo: now)
-    }
-
     /// Lower case without accents: "Für Élise" is "fur elise", "Ёлка" is "елка", "й" is "и".
     static func fold(_ text: String) -> String {
         var scalars = String.UnicodeScalarView()
@@ -391,40 +380,6 @@ enum LibrarySource: CaseIterable, Equatable, Sendable {
         if summary.drafts > 0 { has.insert(.drafts) }
         if summary.guitar { has.insert(.guitar) }
         return allCases.filter(has.contains)
-    }
-
-    /// Its icon in the kit.
-    var icon: String {
-        switch self {
-        case .pdf: "pages"
-        case .notes: "notes"
-        // As Sources marks notes recognised from a PDF or a recording (`SourceLayers`).
-        case .scanned: "fromPdf"
-        case .heard: "fromRec"
-        case .recording: "mic"
-        case .photos: "camera"
-        case .midi: "roll"
-        // The Pen's mode, where marks are made, and the selection's «Черновик».
-        case .marks: "pen"
-        case .drafts: "assemble"
-        case .guitar: "guitar"
-        }
-    }
-
-    /// Its name, for the tooltip and VoiceOver.
-    func label(_ text: UIText) -> String {
-        switch self {
-        case .pdf: text["library.source.pdf"]
-        case .notes: text["library.source.notes"]
-        case .scanned: text["library.source.scanned"]
-        case .heard: text["library.source.heard"]
-        case .recording: text["library.source.recording"]
-        case .photos: text["library.source.photos"]
-        case .midi: text["library.source.midi"]
-        case .marks: text["library.source.marks"]
-        case .drafts: text["library.source.drafts"]
-        case .guitar: text["library.source.guitar"]
-        }
     }
 }
 

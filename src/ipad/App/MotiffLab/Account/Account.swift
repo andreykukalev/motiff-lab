@@ -131,6 +131,19 @@ struct PlayerProfile: Equatable, Sendable {
     }
 }
 
+/// Why a sign-in did not work (its words: AccountWords.swift): MSAL could not be set up, with the system's words, or the
+/// sign-in itself failed.
+struct SignInFailure: Equatable, Sendable {
+    /// The system's words when MSAL could not be set up; nil when the sign-in failed.
+    let detail: String?
+}
+
+/// Why the player's name and photo were not kept (its words: AccountWords.swift): Main is read only in this build, the
+/// API did not take them, or the photo is too large.
+enum ProfileNotSaved: Equatable, Sendable {
+    case readOnly, failed, photoTooLarge
+}
+
 /// The player's account, when the app has sign-in: who is signed in, tokens for the API and the hosted scan server,
 /// and the plan the API answers. As in the web app (Account/CloudAccount.cs), a tester's choice of Pro or no Pro is kept
 /// on this device and sent with every request to the API and the scan server (`Motiff-Plan`), which trust it only from a
@@ -157,7 +170,8 @@ final class Account: ObservableObject {
     /// The name and photo the player chose; nil while signed out, before the API answers, or when it cannot be reached.
     @Published private(set) var profile: PlayerProfile?
     @Published private(set) var busy = false
-    @Published var problem: String?
+    /// Why the last sign-in did not work; nil once one starts again (its words: AccountWords.swift).
+    @Published private(set) var signInFailure: SignInFailure?
     /// The server environment the app works in now, and whether writing to Main was allowed for this build.
     @Published private(set) var environment: ServerEnvironment
     @Published private(set) var mainWritesAllowed: Bool
@@ -172,26 +186,22 @@ final class Account: ObservableObject {
     private var made: MSALPublicClientApplication?
     private let defaults: UserDefaults
     private let session: URLSession
-    /// The words given for a test; nil follows the interface's language as it is now (InterfaceLanguage).
-    private let fixedText: UIText?
-    private var text: UIText { fixedText ?? .current }
     private var account: MSALAccount?
     /// Counts the asks for the plan, so only the latest one's answer is shown.
     private var planAsks = 0
 
-    init(setup: EnvironmentSetup? = .bundled, defaults: UserDefaults = .standard, session: URLSession = .shared, text: UIText? = nil) {
+    init(setup: EnvironmentSetup? = .bundled, defaults: UserDefaults = .standard, session: URLSession = .shared) {
         self.setup = setup
         self.defaults = defaults
         self.session = session
-        fixedText = text
         choice = defaults.string(forKey: Self.choiceKey).flatMap(Plan.init(rawValue:))
         environment = setup.map { $0.current(chosen: defaults.string(forKey: $0.choiceKey)) } ?? .main
         mainWritesAllowed = EnvironmentSetup.mainWritesAllowed(defaults)
     }
 
     /// An account on one environment's servers only: Main, read and written as in a build from main.
-    convenience init(options: AccountOptions?, defaults: UserDefaults = .standard, session: URLSession = .shared, text: UIText? = nil) {
-        self.init(setup: options.map { EnvironmentSetup(main: $0, test: nil, buildDefault: .main) }, defaults: defaults, session: session, text: text)
+    convenience init(options: AccountOptions?, defaults: UserDefaults = .standard, session: URLSession = .shared) {
+        self.init(setup: options.map { EnvironmentSetup(main: $0, test: nil, buildDefault: .main) }, defaults: defaults, session: session)
     }
 
     /// The sign-in and the servers of the environment the app works in; nil in a build without sign-in.
@@ -307,19 +317,19 @@ final class Account: ObservableObject {
         do {
             application = try client()
         } catch {
-            problem = "\(text["account.signInFailed"]) (\(error.localizedDescription))"
+            signInFailure = SignInFailure(detail: error.localizedDescription)
             return
         }
         busy = true
         defer { busy = false }
-        problem = nil
+        signInFailure = nil
         let parameters = MSALInteractiveTokenParameters(scopes: [options.apiScope], webviewParameters: MSALWebviewParameters(authPresentationViewController: presenter))
         if !options.scanScope.isEmpty { parameters.extraScopesToConsent = [options.scanScope] }
         parameters.promptType = create ? .create : .selectAccount
         // «Войдите снова»: the same account, as MSAL recovers from interaction required, its email already given.
         if signInExpired, !create, let account { parameters.account = account }
         // External ID takes both: ui_locales picks the page's language, mkt its market strings.
-        let locale = text.language == "ru" ? "ru-RU" : "en-US"
+        let locale = AppLanguage.current == "ru" ? "ru-RU" : "en-US"
         parameters.extraQueryParameters = ["ui_locales": locale, "mkt": locale]
         do {
             let (signedIn, idToken) = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<(MSALAccount, String?), Error>) in
@@ -339,7 +349,7 @@ final class Account: ObservableObject {
             await refreshProfile()
         } catch {
             if (error as NSError).domain == MSALErrorDomain, (error as NSError).code == MSALError.userCanceled.rawValue { return }
-            problem = text["account.signInFailed"]
+            signInFailure = SignInFailure(detail: nil)
         }
     }
 
@@ -390,15 +400,6 @@ final class Account: ObservableObject {
         case readOnly
         /// The API did not do it: the player stays signed in.
         case failed
-
-        /// What the player is told under the button; nil when it went or nothing was asked.
-        var problemKey: String? {
-            switch self {
-            case .readOnly: "account.deleteReadOnly"
-            case .failed: "account.deleteFailed"
-            case .done, .signedOut, .busy: nil
-            }
-        }
     }
 
     /// An access token for the scope without asking the player anything, or why there is none; updates `signInExpired` by
@@ -459,21 +460,21 @@ final class Account: ObservableObject {
         profile = PlayerProfile.read(answer)
     }
 
-    /// Keeps the player's name and photo (nil clears either); nil when kept, else what went wrong in the player's words.
-    func saveProfile(name: String?, photo: String?) async -> String? {
-        guard writes else { return text["environment.notSaved"] }
+    /// Keeps the player's name and photo (nil clears either); nil when kept, else what went wrong.
+    func saveProfile(name: String?, photo: String?) async -> ProfileNotSaved? {
+        guard writes else { return .readOnly }
         guard let options, player != nil, let token = await tokenUpdatingSignIn(options.apiScope).value,
               var request = request(path: "profile", token: token)
-        else { return text["profile.notSaved"] }
+        else { return .failed }
         request.httpMethod = "PUT"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String: Any] = ["name": name.map { $0 as Any } ?? NSNull(), "photo": photo.map { $0 as Any } ?? NSNull()]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         guard let answer = try? await session.data(for: request), let status = (answer.1 as? HTTPURLResponse)?.statusCode else {
-            return text["profile.notSaved"]
+            return .failed
         }
         guard status == 200, let saved = PlayerProfile.read(answer.0) else {
-            return text[status == 413 ? "profile.photoTooLarge" : "profile.notSaved"]
+            return status == 413 ? .photoTooLarge : .failed
         }
         profile = saved
         return nil

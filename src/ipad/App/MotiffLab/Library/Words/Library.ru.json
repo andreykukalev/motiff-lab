@@ -99,5 +99,7 @@
   "starter.period.classical": "Классицизм",
   "starter.period.romantic": "Романтизм",
   "starter.level.beginner": "Начальный уровень",
-  "starter.level.intermediate": "Средний уровень"
+  "starter.level.intermediate": "Средний уровень",
+  "starter.tag": "Классика",
+  "testLibrary.clearedElsewhere": "Всё очищено с другого устройства для нового цикла тестирования, поэтому тестовая библиотека здесь тоже очищена."
 }

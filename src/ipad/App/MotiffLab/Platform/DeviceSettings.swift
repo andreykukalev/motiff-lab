@@ -27,7 +27,7 @@ final class DeviceSettings: ObservableObject {
     /// The preferences key that holds the kept values.
     static let storeKey = "motiff.settings"
     /// What this store does not keep: it holds every value music-core states, defaults too, and the language is kept only
-    /// once picked (`UIText.languageKey`); saving online and analytics have their own places.
+    /// once picked (`AppLanguage.key`); saving online and analytics have their own places.
     private static let notKept: Set<String> = ["appearance.language", "account.saveOnline", "account.analytics"]
 
     private let store: UserDefaults
@@ -111,7 +111,7 @@ final class DeviceSettings: ObservableObject {
         var request = change
         var kept = store.dictionary(forKey: Self.storeKey) as? [String: String] ?? [:]
         // The language as the interface shows it: the one picked, else the iPad's.
-        kept["appearance.language"] = UIText.language(in: store)
+        kept["appearance.language"] = AppLanguage.chosen(in: store)
         request["values"] = kept
         let body = facadeRequest(request)
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.settingsState, body) }

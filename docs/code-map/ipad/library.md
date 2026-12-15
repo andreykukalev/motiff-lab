@@ -15,14 +15,17 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   to the library or another piece, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
   `continuing` for «Продолжить», `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them
   with its picture), a PDF not
-  found where it lies (`away`), the line under the header (`problem`, `showProblem`) and `opening`. Made with the folder,
+  found where it lies (`away`), the line under the header (`failure`, a `LibraryProblem`, and `showProblem`) and
+  `opening`; no words (v2.0 stage 0): it is made with the interface's `language`, and `LibraryWords.swift`, the old
+  interface's, gives `problem`, `playlistsNote`, `text`, `init(text:)` and `openStarter(_:)` (the tag's word). Made with the folder,
   the defaults, how a file is removed and the recognition's `opened` (Import's queue, handed in), which `piece` alone
   tells the file on screen (and an open under way the file it reads).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
   `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the file's
   `lastOpened`, v1.13), `LibraryPage`, search, filters, order, `byComposer` (`LibrarySection`, the panel's «По
-  композитору»), the index's letters, `when` (the one «вчера» of a line, a panel row and a card), `LibrarySource` (what a
-  piece holds, its quiet icons: sources, recognised notes, the player's marks, drafts, the guitar last; v1.13).
+  композитору»), the index's letters, `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
+  drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
+  `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
 - `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `StarterShelf.swift` (v1.17, «Начать с классики», #62): `StarterShelf`, the pieces the app carries as cards (title,
@@ -57,7 +60,8 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   piece is, its title, its composer or kind and when it was opened, its memo line once its map was read, v1.15, and the
   path's line under it once the piece closed with a place worked at, v1.16; `kind`, a piece that is only its recording called a
   recording, `PieceSummary.isRecordingOnly`, v1.1). `PiecePropertiesSheet.swift`: title, composer, tags, playlists.
-- `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there, `AwayPieceSheet`.
+- `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there; what the library
+  asks, `AwayPieceSheet.swift`.
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the
   model's edits (`createPlaylist`, `renamePlaylist`, `deletePlaylist`, `addToPlaylist`, `removeFromPlaylist`,
   `movePieces`, `keepPlaylists` for the properties' checkmarks, `openPlaylist`), each through music-core;
@@ -78,7 +82,7 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   cannot show is refused by `OpenPiece.open` before it becomes a piece (E-library-2). What Files offers is
   `OpenPiece.openable`.
 - `delete(_:)` is the one way a piece is deleted: a file that cannot be removed keeps its line and the library says why
-  (E-library-5). The screen calls it through `Workspace/LibraryOnline.deleteHereAndOnline`, which marks the piece's
+  (E-library-5). The screen calls it through `Workspace/LibrarySync.deleteHereAndOnline`, which marks the piece's
   online copy to go (`CloudSync.markDeletedHere`, v1.6 c-17b) and starts a pass.
 
 ## PDF | Notes (lifecycle, `../ui-review-2026-11.md`)
@@ -108,7 +112,7 @@ library is a panel over it (`LibraryPanel`) and `LibraryView` is «Вся биб
   (`PlaylistsRecord.move`, in the library's order: every piece the first time, then any read later still naming them;
   `open` does so for an earlier build's project file opened from Files), then `reloadPlaylists` reads it
   (`shelfPlaylists`, `playlistsFile`: `PlaylistsFileState` readable, later build or damaged; `playlistsEditable`,
-  `playlistsNote`, the one quiet line, E-playlists-6) and re-keys a piece known by another id before
+  `playlistsNotice`, the one quiet line, E-playlists-6) and re-keys a piece known by another id before
   (`playlists.rekey`); the screen gives the file to every sync pass and calls `reloadPlaylists` after it. `delete`
   forgets the piece on every playlist (`playlists.forget`).
 - What a piece is on is `playlistNames` (by project id), never `PieceSummary.playlists` (only the move reads that);
