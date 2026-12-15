@@ -347,5 +347,6 @@
   "polkaLibrary.source.licence": "Лицензия: {0}",
   "polkaLibrary.source.page": "Страница издания",
   "pageView.next": "Следующая страница",
-  "pageView.previous": "Предыдущая страница"
+  "pageView.previous": "Предыдущая страница",
+  "sync.previousCopy": "{0} (прежняя копия, {1})"
 }

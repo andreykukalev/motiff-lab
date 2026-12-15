@@ -88,3 +88,22 @@ struct PolkaLibraryRoot: View {
         }
     }
 }
+
+extension LibrarySync {
+    /// A previous copy's title in `text`'s words, «{0} (прежняя копия, 11.11.2026, 20:40)», "{0}" standing for the
+    /// piece's title.
+    static func copyTitle(_ text: UIText) -> @Sendable (Date) -> String {
+        let previous = text.format("sync.previousCopy", "{0}", "%@")
+        let language = text.language
+        return { made in previous.replacingOccurrences(of: "%@", with: when(made, language: language)) }
+    }
+
+    /// "11.11.2026, 20:40" in the interface's language, for a previous copy's title.
+    nonisolated private static func when(_ date: Date, language: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: language)
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+}

@@ -340,5 +340,6 @@
   "polkaLibrary.source.licence": "Licence: {0}",
   "polkaLibrary.source.page": "Edition page",
   "pageView.next": "Next page",
-  "pageView.previous": "Previous page"
+  "pageView.previous": "Previous page",
+  "sync.previousCopy": "{0} (previous copy, {1})"
 }
