@@ -48,16 +48,16 @@ for feedback:
 
 1. The UX designer's review of the version's screens (`roles/ux-designer.md`, «Review before a tag»); its findings
    are fixed or put to Andrei before the tag.
-2. Open a pull request to `develop` that sets `VERSION` to `0.<n>` and merge it on green: the `Version` workflow tags
-   that commit `v0.<n>` and starts the iPad tests on the tag (a cloud thread cannot push tags itself).
+2. Open a pull request to `develop` that sets `VERSION` to `<major>.<minor>` and merge it on green: the `Version`
+   workflow tags that commit `v<major>.<minor>` and starts the iPad tests on the tag (a cloud thread cannot push tags itself).
 3. Write the version note: what is new, what to check (what is new, as `provisional` entries of `docs/ux-baseline.md`
    with ids), what is uncertain, «Решено без вас» (3–5 lines with links), «Подпилено без вас» (the robustness fixes
    and the new entries of `docs/ui-edge-cases.md`, one line each),
    which models were used and roughly how much of the limits.
-4. Ask the coordinator to open the thread «Версия 0.<n>» with the note, and close the previous version's thread.
+4. Ask the coordinator to open the thread «Версия <major>.<minor>» with the note, and close the previous version's thread.
 5. Rewrite `state.md` and write the handover: what is done, what is in work, what waits for Andrei.
 6. After Andrei's test, update the baseline's entries (`docs/ux-baseline.md`, "How the list changes") and make the
-   «baseline of 0.<n>» pull request the next version's first: a test for each newly approved entry.
+   «baseline of <major>.<minor>» pull request the next version's first: a test for each newly approved entry.
 
 ## A stable version
 
