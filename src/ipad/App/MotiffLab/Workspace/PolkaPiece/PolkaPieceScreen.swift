@@ -11,7 +11,7 @@ struct PolkaPieceScreen: View {
     @ObservedObject private var pageViews = PageViewModel.shared
     let back: () -> Void
     /// The open panel's title; nil while none is open. Stage 1 has no panel of its own: a Debug build opens a sample one
-    /// with `-ml-polka-panel`, for the pictures of its place (PolkaPieceEntry).
+    /// with `-ml-polka-panel`, for the pictures of its place (PolkaLibraryRoot).
     @State private var panel: String?
     @State private var panelHeight: CGFloat?
     @State private var landscape: Bool?

@@ -1,10 +1,10 @@
 import Foundation
 import os
 
-/// The speed marks of the piece screen (docs/performance.md, docs/performance-baseline.md «Needs a signpost in the app»):
-/// `os_signpost` intervals under the app's subsystem and the category «speed», which `XCTOSSignpostMetric` and Instruments
-/// read by name. Each interval begins where the action is taken and ends where its answer is on the screen, as near as the
-/// app sees it; what it cannot see is said at the name.
+/// The speed marks of the piece screen and the library (docs/performance.md, docs/performance-baseline.md «Needs a
+/// signpost in the app»): `os_signpost` intervals under the app's subsystem and the category «speed», which
+/// `XCTOSSignpostMetric` and Instruments read by name. Each interval begins where the action is taken and ends where its
+/// answer is on the screen, as near as the app sees it; what it cannot see is said at the name.
 enum PolkaSpeed {
     /// A tap on the notes to the sound's position or the place drawn.
     static let tap: StaticString = "tap"
@@ -16,6 +16,11 @@ enum PolkaSpeed {
     static let rotation: StaticString = "rotation.blank-frame"
     /// Play to the player playing (the engine's first buffer is not seen from here).
     static let playSound: StaticString = "play.sound"
+    /// The library's list made again for a key typed in its search (or a filter, the order, the pieces changed) to the
+    /// list on the screen.
+    static let librarySearch: StaticString = "library-search"
+    /// The library's screen (launch, «Библиотека» on the piece screen) to its first frame.
+    static let libraryFirstFrame: StaticString = "library.first-frame"
 
     private static let signposter = OSSignposter(subsystem: Bundle.main.bundleIdentifier ?? "MotiffLab", category: "speed")
 

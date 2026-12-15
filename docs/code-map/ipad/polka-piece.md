@@ -7,9 +7,8 @@ build launched with `-ml-polka`; the old interface stays the app's.
 
 ## Files
 
-- `PolkaPieceEntry.swift`: `LibraryView.root` (the app's root: the library, or under `-ml-polka` the entry in its place)
-  and, Debug only, `PolkaPieceEntry`: the piece opened last (`LibraryModel.reopenLast`) when it is notes, else the
-  starter piece; `-ml-polka-panel` opens a sample panel; «Библиотека» leaves for the app's library.
+- The way in: the library of «Полка» opens the piece on this screen and its «Библиотека» comes back to it
+  ([polka-library](polka-library.md), `PolkaLibraryRoot`, which also passes `-ml-polka-panel`'s sample panel).
 - `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select, gestures: .kit`, one web view while
   the piece is open, `Web/polka-score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
   sound's position, the place is what plays, the playheads follow); the place's notice («Вернуть прежнее»), the bar
@@ -24,7 +23,8 @@ build launched with `-ml-polka`; the old interface stays the app's.
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands and its portrait height; the grab handle and
   «Выше или ниже»).
 - `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` (category `speed`): `tap`,
-  `panel.first-frame`, `page-turn`, `rotation.blank-frame`, `play.sound`.
+  `panel.first-frame`, `page-turn`, `rotation.blank-frame`, `play.sound`, and the library's `library-search` and
+  `library.first-frame`.
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/polka-score.html`
   and `polka-score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 

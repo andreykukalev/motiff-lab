@@ -22,7 +22,7 @@ entries that protect it (the UX baseline, `docs/ux-baseline.md`, by its area ids
 | Folder | Map | Holds |
 | --- | --- | --- |
 | `Platform/` | [platform](ipad/platform.md) ([the kit «Полка»](ipad/polka-kit.md)) | music-core's port, the score page's port, design tokens, the 2.0 kit's tokens and components, words, project files, the app |
-| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the score's screen and its controller |
+| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the library of «Полка»](ipad/polka-library.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the score's screen and its controller |
 | `Selection/` | [selection](ipad/selection.md) | the one selection, its tools and history, phrases |
 | `Playback/` | [playback](ipad/playback.md) | the player, the engine, the pill's Play, metronome, tempo, Expand |
 | `Roll/` | [roll](ipad/roll.md) | the piano roll in the drawer |
@@ -58,7 +58,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   (`Platform/ScreensHook.swift`, Debug only, under `-ml-screens`); `ScreensHook.project(for:recording:)` makes the file
   given into a piece with notes and its PDF (`-ml-screens-both`) or a recording's piece (`-ml-screens-recording`).
 - `PolkaGalleryUITests.swift` pictures the kit «Полка»'s gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the
-  piece screen of «Полка» (`-ml-polka`, `-ml-polka-panel`) in both orientations ([polka-piece](ipad/polka-piece.md)).
+  piece screen of «Полка» (`-ml-polka`, `-ml-polka-panel`) in both orientations ([polka-piece](ipad/polka-piece.md)),
+  `PolkaLibraryUITests.swift` its library (`-ml-polka`) in both orientations and themes ([polka-library](ipad/polka-library.md)).
 - The speed tests ([`../performance-baseline.md`](../performance-baseline.md)), only with `SPEED_TEST`: `Speed.swift`
   the harness, no screen in it; `SpeedUITests.swift` and `SpeedJourneys.swift` 1.19's thin journeys.
 

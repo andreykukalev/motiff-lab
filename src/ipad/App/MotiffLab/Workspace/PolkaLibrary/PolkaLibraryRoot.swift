@@ -1,0 +1,106 @@
+import SwiftUI
+
+extension LibraryView {
+    /// The app's root: the library; in a Debug build launched with `-ml-polka`, the library of «Полка» and its piece screen
+    /// in its place (PolkaLibraryRoot), until version 2.0 makes them the app's.
+    @ViewBuilder static var root: some View {
+        #if DEBUG
+        if PolkaLibraryRoot.requested {
+            PolkaLibraryRoot()
+        } else {
+            LibraryView()
+        }
+        #else
+        LibraryView()
+        #endif
+    }
+}
+
+/// The library of «Полка» and the piece screen it opens (version 2.0, stage 1; brief 4.1, 6.8.7): the one owner of the
+/// library's state (`LibraryModel`, the sync with the pieces online, the files being added). The app opens on the piece
+/// opened last when it opens on its notes, else on the library (the first-launch page while it is empty, B-99); a piece
+/// opened shows its screen, and its «Библиотека» comes back here. A piece that is only a PDF or a recording has no screen
+/// in stage 1 (the piece screen is the notes'), so it stays in the library. The library is read again and synced as a
+/// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks.
+struct PolkaLibraryRoot: View {
+    #if DEBUG
+    static var requested: Bool { ProcessInfo.processInfo.arguments.contains("-ml-polka") }
+    #endif
+
+    /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
+    private static var samplePanel: String? {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-ml-polka-panel") ? "Панель" : nil
+        #else
+        nil
+        #endif
+    }
+
+    /// Whether the piece opens on the piece screen of stage 1: its notes, not a PDF alone or a recording.
+    static func opensOnNotes(_ piece: OpenPiece) -> Bool {
+        !piece.isDocument && piece.recording == nil
+    }
+
+    @EnvironmentObject private var account: Account
+    @StateObject private var library: LibraryModel
+    /// What the library shows (its section, its list, the groups folded), kept while a piece is open.
+    @StateObject private var browser: PolkaLibraryBrowser
+    @StateObject private var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
+    @StateObject private var adding = PolkaLibraryAdding()
+    @AppStorage(CloudSync.onKey) private var syncOn = true
+    @Environment(\.scenePhase) private var phase
+    @State private var launched = false
+
+    init() {
+        let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
+                                   pieceLeft: { PageViewModel.shared.pieceClosed() })
+        _library = StateObject(wrappedValue: library)
+        _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
+    }
+
+    var body: some View {
+        Group {
+            if !launched {
+                PolkaColor.paper.ignoresSafeArea()
+            } else if let piece = library.piece, Self.opensOnNotes(piece), !adding.several {
+                PolkaPieceScreen(piece: piece, panel: Self.samplePanel) { library.piece = nil }
+                    .id(piece.id)
+            } else {
+                PolkaLibraryScreen(library: library, adding: adding, browser: browser, signedIn: account.player != nil,
+                                   online: sync.online.count, getOnline: getOnline)
+            }
+        }
+        .task { await launch() }
+        // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it.
+        .onChange(of: library.piece?.file) { _, _ in Task { await library.reload(); await refreshOnline() } }
+        .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
+        .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
+        .onChange(of: syncOn) { _, on in if on { Task { await refreshOnline() } } }
+    }
+
+    /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it), then the piece opened last
+    /// when it opens on its notes.
+    private func launch() async {
+        #if DEBUG
+        if ScreensHook.active { _ = ScreensHook.start() }
+        #endif
+        await library.reload()
+        if await library.reopenLast(), let piece = library.piece, !Self.opensOnNotes(piece) { library.piece = nil }
+        launched = true
+        await refreshOnline()
+    }
+
+    private func refreshOnline() async {
+        await sync.refresh(account, library, syncOn: syncOn)
+    }
+
+    /// «Загрузить сохранённые онлайн» (B-99): every piece saved online that is not here is kept here, then the library
+    /// is read again.
+    private func getOnline() {
+        Task {
+            for project in sync.online { _ = await account.online.keep(project) }
+            await library.reload()
+            await refreshOnline()
+        }
+    }
+}

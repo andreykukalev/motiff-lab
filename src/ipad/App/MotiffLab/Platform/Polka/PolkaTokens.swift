@@ -376,4 +376,16 @@ enum PolkaMeasure {
     static let grabHeight: CGFloat = 5
     /// canvas P-02: панель в книжной ориентации от 560 до 1042
     static let panelPortraitHeight: CGFloat = 482
+    /// canvas B-26, B-139: диалог «Добавить пьесу», «Добавлены не все файлы» 718–720 шириной
+    static let dialogWidth: CGFloat = 720
+    /// canvas B-61: диалог «Сведения о пьесе» 560 шириной
+    static let dialogNarrowWidth: CGFloat = 560
+    /// canvas B-12, B-143: поле поиска библиотеки 300 шириной
+    static let librarySearchWidth: CGFloat = 300
+    /// canvas B-58, B-59: столбец «Теги» списка пьес 176
+    static let libraryTagsColumn: CGFloat = 176
+    /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
+    static let libraryMaterialsColumn: CGFloat = 120
+    /// canvas B-12, B-58: плитка значка материала 26 в строке пьесы
+    static let materialTile: CGFloat = 26
 }

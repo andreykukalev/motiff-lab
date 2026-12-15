@@ -31,5 +31,11 @@
   "place-knob-border": { "$type": "dimension", "$value": "2.5px", "$source": "canvas B-62, B-63: обводка ручки места edge 2.5" },
   "grab-width": { "$type": "dimension", "$value": "40px", "$source": "canvas P-02: ручка края панели 40×5" },
   "grab-height": { "$type": "dimension", "$value": "5px", "$source": "canvas P-02: ручка края панели 40×5" },
-  "panel-portrait-height": { "$type": "dimension", "$value": "482px", "$source": "canvas P-02: панель в книжной ориентации от 560 до 1042" }
+  "panel-portrait-height": { "$type": "dimension", "$value": "482px", "$source": "canvas P-02: панель в книжной ориентации от 560 до 1042" },
+  "dialog-width": { "$type": "dimension", "$value": "720px", "$source": "canvas B-26, B-139: диалог «Добавить пьесу», «Добавлены не все файлы» 718–720 шириной" },
+  "dialog-narrow-width": { "$type": "dimension", "$value": "560px", "$source": "canvas B-61: диалог «Сведения о пьесе» 560 шириной" },
+  "library-search-width": { "$type": "dimension", "$value": "300px", "$source": "canvas B-12, B-143: поле поиска библиотеки 300 шириной" },
+  "library-tags-column": { "$type": "dimension", "$value": "176px", "$source": "canvas B-58, B-59: столбец «Теги» списка пьес 176" },
+  "library-materials-column": { "$type": "dimension", "$value": "120px", "$source": "canvas B-58, B-59: столбец «Материалы» списка пьес 120" },
+  "material-tile": { "$type": "dimension", "$value": "26px", "$source": "canvas B-12, B-58: плитка значка материала 26 в строке пьесы" }
 }

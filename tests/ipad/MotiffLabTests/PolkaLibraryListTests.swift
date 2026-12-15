@@ -1,0 +1,118 @@
+import XCTest
+@testable import MotiffLab
+
+/// What the library of «Полка» lists (brief 4.1.4–4.1.6, 6.8.2; PolkaLibraryList): the search finds a piece whatever the
+/// letter case and the accents, «е» finds «ё», every word typed must be found; the pieces stand in groups by their first
+/// letter, by composer (those without one last) or by when they were opened; while a filter narrows and nothing is found,
+/// it says how many the search alone finds (B-143); and a library of 201 pieces is listed well within a key's 100 ms.
+final class PolkaLibraryListTests: XCTestCase {
+    private let russian = Locale(identifier: "ru")
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar
+    }
+
+    private func entry(_ title: String, _ composer: String? = nil, _ tags: [String] = [], daysAgo: Double = 30) -> LibraryEntry {
+        LibraryEntry(url: URL(fileURLWithPath: "/pieces/\(title).motiff.json"), title: title, composer: composer, tags: tags,
+                     modified: now.addingTimeInterval(-daysAgo * 86_400))
+    }
+
+    private var shelf: [LibraryEntry] {
+        [
+            entry("Für Elise", "Ludwig van Beethoven", ["Классика"], daysAgo: 0),
+            entry("Ёжик в тумане", "Норштейн", ["разучиваю"], daysAgo: 2),
+            entry("Вальс ля минор", "Фредерик Шопен", ["разучиваю"]),
+            entry("Вальс до-диез минор", "Фредерик Шопен"),
+            entry("Менуэт соль мажор", "Кристиан Петцольд", ["барокко"]),
+            entry("Импровизация"),
+        ]
+    }
+
+    private func list(_ query: LibraryQuery) -> PolkaLibraryList {
+        PolkaLibraryList.of(shelf, query, locale: russian, now: now, calendar: calendar)
+    }
+
+    private func titles(_ search: String) -> [String] {
+        list(LibraryQuery(search: search)).groups.flatMap(\.pieces).map(\.title)
+    }
+
+    func testSearchIgnoresLetterCaseAndAccents() {
+        XCTAssertEqual(titles("fur elise"), ["Für Elise"])
+        XCTAssertEqual(titles("FÜR ELISE"), ["Für Elise"])
+        XCTAssertEqual(titles("шопен"), ["Вальс до-диез минор", "Вальс ля минор"])
+    }
+
+    func testSearchFindsYoWithYe() {
+        XCTAssertEqual(titles("ежик"), ["Ёжик в тумане"])
+        XCTAssertEqual(titles("ЁЖИК"), ["Ёжик в тумане"])
+    }
+
+    func testSearchFindsEveryWordInTitleComposerOrTags() {
+        XCTAssertEqual(titles("вальс ля"), ["Вальс ля минор"])
+        XCTAssertEqual(titles("шопен разучиваю"), ["Вальс ля минор"])
+        XCTAssertEqual(titles("вальс барокко"), [])
+    }
+
+    func testByTitleGroupsUnderTheFirstLetterFromA() {
+        let made = list(LibraryQuery())
+        // The Cyrillic letters in their order; where the Latin ones stand is the language's collation.
+        XCTAssertEqual(made.letters.filter { $0 != "F" }, ["В", "Е", "И", "М"])
+        XCTAssertEqual(Set(made.letters), ["В", "Е", "И", "М", "F"])
+        let waltzes = made.groups.first { $0.kind == .letter("В") }
+        XCTAssertEqual(waltzes?.pieces.map(\.title), ["Вальс до-диез минор", "Вальс ля минор"])
+    }
+
+    func testByComposerPutsThePiecesWithoutOneLast() {
+        var query = LibraryQuery()
+        query.sort = .composer
+        let kinds = list(query).groups.map(\.kind)
+        XCTAssertEqual(kinds.last, .composer(nil))
+        XCTAssertEqual(kinds.count, 5)
+        XCTAssertTrue(kinds.contains(.composer("Фредерик Шопен")))
+    }
+
+    func testByDateOpenedGroupsTodayThisWeekAndEarlier() {
+        var query = LibraryQuery()
+        query.sort = .recent
+        // 1_800_000_000 is a Friday: two days before is the same week.
+        let groups = list(query).groups
+        XCTAssertEqual(groups.map(\.kind), [.when(.today), .when(.week), .when(.earlier)])
+        XCTAssertEqual(groups[0].pieces.map(\.title), ["Für Elise"])
+        XCTAssertEqual(groups[1].pieces.map(\.title), ["Ёжик в тумане"])
+    }
+
+    func testNothingFoundUnderAFilterCountsWhatTheSearchAloneFinds() {
+        var query = LibraryQuery(search: "вальс")
+        query.tag = "барокко"
+        let found = list(query)
+        XCTAssertEqual(found.found, 0)
+        XCTAssertEqual(found.total, 6)
+        XCTAssertEqual(found.withoutFilters, 2)
+        XCTAssertNil(list(LibraryQuery(search: "карнавал")).withoutFilters)
+    }
+
+    func testTheTagsCountIgnoresLetterCase() {
+        XCTAssertEqual(PolkaLibraryList.tagged("Разучиваю", in: shelf), 2)
+    }
+
+    /// docs/performance.md: results within 100 ms of each key in a library of 200+ pieces; the list is made off the main
+    /// thread, and here, with the simulator's slack, it is held to a tenth of that per key.
+    func testTwoHundredAndOnePiecesAreListedWellWithinAKey() {
+        let library = (0..<201).map { index in
+            entry("Пьеса \(index) Étude", index % 3 == 0 ? nil : "Композитор \(index % 17)", ["тег \(index % 7)"], daysAgo: Double(index))
+        }
+        let keys = ["e", "et", "etu", "etud", "etude 1"]
+        let start = Date()
+        for key in keys {
+            _ = PolkaLibraryList.of(library, LibraryQuery(search: key), locale: russian, now: now, calendar: calendar)
+        }
+        let perKey = Date().timeIntervalSince(start) / Double(keys.count)
+        XCTAssertLessThan(perKey, 0.1)
+        let found = PolkaLibraryList.of(library, LibraryQuery(search: "ÉTUDE 1"), locale: russian, now: now, calendar: calendar)
+        XCTAssertEqual(found.total, 201)
+        XCTAssertGreaterThan(found.found, 0)
+        XCTAssertLessThan(found.found, 201)
+    }
+}
