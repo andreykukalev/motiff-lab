@@ -1,0 +1,105 @@
+import Foundation
+
+/// The library's projects online (0014, #335, version 0.2): one sync pass of the pieces here with the player's other
+/// devices and what it resolved, the projects saved online that are not here, Get it here, and a piece deleted here and
+/// online. The one owner of that state (moved out of the library's screen, v2.0 stage 0): the screen shows it and asks for
+/// a pass at launch, back in the app, after the piece changes, on sign-in and when saving online is turned on (spec
+/// library-on-call, the lead's decision 1). Signed out, offline or when the API cannot be reached there are none, and
+/// nothing is said: the library is about the projects on this iPad. Here, in the folder that knows every feature, because
+/// it composes the account, the library and the recognition. No words: a previous copy's title is the interface's
+/// (`copyTitle`).
+@MainActor
+final class LibrarySync: ObservableObject {
+    /// The projects saved online that are not on this iPad (#335); none while signed out or offline.
+    @Published private(set) var online: [OnlineProject] = []
+    /// A pass is under way: another waits for the next ask.
+    @Published private(set) var syncing = false
+    /// How many pieces stay on this iPad because the free account's room online is full (0025 section 8).
+    @Published private(set) var overQuota = 0
+    /// The pieces a pass resolved with a conflict (v1.6 c-17b), until the player hides them (E-sync-4).
+    @Published private(set) var conflicts: [SyncConflict] = []
+
+    /// The title of the previous copy a pass keeps beside a piece, by when it was made, "{0}" standing for the piece's
+    /// title (`CloudSync.copyTitle`).
+    private let copyTitle: @Sendable (Date) -> String
+
+    init(copyTitle: @escaping @Sendable (Date) -> String) {
+        self.copyTitle = copyTitle
+    }
+
+    /// One sync pass (version 0.2) while saving online is on (`syncOn`) and no pass runs, then the projects saved online
+    /// whose id is still in no project file here (0014), such as one deleted here; none while signed out, offline or when
+    /// the API cannot be reached, and then nothing is said.
+    func refresh(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
+        guard account.player != nil else {
+            online = []
+            return
+        }
+        if syncOn && !syncing {
+            syncing = true
+            // One environment for the whole pass: its folder, its records and its servers (the requests stop on a switch).
+            let environment = account.environment
+            // The library's playlists file goes with the pieces (v1.7 p-4); the pieces' old playlists are moved into it
+            // whenever they come, before or after a pass (`PlaylistsRecord.move`).
+            let playlists = PlaylistsRecord.of(environment.projectsFolder)
+            // The piece on screen and the one being opened are left to their screen (spec library-on-call, decision 1).
+            let inUse: @MainActor () -> Set<String> = { Set([library.piece?.file?.lastPathComponent, RecognitionQueue.shared.open].compactMap { $0 }) }
+            let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, playlists: playlists, inUse: inUse, copyTitle: copyTitle).run()
+            syncing = false
+            // Switched meanwhile: the pass stopped, and the environment now chosen gets one of its own.
+            guard environment == account.environment else { return await refresh(account, library, syncOn: syncOn) }
+            overQuota = outcome.overQuota
+            // Kept until the player hides them or a later pass resolves others (E-sync-4).
+            if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
+            library.playlistsNewerOnline = outcome.playlistsNewerOnline
+            // The pass may have written the playlists file: it is read again with the pieces, or alone.
+            if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
+        }
+        let listing = await account.online.listing()
+        // Everything was cleared from another device (`TestReset`; the pass above then sent nothing): Test's library here
+        // goes too, and the library reads itself again (`account.libraryCleared`).
+        if let stamp = listing?.resetDue, TestLibrary.applyReset(account, stamp: stamp) {
+            library.showProblem(.clearedElsewhere)
+            return
+        }
+        let listed = listing?.projects ?? []
+        // A piece deleted here whose online copy is still to go is not offered to get back (E-sync-2).
+        online = CloudSync.offered(listed, here: Set(library.summaries.values.compactMap(\.id)), recordsURL: account.environment.syncRecordsURL)
+    }
+
+    /// The library's Delete: the piece's file goes here, and its online copy is marked to go with the pass started now
+    /// (the 1.6 plan's decision 14), unless it changed online since (decision 26). A file that would not go stays, marked
+    /// for nothing.
+    func deleteHereAndOnline(_ url: URL, _ account: Account, _ library: LibraryModel, syncOn: Bool) {
+        let id = library.summaries[url]?.id
+        let records = account.environment.syncRecordsURL
+        Task {
+            // Its file goes, and it goes from the playlists (v1.7 p-4), before the pass that sends both.
+            await library.delete(url)
+            guard let id, library.summaries[url] == nil else { return }
+            CloudSync.markDeletedHere(id, recordsURL: records)
+            await self.refresh(account, library, syncOn: syncOn)
+        }
+    }
+
+    /// Get it here (#335): downloads a project saved online as a new project file, which the library opens.
+    func getHere(_ project: OnlineProject, _ account: Account, _ library: LibraryModel) async {
+        await library.openDownloaded {
+            let kept = await account.online.keep(project)
+            if case .success = kept { online.removeAll { $0.id == project.id } }
+            return kept
+        }
+    }
+
+    /// The conflicts' lines hidden by the player (E-sync-4).
+    func hideConflicts() {
+        conflicts = []
+    }
+
+    /// Another environment, or the Test library cleared: nothing of the one before is carried over.
+    func forget() {
+        online = []
+        overQuota = 0
+        conflicts = []
+    }
+}

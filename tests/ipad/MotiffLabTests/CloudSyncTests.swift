@@ -228,7 +228,7 @@ final class CloudSyncTests: XCTestCase {
         let conflict = try XCTUnwrap(outcome.conflicts.first)
         XCTAssertEqual(outcome.conflicts.count, 1)
         XCTAssertEqual(conflict.copyTitle, title + " (previous copy)")
-        XCTAssertEqual(Set(conflict.places.map { SyncConflict.kind($0) }), ["sync.inDetails"], "\(conflict.places)")
+        XCTAssertEqual(Set(conflict.places.map { SyncConflict.kind($0).key }), ["sync.inDetails"], "\(conflict.places)")
         XCTAssertEqual(
             conflict.line(UIText(language: "en")),
             "“\(title)” was changed differently on two devices (the piece's details and settings). The version saved earlier is kept beside it: “\(title) (previous copy)”."
@@ -392,7 +392,7 @@ final class CloudSyncTests: XCTestCase {
             "workspace.metadata": "sync.inDetails", "workspace.settings": "sync.inDetails", "workspace.future": "sync.inOther",
             "originals.future": "sync.inOther",
         ]
-        for (place, key) in named { XCTAssertEqual(SyncConflict.kind(place), key, place) }
+        for (place, key) in named { XCTAssertEqual(SyncConflict.kind(place).key, key, place) }
         for language in ["en", "ru"] {
             let text = UIText(language: language)
             for key in Set(named.values).union(["sync.conflict"]) { XCTAssertNotEqual(text[key], key, "\(language) \(key)") }

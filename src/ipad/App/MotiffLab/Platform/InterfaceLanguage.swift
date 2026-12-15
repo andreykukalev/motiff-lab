@@ -27,7 +27,7 @@ final class InterfaceLanguage: ObservableObject {
 
     init(store: UserDefaults = .standard, preferred: [String] = Locale.preferredLanguages) {
         self.store = store
-        id = UIText.language(in: store, preferred: preferred)
+        id = AppLanguage.chosen(in: store, preferred: preferred)
     }
 
     /// A piece's screen came: it saves its piece and says where it opens again, when the language changes.
@@ -43,10 +43,10 @@ final class InterfaceLanguage: ObservableObject {
     /// The player picked a language: kept on the device; another than the one shown builds the interface again in it, once
     /// the piece on screen is saved.
     func choose(_ language: String) async {
-        guard UIText.languages.contains(language), !changing else { return }
+        guard AppLanguage.all.contains(language), !changing else { return }
         guard language != id else {
             // The iPad's language picked as the player's own: kept, so it stays when the iPad's changes.
-            store.set(language, forKey: UIText.languageKey)
+            store.set(language, forKey: AppLanguage.key)
             return
         }
         changing = true
@@ -54,7 +54,7 @@ final class InterfaceLanguage: ObservableObject {
         let handOver = screen?.handOver
         screen = nil
         reopen = await handOver?()
-        store.set(language, forKey: UIText.languageKey)
+        store.set(language, forKey: AppLanguage.key)
         id = language
     }
 

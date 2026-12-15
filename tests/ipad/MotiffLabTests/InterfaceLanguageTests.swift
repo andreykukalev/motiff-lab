@@ -15,13 +15,13 @@ final class InterfaceLanguageTests: XCTestCase {
 
     func testWithoutAChoiceTheInterfaceFollowsTheIPad() throws {
         let store = try freshStore()
-        XCTAssertEqual(UIText.language(in: store, preferred: ["ru-RU", "en-GB"]), "ru")
-        XCTAssertEqual(UIText.language(in: store, preferred: ["en-GB", "ru-RU"]), "en")
-        XCTAssertEqual(UIText.language(in: store, preferred: ["de-DE"]), "en", "a language the app does not speak: English")
-        XCTAssertEqual(UIText.language(in: store, preferred: []), "en")
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: ["ru-RU", "en-GB"]), "ru")
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: ["en-GB", "ru-RU"]), "en")
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: ["de-DE"]), "en", "a language the app does not speak: English")
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: []), "en")
         // Something kept that is no language of the app is no choice.
-        store.set("fr", forKey: UIText.languageKey)
-        XCTAssertEqual(UIText.language(in: store, preferred: ["ru"]), "ru")
+        store.set("fr", forKey: AppLanguage.key)
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: ["ru"]), "ru")
     }
 
     @MainActor
@@ -32,14 +32,14 @@ final class InterfaceLanguageTests: XCTestCase {
 
         await language.choose("ru")
         XCTAssertEqual(language.id, "ru")
-        XCTAssertEqual(store.string(forKey: UIText.languageKey), "ru")
-        XCTAssertEqual(UIText.language(in: store, preferred: ["en-US"]), "ru")
+        XCTAssertEqual(store.string(forKey: AppLanguage.key), "ru")
+        XCTAssertEqual(AppLanguage.chosen(in: store, preferred: ["en-US"]), "ru")
         // The next launch starts in it, whatever the iPad's language.
         XCTAssertEqual(InterfaceLanguage(store: store, preferred: ["en-US"]).id, "ru")
 
         await language.choose("de")
         XCTAssertEqual(language.id, "ru", "only the app's languages are picked")
-        XCTAssertEqual(store.string(forKey: UIText.languageKey), "ru")
+        XCTAssertEqual(store.string(forKey: AppLanguage.key), "ru")
     }
 
     @MainActor
@@ -54,7 +54,7 @@ final class InterfaceLanguageTests: XCTestCase {
         await language.choose("ru")
         XCTAssertEqual(language.id, "ru")
         XCTAssertEqual(handed, 0, "the language shown already: the piece stays on screen")
-        XCTAssertEqual(store.string(forKey: UIText.languageKey), "ru", "kept, so it stays when the iPad's changes")
+        XCTAssertEqual(store.string(forKey: AppLanguage.key), "ru", "kept, so it stays when the iPad's changes")
         XCTAssertEqual(InterfaceLanguage(store: store, preferred: ["en-US"]).id, "ru")
     }
 
@@ -113,9 +113,9 @@ final class InterfaceLanguageTests: XCTestCase {
         let settings = DeviceSettings(store: store)
         await settings.load()
         let choices = try XCTUnwrap(settings.catalogue["appearance.language"]?.choices)
-        XCTAssertEqual(Set(choices), Set(UIText.languages))
+        XCTAssertEqual(Set(choices), Set(AppLanguage.all))
         XCTAssertEqual(settings.catalogue["appearance.language"]?.scope, "device")
-        for language in UIText.languages {
+        for language in AppLanguage.all {
             let text = UIText(language: language)
             XCTAssertEqual(text["settings.language.ru"], "Русский", "each language by its own name")
             XCTAssertEqual(text["settings.language.en"], "English")

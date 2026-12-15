@@ -76,7 +76,7 @@ extension LibraryModel {
     private func edit(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> PlaylistsEdit {
         guard playlistsEditable else { return .failed }
         let change = await playlistsRecord.edit(call, fields)
-        if case .failed = change { showProblem(text["library.playlistsFailed"]) }
+        if case .failed = change { showProblem(.playlistsFailed) }
         return edited(change)
     }
 

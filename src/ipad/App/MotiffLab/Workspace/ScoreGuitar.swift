@@ -170,7 +170,8 @@ final class GuitarViewModel: ObservableObject {
         }
         let laid = Engraver.guitar(options, legend: answer.hasLegend)
         let mei = answer.mei
-        let engraved = await MusicCore.run { Engraver.layOut(mei: mei, options: laid, text: text) }
+        let language = text.language
+        let engraved = await MusicCore.run { Engraver.layOut(mei: mei, options: laid, language: language) }
         guard case .success(let engraving) = engraved else {
             failed.insert(key)
             return engraved.map { (answer, $0) }

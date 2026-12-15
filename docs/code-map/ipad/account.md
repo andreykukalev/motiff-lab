@@ -5,8 +5,16 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `Account`, `AccountPanel`, `CloudSync`, `Environments`, `Licences`, `OnlineProjects`, `PlaylistsSync`,
-`ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`, `TestLibrary` (`.swift`).
+`About`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
+`OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`,
+`TestLibrary`, `TestLibraryPanel` (`.swift`).
+
+v2.0 stage 0 (`docs/v20-kept-layer.md`): the models say no words. `Account` tells a sign-in's failure as
+`signInFailure` (`SignInFailure`) and a profile not kept as `ProfileNotSaved`; `SyncConflict` its places by `Kind`;
+`TestLibrary.Outcome.refused` a `Refusal`; `OnlineProjects` its failures as `OnlineFailure` (Platform). The old interface's
+words for them, and `Account.problem`, `OnlineDeletion.problemKey`, `ServerEnvironment.nameKey`, `SyncConflict.line`, are
+in `AccountWords.swift`; the views of `Environments`, `OnlineProjects` and `TestLibrary` are in `EnvironmentPanel`,
+`OnlineShelf` and `TestLibraryPanel`.
 
 - `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the

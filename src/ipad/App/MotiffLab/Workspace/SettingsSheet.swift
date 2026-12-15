@@ -166,7 +166,7 @@ struct SettingsSheet: View {
             // Русский or English, picked here (Andrei, 2026-11-15); until then the iPad's. The screens are built again in it.
             VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
                 Text(text["settings.language"]).dsType(.label).foregroundStyle(Color.ds("ink"))
-                SegmentedChoice(options: UIText.languages.map { ($0, text["settings.language.\($0)"]) }, chosen: text.language, label: text["settings.language"]) { picked in
+                SegmentedChoice(options: AppLanguage.all.map { ($0, text["settings.language.\($0)"]) }, chosen: text.language, label: text["settings.language"]) { picked in
                     Task { await InterfaceLanguage.shared.choose(picked) }
                 }
                 Text(text["settings.languagePadHint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))

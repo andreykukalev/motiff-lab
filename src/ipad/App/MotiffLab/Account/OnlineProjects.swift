@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// A project the player saved online, as the API lists it (`GET /projects`, decision record 0014): its id, the name
 /// of the file it was opened from, and when it was saved online, as the API writes it (the sync compares it as it is).
@@ -42,20 +42,6 @@ struct OnlineProject: Identifiable, Equatable, Sendable {
 /// online but a piece the player deleted here or one joined into another (`CloudSync`), and everything at the player's
 /// «Удалить аккаунт и данные онлайн» (`deleteEverything`).
 struct OnlineProjects {
-    /// Why a project did not come, in the web's words (Account/OnlineProjects.cs).
-    enum Failure: Error, Equatable {
-        case signedOut, notFound, offline, problem
-
-        var key: String {
-            switch self {
-            case .signedOut: "online.signInFirst"
-            case .notFound: "online.notFound"
-            case .offline: "online.offline"
-            case .problem: "online.problem"
-            }
-        }
-    }
-
     let session: URLSession
     /// A request to the API for a path, with the player's token and a tester's choice (`Account.request`); nil while
     /// nobody is signed in.
@@ -100,16 +86,16 @@ struct OnlineProjects {
         case overQuota
         /// Changed on another device since this one saw it (412): the next pass fetches it and keeps both.
         case changedOnline
-        case failed(Failure)
+        case failed(OnlineFailure)
     }
 
     /// The project file saved online, its bytes as the API sends them.
-    func download(_ id: String) async -> Result<Data, Failure> {
+    func download(_ id: String) async -> Result<Data, OnlineFailure> {
         await fetch(id).map { $0.data }
     }
 
     /// The project file saved online with its ETag.
-    func fetch(_ id: String) async -> Result<(data: Data, etag: String?), Failure> {
+    func fetch(_ id: String) async -> Result<(data: Data, etag: String?), OnlineFailure> {
         guard let path = Self.path(of: id) else { return .failure(.notFound) }
         return await send(path) { _ in }
             .map { (data: $0.data, etag: $0.response.value(forHTTPHeaderField: "ETag")) }
@@ -118,7 +104,7 @@ struct OnlineProjects {
 
     /// The player's playlists file saved online with its ETag and when it was saved (`GET /playlists`, its Last-Modified;
     /// v1.7 p-3); `notFound` while there is none.
-    func fetchPlaylists() async -> Result<(data: Data, etag: String?, saved: Date?), Failure> {
+    func fetchPlaylists() async -> Result<(data: Data, etag: String?, saved: Date?), OnlineFailure> {
         await send(Self.playlistsPath) { _ in }
             .map { (data: $0.data, etag: $0.response.value(forHTTPHeaderField: "ETag"), saved: Self.httpDate($0.response.value(forHTTPHeaderField: "Last-Modified"))) }
             .mapError(Self.failure)
@@ -205,7 +191,7 @@ struct OnlineProjects {
     /// id) is never downloaded again or replaced: its own file is given. Nothing is written when the download fails or
     /// is not a project file music-core can read, or belongs to another project. The playlists an earlier build's copy
     /// names go into the library's playlists file (`PlaylistsRecord.move`).
-    func keep(_ project: OnlineProject, in folder: URL = ProjectFiles.folder) async -> Result<URL, Failure> {
+    func keep(_ project: OnlineProject, in folder: URL = ProjectFiles.folder) async -> Result<URL, OnlineFailure> {
         if let here = await Self.file(of: project.id, in: folder) { return .success(here) }
         let data: Data
         switch await download(project.id) {
@@ -234,14 +220,14 @@ struct OnlineProjects {
         return nil
     }
 
-    private static func failure(_ refused: Refused) -> Failure {
+    private static func failure(_ refused: Refused) -> OnlineFailure {
         if case .failed(let failure) = refused { return failure }
         return .problem
     }
 
-    /// Why the API refused a request: a Failure, or what a save meets (412, the quota).
+    /// Why the API refused a request: an OnlineFailure, or what a save meets (412, the quota).
     private enum Refused: Error {
-        case failed(Failure), changedOnline, overQuota
+        case failed(OnlineFailure), changedOnline, overQuota
     }
 
     private func send(_ path: String, _ shape: (inout URLRequest) -> Void) async -> Result<(data: Data, response: HTTPURLResponse), Refused> {
@@ -267,78 +253,5 @@ struct OnlineProjects {
     /// The "code" of the API's problem answer, `{"message": …, "code": "quota"}`.
     private static func code(_ data: Data) -> String? {
         ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["code"] as? String
-    }
-}
-
-/// The library's tab «Нет на этом iPad» (version 0.5, #479): the projects saved online that are not here, and how one comes.
-struct OnlineTab {
-    let projects: [OnlineProject]
-    let get: (OnlineProject) -> Void
-}
-
-/// The tab «Нет на этом iPad»: a line for each project saved online and not here, from A, its title in the serif and Get
-/// it here at the right, as the list of pieces draws its lines.
-struct OnlineList: View {
-    let projects: [OnlineProject]
-    let text: UIText
-    let get: (OnlineProject) -> Void
-
-    var body: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            Text(text["home.onlineOnly"])
-                .overline()
-                .padding(.horizontal, CGFloat.ds("s-4"))
-                .padding(.vertical, CGFloat.ds("s-3"))
-                .accessibilityAddTraits(.isHeader)
-            ForEach(projects) { project in
-                HStack(spacing: CGFloat.ds("s-4")) {
-                    Text(project.title)
-                        .font(DesignTokens.font(display: true, weight: 500, size: 19, relativeTo: .title3))
-                        .foregroundStyle(Color.ds("ink"))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(text["home.getHere"]) { get(project) }
-                        .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                }
-                .padding(.horizontal, CGFloat.ds("s-4"))
-                .frame(minHeight: CGFloat.ds("h-touch") + CGFloat.ds("s-4"))
-                .overlay(alignment: .bottom) { Rectangle().fill(Color.ds("hairline")).frame(height: 1) }
-                .accessibilityElement(children: .contain)
-                .id(project.id)
-            }
-        }
-    }
-}
-
-/// "Saved online, not on this device" (`home.onlineOnly`) when the library has no project of its own yet, as on the web
-/// (Pages/Home.razor): a card for each project with its title and Get it here. With pieces here, they have their own tab.
-struct OnlineShelf: View {
-    let text: UIText
-    let projects: [OnlineProject]
-    let get: (OnlineProject) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat.ds("s-4")) {
-            Text(text["home.onlineOnly"])
-                .overline()
-                .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: LibraryShelfView.columns, alignment: .leading, spacing: CGFloat.ds("s-6")) {
-                ForEach(projects) { project in
-                    VStack(alignment: .leading, spacing: CGFloat.ds("s-3")) {
-                        Text(project.title)
-                            .dsType(.heading)
-                            .foregroundStyle(Color.ds("ink"))
-                            .accessibilityAddTraits(.isHeader)
-                        Button(text["home.getHere"]) { get(project) }
-                            .buttonStyle(DSButtonStyle(kind: .secondary))
-                    }
-                    .padding(CGFloat.ds("s-4"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.ds("surface"), in: RoundedRectangle(cornerRadius: CGFloat.ds("r-m")))
-                    .overlay(RoundedRectangle(cornerRadius: CGFloat.ds("r-m")).strokeBorder(Color.ds("hairline")))
-                    .accessibilityElement(children: .contain)
-                }
-            }
-        }
     }
 }

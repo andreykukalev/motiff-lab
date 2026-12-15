@@ -294,7 +294,7 @@ final class OnlineProjectsTests: XCTestCase {
         assertOnlyReadWithTheToken()
 
         let text = UIText(language: "en")
-        for failure in [OnlineProjects.Failure.signedOut, .notFound, .offline, .problem] {
+        for failure in [OnlineFailure.signedOut, .notFound, .offline, .problem] {
             XCTAssertNotEqual(text[failure.key], failure.key, "the web's own line for \(failure)")
         }
     }

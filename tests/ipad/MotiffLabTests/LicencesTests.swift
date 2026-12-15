@@ -23,7 +23,7 @@ final class LicencesTests: XCTestCase {
     ]
 
     func testEveryLicenceIsNamedAndLinksToItsFullText() {
-        for language in UIText.languages {
+        for language in AppLanguage.all {
             let text = UIText(language: language)
             let entries = Licences.entries(text)
             XCTAssertEqual(entries.count, 6, "\(language): the piano, the guitar, the engraving, the fonts, the pieces in the app, the scan server")

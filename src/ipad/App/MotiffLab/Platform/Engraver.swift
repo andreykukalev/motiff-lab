@@ -117,11 +117,11 @@ final class Engraver {
     /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
     /// With `evenBars`, the bars take room by their length (Settings · Notes); with `semitones`, the notes moved that far
     /// from the written ones (the key shown, v1.10); with `fingers`, a fingering suggestion shown, engraved plum (v1.10),
-    /// in the same request. A failure is said in `text`'s language.
-    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, fingers: [FingerPick] = [], text: UIText = .current) -> Result<Engraving, EngraveError> {
+    /// in the same request. A failure is told in `language`.
+    static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, fingers: [FingerPick] = [], language: String = AppLanguage.current) -> Result<Engraving, EngraveError> {
         let shown: [String: Any] = fingers.isEmpty ? ["title": title] : ["title": title, "suggestedFingers": fingers.map(\.fields)]
         let request = semitones == 0 && fingers.isEmpty ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(shown, moved: semitones))
-        return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), text: text)
+        return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), language: language)
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt
@@ -132,17 +132,17 @@ final class Engraver {
     static func engraveCard(piece: Int32, firstBar: Int, lastBar: Int, options: String, ossia: Bool = false, version: String? = nil, semitones: Int = 0) -> Result<Engraving, EngraveError> {
         let above = ossia ? ", \"ossia\": \"variation\"" : version.map { ", \"ossia\": \(jsonString($0))" } ?? ""
         let moved = semitones == 0 ? "" : ", \"semitones\": \(semitones)"
-        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", options: options, text: .current)
+        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", options: options, language: AppLanguage.current)
     }
 
-    private static func layOut(piece: Int32, request: String, options: String, text: UIText) -> Result<Engraving, EngraveError> {
+    private static func layOut(piece: Int32, request: String, options: String, language: String) -> Result<Engraving, EngraveError> {
         guard let answer = facadeObject(PieceCore(piece: piece).send(.notation, request)) else {
-            return .failure(EngraveError(message: text["opening.noNotation"]))
+            return .failure(EngraveError(.noNotation, language: language))
         }
         guard let mei = answer["mei"] as? String, !mei.isEmpty else {
-            return .failure(EngraveError(message: answer["message"] as? String ?? text["opening.noNotation"]))
+            return .failure(.core(answer["message"] as? String, else: .noNotation, language: language))
         }
-        let laid = layOut(mei: mei, options: options, text: text)
+        let laid = layOut(mei: mei, options: options, language: language)
         guard case .success(let plain) = laid else { return laid }
         let ossias = (answer["ossias"] as? [[String: Any]] ?? []).map { ossia in
             Engraving.Ossia(
@@ -156,12 +156,12 @@ final class Engraver {
     }
 
     /// MEI music-core wrote laid out by Verovio with `options`: its pages and timemap (the notation's, and a guitar
-    /// version's, `guitar.view`). Call it through `MusicCore.run`. A failure is said in `text`'s language.
-    static func layOut(mei: String, options: String, text: UIText) -> Result<Engraving, EngraveError> {
+    /// version's, `guitar.view`). Call it through `MusicCore.run`. A failure is told in `language`.
+    static func layOut(mei: String, options: String, language: String) -> Result<Engraving, EngraveError> {
         let engraver = Engraver()
         engraver.setOptions(options)
         guard engraver.load(mei) else {
-            return .failure(EngraveError(message: text["opening.notLaidOut"]))
+            return .failure(EngraveError(.notLaidOut, language: language))
         }
         let pages = (1...max(engraver.pageCount, 1)).map { engraver.svg(page: $0) }
         return .success(Engraving(pages: pages, timemap: engraver.timemap()))
@@ -205,6 +205,40 @@ struct Engraving: Sendable {
     }
 }
 
-struct EngraveError: Error, Sendable {
-    let message: String
+/// Why a piece did not open or could not be laid out: music-core's own words, or a reason the app knows, with the
+/// language the piece was opened in, in which the interface says it (`message`, PlatformWords.swift). No words here.
+struct EngraveError: Error, Equatable, Sendable {
+    enum Reason: Equatable, Sendable {
+        /// Words already said: music-core's refusal, or a caller's.
+        case said(String)
+        /// A PDF this iPad cannot show (E-library-2).
+        case unreadablePdf
+        /// music-core gave no answer to read.
+        case noAnswer
+        /// music-core did not open the file and said nothing.
+        case notOpened
+        /// music-core wrote no notation.
+        case noNotation
+        /// Verovio could not lay the notation out.
+        case notLaidOut
+    }
+
+    let reason: Reason
+    /// The interface's language when it failed.
+    let language: String
+
+    init(_ reason: Reason, language: String = AppLanguage.current) {
+        self.reason = reason
+        self.language = language
+    }
+
+    /// Words already said, as they are.
+    init(message: String) {
+        self.init(.said(message))
+    }
+
+    /// music-core's words when it gave some, else the reason.
+    static func core(_ words: String?, else reason: Reason, language: String) -> EngraveError {
+        EngraveError(words.map(Reason.said) ?? reason, language: language)
+    }
 }

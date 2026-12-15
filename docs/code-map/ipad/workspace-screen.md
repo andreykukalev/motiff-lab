@@ -7,9 +7,11 @@ Part of [`workspace.md`](workspace.md) (its contract and the order of the reacti
   `Intent`), `following(_:)` one rule (a `Rule`). Tested by `PanelStateTests` against `Golden/panel-states.txt`.
 
 - `LibraryView.swift`, `LibraryOnline.swift` (v1.6 i-11b; playlists v1.7 p-4: «Выбрать», the playlists' dialogs and
-  controls, the playlists' quiet line `LibraryModel.playlistsNote`, the playlists file given to `CloudSync.playlists`): the library's screen ([`library.md`](library.md)): `LibraryModel`
-  with the account, the imports, the Reference and `PieceScreen`; `LibraryOnline` syncs and lists the copies online, shows the pieces a pass resolved with a conflict
-  (`conflictLines`, E-sync-4) and deletes a piece here and online (`deleteHereAndOnline`). Since the library on call (spec
+  controls, the playlists' quiet line `LibraryModel.playlistsNote`): the library's screen ([`library.md`](library.md)): `LibraryModel`
+  with the account, the imports, the Reference and `PieceScreen`; `LibraryOnline` lists the copies online, shows the pieces a pass resolved with a conflict
+  (`conflictLines`, E-sync-4) and asks `LibrarySync`. `LibrarySync.swift` (no interface, v2.0 stage 0): the one owner of
+  the sync passes (`refresh`, the playlists file given to `CloudSync.playlists`), what they found (`online`, `overQuota`,
+  `conflicts`), Get it here (`getHere`) and Delete here and online (`deleteHereAndOnline`); the screen asks for a pass. Since the library on call (spec
   `product/specs/library-on-call.md`) `LibraryView` is «Вся библиотека» with «К нотам», its sheets presented from outside
   the stack so they show over a piece too, and a sync pass runs with a piece open, leaving its file (`CloudSync.inUse`).
 - `LibraryLaunch.swift`: the launch on the piece left last (`reopenLast` under `LaunchDesk`), the panel over the piece

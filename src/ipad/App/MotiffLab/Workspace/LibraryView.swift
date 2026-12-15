@@ -34,15 +34,10 @@ struct LibraryView: View {
     /// place of the one on screen (`LibraryLaunch.swift`).
     @State var covered = true
     @State private var choosing = false
-    /// The projects saved online that are not on this iPad (#335); none while signed out or offline.
-    @State var online: [OnlineProject] = []
+    /// The sync passes and what they found: the projects saved online not here, the room online, the conflicts.
+    @StateObject var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
     /// Saving online and sync, on until the player turns it off in Settings (version 0.2).
     @AppStorage(CloudSync.onKey) var syncOn = true
-    @State var syncing = false
-    /// How many pieces stay on this iPad because the free account's room online is full (0025 section 8).
-    @State var overQuota = 0
-    /// The pieces a pass resolved with a conflict (v1.6 c-17b), until the player hides them.
-    @State var conflicts: [SyncConflict] = []
     @Environment(\.scenePhase) var phase
     @State private var editing: LibraryEntry?
     /// Whether the search is typed in: off when the list scrolls or empty space is tapped (#479).
@@ -102,16 +97,16 @@ struct LibraryView: View {
                             .foregroundStyle(Color.ds("danger"))
                             .accessibilityAddTraits(.isStaticText)
                     }
-                    if overQuota > 0 {
-                        Text(text.format("online.overQuota", String(overQuota), String(CloudSync.freeProjectsOnline)))
+                    if sync.overQuota > 0 {
+                        Text(text.format("online.overQuota", String(sync.overQuota), String(CloudSync.freeProjectsOnline)))
                             .dsType(.label)
                             .foregroundStyle(Color.ds("ink-2"))
                     }
-                    if !conflicts.isEmpty { conflictLines }
+                    if !sync.conflicts.isEmpty { conflictLines }
                     playlistsLine
                     if library.projects.isEmpty {
                         // No piece yet (spec library-on-call §4): the ways in, and the ones saved online as cards.
-                        FirstPiecePage(text: text, online: online, demo: openDemo, starter: openStarter, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
+                        FirstPiecePage(text: text, online: sync.online, demo: openDemo, starter: openStarter, choose: { way = $0 }, getHere: { project in Task { await getHere(project) } })
                     } else {
                         ContinueShelf(items: library.continuing, summaries: library.summaries, text: text, cardWidth: 168, edit: { entry in
                             searching = false
@@ -259,9 +254,7 @@ struct LibraryView: View {
             }
             // Another environment (Settings): its own library and its own pieces online, nothing carried over.
             .onChange(of: account.environment) { _, _ in
-                online = []
-                overQuota = 0
-                conflicts = []
+                sync.forget()
                 picking = nil
                 library.playlistsNewerOnline = false
                 library.showProblem(nil)
@@ -270,7 +263,7 @@ struct LibraryView: View {
                 Task { await library.reload(); await refreshOnline() }
             }
             // The Test library cleared (Settings · About, `TestLibrary`): read again from what is left, nothing.
-            .onChange(of: account.libraryCleared) { _, _ in online = []; overQuota = 0; conflicts = []; picking = nil; library.picked = nil; folderImport.load(); Task { await library.reload(); await refreshOnline() } }
+            .onChange(of: account.libraryCleared) { _, _ in sync.forget(); picking = nil; library.picked = nil; folderImport.load(); Task { await library.reload(); await refreshOnline() } }
             // Another tab (the model starts its order and forgets the group picked): the keyboard goes away.
             .onChange(of: library.tab) { _, _ in searching = false }
     }

@@ -127,8 +127,9 @@ final class LibraryModelTests: XCTestCase {
 
     func testAFailedDownloadSaysWhyAndLeavesTheLibraryAsItWas() async {
         let library = model()
-        await library.openDownloaded { .failure(ProjectError(message: "No connection")) }
-        XCTAssertEqual(library.problem, "No connection")
+        await library.openDownloaded { .failure(.offline) }
+        XCTAssertEqual(library.failure, .notDownloaded(.offline))
+        XCTAssertEqual(library.problem, library.text["online.offline"])
         XCTAssertFalse(library.opening)
         XCTAssertNil(library.piece)
     }
@@ -153,7 +154,7 @@ final class LibraryModelTests: XCTestCase {
         await library.openDownloaded {
             XCTAssertTrue(library.opening)
             await library.open(.success(picked))
-            return .failure(ProjectError(message: "No connection"))
+            return .failure(.offline)
         }
         if let piece = library.piece { opened.append(piece.id) }
         XCTAssertNil(library.piece, "nothing opened meanwhile")

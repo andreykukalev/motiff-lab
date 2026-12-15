@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// «Очистить всё» (Andrei, 2026-11-13): before a new testing cycle the Test environment starts from an empty library
 /// everywhere, to import again and see what changed. Settings · About offers it only while the iPad works in Test, in a
@@ -12,7 +12,12 @@ enum TestLibrary {
         /// The pieces deleted on this iPad, and the files that would not go.
         case cleared(pieces: Int, failed: Int)
         /// Nothing was deleted: the iPad is not in Test, an import or a recognition runs, or the online copies did not go.
-        case refused(String)
+        case refused(Refusal)
+    }
+
+    /// Why nothing was deleted (its words: AccountWords.swift).
+    enum Refusal: Equatable, Sendable {
+        case notTest, busy, onlineFailed, notDevelop
     }
 
     /// The player's copies in the Test database, as the API's POST /me/reset answered.
@@ -94,14 +99,14 @@ enum TestLibrary {
     /// files on this iPad; the library then reads itself again (`Account.libraryCleared`).
     @MainActor
     static func clear(_ account: Account) async -> Outcome {
-        guard offered(account) else { return .refused("testLibrary.notTest") }
-        guard !ImportRunner.shared.running, !RecognitionQueue.shared.running else { return .refused("testLibrary.busy") }
+        guard offered(account) else { return .refused(.notTest) }
+        guard !ImportRunner.shared.running, !RecognitionQueue.shared.running else { return .refused(.busy) }
         switch await account.deleteTestCopies() {
-        case .failed: return .refused("testLibrary.onlineFailed")
-        case .notDevelop: return .refused("testLibrary.notDevelop")
+        case .failed: return .refused(.onlineFailed)
+        case .notDevelop: return .refused(.notDevelop)
         case .signedOut, .deleted: break
         }
-        guard offered(account) else { return .refused("testLibrary.notTest") }
+        guard offered(account) else { return .refused(.notTest) }
         let done = clearLocal(account)
         return .cleared(pieces: done.pieces, failed: done.failed)
     }
@@ -177,53 +182,5 @@ extension TestLibrary {
         let done = clearFiles(support: support)
         account.libraryWasCleared()
         return done
-    }
-}
-
-/// The clear in Settings · About: the button, its confirmation and what it came to.
-struct TestLibraryPanel: View {
-    @ObservedObject var account: Account
-    let text: UIText
-    @State private var asking = false
-    @State private var clearing = false
-    @State private var outcome: TestLibrary.Outcome?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-            Button(text["testLibrary.clear"]) { asking = true }
-                .buttonStyle(DSButtonStyle(kind: .danger, compact: true))
-                .disabled(clearing)
-            Text(text["testLibrary.hint"]).dsType(.caption).foregroundStyle(Color.ds("ink-2"))
-            if clearing { ProgressView() }
-            if let outcome {
-                Text(message(outcome)).dsType(.caption).foregroundStyle(Color.ds(isProblem(outcome) ? "danger" : "ink-2"))
-            }
-        }
-        .alert(text["testLibrary.confirmTitle"], isPresented: $asking) {
-            Button(text["testLibrary.confirm"], role: .destructive) {
-                clearing = true
-                outcome = nil
-                Task {
-                    outcome = await TestLibrary.clear(account)
-                    clearing = false
-                }
-            }
-            Button(text["common.cancel"], role: .cancel) {}
-        } message: {
-            Text(text["testLibrary.confirmMessage"])
-        }
-    }
-
-    private func message(_ outcome: TestLibrary.Outcome) -> String {
-        switch outcome {
-        case .cleared(let pieces, 0): text.count("testLibrary.cleared", pieces)
-        case .cleared(_, let failed): text.count("testLibrary.clearedFailed", failed)
-        case .refused(let key): text[key]
-        }
-    }
-
-    private func isProblem(_ outcome: TestLibrary.Outcome) -> Bool {
-        if case .cleared(_, 0) = outcome { return false }
-        return true
     }
 }
