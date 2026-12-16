@@ -76,8 +76,7 @@ internal static class OriginalOperations
 
         project = original.Kept == OriginalKept.File ? project with { Sources = project.Sources with { Data = With(project.Sources.Data, original.Id, data!) } } : project;
         project = project.WithOriginal(original);
-        project = tombstone is null ? project : project.WithPageMarks(original.Id, tombstone.Marks);
-        return tombstone is not null && original.Kind == OriginalKind.Audio ? project.WithRecording(original.Id, tombstone.Recording) : project;
+        return tombstone is null ? project : project.WithPageMarks(original.Id, tombstone.Marks).WithRecordingBack(original, tombstone);
     }
 
     /// <summary>

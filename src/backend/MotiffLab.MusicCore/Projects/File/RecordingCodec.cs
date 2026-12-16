@@ -4,7 +4,6 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Pieces;
 
 using static MotiffLab.MusicCore.Projects.File.JsonRead;
-using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
 
 namespace MotiffLab.MusicCore.Projects.File;
 
@@ -28,7 +27,7 @@ internal static class RecordingCodec
     {
         if (kept.Count > 0)
         {
-            WriteUnknownFields(json, kept);
+            UnknownEntities.WriteUnknownFields(json, kept);
             return;
         }
 

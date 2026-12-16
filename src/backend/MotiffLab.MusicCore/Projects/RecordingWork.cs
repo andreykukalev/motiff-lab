@@ -200,4 +200,11 @@ internal static class RecordingWorks
 
         return project with { Sources = project.Sources with { Recordings = all }, UnknownFields = OriginalOperations.Without(project.UnknownFields, ProjectFile.RecordingsPath + id) };
     }
+
+    /// <summary>
+    /// The piece with the segments and sound <paramref name="tombstone"/> kept for the recording <paramref name="live"/>,
+    /// which is back among its originals; as it is when the original is no recording.
+    /// </summary>
+    public static Project WithRecordingBack(this Project project, PieceOriginal live, RemovedOriginal tombstone) =>
+        live.Kind == OriginalKind.Audio ? project.WithRecording(live.Id, tombstone.Recording) : project;
 }

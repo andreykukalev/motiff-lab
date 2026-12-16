@@ -152,6 +152,42 @@ public partial class ProjectFileGoldenTests
         Assert.Single(project.Unknown, entity => entity.Enum == UnknownEntity.NewerOperation);
     }
 
+    /// <summary>
+    /// The future file with the version this build reads (criterion 3 of #313, as option A amends it), and the three values
+    /// on the notes that sound put back: every other unknown value opens and is written back, and so are the unknown fields
+    /// at the top level and in the workspace (S6, version 16 on).
+    /// </summary>
+    [Fact]
+    public void The_future_file_of_version_17_opens_with_this_version_and_is_written_back_whole()
+    {
+        JsonObject file = Node(File(Future17));
+        JsonObject worked = Node(File(Worked17));
+        file["version"] = ProjectFile.Version;
+        file["minReader"] = ProjectFile.MinReader;
+        foreach (object[] row in RefusedValues)
+        {
+            if (Parent(worked, (string)row[1], out string known)[known] is JsonNode value)
+            {
+                Parent(file, (string)row[1], out string last)[last] = value.DeepClone();
+            }
+        }
+
+        Project project = ProjectFile.Read(Bytes(file));
+        OpenedProject opened = OpenedProject.Open(project);
+        JsonObject written = Node(ProjectFile.Write(project));
+
+        // All three motifs hold or own an unknown value, so they and their eleven variations are kept unknown.
+        Assert.Empty(opened.Motifs);
+        Assert.Empty(opened.Variations);
+        Assert.Equal(
+            KeptValues.Select(row => EntityOf((string)row[1])).Distinct().Order(),
+            AllUnknown(project).Where(entity => entity.Enum is not null).Select(entity => (entity.List, entity.Index)).Order());
+        Assert.Contains(opened.Notes, note => note.Id == "n_added_0001");
+        Assert.Single(project.Performances);
+        // The unknown fields stay: the top level's and the workspace's kept as fields, the motif's with the motif kept whole.
+        Assert.True(JsonNode.DeepEquals(file, written), "the file is written back whole");
+    }
+
     /// <summary>The future file made while version 17 was today's has version 18 without "minReader", which every file of version 18 or later has: it is damaged.</summary>
     [Fact]
     public void The_future_file_of_version_17_has_version_18_without_min_reader_and_is_damaged()

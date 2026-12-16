@@ -1,6 +1,5 @@
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Performance;
-using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects.Drafts;
 using MotiffLab.MusicCore.Projects.File;
 
@@ -33,7 +32,7 @@ internal static class SourcesMerge
             PieceOriginal? live = project.Originals.FirstOrDefault(original => Same(original, tombstone.Original));
             if (live is not null && Revives(live, tombstone))
             {
-                project = live.Kind == OriginalKind.Audio && own.Contains(tombstone) ? project.WithRecording(live.Id, tombstone.Recording) : project;
+                project = own.Contains(tombstone) ? project.WithRecordingBack(live, tombstone) : project;
                 continue;
             }
 
