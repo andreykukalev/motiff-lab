@@ -202,6 +202,12 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `project.summary` | piece0 |  |
 | `project.sync` | piece0 |  |
 | `recording.parts` | piece0 |  |
+| `recording.segment.add` | piece, pdf, recording |  |
+| `recording.segment.change` | piece, pdf, recording |  |
+| `recording.segment.remove` | piece, pdf, recording |  |
+| `recording.segments` | piece, pdf, recording |  |
+| `recording.sound.reset` | piece, pdf, recording |  |
+| `recording.sound.set` | piece, pdf, recording |  |
 | `reference.chord` | piece0 |  |
 | `reference.explorer` | piece0 |  |
 | `reference.key` | piece0, piece |  |
