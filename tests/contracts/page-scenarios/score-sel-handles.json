@@ -3,7 +3,7 @@
   "protects": [
     "SEL-04"
   ],
-  "says": "The selection's handles are hollow circles at the middle of its start and end edges, the band's full height, also when it runs over two systems; each moves its own edge.",
+  "says": "The selection's handles are the kit's brass knobs at the foot of its start and end edges, each edge the band's full height, also when it runs over two systems; each moves its own edge.",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "steps": [
@@ -126,9 +126,8 @@
             }
           ]
         },
-        "note": "the start edge at the left of the band's first run, its handle halfway down it; the end edge at the right of the last run, its handle halfway down that"
-      },
-      "question": "The kit's page (version 2.0, Web/score.css from design/polka's rules «Отметки в нотах») draws each handle at the foot of its edge, not at its middle as SEL-04 says (\"hollow circles at the middle of its left and right edges … No handle sits in a corner\"); the geometry here is what the kit's page draws now. To decide: SEL-04's words follow the kit, or the kit's handles go back to the middle."
+        "note": "the start edge at the left of the band's first run, its handle at its foot; the end edge at the right of the last run, its handle at the foot of that (the kit's rules «Отметки в нотах»; Andrei, 2026-12-16, brief 7.22 item 6)"
+      }
     },
     {
       "pointer": "pen",

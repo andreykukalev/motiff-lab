@@ -46,7 +46,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
   `cleared`, `zoomSelection`; autoscroll in `view()`; prevents the stylus' touches while on; `handleAt` (only an edge's
-  handle beats a playhead's, 0.9: `onEdgeHandle`); a span let go is read as the selection until `settle()`. Its edges and
+  handle, at its foot where the kit draws its knob, `edgeHandles`, beats a playhead's, 0.9: `onEdgeHandle`); a span let
+  go is read as the selection until `settle()`. Its edges and
   overlays (`.sel-edge`, ghost, addition, targets, `.sel-trace`) are drawn by `selection-place-draw.ts` (W3.14).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the

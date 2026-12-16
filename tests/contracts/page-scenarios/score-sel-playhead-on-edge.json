@@ -134,7 +134,7 @@
             }
           ]
         },
-        "note": "the playhead's knob 14 px right of the start edge, within the edge's reach (EDGE_REACH, 20 px), above the band; the edge's own handle halfway down the edge"
+        "note": "the playhead's knob 14 px right of the start edge, within the edge's reach (EDGE_REACH, 20 px), above the band; the edge's own handle at the foot of the edge"
       }
     },
     {

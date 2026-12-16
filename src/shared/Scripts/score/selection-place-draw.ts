@@ -1,6 +1,6 @@
 // What the score draws for selection by the place of the touch (v0.6.2, #601; the audit's W3.14), as the roll does in
-// roll-place-draw.ts: the selection's two edges over the band, each the band's full height with the kit's hollow handle
-// at its middle (score.css `.sel-edge`, ds.css `.handle`), and while a gesture runs its overlays: the old selection
+// roll-place-draw.ts: the selection's two edges over the band, each the band's full height with the kit's knob at its
+// foot (score.css `.sel-edge`), and while a gesture runs its overlays: the old selection
 // dashed while a new one would replace it (`.sel-ghost`), the rectangle drawn (`.sel-trace`), the addition dashed while
 // extending (`.sel-add`) and pale ticks where a moving edge can stop (`.sel-target`). The layer (selection-place-layer.ts)
 // takes the presses and says what to show; this only draws it, in the score's content pixels.
@@ -45,22 +45,22 @@ export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Pl
     if (boxes.length === 0) {
         return;
     }
-    const first = boxes[0];
-    const last = boxes[boxes.length - 1];
     const [start, end] = edgeHandles(boxes);
-    root.append(edge("start", start, first.top, first.bottom, hot === "edge-start"));
-    root.append(edge("end", end, last.top, last.bottom, hot === "edge-end"));
+    root.append(edge("start", start, boxes[0].top, hot === "edge-start"));
+    root.append(edge("end", end, boxes[boxes.length - 1].top, hot === "edge-end"));
 }
 
-/** An edge's line from `top` to `bottom`, its circle at `handle`: where the layer's `handleAt` takes a press on it. */
-function edge(which: "start" | "end", handle: EdgeHandle, top: number, bottom: number, hot: boolean): HTMLElement {
+/**
+ * An edge's line from `top` down to `handle`, the foot where score.css draws its knob (`.sel-edge::after`) and the
+ * layer's `handleAt` takes a press on it.
+ */
+function edge(which: "start" | "end", handle: EdgeHandle, top: number, hot: boolean): HTMLElement {
     const element = document.createElement("div");
     element.className = `${EDGE_CLASS} ${which}${hot ? " hot" : ""}`;
     element.setAttribute("aria-hidden", "true");
     element.style.left = `${handle.x}px`;
     element.style.top = `${top}px`;
-    element.style.height = `${Math.max(4, bottom - top)}px`;
-    element.style.setProperty("--handle-y", `${handle.y - top}px`);
+    element.style.height = `${Math.max(4, handle.y - top)}px`;
     return element;
 }
 
