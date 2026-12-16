@@ -179,10 +179,10 @@ record 0042) raised the file to version 24 with `minReader` still 18, so version
 read-only. Checked on 2026-12-16 with the music-core of 1.19 (the tag `v1.19`, `e5923d95`, project file 23), the same way
 as above (a reader that calls `ProjectFile.Read`, `OpenedProject.Open` for a piece with notes, `ProjectFile.Write`,
 `ProjectFile.Read` again and `ProjectFile.Save`), reading `v24-recording-work.motiff.json`, `v24-recording.motiff.json`,
-`v24-worked.motiff.json` and `v24-sources.motiff.json`: all four open read-only (the two with notes open them, 13 and
+`v24-worked.motiff.json` and `v24-sources.motiff.json`: all four open read-only (the two with notes open them, 14 and
 248); in `v24-recording-work` the two fields are kept as unknown fields of each recording's entry and of the tombstone
 (`originals/src_rec`, `originals/src_rec_2`, `originals/src_rec_3`), and none is read as the marks on a PDF's pages (no
-page marks on any original: the reason the fields are never named `marks`); each file is written back the same text as
+page marks on any recording: the reason the fields are never named `marks`); each file is written back byte for byte
 the file read, `segments` and `sound` where they stood (the last fields of their entries, where these builds write an
 entry's unknown fields), read again the same, and saving it is refused. A build of 1.19 never saves the file, so it
 cannot lose them: the minimum reader is not raised.

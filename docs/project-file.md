@@ -686,7 +686,7 @@ Pencil marks saved on the device before version 12 (the `motiff-lab-pencil` Inde
 
 ### Older builds
 
-A build of 1.6 to 1.19 opens a version 24 file read-only, as `minReader` 18 lets it: it shows and plays the piece, keeps a recording's `segments` and `sound` as unknown fields of the recording's entry (and of its tombstone), writes them back where they stood and never saves the file (checked with 1.19's music-core on `Golden/v24-recording-work.motiff.json`: the file written back is the same text). Neither is read as the marks on a PDF's pages, which is why they are not named `marks`. So an older build never loses them; `minReader` is not raised.
+A build of 1.6 to 1.19 opens a version 24 file read-only, as `minReader` 18 lets it: it shows and plays the piece, keeps a recording's `segments` and `sound` as unknown fields of the recording's entry (and of its tombstone), writes them back where they stood and never saves the file (checked with 1.19's music-core on `Golden/v24-recording-work.motiff.json`: the file written back is the same, byte for byte). Neither is read as the marks on a PDF's pages, which is why they are not named `marks`. So an older build never loses them; `minReader` is not raised.
 
 A build of 1.6 to 1.17 opens a version 23 file read-only, as `minReader` 18 lets it: a place whose doors include `tryFirst` is kept whole as an unknown place of the path (`PathDoor`, "Unknown values"), the other places show as before, and the file is written back as it came and never saved (checked with 1.17's music-core on `Golden/v23-path.motiff.json`). So an older build never loses the door «Сам»; `minReader` is not raised.
 
