@@ -1,26 +1,27 @@
 # Interface speed: how it is measured, and 1.19's baseline
 
-Status: current, 2026-12-15. New; the budgets themselves are in [`performance.md`](performance.md) (0041, PR #997).
+Status: current, 2026-12-16; 2.0 stage 1's journeys on the app's own signposts (below). The budgets themselves are in
+[`performance.md`](performance.md) (0041, PR #997).
 
 The speed tests time the actions of `performance.md`'s table on the iPad simulator of the `iPad` workflow, several times
-each, and print one line per action with its budget. For 1.19 they are a baseline: an action over its budget is reported,
-never failed. For 2.0 the same run with `speed_enforce` fails on any action over its budget.
+each, and print one line per action with its budget. For 1.19 they were a baseline on the test's clock: an action over its
+budget was reported, never failed. For 2.0 they time the app's own marks, and the run with `speed_enforce` fails on any
+action over its budget.
 
 ## Running them
 
-From the Actions tab: **iPad → Run workflow**, the branch (`develop` for the baseline), tick **speed_test** and nothing
-else (the walk and the switch test take the same Mac for half an hour each). Tick **speed_enforce** as well to fail the
-run on a budget (2.0). From a terminal:
+From the Actions tab: **iPad → Run workflow**, the branch, tick **speed_test** and nothing else (the walk takes the same
+Mac for half an hour). Tick **speed_enforce** as well to fail the run on a budget (2.0). From a terminal:
 
 ```bash
-gh workflow run ipad.yml --ref develop -f speed_test=true                       # a baseline: nothing fails on a budget
-gh workflow run ipad.yml --ref develop -f speed_test=true -f speed_enforce=true # 2.0: a budget broken fails the run
+gh workflow run ipad.yml --ref <branch> -f speed_test=true                       # numbers only: nothing fails on a budget
+gh workflow run ipad.yml --ref <branch> -f speed_test=true -f speed_enforce=true # 2.0: a budget broken fails the run
 ```
 
 The step «Time the interface» runs `MotiffLabScreens/SpeedUITests` in the `Screens` scheme with
 `TEST_RUNNER_SPEED_TEST=1` (and `TEST_RUNNER_SPEED_ENFORCE=1`); the tests skip themselves without it, so the walk, the
-screenshots and every pull request's compile of the walk never run them. About 20 minutes after the build (nine tests,
-each launching the app; three fill a library of 201 pieces first); the step stops at 45. The SPEED lines are in the run's
+screenshots and every pull request's compile of the walk never run them. Eleven tests, each launching the app; three fill
+a library of 201 pieces first (`-ml-screens-copies`). The step stops at 45 minutes. The SPEED lines are in the run's
 summary and in its log. On a Mac by hand, from `src/ipad/App` after `xcodegen`:
 
 ```bash
@@ -29,68 +30,68 @@ TEST_RUNNER_SPEED_TEST=1 xcodebuild test -project MotiffLab.xcodeproj -scheme Sc
 awk -f ../../../tests/ipad/speed-hitches.awk speed.log
 ```
 
-`TEST_RUNNER_SPEED_REPEAT=<n>` changes the repetitions (5).
+`TEST_RUNNER_SPEED_REPEAT=<n>` changes the repetitions (5). The workflow's `switch_test` has nothing to run in 2.0 until
+the PDF view comes back (stage 6): SwitchUITests went with the old interface.
 
 ## Reading the lines
 
 ```
-SPEED <action> <median> <p90> budget <limit> <ok|over|unmeasured> worst <worst> n <count> by <app|test|xctest>
-SPEED-FLOOR <screen>[.tap] <median ms> <p90 ms>
-SPEED-GAP <action> budget <limit>: <what the app must mark>
-SPEED-MISS <action> <repetition>: not done in time
+SPEED <action> <median> <p90> budget <limit> <ok|over|unmeasured> worst <worst> n <count> by <app|xctest>
+SPEED-GAP <action> budget <limit>: <what the app or the simulator cannot time>
+SPEED-MISS <actions> <repetition>: not done in time
 ```
 
 - Milliseconds, except scrolling: milliseconds of hitches per second of motion (Apple's hitch time ratio). The verdict is
-  the 90th percentile's; the median is the upper middle, as the switch test has always taken it.
-- `by app`: the app's own clock (the Debug probe's phases, today only the view switch). `by test`: the test's clock,
-  from the tap until XCTest sees what proves the action done; every look is a query of the app, so no such timing is
-  finer than the screen's `SPEED-FLOOR` (one query), and a timed tap holds XCTest's own making of a tap too
-  (`SPEED-FLOOR score.tap`, a tap where nothing stands): together often more than 100 ms. `by xctest`: XCTest's scroll signposts, for the
-  finger's drag (`.dragging`) and the coasting after it (`.deceleration`), which only XCTest prints;
-  `tests/ipad/speed-hitches.awk` turns them into SPEED lines and, with `speed_enforce`, fails the step on them. The simulator
-  prints only a scroll's duration, no hitches: those are a `SPEED-GAP` for the iPad.
+  the 90th percentile's (nearest rank); the median is the upper middle.
+- `by app` (2.0): the app's own clock, an `os_signpost` interval of `PolkaSpeed` (subsystem `lab.motiff`, category
+  `speed`, `Workspace/PolkaPiece/PolkaSpeed.swift`), begun where the action is taken and ended where its answer is drawn.
+  XCTest records it (`XCTOSSignpostMetric`) and prints `measured [Duration (<signpost>), s] … values: […]`; the test
+  announces each with `SPEED-SIGNPOST <action> <signpost> budget <ms>` and `tests/ipad/speed-hitches.awk` turns it into
+  a SPEED line. No such number holds XCTest's own making of a tap (about 630 ms in 1.19, below).
+- `by xctest`: XCTest's scroll signposts, for the finger's drag (`.dragging`) and the coasting after it
+  (`.deceleration`), announced with `SPEED-HITCHES <action> budget <ms per s>`. The simulator prints only a scroll's
+  duration, no hitches: the awk makes those a `SPEED-GAP` for the iPad, not an `unmeasured` failure.
+- With `speed_enforce` the awk fails the step on a number over its budget or announced and never printed
+  (`unmeasured`); a test whose journey breaks fails the step either way.
 - The simulator runs on the Mac: its numbers guard against getting slower, the iPad is the judge (`performance.md`).
 
-## What is measured
+## 2.0 stage 1
 
-The harness, `tests/ipad/MotiffLabScreens/Speed.swift`, knows no screen: the budgets, the clock, the polling, the
-statistics and the lines. The journeys, `SpeedUITests.swift` and `SpeedJourneys.swift`, are 1.19's screens, kept thin;
-they are rewritten for 2.0's screens in stage 1, the harness stays.
+The harness, `tests/ipad/MotiffLabScreens/Speed.swift`, knows no screen; the journeys, `SpeedUITests.swift`, go through
+the screens of «Полка» in landscape (portrait where the budget is about it). Each action is timed 5 times.
 
-| Action | Test | Budget | Clock | Done when |
-| --- | --- | --- | --- | --- |
-| `open-piece.library201` | `testOpenFromLibrary` | open a piece | test | the probe has the new piece's notes `ready` (after the notes show: an upper bound) |
-| `panel.library201` | `testOpenFromLibrary` | panel | test | the library's panel shows its search, 201 pieces |
-| `library-scroll.library201.*` | `testLibraryScroll` | scrolling | xctest | a flick up the panel's list of 201 pieces |
-| `library-search.library201` | `testLibrarySearch` | search, per key | test | the field shows each key; «Ничего не нашлось.» after a key that finds nothing |
-| `library-search-clear.library201` | `testLibrarySearch` | tap | test | the pieces back after «Очистить поиск» |
-| `score-scroll.*` | `testScoreScroll` | scrolling | xctest | a flick up the notes as one document («Лентой») |
-| `page-turn.*` | `testPageTurn` | scrolling | xctest | a flick that turns a view («По страницам») |
-| `panel.more`, `.view`, `.mode`, `.settings`, `.library`, `.insights` | `testPanels` | panel | test | the panel's content: «Все настройки», «Вид страницы», the modes, the Settings sheet, the search, a fact's «Попробовать» |
-| `view-switch.pdf.shown`, `.notes.shown` | `testViewSwitch` | view shown | app | the probe's phases, as SwitchUITests reads them |
-| `view-switch.pdf.live`, `.notes.live` | `testViewSwitch` | view live | app | as above |
-| `rotation` | `testRotation` | rotation | test | the window turned, the top strip laid out again, the notes `ready` |
-| `play.state` | `testPlay` | Play | test | the probe says it plays |
-| `pause` | `testPlay` | tap | test | the probe says it stopped |
+| Action | Test | Budget | Signpost: from … to … | Median | p90 | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| `open-piece.library201` | `testOpenFromLibrary` | open a piece, 1000 ms | `open-piece`: a row tapped in «Все пьесы» to the first pages drawn | 1184 | 1271 | over |
+| `library.first-frame.library201` | `testOpenFromLibrary` | tap, 100 ms | `library.first-frame`: the library's screen appearing after «Библиотека» to its first frame | 56 | 68 | ok |
+| `library-search.library201` | `testLibrarySearch` | search, 100 ms per key | `library-search`: a key typed to the list made again and drawn | 31 | 58 | ok |
+| `library-scroll.library201.*` | `testLibraryScroll` | scrolling, 5 ms/s | XCTest's scroll signposts (simulator: SPEED-GAP) | — | — | SPEED-GAP |
+| `tap.notes` | `testTap` | tap, 100 ms | `tap`: a tap on the notes to the sound's start drawn | 0 | 0 | ok |
+| `panel.speed.land`, `.port` | `testSpeedPanelLandscape`, `…Portrait` | panel, 150 ms | `panel.first-frame`: the tempo's number to «Скорость»'s first frame | 27 / 27 | 74 / 31 | ok |
+| `panel.more` | `testMore` | panel, 150 ms | `panel.first-frame`: «Ещё» to its popover's first frame | 9 | 10 | ok |
+| `page-turn.button` | `testPageTurn` | page turn, 100 ms | `page-turn`: «Следующая страница» to the pages in view reported | 2 | 3 | ok |
+| `play.sound` | `testPlay` | Play, 100 ms | `play.sound`: Play to the player playing | 17 | 23 | ok |
+| `rotation` | `testRotation` | rotation, 500 ms | `rotation.blank-frame`: the screen's new shape to the notes back at the place in view | 164 | 209 | ok |
+| `score-scroll.*` | `testScoreScroll` | scrolling, 5 ms/s | XCTest's scroll signposts, «Лентой» (simulator: SPEED-GAP) | — | — | SPEED-GAP |
 
-The switch test (`SwitchUITests`, `switch_test`) prints the same `view-switch-<tag>.*` lines for its 40 switches.
+Run: 49703293869 (2026-12-16, `claude/v20-s1-speedfix` at 5e485f3a), iPad Pro 13-inch (M5) simulator, milliseconds.
+Every action is within its budget but opening a piece: 1.18 s against 1 s (1.19: about 6.8 s). Its phases (the probe's
+`SPEED-PHASES open-piece`): the piece read and engraved by 150 ms, the screen made by 190 ms on the score page loaded
+before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms in which WebKit
+draws them, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved nothing
+on the simulator (run 49695492277). Whether the iPad opens within the second is its check before the stage's tag.
 
-## Needs a signpost in the app (stage 1)
-
-What a test cannot time without a mark in the app, an `os_signpost` interval read by `XCTOSSignpostMetric` (or a phase
-of the probe); each is a `SPEED-GAP` line in the run:
-
-- A visible answer to a tap within 100 ms: finer than a test's query (`tap`).
-- A panel's first frame at once (`panel.first-frame`): XCTest sees a panel only once its content is in the
-  accessibility tree.
-- A page turned within 100 ms (`page-turn`): the view of the notes in view is not in the probe.
-- No blank frame while rotating (`rotation.blank-frame`).
-- Play to sound within 100 ms (`play.sound`): the probe knows the player's state, not the first buffer played.
-- 120 frames a second on ProMotion (`score-scroll.120hz`): the simulator has no ProMotion.
-- Dragging the selection's handles, the pencil and a panel without hitches: not a scroll view, so no UIKit signposts.
-- The notes on screen when a piece opens: the probe's `ready` comes after the marks and phrases are loaded too.
+What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
+as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
+itself, no mark from their start); a blank frame while turning (`rotation.frames`: the iPad's screen); 120 frames a second
+on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil and a panel's edge (`drag`: no scroll view,
+no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to
+until stage 6. These are the iPad's check before the stage's tag (`performance.md`).
 
 ## 1.19's baseline
+
+History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap
+until XCTest saw the answer, with `SPEED-FLOOR` lines for XCTest's own query and tap) and the probe's phases (`by app`).
 
 Run: [49519477033](https://github.com/andreykukalev/motiff-lab/actions/runs/49519477033) on `claude/v20-speed`
 (`develop` c6b5008b, 1.19 and the two pull requests after its tag, plus this harness) · simulator: iPad Pro 13-inch (M5)

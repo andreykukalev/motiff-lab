@@ -3,85 +3,59 @@ import SwiftUI
 import WebKit
 
 #if DEBUG
-/// The way in for the screenshot UI test (`MotiffLabScreens`, the `Screens` scheme), in Debug builds only:
-/// `-ml-screens-reset` removes the projects in Documents before the library first reads them, and
-/// `-ml-screens-open <path>` then opens that file as if it was picked in Files. Read once per launch. With
-/// `-ml-screens-both`, the PDF given is made into a piece with notes and that PDF inside it (Für Elise read into it, as
-/// Read the notes would), so PDF | Notes can be switched (SwitchUITests, v0.6.4 spec section 11); with
-/// `-ml-screens-recording`, the sound given is made into a piece that is only that recording, as Add piece's «Из записи»
-/// makes one (the walk's recording screen).
+/// The way in for the UI tests (`MotiffLabScreens`, the `Screens` scheme), in Debug builds only: `-ml-screens-reset`
+/// removes the projects in Documents before the library first reads them, and `-ml-screens-copies <n>` then fills it with
+/// n copies of the example piece, each a project file of its own as a player's would be (the speed tests' library of more
+/// than 200 pieces, docs/performance.md). Read once per launch.
 @MainActor
 enum ScreensHook {
     private static var used = false
 
     static let active = ProcessInfo.processInfo.arguments.contains("-ml-screens")
-    private static let bothViews = ProcessInfo.processInfo.arguments.contains("-ml-screens-both")
-    private static let recording = ProcessInfo.processInfo.arguments.contains("-ml-screens-recording")
     /// `-ml-screens-intro`: «Знакомство» offered on a first open (`PieceIntro`); without it the walk never sees it, as it
     /// sees the first hints only in their own journey, so every other journey sees the page as it always did.
     static let intro = ProcessInfo.processInfo.arguments.contains("-ml-screens-intro")
 
-    static func start(arguments: [String] = ProcessInfo.processInfo.arguments) -> URL? {
-        guard !used else { return nil }
+    /// `-ml-screens-reset`: the library starts empty and the pieces opened last are forgotten with it, or a copy written
+    /// under a former name would be reopened at launch (PolkaLibraryRoot forgets them before the library reads them,
+    /// Library/ being above this folder).
+    static let resets = ProcessInfo.processInfo.arguments.contains("-ml-screens-reset")
+
+    static func start(arguments: [String] = ProcessInfo.processInfo.arguments) async {
+        guard !used else { return }
         used = true
         if arguments.contains("-ml-screens-reset") {
             for entry in ProjectFiles.list() { try? FileManager.default.removeItem(at: entry.url) }
         }
-        guard let index = arguments.firstIndex(of: "-ml-screens-open"), arguments.indices.contains(index + 1) else { return nil }
-        return URL(fileURLWithPath: arguments[index + 1])
-    }
-
-    /// The project file the file given is made into (`-ml-screens-both`, `-ml-screens-recording`), to open in its place;
-    /// nil where the file opens as picked, or could not be made into one. `recording` makes a recording's piece
-    /// (`RecordingPiece.make`, handed in by the library, as Platform may not name Import).
-    static func project(for file: URL, recording make: (URL) async -> URL?) async -> URL? {
-        if bothViews { return await withNotes(file) }
-        return recording ? await make(file) : nil
-    }
-
-    /// The PDF at `pdf` with the example piece's notes read into it, saved as a project file in Documents: a piece with
-    /// notes and a PDF kept inside it, which opens on its notes with PDF | Notes in the bar.
-    private static func withNotes(_ pdf: URL) async -> URL? {
-        guard let data = try? Data(contentsOf: pdf), let example = OpenPiece.example,
-              case .success(let opened) = await OpenPiece.open(fileName: pdf.lastPathComponent, data: data, language: UIText.current.language) else { return nil }
-        let id = opened.id
-        let request = DocumentRead.request(musicXml: example.data, engine: "homr", pages: 3, reports: nil, language: UIText.current.language, now: Date())
-        let answer = await DocumentRead.call(piece: id, request)
-        _ = await MusicCore.run { MusicCore.close(piece: id) }
-        guard let file = facadeObject(answer)?["file"] as? String else { return nil }
-        let url = ProjectFiles.newURL(for: example.title)
-        guard (try? Data(file.utf8).write(to: url, options: .atomic)) != nil else { return nil }
-        // `-ml-screens-copies <n>`: a library of n more such projects, each a file of its own as a player's would be.
-        let arguments = ProcessInfo.processInfo.arguments
-        if let index = arguments.firstIndex(of: "-ml-screens-copies"), arguments.indices.contains(index + 1), let copies = Int(arguments[index + 1]) {
-            for number in 0..<copies { try? Data(file.utf8).write(to: ProjectFiles.newURL(for: "\(example.title) \(number + 1)"), options: .atomic) }
+        if let index = arguments.firstIndex(of: "-ml-screens-copies"), arguments.indices.contains(index + 1),
+           let copies = Int(arguments[index + 1]) {
+            await fill(copies)
         }
-        return url
+    }
+
+    /// The example piece opened, saved as a project file, closed, and its file written `copies` times in all.
+    private static func fill(_ copies: Int) async {
+        guard copies > 0, let example = OpenPiece.example,
+              case .success(let opened) = await OpenPiece.open(fileName: example.fileName, data: example.data, language: UIText.current.language)
+        else { return }
+        let id = opened.id
+        let first = ProjectFiles.newURL(for: example.title)
+        let saved = (try? await ProjectFiles.save(piece: id, to: first)) != nil
+        _ = await MusicCore.run { MusicCore.close(piece: id) }
+        guard saved, let file = try? Data(contentsOf: first) else { return }
+        for _ in 1..<copies { try? file.write(to: ProjectFiles.newURL(for: example.title), options: .atomic) }
     }
 }
 
 /// What the UI tests read from the app while they run (Debug builds, `-ml-screens`): the screen shown last and whether
 /// it is ready to read, the controllers alive, the score's renders, music-core's longest call and the app's memory (the
-/// switch test), and on the score's screen what the walk's journeys assert (ScreensUITests): the selection, Expand, the
-/// Pen and its ink, the roll's place, the playing.
+/// switch test), and on the score's screen its selection, the Pen and its ink.
 @MainActor
 enum ScreensProbe {
     /// The screen that showed a piece last: "score" or "pdf", as its controller took the piece.
     static var latest = "library"
     static weak var score: ScoreController? { didSet { latest = "score" } }
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
-    /// The score's screen's player, roll and assistant, as the screen wires them (ScoreWorkspace.wire).
-    static weak var player: Player?
-    static weak var roll: RollController?
-    static weak var assistant: AssistantController?
-
-    /// The score's screen hands over what the probe reads beside its page.
-    static func wired(player: Player, roll: RollController, assistant: AssistantController) {
-        self.player = player
-        self.roll = roll
-        self.assistant = assistant
-    }
-
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
     /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
     /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch.
@@ -103,15 +77,11 @@ enum ScreensProbe {
         return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(workspace()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
     }
 
-    /// The score's screen as the walk's journeys assert it, empty on any other screen: ` sel=480-2400 range=480-2400
-    /// focus=0 as=notes mode=navigate pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 guitar=0 closed=0 roll=drawer zoom=8x4
-    /// play=stopped tick=0 cycle=1 sound=1 variation=0 assistant=0`. The selection and what Play takes for it in ticks
-    /// (`none` without one), Expand and whether it shows the passage as a roll, the bar's mode, the Pen, the ink's strokes
-    /// and whether the Pen's history has a step to undo (a stroke kept reaches it before its ink is counted), the pen's
-    /// gesture (`stroke`), the page's scroll in points, the key shown in semitones from the written notes and whether a
-    /// guitar version shows («Инструмент»), the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), where the roll is and
-    /// its zoom (bars x octaves, `none` before it has drawn), the transport, the playing tick, Цикл, the sound loaded, a
-    /// variation heard, the assistant's panel.
+    /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
+    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 closed=0`. The selection and what Play takes for
+    /// it in ticks (`none` without one), Expand and whether it shows the passage as a roll, the mode, the Pen, the ink's
+    /// strokes and whether the Pen's history has a step to undo, the pen's gesture (`stroke`), the page's scroll in points,
+    /// the key shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18).
     static func workspace() -> String {
         guard latest == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
@@ -129,13 +99,7 @@ enum ScreensProbe {
         line += " ink=\(score.marksModel.markCount) undo=\(score.penModel.canUndo ? 1 : 0)"
         line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
         line += " scroll=\(Int(score.webView.scrollView.contentOffset.y))"
-        line += " key=\(score.keyModel.shown) guitar=\(score.guitar.shown == nil ? 0 : 1) closed=\(score.closedNotes.hidden.count)"
-        let zoom = roll?.zoom.map { "\($0.bars)x\($0.octaves)" } ?? "none"
-        line += " roll=\(roll?.place.map { $0 == .drawer ? "drawer" : "focus" } ?? "none") zoom=\(zoom)"
-        if let player = Self.player {
-            line += " play=\(player.state.rawValue) tick=\(Int(player.tick)) cycle=\(player.cycle ? 1 : 0) sound=\(player.ready ? 1 : 0) variation=\(player.hasVariation ? 1 : 0)"
-        }
-        return line + " assistant=\(assistant?.panelOpen == true ? 1 : 0)"
+        return line + " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
     }
 
     /// The app's own memory in MB, as the system counts it against the app (WebKit's processes not included).

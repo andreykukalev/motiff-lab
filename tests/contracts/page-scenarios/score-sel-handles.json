@@ -91,43 +91,44 @@
         "marks": {
           "band": [
             {
-              "left": 815,
-              "top": 171,
-              "right": 924,
-              "bottom": 302
+              "left": 826,
+              "top": 176,
+              "right": 937,
+              "bottom": 311
             },
             {
-              "left": 101,
-              "top": 405,
-              "right": 312,
-              "bottom": 551
+              "left": 87,
+              "top": 418,
+              "right": 305,
+              "bottom": 568
             }
           ],
           "edges": [
             {
               "edge": "start",
-              "x": 815,
-              "top": 171,
-              "bottom": 302,
+              "x": 825,
+              "top": 176,
+              "bottom": 311,
               "handle": {
-                "x": 815,
-                "y": 236
+                "x": 826,
+                "y": 311
               }
             },
             {
               "edge": "end",
-              "x": 312,
-              "top": 405,
-              "bottom": 551,
+              "x": 304,
+              "top": 418,
+              "bottom": 568,
               "handle": {
-                "x": 312,
-                "y": 478
+                "x": 305,
+                "y": 568
               }
             }
           ]
         },
         "note": "the start edge at the left of the band's first run, its handle halfway down it; the end edge at the right of the last run, its handle halfway down that"
-      }
+      },
+      "question": "The kit's page (version 2.0, Web/score.css from design/polka's rules «Отметки в нотах») draws each handle at the foot of its edge, not at its middle as SEL-04 says (\"hollow circles at the middle of its left and right edges … No handle sits in a corner\"); the geometry here is what the kit's page draws now. To decide: SEL-04's words follow the kit, or the kit's handles go back to the middle."
     },
     {
       "pointer": "pen",
@@ -137,10 +138,10 @@
         },
         {
           "edge": "end",
-          "dx": 60
+          "dx": 69
         }
       ],
-      "note": "the end's handle moved right"
+      "note": "the end's handle moved right, by about a sixteenth more than half a bar of the kit's page"
     },
     {
       "expect": {
@@ -188,37 +189,37 @@
         "marks": {
           "band": [
             {
-              "left": 815,
-              "top": 171,
-              "right": 924,
-              "bottom": 302
+              "left": 826,
+              "top": 176,
+              "right": 937,
+              "bottom": 311
             },
             {
-              "left": 101,
-              "top": 405,
-              "right": 380,
-              "bottom": 551
+              "left": 87,
+              "top": 418,
+              "right": 376,
+              "bottom": 568
             }
           ],
           "edges": [
             {
               "edge": "start",
-              "x": 815,
-              "top": 171,
-              "bottom": 302,
+              "x": 825,
+              "top": 176,
+              "bottom": 311,
               "handle": {
-                "x": 815,
-                "y": 236
+                "x": 826,
+                "y": 311
               }
             },
             {
               "edge": "end",
-              "x": 380,
-              "top": 405,
-              "bottom": 551,
+              "x": 375,
+              "top": 418,
+              "bottom": 568,
               "handle": {
-                "x": 380,
-                "y": 478
+                "x": 376,
+                "y": 568
               }
             }
           ]

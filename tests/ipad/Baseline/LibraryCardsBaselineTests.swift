@@ -25,34 +25,6 @@ final class LibraryCardsBaselineTests: XCTestCase {
         ProjectFiles.Entry(url: URL(fileURLWithPath: "/pieces/\(name).motiff.json"), modified: saved)
     }
 
-    /// LIB-03: «Открыта» is when the piece was last opened as its file says (on this iPad or another), said in words, a time
-    /// ahead of this iPad's clock as now; unread, the file's date. The icons are what the file says the piece holds, in
-    /// their order, named for VoiceOver; nothing for what it does not hold.
-    func testLIB03ALineSaysWhenThePieceWasOpenedAndWhatItHolds() throws {
-        let scanned = try line("Ноктюрн", ["hasNotes": true, "origin": "scanned", "readFrom": "p_pdf", "marks": 2, "guitar": true,
-                                           "lastOpened": "2026-11-15T08:00:00.0000000+00:00"],
-                               drafts: [["id": "d_1"], ["id": "d_2", "guitar": ["level": "melody"]]])
-        let opened = try XCTUnwrap(scanned.summary.opened, "the file says when it was opened")
-        XCTAssertEqual(scanned.line.modified, opened, "when it was opened, not when its file was saved here")
-        XCTAssertEqual(LibraryShelf.when(opened, russian, now: opened.addingTimeInterval(86_400)), "вчера")
-        let now = Date()
-        XCTAssertEqual(LibraryShelf.when(now.addingTimeInterval(7_200), russian, now: now), LibraryShelf.when(now, russian, now: now),
-                       "another device's clock ahead: said as now, never «через 2 часа»")
-        XCTAssertEqual(russian["library.colOpened"], "Открыта")
-
-        XCTAssertEqual(scanned.line.sources, [.pdf, .notes, .scanned, .marks, .drafts, .guitar], "the guitar draft its own icon, last")
-        XCTAssertEqual(SourceIcons.label(scanned.line.sources, russian),
-                       "Источники: PDF, Ноты, Ноты распознаны со страниц, Ваши пометки, Черновики, Гитарный черновик")
-        let heard = try line("Урок", ["hasNotes": true, "origin": "transcribed"])
-        XCTAssertEqual(heard.line.sources, [.notes, .heard])
-        XCTAssertEqual(LibrarySource.heard.label(russian), "Ноты распознаны по записи")
-        XCTAssertEqual(try line("Этюд", ["hasNotes": true, "marks": 0]).line.sources, [.notes], "nothing marked, nothing shown")
-
-        let unread = LibraryEntry.of(file("Вальс"), nil)
-        XCTAssertEqual(unread.modified, saved, "a file music-core cannot read: its date")
-        XCTAssertEqual(unread.sources, [], "and no icons")
-    }
-
     /// LIB-03 with LIB-01: «Недавние» and a playlist's «По дате открытия» order by the same date, the last opened first,
     /// a piece whose file says none by its file's date.
     func testLIB03ThePiecesOpenedLastComeFirstByTheDateTheirFilesSay() throws {
@@ -63,7 +35,5 @@ final class LibraryCardsBaselineTests: XCTestCase {
         query.sort = .recent
         let order = LibraryShelf.apply([earlier, never, later], query, locale: Locale(identifier: "ru")).map(\.url.lastPathComponent)
         XCTAssertEqual(order, ["Урок.motiff.json", "Ноктюрн.motiff.json", "Этюд.motiff.json"])
-        XCTAssertEqual(russian["library.orderRecent"], "Недавние")
-        XCTAssertEqual(russian["library.orderOpened"], "По дате открытия")
     }
 }

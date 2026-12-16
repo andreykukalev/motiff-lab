@@ -52,9 +52,6 @@ final class DraftPlaceChangesTests: XCTestCase {
                 let words = DraftPlaceChange.words(semitones)
                 for key in [words.button, words.spoken, words.toast] { XCTAssertNotEqual(text[key], key, "\(text.language): \(key)") }
             }
-            for key in ["drafts.change", "drafts.tempoOpen", "drafts.tempo", "drafts.tempoSpoken", "drafts.asTaken", "drafts.asTakenHint", "drafts.asNow", "drafts.asNowHint", "hints.place"] {
-                XCTAssertNotEqual(text[key], key, "\(text.language): \(key)")
-            }
         }
         XCTAssertEqual(DraftPlaceChange.tempo(place, 90, russian).label, "Место ②: ♩ = 90")
         XCTAssertTrue(DraftPlaceChange.keyOffered(Self.draft([place])))

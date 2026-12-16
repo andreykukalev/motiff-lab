@@ -45,22 +45,13 @@ final class ReadingMarksTests: XCTestCase {
 
     func testTheMenuOffersEachKindWithTheValuesMusicCoreTakesInBothLanguages() {
         XCTAssertEqual(ReadingMarkChoice.kinds, ["meter", "key", "clef", "octave", "triplets", "hands", "badlyRead"])
-        XCTAssertEqual(ReadingMarkChoice.choices("meter").map { $0.label(english) }.prefix(4), ["2/4", "3/4", "4/4", "5/4"])
         let keys = ReadingMarkChoice.choices("key")
         XCTAssertEqual(keys.count, 15, "none, then 1 to 7 sharps, then 1 to 7 flats")
         XCTAssertEqual(keys.compactMap(\.value).first, "0")
-        XCTAssertEqual(keys.map { $0.label(russian) }.prefix(3), ["Без знаков", "1 диез", "2 диеза"])
-        XCTAssertEqual(keys[12].label(english), "5 flats")
-        XCTAssertEqual(keys[12].label(russian), "5 бемолей")
         // E-scan-14: a clef or an octave sign on the upper or the lower staff.
         let clefs = ReadingMarkChoice.choices("clef")
         XCTAssertEqual(clefs.map(\.staff), [1, 1, 2, 2])
-        XCTAssertEqual(clefs[3].label(russian), "Басовый ключ, нижний стан")
-        XCTAssertEqual(ReadingMarkChoice.choices("octave")[0].label(english), "8va (an octave higher), upper staff")
-        XCTAssertEqual(ReadingMarkChoice.choices("triplets").map { $0.label(english) }, ["Triplets here", "No triplets here"])
-        XCTAssertEqual(ReadingMarkChoice.choices("hands").map { $0.label(russian) }, ["Руки перепутаны"], "one item, nothing more to say")
-        XCTAssertEqual(ReadingMarkChoice.choices("badlyRead").map { $0.label(english) }, ["Bar read badly"])
-        for key in ["whatsWrong.menu", "whatsWrong.title", "whatsWrong.markedNotice", "markedReading.readAgain", "markedReading.needsJobs", "markedReading.pagesDiffer", "scanMarked.notRead"] {
+        for key in ["markedReading.pagesDiffer", "scanMarked.notRead"] {
             XCTAssertNotEqual(english[key], key)
             XCTAssertNotEqual(russian[key], key)
         }
@@ -152,7 +143,7 @@ final class ReadingMarksTests: XCTestCase {
 
         let plan = await ScanMarkedPages.plan([ScanMarkedPages.Page(place: 2, pdf: 3, bad: [5])], pdf: notAPdf, pdfPages: 3)
         XCTAssertEqual(plan.server.map(\.pdf), [3], "a PDF the vector reader cannot open goes to the server")
-        let outcome = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .success(target), job: follow, text: english)
+        let outcome = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .success(target), job: follow)
 
         guard case .success(let read) = outcome else { return XCTFail("read: \(outcome)") }
         let form = String(decoding: StubAPI.bodies[StubAPI.requests.firstIndex { $0.httpMethod == "POST" } ?? 0], as: UTF8.self)
@@ -171,35 +162,17 @@ final class ReadingMarksTests: XCTestCase {
         let pages = [ScanMarkedPages.Page(place: 1, pdf: 1), ScanMarkedPages.Page(place: 2, pdf: 2)]
 
         let plan = await ScanMarkedPages.plan(pages, pdf: notAPdf, pdfPages: 2)
-        let outcome = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .success(target), job: job(), text: russian)
+        let outcome = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .success(target), job: job())
 
         // E-scan-18: page 1 read alone would keep page 2's old reading beside it; nothing goes in.
         guard case .failure(let problem) = outcome else { return XCTFail("read: \(outcome)") }
-        XCTAssertEqual(problem, .server(russian.format("scanMarked.notRead", "2")))
+        XCTAssertEqual(problem, .marksNotRead([2]))
         // E-scan-19: a page that has to go to the server, and no server that may read it: why, and nothing sent.
         StubAPI.reset()
-        let refused = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .failure(.server("no server")), job: job(), text: english)
+        let refused = await ScanMarkedPages.read(plan, pdf: notAPdf, to: .failure(.server("no server")), job: job())
         guard case .failure(let why) = refused else { return XCTFail("read: \(refused)") }
         XCTAssertEqual(why, .server("no server"))
         XCTAssertEqual(StubAPI.requests.count, 0)
-    }
-
-    func testAPdfTheVectorReaderReadsIsReadAgainOnThisIPadWithNoServer() async throws {
-        StubAPI.reset()
-        let engraved = try Data(contentsOf: ScanSupport.promenade)
-
-        let plan = await ScanMarkedPages.plan([ScanMarkedPages.Page(place: 2, pdf: 2)], pdf: engraved, pdfPages: 2)
-        XCTAssertEqual(plan.server, [], "no page leaves the iPad, so no server is named before the press")
-        XCTAssertEqual(plan.hereLine(english), english.count("scanJob.readHere", 1))
-        XCTAssertEqual(plan.hereLine(russian), russian.count("scanJob.readHere", 1))
-        let outcome = await ScanMarkedPages.read(plan, pdf: engraved, to: .failure(.needsPro), job: job(), text: english)
-
-        guard case .success(let read) = outcome else { return XCTFail("read: \(outcome)") }
-        XCTAssertEqual(StubAPI.requests.count, 0, "nothing leaves the iPad, and no Pro is needed")
-        XCTAssertEqual(read.replace.first?["page"] as? Int, 2)
-        XCTAssertNotNil(read.replace.first?["musicxml"] as? String)
-        XCTAssertTrue(read.engines.first?.hasPrefix("vector") == true, "\(read.engines)")
-        XCTAssertEqual(read.pdfPages, 2)
     }
 
     func testAMarkOnNotesReadFromAPdfIsKeptFlaggedShownAndTakenAway() async throws {
@@ -222,11 +195,10 @@ final class ReadingMarksTests: XCTestCase {
         XCTAssertTrue(model.check.takesMarks, "notes read from a PDF")
         let second = try XCTUnwrap(model.check.pageStarts.last, "two pages")
 
-        model.mark(ReadingMarkChoice(kind: "badlyRead"), first: second.bar, last: second.bar, told: true)
-        try await ScanSupport.wait("the mark kept and told") { !fake.notices.isEmpty }
+        model.mark(ReadingMarkChoice(kind: "badlyRead"), first: second.bar, last: second.bar)
+        try await ScanSupport.wait("the mark kept") { !model.check.marks.isEmpty }
 
         XCTAssertEqual(model.check.marks.map(\.kind), ["badlyRead"])
-        XCTAssertEqual(fake.notices, ["whatsWrong.markedNotice"], "made from the selection menu, the pill says so")
         let flag = try XCTUnwrap(model.flags(english).first { $0["bar"] as? Int == second.bar }, "flagged like a Check flag")
         XCTAssertEqual(flag["tick"] as? Double, second.tick)
         let words = model.check.marks[0].text
@@ -242,7 +214,6 @@ final class ReadingMarksTests: XCTestCase {
         model.unmark(model.check.marks[0])
         try await ScanSupport.wait("the mark taken away") { model.check.marks.isEmpty }
         XCTAssertFalse(model.flags(english).contains { ($0["label"] as? String)?.contains(words) == true }, "its flag goes")
-        XCTAssertEqual(fake.problems, [])
     }
 
     func testABarReadAgainShowsItsCropAndReadingsAsOneTheEnginesDisagreeOn() throws {

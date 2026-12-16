@@ -1,121 +1,187 @@
 import UIKit
 import XCTest
 
-/// The UI walk (the `Screens` scheme, run by the `iPad` workflow by hand and for a version tag): the journeys of the
-/// architecture blueprint's layer T4, each asserting what a player does and sees through the controls and the app's Debug
-/// probe (ScreensProbe), with the screenshots for the redesign's mockups taken on the way. A control or a screen a journey
-/// expects and does not find fails the test, with the baseline entries (docs/ux-baseline.md) the journey checks.
-///
-/// A journey stops at its first miss: its later steps build on that one and would only fail after it, each waiting out its
-/// own timeout. The test goes on (`continueAfterFailure`) and the app is launched again for the next journey, so a missing
-/// button fails its journey and costs that journey's pictures, never the other journeys' checks.
-///
-/// Landscape and light always; portrait and the dark appearance as well when the pictures are asked for (SCREENS_DIR, which
-/// the workflow passes as TEST_RUNNER_SCREENS_DIR), so the journeys alone take a few minutes; the other places of the
-/// score (`picturesOnly`) are visited only then. The pictures go to that folder and are attached to the test result.
+/// The walk's journeys through the screens of «Полка» (version 2.0, stage 1) that cross them or turn the iPad, beside
+/// what PolkaLibraryUITests (the library's sections, search, selections, «Выбрать», B-61) and PolkaPieceUITests (the
+/// frame, the shelf, «Скорость», «Ещё», sight-reading) walk already: a piece left and opened again where the musician
+/// stopped (B-12, B-105); a turn of the iPad, there and back, that keeps the place chosen, the page in view and the open
+/// panel (kit rules, «Поворот»); the half page (B-103); the library's column of sections beside the list in landscape and
+/// behind «Разделы» in portrait (P-05). Each asserts by the screens' accessibility ids (`ml-notes`, `ml-shelf`,
+/// `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe, and takes pictures when
+/// they are asked for (SCREENS_DIR), in the dark theme as well. The iPad workflow's «Walk the screens» runs it with the
+/// rest of the `Screens` scheme.
 @MainActor
 final class ScreensUITests: XCTestCase {
-    private struct Journey {
+    /// A journey of the walk: its name (its pictures' and the baseline's), the baseline entries it protects (the draft of
+    /// 2.0's, product/v20/stage1-ux-baseline-draft.md), where it starts and what it does.
+    struct Journey {
         let name: String
-        /// The entries of the UX baseline (docs/ux-baseline.md) it checks, by their ids. An entry whose «Protected by» names
-        /// the journey (`ScreensUITests.swift` journey `<name>`) must be listed here: governance/tests/baseline.test.mjs
-        /// reads this declaration.
         let protects: [String]
-        let start: Walk.Start
-        /// Where it leaves the app when it passes, if not where it started.
-        var end: Walk.Start?
-        /// Walked only for the pictures (SCREENS_DIR): the places it visits are the mockups', not a journey to assert.
-        var picturesOnly = false
-        let run: @MainActor (Walk) throws -> Void
+        var orientation = UIDeviceOrientation.landscapeLeft
+        var arguments: [String] = []
+        let run: @MainActor (ScreensUITests, Walk) throws -> Void
     }
 
-    private static let journeys: [Journey] = [
-        Journey(name: "first-page", protects: ["LIB-02", "ADD-01"], start: .fresh, run: { try $0.firstPage() }),
-        Journey(name: "open-and-play", protects: [], start: .fresh, end: .example, run: { try $0.openExampleAndPlay() }),
-        Journey(name: "select-loop-change", protects: ["PLAY-04"], start: .example, run: { try $0.selectLoopAndChange() }),
-        Journey(name: "select-by-drag", protects: ["SEL-03"], start: .example, run: { try $0.selectByDragAndOver() }),
-        Journey(name: "roll-and-expand", protects: ["ROLL-01", "PLAY-03"], start: .example, run: { try $0.rollAndExpand() }),
-        Journey(name: "insights-and-try", protects: [], start: .example, run: { try $0.insightsAndTry() }),
-        Journey(name: "doors-and-next", protects: ["SEL-05", "SEL-06", "INS-02"], start: .example, run: { try $0.doorsAndNext() }),
-        Journey(name: "try-first", protects: ["SEL-05", "VIEW-23", "INS-03"], start: .example, run: { try $0.tryFirst() }),
-        Journey(name: "harmony-scheme", protects: ["MAP-01", "MAP-02"], start: .example, run: { try $0.harmonyScheme() }),
-        Journey(name: "pen-and-eraser", protects: ["INK-01"], start: .example, run: { try $0.penAndEraser() }),
-        Journey(name: "popover-tap-outside", protects: ["VIEW-24"], start: .example, run: { try $0.tapBesidePopover() }),
-        Journey(name: "assistant-panel", protects: [], start: .example, run: { try $0.assistantPanel() }),
-        Journey(name: "page-view-and-concert", protects: [], start: .example, picturesOnly: true, run: { try $0.pageViewAndConcert() }),
-        Journey(name: "instrument", protects: [], start: .example, picturesOnly: true, run: { try $0.instrumentKeyAndGuitar() }),
-        Journey(name: "fingering", protects: [], start: .example, picturesOnly: true, run: { try $0.fingeringSuggestion() }),
-        Journey(name: "more-and-settings", protects: ["VIEW-20", "SET-03", "VIEW-13", "PHR-06", "FING-03", "GTR-19", "SET-04", "SCAN-02"], start: .example,
-                run: { try $0.moreAndSettings() }),
-        Journey(name: "other-places", protects: [], start: .example, end: .library, picturesOnly: true,
-                run: { try $0.otherPlaces() }),
-        Journey(name: "tempo-ramp", protects: [], start: .example, picturesOnly: true, run: { try $0.tempoRamp() }),
-        // Last on the example piece: a draft's view leaves the probe without the piece's screen (PictureJourneys.swift).
-        Journey(name: "draft", protects: [], start: .example, picturesOnly: true, run: { try $0.draftMadeAndOpened() }),
-        // The first hints on Für Elise and «Жесты» (v1.12), launched with the hints as the iPad keeps them.
-        Journey(name: "first-hints", protects: ["VIEW-19"], start: .hints, run: { try $0.firstHints() }),
-        // «Знакомство» on the example's first open (v1.15), launched to offer it.
-        Journey(name: "piece-intro", protects: ["VIEW-22"], start: .intro, run: { try $0.pieceIntro() }),
-        Journey(name: "pdf-and-notes", protects: ["VIEW-01", "VIEW-04"], start: .notesAndPdf, run: { try $0.pdfAndNotes() }),
-        Journey(name: "sources-sheet", protects: [], start: .notesAndPdf, run: { try $0.sourcesSheet() }),
-        Journey(name: "pdf-piece", protects: [], start: .pdf, run: { try $0.pdfPiece() }),
-        Journey(name: "recording", protects: [], start: .recording, picturesOnly: true, run: { try $0.recordingScreen() }),
-    ]
+    static let resume = Journey(name: "resume", protects: ["LIBR-02", "PLACE-06"], run: { try $0.resume($1) })
+    static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
+    static let half = Journey(name: "half-page", protects: ["READ-04"], orientation: .portrait,
+                              arguments: ["-motiff.pageView.halfAhead", "<true/>"], run: { try $0.halfPage($1) })
+    static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
 
-    func testLandscape() { walk(.landscapeLeft, dark: false) }
+    func testResumeWhereLeft() throws { try walk(Self.resume) }
 
-    func testPortrait() throws {
-        try picturesAsked()
-        walk(.portrait, dark: false)
+    func testResumeWhereLeftDark() throws {
+        try Walk.picturesAsked()
+        try walk(Self.resume, dark: true)
     }
 
-    func testLandscapeDark() throws {
-        try picturesAsked()
-        walk(.landscapeLeft, dark: true)
+    func testTurnKeepsPlacePageAndPanel() throws { try walk(Self.turn) }
+
+    func testTurnKeepsPlacePageAndPanelDark() throws {
+        try Walk.picturesAsked()
+        try walk(Self.turn, dark: true)
     }
 
-    func testPortraitDark() throws {
-        try picturesAsked()
-        walk(.portrait, dark: true)
+    func testHalfPage() throws { try walk(Self.half) }
+
+    func testHalfPageLandscape() throws {
+        try Walk.picturesAsked()
+        var landscape = Self.half
+        landscape.orientation = .landscapeLeft
+        try walk(landscape)
     }
 
-    private func picturesAsked() throws {
-        guard let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty else {
-            throw XCTSkip("portrait and the dark appearance are walked when the pictures are asked for (SCREENS_DIR)")
-        }
+    func testLibrarySections() throws { try walk(Self.sections) }
+
+    func testLibrarySectionsDark() throws {
+        try Walk.picturesAsked()
+        try walk(Self.sections, dark: true)
     }
 
-    /// Every journey in one appearance, one after another; a journey that fails is written down and the walk goes on.
-    private func walk(_ orientation: UIDeviceOrientation, dark: Bool) {
-        continueAfterFailure = true
-        let tag = (orientation.isLandscape ? "land" : "port") + (dark ? "-dark" : "")
-        XCUIDevice.shared.orientation = orientation
-        let walk = Walk(tag: tag, dark: dark, test: self)
-        let began = Date()
-        var failed: [String] = []
-        let journeys = Self.journeys.filter { walk.pictures || !$0.picturesOnly }
-        for journey in journeys {
-            let start = Date()
-            do {
-                try walk.arrive(at: journey.start)
-                try journey.run(walk)
-                walk.state = journey.end ?? journey.start
-                print("SCREEN-JOURNEY \(tag) \(journey.name): passed in \(seconds(since: start)) s")
-            } catch {
-                walk.state = nil
-                failed.append(journey.name)
-                let ids = journey.protects.isEmpty ? "" : " (\(journey.protects.joined(separator: ", ")))"
-                print("SCREEN-FAIL \(tag) \(journey.name)\(ids) after \(seconds(since: start)) s: \(error)")
-                walk.failed(journey.name)
-                XCTFail("journey \(journey.name)\(ids), \(tag): \(error)")
+    // MARK: - Journeys
+
+    /// A bar chosen on Für Elise, the library by «Библиотека» with the piece on «Недавние» and «Продолжить» (B-12); the
+    /// piece opened again by it comes back with the same place and says so (B-105).
+    private func resume(_ walk: Walk) throws {
+        try walk.openFurElise()
+        try walk.need(walk.element(id: "ml-shelf"), "the shelf")
+        try walk.need(walk.element(id: "ml-strip"), "the whole-piece strip")
+        let place = try choosePlace(walk)
+        try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        try walk.need(walk.element(id: "ml-library-sections"), "the library's column", timeout: 10)
+        try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
+        try walk.need(walk.said("Как вы оставили в прошлый раз"), "the notice of the visit resumed", timeout: 20)
+        walk.shot("walk-resumed", settle: 0)
+        try walk.until("the place back", timeout: 20) { $0.screen == "score" && $0.ready && $0.span("sel") == place }
+        try walk.need(walk.button("Слушать место"), "Play of the place back")
+    }
+
+    /// A bar chosen, the next page turned to, «Скорость» opened; the iPad turned to portrait and back keeps all three, the
+    /// panel beside the notes in landscape and under them, with «Выше или ниже», in portrait.
+    private func turn(_ walk: Walk) throws {
+        try walk.openFurElise()
+        let place = try choosePlace(walk)
+        let strip = walk.element(id: "ml-strip")
+        let first = strip.value as? String
+        try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
+        try walk.see("the next page in view") { strip.value as? String != first }
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
+        try walk.need(walk.element(id: "ml-panel"), "the panel «Скорость»")
+        // Read with the panel open: the notes it moves aside may show their pages two or one at a time.
+        let page = strip.value as? String
+        walk.shot("walk-turn-land")
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            let side = orientation.isLandscape ? "landscape" : "portrait"
+            try walk.see("the screen in \(side)") {
+                let window = walk.app.windows.firstMatch.frame
+                return (window.width > window.height) == orientation.isLandscape
             }
+            try walk.need(walk.element(id: "ml-panel"), "the panel kept in \(side)")
+            XCTAssertEqual(walk.button("Панель выше или ниже: перетащите край или коснитесь").exists, !orientation.isLandscape,
+                           "«Выше или ниже» only in portrait")
+            try walk.until("the place kept in \(side)") { $0.ready && $0.span("sel") == place }
+            do {
+                try walk.see("the page kept in \(side)") { strip.value as? String == page }
+            } catch {
+                throw walk.miss("the page kept in \(side): «\(page ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
+            }
+            walk.shot("walk-turn-" + (orientation.isLandscape ? "back" : "port"))
         }
-        print("SCREEN-WALK \(tag): \(journeys.count) journeys, \(failed.count) failed \(failed), in \(seconds(since: began)) s")
-        walk.app.terminate()
-        XCUIDevice.shared.orientation = .portrait
+        try walk.press(walk.button("Закрыть панель"), "the panel's close")
+        try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
     }
 
-    private func seconds(since date: Date) -> Int {
-        Int(Date().timeIntervalSince(date).rounded())
+    /// The half page ahead (B-103, `motiff.pageView.halfAhead`, which no control of stage 1 offers yet): «Следующая
+    /// страница» turns the view, first to half of the next page where one page shows whole, with its notice and the
+    /// counter «стр. 1 → 2», then to the next page whole.
+    private func halfPage(_ walk: Walk) throws {
+        try walk.openFurElise()
+        let counter = walk.element(id: "ml-page")
+        try walk.need(counter, "the page counter", timeout: 10)
+        let first = counter.label
+        try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
+        try walk.see("the view turned") { counter.label != first }
+        let frame = walk.app.windows.firstMatch.frame
+        let side = frame.width > frame.height ? "land" : "port"
+        guard counter.label.contains("→") else {
+            // Two pages side by side, or a page taller than the screen: the page turns whole (page-turn.ts `aheadStep`).
+            walk.shot("walk-half-whole-" + side)
+            return
+        }
+        try walk.need(walk.said("Половина перелистнута"), "the notice of the half turned")
+        walk.shot("walk-half-" + side)
+        let half = counter.label
+        try walk.press(walk.button("Следующая страница"), "«Следующая страница» again")
+        try walk.see("the next page whole") { counter.label != half && !counter.label.contains("→") }
+    }
+
+    /// The library's column beside the list in landscape, with no «Разделы»; in portrait behind «Разделы» (P-05), closed
+    /// again by the section chosen.
+    private func sections(_ walk: Walk) throws {
+        try walk.openFurElise()
+        try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        let column = walk.element(id: "ml-library-sections")
+        try walk.need(column, "the library's column in landscape", timeout: 10)
+        XCTAssertFalse(walk.button("Разделы").exists, "no «Разделы» beside the column")
+        try walk.press(walk.button(beginning: "Все пьесы"), "«Все пьесы»")
+        try walk.need(walk.element(id: "ml-library-list"), "the pieces")
+        walk.shot("walk-sections-land")
+        XCUIDevice.shared.orientation = .portrait
+        try walk.see("the column behind «Разделы» in portrait") { !column.exists }
+        try walk.need(walk.element(id: "ml-library-list"), "the pieces kept through the turn")
+        try walk.press(walk.button("Разделы"), "«Разделы»")
+        try walk.need(column, "the column over the list")
+        walk.shot("walk-sections-port")
+        try walk.press(walk.button(beginning: "Недавние"), "«Недавние» in the column")
+        try walk.see("the column closed by the section chosen") { !column.exists }
+        try walk.need(walk.button("Продолжить: Für Elise"), "«Недавние» with «Продолжить»")
+    }
+
+    // MARK: - Helpers
+
+    /// A bar of the first system chosen by a double tap (the kit's gesture, PolkaPieceUITests' place); its span in ticks.
+    private func choosePlace(_ walk: Walk) throws -> Range<Int>? {
+        try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
+        walk.app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
+        try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
+        return try walk.until("the place in the probe") { $0.span("sel") != nil }.span("sel")
+    }
+
+    /// The app launched in Russian on a cleared library, in the journey's orientation and the theme asked (its pictures
+    /// tagged with both), and the journey walked; what the screen showed is kept when it fails.
+    private func walk(_ journey: Journey, dark: Bool = false) throws {
+        XCUIDevice.shared.orientation = journey.orientation
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let side = journey.orientation.isLandscape ? "land" : "port"
+        let walk = Walk(tag: journey.name + "-" + side + (dark ? "-dark" : ""), dark: dark, test: self)
+        walk.launch(["-ml-screens-reset"] + journey.arguments)
+        defer { walk.app.terminate() }
+        do {
+            try journey.run(self, walk)
+        } catch {
+            walk.failed(journey.name)
+            throw error
+        }
     }
 }

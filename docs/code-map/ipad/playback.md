@@ -1,5 +1,9 @@
 # Code map: iPad `Playback/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `CycleControl`, `PositionTransportView` (`.swift`) are gone with it. What is said of them is history; the kept
+files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
@@ -7,12 +11,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
 `PositionTransportView`, `Practice`, `Tempo`, `TempoControl`, `TempoRamp` (`.swift`).
-
-v2.0 stage 0 (`docs/v20-kept-layer.md`): the models name no words and no view. Their words, the old interface's, are
-`PlaybackWords.swift` (`Player.problem` of `soundFailed`, the tempo's captions, `TempoRamp.Step.announce`, `BarBeats.bars`
-and `widest`, `FocusModel.position(in:)`, `ExpandEntry`'s keys and icon and `UIText` as `FocusCardWords`); their views `MetronomePill.swift`
-(`MetronomePill`, `MetronomeHold`), `TempoControl.swift` (`TempoControl`, `TempoMenuItem`, `tempoPopover`) and
-`PositionTransportView.swift` (the pill's Play, `PositionTransport`).
 
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
   pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`

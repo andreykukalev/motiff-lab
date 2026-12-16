@@ -129,6 +129,7 @@ extension PieceCore {
         case libraryLink = "library.link"
         case projectSummary = "project.summary"
         case projectMetadata = "project.metadata"
+        case projectCard = "project.card"
         case projectDrafts = "project.drafts"
         case projectSync = "project.sync"
         case projectOnline = "project.online"

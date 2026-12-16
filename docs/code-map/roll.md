@@ -1,5 +1,8 @@
 # Code map: the piano roll (`src/shared/Scripts/roll`, the iPad's drawer)
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `RollDrawer` (`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 **Status (2026-11-26):** live in the iPad's drawer; the web's Blazor host is archived (ADR 0032).
 
 One roll for the web and the iPad: `piano-roll.ts` on canvas, driven by Blazor on the web and by `src/ipad/App/Web/roll.js`

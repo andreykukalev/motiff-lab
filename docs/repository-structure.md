@@ -38,11 +38,11 @@ motiff-lab/
 │       ├── tests/                e2e (Playwright) and web (node tests of web-only code)
 │       ├── tools/                pdfjs, perf (web-only tools)
 │       └── workflows/            browser-tests.yml (GitHub runs only .github/workflows)
-├── design/kit/                   the redesign kit (tokens, components, fonts, icons, screens)
+├── design/polka/                 the kit «Полка» of version 2.0 (0041): rules, tokens.json, icons
 ├── docs/                         specifications; architecture/adr/ holds the decision records
 ├── governance/                   how the work is run (agents' rules: Andrei merges)
 ├── infra/                        Azure (Bicep, scripts)
-├── tools/                        repository tools: quality, icons, piano, guitar, fur-elise, verovio, pencil-grain
+├── tools/                        repository tools: quality, polka, piano, guitar, fur-elise, verovio, pencil-grain
 ├── MotiffLab.slnx                the .NET solution: backend, shared, iPad core and their tests
 └── Directory.Build.props, global.json, .editorconfig, …
 ```
@@ -76,7 +76,7 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
 
 - `dotnet build MotiffLab.slnx` builds the backend, `src/shared` (its TypeScript to `src/shared/wwwroot/js`, not
   committed), `src/ipad/Core` and the backend tests. The solution does not list anything in `archive/`.
-- `src/ipad/App/project.yml` reads `../../shared/…` (compiled scripts, words, piano, guitar, example piece), `../../../design/kit`,
+- `src/ipad/App/project.yml` reads `../../shared/…` (compiled scripts, words, piano, guitar, example piece),
   `../../../tests/ipad` and `../../../tests/contracts`; `src/ipad/Core` references `../../backend/MotiffLab.MusicCore`.
   The page scenarios' replay (`PageScenarioTests.swift`) reads its files from the repository beside it, not the bundle.
 - CI runs the page scenarios after the build: `tests/pages/run.mjs` with `playwright-core` from `tests/pages/package.json`
@@ -90,7 +90,7 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
 ## iPad builds
 
 - The `iPad` workflow starts on every pull request; its first job decides whether the pull request touches what the
-  app is built from (`src/ipad`, `tests/ipad`, `src/shared`, music-core, `design/kit`, `tests/contracts`, `tests/pages`,
+  app is built from (`src/ipad`, `tests/ipad`, `src/shared`, music-core, `tests/contracts`, `tests/pages`,
   `global.json`, `Directory.Build.props`), and only then are the app built, the Swift tests run in the simulator and the
   walk's UI tests compiled (not run), on every push.
   Its job `ipad-gate` reports on every pull request and is a required check on `develop` (`infra/github/protect.ps1`).

@@ -138,32 +138,6 @@ final class DraftNewOnRecordingTests: XCTestCase {
         XCTAssertEqual(sources.layers.drafts.count, 1, "the first draft only")
     }
 
-    /// The draft's view opened by «С ассистентом · Pro»: the assistant is open on ① in the place assembler's role, and it
-    /// stays as the visit's first piece is read; a piece read after it closes it, as before. A first place of its base
-    /// alone opens none.
-    func testTheDraftsViewOpensWithTheAssistantOnItsFirstPlace() {
-        let assistant = controller()
-        let base = DraftViewAnswer.Variant(id: "v_0001", label: "Notes 1–4", base: true, steps: 0, bridge: nil, explanation: nil, anchors: nil)
-        let heard = DraftViewAnswer.Variant(id: "v_0002", label: "Recording 0–1", base: false, steps: 0, bridge: nil, explanation: nil, anchors: [])
-        let first = DraftViewAnswer.Place(id: "pl_0001", label: "① Notes 1–4 + Recording · 2 variants", onset: 0, end: 7680, firstBar: 1, lastBar: 4, steps: 0, bridge: false, variants: [base, heard])
-        let draft = DraftViewAnswer.Draft(id: "d_0001", name: "Draft 1", places: [first], shelf: [])
-
-        ShownDraftScreen.assist(assistant, on: draft)
-        XCTAssertEqual(assistant.inDraft?.place, DraftAssistantSection.named(first, of: draft))
-        XCTAssertEqual(assistant.inDraft?.chat.role, AssistantDraftPlace.role)
-        assistant.load(piece: "p_draft")
-        XCTAssertNotNil(assistant.inDraft, "the visit's first piece read: it stays")
-        assistant.load(piece: "p_other")
-        XCTAssertNil(assistant.inDraft, "another piece: it goes")
-
-        let alone = DraftViewAnswer.Place(id: "pl_0001", label: "① Notes 1–4", onset: 0, end: 7680, firstBar: 1, lastBar: 4, steps: 0, bridge: false, variants: [base])
-        let other = controller()
-        ShownDraftScreen.assist(other, on: DraftViewAnswer.Draft(id: "d_0001", name: "Draft 1", places: [alone], shelf: []))
-        XCTAssertNil(other.inDraft, "a place of its base alone offers no assistant")
-        ShownDraftScreen.assist(other, on: nil)
-        XCTAssertNil(other.inDraft)
-    }
-
     // MARK: - Helpers
 
     private func controller() -> AssistantController {

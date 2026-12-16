@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// A card (kit rules, «Компоненты и состояния»): `paper` in a `line` frame, corners `radius.lg`, inside 16, no shadow.
+/// Selected, the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`), read as selected.
+struct PolkaCard<Content: View>: View {
+    let selected: Bool
+    let content: Content
+
+    init(selected: Bool = false, @ViewBuilder content: () -> Content) {
+        self.selected = selected
+        self.content = content()
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        content
+            .padding(PolkaSpace.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)
+            .overlay {
+                shape.strokeBorder(selected ? PolkaColor.ink : PolkaColor.line,
+                                   lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
+            }
+            .polkaSelected(selected)
+    }
+}
+
+/// The app's answer (kit rules, «Компоненты и состояния»; canvas B-03): a card with a 4 pt stripe on its left that
+/// says how sure the app is, a solid `ink` stripe for what it determined, a dashed `app` one for what it assumes, a
+/// `nodata` one where data is missing; its title in `overline` (in `app` when assumed), its main sentence in `lead`,
+/// what it rests on in `caption`, its actions under them. The words are the caller's (an assumption says «Похоже»).
+struct PolkaAnswerCard<Actions: View>: View {
+    enum Ground: Sendable { case determined, assumed, missing }
+
+    let ground: Ground
+    let title: String
+    let lead: String
+    let basis: String?
+    let actions: Actions
+
+    init(_ ground: Ground, title: String, lead: String, basis: String? = nil, @ViewBuilder actions: () -> Actions) {
+        self.ground = ground
+        self.title = title
+        self.lead = lead
+        self.basis = basis
+        self.actions = actions()
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                Text(title).polkaText(PolkaType.overline)
+                    .foregroundStyle(ground == .assumed ? PolkaColor.app : PolkaColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(lead).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink)
+                if let basis {
+                    Text(basis).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                }
+            }
+            .padding(PolkaSpace.lg)
+            actions
+        }
+        .padding(.leading, PolkaMeasure.answerStripe)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .leading) { stripe }
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var stripe: some View {
+        switch ground {
+        case .determined:
+            Rectangle().fill(PolkaColor.ink).frame(width: PolkaMeasure.answerStripe)
+        case .missing:
+            Rectangle().fill(PolkaColor.nodata).frame(width: PolkaMeasure.answerStripe)
+        case .assumed:
+            PolkaVerticalLine()
+                .stroke(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.answerStripe, lineCap: PolkaSize.guessDashCap,
+                                                          dash: PolkaSize.guessDash))
+                .frame(width: PolkaMeasure.answerStripe)
+        }
+    }
+}
+
+/// A line down the middle of its frame, for a dashed stripe.
+struct PolkaVerticalLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        }
+    }
+}

@@ -1,0 +1,88 @@
+import SwiftUI
+
+// The bars and systems of the notes as the page drew them, read from its frames of every bar (`motiff.frames`,
+// pencil-marks.ts `BarFrame`: tick, left, right, top, bottom in the document's pixels, and `line`, the system): VoiceOver's
+// bars in view, and the system the high panel in portrait leaves above it (kit rules, «Панель в книжной, кнопка «Выше или
+// ниже»»: «над панелью остаётся одна система нот с текущим местом»). Nothing here draws or decides a height.
+
+/// A bar as the page drew it: where it starts, the system it is on, and its frame in the notes' view now.
+struct PolkaPieceBarFrame: Equatable {
+    let tick: Double
+    let line: Int?
+    let frame: CGRect
+}
+
+extension PolkaPieceSession {
+    /// Every bar's frame in the notes' view now; none before the page has drawn them.
+    func barFrames() async -> [PolkaPieceBarFrame] {
+        guard let frames = try? await score.scorePage.call(.frames) as? [[String: Any]] else { return [] }
+        return frames.compactMap { frame in
+            func number(_ key: String) -> CGFloat? { (frame[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
+            guard let tick = (frame["tick"] as? NSNumber)?.doubleValue, let left = number("left"), let right = number("right"),
+                  let top = number("top"), let bottom = number("bottom") else { return nil }
+            let drawn = score.inView(CGRect(x: left, y: top, width: right - left, height: bottom - top))
+            return PolkaPieceBarFrame(tick: tick, line: (frame["line"] as? NSNumber)?.intValue, frame: drawn)
+        }
+    }
+
+    /// The system the place starts on, or with no place the first one in view (E-polka-panel-1), as the frame round all
+    /// its bars in the notes' view; nil before the page has drawn them.
+    func placeLine() async -> CGRect? {
+        let bars = await barFrames()
+        let room = CGRect(origin: .zero, size: score.webView.bounds.size)
+        let first = score.selectionModel.selection.flatMap { place in bars.filter { $0.tick <= place.onset }.max { $0.tick < $1.tick } }
+            ?? bars.first { $0.frame.intersects(room) }
+        guard let first else { return nil }
+        guard let line = first.line else { return first.frame }
+        return bars.filter { $0.line == line }.reduce(first.frame) { $0.union($1.frame) }
+    }
+
+    /// Scrolls the notes so that what is drawn at `line` in their view stands at their top, as far as the pages go. A
+    /// system on a page beside the view (the pages turning) is brought into view by the page's own rule instead
+    /// (E-polka-panel-4).
+    func scrollToTop(_ line: CGRect) async {
+        let scroll = score.webView.scrollView
+        guard line.maxX > 0, line.minX < scroll.bounds.width else {
+            if let place = score.selectionModel.selection { await score.reveal(place.onset) }
+            return
+        }
+        let highest = -scroll.adjustedContentInset.top
+        let lowest = max(scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom, highest)
+        let target = min(max(scroll.contentOffset.y + line.minY, highest), lowest)
+        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: target), animated: true)
+    }
+}
+
+/// While the panel is high in portrait: the height of the system with the place goes to `found` as the place changes or
+/// the panel becomes high (the iPad turned to portrait too), and the notes bring that system to their top whenever their
+/// height changes, so it is the one left above the panel. Read again only for a new place, so the height never chases
+/// its own result.
+struct PolkaPiecePlaceLineReader: ViewModifier {
+    let session: PolkaPieceSession
+    @ObservedObject var selection: SelectionModel
+    let active: Bool
+    /// The notes' height the panel leaves them.
+    let notesHeight: CGFloat
+    let found: (CGFloat) -> Void
+
+    init(session: PolkaPieceSession, active: Bool, notesHeight: CGFloat, found: @escaping (CGFloat) -> Void) {
+        self.session = session
+        selection = session.score.selectionModel
+        self.active = active
+        self.notesHeight = notesHeight
+        self.found = found
+    }
+
+    func body(content: Content) -> some View {
+        let place: Double?? = active ? .some(selection.selection?.onset) : .none
+        return content
+            .task(id: place) {
+                guard active, let line = await session.placeLine() else { return }
+                found(line.height)
+            }
+            .task(id: active ? notesHeight : nil) {
+                guard active, let line = await session.placeLine() else { return }
+                await session.scrollToTop(line)
+            }
+    }
+}

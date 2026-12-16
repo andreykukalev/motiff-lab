@@ -202,21 +202,16 @@ extension ScoreController {
         scheduleRender(layoutOnly: true)
     }
 
-    /// What a render shows: the guitar version where the player chose the guitar (ScoreGuitar.swift), laid out as the
-    /// piano's notes would be; else the layout for the screen at the piece's step, else the A4 pages.
+    /// What a render shows: the layout for the screen at the piece's step, else the A4 pages.
     func pagesToShow(_ piece: OpenPiece) async -> ShownPages {
         await largerNotes.read(piece)
         let even = DeviceSettings.shared.isOn("score.evenBars")
-        let options = largerNotes.options(page: screenPage, evenBars: even)
-        if let guitarPages = await guitarPages(piece, options: options.flatMap { largerNotes.hasFailed($0) ? nil : $0 }, evenBars: even) {
-            return guitarPages
-        }
-        return guitar.showing(await notesPages(piece, evenBars: even, semitones: keyModel.shown, fingers: fingersEngraved), answer: nil, request: nil)
+        return await notesPages(piece, evenBars: even, semitones: keyModel.shown, fingers: fingersEngraved)
     }
 
     /// The piano's notes: the layout for the screen at the piece's step, else the A4 pages. It waits for a layout being
     /// made, and lays out the newest step and shape once that is done, so steps pressed quickly show only the last
-    /// (E-score-18); one that cannot be made shows the A4 pages and says why, once. In another key (`semitones`, v1.10) the
+    /// (E-score-18); one that cannot be made shows the A4 pages, once. In another key (`semitones`, v1.10) the
     /// notes moved, laid out alike; with a fingering suggestion's `fingers` (v1.10), each layout engraved with them.
     private func notesPages(_ piece: OpenPiece, evenBars even: Bool, semitones: Int, fingers: [FingerPick]) async -> ShownPages {
         var wanted = largerNotes.options(page: screenPage, evenBars: even)
@@ -226,8 +221,7 @@ extension ScoreController {
             guard wanted == options else { continue }
             switch made {
             case .success(let engraving): return largerNotes.showing(options, engraving, semitones: semitones, fingers: fingers)
-            case .failure(let error):
-                notEngraved(error)
+            case .failure:
                 wanted = nil
             }
         }
@@ -235,13 +229,13 @@ extension ScoreController {
     }
 
     /// The A4 pages of the notes in another key (v1.10), made and kept as a layout; one that cannot be made shows the
-    /// written notes and says why, once (E-key-8).
+    /// written notes, once (E-key-8).
     private func movedA4Pages(_ piece: OpenPiece, evenBars: Bool, semitones: Int, fingers: [FingerPick]) async -> ShownPages {
         let options = Engraver.a4(evenBars: evenBars)
         if !largerNotes.hasFailed(options, semitones: semitones, fingers: fingers) {
             switch await largerNotes.engraving(options, of: piece, semitones: semitones, fingers: fingers) {
             case .success(let moved): return largerNotes.showing(nil, moved, semitones: semitones, fingers: fingers)
-            case .failure(let error): notEngraved(error)
+            case .failure: break
             }
         }
         return await a4Pages(piece, evenBars: evenBars, fingers: fingers)

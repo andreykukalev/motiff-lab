@@ -26,7 +26,7 @@ final class PlaylistsBaselineTests: XCTestCase {
     /// A library on the folder, as the app opens one.
     private func openLibrary() async -> LibraryModel {
         let folder = folder!
-        let library = LibraryModel(text: UIText(language: "ru"), folder: { folder }, defaults: defaults)
+        let library = LibraryModel(language: "ru", folder: { folder }, defaults: defaults)
         await library.reload()
         return library
     }
@@ -73,14 +73,5 @@ final class PlaylistsBaselineTests: XCTestCase {
         _ = await next.deletePlaylist(id)
         XCTAssertTrue(next.shelfPlaylists.isEmpty)
         XCTAssertEqual(next.entries.count, 3, "«Пьесы останутся в библиотеке.»")
-
-        let text = UIText(language: "ru")
-        XCTAssertEqual(
-            ["library.newPlaylist", "library.playlistOpen", "library.addPieces", "library.orderOwn", "library.removeFromPlaylist",
-             "library.playlistRename", "library.playlistDelete", "library.playlistDeleteMessage", "library.toPlaylist"].map { text[$0] },
-            ["Новый плейлист", "Открыть его", "Добавить пьесы", "Свой порядок", "Убрать из плейлиста",
-             "Переименовать", "Удалить плейлист", "Пьесы останутся в библиотеке.", "В плейлист…"]
-        )
-        XCTAssertEqual(text.format("library.playlistTaken", "Урок"), "Плейлист «Урок» уже есть.")
     }
 }

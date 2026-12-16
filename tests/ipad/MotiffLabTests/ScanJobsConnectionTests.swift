@@ -25,7 +25,7 @@ extension ScanJobsTests {
         XCTAssertEqual(ScanProblem.signInAgain.text(english), "Sign in again: the sign-in on this iPad has expired.")
         XCTAssertFalse(ScanProblem.offline.failsOnlyItsPage, "every page after would meet it")
         XCTAssertFalse(ScanProblem.signInAgain.failsOnlyItsPage)
-        XCTAssertEqual(ScanProblem.signInAgain.onPage(2, english), .signInAgain)
+        XCTAssertEqual(ScanProblem.signInAgain.on(page: 2), .signInAgain)
     }
 
     func testAServerWakingBehindItsGatewayIsAskedAgainNotTakenForNoScanServer() async {

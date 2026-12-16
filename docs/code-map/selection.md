@@ -24,7 +24,9 @@ nothing, `playback` only `selection`).
 - `selection-places.ts` (v0.6.2, the iPad only): the rule of the three places for the score and the roll: `placeAt` →
   `edge-start | edge-end | inside | outside | margin` (`EDGE_REACH` 20), `placePress`, `placeMoved`, `placeHeld`,
   `placeEnded`, `placeChange`, `drawnRange`, `movedEdge`, `targetLines`, `edgeHandles`, `onEdgeHandle`,
-  `headAt`, `doubleTap`, `scrollStep`.
+  `headAt`, `doubleTap`, `scrollStep`. Its `PlaceRule`: `now` (the stylus, a finger alone), `longPress` (a finger
+  beside a stylus) and, since 2.0, `touch`, the kit «Полка»'s gesture table for every pointer (an edge taken at once, a
+  hold then a drag for bars, a tap the page's, `touchTap` for the place layer's double tap on a bar).
 - `selection-rect.ts` (v0.6.3): the drawn rectangle `traceBox` and what it covers, `coveredSystems`, `rectPassage`.
 - `selection-grid.ts` (v0.6.4): the one grid of the score and the roll, `gridLines` (every sixteenth from each bar's
   start, a tuplet one block: `tupletBlocks` from the page's `g.tuplet`).

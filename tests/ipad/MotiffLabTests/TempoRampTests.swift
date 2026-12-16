@@ -48,13 +48,6 @@ final class TempoRampTests: XCTestCase {
         XCTAssertEqual(TempoRamp.kept(in: defaults), TempoRamp())
     }
 
-    func testTheNumbersInWordsInBothLanguages() {
-        XCTAssertEqual(TempoRamp().words(UIText(language: "ru")), "с 70 % до 100 %, +5 % каждые 2 круга")
-        XCTAssertEqual(TempoRamp().words(UIText(language: "en")), "from 70% to 100%, +5% every 2 times round")
-        XCTAssertEqual(TempoRamp(every: 1).words(UIText(language: "ru")), "с 70 % до 100 %, +5 % каждый круг")
-        XCTAssertEqual(TempoRamp(every: 1).words(UIText(language: "en")), "from 70% to 100%, +5% every time round")
-    }
-
     func testTheRampSetsItsStartThenStepsOnTheWrapsOfItsPassageOnlyAndLosesNoneMissed() {
         let tempo = TempoSetting(defaults: suite())
         var sent: [Int] = []

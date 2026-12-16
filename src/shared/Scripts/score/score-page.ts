@@ -20,7 +20,7 @@ export const NOTE_SPACING: Readonly<Record<string, number>> = {
 };
 
 /**
- * An A4 page as the redesign engraves it (0018 section 2, design/kit/render.mjs; 0017 for the page itself): Verovio's
+ * An A4 page as the redesign engraves it (0018 section 2; 0017 for the page itself): Verovio's
  * page units are tenths of a millimetre, so the page is 210 × 297 mm, with margins of 15 mm at the sides and 20 mm at the
  * top and the bottom. Scale 50 halves the SVG's units (the view box is 1050 × 1485, fifths of a millimetre) and leaves the
  * layout as it is; Leland is the music font.

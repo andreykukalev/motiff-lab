@@ -16,7 +16,7 @@ import { ScoreBeats } from "../../src/shared/wwwroot/js/score/selection-beats.js
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
-const FUR_ELISE = readFileSync(new URL("../../design/kit/elise.musicxml", import.meta.url), "utf8");
+const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
 
 /** Für Elise on A4 pages 800 px wide, one under another, with its beats every eighth (3/8, the pickup a beat long). */
 async function score() {

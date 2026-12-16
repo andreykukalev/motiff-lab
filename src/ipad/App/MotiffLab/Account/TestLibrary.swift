@@ -15,7 +15,7 @@ enum TestLibrary {
         case refused(Refusal)
     }
 
-    /// Why nothing was deleted (its words: AccountWords.swift).
+    /// Why nothing was deleted.
     enum Refusal: Equatable, Sendable {
         case notTest, busy, onlineFailed, notDevelop
     }

@@ -8,7 +8,7 @@ Product concept and specification for Motiff Lab, exported from the shared speci
 | --- | --- |
 | [00-overview.md](00-overview.md) | Vision, principles, users, journey and modules, development stages, scope, business model, roadmap, risks |
 | [01-mvp-stage-1.md](01-mvp-stage-1.md) | **First milestone:** notation-based motif exploration (MIDI, MusicXML): core journey, requirements S1-…, rhythm restoration, variation engine and Keep table, learning modes, AI assistance, screens, acceptance criteria, architecture, validation, milestones, open decisions |
-| [02-brand-identity.md](02-brand-identity.md) | Name, positioning, tagline, voice, messaging, the visual direction of the redesign (blue pencil on cream paper, tokens in `design/kit`), verification checklist |
+| [02-brand-identity.md](02-brand-identity.md) | Name, positioning, tagline, voice, messaging, the visual direction of the redesign (blue pencil on cream paper, the redesign of 0018; since 2.0 the kit «Полка», `design/polka`, 0041), verification checklist |
 | [03-prd.md](03-prd.md) | Stages 2–3: user stories, functional requirements FR-…, hint system, feedback rules, variation operations, acceptance criteria, edge cases, NFRs, analytics events |
 | [04-mvp-ux.md](04-mvp-ux.md) | Stages 2–3: screen map, layout rules, flows 1–6 (S1–S12), system states |
 | [05-domain-architecture.md](05-domain-architecture.md) | Shared domain model: audio assets, musical events and layers, motifs, corrections, transformations, alignment, playback, analysis pipeline, system architecture, storage and API |
@@ -17,7 +17,7 @@ Product concept and specification for Motiff Lab, exported from the shared speci
 | [08-central-product-model.md](08-central-product-model.md) | **Current product frame:** the piece and the work session, the phrase as the unit of work, the three ways of working (practise, understand, experiment), putting the piece together, and the first complete workflow mapped to issues |
 | [ux-baseline.md](ux-baseline.md) | The behaviour Andrei approved, entry by entry (id, behaviour, where he approved it, status, the test that protects it), and how the list changes; changed only with his label `protected-scenarios-ok` |
 | [performance.md](performance.md) | Interface speed budgets of version 2.0 and how they are measured (0041) |
-| [ui-conventions.md](ui-conventions.md) | The old interface, until version 2.0 «Полка» (0041) replaces it. Working rules for the redesigned UI (0018): the score page, the selection, the Insights stream, marks, the library and its sheets, localization |
+| [ui-conventions.md](ui-conventions.md) | A pointer: the old interface's rules went with it at the 2.0 cutover; the interface's rules are the kit «Полка» (`design/polka`, 0041) |
 | [glossary.md](glossary.md) | The player's glossary (v1.11): one name per concept in Russian and English, the words never said on screen |
 | [ui-edge-cases.md](ui-edge-cases.md) | The agents' register of edge cases no spec defines, decided by a common pattern (a miss, a tap outside, a cancelled gesture); never approved behaviour |
 | [guidelines.md](guidelines.md) | Code guidelines: the official sources and the project rules a linter cannot check (the pull request reviewer's checklist) |

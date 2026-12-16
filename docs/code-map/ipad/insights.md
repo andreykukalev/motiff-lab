@@ -1,5 +1,12 @@
 # Code map: iPad `Insights/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `CircleDrawing`, `Dna`, `DnaCards`, `DnaHarmony`, `DnaIntro`, `DnaLanes`, `DnaPlayhead`, `DnaPlaying`,
+`DnaScheme`, `DnaSchemeCards`, `DnaScreen`, `DnaWork`, `FactRow`, `GuitarTrials`, `HarmonyReturns`, `HarmonyScheme`,
+`HarmonySchemeArt`, `HarmonySchemeLayout`, `HarmonySchemeView`, `HearingSwitch`, `Insights`, `InsightsSheet`,
+`InsightsStream`, `KeyCircleCard`, `PieceMemo`, `ScoreScreenReactions`, `WorkspaceSession` (`.swift`) are gone with it.
+What is said of them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
 
 ## Files
@@ -79,8 +86,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `toggle`; `DnaPlaying`, which button reads Stop (`DnaPlayingTests`).
 - `PieceMemo.swift` (v1.15 plan item 3): `MapTempo` (the `tempo` answer), `PieceMemo` (the key, metre, tempo, the main
   progressions or else the main chords, form and music-core's work line in words, the work line left out on a guitar version) and `PieceMemoView`, the memo atop the Contents (`Marks/Bookmarks.swift`) with «Вся карта».
-- `DnaBookmarks.swift`: what Piece DNA's «Добавить закладки «Структура»» did, in words (how many, or that every section
-  has one, and where; nothing when the call failed).
 - The Insights stream, cut from `Insights.swift` in v1.6 i-12 (W2.12; behaviour unchanged apart from E-insights-1 to 3):
   - `InsightsModel.swift`: `Fact` (with `Place`, `Try`) and `Understanding`, the typed `understand` answer (Main,
     the lenses in the stream's order, a lens's facts under Details); `KeptIdea` (`ideas`, v1.6 i-18) and its `Shown`.
@@ -132,12 +137,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
 
 ## The contract others may rely on
-
-The piece map opens only by `ScoreScreenContent.openDna()` (`Workspace/ScoreScreenReactions.swift`; the piece door,
-«Знакомство», the Contents' memo). «Знакомство»'s counts: `DnaMap.sectionCount`, `barCount`, `newBarCount` (said only where `repeatsCounted`: never for notes heard), and the places of work `DnaMap.work?.main` (in time order, each named by `place`, its role in the form; its bars where empty). A way tried with
-no fact (`InsightsController.tryWay(_:)`, the map's «Сыграть сразу») has `Trial.factId` empty, stands at the stream's top
-(`trialFilteredOut`) and is kept with no `factId`. The stream opens on a lens by `InsightsController.show(lens:)`, which
-sets it and never puts it away (the doors lane's «Как сыграть»: `show(lens: HowToPlay.lens)`; «Сам»: `TryFirst.lens`).
 
 ## The state it owns
 

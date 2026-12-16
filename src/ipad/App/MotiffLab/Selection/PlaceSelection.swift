@@ -43,7 +43,7 @@ extension ScoreController {
 
 extension ScoreController {
     /// How far round the selection a double tap zooms to, in points.
-    static var zoomMargin: CGFloat { CGFloat.ds("s-6") }
+    static var zoomMargin: CGFloat { PolkaSpace.xxl }
 
     /// The tuplet blocks the page read ({start, end} in ticks), the ones with both ends.
     nonisolated static func tuplets(_ groups: [[String: Any]]) -> [[String: Double]] {
@@ -61,25 +61,6 @@ extension ScoreController {
     /// Whether the page says a gesture's selection replaces the one there was (placeChange "replace").
     nonisolated static func replaces(_ message: [String: Any]) -> Bool {
         message["how"] as? String == "replace"
-    }
-
-    /// What a word of guidance says when music-core refused a selection the place rule asked for: a passage longer than a
-    /// selection spans ("A selection spans at most N bars."), or one with no notes in it (a hand resting); nil for another.
-    nonisolated static func refusal(_ message: String?) -> String? {
-        guard let message else { return nil }
-        if message.contains("spans at most") { return "selection.tooLong" }
-        if message.contains("no notes") { return "selection.noNotes" }
-        return nil
-    }
-
-    /// music-core refused a selection the place rule asked for (#601 H 11, the lead's decision 7): the band the page kept
-    /// showing goes back to the selection there is, never clipped; a passage too long or with no notes says so softly, and
-    /// true. For another refusal, false: the problem shows as before.
-    func softlyRefused(_ message: String?) -> Bool {
-        Task { await showSelection() }
-        guard let key = Self.refusal(message) else { return false }
-        showNotice(key)
-        return true
     }
 
     /// A double tap inside the selection (#601 H 9): the page zooms to the selection's band (`box`, in the document's

@@ -108,20 +108,13 @@ final class InterfaceLanguageTests: XCTestCase {
     }
 
     @MainActor
-    func testTheChoiceIsMusicCoresSettingAndBothLanguagesNameIt() async throws {
+    func testTheChoiceIsMusicCoresSetting() async throws {
         let store = try freshStore()
         let settings = DeviceSettings(store: store)
         await settings.load()
         let choices = try XCTUnwrap(settings.catalogue["appearance.language"]?.choices)
         XCTAssertEqual(Set(choices), Set(AppLanguage.all))
         XCTAssertEqual(settings.catalogue["appearance.language"]?.scope, "device")
-        for language in AppLanguage.all {
-            let text = UIText(language: language)
-            XCTAssertEqual(text["settings.language.ru"], "Русский", "each language by its own name")
-            XCTAssertEqual(text["settings.language.en"], "English")
-            XCTAssertNotEqual(text["settings.languagePadHint"], "settings.languagePadHint")
-        }
-        XCTAssertNotEqual(UIText(language: "ru")["settings.languagePadHint"], UIText(language: "en")["settings.languagePadHint"])
         XCTAssertEqual(UIText.of("ru").language, "ru")
         XCTAssertEqual(UIText.of("en").language, "en")
     }

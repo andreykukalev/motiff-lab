@@ -19,11 +19,6 @@ final class AssistantController: ObservableObject {
     /// asked once before the first question in a draft, kept beside the other the same way.
     static let draftConsentKey = "ml-assistant-draft-consent"
 
-    /// Whether the side panel shows: written here alone (`open`, `show`, `close`), read and observed elsewhere. Closed, the
-    /// question typed in it and not sent stays for its field when it opens again (`unsentInPanel`, v1.5, answer 16).
-    @Published private(set) var panelOpen = false
-    /// The list of the piece's conversations shown in the panel in place of the one open.
-    @Published var listShown = false
     /// What the next question looks at: the selection, or the whole piece while the selection it was chosen for stands.
     @Published private(set) var scope = AssistantScope.selection
     @Published private(set) var chats: [AssistantChat] = []
@@ -51,11 +46,9 @@ final class AssistantController: ObservableObject {
     @Published private(set) var inDraft: AssistantInDraft? {
         didSet { if inDraft?.place != oldValue?.place { unsentInDraft = "" } }
     }
-    /// The question typed and not sent yet, in the panel and in a draft's place (r-1): kept here, since a rotation or
-    /// Split View lays the panel and the draft's card out anew, and their fields with them. Not observed: only the field
-    /// made again reads it (`keepUnsent`). The panel's outlives closing the panel too (v1.5, answer 16) and goes once sent
-    /// or with the piece (`load` of another); a draft's goes with the place's assistant (`inDraft`).
-    private(set) var unsentInPanel = ""
+    /// The question typed and not sent yet in a draft's place (r-1): kept here, since a rotation or Split View lays the
+    /// draft's card out anew, and its field with it. Not observed: only the field made again reads it (`keepUnsent`). It
+    /// goes with the place's assistant (`inDraft`).
     private(set) var unsentInDraft = ""
 
     private let store: AssistantStore
@@ -101,32 +94,26 @@ final class AssistantController: ObservableObject {
         if piece != nil { inDraft = nil }
         piece = key
         here = nil
-        unsentInPanel = ""
         chats = store.chats(of: key)
         currentId = chats.first?.id
-        listShown = false
     }
 
     /// The same visit on a screen made again (a draft's view opened again after a step, v1.4): what belonged to the screen
-    /// before goes (the assistant at its selection, what the next question looks at, the list shown), and a panel question
-    /// still on its way, asked on that screen's piece, is dropped; the conversation in a draft's place, the piece's
-    /// conversations and whether the panel is open stay.
+    /// before goes (the assistant at its selection, what the next question looks at), and a question still on its way,
+    /// asked on that screen's piece, is dropped; the conversation in a draft's place and the piece's conversations stay.
     private func leaveScreen() {
         screens += 1
         here = nil
         scope = .selection
-        listShown = false
     }
 
-    /// An Ask (Andrei, 2026-11-18, v0.8 finding 4): the panel opens on no conversation, ready for a question, whatever was
-    /// open before, its field still holding a question typed and not sent (`unsentInPanel`, v1.5, answer 16); no
-    /// conversation is made until its first question goes (`ask`), and the earlier ones stay in the list. It looks at
-    /// the selection when there is one, or at the whole piece when asked about it (for the selection that stands now: bars
-    /// selected after it are what the next question is about).
+    /// An Ask (Andrei, 2026-11-18, v0.8 finding 4): no conversation, ready for a question, whatever was open before; no
+    /// conversation is made until its first question goes (`ask`), and the earlier ones stay. It looks at the selection
+    /// when there is one, or at the whole piece when asked about it (for the selection that stands now: bars selected
+    /// after it are what the next question is about).
     func open(wholePiece: Bool, selection: ScoreSelection?) {
         choose(wholePiece: wholePiece, selection: selection)
         startNew()
-        panelOpen = true
     }
 
     /// What the next question looks at: the whole piece, or the selection.
@@ -153,37 +140,19 @@ final class AssistantController: ObservableObject {
         standing = AssistantStanding.note(status: status, problem: problem)
     }
 
-    func close() {
-        panelOpen = false
-        listShown = false
-    }
-
-    /// The question typed and not sent yet in the panel's field, or with `inDraft` in the draft's place's (r-1); empty once
-    /// sent. Only an open field writes it: the panel's field emptied as the panel closes leaves the question kept for when
-    /// it opens again (v1.5, answer 16), and a draft's place's with no assistant open there keeps nothing.
-    func keepUnsent(_ typed: String, inDraft: Bool = false) {
-        if inDraft {
-            unsentInDraft = self.inDraft == nil ? "" : typed
-        } else if panelOpen {
-            unsentInPanel = typed
-        }
-    }
-
-    /// The panel opened again on the conversation it had when it was closed (the pill's «Ассистент», Andrei's 0.8 test,
-    /// finding 8, and his card of 2026-11-18 21:49 UTC); only an Ask opens it empty (`open`).
-    func show() {
-        panelOpen = true
+    /// The question typed and not sent yet in the draft's place's field (r-1); empty once sent. A draft's place with no
+    /// assistant open there keeps nothing.
+    func keepUnsent(_ typed: String) {
+        unsentInDraft = inDraft == nil ? "" : typed
     }
 
     /// A new conversation, empty until its first question.
     func startNew() {
         currentId = nil
-        listShown = false
     }
 
     func choose(_ id: String) {
         currentId = id
-        listShown = false
     }
 
     /// The player's answer to the consent: the piece's list, or with `inDraft` the draft's own (v1.2).
@@ -413,9 +382,9 @@ final class AssistantController: ObservableObject {
         guard !busy, let score else { return false }
         busy = true
         defer { busy = false }
-        let problem = await score.checkModel.acceptAssistantDraft(draft.acceptRequest?.text)
-        guard problem == nil else {
-            decide(draft.id, .proposed, problem: problem)
+        let refusal = await score.checkModel.acceptAssistantDraft(draft.acceptRequest?.text)
+        guard refusal == nil else {
+            decide(draft.id, .proposed, problem: refusal?.words)
             return false
         }
         // One draft of a question is accepted, as on the web: the others offered with it go.
@@ -430,8 +399,8 @@ final class AssistantController: ObservableObject {
         guard !busy, let score else { return }
         busy = true
         defer { busy = false }
-        let problem = await score.checkModel.undoAssistantDraft(firstBar: draft.firstBar)
-        decide(draft.id, problem == nil ? .proposed : .accepted, problem: problem)
+        let refusal = await score.checkModel.undoAssistantDraft(firstBar: draft.firstBar)
+        decide(draft.id, refusal == nil ? .proposed : .accepted, problem: refusal?.words)
     }
 
     /// The drafts offered with this one: those of its exchange, at the selection or in the open conversation.

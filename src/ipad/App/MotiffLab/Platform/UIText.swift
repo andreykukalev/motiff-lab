@@ -105,22 +105,12 @@ extension BarBeat {
 }
 
 /// "bars 9–12", or "bar 9" (moved from Marks in v1.6 i-18, as Insights names an idea's bars too); a pickup, bar 0 as
-/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3). `words` are the keys, where
-/// the bars are said in another case (`BarsWords`).
-func barsText(_ first: Int, _ last: Int, _ text: UIText, in words: BarsWords = BarsWords()) -> String {
+/// music-core numbers it, is «затакт», and bars from it «затакт – такт 3» (v1.11 plan item 3).
+func barsText(_ first: Int, _ last: Int, _ text: UIText) -> String {
     if first == 0 {
-        return last == 0 ? text[words.pickup] : text.format(words.fromPickup, String(last))
+        return last == 0 ? text["bars.pickup"] : text.format("bars.fromPickup", String(last))
     }
-    return first == last ? text.format(words.one, String(first)) : text.format(words.range, String(first), String(last))
-}
-
-/// The keys `barsText` says bars with: «такты 9–16» by default, and «Из тактов 9–16» on a new draft's card (v1.14,
-/// `BarsWords.fromBars`, DraftSheet.swift).
-struct BarsWords: Sendable {
-    var one = "bars.one"
-    var range = "bars.range"
-    var pickup = "bars.pickup"
-    var fromPickup = "bars.fromPickup"
+    return first == last ? text.format("bars.one", String(first)) : text.format("bars.range", String(first), String(last))
 }
 
 extension UIText {

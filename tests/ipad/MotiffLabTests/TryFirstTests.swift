@@ -28,10 +28,6 @@ final class TryFirstTests: XCTestCase {
         XCTAssertEqual(TryFirst.hints(full, closed: (true, true)), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .right, .left])
         XCTAssertEqual(TryFirst.hints(full, closed: (false, true)), [.contour, .rhythm, .firstNote, .key, .chords, .roll, .left],
                        "only the left hand closed: no «Правая рука»")
-        XCTAssertEqual(TryFirst.part(.firstNote, full), .notes(["n_1"]))
-        XCTAssertEqual(TryFirst.part(.right, full), .hand(right: true))
-        XCTAssertNil(TryFirst.part(.key, full), "words only")
-        XCTAssertNil(TryFirst.part(.rhythm, full), "a line in the lens, nothing drawn on the closed notes (lead decision 14)")
         XCTAssertEqual(TryFirst.words(.chords, full)?.text, "Am → E → Am.")
     }
 

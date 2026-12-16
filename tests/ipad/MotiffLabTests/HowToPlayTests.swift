@@ -29,31 +29,6 @@ final class HowToPlayTests: XCTestCase {
         XCTAssertEqual(simpler.way, Fact.Try(id: "v6.simplify", label: "Simplify"), "music-core's label")
     }
 
-    /// v1.16: «Из каких кусков» is music-core's `character.figures`, a place a line with its bars; «Где трудно» its
-    /// `character.work`, a place each, or its line that there is none (E-howto-6); the hands' guess said (E-howto-8).
-    func testThePiecesAndTheWorkRowsAreMusicCoresFacts() throws {
-        let figures = #"{"id": "character.figures", "lens": "character", "certainty": "inferred", "text": "Левая: аккорды целиком.", "places": [{"label": "Левая: аккорды целиком", "bars": "такты 32–33, 35–36", "onset": 0, "end": 1920}]}"#
-        let work = #"{"id": "character.work", "lens": "character", "text": "Середина раздела B: правая бежит тридцать вторыми.", "places": [{"label": "Середина раздела B: правая бежит тридцать вторыми", "bars": "такты 31–37", "onset": 10800, "end": 13320}]}"#
-        let read = try XCTUnwrap(Understanding(answer: """
-        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(figures), \(work)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
-        """))
-        let pieces = try XCTUnwrap(HowToPlay.figures(read))
-        XCTAssertEqual(pieces.places.map(\.bars), ["такты 32–33, 35–36"], "the bars said small after the line")
-        XCTAssertEqual(pieces.certainty, "inferred", "«Руки определены приложением» under it")
-        let hard = try XCTUnwrap(HowToPlay.work(read))
-        XCTAssertEqual(hard.places.first?.label, "Середина раздела B: правая бежит тридцать вторыми")
-        XCTAssertEqual(hard.places.first.map { $0.onset..<$0.end }, 10800.0..<13320.0, "«Медленно здесь» selects and loops this")
-
-        let none = #"{"id": "character.work", "lens": "character", "text": "Быстрых пробегов, прыжков и плотных аккордов здесь нет.", "places": []}"#
-        let calm = try XCTUnwrap(Understanding(answer: """
-        {"motif": {"facts": []}, "structure": {"facts": []}, "character": [\(none)], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": []}
-        """))
-        XCTAssertEqual(HowToPlay.work(calm)?.claim, "Быстрых пробегов, прыжков и плотных аккордов здесь нет.", "the honest line, no place")
-        XCTAssertNil(HowToPlay.figures(calm), "no figure named: no row")
-        let untimed = try understanding(recurrencePlaces: "[]", simplify: false)
-        XCTAssertNil(HowToPlay.work(untimed), "no tempo, no work fact: no row")
-    }
-
     /// v1.16: «Как читать эти знаки» lists music-core's signs as it states them, in its order (E-signs-1).
     func testTheSignsAreMusicCoresInItsOrder() throws {
         let read = try XCTUnwrap(Understanding(answer: """

@@ -1,7 +1,7 @@
 {
   "id": "score-page-turn",
   "protects": ["VIEW-12", "VIEW-14", "VIEW-15", "VIEW-17"],
-  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, a tap there on a bookmark stays the bookmark's, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. Concert mode (v1.7 e-7): the half and the player's marks on it as «Вид страницы» chose, turning by the same rules. The robustness pass (v1.7 r-1): the half gone at once with the roll's drawer opened and with new pages, the page's top where it was; the selection's menu gone while the view shows another page or the half lies over it, none posted between, back where it was on the way back; PDF | Notes keeping a system of the view's own page. VIEW-12, VIEW-14, VIEW-15 and VIEW-17, provisional (v1.7 b-1).",
+  "says": "«По страницам» (ADR 0036 section 3, v1.7 e-3): the pages stand in one row and the ink layer is as large as the row; a tap within 44 pt of the screen's edge turns at once, and with the roll's drawer over the foot a page scrolls by the room above the drawer before it turns. Narrow Split View, where the page reaches into the zones. «Половина страницы заранее» (v1.7 e-5): the first «forward» lays the next page's top half over the page, which no press reaches through and a tap shows whole, never under the roll's drawer; while the music plays the view follows it, a turn by hand holds the view until «к игре» or the next Play, and a place gone to opens its page. Concert mode (v1.7 e-7): the half and the player's marks on it as «Вид страницы» chose, turning by the same rules. The robustness pass (v1.7 r-1): the half gone at once with the roll's drawer opened and with new pages, the page's top where it was; the selection's menu gone while the view shows another page or the half lies over it, none posted between, back where it was on the way back; PDF | Notes keeping a system of the view's own page. VIEW-12, VIEW-14, VIEW-15 and VIEW-17, provisional (v1.7 b-1).",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": { "width": 360, "height": 1366 },
@@ -34,24 +34,6 @@
         "marks": { "scroll": { "x": 0, "y": 0 }, "ink": { "width": 720, "height": 1366 } }
       },
       "note": "the row of two pages a room wide each (360 + 360), as high as the room: the ink layer no longer keeps the column's height"
-    },
-    {
-      "call": "bookmarks",
-      "with": { "items": [{ "id": "b1", "start": 0, "end": 1440, "title": "Начало", "ink": "carmine", "label": "Начало" }] },
-      "note": "a bookmark over the first bars, its bracket starting at the first bar's left, inside the zone"
-    },
-    {
-      "pointer": "touch",
-      "path": [{ "bar": 1, "x": 0, "y": 0, "dx": 6, "dy": -34 }],
-      "click": true,
-      "note": "a tap on the bookmark within 44 pt of the screen's left edge"
-    },
-    {
-      "expect": {
-        "posted": [{ "kinds": ["bookmark"], "messages": [{ "bookmark": "b1" }] }, { "kinds": ["pages"], "messages": [] }],
-        "marks": { "scroll": { "x": 0, "y": 0 } }
-      },
-      "note": "the tap is the bookmark's, not the edge's (page-taps.ts names a mark first)"
     },
     {
       "pointer": "touch",
@@ -287,7 +269,7 @@
       "note": "bars 1–2, in page 1's first system, which the half covers when it shows"
     },
     {
-      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 133, "below": true } }] } },
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 90, "top": 133, "below": true } }] } },
       "note": "the menu under the selection"
     },
     { "call": "turn", "with": { "by": 1 } },
@@ -302,7 +284,7 @@
     },
     { "call": "turn", "with": { "by": -1 } },
     {
-      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 133, "below": true } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 90, "top": 133, "below": true } }] }, "marks": { "scroll": { "x": 0, "y": 0 }, "ahead": null } },
       "note": "back on page 1 whole: the menu comes back where it was"
     },
     {
@@ -310,7 +292,7 @@
       "with": { "start": 19440, "end": 20880, "startLabel": "Start", "endLabel": "End" },
       "note": "bars in page 1's last system, below the half's line"
     },
-    { "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 301, "below": false } }] } }, "note": "the menu over the selection" },
+    { "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 98, "top": 345, "below": false } }] } }, "note": "the menu over the selection" },
     { "call": "turn", "with": { "by": 1 } },
     {
       "expect": { "posted": { "kinds": ["menu"], "messages": [] }, "marks": { "ahead": { "left": 16, "top": 16, "right": 344, "bottom": 219 } } },
@@ -323,7 +305,7 @@
     },
     { "call": "turn", "with": { "by": -1 } },
     {
-      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 16, "top": 301, "below": false } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
+      "expect": { "posted": { "kinds": ["menu"], "messages": [{ "menu": { "left": 98, "top": 345, "below": false } }] }, "marks": { "scroll": { "x": 0, "y": 0 } } },
       "note": "back on page 1: the menu comes back"
     },
     { "call": "select", "with": null },

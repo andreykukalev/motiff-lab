@@ -28,7 +28,7 @@ final class LibraryModelTests: XCTestCase {
 
     private func model(remove: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> LibraryModel {
         let folder = folder!
-        return LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults, remove: remove) { [weak self] file in
+        return LibraryModel(language: "en", folder: { folder }, defaults: defaults, remove: remove) { [weak self] file in
             self?.onScreen.append(file)
         }
     }
@@ -67,7 +67,7 @@ final class LibraryModelTests: XCTestCase {
     func testAPieceFromFilesBecomesAProjectFileOnTheShelfAndIsDeletedFromIt() async throws {
         let library = model()
         await library.open(.success(try pickedFile()))
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         let file = try XCTUnwrap(piece.file)
         XCTAssertEqual(ProjectFiles.list(in: folder).map(\.url.lastPathComponent), ["Für Elise.motiff.json"], "saved in the library's folder, named by the work's title (ADD-03)")
@@ -89,13 +89,48 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.summaries.isEmpty)
     }
 
+    /// «Удалить пьесу» of the piece on the screen (`PolkaLibraryRoot.deleteOpen`): the piece is discarded first, its
+    /// screen is told only once its file has gone and its copy online is marked to go, and the save its screen makes as
+    /// it leaves writes no file back; a piece kept after all is saved again.
+    func testAnOpenPieceDeletedIsToldGoneAfterItsFileAndIsNotWrittenBack() async throws {
+        let library = model()
+        await library.open(.success(try pickedFile()))
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
+        opened.append(piece.id)
+        let file = try XCTUnwrap(piece.file)
+        let id = try XCTUnwrap(library.summaries[file]?.id)
+        let account = Account(options: nil, defaults: defaults)
+        // The mark is written to the environment's own records: they are put back as they were.
+        let records = account.environment.syncRecordsURL
+        let before = try? Data(contentsOf: records)
+        addTeardownBlock {
+            if let before { try? before.write(to: records) } else { try? FileManager.default.removeItem(at: records) }
+        }
+
+        ProjectFiles.discard(piece: piece.id)
+        let told = expectation(description: "the screen told")
+        LibrarySync(copyTitle: { _ in "" }).deleteHereAndOnline([file], account, library, syncOn: false) {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the file has gone")
+            XCTAssertNil(library.summaries[file], "and its line")
+            XCTAssertEqual(SyncRecords.load(from: records)[id]?.deletedHere, true, "its copy online is marked to go")
+            told.fulfill()
+        }
+        await fulfillment(of: [told], timeout: 10)
+        try await ProjectFiles.save(piece: piece.id, to: file)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "a discarded piece's save writes no file back")
+
+        ProjectFiles.keep(piece: piece.id)
+        try await ProjectFiles.save(piece: piece.id, to: file)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "a piece kept after all is saved again")
+    }
+
     /// The app opens on the piece left last (spec library-on-call §1 and §3): the piece opened goes first among those opened
     /// last, Back to the library keeps it, the next launch opens it again, the piece open is not among «Продолжить», and a
     /// deleted piece, or one whose file has gone otherwise, leaves the list.
     func testThePieceOpenedLastOpensAgainAndADeletedOneLeavesTheList() async throws {
         let library = model()
         await library.open(.success(try pickedFile()))
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         let name = try XCTUnwrap(piece.file?.lastPathComponent)
         XCTAssertEqual(library.recent.map(\.file), [name])
@@ -110,7 +145,7 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertEqual(next.lastPiece?.file, name, "kept on the device for the next launch")
         let reopened = await next.reopenLast()
         if let again = next.piece { opened.append(again.id) }
-        XCTAssertTrue(reopened, next.problem ?? "not opened")
+        XCTAssertTrue(reopened, next.failure.map { "\($0)" } ?? "not opened")
         XCTAssertEqual(next.piece?.file?.lastPathComponent, name)
         next.piece = nil
 
@@ -129,7 +164,6 @@ final class LibraryModelTests: XCTestCase {
         let library = model()
         await library.openDownloaded { .failure(.offline) }
         XCTAssertEqual(library.failure, .notDownloaded(.offline))
-        XCTAssertEqual(library.problem, library.text["online.offline"])
         XCTAssertFalse(library.opening)
         XCTAssertNil(library.piece)
     }
@@ -140,7 +174,7 @@ final class LibraryModelTests: XCTestCase {
         let library = model()
         let missing = folder.appendingPathComponent("Gone.motiff.json")
         await library.openDownloaded { .success(missing) }
-        XCTAssertNotNil(library.problem, "why it did not open")
+        XCTAssertNotNil(library.failure, "why it did not open")
         XCTAssertFalse(library.opening, "the library answers taps again")
         XCTAssertNil(library.piece)
     }
@@ -167,7 +201,7 @@ final class LibraryModelTests: XCTestCase {
     func testAPieceWhoseFileCannotBeRemovedKeepsItsLineAndSaysWhy() async throws {
         let library = model { _ in throw CocoaError(.fileWriteNoPermission) }
         await library.open(.success(try pickedFile()))
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         library.piece = nil
         let file = try XCTUnwrap(library.entries.first?.url)
@@ -175,7 +209,7 @@ final class LibraryModelTests: XCTestCase {
         await library.delete(file)
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
         XCTAssertEqual(library.entries.map(\.url), [file], "the piece is still here, and so is its line")
-        XCTAssertEqual(library.problem, UIText(language: "en").format("library.deleteFailed", "Für Elise"), "why, in the interface's language")
+        XCTAssertEqual(library.failure, .deleteFailed(title: "Für Elise"), "why")
 
         try FileManager.default.removeItem(at: file)
         await library.delete(file)
@@ -187,7 +221,7 @@ final class LibraryModelTests: XCTestCase {
     func testThePieceLeavesTheScreenForTheLibraryOrAnotherPieceOnly() {
         var left = 0
         let folder = folder!
-        let library = LibraryModel(text: UIText(language: "en"), folder: { folder }, defaults: defaults, pieceLeft: { left += 1 })
+        let library = LibraryModel(language: "en", folder: { folder }, defaults: defaults, pieceLeft: { left += 1 })
         let notes = folder.appendingPathComponent("Nocturne.motiff.json"), pdf = folder.appendingPathComponent("Nocturne PDF.motiff.json")
         func piece(_ id: Int32, _ file: URL?, other: URL? = nil) -> OpenPiece {
             var piece = OpenPiece(id: id, title: "Nocturne", pages: [], timemap: "")
@@ -220,7 +254,7 @@ final class LibraryModelTests: XCTestCase {
     func testTheRecognitionIsToldThePieceOnScreen() async throws {
         let library = model()
         await library.open(.success(try pickedFile()))
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         XCTAssertEqual(onScreen.last, piece.file, "the piece opened")
 
@@ -237,8 +271,8 @@ final class LibraryModelTests: XCTestCase {
     func testAStarterPieceIsAddedOnceWithItsTitleComposerAndTag() async throws {
         let library = model()
         let minuet = try XCTUnwrap(StarterPieces.all.first { $0.id == "petzold-minuet-g" }, "the minuet is in the app")
-        await library.openStarter(minuet)
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
+        await library.openStarter(minuet, tag: "Classical")
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
         opened.append(piece.id)
         XCTAssertEqual(piece.title, "Minuet in G major, BWV Anh. 114")
         let file = try XCTUnwrap(piece.file)
@@ -252,8 +286,8 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertNil(library.copy(of: example), "Für Elise is not here")
 
         library.piece = nil
-        await library.openStarter(minuet)
-        let again = try XCTUnwrap(library.piece, library.problem ?? "not opened again")
+        await library.openStarter(minuet, tag: "Classical")
+        let again = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened again")
         opened.append(again.id)
         XCTAssertEqual(again.file, file, "the copy here opens")
         XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "no second copy")
@@ -261,25 +295,10 @@ final class LibraryModelTests: XCTestCase {
         library.piece = nil
         await library.delete(file)
         XCTAssertNil(library.copy(of: minuet), "deleted: no copy")
-        await library.openStarter(minuet)
-        let anew = try XCTUnwrap(library.piece, library.problem ?? "not added anew")
+        await library.openStarter(minuet, tag: "Classical")
+        let anew = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not added anew")
         opened.append(anew.id)
         XCTAssertEqual(ProjectFiles.list(in: folder).count, 1, "added anew")
         XCTAssertEqual(library.copy(of: minuet), anew.file)
-    }
-
-    /// Für Elise is the first piece the app carries and goes the same way (E-starter-1): titled «Für Elise», Beethoven's,
-    /// and still the example with the first hints (E-first-5).
-    func testFurEliseIsAddedAsTheExampleWithTheFirstHints() async throws {
-        let library = model()
-        let example = try XCTUnwrap(StarterPieces.example, "Für Elise is in the app")
-        XCTAssertEqual(StarterPieces.all.first, example, "first on the list")
-        await library.openStarter(example)
-        let piece = try XCTUnwrap(library.piece, library.problem ?? "not opened")
-        opened.append(piece.id)
-        XCTAssertEqual(piece.title, "Für Elise")
-        XCTAssertEqual(piece.file?.lastPathComponent, "Für Elise.motiff.json", "the file's name as before 1.17")
-        XCTAssertEqual(library.entries.first?.composer, "Ludwig van Beethoven")
-        XCTAssertTrue(FirstHints.onExample(piece), "the example, with its hints")
     }
 }

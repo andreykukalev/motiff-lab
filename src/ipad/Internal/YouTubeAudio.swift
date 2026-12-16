@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import YouTubeKit
 
-/// «По ссылке YouTube» in Add piece, only in Andrei's own builds (project.internal.yml, his request of 2026-12-09): he
+/// «По ссылке YouTube», only in Andrei's own builds (project.internal.yml, his request of 2026-12-09): he
 /// tests recognition on many recordings and no longer exports each from YouTube by hand. This iPad reads the video's
 /// streams (YouTubeKit: on the device first, the library author's server only when that fails, which learns the video's
 /// id and nothing else), takes the sound alone and copies it into an .m4a file named by the video's title, and the file
@@ -11,8 +11,8 @@ import YouTubeKit
 /// never see this: the product takes only the player's own file (2026-10-31), and the App Store refuses a YouTube
 /// download (App Review Guidelines 5.2.3).
 enum YouTubeAudio {
-    /// Why a link gave no sound (its words: InternalWords.swift): not a video on YouTube, no sound to take, or what the
-    /// system or YouTubeKit said went wrong (nil: nothing said).
+    /// Why a link gave no sound: not a video on YouTube, no sound to take, or what the system or YouTubeKit said went wrong
+    /// (nil: nothing said).
     enum Failure: Error, Equatable, Sendable {
         case notLink, noSound
         case failed(String?)

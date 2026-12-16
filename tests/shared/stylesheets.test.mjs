@@ -1,5 +1,5 @@
-// The kit's stylesheets close every brace they open. One rule left open in the web app's app.css (2026-11-01) made
-// browsers with CSS nesting read the rest as nested inside it (archived: archive/web/tests/web/stylesheets-web.test.mjs).
+// The iPad's pages' stylesheets close every brace they open. One rule left open in the web app's app.css (2026-11-01)
+// made browsers with CSS nesting read the rest as nested inside it.
 //   node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const sheets = ["design/kit/tokens.css", "design/kit/ds.css"];
+const sheets = ["src/ipad/App/Web/polka-tokens.css", "src/ipad/App/Web/score.css", "src/ipad/App/Web/roll.css"];
 
 for (const sheet of sheets) {
     test(`${sheet} closes every brace it opens`, () => {

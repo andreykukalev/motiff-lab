@@ -41,7 +41,7 @@ final class FingeringTests: XCTestCase {
         let value = try XCTUnwrap(answer.value)
         let model = FingeringModel(defaults: defaults)
         let ask = model.ask(for: passage(value, keeping: keeping))
-        XCTAssertTrue(model.answered(answer, to: ask, text: .current))
+        XCTAssertTrue(model.answered(answer, to: ask))
         return (model, value)
     }
 
@@ -86,8 +86,8 @@ final class FingeringTests: XCTestCase {
         let old = model.ask(for: passage(value))
         let ask = model.ask(for: passage(value))
         XCTAssertTrue(model.asking)
-        XCTAssertFalse(model.answered(answer, to: old, text: .current), "an older call is left")
-        XCTAssertTrue(model.answered(answer, to: ask, text: .current))
+        XCTAssertFalse(model.answered(answer, to: old), "an older call is left")
+        XCTAssertTrue(model.answered(answer, to: ask))
         XCTAssertFalse(model.asking)
         XCTAssertEqual(model.suggestion?.way?.strategy, "fewerShifts")
         XCTAssertEqual(told, [value.strategies[0].facts])
@@ -96,23 +96,22 @@ final class FingeringTests: XCTestCase {
         XCTAssertFalse(model.choose("guitar"), "only a way answered")
         XCTAssertEqual(told.last, value.strategies[1].facts)
         let again = model.ask(for: passage(value))
-        XCTAssertFalse(model.answered(answer, to: again, text: .current), "the same answer: the page keeps what it shows")
+        XCTAssertFalse(model.answered(answer, to: again), "the same answer: the page keeps what it shows")
         XCTAssertEqual(model.suggestion?.way?.strategy, "positions")
         let late = model.ask(for: passage(value))
         XCTAssertTrue(model.close())
-        XCTAssertFalse(model.answered(answer, to: late, text: .current))
+        XCTAssertFalse(model.answered(answer, to: late))
         XCTAssertNil(model.suggestion)
         XCTAssertEqual(told.last, [], "Insights' group goes with the card")
         XCTAssertFalse(model.close(), "nothing more on the page")
     }
 
-    /// A refusal is said with music-core's words and leaves the suggestion before it.
-    func testARefusalIsSaidAndTheSuggestionStays() throws {
+    /// A refusal leaves the suggestion before it.
+    func testARefusalLeavesTheSuggestion() throws {
         let (model, value) = try shown()
         let ask = model.ask(for: passage(value))
         let refused = PieceCore.Answer<FingeringAnswer>(facadeRequest(["error": "badRequest", "message": "No notes."]), of: "fingering.suggest")
-        XCTAssertFalse(model.answered(refused, to: ask, text: .current))
-        XCTAssertEqual(model.problem, "No notes.")
+        XCTAssertFalse(model.answered(refused, to: ask))
         XCTAssertNotNil(model.suggestion)
     }
 
@@ -148,7 +147,6 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(model.closeKept(), change)
         XCTAssertNil(model.kept)
         XCTAssertNil(model.closeKept(), "put away: nothing to take back")
-        XCTAssertFalse(UIText.current["fingering.kept"].isEmpty)
     }
 
     /// A way shown again is not engraved again: the layouts are kept by their options, the semitones and the fingers shown.
@@ -288,14 +286,6 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(events.first?.markHeight, 16)
     }
 
-    /// «Аппликатура» in the selection's «Ещё…» (on the shelf until v1.15): over notes, a view only shown and a draft included;
-    /// not on a guitar version.
-    func testTheMenuOffersFingeringOverThePianosNotes() {
-        XCTAssertTrue(SelectionActions.offersFingering(notes: true, guitar: false))
-        XCTAssertFalse(SelectionActions.offersFingering(notes: false, guitar: false))
-        XCTAssertFalse(SelectionActions.offersFingering(notes: true, guitar: true), "the guitar's fingers are the guitar's")
-    }
-
     /// Insights' «Как подобрана аппликатура»: the way's facts under their own lens while the suggestion shows, inferred,
     /// with their places; gone with it, the filter to it too.
     func testTheWaysFactsAreInsightsFingeringGroup() throws {
@@ -318,6 +308,5 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(HandSize.saved(in: defaults), .large)
         defaults.set("huge", forKey: HandSize.key)
         XCTAssertEqual(HandSize.saved(in: defaults), .medium)
-        XCTAssertEqual(UIText.current["settings.hand.medium"].isEmpty, false)
     }
 }

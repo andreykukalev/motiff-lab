@@ -1,0 +1,113 @@
+import SwiftUI
+
+/// The panel's height in portrait as the musician chose it (kit rules, «Панель в книжной, кнопка «Выше или ниже»»): the
+/// normal one, the high one, or where a drag of its edge left it. The screen keeps the choice through a turn of the iPad.
+enum PolkaPanelHeight: Equatable {
+    case normal
+    case high
+    case dragged(CGFloat)
+}
+
+/// Where the side panel stands (kit rules, «Области»: one at a time, it moves the notes aside and never covers them):
+/// in landscape on the right, 376 wide, between the top bar and the strip (B-65); in portrait from the bottom over the full
+/// width, its height the musician's: «Выше или ниже» in its header goes between the normal height (`size.panel-portrait`,
+/// P-02: the notes and the panel share the screen about in half) and the high one, which leaves above it one system of
+/// notes, the one with the current place; a drag of its grab handle sets any height between its header and the notes'
+/// header-high least.
+struct PolkaPiecePanelLayout: Equatable {
+    /// The room between the top bar and the strip.
+    let room: CGSize
+    let landscape: Bool
+    var chosen = PolkaPanelHeight.normal
+    /// The height of the system of notes with the current place, in the notes' view as the page drew it
+    /// (`PolkaPiecePlaceLineReader`); nil until it is read.
+    var line: CGFloat?
+
+    /// The panel's height in portrait.
+    var height: CGFloat {
+        let wanted = switch chosen {
+        case .normal: normal
+        case .high: high
+        case .dragged(let height): height
+        }
+        return min(max(wanted, least), most)
+    }
+
+    /// The normal height, and the high one: the room less the system with the place, never under the normal one
+    /// (E-polka-panel-2); the normal one until the system is read.
+    var normal: CGFloat { min(PolkaSize.panelPortrait, most) }
+    var high: CGFloat { line.map { max(room.height - $0, normal) } ?? normal }
+    var least: CGFloat { PolkaSize.panelHeader + PolkaSize.panelContext }
+    var most: CGFloat { max(room.height - PolkaSize.panelHeader, least) }
+
+    /// What «Выше или ниже» chooses: the other of the two; after a drag, the high one from below their middle
+    /// (E-polka-panel-3).
+    var toggled: PolkaPanelHeight {
+        switch chosen {
+        case .normal: .high
+        case .high: .normal
+        case .dragged(let height): height < (normal + high) / 2 ? .high : .normal
+        }
+    }
+
+    /// The notes' room the panel leaves: its width beside it in landscape, its height above it in portrait.
+    var notesInset: EdgeInsets {
+        landscape ? EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: PolkaSize.panelWidth)
+            : EdgeInsets(top: 0, leading: 0, bottom: height, trailing: 0)
+    }
+}
+
+/// A panel in its place, with what portrait adds: the grab handle on its top edge and «Выше или ниже» in its header.
+/// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for).
+struct PolkaPiecePanelHost<Content: View>: View {
+    let layout: PolkaPiecePanelLayout
+    let title: String
+    let icon: PolkaIconName?
+    /// The place the panel is about, in its row under the header.
+    var place: PolkaPanelPlace?
+    let text: UIText
+    let close: () -> Void
+    let resize: (PolkaPanelHeight) -> Void
+    @ViewBuilder let content: Content
+    @State private var dragFrom: CGFloat?
+
+    var body: some View {
+        PolkaPanel(title: title, icon: icon, place: place, edge: layout.landscape ? .leading : .top,
+                   close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close)) {
+            if !layout.landscape { higherOrLower }
+        } content: {
+            content
+        } footer: {
+            EmptyView()
+        }
+        .accessibilityIdentifier("ml-panel")
+        .frame(width: layout.landscape ? PolkaSize.panelWidth : nil, height: layout.landscape ? nil : layout.height)
+        .overlay(alignment: .top) { if !layout.landscape { grab } }
+    }
+
+    private var higherOrLower: some View {
+        Button(text["polkaPiece.higherLower"]) { resize(layout.toggled) }
+            .buttonStyle(.polka(.normal, place: .panel))
+            .accessibilityLabel(text["polkaPiece.higherLower.spoken"])
+    }
+
+    /// The grab handle (P-02: 40×5 in `control-border` over the panel's top edge), taken within a touch target.
+    private var grab: some View {
+        Capsule()
+            .fill(PolkaColor.controlBorder)
+            .frame(width: PolkaMeasure.grabWidth, height: PolkaMeasure.grabHeight)
+            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            .contentShape(Rectangle())
+            .offset(y: -PolkaSize.touchMin / 2)
+            .gesture(
+                DragGesture()
+                    .onChanged { drag in
+                        let from = dragFrom ?? layout.height
+                        dragFrom = from
+                        resize(.dragged(from - drag.translation.height))
+                    }
+                    .onEnded { _ in dragFrom = nil }
+            )
+            .accessibilityHidden(true)
+    }
+}

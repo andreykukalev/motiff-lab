@@ -53,19 +53,6 @@ final class AssistantActionsTests: XCTestCase {
         XCTAssertEqual(AssistantDraftOffer.offers(in: mentor), [], "no tool call, no draft")
     }
 
-    func testEachEditIsSaidInWordsInBothLanguages() throws {
-        let draft = try XCTUnwrap(AssistantDraftOffer.offers(in: answered()).first)
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            let removed = AssistantDraftOffer.words(draft.edits[0], text)
-            XCTAssertTrue(removed.contains("3.R.2") && removed.contains("E5"), removed)
-            let changed = AssistantDraftOffer.words(draft.edits[1], text)
-            XCTAssertTrue(changed.contains("E5 · 0 · 1/8") && changed.contains("F5 · 0 · 1/8"), changed)
-        }
-        let added = AssistantDraftOffer.Edit(kind: "add", address: nil, before: nil, after: .init(pitch: "G4", bar: 5, at: "1/2", length: "1/4"))
-        XCTAssertTrue(AssistantDraftOffer.words(added, UIText(language: "en")).contains("G4"))
-    }
-
     /// «Продолжить в чате» carries the question and answer as asked and answered in the new conversation (the one way on
     /// since v0.9: «Добавить в контекст», which joined them to the open one, is gone, Andrei's v0.8 finding 10).
     func testContinueInTheChatStartsAConversationAsAskedThere() {
@@ -84,35 +71,6 @@ final class AssistantActionsTests: XCTestCase {
         drafted.drafts = AssistantDraftOffer.offers(in: answered())
         assistant.start(drafted, answer: "A draft", role: "proposer")
         XCTAssertNil(assistant.current?.exchanges.last?.drafts, "as on the web, the question and answer move, not the drafts")
-    }
-
-    /// Andrei's v0.8 finding 4: an Ask opens the assistant empty, ready for a question, not on the conversation open before;
-    /// nothing is made until the first question goes, which starts a conversation; the earlier one stays in the list.
-    func testAnAskOpensTheAssistantEmptyAndTheFirstQuestionStartsAConversation() async {
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
-        assistant.start(AssistantExchange(id: "e0", question: "Earlier", scope: "Bar 1"), answer: "Before", role: "mentor")
-        let earlier = assistant.currentId
-        assistant.close()
-        XCTAssertEqual(assistant.currentId, earlier, "closing the panel keeps its conversation")
-        assistant.listShown = true
-        assistant.open(wholePiece: false, selection: bar3)
-        XCTAssertTrue(assistant.panelOpen)
-        XCTAssertFalse(assistant.listShown)
-        XCTAssertNil(assistant.current, "empty, ready for a question")
-        assistant.close()
-        assistant.open(wholePiece: true, selection: nil)
-        XCTAssertNil(assistant.current)
-        XCTAssertEqual(assistant.chats.count, 1, "no conversation without a question")
-        XCTAssertEqual(AssistantStore(folder: folder).chats(of: "p1").count, 1)
-        let signedOut = AssistantRelay(session: .shared, request: { _ in nil })
-        await assistant.ask("Why?", about: AssistantAsk(
-            piece: 0, selection: nil, wholePiece: true, scope: "The whole piece", language: "en", role: "mentor", relay: signedOut
-        ))
-        XCTAssertNotEqual(assistant.currentId, earlier, "the first question starts a new conversation")
-        XCTAssertEqual(assistant.current?.exchanges.map(\.question), ["Why?"])
-        XCTAssertEqual(assistant.chats.count, 2, "the earlier one stays in the list")
     }
 
     func testTheConversationsAreKeptOnTheIPadWithNoSwitch() {
@@ -146,33 +104,6 @@ final class AssistantActionsTests: XCTestCase {
         XCTAssertNil(assistant.here)
     }
 
-    /// «Продолжить в чате» (Andrei, 2026-11-18 14:10 UTC): the question and answer at the selection start a new
-    /// conversation in the full assistant, whose panel opens on the selected bars; without the press nothing is kept.
-    func testContinueInTheAssistantStartsAConversationWithTheQuestionAndAnswer() async {
-        let (assistant, folder) = controller()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
-        assistant.start(AssistantExchange(id: "e0", question: "Earlier", scope: "Bar 1"), answer: "Before", role: "proposer")
-        let earlier = assistant.currentId
-        assistant.openHere(on: bar3, role: "proposer")
-        assistant.continueHere()
-        XCTAssertNotNil(assistant.here, "nothing to carry before an answer")
-        XCTAssertFalse(assistant.panelOpen)
-        let signedOut = AssistantRelay(session: .shared, request: { _ in nil })
-        await assistant.askHere("Why?", about: AssistantAsk(
-            piece: 0, selection: bar3, wholePiece: false, scope: "Bar 3", language: "en", role: "proposer", relay: signedOut
-        ))
-        XCTAssertEqual(assistant.chats.count, 1, "the chat at the selection keeps nothing by itself")
-        assistant.continueHere()
-        XCTAssertNil(assistant.here, "the small chat closes")
-        XCTAssertTrue(assistant.panelOpen, "the full assistant opens")
-        XCTAssertFalse(assistant.scope.isWholePiece(bar3), "on the selected bars")
-        XCTAssertNotEqual(assistant.currentId, earlier, "a new conversation, not the one open before")
-        XCTAssertEqual(assistant.chats.count, 2)
-        XCTAssertEqual(assistant.current?.exchanges.map(\.question), ["Why?"], "it starts with the question asked at the selection")
-        XCTAssertEqual(AssistantStore(folder: folder).chats(of: "p1").count, 2, "kept with the piece's conversations")
-    }
-
     func testACancelledDraftIsSaidSoAndKeptSo() throws {
         let (assistant, folder) = controller()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -194,16 +125,5 @@ final class AssistantActionsTests: XCTestCase {
         XCTAssertEqual(marked.drafts?.first?.problem, "No bar 99.")
         marked.mark("other", .accepted)
         XCTAssertEqual(marked.drafts?.first?.state, .proposed, "another draft's decision changes nothing here")
-    }
-
-    func testTheSmallChatGoesAboveTheKeyboardOnlyWhereItWouldBeCovered() {
-        let card = CGRect(x: 100, y: 600, width: 320, height: 200)
-        let keyboard = CGRect(x: 0, y: 700, width: 1024, height: 300)
-        XCTAssertEqual(KeyboardLift.lift(of: card, keyboard: keyboard, gap: 12), 112, "the covered part and a gap")
-        XCTAssertEqual(KeyboardLift.lift(of: card, keyboard: nil, gap: 12), 0)
-        XCTAssertEqual(KeyboardLift.lift(of: card, keyboard: CGRect(x: 0, y: 900, width: 1024, height: 100), gap: 12), 0, "below it")
-        XCTAssertEqual(KeyboardLift.lift(of: card, keyboard: CGRect(x: 600, y: 500, width: 300, height: 400), gap: 12), 0, "a floating one beside it")
-        let high = CGRect(x: 100, y: 40, width: 320, height: 500)
-        XCTAssertEqual(KeyboardLift.lift(of: high, keyboard: CGRect(x: 0, y: 300, width: 1024, height: 468), gap: 12), 28, "never above the window's top")
     }
 }

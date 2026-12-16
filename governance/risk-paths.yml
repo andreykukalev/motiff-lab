@@ -30,7 +30,7 @@ high:
 standard:
   - tests/**
   - src/ipad/App/**
-  - design/kit/**
+  - design/polka/**
   - docs/architecture/adr/**
 low:
   # Archived code is not built, tested or deployed (docs/web-archive.md).

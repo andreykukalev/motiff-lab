@@ -1,14 +1,11 @@
 // Piano fingering on the iPad's score page (version 1.10, ADR 0039; ipad-page/page-fingering.ts, page-taps.ts, page-marks.ts
 // `layers`): a digit tapped names its note, a notehead only while Swift asks for them, the digits where the suggestion's
-// ways differ are marked, and Web/score.css draws the player's digits graphite and a suggestion's plum, the layer hiding
-// only the player's. Run in Node on the compiled modules and on Web/score.css:
+// ways differ are marked. Run in Node on the compiled modules:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
 
 /** The page's modules build their layers as they load: a document that takes anything and gives nothing back. */
 const anything = new Proxy(function () {}, {
@@ -70,13 +67,6 @@ test("the digits of the notes the ways finger differently are marked, every othe
     digits[1].names.add(DIFFER);
     markDiffer({ querySelectorAll: (selector) => (selector === "#pages g.fing" ? digits : []) }, ["n_1"]);
     assert.deepEqual(digits.map((digit) => digit.names.has(DIFFER)), [true, false]);
-});
-
-test("the player's digits are graphite and a suggestion's plum; the layer hides the player's alone", () => {
-    assert.match(css, /\.page g\.fing \{ fill: var\(--ink-graphite\); color: var\(--ink-graphite\); \}/);
-    // Plum on the page, the paper's (E-marks-1).
-    assert.match(css, /\.page g\.fing\.suggested \{ fill: var\(--paper-plum\); color: var\(--paper-plum\); \}/);
-    assert.match(css, /body\.hide-fingering \.page g\.fing:not\(\.suggested\)[^{]*\{ display: none; \}/);
 });
 
 test("the layer «Аппликатура» is one of the page's layers", async () => {

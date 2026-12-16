@@ -111,21 +111,6 @@ final class SelectionHistoryTests: XCTestCase {
         XCTAssertEqual(StylusRules.undoOwner(penOn: false, mode: .navigate, rollEditing: true), .noteEdits, "the roll in Edit notes")
     }
 
-    func testTheStylusMenuShowsOnlyTheChosenToolsControls() {
-        // #521 8, 11.
-        XCTAssertEqual(StylusRules.ringControls(.select), [.undo, .redo, .clearSelection])
-        XCTAssertEqual(StylusRules.ringControls(.pen), [.undo, .redo])
-        XCTAssertEqual(StylusRules.ringControls(.navigate), [], "Navigate has no history and no settings")
-    }
-
-    func testClearSelectionHasItsOwnIconAndNotTheCrossThatCloses() {
-        // #533 5: the same icon wherever the action is (tests/shared/design.test.mjs checks the catalogue holds every kit icon).
-        XCTAssertEqual(StylusRules.RingControl.clearSelection.icon, "deselect")
-        XCTAssertNotEqual(StylusRules.RingControl.clearSelection.icon, "close")
-        XCTAssertEqual(StylusRules.RingControl.undo.icon, "undo")
-        XCTAssertEqual(StylusRules.RingControl.redo.icon, "undo", "Redo draws Undo's mirrored")
-    }
-
     func testThePensHistoryUndoesAndRedoesAndANewStrokeDropsRedo() {
         var ink = InkHistory()
         XCTAssertFalse(ink.canUndo || ink.canRedo)
@@ -154,6 +139,10 @@ final class SelectionHistoryTests: XCTestCase {
     /// The bug of the evaluation: outside the Pen, «switch to eraser» and «switch to previous» changed the tool unseen.
     @MainActor
     func testOutsideThePenTheEraserAndPreviousTurnThePenOn() {
+        // The Pen's gestures do nothing in sight-reading, which the iPad keeps on (PageViewModel): off for this test.
+        let concert = PageViewModel.shared.settings.concert
+        PageViewModel.shared.choose(concert: false)
+        defer { PageViewModel.shared.choose(concert: concert) }
         let pdf = PdfController()
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }

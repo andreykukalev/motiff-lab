@@ -1,5 +1,9 @@
 # Code map: iPad `Sources/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `FrameChoiceViews`, `MarkerPopover` (`.swift`) are gone with it. What is said of them is history; the kept files'
+entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut by model, controller and views
 (W2.12, ADR 0031, v1.6 i-13); the sheet that composes them is `Workspace/SourcesSheet`
 ([`workspace-screen.md`](workspace-screen.md)).
@@ -51,23 +55,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 
 ## Views
 
-- `SourcesRows.swift`: `SourcesRow` (what the sheet hands the rows: the view shown, the scan server, the actions,
-  `Picking`), `SourcesGroupCard`, `SourcesOriginalRow`, `SourcesNotesRow`, `SourcesDraftRow` (a guitar draft with the
-  guitar's icon and its level and capo, v1.9 и-4), `SourcesCaption`.
-- `SourcesRecognise.swift`: `SourcesRecogniseButton` and `SourcesRecognisePanel` (`Offer`: what it needs, where it
-  goes, Send; `pagesOffer`, the words for pages sent, also Check's marked reading's; `hearLine`, `timedBy`), Send →
-  `SourcesController.recognise`; for a recording «Опора ▾» and «Размер, темп, затакт», and the account's «Войти» line
-  handed in (`SourcesRow.signInAgain`).
 - `RecordingFrameChoice.swift` (v1.8 з-6, 0037): `FrameEntry` (metre, tempo, pickup entered), `FrameChoice` (the
   reference and the entries as sources.notes.hear's fields; `standard` among the Notes the `frame` call offers),
   in `FrameChoiceViews.swift` `FrameReferencePicker` (music-core's "offered"; «Без опоры» only in «Распознать»),
   `FrameEntryFields` (its "signatures" and their bars in 16ths for the pickup); the recording notes' ⓘ (`Workspace/RecordingFrameInfo`) uses them too.
-- `SourcesDialogs.swift` (`SourcesDialogs`, `DraftDialogs`), `DeleteOriginalDialog.swift`, `OriginalsViews.swift`
-  (`OriginalPlaceLabel`).
-- `SourcesSwitch.swift`: the switch of views in the bar (`SourcesViewSwitch`, `SourcesViewMenu`; Sources itself is
-  in More since v1.11), `SourcesToastView`, `UndoToast`.
-- `PerformancePlayer.swift`: `PerformanceCapsule` (the recording heard over the view shown, `heardOver`) and
-  `RecordingViewCapsule`.
 - Drafts: `DraftSheet.swift` (`DraftChoice`, its `added` words of where a fragment went; the «В черновик» sheet, since
   v1.14 a new draft first, «Новый черновик · такты 9–16», «Добавить в черновик…» unfolding «Куда» and «Как», unfolded
   where the same music is; a draft made is handed to the screen by `made`, which opens it, `ScoreScreenSources.openMade`;

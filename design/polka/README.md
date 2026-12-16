@@ -1,7 +1,8 @@
 # Kit «Полка»
 
 The design kit of version 2.0 of the iPad app (`docs/architecture/adr/0041-polka-interface.md`), as Andrei handed it
-over on 2026-12-15.
+over on 2026-12-15. Version of the kit: 2026-12-15, updated the same day after his answers to the implementation's
+questions (pressed and on states, the dark page's pens and markers, the sizes the canvas alone gave, the portrait panel).
 
 | File | What it is |
 | --- | --- |

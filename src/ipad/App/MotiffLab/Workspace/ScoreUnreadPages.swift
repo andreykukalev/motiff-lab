@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// A page of a scanned PDF no engine read, at its place in the notes (v1.5 i-7; the spec «Распознавание сканов четырьмя
 /// движками в фоне», «Если страница засбоила»: «в пьесе на месте этой страницы стоит пометка»): the bar beside its place,
@@ -35,7 +35,7 @@ struct UnreadPage: Equatable, Identifiable {
 
     /// The Check flags with each of `pages` marked, the amber flag a bar to check has (spec part 6: «тем же знаком»): its
     /// own at the bar beside its place, or its words added to the label of the flag that bar has already, so two never lie
-    /// on one another. A tap opens Check, which offers «Повторить» (`UnreadPagesCheck`).
+    /// on one another. A tap opens Check.
     static func marked(_ flags: [[String: Any]], _ pages: [UnreadPage], _ text: UIText) -> [[String: Any]] {
         // E-scan-1: one flag on a bar, its label telling both.
         CheckModel.adding(pages.map { (bar: $0.bar, tick: $0.tick, label: $0.line(text)) }, to: flags)
@@ -57,50 +57,5 @@ extension ScoreController {
             return UnreadPage.of(unread: unread, read: read, starts: checkModel.check.pageStarts)
         }
         return UnreadPage.of(unread: checkModel.check.unreadPages, read: checkModel.check.readPages, starts: checkModel.check.pageStarts)
-    }
-
-    /// Check's part about these pages (`UnreadPagesCheck`), which the Check drawer shows without naming this folder's types.
-    func unreadPagesCheck(_ text: UIText) -> some View {
-        UnreadPagesCheck(score: self, checkModel: checkModel, text: text)
-    }
-}
-
-/// Check's part about the PDF's pages no engine read (v1.5 i-7): each at its place in the notes with «Показать», and the
-/// recognition's «Повторить» for them (`UnreadPagesRetry`, as on the piece's line in the library) while this iPad's
-/// recognition has them; pages kept only with the notes (project file 18) are shown without it.
-struct UnreadPagesCheck: View {
-    @ObservedObject var score: ScoreController
-    /// Where the notes' pages start (`check`'s "pageStarts"), which places the pages, and the pages kept with the notes.
-    @ObservedObject var checkModel: CheckModel
-    let text: UIText
-    @ObservedObject private var queue = RecognitionQueue.shared
-
-    var body: some View {
-        let item = score.unreadRecognition
-        let kept = item?.unread ?? checkModel.check.unreadPages
-        if !kept.isEmpty {
-            VStack(alignment: .leading, spacing: CGFloat.ds("s-2")) {
-                Text(text["recognition.unreadHeading"]).overline()
-                if item == nil || item?.state == .done {
-                    let placed = score.unreadPages
-                    if placed.isEmpty {
-                        Text(RecognitionTop.unreadLine(kept, text)).dsType(.caption).foregroundStyle(Color.ds("warning"))
-                    }
-                    ForEach(placed) { page in
-                        HStack(alignment: .firstTextBaseline, spacing: CGFloat.ds("s-2")) {
-                            Text(page.line(text)).dsType(.caption).foregroundStyle(Color.ds("warning")).fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            Button(text["scanCheck.show"]) { score.selectBars(page.bar, page.bar, extend: false) }
-                                .buttonStyle(DSButtonStyle(kind: .secondary, compact: true))
-                        }
-                    }
-                }
-                if let item {
-                    UnreadPagesRetry(item: item, text: text) { Task { await score.drawChecks() } }
-                }
-            }
-            // The queue moves on its own (read again, in, or not): the flags on the score follow it.
-            .onChange(of: queue.revision) { _, _ in Task { await score.drawChecks() } }
-        }
     }
 }

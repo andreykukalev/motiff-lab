@@ -2,7 +2,7 @@ import Foundation
 
 /// «Дальше» (v1.15 plan item 1), the selection's door that moves it on by the player's own length, and «С фразы N», the
 /// piece's door with nothing selected: what each offers (a pure rule over the selection, the piece's last bar and its
-/// phrases) and the selection they make; the old interface's words for them are in WorkspaceWords.swift. Which doors stand
+/// phrases) and the selection they make;  Which doors stand
 /// on the shelf is `SelectionActions`'.
 enum SelectionNext {
     /// Where an item leaves the selection: whole bars, by their numbers, or a span of the score (a phrase's selectable span).

@@ -138,7 +138,8 @@ export class PlaceLayer {
      * playhead is taken first (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; before, the whole edge won).
      */
     handleAt(event: PointerEvent): boolean {
-        if (!this.host.on() || this.host.rule(event.pointerType) !== "now" || this.selection() === null) {
+        const rule = this.host.rule(event.pointerType);
+        if (!this.host.on() || (rule !== "now" && rule !== "touch") || this.selection() === null) {
             return false;
         }
         const at = this.point(event.clientX, event.clientY);
@@ -222,7 +223,7 @@ export class PlaceLayer {
             pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
             gesture: placePress(place, rule), id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
         };
-        if (rule === "longPress") {
+        if (rule === "longPress" || rule === "touch") {
             drag.timer = window.setTimeout(() => this.step(drag, placeHeld(drag.gesture)), HOLD_MS);
         }
         this.drag = drag;
@@ -361,7 +362,7 @@ export class PlaceLayer {
         if (keep) {
             this.placed = drag.preview;
         }
-        if (drag.gesture.rule === "now" || end !== "none") {
+        if (drag.gesture.rule === "now" || (end !== "none" && end !== "touchTap")) {
             // A stylus' tap is this layer's: it never places the playhead too. WebKit sends the click a while after the
             // pointer lifts, so it is swallowed whenever it comes, until the next press.
             this.swallowNextClick = true;
@@ -391,16 +392,29 @@ export class PlaceLayer {
                 }
                 return;
             case "tapInside": {
-                const now = { time, x: at.x, y: at.y };
-                const twice = doubleTap(this.lastTap, now);
-                this.lastTap = twice ? null : now;
-                if (twice) {
+                if (this.twice(at, time)) {
                     this.host.zoom();
                 }
                 return;
             }
+            case "touchTap":
+                // The kit «Полка»'s double tap on a bar selects that bar (kit rules, «Зоны касания и жесты»); the first tap
+                // stays the page's (the sound position), the second's click is swallowed so it does not move it again.
+                if (this.twice(at, time)) {
+                    this.swallowNextClick = true;
+                    this.barTapped(at, placeChange("tap", drag.selection !== null), drag.id);
+                }
+                return;
             default:
         }
+    }
+
+    /** Whether a tap at `at` makes a double tap with the one before it; the tap is kept for the next, or forgotten once paired. */
+    private twice(at: { x: number; y: number }, time: number): boolean {
+        const now = { time, x: at.x, y: at.y };
+        const paired = doubleTap(this.lastTap, now);
+        this.lastTap = paired ? null : now;
+        return paired;
     }
 
     /** A tap outside the selection: the note head under it, else the bar. */
@@ -412,6 +426,15 @@ export class PlaceLayer {
         const head = headAt(geometry.notes.map((note) => ({ id: note.id, x: note.cx, y: note.cy })), at.x, at.y);
         if (head !== undefined) {
             this.host.picked(head.id, how, gesture);
+            return;
+        }
+        this.barTapped(at, how, gesture);
+    }
+
+    /** The bar under a tap, chosen whole. */
+    private barTapped(at: { x: number; y: number }, how: SelectionChange, gesture: string): void {
+        const geometry = this.host.geometry();
+        if (geometry === null) {
             return;
         }
         const bar = geometry.barNear(at.x, at.y);
@@ -450,10 +473,25 @@ export class PlaceLayer {
      */
     private readonly onTouchStart = (event: TouchEvent): void => {
         const target = event.target instanceof Element ? event.target : null;
-        if (event.cancelable && this.host.on() && stylusTouch(event) && target?.closest(OWN_TARGETS) == null) {
+        if (event.cancelable && this.host.on() && (stylusTouch(event) || this.edgeTouch(event)) && target?.closest(OWN_TARGETS) == null) {
             event.preventDefault();
         }
     };
+
+    /**
+     * Whether a finger under the kit's `touch` rule lands on an edge of the place: the edge moves at once, so WebKit must not
+     * start to scroll the page from this touch (its first move would cancel the pointer before the edge is taken).
+     */
+    private edgeTouch(event: TouchEvent): boolean {
+        const touch = event.changedTouches[0];
+        const geometry = this.host.geometry();
+        if (touch === undefined || geometry === null || this.host.rule("touch") !== "touch" || this.selection() === null) {
+            return false;
+        }
+        const at = this.point(touch.clientX, touch.clientY);
+        const place = placeAt(this.selection(), at.x, at.y, bandBoxes(this.root), onMusic(geometry, at.x, at.y));
+        return place === "edge-start" || place === "edge-end";
+    }
 
     /** A finger that moves the selection does not move the page, nor does the stylus while the rule is on; a finger may scroll beside it. */
     private readonly onTouchMove = (event: TouchEvent): void => {

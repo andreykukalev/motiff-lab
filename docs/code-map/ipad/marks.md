@@ -55,11 +55,6 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   `WhatsWrongMenu` (the native menu, in a Check entry and the selection menu's More), `CheckFlagSign` (the amber «?»),
   `ReadingMarksSection` (the marks in Check with «Показать», «Убрать» and the reading view). Tests:
   `MotiffLabTests/ReadingMarksTests`.
-- `ScanReviewBlock.swift` (v1.3 i-2, with «Четыре движка», `ScanServer.jobs`): in the Check entry of the bar selected, an
-  EnginesDisagree or ReadAgain bar's (`BarFlags.reviewed`; ReadAgain since v1.6 c-14b3, a bar marked as read badly and
-  read again, whose earlier reading can be taken back) crop of the page and the engines' other readings, one tap each
-  (`CheckModel.chooseVariant`,
-  `corrections.variant`; `undoVariant`, `corrections.undoDraft`, held by `ScanVariantChoice`), from `CheckModel.scanReview` and `scanCrops` (read once, off the main thread); without them a short line.
 - `EditsLayer.swift` (v0.6.5, «Мои правки»): `EditsLayerState`, built from `EditsLayerAnswer` (every corrections
   answer, and the open answer's "edits": "count", "layer", "moved", "unfit"), `EditsLayerSection` in «Вид» below `LayersList` (`ScoreBar`; not in the Pen palette; More's until v1.12; the switch,
   its line, the misfits with «Убрать»). `OpenPiece.openRequest` opens a project file with "edits": "piece" (the file keeps "off");

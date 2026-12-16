@@ -23,8 +23,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case eraser
     }
 
-    /// The four inks of the pencil; the names are the project file's. Their words and colours are the interface's
-    /// (`WorkspaceWords.swift` for the old one).
+    /// The four inks of the pencil; the names are the project file's. Their words and colours are the interface's.
     enum Ink: String, CaseIterable {
         case graphite, carmine, forest, ochre
     }
@@ -71,17 +70,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let seamsModel = DraftSeamsModel()
     /// A draft's anchors on its view, their amber marks and the one picked (Sources/DraftAnchors.swift, v1.2).
     let anchorsModel = DraftAnchorsModel()
-    /// A word of guidance for a moment over the pill, by the key of its text, such as why Expand waits for a selection (#521 19).
-    @Published private(set) var notice: Notice?
-
-    struct Notice: Equatable {
-        var key: String
-        /// The values of its text's {0}, {1}, … (v1.14: where a fragment went into a draft).
-        var values: [String] = []
-        var id = UUID()
-    }
-    /// How long a word of guidance stays, in seconds: as long as the hint to hold.
-    static let noticeSeconds = 2.0
     /// The piece's beat lines (SelectionTools.swift): the one selection's grid; the bars/beats choice went in v0.6.4.
     var pieceBeatLines: [Double] = []
     /// The player's beats with their bar and beat (`setBarBeats`): what a dragged phrase mark's caption writes
@@ -90,11 +78,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The places the player worked at, the path memory's (v1.16, `DoorPath.memory`): a phrase with one in its bars has a
     /// quiet dot at its number (ScorePhraseMarks.swift).
     var workedPlaces: (@MainActor () -> [Range<Double>])?
-    /// A phrase's mark held, whose menu is open under its number (ScorePhraseEdits.swift); nil for none.
-    @Published var phraseMenu: PhraseMarkPick?
-    /// How high the mark is that a card opens at, as the page last told it with the mark's place (a tap on it, a move):
-    /// the card opens above it when there is no room below (`DraftCardAtMark`, v1.4 a-1). Written only in `handle`.
-    @Published private(set) var markHeight: CGFloat = 0
     /// The tuplet groups the page read, as blocks the selection's grid never splits (v0.6.4, PlaceSelection.swift): the roll takes them.
     var tupletsRead: (@MainActor ([[String: Double]]) -> Void)?
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
@@ -114,13 +97,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The piece's notes changed (a correction, the piece's tempo set): the player and the roll load them again.
     var notesChanged: (@MainActor () -> Void)?
 
-    @Published private(set) var problem: String?
     /// The pages under the reading line, for the bar: "p. 2 of 4", or "pp. 1–2 of 4" with two to a row.
     @Published private(set) var pages = PagesInView()
     /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
     let largerNotes = LargerNotesModel()
-    /// «Инструмент»: the piece's choice of the piano or the guitar and the guitar version shown (ScoreGuitar.swift).
-    let guitar = GuitarViewModel()
     /// Piano fingering: the suggestion and its card, the pad (ScoreFingering.swift, v1.10).
     let fingering = FingeringModel()
     /// Closed notes (v1.18 «Сначала сам», ClosedNotes.swift): which of the selection's notes are closed and what a hint put back.
@@ -143,6 +123,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     let webView: WKWebView
+    /// Whose gesture table the page follows (InputRules.Gestures).
+    let gestures: InputRules.Gestures
     /// The page in `webView`, the one way to its functions (`PageCommand`, 0031); a scenario test puts a recording one here.
     var scorePage: ScorePage
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).
@@ -160,8 +142,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private var handleSpots: [CGPoint] = []
     /// The playheads' handles, in the document's pixels, as the page last reported them: a finger there takes the handle.
     private var headSpots: [HeadGrip] = []
-    /// The next page's top half over the page, in the document's pixels, as the page last reported it: no stroke begins there.
-    private(set) var aheadArea: CGRect?
+    /// The next page's top half over the page, in the document's pixels, as the page last reported it: no stroke begins there,
+    /// and the piece screen of «Полка» names the two halves over it (B-103).
+    @Published private(set) var aheadArea: CGRect?
+    /// The words the page draws beside its marks (the handles' and the flags' names).
     let text = UIText.current
     /// Pixels between two staff lines on screen, for the width of the live stroke; written by `render`.
     var staffSpace: CGFloat = 8
@@ -185,14 +169,15 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// `mode` is the bar's mode the screen opens with, known before the screen's first frame (v0.6.4 spec section 13).
-    init(mode: InteractionMode = .navigate) {
+    init(mode: InteractionMode = .navigate, gestures: InputRules.Gestures = .modes) {
         _mode = Published(initialValue: mode)
+        self.gestures = gestures
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
-        let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
-        let turning = TurningWebView(frame: .zero, configuration: configuration)
-        ProbeCounts.shared.mark("webview")
+        // The spare page, loaded before the piece opened, else one made now (ScorePageSpare).
+        let spare = ScorePageSpare.take()
+        let turning = spare?.webView ?? ScorePageSpare.make()
+        ProbeCounts.shared.mark(spare == nil ? "webview" : spare?.ready == true ? "spare" : "spareloading")
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
@@ -225,7 +210,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ink.pencil.perform = { [weak self] action, point in self?.scorePencilGesture(action, at: point) }
         ink.penDown = { [weak self] down in self?.penDown(down) }
-        pageTurns.attach(to: webView, swipes: false)
+        pageTurns.attach(to: webView, swipes: false, edgeZone: nil)
         pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         turning.pageKeys.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
@@ -235,7 +220,19 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
         contentWatch = watch
         webView.navigationDelegate = watch
-        webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        if spare?.ready == true {
+            pageDidLoad()
+        } else if spare == nil {
+            webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        } else {
+            // A spare still loading said «ready» to no one if it did between its hearing and this (speed run
+            // 49695492277): the page asked whether it stands, after this controller hears it.
+            webView.evaluateJavaScript("window.motiff !== undefined") { [weak self] standing, _ in
+                MainActor.assumeIsolated {
+                    if standing as? Bool == true, self?.pageReady == false { self?.pageDidLoad() }
+                }
+            }
+        }
     }
 
     /// The web view's process ended: nothing on the page is there any more, so it is drawn again in full once it loads.
@@ -267,7 +264,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
             largerNotes.open()
-            guitar.open(piece.shownOnly ? nil : piece.own?.id, draft: piece.draft)
             fingering.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
@@ -283,7 +279,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     // MARK: - The page
 
-    /// What the page reports (`PageEvent`): the pages in view, where the menu goes, and what the player did on the score.
+    /// What the page reports (`PageEvent`): the pages in view and what the player did on the score.
     fileprivate func received(_ message: [String: Any]) {
         for event in PageEvent.events(in: message) {
             handle(event)
@@ -292,7 +288,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// Acts on one thing the page reported.
     func handle(_ event: PageEvent) {
-        if let height = event.markHeight.map({ CGFloat($0) }), height != markHeight { markHeight = height }
         if !handleSelection(event) {
             handleMarks(event)
         }
@@ -301,14 +296,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// The selection's events; false for the others.
     private func handleSelection(_ event: PageEvent) -> Bool {
         switch event {
-        case .menu(let place):
-            selectionModel.placeMenu(place)
         case let .chosen(chosen, start, end):
             choose(chosen, start, end)
         case .cleared(let gesture):
             clearSelection(gesture: gesture)
         case let .picked(id, picked):
-            // The piece's note, a tablature's note already read as it by the page (page-guitar.ts `pieceNoteId`).
+            // The piece's note.
             selectNotes([id], gesture: picked["gesture"] as? String, replaces: Self.replaces(picked))
         case .zoomSelection(let box):
             zoomToSelection(box)
@@ -353,12 +346,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         switch event {
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
+            ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark, .finger:
             markTapped(event)
-        case let .phraseHeld(number, left, bottom, _):
-            holdPhrase(number, at: CGPoint(x: left, y: bottom))
-        case .tabNote, .chordName:
-            pickOnGuitar(event)
         case let .phraseMoved(from, to):
             movePhrase(from: from, to: to)
         case .playheadAway(let away):
@@ -423,8 +413,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         }
     }
 
-    /// The open piece's title, for what the assistant knows.
-    var pieceTitle: String { piece?.title ?? "" }
     /// The piece open in music-core, as the assistant at the selection asks about it; nil while none is.
     var pieceId: Int32? { piece?.id }
 
@@ -437,17 +425,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         await scorePage.send(.checks, ["flags": UnreadPage.marked(checkModel.flags(text), unreadPages, text)])
     }
 
-    /// What went wrong, in the problem line (the root's parts and Check's calls through `CheckScore`).
-    func showProblem(_ message: String?) {
-        problem = message
-    }
-
-    /// The notes could not be engraved, in the problem line: the one place the root's parts hand an engraving's failure to
-    /// (ScoreLargerNotes.swift), so its words stay with the problem line (docs/v20-kept-layer.md, stage 1).
-    func notEngraved(_ error: EngraveError) {
-        problem = error.message
-    }
-
     // MARK: - The notes engraved
 
     /// The piece's tempo the player read in the printed notes, or nil to play it as it states again (version 0.5.4, #511
@@ -457,10 +434,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         guard let piece else { return }
         let request = perMinute.map { "{\"perMinute\": \($0)}" } ?? "{}"
         let answer = await MusicCore.run { PieceCore(piece: piece.id).send(.tempoSet, request) }
-        if let failure = facadeObject(answer), failure["error"] != nil {
-            problem = FacadeAnswer.message(answer)
-            return
-        }
+        if let failure = facadeObject(answer), failure["error"] != nil { return }
         notesChanged?()
         await engraveScore()
         if let file = piece.file { try? await ProjectFiles.save(piece: piece.id, to: file) }
@@ -476,6 +450,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         await engraveScore()
     }
 
+    /// The piece's title changed in its details: the notes engraved from now on stand under it. Whether it changed, for
+    /// the caller to engrave them again. Changes `piece`.
+    func retitle(_ title: String) -> Bool {
+        guard piece != nil, piece?.title != title else { return false }
+        piece?.title = title
+        return true
+    }
+
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
@@ -488,29 +470,16 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
         switch engraved {
         case .success(let engraving):
-            self.piece = piece.engraved(engraving, fingers: fingers)
+            var shown = piece.engraved(engraving, fingers: fingers)
+            // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
+            shown.title = self.piece?.title ?? shown.title
+            self.piece = shown
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
-            guitar.forgetLayouts()
             await render()
             await focusModel.engraveCard()
-        case .failure(let error):
-            notEngraved(error)
-        }
-    }
-
-    /// Shows a word of guidance over the pill for a moment, as the hint to hold.
-    func showNotice(_ key: String) {
-        showNotice(key, [])
-    }
-
-    /// `showNotice` of a text with values (v1.14: «Добавлено в «Черновик 1»: на полку»).
-    func showNotice(_ key: String, _ values: [String]) {
-        let shown = Notice(key: key, values: values)
-        notice = shown
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.noticeSeconds))
-            if self?.notice == shown { self?.notice = nil }
+        case .failure:
+            break
         }
     }
 
@@ -524,7 +493,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// lead's decision 3 of 1.12); nil once they have, or where there was none to show.
     @Published private(set) var picture: NotesPicture.Kept?
 
-    /// The picture kept for `piece` as it opens again from its PDF, taken as its screen is made (ScoreWorkspace).
+    /// The picture kept for `piece` as it opens again from its PDF, taken as its screen is made.
     func holdPicture(for piece: OpenPiece) {
         picture = NotesPicture.take(for: piece)
     }
@@ -556,17 +525,22 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     fileprivate func pageDidLoad() {
+        guard !pageReady else { return }
         pageReady = true
         ProbeCounts.shared.mark("page")
         if piece != nil { scheduleRender() }
     }
 
     /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; the notes' last
-    /// picture over them goes (NotesPicture).
+    /// picture over them goes (NotesPicture), and a piece opened from the library has its first pages on the screen
+    /// (`PolkaSpeed.endOpening`).
     func land() {
         ProbeCounts.shared.mark("land")
         webView.alpha = 1
         picture = nil
+        PolkaSpeed.endOpening()
+        // The next piece's page, made once this one's marks are drawn, not while it opens.
+        ScorePageSpare.prepareAfterDrawing()
     }
 }
 

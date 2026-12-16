@@ -75,10 +75,10 @@ export interface Ring {
 /** The kit's ring is 8 px wider than the notehead. */
 export const RING_GROWTH = 8;
 
-/** A bracket sits this far above the top staff of its bars, in screen pixels (design/kit/score.js). */
+/** A bracket sits this far above the top staff of its bars, in screen pixels. */
 export const BRACKET_LIFT = 14;
 
-/** A band reaches this far above and below the staves, in screen pixels (design/kit/score.js). */
+/** A band reaches this far above and below the staves, in screen pixels. */
 export const BAND_PADDING = 8;
 
 /**

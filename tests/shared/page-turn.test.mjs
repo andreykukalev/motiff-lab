@@ -32,6 +32,12 @@ test("back at the chosen size, the view nearest the middle of the room comes bac
     assert.equal(turns.nearestView([-900, -60, 800], 417), 3);
 });
 
+test("the row rests on another view only when the player moved it; a scroll nobody made keeps the view shown", () => {
+    assert.equal(turns.restingView(3, 2, true), 3, "a finger or a wheel moved the row: the nearest view");
+    assert.equal(turns.restingView(1, 2, false), 2, "the browser snapped the row after a turn of the iPad: the view shown");
+    assert.equal(turns.restingView(2, 2, false), 2);
+});
+
 // The notes' page only: the PDF does not play, so the rule has no Swift copy (spec §4.1, «При игре приложение листает само»).
 test("playing, one page shows the next one's top half in its lower half, then the next page whole", () => {
     const one = { first: 2, half: false };

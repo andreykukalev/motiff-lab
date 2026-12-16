@@ -26,10 +26,6 @@ protocol FocusScore: AnyObject {
     func selectPassage(from start: Double, to end: Double) async
     /// The page scrolled smoothly to where a tick is.
     func reveal(_ tick: Double) async
-    /// What went wrong, in the screen's problem line; nil for nothing.
-    func showProblem(_ message: String?)
-    /// The card could not be engraved: the screen's problem line says why (the old interface's words: PlaybackWords.swift).
-    func cardNotEngraved(_ error: EngraveError)
     /// How many semitones from the written notes the pages show them (the key shown, v1.10): the card and a version heard
     /// in focus move as far.
     var semitonesShown: Int { get }
@@ -49,8 +45,7 @@ struct FocusPlace: Equatable {
     var phrase: Phrase?
 }
 
-/// The words the card on the page shows, which the interface gives: FocusModel says none itself (v2.0 stage 0; the old
-/// interface's are UIText's, PlaybackWords.swift).
+/// The words the card on the page shows, which the interface gives: FocusModel says none itself (v2.0 stage 0).
 protocol FocusCardWords {
     /// The card's label, where the selection is; nil without one.
     func cardLabel(_ place: FocusPlace?) -> String
@@ -114,10 +109,10 @@ final class FocusModel: ObservableObject {
     private var versionPlayback: (id: String, semitones: Int, notes: [PlaybackNote])?
     /// The score Expand lifts its passages from, set by the root once it is made.
     weak var score: FocusScore?
-    /// What the card says, in the interface's words.
-    private let words: any FocusCardWords
+    /// What the card says, in the interface's words; none from an interface that opens no card.
+    private let words: (any FocusCardWords)?
 
-    init(selection: SelectionModel, words: any FocusCardWords) {
+    init(selection: SelectionModel, words: (any FocusCardWords)? = nil) {
         self.selection = selection
         self.words = words
     }
@@ -182,7 +177,7 @@ final class FocusModel: ObservableObject {
         self.entry = entry
         focused = true
         score.holdPage(still: true)
-        let request: [String: Any] = ["open": true, "label": words.cardLabel(place), "back": words.back(to: entry)]
+        let request: [String: Any] = ["open": true, "label": words?.cardLabel(place) ?? "", "back": words?.back(to: entry) ?? ""]
         Task {
             let answer = try? await score.scorePage.call(.focus, request) as? [String: Any]
             if let options = answer?["options"] as? [String: Any] { cardOptions = facadeRequest(options) }
@@ -254,11 +249,11 @@ final class FocusModel: ObservableObject {
         switch engraved {
         case .success(let card):
             let timemap = (try? JSONSerialization.jsonObject(with: Data(card.timemap.utf8))) ?? []
-            let label = name.map { words.ossiaLabel(variation: $0) } ?? other.map { words.ossiaLabel(version: $0.name) } ?? ""
+            let label = name.flatMap { words?.ossiaLabel(variation: $0) } ?? other.flatMap { words?.ossiaLabel(version: $0.name) } ?? ""
             let ossias = card.ossias.map { ["staves": $0.staves, "prefix": $0.prefix, "label": label, "added": $0.added] as [String: Any] }
             await score.scorePage.send(.card, ["pages": card.pages, "timemap": timemap, "start": selected.onset, "ossias": ossias])
-        case .failure(let error):
-            score.cardNotEngraved(error)
+        case .failure:
+            break
         }
     }
 

@@ -5,7 +5,9 @@ import UniformTypeIdentifiers
 /// A piece open in music-core: its number in the facade, its title, its score's pages and its project file.
 struct OpenPiece: Identifiable, Sendable {
     let id: Int32
-    let title: String
+    /// The title the notes are engraved under; the screen's own copy takes a new one from the piece's details
+    /// (`ScoreController.retitle`).
+    var title: String
     let pages: [String]
     /// Verovio's timemap for the pages, as JSON: where each bar starts, for the marks (the score page).
     let timemap: String

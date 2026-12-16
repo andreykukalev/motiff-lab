@@ -67,17 +67,21 @@ final class LibrarySync: ObservableObject {
         online = CloudSync.offered(listed, here: Set(library.summaries.values.compactMap(\.id)), recordsURL: account.environment.syncRecordsURL)
     }
 
-    /// The library's Delete: the piece's file goes here, and its online copy is marked to go with the pass started now
-    /// (the 1.6 plan's decision 14), unless it changed online since (decision 26). A file that would not go stays, marked
-    /// for nothing.
-    func deleteHereAndOnline(_ url: URL, _ account: Account, _ library: LibraryModel, syncOn: Bool) {
-        let id = library.summaries[url]?.id
+    /// The library's Delete, of one piece or several at once (2.0's «Выбрать»): each piece's file goes here, and its online
+    /// copy is marked to go with the one pass started after them (the 1.6 plan's decision 14), unless it changed online
+    /// since (decision 26). A file that would not go stays, marked for nothing. `gone` is called once each file has
+    /// gone or stayed and the marks are written, before the pass (the piece on the screen leaves it then).
+    func deleteHereAndOnline(_ urls: [URL], _ account: Account, _ library: LibraryModel, syncOn: Bool, gone: @escaping @MainActor () -> Void = {}) {
+        let ids = urls.map { library.summaries[$0]?.id }
         let records = account.environment.syncRecordsURL
         Task {
-            // Its file goes, and it goes from the playlists (v1.7 p-4), before the pass that sends both.
-            await library.delete(url)
-            guard let id, library.summaries[url] == nil else { return }
-            CloudSync.markDeletedHere(id, recordsURL: records)
+            for (url, id) in zip(urls, ids) {
+                // Its file goes, and it goes from the playlists (v1.7 p-4), before the pass that sends both.
+                await library.delete(url)
+                guard let id, library.summaries[url] == nil else { continue }
+                CloudSync.markDeletedHere(id, recordsURL: records)
+            }
+            gone()
             await self.refresh(account, library, syncOn: syncOn)
         }
     }

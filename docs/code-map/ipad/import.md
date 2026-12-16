@@ -1,5 +1,9 @@
 # Code map: iPad `Import/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `AddPiece`, `ImportWords`, `InternalWords`, `PdfScreenReading`, `ProTag`, `UnreadPagesRetry` (`.swift`) are gone
+with it. What is said of them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 ## Files
@@ -49,15 +53,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   batch say, out of Sources); Motiff Lab's server not answering is said without its address (`ScanServer.isOwn`: the
   address the player gave, else Motiff Lab's), and its lines no longer say it was chosen in Settings.
 
-- One recognition at a time and the open PDF in the background (1.3 hotfix, Andrei 2026-11-25): `RecognitionQueue.busy`
-  (the unfinished batch's piece; while there is one, the PDF's `ReadNotesPanel(busy:)`, Sources' panel and the library's
-  picking start none); «Распознать ноты» on an open PDF with «Четыре движка» saves the piece and hands it to the queue
-  (`append`), which may send the open piece (`next(jobs:)`) and waits for the screen only before fetching
-  (`RecognitionJob.ready`), then writes the notes into the file as it is then (the piece opened again when the screen
-  saved it meanwhile). `BackgroundRecognitionLine` (`RecognitionViews.swift`) under the PDF's bar says how far it is and,
-  once the job is done, «Ноты готовы» with «Открыть ноты»: the screen saves, `released(_:)` lets the queue write,
-  `finished(_:)` waits for it, and the piece opens on its notes. The banner names a batch of one piece. The PDF and
-  Sources read all this as `Platform/BackgroundReading`, which `Workspace/PieceScreen` builds from the queue.
 - `ScanPageAgain.swift` (v1.3 i-1b): «Повторить» on a piece's «стр. N не распознана» (`RecognitionTag`,
   `RecognitionQueue.retryUnread`): only those pages go as a new job (`ScanServer.readJob`, followed and resumed as any
   job), each read page put into the same notes at its place by `scan.insert` (`place(of:read:)`: after the PDF pages the
