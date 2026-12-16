@@ -218,7 +218,7 @@ enum LibraryShelf {
         return entries.filter { entry in
             words.allSatisfy { entry.folded.contains($0) }
                 && (query.composer.map { same(entry.composer, $0) } ?? true)
-                && (query.tag.map { tag in entry.tags.contains { same($0, tag) } } ?? true)
+                && (query.tag.map { tagged(entry, $0) } ?? true)
                 && (query.playlist.map { playlist in entry.playlists.contains { same($0, playlist) } } ?? true)
                 && (!query.withoutNotes || entry.withoutNotes)
                 && (!query.forGuitar || entry.sources.contains(.guitar))
@@ -255,6 +255,26 @@ enum LibraryShelf {
     /// The tags on the shelf, each once whatever its letter case, in the language's order.
     static func tags(_ entries: [LibraryEntry], locale: Locale) -> [String] {
         distinct(entries.flatMap(\.tags), locale: locale)
+    }
+
+    /// How many tags the library's column lists before «Все теги» (brief 7.22, item 5).
+    static let columnTagCount = 4
+
+    /// The shelf's tags from the one on most pieces down, those on as many pieces in the language's order.
+    static func tagsByUse(_ entries: [LibraryEntry], locale: Locale) -> [String] {
+        tags(entries, locale: locale).enumerated()
+            .map { place, tag in (tag: tag, place: place, pieces: entries.filter { tagged($0, tag) }.count) }
+            .sorted { $0.pieces == $1.pieces ? $0.place < $1.place : $0.pieces > $1.pieces }
+            .map(\.tag)
+    }
+
+    /// The tags the library's column lists (brief 6.8.2 and 7.22, item 5): the four most used of `byUse`, the rest
+    /// behind «Все теги». The tag the pieces are narrowed to (`chosen`) stays listed after them while it is none of
+    /// the four, so the section shown is always marked in the column.
+    static func columnTags(_ byUse: [String], chosen: String?) -> [String] {
+        let listed = Array(byUse.prefix(columnTagCount))
+        guard let chosen = chosen.flatMap({ picked in byUse.first { same($0, picked) } }), !listed.contains(chosen) else { return listed }
+        return listed + [chosen]
     }
 
     /// The playlists on the shelf, each once whatever its letter case, in the language's order.
@@ -323,6 +343,11 @@ enum LibraryShelf {
         return library.filter { tag in
             !tags.contains { same($0, tag) } && (wanted.map { fold(tag).contains($0) } ?? true)
         }
+    }
+
+    /// Whether the piece has the tag, whatever its letter case.
+    private static func tagged(_ entry: LibraryEntry, _ tag: String) -> Bool {
+        entry.tags.contains { same($0, tag) }
     }
 
     private static func same(_ one: String?, _ other: String) -> Bool {

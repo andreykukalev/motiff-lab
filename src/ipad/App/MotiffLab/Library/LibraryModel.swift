@@ -54,6 +54,8 @@ final class LibraryModel: ObservableObject {
     @Published private(set) var entries: [LibraryEntry] = []
     @Published private(set) var composers: [String] = []
     @Published private(set) var tags: [String] = []
+    /// The tags from the one on most pieces down (`LibraryShelf.tagsByUse`), for the column's four most used.
+    @Published private(set) var tagsByUse: [String] = []
     /// The names of the playlists that have a piece here, for the filter.
     @Published private(set) var playlists: [String] = []
     /// The library's playlists, as its playlists file holds them, in the file's order (an empty one too).
@@ -234,6 +236,7 @@ final class LibraryModel: ObservableObject {
         entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
         composers = LibraryShelf.composers(entries, locale: locale)
         tags = LibraryShelf.tags(entries, locale: locale)
+        tagsByUse = LibraryShelf.tagsByUse(entries, locale: locale)
         playlists = LibraryShelf.playlists(entries, locale: locale)
         query = LibraryShelf.kept(query, composers: composers, tags: tags, playlists: playlists)
         if let shown = picked {
