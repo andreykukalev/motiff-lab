@@ -470,7 +470,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
         switch engraved {
         case .success(let engraving):
-            self.piece = piece.engraved(engraving, fingers: fingers)
+            var shown = piece.engraved(engraving, fingers: fingers)
+            // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
+            shown.title = self.piece?.title ?? shown.title
+            self.piece = shown
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
             await render()

@@ -69,7 +69,7 @@ struct PolkaPieceHeader: View {
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.title ?? session.piece.title, subtitle: subtitle,
+        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
