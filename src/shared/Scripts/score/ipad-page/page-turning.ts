@@ -22,6 +22,8 @@ import { turnedByHand } from "./page-following.js";
 let chosen: PageView | null = null;
 /** The first page of the view shown, from 1. */
 let first = 1;
+/** The room's width the view shown was placed at: a scroll at another (a turn of the iPad) never chooses the view. */
+let placedWidth = 0;
 
 /** Whether the pages turn one view at a time. */
 export function turningPages(): boolean {
@@ -89,6 +91,7 @@ function placeView(page: number, top: number): boolean {
         return false;
     }
     first = viewStart(page, all.length, chosen.size);
+    placedWidth = window.innerWidth;
     const { last } = viewPages(first, all.length, chosen.size);
     const left = all[first - 1].getBoundingClientRect().left;
     const right = all[last - 1].getBoundingClientRect().right;
@@ -271,6 +274,12 @@ function settleSoon(): void {
 function settle(): void {
     const all = pages();
     if (!turningPages() || zoomed() || chosen === null || all.length === 0 || touching || writingOn) {
+        return;
+    }
+    // The room's width changed since the view was placed (the iPad turning, its pages laid out again): the scroll that
+    // brought this is the new layout's, not a turn; the view shown stays (walk run 49710589325: page 2 became 1).
+    if (window.innerWidth !== placedWidth) {
+        keepView();
         return;
     }
     const size = chosen.size;
