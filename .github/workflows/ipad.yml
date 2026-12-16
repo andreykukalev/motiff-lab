@@ -159,8 +159,10 @@ jobs:
         with:
           global-json-file: global.json
 
-      # The major Xcode names the frameworks' caches: GitHub's machine and Andrei's Mac share them, and a framework built
-      # by another major Xcode is never reused.
+      # The caches' keys. The major Xcode names the frameworks' caches: GitHub's machine and Andrei's Mac share them, and a
+      # framework built by another major Xcode is never reused. The sources' hashes come from git's index (the blobs'
+      # ids), not hashFiles: on GitHub's machine, busy booting the simulator, hashFiles over music-core's 576 files ran
+      # out of its 120 seconds (run 49775470307).
       - name: Tools
         id: tools
         run: |
@@ -168,7 +170,14 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodebuild -version
           dotnet --version
-          echo "xcode=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')" >> "$GITHUB_OUTPUT"
+          hash() { git ls-files -s -- "$@" | shasum -a 256 | cut -d' ' -f1; }
+          {
+            echo "xcode=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')"
+            echo "core=$(hash src/backend/MotiffLab.MusicCore src/ipad/Core global.json Directory.Build.props)"
+            echo "nuget=$(hash ':(glob)src/backend/MotiffLab.MusicCore/*.csproj' ':(glob)src/ipad/Core/*.csproj' Directory.Build.props global.json)"
+            echo "verovio=$(hash src/ipad/Verovio/build.sh src/ipad/Verovio/verovio-classic-locale.patch)"
+            echo "packages=$(hash src/ipad/App/project.yml)"
+          } | tee -a "$GITHUB_OUTPUT"
 
       # The simulator boots while the frameworks build, instead of inside the test step. Not on a push to develop: no
       # test runs there (the header).
@@ -191,13 +200,13 @@ jobs:
         id: core
         with:
           path: src/ipad/build/MotiffLabCore.xcframework
-          key: core-ios-xcode${{ steps.tools.outputs.xcode }}-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
+          key: core-ios-xcode${{ steps.tools.outputs.xcode }}-${{ steps.tools.outputs.core }}
 
       - uses: actions/cache@v4
         if: steps.core.outputs.cache-hit != 'true'
         with:
           path: ~/.nuget/packages
-          key: nuget-macos-${{ hashFiles('src/backend/MotiffLab.MusicCore/*.csproj', 'src/ipad/Core/*.csproj', 'Directory.Build.props', 'global.json') }}
+          key: nuget-macos-${{ steps.tools.outputs.nuget }}
           restore-keys: nuget-macos-
 
       - name: Build MotiffLabCore.xcframework
@@ -225,7 +234,7 @@ jobs:
           path: |
             src/ipad/build/Verovio.xcframework
             src/ipad/build/verovio-data
-          key: verovio-ios-xcode${{ steps.tools.outputs.xcode }}-${{ hashFiles('src/ipad/Verovio/build.sh', 'src/ipad/Verovio/verovio-classic-locale.patch') }}
+          key: verovio-ios-xcode${{ steps.tools.outputs.xcode }}-${{ steps.tools.outputs.verovio }}
 
       - name: Build Verovio.xcframework
         if: steps.verovio.outputs.cache-hit != 'true'
@@ -267,7 +276,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: src/ipad/build/packages
-          key: ipad-packages-${{ hashFiles('src/ipad/App/project.yml') }}
+          key: ipad-packages-${{ steps.tools.outputs.packages }}
 
       - name: Test in the iPad simulator
         if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) }}
