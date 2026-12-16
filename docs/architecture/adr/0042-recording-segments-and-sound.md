@@ -102,6 +102,8 @@ removed and brought back. Until now the file kept only a recording's description
 - **`what`** on `recording.sound.reset` (`pitch` or `all`): «Сбросить» of the pitch and «Вернуть как в записи» are two
   resets (Andrei, 2026-12-16).
 - **The limits in the answer** (4), so the app's controls take them from music-core.
+- **A recording brought back keeps its work through a merge** (9): found by the robustness pass, a rule the design did
+  not name; without it the first sync after the same file is added again emptied the recording.
 
 ## Alternatives
 
