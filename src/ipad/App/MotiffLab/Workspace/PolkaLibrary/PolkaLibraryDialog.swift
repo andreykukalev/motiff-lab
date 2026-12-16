@@ -12,6 +12,8 @@ struct PolkaLibraryDialog<Trailing: View, Content: View, Footer: View>: View {
     @ViewBuilder let trailing: Trailing
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
+    /// The content's own height as last laid out; nil before that.
+    @State private var insideHeight: CGFloat?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xxl)
@@ -31,11 +33,14 @@ struct PolkaLibraryDialog<Trailing: View, Content: View, Footer: View>: View {
                 .padding(.trailing, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.panelHeader)
                 .overlay(alignment: .bottom) { PolkaRule() }
-                // As high as its content, scrolling only when the screen is lower than that.
-                ViewThatFits(in: .vertical) {
-                    inside
-                    ScrollView { inside }
+                // As high as its content, scrolling only when the room is lower than that: the screen, or what the
+                // keyboard leaves of it. The same view either way, so a field typed in keeps the keyboard as the
+                // keyboard takes the room (two views to choose from made the field anew, and it lost the keyboard).
+                ScrollView {
+                    inside.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { insideHeight = $0 }
                 }
+                .frame(maxHeight: insideHeight)
+                .scrollBounceBehavior(.basedOnSize)
                 footer
             }
             .frame(maxWidth: width)
