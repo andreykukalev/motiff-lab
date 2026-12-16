@@ -168,6 +168,7 @@
   "polkaLibrary.found": "{0} of {1}.",
   "polkaLibrary.noComposer": "—",
   "polkaLibrary.details": "Piece details",
+  "polkaLibrary.details.spoken": "Details of “{0}”",
   "polkaLibrary.row.spoken": "{0}, {1}",
   "polkaLibrary.material.pdf": "PDF",
   "polkaLibrary.material.notes": "Notes from a file",

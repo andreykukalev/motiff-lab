@@ -171,6 +171,7 @@
   "polkaLibrary.found": "{0} из {1}.",
   "polkaLibrary.noComposer": "—",
   "polkaLibrary.details": "Сведения о пьесе",
+  "polkaLibrary.details.spoken": "Сведения о пьесе «{0}»",
   "polkaLibrary.row.spoken": "{0}, {1}",
   "polkaLibrary.material.pdf": "PDF",
   "polkaLibrary.material.notes": "Ноты из файла",

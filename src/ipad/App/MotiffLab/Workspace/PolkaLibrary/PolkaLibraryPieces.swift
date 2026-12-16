@@ -71,6 +71,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
         .foregroundStyle(PolkaColor.textMuted)
         .padding(.horizontal, PolkaSpace.sm)
         .padding(.vertical, PolkaSpace.xs)
+        // Over the rows' «Сведения о пьесе» button, nothing.
+        .padding(.trailing, chosen == nil ? PolkaSize.touchMin : 0)
         .accessibilityHidden(true)
     }
 }

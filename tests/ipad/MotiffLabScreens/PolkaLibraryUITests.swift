@@ -98,13 +98,9 @@ final class PolkaLibraryUITests: XCTestCase {
         walk.shot("library-tags")
         try walk.press(walk.button("Закрыть"), "the close of «Все теги»")
 
-        // The row's menu from the list of all pieces, the row standing still where the press lands.
+        // The details from the button at the row's end, in the list of all pieces.
         try section(walk, wide: wide, beginning: "Все пьесы")
-        let row = walk.button(beginning: "Für Elise")
-        _ = try walk.settled(row, "Für Elise's row")
-        // Held on the title, a second: held 1.5 s in its middle, the row opened its piece (runs 49686529716, 49703293869).
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).press(forDuration: 1)
-        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in the row's menu")
+        try walk.press(walk.button("Сведения о пьесе «Für Elise»"), "«Сведения о пьесе» at Für Elise's row")
         try walk.need(walk.element("Название"), "the piece's details")
         walk.shot("library-details")
         try walk.press(walk.button("Удалить пьесу…"), "«Удалить пьесу…»")
