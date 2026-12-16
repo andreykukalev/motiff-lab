@@ -60,6 +60,12 @@ final class Walk {
 
     nonisolated private static var picturesWanted: Bool { !(ProcessInfo.processInfo.environment["SCREENS_DIR"] ?? "").isEmpty }
 
+    /// How many times longer every wait may run (WAIT_SCALE, at least 1): GitHub's machine, where tags and nightly walk,
+    /// is 5-7 times slower than Andrei's Mac (runs 49777069154, 49790830096), and ipad.yml sets it there. Each wait ends
+    /// as soon as what it waits for holds, so only a miss takes longer: the walk's result does not hang on the machine's
+    /// speed. The speed tests time the app themselves and run only on the Mac.
+    nonisolated private static let waitScale = max(Double(ProcessInfo.processInfo.environment["WAIT_SCALE"] ?? "") ?? 1, 1)
+
     /// A journey only for the pictures (portrait, the dark theme): skipped when they are not asked for, as the walk without
     /// pictures asserts in one appearance.
     static func picturesAsked() throws {
@@ -103,6 +109,7 @@ final class Walk {
     /// Waits until the probe says `holds`; the probe then, or a miss naming `what` with the last line read.
     @discardableResult
     func until(_ what: String, timeout: TimeInterval = 5, _ holds: (Probe) -> Bool) throws -> Probe {
+        let timeout = timeout * Walk.waitScale
         let start = Date()
         var last: Probe?
         repeat {
@@ -117,6 +124,7 @@ final class Walk {
 
     /// Waits until `holds` (a look at the screen, not the probe); a miss naming `what` when it does not within `timeout`.
     func see(_ what: String, timeout: TimeInterval = 5, _ holds: () -> Bool) throws {
+        let timeout = timeout * Walk.waitScale
         let start = Date()
         repeat {
             if holds() { return }
@@ -174,7 +182,7 @@ final class Walk {
     /// once: the short default makes a miss cost seconds, not tens; a step that waits on work passes its own.
     @discardableResult
     func need(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws -> XCUIElement {
-        guard element.waitForExistence(timeout: timeout) else { throw miss("\(what) is not there") }
+        guard element.waitForExistence(timeout: timeout * Walk.waitScale) else { throw miss("\(what) is not there") }
         return element
     }
 
@@ -193,6 +201,7 @@ final class Walk {
     @discardableResult
     func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
         try need(element, what, timeout: timeout)
+        let standing = standing * Walk.waitScale
         let window = app.windows.firstMatch.frame
         let start = Date()
         var last: CGPoint?
