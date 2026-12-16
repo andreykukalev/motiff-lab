@@ -7,7 +7,8 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65: «Повтор», the next stretch, «+ дальше», the tempo's
-/// «Скорость»), «Ещё» offers how to read (B-102) and sight-reading shows only the notes until its label is held (B-27);
+/// «Скорость»), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
 final class PolkaPieceUITests: XCTestCase {
@@ -73,6 +74,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
+        try halfPageSwitch(walk)
         walk.shot(name + "-more")
         try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
         let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
@@ -82,7 +84,33 @@ final class PolkaPieceUITests: XCTestCase {
         // and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
         walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
+        try touchGuide(walk, name)
         try details(walk, name)
+    }
+
+    /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): off at first, on by a touch, and off
+    /// again, as the rest of the walk turns whole pages.
+    private func halfPageSwitch(_ walk: Walk) throws {
+        let half = walk.app.switches["Полстраницы вперёд"]
+        try walk.need(half, "«Полстраницы вперёд» under «Листать»")
+        XCTAssertEqual(half.value as? String, "0", "off until the musician turns it on")
+        try walk.press(half, "«Полстраницы вперёд»")
+        try walk.see("the half page on") { half.value as? String == "1" }
+        try walk.press(half, "«Полстраницы вперёд» again")
+        try walk.see("the half page off") { half.value as? String == "0" }
+    }
+
+    /// «Что делает касание» from «Ещё» (brief 4.2.15, the owner's answer 10 of 7.22; B-70): the dialog over the piece
+    /// with the touches that act now, each line one element, closed by «Готово».
+    private func touchGuide(_ walk: Walk, _ name: String) throws {
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Что делает касание"), "«Что делает касание» in «Ещё»")
+        let line = try walk.need(walk.said("Двойное касание такта"), "the double tap's line")
+        XCTAssertTrue(line.label.contains("Выбран этот такт."), "a line is one element: its name and what it does")
+        XCTAssertFalse(walk.said("Касание дуги своей фразы").exists, "no line for the phrases' arcs before their stage")
+        walk.shot(name + "-touches")
+        try walk.press(walk.button("Готово"), "«Готово» of «Что делает касание»")
+        try walk.see("the dialog gone") { !walk.said("Двойное касание такта").exists }
     }
 
     /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece. A title typed and

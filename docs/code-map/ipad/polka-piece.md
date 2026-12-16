@@ -33,8 +33,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   in landscape, under them in portrait), so the web view stays through a turn; the page told the view for the shape
   and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
-  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, the bars, the notes' size, «Игра с листа»,
-  «Сведения о пьесе»),
+  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Полстраницы вперёд», the bars, the notes'
+  size, «Игра с листа», «Сведения о пьесе», «Что делает касание»), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
+  dialog over the screen, the library's `PolkaLibraryDialog`, listing `PolkaTouch`, the touches that act in this stage,
+  each with its words; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the page in view with its
@@ -46,8 +48,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` («2.0 stage 1»; subsystem
-  `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel
-  and «Ещё»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
+  `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel,
+  «Ещё» and «Что делает касание»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
   `open` (`beginOpening`) and ended by `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`).
   `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-strip` (its value
@@ -66,9 +68,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
 sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel, its portrait height as chosen (kept
-through a turn) and the place's system height last read; the header: whether «Ещё» is open. Sight-reading is
-`PageViewModel`'s concert mode, the tempo and the ramp `TempoSetting`'s. The place, the sound's position and the pages
-stay their models' (`SelectionModel`, `Player`, `ScoreController.pages`).
+through a turn), the place's system height last read and whether «Что делает касание» shows; the header: whether «Ещё»
+is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
+the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models' (`SelectionModel`,
+`Player`, `ScoreController.pages`).
 
 ## Baseline entries that protect it
 

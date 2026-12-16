@@ -53,15 +53,19 @@ struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     let landscape: Bool
     let details: PolkaPieceDetails?
+    /// Opens «Что делает касание» over the screen.
+    let touches: () -> Void
     let back: () -> Void
     @ObservedObject private var key: KeyViewModel
     @ObservedObject private var tempo: TempoSetting
     @State private var more = false
 
-    init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails? = nil, touches: @escaping () -> Void,
+         back: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.details = details
+        self.touches = touches
         self.back = back
         key = session.score.keyModel
         tempo = session.player.tempo
@@ -80,7 +84,7 @@ struct PolkaPieceHeader: View {
             .buttonStyle(PolkaPressStyle(surface: .paper))
             .accessibilityLabel(text["polkaPiece.more"])
             .polkaPopover(isPresented: $more) {
-                PolkaPieceMore(session: session, details: details?.open) { more = false }
+                PolkaPieceMore(session: session, details: details?.open, touches: touches) { more = false }
             }
         }
     }

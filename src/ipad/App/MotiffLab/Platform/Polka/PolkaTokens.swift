@@ -411,6 +411,12 @@ enum PolkaMeasure {
     static let dialogWidth: CGFloat = 720
     /// canvas B-61: диалог «Сведения о пьесе» 560 шириной
     static let dialogNarrowWidth: CGFloat = 560
+    /// canvas B-70: диалог «Что делает касание» 954 шириной
+    static let touchGuideWidth: CGFloat = 954
+    /// canvas B-70: столбец названия касания 250
+    static let touchGuideNameColumn: CGFloat = 250
+    /// canvas B-70: строка касания не ниже 62
+    static let touchGuideRow: CGFloat = 62
     /// canvas B-12, B-143: поле поиска библиотеки 300 шириной
     static let librarySearchWidth: CGFloat = 300
     /// canvas B-58, B-59: столбец «Теги» списка пьес 176

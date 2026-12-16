@@ -45,11 +45,10 @@ struct PolkaLibraryRoot: View {
     init() {
         #if DEBUG
         // The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-        // pieces opened last, the selections saved and sight-reading left on (ScreensHook.resets).
+        // pieces opened last and the selections saved (ScreensHook.resets).
         if ScreensHook.resets {
             RecentPieces.save([], ProjectFiles.folder, to: .standard)
             PolkaLibrarySelections.write([])
-            PageViewModel.shared.choose(concert: false)
         }
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },

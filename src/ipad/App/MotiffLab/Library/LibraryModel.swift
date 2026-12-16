@@ -115,7 +115,7 @@ final class LibraryModel: ObservableObject {
     private let remove: (URL) throws -> Void
     /// The library's recognition is told the file open on screen, so it never writes the notes under it.
     private let opened: @MainActor (URL?) -> Void
-    /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 37).
+    /// The piece on screen has left it (`piece`): sight-reading is off for the next (`PageViewModel.pieceClosed`).
     private let pieceLeft: @MainActor () -> Void
     /// The summaries with each piece's drafts counted (the line's mark, v1.13), read again only for a file whose bytes changed.
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0, drafts: true) }
