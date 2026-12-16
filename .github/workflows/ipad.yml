@@ -275,10 +275,37 @@ jobs:
         run: |
           rm -rf src/ipad/build/packages
           rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/MotiffLab-*/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+      # Per kind of machine: the folder's state names its packages by absolute paths, which differ between Andrei's Mac
+      # and GitHub's machine.
       - uses: actions/cache@v4
         with:
           path: src/ipad/build/packages
-          key: ipad-packages-${{ steps.tools.outputs.packages }}
+          key: ipad-packages-${{ runner.environment }}-${{ steps.tools.outputs.packages }}
+
+      # A folder from the cache whose binary packages are not where its state says (run 49823196908: «no XCFramework found
+      # at …MSAL.xcframework» after a hit) goes, and Xcode fetches the packages again.
+      - name: Check the Swift packages from the cache
+        run: |
+          packages=src/ipad/build/packages
+          [[ -f "$packages/workspace-state.json" ]] || exit 0
+          if ! python3 - "$packages" <<'PY'
+          import json, os, sys
+          folder = sys.argv[1]
+          state = json.load(open(os.path.join(folder, "workspace-state.json")))
+          def there(path):
+              path = path if os.path.isabs(path) else os.path.join(folder, path)
+              # An XCFramework is there with its Info.plist, not as an empty or half-unpacked folder.
+              return os.path.exists(os.path.join(path, "Info.plist") if path.endswith(".xcframework") else path)
+          paths = [a.get("path") or "" for a in state.get("object", {}).get("artifacts", [])]
+          missing = [p for p in paths if not there(p)]
+          for path in missing:
+              print(f"Not in the cached packages: {path}")
+          sys.exit(1 if missing else 0)
+          PY
+          then
+            echo "::warning::The cached Swift packages are incomplete; Xcode fetches them again"
+            rm -rf "$packages"
+          fi
 
       - name: Test in the iPad simulator
         if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) }}
