@@ -267,10 +267,14 @@ enum LibraryShelf {
         for entry in entries {
             for tag in Set(entry.tags.map { $0.lowercased() }) { pieces[tag, default: 0] += 1 }
         }
-        return tags(entries, locale: locale).enumerated()
-            .map { place, tag in (tag: tag, place: place, pieces: pieces[tag.lowercased()] ?? 0) }
-            .sorted { $0.pieces == $1.pieces ? $0.place < $1.place : $0.pieces > $1.pieces }
-            .map(\.tag)
+        var uses: [(tag: String, place: Int, pieces: Int)] = []
+        for (place, tag) in tags(entries, locale: locale).enumerated() {
+            uses.append((tag: tag, place: place, pieces: pieces[tag.lowercased()] ?? 0))
+        }
+        uses.sort { one, other in
+            one.pieces == other.pieces ? one.place < other.place : one.pieces > other.pieces
+        }
+        return uses.map(\.tag)
     }
 
     /// The tags the library's column lists (brief 6.8.2 and 7.22, item 5): the four most used of `byUse`, the rest

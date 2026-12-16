@@ -40,15 +40,13 @@ struct PolkaSpeedPanel: View {
     /// The tempo heard, large, with «Ввести свой» at the row's end and under it what it is in beats a minute, both when
     /// the piece's tempo is known, and its slider. VoiceOver reads the percent and the beats as one.
     private var heard: some View {
-        let beats = tempo.reading.flatMap { reading in
-            reading.known ? text.format(reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard",
-                                        String(reading.heard(at: tempo.percent))) : nil
-        }
+        let beats = heardBeats
+        let spoken = [percent(tempo.percent), beats].compactMap { $0 }.joined(separator: ", ")
         return PolkaCard {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 HStack(spacing: PolkaSpace.md) {
                     Text(percent(tempo.percent)).polkaText(PolkaType.display).monospacedDigit()
-                        .accessibilityLabel([percent(tempo.percent), beats].compactMap { $0 }.joined(separator: ", "))
+                        .accessibilityLabel(spoken)
                     Spacer(minLength: 0)
                     if beats != nil {
                         Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
@@ -62,6 +60,13 @@ struct PolkaSpeedPanel: View {
                             value: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), spoken: percent)
             }
         }
+    }
+
+    /// The tempo heard in the piece's beats a minute, in words; nil while the piece's tempo is not known.
+    private var heardBeats: String? {
+        guard let reading = tempo.reading, reading.known else { return nil }
+        let key = reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
+        return text.format(key, String(reading.heard(at: tempo.percent)))
     }
 
     private func percent(_ value: Int) -> String {
