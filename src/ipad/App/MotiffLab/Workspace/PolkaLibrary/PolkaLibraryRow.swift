@@ -74,7 +74,8 @@ struct PolkaLibraryRow: View {
         .accessibilityAction(named: text["polkaLibrary.details"], details)
     }
 
-    /// «Сведения о пьесе» at the row's end (Andrei's choice for B-61, which the canvas leaves undrawn): the gesture's button.
+    /// «Сведения о пьесе» at the row's end, a touch target of its own (Andrei, 2026-12-16, for B-61, whose way in the
+    /// canvas leaves undrawn): the button of the long press's menu, named «Сведения о пьесе, ‹название›» for VoiceOver.
     private var detailsButton: some View {
         Button(action: details) {
             PolkaIcon(.info, size: PolkaMeasure.iconMedium)

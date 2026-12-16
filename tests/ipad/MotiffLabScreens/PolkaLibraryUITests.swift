@@ -100,7 +100,7 @@ final class PolkaLibraryUITests: XCTestCase {
 
         // The details from the button at the row's end, in the list of all pieces.
         try section(walk, wide: wide, beginning: "Все пьесы")
-        try walk.press(walk.button("Сведения о пьесе «Für Elise»"), "«Сведения о пьесе» at Für Elise's row")
+        try walk.press(walk.button("Сведения о пьесе, Für Elise"), "«Сведения о пьесе» at Für Elise's row")
         try walk.need(walk.element("Название"), "the piece's details")
         walk.shot("library-details")
         try walk.press(walk.button("Удалить пьесу…"), "«Удалить пьесу…»")
