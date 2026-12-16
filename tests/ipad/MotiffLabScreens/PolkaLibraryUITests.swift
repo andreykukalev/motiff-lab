@@ -63,6 +63,7 @@ final class PolkaLibraryUITests: XCTestCase {
         search.typeText("fur")
         try walk.need(walk.button(beginning: "Für Elise"), "Für Elise found without its accent")
         XCTAssertFalse(walk.button(beginning: "Менуэт").exists, "the search narrows the list")
+        if !wide { try walk.need(walk.button("Разделы"), "the portrait library keeps its shape while the search is typed") }
         walk.shot("library-search")
         try walk.press(walk.button("Сохранить подборку"), "«Сохранить подборку»")
         let name = walk.app.textFields["Название подборки"]
