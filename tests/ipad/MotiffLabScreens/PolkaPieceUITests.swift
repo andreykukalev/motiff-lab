@@ -94,6 +94,7 @@ final class PolkaPieceUITests: XCTestCase {
         // Pressed at its end, past its words, so what is typed follows them.
         let title = try walk.need(walk.app.textFields["Название"], "the title's field")
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
         title.typeText(" 2")
         try walk.press(walk.button("Готово"), "«Готово» of the details")
         try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
