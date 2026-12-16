@@ -48,10 +48,11 @@ enum RecordingLevelsCache {
         return folder.appendingPathComponent(name.joined(separator: "-")).appendingPathExtension("levels")
     }
 
-    /// What the kept file opens with for this sound as it is now; nil when the sound's file cannot be seen.
+    /// What the kept file opens with for this sound as it is now; nil when the sound's file cannot be seen. Asked of the
+    /// file itself each time: a `URL` answers with the size and date it read first, also after the file was replaced.
     private static func head(of sound: URL, every window: Int) -> [Int64]? {
-        guard let values = try? sound.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
-              let bytes = values.fileSize, let modified = values.contentModificationDate else { return nil }
-        return [layout, Int64(window), Int64(bytes), Int64((modified.timeIntervalSince1970 * 1000).rounded())]
+        guard let file = try? FileManager.default.attributesOfItem(atPath: sound.path),
+              let bytes = file[.size] as? NSNumber, let modified = file[.modificationDate] as? Date else { return nil }
+        return [layout, Int64(window), bytes.int64Value, Int64((modified.timeIntervalSince1970 * 1000).rounded())]
     }
 }
