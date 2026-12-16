@@ -73,6 +73,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
+        try halfPageSwitch(walk)
         walk.shot(name + "-more")
         try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
         let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
@@ -83,6 +84,18 @@ final class PolkaPieceUITests: XCTestCase {
         walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
         try details(walk, name)
+    }
+
+    /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): off at first, on by a touch, and off
+    /// again, as the rest of the walk turns whole pages.
+    private func halfPageSwitch(_ walk: Walk) throws {
+        let half = walk.app.switches["Полстраницы вперёд"]
+        try walk.need(half, "«Полстраницы вперёд» under «Листать»")
+        XCTAssertEqual(half.value as? String, "0", "off until the musician turns it on")
+        try walk.press(half, "«Полстраницы вперёд»")
+        try walk.see("the half page on") { half.value as? String == "1" }
+        try walk.press(half, "«Полстраницы вперёд» again")
+        try walk.see("the half page off") { half.value as? String == "0" }
     }
 
     /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece. A title typed and

@@ -33,7 +33,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   in landscape, under them in portrait), so the web view stays through a turn; the page told the view for the shape
   and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
-  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, the bars, the notes' size, «Игра с листа»,
+  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Полстраницы вперёд», the bars, the notes' size, «Игра с листа»,
   «Сведения о пьесе»),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
