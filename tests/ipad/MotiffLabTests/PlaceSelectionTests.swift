@@ -60,16 +60,26 @@ final class PlaceSelectionTests: XCTestCase {
         XCTAssertEqual(rules.page["places"] as? Bool, false)
     }
 
-    func testThePagesMessagesSayAReplaceALengthRefusedAndWhereToZoom() {
+    func testTheKitsGesturesGoTheSameForTheFingerAndTheStylus() {
+        for stylus in [true, false] {
+            let rules = InputRules(stylus: stylus, tool: .select, gestures: .kit)
+            for pointer in InputRules.Pointer.allCases {
+                XCTAssertEqual(rules.selectStart(pointer), .touch, "2.0: one gesture table for every pointer")
+                XCTAssertTrue(rules.taps(pointer), "a tap sets the sound's place")
+                XCTAssertTrue(rules.takesHandles(pointer))
+                XCTAssertTrue(rules.scrolls(pointer))
+                XCTAssertFalse(rules.holdsPlayhead(pointer), "a hold chooses a bar")
+            }
+            XCTAssertEqual(rules.scrollFingers, 1)
+            XCTAssertEqual((rules.page["touch"] as? [String: Any])?["select"] as? String, "touch")
+        }
+        XCTAssertEqual(InputRules(stylus: false, tool: .select).scrollFingers, 2, "the modes stay as they are")
+    }
+
+    func testThePagesMessagesSayAReplaceAndWhereToZoom() {
         XCTAssertTrue(ScoreController.replaces(["how": "replace", "gesture": "g"]))
         XCTAssertFalse(ScoreController.replaces(["how": "edit"]))
         XCTAssertFalse(ScoreController.replaces([:]))
-        XCTAssertEqual(ScoreController.refusal("A selection spans at most 32 bars. (Parameter 'span')"), "selection.tooLong")
-        XCTAssertEqual(ScoreController.refusal("There are no notes in that passage."), "selection.noNotes")
-        XCTAssertEqual(UIText(language: "en")["selection.noNotes"], "No notes there: the selection stays as it was", "the iPad's words (answer 12)")
-        XCTAssertEqual(UIText(language: "ru")["selection.noNotes"], "Здесь нет нот: выделение осталось прежним")
-        XCTAssertNil(ScoreController.refusal("Send \"bars\" {first, last}."))
-        XCTAssertNil(ScoreController.refusal(nil))
         let box: [String: Any] = ["left": 100, "top": 200, "right": 300, "bottom": 260]
         XCTAssertEqual(ScoreController.zoomRect(box, margin: 24), CGRect(x: 76, y: 176, width: 248, height: 108))
         XCTAssertNil(ScoreController.zoomRect(nil, margin: 24))

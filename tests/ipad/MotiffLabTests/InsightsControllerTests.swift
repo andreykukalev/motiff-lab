@@ -302,26 +302,4 @@ final class InsightsControllerTests: XCTestCase {
         XCTAssertFalse(insights.loading)
         XCTAssertNotNil(insights.understanding, "bars 1–2 understood")
     }
-
-    /// E-insights-2 with the sheet closed: another selection while a way is being made leaves it through the workspace
-    /// (`selectionChanged`), so the way that lands plays nothing and shows nothing.
-    func testAWayStillBeingMadeIsLeftByAnotherSelectionWithTheSheetClosed() async throws {
-        let (piece, selection) = try opened4to12()
-        let workspace = ScoreWorkspace(piece: OpenPiece(id: piece, title: "Für Elise", pages: [], timemap: ""))
-        workspace.wire()
-        let insights = workspace.insights
-        await insights.load(piece: piece, selection: selection)
-        let fact = try XCTUnwrap(insights.understanding?.facts.first { !$0.tries.isEmpty })
-        let way = try XCTUnwrap(fact.tries.first)
-        XCTAssertFalse(workspace.panels[.insights], "the sheet is closed")
-
-        let trying = Task { await insights.tryWay(way, of: fact) }
-        _ = await insights.$starting.values.first { $0 == way.id }
-        workspace.selectionChanged(ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 1))
-        await trying.value
-        XCTAssertNil(insights.trial)
-        XCTAssertNil(insights.starting, "no way shows as busy")
-        XCTAssertFalse(workspace.player.hasVariation, "nothing plays")
-        XCTAssertNotNil(facadeObject(MusicCore.call(piece: piece, "variation"))?["error"], "music-core forgot the variation")
-    }
 }

@@ -228,11 +228,7 @@ final class CloudSyncTests: XCTestCase {
         let conflict = try XCTUnwrap(outcome.conflicts.first)
         XCTAssertEqual(outcome.conflicts.count, 1)
         XCTAssertEqual(conflict.copyTitle, title + " (previous copy)")
-        XCTAssertEqual(Set(conflict.places.map { SyncConflict.kind($0).key }), ["sync.inDetails"], "\(conflict.places)")
-        XCTAssertEqual(
-            conflict.line(UIText(language: "en")),
-            "“\(title)” was changed differently on two devices (the piece's details and settings). The version saved earlier is kept beside it: “\(title) (previous copy)”."
-        )
+        XCTAssertEqual(Set(conflict.places.map { SyncConflict.kind($0) }), [.details], "\(conflict.places)")
     }
 
     /// v1.6 c-17b: against the copy both last agreed on (`SyncBases`), the tags changed only online since come here without a
@@ -380,28 +376,18 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertNil(SyncRecords.load(from: records)[id])
     }
 
-    /// What the library calls each place a conflict can be in (c-17a's "in" values, those of the PDF's page marks included),
-    /// in both languages, listed in one order whatever order they came in.
-    func testEachPlaceOfAConflictHasItsName() {
-        let named = [
-            "workspace.observations": "sync.inIdeas", "workspace.variations": "sync.inMotifs", "workspace.drafts": "sync.inDrafts",
-            "workspace.resumePoints": "sync.inResumePoints", "workspace.bookmarks.items": "sync.inBookmarks",
-            "originals.marks.bookmarks": "sync.inBookmarks", "originals.marks.ink": "sync.inMarks", "originals.marks": "sync.inMarks",
-            "workspace.marks.fingering": "sync.inMarks", "notes.marks": "sync.inMarks", "workspace.phrases.anchors": "sync.inPhrases",
-            "notes": "sync.inNotes", "notes.edits": "sync.inNotes", "notes.scan.marks": "sync.inNotes", "notes.name": "sync.inNotes",
-            "workspace.metadata": "sync.inDetails", "workspace.settings": "sync.inDetails", "workspace.future": "sync.inOther",
-            "originals.future": "sync.inOther",
+    /// What kind of place each place a conflict can be in is (c-17a's "in" values, those of the PDF's page marks included).
+    func testEachPlaceOfAConflictHasItsKind() {
+        let kinds: [String: SyncConflict.Kind] = [
+            "workspace.observations": .ideas, "workspace.variations": .motifs, "workspace.drafts": .drafts,
+            "workspace.resumePoints": .resumePoints, "workspace.bookmarks.items": .bookmarks,
+            "originals.marks.bookmarks": .bookmarks, "originals.marks.ink": .marks, "originals.marks": .marks,
+            "workspace.marks.fingering": .marks, "notes.marks": .marks, "workspace.phrases.anchors": .phrases,
+            "notes": .notes, "notes.edits": .notes, "notes.scan.marks": .notes, "notes.name": .notes,
+            "workspace.metadata": .details, "workspace.settings": .details, "workspace.future": .other,
+            "originals.future": .other,
         ]
-        for (place, key) in named { XCTAssertEqual(SyncConflict.kind(place).key, key, place) }
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in Set(named.values).union(["sync.conflict"]) { XCTAssertNotEqual(text[key], key, "\(language) \(key)") }
-        }
-        let both = SyncConflict(title: "Elise", copyTitle: "Elise (copy)", places: ["originals.marks.ink", "workspace.observations", "originals.marks"])
-        XCTAssertEqual(
-            both.line(UIText(language: "ru")),
-            "«Elise» изменили на двух устройствах по-разному (идеи, пометки). Версия, сохранённая раньше, лежит рядом: «Elise (copy)»."
-        )
+        for (place, kind) in kinds { XCTAssertEqual(SyncConflict.kind(place), kind, place) }
     }
 
     /// Version 0.6.1 (#582 item 1): the same file added here and on the web, neither with work of its own, is one piece: the

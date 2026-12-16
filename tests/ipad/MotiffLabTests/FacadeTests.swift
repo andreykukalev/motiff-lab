@@ -70,7 +70,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertTrue(selected.noteIds.isEmpty)
         let understood = try object(MusicCore.call(piece: piece, "understand"))
         XCTAssertEqual(understood["error"] as? String, "unavailable")
-        XCTAssertEqual(ScoreController.refusal(understood["message"] as? String), "selection.noNotes")
+        XCTAssertTrue((understood["message"] as? String)?.contains("no notes") == true, "music-core says why")
     }
 
     func testSelectAndUnderstandInRussian() throws {
@@ -100,14 +100,6 @@ final class FacadeTests: XCTestCase {
         XCTAssertTrue(main.allSatisfy { !$0.places.isEmpty })
         XCTAssertTrue(Understanding.lenses.allSatisfy { understanding.facts(of: $0).allSatisfy { !main.contains($0) } }, "a fact under Main is not repeated under Details")
         XCTAssertTrue(understanding.facts.contains { !$0.tries.isEmpty }, "some facts offer a way to try")
-
-        // The stream's words are the web app's, in both languages.
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in Understanding.lenses.map({ "term.lens.\($0)" }) + ["term.certainty.detected", "term.certainty.inferred", "insights.evidence", "insights.all", "insights.main", "insights.details"] {
-                XCTAssertNotEqual(text[key], key, "\(language): \(key)")
-            }
-        }
     }
 
     func testAWayTriedSoundsInPlaceIsEngravedAsAnOssiaAndKept() throws {
@@ -258,7 +250,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(check.openBars.map(\.bar), [3])
         XCTAssertEqual(check.resolvedBars.map(\.bar), [6])
         let bar = try XCTUnwrap(check.openBars.first)
-        XCTAssertEqual(CheckShelf.reasonNames(bar.flags, UIText(language: "ru")), "Такт длиннее размера, форшлаги")
+        XCTAssertEqual(CheckModel.reasonNames(bar.flags, language: "ru"), "Такт длиннее размера, форшлаги")
         let selected = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: scanned, "select", #"{"bars": {"first": 3, "last": 3}}"#)))
         XCTAssertEqual(bar.span, selected.onset..<selected.end)
 
@@ -513,46 +505,6 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(Double(heard[3]), 8_000 * 2 / .pi, accuracy: 60, "the mean size of a sine 8,000 high")
     }
 
-    func testTheNotesAScanReadsFromAPdfFillThatPieceWhichOpensAsNotesOrAsItsPdf() throws {
-        // Read the notes (0023; testing item 16, contract 6): what the scan server reads goes into the PDF piece itself.
-        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842), format: UIGraphicsPDFRendererFormat()).pdfData { context in
-            for _ in 0..<3 { context.beginPage() }
-        }
-        let opened = try object(MusicCore.open(fileName: "Elise.pdf", data: data, request: #"{"language": "en", "id": "p_pdf"}"#))
-        let pdf = Int32(opened["piece"] as? Int ?? 0)
-        defer { MusicCore.close(piece: pdf) }
-
-        let example = try XCTUnwrap(KitPiece.example)
-        let request: [String: Any] = ["musicXml": example.data.base64EncodedString(), "engine": "homr 0.7.0", "pages": 3,
-                                      "language": "en", "now": "2026-11-05T12:00:00Z"]
-        let body = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
-        let read = try object(MusicCore.call(piece: pdf, "document.read", body))
-        XCTAssertNil(read["error"], "\(read)")
-        let project = try XCTUnwrap(read["project"] as? [String: Any])
-        XCTAssertEqual(project["id"] as? String, "p_pdf", "the same piece")
-        XCTAssertNil(project["readFrom"])
-        XCTAssertEqual((project["documentPages"] as? [NSNumber])?.count, 3)
-        let file = try XCTUnwrap(read["file"] as? String)
-        XCTAssertEqual(MusicCore.call(piece: pdf, "project.save", #"{"now": "2026-11-05T12:00:00Z"}"#), file)
-        let notes = try XCTUnwrap(PieceSummary(answer: MusicCore.call(piece: 0, "project.summary", String(decoding: try JSONSerialization.data(withJSONObject: ["file": file]), as: UTF8.self))))
-        XCTAssertTrue(notes.hasNotes)
-        XCTAssertTrue(notes.document)
-        XCTAssertEqual(notes.documentPages.count, 3)
-        XCTAssertEqual(notes.origin, "scanned", "notes a scan read are detected, never imported")
-        let url = URL(fileURLWithPath: "/shelf/Elise.motiff.json")
-        let other = try XCTUnwrap(OtherView.of(url, in: [url: notes]))
-        XCTAssertEqual(other.file, url, "PDF | Notes switches the two views of the one file")
-        XCTAssertEqual(other.pages.start(of: 1), 0)
-
-        let asNotes = try object(MusicCore.open(fileName: "Elise.motiff.json", data: Data(file.utf8), request: #"{"language": "en"}"#))
-        defer { MusicCore.close(piece: Int32(asNotes["piece"] as? Int ?? 0)) }
-        XCTAssertNil(asNotes["document"], "a piece with notes opens as notes")
-        let asPdf = try object(MusicCore.open(fileName: "Elise.motiff.json", data: Data(file.utf8), request: #"{"language": "en", "view": "pdf"}"#))
-        defer { MusicCore.close(piece: Int32(asPdf["piece"] as? Int ?? 0)) }
-        XCTAssertNotNil(asPdf["document"] as? [String: Any], "or in its PDF view")
-        XCTAssertEqual(try object(MusicCore.call(piece: pdf, "document.read", #"{"musicXml": "not base64!"}"#))["error"] as? String, "badRequest")
-    }
-
     func testAPieceKeepsItsSourcesAndAPdfInsideIt() throws {
         // Sources (testing item 16, contract 6): the base, a PDF kept inside the piece, and its bytes back for the scan server.
         let first = try XCTUnwrap(SourcesInfo(answer: MusicCore.call(piece: piece, "sources")))
@@ -618,7 +570,6 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(bar.count, 0)
         let note = try XCTUnwrap(bar.notes.first)
         XCTAssertEqual(note.place.bar, 1)
-        XCTAssertEqual(note.place.text(UIText(language: "en")).prefix(6), "bar 1,")
         let higher = try XCTUnwrap(FacadeAnswer.decode(CorrectionsAnswer.self, MusicCore.call(piece: piece, "corrections.change", #"{"bar": 1, "id": "\#(note.id)", "pitch": 1}"#), of: "corrections").map(NoteCorrections.init))
         let changed = try XCTUnwrap(higher.notes.first { $0.id == note.id })
         XCTAssertEqual(changed.pitch, note.pitch + 1)

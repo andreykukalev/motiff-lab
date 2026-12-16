@@ -109,23 +109,11 @@ final class InstrumentTests: XCTestCase {
         let sounding = player.sounding
         let state = player.state
         let kept = player.loop
-        let problem = player.problem
+        let failed = player.soundFailed
         XCTAssertEqual(sounding, .guitar)
         XCTAssertEqual(state, .playing, "plays on")
         XCTAssertEqual(kept, loop, "the loop kept")
-        XCTAssertNil(problem, "the guitar's samples loaded")
-    }
-
-    /// The guitar chosen while the sound loads, after `load` took the piano: the guitar sounds once it has loaded.
-    func testTheGuitarChosenWhileTheSoundLoadsSounds() async throws {
-        let (player, piece) = try await openPlayer(choosing: .guitar)
-        defer {
-            player.shutdown()
-            _ = MusicCore.close(piece: piece)
-        }
-        await until { player.sounding == .guitar }
-        let sounding = player.sounding
-        XCTAssertEqual(sounding, .guitar)
+        XCTAssertFalse(failed, "the guitar's samples loaded")
     }
 
     /// The guitar chosen and the piano again at once: the piano sounds, and the guitar read meanwhile never replaces it.
@@ -141,8 +129,8 @@ final class InstrumentTests: XCTestCase {
         player.instrument = .piano
         try await Task.sleep(for: .seconds(1))
         let sounding = player.sounding
-        let problem = player.problem
+        let failed = player.soundFailed
         XCTAssertEqual(sounding, .piano)
-        XCTAssertNil(problem)
+        XCTAssertFalse(failed)
     }
 }

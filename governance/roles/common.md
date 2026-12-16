@@ -107,7 +107,7 @@ Andrei, 2026-11-26).
 - `build-test` runs on every pull request and stays quick (a few minutes): whitespace, build, unit, TypeScript, guard
   tests, code quality.
 - A pull request that touches what the iPad app is built from (`src/ipad`, `tests/ipad`, `src/shared`, music-core,
-  `design/kit`, `tests/contracts`, `tests/pages`, `global.json`, `Directory.Build.props`) runs the Swift tests in the
+  `tests/contracts`, `tests/pages`, `global.json`, `Directory.Build.props`) runs the Swift tests in the
   iPad simulator and compiles the walk of the screens (`tests/ipad/MotiffLabScreens`) on every push (the `iPad` workflow, about 4 minutes on Andrei's Mac); no label is needed. Its job `ipad-gate` reports on
   every pull request (passed when the iPad run was not needed) and is required on `develop` with `build-test`: a red or
   cancelled iPad run blocks the merge. After a merge that touches those inputs, `develop` only builds the app for a

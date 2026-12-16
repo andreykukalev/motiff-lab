@@ -1,14 +1,11 @@
 // The guitar view on the iPad's score page (version 1.9, и-1, ADR 0038; ipad-page/page-guitar.ts, page-marks.ts `tint`):
-// a tablature's note is the piece's note (`pieceNoteId`), the notes the player picked are tinted on the tablature too, and
-// score.css hides the player's marks on the piano's notes and greys the chord names the engine found. Run in Node on the
-// compiled modules and on Web/score.css:
+// a tablature's note is the piece's note (`pieceNoteId`) and the notes the player picked are tinted on the tablature too.
+// Run in Node on the compiled modules:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
 
 /** An element that keeps its classes. */
 const element = () => {
@@ -40,13 +37,6 @@ test("a tablature's note is the piece's note, a group of the tablature none", as
     assert.equal(pieceNoteId("tab-n_0003"), "n_0003");
     assert.equal(pieceNoteId("n_0003"), "n_0003");
     assert.equal(pieceNoteId("tab-c_n_0003"), null);
-});
-
-test("the guitar view hides the marks written on the piano's notes and greys the chord names the engine found", () => {
-    const hidden = css.match(/body\[data-guitar\] :is\(([^)]*)\) \{ display: none; \}/)?.[1].split(",").map((selector) => selector.trim());
-    assert.deepEqual(hidden, ["button.marker", "div.hl"], "the pen's strokes are hidden by the one rule for notes not written (page-ink inkHidden)");
-    // Grey on the page, the paper's (E-marks-1).
-    assert.match(css, /\.page g\.harm\.inferred[^{]*\{ fill: var\(--paper-ink-2\); color: var\(--paper-ink-2\); font-style: italic; \}/);
 });
 
 test("an engraved note stands for the piece's note: itself, a tied note's later piece, the tablature's, never a group (и-3)", async () => {
@@ -102,5 +92,4 @@ test("in a guitar draft the notes the player moved are plum on the staff and on 
     assert.deepEqual(notes.filter((each) => each.names.has(MOVED)).map((each) => each.id), ["v_1.n_1", "tab-v_1.n_1"]);
     markMoved(root, []);
     assert.deepEqual(notes.filter((each) => each.names.has(MOVED)), [], "none moved, none plum");
-    assert.match(css, /g\.note\.guitar-moved\s*\{[^}]*var\(--paper-plum\)/);
 });

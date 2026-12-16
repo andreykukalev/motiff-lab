@@ -1,0 +1,331 @@
+import SwiftUI
+
+/// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with «Вернуть из файла» while it is not what the file
+/// says and what the file says under it; its composer, with the library's composers that hold what is typed; its tags as
+/// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
+/// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Готово» writes them through the kept
+/// paths (`PieceDetailsFile.save`, the title kept only when it is not the file's own; `LibraryModel.keepPlaylists`) and the
+/// library is read again. A piece the app carries says its edition and licence, from the app's own list of them
+/// (`StarterPiece.source`). At the foot, «Удалить пьесу…», in `danger`, which asks first (`delete`: it cannot be undone).
+struct PolkaLibraryDetails: View {
+    let entry: LibraryEntry
+    @ObservedObject var library: LibraryModel
+    let text: UIText
+    /// The piece's number in music-core while it is the one on the screen («Ещё» of the piece screen): its details are
+    /// set on the open piece.
+    var open: Int32?
+    let close: () -> Void
+    let delete: () -> Void
+
+    private enum Field: Hashable { case title, composer, playlist }
+
+    @State private var title: String
+    @State private var fileTitle: String
+    @State private var composer: String
+    @State private var tags: [String]
+    @State private var newTag = ""
+    @State private var playlists: [String]
+    @State private var known: [String]
+    @State private var newPlaylist = ""
+    @State private var addingPlaylist = false
+    @State private var saving = false
+    @State private var problem: String?
+    @FocusState private var focus: Field?
+    /// The piece the app carries this one is a copy of, for its edition and licence.
+    private let starter: StarterPiece?
+
+    init(entry: LibraryEntry, library: LibraryModel, text: UIText, open: Int32? = nil,
+         close: @escaping () -> Void, delete: @escaping () -> Void) {
+        self.entry = entry
+        self.library = library
+        self.text = text
+        self.open = open
+        self.close = close
+        self.delete = delete
+        starter = StarterPieces.all.first { library.copy(of: $0) == entry.url }
+        let summary = library.summaries[entry.url]
+        // The title as the library shows it: the player's, the one the score names, else the file's name.
+        _title = State(initialValue: summary?.playersTitle ?? entry.title)
+        let named = summary?.titleFrom == "file" ? summary?.title : nil
+        _fileTitle = State(initialValue: named ?? ProjectFiles.title(of: entry.url.lastPathComponent))
+        _composer = State(initialValue: summary?.playersComposer ?? entry.composer ?? "")
+        _tags = State(initialValue: summary?.tags ?? entry.tags)
+        _playlists = State(initialValue: entry.playlists)
+        _known = State(initialValue: entry.playlists.reduce(library.shelfPlaylists.map(\.name)) { LibraryShelf.adding($1, to: $0) })
+    }
+
+    var body: some View {
+        PolkaLibraryDialog(title: text["polkaLibrary.details"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+            Button(text["polkaLibrary.details.done"]) { Task { await save() } }
+                .buttonStyle(.polka(.text))
+                .disabled(saving)
+        } content: {
+            VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+                titleField
+                composerField
+                PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text)
+                playlistsList
+                if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
+                if let problem {
+                    Text(problem).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
+                }
+            }
+        } footer: {
+            Button(text["polkaLibrary.delete.ask"], action: delete)
+                .buttonStyle(.polka(.danger))
+                .accessibilityHint(text["polkaLibrary.delete.hint"])
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(PolkaSpace.xl)
+                .overlay(alignment: .top) { PolkaRule() }
+        }
+        .task { await readFile() }
+    }
+
+    private func caption(_ key: String) -> some View {
+        Text(text[key]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted).accessibilityAddTraits(.isHeader)
+    }
+
+    private var titleField: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            caption("polkaLibrary.details.title")
+            HStack(spacing: PolkaSpace.sm) {
+                TextField(fileTitle, text: $title)
+                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                    .focused($focus, equals: .title)
+                    .accessibilityLabel(text["polkaLibrary.details.title"])
+                if LibraryShelf.playersTitle(title, file: fileTitle) != nil {
+                    Button(text["polkaLibrary.details.fromFile"]) { title = fileTitle }.buttonStyle(.polka(.text))
+                }
+            }
+            .padding(.leading, PolkaSpace.md)
+            .polkaLibraryField(focused: focus == .title)
+            Text(text.format("polkaLibrary.details.inFile", fileTitle)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+        }
+    }
+
+    private var composerField: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            caption("polkaLibrary.details.composer")
+            TextField(text["polkaLibrary.noComposer"], text: $composer)
+                .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                .focused($focus, equals: .composer)
+                .accessibilityLabel(text["polkaLibrary.details.composer"])
+                .padding(.horizontal, PolkaSpace.md)
+                .polkaLibraryField(focused: focus == .composer)
+            if focus == .composer {
+                PolkaLibrarySuggestions(rows: LibraryShelf.composerSuggestions(composer, library.composers).map { name in
+                    PolkaLibrarySuggestion(icon: .user, title: name, detail: nil) { composer = name }
+                })
+            }
+        }
+    }
+
+    private var playlistsList: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            caption("polkaLibrary.playlists")
+            ForEach(known, id: \.self) { name in
+                PolkaLibraryCheckbox(title: name, isOn: Binding { ticked(name) } set: { tick(name, $0) })
+            }
+            if addingPlaylist {
+                TextField(text["polkaLibrary.details.playlistName"], text: $newPlaylist)
+                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                    .focused($focus, equals: .playlist)
+                    .submitLabel(.done)
+                    .onSubmit(addTypedPlaylist)
+                    .padding(.horizontal, PolkaSpace.md)
+                    .polkaLibraryField(focused: focus == .playlist)
+            } else {
+                Button {
+                    addingPlaylist = true
+                    focus = .playlist
+                } label: {
+                    Label { Text(text["polkaLibrary.details.newPlaylist"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
+                }
+                .buttonStyle(.polka(.text))
+            }
+        }
+        .polkaUnavailable(library.playlistsEditable ? nil : text["polkaLibrary.details.playlistsLocked"])
+    }
+
+    private func ticked(_ name: String) -> Bool {
+        playlists.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
+    private func tick(_ name: String, _ on: Bool) {
+        playlists.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
+        if on { playlists.append(name) }
+    }
+
+    private func addTypedPlaylist() {
+        if let clean = LibraryShelf.clean(newPlaylist) {
+            known = LibraryShelf.adding(clean, to: known)
+            tick(known.first { $0.caseInsensitiveCompare(clean) == .orderedSame } ?? clean, true)
+        }
+        newPlaylist = ""
+        addingPlaylist = false
+    }
+
+    /// What the file itself says of its title: the field still holding what it was thought to say takes it.
+    private func readFile() async {
+        guard let file = await PieceDetailsFile.fromFile(entry.url), file.titleFrom == "file", let named = file.title else { return }
+        if title == fileTitle { title = named }
+        fileTitle = named
+    }
+
+    /// «Готово»: the title, composer and tags into the file, the playlists into the library's playlists file, the
+    /// library read again; a step that fails says so and the dialog stays.
+    private func save() async {
+        saving = true
+        problem = nil
+        defer { saving = false }
+        let kept = LibraryShelf.adding(newTag, to: tags, library: library.tags)
+        addTypedPlaylist()
+        do {
+            try await PieceDetailsFile.save(entry.url, open: open, title: LibraryShelf.playersTitle(title, file: fileTitle),
+                                            composer: LibraryShelf.clean(composer), tags: kept)
+        } catch {
+            problem = text["polkaLibrary.details.notSaved"]
+            return
+        }
+        var listed = true
+        if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, playlists) }
+        await library.reload()
+        guard listed else {
+            problem = text["polkaLibrary.details.playlistsFailed"]
+            return
+        }
+        close()
+    }
+}
+
+/// The edition and licence of a piece the app carries (brief 4.1.8; canvas B-99: «издание и лицензия в сведениях»): the
+/// edition and what it was made from, who typeset it, the licence linked to its text and the edition's page.
+struct PolkaLibraryEdition: View {
+    let source: StarterPiece.Source
+    let text: UIText
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            Text(text["polkaLibrary.source"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
+                .accessibilityAddTraits(.isHeader)
+            Text(text.format("polkaLibrary.source.edition", source.edition, source.basedOn, source.typesetBy))
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: PolkaSpace.md) {
+                Link(text.format("polkaLibrary.source.licence", source.licence), destination: source.licenceUrl)
+                Link(text["polkaLibrary.source.page"], destination: source.url)
+            }
+            .buttonStyle(.polka(.text))
+        }
+    }
+}
+
+/// The tags of a piece in B-61's field: each a chip with its cross, then the tag being typed; under the field while it is
+/// typed in, the library's tags holding what is typed with how many pieces each has, and the typed one as a new tag.
+struct PolkaLibraryTagsField: View {
+    @Binding var tags: [String]
+    @Binding var typed: String
+    let library: LibraryModel
+    let text: UIText
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            Text(text["polkaLibrary.tags"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: PolkaSpace.xs) {
+                    ForEach(tags, id: \.self) { tag in chip(tag) }
+                    TextField(text["polkaLibrary.details.newTag"], text: $typed)
+                        .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit(add)
+                        .frame(minWidth: PolkaMeasure.libraryMaterialsColumn)
+                        .accessibilityLabel(text["polkaLibrary.details.newTag"])
+                }
+                .padding(.horizontal, PolkaSpace.sm)
+            }
+            .polkaLibraryField(focused: focused)
+            if focused { PolkaLibrarySuggestions(rows: suggestions) }
+        }
+    }
+
+    private func chip(_ tag: String) -> some View {
+        Button {
+            tags.removeAll { $0 == tag }
+        } label: {
+            HStack(spacing: PolkaSpace.xs) {
+                Text(tag).polkaText(PolkaType.labelSm)
+                PolkaIcon(.x, size: PolkaMeasure.iconSmall)
+            }
+            .foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
+        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+        .accessibilityLabel(text.format("polkaLibrary.details.removeTag", tag))
+    }
+
+    private var suggestions: [PolkaLibrarySuggestion] {
+        guard let typedTag = LibraryShelf.clean(typed) else { return [] }
+        var rows = LibraryShelf.suggestions(library.tags, excluding: tags, typed: typed).map { tag in
+            let count = text.count("polkaLibrary.pieces", PolkaLibraryList.tagged(tag, in: library.entries))
+            return PolkaLibrarySuggestion(icon: .tag, title: tag, detail: count) { pick(tag) }
+        }
+        if !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
+            let isNew = text.format("polkaLibrary.details.isNewTag", typedTag)
+            rows.append(PolkaLibrarySuggestion(icon: .tag, title: isNew, detail: nil, pick: add))
+        }
+        return rows
+    }
+
+    private func add() {
+        tags = LibraryShelf.adding(typed, to: tags, library: library.tags)
+        typed = ""
+    }
+
+    private func pick(_ tag: String) {
+        tags = LibraryShelf.adding(tag, to: tags, library: library.tags)
+        typed = ""
+    }
+}
+
+/// One line offered under a field: its icon, its words and, at its end, a count.
+struct PolkaLibrarySuggestion: Identifiable {
+    let icon: PolkaIconName
+    let title: String
+    let detail: String?
+    let pick: () -> Void
+    var id: String { title }
+}
+
+/// The lines offered under a field (B-61): in a `line` frame on `paper`, ruled between, each 44 high.
+struct PolkaLibrarySuggestions: View {
+    let rows: [PolkaLibrarySuggestion]
+
+    var body: some View {
+        if !rows.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(rows) { row in
+                    Button(action: row.pick) {
+                        HStack(spacing: PolkaSpace.sm) {
+                            PolkaIcon(row.icon, size: PolkaMeasure.iconSmall)
+                            Text(row.title).polkaText(PolkaType.label)
+                            Spacer(minLength: PolkaSpace.sm)
+                            if let detail = row.detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
+                        }
+                        .foregroundStyle(PolkaColor.ink)
+                        .padding(.horizontal, PolkaSpace.md)
+                        .frame(minHeight: PolkaSize.touchMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: 0))
+                    .overlay(alignment: .bottom) { if row.id != rows.last?.id { PolkaRule() } }
+                }
+            }
+            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        }
+    }
+}

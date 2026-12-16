@@ -13,6 +13,18 @@ enum AwayReason: Error, Equatable, Sendable {
     /// The file there is another one now: its fingerprint is not the piece's PDF's.
     case changed
     case unreadable
+
+    /// One line on why the file could not be read.
+    func text(_ text: UIText) -> String {
+        switch self {
+        case .missing: text["folderImport.missingTitle"] + ". " + text["folderImport.missingLine"]
+        case .offline: text["folderImport.offlineTitle"]
+        case .folderLost(let place): text.format("folderImport.folderLostLine", place)
+        case .changed: text["originals.changed"]
+        case .elsewhere: text["folderImport.awayTitle"]
+        case .unreadable: text["originals.unreadable"]
+        }
+    }
 }
 
 /// The PDF of a piece read where it lies, with what the facade's `open` takes with it.

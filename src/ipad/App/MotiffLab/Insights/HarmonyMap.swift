@@ -76,8 +76,6 @@ struct HarmonyMap: Decodable, Equatable, Sendable {
             let alter: Int
             let type: String
             let role: String?
-
-            var request: ChordCardRequest { ChordCardRequest(step: step, alter: alter, type: type, role: role) }
         }
     }
 

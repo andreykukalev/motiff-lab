@@ -54,8 +54,6 @@ final class MarksModelTests: XCTestCase {
         func drawVersions() async {
             versionsDrawn += 1
         }
-
-        func showProblem(_ message: String?) {}
     }
 
     private let bars = ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 2)
@@ -98,16 +96,6 @@ final class MarksModelTests: XCTestCase {
         model.showLayers(["check"], false)
         XCTAssertFalse(model.extraShown("check"))
         XCTAssertTrue(model.extraShown("taken"))
-    }
-
-    func testThePieceHasTheKindsOfExtraInformationItsVersionsAndCheckGive() {
-        let (model, _) = made()
-        XCTAssertEqual(model.pieceExtra(hasVersions: true, hasFlags: true), ["performance", "taken", "check"])
-        XCTAssertEqual(model.pieceExtra(hasVersions: true, hasFlags: false), ["performance", "taken"])
-        XCTAssertEqual(model.pieceExtra(hasVersions: false, hasFlags: true), ["check"])
-        XCTAssertEqual(model.pieceLayers, MarksModel.layers)
-        XCTAssertEqual(model.layerName("check"), UIText.current["extra.check"])
-        XCTAssertEqual(model.layerName("ink"), UIText.current["layers.ink"])
     }
 
     /// «Фразы» in the list of extra information (the phrases spec, v1.2): the marks show by default, and hidden they stay

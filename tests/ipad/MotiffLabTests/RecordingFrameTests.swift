@@ -95,16 +95,6 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertEqual(written.frame.reference?.name, "Henle", "sources.notes.frame's answer: the frame, with no choices")
     }
 
-    /// E-frame-5: ⓘ lists no «Без опоры» (the switch off is it), so the Notes to switch on with are none only with none offered.
-    func testTheInfoOffersNoNoneAndHasNotesWheneverAnyAreOffered() throws {
-        let offered = try answer(heardFrame).offered
-        XCTAssertEqual(FrameReferencePicker.choices(offered, offersNone: false), ["n_1", "n_3"])
-        XCTAssertEqual(FrameReferencePicker.choices(offered, offersNone: true), ["n_1", "n_3", nil], "«Распознать» lists «Без опоры» last")
-        let off = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""applied": true"#, with: #""applied": false"#)))
-        XCTAssertNotNil(RecordingFrameInfo.reference(of: off, offered: offered))
-        XCTAssertNil(RecordingFrameInfo.reference(of: off, offered: []), "only a piece with no Notes to offer")
-    }
-
     /// The notation answer's grey notes reach what the page draws over the notes (0037 section 7).
     func testTheGreyNotesOfTheNotationAnswerReachThePerformanceLayer() {
         let grey = Engraving.greyNotes(in: ["artefacts": ["e7", "e9"]])
@@ -112,20 +102,6 @@ final class RecordingFrameTests: XCTestCase {
         XCTAssertEqual(Engraving.greyNotes(in: [:]), [], "left out when none")
         let data = SourcesModel.performanceData(markers: [], unheard: [], greyNotes: grey, taken: [])
         XCTAssertEqual(data["artefacts"] as? [String], ["e7", "e9"])
-    }
-
-    func testTheInfoReadsTheFrameAsMusicCoreAnswersIt() throws {
-        let read = try XCTUnwrap(frame(heardFrame))
-        XCTAssertTrue(read.applied)
-        XCTAssertEqual(read.reference?.name, "Henle")
-        XCTAssertEqual(read.artefacts, ["e7", "e9"])
-        XCTAssertEqual(FrameEntry(read.entered), FrameEntry(quarterNotesPerMinute: 66))
-        let offered = try answer(heardFrame).offered
-        let other = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""id": "n_1", "name": "Henle", "removed""#, with: #""id": "n_3", "name": "Urtext", "removed""#)))
-        XCTAssertEqual(RecordingFrameInfo.reference(of: other, offered: offered), "n_3", "switched on again with the Notes they came from")
-        XCTAssertNil(try frame(#"{"frame": null, "offered": [], "signatures": []}"#), "notes not heard: no frame")
-        let removed = try XCTUnwrap(frame(heardFrame.replacingOccurrences(of: #""removed": false"#, with: #""removed": true"#)))
-        XCTAssertEqual(RecordingFrameInfo.reference(of: removed, offered: offered), "n_1", "E-frame-1: removed, the working Notes")
     }
 
     func testTheToastSaysWhoseBarsTheNotesHaveOrWhyNot() throws {

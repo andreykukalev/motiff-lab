@@ -1,4 +1,4 @@
-// The roll's colours, patterns and measures (0018): the design kit's tokens, read when the roll draws so it follows the
+// The roll's colours, patterns and measures (0018): the page's tokens, read when the roll draws so it follows the
 // theme. The right hand is cobalt and the left teal, the hand colours of the kit; other lanes take the plum and the user
 // inks, each with its pattern so lanes differ by more than colour (WCAG 2.2 AA, 1.4.1). One palette for the page: the
 // painter, the keys, the legend and the strips read it; only readPalette writes it.

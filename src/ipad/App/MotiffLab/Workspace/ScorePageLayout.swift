@@ -1,15 +1,9 @@
 import UIKit
 
-/// ScoreController's part of the page as the screen around it lays it out: room for a drawer at the left or the bottom
-/// and the selection menu's size and place, the pages' outline for the Contents, where a page's notes start, a page or a
-/// tick brought into view, and the places of the fact chosen in Insights ringed.
+/// ScoreController's part of the page as the screen around it lays it out: room for a drawer at the bottom, the pages'
+/// outline for the Contents, where a page's notes start, a page or a tick brought into view, and the places of the fact
+/// chosen in Insights ringed.
 extension ScoreController {
-    /// A drawer over the left of the page this wide: the selection menu keeps to its right.
-    func clearLeft(_ width: CGFloat) {
-        guard shown else { return }
-        Task { await scorePage.send(.clearLeft, ["width": Double(width)]) }
-    }
-
     /// The pages with their stretches of the piece and their pictures, `width` pixels wide, for the Pages tab.
     func outline(width: CGFloat) async -> [PageOutline] {
         guard shown,
@@ -64,30 +58,7 @@ extension ScoreController {
     /// Room under the last page for the drawer over the bottom of the score, so the end of the piece can still be read.
     func insetBottom(_ height: CGFloat) {
         guard shown else { return }
+        ProbeCounts.shared.mark("inset\(Int(height))")
         Task { await scorePage.send(.inset, ["bottom": Double(height)]) }
-    }
-
-    /// The size of the selection menu, for the page to place it over the band.
-    func menuSize(_ size: CGSize) {
-        guard shown, size.width > 0 else { return }
-        Task {
-            await scorePage.send(.menuSize, ["width": size.width, "height": size.height])
-        }
-    }
-
-    /// The selection menu dragged aside by the player and let go (#582 item 7): it stays where it was let go at once, and the
-    /// page keeps that place inside the window until the menu closes (Scripts/score/menu-drag.ts), reporting it back.
-    func moveMenu(by translation: CGSize) {
-        guard shown, let place = selectionModel.menuPlace else { return }
-        selectionModel.placeMenu(CGPoint(x: place.x + translation.width, y: place.y + translation.height))
-        let data: [String: Any] = ["dx": Double(translation.width), "dy": Double(translation.height)]
-        Task { await scorePage.send(.menuMoved, data) }
-    }
-
-    /// Whether the selection menu is shown; put away (the selection gone, Hide, the roll's drawer, Expand), the next one
-    /// opens over its band.
-    func menuShown(_ open: Bool) {
-        guard shown, !open else { return }
-        Task { await scorePage.send(.menuClosed) }
     }
 }

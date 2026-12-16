@@ -122,7 +122,7 @@ final class AccountTests: XCTestCase {
         XCTAssertFalse(signedOut.signInExpired, "signed out: nothing to sign in again to")
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            for key in ["account.signInAgain", "settings.planSignIn", "recognition.stopped.signInAgain", "recognition.stopped.signInUnavailable", "scan.offline", "scan.signInUnavailable"] {
+            for key in ["account.signInAgain", "scan.offline", "scan.signInUnavailable"] {
                 XCTAssertNotEqual(text[key], key, "\(language): \(key)")
             }
         }
@@ -133,27 +133,5 @@ final class AccountTests: XCTestCase {
         XCTAssertFalse(Account(options: nil).isAvailable)
         let empty = AccountOptions(authority: "", clientId: "", apiScope: "", scanScope: "", api: "", scan: "")
         XCTAssertFalse(empty.isConfigured)
-    }
-
-    /// The profile (Andrei, 2026-11-06): read as the API answers it, and a photo cut to a 256-pixel JPEG square as on the web.
-    func testTheProfilesPhotoIsTheMiddleSquareOfThePicture() throws {
-        let read = try XCTUnwrap(PlayerProfile.read(Data(#"{"name":"Андрей","photo":null}"#.utf8)))
-        XCTAssertEqual(read, PlayerProfile(name: "Андрей", photo: nil))
-        XCTAssertNil(read.image)
-
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let wide = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 300), format: format).image { context in
-            UIColor.red.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 600, height: 300))
-        }
-        let photo = try XCTUnwrap(PlayerProfile.squarePhoto(wide))
-        XCTAssertTrue(photo.hasPrefix("data:image/jpeg;base64,"))
-        XCTAssertLessThan(photo.count, 200 * 1024 * 4 / 3, "small enough for the API")
-        let square = try XCTUnwrap(PlayerProfile(name: nil, photo: photo).image)
-        XCTAssertEqual(square.size.width * square.scale, 256)
-        XCTAssertEqual(square.size.height * square.scale, 256)
-        XCTAssertEqual(PlayerAvatar.initial("андрей"), "А")
-        XCTAssertEqual(PlayerAvatar.initial(""), "?")
     }
 }

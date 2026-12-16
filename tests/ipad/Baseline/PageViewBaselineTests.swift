@@ -42,30 +42,6 @@ final class PageViewBaselineTests: XCTestCase {
         return arguments
     }
 
-    /// VIEW-12: a key or a pedal turns the page in «По страницам» only, forward and back, and nothing turns or moves while
-    /// a stroke is written; a finger moves the row itself (v1.7.1), with no swipe of Swift's turning it too.
-    func testVIEW12AKeyTurnsOnlyWhileThePagesTurnAndNoStrokeIsWritten() async throws {
-        let score = ScoreController()
-        score.shown = true
-        let keys = try XCTUnwrap(score.webView as? TurningWebView).pageKeys
-        let turns = await told(score, .turn, count: 2) {
-            score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
-            XCTAssertFalse(keys.turns(), "«Лентой»: the keys are the web view's")
-            score.turn(1)
-            score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
-            XCTAssertTrue(keys.turns())
-            keys.turned(PageTurnKey.by(UIKeyCommand.inputPageDown))
-            score.ink.hold(true, pencil: true)
-            keys.turned(PageTurnKey.by(UIKeyCommand.inputRightArrow))
-            XCTAssertFalse(score.webView.scrollView.panGestureRecognizer.isEnabled, "no finger moves the pages under the stroke")
-            score.ink.hold(false, pencil: true)
-            keys.turned(PageTurnKey.by(UIKeyCommand.inputUpArrow))
-        }
-        XCTAssertEqual(turns.map { ($0 as? [String: Int])?["by"] }, [1, -1], "Page Down forward, ↑ back, none while writing")
-        XCTAssertFalse(score.webView.gestureRecognizers?.contains { $0 is UISwipeGestureRecognizer } ?? false,
-                       "the finger moves the row of pages itself (the page scenario score-page-drag)")
-    }
-
     /// VIEW-13: «По страницам», «Страница» upright and «Две рядом» across at first, «Две рядом» only across; each choice
     /// kept on this iPad for the next screen, each shape its own size; the menu's words.
     func testVIEW13TheChoicesAreThisIPadsAndEachShapeKeepsItsSize() {
@@ -85,13 +61,6 @@ final class PageViewBaselineTests: XCTestCase {
         next.choose(.pages)
         XCTAssertEqual(PageViewSettings.saved(in: defaults).shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
                        "back to «По страницам», at the size chosen before")
-
-        let text = UIText(language: "ru")
-        XCTAssertEqual(
-            ["pageView.title", "pageView.turning", "pageView.pages", "pageView.scroll", "pageView.size", "pageView.size.page",
-             "pageView.size.width", "pageView.size.two", "pageView.restore"].map { text[$0] },
-            ["Вид страницы", "Листание", "По страницам", "Лентой", "Размер", "Страница", "По ширине", "Две рядом", "Вернуть размер"]
-        )
     }
 
     /// VIEW-14: «Половина страницы заранее» off at first (v1.7.1: a page turns whole), one choice for both shapes, kept
@@ -103,7 +72,6 @@ final class PageViewBaselineTests: XCTestCase {
         XCTAssertTrue(PageViewModel(defaults: defaults).settings.shown(landscape: true).ahead, "on for both shapes, kept")
         XCTAssertEqual(model.settings.shown(landscape: true).onScreenPages(true), PageViewSettings.Shown(turning: .pages, size: .page, ahead: true),
                        "over pages for the screen one page shows whole, and the half may come")
-        XCTAssertEqual(UIText(language: "ru")["pageView.ahead"], "Половина страницы заранее")
 
         let score = ScoreController()
         score.handle(.ahead(CGRect(x: 16, y: 16, width: 620, height: 380)))
@@ -163,8 +131,5 @@ final class PageViewBaselineTests: XCTestCase {
             score.showPageView(PageViewSettings.Shown(turning: .pages, size: .two, ahead: true))
         }
         XCTAssertEqual((views.first as? [String: Any])?["size"] as? String, "page", "«Две рядом» chosen, one page whole meanwhile")
-        let text = UIText(language: "ru")
-        XCTAssertEqual(text.format("pageView.largerPages", text.format("bar.page", "1", "4")), "с. 1 из 4 · крупно")
-        XCTAssertEqual([text["pageView.larger"], text["pageView.sizeLarger"]], ["Ноты крупнее", "При крупных нотах страница по экрану"])
     }
 }

@@ -1,0 +1,105 @@
+import Foundation
+
+/// What a piece's line in the library says of its music (brief 4.1.2, 6.8.2 item 1; canvas B-12, B-58, B-99, P-05): the
+/// key it starts in (marked when the app read it from the notes), its meter, its usual tempo and where the musician stopped,
+/// as music-core works them out from its notes and its resume point (`project.card`), never saved. A piece without notes has
+/// none of them. No words here: the row says them.
+struct PolkaPieceCard: Equatable, Sendable {
+    /// The resume point worked from last: its bars, whether it is at the very start, and how it was played.
+    struct Stopped: Equatable, Sendable {
+        let firstBar: Int
+        let lastBar: Int
+        let start: Bool
+        /// The tempo it was played at, in percent of the piece's; nil at its own tempo.
+        var tempoPercent: Int?
+        var loop = false
+        var hands = "both"
+    }
+
+    var key: String?
+    var keyInferred = false
+    var meter: String?
+    var tempo: Int?
+    var stopped: Stopped?
+
+    /// The card in a `project.card` answer; nil for a refusal.
+    init?(answer: String) {
+        guard let card = facadeObject(answer)?["card"] as? [String: Any] else { return nil }
+        let key = card["key"] as? [String: Any]
+        self.key = key?["name"] as? String
+        keyInferred = key?["inferred"] as? Bool ?? false
+        meter = card["meter"] as? String
+        tempo = (card["tempo"] as? NSNumber)?.intValue
+        if let stopped = card["stopped"] as? [String: Any],
+           let first = (stopped["firstBar"] as? NSNumber)?.intValue, let last = (stopped["lastBar"] as? NSNumber)?.intValue {
+            self.stopped = Stopped(firstBar: first, lastBar: last, start: stopped["start"] as? Bool ?? false,
+                                   tempoPercent: (stopped["tempoPercent"] as? NSNumber)?.intValue,
+                                   loop: stopped["loop"] as? Bool ?? false, hands: stopped["hands"] as? String ?? "both")
+        }
+    }
+
+    /// The card of a project file's bytes, music-core naming the key in `language`.
+    static func read(project data: Data, language: String) async -> PolkaPieceCard? {
+        guard let file = String(data: data, encoding: .utf8) else { return nil }
+        return await read(["file": file, "language": language])
+    }
+
+    /// The card of a piece the app carries, read from its own file (the first launch's pieces, B-99).
+    static func read(starter: StarterPiece, language: String) async -> PolkaPieceCard? {
+        guard let data = starter.data else { return nil }
+        return await read(["fileName": starter.file, "source": data.base64EncodedString(), "language": language])
+    }
+
+    private static func read(_ fields: [String: Any]) async -> PolkaPieceCard? {
+        let request = facadeRequest(fields)
+        let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.projectCard, request) }
+        return PolkaPieceCard(answer: answer)
+    }
+}
+
+/// The cards of the library's lines, read as each line comes into view (the list is lazy: a library of hundreds asks only
+/// for the lines shown), off the main thread, and kept while the file's date and size are the same: a piece saved again
+/// (its resume point moved) is read again, its details written in place (which keep the date) need not be. The pieces the
+/// app carries are read once. The root owns it, so the cards outlive a piece opened and closed.
+@MainActor
+final class PolkaLibraryFacts: ObservableObject {
+    @Published private(set) var cards: [URL: PolkaPieceCard] = [:]
+    @Published private(set) var starters: [String: PolkaPieceCard] = [:]
+
+    private let language: String
+    /// The date and size each card was read at, and the files being read now.
+    private var readAt: [URL: String] = [:]
+    private var reading: Set<URL> = []
+
+    init(language: String) {
+        self.language = language
+    }
+
+    /// The card of the project file at `url`, read unless it is known for the file as it is now (a line's `.task`; a line
+    /// gone out of view before its turn cancels it).
+    func want(_ url: URL) async {
+        guard !reading.contains(url) else { return }
+        reading.insert(url)
+        defer { reading.remove(url) }
+        let language = language
+        let known = readAt[url]
+        let file = await Task.detached(priority: .utility) { () -> (stamp: String, data: Data)? in
+            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+            let stamp = "\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0):\(values?.fileSize ?? 0)"
+            guard stamp != known, let data = try? Data(contentsOf: url) else { return nil }
+            return (stamp: stamp, data: data)
+        }.value
+        guard let file, !Task.isCancelled else { return }
+        guard let card = await PolkaPieceCard.read(project: file.data, language: language) else { return }
+        cards[url] = card
+        readAt[url] = file.stamp
+    }
+
+    /// The cards of the pieces the app carries, each once.
+    func wantStarters(_ pieces: [StarterPiece]) async {
+        for piece in pieces where starters[piece.id] == nil {
+            guard !Task.isCancelled else { return }
+            if let card = await PolkaPieceCard.read(starter: piece, language: language) { starters[piece.id] = card }
+        }
+    }
+}

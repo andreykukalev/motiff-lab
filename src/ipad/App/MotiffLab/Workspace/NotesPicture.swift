@@ -3,7 +3,7 @@ import WebKit
 
 /// The notes' last picture (v1.12 switch-speed, the lead's decision 3): the score's page as the player left it for the
 /// PDF, shown over the page from the first frame on the way back while the live page is drawn under it, and gone as the
-/// page lands in the same place (the view kept, `ScoreWorkspace.returnToNotesView`). One picture, in memory only and
+/// page lands in the same place (the view kept). One picture, in memory only and
 /// given back when memory runs short, of the notes that went last; shown only by the PDF's switch back to them (`expect`),
 /// never where anything that shapes the notes changed meanwhile (the page's size, the theme, «Вид страницы», the Notes'
 /// instrument or key chosen on the PDF, this iPad's settings; E-switch-1, E-switch-3). What is drawn over the page

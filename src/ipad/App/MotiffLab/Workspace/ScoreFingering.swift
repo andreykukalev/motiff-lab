@@ -74,8 +74,6 @@ final class FingeringModel: ObservableObject {
     @Published private(set) var suggestion: Suggestion?
     /// Whether a call is under way.
     @Published private(set) var asking = false
-    /// music-core's words when it refused the passage, until the next call.
-    @Published private(set) var problem: String?
     @Published private(set) var pad: Pad?
     /// The toast after «Оставить», with «Отменить», for a while (`SelectionModel.toastSeconds`, as the selection's); nil
     /// while none shows.
@@ -118,22 +116,18 @@ final class FingeringModel: ObservableObject {
         }
         self.passage = passage
         asking = true
-        problem = nil
         asked += 1
         let fields = Self.request(passage, hand: HandSize.saved(in: defaults), fixed: suggestion?.fixed ?? [:])
         return Ask(request: facadeRequest(fields), number: asked)
     }
 
     /// music-core's answer to `ask`: the suggestion shown, its way kept where it still came out, its facts told; true when
-    /// what the page shows changed. A refusal is said and the suggestion before it stays; an answer to an older call, or
+    /// what the page shows changed. On a refusal the suggestion before it stays; an answer to an older call, or
     /// one after the card closed, is left.
-    func answered(_ answer: PieceCore.Answer<FingeringAnswer>, to ask: Ask, text: UIText) -> Bool {
+    func answered(_ answer: PieceCore.Answer<FingeringAnswer>, to ask: Ask) -> Bool {
         guard ask.number == asked, passage != nil else { return false }
         asking = false
-        guard let value = answer.value else {
-            problem = answer.message ?? text["fingering.notWorkedOut"]
-            return false
-        }
+        guard let value = answer.value else { return false }
         let before = suggestion
         let strategy = before.map(\.strategy).flatMap { kept in value.strategies.contains(where: { $0.strategy == kept }) ? kept : nil }
         suggestion = Suggestion(answer: value, strategy: strategy ?? value.strategies.first?.strategy ?? "", fixed: before?.fixed ?? [:])
@@ -156,7 +150,6 @@ final class FingeringModel: ObservableObject {
         passage = nil
         suggestion = nil
         asking = false
-        problem = nil
         pad = nil
         asked += 1
         tellFacts(before: facts)
@@ -264,9 +257,9 @@ extension ScoreController {
     }
 
     /// «Аппликатура» in the selection's menu: the card opens at the selection and music-core works the fingers out for its
-    /// notes. Not on a guitar version (its fingers are the guitar's).
+    /// notes.
     func suggestFingering() {
-        guard let selection = selectionModel.selection, !selection.noteIds.isEmpty, guitar.shown == nil else { return }
+        guard let selection = selectionModel.selection, !selection.noteIds.isEmpty else { return }
         closeCardAtMark()
         let passage = FingeringModel.Passage(onset: selection.onset, end: selection.end, notes: Set(selection.noteIds), keeping: fingeringKeeping, semitones: semitonesShown)
         Task { await askFingering(passage) }
@@ -278,28 +271,25 @@ extension ScoreController {
         guard let piece else { return }
         let ask = fingering.ask(for: passage)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(ask.request)
-        guard self.piece?.id == piece.id, fingering.answered(answer, to: ask, text: text) else { return }
+        guard self.piece?.id == piece.id, fingering.answered(answer, to: ask) else { return }
         await showFingers()
     }
 
     /// The suggestion shown changed, the notes did not: the pages the screen shows (A4, a layout for the screen, another
     /// key) engraved with its fingers, or taken from those kept (`LargerNotesModel`, by options, semitones and fingers),
     /// and drawn; only what is shown is engraved. Nothing is engraved when the pages shown carry the same fingers (another
-    /// way that fingers the passage alike) or show a guitar version, but the page is told what it takes
+    /// way that fingers the passage alike), but the page is told what it takes
     /// (`sendFingeringNow`); nothing is drawn when the notes began to be engraved again meanwhile (their render shows the
     /// suggestion as it is then) or another suggestion came.
     func showFingers() async {
         guard let piece else { return }
         let fingers = fingersEngraved
-        guard fingers != largerNotes.shownFingers, guitar.shown == nil else { return await sendFingeringNow() }
+        guard fingers != largerNotes.shownFingers else { return await sendFingeringNow() }
         let engravings = notesEngravings
         let options = largerNotes.shown ?? Engraver.a4(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
         let made = await largerNotes.engraving(options, of: piece, semitones: keyModel.shown, fingers: fingers)
         guard self.piece?.id == piece.id, notesEngravings == engravings, fingersEngraved == fingers else { return }
-        if case .failure(let error) = made {
-            showProblem(error.message)
-            return await sendFingeringNow()
-        }
+        if case .failure = made { return await sendFingeringNow() }
         await render()
     }
 
@@ -350,7 +340,7 @@ extension ScoreController {
     /// opens at it, where the note is the suggestion's or the player may finger it here.
     func pickFinger(_ id: String, at point: CGPoint) {
         closeCardAtMark()
-        fingering.pick(id, at: point, own: ownFingersShown, ownEditable: fingeringKeeping == .keeps && guitar.shown == nil)
+        fingering.pick(id, at: point, own: ownFingersShown, ownEditable: fingeringKeeping == .keeps)
     }
 
     /// A finger or «Убрать» chosen on the pad: the suggestion asked again around a fixed finger, or the player's own
@@ -393,14 +383,14 @@ extension ScoreController {
 
     /// The page told after each render and as the suggestion or the Pen changes: whether a notehead takes a tap for the
     /// pad (a suggestion open; the Pen on where the player's own fingers can be set), and where the ways differ. A
-    /// suggestion for other semitones or under a guitar version goes first.
+    /// suggestion for other semitones goes first.
     func sendFingeringNow() async {
-        if let passage = fingering.passage, passage.semitones != semitonesShown || guitar.shown != nil {
+        if let passage = fingering.passage, passage.semitones != semitonesShown {
             closeFingering()
             return
         }
         let own = ownFingersShown
-        let heads = fingering.passage != nil || (penModel.penOn && fingeringKeeping == .keeps && guitar.shown == nil)
+        let heads = fingering.passage != nil || (penModel.penOn && fingeringKeeping == .keeps)
         await scorePage.send(.fingering, ["notes": heads, "differ": fingering.differ(own: own)])
     }
 

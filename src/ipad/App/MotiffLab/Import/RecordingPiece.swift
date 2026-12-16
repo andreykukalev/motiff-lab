@@ -6,7 +6,7 @@ import Foundation
 /// saved to a new project file titled by the recording's name, cleaned (`OpenPiece.title`, v1.13). Nothing leaves the iPad
 /// here: the notes are recognised later with «Распознать · Pro» on its row in Sources, which says where the sound goes.
 enum RecordingPiece {
-    /// Why no piece was made (its words: ImportWords.swift): music-core did not open the recording (its words, nil when it
+    /// Why no piece was made: music-core did not open the recording (its words, nil when it
     /// said none), its sound could not be kept on this iPad, or the project file was not saved.
     enum Failure: Error, Equatable {
         case unopened(String?)

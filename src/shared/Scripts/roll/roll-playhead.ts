@@ -141,8 +141,8 @@ export class PlayheadControl {
         Object.assign(input.style, {
             position: "absolute",
             zIndex: "1",
-            width: "var(--h-touch)",
-            height: "var(--h-touch)",
+            width: "var(--polka-size-touch-min)",
+            height: "var(--polka-size-touch-min)",
             margin: "0",
             opacity: "0",
             pointerEvents: "none",

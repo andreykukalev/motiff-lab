@@ -121,7 +121,7 @@ final class AwayPiecesTests: XCTestCase {
     func testTheWordsOfThePromptAreInBothLanguages() {
         for language in ["en", "ru"] {
             let text = UIText(language: language)
-            for key in ["folderImport.missingTitle", "folderImport.missingLine", "folderImport.offlineTitle", "folderImport.recheck", "folderImport.setting"] {
+            for key in ["folderImport.missingTitle", "folderImport.missingLine", "folderImport.offlineTitle"] {
                 XCTAssertNotEqual(text[key], key, "\(language): \(key)")
             }
         }

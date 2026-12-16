@@ -83,6 +83,15 @@ export function nearestView(centres: readonly number[], middle: number): number 
     return best + 1;
 }
 
+/**
+ * The view the row comes to rest on: the one `nearest` the room's middle when the player moved the row (a finger, a
+ * wheel), else the one `shown`. A scroll nobody made (the browser snapping again after a new layout, as on a turn of the
+ * iPad) never turns the pages.
+ */
+export function restingView(nearest: number, shown: number, byHand: boolean): number {
+    return byHand ? nearest : shown;
+}
+
 /** What a page holds from top to bottom, in order: its systems on the notes, its bands of ink on a PDF's page. */
 export interface Span {
     top: number;

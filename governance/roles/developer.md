@@ -12,8 +12,8 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
 1. Branch from the current `develop` (or the stable tag for a hotfix).
 2. Read the whole context of the feature, not only the lines to change (Andrei, 2026-11-26): the issue or idea entry
    and Andrei's own words behind it, the whole spec of the feature and the design note, the related decision records,
-   the approved mockups and the entries of `docs/ux-baseline.md` in the area, `docs/ui-conventions.md` for the screens
-   it touches, `design/kit/HANDOFF.md` before any UI work (in version 2.0 instead the kit `design/polka`, the canvas «Полка» and the brief, 0041, with the budgets of `docs/performance.md`). Then the area's code map and the feature's whole flow in the
+   the approved mockups and the entries of `docs/ux-baseline.md` in the area, before any UI work the kit `design/polka`,
+   the canvas «Полка» and the brief (0041), with the budgets of `docs/performance.md`. Then the area's code map and the feature's whole flow in the
    code, from the touch to what the player sees, and how the code base already does what the task needs: follow that,
    reuse or extend what exists (`CLAUDE.md`, «Writing code» 1). Know how the feature behaves today before changing it.
 3. Make the change with the smallest diff that does it. Follow `CLAUDE.md` («Writing code» and the product rules:

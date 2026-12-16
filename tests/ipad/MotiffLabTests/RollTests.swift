@@ -5,41 +5,11 @@ import XCTest
 @testable import MotiffLab
 
 /// The piano roll as a place to edit notes (#479 item 23, the approved mockup v0.5.2): its own two modes and who edits in
-/// them, the zoom's values in words, and the one selection a pick on the roll makes.
+/// them, and the one selection a pick on the roll makes.
 final class RollTests: XCTestCase {
-    /// The drawer's handle (#511 section 7.1): taller up, shorter down, within a fifth and most of the screen, away when
-    /// dragged nearly off, and kept on the device for each orientation.
-    func testTheDrawersHandleSetsItsHeightWithinItsLimitsAndKeepsIt() throws {
-        XCTAssertEqual(RollDrawerHeight.share(from: 0.4, dragged: -100, height: 1000) ?? 0, 0.5, accuracy: 1e-9, "up is taller")
-        XCTAssertEqual(RollDrawerHeight.share(from: 0.4, dragged: 100, height: 1000) ?? 0, 0.3, accuracy: 1e-9, "down is shorter")
-        XCTAssertEqual(RollDrawerHeight.share(from: 0.4, dragged: -900, height: 1000), RollDrawerHeight.maxShare, "most of the screen, never all")
-        XCTAssertLessThan(RollDrawerHeight.maxShare, 1)
-        XCTAssertGreaterThanOrEqual(RollDrawerHeight.maxShare, 0.5, "at least half the screen")
-        XCTAssertEqual(RollDrawerHeight.share(from: 0.4, dragged: 250, height: 1000), RollDrawerHeight.minShare)
-        XCTAssertNil(RollDrawerHeight.share(from: 0.4, dragged: 1000 * (0.4 - RollDrawerHeight.closeShare) + 1, height: 1000), "dragged nearly away it closes")
-        XCTAssertEqual(RollDrawerHeight.share(from: 0.4, dragged: 0, height: 0), 0.4, "no height divides by nothing")
-
-        let suite = "RollTests.drawer"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
-        XCTAssertEqual(RollDrawerHeight.saved(landscape: true, in: defaults), 0.4, "40% in landscape the first time")
-        XCTAssertEqual(RollDrawerHeight.saved(landscape: false, in: defaults), 0.3, "30% in portrait")
-        RollDrawerHeight.keep(0.7, landscape: true, in: defaults)
-        XCTAssertEqual(RollDrawerHeight.saved(landscape: true, in: defaults), 0.7, accuracy: 1e-9)
-        XCTAssertEqual(RollDrawerHeight.saved(landscape: false, in: defaults), 0.3, "each orientation keeps its own")
-        RollDrawerHeight.keep(2, landscape: false, in: defaults)
-        XCTAssertEqual(RollDrawerHeight.saved(landscape: false, in: defaults), RollDrawerHeight.maxShare)
-    }
-
     func testEditNotesLeavesTheBarForTheRoll() {
         XCTAssertEqual(InteractionMode.inBar, [.navigate, .select, .pen], "the bar has no Edit notes on the iPad")
         XCTAssertEqual(RollMode.allCases, [.navigate, .edit])
-        XCTAssertEqual(RollMode.allCases.map(\.icon), ["scroll", "editnote"])
-        XCTAssertEqual(RollMode.edit.label, "rollMode.edit")
-        XCTAssertEqual(UIText(language: "ru")[RollMode.navigate.label], "Навигация")
-        XCTAssertEqual(UIText(language: "ru")[RollMode.edit.label], "Правка нот")
-        XCTAssertEqual(UIText(language: "en")[RollMode.edit.label], "Edit notes")
     }
 
     func testChoosingAModeOpensTheEditorAndNavigateKeepsADraftWithChanges() {
@@ -108,38 +78,6 @@ final class RollTests: XCTestCase {
         XCTAssertEqual(RollInput.barTool(mode: .select, penOn: true), InputRules.Tool.pen)
         XCTAssertEqual(RollInput.barTool(mode: .navigate, penOn: false), InputRules.Tool.navigate)
         XCTAssertEqual(RollInput(stylus: true, mode: .navigate, tool: .edit).page["mode"] as? String, "navigate", "the iPad's bar has no Edit notes")
-    }
-
-    func testTheZoomSaysBarsAndOctavesInWords() {
-        let ru = UIText(language: "ru")
-        XCTAssertEqual(RollZoom.barsText(9, ru), "9 тактов")
-        XCTAssertEqual(RollZoom.barsText(1, ru), "1 такт")
-        XCTAssertEqual(RollZoom.barsText(3, ru), "3 такта")
-        XCTAssertEqual(RollZoom.barsText(21, ru), "21 такт")
-        XCTAssertEqual(RollZoom.octavesText(3, ru), "3 октавы")
-        XCTAssertEqual(RollZoom.octavesText(5, ru), "5 октав")
-        XCTAssertEqual(RollZoom.octaveWord(3, ru), "октавы")
-        XCTAssertEqual(RollZoom.octaveWord(1, ru), "октава")
-        let en = UIText(language: "en")
-        XCTAssertEqual(RollZoom.barsText(9, en), "9 bars")
-        XCTAssertEqual(RollZoom.barsText(1, en), "1 bar")
-        XCTAssertEqual(RollZoom.octavesText(2, en), "2 octaves")
-        XCTAssertEqual(RollZoom.octaveWord(1, en), "octave")
-    }
-
-    func testADisabledTimeStepSaysWhy() {
-        let ru = UIText(language: "ru")
-        let en = UIText(language: "en")
-        XCTAssertNil(RollZoom.timeStepReason(RollZoom(bars: 4, octaves: 3), inward: true, en), "a step that is on says nothing more")
-        XCTAssertNil(RollZoom.timeStepReason(RollZoom(bars: 4, octaves: 3), inward: false, en))
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 1, octaves: 3, timeIn: false), inward: true, en), "One bar already fills the roll")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 1, octaves: 3, timeIn: false), inward: true, ru), "Один такт уже на всю ширину ролла")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 3, octaves: 3, timeIn: false), inward: true, en), "The roll is at its greatest zoom")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 3, octaves: 3, timeIn: false), inward: true, ru), "Масштаб уже наибольший")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 0, octaves: 3, timeIn: false), inward: true, en), "The roll is at its greatest zoom", "no bar in view is not one bar")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 12, octaves: 3, timeOut: false), inward: false, en), "The roll is at its least zoom")
-        XCTAssertEqual(RollZoom.timeStepReason(RollZoom(bars: 12, octaves: 3, timeOut: false), inward: false, ru), "Масштаб уже наименьший")
-        XCTAssertNil(RollZoom.timeStepReason(RollZoom(bars: 0, octaves: 3, timeOut: false), inward: false, en), "with no bar in view no reason is true")
     }
 
     func testTheZoomIsReadFromTheRollsReport() throws {
@@ -240,55 +178,5 @@ final class RollLoadTests: XCTestCase {
         let failedAfter = roll.failed
         XCTAssertNil(roll.problem, "a load that showed the notes leaves no failure behind")
         XCTAssertFalse(failedAfter)
-    }
-
-    /// The roll is told where the player is only while it is on screen (ScoreWorkspace.rollPlaceChanged): its drawer
-    /// opened, its first load draws the black playhead where the music is, the drawer opened again tells it again, and a
-    /// load again sends the position last told (v1.4 b-1, r-1b's finding: the playhead stood where it was left).
-    func testTheRollShownIsToldWhereThePlayerIsAndALoadSendsItAgain() async throws {
-        let example = try XCTUnwrap(KitPiece.example)
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        defer { _ = MusicCore.close(piece: piece.id) }
-        let workspace = ScoreWorkspace(piece: piece)
-        let roll = workspace.roll
-        await shown(roll)
-        let calls = RollCalls()
-        roll.page = RollPage { script, given in
-            let name = String(script.dropFirst("return roll.".count).prefix { $0 != "(" })
-            calls.names.append(name)
-            if name == RollCommand.position.rawValue { calls.positions.append(given["argument"] as? [String: Any] ?? [:]) }
-            return name == RollCommand.load.rawValue ? ["colourBy": "hand", "modes": ["hand"]] as [String: Any] : nil
-        }
-        // As the view reacts to the drawer's button: the drawer's reaction, then the roll's place.
-        let toggleDrawer = { (open: Bool) in
-            workspace.change(.toggle(.roll))
-            workspace.rollDrawerChanged(open, dark: false)
-            workspace.rollPlaceChanged(workspace.rollPlace)
-        }
-
-        toggleDrawer(true)
-        await until { calls.count(.load) == 1 && !calls.positions.isEmpty }
-        let loadAt = try XCTUnwrap(calls.names.firstIndex(of: RollCommand.load.rawValue), "the drawer opened loads the roll")
-        let toldAt = try XCTUnwrap(calls.names.firstIndex(of: RollCommand.position.rawValue), "the roll shown is told where the player is")
-        XCTAssertGreaterThan(toldAt, loadAt, "told before it had loaded, the roll gets the position with its first load")
-        XCTAssertEqual(calls.positions.first?["tick"] as? Double, workspace.player.tick)
-
-        toggleDrawer(false)
-        let told = calls.positions.count
-        toggleDrawer(true)
-        await until { calls.positions.count > told }
-        XCTAssertEqual(calls.positions.count, told + 1, "the drawer opened again tells the roll where the player is now")
-
-        roll.position(960, playing: true, label: "3.1", looping: true)
-        roll.notesChanged()
-        await until { calls.count(.load) == 2 && calls.positions.count == told + 3 }
-        XCTAssertEqual(calls.count(.load), 2, "the piece's notes changed load the roll again")
-        let last = try XCTUnwrap(calls.positions.last)
-        XCTAssertEqual(calls.positions.count, told + 3, "the position told, then sent again with the load")
-        XCTAssertEqual(last["tick"] as? Double, 960)
-        XCTAssertEqual(last["playing"] as? Bool, true)
-        XCTAssertEqual(last["label"] as? String, "3.1")
-        XCTAssertEqual(last["looping"] as? Bool, true)
-        XCTAssertGreaterThan(calls.names.lastIndex(of: RollCommand.position.rawValue) ?? 0, calls.names.lastIndex(of: RollCommand.load.rawValue) ?? 0)
     }
 }

@@ -25,7 +25,7 @@ enum PhotoPiece {
         return images.contains { type.conforms(to: $0) }
     }
 
-    /// Why a picture made no piece (its words: ImportWords.swift): it could not be read as a picture, or the piece was not
+    /// Why a picture made no piece: it could not be read as a picture, or the piece was not
     /// made.
     enum Failure: Error, Equatable {
         case unreadable
@@ -35,13 +35,26 @@ enum PhotoPiece {
     /// A JPEG or PNG picked with «Открыть файл» (v1.1, finding 29) made a piece of one page, as one photo of a page is:
     /// the same PDF of images, titled by the file's name, music-core writing in `language`. The player's file is only read.
     static func make(image url: URL, language: String) async -> Result<URL, Failure> {
-        let lent = url.startAccessingSecurityScopedResource()
-        let data = try? Data(contentsOf: url)
-        if lent { url.stopAccessingSecurityScopedResource() }
-        guard let data, let image = UIImage(data: data), let photo = PhotoImages.jpeg(image) else {
-            return .failure(.unreadable)
+        await make(images: [url], language: language)
+    }
+
+    /// Pictures of a piece's pages picked together (2.0's «Фото страниц», B-26) made one piece, a page each in the order
+    /// picked, titled by the first one's name; one that cannot be read as a picture makes none.
+    static func make(images urls: [URL], language: String) async -> Result<URL, Failure> {
+        var photos: [PhotoPage] = []
+        for url in urls {
+            let lent = url.startAccessingSecurityScopedResource()
+            let data = try? Data(contentsOf: url)
+            if lent { url.stopAccessingSecurityScopedResource() }
+            guard let data, let image = UIImage(data: data), let photo = PhotoImages.jpeg(image) else {
+                return .failure(.unreadable)
+            }
+            photos.append(PhotoPage(photo: photo))
         }
-        let pdf = await Task.detached(priority: .userInitiated) { PhotoImages.pdf([PhotoPage(photo: photo)]) }.value
-        return await make(pdf: pdf, pages: 1, title: ProjectFiles.title(of: url.lastPathComponent), language: language).mapError(Failure.notMade)
+        guard let first = urls.first else { return .failure(.unreadable) }
+        let pages = photos
+        let pdf = await Task.detached(priority: .userInitiated) { PhotoImages.pdf(pages) }.value
+        return await make(pdf: pdf, pages: pages.count, title: ProjectFiles.title(of: first.lastPathComponent), language: language)
+            .mapError(Failure.notMade)
     }
 }

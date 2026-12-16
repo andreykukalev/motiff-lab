@@ -1,4 +1,4 @@
-// The selection on the score (decision record 0018, section 3; design/kit/ds.css .band, .handle, .menu): a cobalt
+// The selection on the score (decision record 0018, section 3): a cobalt
 // band over the selected bars on each system they touch, round handles on the first and last barline that drag
 // the edges from barline to barline (selection-handles.ts), and the contextual menu placed above the band, which the
 // player can move aside (menu-drag.ts). The band and the handles are drawn in the score's content pixels, as the

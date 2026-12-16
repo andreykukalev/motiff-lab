@@ -222,6 +222,7 @@ public sealed partial class MusicCoreFacade
         new("project.summary", static (_, fields) => ProjectSummary(fields)),
         new("project.metadata", static (_, fields) => ProjectMetadata(fields)),
         new("project.drafts", static (_, fields) => DraftRequest.Of(ProjectIn(fields), Words.For(fields.Text("language")))),
+        new("project.card", static (_, fields) => CardRequest.Of(fields)),
         new("project.online", static (_, fields) => SyncRequest.Online(fields)),
         new("project.sync", static (_, fields) => SyncRequest.Next(fields)),
         new("project.pulled", static (_, fields) => SyncRequest.Pulled(fields)),

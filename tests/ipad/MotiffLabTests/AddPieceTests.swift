@@ -103,18 +103,6 @@ final class AddPieceTests: XCTestCase {
         XCTAssertEqual(why.message, "Этот PDF не удалось прочитать. Попробуйте заново сохранить его из программы, где он сделан.")
     }
 
-    func testTheCardSaysTheRecordingStaysOnThisIPadInBothLanguages() {
-        for language in ["en", "ru"] {
-            let text = UIText(language: language)
-            for key in ["library.fromRecording", "library.fromRecordingHint", "transcribe.signInPrompt", "transcribe.proPrompt"] {
-                XCTAssertNotEqual(text[key], key, "\(language) \(key)")
-            }
-            XCTAssertFalse(text["library.fromRecordingHint"].contains("Motiff Lab"), "\(language): nothing is sent from the card")
-        }
-        XCTAssertTrue(UIText(language: "en")["library.fromRecordingHint"].contains("on this iPad"))
-        XCTAssertTrue(UIText(language: "ru")["library.fromRecordingHint"].contains("на этом iPad"))
-    }
-
     /// A piece made from a second of a tone picked as «Etude take.wav», as Add piece makes it; the picked file and the
     /// project file go after the test.
     private func recordingPiece() async throws -> URL {
@@ -123,7 +111,7 @@ final class AddPieceTests: XCTestCase {
         try FileManager.default.createDirectory(at: picked.deletingLastPathComponent(), withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: picked.deletingLastPathComponent()) }
         try RecordingSound.wav(tone[...]).write(to: picked)
-        let project = try await RecordingPiece.make(picked, text: UIText(language: "en")).get()
+        let project = try await RecordingPiece.make(picked, language: "en").get()
         addTeardownBlock { try? FileManager.default.removeItem(at: project) }
         return project
     }
@@ -211,7 +199,7 @@ final class AddPieceTests: XCTestCase {
             defer { try? FileManager.default.removeItem(at: picked.deletingLastPathComponent()) }
             XCTAssertTrue(PhotoPiece.isImage(picked), name)
 
-            let project = try await PhotoPiece.make(image: picked, text: text).get()
+            let project = try await PhotoPiece.make(image: picked, language: text.language).get()
             defer { try? FileManager.default.removeItem(at: project) }
             let read = await PieceSummary.read(project)
             let summary = try XCTUnwrap(read, name)
@@ -229,14 +217,5 @@ final class AddPieceTests: XCTestCase {
         XCTAssertFalse(PhotoPiece.isImage(URL(fileURLWithPath: "/tmp/Prelude.musicxml")))
         XCTAssertFalse(PhotoPiece.isImage(URL(fileURLWithPath: "/tmp/Prelude.heic")))
         XCTAssertTrue(PhotoPiece.isImage(URL(fileURLWithPath: "/tmp/Prelude.JPEG")))
-    }
-
-    /// «Открыть файл» takes what the library opens and a JPEG or a PNG, by the one list its file importer is given
-    /// (ADD-01; named in v1.2, a leftover of 1.1).
-    func testOpenFileTakesWhatTheLibraryOpensAndAPicture() {
-        XCTAssertEqual(AddPieceWay.openable, OpenPiece.openable + PhotoPiece.images)
-        for type in [UTType.pdf, .jpeg, .png, .midi] {
-            XCTAssertTrue(AddPieceWay.openable.contains(type), type.identifier)
-        }
     }
 }

@@ -39,7 +39,6 @@ final class FocusModelTests: XCTestCase {
         var semitonesShown = 0
         /// Each time the page was held still (true) or let go (false).
         private(set) var still: [Bool] = []
-        private(set) var problems: [String?] = []
 
         func holdPage(still: Bool) {
             self.still.append(still)
@@ -48,17 +47,12 @@ final class FocusModelTests: XCTestCase {
         func selectPassage(from start: Double, to end: Double) async {}
 
         func reveal(_ tick: Double) async {}
-
-        func showProblem(_ message: String?) {
-            problems.append(message)
-        }
     }
 
     private var piece: Int32 = 0
     private var selection: SelectionModel!
     private var focus: FocusModel!
     private var score: FakeScore!
-    private let text = UIText(language: "en")
 
     override func setUp() async throws {
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
@@ -78,8 +72,8 @@ final class FocusModelTests: XCTestCase {
 
     private func select(_ onset: Double, _ end: Double) async throws -> ScoreSelection {
         let request = "{\"span\": {\"onset\": \(Int(onset)), \"end\": \(Int(end))}}"
-        let refused = await selection.select(in: piece, request: request, gesture: nil, step: false, picked: false, replaces: false)
-        XCTAssertNil(refused)
+        let taken = await selection.select(in: piece, request: request, gesture: nil, step: false, picked: false, replaces: false)
+        XCTAssertTrue(taken, "music-core takes the span")
         return try XCTUnwrap(selection.selection)
     }
 
@@ -106,8 +100,7 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(focus.unit?.number, 1)
         XCTAssertFalse(focus.canStepBack, "nothing before the first unit")
         XCTAssertTrue(focus.canStepOn)
-        let position = focus.position(in: text)
-        XCTAssertTrue(position.contains("\(first.name) 1 of \(units.count)"), position)
+        XCTAssertEqual(focus.place?.phrase, FocusPlace.Phrase(name: first.name, number: 1, count: units.count))
 
         _ = try await select(last.selectableOnset, last.selectableEnd)
         XCTAssertEqual(focus.unit?.number, units.count)
@@ -118,7 +111,7 @@ final class FocusModelTests: XCTestCase {
         let passage = try await select(first.selectableOnset, first.selectableOnset + 10)
         XCTAssertEqual(focus.unit?.number, 1)
         XCTAssertEqual(passage.firstBar, passage.lastBar)
-        XCTAssertEqual(focus.position(in: text), text.format("bars.one", String(passage.firstBar)))
+        XCTAssertEqual(focus.place, FocusPlace(firstBar: passage.firstBar, lastBar: passage.firstBar, phrase: nil))
     }
 
     func testAVersionsNotesAreKeptUntilTheNotesChange() async throws {
@@ -143,7 +136,7 @@ final class FocusModelTests: XCTestCase {
         XCTAssertNil(focus.unit)
         XCTAssertFalse(focus.canStepBack)
         XCTAssertFalse(focus.canStepOn)
-        XCTAssertEqual(focus.position(in: text), "")
+        XCTAssertNil(focus.place)
     }
 
     func testExpandOpensOnASelectionOnDrawnPagesWithThePenOffUntilTheWayBack() async throws {

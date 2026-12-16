@@ -18,12 +18,8 @@ protocol CheckScore: AnyObject {
     func applyLayers() async
     /// The notes changed: the player and the roll take them, and the score is engraved again and drawn with its marks.
     func notesDidChange() async
-    /// A word of guidance over the pill for a moment, by the key of its text.
-    func showNotice(_ key: String)
-    /// What went wrong, in the screen's problem line; nil for nothing.
-    func showProblem(_ message: String?)
-    /// Why the roll's notes cannot be edited on the notes shown now, a notice's key (v1.10: the piece in another key);
-    /// nil where they can.
+    /// Why the roll's notes cannot be edited on the notes shown now, a key (v1.10: the piece in another key); nil where
+    /// they can.
     var noteEditRefusal: String? { get }
 }
 
@@ -36,6 +32,19 @@ protocol CheckScore: AnyObject {
 /// that show Check, Fix notes, «Мои правки» and the note editor observe this model.
 @MainActor
 final class CheckModel: ObservableObject {
+    /// Why an assistant's draft was not accepted or undone: «Мои правки» is off, or music-core's words (empty when it gave
+    /// none, or with no piece open).
+    enum DraftRefusal: Equatable {
+        case editsOff
+        case said(String)
+
+        /// What the assistant keeps with the draft: music-core's words; none for «Мои правки» off.
+        var words: String? {
+            if case .said(let words) = self { return words }
+            return nil
+        }
+    }
+
     /// Whether the Check drawer is open: its flags show then even with extra information off.
     var drawerOpen = false {
         didSet {
@@ -72,7 +81,6 @@ final class CheckModel: ObservableObject {
     private let selection: SelectionModel
     /// Whether scans go as jobs to the server's engines on this iPad (`ScanServer.jobs`, Import's).
     private let scanJobs: @MainActor () -> Bool
-    private let text = UIText.current
     /// Where each bar starts, by the playback score, read while the notes have marks «что не так»: a mark names its bars
     /// only, and its flag needs where it lies (`readBars`).
     private var barStarts: [Int: Double] = [:]
@@ -127,9 +135,17 @@ final class CheckModel: ObservableObject {
     func flags(_ text: UIText) -> [[String: Any]] {
         let open: [[String: Any]] = check.openBars.compactMap { bar in
             guard let span = bar.span else { return nil }
-            return ["bar": bar.bar, "tick": span.lowerBound, "label": text.format("check.flagLabel", String(bar.bar), CheckShelf.reasonNames(bar.flags, text))]
+            return ["bar": bar.bar, "tick": span.lowerBound, "label": text.format("check.flagLabel", String(bar.bar), Self.reasonNames(bar.flags, language: text.language))]
         }
         return Self.adding(check.marks.compactMap { mark in barStarts[mark.bar].map { (bar: mark.bar, tick: $0, label: mark.text) } }, to: open)
+    }
+
+    /// "Bar too long, grace notes": a bar's reasons in music-core's words, each once.
+    nonisolated static func reasonNames(_ flags: [CheckFlagEntry], language: String) -> String {
+        var names: [String] = []
+        for flag in flags where !names.contains(flag.name) { names.append(flag.name) }
+        let locale = Locale(identifier: language)
+        return names.enumerated().map { $0.offset == 0 ? $0.element : $0.element.lowercased(with: locale) }.joined(separator: ", ")
     }
 
     /// `flags` with a flag at each bar of `marks`: its own, or its words added to the label of the flag that bar has
@@ -172,12 +188,9 @@ final class CheckModel: ObservableObject {
     // MARK: - Marks «что не так» (v1.6 c-14b3, the 1.6 plan's decision 15)
 
     /// «Что не так?»: what the page prints over the bars `first` to `last` (a meter or key at `first`), kept with the working
-    /// notes by music-core (`check.mark`) for their next reading, and flagged on the score; `told` says so over the pill,
-    /// for a mark made from the selection menu (E-scan-15).
-    func mark(_ choice: ReadingMarkChoice, first: Int, last: Int, told: Bool = false) {
-        changeCheck(.checkMark, choice.fields(first: first, last: last)) { [weak self] in
-            if told { self?.score?.showNotice("whatsWrong.markedNotice") }
-        }
+    /// notes by music-core (`check.mark`) for their next reading, and flagged on the score.
+    func mark(_ choice: ReadingMarkChoice, first: Int, last: Int) {
+        changeCheck(.checkMark, choice.fields(first: first, last: last))
     }
 
     /// «Убрать» on a mark: music-core takes it away (`check.unmark`), and its flag goes.
@@ -191,21 +204,17 @@ final class CheckModel: ObservableObject {
     }
 
     /// A call that changes what Check asks about and answers as `check` does (`check.resolve`, `check.mark`,
-    /// `check.unmark`): Check as it answers, the flags drawn again, then `then`; music-core's words when it refuses.
-    private func changeCheck(_ call: PieceCore.Call, _ fields: [String: Any], then: (@MainActor () -> Void)? = nil) {
+    /// `check.unmark`): Check as it answers and the flags drawn again; nothing changes when music-core refuses.
+    private func changeCheck(_ call: PieceCore.Call, _ fields: [String: Any]) {
         guard let piece = score?.pieceId else { return }
         let request = facadeRequest(fields)
         Task {
             let answer = await MusicCore.run { PieceCore(piece: piece).send(call, request) }
-            if let shelf = CheckShelf(answer: answer) {
-                // The bars first, so a mark shows with its flag.
-                await readBars(of: piece, marks: shelf.marks)
-                check = shelf
-                await score?.drawChecks()
-                then?()
-            } else {
-                score?.showProblem(FacadeAnswer.message(answer))
-            }
+            guard let shelf = CheckShelf(answer: answer) else { return }
+            // The bars first, so a mark shows with its flag.
+            await readBars(of: piece, marks: shelf.marks)
+            check = shelf
+            await score?.drawChecks()
         }
     }
 
@@ -217,10 +226,7 @@ final class CheckModel: ObservableObject {
             corrections = nil
             return
         }
-        guard editsOn else {
-            score?.showNotice("padEdits.offNotice")
-            return
-        }
+        guard editsOn else { return }
         showCheckBar(bar)
         correct(.bar, ["bar": bar])
     }
@@ -250,10 +256,7 @@ final class CheckModel: ObservableObject {
         Task {
             let answer = await PieceCore(piece: piece).variant(body)
             puttingVariant = false
-            guard let read = answer.value else {
-                score?.showProblem(FacadeAnswer.problem(answer.text))
-                return
-            }
+            guard let read = answer.value else { return }
             variantChoice.chose(bar: bar, engines: variant.engines, notes: check.fingerprint)
             corrections = NoteCorrections(read)
             readEdits(read)
@@ -270,30 +273,28 @@ final class CheckModel: ObservableObject {
     /// Accepts a draft of the assistant (#582 item 17.3) by its request (`AssistantDraftOffer.acceptRequest`): music-core
     /// makes it again from its call over the notes as they are now and adds its edits as corrections
     /// (`corrections.acceptDraft`), each undone like any other, and the score is engraved again. Nil when it is accepted,
-    /// else why not, in music-core's words (empty when it gave none).
-    func acceptAssistantDraft(_ request: String?) async -> String? {
-        guard editsOn else { return text["edits.off"] }
-        guard let piece = score?.pieceId, let request else { return "" }
+    /// else why not.
+    func acceptAssistantDraft(_ request: String?) async -> DraftRefusal? {
+        guard editsOn else { return .editsOff }
+        guard let piece = score?.pieceId, let request else { return .said("") }
         variantChoice.edited()
         let answer = await PieceCore(piece: piece).corrections(.acceptDraft, request)
-        guard let read = answer.value else { return FacadeAnswer.problem(answer.text) }
+        guard let read = answer.value else { return .said(FacadeAnswer.message(answer.text) ?? "") }
         readEdits(read)
         await score?.notesDidChange()
-        score?.showNotice("padAssistant.accepted")
         return nil
     }
 
     /// Undo on the assistant's accepted draft, from its first bar: the whole draft goes at once (`corrections.undoDraft`), as
-    /// on the web. Nil when it is undone, else why not, in music-core's words.
-    func undoAssistantDraft(firstBar: Int?) async -> String? {
-        guard editsOn else { return text["edits.off"] }
-        guard let piece = score?.pieceId else { return "" }
+    /// on the web. Nil when it is undone, else why not.
+    func undoAssistantDraft(firstBar: Int?) async -> DraftRefusal? {
+        guard editsOn else { return .editsOff }
+        guard let piece = score?.pieceId else { return .said("") }
         variantChoice.edited()
         let answer = await PieceCore(piece: piece).corrections(.undoDraft, facadeRequest(EditsLayerState.correctionsRequest([:], bar: firstBar)))
-        guard let read = answer.value else { return FacadeAnswer.problem(answer.text) }
+        guard let read = answer.value else { return .said(FacadeAnswer.message(answer.text) ?? "") }
         readEdits(read)
         await score?.notesDidChange()
-        score?.showNotice("padAssistant.undone")
         return nil
     }
 
@@ -306,10 +307,7 @@ final class CheckModel: ObservableObject {
         let body = facadeRequest(request)
         Task {
             let answer = await PieceCore(piece: piece).corrections(call, body)
-            guard let read = answer.value else {
-                score?.showProblem(FacadeAnswer.problem(answer.text))
-                return
-            }
+            guard let read = answer.value else { return }
             corrections = NoteCorrections(read)
             readEdits(read)
             if notes { await score?.notesDidChange() }
@@ -341,10 +339,7 @@ final class CheckModel: ObservableObject {
         let body = facadeRequest(fields)
         Task {
             let answer = await PieceCore(piece: piece).corrections(call, body)
-            guard let read = answer.value else {
-                score?.showProblem(FacadeAnswer.problem(answer.text))
-                return
-            }
+            guard let read = answer.value else { return }
             editsLayer = EditsLayerState(read.edits)
             if corrections != nil, read.bar == corrections?.bar { corrections = NoteCorrections(read) }
             await score?.notesDidChange()
@@ -362,14 +357,7 @@ final class CheckModel: ObservableObject {
     /// Edit notes in the roll's drawer (testing item 15): the editor opens on a draft in music-core, so every edit sounds
     /// and shows at once but the project file keeps the notes as they were until Save; Cancel puts them back.
     func beginNoteEdit() {
-        guard editsOn else {
-            score?.showNotice("padEdits.offNotice")
-            return
-        }
-        if let why = score?.noteEditRefusal {
-            score?.showNotice(why)
-            return
-        }
+        guard editsOn, score?.noteEditRefusal == nil else { return }
         noteEditor = NoteEditorState()
         noteEditCall(.begin, [:])
     }
@@ -422,10 +410,7 @@ final class CheckModel: ObservableObject {
         let body = facadeRequest(EditsLayerState.correctionsRequest(fields, bar: selection.selection?.firstBar))
         Task {
             let answer = await PieceCore(piece: piece).corrections(call, body)
-            guard let read = answer.value else {
-                score?.showProblem(FacadeAnswer.problem(answer.text))
-                return
-            }
+            guard let read = answer.value else { return }
             if noteEditor != nil {
                 noteEditor?.canUndo = read.canUndo
                 noteEditor?.changed = read.changed

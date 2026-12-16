@@ -86,7 +86,7 @@ const geometry = {
     },
 };
 
-function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges } = {}) {
+function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges, rule = (type) => (type === "touch" ? "longPress" : "now") } = {}) {
     const root = new FakeRoot();
     const said = [];
     const drawBand = (range) => {
@@ -106,7 +106,7 @@ function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid,
         geometry: () => geometry,
         beats: { lines: () => null, lineX: (_bar, line) => xOf(line) },
         on: () => on,
-        rule: (type) => (type === "touch" ? "longPress" : "now"),
+        rule,
         selection: () => selection,
         show: (range) => {
             said.push({ show: range });
@@ -192,6 +192,22 @@ test("taps: a bar outside selects it, a note head selects the note, the margin c
     const inside = page();
     inside.gesture([[400, 200]]);
     assert.equal(inside.said.some((step) => step.chosen || step.cleared || step.zoom), false);
+});
+
+test("the kit «Полка»'s touch (2.0): a tap is the page's, a double tap chooses the bar, an edge moves at once", () => {
+    const touch = () => "touch";
+    const once = page({ rule: touch });
+    once.gesture([[750, 260]], "touch");
+    assert.equal(once.said.some((step) => step.chosen || step.picked || step.cleared), false, "one tap leaves the sound's position to the page");
+    assert.equal(once.layer.swallowsClick(), false, "its click reaches the page");
+    const twice = page({ rule: touch });
+    twice.gesture([[750, 260]], "touch");
+    twice.gesture([[752, 262]], "touch");
+    assert.deepEqual(twice.said.find((step) => step.chosen), { chosen: { start: 3 * BAR, end: 4 * BAR }, how: "replace" }, "the bar, not the note");
+    assert.equal(twice.layer.swallowsClick(), true, "the second click does not move the sound's position again");
+    const edge = page({ rule: touch });
+    edge.gesture([[505, 290], [700, 290]], "touch");
+    assert.deepEqual(edge.said.find((step) => step.chosen), { chosen: { start: BAR, end: 3 * BAR }, how: "edit" });
 });
 
 test("the pen's colour bars (finding 31): with no selection and no edges every press is a new passage, as Select's", () => {

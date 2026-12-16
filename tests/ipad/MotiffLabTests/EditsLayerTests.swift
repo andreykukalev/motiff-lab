@@ -41,47 +41,6 @@ final class EditsLayerTests: XCTestCase {
 
     // MARK: - Reading the answers
 
-    func testAnAnswerWithTheLayerOnListsWhatNoLongerFitsOneRowPerNote() throws {
-        let answer = #"""
-        {"bar": 1, "notes": [], "removed": [], "canUndo": false, "changed": false, "count": 5, "layer": "on", "editsOff": false, "applied": 2,
-         "moved": [{"noteId": "n_0003", "to": "n_0004", "bar": 2}],
-         "unfit": [{"noteId": "n_0010", "bar": 4, "reason": "missing", "text": "The note is not there"},
-                   {"noteId": "n_0010", "bar": 4, "reason": "changed", "text": "The note is different now"},
-                   {"noteId": "n_0010", "bar": 4, "reason": "changed", "text": "The note is different now"},
-                   {"noteId": "n_0020", "bar": 7, "reason": "idTaken", "text": "A note with this id is already there"}],
-         "hidden": []}
-        """#
-        let state = try XCTUnwrap(layer(answer))
-        XCTAssertTrue(state.on)
-        XCTAssertEqual(state.count, 5)
-        XCTAssertEqual(state.moved, [EditsLayerState.Moved(noteId: "n_0003", to: "n_0004", bar: 2)])
-        XCTAssertEqual(state.unfit.count, 4)
-        XCTAssertEqual(state.unfitNotes, [
-            EditsLayerState.UnfitNote(id: "n_0010", bar: 4, reasons: ["The note is not there", "The note is different now"]),
-            EditsLayerState.UnfitNote(id: "n_0020", bar: 7, reasons: ["A note with this id is already there"]),
-        ])
-        XCTAssertTrue(state.shows)
-
-        let text = UIText(language: "en")
-        XCTAssertEqual(state.stateLine(text), [text.count("edits.count", 5), text.count("edits.unfit", 4), text.format("edits.moved", "1")].joined(separator: " · "))
-    }
-
-    func testOffSaysTheNotesAreAsRecognisedAndAStrictPieceIsOnWithNothingUnfit() throws {
-        let off = try XCTUnwrap(layer(#"{"bar": 1, "notes": [], "removed": [], "canUndo": false, "changed": false, "count": 0, "layer": "off", "moved": [], "unfit": [], "hidden": []}"#))
-        XCTAssertFalse(off.on)
-        XCTAssertTrue(off.shows, "off, the switch stays to turn them on again")
-        XCTAssertEqual(off.stateLine(UIText(language: "ru")), UIText(language: "ru")["edits.off"])
-
-        let strict = try XCTUnwrap(layer(#"{"bar": 1, "notes": [], "removed": [], "canUndo": false, "changed": false, "count": 2}"#))
-        XCTAssertEqual(strict, EditsLayerState(count: 2))
-        XCTAssertTrue(strict.on)
-        XCTAssertFalse(EditsLayerState(count: 0).shows, "no corrections, no switch")
-
-        XCTAssertNil(layer(#"{"error": "unavailable", "message": "Corrections are off."}"#))
-        XCTAssertEqual(EditsLayerState.opened(#"{"project": {"corrections": 3}}"#), EditsLayerState(count: 3))
-        XCTAssertEqual(EditsLayerState.opened(#"{"edits": {"count": 1, "layer": "off"}, "project": {"corrections": 1}}"#).on, false)
-    }
-
     // MARK: - Through music-core
 
     func testTurnedOffTheLayerIsKeptInTheFileAndRefusesCorrectionsUntilTurnedOn() throws {

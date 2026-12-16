@@ -111,7 +111,7 @@ enum DailyPages {
 
 /// The words of the reasons the batch keeps with a piece it could not read (`RecognitionItem.reason`, kept as they were
 /// said then: a scan's problem, `ScanProblem`, or why its PDF could not be read where it lies), which the interface hands
-/// in (the old one through ImportWords.swift).
+/// in.
 protocol RecognitionWords { func reason(_ problem: Error) -> String }
 
 /// Why one piece's notes were not read, and whether the batch stops there for it (no connection, no sign-in, no Pro, the

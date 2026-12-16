@@ -19,7 +19,7 @@ final class Player: ObservableObject {
     }
     @Published private(set) var ready = false
     /// That the sound or an instrument's samples could not be loaded: the interface says so in the player's language, not
-    /// the engine's or music-core's English (v1.4 r-1b; its words: PlaybackWords.swift).
+    /// the engine's or music-core's English (v1.4 r-1b).
     @Published private(set) var soundFailed = false
     /// The playback tempo and the piece's (#511 section 17): an object of its own, so that the pill's tempo control observes
     /// it alone and is not drawn again with every position report while playing; a change applies to the engine at once.

@@ -67,17 +67,4 @@ final class TypingFocusTests: XCTestCase {
         focus.began(other)
         XCTAssertTrue(focus.editing)
     }
-
-    func testThePillRisesOnlyAboveAHiddenKeyboardsBar() {
-        let touch = CGFloat.ds("h-touch")
-        XCTAssertFalse(KeyboardLift.isBar(nil))
-        XCTAssertFalse(KeyboardLift.isBar(.zero))
-        // iPadOS's bar of a hidden keyboard (the language, Undo): a strip at the bottom.
-        XCTAssertTrue(KeyboardLift.isBar(CGRect(x: 0, y: 1310, width: 1024, height: 56)))
-        // The whole keyboard: the screen ignores it and the pill stays.
-        XCTAssertFalse(KeyboardLift.isBar(CGRect(x: 0, y: 1000, width: 1024, height: touch * 8)))
-        let pill = CGRect(x: 300, y: 1290, width: 420, height: 52)
-        let bar = CGRect(x: 0, y: 1310, width: 1024, height: 56)
-        XCTAssertEqual(KeyboardLift.lift(of: pill, keyboard: bar, gap: 12), pill.maxY - bar.minY + 12)
-    }
 }

@@ -51,8 +51,9 @@ maintained by iPad work. The rest is in `archive/web`, frozen.
 `archive/Directory.Build.props` is empty on purpose: it keeps the repository's MSBuild rules (warnings as errors, code
 style, metrics) away from the archived project.
 
-Rules while frozen (0032, 0033): no changes in `archive/`, not even to keep it compiling (the one exception: the icon
-sprite `node tools/icons/build.mjs` writes with the iPad's icons). A change to a shared module that
+Rules while frozen (0032, 0033): no changes in `archive/`, not even to keep it compiling (the one exception was the icon
+sprite the old kit's icon tool wrote with the iPad's icons; the tool went with the old kit at the 2.0 cutover, so the
+web's sprite stays as it is until the web comes back). A change to a shared module that
 alters what the web would show gets one line in `web-backlog.md`. Never import archived code into the iPad app or
 `src/shared`.
 

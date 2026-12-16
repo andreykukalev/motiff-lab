@@ -1,9 +1,3 @@
 {
-  "selection.clearedToast": "Выделение снято",
-  "selection.bringBack": "Вернуть",
-  "selection.holdHint": "Задержите касание, чтобы начать новое выделение",
-  "selection.byBeats": "По долям",
-  "selection.noNotes": "Здесь нет нот: выделение осталось прежним",
-  "selection.replacedToast": "Выделение заменено",
-  "selection.tooLong": "Выделение — не больше 32 тактов: оно осталось прежним"
+  "selection.byBeats": "По долям"
 }

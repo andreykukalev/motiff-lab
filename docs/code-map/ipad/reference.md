@@ -4,8 +4,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Reference`.
 
 ## Files
 
-`Reference`, `ReferenceCard`, `ReferenceChordsScales`, `ReferenceExplorer`, `ReferenceExplorerView`, `ReferenceLookup`,
-`ReferenceNotation`, `ReferenceNotationView`, `ReferenceSheet`, `ReferenceOpening`, `ChordGlance` (`.swift`).
+`Reference`, `ReferenceChordsScales`, `ReferenceExplorer`, `ReferenceLookup`, `ReferenceNotation`, `ReferenceOpening`
+(`.swift`). The 2.0 cutover deleted the views (`ReferenceCard`, `ReferenceExplorerView`, `ReferenceNotationView`,
+`ReferenceSheet`, `ChordGlance`); what is said of them below is history.
 
 ## The contract others may rely on
 

@@ -30,22 +30,10 @@ final class SignInBaselineTests: XCTestCase {
         XCTAssertEqual(ScanProblem.signInAgain.text(UIText(language: "en")), "Sign in again: the sign-in on this iPad has expired.")
         XCTAssertFalse(ScanProblem.signInAgain.failsOnlyItsPage, "every page after would meet it: the batch pauses")
         XCTAssertEqual(ScanProblem(token: .offline)?.text(russian), "Нет связи с интернетом. Проверьте подключение и попробуйте ещё раз.")
-        XCTAssertEqual(russian["settings.signIn"], "Войти")
-        XCTAssertEqual(russian["recognition.stopped.signInAgain"], "Войдите снова: вход истёк, распознавание на паузе")
-        XCTAssertEqual(russian["settings.planSignIn"], "Станет известен, когда вы войдёте снова.")
 
         let signedOut = Account(options: nil)
         let none = await signedOut.tokenUpdatingSignIn("api://motiff/Scan")
         XCTAssertEqual(none, .signedOut)
         XCTAssertFalse(signedOut.signInExpired, "signed out: no «Войдите снова»")
-    }
-
-    /// SIGN-02 (E-sources-3): signed out while a recording or a PDF of the recognise panel is with the server, the line of
-    /// what blocks a new Send shows above the job, whose progress and held Send and Cancel stay until it ends; then only
-    /// the line is left.
-    func testSIGN02SignedOutWhileItReadsTheLineShowsAboveTheJobWhoseProgressStays() {
-        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: true, busy: true), "the job's progress stays under the line")
-        XCTAssertFalse(SourcesRecognisePanel.showsSend(blocked: true, busy: false), "the job ended: the line alone")
-        XCTAssertTrue(SourcesRecognisePanel.showsSend(blocked: false, busy: false), "nothing blocks: Send")
     }
 }

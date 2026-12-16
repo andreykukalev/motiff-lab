@@ -1,7 +1,7 @@
 @testable import MotiffLab
 
 /// The score as Check sees it (`CheckScore`), for `CheckModelTests` and `ReadingMarksTests`: what was asked of it, in
-/// order, the passages and bars it was asked to select, and what it was asked to say.
+/// order, and the passages and bars it was asked to select.
 @MainActor
 final class FakeCheckScore: CheckScore {
     var pieceId: Int32?
@@ -10,8 +10,6 @@ final class FakeCheckScore: CheckScore {
     private(set) var asked: [String] = []
     private(set) var shown: [Range<Double>] = []
     private(set) var selected: [ClosedRange<Int>] = []
-    private(set) var notices: [String] = []
-    private(set) var problems: [String?] = []
 
     func showSpan(_ span: Range<Double>) {
         shown.append(span)
@@ -31,14 +29,6 @@ final class FakeCheckScore: CheckScore {
 
     func notesDidChange() async {
         asked.append("notesDidChange")
-    }
-
-    func showNotice(_ key: String) {
-        notices.append(key)
-    }
-
-    func showProblem(_ message: String?) {
-        problems.append(message)
     }
 
     func count(_ what: String) -> Int { asked.filter { $0 == what }.count }

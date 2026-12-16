@@ -7,10 +7,14 @@ builds: [`score.md`](score.md).
 
 ## How the app loads it
 
-`ScoreController` loads `Web/score.html` (`BundleSchemeHandler`), which loads `Web/score.js`, now only the entry: one
+`ScoreController` loads `Web/score.html` (`BundleSchemeHandler`; the kit «Полка»'s page since the 2.0 cutover, its CSS `polka-tokens.css` and `score.css`), which loads `Web/score.js`, now only the entry: one
 `import "../score/ipad-page/page.js"`. `dotnet build src/shared` compiles the modules to `wwwroot/js/score/ipad-page/`,
 which `project.yml` bundles with the rest of `wwwroot/js/score` as `score/`. The `dependencies` check follows the imports
 from `Web/*.js` through these modules into the bundled folders.
+
+The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
+made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
+(a new web view took about 2.3 s on the simulator before WebKit started its page).
 
 ## The contract
 

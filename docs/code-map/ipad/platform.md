@@ -1,5 +1,10 @@
 # Code map: iPad `Platform/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `BackgroundReading`, `ChordCard`, `ConcertCover`, `Design`, `PieceRoom`, `PieceScreen`, `PlatformMeasures`,
+`PlatformWords`, `SettingsView`, `SheetLook` (`.swift`) are gone with it. What is said of them is history; the kept
+files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. What every folder may use; it may use none, and its known edges are baseline entries.
 
 ## Files
@@ -31,7 +36,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `starter`, a piece the app carries opened with its title, composer and tag set (`project.metadata` on the open piece,
   v1.17). `StarterPieces.swift` (v1.17): `StarterPiece` and `StarterPieces`, the list the app carries
   (`src/shared/Playback/Starter/StarterLibrary.json`, Für Elise first; `others`, `details`). `ProjectFiles.swift`:
-  `ProjectFileCache`, the projects' folder, `save`, `saveNew`, `newURL(for:)` (the one naming of a new project file, by
+  `ProjectFileCache`, the projects' folder, `save`, `discard` and `keep` (an open piece being deleted: no save writes
+  its file from then on, until kept), `saveNew`, `newURL(for:)` (the one naming of a new project file, by
   the work's title, `fileName(for:)` safe, numbered when taken), `PieceSummary` (`isCopy(of:bytes:)`, a piece the app carries as it gave it, v1.17; since v1.13 its `marks`, `drafts` with `read(_:drafts:)`'s `project.drafts`, and
   `opened`). `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once. `ScanReview.swift`: a scan's Check bars kept on
@@ -82,7 +88,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
   process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
-- `MotiffLabApp.swift` (the app, its settings and account in the environment); `ScreensHook.swift` (the Debug probe
+- `Polka/`: version 2.0's kit «Полка», its generated tokens and icons and its SwiftUI components, mapped in
+  [`polka-kit.md`](polka-kit.md).
+- `MotiffLabApp.swift` (the app, its settings and account in the environment; in Debug, `-ml-polka-gallery` opens the kit's
+  gallery in its place); `ScreensHook.swift` (the Debug probe
   `ScreensProbe`, under `-ml-screens`); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
   the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
 

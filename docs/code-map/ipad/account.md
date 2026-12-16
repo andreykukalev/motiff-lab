@@ -1,5 +1,9 @@
 # Code map: iPad `Account/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `AboutPanel`, `AccountPanel`, `Licences`, `ProblemReport`, `ProfileEditor` (`.swift`) are gone with it. What is
+said of them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Account`. `Account.json` (both environments'
 servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-version.sh` sets its "Default".
 
@@ -8,13 +12,6 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 `About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
 `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SyncConflict`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
-
-v2.0 stage 0 (`docs/v20-kept-layer.md`): the models say no words. `Account` tells a sign-in's failure as
-`signInFailure` (`SignInFailure`) and a profile not kept as `ProfileNotSaved`; `SyncConflict` its places by `Kind`;
-`TestLibrary.Outcome.refused` a `Refusal`; `OnlineProjects` its failures as `OnlineFailure` (Platform). The old interface's
-words for them, and `Account.problem`, `OnlineDeletion.problemKey`, `ServerEnvironment.nameKey`, `SyncConflict.line`, are
-in `AccountWords.swift`; the views of `Environments`, `OnlineProjects` and `TestLibrary` are in `EnvironmentPanel`,
-`OnlineShelf` and `TestLibraryPanel`.
 
 - `Account.swift`: MSAL sign-in (the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
@@ -54,24 +51,8 @@ in `AccountWords.swift`; the views of `Environments`, `OnlineProjects` and `Test
 
 ### Settings (W2.12, v1.6 i-14)
 
-`Account/SettingsView.swift` was cut by model, controller and views:
-
 - The model: the device's settings, `Platform/DeviceSettings.swift` ([`platform.md`](platform.md)), which eight folders
   read; the account's state stays `Account`'s.
-- The sheet: `Workspace/SettingsSheet.swift`, seven sections since v1.12 (Score with the presets first, Layers, Piano
-  roll, Instrument with «Моя рука» and «Моя гитара», Appearance, Account, About; no page repeats its section's name,
-  E-settings-6) on the left in landscape, as tabs in portrait (ids `ml-settings-<section>`, the page `ml-settings-pane`); the piece's own choices listed, to clear in one tap. It
-  composes the settings with this folder's panels, Import's scan server (`ScanPanel`, the engine's choice) and Marks'
-  kinds of extra information, so it is Workspace's. Since v1.13 (plan item 4) «Аккаунт» says where scans go in one line,
-  «Распознавание» (`recognitionLine`: Motiff Lab's scan server, the player's own by its host, or off, the last two
-  pointing to «Для проверки», E-settings-10); `ScanPanel` and the engine are the content it hands `AboutPanel` for «Для
-  проверки». Opened from the library, the score and the PDF (`section: .account`; on «О приложении» with «Для проверки»
-  shown, `showTesting`, from the PDF's set-up line when no scan server is set).
-- `AccountPanel.swift`: the Account section's account: signed out (why, «Войти», «Создать учётную запись», how one signs in, `settings.signInHow`, the problem);
-  signed in, in this order: who (`PlayerAvatar`), the profile (`ProfileEditor` or «Изменить профиль»),
-  `accountActions` («Выйти», «Удалить аккаунт и данные онлайн» with its alert, E-settings-4), the plan (a tester's Pro | no Pro) and saving online (`CloudSync.onKey`). An action of
-  the account itself joins `accountActions`. `PlayerAvatar` is also the
-  library's.
 - `ProfileController.swift`: the profile being edited, from the account's profile: the name (cut at `longestName`, none
   when only spaces), the photo (`choosePhoto`: its middle square; the latest choice or removal wins, E-settings-3) and
   `save` (one at a time, E-settings-2; true once kept, else `message`). `ProfileEditor.swift` shows it; the photo

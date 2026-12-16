@@ -170,20 +170,3 @@ extension ScoreController {
         await scorePage.send(.closed, closedNotes.pageArgument(label: text["closed.label"]))
     }
 }
-
-extension ScoreWorkspace {
-    /// The one owner of closed notes on this screen, the score's (lane `self` calls it from the door «Сам» and its lens).
-    var closedNotes: ClosedNotes { score.closedNotes }
-
-    /// What is closed changed: the page and the roll draw it.
-    func closedChanged() {
-        roll.hidden = closedNotes.hiddenOnRoll
-        Task { await score.sendClosedNow() }
-    }
-
-    /// A view shown over the piece (a draft, other Notes; `ScoreScreenContent.switchShown`), or nil for the piece again:
-    /// another view of the notes opens the piece's closed notes (E-closed-12).
-    func viewShownOver(_ view: ScoreScreenContent.ShownView?) {
-        if view != nil { closedNotes.end() }
-    }
-}

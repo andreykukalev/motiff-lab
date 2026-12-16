@@ -28,11 +28,11 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
 
 ## Swift
 
-- `PageViewSettings.ahead` (on by default, one choice for both shapes; kept over pages laid out for the screen,
-  `onScreenPages`), its switch in `PageViewMenu` where one page shows whole.
-- `ScoreController.aheadArea` from the page's `ahead` event; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
+- `PageViewSettings.ahead` (off by default since 1.7.1, one choice for both shapes; kept over pages laid out for the
+  screen, `onScreenPages`; kept as `motiff.pageView.halfAhead`); no 2.0 control yet (the sources do not place one, a
+  question for Andrei in the stage-1 baseline draft), so only the setting kept from before turns it on.
+- `ScoreController.aheadArea` (published) from the page's `ahead` event; the piece screen of «Полка» names its halves; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
   stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
-- `ScoreScreenReactions.swift`: ДНК's «show in score» reveals the passage while the pages turn.
 - The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,
   `PdfTurn.inkRows` and `inkSpans` from a small picture of the page, kept per page in `inkBands`, `bands(ofPage:)`),
   `showAhead` (a picture of the next page's top in PDFKit's document view, its hairline one point on the screen),
@@ -43,4 +43,5 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
 Node test `page-turn` (the table, `followed`); page scenario `score-page-turn` (the half, its presses, the drawer, the
 following, the hand's hold, «к игре», a loop, a place gone to, the copy's staff lines); `PageViewTests` (the setting, no
 stroke on the half, the pinch held again); `PdfPagingTests` (the table, bands of ink, a printed page's line, the half,
-zoomed in, a new size); `ScorePageContractTests` (the `ahead` event).
+zoomed in, a new size); `ScorePageContractTests` (the `ahead` event); `MotiffLabScreens/ScreensUITests.swift`
+(`half-page`: «Половина перелистнута» and the next page whole).

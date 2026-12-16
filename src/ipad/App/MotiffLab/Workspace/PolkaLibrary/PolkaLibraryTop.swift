@@ -1,0 +1,126 @@
+import SwiftUI
+
+/// What stands over the library's list (canvas B-12, B-58, B-59, B-60, P-05): in landscape the section's title in
+/// `display` with its count, the search at the end and, over the pieces, the order; under them the filters and, while
+/// they or the search narrow the pieces, how many are found of all and where («5 из 214. Найдено по названию, композитор
+/// Фредерик Шопен.», B-59). «Выбрать» follows the order (B-58); while pieces are chosen its bar stands under the filters.
+/// In portrait the bar holds the title, so the search takes the width and the order and the filters scroll sideways
+/// under it.
+struct PolkaLibraryTop: View {
+    @ObservedObject var library: LibraryModel
+    @ObservedObject var browser: PolkaLibraryBrowser
+    let wide: Bool
+    let title: String
+    let count: Int
+    let text: UIText
+    let ask: (PolkaLibraryAsking) -> Void
+
+    private var pieces: Bool { !browser.recentShown }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            if wide {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaLibraryTitle(title: title, count: count)
+                    Spacer(minLength: PolkaSpace.md)
+                    PolkaLibrarySearchField(search: $library.query.search, text: text)
+                        .frame(maxWidth: PolkaMeasure.librarySearchWidth)
+                    if pieces {
+                        PolkaLibraryOrder(sort: $library.query.sort, text: text)
+                        chooseButton
+                    }
+                }
+                if pieces { filters }
+            } else {
+                PolkaLibrarySearchField(search: $library.query.search, text: text)
+                if pieces {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: PolkaSpace.sm) {
+                            PolkaLibraryOrder(sort: $library.query.sort, text: text)
+                            chooseButton
+                            filters
+                        }
+                    }
+                }
+            }
+            if pieces, browser.chosen != nil {
+                let chosen = browser.chosenPieces
+                PolkaLibraryChoosingBar(count: chosen.count, playlists: library.playlistsEditable, text: text,
+                                        tag: { ask(.tagPieces(chosen)) }, playlist: { ask(.playlistPieces(chosen)) },
+                                        delete: { ask(.delete(chosen)) }, done: { browser.choose(false) })
+            } else if pieces && library.query.narrows && browser.list.found > 0 {
+                Text(PolkaLibraryFoundWords.line(browser.list, library.query, text))
+                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
+            }
+        }
+    }
+
+    private var filters: some View {
+        PolkaLibraryFilters(library: library, browser: browser, text: text, saveSelection: { ask(.saveSelection) })
+    }
+
+    /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once.
+    @ViewBuilder private var chooseButton: some View {
+        if browser.chosen == nil && browser.list.found > 0 {
+            Button(text["polkaLibrary.choose"]) { browser.choose(true) }
+                .buttonStyle(.polka(.normal, place: .panel))
+                .accessibilityHint(text["polkaLibrary.choose.hint"])
+        }
+    }
+}
+
+/// «5 из 214. Найдено по названию, композитор Фредерик Шопен.» (canvas B-59): how many of all, then, for a search, where
+/// its words were found and the filters that narrow it.
+enum PolkaLibraryFoundWords {
+    static func line(_ list: PolkaLibraryList, _ query: LibraryQuery, _ text: UIText) -> String {
+        let head = text.format("polkaLibrary.found", String(list.found), String(list.total))
+        guard !list.matchedBy.isEmpty else { return head }
+        let fields = list.matchedBy.map { text["polkaLibrary.foundBy." + $0.rawValue] }.joined(separator: ", ")
+        var parts = [text.format("polkaLibrary.foundBy", fields)]
+        if let composer = query.composer { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.composer"], composer)) }
+        if let tag = query.tag { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.tag"], tag)) }
+        if let playlist = query.playlist { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.playlist"], playlist)) }
+        if query.withoutNotes { parts.append(text["polkaLibrary.foundWith.withoutNotes"]) }
+        return head + " " + parts.joined(separator: ", ") + "."
+    }
+}
+
+/// The section's title in `display` and its count beside it.
+struct PolkaLibraryTitle: View {
+    let title: String
+    let count: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+            Text(title).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            Text(String(count)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The library's bar in portrait (P-05): «Разделы», which opens the column of sections, the section's title and count,
+/// and «Добавить пьесу» at the end, over a `line` rule.
+struct PolkaLibraryPortraitBar: View {
+    let title: String
+    let count: Int
+    let text: UIText
+    let sections: () -> Void
+    let add: () -> Void
+
+    var body: some View {
+        HStack(spacing: PolkaSpace.md) {
+            Button(action: sections) {
+                Label { Text(text["polkaLibrary.sections"]) } icon: { PolkaIcon(.list, size: PolkaMeasure.iconMedium) }
+            }
+            .buttonStyle(.polka(.normal))
+            PolkaLibraryTitle(title: title, count: count)
+            Spacer(minLength: 0)
+            PolkaLibraryAddButton(text: text, add: add)
+        }
+        .frame(minHeight: PolkaSize.topbar)
+        .padding(.vertical, PolkaSpace.xs)
+        .overlay(alignment: .bottom) { PolkaRule() }
+    }
+}

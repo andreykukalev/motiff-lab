@@ -1,5 +1,9 @@
 # Code map: iPad `Assistant/`
 
+**2.0 cutover (2026-12-15):** the old interface is deleted (ADR 0041, `docs/v20-kept-layer.md`); of the files this map
+names, `AnswerLinkViews`, `AskField`, `AssistantPracticeChip`, `DictationButton`, `DraftAssistant`, `ScoreScreenAnswers`
+(`.swift`) are gone with it. What is said of them is history; the kept files' entries stand.
+
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
 
 ## Files
@@ -27,14 +31,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Assistant`.
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`. `AssistantChat.swift`: `JSONValue`,
   the turn format v1, cited facts, a fallback's `reason` and its words (`AssistantExchange.reasonKey`, v1.2). `AssistantRelay.swift`: `/assistant/status`, `/assistant/turn`.
 - `AssistantStore.swift`: conversations by piece in Application Support (never the project file).
-- `AssistantPanel.swift`, `AssistantSide.swift`: the side panel, the consent, the list, `AssistantPendingView`,
-  `AssistantProblemLine`. `AssistantContextual.swift`: the small chat at the selection (`SelectionCard` shows it, from «Спросить» in the shelf's «Ещё…»;
-  «Продолжить в чате», `continueHere`, starts a conversation in the panel with its question and answer),
-  `KeyboardLift`.
-- `ChatFollow.swift`: `ChatFollow`, the one follow rule of both chats (a height change is growth, an end moved at the
-  same height the player; scrolled up, nothing pulls back; a new answer from its start, the question on its way at the
-  end), and `FollowingScroll`. The chat at the selection's card drags by its head only (`menuDragHandle`, Selection's
-  `MenuDrag`), so its answer scrolls by finger and Pencil.
 - `AssistantPractice.swift` (v1.2): `AssistantPracticeOffer`, a `practice.suggest` result; `AssistantPracticeChip.swift`,
   the answer's action chip (v2.0 stage 0: its own file), whose tap the screen routes to Workspace's `ScoreController.practiseSuggestion` (`ScorePractice.swift`).
 - `AnswerLinks.swift` (the Assistant links, 2026-12-09): `AnswerLink` (what a cited fact or a term opens: a chord, a key,

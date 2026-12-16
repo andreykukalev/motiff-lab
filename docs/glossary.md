@@ -5,8 +5,8 @@
 One name for one concept, in Russian and in English, for every text the iPad shows: buttons, menus, hints, VoiceOver,
 messages, the assistant's fixed texts. A new text uses these words; a word in «Never say» does not appear on the screen
 (`tests/shared/glossary.test.mjs` checks the interface texts for the words of that column that their spelling alone tells apart, with the allowed places named there).
-Each choice is what the screens said most in v1.10, the kit's names (`design/kit/docs/01-ux-concept.md`,
-`02-design-system.md`) and the UI assessment of 2026-12-05 («Слишком много названий»). Icons: `docs/ui-conventions.md`.
+Each choice is what the screens said most in v1.10, the old kit's names (its UX concept and design system, deleted with
+it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком много названий»). Icons: the kit «Полка» (`design/polka/icons`).
 
 ## Things on the screen
 

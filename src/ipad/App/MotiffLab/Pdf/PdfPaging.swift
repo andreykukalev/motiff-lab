@@ -302,10 +302,10 @@ extension BarPdfView {
         let frame = host.convert(shown, from: self)
         let picture = UIImageView(image: PdfTurn.top(of: next.thumbnail(of: shown.size, for: displayBox), cut: part.cut, line: part.line))
         picture.frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * part.line)
-        // The document view is scaled with the page: the hairline is the design's one point on the screen, whatever the scale.
+        // The document view is scaled with the page: the hair line is the kit's one point on the screen, whatever the scale.
         let hairline = 1 / max(host.convert(CGRect(x: 0, y: 0, width: 1, height: 1), to: self).height, 0.01)
         let rule = UIView(frame: CGRect(x: 0, y: picture.bounds.height - hairline, width: picture.bounds.width, height: hairline))
-        rule.backgroundColor = DesignTokens.dynamicColor("hairline")
+        rule.backgroundColor = .polka(PolkaPalette.hair)
         picture.addSubview(rule)
         picture.isUserInteractionEnabled = true
         picture.accessibilityElementsHidden = true
@@ -328,7 +328,7 @@ extension BarPdfView {
 
     /// A tap on the next page's top half shows that page whole (E-score-22); at the screen's edges it turns as anywhere.
     @objc private func tappedAhead(_ tap: UITapGestureRecognizer) {
-        guard PageTurnGestures.edgeTurn(tap.location(in: self).x, width: bounds.width) == 0 else { return }
+        guard PageTurnGestures.edgeTurn(tap.location(in: self).x, width: bounds.width, zone: PolkaSize.touchMin) == 0 else { return }
         showView(first + 1)
     }
 
@@ -371,7 +371,7 @@ extension PdfController {
     /// edges at the chosen size and while no stroke is being written; two fingers tapped twice bring the size back. On a
     /// PDF linked in Files too, which takes no ink (E-pdf-5).
     func attachTurns(to view: BarPdfView) {
-        pageTurns.attach(to: view, edgeTaps: true)
+        pageTurns.attach(to: view, swipes: true, edgeZone: PolkaSize.touchMin)
         let turns: () -> Bool = { [weak self, weak view] in
             guard let self, let view else { return false }
             return view.paging != nil && !view.zoomed && !self.ink.down

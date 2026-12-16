@@ -36,11 +36,6 @@ enum ExpandRules {
         focused ? .nothing : owner
     }
 
-    /// The stylus menu's controls in Expand: none, as there is no selection to undo, redo or clear there (#521 19.3).
-    static func ringControls(focused: Bool, otherwise controls: [StylusRules.RingControl]) -> [StylusRules.RingControl] {
-        focused ? [] : controls
-    }
-
     /// The playback model as Expand holds a drag (#533 2): the passage as a selection that always loops, so the playhead
     /// taken is the blue one, kept inside the passage, and the steps are never the loop's.
     static func held(_ passage: Range<Double>, tick: Double, transport: TransportState) -> PlaybackModel.State {
