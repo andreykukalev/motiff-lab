@@ -114,14 +114,16 @@ Andrei, 2026-11-26).
   real iPad and music-core's cache (the pull request ran the tests on its merge commit); the tests run on
   every version tag (`v*`, with the asserting walk of the screens) and by hand; the walk and the switch tests also run
   nightly on `develop` when it changed, once that schedule is on `main`. A failing walk fails its run. By hand, tick
-  Walk for the asserting walk (a few minutes); Screenshots, the pictures for the mockups, holds the only Mac for about an
-  hour and every pull request's iPad run queues behind it, so start it only when the pictures are needed. For
+  Walk for the asserting walk (a few minutes); Screenshots, the pictures for the mockups, takes about two hours on GitHub's
+  machine, so start it only when the pictures are needed. For
   `src/ipad/App`, fix the expectations in `tests/ipad/MotiffLabTests` in the same commit.
-- When Andrei's Mac is off, iPad runs wait for it in the queue, and so do the pull requests that need them: Andrei
+- Pull requests' iPad runs and runs with the speed test go to Andrei's Mac; every other iPad run (develop, tags,
+  nightly, by hand without the speed test) goes to GitHub's macOS (Andrei, 2026-12-16, `.github/workflows/ipad.yml`).
+- When Andrei's Mac is off, its iPad runs wait for it in the queue, and so do the pull requests that need them: Andrei
   deletes the repository variable `IPAD_RUNNER` (Settings → Secrets and variables → Actions → Variables), cancels the
   waiting runs and starts them again (a re-run or a new push), and they run on GitHub's macOS (10–20 minutes);
   `infra/github/mac-runner.sh` sets the variable again. Agents tell the lead; they never change it.
-- Andrei's Mac is the only machine for iPad runs, and there will be no other (Andrei, 2026-11-18). A longer queue
+- Andrei's Mac is the only machine for pull requests' iPad runs (Andrei, 2026-11-18). A longer queue
   makes nothing faster: every run that lands wakes an agent, which reads its whole context again, and every merge
   makes the waiting pull requests build again on the new `develop`. So a lead runs at most two tracks whose pull
   requests need the iPad run: one pull request on the Mac, the next reviewed before its push. The reviewer reads the

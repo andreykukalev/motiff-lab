@@ -98,15 +98,18 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
   below) without running the Swift tests again: the pull request ran them on its merge commit. The tests run on every
   version tag and by hand (nightly once the schedule below is on `main`). The walk
   of the screens' journeys (`tests/ipad/MotiffLabScreens`, asserting, one appearance, a few minutes) runs on tags,
-  nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked (every appearance, about half
-  an hour, during which the Mac takes no other run and pull requests queue behind it). Either fails its run when the
+  nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked (every appearance, about two
+  hours on GitHub's machine). Either fails its run when the
   walk fails. A scheduled job starts the walk and the switch test on `develop` each night it changed; a schedule runs
   the default branch's copy of the workflow, so it works once the workflow is released to `main`.
 - music-core's framework is cached by the hash of its sources. The `iPad` run on `develop` after a change saves it, so
   pull requests to `develop` take it from the cache instead of three NativeAOT builds.
-- It runs on GitHub's macOS, or on Andrei's Mac as a self-hosted runner when the repository variable `IPAD_RUNNER`
-  names its label (`motiff-mac`). A pull request from a fork always runs on GitHub's machines; outside collaborators'
-  runs need approval (Settings → Actions → General). Removing the variable moves the runs back to GitHub.
+- Where it runs (Andrei, 2026-12-16): a pull request's run and a run with the speed test run on Andrei's Mac as a
+  self-hosted runner when the repository variable `IPAD_RUNNER` names its label (`motiff-mac`); every other run
+  (`develop` after a merge, tags, nightly, by hand without the speed test, the pictures) runs on GitHub's macOS with the
+  Mac's major Xcode (`xcode-27`), free in a public repository. The frameworks' caches are named by the major Xcode, so
+  both share them. A pull request from a fork always runs on GitHub's machines; outside collaborators' runs need
+  approval (Settings → Actions → General). Removing the variable moves every run to GitHub.
   `infra/github/mac-runner.sh` on the Mac sets all of this up, under a hidden account `runner` as a background daemon
   that keeps the Mac awake on the charger with the lid closed (`--remove` undoes it).
 

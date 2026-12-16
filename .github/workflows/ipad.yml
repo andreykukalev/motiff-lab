@@ -12,14 +12,17 @@
 #   develop), on the tag, and nightly once the schedule is on main.
 # - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything, with the
 #   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
-#   pictures for the mockups (only with Screenshots ticked: every appearance, about an hour, during which the Mac
-#   takes no other run and pull requests queue behind it), the switch test (ticked) and the speed test (ticked;
-#   docs/performance-baseline.md).
+#   pictures for the mockups (only with Screenshots ticked: every appearance, about two hours on GitHub's machine), the
+#   switch test (ticked) and the speed test (ticked; docs/performance-baseline.md).
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
 #   develop's own copy; it starts working once this file is released to main.
-# The runner is Andrei's Mac when the repository variable IPAD_RUNNER names it; deleting the variable moves every run
-# to GitHub's macOS (docs/repository-structure.md, "iPad builds"). Releases are built by Andrei in Xcode.
+# Where it runs (Andrei, 2026-12-16: spread the load between his Mac and GitHub): a pull request's run and a run with the
+# speed test go to Andrei's Mac when the repository variable IPAD_RUNNER names it: a pull request waits on ipad-gate, so
+# it gets the warm Mac, and the speed test's budgets were measured on that Mac. Every other run (develop after a merge,
+# a tag, nightly, by hand without the speed test, the pictures) and a pull request from a fork go to GitHub's macOS with
+# the Mac's major Xcode (image `xcode-27`), which costs nothing in a public repository. Deleting the variable moves every
+# run to GitHub (docs/repository-structure.md, "iPad builds"). Releases are built by Andrei in Xcode.
 name: iPad
 # The run's title in the Actions list says what it is, where and what it adds.
 run-name: >-
@@ -140,13 +143,15 @@ jobs:
   ipad:
     needs: changes
     if: needs.changes.outputs.run == 'true'
-    # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
-    # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    # An hour and a half (nightly: the tests, the switch test and the walk), or two and a half with the pictures: those
-    # alone take about an hour and three quarters since 1.15's journeys (four appearances of 25–27 minutes each; run
-    # 47957492945 hit the old step limit of 90 minutes in the fourth).
-    timeout-minutes: ${{ inputs.screenshots && 150 || 90 }}
+    # Andrei's Mac (IPAD_RUNNER, label motiff-mac) for a pull request not from a fork and for the speed test; GitHub's
+    # macOS (the image of the Mac's major Xcode) for everything else (the header).
+    runs-on: >-
+      ${{ (github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork || inputs.speed_test)
+      && vars.IPAD_RUNNER || 'xcode-27' }}
+    # An hour and a half (nightly: the tests, the switch test and the walk), or four with the pictures: those alone took
+    # about an hour and three quarters on Andrei's Mac since 1.15's journeys (four appearances of 25–27 minutes each; run
+    # 47957492945 hit the old step limit of 90 minutes in the fourth), and GitHub's machine, where they run now, is slower.
+    timeout-minutes: ${{ inputs.screenshots && 240 || 90 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -154,12 +159,16 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The major Xcode names the frameworks' caches: GitHub's machine and Andrei's Mac share them, and a framework built
+      # by another major Xcode is never reused.
       - name: Tools
+        id: tools
         run: |
           # A self-hosted Mac has it already and its runner account cannot write to /opt/homebrew.
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodebuild -version
           dotnet --version
+          echo "xcode=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')" >> "$GITHUB_OUTPUT"
 
       # The simulator boots while the frameworks build, instead of inside the test step. Not on a push to develop: no
       # test runs there (the header).
@@ -182,7 +191,7 @@ jobs:
         id: core
         with:
           path: src/ipad/build/MotiffLabCore.xcframework
-          key: core-ios-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
+          key: core-ios-xcode${{ steps.tools.outputs.xcode }}-${{ hashFiles('src/backend/MotiffLab.MusicCore/**', 'src/ipad/Core/**', 'global.json', 'Directory.Build.props') }}
 
       - uses: actions/cache@v4
         if: steps.core.outputs.cache-hit != 'true'
@@ -216,7 +225,7 @@ jobs:
           path: |
             src/ipad/build/Verovio.xcframework
             src/ipad/build/verovio-data
-          key: verovio-ios-${{ hashFiles('src/ipad/Verovio/build.sh', 'src/ipad/Verovio/verovio-classic-locale.patch') }}
+          key: verovio-ios-xcode${{ steps.tools.outputs.xcode }}-${{ hashFiles('src/ipad/Verovio/build.sh', 'src/ipad/Verovio/verovio-classic-locale.patch') }}
 
       - name: Build Verovio.xcframework
         if: steps.verovio.outputs.cache-hit != 'true'
@@ -284,7 +293,7 @@ jobs:
 
       # PDF | Notes switched again and again (v0.6.4, #614 section 11): each switch timed on the app's clock and the memory
       # logged; by hand and nightly, as it takes about half an hour (25 and 27 minutes on GitHub's macOS, runs
-      # 43778911858 and 43767801585). A stuck switch stops at the step's limit instead of holding the only Mac.
+      # 43778911858 and 43767801585). A stuck switch stops at the step's limit instead of holding its machine.
       - name: Switch PDF | Notes repeatedly
         if: inputs.switch_test
         timeout-minutes: 40
@@ -324,7 +333,7 @@ jobs:
       # limit of 10 minutes). On every tag (version.yml starts the tag's run by hand, so the
       # ref decides, not the event), nightly and when ticked; not when the pictures are asked for, which walk as well.
       # The switch test runs only when asked (above, and by its own variable). A stuck walk stops at the step's limit
-      # instead of holding the only Mac for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
+      # instead of holding its machine for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
       - name: Walk the screens
         if: (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots
         timeout-minutes: 35
@@ -379,12 +388,12 @@ jobs:
             }'
 
       # The screens as a player sees them, for the redesign's mockups: the same walk in every appearance, only when
-      # ticked (about an hour and three quarters; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it took
+      # ticked (on GitHub's machine, about two hours or more). A failing walk fails the run; the pictures it took
       # and its log are kept either way, the log written straight into the pictures' folder so that a walk stopped at the
       # step's limit keeps it too.
       - name: Photograph the screens
         if: inputs.screenshots
-        timeout-minutes: 120
+        timeout-minutes: 210
         working-directory: src/ipad/App
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
