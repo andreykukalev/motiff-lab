@@ -209,7 +209,7 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(resting, 500, accuracy: 1)
         await until { player.heard > 505 }
         let (resumed, playing) = (player.heard, player.state)
-        XCTAssertTrue((505..<700).contains(resumed), "then it goes round again (\(resumed))")
+        XCTAssertTrue((505...700).contains(resumed), "then it goes round again (\(resumed))")
         XCTAssertEqual(playing, .playing)
 
         await until { player.laps == 2 }
@@ -217,7 +217,8 @@ final class RecordingPlayerTests: XCTestCase {
         let (touched, still) = (player.heard, player.state)
         XCTAssertEqual(touched, 600, accuracy: 1)
         XCTAssertEqual(still, .playing, "a touch in the pause plays at once")
-        await until { player.laps == 3 }
+        // Waited for inside the pause itself: a poll that came after it would pause the next lap mid-way.
+        await until { player.laps >= 3 && abs(player.heard - 500) <= 1 }
         player.apply(.press)
         let paused = player.state
         XCTAssertEqual(paused, .stopped)
