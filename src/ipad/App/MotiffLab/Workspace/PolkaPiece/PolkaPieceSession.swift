@@ -74,6 +74,10 @@ final class PolkaPieceSession: ObservableObject {
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
+        // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
+        // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
+        Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
         wirePlaying()
         wireReading()
     }

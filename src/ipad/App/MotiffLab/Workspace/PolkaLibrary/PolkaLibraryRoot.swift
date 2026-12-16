@@ -5,8 +5,14 @@ import SwiftUI
 /// opened last when it opens on its notes, else on the library (the first-launch page while it is empty, B-99); a piece
 /// opened shows its screen, and its «Библиотека» comes back here. A piece that is only a PDF or a recording has no screen
 /// in stage 1 (the piece screen is the notes'), so it stays in the library. The library is read again and synced as a
-/// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks.
+/// piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks. «Сведения о
+/// пьесе» of the piece on the screen (its «Ещё») is the library's dialog, shown here over the piece screen.
 struct PolkaLibraryRoot: View {
+    /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for.
+    private enum PieceAsking {
+        case details, delete
+    }
+
     /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
     private static var samplePanel: String? {
         #if DEBUG
@@ -32,6 +38,9 @@ struct PolkaLibraryRoot: View {
     @AppStorage(CloudSync.onKey) private var syncOn = true
     @Environment(\.scenePhase) private var phase
     @State private var launched = false
+    @State private var pieceAsking: PieceAsking?
+    /// What the library tells over the piece screen: its piece would not be deleted.
+    @State private var pieceTold: PolkaPieceSession.Notice?
 
     init() {
         #if DEBUG
@@ -54,8 +63,13 @@ struct PolkaLibraryRoot: View {
             if !launched {
                 PolkaColor.paper.ignoresSafeArea()
             } else if let piece = library.piece, Self.opensOnNotes(piece), !adding.several {
-                PolkaPieceScreen(piece: piece, panel: Self.samplePanel) { library.piece = nil }
-                    .id(piece.id)
+                // The dialog's keyboard is not the screen's: the screen keeps its shape under it, and so its orientation.
+                ZStack {
+                    PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece)) { library.piece = nil }
+                        .id(piece.id)
+                        .ignoresSafeArea(.keyboard)
+                    pieceDialogs(piece)
+                }
             } else {
                 PolkaLibraryScreen(library: library, adding: adding, browser: browser, signedIn: account.player != nil,
                                    online: sync.online.count, getOnline: getOnline,
@@ -67,6 +81,8 @@ struct PolkaLibraryRoot: View {
         // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened
         // from the library leaves none, and its opening is not slowed by reading every project (LibraryModel.show).
         .onChange(of: library.piece?.file) { left, _ in
+            pieceAsking = nil
+            pieceTold = nil
             guard left != nil else { return }
             Task { await library.reload(); await refreshOnline() }
         }
@@ -85,6 +101,56 @@ struct PolkaLibraryRoot: View {
         if await library.reopenLast(), let piece = library.piece, !Self.opensOnNotes(piece) { library.piece = nil }
         launched = true
         await refreshOnline()
+    }
+
+    // MARK: - The details of the piece on the screen
+
+    /// The library's line of the piece on the screen; nil for one it has none for (not saved to a file).
+    private func entry(of piece: OpenPiece) -> LibraryEntry? {
+        piece.file.flatMap { file in library.entries.first { $0.url == file } }
+    }
+
+    private func details(of piece: OpenPiece) -> PolkaPieceDetails? {
+        entry(of: piece).map {
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) { pieceAsking = .details }
+        }
+    }
+
+    @ViewBuilder private func pieceDialogs(_ piece: OpenPiece) -> some View {
+        if let asking = pieceAsking, let entry = entry(of: piece) {
+            let text = UIText.of(library.language)
+            switch asking {
+            case .details:
+                PolkaLibraryDetails(entry: entry, library: library, text: text, open: piece.id,
+                                    close: { pieceAsking = nil }, delete: { pieceAsking = .delete })
+            case .delete:
+                PolkaLibraryAskingDialog(asking: .delete([entry.url]), library: library, browser: browser, text: text,
+                                         delete: { deleteOpen(piece, $0) }, ask: { _ in pieceAsking = nil }, tell: { _ in })
+            }
+        }
+    }
+
+    /// The piece on the screen deleted from its details. It is discarded first, so nothing writes its file back once
+    /// it has gone (`ProjectFiles.discard`); then it goes here and online as from the library, and its screen leaves.
+    /// A file that would not go (still on the disk, where nothing writes it meanwhile) keeps the piece on the screen
+    /// and the screen says so; the piece is saved again as before, and once now, for what the wait did not write.
+    private func deleteOpen(_ piece: OpenPiece, _ files: [URL]) {
+        ProjectFiles.discard(piece: piece.id)
+        sync.deleteHereAndOnline(files, account, library, syncOn: syncOn) {
+            let kept = files.first { FileManager.default.fileExists(atPath: $0.path) }
+            if let kept {
+                ProjectFiles.keep(piece: piece.id)
+                Task { try? await ProjectFiles.save(piece: piece.id, to: kept) }
+            }
+            guard library.piece?.id == piece.id else { return }
+            if let kept {
+                library.showProblem(nil)
+                let title = library.entries.first { $0.url == kept }?.title ?? piece.title
+                pieceTold = PolkaPieceSession.Notice(text: UIText.of(library.language).format("polkaLibrary.delete.failed", title))
+            } else {
+                library.piece = nil
+            }
+        }
     }
 
     private func refreshOnline() async {

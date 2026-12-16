@@ -1,18 +1,22 @@
 import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll, the
-/// bars even or dense and the notes' size, and «Игра с листа». Its other rows (what shows in the notes, another key, the
-/// settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's settings, the piece's step of
-/// «Ноты крупнее»; this only shows and asks them.
+/// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
+/// from here too; the canvas does not draw the row, so it stands after «Игра с листа»). Its other rows (what shows in the
+/// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
+/// settings, the piece's step of «Ноты крупнее»; this only shows and asks them.
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
+    /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
+    let details: (() -> Void)?
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
     @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var largerNotes: LargerNotesModel
 
-    init(session: PolkaPieceSession, close: @escaping () -> Void) {
+    init(session: PolkaPieceSession, details: (() -> Void)? = nil, close: @escaping () -> Void) {
         self.session = session
+        self.details = details
         self.close = close
         largerNotes = session.score.largerNotes
     }
@@ -54,6 +58,17 @@ struct PolkaPieceMore: View {
                     .padding(.horizontal, PolkaSpace.sm)
             }
             .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+            if let details {
+                Button {
+                    close()
+                    details()
+                } label: {
+                    PolkaTitleAndDetail(title: text["polkaLibrary.details"], detail: nil)
+                        .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+                        .padding(.horizontal, PolkaSpace.sm)
+                }
+                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+            }
         }
         .frame(width: PolkaSize.panelWidth)
     }

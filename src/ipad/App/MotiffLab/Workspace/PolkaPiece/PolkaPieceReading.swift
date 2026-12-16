@@ -42,6 +42,13 @@ extension PolkaPieceSession {
         }.store(in: &following)
     }
 
+    /// The title the piece's details wrote («Сведения о пьесе» from «Ещё»): the notes are engraved again under it, at
+    /// the place in view.
+    func retitled(_ title: String) {
+        guard score.retitle(title) else { return }
+        Task { await engraveKeepingPlace() }
+    }
+
     private func engraveKeepingPlace() async {
         let at = await score.tickInView()
         await score.engraveScore()

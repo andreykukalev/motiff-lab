@@ -25,11 +25,16 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice.
+- `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
+  2026-12-16): the title and composer of the piece's line in the library, for the top bar (a new title engraves the
+  notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
+  the library tells over the shelf (a piece that would not be deleted).
 - `PolkaPieceScreen.swift`: one layout for both orientations (top bar, notes, strip, shelf; the panel beside the notes
   in landscape, under them in portrait), so the web view stays through a turn; the page told the view for the shape
   and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
-  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, the bars, the notes' size, «Игра с листа»),
+  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, the bars, the notes' size, «Игра с листа»,
+  «Сведения о пьесе»),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the page in view with its

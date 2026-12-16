@@ -11,7 +11,10 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
   `PolkaLibraryBrowser`, `PolkaLibraryFacts`): the launch (the piece opened last when it opens on its notes, `opensOnNotes`), the piece screen
   ([polka-piece](polka-piece.md)) while a piece is open, the sync passes, «Загрузить сохранённые онлайн», the deleting
-  here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces); under `-ml-screens` it runs
+  here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
+  piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
+  and its deleting (`deleteOpen`: the piece discarded first, `ProjectFiles.discard`, so no save writes its file back;
+  its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
   in groups by letter, composer or date opened, the count without the filters (B-143), `tagged`; the search's words

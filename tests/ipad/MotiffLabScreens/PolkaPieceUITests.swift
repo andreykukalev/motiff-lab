@@ -82,6 +82,48 @@ final class PolkaPieceUITests: XCTestCase {
         // and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
         walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
+        try details(walk, name)
+    }
+
+    /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece. A title typed and
+    /// «Готово» show it in the top bar, the piece still on the screen; «Удалить пьесу…», confirmed, leaves the screen
+    /// for the library without the piece (its first-launch page again, the library cleared by the walk).
+    private func details(_ walk: Walk, _ name: String) throws {
+        try openDetails(walk)
+        walk.shot(name + "-details")
+        // Pressed once the dialog stands still, in its middle, past its few words, so what is typed follows them.
+        let title = walk.app.textFields["Название"]
+        try walk.press(title, "the title's field")
+        do {
+            try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        } catch {
+            throw walk.miss("the title's field does not take the keyboard: \(focused(walk)) has it")
+        }
+        title.typeText(" 2")
+        try walk.press(walk.button("Готово"), "«Готово» of the details")
+        try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
+        XCTAssertFalse(walk.button("Готово").exists, "the details closed")
+        try walk.need(walk.button("Библиотека"), "the piece still on the screen")
+        walk.shot(name + "-retitled", settle: 2)
+
+        try openDetails(walk)
+        try walk.press(walk.button("Удалить пьесу…"), "«Удалить пьесу…»")
+        try walk.need(walk.element("Удалить пьесу?"), "the confirmation of the deleting")
+        try walk.press(walk.button("Удалить пьесу"), "«Удалить пьесу»")
+        try walk.need(walk.element("Пять пьес, чтобы начать"), "the library without the piece", timeout: 10)
+        XCTAssertFalse(walk.button(beginning: "Продолжить").exists, "the piece deleted is not offered again")
+    }
+
+    /// What has the keyboard now, for a miss to name.
+    private func focused(_ walk: Walk) -> String {
+        let holder = walk.app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        return holder.exists ? "\(holder.elementType.rawValue) «\(holder.label)»" : "nothing"
+    }
+
+    private func openDetails(_ walk: Walk) throws {
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
+        try walk.need(walk.element("Название"), "the piece's details over its screen")
     }
 
     private func frame(_ orientation: UIDeviceOrientation) throws {

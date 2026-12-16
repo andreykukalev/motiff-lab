@@ -413,8 +413,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         }
     }
 
-    /// The open piece's title, for what the assistant knows.
-    var pieceTitle: String { piece?.title ?? "" }
     /// The piece open in music-core, as the assistant at the selection asks about it; nil while none is.
     var pieceId: Int32? { piece?.id }
 
@@ -452,6 +450,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         await engraveScore()
     }
 
+    /// The piece's title changed in its details: the notes engraved from now on stand under it. Whether it changed, for
+    /// the caller to engrave them again. Changes `piece`.
+    func retitle(_ title: String) -> Bool {
+        guard piece != nil, piece?.title != title else { return false }
+        piece?.title = title
+        return true
+    }
+
     /// Engraves the score again and draws it with its marks.
     func engraveScore() async {
         guard let piece else { return }
@@ -464,7 +470,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even, fingers: fingers) }
         switch engraved {
         case .success(let engraving):
-            self.piece = piece.engraved(engraving, fingers: fingers)
+            var shown = piece.engraved(engraving, fingers: fingers)
+            // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
+            shown.title = self.piece?.title ?? shown.title
+            self.piece = shown
             sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             largerNotes.forgetLayouts()
             await render()
