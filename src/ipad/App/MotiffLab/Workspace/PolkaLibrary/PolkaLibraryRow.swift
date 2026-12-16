@@ -5,8 +5,8 @@ import SwiftUI
 /// meter, its tags, what it is made of as small icons on `surface-3` tiles and where the musician stopped; in portrait the
 /// key and meter follow the composer and the tags are left out. A recent piece (B-12) says its tempo too, and «остановились:
 /// …» in words. Its card (`PolkaLibraryFacts`) is asked for as the row comes into view. While pieces are chosen («Выбрать»)
-/// a tick box leads the row and a tap ticks it; else a tap opens the piece, and its details («Сведения о пьесе», B-61) are in
-/// the row's context menu and its VoiceOver actions.
+/// a tick box leads the row and a tap ticks it; else a tap opens the piece, and its details («Сведения о пьесе», B-61) open
+/// from the button at its end, its context menu and its VoiceOver actions.
 struct PolkaLibraryRow: View {
     let entry: LibraryEntry
     let wide: Bool
@@ -24,6 +24,15 @@ struct PolkaLibraryRow: View {
     private var stopped: String { PolkaLibraryFactsWords.stopped(card, entry: entry, text: text) }
 
     var body: some View {
+        HStack(spacing: 0) {
+            row
+            if choice == nil { detailsButton }
+        }
+        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+    }
+
+    /// The piece: a tap opens it (or ticks it while pieces are chosen); its details in its context menu as well.
+    private var row: some View {
         Button(action: open) {
             HStack(spacing: PolkaSpace.md) {
                 if let choice { PolkaLibraryTick(on: choice) }
@@ -53,7 +62,6 @@ struct PolkaLibraryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.xs))
-        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
         .contextMenu {
             Button(action: details) { Label { Text(text["polkaLibrary.details"]) } icon: { PolkaIcon(.info) } }
         }
@@ -64,6 +72,17 @@ struct PolkaLibraryRow: View {
         .accessibilityAddTraits(choice == true ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, open)
         .accessibilityAction(named: text["polkaLibrary.details"], details)
+    }
+
+    /// «Сведения о пьесе» at the row's end, a touch target of its own (Andrei, 2026-12-16, for B-61, whose way in the
+    /// canvas leaves undrawn): the button of the long press's menu, named «Сведения о пьесе, ‹название›» for VoiceOver.
+    private var detailsButton: some View {
+        Button(action: details) {
+            PolkaIcon(.info, size: PolkaMeasure.iconMedium)
+                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .accessibilityLabel(text.format("polkaLibrary.details.spoken", entry.title))
     }
 
     /// Landscape's columns between the piece and its materials: the key and meter, the tags and where it stopped (B-58);
