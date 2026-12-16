@@ -36,6 +36,13 @@ struct LibraryGroup: Identifiable, Equatable, Sendable {
     }
 }
 
+/// A line of the index at the list's edge (`LibraryShelf.indexMarks`): a letter drawn, or a dot for the letters left out
+/// after it, which leads to the first of them.
+struct LibraryIndexMark: Equatable, Sendable {
+    let letter: String
+    let drawn: Bool
+}
+
 /// The pieces of one composer in the panel's «По композитору», under the composer's name; no name for the pieces without one.
 struct LibrarySection: Identifiable, Equatable, Sendable {
     let composer: String?
@@ -300,9 +307,43 @@ enum LibraryShelf {
         return kept
     }
 
-    /// The letters of the index at the list's edge: A to Z, and the Cyrillic capitals when a line starts with one.
-    static func indexLetters(_ initials: [String]) -> [String] {
-        latin + (initials.contains { cyrillic.contains($0) } ? cyrillic : [])
+    /// The alphabets of the index at the list's edge: the interface language's own first (Russian: the Cyrillic
+    /// capitals), the other after it only when a line starts with one of its letters.
+    static func indexAlphabets(_ initials: [String], language: String) -> [[String]] {
+        let own = language == "ru" ? cyrillic : latin
+        let other = language == "ru" ? latin : cyrillic
+        return [own] + (initials.contains { other.contains($0) } ? [other] : [])
+    }
+
+    /// The index in the `lines` its room holds (canvas B-58): every letter while they fit; else the alphabets thinned
+    /// until they do, the last one first, each to every third letter, then every fourth and so on, with the alphabet's
+    /// last letter kept and a dot between two letters for the ones left out between them. Never longer than `lines`
+    /// while an alphabet can still be thinned.
+    static func indexMarks(_ alphabets: [[String]], lines: Int) -> [LibraryIndexMark] {
+        var steps = alphabets.map { _ in 1 }
+        var marks = alphabets.flatMap { thinned($0, every: 1) }
+        var turn = alphabets.count - 1
+        while marks.count > lines, zip(alphabets, steps).contains(where: { $0.count > $1 }) {
+            if alphabets[turn].count > steps[turn] { steps[turn] = max(steps[turn] + 1, 3) }
+            marks = zip(alphabets, steps).flatMap { thinned($0, every: $1) }
+            turn = turn == 0 ? alphabets.count - 1 : turn - 1
+        }
+        return marks
+    }
+
+    /// Every `step`-th letter of an alphabet and its last, with a dot for the letters left out between two.
+    private static func thinned(_ alphabet: [String], every step: Int) -> [LibraryIndexMark] {
+        guard step > 1, let last = alphabet.indices.last else { return alphabet.map { LibraryIndexMark(letter: $0, drawn: true) } }
+        var kept = Array(stride(from: 0, to: last, by: step))
+        kept.append(last)
+        var marks: [LibraryIndexMark] = []
+        for (place, index) in kept.enumerated() {
+            marks.append(LibraryIndexMark(letter: alphabet[index], drawn: true))
+            if place + 1 < kept.count, kept[place + 1] > index + 1 {
+                marks.append(LibraryIndexMark(letter: alphabet[index + 1], drawn: false))
+            }
+        }
+        return marks
     }
 
     /// Where a letter of the index leads in a list ordered from A, given each line's initial: the first line filed under

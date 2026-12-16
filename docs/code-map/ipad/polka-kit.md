@@ -29,7 +29,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   screen or in a panel), `PolkaShelfControls.swift` (shelf item, Play), `PolkaTempo.swift` (its number a button with
   `open`), `PolkaSegments.swift`, `PolkaSlider.swift` (B-65's slider: a whole value under the finger, one adjustable
   element; its measures the canvas's until the kit has a slider), `PolkaPlaceBlock.swift`, `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
-  the kit's on colours; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (the notice, and the kit's own popover: `polkaPopover`
+  the kit's on colours; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryPages.swift`: every component in its

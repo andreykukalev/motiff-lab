@@ -8,6 +8,9 @@ import Foundation
 struct PolkaPieceDetails {
     let title: String
     let composer: String?
+    /// The piece's meter as its card in the library says it (`PolkaPieceCard`, music-core's `project.card`); nil until
+    /// the card is read, and for a piece without notes.
+    var meter: String?
     var told: PolkaPieceSession.Notice?
     let open: () -> Void
 }

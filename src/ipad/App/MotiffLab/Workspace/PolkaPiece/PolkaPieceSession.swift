@@ -10,7 +10,7 @@ import SwiftUI
 /// in the models it calls.
 @MainActor
 final class PolkaPieceSession: ObservableObject {
-    /// A notice over the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
+    /// A notice above the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
     struct Notice: Equatable {
         var text: String
         var bringsBack = false
@@ -74,6 +74,8 @@ final class PolkaPieceSession: ObservableObject {
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
+        // The page tells its pages while it draws them, before a call can go to it: the view is read once they are drawn.
+        score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in Task { await self?.readView() } }.store(in: &following)
         // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -188,7 +190,7 @@ final class PolkaPieceSession: ObservableObject {
         score.undoSelection()
     }
 
-    /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: Notice) {
         notice = shown
         UIAccessibility.post(notification: .announcement, argument: shown.text)

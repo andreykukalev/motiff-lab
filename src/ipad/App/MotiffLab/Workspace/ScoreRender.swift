@@ -57,7 +57,8 @@ extension ScoreController {
             if let space = (laid?["space"] as? NSNumber)?.doubleValue, space > 0 {
                 staffSpace = space
             }
-            shown = true
+            // Published: said only when it changes, so a render of pages already drawn redraws no view for it.
+            if !shown { shown = true }
             ProbeCounts.shared.mark("drawn")
             #if DEBUG
             // When WebKit has painted the pages shown (the frame after them, for the speed test's phases), beside the sends.

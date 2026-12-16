@@ -66,3 +66,11 @@ extension ButtonStyle where Self == PolkaButtonStyle {
         PolkaButtonStyle(kind: kind, place: place)
     }
 }
+
+extension View {
+    /// A text button, or a row of them, that starts a column of words: its words stand on the column's edge, and the room
+    /// around them (its touch and its pressed ground) reaches outside the column.
+    func polkaTextButtonAtColumnStart() -> some View {
+        padding(.leading, -PolkaSpace.lg)
+    }
+}

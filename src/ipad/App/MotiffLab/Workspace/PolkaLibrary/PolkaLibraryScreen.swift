@@ -37,8 +37,11 @@ struct PolkaLibraryScreen: View {
             let wide = wideScreen ?? (proxy.size.width > proxy.size.height)
             HStack(spacing: 0) {
                 if wide {
+                    // The column keeps its shape under the keyboard of the search, which lies over its foot: it is not
+                    // squeezed into the room the keyboard leaves while the words are typed.
                     PolkaLibrarySections(library: library, browser: browser, text: text, add: { choosingWay = true }, ask: { asking = $0 })
                         .frame(width: PolkaSize.librarySidebar)
+                        .ignoresSafeArea(.keyboard, edges: .bottom)
                 }
                 main(wide: wide)
             }

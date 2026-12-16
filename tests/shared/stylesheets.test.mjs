@@ -26,3 +26,11 @@ for (const sheet of sheets) {
     });
 }
 
+// Kit «Полка», «Тёмная тема»: «нотные знаки рисуются цветом ink». Verovio's picture names black on its inner svg and
+// fills by the default, so without this rule the dark page showed black notes (test build 1.20, the screens compared).
+test("score.css draws the engraved signs in ink", () => {
+    const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = /\.page svg\.definition-scale\s*\{([^}]*)\}/.exec(text)?.[1] ?? "";
+    assert.match(rule, /(^|;)\s*color:\s*var\(--polka-color-ink\)/);
+    assert.match(rule, /(^|;)\s*fill:\s*var\(--polka-color-ink\)/);
+});
