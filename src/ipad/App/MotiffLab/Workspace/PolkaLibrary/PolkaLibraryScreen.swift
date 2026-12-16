@@ -26,12 +26,15 @@ struct PolkaLibraryScreen: View {
     @State private var sectionsOpen = false
     @State private var notice: PolkaLibraryNotice?
     @State private var asking: PolkaLibraryAsking?
+    /// The screen wider than high, measured under the keyboard too: the keyboard takes the list's room, and a portrait
+    /// library whose search is typed must not turn into the landscape one.
+    @State private var wideScreen: Bool?
 
     private var text: UIText { UIText.of(library.language) }
 
     var body: some View {
         GeometryReader { proxy in
-            let wide = proxy.size.width > proxy.size.height
+            let wide = wideScreen ?? (proxy.size.width > proxy.size.height)
             HStack(spacing: 0) {
                 if wide {
                     PolkaLibrarySections(library: library, browser: browser, text: text, add: { choosingWay = true }, ask: { asking = $0 })
@@ -43,7 +46,11 @@ struct PolkaLibraryScreen: View {
             .overlay(alignment: .bottom) { noticeView }
             .overlay { dialogs }
         }
-        .background(PolkaColor.paper)
+        .background {
+            PolkaColor.paper
+                .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wideScreen = $0 }
+                .ignoresSafeArea()
+        }
         .polkaPopoverHost()
         .fileImporter(isPresented: $picking, allowedContentTypes: way.types, allowsMultipleSelection: true) { result in
             add(result, as: way)
