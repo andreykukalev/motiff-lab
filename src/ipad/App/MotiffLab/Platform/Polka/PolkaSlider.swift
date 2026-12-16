@@ -2,8 +2,9 @@ import SwiftUI
 
 /// A slider on paper (canvas B-65; the kit's rules name none yet, so its track, thumb and the thumb's frame are the
 /// canvas's, PolkaMeasure): a `line` track with its part up to the value in `ink`, and a `paper` thumb in an `ink`
-/// frame, in a row 44 high that takes the touch anywhere along it. A touch or a drag sets the whole value under the
-/// finger. For VoiceOver one adjustable element named by `name`, its value said by `spoken`, a swipe one step.
+/// frame, in a row 44 high that takes the touch anywhere along it. A tap or a drag along the row sets the whole value
+/// under the finger; a drag across it is the panel's scrolling, which goes on beside the slider's own gesture. For
+/// VoiceOver one adjustable element named by `name`, its value said by `spoken`, a swipe one step.
 struct PolkaSlider: View {
     let name: String
     let range: ClosedRange<Int>
@@ -25,9 +26,9 @@ struct PolkaSlider: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { touch in
-                let now = Self.value(at: (touch.location.x - thumb / 2) / run, in: range)
-                if now != value { value = now }
+            .onTapGesture(coordinateSpace: .local) { place in slide(to: place.x, of: run) }
+            .simultaneousGesture(DragGesture().onChanged { touch in
+                if abs(touch.translation.width) > abs(touch.translation.height) { slide(to: touch.location.x, of: run) }
             })
         }
         .frame(height: PolkaSize.touchMin)
@@ -41,6 +42,12 @@ struct PolkaSlider: View {
             @unknown default: break
             }
         }
+    }
+
+    /// Sets the value under a touch at `x` of the row, the thumb's middle `run` long.
+    private func slide(to x: CGFloat, of run: CGFloat) {
+        let now = Self.value(at: (x - PolkaMeasure.sliderThumb / 2) / run, in: range)
+        if now != value { value = now }
     }
 
     /// How far along its range `value` stands, 0 at the start and 1 at the end.

@@ -218,7 +218,7 @@ enum LibraryShelf {
         return entries.filter { entry in
             words.allSatisfy { entry.folded.contains($0) }
                 && (query.composer.map { same(entry.composer, $0) } ?? true)
-                && (query.tag.map { tagged(entry, $0) } ?? true)
+                && (query.tag.map { tag in entry.tags.contains { same($0, tag) } } ?? true)
                 && (query.playlist.map { playlist in entry.playlists.contains { same($0, playlist) } } ?? true)
                 && (!query.withoutNotes || entry.withoutNotes)
                 && (!query.forGuitar || entry.sources.contains(.guitar))
@@ -260,10 +260,15 @@ enum LibraryShelf {
     /// How many tags the library's column lists before «Все теги» (brief 7.22, item 5).
     static let columnTagCount = 4
 
-    /// The shelf's tags from the one on most pieces down, those on as many pieces in the language's order.
+    /// The shelf's tags from the one on most pieces down, those on as many pieces in the language's order; a tag is one
+    /// whatever its letter case, as `tags` keeps it. The pieces are counted in one pass over the shelf.
     static func tagsByUse(_ entries: [LibraryEntry], locale: Locale) -> [String] {
-        tags(entries, locale: locale).enumerated()
-            .map { place, tag in (tag: tag, place: place, pieces: entries.filter { tagged($0, tag) }.count) }
+        var pieces: [String: Int] = [:]
+        for entry in entries {
+            for tag in Set(entry.tags.map { $0.lowercased() }) { pieces[tag, default: 0] += 1 }
+        }
+        return tags(entries, locale: locale).enumerated()
+            .map { place, tag in (tag: tag, place: place, pieces: pieces[tag.lowercased()] ?? 0) }
             .sorted { $0.pieces == $1.pieces ? $0.place < $1.place : $0.pieces > $1.pieces }
             .map(\.tag)
     }
@@ -343,11 +348,6 @@ enum LibraryShelf {
         return library.filter { tag in
             !tags.contains { same($0, tag) } && (wanted.map { fold(tag).contains($0) } ?? true)
         }
-    }
-
-    /// Whether the piece has the tag, whatever its letter case.
-    private static func tagged(_ entry: LibraryEntry, _ tag: String) -> Bool {
-        entry.tags.contains { same($0, tag) }
     }
 
     private static func same(_ one: String?, _ other: String) -> Bool {

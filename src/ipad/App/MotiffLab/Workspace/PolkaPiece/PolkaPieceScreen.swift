@@ -16,10 +16,10 @@ struct PolkaPieceScreen: View {
         case sample(String)
     }
 
-    /// The dialog over the whole screen.
+    /// The dialog over the whole screen: «Что делает касание», or «Свой темп» for the piece's tempo as read.
     enum Dialog {
         case touches
-        case ownTempo
+        case ownTempo(TempoReading)
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -103,11 +103,8 @@ struct PolkaPieceScreen: View {
         switch dialog {
         case .touches:
             PolkaTouchGuide(text: text) { dialog = nil }
-        case .ownTempo:
-            let tempo = session.player.tempo
-            if let reading = tempo.reading {
-                PolkaOwnTempo(reading: reading, text: text, set: { tempo.percent = $0 }, close: { dialog = nil })
-            }
+        case .ownTempo(let reading):
+            PolkaOwnTempo(reading: reading, text: text, set: { session.player.tempo.percent = $0 }, close: { dialog = nil })
         case nil:
             EmptyView()
         }
@@ -133,6 +130,10 @@ struct PolkaPieceScreen: View {
         panel = .speed
     }
 
+    private func enterOwnTempo() {
+        dialog = session.player.tempo.reading.map(Dialog.ownTempo)
+    }
+
     private func openTouchGuide() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         dialog = .touches
@@ -141,7 +142,7 @@ struct PolkaPieceScreen: View {
     @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
         switch open {
         case .speed:
-            PolkaSpeedPanelHost(session: session, layout: layout, enterOwn: { dialog = .ownTempo }, close: { panel = nil },
+            PolkaSpeedPanelHost(session: session, layout: layout, enterOwn: enterOwnTempo, close: { panel = nil },
                                 resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,

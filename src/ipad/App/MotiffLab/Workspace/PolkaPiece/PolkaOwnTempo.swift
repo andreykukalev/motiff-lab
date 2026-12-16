@@ -46,7 +46,7 @@ struct PolkaOwnTempo: View {
         }
         .onAppear { focused = true }
         .onChange(of: typed) { _, now in
-            let digits = OwnTempo.digits(of: now)
+            let digits = TypedTempo.digits(now)
             if digits != now { typed = digits }
         }
         .onChange(of: own) { _, _ in

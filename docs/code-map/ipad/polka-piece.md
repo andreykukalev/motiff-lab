@@ -46,7 +46,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   label held to leave), `PolkaPieceStrip.swift` (the whole piece in one line), `PolkaPieceShelf.swift` (B-62 to B-66:
   place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands; two rows in portrait),
   `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
-  the piece's tempo and «Ввести свой»; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
+  the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
   the dialog with one number field in the piece's beat, its percent or the bound it passed beside it, `OwnTempo`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
@@ -72,7 +72,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
 sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel, its portrait height as chosen (kept
-through a turn), the place's system height last read and whether «Что делает касание» shows; the header: whether «Ещё»
+through a turn), the place's system height last read and which dialog shows (`Dialog`); the header: whether «Ещё»
 is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
 the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models' (`SelectionModel`,
 `Player`, `ScoreController.pages`).

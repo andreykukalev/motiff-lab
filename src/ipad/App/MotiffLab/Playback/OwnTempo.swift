@@ -12,14 +12,6 @@ enum OwnTempo: Equatable, Sendable {
     case tooSlow(least: Int)
     /// Faster than the pace goes: the most beats a minute it plays.
     case tooFast(most: Int)
-
-    /// The most digits a typed tempo has: the fastest piece tempo at the pace's fastest still has three.
-    static let digits = 3
-
-    /// `typed` as the field keeps it: its digits alone, no more than a tempo has.
-    static func digits(of typed: String) -> String {
-        String(typed.filter { $0.isASCII && $0.isNumber }.prefix(digits))
-    }
 }
 
 extension TempoReading {
@@ -32,7 +24,7 @@ extension TempoReading {
 
     /// What `typed` comes to as a tempo of one's own in beats a minute.
     func ownTempo(_ typed: String) -> OwnTempo {
-        guard let beats = Int(OwnTempo.digits(of: typed)), beats > 0 else { return .none }
+        guard let beats = TypedTempo.beats(typed) else { return .none }
         let range = heardRange
         if beats < range.lowerBound { return .tooSlow(least: range.lowerBound) }
         if beats > range.upperBound { return .tooFast(most: range.upperBound) }

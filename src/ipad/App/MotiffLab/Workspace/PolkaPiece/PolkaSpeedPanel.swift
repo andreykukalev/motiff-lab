@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// «Скорость» (canvas B-65; brief 4.4.5), opened from the shelf's tempo: the tempo heard in percent and in beats a
-/// minute, its slider in steps of 1 %, its coarse steps, the repeat that speeds up with each lap (TempoRamp: its switch,
-/// its four numbers, the lap it is on), and the piece's own tempo with where it comes from beside «Ввести свой», which
-/// asks for the tempo to play at (`enterOwn`, PolkaOwnTempo). Only the player's tempo (TempoSetting) changes here; the
-/// piece's stays.
+/// minute with «Ввести свой», which asks for the tempo to play at (`enterOwn`, PolkaOwnTempo), its slider in steps of
+/// 1 %, its coarse steps, the repeat that speeds up with each lap (TempoRamp: its switch, its four numbers, the lap it
+/// is on), and the piece's own tempo with where it comes from. Only the player's tempo (TempoSetting) changes here;
+/// the piece's stays. «Ввести свой» stands by the tempo heard, not in the piece's tempo as the canvas drew it for the
+/// printed tempo: it sets the pace (the owner's answer 2 of 7.22), and there it shows without scrolling.
 struct PolkaSpeedPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var tempo: TempoSetting
@@ -28,26 +29,35 @@ struct PolkaSpeedPanel: View {
             }, selection: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }))
             PolkaRule()
             ramp
-            if let reading = tempo.reading, reading.known {
+            if let reading = tempo.reading, reading.known, reading.pieceSource != "default" {
                 PolkaRule()
-                piece(reading)
+                PolkaTitleAndDetail(title: text.format("polkaPiece.speed.piece", String(reading.pieceStartBeats)),
+                                    detail: text[Self.sourceKey(reading.pieceSource)])
             }
         }
     }
 
-    /// The tempo heard, large, what it is in beats a minute when the piece's tempo is known, and its slider.
+    /// The tempo heard, large, with «Ввести свой» at the row's end and under it what it is in beats a minute, both when
+    /// the piece's tempo is known, and its slider. VoiceOver reads the percent and the beats as one.
     private var heard: some View {
-        PolkaCard {
+        let beats = tempo.reading.flatMap { reading in
+            reading.known ? text.format(reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard",
+                                        String(reading.heard(at: tempo.percent))) : nil
+        }
+        return PolkaCard {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                HStack(spacing: PolkaSpace.md) {
                     Text(percent(tempo.percent)).polkaText(PolkaType.display).monospacedDigit()
-                    if let reading = tempo.reading, reading.known {
-                        Text(text.format(reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard",
-                                         String(reading.heard(at: tempo.percent))))
-                            .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                        .accessibilityLabel([percent(tempo.percent), beats].compactMap { $0 }.joined(separator: ", "))
+                    Spacer(minLength: 0)
+                    if beats != nil {
+                        Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
+                            .accessibilityLabel(text["polkaPiece.speed.ownSpoken"])
                     }
                 }
-                .accessibilityElement(children: .combine)
+                if let beats {
+                    Text(beats).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
+                }
                 PolkaSlider(name: text["polkaPiece.speed"], range: TempoReading.percentRange,
                             value: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), spoken: percent)
             }
@@ -56,19 +66,6 @@ struct PolkaSpeedPanel: View {
 
     private func percent(_ value: Int) -> String {
         text.format("polkaPiece.percent", String(value))
-    }
-
-    /// The piece's own tempo with where it comes from, when something states one, and «Ввести свой» at the row's end.
-    private func piece(_ reading: TempoReading) -> some View {
-        HStack(spacing: PolkaSpace.md) {
-            if reading.pieceSource != "default" {
-                PolkaTitleAndDetail(title: text.format("polkaPiece.speed.piece", String(reading.pieceStartBeats)),
-                                    detail: text[Self.sourceKey(reading.pieceSource)])
-            }
-            Spacer(minLength: 0)
-            Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
-                .accessibilityLabel(text["polkaPiece.speed.ownSpoken"])
-        }
     }
 
     /// «Ускоряться с каждым кругом»: on over the place, its numbers, and while it runs the lap and the tempo it is at.

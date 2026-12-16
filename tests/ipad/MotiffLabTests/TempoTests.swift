@@ -70,7 +70,7 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(piece.ownTempo(""), OwnTempo.none)
         XCTAssertEqual(piece.ownTempo("0"), OwnTempo.none)
         // The field keeps digits alone, as many as a tempo has.
-        XCTAssertEqual(OwnTempo.digits(of: "1 2a34"), "123")
+        XCTAssertEqual(TypedTempo.digits("1 2a34"), "123")
         XCTAssertEqual(piece.ownTempo("9999"), .tooFast(most: 108))
 
         // In 6/8 the tempo is typed in dotted quarters: 30 of the piece's 60 is half its tempo.
