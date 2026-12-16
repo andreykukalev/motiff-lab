@@ -20,6 +20,17 @@ removed and brought back. Until now the file kept only a recording's description
    `{speedPercent, pauseMs, semitones, cents}`. A segment without `endMs` is a mark at a point; segments and marks are one
    list, in time order (by start, then end, a mark first, then id). Times are whole milliseconds of the recording, as
    `durationMs` is. `minReader` stays 18 and nothing is converted: a file of 23 or earlier has neither field.
+
+   ```jsonc
+   { "id": "src_rec", "kind": "audio", "fileName": "Etude in E.m4a", "sha256": "…", "bytes": 2940000,
+     "durationMs": 183500, "addedAt": "…", "kept": "device", "held": [ { "device": "ipad", "at": "…" } ],
+     "segments": [
+       { "id": "sg_3f9c…", "startMs": 12000, "createdAt": "2026-12-16T10:02:00.0000000+00:00" },   // a mark at a point
+       { "id": "sg_81d0…", "name": "Theme", "startMs": 12000, "endMs": 20000, "createdAt": "…" },
+       { "id": "sg_a7e2…", "name": "Bridge", "startMs": 42000, "endMs": 58500, "createdAt": "…" }
+     ],
+     "sound": { "speedPercent": 70, "pauseMs": 2000, "semitones": -2 } }                           // cents as recorded
+   ```
 2. **Never `marks`.** Builds 1.6 to 1.19 read `marks` of any live original that is not the first PDF as the marks on a
    PDF's pages (`OriginalsCodec`), so a recording's entry never has a field of that name; a test holds it.
 3. **Kept beside the description, not in it.** In memory the work is `RecordingWork` (`Segments`, `Sound`) in
@@ -95,7 +106,13 @@ removed and brought back. Until now the file kept only a recording's description
   notes; a piece that is only its recording has none, and the work would not follow its recording to a tombstone and
   back, nor to another id after a merge, without rules of its own. The entry of `originals` already has both for page
   marks.
-- **On the device only**: lost on a second iPad; the brief keeps the segments with the piece.
+- **On the device only** (beside the recording's sound, `OriginalSounds`): lost on a second iPad and with the app's
+  data, out of the piece's previous copies and of a merge; the brief keeps the segments with the piece.
+- **Fields of `PieceOriginal`**: the description is what the file is (its name, length, fingerprint, who holds it),
+  and a pull and a merge take the united descriptions of both copies in place of a copy's own (`PieceOriginals.Merge`,
+  `ProjectSync.Resolve`), so the work of the copy that lost would go with its description, and equality of two
+  descriptions (the same file or not) would turn on a segment's name. The marks on a PDF's pages are kept beside the
+  description for the same reason (3).
 - **Marks as a second list**: two lists to order, merge and show as one («Отрезки записи» is one list in time order).
 - **A new `minReader`**: would lock builds 1.6 to 1.19 out of every piece a 2.0 build saved, for two fields they keep
   whole.
