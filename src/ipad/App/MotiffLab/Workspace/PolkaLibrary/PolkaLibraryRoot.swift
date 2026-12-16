@@ -34,6 +34,15 @@ struct PolkaLibraryRoot: View {
     @State private var launched = false
 
     init() {
+        #if DEBUG
+        // The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
+        // pieces opened last, the selections saved and sight-reading left on (ScreensHook.resets).
+        if ScreensHook.resets {
+            RecentPieces.save([], ProjectFiles.folder, to: .standard)
+            PolkaLibrarySelections.write([])
+            PageViewModel.shared.choose(concert: false)
+        }
+        #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
@@ -55,8 +64,12 @@ struct PolkaLibraryRoot: View {
             }
         }
         .task { await launch() }
-        // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it.
-        .onChange(of: library.piece?.file) { _, _ in Task { await library.reload(); await refreshOnline() } }
+        // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened
+        // from the library leaves none, and its opening is not slowed by reading every project (LibraryModel.show).
+        .onChange(of: library.piece?.file) { left, _ in
+            guard left != nil else { return }
+            Task { await library.reload(); await refreshOnline() }
+        }
         .onChange(of: account.player) { _, _ in Task { await refreshOnline() } }
         .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
         .onChange(of: syncOn) { _, on in if on { Task { await refreshOnline() } } }

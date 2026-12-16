@@ -12,6 +12,10 @@ builds: [`score.md`](score.md).
 which `project.yml` bundles with the rest of `wwwroot/js/score` as `score/`. The `dependencies` check follows the imports
 from `Web/*.js` through these modules into the bundled folders.
 
+The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
+made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
+(a new web view took about 2.3 s on the simulator before WebKit started its page).
+
 ## The contract
 
 `page-contract.ts`: `PageCommands` (the 43 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and

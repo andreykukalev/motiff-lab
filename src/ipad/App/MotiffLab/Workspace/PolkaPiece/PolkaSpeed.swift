@@ -22,7 +22,8 @@ enum PolkaSpeed {
     static let librarySearch: StaticString = "library-search"
     /// The library's screen (launch, «Библиотека» on the piece screen) to its first frame.
     static let libraryFirstFrame: StaticString = "library.first-frame"
-    /// A piece tapped in the library to its first pages drawn on its screen (`beginOpening`, `endOpening`).
+    /// A piece tapped in the library to its first pages on its screen, where they land (`beginOpening`, `endOpening` in
+    /// `ScoreController.land`).
     static let openPiece: StaticString = "open-piece"
 
     /// A fixed name, not the bundle's identifier, which each Mac's signing may change: the speed tests name it.
@@ -39,8 +40,12 @@ enum PolkaSpeed {
         signposter.endInterval(name, state)
     }
 
-    /// Begins the interval of a piece opening, in place of one that never ended (a piece that did not open).
+    /// Begins the interval of a piece opening, in place of one that never ended (a piece that did not open); the Debug
+    /// probe's phases count from here (`ProbeCounts`: read, engraved, the screen, its web view, drawn, landed), which the
+    /// speed test prints for each opening.
     @MainActor static func beginOpening() {
+        ProbeCounts.shared.begin()
+        ProbeCounts.shared.mark("tap")
         opening = begin(openPiece)
     }
 

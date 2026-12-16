@@ -16,6 +16,11 @@ enum ScreensHook {
     /// sees the first hints only in their own journey, so every other journey sees the page as it always did.
     static let intro = ProcessInfo.processInfo.arguments.contains("-ml-screens-intro")
 
+    /// `-ml-screens-reset`: the library starts empty and the pieces opened last are forgotten with it, or a copy written
+    /// under a former name would be reopened at launch (PolkaLibraryRoot forgets them before the library reads them,
+    /// Library/ being above this folder).
+    static let resets = ProcessInfo.processInfo.arguments.contains("-ml-screens-reset")
+
     static func start(arguments: [String] = ProcessInfo.processInfo.arguments) async {
         guard !used else { return }
         used = true

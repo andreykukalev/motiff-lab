@@ -85,7 +85,7 @@ final class ScreensUITests: XCTestCase {
         let first = strip.value as? String
         try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
-        try walk.press(walk.button("Открыть скорость"), "the tempo's «Скорость»")
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(walk.element(id: "ml-panel"), "the panel «Скорость»")
         // Read with the panel open: the notes it moves aside may show their pages two or one at a time.
         let page = strip.value as? String
@@ -101,7 +101,11 @@ final class ScreensUITests: XCTestCase {
             XCTAssertEqual(walk.button("Панель выше или ниже: перетащите край или коснитесь").exists, !orientation.isLandscape,
                            "«Выше или ниже» only in portrait")
             try walk.until("the place kept in \(side)") { $0.ready && $0.span("sel") == place }
-            try walk.see("the page kept in \(side)") { strip.value as? String == page }
+            do {
+                try walk.see("the page kept in \(side)") { strip.value as? String == page }
+            } catch {
+                throw walk.miss("the page kept in \(side): «\(page ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
+            }
             walk.shot("walk-turn-" + (orientation.isLandscape ? "back" : "port"))
         }
         try walk.press(walk.button("Закрыть панель"), "the panel's close")

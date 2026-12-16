@@ -5,8 +5,12 @@ import XCTest
 struct WalkMiss: Error, CustomStringConvertible {
     let what: String
     let probe: String?
+    /// The buttons on the screen at the miss, by label, so a run's log says what stood there in place of what was missed.
+    var buttons: [String] = []
 
-    var description: String { what + (probe.map { " · probe: \($0)" } ?? "") }
+    var description: String {
+        what + (probe.map { " · probe: \($0)" } ?? "") + (buttons.isEmpty ? "" : " · buttons: " + buttons.joined(separator: " | "))
+    }
 }
 
 /// The app's own state as its Debug probe says it (`ScreensProbe.line()`, read from the element `ml-screens-probe`):
@@ -122,7 +126,22 @@ final class Walk {
     }
 
     func miss(_ what: String) -> WalkMiss {
-        WalkMiss(what: what, probe: probe()?.line)
+        WalkMiss(what: what, probe: probe()?.line, buttons: buttonsShown())
+    }
+
+    /// The labels of the buttons on the screen, from one snapshot of the tree (at most 60).
+    func buttonsShown() -> [String] {
+        guard let root = try? app.snapshot() else {
+            // No snapshot (a menu up may refuse one): the buttons one query at a time, said as unsnapped.
+            return ["(no snapshot)"] + app.buttons.allElementsBoundByIndex.prefix(60).map(\.label).filter { !$0.isEmpty }
+        }
+        var labels: [String] = []
+        var left: [XCUIElementSnapshot] = [root]
+        while let next = left.popLast(), labels.count < 60 {
+            if next.elementType == .button, !next.label.isEmpty { labels.append(next.label) }
+            left.append(contentsOf: next.children.reversed())
+        }
+        return labels
     }
 
     // MARK: - Controls
@@ -138,6 +157,12 @@ final class Walk {
     /// Any element by its label, whatever its kind (a waveform, a cover over the pages).
     func element(_ label: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// The shelf's tempo, which opens «Скорость» at its middle, the number: one adjustable element for VoiceOver
+    /// («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own in the tree.
+    func tempo() -> XCUIElement {
+        element("Темп")
     }
 
     /// Any element whose label holds `words` (a line of text with links, read whole).

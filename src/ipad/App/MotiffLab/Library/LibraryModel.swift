@@ -517,8 +517,10 @@ final class LibraryModel: ObservableObject {
                     failure = .of(error)
                 }
             }
-            // In a screen's place (a landing) only that file is read again; every project is read when the library shows again.
-            if landing != nil, let saved = opened.file { summaries[saved] = await summaryCache.value(saved) } else { await reload() }
+            // A piece the library holds has only its own file read again, for its other view and family below; every project
+            // is read again as its screen shows (PolkaLibraryRoot) and the library shows again, not before the screen: with
+            // 201 pieces that took 0.2 s of the opening (speed run 49677843638). A piece new here is read with the rest.
+            if !saveNew, let saved = opened.file { summaries[saved] = await summaryCache.value(saved) } else { await reload() }
             if let saved = opened.file {
                 opened.other = OtherView.of(saved, own: opened.own, in: summaries)
                 opened.family = PieceFamily.of(saved, in: summaries, playlists: playlistNames)

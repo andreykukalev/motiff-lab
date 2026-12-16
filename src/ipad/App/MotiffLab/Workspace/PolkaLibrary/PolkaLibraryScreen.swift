@@ -54,7 +54,11 @@ struct PolkaLibraryScreen: View {
             library.showProblem(nil)
             tell(text.format("polkaLibrary.delete.failed", title))
         }
-        .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame) }
+        .onAppear {
+            PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame)
+            // The score's page for the piece to be opened, made once the library is drawn (ScorePageSpare).
+            ScorePageSpare.prepareAfterDrawing()
+        }
     }
 
     private func main(wide: Bool) -> some View {

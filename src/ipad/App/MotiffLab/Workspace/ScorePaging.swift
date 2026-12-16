@@ -23,6 +23,7 @@ extension ScoreController {
     /// starts across stays across, so the page under it never drifts up or down on the way to the next one.
     func showPageView(_ view: PageViewSettings.Shown) {
         pageViewWanted = view
+        ProbeCounts.shared.mark("view-\(view.size)")
         webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
