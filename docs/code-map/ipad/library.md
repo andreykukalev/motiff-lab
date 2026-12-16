@@ -15,9 +15,9 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 - `LibraryModel.swift`: `LibraryModel`, the library's model (main actor, `ObservableObject`): the project files of the
   environment's folder and their summaries (`reload`, the newest reading wins; `ProjectFileCache`, each read with its drafts counted,
   `PieceSummary.read(_:drafts:)`, v1.13), the shelf made from
-  them (`entries`, `composers`, `tags`, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
+  them (`entries`, `composers`, `tags`, `tagsByUse` for the column's four most used, `playlists`, `query`, `picked`, and `tab`, kept in `library.tab`: another tab
   forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
-  to the library or another piece, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
+  to the library or another piece, where sight-reading ends, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
   `continuing` for «Продолжить», `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them
   with its picture), a PDF not
   found where it lies (`away`), the line under the header (`failure`, a `LibraryProblem`, and `showProblem`) and
@@ -27,7 +27,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   tells the file on screen (and an open under way the file it reads).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
   `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the file's
-  `lastOpened`, v1.13), `LibraryPage`, search, filters, order, `byComposer` (`LibrarySection`, the panel's «По
+  `lastOpened`, v1.13), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`
+  most used with the one chosen), `byComposer` (`LibrarySection`, the panel's «По
   композитору»), the index's letters, `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.

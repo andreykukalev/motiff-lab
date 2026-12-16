@@ -1,22 +1,27 @@
 import SwiftUI
 
-/// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll, the
+/// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll,
+/// «Полстраницы вперёд» under that choice (brief 4.2.4, the owner's answer 1 of 7.22: off until turned on here), the
 /// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
-/// from here too; the canvas does not draw the row, so it stands after «Игра с листа»). Its other rows (what shows in the
+/// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
+/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last). Its other rows (what shows in the
 /// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
 /// settings, the piece's step of «Ноты крупнее»; this only shows and asks them.
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
     let details: (() -> Void)?
+    /// Opens «Что делает касание».
+    let touches: () -> Void
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
     @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var largerNotes: LargerNotesModel
 
-    init(session: PolkaPieceSession, details: (() -> Void)? = nil, close: @escaping () -> Void) {
+    init(session: PolkaPieceSession, details: (() -> Void)? = nil, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.details = details
+        self.touches = touches
         self.close = close
         largerNotes = session.score.largerNotes
     }
@@ -33,6 +38,8 @@ struct PolkaPieceMore: View {
                     PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
                 ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
             }
+            PolkaToggle(title: text["polkaPiece.more.ahead"],
+                        isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
             row(text["polkaPiece.more.bars"]) {
                 PolkaSegments(name: text["polkaPiece.more.bars"], options: [
                     PolkaOption(value: true, title: text["polkaPiece.more.even"]),
@@ -49,28 +56,24 @@ struct PolkaPieceMore: View {
                 }
             }
             PolkaRule()
-            Button {
-                close()
-                session.startSightReading()
-            } label: {
-                PolkaTitleAndDetail(title: text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"])
-                    .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-                    .padding(.horizontal, PolkaSpace.sm)
-            }
-            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
-            if let details {
-                Button {
-                    close()
-                    details()
-                } label: {
-                    PolkaTitleAndDetail(title: text["polkaLibrary.details"], detail: nil)
-                        .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-                        .padding(.horizontal, PolkaSpace.sm)
-                }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
-            }
+            item(text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"]) { session.startSightReading() }
+            if let details { item(text["polkaLibrary.details"], action: details) }
+            item(text["polkaPiece.more.touches"], action: touches)
         }
         .frame(width: PolkaSize.panelWidth)
+    }
+
+    /// A row that closes «Ещё» and opens what it names.
+    private func item(_ title: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
+        Button {
+            close()
+            action()
+        } label: {
+            PolkaTitleAndDetail(title: title, detail: detail)
+                .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+                .padding(.horizontal, PolkaSpace.sm)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
     }
 
     /// A row of «Как читать»: its name, then its choice.

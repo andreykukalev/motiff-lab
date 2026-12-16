@@ -9,7 +9,7 @@ import os
 enum PolkaSpeed {
     /// A tap on the notes to the sound's position or the place drawn.
     static let tap: StaticString = "tap"
-    /// A panel asked for to its first frame.
+    /// A panel, «Ещё» or «Что делает касание» asked for to its first frame.
     static let panelFirstFrame: StaticString = "panel.first-frame"
     /// A page turn asked for (the strip, a button, VoiceOver) to the pages in view reported.
     static let pageTurn: StaticString = "page-turn"

@@ -54,10 +54,11 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 
 ## Concert mode (v1.7 e-7)
 
-ADR 0036 §4, spec §5. `PageViewSettings.concert` (`choose(concert:)`), on and off by the piece screen's «Игра с листа»
+ADR 0036 §4, spec §5. `PageViewModel.concert` (`choose(concert:)`), on and off by the piece screen's «Игра с листа»
 (`PolkaPieceReading`, its cover `PolkaSightReading`, canvas B-27: only the pages turn, by a tap or a swipe; the label
-held to leave). `ScoreConcert.swift`: the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`,
-`score.css` `data-concert`).
+held to leave). Not remembered (brief 4.2.11, answer 3 of 7.22): the model's state for the piece open, never kept on the
+device; `pieceClosed` (`LibraryModel`'s `pieceLeft`: the library or another piece) turns it off. `ScoreConcert.swift`:
+the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`, `score.css` `data-concert`).
 
 ## Tests
 
