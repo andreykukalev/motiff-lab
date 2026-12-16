@@ -68,9 +68,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   grid-template-columns: auto;
   --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
 }
-/* A page out of view is neither laid out nor painted (`content-visibility`): a piece opens within its second
-   (docs/performance.md); its size is the width and the shape, so the strip and the turns stay where they are. */
-.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); content-visibility: auto; background: var(--polka-color-paper); color: var(--polka-color-ink); }
+.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-paper); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
 #ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 

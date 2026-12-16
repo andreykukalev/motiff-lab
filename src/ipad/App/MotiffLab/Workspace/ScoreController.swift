@@ -224,6 +224,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             pageDidLoad()
         } else if spare == nil {
             webView.load(URLRequest(url: BundleSchemeHandler.url("Web/score.html")))
+        } else {
+            // A spare still loading said «ready» to no one if it did between its hearing and this (speed run
+            // 49695492277): the page asked whether it stands, after this controller hears it.
+            webView.evaluateJavaScript("window.motiff !== undefined") { [weak self] standing, _ in
+                MainActor.assumeIsolated {
+                    if standing as? Bool == true, self?.pageReady == false { self?.pageDidLoad() }
+                }
+            }
         }
     }
 
@@ -507,6 +515,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     fileprivate func pageDidLoad() {
+        guard !pageReady else { return }
         pageReady = true
         ProbeCounts.shared.mark("page")
         if piece != nil { scheduleRender() }

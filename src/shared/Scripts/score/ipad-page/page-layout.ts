@@ -65,15 +65,19 @@ export function engravedPages(): readonly PageGeometry[] {
 /** Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. */
 export function layout(): LaidOut {
     const placements: { left: number; top: number; scale: number }[] = [];
-    document.querySelectorAll("#pages > .page").forEach((element, index) => {
+    document.querySelectorAll("#pages > .page > svg").forEach((svg, index) => {
         const page = engraved[index];
         if (page === undefined) {
             return;
         }
-        // The page's picture fills its width from its top (score.css): read from the page itself, so a page out of view
-        // is not laid out for it (`content-visibility`).
-        const box = element.getBoundingClientRect();
-        placements.push({ left: box.left + window.scrollX, top: box.top + window.scrollY, scale: box.width / page.width });
+        // The page's view box is fitted into the element and centred, as preserveAspectRatio has it.
+        const box = svg.getBoundingClientRect();
+        const scale = Math.min(box.width / page.width, box.height / page.height);
+        placements.push({
+            left: box.left + window.scrollX + (box.width - page.width * scale) / 2,
+            top: box.top + window.scrollY + (box.height - page.height * scale) / 2,
+            scale,
+        });
     });
     const timeline = state.timeline;
     const geometry = new ScoreGeometry(engraved, placements, (id) => timeline?.measureOnset(id));

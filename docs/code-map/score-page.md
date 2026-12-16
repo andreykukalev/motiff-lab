@@ -15,8 +15,6 @@ from `Web/*.js` through these modules into the bundled folders.
 The page is loaded before a piece opens: `ScorePageSpare` (Workspace) keeps one web view with `score.html` loading or ready,
 made as the library shows and a second after a piece lands; `ScoreController` takes it and only draws, else makes one
 (a new web view took about 2.3 s on the simulator before WebKit started its page).
-A page out of view is neither laid out nor painted (`content-visibility` on `.page`, score.css): `layout`
-(page-layout.ts) reads each page's place from its `.page` box, never its SVG, so it lays out no page out of view.
 
 ## The contract
 
