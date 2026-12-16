@@ -136,7 +136,6 @@ final class Player: ObservableObject {
             renderer.send(.source(id: "piece", notes: score.notes))
             renderer.send(.activeSources(["piece"]))
             ready = true
-            ProbeCounts.shared.mark("sound")
             pieceKey = key
             firstBarBeats = score.timeline.bars.first.map { Int($0.beatsPerBar) }
             Metronome.shared.attach(self)
