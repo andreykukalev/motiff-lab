@@ -53,7 +53,9 @@ SPEED-MISS <actions> <repetition>: not done in time
   duration, no hitches: the awk makes those a `SPEED-GAP` for the iPad, not an `unmeasured` failure.
 - With `speed_enforce` the awk fails the step on a number over its budget or announced and never printed
   (`unmeasured`); a test whose journey breaks fails the step either way.
-- The simulator runs on the Mac: its numbers guard against getting slower, the iPad is the judge (`performance.md`).
+- The simulator runs on Andrei's Mac, and only there: a run with `speed_test` always goes to the Mac, and the step
+  refuses on GitHub's slower machine (Andrei, 2026-12-16). Its numbers guard against getting slower, the iPad is the
+  judge (`performance.md`).
 
 ## 2.0 stage 1
 

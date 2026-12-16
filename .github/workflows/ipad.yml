@@ -52,7 +52,7 @@ on:
         type: boolean
         default: false
       speed_test:
-        description: Time the interface against docs/performance.md's budgets (tests/ipad/MotiffLabScreens/SpeedUITests.swift, docs/performance-baseline.md, ~20 min)
+        description: Time the interface against docs/performance.md's budgets on Andrei's Mac only (tests/ipad/MotiffLabScreens/SpeedUITests.swift, docs/performance-baseline.md, ~20 min)
         type: boolean
         default: false
       speed_enforce:
@@ -320,7 +320,9 @@ jobs:
       # The interface timed against docs/performance.md's budgets (docs/performance-baseline.md): only when ticked. Each
       # action is a SPEED line; tests/ipad/speed-hitches.awk adds the scrolling's hitches, which only XCTest prints, and
       # the lines go to the run's summary. Over a budget fails the run only with speed_enforce; a journey that breaks
-      # (a control not found) always does.
+      # (a control not found) always does. The speed tests are the performance requirement's own group and run only on
+      # Andrei's Mac (Andrei, 2026-12-16): its numbers are the baseline, and a slower machine's are neither comparable nor
+      # a reason to fail. Without the Mac (IPAD_RUNNER deleted) the step refuses instead of timing GitHub's machine.
       - name: Time the interface
         if: inputs.speed_test
         timeout-minutes: 45
@@ -328,7 +330,12 @@ jobs:
         env:
           TEST_RUNNER_SPEED_TEST: '1'
           TEST_RUNNER_SPEED_ENFORCE: ${{ inputs.speed_enforce && '1' || '' }}
+          RUNNER_KIND: ${{ runner.environment }}
         run: |
+          if [[ "$RUNNER_KIND" != self-hosted ]]; then
+            echo "::error::The speed tests run only on Andrei's Mac (repository variable IPAD_RUNNER); this is GitHub's machine"
+            exit 1
+          fi
           set -o pipefail
           xcodebuild test -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" \
             -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO -only-testing:MotiffLabScreens/SpeedUITests \
