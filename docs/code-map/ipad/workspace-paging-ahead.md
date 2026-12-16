@@ -29,8 +29,8 @@ also in `PdfTurn` (`Pdf/PdfPaging.swift`), kept equal by `tests/contracts/page-t
 ## Swift
 
 - `PageViewSettings.ahead` (off by default since 1.7.1, one choice for both shapes; kept over pages laid out for the
-  screen, `onScreenPages`; kept as `motiff.pageView.halfAhead`); no 2.0 control yet (the sources do not place one, a
-  question for Andrei in the stage-1 baseline draft), so only the setting kept from before turns it on.
+  screen, `onScreenPages`; kept as `motiff.pageView.halfAhead`), turned on and off by the switch «Полстраницы вперёд»
+  in the piece screen's «Ещё», under «Страницами / Лентой» (`PolkaPieceMore`; brief 4.2.4, the owner's answer 1 of 7.22).
 - `ScoreController.aheadArea` (published) from the page's `ahead` event; the piece screen of «Полка» names its halves; `ScorePaging.refusesInk` hands it to `InkInput.refuses`, so no
   stroke begins on the half. `ScorePlayheads.playhead` sends no follow while a stroke is written (`ink.down`).
 - The PDF, on `BarPdfView` (`PdfPaging.swift`): `aheadPart` (the line between the page's bands of ink nearest its middle,

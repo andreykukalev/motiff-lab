@@ -25,7 +25,7 @@ final class ScreensUITests: XCTestCase {
     static let resume = Journey(name: "resume", protects: ["LIBR-02", "PLACE-06"], run: { try $0.resume($1) })
     static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
     static let half = Journey(name: "half-page", protects: ["READ-04"], orientation: .portrait,
-                              arguments: ["-motiff.pageView.halfAhead", "<true/>"], run: { try $0.halfPage($1) })
+                              arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
     static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
 
     func testResumeWhereLeft() throws { try walk(Self.resume) }
@@ -112,9 +112,9 @@ final class ScreensUITests: XCTestCase {
         try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
     }
 
-    /// The half page ahead (B-103, `motiff.pageView.halfAhead`, which no control of stage 1 offers yet): «Следующая
-    /// страница» turns the view, first to half of the next page where one page shows whole, with its notice and the
-    /// counter «стр. 1 → 2», then to the next page whole.
+    /// The half page ahead (B-103), on as the launch says it (`motiff.pageView.halfAhead`; its switch in «Ещё» is
+    /// walked by PolkaPieceUITests): «Следующая страница» turns the view, first to half of the next page where one page
+    /// shows whole, with its notice and the counter «стр. 1 → 2», then to the next page whole.
     private func halfPage(_ walk: Walk) throws {
         try walk.openFurElise()
         let counter = walk.element(id: "ml-page")

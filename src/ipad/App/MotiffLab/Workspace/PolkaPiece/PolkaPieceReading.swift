@@ -56,15 +56,15 @@ extension PolkaPieceSession {
     }
 
     /// «Игра с листа» (B-27): the sound stops, the chosen size comes back, and only the pages show until it is held to
-    /// leave. Changes the transport and PageViewModel's concert mode.
+    /// leave. The mode is never kept: the piece closed or the app opened again is in the normal view (brief 4.2.11,
+    /// `PageViewModel.pieceClosed`). Changes the transport and PageViewModel's concert mode.
     func startSightReading() {
         if player.state == .playing { player.apply(.press) }
         score.restoreSize()
         PageViewModel.shared.choose(concert: true)
     }
 
-    /// Sight-reading left by holding its label: the screen comes back and the mode is off, the library having no mark of
-    /// it for the next piece.
+    /// Sight-reading left by holding its label: the screen comes back and the mode is off.
     func endSightReading() {
         PageViewModel.shared.choose(concert: false)
     }

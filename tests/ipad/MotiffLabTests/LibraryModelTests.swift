@@ -216,8 +216,8 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.entries.isEmpty, "a file gone already is taken off")
     }
 
-    /// E-concert-8, decision 37: concert mode left on a piece comes back for the next, Back to the library or another piece
-    /// opened in its place (the collage's «Открыть»); never for the piece's other view (PDF | Notes) or itself opened again.
+    /// E-concert-8, brief 4.2.11: sight-reading ends with its piece, Back to the library or another piece opened in its
+    /// place (the collage's «Открыть»); never for the piece's other view (PDF | Notes) or itself opened again.
     func testThePieceLeavesTheScreenForTheLibraryOrAnotherPieceOnly() {
         var left = 0
         let folder = folder!

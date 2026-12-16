@@ -54,6 +54,8 @@ final class LibraryModel: ObservableObject {
     @Published private(set) var entries: [LibraryEntry] = []
     @Published private(set) var composers: [String] = []
     @Published private(set) var tags: [String] = []
+    /// The tags from the one on most pieces down (`LibraryShelf.tagsByUse`), for the column's four most used.
+    @Published private(set) var tagsByUse: [String] = []
     /// The names of the playlists that have a piece here, for the filter.
     @Published private(set) var playlists: [String] = []
     /// The library's playlists, as its playlists file holds them, in the file's order (an empty one too).
@@ -113,7 +115,7 @@ final class LibraryModel: ObservableObject {
     private let remove: (URL) throws -> Void
     /// The library's recognition is told the file open on screen, so it never writes the notes under it.
     private let opened: @MainActor (URL?) -> Void
-    /// The piece on screen has left it (`piece`): concert mode left on it comes back for the next (decision 37).
+    /// The piece on screen has left it (`piece`): sight-reading is off for the next (`PageViewModel.pieceClosed`).
     private let pieceLeft: @MainActor () -> Void
     /// The summaries with each piece's drafts counted (the line's mark, v1.13), read again only for a file whose bytes changed.
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0, drafts: true) }
@@ -234,6 +236,7 @@ final class LibraryModel: ObservableObject {
         entries = shelved.map { LibraryEntry.of($0, summaries[$0.url], playlists: summaries[$0.url]?.id.flatMap { names[$0] } ?? []) }
         composers = LibraryShelf.composers(entries, locale: locale)
         tags = LibraryShelf.tags(entries, locale: locale)
+        tagsByUse = LibraryShelf.tagsByUse(entries, locale: locale)
         playlists = LibraryShelf.playlists(entries, locale: locale)
         query = LibraryShelf.kept(query, composers: composers, tags: tags, playlists: playlists)
         if let shown = picked {

@@ -409,7 +409,7 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   turns forward; once the hold begins (0.3 s) the tap fails, so a hold never turns; a finger that moves out of the
   corner, a touch the iPad takes away (a call, Control Centre, the app sent to the background) or a release before the
   circle fills: the circle goes and nothing happens; full, once, «Пюпитр» on this piece and on the same page, concert
-  mode still on for the next piece (the lead's decision 36; VoiceOver's action the same) · iOS: a tap and a long press
+  mode off (brief 4.2.11; VoiceOver's action the same) · iOS: a tap and a long press
   on one target are told apart by time; a cancelled gesture puts everything back · v1.7 e-7; `ConcertModeTests`
 - `E-concert-4` · «Лентой», a pinch, two fingers, a long press in concert mode · a finger scrolls the pages with the
   iPad's own scrolling, through the cover, which follows the pages wherever else they move (laid out again, a turn of
@@ -417,29 +417,25 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   `ConcertModeTests`
 - `E-concert-5` · The status bar hidden, the strips gone, and «Ноты крупнее» · the pages show in the whole window, the
   A4 pages a little larger, the pages laid out for the screen at «Пюпитр»'s room, scaled to fit, never laid out again;
-  a safe area measured with the status bar hidden (the app restarted straight into concert mode) is never kept, and an
+  a safe area measured with the status bar hidden is never kept, and an
   orientation not measured yet (the iPad turned in concert mode) takes the other orientation's (an iPad's is the same
   both ways), else the window's with the status bar's height (`s-6`), so «Пюпитр» coming back lays nothing out again ·
   the lead's decision 29, E-score-15 · v1.7 e-7; `ConcertModeTests`
 - `E-concert-6` · The recording view, Split View and Stage Manager, VoiceOver and Switch Control, Guided Access, the
-  screen dimming · the recording view has no «Вид страницы» and shows its strips while concert mode stays on for the
-  next piece; in a window the corner is the window's top right and the status bar is as iPadOS keeps it; VoiceOver and
+  screen dimming · the recording view has no «Вид страницы» and shows its strips; in a window the corner is the
+  window's top right and the status bar is as iPadOS keeps it; VoiceOver and
   Switch Control reach one element over the pages with «Следующая страница», «Предыдущая страница» and «Выйти из
   концертного режима», the pages under it hidden from them; Guided Access stands above the app (a corner circled off
   there cannot be held); the screen stays on as it does in the whole app (0019); no swipe from the left edge back to
   the library (the hidden navigation bar keeps it off already; the cover also turns the navigation's swipe back off
   while it shows), the left half only turns back · HIG: accessibility custom actions · v1.7 e-7
-- `E-concert-7` · The library while concert mode is on, and a piece where it was left · a quiet «Концертный режим» by
-  the title, the height of the header's other quiet buttons; a touch turns it off, the only way off; a piece opened shows
-  only its pages, the one where the corner was held too once it is opened again; left on a piece, its other view (PDF |
-  Notes) stays «Пюпитр», and «Концертный режим» in «Вид страницы» brings it back there · the version plan's decisions 5
-  and 36 · v1.7 e-7; `ConcertModeTests`
-- `E-concert-8` · Concert mode left on a piece, and another piece opened in its place without the library (the collage
-  toast's «Открыть») · the other piece opens in concert mode, as from the library; the same piece's other view (PDF |
-  Notes) or the piece opened again (Undo, its first notes, a new interface language) stays «Пюпитр»; one place tells it,
-  the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a piece without a file, a save
-  that failed, is another) · the version plan's decision 37 (leaving by the corner is for that screen only, decision 36)
-  · v1.7 r-1; `LibraryModelTests`
+- `E-concert-8` · Sight-reading on a piece, and another piece opened in its place without the library (the collage
+  toast's «Открыть») · the other piece opens in the normal view, as from the library: the mode is not remembered (brief
+  4.2.11, the owner's answer 3 of 7.22, which replaced the version plan's decisions 5, 36 and 37 and E-concert-7); the
+  same piece's other view (PDF | Notes) or the piece opened again (Undo, its first notes, a new interface language) stays
+  in it; one place tells it, the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a
+  piece without a file, a save that failed, is another) · brief 4.2.11 · 2.0 stage 1 answers; `LibraryModelTests`,
+  `ConcertModeTests`
 
 ## Guitar view
 

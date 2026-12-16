@@ -45,11 +45,10 @@ struct PolkaLibraryRoot: View {
     init() {
         #if DEBUG
         // The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-        // pieces opened last, the selections saved and sight-reading left on (ScreensHook.resets).
+        // pieces opened last and the selections saved (ScreensHook.resets).
         if ScreensHook.resets {
             RecentPieces.save([], ProjectFiles.folder, to: .standard)
             PolkaLibrarySelections.write([])
-            PageViewModel.shared.choose(concert: false)
         }
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
@@ -63,11 +62,10 @@ struct PolkaLibraryRoot: View {
             if !launched {
                 PolkaColor.paper.ignoresSafeArea()
             } else if let piece = library.piece, Self.opensOnNotes(piece), !adding.several {
-                // The dialog's keyboard is not the screen's: the screen keeps its shape under it, and so its orientation.
+                // The screen keeps its shape under a dialog's keyboard, the library's here as its own (PolkaPieceScreen).
                 ZStack {
                     PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece)) { library.piece = nil }
                         .id(piece.id)
-                        .ignoresSafeArea(.keyboard)
                     pieceDialogs(piece)
                 }
             } else {

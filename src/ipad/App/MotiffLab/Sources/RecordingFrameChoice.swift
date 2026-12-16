@@ -43,7 +43,7 @@ struct FrameEntry: Equatable, Sendable {
 
     /// The tempo typed: digits only, nil when empty or 0 (E-frame-2: not entered).
     static func tempo(typed: String) -> Int? {
-        Int(String(typed.filter { $0.isASCII && $0.isNumber }.prefix(3))).flatMap { $0 > 0 ? $0 : nil }
+        TypedTempo.beats(typed)
     }
 }
 

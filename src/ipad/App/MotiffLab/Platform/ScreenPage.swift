@@ -31,8 +31,8 @@ enum ScreenPage {
     @MainActor private static var safeAreas: [Kept: CGFloat] = [:]
 
     /// Keeps the screen's safe area from `window`, else the app's active scene's, when none is kept for its screen and
-    /// orientation yet, the window is as tall as the screen and the status bar shows (not concert mode's, after a restart
-    /// straight into it, E-concert-5); changes what `page` answers from then on.
+    /// orientation yet, the window is as tall as the screen and the status bar shows (not concert mode's,
+    /// E-concert-5); changes what `page` answers from then on.
     @MainActor
     static func keepSafeArea(from window: UIWindow? = nil) {
         guard let shown = shown(in: window) else { return }
