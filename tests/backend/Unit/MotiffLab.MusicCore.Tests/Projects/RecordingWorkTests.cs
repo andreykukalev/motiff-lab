@@ -73,6 +73,9 @@ public class RecordingWorkTests
         Assert.False(work.IsEmpty);
         Assert.Null(new RecordingSegment("sg_1", "   ", 0, null, s_now).Name);
         Assert.Equal(PageBookmark.MaxName, new RecordingSegment("sg_1", new string('a', 200), 0, null, s_now).Name!.Length);
+        // Two with the same times are both kept, by their ids whichever was made first, so the file is the same bytes.
+        RecordingWork twice = new() { Segments = [new("sg_b", null, 5_000, 9_000, s_now), new("sg_a", "Again", 5_000, 9_000, s_now), new("sg_d", null, 5_000, null, s_now), new("sg_c", null, 5_000, null, s_now)] };
+        Assert.Equal(["sg_c", "sg_d", "sg_a", "sg_b"], twice.Segments.Select(static segment => segment.Id));
     }
 
     [Theory]
