@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1833,3 +1833,51 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-4` · The high panel with the place on a page beside the view (pages turning): the page brings the
   place into view by its own rule (`reveal`) instead of a scroll down the page · as every «show the place» of the notes
   · 2.0 stage 1 kit update
+
+## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
+
+The segment of a recording picked up by ear (brief 4.13.10, canvas B-145 to B-147), with no interface yet: the rules
+are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' playback model (`PlaybackModel`).
+
+- `E-recloop-1` · «Отсюда» pressed at the recording's very end · the start is put the least segment before the end, so
+  «Досюда» has room · a start is always a place a segment can begin, as a selection is never empty · 2.0 stage 2 lane
+  sound (`RecordingSegmentTests.testFromHereStartsASegmentWithItsEndOpen`)
+- `E-recloop-2` · «Досюда» pressed with the sound before the start (the musician went back after «Отсюда»), or with no
+  start yet · the two moments make the segment in the order of time; with no start it begins at the recording's start ·
+  as a segment drawn by a finger backwards, and a selection dragged right to left in the notes · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testUntilHereEndsItWhereTheSoundIs`)
+- `E-recloop-3` · A segment shorter than the least length, 100 ms, one step of «Чуть раньше» («Досюда» at once after
+  «Отсюда», a finger that hardly moved) · its end goes later to make 100 ms, and at the recording's end its start goes
+  earlier · a selection always holds something to play (the notes' least is a beat) · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testASegmentIsAtLeastOneStepLong`)
+- `E-recloop-4` · «Чуть раньше» or «Чуть позже» at the recording's start or end, or towards the other edge · the edge
+  stops there, 100 ms from the other edge at the nearest; the other edge never moves; an open end has nothing to move ·
+  a stepper that stops at its limit (HIG: steppers), as the tempo's · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testAnEdgeMovesByAStepAndStopsAtTheRecordingAndTheOtherEdge`)
+- `E-recloop-5` · «Досюда» pressed while the sound is paused · the segment is set and «Повтор» turns on, nothing
+  starts to sound, and Play starts at the segment's start · a place chosen while the notes stand (the model's T9 and
+  T2): only Play starts a sound · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`)
+- `E-recloop-6` · A touch of the wave, or a mark, in the pause between laps · the wait is over and the sound plays
+  from that place at once, by the rules of a touch while it plays (brief 6.8.4, rule 5); an edge moved in the pause
+  the same · the touch asks for the sound there · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
+- `E-recloop-7` · What the pause between laps is to Play and to the place · it is part of the playing: Play shows its
+  pause, a press of it pauses and no lap follows; the place waits at the segment's start, where «Отсюда» and «Досюда»
+  read it · the pauses of «Слушать подряд» (`PlacesInTurn`) · 2.0 stage 2 lane sound (the same test)
+- `E-recloop-8` · The speed or the pitch changed while a lap sounds · the lap goes on from where it is at the new speed,
+  nothing starts over; the pause between laps is the listener's own time at any speed · the notes' pace, which changes
+  the rate at once and keeps the place and the loop (`TempoSetting`) · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testTheSpeedSlowsTheSoundAndTheSettingsKeepWithinTheirRanges`)
+- `E-recloop-9` · The pause between laps changed while a lap sounds, or in the pause · the lap goes on from where it
+  is and takes the new pause at its end; a pause under way runs out as it began · a setting applies from the next time
+  it is used · 2.0 stage 2 lane sound
+- `E-recloop-10` · The recording's end reached while it plays (no segment, «Повтор» off, or the sound put after the
+  segment, where the loop waits) · the sound stops, back at the segment's start with «Повтор» on, else at the
+  recording's start; Play at the end starts from the start; a segment that ends at the recording's end goes round as
+  any other; a touch past the end is kept at the end · the notes' end (`PlaybackEngine.advancePlaying`, `play`) ·
+  2.0 stage 2 lane sound (`RecordingPlayerTests.testTheRecordingsEndStopsTheSoundBackAtTheStart`,
+  `testATouchBeforeTheSegmentLeadsIntoItAndOneAfterItPlaysOn`)
+- `E-recloop-11` · Headphones plugged in, or another change of the audio route, while the recording plays · the sound
+  plays on from where it was heard (headphones gone pause it, brief 6.6) · the notes play on through an output added
+  (`PlayerInterruptionTests`) · 2.0 stage 2 lane sound; no test on the device's route (the simulator has none)

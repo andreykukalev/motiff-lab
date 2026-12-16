@@ -11,7 +11,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - The library of «Полка» ([polka-library](polka-library.md)): `PolkaLibrary/`.
 - The piece screen of «Полка» ([polka-piece](polka-piece.md)): `PolkaPiece/`.
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
-  `SelectionNext`, `NotesPicture`, `RecordingWave`.
+  `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
