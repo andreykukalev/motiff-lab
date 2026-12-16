@@ -344,14 +344,26 @@ enum PieceDetailsFile {
     }
 
     /// Writes the player's title, composer and tags into the project file (its playlists are the library's playlists file
-    /// since v1.7 p-4). The file keeps its date, so the piece keeps its place among the ones opened last.
-    static func save(_ url: URL, title: String?, composer: String?, tags: [String]) async throws {
-        let changed = try await change(url, [
+    /// since v1.7 p-4). The file keeps its date, so the piece keeps its place among the ones opened last. For a piece open
+    /// on the screen (`open`, its number in music-core) they are set on the piece itself and its file is written from it,
+    /// whole: set in the file alone, the screen's next save of the piece would take them back.
+    static func save(_ url: URL, open piece: Int32? = nil, title: String?, composer: String?, tags: [String]) async throws {
+        let fields: [String: Any] = [
             "title": title.map { $0 as Any } ?? NSNull(),
             "composer": composer.map { $0 as Any } ?? NSNull(),
             "tags": tags,
-        ])
-        try write(changed.file, to: url)
+        ]
+        guard let piece else {
+            let changed = try await change(url, fields)
+            try write(changed.file, to: url)
+            return
+        }
+        let request = facadeRequest(fields)
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.projectMetadata, request) }
+        if let failure = facadeObject(answer), failure["error"] != nil {
+            throw ProjectError.core(FacadeAnswer.message(answer), else: .notSaved)
+        }
+        try await ProjectFiles.save(piece: piece, to: url)
     }
 
     /// Writes one field the player typed on the piece's line, "title" or "composer" (version 0.5.1, «Распознать ноты» for

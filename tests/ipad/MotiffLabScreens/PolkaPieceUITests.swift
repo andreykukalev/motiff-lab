@@ -82,6 +82,14 @@ final class PolkaPieceUITests: XCTestCase {
         // and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
         walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
+        // «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece, written by «Готово».
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё» again")
+        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
+        try walk.need(walk.element("Название"), "the piece's details over its screen")
+        walk.shot(name + "-details")
+        try walk.press(walk.button("Готово"), "«Готово» of the details")
+        try walk.see("the details written and closed") { !walk.element("Название").exists }
+        try walk.need(walk.button("Библиотека"), "the piece still on the screen")
     }
 
     private func frame(_ orientation: UIDeviceOrientation) throws {

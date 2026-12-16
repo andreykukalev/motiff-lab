@@ -11,6 +11,10 @@ struct PolkaLibraryDetails: View {
     let entry: LibraryEntry
     @ObservedObject var library: LibraryModel
     let text: UIText
+    /// The piece's number in music-core while it is the one on the screen («Ещё» of the piece screen): its details are
+    /// set on the open piece, and `saved` tells the screen once they are written.
+    var open: Int32?
+    var saved: () -> Void = {}
     let close: () -> Void
     let delete: () -> Void
 
@@ -31,10 +35,13 @@ struct PolkaLibraryDetails: View {
     /// The piece the app carries this one is a copy of, for its edition and licence.
     private let starter: StarterPiece?
 
-    init(entry: LibraryEntry, library: LibraryModel, text: UIText, close: @escaping () -> Void, delete: @escaping () -> Void) {
+    init(entry: LibraryEntry, library: LibraryModel, text: UIText, open: Int32? = nil, saved: @escaping () -> Void = {},
+         close: @escaping () -> Void, delete: @escaping () -> Void) {
         self.entry = entry
         self.library = library
         self.text = text
+        self.open = open
+        self.saved = saved
         self.close = close
         self.delete = delete
         starter = StarterPieces.all.first { library.copy(of: $0) == entry.url }
@@ -176,7 +183,7 @@ struct PolkaLibraryDetails: View {
         let kept = LibraryShelf.adding(newTag, to: tags, library: library.tags)
         addTypedPlaylist()
         do {
-            try await PieceDetailsFile.save(entry.url, title: LibraryShelf.playersTitle(title, file: fileTitle),
+            try await PieceDetailsFile.save(entry.url, open: open, title: LibraryShelf.playersTitle(title, file: fileTitle),
                                             composer: LibraryShelf.clean(composer), tags: kept)
         } catch {
             problem = text["polkaLibrary.details.notSaved"]
@@ -185,6 +192,7 @@ struct PolkaLibraryDetails: View {
         var listed = true
         if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, playlists) }
         await library.reload()
+        saved()
         guard listed else {
             problem = text["polkaLibrary.details.playlistsFailed"]
             return

@@ -69,8 +69,9 @@ final class LibrarySync: ObservableObject {
 
     /// The library's Delete, of one piece or several at once (2.0's «Выбрать»): each piece's file goes here, and its online
     /// copy is marked to go with the one pass started after them (the 1.6 plan's decision 14), unless it changed online
-    /// since (decision 26). A file that would not go stays, marked for nothing.
-    func deleteHereAndOnline(_ urls: [URL], _ account: Account, _ library: LibraryModel, syncOn: Bool) {
+    /// since (decision 26). A file that would not go stays, marked for nothing. `gone` is called once the files have
+    /// gone, before the pass (the piece on the screen leaves it then, its file not written back).
+    func deleteHereAndOnline(_ urls: [URL], _ account: Account, _ library: LibraryModel, syncOn: Bool, gone: @escaping @MainActor () -> Void = {}) {
         let ids = urls.map { library.summaries[$0]?.id }
         let records = account.environment.syncRecordsURL
         Task {
@@ -80,6 +81,7 @@ final class LibrarySync: ObservableObject {
                 guard let id, library.summaries[url] == nil else { continue }
                 CloudSync.markDeletedHere(id, recordsURL: records)
             }
+            gone()
             await self.refresh(account, library, syncOn: syncOn)
         }
     }

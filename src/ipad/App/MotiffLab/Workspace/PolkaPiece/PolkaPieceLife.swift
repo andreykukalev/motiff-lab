@@ -15,7 +15,8 @@ extension PolkaPieceSession {
         await resume()
     }
 
-    /// The screen goes: the sound stops, the resume point and the project file are written.
+    /// The screen goes: the sound stops, the resume point and the project file are written. A piece deleted from its
+    /// details while on the screen has no file any more, and none is written back (`PolkaLibraryRoot.deleteOpen`).
     func disappeared() {
         let now = resumeNow()
         Metronome.shared.stop()
@@ -24,7 +25,7 @@ extension PolkaPieceSession {
         let file = piece.file
         Task {
             await keepResume(now)
-            if let file { try? await ProjectFiles.save(piece: id, to: file) }
+            if let file, FileManager.default.fileExists(atPath: file.path) { try? await ProjectFiles.save(piece: id, to: file) }
         }
     }
 

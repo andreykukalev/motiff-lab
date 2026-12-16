@@ -47,17 +47,20 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 /// from music-core through the kept models (the composer from the project, the written key from KeyViewModel, the piece's
 /// own tempo from the playback score; landscape gives all three, portrait the key alone), and «Ещё» at its end (B-102).
 /// The meter waits for the library's card of the piece (its music-core call), so it is not read a second way here.
+/// The title and composer are the ones «Сведения о пьесе» last wrote while the piece is open (`details.saved`).
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     let landscape: Bool
+    let details: PolkaPieceDetails?
     let back: () -> Void
     @ObservedObject private var key: KeyViewModel
     @ObservedObject private var tempo: TempoSetting
     @State private var more = false
 
-    init(session: PolkaPieceSession, landscape: Bool, back: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
+        self.details = details
         self.back = back
         key = session.score.keyModel
         tempo = session.player.tempo
@@ -65,7 +68,7 @@ struct PolkaPieceHeader: View {
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: session.piece.title, subtitle: subtitle,
+        PolkaPieceTopBar(title: details?.saved?.title ?? session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
@@ -76,15 +79,29 @@ struct PolkaPieceHeader: View {
             .buttonStyle(PolkaPressStyle(surface: .paper))
             .accessibilityLabel(text["polkaPiece.more"])
             .polkaPopover(isPresented: $more) {
-                PolkaPieceMore(session: session) { more = false }
+                PolkaPieceMore(session: session, details: details?.open) { more = false }
             }
         }
     }
 
     private var subtitle: String? {
         let pieceTempo = tempo.reading.flatMap { $0.known && $0.pieceSource != "default" ? $0.pieceText : nil }
-        let known = landscape ? [session.piece.own?.composer, key.originalName, pieceTempo] : [key.originalName]
+        let composer = details?.saved.map { $0.composer } ?? session.piece.own?.composer
+        let known = landscape ? [composer, key.originalName, pieceTempo] : [key.originalName]
         let words = known.compactMap { $0 }.filter { !$0.isEmpty }
         return words.isEmpty ? nil : words.joined(separator: " · ")
     }
+}
+
+/// «Сведения о пьесе» from «Ещё» of the piece screen (Andrei, 2026-12-16): the library's dialog, which the library's root
+/// shows over the screen (`open`), and the title and composer it last wrote for the piece on the screen (`saved`; nil
+/// until it wrote any), which the top bar shows from then on.
+struct PolkaPieceDetails {
+    struct Saved {
+        let title: String
+        let composer: String?
+    }
+
+    var saved: Saved?
+    let open: () -> Void
 }

@@ -266,6 +266,28 @@ final class PieceDetailsFileTests: XCTestCase {
         XCTAssertEqual(cleared.playlists, [])
     }
 
+    /// The details of a piece open on the screen are set on the piece itself («Ещё» → «Сведения о пьесе»): the piece's own
+    /// next save keeps them, where details written into the file alone would be taken back by it.
+    func testTheDetailsOfAnOpenPieceStayThroughItsOwnSave() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let opened = try XCTUnwrap(facadeObject(MusicCore.open(fileName: example.fileName, data: example.data)))
+        let piece = Int32(opened["piece"] as? Int ?? 0)
+        XCTAssertGreaterThan(piece, 0, "\(opened)")
+        defer { MusicCore.close(piece: piece) }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("details-open-\(UUID().uuidString).motiff.json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(MusicCore.call(piece: piece, "project.save").utf8).write(to: url)
+
+        try await PieceDetailsFile.save(url, open: piece, title: "My Elise", composer: "Beethoven", tags: ["exam"])
+        // The screen's save as the piece is left (PolkaPieceSession.disappeared).
+        try await ProjectFiles.save(piece: piece, to: url)
+        let read = await PieceSummary.read(url)
+        let after = try XCTUnwrap(read)
+        XCTAssertEqual(after.playersTitle, "My Elise")
+        XCTAssertEqual(after.playersComposer, "Beethoven")
+        XCTAssertEqual(after.tags, ["exam"])
+    }
+
     /// A project summary as music-core answers it, with the fields the source icons read.
     private func summary(hasNotes: Bool, readFrom: String? = nil, _ originals: [(id: String, kind: String)] = []) throws -> PieceSummary {
         var project: [String: Any] = ["hasNotes": hasNotes, "originals": originals.map { ["id": $0.id, "kind": $0.kind, "kept": "file"] }]

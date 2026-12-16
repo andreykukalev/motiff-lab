@@ -16,6 +16,7 @@ struct PolkaPieceScreen: View {
 
     @StateObject private var session: PolkaPieceSession
     @ObservedObject private var pageViews = PageViewModel.shared
+    let details: PolkaPieceDetails?
     let back: () -> Void
     /// The open panel; nil while none is open. A Debug build opens a sample one with `-ml-polka-panel`, for the pictures of
     /// its place (PolkaLibraryRoot).
@@ -28,9 +29,10 @@ struct PolkaPieceScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
-    init(piece: OpenPiece, panel: String? = nil, back: @escaping () -> Void) {
+    init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
+        self.details = details
         self.back = back
     }
 
@@ -45,7 +47,7 @@ struct PolkaPieceScreen: View {
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: placeLine)
             let open = sight ? nil : panel
             VStack(spacing: 0) {
-                if !sight { PolkaPieceHeader(session: session, landscape: wide, back: back) }
+                if !sight { PolkaPieceHeader(session: session, landscape: wide, details: details, back: back) }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     PolkaPieceNotes(session: session, dark: colorScheme == .dark)
                         .accessibilityHidden(sight)
