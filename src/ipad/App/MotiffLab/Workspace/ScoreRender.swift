@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 
 /// The score's renders: one at a time, those asked meanwhile drawn once it is done (`RenderQueue`), and what a render
 /// draws (`ScoreController.render`).
@@ -58,6 +59,14 @@ extension ScoreController {
             }
             shown = true
             ProbeCounts.shared.mark("drawn")
+            #if DEBUG
+            // When WebKit has painted the pages shown (the frame after them, for the speed test's phases), beside the sends.
+            let webView = webView
+            Task {
+                _ = try? await webView.callAsyncJavaScript("await new Promise(done => requestAnimationFrame(() => setTimeout(done))); return 0", contentWorld: .page)
+                ProbeCounts.shared.mark("painted")
+            }
+            #endif
             // The pages turned or scrolled as «Вид страницы» says before the notes land on their page.
             await sendPageViewNow()
             ProbeCounts.shared.mark("pageview")

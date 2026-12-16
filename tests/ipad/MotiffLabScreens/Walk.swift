@@ -131,7 +131,10 @@ final class Walk {
 
     /// The labels of the buttons on the screen, from one snapshot of the tree (at most 60).
     func buttonsShown() -> [String] {
-        guard let root = try? app.snapshot() else { return [] }
+        guard let root = try? app.snapshot() else {
+            // No snapshot (a menu up may refuse one): the buttons one query at a time, said as unsnapped.
+            return ["(no snapshot)"] + app.buttons.allElementsBoundByIndex.prefix(60).map(\.label).filter { !$0.isEmpty }
+        }
         var labels: [String] = []
         var left: [XCUIElementSnapshot] = [root]
         while let next = left.popLast(), labels.count < 60 {
