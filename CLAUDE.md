@@ -24,7 +24,7 @@ The web Music Studio and the iPad Practice Studio are two workspaces of one prod
 
 Version 2.0 replaces the iPad interface with «Полка» (`docs/architecture/adr/0041-polka-interface.md`; the plan in the project files, `product/v20/plan.md`).
 
-- Sources of truth, and only these: the kit `design/polka` (rules, `tokens.json`, icons), the canvas «Полка» (145 landscape B-screens, 7 portrait P-screens), the brief for the implementation, the owner's vision and the engine data files (copies in the project files, `product/v20/sources/`). The kit beats the canvas on values; the brief decides behaviour. What the sources do not say, ask Andrei; never invent.
+- Sources of truth, and only these: the kit `design/polka` (rules, `tokens.json`, icons), the canvas «Полка» (155 landscape B-screens, 7 portrait P-screens), the brief for the implementation, the owner's vision and the engine data files (copies in the project files, `product/v20/sources/`). The kit beats the canvas on values; the brief decides behaviour. What the sources do not say, ask Andrei; never invent.
 - Never the old kit (`design/kit`, deleted at the cutover), its tokens, colours, fonts, icons or components, nor the old screens' names, layout or behaviour, nor design decisions from past threads. Replace, never wrap or adapt; no compatibility with the old interface.
 - Never hard-code a colour, size, radius, shadow, font or timing: use a `tokens.json` token by name. Port tokens, the kit's rules and icons, never the canvas HTML.
 - Both orientations in every screen, by the P-screens and the kit's portrait rule; light and dark themes; Russian and English; VoiceOver and Dynamic Type; every gesture has a button; every touch target at least 44 pt.

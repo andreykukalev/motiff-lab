@@ -14,8 +14,8 @@ current app does it. Version 2.0 builds that interface and removes the old one.
 
 1. **Sources of truth, and only these.** For the interface of 2.0 agents follow, highest first where they disagree on
    values: the kit «Полка» (`design/polka/`: `kit-rules.ru.md`, the kit's rules; `tokens.json`, every value in DTCG
-   format; `icons/`, 78 SVG icons), then the canvas «Полка» (152 screens: 145 landscape B-screens and 7 portrait
-   P-screens, an example, not pixels). On behaviour the brief for the implementation decides, then the owner's vision
+   format; `icons/`, 78 SVG icons), then the canvas «Полка» (162 screens since 16 December 2026: 155 landscape
+   B-screens and 7 portrait P-screens, an example, not pixels). On behaviour the brief for the implementation decides, then the owner's vision
    where the brief does not list the difference as a later decision. The brief, the vision, the canvas and the engine
    data files live in the project files (`product/v20/sources/`), not in this repository. Where the sources say nothing,
    the agent asks Andrei and never invents.
