@@ -30,7 +30,7 @@ internal static class SamePiece
     public static IReadOnlySet<string> Compared { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         "documentMarks", "tempo", "motifs", "variations", "observations", "edits", "phrases", "marks", "bookmarks", "resumePoints",
-        "settings", "performances", "assembly", "metadata", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks", "originals.marks",
+        "settings", "performances", "assembly", "metadata", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks", "originals.marks", "originals.segments", "originals.sound",
         "workspace", "workspace.working", "workspace.metadata", "workspace.tempo", "workspace.motifs", "workspace.variations",
         "workspace.observations", "workspace.phrases", "workspace.marks", "workspace.bookmarks", "workspace.resumePoints",
         "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath,
@@ -39,7 +39,7 @@ internal static class SamePiece
     /// <summary>Each of the player's fields, as it is copied from one project onto another to be compared written.</summary>
     private static readonly Func<Project, Project, Project>[] s_work =
     [
-        static (to, from) => to with { DocumentMarks = from.DocumentMarks, Sources = to.Sources with { Marks = from.Sources.Marks } },
+        static (to, from) => to with { DocumentMarks = from.DocumentMarks, Sources = to.Sources with { Marks = from.Sources.Marks, Recordings = from.RecordingsOnto(to.Originals) } },
         static (to, from) => to with { PlayerTempo = from.PlayerTempo },
         static (to, from) => to with { Motifs = from.Motifs },
         static (to, from) => to with { Variations = from.Variations },

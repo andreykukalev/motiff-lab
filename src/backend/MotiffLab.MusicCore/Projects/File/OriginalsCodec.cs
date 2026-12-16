@@ -12,8 +12,8 @@ namespace MotiffLab.MusicCore.Projects.File;
 
 /// <summary>
 /// The originals layer (decision record 0030; docs/project-file.md, "Originals"): every original of the piece described
-/// (version 0.3, local-first: Andrei 2026-11-11 21:20 UTC), with the PDF's bytes and every PDF's page marks, and the
-/// tombstones of removed ones, each with the fields this build does not know kept (0026 S6). Within version 15 the
+/// (version 0.3, local-first: Andrei 2026-11-11 21:20 UTC), with the PDF's bytes and every PDF's page marks, a recording's
+/// segments and sound (version 24, <see cref="RecordingCodec"/>), and the tombstones of removed ones, each with the fields this build does not know kept (0026 S6). Within version 15 the
 /// descriptions were optional fields, like "metadata", so version 0.2 of both apps still opens the file.
 /// </summary>
 internal static class OriginalsCodec
@@ -33,6 +33,11 @@ internal static class OriginalsCodec
     private static readonly HashSet<string> s_pdfFields = new([.. s_originalFields, "data", "marks"], StringComparer.Ordinal);
 
     private static readonly HashSet<string> s_removedFields = new([.. s_originalFields, "marks"], StringComparer.Ordinal);
+
+    /// <summary>What an audio original's entry also holds (version 24): on any other original the two are a later build's, kept as they came.</summary>
+    private static readonly HashSet<string> s_recordingFields = new([.. s_pdfFields, RecordingCodec.Segments, RecordingCodec.Sound], StringComparer.Ordinal);
+
+    private static readonly HashSet<string> s_removedRecordingFields = new([.. s_removedFields, RecordingCodec.Segments, RecordingCodec.Sound], StringComparer.Ordinal);
 
     internal static void WriteOriginalsLayer(Utf8JsonWriter json, Project project)
     {
@@ -60,6 +65,12 @@ internal static class OriginalsCodec
                 json.WriteStartObject("removed");
                 json.WriteString("at", removed.At.ToString("O", CultureInfo.InvariantCulture));
                 json.WriteEndObject();
+            }
+
+            // Last of the fields this build knows, where builds 1.6 to 1.19 write back the ones they do not: their copy is the same file.
+            if (entry.Original.Kind == OriginalKind.Audio)
+            {
+                RecordingCodec.WriteRecording(json, entry.Removed?.Recording ?? project.RecordingOf(entry.Original.Id), project.UnknownFieldsAt(ProjectFile.RecordingsPath + entry.Original.Id));
             }
 
             WriteUnknownFields(json, project.UnknownFieldsAt(OriginalsPath + entry.Original.Id));
@@ -120,7 +131,8 @@ internal static class OriginalsCodec
         }
     }
 
-    internal static (Project Project, List<PieceOriginal> Described) ReadOriginalsLayer(Project project, JsonElement originals, Unknowns unknowns, Dictionary<string, IReadOnlyList<UnknownField>> fields)
+    /// <param name="later">The file is of a later version, opened read-only (<see cref="RecordingCodec.ReadRecording"/>).</param>
+    internal static (Project Project, List<PieceOriginal> Described) ReadOriginalsLayer(Project project, JsonElement originals, Unknowns unknowns, Dictionary<string, IReadOnlyList<UnknownField>> fields, bool later)
     {
         List<(PieceOriginal Original, JsonElement Element)> read = [.. ReadEntries(originals, OriginalsList, ReadOriginal, unknowns).Select(static entry => (entry.Value, entry.Element))];
         if (read.Select(static entry => entry.Original.Id).Distinct(StringComparer.Ordinal).Count() != read.Count)
@@ -132,11 +144,12 @@ internal static class OriginalsCodec
         List<RemovedOriginal> removed = [];
         Dictionary<string, byte[]> kept = new(StringComparer.Ordinal);
         Dictionary<string, DocumentMarks> pageMarks = new(StringComparer.Ordinal);
+        Dictionary<string, RecordingWork> recordings = new(StringComparer.Ordinal);
         foreach ((PieceOriginal original, JsonElement element) in read)
         {
             bool live = !element.TryGetProperty("removed", out JsonElement tombstone);
             bool pdf = live && original.Id == PieceOriginal.DocumentId;
-            KeepFields(fields, OriginalsPath + original.Id, element, live ? s_pdfFields : s_removedFields);
+            RecordingWork recording = ReadRecordingOf(original, element, live, fields, later);
             if (pdf)
             {
                 project = project with
@@ -158,15 +171,42 @@ internal static class OriginalsCodec
                     pageMarks[original.Id] = ReadMarksApart(own);
                 }
 
+                if (!recording.IsEmpty)
+                {
+                    recordings[original.Id] = recording;
+                }
+
                 described.Add(original);
                 continue;
             }
 
             Expect(tombstone, JsonValueKind.Object, OriginalsList);
-            removed.Add(new RemovedOriginal(original, JsonRead.Time(tombstone, "at")) { Marks = element.TryGetProperty("marks", out JsonElement apart) ? ReadMarksApart(apart) : DocumentMarks.Empty });
+            removed.Add(new RemovedOriginal(original, JsonRead.Time(tombstone, "at")) { Marks = element.TryGetProperty("marks", out JsonElement apart) ? ReadMarksApart(apart) : DocumentMarks.Empty, Recording = recording });
         }
 
-        return (project with { Sources = project.Sources with { Removed = removed, Data = kept, Marks = pageMarks } }, described);
+        return (project with { Sources = project.Sources with { Removed = removed, Data = kept, Marks = pageMarks, Recordings = recordings } }, described);
+    }
+
+    /// <summary>
+    /// Keeps the fields of an original's entry this build does not know (0026 S6) and answers what the musician made on it
+    /// when it is a recording (version 24): its segments and sound, which on any other original are a later build's fields.
+    /// </summary>
+    private static RecordingWork ReadRecordingOf(PieceOriginal original, JsonElement element, bool live, Dictionary<string, IReadOnlyList<UnknownField>> fields, bool later)
+    {
+        if (original.Kind != OriginalKind.Audio)
+        {
+            KeepFields(fields, OriginalsPath + original.Id, element, live ? s_pdfFields : s_removedFields);
+            return RecordingWork.Empty;
+        }
+
+        KeepFields(fields, OriginalsPath + original.Id, element, live ? s_recordingFields : s_removedRecordingFields);
+        RecordingWork recording = RecordingCodec.ReadRecording(element, later, out IReadOnlyList<UnknownField> asHeld);
+        if (asHeld.Count > 0)
+        {
+            fields[ProjectFile.RecordingsPath + original.Id] = asHeld;
+        }
+
+        return recording;
     }
 
     internal static PieceOriginal ReadOriginal(JsonElement original)

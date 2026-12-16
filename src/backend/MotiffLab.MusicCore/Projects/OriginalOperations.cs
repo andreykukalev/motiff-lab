@@ -40,7 +40,8 @@ internal static class OriginalOperations
     /// recording, MIDI or MusicXML. Its fingerprint and size are worked out from <paramref name="data"/> when the
     /// description has none. Kept <see cref="OriginalKept.File"/>, the bytes go into the file (the first PDF as
     /// <see cref="Project.Document"/>); kept on the device or linked, only the description does. The same file as a removed
-    /// original (the same fingerprint) revives it under its own id, with the marks on its pages; a revived first PDF of a
+    /// original (the same fingerprint) revives it under its own id, with the marks on its pages or the segments and sound
+    /// of its recording; a revived first PDF of a
     /// piece with notes needs <paramref name="pages"/>, where its pages start in the working notes.
     /// </summary>
     /// <exception cref="ArgumentException">
@@ -75,7 +76,8 @@ internal static class OriginalOperations
 
         project = original.Kept == OriginalKept.File ? project with { Sources = project.Sources with { Data = With(project.Sources.Data, original.Id, data!) } } : project;
         project = project.WithOriginal(original);
-        return tombstone is null ? project : project.WithPageMarks(original.Id, tombstone.Marks);
+        project = tombstone is null ? project : project.WithPageMarks(original.Id, tombstone.Marks);
+        return tombstone is not null && original.Kind == OriginalKind.Audio ? project.WithRecording(original.Id, tombstone.Recording) : project;
     }
 
     /// <summary>
@@ -154,8 +156,8 @@ internal static class OriginalOperations
 
     /// <summary>
     /// The piece with an original removed (0030, section 4). By default its notes stay: the bytes leave the piece and a
-    /// tombstone keeps its description and the marks on its pages, so the Notes made from it show it removed and the same
-    /// file added again revives it. <paramref name="withNotes"/> removes the Notes made from it too, with their corrections.
+    /// tombstone keeps its description, the marks on its pages and the segments and sound of its recording, so the Notes
+    /// made from it show it removed and the same file added again revives it. <paramref name="withNotes"/> removes the Notes made from it too, with their corrections.
     /// A linked original is only unlinked: the player's own file is never touched.
     /// </summary>
     /// <exception cref="KeyNotFoundException">No original has the id.</exception>
@@ -187,14 +189,15 @@ internal static class OriginalOperations
         {
             HiddenViews = [.. project.HiddenViews.Where(view => view != id)],
         };
-        RemovedOriginal tombstone = new(original, at) { Marks = project.PageMarksOf(id) };
+        RemovedOriginal tombstone = new(original, at) { Marks = project.PageMarksOf(id), Recording = project.RecordingOf(id) };
         removed = removed with { Sources = removed.Sources with { Removed = [.. removed.Sources.Removed.Where(each => each.Original.Id != id), tombstone] } };
         return withNotes ? NotesFromGone(removed, id) : removed;
     }
 
     /// <summary>
     /// The piece without an original's description and bytes, as its tombstone leaves it: the first PDF's bytes, page map
-    /// and marks go with it (the tombstone keeps the marks), and the page maps other Notes have of it.
+    /// and marks go with it, as a recording's segments and sound do (the tombstone keeps them), and the page maps other
+    /// Notes have of it.
     /// </summary>
     internal static Project Gone(Project project, string id)
     {
@@ -205,6 +208,7 @@ internal static class OriginalOperations
             {
                 Data = Without(project.Sources.Data, id),
                 Marks = Without(project.Sources.Marks, id),
+                Recordings = Without(project.Sources.Recordings, id),
                 Notes = id == PieceOriginal.DocumentId ? [.. project.Sources.Notes.Select(static notes => notes with { Pages = null })] : project.Sources.Notes,
             },
         };
