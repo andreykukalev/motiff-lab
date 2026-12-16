@@ -17,7 +17,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `facadeRequest`, `facadeObject`; `FacadeAnswer.decode` (B5) reads an answer once into its type (a missing field is
   logged, asserts in Debug, shows `.problem`), `FacadeAnswer.message` music-core's words. `PieceCore.swift`: the one way
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
-  as `PathAnswer.swift`, the path memory's places); `PieceCoreCalls.swift`: the calls not
+  as `PathAnswer.swift`, the path memory's places; v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
   (`PageCommand`, `PageEvent`, `HeadGrip`, `pageScript`) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollEvent` with the roll's
   values and `NoteEditorState`; a message the page never sends goes to `RollEvent.broken`, a hook apart from
