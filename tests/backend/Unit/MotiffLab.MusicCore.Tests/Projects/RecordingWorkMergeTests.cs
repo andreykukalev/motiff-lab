@@ -201,4 +201,43 @@ public class RecordingWorkMergeTests
             Assert.Equal(Base().RecordingOf(Recording), revived.RecordingOf(Recording));
         }
     }
+
+    [Fact]
+    public void A_recording_removed_on_both_and_added_again_on_one_keeps_its_work_and_what_that_device_changed_since()
+    {
+        Project removed = Base().RemoveOriginal(Recording, s_now.AddMinutes(1));
+        Project revived = removed.AddOriginal(Take("src_again") with { AddedAt = s_now.AddHours(1) }, null);
+        RecordingWork work = Base().RecordingOf(Recording);
+        Assert.Equal(work, revived.RecordingOf(Recording));
+        Project renamed = With(revived, each => each.Change("sg_theme", kept => ("Opening", kept.StartMs, kept.EndMs), Length) with { Sound = new RecordingSound(70, 0, -1, 0) });
+        Project cleared = revived.WithRecording(Recording, RecordingWork.Empty);
+
+        foreach ((Project? before, bool hereWins) in Ways(removed))
+        {
+            // The device that brought it back syncs with the copy that still has it removed, and the other way round.
+            foreach (SyncResolution resolved in new[] { Resolve(revived, removed, before, hereWins), Resolve(removed, revived, before, hereWins) })
+            {
+                Assert.True(resolved.Merged);
+                Assert.Empty(resolved.Conflicts);
+                Assert.Empty(resolved.Kept.Sources.Removed);
+                Assert.Equal(work, resolved.Kept.RecordingOf(Recording));
+            }
+        }
+
+        // Against the copy both agreed on, what the device changed or removed of the work after bringing the recording back holds.
+        foreach (bool hereWins in new[] { true, false })
+        {
+            foreach (SyncResolution resolved in new[] { Resolve(renamed, removed, removed, hereWins), Resolve(removed, renamed, removed, hereWins) })
+            {
+                Assert.Empty(resolved.Conflicts);
+                Assert.Equal(renamed.RecordingOf(Recording), resolved.Kept.RecordingOf(Recording));
+            }
+
+            Assert.True(Resolve(cleared, removed, removed, hereWins).Kept.RecordingOf(Recording).IsEmpty);
+            Assert.True(Resolve(removed, cleared, removed, hereWins).Kept.RecordingOf(Recording).IsEmpty);
+        }
+
+        // A pull of the copy that brought it back is that copy's.
+        Assert.Equal(renamed.RecordingOf(Recording), ProjectSync.Pulled(renamed, removed).RecordingOf(Recording));
+    }
 }

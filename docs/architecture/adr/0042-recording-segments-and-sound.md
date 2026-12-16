@@ -66,6 +66,9 @@ removed and brought back. Until now the file kept only a recording's description
 9. **Removed with its recording, back with it.** Removing a recording moves its work to the tombstone; the same file
    added again (the same `sha256`) revives the recording under its id with its segments and sound, as a PDF comes back
    with its page marks.
+   When the two devices meet after that, the copy that still has the tombstone takes the work it kept onto the revived
+   recording before the merge compares the two (`SourcesMerge.WithTombstones`): left on the tombstone the merge drops,
+   it would read as work that copy removed, and the revived recording would lose its segments on its first sync.
 10. **Sync** (0026 S8). Both fields are the player's (`ProjectSync.Fields`). `segments` merge entry by entry, by `id`,
     three-way against the copy both agreed on, as ideas and bookmarks do (`MergeRules`): one made on either side comes
     in, one removed on one side and unchanged on the other goes, removed on one and changed on the other the change
