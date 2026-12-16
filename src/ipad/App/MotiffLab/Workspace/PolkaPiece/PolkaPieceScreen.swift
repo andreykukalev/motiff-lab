@@ -72,6 +72,8 @@ struct PolkaPieceScreen: View {
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
+        .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
+        .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concertShown, initial: true) { _, on in
             session.score.showConcert(on)

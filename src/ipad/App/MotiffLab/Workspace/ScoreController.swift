@@ -413,8 +413,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         }
     }
 
-    /// The open piece's title, for what the assistant knows.
-    var pieceTitle: String { piece?.title ?? "" }
     /// The piece open in music-core, as the assistant at the selection asks about it; nil while none is.
     var pieceId: Int32? { piece?.id }
 
@@ -450,6 +448,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         _ = fingering.close()
         notesChanged?()
         await engraveScore()
+    }
+
+    /// The piece's title changed in its details: the notes engraved from now on stand under it. Whether it changed, for
+    /// the caller to engrave them again. Changes `piece`.
+    func retitle(_ title: String) -> Bool {
+        guard piece != nil, piece?.title != title else { return false }
+        piece?.title = title
+        return true
     }
 
     /// Engraves the score again and draws it with its marks.

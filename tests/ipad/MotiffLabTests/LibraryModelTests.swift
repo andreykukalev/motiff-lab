@@ -89,6 +89,41 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertTrue(library.summaries.isEmpty)
     }
 
+    /// «Удалить пьесу» of the piece on the screen (`PolkaLibraryRoot.deleteOpen`): the piece is discarded first, its
+    /// screen is told only once its file has gone and its copy online is marked to go, and the save its screen makes as
+    /// it leaves writes no file back; a piece kept after all is saved again.
+    func testAnOpenPieceDeletedIsToldGoneAfterItsFileAndIsNotWrittenBack() async throws {
+        let library = model()
+        await library.open(.success(try pickedFile()))
+        let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
+        opened.append(piece.id)
+        let file = try XCTUnwrap(piece.file)
+        let id = try XCTUnwrap(library.summaries[file]?.id)
+        let account = Account(options: nil, defaults: defaults)
+        // The mark is written to the environment's own records: they are put back as they were.
+        let records = account.environment.syncRecordsURL
+        let before = try? Data(contentsOf: records)
+        addTeardownBlock {
+            if let before { try? before.write(to: records) } else { try? FileManager.default.removeItem(at: records) }
+        }
+
+        ProjectFiles.discard(piece: piece.id)
+        let told = expectation(description: "the screen told")
+        LibrarySync(copyTitle: { _ in "" }).deleteHereAndOnline([file], account, library, syncOn: false) {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the file has gone")
+            XCTAssertNil(library.summaries[file], "and its line")
+            XCTAssertEqual(SyncRecords.load(from: records)[id]?.deletedHere, true, "its copy online is marked to go")
+            told.fulfill()
+        }
+        await fulfillment(of: [told], timeout: 10)
+        try await ProjectFiles.save(piece: piece.id, to: file)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "a discarded piece's save writes no file back")
+
+        ProjectFiles.keep(piece: piece.id)
+        try await ProjectFiles.save(piece: piece.id, to: file)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "a piece kept after all is saved again")
+    }
+
     /// The app opens on the piece left last (spec library-on-call §1 and §3): the piece opened goes first among those opened
     /// last, Back to the library keeps it, the next launch opens it again, the piece open is not among «Продолжить», and a
     /// deleted piece, or one whose file has gone otherwise, leaves the list.

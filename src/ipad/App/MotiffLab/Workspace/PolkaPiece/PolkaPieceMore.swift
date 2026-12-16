@@ -3,8 +3,8 @@ import SwiftUI
 /// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll, the
 /// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
 /// from here too; the canvas does not draw the row, so it stands after «Игра с листа»). Its other rows (what shows in the
-/// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's settings, the piece's step of
-/// «Ноты крупнее»; this only shows and asks them.
+/// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
+/// settings, the piece's step of «Ноты крупнее»; this only shows and asks them.
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.

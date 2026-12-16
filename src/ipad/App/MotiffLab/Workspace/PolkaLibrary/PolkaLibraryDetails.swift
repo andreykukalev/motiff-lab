@@ -12,9 +12,8 @@ struct PolkaLibraryDetails: View {
     @ObservedObject var library: LibraryModel
     let text: UIText
     /// The piece's number in music-core while it is the one on the screen («Ещё» of the piece screen): its details are
-    /// set on the open piece, and `saved` tells the screen once they are written.
+    /// set on the open piece.
     var open: Int32?
-    var saved: () -> Void = {}
     let close: () -> Void
     let delete: () -> Void
 
@@ -35,13 +34,12 @@ struct PolkaLibraryDetails: View {
     /// The piece the app carries this one is a copy of, for its edition and licence.
     private let starter: StarterPiece?
 
-    init(entry: LibraryEntry, library: LibraryModel, text: UIText, open: Int32? = nil, saved: @escaping () -> Void = {},
+    init(entry: LibraryEntry, library: LibraryModel, text: UIText, open: Int32? = nil,
          close: @escaping () -> Void, delete: @escaping () -> Void) {
         self.entry = entry
         self.library = library
         self.text = text
         self.open = open
-        self.saved = saved
         self.close = close
         self.delete = delete
         starter = StarterPieces.all.first { library.copy(of: $0) == entry.url }
@@ -192,7 +190,6 @@ struct PolkaLibraryDetails: View {
         var listed = true
         if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, playlists) }
         await library.reload()
-        saved()
         guard listed else {
             problem = text["polkaLibrary.details.playlistsFailed"]
             return

@@ -47,7 +47,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 /// from music-core through the kept models (the composer from the project, the written key from KeyViewModel, the piece's
 /// own tempo from the playback score; landscape gives all three, portrait the key alone), and «Ещё» at its end (B-102).
 /// The meter waits for the library's card of the piece (its music-core call), so it is not read a second way here.
-/// The title and composer are the ones «Сведения о пьесе» last wrote while the piece is open (`details.saved`).
+/// The title and composer are the ones of the piece's line in the library (`details`), so what «Сведения о пьесе»
+/// writes while the piece is open shows at once.
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     let landscape: Bool
@@ -68,7 +69,7 @@ struct PolkaPieceHeader: View {
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.saved?.title ?? session.piece.title, subtitle: subtitle,
+        PolkaPieceTopBar(title: details?.title ?? session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             Button {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
@@ -86,22 +87,9 @@ struct PolkaPieceHeader: View {
 
     private var subtitle: String? {
         let pieceTempo = tempo.reading.flatMap { $0.known && $0.pieceSource != "default" ? $0.pieceText : nil }
-        let composer = details?.saved.map { $0.composer } ?? session.piece.own?.composer
+        let composer = details.map { $0.composer } ?? session.piece.own?.composer
         let known = landscape ? [composer, key.originalName, pieceTempo] : [key.originalName]
         let words = known.compactMap { $0 }.filter { !$0.isEmpty }
         return words.isEmpty ? nil : words.joined(separator: " · ")
     }
-}
-
-/// «Сведения о пьесе» from «Ещё» of the piece screen (Andrei, 2026-12-16): the library's dialog, which the library's root
-/// shows over the screen (`open`), and the title and composer it last wrote for the piece on the screen (`saved`; nil
-/// until it wrote any), which the top bar shows from then on.
-struct PolkaPieceDetails {
-    struct Saved {
-        let title: String
-        let composer: String?
-    }
-
-    var saved: Saved?
-    let open: () -> Void
 }
