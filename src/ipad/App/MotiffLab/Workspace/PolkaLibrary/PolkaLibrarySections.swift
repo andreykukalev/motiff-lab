@@ -3,7 +3,8 @@ import SwiftUI
 /// The library's column of sections (kit rules, «Области»: 304 wide; canvas B-12, B-58, B-99): «Библиотека» with «Добавить
 /// пьесу», then «Недавние» and «Все пьесы», the playlists and the tags, each with its count. The section shown is marked
 /// as the canvas draws it, a dark row (`ledge`, `on-ledge`), and read as selected. Under the playlists «Новый плейлист»
-/// (B-99), under the tags «Все теги · 14: переименовать, слить» (B-58), then the saved selections («Подборки», each
+/// (B-99); of the tags the four most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
+/// переименовать, слить» (B-58), then the saved selections («Подборки», each
 /// deleted from its context menu) and «Не пьесы»: «Справка», «Играть поверх» and, at the foot, «Настройки», which open
 /// screens of later stages and do nothing yet. In portrait the same column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
@@ -43,7 +44,7 @@ struct PolkaLibrarySections: View {
                 if library.playlistsEditable { textButton(text["polkaLibrary.details.newPlaylist"], icon: .plus) { ask(.newPlaylist) } }
                 if !library.tags.isEmpty {
                     overline(text["polkaLibrary.tags"])
-                    ForEach(library.tags, id: \.self) { tag in
+                    ForEach(LibraryShelf.columnTags(library.tagsByUse, chosen: browser.onlyTag), id: \.self) { tag in
                         row(.tag, tag, count: PolkaLibraryList.tagged(tag, in: library.entries),
                             chosen: browser.onlyTag == tag) { browser.showTag(tag) }
                     }

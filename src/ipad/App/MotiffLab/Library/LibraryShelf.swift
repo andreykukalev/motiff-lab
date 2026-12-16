@@ -257,6 +257,35 @@ enum LibraryShelf {
         distinct(entries.flatMap(\.tags), locale: locale)
     }
 
+    /// How many tags the library's column lists before «Все теги» (brief 7.22, item 5).
+    static let columnTagCount = 4
+
+    /// The shelf's tags from the one on most pieces down, those on as many pieces in the language's order; a tag is one
+    /// whatever its letter case, as `tags` keeps it. The pieces are counted in one pass over the shelf.
+    static func tagsByUse(_ entries: [LibraryEntry], locale: Locale) -> [String] {
+        var pieces: [String: Int] = [:]
+        for entry in entries {
+            for tag in Set(entry.tags.map { $0.lowercased() }) { pieces[tag, default: 0] += 1 }
+        }
+        var uses: [(tag: String, place: Int, pieces: Int)] = []
+        for (place, tag) in tags(entries, locale: locale).enumerated() {
+            uses.append((tag: tag, place: place, pieces: pieces[tag.lowercased()] ?? 0))
+        }
+        uses.sort { one, other in
+            one.pieces == other.pieces ? one.place < other.place : one.pieces > other.pieces
+        }
+        return uses.map(\.tag)
+    }
+
+    /// The tags the library's column lists (brief 6.8.2 and 7.22, item 5): the four most used of `byUse`, the rest
+    /// behind «Все теги». The tag the pieces are narrowed to (`chosen`) stays listed after them while it is none of
+    /// the four, so the section shown is always marked in the column.
+    static func columnTags(_ byUse: [String], chosen: String?) -> [String] {
+        let listed = Array(byUse.prefix(columnTagCount))
+        guard let chosen = chosen.flatMap({ picked in byUse.first { same($0, picked) } }), !listed.contains(chosen) else { return listed }
+        return listed + [chosen]
+    }
+
     /// The playlists on the shelf, each once whatever its letter case, in the language's order.
     static func playlists(_ entries: [LibraryEntry], locale: Locale) -> [String] {
         distinct(entries.flatMap(\.playlists), locale: locale)

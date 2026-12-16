@@ -3,9 +3,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// Concert mode (ADR 0036 section 4, spec score-reading §5, v1.7 e-7): kept on this iPad across pieces and a restart, only
-/// the pages and the player's marks, a touch only turns them, out of it on the piece by holding the top right corner (the
-/// mode stays on for the next, decision 36); the edge cases
+/// Concert mode, «Игра с листа» (ADR 0036 section 4, spec score-reading §5, v1.7 e-7; brief 4.2.11): only the pages and
+/// the player's marks, a touch only turns them. Since the owner's answer 3 of 16 December 2026 (brief 7.22) it is not
+/// remembered: a piece opened from the library, and the app opened again, start in the normal view. The edge cases
 /// E-concert-1 to 6 (docs/ui-edge-cases.md).
 @MainActor
 final class ConcertModeTests: XCTestCase {
@@ -13,40 +13,38 @@ final class ConcertModeTests: XCTestCase {
         UserDefaults(suiteName: "concert-\(UUID().uuidString)")!
     }
 
-    /// Decisions 4 and 5: on this iPad, not in the file or online, and on until the player turns it off, across a restart.
-    func testConcertModeIsOffAtFirstAndStaysOnAcrossARestartUntilTurnedOff() {
+    /// Brief 4.2.11, 7.22 answer 3: «Режим не запоминается». Off at first, on once chosen, and never kept on the device:
+    /// the app opened again is in the normal view, with the rest of «Вид страницы» as it was.
+    func testSightReadingIsOffAtFirstAndIsNotKeptAcrossARestart() {
         let defaults = freshDefaults()
-        XCTAssertFalse(PageViewSettings.saved(in: defaults).concert)
         let model = PageViewModel(defaults: defaults)
+        XCTAssertFalse(model.concert)
+        model.choose(.scroll)
         model.choose(concert: true)
-        XCTAssertTrue(model.settings.concert)
-        XCTAssertTrue(PageViewModel(defaults: defaults).settings.concert, "the app opened again, and the next piece, are in it")
+        XCTAssertTrue(model.concert, "on once chosen in «Ещё»")
+        let again = PageViewModel(defaults: defaults)
+        XCTAssertFalse(again.concert, "the app opened again is in the normal view")
+        XCTAssertEqual(again.settings.turning, .scroll, "the rest of «Вид страницы» is kept")
         model.choose(concert: false)
-        XCTAssertFalse(PageViewModel(defaults: defaults).settings.concert, "the library's label or the corner turned it off")
-        XCTAssertEqual(model.settings.turning, .pages, "the rest of «Вид страницы» as it was")
+        XCTAssertFalse(model.concert, "its label held turns it off")
     }
 
-    /// Decision 36: the corner held (or VoiceOver's action) leaves concert mode on this piece only: the mode stays on, the
-    /// library shows its label and the next piece opens in it; «Концертный режим» in the menu comes back to it here.
-    func testLeavingByTheCornerKeepsConcertModeOnForTheNextPiece() {
+    /// An iPad updated from 1.19, which kept the mode under `motiff.pageView.concert`: the key is not read.
+    func testTheModeKeptByAnEarlierVersionIsIgnored() {
         let defaults = freshDefaults()
-        let model = PageViewModel(defaults: defaults)
+        defaults.set(true, forKey: "motiff.pageView.concert")
+        XCTAssertFalse(PageViewModel(defaults: defaults).concert)
+    }
+
+    /// Brief 4.2.11: a piece opened from the library starts in the normal view, so the piece giving way to the library or
+    /// to another piece (`LibraryModel`'s `pieceLeft`) turns the mode off.
+    func testThePieceClosedTurnsSightReadingOff() {
+        let model = PageViewModel(defaults: freshDefaults())
         model.choose(concert: true)
-        XCTAssertTrue(model.concertShown)
-        model.leaveConcert()
-        XCTAssertFalse(model.concertShown, "«Пюпитр» on this piece")
-        XCTAssertTrue(model.settings.concert, "the mode stays on")
-        XCTAssertTrue(PageViewSettings.saved(in: defaults).concert)
-        model.choose(concert: true)
-        XCTAssertTrue(model.concertShown, "chosen again in «Вид страницы»: in again here")
-        model.leaveConcert()
         model.pieceClosed()
-        XCTAssertTrue(model.concertShown, "back in the library: the next piece opens in concert mode")
-        model.leaveConcert()
-        XCTAssertTrue(PageViewModel(defaults: defaults).concertShown, "the app opened again is in concert mode")
-        model.choose(concert: false)
-        XCTAssertFalse(model.concertShown)
-        XCTAssertFalse(model.settings.concert, "only the library's label turns it off")
+        XCTAssertFalse(model.concert)
+        model.pieceClosed()
+        XCTAssertFalse(model.concert, "closed in the normal view: as it was")
     }
 
     /// The page is told concert mode, so it shows only the pages and the player's marks (page-concert.ts).
@@ -73,10 +71,9 @@ final class ConcertModeTests: XCTestCase {
         let pdf = PdfController()
         let saved = PenMemory.saved()
         let model = PageViewModel.shared
-        let was = model.settings.concert
         defer {
             PenMemory.keep(saved)
-            model.choose(concert: was)
+            model.choose(concert: false)
         }
         pdf.penOn = false
         model.choose(concert: true)
@@ -84,9 +81,9 @@ final class ConcertModeTests: XCTestCase {
         pdf.pencilGesture(.palette, at: nil)
         XCTAssertFalse(pdf.penOn)
         XCTAssertNil(pdf.pencilPalette)
-        model.leaveConcert()
+        model.choose(concert: false)
         pdf.pencilGesture(.palette, at: nil)
-        XCTAssertNotNil(pdf.pencilPalette, "concert mode left on this piece: «Пюпитр» as before")
+        XCTAssertNotNil(pdf.pencilPalette, "concert mode left: the gestures act as before")
     }
 
     /// E-concert-5, decision 29: a safe area measured with the status bar hidden (a restart straight into concert mode) is

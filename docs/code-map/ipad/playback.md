@@ -22,6 +22,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
   step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells VoiceOver.
   `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`.
+  `OwnTempo.swift`: a tempo of one's own typed in the piece's beat (brief 4.4.5): `TempoReading.ownTempo` gives its
+  percent within the pace's range or the bound it passed, `heardRange` the tempos the range is heard at; what is typed
+  is read by Platform's `TypedTempo`.
   `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
   wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`.
 

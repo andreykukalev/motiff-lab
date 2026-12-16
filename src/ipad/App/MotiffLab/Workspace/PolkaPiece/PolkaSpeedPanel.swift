@@ -1,15 +1,20 @@
 import SwiftUI
 
-/// «Скорость» (canvas B-65), opened from the shelf's tempo: the tempo heard in percent and in beats a minute, its coarse
-/// steps, the repeat that speeds up with each lap (TempoRamp: its switch, its four numbers, the lap it is on) and the
-/// piece's own tempo with where it comes from. Only the player's tempo (TempoSetting) changes here; the piece's stays.
+/// «Скорость» (canvas B-65; brief 4.4.5), opened from the shelf's tempo: the tempo heard in percent and in beats a
+/// minute with «Ввести свой», which asks for the tempo to play at (`enterOwn`, PolkaOwnTempo), its slider in steps of
+/// 1 %, its coarse steps, the repeat that speeds up with each lap (TempoRamp: its switch, its four numbers, the lap it
+/// is on), and the piece's own tempo with where it comes from. Only the player's tempo (TempoSetting) changes here;
+/// the piece's stays. «Ввести свой» stands by the tempo heard, not in the piece's tempo as the canvas drew it for the
+/// printed tempo: it sets the pace (the owner's answer 2 of 7.22), and there it shows without scrolling.
 struct PolkaSpeedPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var tempo: TempoSetting
     @ObservedObject var selection: SelectionModel
+    let enterOwn: () -> Void
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, enterOwn: @escaping () -> Void) {
         self.session = session
+        self.enterOwn = enterOwn
         tempo = session.player.tempo
         selection = session.score.selectionModel
     }
@@ -32,19 +37,40 @@ struct PolkaSpeedPanel: View {
         }
     }
 
-    /// The tempo heard, large, and what it is in beats a minute when the piece's tempo is known.
+    /// The tempo heard, large, with «Ввести свой» at the row's end and under it what it is in beats a minute, both when
+    /// the piece's tempo is known, and its slider. VoiceOver reads the percent and the beats as one.
     private var heard: some View {
-        PolkaCard {
+        let beats = heardBeats
+        let spoken = [percent(tempo.percent), beats].compactMap { $0 }.joined(separator: ", ")
+        return PolkaCard {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                Text(text.format("polkaPiece.percent", String(tempo.percent))).polkaText(PolkaType.display).monospacedDigit()
-                if let reading = tempo.reading, reading.known {
-                    Text(text.format(reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard",
-                                     String(reading.heard(at: tempo.percent))))
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                HStack(spacing: PolkaSpace.md) {
+                    Text(percent(tempo.percent)).polkaText(PolkaType.display).monospacedDigit()
+                        .accessibilityLabel(spoken)
+                    Spacer(minLength: 0)
+                    if beats != nil {
+                        Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
+                            .accessibilityLabel(text["polkaPiece.speed.ownSpoken"])
+                    }
                 }
+                if let beats {
+                    Text(beats).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
+                }
+                PolkaSlider(name: text["polkaPiece.speed"], range: TempoReading.percentRange,
+                            value: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), spoken: percent)
             }
-            .accessibilityElement(children: .combine)
         }
+    }
+
+    /// The tempo heard in the piece's beats a minute, in words; nil while the piece's tempo is not known.
+    private var heardBeats: String? {
+        guard let reading = tempo.reading, reading.known else { return nil }
+        let key = reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
+        return text.format(key, String(reading.heard(at: tempo.percent)))
+    }
+
+    private func percent(_ value: Int) -> String {
+        text.format("polkaPiece.percent", String(value))
     }
 
     /// «Ускоряться с каждым кругом»: on over the place, its numbers, and while it runs the lap and the tempo it is at.
@@ -83,7 +109,7 @@ struct PolkaSpeedPanel: View {
     /// One of the ramp's numbers as a drop-down list; a choice changes the numbers kept on this iPad, at once while it runs.
     private func number(_ caption: String, _ choices: [Int], _ value: KeyPath<TempoRamp, Int>,
                         words: ((Int) -> String)? = nil, change: @escaping (TempoRamp, Int) -> TempoRamp) -> some View {
-        let say = words ?? { text.format("polkaPiece.percent", String($0)) }
+        let say = words ?? percent
         return PolkaDropdown(caption: text[caption], options: choices.map { PolkaOption(value: $0, title: say($0)) },
                              selection: Binding(get: { tempo.rampNumbers[keyPath: value] },
                                                 set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }))
@@ -103,13 +129,16 @@ struct PolkaSpeedPanel: View {
 struct PolkaSpeedPanelHost: View {
     let session: PolkaPieceSession
     let layout: PolkaPiecePanelLayout
+    let enterOwn: () -> Void
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
     @ObservedObject var selection: SelectionModel
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, enterOwn: @escaping () -> Void, close: @escaping () -> Void,
+         resize: @escaping (PolkaPanelHeight) -> Void) {
         self.session = session
         self.layout = layout
+        self.enterOwn = enterOwn
         self.close = close
         self.resize = resize
         selection = session.score.selectionModel
@@ -123,7 +152,7 @@ struct PolkaSpeedPanelHost: View {
         }
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.speed"], icon: nil, place: place, text: text,
                             close: close, resize: resize) {
-            PolkaSpeedPanel(session: session)
+            PolkaSpeedPanel(session: session, enterOwn: enterOwn)
         }
     }
 }
