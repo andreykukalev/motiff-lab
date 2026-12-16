@@ -9,7 +9,7 @@
 // and a place gone to opens the view that holds it (`showPlace`); while the music plays the view follows it
 // (page-following.ts). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to
 // the nearest view.
-import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
@@ -244,7 +244,10 @@ export function keepView(): void {
 let settling = 0;
 /** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
 let touching = false;
-/** Whether a finger touched the page since the row last came to rest: a view it rests on then was turned to by hand. */
+/**
+ * Whether the player moved the row since it last came to rest (a finger on the page, a wheel or a trackpad): only then
+ * does it rest on another view, turned to by hand.
+ */
 let touched = false;
 /** A stroke of the pen being written: the row stays under it (#521 10), however it was left. */
 let writingOn = false;
@@ -267,9 +270,10 @@ function settleSoon(): void {
 }
 
 /**
- * The row standing still at the chosen size, with no finger on it and no stroke being written: the nearest view is the
- * one shown, brought exactly into the room (the browser's snapping has put it there already when it could). A view a
- * finger moved the row to is a turn by hand (E-score-21). Back on the view shown, the next page's top half over it stays.
+ * The row standing still at the chosen size, with no finger on it and no stroke being written: the view it rests on
+ * (`restingView`: the nearest when the player moved the row, a turn by hand, E-score-21; else the one shown, whatever
+ * scrolled the row) is brought exactly into the room (the browser's snapping has put it there already when it could).
+ * Back on the view shown, the next page's top half over it stays.
  */
 function settle(): void {
     const all = pages();
@@ -288,17 +292,14 @@ function settle(): void {
         const { first: start, last } = viewPages(index + 1, all.length, size);
         return (all[start - 1].getBoundingClientRect().left + all[last - 1].getBoundingClientRect().right) / 2;
     });
-    const nearest = nearestView(centres, window.innerWidth / 2);
-    const byHand = touched;
+    const rest = restingView(nearestView(centres, window.innerWidth / 2), first, touched);
     touched = false;
-    if (nearest === first) {
-        placeView(nearest, window.scrollY);
+    if (rest === first) {
+        placeView(rest, window.scrollY);
         return;
     }
-    showView(nearest, window.scrollY);
-    if (byHand) {
-        turnedByHand();
-    }
+    showView(rest, window.scrollY);
+    turnedByHand();
 }
 
 /**
@@ -326,4 +327,7 @@ export function listenTurning(): void {
     for (const name of ["touchstart", "touchend", "touchcancel"] as const) {
         window.addEventListener(name, fingers, { passive: true });
     }
+    window.addEventListener("wheel", () => {
+        touched = true;
+    }, { passive: true });
 }
