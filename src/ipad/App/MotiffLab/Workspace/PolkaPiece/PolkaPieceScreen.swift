@@ -6,7 +6,8 @@ import SwiftUI
 /// (the page keeps its view on a resize, page-layout.ts `keepView`), the place chosen and the open panel all stay, and the
 /// page is told the view for the new shape («Вид страницы»). A notice over the shelf says what changed (the place replaced
 /// or cleared, with the way back) and that the sound is loading (B-14). Over the notes stands what PolkaPieceOverNotes
-/// draws; in sight-reading (B-27) only the notes show, under their cover.
+/// draws; in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is a dialog over
+/// the whole screen.
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
@@ -25,6 +26,8 @@ struct PolkaPieceScreen: View {
     /// the height of the system with the place the high one leaves above it, as last read.
     @State private var panelHeight = PolkaPanelHeight.normal
     @State private var placeLine: CGFloat?
+    /// Whether «Что делает касание» shows over the screen.
+    @State private var touchGuide = false
     @State private var landscape: Bool?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -47,7 +50,7 @@ struct PolkaPieceScreen: View {
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: placeLine)
             let open = sight ? nil : panel
             VStack(spacing: 0) {
-                if !sight { PolkaPieceHeader(session: session, landscape: wide, details: details, back: back) }
+                if !sight { PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back) }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     PolkaPieceNotes(session: session, dark: colorScheme == .dark)
                         .accessibilityHidden(sight)
@@ -68,6 +71,7 @@ struct PolkaPieceScreen: View {
             .onChange(of: wide, initial: true) { _, now in turned(landscape: now) }
         }
         .background(PolkaColor.paper)
+        .overlay { if touchGuide { PolkaTouchGuide(text: text) { touchGuide = false } } }
         .polkaPopoverHost()
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
@@ -99,6 +103,11 @@ struct PolkaPieceScreen: View {
     private func openSpeed() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         panel = .speed
+    }
+
+    private func openTouchGuide() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        touchGuide = true
     }
 
     @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {

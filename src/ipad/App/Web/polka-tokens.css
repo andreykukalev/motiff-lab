@@ -141,6 +141,9 @@
   --polka-measure-grab-height: 5px;
   --polka-measure-dialog-width: 720px;
   --polka-measure-dialog-narrow-width: 560px;
+  --polka-measure-touch-guide-width: 954px;
+  --polka-measure-touch-guide-name-column: 250px;
+  --polka-measure-touch-guide-row: 62px;
   --polka-measure-library-search-width: 300px;
   --polka-measure-library-tags-column: 176px;
   --polka-measure-library-materials-column: 120px;
