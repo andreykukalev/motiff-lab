@@ -91,10 +91,14 @@ final class PolkaPieceUITests: XCTestCase {
     private func details(_ walk: Walk, _ name: String) throws {
         try openDetails(walk)
         walk.shot(name + "-details")
-        // Pressed at its end, past its words, so what is typed follows them.
-        let title = try walk.need(walk.app.textFields["Название"], "the title's field")
-        title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        // Pressed once the dialog stands still, in its middle, past its few words, so what is typed follows them.
+        let title = walk.app.textFields["Название"]
+        try walk.press(title, "the title's field")
+        do {
+            try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        } catch {
+            throw walk.miss("the title's field does not take the keyboard: \(focused(walk)) has it")
+        }
         title.typeText(" 2")
         try walk.press(walk.button("Готово"), "«Готово» of the details")
         try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
@@ -108,6 +112,12 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Удалить пьесу"), "«Удалить пьесу»")
         try walk.need(walk.element("Пять пьес, чтобы начать"), "the library without the piece", timeout: 10)
         XCTAssertFalse(walk.button(beginning: "Продолжить").exists, "the piece deleted is not offered again")
+    }
+
+    /// What has the keyboard now, for a miss to name.
+    private func focused(_ walk: Walk) -> String {
+        let holder = walk.app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        return holder.exists ? "\(holder.elementType.rawValue) «\(holder.label)»" : "nothing"
     }
 
     private func openDetails(_ walk: Walk) throws {
