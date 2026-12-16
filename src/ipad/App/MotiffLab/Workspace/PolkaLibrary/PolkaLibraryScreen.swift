@@ -57,7 +57,7 @@ struct PolkaLibraryScreen: View {
         .onAppear {
             PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame)
             // The score's page for the piece to be opened, made once the library is drawn (ScorePageSpare).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { ScorePageSpare.prepare() }
+            ScorePageSpare.prepareAfterDrawing()
         }
     }
 

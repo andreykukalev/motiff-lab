@@ -21,6 +21,12 @@ enum ScorePageSpare {
         spare = Spare(make())
     }
 
+    /// `prepare` in a second, once what the screen draws now is drawn: the library's first frame, a piece's marks; a
+    /// timer on the main queue.
+    static func prepareAfterDrawing() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { prepare() }
+    }
+
     /// The spare, its page loading or ready, for the controller being made, which hears the page's messages from now on;
     /// nil when there is none. It is no longer the spare.
     static func take() -> Spare? {

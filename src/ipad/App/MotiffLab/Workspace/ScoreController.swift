@@ -521,7 +521,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         picture = nil
         PolkaSpeed.endOpening()
         // The next piece's page, made once this one's marks are drawn, not while it opens.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ScorePageSpare.prepare() }
+        ScorePageSpare.prepareAfterDrawing()
     }
 }
 
