@@ -152,6 +152,9 @@
   --polka-measure-library-recent-facts-column: 200px;
   --polka-measure-library-recent-stopped-column: 190px;
   --polka-measure-material-tile: 26px;
+  --polka-measure-slider-track: 4px;
+  --polka-measure-slider-thumb: 26px;
+  --polka-measure-slider-thumb-border: 2px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;

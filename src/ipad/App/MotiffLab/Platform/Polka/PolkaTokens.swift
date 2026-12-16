@@ -433,4 +433,10 @@ enum PolkaMeasure {
     static let libraryRecentStoppedColumn: CGFloat = 190
     /// canvas B-12, B-58: плитка значка материала 26 в строке пьесы
     static let materialTile: CGFloat = 26
+    /// canvas B-65: дорожка ползунка скорости 4 высотой
+    static let sliderTrack: CGFloat = 4
+    /// canvas B-65: бегунок ползунка скорости 26 в кружке
+    static let sliderThumb: CGFloat = 26
+    /// canvas B-65: обводка бегунка ползунка ink 2
+    static let sliderThumbBorder: CGFloat = 2
 }

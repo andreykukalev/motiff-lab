@@ -62,11 +62,10 @@ struct PolkaLibraryRoot: View {
             if !launched {
                 PolkaColor.paper.ignoresSafeArea()
             } else if let piece = library.piece, Self.opensOnNotes(piece), !adding.several {
-                // The dialog's keyboard is not the screen's: the screen keeps its shape under it, and so its orientation.
+                // The screen keeps its shape under a dialog's keyboard, the library's here as its own (PolkaPieceScreen).
                 ZStack {
                     PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece)) { library.piece = nil }
                         .id(piece.id)
-                        .ignoresSafeArea(.keyboard)
                     pieceDialogs(piece)
                 }
             } else {

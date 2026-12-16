@@ -71,6 +71,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
         walk.shot(name + "-speed")
+        try ownTempo(walk, name)
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
@@ -98,6 +99,38 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.see("the half page on") { half.value as? String == "1" }
         try walk.press(half, "«Полстраницы вперёд» again")
         try walk.see("the half page off") { half.value as? String == "0" }
+    }
+
+    /// «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. One beat
+    /// a minute is not taken, and the field says the slowest that is; that one, typed, shows its percent, and «Играть в
+    /// этом темпе» sets the pace, as the shelf's tempo then reads. The step «100» brings the pace back for the rest.
+    private func ownTempo(_ walk: Walk, _ name: String) throws {
+        let before = walk.tempo().value as? String
+        try walk.press(walk.button("Ввести свой темп игры"), "«Ввести свой»")
+        let field = walk.app.textFields["Темп"]
+        try walk.press(field, "the tempo's field")
+        do {
+            try walk.see("the tempo's field takes the keyboard") { field.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        } catch {
+            throw walk.miss("the tempo's field does not take the keyboard: \(focused(walk)) has it")
+        }
+        let play = walk.button("Играть в этом темпе")
+        XCTAssertFalse(play.isEnabled, "no tempo typed, none to play at")
+        field.typeText("1")
+        let slow = walk.app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "меньше ")).firstMatch
+        try walk.need(slow, "why one beat a minute is not taken")
+        XCTAssertFalse(play.isEnabled, "a tempo slower than the pace goes is not taken")
+        walk.shot(name + "-own-tempo")
+        // «меньше 18: слишком медленно» names the slowest tempo taken.
+        let least = slow.label.dropFirst("меньше ".count).prefix { $0.isNumber }
+        field.typeText(XCUIKeyboardKey.delete.rawValue + least)
+        try walk.need(walk.app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "это ")).firstMatch,
+                      "the percent of the tempo typed")
+        try walk.press(play, "«Играть в этом темпе»")
+        try walk.see("the dialog gone") { !field.exists }
+        try walk.see("the pace set by the tempo typed") { walk.tempo().value as? String != before }
+        try walk.press(walk.button("100"), "the step «100»")
+        try walk.see("the pace back at the piece's tempo") { walk.tempo().value as? String == before }
     }
 
     /// «Что делает касание» from «Ещё» (brief 4.2.15, the owner's answer 10 of 7.22; B-70): the dialog over the piece

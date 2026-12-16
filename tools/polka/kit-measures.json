@@ -35,5 +35,8 @@
   "library-stopped-column": { "$type": "dimension", "$value": "92px", "$source": "canvas B-58, B-59, B-60, P-05: столбец «Остановились» списка пьес 92" },
   "library-recent-facts-column": { "$type": "dimension", "$value": "200px", "$source": "canvas B-12: тональность, размер и темп недавней пьесы, 200" },
   "library-recent-stopped-column": { "$type": "dimension", "$value": "190px", "$source": "canvas B-12: «остановились: …» недавней пьесы, 190" },
-  "material-tile": { "$type": "dimension", "$value": "26px", "$source": "canvas B-12, B-58: плитка значка материала 26 в строке пьесы" }
+  "material-tile": { "$type": "dimension", "$value": "26px", "$source": "canvas B-12, B-58: плитка значка материала 26 в строке пьесы" },
+  "slider-track": { "$type": "dimension", "$value": "4px", "$source": "canvas B-65: дорожка ползунка скорости 4 высотой" },
+  "slider-thumb": { "$type": "dimension", "$value": "26px", "$source": "canvas B-65: бегунок ползунка скорости 26 в кружке" },
+  "slider-thumb-border": { "$type": "dimension", "$value": "2px", "$source": "canvas B-65: обводка бегунка ползунка ink 2" }
 }

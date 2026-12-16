@@ -6,13 +6,20 @@ import SwiftUI
 /// (the page keeps its view on a resize, page-layout.ts `keepView`), the place chosen and the open panel all stay, and the
 /// page is told the view for the new shape («Вид страницы»). A notice over the shelf says what changed (the place replaced
 /// or cleared, with the way back) and that the sound is loading (B-14). Over the notes stands what PolkaPieceOverNotes
-/// draws; in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is a dialog over
-/// the whole screen.
+/// draws; in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of
+/// «Скорость» are dialogs over the whole screen; a dialog's keyboard is not the screen's, which keeps its shape under it,
+/// and so its orientation, while the dialog moves into the room the keyboard leaves.
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
         case speed
         case sample(String)
+    }
+
+    /// The dialog over the whole screen.
+    enum Dialog {
+        case touches
+        case ownTempo
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -26,8 +33,8 @@ struct PolkaPieceScreen: View {
     /// the height of the system with the place the high one leaves above it, as last read.
     @State private var panelHeight = PolkaPanelHeight.normal
     @State private var placeLine: CGFloat?
-    /// Whether «Что делает касание» shows over the screen.
-    @State private var touchGuide = false
+    /// The dialog shown over the screen; nil while none is.
+    @State private var dialog: Dialog?
     @State private var landscape: Bool?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -42,6 +49,25 @@ struct PolkaPieceScreen: View {
     private var text: UIText { session.text }
 
     var body: some View {
+        ZStack {
+            screen.ignoresSafeArea(.keyboard)
+            dialogView
+        }
+        .polkaPopoverHost()
+        .task { await session.appeared() }
+        .onDisappear { session.disappeared() }
+        .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
+        .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
+        .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
+        .onChange(of: pageViews.settings) { _, _ in showPageView() }
+        .onChange(of: pageViews.concert, initial: true) { _, on in
+            session.score.showConcert(on)
+            showPageView()
+        }
+    }
+
+    /// The top bar, the notes with the panel, the strip and the shelf.
+    private var screen: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
             let sight = pageViews.concert
@@ -71,17 +97,19 @@ struct PolkaPieceScreen: View {
             .onChange(of: wide, initial: true) { _, now in turned(landscape: now) }
         }
         .background(PolkaColor.paper)
-        .overlay { if touchGuide { PolkaTouchGuide(text: text) { touchGuide = false } } }
-        .polkaPopoverHost()
-        .task { await session.appeared() }
-        .onDisappear { session.disappeared() }
-        .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
-        .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
-        .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
-        .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: pageViews.concert, initial: true) { _, on in
-            session.score.showConcert(on)
-            showPageView()
+    }
+
+    @ViewBuilder private var dialogView: some View {
+        switch dialog {
+        case .touches:
+            PolkaTouchGuide(text: text) { dialog = nil }
+        case .ownTempo:
+            let tempo = session.player.tempo
+            if let reading = tempo.reading {
+                PolkaOwnTempo(reading: reading, text: text, set: { tempo.percent = $0 }, close: { dialog = nil })
+            }
+        case nil:
+            EmptyView()
         }
     }
 
@@ -107,13 +135,14 @@ struct PolkaPieceScreen: View {
 
     private func openTouchGuide() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        touchGuide = true
+        dialog = .touches
     }
 
     @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
         switch open {
         case .speed:
-            PolkaSpeedPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+            PolkaSpeedPanelHost(session: session, layout: layout, enterOwn: { dialog = .ownTempo }, close: { panel = nil },
+                                resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

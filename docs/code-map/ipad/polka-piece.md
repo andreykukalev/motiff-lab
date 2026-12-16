@@ -31,7 +31,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the library tells over the shelf (a piece that would not be deleted).
 - `PolkaPieceScreen.swift`: one layout for both orientations (top bar, notes, strip, shelf; the panel beside the notes
   in landscape, under them in portrait), so the web view stays through a turn; the page told the view for the shape
-  and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes.
+  and concert mode; the notice over the shelf (or «Звук загружается», B-14); in sight-reading only the notes. Its
+  dialogs («Что делает касание», «Свой темп»: `Dialog`) stand over the screen, which alone ignores the keyboard, so a
+  dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
   models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Полстраницы вперёд», the bars, the notes'
   size, «Игра с листа», «Сведения о пьесе», «Что делает касание»), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
@@ -43,7 +45,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   turn buttons, the two halves' names), `PolkaSightReading.swift` (B-27: the cover that turns by a tap or a swipe, its
   label held to leave), `PolkaPieceStrip.swift` (the whole piece in one line), `PolkaPieceShelf.swift` (B-62 to B-66:
   place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands; two rows in portrait),
-  `PolkaSpeedPanel.swift` («Скорость», B-65, and `PolkaSpeedPanelHost` with the place's row),
+  `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
+  the piece's tempo and «Ввести свой»; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
+  the dialog with one number field in the piece's beat, its percent or the bound it passed beside it, `OwnTempo`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
