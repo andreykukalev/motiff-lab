@@ -76,14 +76,14 @@ final class Walk {
 
     // MARK: - Launching
 
-    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning and concert
-    /// mode, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every launch (the
-    /// launch's arguments come before what is kept).
+    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning, which a
+    /// test changes and the iPad keeps (PageViewSettings), is read as its default at every launch (the launch's arguments
+    /// come before what is kept).
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-motiff.pageView.concert", "NO", "-ml-screens"] + arguments
+                               "-motiff.pageView.turning", "pages", "-ml-screens"] + arguments
         app.launch()
     }
 

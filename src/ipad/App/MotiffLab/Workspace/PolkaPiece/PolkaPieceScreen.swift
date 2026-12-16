@@ -41,7 +41,7 @@ struct PolkaPieceScreen: View {
     var body: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let sight = pageViews.concertShown
+            let sight = pageViews.concert
             let chrome = sight ? 0 : PolkaSize.topbar + PolkaSize.strip + PolkaPieceShelf.height(landscape: wide)
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - chrome, 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: placeLine)
@@ -75,7 +75,7 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: pageViews.concertShown, initial: true) { _, on in
+        .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
             showPageView()
         }
@@ -135,7 +135,7 @@ struct PolkaPieceScreen: View {
     /// turns them by a tap or a swipe.
     private func showPageView() {
         var shown = pageViews.settings.shown(landscape: landscape ?? true)
-        if pageViews.concertShown { shown.turning = .pages }
+        if pageViews.concert { shown.turning = .pages }
         session.score.showPageView(shown)
     }
 }

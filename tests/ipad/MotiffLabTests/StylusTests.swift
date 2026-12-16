@@ -340,10 +340,6 @@ final class StylusTests: XCTestCase {
 
     @MainActor
     func testTheGestureOpensThePaletteAndAToolChosenInItTurnsThePenOn() {
-        // The Pen's gestures do nothing in sight-reading, which the iPad keeps on (PageViewModel): off for this test.
-        let concert = PageViewModel.shared.settings.concert
-        PageViewModel.shared.choose(concert: false)
-        defer { PageViewModel.shared.choose(concert: concert) }
         let pdf = PdfController()
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }

@@ -67,7 +67,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
 sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel, its portrait height as chosen (kept
 through a turn) and the place's system height last read; the header: whether «Ещё» is open. Sight-reading is
-`PageViewModel`'s concert mode, the tempo and the ramp `TempoSetting`'s. The place, the sound's position and the pages
+`PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and the ramp `TempoSetting`'s. The place, the sound's position and the pages
 stay their models' (`SelectionModel`, `Player`, `ScoreController.pages`).
 
 ## Baseline entries that protect it
