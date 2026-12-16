@@ -102,7 +102,8 @@ final class PolkaLibraryUITests: XCTestCase {
         try section(walk, wide: wide, beginning: "Все пьесы")
         let row = walk.button(beginning: "Für Elise")
         _ = try walk.settled(row, "Für Elise's row")
-        row.press(forDuration: 1.5)
+        // Held on the title, a second: held 1.5 s in its middle, the row opened its piece (runs 49686529716, 49703293869).
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).press(forDuration: 1)
         try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in the row's menu")
         try walk.need(walk.element("Название"), "the piece's details")
         walk.shot("library-details")

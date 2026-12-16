@@ -1,6 +1,6 @@
 # Interface speed: how it is measured, and 1.19's baseline
 
-Status: current, 2026-12-15; 2.0 stage 1's journeys on the app's own signposts (below). The budgets themselves are in
+Status: current, 2026-12-16; 2.0 stage 1's journeys on the app's own signposts (below). The budgets themselves are in
 [`performance.md`](performance.md) (0041, PR #997).
 
 The speed tests time the actions of `performance.md`'s table on the iPad simulator of the `iPad` workflow, several times
@@ -62,19 +62,24 @@ the screens of «Полка» in landscape (portrait where the budget is about i
 
 | Action | Test | Budget | Signpost: from … to … | Median | p90 | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `open-piece.library201` | `testOpenFromLibrary` | open a piece, 1000 ms | `open-piece`: a row tapped in «Все пьесы» to the first pages drawn | | | |
-| `library.first-frame.library201` | `testOpenFromLibrary` | tap, 100 ms | `library.first-frame`: the library's screen appearing after «Библиотека» to its first frame | | | |
-| `library-search.library201` | `testLibrarySearch` | search, 100 ms per key | `library-search`: a key typed to the list made again and drawn | | | |
-| `library-scroll.library201.*` | `testLibraryScroll` | scrolling, 5 ms/s | XCTest's scroll signposts (simulator: SPEED-GAP) | | | |
-| `tap.notes` | `testTap` | tap, 100 ms | `tap`: a tap on the notes to the sound's start drawn | | | |
-| `panel.speed.land`, `.port` | `testSpeedPanelLandscape`, `…Portrait` | panel, 150 ms | `panel.first-frame`: the tempo's number to «Скорость»'s first frame | | | |
-| `panel.more` | `testMore` | panel, 150 ms | `panel.first-frame`: «Ещё» to its popover's first frame | | | |
-| `page-turn.button` | `testPageTurn` | page turn, 100 ms | `page-turn`: «Следующая страница» to the pages in view reported | | | |
-| `play.sound` | `testPlay` | Play, 100 ms | `play.sound`: Play to the player playing | | | |
-| `rotation` | `testRotation` | rotation, 500 ms | `rotation.blank-frame`: the screen's new shape to the notes back at the place in view | | | |
-| `score-scroll.*` | `testScoreScroll` | scrolling, 5 ms/s | XCTest's scroll signposts, «Лентой» (simulator: SPEED-GAP) | | | |
+| `open-piece.library201` | `testOpenFromLibrary` | open a piece, 1000 ms | `open-piece`: a row tapped in «Все пьесы» to the first pages drawn | 1184 | 1271 | over |
+| `library.first-frame.library201` | `testOpenFromLibrary` | tap, 100 ms | `library.first-frame`: the library's screen appearing after «Библиотека» to its first frame | 56 | 68 | ok |
+| `library-search.library201` | `testLibrarySearch` | search, 100 ms per key | `library-search`: a key typed to the list made again and drawn | 31 | 58 | ok |
+| `library-scroll.library201.*` | `testLibraryScroll` | scrolling, 5 ms/s | XCTest's scroll signposts (simulator: SPEED-GAP) | — | — | SPEED-GAP |
+| `tap.notes` | `testTap` | tap, 100 ms | `tap`: a tap on the notes to the sound's start drawn | 0 | 0 | ok |
+| `panel.speed.land`, `.port` | `testSpeedPanelLandscape`, `…Portrait` | panel, 150 ms | `panel.first-frame`: the tempo's number to «Скорость»'s first frame | 27 / 27 | 74 / 31 | ok |
+| `panel.more` | `testMore` | panel, 150 ms | `panel.first-frame`: «Ещё» to its popover's first frame | 9 | 10 | ok |
+| `page-turn.button` | `testPageTurn` | page turn, 100 ms | `page-turn`: «Следующая страница» to the pages in view reported | 2 | 3 | ok |
+| `play.sound` | `testPlay` | Play, 100 ms | `play.sound`: Play to the player playing | 17 | 23 | ok |
+| `rotation` | `testRotation` | rotation, 500 ms | `rotation.blank-frame`: the screen's new shape to the notes back at the place in view | 164 | 209 | ok |
+| `score-scroll.*` | `testScoreScroll` | scrolling, 5 ms/s | XCTest's scroll signposts, «Лентой» (simulator: SPEED-GAP) | — | — | SPEED-GAP |
 
-Run: to be filled by the first `speed_test` run of stage 1 (run id, simulator, the numbers above).
+Run: 49703293869 (2026-12-16, `claude/v20-s1-speedfix` at 5e485f3a), iPad Pro 13-inch (M5) simulator, milliseconds.
+Every action is within its budget but opening a piece: 1.18 s against 1 s (1.19: about 6.8 s). Its phases (the probe's
+`SPEED-PHASES open-piece`): the piece read and engraved by 150 ms, the screen made by 190 ms on the score page loaded
+before (`ScorePageSpare`), the pages handed to it by 240 ms and laid out by 420 ms, then about 550 ms in which WebKit
+draws them, the pages on the screen at about 1.18 s. Drawing only the pages in view (`content-visibility`) moved nothing
+on the simulator (run 49695492277). Whether the iPad opens within the second is its check before the stage's tag.
 
 What no test times here, each a `SPEED-GAP` line: the first sound heard after Play (`play.first-buffer`: the mark ends
 as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`page-turn.swipe`: turned in the page
