@@ -58,6 +58,7 @@ extension ScoreController {
     /// Room under the last page for the drawer over the bottom of the score, so the end of the piece can still be read.
     func insetBottom(_ height: CGFloat) {
         guard shown else { return }
+        ProbeCounts.shared.mark("inset\(Int(height))")
         Task { await scorePage.send(.inset, ["bottom": Double(height)]) }
     }
 }

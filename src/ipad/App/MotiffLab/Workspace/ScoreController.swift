@@ -346,6 +346,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         switch event {
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
+            ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .sectionMark, .motifMark, .finger:
             markTapped(event)
         case let .phraseMoved(from, to):
