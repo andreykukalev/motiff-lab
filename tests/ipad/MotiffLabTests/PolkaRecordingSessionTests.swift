@@ -22,10 +22,11 @@ final class PolkaRecordingSessionTests: XCTestCase {
         let project = try await RecordingPiece.make(picked, language: "en").get()
         var opened = try await reopened(project)
         opened.file = project
+        let sounds = opened.own.map { OriginalSounds.folder(project: $0.id) }
         addTeardownBlock {
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: project)
-            if let id = opened.own?.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
+            if let sounds { try? FileManager.default.removeItem(at: sounds) }
         }
         return opened
     }
