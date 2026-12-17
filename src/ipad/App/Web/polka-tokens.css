@@ -3,6 +3,7 @@
    data-polka-theme="dark" on <html>, which it does for the dark theme with its notes on a dark page (brief 4.15.2).
    The faces are the app's own (the page runs in another process, which the app's registered fonts do not reach). */
 @font-face { font-family: "Golos Text"; font-weight: 400; src: url("../PolkaFonts/GolosText-Regular.ttf"); }
+@font-face { font-family: "Golos Text"; font-weight: 500; src: url("../PolkaFonts/GolosText-Medium.ttf"); }
 @font-face { font-family: "Golos Text"; font-weight: 600; src: url("../PolkaFonts/GolosText-SemiBold.ttf"); }
 @font-face { font-family: "Golos Text"; font-weight: 700; src: url("../PolkaFonts/GolosText-Bold.ttf"); }
 @font-face { font-family: "Old Standard TT"; font-weight: 700; src: url("../PolkaFonts/OldStandard-Bold.ttf"); }

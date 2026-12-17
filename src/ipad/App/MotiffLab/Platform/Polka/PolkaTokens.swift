@@ -219,7 +219,7 @@ enum PolkaFontFamily {
 
     /// The faces the app carries (tools/polka/faces.json), by weight: their PostScript names.
     static let faces: [PolkaFontFamily: [Int: String]] = [
-        .ui: [400: "GolosText-Regular", 600: "GolosText-SemiBold", 700: "GolosText-Bold"],
+        .ui: [400: "GolosText-Regular", 500: "GolosText-Medium", 600: "GolosText-SemiBold", 700: "GolosText-Bold"],
         .title: [700: "OldStandardTT-Bold"],
         .hand: [600: "Caveat-SemiBold"],
         .music: [400: "NotoMusic-Regular"],
