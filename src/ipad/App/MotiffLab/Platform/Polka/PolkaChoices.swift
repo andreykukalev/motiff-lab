@@ -46,10 +46,18 @@ struct PolkaSwitch: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UISwitch, context: Context) {
-        context.coordinator.isOn = $isOn
-        if view.isOn != isOn { view.setOn(isOn, animated: !context.transaction.disablesAnimations) }
-        Self.paintThumb(view)
-        view.isEnabled = context.environment.isEnabled
+        let coordinator = context.coordinator
+        coordinator.isOn = $isOn
+        // A touch turns the switch first and tells of it after (`changed`): an update that comes in between, for
+        // anything else on the screen, finds the binding at its old value and must not turn the switch back (the walk's
+        // touch of «Полстраницы вперёд» moved it and left it as it was, runs 50052373296 and 50058577721). So only a
+        // value of the binding the switch has not been given yet is given to it.
+        if coordinator.takes(isOn) {
+            if view.isOn != isOn { view.setOn(isOn, animated: !context.transaction.disablesAnimations) }
+            Self.paintThumb(view)
+        }
+        let enabled = context.environment.isEnabled
+        if view.isEnabled != enabled { view.isEnabled = enabled }
         view.accessibilityLabel = name
         view.accessibilityHint = hint
     }
@@ -61,14 +69,25 @@ struct PolkaSwitch: UIViewRepresentable {
 
     @MainActor final class Coordinator: NSObject {
         var isOn: Binding<Bool>
+        /// The binding's value the switch was last given; nil before the first, and once the musician has turned the
+        /// switch, whose next update gives it the binding's value again (a change the binding's owner did not take).
+        private var given: Bool?
 
         init(isOn: Binding<Bool>) {
             self.isOn = isOn
         }
 
+        /// Whether the switch is given `value` of the binding now: when it differs from the one given last. Records it.
+        func takes(_ value: Bool) -> Bool {
+            guard given != value else { return false }
+            given = value
+            return true
+        }
+
         /// The musician turned it: the binding takes the switch's state, the thumb its colour at once.
         @objc func changed(_ sender: UISwitch) {
             PolkaSwitch.paintThumb(sender)
+            given = nil
             isOn.wrappedValue = sender.isOn
         }
     }
