@@ -3,7 +3,7 @@ import SwiftUI
 /// «Игра с листа» (canvas B-27; ADR 0036's concert mode, page-concert.ts): only the pages and the musician's own marks over
 /// the whole screen. A cover over the notes takes every touch, so nothing is chosen, marked or zoomed: a tap on the left
 /// half turns back and on the right half forward, a swipe across the same, the keys and pedals as ever (the web view keeps
-/// the keyboard). Its label at the top, held, leaves; the page in view is at the bottom. VoiceOver has it as one element
+/// the keyboard). Its label at the top's end, held, leaves; the page in view is at the bottom. VoiceOver has it as one element
 /// whose actions turn the pages and leave.
 struct PolkaSightReading: View {
     let session: PolkaPieceSession
@@ -23,16 +23,16 @@ struct PolkaSightReading: View {
                 .gesture(SpatialTapGesture().onEnded { tap in session.turn(tap.location.x < proxy.size.width / 2 ? -1 : 1) })
                 .simultaneousGesture(DragGesture().onEnded { drag in swiped(drag.translation) })
         }
-        .overlay(alignment: .top) { label }
+        .overlay(alignment: .topTrailing) { label }
         .overlay(alignment: .bottom) {
-            Text(text.format("polkaPiece.strip.value", String(score.pages.first), String(score.pages.count)))
+            Text(session.pagesInView)
                 .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 .padding(PolkaSpace.md)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text["polkaPiece.sightReading"])
-        .accessibilityValue(text.format("polkaPiece.strip.value", String(score.pages.first), String(score.pages.count)))
+        .accessibilityValue(session.pagesInView)
         .accessibilityActions {
             Button(text["pageView.next"]) { session.turn(1) }
             Button(text["pageView.previous"]) { session.turn(-1) }
@@ -40,16 +40,18 @@ struct PolkaSightReading: View {
         }
     }
 
-    /// The label (B-27): what this is and how to leave it, held to leave.
+    /// The label (B-27): what this is and how to leave it, held to leave; quiet at the top's end, on `paper` in a `line`
+    /// frame, its words `text-muted`, so the page stays the page.
     private var label: some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.lock, size: PolkaMeasure.iconSmall)
             Text(text["polkaPiece.sightReading.hold"]).polkaText(PolkaType.labelSm)
         }
-        .foregroundStyle(PolkaColor.onLedge)
+        .foregroundStyle(PolkaColor.textMuted)
         .padding(.horizontal, PolkaSpace.lg)
         .frame(minHeight: PolkaSize.touchMin)
-        .background(PolkaColor.ledge, in: Capsule())
+        .background(PolkaColor.paper, in: Capsule())
+        .overlay { Capsule().strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         .contentShape(Capsule())
         .onLongPressGesture(perform: session.endSightReading)
         .padding(PolkaSpace.md)

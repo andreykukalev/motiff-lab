@@ -28,7 +28,8 @@ struct PolkaLibraryRow: View {
             row
             if choice == nil { detailsButton }
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        // A recent piece's line runs under its arrow too, so «Недавние» draws it.
+        .overlay(alignment: .bottom) { if !recent { PolkaRule(colour: PolkaColor.hair) } }
     }
 
     /// The piece: a tap opens it (or ticks it while pieces are chosen); its details in its context menu as well.
