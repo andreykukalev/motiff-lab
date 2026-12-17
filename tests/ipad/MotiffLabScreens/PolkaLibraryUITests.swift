@@ -74,21 +74,12 @@ final class PolkaLibraryUITests: XCTestCase {
         let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
         try walk.need(named, "the selection named over the list")
         walk.shot("library-selection")
-        // EXPERIMENT (portrait miss of runs 49988486251, 49999581949): XCTest calls «Очистить поиск» unpressable here. A
-        // touch at its middle by place says whether the app takes it (the search empties) or the touch is lost too.
-        let clear = walk.button("Очистить поиск")
-        try walk.need(clear, "«Очистить поиск»")
-        let place = clear.frame
-        print("CLEAR-PROBE hittable=\(clear.isHittable) frame=\(place) value=\(String(describing: search.value))")
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
-        walk.pause(1)
-        print("CLEAR-PROBE after value=\(String(describing: search.value)) clear=\(clear.exists)")
-        XCTAssertFalse(clear.exists, "a touch at «Очистить поиск» empties the search")
+        try clearSearch(walk)
         try walk.press(search, "the search")
         search.typeText("Карнавал")
         try walk.need(walk.element("По запросу «Карнавал» ничего не нашлось"), "nothing found")
         walk.shot("library-nothing")
-        try walk.press(walk.button("Очистить поиск"), "«Очистить поиск»")
+        try clearSearch(walk)
 
         try walk.press(walk.button("Выбрать"), "«Выбрать»")
         try walk.press(walk.button(beginning: "Für Elise"), "Für Elise ticked")
@@ -136,5 +127,16 @@ final class PolkaLibraryUITests: XCTestCase {
     private func order(_ walk: Walk, _ name: String) throws {
         try walk.press(walk.button("порядок"), "the order's list")
         try walk.press(walk.button(name), "«\(name)»")
+    }
+
+    /// «Очистить поиск», touched at its place, and the search empty after it. In portrait, once a selection is saved,
+    /// XCTest calls the button unpressable: its hit test answers with the search's text field, whose element spans the
+    /// whole field, the button's place included, though nothing stands over the button and a touch there empties the
+    /// search (runs 49988486251, 49999581949, 50010874026). So the touch goes by place and the test asks for its effect.
+    private func clearSearch(_ walk: Walk) throws {
+        let clear = walk.button("Очистить поиск")
+        let place = try walk.need(clear, "«Очистить поиск»").frame
+        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
+        try walk.see("the search emptied by «Очистить поиск»") { !clear.exists }
     }
 }
