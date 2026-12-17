@@ -13,8 +13,10 @@ struct RecordingMarkPresses {
     private var last: Double?
 
     /// Whether a press at `time` counts, in seconds of any clock that only goes forward; one that counts is the last.
+    /// Compared in whole milliseconds: in seconds 100.3 − 100 falls a hair under 0.3, and a press at the gap would
+    /// not count.
     mutating func counts(at time: Double) -> Bool {
-        if let last, time - last < Self.gap { return false }
+        if let last, ((time - last) * 1000).rounded() < (Self.gap * 1000).rounded() { return false }
         last = time
         return true
     }
