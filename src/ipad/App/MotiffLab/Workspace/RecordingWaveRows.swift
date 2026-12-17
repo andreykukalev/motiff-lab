@@ -13,6 +13,8 @@ struct RecordingWaveRows: Equatable, Sendable {
 
     /// The time is written under a row every ten seconds from the row's start, and at its end (B-145).
     static let labelEvery = 10_000
+    /// How often the screen looks for the row the playing sound has entered, to bring it into view, in seconds.
+    static let followEvery = 0.25
 
     init(length: Int, width: Double, secondWidth: Double) {
         self.length = max(0, length)
