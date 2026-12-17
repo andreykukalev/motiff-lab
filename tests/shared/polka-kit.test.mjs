@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 78 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 80 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 78);
+    assert.equal(Object.keys(icons).length, 80);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -123,6 +123,17 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(dark, /--polka-color-playhead: #FF8A70;/);
     assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
     assert.match(light, /--polka-opacity-exit-slider-rest: 0\.85;/);
+});
+
+// The speed control of 18 December (kit rules, «Скорость (и у нот, и у записи)»): its hold steps faster, at times the kit
+// does not give yet (question 1 to Andrei), kept as measures of their own: a measure in ms is a duration in seconds.
+test("the hold's times are measures in seconds for the iPad and in ms for the notes page", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    assert.match(swift, /static let holdDelay: TimeInterval = 0\.4\n/);
+    assert.match(swift, /static let holdFastInterval: TimeInterval = 0\.06\n/);
+    assert.match(swift, /static let speedPopoverWidth: CGFloat = 430\n/);
+    assert.match(css, /--polka-measure-hold-interval: 150ms;/);
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
