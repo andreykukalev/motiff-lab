@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The shelf (kit rules, «Области» and «Компоненты и состояния»: dark, always at the bottom, 72 high, Play 58; canvas B-62
 /// to B-66, B-14, P-01) of stage 1: the place's block with the neighbouring stretches, a `ledge-3` divider, Play,
-/// «Повтор», «±1 такт», «+ дальше», the tempo (PolkaSpeedControl: its number opens the speed's popover) and, where the piece's hands can be heard
-/// apart, which hand sounds. In portrait it is two rows of Play's height, 124 high (P-01, kit rules «Платформа и экран»:
+/// «Повтор», «±1 такт», «+ дальше», the tempo (PolkaSpeedControl: its number opens the speed's popover) and, where the
+/// piece's hands can be heard apart, which hand sounds. In portrait it is two rows of Play's height, 124 high (P-01, kit rules «Платформа и экран»:
 /// nothing goes into «Ещё»), the hands in the second. While the sound loads (B-14) what needs it cannot act and says why; with no place
 /// its block says how to choose one, the place's items say they wait for one, and Play plays the piece from the sound's
 /// position. The metronome, the instruments and «Спросить» are later stages'.
