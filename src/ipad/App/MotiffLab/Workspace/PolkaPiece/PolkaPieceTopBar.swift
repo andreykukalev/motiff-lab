@@ -66,7 +66,6 @@ struct PolkaPieceHeader: View {
     let back: () -> Void
     @ObservedObject private var key: KeyViewModel
     @ObservedObject private var tempo: TempoSetting
-    @State private var more = false
 
     init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails? = nil, touches: @escaping () -> Void,
          back: @escaping () -> Void) {
@@ -83,16 +82,8 @@ struct PolkaPieceHeader: View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
-            Button {
-                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                more = true
-            } label: {
-                PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            }
-            .buttonStyle(PolkaPressStyle(surface: .paper))
-            .accessibilityLabel(text["polkaPiece.more"])
-            .polkaPopover(isPresented: $more) {
-                PolkaPieceMore(session: session, details: details?.open, touches: touches) { more = false }
+            PolkaMoreButton(name: text["polkaPiece.more"]) { close in
+                PolkaPieceMore(session: session, details: details?.open, touches: touches, close: close)
             }
         }
     }

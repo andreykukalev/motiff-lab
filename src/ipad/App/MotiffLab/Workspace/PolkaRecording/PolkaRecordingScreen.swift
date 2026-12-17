@@ -46,7 +46,6 @@ struct PolkaRecordingHeader: View {
     @ObservedObject var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
     let back: () -> Void
-    @State private var more = false
 
     var body: some View {
         let text = session.text
@@ -54,16 +53,8 @@ struct PolkaRecordingHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, subtitle: length > 0 ? SourceLayers.duration(length) : nil,
                          badge: text["polkaRecording.badge"], back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             if let open = details?.open {
-                Button {
-                    PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                    more = true
-                } label: {
-                    PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(surface: .paper))
-                .accessibilityLabel(text["polkaPiece.more"])
-                .polkaPopover(isPresented: $more) {
-                    PolkaMoreItem(title: text["polkaLibrary.details"], close: { more = false }, action: open)
+                PolkaMoreButton(name: text["polkaPiece.more"]) { close in
+                    PolkaMoreItem(title: text["polkaLibrary.details"], close: close, action: open)
                         .frame(width: PolkaSize.panelWidth)
                 }
             }

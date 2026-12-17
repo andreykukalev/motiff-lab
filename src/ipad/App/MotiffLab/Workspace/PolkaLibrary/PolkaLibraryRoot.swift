@@ -28,11 +28,11 @@ struct PolkaLibraryRoot: View {
         !piece.isDocument
     }
 
-    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: not one known to
-    /// hold neither notes nor a recording.
+    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: one known to hold
+    /// no notes is opened only when it is its recording alone.
     static func mayOpen(_ summary: PieceSummary?) -> Bool {
         guard let summary, !summary.hasNotes else { return true }
-        return !summary.document && LibrarySource.of(summary).contains(.recording)
+        return summary.isRecordingOnly
     }
 
     @EnvironmentObject private var account: Account

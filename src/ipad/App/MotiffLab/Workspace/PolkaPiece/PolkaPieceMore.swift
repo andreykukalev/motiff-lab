@@ -78,6 +78,29 @@ struct PolkaPieceMore: View {
     }
 }
 
+/// «Ещё» at the top bar's end (canvas B-102), on the notes' screen and the recording's: the button and what it opens
+/// under it, which gets the way to close it.
+struct PolkaMoreButton<Content: View>: View {
+    /// What VoiceOver calls the button.
+    let name: String
+    @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
+    @State private var open = false
+
+    var body: some View {
+        Button {
+            PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+            open = true
+        } label: {
+            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .accessibilityLabel(name)
+        .polkaPopover(isPresented: $open) {
+            content { open = false }
+        }
+    }
+}
+
 /// A row of «Ещё» that closes it and opens what it names, on the notes' screen and the recording's.
 struct PolkaMoreItem: View {
     let title: String

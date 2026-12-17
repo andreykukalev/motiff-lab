@@ -91,9 +91,10 @@ final class PolkaRecordingSession: ObservableObject {
 
     // MARK: - Listening
 
-    /// Play or pause. A press on Play is marked for the speed tests up to the player playing (`play.sound`: the player
+    /// Play or pause, once the sound is ready. A press on Play is marked for the speed tests up to the player playing (`play.sound`: the player
     /// answers within the press); a press the audio cannot take (a call goes on) says so.
     func play() {
+        guard sound == .ready else { return }
         let pressed = player.state == .stopped ? PolkaSpeed.begin(PolkaSpeed.playSound) : nil
         player.apply(.press)
         guard let pressed else { return }
