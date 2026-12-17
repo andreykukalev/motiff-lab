@@ -60,7 +60,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
   `badge` for the recording's «Запись»; and `PolkaPieceHeader`: what is known of the piece beside its title, from the
   kept models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
-  (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд», the
+  (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
+  where a half page comes, `PageViewSettings.Shown.aheadComes`), the
   bars, the notes' size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a
   rule over every row; `PolkaMoreButton`, the button with its popover, and `PolkaMoreItem`, a row that opens what it
   names, an arrow at its end, both the recording's screen's too), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
