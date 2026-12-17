@@ -23,7 +23,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.ink.value(in: .dark), PolkaRGBA(0xF4EFE4))
         XCTAssertEqual(PolkaPalette.ink.value(in: .light), PolkaRGBA(0x141414))
         XCTAssertEqual(PolkaPalette.nodata.value(in: .dark), PolkaPalette.nodata.light, "kit rules: no dark pair, the light value")
-        XCTAssertEqual(PolkaPalette.byName.count, 35, "30 colours and 5 states")
+        XCTAssertEqual(PolkaPalette.byName.count, 38, "33 colours and 5 states")
         XCTAssertEqual(PolkaPalette.byName["text-2"], PolkaPalette.text2)
     }
 
@@ -51,7 +51,7 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
-        XCTAssertEqual(PolkaType.all.count, 16)
+        XCTAssertEqual(PolkaType.all.count, 20)
         for (name, style) in PolkaType.all {
             let face = style.family.face(weight: style.weight)
             XCTAssertEqual(PolkaFontFamily.faces[style.family]?[style.weight], face, name)

@@ -22,7 +22,7 @@ const texts = ["en", "ru"].flatMap((language) => [
 const NEVER = {
     ru: [
         [/пиано-ролл|фортепианн\S* ролл/i, "«ролл»"],
-        [/курсор|плейхед/i, "«указатель»"],
+        [/плейхед/i, "«курсор»"],
         [/разверн/i, "«Фокус»"],
         [/щёлк|щелк|щелч|наведите/i, "«коснитесь», «проведите»"],
         [/меню выделения/i, "the selection's actions in the bottom shelf"],
@@ -50,8 +50,6 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["roll.js.rollAria", "the archived web's roll; the iPad says roll.ipad.rollAria instead (RollController.labels)"],
-    ["polkaPiece.newPlace", "the kit «Полка» of 17.12 and its canvas C-03 name the one cursor «курсор» («Курсор звука»), Andrei's word"],
-    ["polkaPiece.newPlace.stopped", "as polkaPiece.newPlace"],
 ]);
 
 const breaks = (language, text) =>
