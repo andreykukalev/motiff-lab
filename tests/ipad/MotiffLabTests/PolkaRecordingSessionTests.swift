@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import XCTest
 @testable import MotiffLab
 
@@ -160,6 +161,20 @@ final class PolkaRecordingSessionTests: XCTestCase {
         XCTAssertEqual(session.player.heard, 0)
         session.step(later: true)
         XCTAssertEqual(session.player.heard, 4_000, "a step past the end stops at it")
+    }
+
+    /// A row says the sound's place as it was last drawn: while VoiceOver runs, each look of the wave at the playing
+    /// sound draws the screen anew; with no VoiceOver a look draws nothing.
+    func testALookAtThePlayingSoundDrawsTheScreenAnewOnlyForVoiceOver() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        var drawn = 0
+        let watching = session.objectWillChange.sink { drawn += 1 }
+        defer { watching.cancel() }
+        session.looked(voiceOver: false)
+        XCTAssertEqual(drawn, 0)
+        session.looked(voiceOver: true)
+        XCTAssertEqual(drawn, 1)
     }
 
     /// Stage 2: the library opens a piece that is only its recording as it opens notes; a PDF alone still has no screen.

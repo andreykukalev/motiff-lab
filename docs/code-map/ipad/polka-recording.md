@@ -21,7 +21,8 @@ looped segment; saved segments, marks, the panel «Звук записи», zoom
   `stepTempo`, `markEdge` («Отсюда» or «Досюда», whichever the shelf shows, dropped when it follows another at once),
   `clearSegment`. The words: `placeWords` (the place block's two lines and what VoiceOver hears), `hint` (the line
   under the wave), `soundWaits` (why what needs the sound cannot act). `heard(at:)` asks the player where the sound is
-  once a frame for all the rows.
+  once a frame for all the rows; `looked(voiceOver:)` draws the screen anew for the wave's look at the playing sound
+  while VoiceOver runs, so the place a row says is true.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave and the shelf; no strip
   and no panel yet) and `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the recording's
   length, «Ещё» with «Сведения о пьесе»).

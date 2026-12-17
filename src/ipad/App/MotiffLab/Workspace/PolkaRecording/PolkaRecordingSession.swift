@@ -93,8 +93,8 @@ final class PolkaRecordingSession: ObservableObject {
 
     // MARK: - Listening
 
-    /// Play or pause, once the sound is ready. A press on Play is marked for the speed tests up to the player playing (`play.sound`: the player
-    /// answers within the press); a press the audio cannot take (a call goes on) says so.
+    /// Play or pause, once the sound is ready. A press on Play is marked for the speed tests up to the player playing
+    /// (`play.sound`: the player answers within the press); a press the audio cannot take (a call goes on) says so.
     func play() {
         guard sound == .ready else { return }
         let pressed = player.state == .stopped ? PolkaSpeed.begin(PolkaSpeed.playSound) : nil
@@ -121,6 +121,12 @@ final class PolkaRecordingSession: ObservableObject {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         player.apply(.place(Double(moment)))
         moves += 1
+    }
+
+    /// The wave looked where the playing sound is (PolkaRecordingWaveView). A row says the sound's place as it was last
+    /// drawn, so while VoiceOver runs the screen is drawn anew with each look; with no VoiceOver nothing is drawn for it.
+    func looked(voiceOver: Bool) {
+        if voiceOver { objectWillChange.send() }
     }
 
     /// VoiceOver's way for a touch: the sound a step later or earlier (`RecordingWave.step`), kept within the recording

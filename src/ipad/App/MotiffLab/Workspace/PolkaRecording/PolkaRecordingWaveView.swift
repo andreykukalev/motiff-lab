@@ -53,11 +53,13 @@ struct PolkaRecordingWaveView: View {
     }
 
     /// While the sound plays: the row it has entered is brought into view, looked for a few times a second (the player
-    /// reports no position). Ends with the playing.
+    /// reports no position), and with each look VoiceOver's words for the sound's place are made true. Ends with the
+    /// playing.
     private func follow(_ rows: RecordingWaveRows, _ scroll: ScrollViewProxy) async {
         var shown = rows.row(of: session.player.heard)
         while !Task.isCancelled, session.player.state == .playing {
             try? await Task.sleep(for: .seconds(RecordingWaveRows.followEvery))
+            session.looked(voiceOver: UIAccessibility.isVoiceOverRunning)
             let row = rows.row(of: session.player.heard)
             guard row != shown, !Task.isCancelled else { continue }
             shown = row
@@ -136,6 +138,7 @@ struct PolkaRecordingRow: View {
         .accessibilityLabel(text.format("polkaRecording.row", SourceLayers.duration(held.lowerBound), SourceLayers.duration(held.upperBound)))
         .accessibilityValue(text.format("polkaRecording.position", SourceLayers.duration(player.heard), SourceLayers.duration(player.length)))
         .accessibilityHint(text["polkaRecording.row.hint"])
+        .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in session.step(later: direction == .increment) }
         .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.place(at: held.lowerBound) }
     }

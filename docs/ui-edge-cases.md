@@ -1926,6 +1926,8 @@ stage.
   stand with their line, the time and the sound's place, and everything works; the bars come when the levels do · the
   notes' screen is read while its sound loads · 2.0 stage 2 lane screen
 - `E-recscreen-11` · VoiceOver on the wave · a row is one element, «Запись с 0:00 по 0:40», its value where the sound
-  is; a swipe up or down moves the sound five seconds, the action «Звук отсюда» puts it at the row's start · every
-  gesture has a button; the notes' «Начало звука», adjustable by a bar · 2.0 stage 2 lane screen
-  (`PolkaRecordingSessionTests.testTheSpeedStepsWithinItsRangeAndVoiceOversStepStaysInTheRecording`)
+  is, kept true a few times a second while the sound plays and VoiceOver runs; a swipe up or down moves the sound five
+  seconds, the action «Звук отсюда» puts it at the row's start · every gesture has a button; the notes' «Начало
+  звука», adjustable by a bar · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testTheSpeedStepsWithinItsRangeAndVoiceOversStepStaysInTheRecording`,
+  `testALookAtThePlayingSoundDrawsTheScreenAnewOnlyForVoiceOver`)

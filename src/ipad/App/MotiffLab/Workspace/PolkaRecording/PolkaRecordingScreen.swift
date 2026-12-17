@@ -5,8 +5,7 @@ import SwiftUI
 /// shares: the top bar, the recording's wave in rows (PolkaRecordingWaveView) and the shelf to listen, slow down and
 /// loop a segment (PolkaRecordingShelf). It has no strip and no panel in this part; a notice over the shelf says what
 /// the library tells of the piece, a press on Play the iPad's audio could not take, and a segment taken off, with the
-/// way back. All its state is its session's
-/// (PolkaRecordingSession) and the player's.
+/// way back. All its state is its session's (PolkaRecordingSession) and the player's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
