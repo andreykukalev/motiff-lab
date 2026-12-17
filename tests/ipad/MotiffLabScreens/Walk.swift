@@ -233,6 +233,11 @@ final class Walk {
 
     // MARK: - Pictures
 
+    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
+    func outside() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
+    }
+
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and
     /// written to SCREENS_DIR, only when the pictures are asked for.
     func shot(_ name: String, settle: TimeInterval = 0.6) {
