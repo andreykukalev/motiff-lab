@@ -4,9 +4,9 @@ import SwiftUI
 /// P-02): the top bar, the notes at the width the panel leaves, the whole-piece strip and the shelf, in both orientations.
 /// One layout for both, so the notes' web view stays the same view through a turn of the iPad: the place in the notes
 /// (the page keeps its view on a resize, page-layout.ts `keepView`), the place chosen and the open panel all stay, and the
-/// page is told the view for the new shape («Вид страницы»). A notice over the shelf says what changed (the place replaced
-/// or cleared, with the way back) and that the sound is loading (B-14). Over the notes stands what PolkaPieceOverNotes
-/// draws; in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of
+/// page is told the view for the new shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the
+/// notice above the shelf among it (the place replaced or cleared, with the way back; the sound loading, B-14); in
+/// sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of
 /// «Скорость» are dialogs over the whole screen; a dialog's keyboard is not the screen's, which keeps its shape under it,
 /// and so its orientation, while the dialog moves into the room the keyboard leaves.
 struct PolkaPieceScreen: View {
@@ -91,7 +91,6 @@ struct PolkaPieceScreen: View {
                 if !sight {
                     PolkaPieceStrip(session: session)
                     PolkaPieceShelf(session: session, landscape: wide, openSpeed: openSpeed)
-                        .overlay(alignment: .top) { notice }
                 }
             }
             .onChange(of: wide, initial: true) { _, now in turned(landscape: now) }
@@ -107,21 +106,6 @@ struct PolkaPieceScreen: View {
             PolkaOwnTempo(reading: reading, text: text, set: { session.player.tempo.percent = $0 }, close: { dialog = nil })
         case nil:
             EmptyView()
-        }
-    }
-
-    /// The notice over the shelf: what the session tells, else that the sound is still loading (B-14).
-    @ViewBuilder private var notice: some View {
-        if let shown = session.notice {
-            PolkaNotice(text: shown.text,
-                        action: shown.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack) : nil)
-                .padding(.horizontal, PolkaSpace.lg)
-                .alignmentGuide(.top) { $0[.bottom] + PolkaSpace.sm }
-                .id(shown.id)
-        } else if !session.ready, !session.soundFailed {
-            PolkaNotice(text: text["polkaPiece.soundLoading"])
-                .padding(.horizontal, PolkaSpace.lg)
-                .alignmentGuide(.top) { $0[.bottom] + PolkaSpace.sm }
         }
     }
 

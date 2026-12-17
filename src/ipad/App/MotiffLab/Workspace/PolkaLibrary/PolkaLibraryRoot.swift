@@ -110,7 +110,9 @@ struct PolkaLibraryRoot: View {
 
     private func details(of piece: OpenPiece) -> PolkaPieceDetails? {
         entry(of: piece).map {
-            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) { pieceAsking = .details }
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, meter: facts.cards[$0.url]?.meter, told: pieceTold) {
+                pieceAsking = .details
+            }
         }
     }
 

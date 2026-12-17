@@ -81,20 +81,30 @@ extension PolkaPieceSession {
     func joinNext() {
         guard let place = score.selectionModel.selection else { return }
         let next = SelectionNext.steps(selection: place, lastBar: player.barBeats.lastBar, phrases: nil)
-        let target = next.atEnd ? nil : next.steps.last?.target
-        if target != nil { joinFrom = place }
-        go(to: target, end: "polkaPiece.atEnd")
+        go(to: next.atEnd ? nil : next.steps.last?.target, end: "polkaPiece.atEnd") { [weak self] in self?.tellJoined(to: place) }
     }
 
-    /// The place goes to `target` and the notes to it (`ScoreController.select`); with none, the notice `end` says why.
-    /// A place music-core refuses (past 32 bars, rests only) keeps the place, its notice the score's.
-    private func go(to target: SelectionNext.Target?, end: String) {
+    /// The place «+ дальше» made of `place`, kept until the place changes (the shelf shows the item chosen, B-64) and
+    /// told in a notice. The join takes whole bars, so it is known by them: a join music-core refused leaves the place's
+    /// bars as they were, and a place chosen meanwhile is no join; nothing is told here then.
+    func tellJoined(to place: ScoreSelection) {
+        guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar > place.lastBar else { return }
+        joined = now
+        show(Notice(text: text.format("polkaPiece.joined", bars(now.firstBar, now.lastBar), bars(place.firstBar, place.lastBar))))
+    }
+
+    /// The place goes to `target` and the notes to it (`ScoreController.select`), and `then` runs; with none, the notice
+    /// `end` says why. A place music-core refuses (past 32 bars, rests only) keeps the place, its notice the score's.
+    private func go(to target: SelectionNext.Target?, end: String, then: @escaping @MainActor () -> Void = {}) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         guard let target else {
             show(Notice(text: text[end]))
             return
         }
-        Task { await score.select(target) }
+        Task {
+            await score.select(target)
+            then()
+        }
     }
 
     // MARK: - The tempo

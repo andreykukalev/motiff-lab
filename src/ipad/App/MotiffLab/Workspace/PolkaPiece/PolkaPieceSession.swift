@@ -10,7 +10,7 @@ import SwiftUI
 /// in the models it calls.
 @MainActor
 final class PolkaPieceSession: ObservableObject {
-    /// A notice over the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
+    /// A notice above the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
     struct Notice: Equatable {
         var text: String
         var bringsBack = false
@@ -36,7 +36,7 @@ final class PolkaPieceSession: ObservableObject {
     @Published private(set) var handsApart = false
     /// «±1 такт» sounding: the place with a bar before and after, once (PolkaPiecePlaying.swift).
     @Published var around = false
-    /// The place «+ дальше» made, which shows the item chosen while it stays the place (B-64).
+    /// The place «+ дальше» made, which shows the item chosen until the place changes (B-64).
     @Published var joined: ScoreSelection?
     /// The resume point this visit keeps (music-core's id), once read or saved (PolkaPieceLife.swift).
     var resumeId: String?
@@ -44,8 +44,6 @@ final class PolkaPieceSession: ObservableObject {
     let inTurn = PlacesInTurn()
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
-    /// The place «+ дальше» was pressed on, until its notice tells the join (`tellPlaceLeft`).
-    var joinFrom: ScoreSelection?
     var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
@@ -73,7 +71,13 @@ final class PolkaPieceSession: ObservableObject {
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
+        // The join's mark goes with the place it made: any other place, the same bars chosen again included, has none.
+        score.selectionModel.$selection.sink { [weak self] place in
+            if let joined = self?.joined, place != joined { self?.joined = nil }
+        }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
+        // The page tells its pages while it draws them, before a call can go to it: the view is read once they are drawn.
+        score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in Task { await self?.readView() } }.store(in: &following)
         // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -171,12 +175,8 @@ final class PolkaPieceSession: ObservableObject {
 
     private func tellPlaceLeft(_ before: ScoreSelection, replaced: Bool) {
         let old = bars(before.firstBar, before.lastBar)
-        let joining = joinFrom == before
-        joinFrom = nil
         if replaced, let now = score.selectionModel.selection {
-            joined = joining ? now : nil
-            let key = joining ? "polkaPiece.joined" : "polkaPiece.replaced"
-            show(Notice(text: text.format(key, bars(now.firstBar, now.lastBar), old), bringsBack: true))
+            show(Notice(text: text.format("polkaPiece.replaced", bars(now.firstBar, now.lastBar), old), bringsBack: true))
         } else {
             show(Notice(text: text.format("polkaPiece.cleared", old), bringsBack: true))
         }
@@ -188,7 +188,7 @@ final class PolkaPieceSession: ObservableObject {
         score.undoSelection()
     }
 
-    /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: Notice) {
         notice = shown
         UIAccessibility.post(notification: .announcement, argument: shown.text)

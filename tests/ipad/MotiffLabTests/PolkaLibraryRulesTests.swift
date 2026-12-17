@@ -76,6 +76,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         var card = try XCTUnwrap(PolkaPieceCard(answer: answer))
         XCTAssertEqual(PolkaLibraryFactsWords.line(card), "ля минор · 3/8")
         XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "такты 1–8")
+        XCTAssertTrue(PolkaLibraryFactsWords.knowsStop(card, entry: piece))
         XCTAssertEqual(PolkaLibraryFactsWords.played(card.stopped, text: russian), ["70 %", "повтор", "левая рука"])
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian),
                        "ля минор · 3/8, тональность определена по нотам")
@@ -87,6 +88,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         card.stopped = nil
         XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "—")
         XCTAssertEqual(PolkaLibraryFactsWords.stopped(nil, entry: piece, text: russian), "—")
+        XCTAssertFalse(PolkaLibraryFactsWords.knowsStop(nil, entry: piece), "«Продолжить» says nothing of a place not known")
     }
 
     func testAPdfAloneSaysThePageItWasLeftOn() throws {

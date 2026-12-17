@@ -52,8 +52,8 @@ extension View {
 /// The order and the filters over the pieces (brief 4.1.5, 4.1.6, 6.8.2 item 6; canvas B-58, B-59, B-60): «порядок» by
 /// title, by composer or by the date opened; one composer, one tag, one playlist and «Только PDF без нот»; a filter set
 /// has the kit's selected look (PolkaDropdown's `marked`); while they or the search narrow the pieces, at the end
-/// «Сохранить подборку» (B-59: kept by name, it updates itself; not offered for a selection already saved) and «Сбросить
-/// всё», which clears the search and the filters at once.
+/// «Сохранить подборку» (B-59: kept by name, it updates itself; not offered for a selection already saved, nor while
+/// nothing is found, B-143) and «Сбросить всё», which clears the search and the filters at once.
 struct PolkaLibraryFilters: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -72,11 +72,11 @@ struct PolkaLibraryFilters: View {
             }
             if library.query.narrows {
                 Spacer(minLength: 0)
-                if browser.shownSelection == nil {
+                if browser.shownSelection == nil, browser.list.found > 0 {
                     Button(action: saveSelection) {
                         Label { Text(text["polkaLibrary.selections.save"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
                     }
-                    .buttonStyle(.polka(.normal, place: .panel))
+                    .buttonStyle(.polka(.normal))
                     .accessibilityHint(text["polkaLibrary.selections.save.line"])
                 }
                 Button {
@@ -109,8 +109,8 @@ struct PolkaLibraryOrder: View {
             PolkaOption(value: LibrarySort.title, title: text["polkaLibrary.order.title"]),
             PolkaOption(value: LibrarySort.composer, title: text["polkaLibrary.order.composer"]),
             PolkaOption(value: LibrarySort.recent, title: text["polkaLibrary.order.recent"]),
-        ], selection: $sort)
-        .frame(maxWidth: PolkaMeasure.libraryTagsColumn)
+        ], selection: $sort, fitsAll: true)
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

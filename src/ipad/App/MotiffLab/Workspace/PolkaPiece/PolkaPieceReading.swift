@@ -14,6 +14,19 @@ extension PolkaPieceSession {
         }.store(in: &following)
     }
 
+    /// The pages in view in words (brief 4.2.6), for the counter over the notes and for sight-reading: «стр. 1 из 4»,
+    /// «стр. 1–2 из 4» with two to a row, «стр. 1 → 2 из 4» while half of the next page shows over this one (B-103).
+    var pagesInView: String {
+        let pages = score.pages
+        if score.aheadArea != nil, pages.first < pages.count {
+            return text.format("polkaPiece.page.ahead", String(pages.first), String(pages.first + 1), String(pages.count))
+        }
+        if pages.last > pages.first {
+            return text.format("polkaPiece.pages", String(pages.first), String(pages.last), String(pages.count))
+        }
+        return text.format("polkaPiece.page", String(pages.first), String(pages.count))
+    }
+
     /// Half of the next page shows over this one (B-103): the next turn shows it whole.
     private func tellHalfTurned() {
         show(Notice(text: text.format("polkaPiece.halfTurned", String(score.pages.first + 1))))

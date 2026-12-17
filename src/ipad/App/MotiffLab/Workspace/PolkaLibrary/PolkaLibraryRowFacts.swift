@@ -17,7 +17,7 @@ enum PolkaLibraryFactsWords {
     /// Where the musician stopped, in words.
     static func stopped(_ card: PolkaPieceCard?, entry: LibraryEntry, text: UIText, defaults: UserDefaults = .standard) -> String {
         if entry.withoutNotes {
-            let page = entry.project.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
+            let page = pageLeft(entry, defaults)
             return page > 0 ? text.format("polkaLibrary.stopped.page", String(page)) : text["polkaLibrary.stopped.none"]
         }
         guard let stopped = card?.stopped else { return text["polkaLibrary.stopped.none"] }
@@ -25,6 +25,16 @@ enum PolkaLibraryFactsWords {
         return stopped.firstBar == stopped.lastBar
             ? text.format("polkaLibrary.stopped.bar", String(stopped.firstBar))
             : text.format("polkaLibrary.stopped.bars", String(stopped.firstBar), String(stopped.lastBar))
+    }
+
+    /// Whether anything is known of where the musician stopped: the page of a piece without notes, else its card's place.
+    static func knowsStop(_ card: PolkaPieceCard?, entry: LibraryEntry, defaults: UserDefaults = .standard) -> Bool {
+        entry.withoutNotes ? pageLeft(entry, defaults) > 0 : card?.stopped != nil
+    }
+
+    /// The page a piece without notes was left on; 0 when none is kept.
+    private static func pageLeft(_ entry: LibraryEntry, _ defaults: UserDefaults) -> Int {
+        entry.project.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
     }
 
     /// How it was played when the musician stopped («70 % · повтор», «левая рука»; canvas B-12's «Продолжить»): only what

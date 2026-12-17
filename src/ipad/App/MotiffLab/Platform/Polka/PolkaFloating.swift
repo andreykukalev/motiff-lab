@@ -78,7 +78,8 @@ struct PolkaPopoverLayer: View {
         return item.content
             .fixedSize()
             .padding(PolkaSpace.sm)
-            .background(PolkaColor.paper, in: shape)
+            // The shadow is the plate's alone: laid on the whole popover, every control in it would cast one too.
+            .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
             .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
             .overlay(alignment: below ? .topLeading : .bottomLeading) {
                 PolkaPopoverTip(up: below)
@@ -87,7 +88,6 @@ struct PolkaPopoverLayer: View {
                     .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
                     .accessibilityHidden(true)
             }
-            .polkaShadow(PolkaShadow.popover)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape, item.close)
@@ -108,9 +108,10 @@ struct PolkaPopoverTip: Shape {
     }
 }
 
-/// A notice (kit rules, «Компоненты и состояния»; canvas B-63): a dark plate over the shelf, `ledge` with `on-ledge`
-/// text, and its action («Вернуть») outlined in brass. The screen shows it for the kit's 4 s, or until it is closed
-/// while VoiceOver or Switch Control runs (`shownFor`), and announces it.
+/// A notice (kit rules, «Компоненты и состояния»; canvas B-63, B-103): a dark plate above the shelf, over the foot of
+/// the notes, `ledge` with `on-ledge` text, as wide as its words up to the room given, and its action («Вернуть»)
+/// outlined in brass. The screen shows it for the kit's 4 s, or until it is closed while VoiceOver or Switch Control
+/// runs (`shownFor`), and announces it.
 struct PolkaNotice: View {
     let text: String
     var action: PolkaAction?
@@ -118,7 +119,7 @@ struct PolkaNotice: View {
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
             Text(text).polkaText(PolkaType.body).foregroundStyle(PolkaColor.onLedge)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             if let action {
                 Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
             }
@@ -127,8 +128,7 @@ struct PolkaNotice: View {
         .padding(.trailing, PolkaSpace.sm)
         .padding(.vertical, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
-        .background(PolkaColor.ledge, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
-        .polkaShadow(PolkaShadow.popover)
+        .background { RoundedRectangle(cornerRadius: PolkaRadius.lg).fill(PolkaColor.ledge).polkaShadow(PolkaShadow.popover) }
         .accessibilityElement(children: .contain)
     }
 

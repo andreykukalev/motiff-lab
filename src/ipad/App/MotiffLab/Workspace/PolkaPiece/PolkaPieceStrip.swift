@@ -53,8 +53,9 @@ struct PolkaPieceStrip: View {
             let frame = CGRect(x: x(view.lowerBound, size.width), y: 0, width: x(view.upperBound, size.width) - x(view.lowerBound, size.width), height: size.height)
             context.stroke(Path(frame.insetBy(dx: PolkaMeasure.controlBorderWidth / 2, dy: PolkaMeasure.controlBorderWidth / 2)), with: .color(PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
         }
-        let sound = x(player.tick, size.width)
-        context.fill(Path(CGRect(x: sound - PolkaMeasure.soundLine / 2, y: 0, width: PolkaMeasure.soundLine, height: size.height)), with: .color(PolkaColor.brass))
+        // The line whole at the piece's ends too, where half of it would fall off the strip.
+        let sound = min(max(x(player.tick, size.width) - PolkaMeasure.soundLine / 2, 0), size.width - PolkaMeasure.soundLine)
+        context.fill(Path(CGRect(x: sound, y: 0, width: PolkaMeasure.soundLine, height: size.height)), with: .color(PolkaColor.brass))
     }
 
     /// A touch on the strip: the notes go to that place in the piece.
