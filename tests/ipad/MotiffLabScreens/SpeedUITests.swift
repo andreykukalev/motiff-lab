@@ -244,34 +244,29 @@ final class SpeedUITests: XCTestCase {
     /// closed, not timed.
     func testRecordingSoundPanel() throws {
         try recording { walk in
-            let open = walk.element(id: "ml-recording-sound")
-            let foot = walk.button("Вернуть как в записи")
-            let close = walk.button("Закрыть панель")
-            Speed.signposts([SpeedMark(action: "panel.recording-sound", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
-                open.tap()
-            }, until: { foot.exists }, back: {
-                close.tap()
-                _ = Speed.wait(since: Speed.now()) { !foot.exists }
-                walk.pause(0.5)
-            })
+            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.button("Вернуть как в записи"))
         }
     }
 
-    /// «Отрезки записи» opened by the shelf's «Отрезки» until its first frame (`panel.first-frame`) with its content, then
-    /// closed, not timed.
+    /// «Отрезки записи» opened by the shelf's «Отрезки», the same way.
     func testRecordingSegmentsPanel() throws {
         try recording { walk in
-            let open = walk.element(id: "ml-recording-segments")
-            let foot = walk.element(id: "ml-segments-save")
-            let close = walk.button("Закрыть панель")
-            Speed.signposts([SpeedMark(action: "panel.recording-segments", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
-                open.tap()
-            }, until: { foot.exists }, back: {
-                close.tap()
-                _ = Speed.wait(since: Speed.now()) { !foot.exists }
-                walk.pause(0.5)
-            })
+            recordingPanel(walk, "panel.recording-segments", open: "ml-recording-segments", foot: walk.element(id: "ml-segments-save"))
         }
+    }
+
+    /// A panel of the recording's screen opened by its shelf button until its first frame with `foot`, the control at
+    /// its foot, then closed, not timed.
+    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement) {
+        let open = walk.element(id: id)
+        let close = walk.button("Закрыть панель")
+        Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+            open.tap()
+        }, until: { foot.exists }, back: {
+            close.tap()
+            _ = Speed.wait(since: Speed.now()) { !foot.exists }
+            walk.pause(0.5)
+        })
     }
 
     /// A touch of a saved segment in «Отрезки записи» until the recording's player plays it (`play.sound`, as Play), then

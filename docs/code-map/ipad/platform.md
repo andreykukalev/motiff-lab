@@ -9,6 +9,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `HoldThenDrag.swift` (v2.0 stage 2): `View.onHoldThenDrag`, the kit's «удержание и ведение» as one gesture: a
+  finger held, then moved, reported as `HoldThenDrag.Phase` with its place; a long-press recognizer on iPadOS 18 and
+  later (a scroll view under it keeps its scroll until the hold), a sequenced SwiftUI gesture on 17.
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
 - `AccessToken.swift` (v1.8 с-1): what asking MSAL for a token without the player came to (token, signed out, sign in
