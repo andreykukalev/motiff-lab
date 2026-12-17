@@ -93,6 +93,7 @@ extension PolkaRecordingSession {
             show(PolkaPieceSession.Notice(text: text.format("polkaRecording.saved.told.saved", described(made))))
         case .entry(let entry):
             guard name != entry.name else { return }
+            if offered?.mark.id == entry.id { offered = nil }
             if await settings.rename(entry, to: name) == nil { tellNotKept() }
         }
     }

@@ -108,9 +108,12 @@ final class RecordingWorkKeeper: ObservableObject {
     }
 
     /// A change of the segments and marks asked of music-core, and its answer; none for a piece opened read-only.
+    /// What music-core kept is written to the piece's file at once: a segment saved is the musician's work, not a
+    /// setting to be written as the screen goes.
     private func change(_ ask: Ask) async -> RecordingWorkAnswer? {
-        guard !readOnly else { return nil }
-        return await self.ask(ask)?.value
+        guard !readOnly, let answer = await self.ask(ask)?.value else { return nil }
+        await save()
+        return answer
     }
 
     /// music-core has answered every call made so far: what was changed is kept in the piece.
@@ -142,7 +145,7 @@ final class RecordingWorkKeeper: ObservableObject {
         let number = sent
         let asked = Task { [weak self] () -> RecordingWorkAnswer? in
             _ = await before?.value
-            let answer = await Self.answer(to: ask, of: core, original).value
+            let answer = await RecordingWorkKeeper.answer(to: ask, of: core, original).value
             self?.took(answer, of: ask, number)
             return answer
         }
@@ -153,18 +156,18 @@ final class RecordingWorkKeeper: ObservableObject {
     /// The facade call an ask is (decision record 0042, 11).
     private static func answer(to ask: Ask, of core: PieceCore, _ original: String) async -> PieceCore.Answer<RecordingWorkAnswer> {
         switch ask {
-        case .read: await core.recordingWork(original)
-        case .set(.speed(let percent)): await core.setRecordingSound(original, speedPercent: percent)
-        case .set(.pause(let milliseconds)): await core.setRecordingSound(original, pauseMs: milliseconds)
-        case .set(.semitones(let count)): await core.setRecordingSound(original, semitones: count)
-        case .set(.cents(let count)): await core.setRecordingSound(original, cents: count)
-        case .reset(let pitchOnly): await core.resetRecordingSound(original, pitchOnly: pitchOnly)
+        case .read: return await core.recordingWork(original)
+        case .set(.speed(let percent)): return await core.setRecordingSound(original, speedPercent: percent)
+        case .set(.pause(let milliseconds)): return await core.setRecordingSound(original, pauseMs: milliseconds)
+        case .set(.semitones(let count)): return await core.setRecordingSound(original, semitones: count)
+        case .set(.cents(let count)): return await core.setRecordingSound(original, cents: count)
+        case .reset(let pitchOnly): return await core.resetRecordingSound(original, pitchOnly: pitchOnly)
         case .add(let start, let end, let name, let now):
-            await core.addRecordingSegment(original, startMs: start, endMs: end, name: name, now: now)
-        case .restore(let entry): await core.restoreRecordingSegment(original, entry)
+            return await core.addRecordingSegment(original, startMs: start, endMs: end, name: name, now: now)
+        case .restore(let entry): return await core.restoreRecordingSegment(original, entry)
         case .rename(let entry, let name):
-            await core.changeRecordingSegment(original, id: entry.id, name: name, startMs: entry.startMs, endMs: entry.endMs)
-        case .remove(let id): await core.removeRecordingSegment(original, id: id)
+            return await core.changeRecordingSegment(original, id: entry.id, name: name, startMs: entry.startMs, endMs: entry.endMs)
+        case .remove(let id): return await core.removeRecordingSegment(original, id: id)
         }
     }
 

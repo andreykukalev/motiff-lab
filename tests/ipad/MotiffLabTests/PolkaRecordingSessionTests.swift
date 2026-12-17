@@ -10,46 +10,7 @@ import XCTest
 /// close and the segment's edges moved by tenths of a second (B-146); and the sound's settings heard at once, kept by
 /// music-core and there on the next opening, but never written for a piece opened read-only (B-147).
 @MainActor
-final class PolkaRecordingSessionTests: XCTestCase {
-    /// A piece that is only a recording of `seconds` of a tone, opened, with its project file as the library gives it;
-    /// its files and its sound go after the test.
-    private func piece(seconds: Int = 4) async throws -> OpenPiece {
-        let samples = (0..<Int(RecordingSound.sampleRate) * seconds).map { Int16(6_000 * sin(Double($0) * 2 * .pi * 330 / RecordingSound.sampleRate)) }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("session-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let picked = folder.appendingPathComponent("By ear.wav")
-        try RecordingSound.wav(samples[...]).write(to: picked)
-        let project = try await RecordingPiece.make(picked, language: "en").get()
-        var opened = try await reopened(project)
-        opened.file = project
-        let sounds = opened.own?.id.map { OriginalSounds.folder(project: $0) }
-        addTeardownBlock {
-            try? FileManager.default.removeItem(at: folder)
-            try? FileManager.default.removeItem(at: project)
-            if let sounds { try? FileManager.default.removeItem(at: sounds) }
-        }
-        return opened
-    }
-
-    /// The project file opened as the library opens it, under a number of its own, closed after the test.
-    private func reopened(_ project: URL) async throws -> OpenPiece {
-        let opened = try await OpenPiece.open(fileName: project.lastPathComponent, data: Data(contentsOf: project), language: "en").get()
-        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: opened.id) } }
-        return opened
-    }
-
-    /// A session whose sound is ready; the test shuts it.
-    private func ready(seconds: Int = 4) async throws -> PolkaRecordingSession {
-        try await ready(piece(seconds: seconds))
-    }
-
-    private func ready(_ piece: OpenPiece) async throws -> PolkaRecordingSession {
-        let session = PolkaRecordingSession(piece: piece)
-        await session.appeared()
-        XCTAssertEqual(session.sound, .ready)
-        return session
-    }
-
+final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     func testARecordingOpensWithItsSoundReadyItsWaveAndHowToListen() async throws {
         let session = try await ready()
         defer { session.disappeared() }
