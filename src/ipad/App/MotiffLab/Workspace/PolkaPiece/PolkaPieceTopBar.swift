@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The piece screen's top bar (kit rules, «Области»: 52 high; canvas B-01, B-62, P-01): «Библиотека» back, the piece's
-/// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, on `paper` over a `hair` line. The
-/// controls at its end are the later stages' (the notes' source, the pencil, «Ещё»): `trailing` holds them.
+/// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, in the middle of the room between
+/// the back button and the controls, on `paper` over a `hair` line. The controls at its end are the later stages' (the
+/// notes' source, the pencil, «Ещё»): `trailing` holds them.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     let subtitle: String?
@@ -27,9 +28,9 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                     Text(subtitle).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
-            .padding(.leading, PolkaSpace.sm)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             trailing
         }
         .foregroundStyle(PolkaColor.ink)
