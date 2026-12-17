@@ -8,7 +8,7 @@ import XCTest
 final class VideoSoundSessionTests: XCTestCase {
     private func ready() async throws -> VideoSoundSession {
         let session = VideoSoundSession(video: try intakeVideo(), origin: .file)
-        addTeardownBlock { await session.close() }
+        addTeardownBlock { await MainActor.run { session.close() } }
         await session.appeared()
         let state = session.state
         XCTAssertEqual(state, .ready)
