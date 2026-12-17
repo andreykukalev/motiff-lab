@@ -115,9 +115,11 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         await session.mark(at: 3_500)
         let mark = try XCTUnwrap(session.entries.last)
         XCTAssertEqual(session.entries.map(\.id), [theme.id, mark.id], "in the order of the recording")
+        // «Повтор» turns off only while a segment stands; taken off, the segment leaves it off.
+        session.toggleRepeat()
+        XCTAssertFalse(session.player.cycle)
         session.clearSegment()
         XCTAssertNotEqual(session.notice?.bringsBack, true, "a saved segment taken off needs no way back")
-        session.toggleRepeat()
         XCTAssertFalse(session.player.cycle)
 
         session.open(theme)
@@ -208,7 +210,11 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     func testASegmentIsDrawnByAHeldFingerWithTheRulesOfTheEdges() async throws {
         let session = try await ready()
         defer { session.disappeared() }
+        // «Повтор» off: it turns off only while a segment stands, and stays off once the segment is taken off.
+        session.player.hold(segment: RecordingSegment(start: 3_000, end: 3_500))
         session.toggleRepeat()
+        session.player.hold(segment: nil)
+        XCTAssertFalse(session.player.cycle)
         session.beginDraw(at: 1_000)
         session.draw(to: 1_000)
         XCTAssertNil(session.player.segment, "a hold alone draws nothing")
