@@ -155,9 +155,11 @@ final class PolkaRecordingUITests: XCTestCase {
     /// frame and the window's, for a touch that moved nothing.
     private func touch(_ walk: Walk, _ row: XCUIElement, at across: CGFloat) throws {
         let before = walk.probe()?.int("at")
-        // The row's element is as tall as the whole wave (portrait: 1044 pt, run 50052373296); the row itself stands at its
-        // top, under the headroom (B-146: 250 pt high), so the touch goes in by points, not by a share of the height.
-        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0)).withOffset(CGVector(dx: 0, dy: 190)).tap()
+        // By points from the element's top, not by a share of its height: 80 pt down is in the row's bars whether the
+        // element has the row's own frame (the bars from its top, 250 pt high as B-146 draws them, 104 pt where the room
+        // is short) or the whole wave's, as it had (run 50052373296: 1044 pt high in portrait, the bars under 60 pt of
+        // headroom).
+        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0)).withOffset(CGVector(dx: 0, dy: 80)).tap()
         let frames = "row \(row.frame) in window \(walk.app.windows.firstMatch.frame)"
         try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
     }

@@ -2017,3 +2017,14 @@ E-recscreen-12.
   came from and each recording by its name and length; a recording whose sound is not on this iPad is still listed
   and opens as E-recscreen-1; a piece that is only a recording keeps part 1's top bar with no button · B-10, B-75 ·
   2.0 stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests`)
+- `E-recscreen-26` · VoiceOver, Switch Control or a keyboard on a piece whose recording covers its notes · only the
+  recording's screen is there: the notes' top bar, strip, shelf, panel and what stands over the notes are not built
+  while they are covered (hidden from accessibility they stayed in the tree the UI tests read, two «Ещё» and two
+  materials buttons); the notes' own view stays, so «К нотам» brings them back at their place, their panel open as
+  it was and, if they were zoomed, with the way back to their size · a screen that is not seen takes no input
+  (E-recscreen-24) · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests.testNotesAndRecording…`: no
+  «Следующая страница», one materials button)
+- `E-recscreen-27` · VoiceOver on the row drawn close · the row's element has the row's own frame, so its frame and
+  a double tap at its middle are on the row: the room around the row takes a finger's drag as a layer behind the
+  row, not as the content shape of the row's container, which gave the element the whole wave's frame · kit rules,
+  «Имена и объявления» · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests`, `touch(_:_:at:)`)

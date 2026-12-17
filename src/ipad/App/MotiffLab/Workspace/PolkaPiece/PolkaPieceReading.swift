@@ -94,8 +94,9 @@ final class PolkaZoomWatch: ObservableObject {
         .precision(.fractionLength(0))
 
     init(score: ScoreController) {
-        // KVO tells on the thread of the change, the main one for a view.
-        watch = score.webView.scrollView.observe(\.zoomScale, options: [.new]) { [weak self, weak score] scroll, _ in
+        // KVO tells on the thread of the change, the main one for a view; and at once, as the watch starts: what stands
+        // over the notes is built again when a recording's screen leaves them, and the notes may be zoomed then.
+        watch = score.webView.scrollView.observe(\.zoomScale, options: [.initial, .new]) { [weak self, weak score] scroll, _ in
             MainActor.assumeIsolated {
                 let zoomed = score?.zoomed ?? false
                 let scale = scroll.zoomScale / max(scroll.minimumZoomScale, .leastNonzeroMagnitude)

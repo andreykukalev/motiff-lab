@@ -42,7 +42,8 @@ recording's sound («Звук записи») through the facade; saved segments
   `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the
   recording's length, the materials button of a piece with notes, «Ещё» with «Сведения о пьесе»).
 - `PolkaRecordingWaveView.swift`: `PolkaRecordingWaveView` (the zoom line; the whole recording as rows in one scroll,
-  or the close row; the line under them; the row the playing sound enters brought into view while the musician has
+  or the close row, the room around it taking the drag as a layer behind it, never as its container's content
+  shape, which would be the row's frame for VoiceOver; the line under them; the row the playing sound enters brought into view while the musician has
   not scrolled away from it, else «Вернуться к игре»; a pinch), `PolkaRecordingRow` (a row in either look, `Look`:
   the bars, the segment, the sound's line and its time, the time written under it, the edges' handles in the close
   row; one VoiceOver element), `PolkaRecordingBars` and `PolkaRecordingBarsShape` (a row's bars; equal bars are not

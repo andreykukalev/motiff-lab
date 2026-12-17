@@ -41,13 +41,16 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
   landscape, under it in portrait), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
-  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). Beside it, the one place
+  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
+  content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands over the foot of the content, above the shelf, `md` from the
   edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее»), which the notes' screen lays over the notes
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials: the notes stay alive under it
-  (their web view is made once), hidden from VoiceOver and touches, their sound stopped and their page covered
+  (their web view is made once, in its place), with nothing else of their screen built (the frame's `covered`: no
+  top bar, strip, shelf, panel or element over the notes, so VoiceOver and the UI tests, which read hidden elements
+  too, find none), taking no touch, their sound stopped and their page covered
   (`PolkaPieceSession.coverNotes`, from `materials.shown` alone: a covered page takes no key and turns nothing,
   `ScoreController.covered`); the library's notice is told by the screen on top only; and «К нотам» only takes the
   recording's screen away. The notes: the web view in `content`,

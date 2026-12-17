@@ -128,7 +128,10 @@ struct PolkaRecordingWaveView<Over: View>: View {
             ScrollView { closeRow(rows, .rows) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .contentShape(Rectangle())
+        // The room around the row takes the drag as a layer behind the row. A content shape on the row's container is
+        // the shape of the element under it for VoiceOver too (`ContentShapeKinds.interaction` is the kind for a touch
+        // and for accessibility): the row's element was as tall as the whole wave (walk run 50052373296).
+        .background { Color.clear.contentShape(Rectangle()).accessibilityHidden(true) }
         .gesture(
             DragGesture()
                 .onChanged { drag in
