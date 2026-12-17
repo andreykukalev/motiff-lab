@@ -24,8 +24,13 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   screen's «+ дальше» and the neighbouring stretches use it with no phrases (`PolkaPiecePlaying`). Tests: `ShelfTests`.
 - `NotesPicture.swift` (v1.12): the notes' last picture, shown by `NotesPictureView` over the page while the live page
   is drawn under it (`ScoreController.holdPicture`, `keepPicture`); it waits for the PDF's view to return (stage 6).
-- `RecordingWave.swift`: the levels of every 100 ms of a recording's sound (`RecordingSound.levels(of:)`), for a piece
-  that is only its recording; no 2.0 screen draws them yet. Tests: `RecordingWaveTests`.
+- `RecordingWave.swift`: a recording's levels (`RecordingSound.levels(of:every:)`) with their `window` in milliseconds:
+  100 by default, `fine` (20) for the recording's screen of 2.0 stage 2. `read(_:every:kept:)` reads them off the main
+  thread through `RecordingLevelsCache`; `columns(_:)` draws the whole recording, `columns(_:from:to:)` any stretch of
+  time, both as shares of the loudest level of all; `moment`, `share`. No 2.0 screen draws them yet (stage 2, lane
+  «screen»). `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
+  sound and a window, good only for the file they were read from (its size and date); never beside the sound, whose
+  folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`.
 
 ## The contract others may rely on
 

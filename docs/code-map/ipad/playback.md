@@ -10,7 +10,25 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 `CycleControl`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
-`PositionTransportView`, `Practice`, `Tempo`, `TempoControl`, `TempoRamp` (`.swift`).
+`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingSegment`, `Tempo`, `TempoControl`,
+`TempoRamp` (`.swift`).
+
+- The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
+  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
+  kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
+  within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `TempoSetting`, 25–150 %), `semitones`
+  (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
+  millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
+  `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
+  changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
+  to the model. Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
+  pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
+  is over) waits it (`rest`). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
+  `RecordingSegment.swift`: the segment's rules in ms, pure (an open end, `from`, `until`, `between`, `moved`,
+  `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
+  played → the place and the laps, the laps to queue, `heard`, frames ↔ ms). Edge cases `E-recloop-1` to `11`. Tests:
+  `RecordingPlayerTests`, `RecordingSegmentTests`, `RecordingRunTests`.
 
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
   pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`
@@ -93,7 +111,9 @@ taps stay `seek` (T12, Цикл off outside the selection). The rest: not record
 of S3 and S7c).
 
 `TempoSetting`: the pace and the ramp, ended by `Player.apply`/`applyLoop` looping another passage (E-ramp-4). `Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
-decisions, the lead-in also ended in `poll` once the position reaches the selection). The rest: not recorded yet.
+decisions, the lead-in also ended in `poll` once the position reaches the selection). `RecordingPlayer`: the
+recording's segment, «Повтор», lead-in, place, speed, pitch and pause between laps; nothing of it is saved there (the
+project file is stage 2's lane «format»). The rest: not recorded yet.
 
 ## Baseline entries that protect it
 

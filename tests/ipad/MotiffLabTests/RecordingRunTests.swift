@@ -1,0 +1,68 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// What the recording's player node plays since its last start (`RecordingRun`, 2.0 stage 2): the frames it has played
+/// give the place in the file and the laps, as the notes' engine goes round a loop, plays on past it and ends.
+final class RecordingRunTests: XCTestCase {
+    func testBeforeTheLoopsEndTheSoundPlaysToItAndGoesRound() {
+        let run = RecordingRun(from: 1_000, loop: 2_000..<3_000, length: 10_000, seamless: true)
+        XCTAssertEqual(run.first, 1_000..<3_000, "the lead-in and the first lap are one stretch")
+        XCTAssertTrue(run.rounds)
+        XCTAssertEqual(run.lap, 2_000..<3_000)
+        XCTAssertTrue(run.place(after: 0) == (1_000, 0))
+        XCTAssertTrue(run.place(after: 1_999) == (2_999, 0))
+        XCTAssertTrue(run.place(after: 2_000) == (2_000, 1), "the loop's end is its start, one lap gone")
+        XCTAssertTrue(run.place(after: 4_500) == (2_500, 3))
+        XCTAssertTrue(run.place(after: -9) == (1_000, 0), "nothing heard yet")
+    }
+
+    func testWithAPauseBetweenLapsOnlyTheLapSoundingIsScheduled() {
+        let run = RecordingRun(from: 2_500, loop: 2_000..<3_000, length: 10_000, seamless: false)
+        XCTAssertEqual(run.first, 2_500..<3_000)
+        XCTAssertTrue(run.rounds, "its end is a lap's end")
+        XCTAssertNil(run.lap)
+        XCTAssertTrue(run.place(after: 900) == (3_000, 0), "past it, the place waits at its end until the player says the lap ended")
+        XCTAssertEqual(run.lapsQueued(ahead: 99_999), 0)
+    }
+
+    func testPastTheLoopsEndTheSoundPlaysOnToTheFilesEnd() {
+        let run = RecordingRun(from: 3_000, loop: 2_000..<3_000, length: 10_000, seamless: true)
+        XCTAssertEqual(run.first, 3_000..<10_000)
+        XCTAssertFalse(run.rounds, "the loop waits")
+        XCTAssertNil(run.lap)
+        XCTAssertEqual(RecordingRun(from: 0, loop: nil, length: 10_000, seamless: true).first, 0..<10_000)
+    }
+
+    func testALoopAndAPlaceAreHeldWithinTheFile() {
+        let wide = RecordingRun(from: -7, loop: -50..<99_999, length: 10_000, seamless: true)
+        XCTAssertEqual(wide.first, 0..<10_000)
+        XCTAssertEqual(wide.lap, 0..<10_000)
+        XCTAssertTrue(RecordingRun(from: 12_000, loop: nil, length: 10_000, seamless: true).first.isEmpty, "at the end nothing is left to play")
+        XCTAssertFalse(RecordingRun(from: 0, loop: 5..<5, length: 10, seamless: true).rounds, "an empty loop is none")
+        XCTAssertTrue(RecordingRun(from: 0, loop: 0..<5, length: 0, seamless: true).first.isEmpty, "an empty file")
+    }
+
+    /// A short loop is queued many laps ahead, so its next lap never comes late; a long one, two.
+    func testEnoughLapsAreQueuedAheadForAShortLoop() {
+        let short = RecordingRun(from: 0, loop: 0..<4_410, length: 441_000, seamless: true)
+        XCTAssertEqual(short.lapsQueued(ahead: 132_300), 30)
+        XCTAssertEqual(RecordingRun(from: 0, loop: 0..<441_000, length: 441_000, seamless: true).lapsQueued(ahead: 132_300), 2)
+    }
+
+    /// The place heard is the node's count moved on from its last render and held back by the latency (as `Player.heard`).
+    func testTheFramesHeardMoveOnFromTheLastRenderLessTheLatency() {
+        XCTAssertEqual(RecordingRun.heard(played: 44_100, since: 0.1, latency: 0.05, perSecond: 22_050), 44_100 + 1_102, "at half speed")
+        XCTAssertEqual(
+            RecordingRun.heard(played: 44_100, since: 10, latency: 0, perSecond: 44_100), 44_100 + Int64(Player.heardAhead * 44_100),
+            "a render long ago means the audio stopped: the place waits near it"
+        )
+        XCTAssertEqual(RecordingRun.heard(played: 100, since: 0, latency: 0.5, perSecond: 44_100), 0, "never before the run's start")
+    }
+
+    func testFramesAndWholeMilliseconds() {
+        XCTAssertEqual(RecordingRun.frame(at: 1_500, rate: 44_100), 66_150)
+        XCTAssertEqual(RecordingRun.milliseconds(at: 66_150, rate: 44_100), 1_500)
+        XCTAssertEqual(RecordingRun.milliseconds(at: 5, rate: 0), 0, "a recording not loaded yet")
+    }
+}
