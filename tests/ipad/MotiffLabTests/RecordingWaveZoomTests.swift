@@ -121,7 +121,5 @@ final class RecordingWaveZoomTests: XCTestCase {
         XCTAssertEqual(RecordingWorkAnswer.Sound.signed(3), "+3")
         XCTAssertEqual(RecordingWorkAnswer.Sound.signed(-20), "\u{2212}20")
         XCTAssertEqual(RecordingWorkAnswer.Sound.signed(0), "0")
-        XCTAssertTrue(RecordingWorkAnswer.Sound(speedPercent: 70, pauseMs: 1_000, semitones: 0, cents: 0, asRecorded: false).ownPitch)
-        XCTAssertFalse(RecordingWorkAnswer.Sound(speedPercent: 100, pauseMs: 0, semitones: 0, cents: -20, asRecorded: false).ownPitch)
     }
 }

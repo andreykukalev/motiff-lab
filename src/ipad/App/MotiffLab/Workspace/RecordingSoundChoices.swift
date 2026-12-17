@@ -37,9 +37,6 @@ enum RecordingSoundChange: Equatable, Sendable {
 }
 
 extension RecordingWorkAnswer.Sound {
-    /// The pitch is the recording's own: «Сбросить» has nothing to do.
-    var ownPitch: Bool { semitones == 0 && cents == 0 }
-
     /// A shift of the pitch as it is written, with its sign: «+3», «−20» (the minus sign, not a hyphen), «0».
     static func signed(_ value: Int) -> String {
         value > 0 ? "+\(value)" : value < 0 ? "\u{2212}\(-value)" : "0"

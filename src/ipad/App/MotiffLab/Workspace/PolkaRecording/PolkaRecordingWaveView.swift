@@ -111,13 +111,8 @@ struct PolkaRecordingWaveView<Over: View>: View {
             session.publishChange(forVoiceOver: UIAccessibility.isVoiceOverRunning)
             guard !Task.isCancelled else { return }
             let row = rows.row(of: player.heard)
-            if !following {
-                following = seen.contains(row)
-            } else if row != shown {
-                scroll.scrollTo(row)
-            } else if !seen.isEmpty, !seen.contains(row) {
-                following = false
-            }
+            following = RecordingWaveRows.follows(following, row: row, entered: row != shown, seen: seen)
+            if following, row != shown { scroll.scrollTo(row) }
             shown = row
         }
     }

@@ -113,6 +113,16 @@ final class RecordingWaveRowsTests: XCTestCase {
                        [42_500, 43_000, 43_500, 44_000, 44_500, 45_000, 45_500])
     }
 
+    func testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway() {
+        XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [0, 1, 2]))
+        XCTAssertTrue(RecordingWaveRows.follows(true, row: 3, entered: true, seen: [0, 1, 2]), "the sound enters a row out of view: the rows go with it")
+        XCTAssertFalse(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [3, 4]), "the musician scrolled the sound's row away")
+        XCTAssertFalse(RecordingWaveRows.follows(false, row: 2, entered: true, seen: [3, 4]), "and the rows stay as the sound goes on")
+        XCTAssertTrue(RecordingWaveRows.follows(false, row: 3, entered: true, seen: [3, 4]), "until its row is in view again")
+        XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: []), "which rows are in view is not known yet")
+        XCTAssertFalse(RecordingWaveRows.follows(false, row: 1, entered: false, seen: []))
+    }
+
     func testAPressThatFollowsAnotherAtOnceDoesNotCount() {
         var presses = RecordingMarkPresses()
         XCTAssertTrue(presses.counts(at: 100))

@@ -347,7 +347,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// (B-146: «0:12,4–0:25,8»); nil with no segment.
     var placeWords: (name: String, detail: String, spoken: String)? {
         guard let segment = player.segment else { return nil }
-        let time = zoom == nil ? SourceLayers.duration : exact
+        let close = zoom != nil
+        func time(_ moment: Int) -> String { close ? exact(moment) : SourceLayers.duration(moment) }
         let from = time(segment.start)
         guard let end = segment.end else {
             let name = text.format("polkaRecording.from", from)

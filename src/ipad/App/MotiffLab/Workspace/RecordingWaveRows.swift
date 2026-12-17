@@ -46,6 +46,14 @@ struct RecordingWaveRows: Equatable, Sendable {
         close = true
     }
 
+    /// Whether the rows still follow the playing sound, at a look for the row it is in (E-recscreen-12). They follow
+    /// while its row is in view, and into the next row as the sound enters it; once the musician has scrolled its row
+    /// out of view they stay, until that row is in view again. `seen` empty: not known yet, so nothing changes.
+    static func follows(_ following: Bool, row: Int, entered: Bool, seen: Set<Int>) -> Bool {
+        if seen.isEmpty { return following }
+        return following && entered || seen.contains(row)
+    }
+
     /// The stretch of the recording a row holds; the last row's ends with the recording.
     func range(of row: Int) -> Range<Int> {
         let start = origin + row * rowLength

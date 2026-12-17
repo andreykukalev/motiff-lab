@@ -27,7 +27,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice;
   `stopSound`, as a recording of the piece opens over the notes.
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
-  recordings read from `sources.layers` (not removed, on this iPad's list) and which of them is shown over the notes
+  recordings read from `sources.layers` (neither removed nor hidden) and which of them is shown over the notes
   (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsButton`,
   the top bar's button with its short menu of the notes and the recordings, in both screens' top bars, shown only
   when the piece has notes and a recording. The rest of B-75 (PDF, a scan, the versions of the notes) is later.

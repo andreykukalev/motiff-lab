@@ -1946,7 +1946,8 @@ E-recscreen-12.
   «Вернуться к игре» stands over the wave, which brings the row back and follows again; a new Play, a touch of the
   wave, an edge set and a sound setting changed while the sound stands bring its row into view · the notes' «Вернуться
   к игре» (B-66; brief 4.13.10) · 2.0 stage 2 lane screen, part 2
-  (`PolkaRecordingSessionTests`, the row-in-view tests; the scroll itself is the walk's)
+  (`RecordingWaveRowsTests.testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway`; the close row:
+  `PolkaRecordingSessionTests.testTheRowDrawnCloseKeepsTheSoundAndAMovedEdgeInView`)
 - `E-recscreen-13` · The ends of the zoom · «Показать больше записи» at the whole recording and «Растянуть запись» at
   the closest scale (a bar for each fine level) cannot act and say why («На экране уже вся запись», «Крупнее запись
   не растянуть»); a pinch stops at the same two ends, and a pinch that ends within a step of the whole recording is the
@@ -1964,12 +1965,12 @@ E-recscreen-12.
   `RecordingWaveRowsTests`)
 - `E-recscreen-16` · The playing sound leaves the close row · the row pages on, the sound a tenth of the row from its
   start, while the musician has not dragged the row away; once they have, «Вернуться к игре» as E-recscreen-12 · a
-  page turned as the sound reaches its end (the notes) · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests`)
+  page turned as the sound reaches its end (the notes) · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests.testTheRowPagesOnWhenTheSoundLeavesIt`)
 - `E-recscreen-17` · «Чуть раньше» or «Чуть позже» with no room: the start at 0:00, the end at the recording's end,
   the two edges a tenth of a second apart · the button cannot act and says why («Дальше границу не сдвинуть: она у края записи или вплотную к другой
   границе»); a handle
   dragged stops at the same places (`RecordingSegment.moved`, lane sound) · kit rules, «Недоступное» · 2.0 stage 2
-  lane screen, part 2 (`PolkaRecordingSessionTests`, the edges' test)
+  lane screen, part 2 (`PolkaRecordingSessionTests.testAnEdgeMovesByATenthOfASecondAndStopsWhereItHasNoRoom`)
 - `E-recscreen-18` · The cards «Начало» and «Конец» before the segment has both ends · they are not shown: with a
   start alone the shelf's «Досюда» is the next step (B-145), and a card for an edge that is not there would offer
   buttons that cannot act · B-146 draws the cards for a whole segment only · 2.0 stage 2 lane screen, part 2
@@ -1980,12 +1981,14 @@ E-recscreen-12.
 - `E-recscreen-20` · A sound setting past music-core's limits, or one it refuses · the stepper stops at the limit and
   says so; the value sent is the one the player took, and after a refusal the kept values are read again and the
   player follows them, so the panel never shows what is not kept · one owner of the kept values (ADR 0042) · 2.0
-  stage 2 lane screen, part 2 (`PolkaRecordingSessionTests`, the sound's tests)
+  stage 2 lane screen, part 2
+  (`PolkaRecordingSessionTests.testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening`,
+  `testTheSpeedStepsWithinItsRangeAndVoiceOversStepStaysInTheRecording`)
 - `E-recscreen-21` · «Звук записи» of a piece opened read-only (saved by a newer version of Motiff Lab, 0026 S6) ·
   every control works and changes what sounds; the piece's file is not written, and the panel's first line says so («Эту пьесу сохранила более новая версия Motiff Lab. Настройки меняют звук
   сейчас, но не сохранятся»); opened again, the recording sounds as kept · the notes of such a piece: shown and
   played, never written, and the screen says so in one line · 2.0 stage 2 lane screen, part 2
-  (`PolkaRecordingSessionTests`, the read-only test)
+  (`PolkaRecordingSessionTests.testAPieceOpenedReadOnlyChangesTheSoundAndItsFileIsNotWritten`)
 - `E-recscreen-22` · «Звук записи» when music-core gave no answer (the kept settings are read as the screen appears,
   before the panel can be asked for) · the panel opens at once with one line, «Настройки звука этой записи не
   прочитались. Закройте пьесу и откройте её снова», and no control, since every limit is the answer's; «Вернуть как
@@ -1995,14 +1998,14 @@ E-recscreen-12.
 - `E-recscreen-23` · «Сбросить» and «Вернуть как в записи» with nothing to undo · each cannot act and says why
   («Высота уже как в записи», «Звук уже как в записи»); «Сбросить» puts back the pitch alone, «Вернуть как в записи» the
   speed, the pause and the pitch · kit rules, «Недоступное» · 2.0 stage 2 lane screen, part 2
-  (`PolkaRecordingSessionTests`, `RecordingWaveZoomTests`)
+  (`PolkaRecordingSessionTests.testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening`)
 - `E-recscreen-24` · A recording opened over the piece's notes while the notes sound, and keys or a pedal pressed
   while the recording covers the notes · the notes' sound stops as the recording opens; the notes' page gives up the
   keyboard, so a pedal turns no page under the recording; «К нотам» gives the notes the keyboard back, at the place
   and the page they were left · one sound at a time (brief 6.6); a screen that is not seen takes no input · 2.0
   stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests`; the keys are the walk's and the iPad's check)
 - `E-recscreen-25` · The materials of a piece with notes · the button stands in the notes' top bar only when the piece
-  has a recording that is not removed and is on this iPad's list of originals; the menu names the notes by where they
+  has a recording that is neither removed nor hidden; the menu names the notes by where they
   came from and each recording by its name and length; a recording whose sound is not on this iPad is still listed
   and opens as E-recscreen-1; a piece that is only a recording keeps part 1's top bar with no button · B-10, B-75 ·
   2.0 stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests`)

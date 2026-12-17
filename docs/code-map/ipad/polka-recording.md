@@ -61,7 +61,7 @@ recording's sound («Звук записи») through the facade; saved segments
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row, the bars of the last row, the time labels by the scale; one row of any stretch
-  for the close view), `Workspace/RecordingWaveZoom.swift` (`RecordingWaveZoom`: points a second and the moment in
+  for the close view; `follows`, whether the rows still follow the playing sound), `Workspace/RecordingWaveZoom.swift` (`RecordingWaveZoom`: points a second and the moment in
   the middle; its `Scales` (the whole recording's and the closest, a bar for a fine level), closer, farther, a pinch,
   the row dragged, the row following the sound; `RecordingSegment.tenth(of:)`), `Workspace/RecordingSoundChoices.swift`
   (what the panel offers of music-core's limits: the presets, the pauses, the ranges; `RecordingSoundChange`; the
