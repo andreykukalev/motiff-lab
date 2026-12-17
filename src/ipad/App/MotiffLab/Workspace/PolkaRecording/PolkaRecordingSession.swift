@@ -69,6 +69,13 @@ final class PolkaRecordingSession: ObservableObject {
         guard !asked else { return }
         asked = true
         wire()
+        await open()
+    }
+
+    /// The sound's copy on this iPad opened; again once a sound that was not here has been brought back from a file
+    /// (PolkaRecordingMissingSound). Changes `sound` and `wave`.
+    func open() async {
+        sound = .loading
         guard let project = piece.own?.id, let original,
               let url = OriginalSounds.file(project: project, original: original) else {
             sound = .missing

@@ -18,7 +18,7 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
         case .pdf: .pdf
         case .photos: .camera
         case .recording: .wave
-        case .video: .eye
+        case .video: .play
         }
     }
 
@@ -157,7 +157,18 @@ struct PolkaLibraryAddDialog: View {
             PolkaLibraryCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                ForEach(PolkaLibraryWay.allCases) { way in row(way) }
+                ForEach(PolkaLibraryWay.allCases) { way in
+                    PolkaLibraryWayRow(icon: way.icon, title: text["polkaLibrary.way." + way.rawValue],
+                                       line: text["polkaLibrary.way." + way.rawValue + ".line"],
+                                       pro: way.pro ? text["polkaLibrary.way." + way.rawValue + ".pro"] : nil) { choose(way) }
+                }
+                #if INTERNAL_TOOLS
+                // «Добавить по ссылке» (canvas B-151): only the test build has the row, its words and what it opens.
+                PolkaLinkRow {
+                    close()
+                    PolkaIntake.shared.askLink()
+                }
+                #endif
             }
         } footer: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
@@ -171,21 +182,28 @@ struct PolkaLibraryAddDialog: View {
             .overlay(alignment: .top) { PolkaRule() }
         }
     }
+}
 
-    private func row(_ way: PolkaLibraryWay) -> some View {
-        Button {
-            choose(way)
-        } label: {
+/// A way's row in «Добавить пьесу» (canvas B-26): its icon on a `surface-3` tile, its name and one line, and what it
+/// leads to in Pro beside it.
+struct PolkaLibraryWayRow: View {
+    let icon: PolkaIconName
+    let title: String
+    let line: String
+    /// What the way leads to in Pro later; nil for a way that leads to nothing of Pro.
+    var pro: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             HStack(spacing: PolkaSpace.md) {
-                PolkaIcon(way.icon, size: PolkaMeasure.iconLarge)
+                PolkaIcon(icon, size: PolkaMeasure.iconLarge)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                     .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-                PolkaTitleAndDetail(title: text["polkaLibrary.way." + way.rawValue],
-                                    detail: text["polkaLibrary.way." + way.rawValue + ".line"])
+                PolkaTitleAndDetail(title: title, detail: line)
                 Spacer(minLength: PolkaSpace.sm)
-                if way.pro {
-                    Text(text["polkaLibrary.way." + way.rawValue + ".pro"])
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                if let pro {
+                    Text(pro).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     PolkaLibraryProMark()
                 }
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall)

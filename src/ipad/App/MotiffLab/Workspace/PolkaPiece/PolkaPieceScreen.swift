@@ -29,6 +29,10 @@ struct PolkaPieceScreen: View {
     @StateObject private var materials: PolkaPieceMaterials
     @ObservedObject private var pageViews = PageViewModel.shared
     let details: PolkaPieceDetails?
+    /// A recording just added to the piece from outside (PolkaIntake), which the screen shows once the piece's
+    /// materials are read with it; `landed` then says that it is shown.
+    let landing: String?
+    let landed: () -> Void
     let back: () -> Void
     /// The open panel; nil while none is open. A Debug build opens a sample one with `-ml-polka-panel`, for the pictures of
     /// its place (PolkaLibraryRoot).
@@ -43,11 +47,14 @@ struct PolkaPieceScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
-    init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
+    init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, landing: String? = nil,
+         landed: @escaping () -> Void = {}, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
         self.details = details
+        self.landing = landing
+        self.landed = landed
         self.back = back
     }
 
@@ -66,10 +73,15 @@ struct PolkaPieceScreen: View {
                     .id(recording)
             }
         }
-        .task {
+        .task(id: landing) {
             // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
+            // Again for a recording added from outside, which is then shown.
             _ = await session.score.whenRendered()
-            if !Task.isCancelled { await materials.read() }
+            guard !Task.isCancelled else { return }
+            await materials.read()
+            guard let landing, !Task.isCancelled else { return }
+            materials.show(recording: landing)
+            landed()
         }
         .onChange(of: recording) { _, shown in session.coverNotes(shown != nil) }
     }

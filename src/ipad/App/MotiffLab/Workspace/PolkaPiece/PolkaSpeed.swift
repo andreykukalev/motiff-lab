@@ -33,7 +33,7 @@ enum PolkaSpeed {
     static let viewSwitch: StaticString = "view-switch"
     /// A file that came from another app or «Файлы» (or the sound taken from a video) to the dialog that asks where it
     /// goes, or says why it cannot be opened, on the screen.
-    static let intakeChoice: StaticString = "intake.choice"
+    static let intakeChoice: StaticString = "intake-choice"
     /// «Звук из видео» shown to the first of the video's wave drawn (the rest of a long video's is read after).
     static let videoFirstWave: StaticString = "video.first-wave"
 

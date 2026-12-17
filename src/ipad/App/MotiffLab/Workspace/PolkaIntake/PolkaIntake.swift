@@ -74,7 +74,7 @@ final class PolkaIntake: ObservableObject {
     /// A recording is being added (or a video's stretch written): the dialog waits.
     @Published private(set) var busy = false
     @Published private(set) var landing: Landing?
-    /// The system's picker of videos is asked for («Звук из видео» of «Добавить пьесу»).
+    /// The system's picker of videos is open («Звук из видео» of «Добавить пьесу», `pickVideo`).
     @Published var pickingVideo = false
 
     // MARK: - What comes
@@ -105,6 +105,13 @@ final class PolkaIntake: ObservableObject {
 
     private static func endWhenDrawn(_ mark: OSSignpostIntervalState) {
         DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.intakeChoice, mark) }
+    }
+
+    /// «Звук из видео» of «Добавить пьесу»: the system's picker of videos opens (it asks for no access to «Фото»).
+    func pickVideo() {
+        guard !busy else { return }
+        dismiss()
+        pickingVideo = true
     }
 
     /// The video picked in the system's picker (nil: the picker closed with none): its copy is read for «Звук из

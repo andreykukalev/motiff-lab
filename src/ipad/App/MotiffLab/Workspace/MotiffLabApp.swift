@@ -53,8 +53,15 @@ struct MotiffLabApp: App {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await account.refreshIfMissing() } }
             }
-            // Sign-in comes back on msauth.<bundle id>://auth.
-            .onOpenURL { url in _ = MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil) }
+            // A file another app shared with the app or «Файлы» opened with it is a recording to add (PolkaIntake);
+            // sign-in comes back on msauth.<bundle id>://auth.
+            .onOpenURL { url in
+                if url.isFileURL {
+                    PolkaIntake.shared.arrived(url)
+                } else {
+                    _ = MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil)
+                }
+            }
             .onAppear {
                 // The first web view starts its process in about 2.5 s, so it is started with the app (0019).
                 PolkaPieceWebView.prewarm()

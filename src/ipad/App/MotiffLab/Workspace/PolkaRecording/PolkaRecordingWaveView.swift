@@ -51,6 +51,7 @@ struct PolkaRecordingWaveView<Over: View>: View {
             }
             if session.zoom != nil, session.wholeSegment != nil { PolkaRecordingEdges(session: session) }
             hint
+            if session.sound == .missing { PolkaRecordingMissingSound(session: session) }
         }
         .background(PolkaColor.paper)
         .simultaneousGesture(pinch)
