@@ -43,6 +43,9 @@ struct PolkaLibraryRoot: View {
     @StateObject private var adding = PolkaLibraryAdding()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
+    /// What comes from outside (a recording's file shared or opened with the app, a video's sound): its dialogs
+    /// stand over whichever screen is on, and the piece it was added to opens on the recording.
+    @ObservedObject private var intake = PolkaIntake.shared
     @AppStorage(CloudSync.onKey) private var syncOn = true
     @Environment(\.scenePhase) private var phase
     @State private var launched = false
@@ -76,7 +79,9 @@ struct PolkaLibraryRoot: View {
                         PolkaRecordingScreen(piece: piece, details: details(of: piece)) { library.piece = nil }
                             .id(piece.id)
                     } else {
-                        PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece)) { library.piece = nil }
+                        PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece),
+                                         landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
+                                         landed: intake.landed) { library.piece = nil }
                             .id(piece.id)
                     }
                     pieceDialogs(piece)
@@ -88,12 +93,15 @@ struct PolkaLibraryRoot: View {
                     .environmentObject(facts)
             }
         }
+        .modifier(PolkaIntakeHost(intake: intake, library: library))
         .task { await launch() }
         // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened
         // from the library leaves none, and its opening is not slowed by reading every project (LibraryModel.show).
         .onChange(of: library.piece?.file) { left, _ in
             pieceAsking = nil
             pieceTold = nil
+            // A recording that was to be shown on a piece no longer on the screen is not shown on the next.
+            if let landing = intake.landing, landing.file != library.piece?.file { intake.landed() }
             guard left != nil else { return }
             Task { await library.reload(); await refreshOnline() }
         }
@@ -115,6 +123,10 @@ struct PolkaLibraryRoot: View {
         await library.reload()
         if await library.reopenLast(), let piece = library.piece, !Self.opens(piece) { library.piece = nil }
         launched = true
+        #if DEBUG
+        // The walk's file from another app (`-ml-screens-incoming`), once the library is on the screen.
+        if ScreensHook.active { await RecordingSeed.arrive() }
+        #endif
         await refreshOnline()
     }
 

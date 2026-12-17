@@ -207,6 +207,7 @@
   --polka-measure-card-check: 26px;
   --polka-measure-card-short-row: 64px;
   --polka-measure-library-narrow: 640px;
+  --polka-measure-video-dialog-width: 900px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;

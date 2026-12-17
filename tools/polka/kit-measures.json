@@ -75,5 +75,6 @@
   "card-material-icon": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): что есть у пьесы: значок 16 и слово" },
   "card-check": { "$type": "dimension", "$value": "26px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): режим «Выбрать»: слева круг 26 с галочкой" },
   "card-short-row": { "$type": "dimension", "$value": "64px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64" },
-  "library-narrow": { "$type": "dimension", "$value": "640px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»" }
+  "library-narrow": { "$type": "dimension", "$value": "640px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»" },
+  "video-dialog-width": { "$type": "dimension", "$value": "900px", "$source": "canvas B-152: диалог «Звук из видео» 900 шириной" }
 }

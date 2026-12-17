@@ -2093,3 +2093,93 @@ The words written for these cases are in the lane's report for the stage.
   sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
   piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
+
+## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
+
+Brief 4.1.13, 4.13.2, 6.5, 7.20–7.22; canvas B-149, B-150, B-151, B-152; Andrei's answers 3 and 4 of 16 December.
+Format: id · the case · what the app does · source · tests.
+
+- `E-intake-1` · A sound's file shared by another app, or opened with the app from «Файлы» · «Добавить запись» stands
+  over whichever screen is on, with the file's name, length and where it came from; «Куда»: a piece of the library
+  or a new piece. Suggested: the piece on the screen when it can take a recording, else the one opened last that
+  can, else a new piece · B-149 · `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoes…`,
+  `testTheRecordingGoesToThePieceOnTheScreenElseTheLastOpenedElseANewPiece`; the walk `PolkaIntakeUITests`
+- `E-intake-2` · The library has no piece with notes, or only pieces opened to read · «К пьесе в библиотеке» cannot
+  be chosen and says why; the recording goes to a new piece. A piece that is only a recording or only a PDF is not
+  offered: the canvas adds a recording «рядом с нотами» · B-149 ·
+  `PolkaIntakeTests.testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording`; the walk (`testASoundBecomesANewPiece…`)
+- `E-intake-3` · Added to a piece that is not on the screen · the piece opens first, so the recording is added to
+  the one copy of it open in music-core, then its screen shows the recording; added to the piece on the screen, the
+  recording's screen comes over the notes, which stay where they were · brief 4.13.2 ·
+  `PolkaIntakeTests.testARecordingAddedToAPieceIsOneMoreMaterialOfThatPieceWhichShowsIt`; the walk (`toPiece`)
+- `E-intake-4` · «Отмена», a touch outside, or the adding failed · nothing is left: the copy iPadOS put in the app's
+  Inbox is removed, a folder made for a video's sound too; the musician's own file opened where it lies is never
+  touched. An original added whose sound could not be kept is taken out of the piece again, here and in Sources
+  (`OriginalSounds.add`) · brief 6.5 · `RecordingIntakeTests.testOnlyACopyIPadOSMadeIsRemovedOnceDoneWith`,
+  `testARecordingIsAddedAsAnOriginalWhoseSoundIsKeptAndOneNotKeptLeavesNone`; the walk (`cancel`)
+- `E-intake-5` · A file protected from copying (`.m4p`, or one AVFoundation says is protected) · «Эту запись открыть
+  нельзя» says so with the file's name and what will do; no piece, no original and no sound's copy is made. Picked
+  in «Добавить пьесу» among several, it is one line of «Добавлены не все файлы» with the same words · B-150, B-139 ·
+  `RecordingIntakeTests.testAProtectedTrackIsRefusedAndAToneIsTakenWithItsLength`,
+  `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoesAndAProtectedOneIsRefusedWithNothingLeft`,
+  `testAProtectedTrackPickedInAddPieceIsRefusedAsProtected`; the walk
+- `E-intake-6` · A file with a sound's extension and no sound the iPad reads · refused in words with the formats
+  that will do; nothing is made · brief 6.5 · `RecordingIntakeTests` (the same test)
+- `E-intake-7` · A second file comes while the first is looked at or a recording is being added · it is not taken,
+  and a copy iPadOS made of it is removed at once; one that comes while a dialog only asks replaces what was asked,
+  whose file is given up as by «Отмена» (a video's copy too) · one thing asked at a time ·
+  `PolkaIntakeTests.testAFileThatComesWhileAnotherIsLookedAtIsNotTakenAndLeavesNoCopy`,
+  `testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses`
+- `E-intake-8` · A MIDI file opened with the app from «Файлы» · the app is not offered for it: its document types
+  are the sound and video formats alone (MIDI conforms to `public.audio`, so that type is not named) · Info.plist ·
+  by reading
+- `E-video-1` · A video picked in «Фото» · the system's picker, which asks for no access to «Фото»; its copy lies in
+  a temporary folder only while «Звук из видео» is open; the app shows no picture and keeps none of the video ·
+  brief 4.1.13, B-152 · `VideoSoundSessionTests.testACopyTheSystemMadeGoesWithTheDialogAndTheMusiciansFileStays`
+- `E-video-2` · The stretch · the whole sound until one is marked; a handle dragged, or «Начало здесь» and «Конец
+  здесь» where the sound is (no drag needed), VoiceOver's step of a second on each edge; an edge stops a tenth of a
+  second from the other and at the video's ends; an end marked before the start begins the stretch anew from the
+  video's start, a start marked past the end takes the rest; «Взять всё» brings the whole back and cannot act on the
+  whole · B-152, brief 8 · `VideoSoundSessionTests`; the walk (`video`)
+- `E-video-3` · Listening · Play inside the stretch plays to the stretch's end and says «слушаете участок», outside
+  it to the video's end; at the end the sound stands at the stretch's start; a call or the app left pauses it ·
+  B-152, brief 6.6 · the walk (`video`); the pause by reading (`EngineKeeper`)
+- `E-video-4` · A long video (no limit of length) · its sound is read off the main thread and never held whole: the
+  wave shows after the first 20 seconds of sound and grows; the dialog's buttons wait and say «Звук видео
+  читается…»; only the stretch is written, as .m4a · Andrei's answer 4 · `VideoSoundTests.testTheWaveIsReadFromTheVideosSound`,
+  `testOnlyTheStretchMarkedIsWrittenAndOnlyItsSound`; the times under the wave at a step that keeps them apart, up
+  to an hour (`RecordingWaveRowsTests.testAVideosWholeSoundInOneRowIsWrittenAtALongerStepTheLongerItIs`); the speed
+  journey `video.first-wave`
+- `E-video-5` · No free space for the video's copy or for the stretch · said plainly («На этом iPad не хватает
+  свободного места для записи») with what to do; nothing half-made is left · answer 4 ·
+  `VideoSoundTests.testWantOfFreeSpaceIsToldApartFromOtherFailures`, `RecordingIntakeTests.testFreeSpaceIsAskedOfTheIPad`
+- `E-video-6` · A video with no sound, a protected one, one the iPad cannot read · refused as a protected track is
+  (B-150's dialog), each in its own words · answer 4 · `VideoSoundTests.testAVideosSoundIsKnownAndAVideoWithoutSoundSaysSo`,
+  `VideoSoundSessionTests.testAVideoWithoutSoundIsRefusedInWords`, `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
+- `E-video-7` · A video's file shared or opened with the app · goes to «Звук из видео» like one picked in «Фото»,
+  named by its file; a copy iPadOS made of it goes as its dialog is left, however; the «Запись» way of «Добавить
+  пьесу» offers sound files alone, so a video is never kept as a file · brief 4.1.13 ·
+  `PolkaIntakeTests.testAVideoThatCameOpensItsSound`, `testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses`
+- `E-intake-9` · The app was stopped while a shared file was asked about, so its copy stayed in the app's Inbox ·
+  as the app goes to the background, what the Inbox holds that no dialog is about is removed; the file of the dialog
+  on the screen stays, and nothing goes while a file is looked at. Not at launch: a file shared with an app that is
+  not running is put in the Inbox before the app starts and handed to it after · brief 6.5 ·
+  `PolkaIntakeTests.testWhatIPadOSLeftInTheInboxGoesButTheFileOfTheDialogOnTheScreen`
+- `E-intake-10` · Added to a piece, the recording is in it but the piece's file could not be written now · «Запись
+  добавлена» says so and not to add it again: the piece is written again as its screen goes or the app leaves, and
+  the piece opens on the recording all the same · brief 6.5: say what is true ·
+  `RecordingIntakeTests.testARecordingAddedWhosePiecesFileIsNotWrittenIsStillInThePiece`,
+  `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
+- `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
+  dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
+  `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
+- `E-link-1` · «Добавить по ссылке» · only in the test build (`MOTIFF_INTERNAL`): its row, dialog, words and download
+  are not compiled into any other build and its words are in no file of words the app carries; YouTube alone, and
+  the dialog says so; the download starts only on «Загрузить»; a link that is not a YouTube video cannot be loaded
+  and says why; a failed download is said under the field with what to do · B-151, answer 3 ·
+  `tests/shared/ipad-internal-build.test.mjs`, `tests/ipad/Internal/YouTubeAudioTests.swift`
+- `E-missing-1` · A recording whose sound is not on this iPad (the piece came from online) · the line under the wave
+  says so and «Добавить файл записи» takes a sound's file, which becomes THAT recording's sound here: the same
+  piece, the same recording with its segment and settings, no second piece; a protected or unreadable file is
+  refused in a notice and the recording stays as it was · brief 4.13.2, lane C's question 13 ·
+  `RecordingIntakeTests.testTheSoundBroughtBackIsKeptAsThatRecordingsSound`

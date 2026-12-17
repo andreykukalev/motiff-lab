@@ -12,6 +12,8 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - The piece screen of «Полка» ([polka-piece](polka-piece.md)): `PolkaPiece/`, with the one frame both screens of a
   piece are laid out by.
 - The recording's screen of «Полка» ([polka-recording](polka-recording.md)): `PolkaRecording/`.
+- A recording that comes from outside ([polka-intake](polka-intake.md)): `PolkaIntake/` with `VideoSoundSession.swift`:
+  a file shared or opened with the app, a video's sound, a protected file refused, the sound brought back.
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
   `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
   `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`

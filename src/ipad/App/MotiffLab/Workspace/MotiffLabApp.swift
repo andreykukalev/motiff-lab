@@ -49,12 +49,21 @@ struct MotiffLabApp: App {
             .task { await settings.load() }
             // The player signed in last time, without asking anything (0014).
             .task { await account.restore() }
-            // Back in the foreground: a plan or profile the API (scaled to zero) did not give yet is asked again.
+            // Back in the foreground: a plan or profile the API (scaled to zero) did not give yet is asked again. To the
+            // background: what iPadOS left in the app's Inbox and no dialog is about goes (PolkaIntake).
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await account.refreshIfMissing() } }
+                if phase == .background { PolkaIntake.shared.clearInbox() }
             }
-            // Sign-in comes back on msauth.<bundle id>://auth.
-            .onOpenURL { url in _ = MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil) }
+            // A file another app shared with the app or «Файлы» opened with it is a recording to add (PolkaIntake);
+            // sign-in comes back on msauth.<bundle id>://auth.
+            .onOpenURL { url in
+                if url.isFileURL {
+                    PolkaIntake.shared.arrived(url)
+                } else {
+                    _ = MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil)
+                }
+            }
             .onAppear {
                 // The first web view starts its process in about 2.5 s, so it is started with the app (0019).
                 PolkaPieceWebView.prewarm()

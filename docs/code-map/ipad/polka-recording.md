@@ -68,6 +68,12 @@ facade; the pencil and «Получить ноты из записи» are later
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
   edge's time, «Чуть раньше» and «Чуть позже», which repeat while held; each time adjustable for VoiceOver),
   `PolkaRecordingHandle` (an edge's handle in the close row, dragged), `PolkaRecordingWave` (the wave's measures).
+- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, the one of both stretches
+  drawn on a wave: the recording's (`PolkaRecordingHandle`) and a video's sound's ([polka-intake](polka-intake.md)).
+- `PolkaWaveMarks.swift`: what a row of a wave draws about its bars, the recording's (`PolkaRecordingRow`) and a
+  video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
+  sound's line with its time in a flag), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
+  `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the speed's
   stepper and presets, the pause between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
@@ -89,7 +95,11 @@ facade; the pencil and «Получить ноты из записи» are later
   piece's file unless it was opened to read), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда»,
   «Досюда» or «Метка» counts), `Platform/HoldThenDrag.swift` (the gesture «hold, then drag»), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
   that is only a recording, `-ml-screens-materials` the example's notes with a recording, added with the fields
-  Sources adds one with, `OriginalSounds.Picked.addition`).
+  Sources adds one with, `OriginalSounds.Picked.addition`; `-ml-screens-incoming` a file that comes from another app,
+  [polka-intake](polka-intake.md)).
+- A recording whose sound is not on this iPad (`Sound.missing`) offers «Добавить файл записи» under its words
+  (`PolkaRecordingMissingSound`, in [polka-intake](polka-intake.md)): the file becomes this recording's sound and
+  `open()` runs again (the part of `appeared` that opens the sound and reads the wave).
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-recording-segments`, `ml-recording-mark`, `ml-segments-save`,

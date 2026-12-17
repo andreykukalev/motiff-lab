@@ -6,15 +6,16 @@ import XCTest
 /// apart from the playback pace (1 % steps from 25 % to 150 %), which changes only the speed heard; dotted quarters in 6/8.
 @MainActor
 final class TempoTests: XCTestCase {
-    /// The tempo of a playback answer's "tempos" and "tempo", typed as `PlaybackAnswer` types them.
+    /// The tempo of a playback answer's "tempos", "tempo" and "bars", typed as `PlaybackAnswer` types them.
     private struct Tempos: Decodable {
         let tempos: [PlaybackAnswer.TempoChange]
         let tempo: PlaybackAnswer.StartTempo?
+        let bars: [PlaybackAnswer.Bar]?
     }
 
     private func reading(_ json: String) -> TempoReading? {
         guard let answer = try? JSONDecoder().decode(Tempos.self, from: Data(json.utf8)) else { return nil }
-        return TempoReading.read(answer.tempo, first: answer.tempos.first)
+        return TempoReading.read(answer.tempo, first: answer.tempos.first, bar: answer.bars?.first)
     }
 
     func testTheTempoChangesIn1PercentStepsWithin25To150AndTellsTheEngineOnlyWhenItChanged() {
@@ -82,6 +83,40 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(compound.heardRange, 15...90)
         XCTAssertEqual(compound.ownTempo("30"), .pace(50))
         XCTAssertEqual(compound.ownTempo("14"), .tooSlow(least: 15))
+        XCTAssertNil(compound.halves("30"), "a dotted quarter's piece says no halves")
+    }
+
+    /// «Свой темп» in 2/2 and 3/2 (Andrei, 2026-12-17): the field takes quarters, and under it the typed tempo is said
+    /// in the piece's half notes, a half rounded up; nothing before a number, nor where the beat is a quarter (3/8).
+    func testInAMeterOfHalvesTheTypedQuartersAreSaidInHalves() throws {
+        let tempo = """
+            "tempos": [{"at": 0, "microsecondsPerQuarter": 750000, "source": "notated"}],
+            "tempo": {"perMinute": 80, "source": "notated", "beat": "quarter", "beatsPerMinute": 80,
+                      "piece": {"perMinute": 80, "source": "notated", "beatsPerMinute": 80}, "player": null}
+            """
+        let cut = try XCTUnwrap(reading("""
+            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 960, "beatsPerBar": 2}]}
+            """))
+        XCTAssertTrue(cut.halfBeat)
+        XCTAssertEqual(cut.ownTempo("80"), .pace(100), "the field still takes quarters")
+        XCTAssertEqual(cut.halves("80"), 40)
+        XCTAssertEqual(cut.halves("81"), 41)
+        XCTAssertEqual(cut.halves("1"), 1)
+        XCTAssertNil(cut.halves(""))
+        XCTAssertNil(cut.halves("0"))
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 40), "= 40 половинных")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 41), "= 41 половинная")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 42), "= 42 половинные")
+        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 40), "= 40 half notes")
+        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 1), "= 1 half note")
+
+        let eighths = try XCTUnwrap(reading("""
+            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 240, "beatsPerBar": 3}]}
+            """))
+        XCTAssertFalse(eighths.halfBeat)
+        XCTAssertNil(eighths.halves("80"), "3/8 counts quarters, as Für Elise does")
+        XCTAssertNil(try XCTUnwrap(reading("{\(tempo)}")).halves("80"), "no bars, no halves")
     }
 
     /// The slider of «Скорость» (B-65) sets the whole percent under the finger, held within its range.

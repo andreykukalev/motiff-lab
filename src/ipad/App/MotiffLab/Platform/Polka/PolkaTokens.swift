@@ -559,4 +559,6 @@ enum PolkaMeasure {
     static let cardShortRow: CGFloat = 64
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»
     static let libraryNarrow: CGFloat = 640
+    /// canvas B-152: диалог «Звук из видео» 900 шириной
+    static let videoDialogWidth: CGFloat = 900
 }

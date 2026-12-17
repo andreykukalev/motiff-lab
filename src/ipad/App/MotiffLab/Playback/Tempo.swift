@@ -129,17 +129,22 @@ struct TempoReading: Equatable, Sendable {
     /// The tempo at the start as played and the piece's own, in beats a minute, as music-core rounds them.
     var playedBeats: Int?
     var pieceBeats: Int?
+    /// Whether the meter at the start counts half notes (2/2, 3/2 and on): its first bar's beat, the meter's bottom
+    /// note as music-core answers it, is two quarters. The tempo is still typed and read in quarters (`beat`); only
+    /// «Свой темп» says it in halves too (Andrei, 2026-12-17).
+    var halfBeat = false
 
-    /// The playback answer's "tempo", exact from its first tempo's microseconds a quarter; nil without its source or the
-    /// piece's.
-    static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?) -> TempoReading? {
+    /// The playback answer's "tempo", exact from its first tempo's microseconds a quarter, and its first bar's beat;
+    /// nil without its source or the piece's.
+    static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?,
+                     bar: PlaybackAnswer.Bar?) -> TempoReading? {
         guard let tempo, let source = tempo.source, let piece = tempo.piece, let pieceSource = piece.source,
               let piecePerMinute = piece.perMinute else { return nil }
         let exact = first?.perMinute
         guard let perMinute = exact ?? tempo.perMinute else { return nil }
         return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource,
                             player: tempo.player, beat: tempo.beat ?? "quarter", playedBeats: tempo.beatsPerMinute,
-                            pieceBeats: piece.beatsPerMinute)
+                            pieceBeats: piece.beatsPerMinute, halfBeat: bar?.beatTicks == 2 * ticksPerQuarter)
     }
 
     var dotted: Bool { beat == "dottedQuarter" }

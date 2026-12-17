@@ -49,6 +49,40 @@ enum OriginalSounds {
         }
     }
 
+    /// A recording added by `add`: its original's id and music-core's answer, the piece's sources as they are then.
+    struct Added: Sendable {
+        let id: String
+        let answer: String
+    }
+
+    /// Why `add` added no recording: music-core refused the original (its answer, with its words), or the sound could
+    /// not be kept here and the original was taken out again.
+    enum AddFailure: Error, Equatable {
+        case refused(answer: String)
+        case notKept
+    }
+
+    /// The recording at `file` added to the piece open in music-core as one more original whose sound this iPad keeps
+    /// (`sources.original.add`, kept "device", described off the main thread by `picked`) and its sound copied here
+    /// (`keep`): the one way Sources, the intake and the walk's seed add one. A sound that could not be kept leaves no
+    /// original behind (`sources.original.remove`). The piece's file is not written here: the caller saves it.
+    /// E-intake-4 (docs/ui-edge-cases.md).
+    static func add(_ file: URL, to piece: Int32, project: String, now: String, in root: URL = root) async -> Result<Added, AddFailure> {
+        let described = await Task.detached(priority: .userInitiated) { Self.picked(file) }.value
+        let adding = request(described.addition(now: now), project: project)
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.sourcesOriginalAdd, adding) }
+        guard let object = facadeObject(answer), object["error"] == nil, let id = object["id"] as? String else {
+            return .failure(.refused(answer: answer))
+        }
+        let kept = await Task.detached(priority: .userInitiated) { Self.keep(file, project: project, original: id, in: root) }.value
+        guard kept else {
+            let removing = request(["id": id, "withNotes": false, "now": now], project: project)
+            _ = await MusicCore.run { PieceCore(piece: piece).send(.sourcesOriginalRemove, removing) }
+            return .failure(.notKept)
+        }
+        return .success(Added(id: id, answer: answer))
+    }
+
     /// A recording the player picked, as music-core takes it to describe its original: its file's name, how long it is,
     /// and its bytes, which give music-core only the fingerprint (none for a very large file, described without it).
     struct Picked: Sendable {

@@ -82,6 +82,13 @@ final class PolkaRecordingSession: ObservableObject {
         guard !asked else { return }
         asked = true
         wire()
+        await open()
+    }
+
+    /// The sound's copy on this iPad opened; again once a sound that was not here has been brought back from a file
+    /// (PolkaRecordingMissingSound). Changes `sound` and `wave`.
+    func open() async {
+        sound = .loading
         guard let project = piece.own?.id, let original,
               let url = OriginalSounds.file(project: project, original: original) else {
             sound = .missing
@@ -332,7 +339,7 @@ final class PolkaRecordingSession: ObservableObject {
 
     /// A moment to the tenth of a second, «0:12,4» (B-146): the time of an edge that moves by tenths.
     func exact(_ moment: Int) -> String {
-        text.format("polkaRecording.exact", SourceLayers.duration(moment), String(RecordingSegment.tenth(of: moment)))
+        PolkaWaveLabels.exact(moment, text)
     }
 
     /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.

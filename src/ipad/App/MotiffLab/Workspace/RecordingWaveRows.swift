@@ -21,8 +21,9 @@ struct RecordingWaveRows: Equatable, Sendable {
     /// The steps the time is written under a row at, in milliseconds: the smallest that leaves `labelGap` points from
     /// one time to the next. The canvas draws two of them: every ten seconds in the whole recording's rows (B-145) and
     /// every two at B-146's scale; the second and the half second are for the scales closer than B-146 draws (the
-    /// track note's question 20). `labelGap` is the kit's measure `wave-label-gap`.
-    static let labelSteps = [500, 1000, 2000, 10_000]
+    /// track note's question 20); the half minute to the hour for a video's whole sound in one row, whatever its length
+    /// (B-152 writes every minute of 6:40 on 856 points). `labelGap` is the kit's measure `wave-label-gap`.
+    static let labelSteps = [500, 1000, 2000, 10_000, 30_000, 60_000, 300_000, 600_000, 1_800_000, 3_600_000]
     static let labelGap = Double(PolkaMeasure.waveLabelGap)
     /// How often the screen looks for the row the playing sound has entered, to bring it into view, in seconds.
     static let followEvery = 0.25

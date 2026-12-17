@@ -133,35 +133,20 @@ struct PolkaRecordingEdges: View {
 }
 
 /// A handle on an edge of the segment in the row drawn close (canvas B-146; kit rules, «Выбранное место»: brass handles
-/// at its ends): a brass knob on the foot of the edge, taken within a touch target as tall as the tint; a drag moves the edge
-/// with the finger, as far as an edge may go. What a drag does, the edge's card does with buttons, and VoiceOver has
-/// the card.
+/// at its ends): the brass knob on the foot of the edge (PolkaEdgeKnob), taken within a touch target as tall as the tint;
+/// a drag moves the edge with the finger, as far as an edge may go. What a drag does, the edge's card does with buttons,
+/// and VoiceOver has the card.
 struct PolkaRecordingHandle: View {
     @ObservedObject var session: PolkaRecordingSession
     let rows: RecordingWaveRows
     let edge: RecordingSegment.Edge
     /// The height of the segment's tint, which the handle's touch target covers.
     let height: CGFloat
-    /// Where the edge stood as the drag began.
-    @State private var dragFrom: Int?
 
     var body: some View {
         if let moment = session.moment(of: edge), rows.holds(moment, in: 0) {
-            Circle().fill(PolkaColor.brass)
-                .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeKnobBorder) }
-                .frame(width: PolkaMeasure.placeKnob, height: PolkaMeasure.placeKnob)
-                .frame(width: PolkaSize.touchMin, height: height + PolkaMeasure.placeKnob, alignment: .bottom)
-                .contentShape(Rectangle())
+            PolkaEdgeKnob(height: height, moment: moment, stretch: rows.stretch(of:)) { session.moveEdge(edge, to: $0) }
                 .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2)
-                .gesture(
-                    DragGesture()
-                        .onChanged { drag in
-                            let began = dragFrom ?? moment
-                            dragFrom = began
-                            session.moveEdge(edge, to: began + rows.stretch(of: drag.translation.width))
-                        }
-                        .onEnded { _ in dragFrom = nil }
-                )
                 .accessibilityHidden(true)
         }
     }
