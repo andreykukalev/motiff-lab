@@ -25,9 +25,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice;
-  `stopSound`, as a recording of the piece opens over the notes.
+  `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
+  and `ScoreController.covered` is written, there alone.
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
-  recordings read from `sources.layers` (neither removed nor hidden) and which of them is shown over the notes
+  recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
+  hidden) and which of them is shown over the notes
   (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsButton`,
   the top bar's button with its short menu of the notes and the recordings, in both screens' top bars, shown only
   when the piece has notes and a recording. The rest of B-75 (PDF, a scan, the versions of the notes) is later.
@@ -45,8 +47,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials: the notes stay alive under it
-  (their web view is made once), hidden from VoiceOver and touches, their sound stopped and the keyboard given up
-  (`coverNotes`), and «К нотам» only takes the recording's screen away. The notes: the web view in `content`,
+  (their web view is made once), hidden from VoiceOver and touches, their sound stopped and their page covered
+  (`PolkaPieceSession.coverNotes`, from `materials.shown` alone: a covered page takes no key and turns nothing,
+  `ScoreController.covered`); the library's notice is told by the screen on top only; and «К нотам» only takes the
+  recording's screen away. The notes: the web view in `content`,
   `PolkaPieceStrip`, `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; in sight-reading
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.

@@ -28,7 +28,8 @@ recording's sound («Звук записи») through the facade; saved segments
   `wholeSegment` (the one rule «the segment has both ends»); the zoom: `zoomCloser` (from the whole recording with a
   whole segment the segment fills three quarters of the row, else a step), `zoomFarther`, `showWhole`, `pinch` and
   `endPinch`, `drag(from:by:)` (the close row moved along the recording), `soundInView` and `followSound` («Вернуться
-  к игре»), each zoom step marked `zoom` (`PolkaSpeed`). The session reads the kept sound as it appears, saves the
+  к игре»), each zoom step marked `zoom` (`PolkaSpeed`); `announceZoom` tells VoiceOver how much is on the screen, and
+  the wave's views call it after a button or a pinch (no zoom change posts by itself). The session reads the kept sound as it appears, saves the
   piece's file as it goes and when the app leaves the screen (`disappeared`, `wentToBackground`). The words: `placeWords` (the place block's two lines and what VoiceOver hears; tenths of a second when the wave is close),
   `zoomWords` (how much of the recording a row shows), `hint` (the line
   under the wave), `soundWaits` (why what needs the sound cannot act), both from `Sound.words` (each trouble with the sound in its own
@@ -63,14 +64,16 @@ recording's sound («Звук записи») through the facade; saved segments
   moment, a segment's part of a row, the bars of the last row, the time labels by the scale; one row of any stretch
   for the close view; `follows`, whether the rows still follow the playing sound), `Workspace/RecordingWaveZoom.swift` (`RecordingWaveZoom`: points a second and the moment in
   the middle; its `Scales` (the whole recording's and the closest, a bar for a fine level), closer, farther, a pinch,
-  the row dragged, the row following the sound; `RecordingSegment.tenth(of:)`), `Workspace/RecordingSoundChoices.swift`
+  the row dragged, the row following the sound, and `follows`: a look for the playing sound leaves the row under the
+  finger alone; `RecordingSegment.tenth(of:)`), `Workspace/RecordingSoundChoices.swift`
   (what the panel offers of music-core's limits: the presets, the pauses, the ranges; `RecordingSoundChange`; the
   signed number of the pitch), `Workspace/RecordingSoundKeeper.swift` (`RecordingSoundKeeper`: the recording's sound
   as music-core keeps it, `recordingWork` read, `setRecordingSound` and `resetRecordingSound` asked one after
-  another, each change given to the player at once and the answer's values after the last call; `save` writes the
+  another, each change given to the player at once and the answer's values after the last call only; `save` writes the
   piece's file unless it was opened to read), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда» or
   «Досюда» counts), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
-  that is only a recording, `-ml-screens-materials` the example's notes with a recording).
+  that is only a recording, `-ml-screens-materials` the example's notes with a recording, added with the fields
+  Sources adds one with, `OriginalSounds.Picked.addition`).
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`; the probe line names the screen `recording` with

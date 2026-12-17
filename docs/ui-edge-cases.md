@@ -1965,8 +1965,11 @@ E-recscreen-12.
   (E-recscreen-9) · the last line of a paragraph · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests`,
   `RecordingWaveRowsTests`)
 - `E-recscreen-16` · The playing sound leaves the close row · the row pages on, the sound a tenth of the row from its
-  start, while the musician has not dragged the row away; once they have, «Вернуться к игре» as E-recscreen-12 · a
-  page turned as the sound reaches its end (the notes) · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests.testTheRowPagesOnWhenTheSoundLeavesIt`)
+  start, while the musician has not dragged the row away; once they have, «Вернуться к игре» as E-recscreen-12.
+  Under the finger that drags the row nothing follows: the row is not taken back to the sound, and the drag's end
+  says whether it follows on · a page turned as the sound reaches its end (the notes); a drag is the finger's until
+  it lifts · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests.testTheRowPagesOnWhenTheSoundLeavesIt`,
+  `testALookForThePlayingSoundLeavesTheRowUnderTheFingerAlone`)
 - `E-recscreen-17` · «Чуть раньше» or «Чуть позже» with no room: the start at 0:00, the end at the recording's end,
   the two edges a tenth of a second apart · the button cannot act and says why («Дальше границу не сдвинуть: она у края записи или вплотную к другой
   границе»); a handle
@@ -2002,9 +2005,13 @@ E-recscreen-12.
   (`PolkaRecordingSessionTests.testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening`)
 - `E-recscreen-24` · A recording opened over the piece's notes while the notes sound, and keys or a pedal pressed
   while the recording covers the notes · the notes' sound stops as the recording opens; the notes' page gives up the
-  keyboard, so a pedal turns no page under the recording; «К нотам» gives the notes the keyboard back, at the place
-  and the page they were left · one sound at a time (brief 6.6); a screen that is not seen takes no input · 2.0
-  stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests`; the keys are the walk's and the iPad's check)
+  keyboard and takes it from no one who asks meanwhile (a render's end after a theme switch or «Ноты крупнее», a
+  field of «Сведения о пьесе» that let the keyboard go), so a pedal turns no page under the recording; «К нотам»
+  gives the notes the keyboard back, at the place and the page they were left. What the library tells of the piece
+  is said by the screen on top, once · one sound at a time (brief 6.6); a screen that is not seen takes no input ·
+  2.0 stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests.testARecordingOverTheNotesStopsTheirSoundAndCoversTheirPage`,
+  `PageViewTests.testACoveredPageTakesNoKeysAndTurnsNothingUntilTheNotesShowAgain`; the walk
+  `PolkaRecordingUITests.testNotesAndRecording…` presses a page key under the recording)
 - `E-recscreen-25` · The materials of a piece with notes · the button stands in the notes' top bar only when the piece
   has a recording that is neither removed nor hidden; the menu names the notes by where they
   came from and each recording by its name and length; a recording whose sound is not on this iPad is still listed

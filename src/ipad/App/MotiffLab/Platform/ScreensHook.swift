@@ -97,10 +97,11 @@ enum ScreensProbe {
     }
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
-    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 key=0 closed=0`. The selection and what Play takes for
-    /// it in ticks (`none` without one), Expand and whether it shows the passage as a roll, the mode, the Pen, the ink's
-    /// strokes and whether the Pen's history has a step to undo, the pen's gesture (`stroke`), the page's scroll in points,
-    /// the key shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18).
+    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0`. The selection and what Play
+    /// takes for it in ticks (`none` without one), Expand and whether it shows the passage as a roll, the mode, the Pen,
+    /// the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture (`stroke`), the page's scroll
+    /// in points, down (`scroll`) and along the row of pages that turn (`across`), the key shown in semitones from the
+    /// written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18).
     static func workspace() -> String {
         guard latest == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
@@ -117,7 +118,8 @@ enum ScreensProbe {
         let ink = score.ink
         line += " ink=\(score.marksModel.markCount) undo=\(score.penModel.canUndo ? 1 : 0)"
         line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
-        line += " scroll=\(Int(score.webView.scrollView.contentOffset.y))"
+        let offset = score.webView.scrollView.contentOffset
+        line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         return line + " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
     }
 

@@ -155,6 +155,26 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(score.turnsNow, "«Лентой»")
     }
 
+    /// E-recscreen-24: while another screen of the piece covers the notes (a recording's), their page takes no key and
+    /// no key, pedal or VoiceOver action turns it, whoever asks it to take the keys meanwhile (a render's end, a field
+    /// that let the keyboard go and «Вид страницы» told again all ask `focusPage`); shown again, it takes and turns.
+    func testACoveredPageTakesNoKeysAndTurnsNothingUntilTheNotesShowAgain() {
+        let score = ScoreController()
+        score.scorePage = RecordingScorePage()
+        score.shown = true
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        XCTAssertTrue(score.takesKeys)
+        XCTAssertTrue(score.turnsNow)
+        score.covered = true
+        XCTAssertFalse(score.takesKeys, "covered: the page is asked in vain")
+        XCTAssertFalse(score.turnsNow, "no pedal turns a page nobody sees")
+        score.covered = false
+        XCTAssertTrue(score.takesKeys, "the notes show again")
+        XCTAssertTrue(score.turnsNow)
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.takesKeys, "«Лентой»: the keys are the web view's own, as before")
+    }
+
     /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.
     func testThePinchIsHeldOnlyWhileTheMusicPlaysInPages() {
         let score = ScoreController()

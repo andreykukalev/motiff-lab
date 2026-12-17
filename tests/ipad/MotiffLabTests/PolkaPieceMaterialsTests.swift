@@ -3,7 +3,8 @@ import XCTest
 
 /// What a piece with notes and recordings shows on its screen (2.0 stage 2; canvas B-10, B-75's part for notes and
 /// recordings; `PolkaPieceMaterials`): which of the piece's originals the menu lists, what the notes and a recording
-/// are called, and the notes or one recording on the screen.
+/// are called, and the notes or one recording on the screen; and what a recording over the notes does to them
+/// (`PolkaPieceSession.coverNotes`).
 @MainActor
 final class PolkaPieceMaterialsTests: XCTestCase {
     private func original(_ id: String, kind: String = "audio", state: String = "here", hidden: Bool = false) -> SourceLayers.Original {
@@ -65,5 +66,32 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertNil(materials.shown)
         XCTAssertEqual(materials.detail(of: materials.recordings[0]), SourceLayers.caption(of: materials.recordings[0], materials.text))
         XCTAssertTrue(materials.detail(of: away).hasSuffix(materials.text["polkaRecording.missing.short"]))
+    }
+
+    /// E-recscreen-24: a recording shown over the notes stops their sound, one sound at a time, and covers their page
+    /// (`ScoreController.covered`); the notes shown again are uncovered, and nothing sounds by itself.
+    func testARecordingOverTheNotesStopsTheirSoundAndCoversTheirPage() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        let session = PolkaPieceSession(piece: piece)
+        defer {
+            session.player.shutdown()
+            _ = MusicCore.close(piece: piece.id)
+        }
+        await session.player.load(piece: piece.id)
+        XCTAssertTrue(session.player.ready, "the notes' sound loaded")
+        session.play()
+        await until { session.player.state == .playing }
+        XCTAssertEqual(session.player.state, .playing)
+
+        session.coverNotes(true)
+        await until { session.player.state == .stopped }
+        XCTAssertEqual(session.player.state, .stopped, "one sound at a time")
+        XCTAssertTrue(session.score.covered)
+
+        session.coverNotes(false)
+        XCTAssertFalse(session.score.covered)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(session.player.state, .stopped, "back on the notes nothing sounds by itself")
     }
 }

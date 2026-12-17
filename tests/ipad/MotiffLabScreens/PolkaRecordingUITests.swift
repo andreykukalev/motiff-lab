@@ -11,7 +11,8 @@ import XCTest
 /// opens «Звук записи», whose pitch, pause and speed change what the probe hears, «Сбросить» takes the pitch back alone
 /// and «Вернуть как в записи» all, and a speed left set is there when the piece opens again (B-147); and «Библиотека»
 /// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
-/// bar opens the recording inside the same piece, «К нотам» and the menu bring the notes back where they were (B-10).
+/// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, «К нотам»
+/// and the menu bring the notes back where they were (B-10).
 /// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= zoom= pause= pitch=`) and the
 /// screen's names. Landscape and portrait always; the dark theme, and the pictures, when the pictures are asked for
 /// (SCREENS_DIR).
@@ -218,6 +219,7 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.need(walk.element(id: "ml-wave"), "the recording's wave")
             try walk.need(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
             try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
+            try pageKeyUnderRecording(walk)
             try walk.press(walk.button("Слушать запись"), "Play of the recording")
             try walk.until("the recording playing") { $0.on("playing") }
             walk.shot("materials-recording", settle: 0)
@@ -226,6 +228,7 @@ final class PolkaRecordingUITests: XCTestCase {
             let back = try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
             try walk.see("the recording's screen gone") { !walk.element(id: "ml-wave").exists }
             XCTAssertEqual(back["scroll"], notes["scroll"], "the notes are where they were")
+            XCTAssertEqual(back["across"], notes["across"], "on the page they were left at: no key turned it under the recording")
             XCTAssertEqual(back["sel"], notes["sel"])
             try walk.need(walk.button("Библиотека"), "the notes' way back")
 
@@ -238,5 +241,23 @@ final class PolkaRecordingUITests: XCTestCase {
             walk.failed("materials")
             throw error
         }
+    }
+
+    /// E-recscreen-24: while the recording covers the notes, a field of «Сведения о пьесе» (from the recording's «Ещё»)
+    /// takes the keyboard and lets it go, which asks the notes' page to take the page-turn keys again
+    /// (`ScoreController.focusPage`); the right arrow, a pedal's key, then turns no page of the notes. `switchViews`
+    /// compares the notes' place once they are back.
+    private func pageKeyUnderRecording(_ walk: Walk) throws {
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё» of the recording")
+        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
+        try walk.need(walk.element("Название"), "the piece's details over the recording")
+        let title = walk.app.textFields["Название"]
+        try walk.press(title, "the title's field")
+        try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        try walk.press(walk.button("Готово"), "«Готово» of the details")
+        try walk.see("the details closed", timeout: 10) { !walk.button("Готово").exists }
+        walk.app.typeKey(.rightArrow, modifierFlags: [])
+        walk.pause(1)
+        try walk.need(walk.element(id: "ml-wave"), "the recording still on the screen")
     }
 }
