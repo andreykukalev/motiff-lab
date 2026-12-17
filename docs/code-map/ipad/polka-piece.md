@@ -61,7 +61,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
   `badge` for the recording's «Запись»; and `PolkaPieceHeader`: what is known of the piece beside its title, from the
   kept models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
-  (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд», the
+  (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
+  where a half page comes, `PageViewSettings.Shown.aheadComes`), the
   bars, the notes' size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a
   rule over every row; `PolkaMoreButton`, the button with its popover, and `PolkaMoreItem`, a row that opens what it
   names, an arrow at its end, both the recording's screen's too), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
@@ -78,7 +79,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaTempo` of either screen's shelf, `PolkaTempo.init(tempo:text:…step:)`),
   `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
   the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
-  the dialog with one number field in the piece's beat, its percent or the bound it passed beside it, `OwnTempo`),
+  the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи»), `PolkaPiecePlaceLine.swift` (the bars and systems from the

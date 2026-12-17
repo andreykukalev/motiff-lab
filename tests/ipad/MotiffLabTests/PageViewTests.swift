@@ -33,6 +33,18 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(model.settings.portraitSize, .width, "portrait does not take two side by side")
     }
 
+    /// Answer 7 of 1.20: a half page ahead comes only while the pages turn one to a view, at «Целиком» and «По ширине»
+    /// (and over pages laid out for the screen, one whole whatever size was chosen); «Ещё» hides its switch elsewhere.
+    func testTheHalfPageComesOnlyWithOnePageToAViewTurned() {
+        typealias Shown = PageViewSettings.Shown
+        XCTAssertTrue(Shown(turning: .pages, size: .page).aheadComes)
+        XCTAssertTrue(Shown(turning: .pages, size: .width).aheadComes)
+        XCTAssertFalse(Shown(turning: .pages, size: .two).aheadComes, "not two side by side")
+        XCTAssertFalse(Shown(turning: .scroll, size: .page).aheadComes, "not while the piece scrolls")
+        XCTAssertTrue(Shown(turning: .pages, size: .two).onScreenPages(true).aheadComes, "pages laid out for the screen show one whole")
+        XCTAssertFalse(Shown(turning: .scroll, size: .two).onScreenPages(true).aheadComes)
+    }
+
     func testEachChoiceIsKeptOnTheDeviceForEveryPieceAndEachShapeKeepsItsSize() {
         let defaults = freshDefaults()
         let model = PageViewModel(defaults: defaults)

@@ -146,8 +146,8 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertNil(LibraryShelf.target("A", in: [], locale: english))
     }
 
-    /// The panel's «По композитору» (spec library-on-call §2): each composer once whatever its letter case, in the language's
-    /// order, their pieces from A, and the pieces without one last.
+    /// The panel's «По композитору» (spec library-on-call §2): each composer once whatever its letter case, by surname, their
+    /// pieces from A, and the pieces without one last.
     func testByComposerGroupsThePiecesUnderTheirComposerAndThoseWithoutOneLast() {
         let sections = LibraryShelf.byComposer(shelf + [entry("Moonlight", "ludwig van beethoven")], locale: english)
         XCTAssertEqual(sections.map(\.composer), ["Ludwig van Beethoven", "Норштейн", nil])
@@ -155,6 +155,29 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(sections[2].pieces.map(\.title), ["Waltz sketch", "Йога"])
         XCTAssertEqual(sections.map(\.id), ["Ludwig van Beethoven", "Норштейн", ""])
         XCTAssertEqual(LibraryShelf.byComposer([], locale: english), [])
+    }
+
+    /// Answer 9 of build 1.20 (canvas B-60): composers are filed by surname wherever they are listed (the groups of «По
+    /// композитору», the list's order by composer, the composer filter): the part before a comma, else the last word, so
+    /// «ван» is not it; one word is itself; two of one surname by the whole name. The group keeps the name as written.
+    func testComposersAreOrderedBySurnameAndKeepTheirWholeName() {
+        XCTAssertEqual(LibraryShelf.surname("Людвиг ван Бетховен"), "Бетховен")
+        XCTAssertEqual(LibraryShelf.surname("Бах, Иоганн Себастьян"), "Бах")
+        XCTAssertEqual(LibraryShelf.surname("Жан-Филипп Рамо"), "Рамо")
+        XCTAssertEqual(LibraryShelf.surname("Норштейн"), "Норштейн")
+        let russian = Locale(identifier: "ru")
+        let pieces = [
+            entry("Менуэт", "Кристиан Петцольд"),
+            entry("Прелюдия", "Иоганн Себастьян Бах"),
+            entry("К Элизе", "Людвиг ван Бетховен"),
+            entry("Ария", "Бах, Иоганн Кристоф"),
+            entry("Вальс"),
+        ]
+        let composers = ["Бах, Иоганн Кристоф", "Иоганн Себастьян Бах", "Людвиг ван Бетховен", "Кристиан Петцольд"]
+        XCTAssertEqual(LibraryShelf.composers(pieces, locale: russian), composers, "Бах, Бетховен, Петцольд; two Bachs by the whole name")
+        XCTAssertEqual(LibraryShelf.byComposer(pieces, locale: russian).map(\.composer), composers + [nil])
+        XCTAssertEqual(LibraryShelf.apply(pieces, LibraryQuery(sort: .composer), locale: russian).map(\.title),
+                       ["Ария", "Прелюдия", "К Элизе", "Менуэт", "Вальс"])
     }
 
     func testThePiecesTabListsThemSearchedFilteredAndOrdered() {

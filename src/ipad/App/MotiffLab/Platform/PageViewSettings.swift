@@ -41,6 +41,10 @@ struct PageViewSettings: Equatable, Sendable {
         func onScreenPages(_ screen: Bool) -> Shown {
             screen ? Shown(turning: turning, size: .page, ahead: ahead) : self
         }
+
+        /// Whether a half page ahead can come in this view: the pages turning one view at a time, one page to a view, so
+        /// at «Целиком» and «По ширине», never «Лентой» or «Две рядом» (the page's rule, page-turning.ts `aheadPart`).
+        var aheadComes: Bool { turning == .pages && size != .two }
     }
 
     var turning: Turning = .pages

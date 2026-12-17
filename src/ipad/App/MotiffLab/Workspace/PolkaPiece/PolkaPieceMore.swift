@@ -3,7 +3,7 @@ import SwiftUI
 /// «Ещё» at the top bar's end (canvas B-102): «Как читать», the pages turned one at a time or the piece as one scroll,
 /// under that choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too,
 /// kept for each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4, the
-/// owner's answer 1 of 7.22: off until turned on here), the
+/// owner's answer 1 of 7.22: off until turned on here; shown only where a half page comes, answer 7 of 1.20), the
 /// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
 /// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
 /// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last). Its other rows (what shows in the
@@ -56,9 +56,11 @@ struct PolkaPieceMore: View {
                                               set: { pageViews.choose($0, landscape: landscape) }))
                     }
                 }
-                PolkaToggle(title: text["polkaPiece.more.ahead"],
-                            isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
-                    .padding(.horizontal, PolkaSpace.sm)
+                if aheadApplies {
+                    PolkaToggle(title: text["polkaPiece.more.ahead"],
+                                isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
+                        .padding(.horizontal, PolkaSpace.sm)
+                }
                 PolkaRule()
                 row(text["polkaPiece.more.bars"]) {
                     PolkaSegments(name: text["polkaPiece.more.bars"], options: [
@@ -89,6 +91,13 @@ struct PolkaPieceMore: View {
     /// Else the row is not shown (kit rules, «Недоступное»: no action that would give nothing).
     private var sizeApplies: Bool {
         pageViews.settings.turning == .pages && largerNotes.shown == nil
+    }
+
+    /// Whether «Полстраницы вперёд» changes what shows (answer 7 of 1.20): only where a half page can come in the view the
+    /// page is told (`Shown.aheadComes`, over pages laid out for the screen one page whole); else the switch is not
+    /// shown, as «Размер» is not.
+    private var aheadApplies: Bool {
+        pageViews.settings.shown(landscape: landscape).onScreenPages(largerNotes.shown != nil).aheadComes
     }
 
     /// A row that closes «Ещё» and opens what it names, under its rule.
