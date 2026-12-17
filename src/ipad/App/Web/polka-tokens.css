@@ -132,6 +132,7 @@
   --polka-measure-neighbour-height: 48px;
   --polka-measure-place-edge: 2px;
   --polka-measure-answer-stripe: 4px;
+  --polka-measure-ahead-seam: 2px;
   --polka-measure-sound-line: 2.5px;
   --polka-measure-sound-flag-width: 32px;
   --polka-measure-sound-flag-height: 26px;

@@ -6,7 +6,7 @@ import SwiftUI
 /// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Готово» writes them through the kept
 /// paths (`PieceDetailsFile.save`, the title kept only when it is not the file's own; `LibraryModel.keepPlaylists`) and the
 /// library is read again. A piece the app carries says its edition and licence, from the app's own list of them
-/// (`StarterPiece.source`). At the foot, «Удалить пьесу…», in `danger`, which asks first (`delete`: it cannot be undone).
+/// (`StarterPiece.source`). At the foot, across the dialog, «Удалить пьесу…» with the bin, in `danger`, which asks first (`delete`: it cannot be undone).
 struct PolkaLibraryDetails: View {
     let entry: LibraryEntry
     @ObservedObject var library: LibraryModel
@@ -71,12 +71,14 @@ struct PolkaLibraryDetails: View {
                 }
             }
         } footer: {
-            Button(text["polkaLibrary.delete.ask"], action: delete)
-                .buttonStyle(.polka(.danger))
-                .accessibilityHint(text["polkaLibrary.delete.hint"])
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(PolkaSpace.xl)
-                .overlay(alignment: .top) { PolkaRule() }
+            Button(action: delete) {
+                Label { Text(text["polkaLibrary.delete.ask"]) } icon: { PolkaIcon(.trash, size: PolkaMeasure.iconMedium) }
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.polka(.danger))
+            .accessibilityHint(text["polkaLibrary.delete.hint"])
+            .padding(PolkaSpace.xl)
+            .overlay(alignment: .top) { PolkaRule() }
         }
         .task { await readFile() }
     }
@@ -142,6 +144,7 @@ struct PolkaLibraryDetails: View {
                     Label { Text(text["polkaLibrary.details.newPlaylist"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
                 }
                 .buttonStyle(.polka(.text))
+                .polkaTextButtonAtColumnStart()
             }
         }
         .polkaUnavailable(library.playlistsEditable ? nil : text["polkaLibrary.details.playlistsLocked"])
@@ -216,6 +219,7 @@ struct PolkaLibraryEdition: View {
                 Link(text["polkaLibrary.source.page"], destination: source.url)
             }
             .buttonStyle(.polka(.text))
+            .polkaTextButtonAtColumnStart()
         }
     }
 }

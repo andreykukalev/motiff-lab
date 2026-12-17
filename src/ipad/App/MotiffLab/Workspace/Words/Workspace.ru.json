@@ -122,7 +122,7 @@
   "polkaPiece.rampStep": "Скорость {0} %",
   "polkaPiece.rampReached": "Цель достигнута: {0} %. Дальше повтор идёт с этой скоростью.",
   "polkaPiece.rampStopped": "Ускорение остановилось на {0} %.",
-  "polkaPiece.resumed": "Как вы оставили в прошлый раз: {0}. Звук начнётся, когда нажмёте ▶.",
+  "polkaPiece.resumed": "Как вы оставили в прошлый раз: {0}. Звук начнётся, когда нажмёте ▶︎.",
   "polkaPiece.resumed.left": "левая рука",
   "polkaPiece.resumed.right": "правая рука",
   "polkaPiece.resumed.repeat": "повтор",

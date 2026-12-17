@@ -42,7 +42,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the search field
   (`polkaLibraryField`), the filters, the order, the tick box.
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers, folding), `PolkaLibraryIndex.swift` (the letters at the
-  edge), `PolkaLibraryRow.swift` (a piece's row, its tags and materials, `LibrarySource.polkaIcon`),
+  edge, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`), `PolkaLibraryRow.swift` (a piece's
+  row, its tags and materials, `LibrarySource.polkaIcon`; the hair line under a recent row is «Недавние»'s, under its arrow too),
   `PolkaLibraryRecent.swift` («Продолжить», the recent rows, «Из чего состоит пьеса»), `PolkaLibraryEmpty.swift`
   (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries, the first launch's ways).
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording), `PolkaLibraryAdding` (files
