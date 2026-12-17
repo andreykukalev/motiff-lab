@@ -46,13 +46,13 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
 
 /// Files picked to add, made into pieces one by one through the kept paths (brief 4.1.9: one way to add, whatever asks):
 /// a file with notes or a PDF as the library opens it (`LibraryModel.open`, saved as a new piece), a recording as a piece
-/// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file with notes opens on its screen; several stay in the library, and while
+/// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file with notes or one recording opens on its screen; several stay in the library, and while
 /// they are added no piece screen shows (`several`). What did not become a piece is told at the end, each file with what
 /// happened and what to do (brief 6.5; canvas B-139). The root owns it, so the piece screen waits for it.
 @MainActor
 final class PolkaLibraryAdding: ObservableObject {
     /// Why a file made no piece.
-    enum Reason: Equatable {
+    enum Reason: Error, Equatable {
         case locked, unreadablePdf, unread(String?), notSaved, soundUnread(String?), picture
         /// A recording protected from copying (canvas B-150).
         case protected
@@ -79,14 +79,20 @@ final class PolkaLibraryAdding: ObservableObject {
         busy = true
         several = urls.count > 1
         var failed: [File] = []
+        var made: URL?
         if way == .photos {
             if let reason = await addPhotos(urls, library) { failed = urls.map { File(name: $0.lastPathComponent, reason: reason) } }
         } else {
             for url in urls {
-                if let reason = await addOne(url, way, library) { failed.append(File(name: url.lastPathComponent, reason: reason)) }
+                switch await addOne(url, way, library) {
+                case .success(let file): made = file
+                case .failure(let reason): failed.append(File(name: url.lastPathComponent, reason: reason))
+                }
             }
         }
         if way == .recording || way == .photos { await library.reload() }
+        // One recording opens on its screen as one file with notes does (Andrei's test of 1.20: «ничего не происходит»).
+        if !several, way == .recording, let made { await library.openProject(made) }
         // Several stay in the library; one that is a PDF alone has no piece screen yet.
         if several || !(library.piece.map(PolkaLibraryRoot.opens) ?? true) { library.piece = nil }
         library.showProblem(nil)
@@ -104,17 +110,16 @@ final class PolkaLibraryAdding: ObservableObject {
         }
     }
 
-    private func addOne(_ url: URL, _ way: PolkaLibraryWay, _ library: LibraryModel) async -> Reason? {
+    /// One file made into a piece: the new piece's file for a recording (nil for a file the library opened itself), or why
+    /// it made none.
+    private func addOne(_ url: URL, _ way: PolkaLibraryWay, _ library: LibraryModel) async -> Result<URL?, Reason> {
         if way == .recording {
-            if await RecordingIntake.isProtected(url) { return .protected }
-            switch await RecordingPiece.make(url, language: library.language) {
-            case .success: return nil
-            case .failure(let failure): return Self.reason(failure)
-            }
+            if await RecordingIntake.isProtected(url) { return .failure(.protected) }
+            return await RecordingPiece.make(url, language: library.language).map { Optional($0) }.mapError(Self.reason)
         }
         library.showProblem(nil)
         await library.open(.success(url))
-        return library.failure.map { Self.reason($0, url) }
+        return library.failure.map { .failure(Self.reason($0, url)) } ?? .success(nil)
     }
 
     /// Why a recording made no piece or did not get into one, as the musician is told it.
