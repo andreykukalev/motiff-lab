@@ -204,26 +204,11 @@ struct PolkaVideoSoundHandle: View {
     let edge: RecordingSegment.Edge
     let height: CGFloat
     let text: UIText
-    /// Where the edge stood as the drag began.
-    @State private var dragFrom: Int?
 
     var body: some View {
         let moment = session.moment(of: edge)
-        Circle().fill(PolkaColor.brass)
-            .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeKnobBorder) }
-            .frame(width: PolkaMeasure.placeKnob, height: PolkaMeasure.placeKnob)
-            .frame(width: PolkaSize.touchMin, height: height + PolkaMeasure.placeKnob, alignment: .bottom)
-            .contentShape(Rectangle())
+        PolkaEdgeKnob(height: height, moment: moment, stretch: rows.stretch(of:)) { session.moveEdge(edge, to: $0) }
             .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaMeasure.placeKnob / 2)
-            .gesture(
-                DragGesture()
-                    .onChanged { drag in
-                        let began = dragFrom ?? moment
-                        dragFrom = began
-                        session.moveEdge(edge, to: began + rows.stretch(of: drag.translation.width))
-                    }
-                    .onEnded { _ in dragFrom = nil }
-            )
             .accessibilityElement()
             .accessibilityLabel(text[edge == .start ? "polkaIntake.video.start" : "polkaIntake.video.end"])
             .accessibilityValue(SourceLayers.duration(moment))
@@ -231,6 +216,35 @@ struct PolkaVideoSoundHandle: View {
             .accessibilityAdjustableAction { direction in
                 session.moveEdge(edge, to: moment + (direction == .increment ? VideoSoundSession.edgeStep : -VideoSoundSession.edgeStep))
             }
+    }
+}
+
+/// A brass knob at the foot of an edge (kit rules, «Выбранное место»), in a touch target 44 wide as tall as the tint:
+/// a drag hands over where the edge would stand, counted from where it stood as the drag began. The recording's own
+/// handle (PolkaRecordingHandle) draws the same knob and is to use this one (track note claude-v20-s2-intake).
+struct PolkaEdgeKnob: View {
+    let height: CGFloat
+    /// Where the edge stands, in milliseconds.
+    let moment: Int
+    /// The milliseconds a drag of that many points is.
+    let stretch: (Double) -> Int
+    let move: (Int) -> Void
+    @State private var dragFrom: Int?
+
+    var body: some View {
+        let drag = DragGesture()
+            .onChanged { drag in
+                let from = dragFrom ?? moment
+                dragFrom = from
+                move(from + stretch(drag.translation.width))
+            }
+            .onEnded { _ in dragFrom = nil }
+        Circle().fill(PolkaColor.brass)
+            .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeKnobBorder) }
+            .frame(width: PolkaMeasure.placeKnob, height: PolkaMeasure.placeKnob)
+            .frame(width: PolkaSize.touchMin, height: height + PolkaMeasure.placeKnob, alignment: .bottom)
+            .contentShape(Rectangle())
+            .gesture(drag)
     }
 }
 
