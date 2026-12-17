@@ -245,6 +245,17 @@ final class Walk {
         return found
     }
 
+    /// The system's number pad closed where it came as a popover at its field (an iPad, iPadOS 26 on; UIKit's own, in its
+    /// text effects window: the probe's `over=`), as a player closes it, by a touch outside it: at the window's leading
+    /// edge, where no popover of a field in a dialog reaches. Its dismiss region lies over the whole window and takes
+    /// that touch, so nothing under it is pressed; the field keeps the keyboard and what was typed. Nothing to close
+    /// where the keyboard came docked.
+    func closeNumberPad() {
+        guard app.otherElements["PopoverDismissRegion"].exists else { return }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        pause(0.5)
+    }
+
     func pause(_ seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
     }

@@ -36,7 +36,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   joined another) mark a piece → "deleteOnline" → DELETE with If-Match (204/404 drop the record and base, 412 keeps
   them); `offered` leaves the marked out of «Нет на этом iPad» (E-sync-2). A later build's copy here
   (`PieceSummary.readOnly`) is never sent; one online stays the piece (decision 39). `Outcome.conflicts`: `SyncConflict` (`SyncConflict.swift`), the
-  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4). A copy
+  pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4); v2.0: a recording's segments (`originals.segments`) and sound (`originals.sound`) are kinds of their own. A copy
   fetched (downloaded or resolved) that still names an earlier build's `metadata.playlists` puts its piece on them
   first (`PlaylistsRecord.move`, v1.7 p-4 reviews 1-2) and is not taken while they cannot be moved;
   `OnlineProjects.keep` («Получить здесь») moves them too, its file kept as it came.

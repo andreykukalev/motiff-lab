@@ -44,7 +44,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands over the foot of the content, above the shelf, `md` from the
-  edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее»), which the notes' screen lays over the notes
+  edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее», or with another action the session offers, `offer`), which the notes' screen lays over the notes
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added

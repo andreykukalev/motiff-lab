@@ -136,7 +136,8 @@ struct PolkaRecordingWaveView<Over: View>: View {
         .gesture(
             DragGesture()
                 .onChanged { drag in
-                    guard let began = dragFrom ?? session.zoom else { return }
+                    // The finger that draws a segment does not move the row under it.
+                    guard session.drawing == nil, let began = dragFrom ?? session.zoom else { return }
                     dragFrom = began
                     session.drag(from: began, by: drag.translation.width)
                 }
@@ -235,8 +236,10 @@ struct PolkaRecordingFollowing<Content: View>: View {
 /// One row of the wave (canvas B-145, B-146): its bars about a thin line, those heard so far in `ink` and the rest in
 /// `control-border` (kit rules, «Итоги проверки»); the segment, tinted `band` between its `edge` lines once it has both
 /// ends and hatched from its start to the sound while its end is open; the sound's line with its time over it; the time
-/// written under the row. The one row drawn close is taller, its bars wider, and its segment has a brass handle on each
-/// edge to drag (PolkaRecordingHandle). For VoiceOver the row is one element, «Запись с 0:00 по 0:40», that says where
+/// written under the row; over it the flags of the saved segments and marks that start in it (PolkaRecordingFlags). A
+/// touch puts the sound there; a finger held and then moved along it draws the segment. The one row drawn close is
+/// taller, its bars wider, and its segment has a brass handle on each edge to drag (PolkaRecordingHandle). For
+/// VoiceOver the row is one element, «Запись с 0:00 по 0:40», that says where
 /// the sound is, moves it a step by a swipe up or down and takes it to the row's start.
 struct PolkaRecordingRow: View {
     /// How tall a row is and how its bars stand: a row of the whole recording (B-145) or the one drawn close (B-146).
@@ -283,6 +286,7 @@ struct PolkaRecordingRow: View {
             .frame(height: look.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: row)) })
+            .onHoldThenDrag(draw)
             labels(held)
         }
         .accessibilityElement(children: .ignore)
@@ -292,6 +296,20 @@ struct PolkaRecordingRow: View {
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in session.step(later: direction == .increment) }
         .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.place(at: held.lowerBound) }
+        // Over the row and outside its one element: each flag is a button of its own.
+        .overlay(alignment: .topLeading) { PolkaRecordingFlags(session: session, rows: rows, row: row, height: look.height) }
+    }
+
+    /// A finger held on the row and moved along it draws the segment (brief 4.13.10), within this row's stretch
+    /// (E-recsaved-8); what «Отсюда» and «Досюда» do with buttons.
+    private func draw(_ phase: HoldThenDrag.Phase, _ place: CGPoint) {
+        let moment = rows.moment(at: place.x, in: row)
+        switch phase {
+        case .began: session.beginDraw(at: moment)
+        case .moved: session.draw(to: moment)
+        case .ended: session.endDraw()
+        case .cancelled: session.endDraw(cancelled: true)
+        }
     }
 
     /// A moment as the row writes it: a round second as m:ss, one between two seconds (the row drawn close) to the tenth.

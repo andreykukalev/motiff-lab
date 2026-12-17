@@ -455,6 +455,8 @@ enum PolkaMeasure {
     static let waveFlagWidth: CGFloat = 52
     /// canvas B-145: флажок времени над линией позиции 52×28
     static let waveFlagHeight: CGFloat = 28
+    /// canvas B-148: строка списка «Отрезки записи» не ниже 60
+    static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
     /// canvas B-145: штриховка отрезка без конца, полосы по 6

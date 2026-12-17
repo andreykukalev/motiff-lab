@@ -9,6 +9,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `HoldThenDrag.swift` (v2.0 stage 2): `View.onHoldThenDrag`, the kit's «удержание и ведение» as one gesture: a
+  finger held, then moved, reported as `HoldThenDrag.Phase` with its place; a long-press recognizer on iPadOS 18 and
+  later (a scroll view under it keeps its scroll until the hold), a sequenced SwiftUI gesture on 17, which tells
+  `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
 - `AccessToken.swift` (v1.8 с-1): what asking MSAL for a token without the player came to (token, signed out, sign in
@@ -94,7 +98,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `MotiffLabApp.swift` (the app, its settings and account in the environment; in Debug, `-ml-polka-gallery` opens the kit's
   gallery in its place); `ScreensHook.swift` (the Debug probe
   `ScreensProbe`, under `-ml-screens`: the score's screen, the PDF's, and the recording's as its session says it
-  through `ScreensProbe.recording`, a closure, so Platform names no type above it); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
+  through `ScreensProbe.recording`, a closure, so Platform names no type above it;
+  `over=` and `first=`: the view controllers UIKit presents over the app's windows and the view with the keyboard); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
   the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
 
 ## The contract others may rely on

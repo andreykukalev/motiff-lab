@@ -9,12 +9,13 @@ struct SyncConflict: Equatable, Sendable {
     let title: String
     /// The title of the previous copy kept beside.
     let copyTitle: String
-    /// Where music-core found the conflicts: "workspace.observations", "notes.edits", "originals.marks.ink", ….
+    /// Where music-core found the conflicts: "workspace.observations", "notes.edits", "originals.marks.ink",
+    /// "originals.segments", "originals.sound.speedPercent", ….
     let places: [String]
 
     /// What the player calls a place in the file; the interface names each.
     enum Kind: CaseIterable, Sendable {
-        case ideas, motifs, drafts, resumePoints, bookmarks, marks, phrases, notes, details, other
+        case ideas, motifs, drafts, resumePoints, bookmarks, marks, phrases, notes, segments, recordingSound, details, other
     }
 
     /// The kinds of the places, each once, in the order the library names them.
@@ -24,7 +25,8 @@ struct SyncConflict: Equatable, Sendable {
     }
 
     /// Each kind by the first of its path's starts that matches, in this order (bookmarks on a PDF's pages before the
-    /// marks there, a Notes' marks before the Notes); a place no start names, such as a field a later build added, is
+    /// marks there, a Notes' marks before the Notes; a recording's saved segments and marks, and how it sounds, 0042,
+    /// decision 10); a place no start names, such as a field a later build added, is
     /// `other`. The starts are path segments, as the core's "in" joins them with dots.
     private static let starts: [(kind: Kind, starts: [[String]])] = [
         (.ideas, [["workspace", "observations"]]),
@@ -35,6 +37,8 @@ struct SyncConflict: Equatable, Sendable {
         (.marks, [["workspace", "marks"], ["originals", "marks"], ["notes", "marks"]]),
         (.phrases, [["workspace", "phrases"]]),
         (.notes, [["notes"]]),
+        (.segments, [["originals", "segments"]]),
+        (.recordingSound, [["originals", "sound"]]),
         (.details, [["workspace", "metadata"], ["workspace", "settings"], ["workspace", "tempo"], ["workspace", "assembly"], ["workspace", "hiddenViews"]]),
         (.other, []),
     ]

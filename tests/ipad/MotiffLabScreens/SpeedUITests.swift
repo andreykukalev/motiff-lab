@@ -244,14 +244,50 @@ final class SpeedUITests: XCTestCase {
     /// closed, not timed.
     func testRecordingSoundPanel() throws {
         try recording { walk in
-            let open = walk.element(id: "ml-recording-sound")
-            let foot = walk.button("Вернуть как в записи")
-            let close = walk.button("Закрыть панель")
-            Speed.signposts([SpeedMark(action: "panel.recording-sound", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
-                open.tap()
-            }, until: { foot.exists }, back: {
-                close.tap()
-                _ = Speed.wait(since: Speed.now()) { !foot.exists }
+            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.button("Вернуть как в записи"))
+        }
+    }
+
+    /// «Отрезки записи» opened by the shelf's «Отрезки», the same way.
+    func testRecordingSegmentsPanel() throws {
+        try recording { walk in
+            recordingPanel(walk, "panel.recording-segments", open: "ml-recording-segments", foot: walk.element(id: "ml-segments-save"))
+        }
+    }
+
+    /// A panel of the recording's screen opened by its shelf button until its first frame with `foot`, the control at
+    /// its foot, then closed, not timed.
+    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement) {
+        let open = walk.element(id: id)
+        let close = walk.button("Закрыть панель")
+        Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+            open.tap()
+        }, until: { foot.exists }, back: {
+            close.tap()
+            _ = Speed.wait(since: Speed.now()) { !foot.exists }
+            walk.pause(0.5)
+        })
+    }
+
+    /// A touch of a saved segment in «Отрезки записи» until the recording's player plays it (`play.sound`, as Play), then
+    /// Pause, not timed. The segment is drawn by a held finger and saved with no name first.
+    func testRecordingSegmentPlay() throws {
+        try recording { walk in
+            let row = try walk.need(walk.waveRow(), "the wave's first row")
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
+                .press(forDuration: 1, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+            try walk.until("a segment drawn") { $0.span("sel") != nil }
+            try walk.press(walk.element(id: "ml-recording-segments"), "«Отрезки»")
+            try walk.press(walk.element(id: "ml-segments-save"), "«Сохранить выделенное как отрезок»")
+            try walk.press(walk.button("Сохранить отрезок"), "«Сохранить отрезок»")
+            try walk.until("the segment saved") { $0["kept"] == "1/0" }
+            let saved = walk.button(beginning: "Открыть отрезок")
+            let pause = walk.button("Пауза")
+            Speed.signposts([SpeedMark(action: "play.sound.segment", signpost: "play.sound", budget: .play)], in: self, act: {
+                saved.tap()
+            }, until: { pause.exists }, back: {
+                pause.tap()
+                _ = walk.button("Слушать место").waitForExistence(timeout: 10)
                 walk.pause(0.5)
             })
         }
