@@ -25,11 +25,18 @@ enum PolkaSpeed {
     /// A piece tapped in the library to its first pages on its screen, where they land (`beginOpening`, `endOpening` in
     /// `ScoreController.land`).
     static let openPiece: StaticString = "open-piece"
+    /// A step of the recording's wave closer or farther (a button, «Вся запись») to the wave drawn at the new scale.
+    static let zoom: StaticString = "zoom"
+    /// The piece's notes and one of its recordings changed places: a recording chosen among the materials to its Play
+    /// able to answer (`beginOpening`, `endOpening` in `PolkaRecordingSession.appeared`), or «К нотам» to the notes back
+    /// on the screen.
+    static let viewSwitch: StaticString = "view-switch"
 
     /// A fixed name, not the bundle's identifier, which each Mac's signing may change: the speed tests name it.
     private static let signposter = OSSignposter(subsystem: "lab.motiff", category: "speed")
-    /// The opening under way: begun by the library as a piece is tapped, ended by the piece's screen.
-    @MainActor private static var opening: OSSignpostIntervalState?
+    /// The opening under way, with its name: begun by the library as a piece is tapped, or by the piece's materials as
+    /// a recording is chosen, and ended by the screen that opens.
+    @MainActor private static var opening: (name: StaticString, state: OSSignpostIntervalState)?
 
     /// Begins an interval; end it with `end` and the same name.
     static func begin(_ name: StaticString) -> OSSignpostIntervalState {
@@ -40,20 +47,21 @@ enum PolkaSpeed {
         signposter.endInterval(name, state)
     }
 
-    /// Begins the interval of a piece opening, in place of one that never ended (a piece that did not open); the Debug
-    /// probe's phases count from here (`ProbeCounts`: read, engraved, the screen, its web view, drawn, landed), which the
-    /// speed test prints for each opening.
-    @MainActor static func beginOpening() {
+    /// Begins the interval of a piece opening (or, by its name, of a recording of the piece opening over its notes), in
+    /// place of one that never ended (a piece that did not open); the Debug probe's phases count from here
+    /// (`ProbeCounts`: read, engraved, the screen, its web view, drawn, landed), which the speed test prints for each
+    /// opening.
+    @MainActor static func beginOpening(_ name: StaticString = openPiece) {
         ProbeCounts.shared.begin()
         ProbeCounts.shared.mark("tap")
-        opening = begin(openPiece)
+        opening = (name, begin(name))
     }
 
-    /// Ends the interval of a piece opening, if one is under way: its pages are drawn.
+    /// Ends the interval of an opening, if one is under way: its pages are drawn, or its recording can play.
     @MainActor static func endOpening() {
-        guard let state = opening else { return }
+        guard let (name, state) = opening else { return }
         opening = nil
-        end(openPiece, state)
+        end(name, state)
     }
 
     /// An interval from now to the next turn of the main queue, when what was asked is drawn.

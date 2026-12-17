@@ -7,7 +7,10 @@ import SwiftUI
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
 /// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
-/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs.
+/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs. A recording of
+/// the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
+/// (PolkaRecordingScreen): the notes' screen stays as it is under it, its web view, its place and its panel, so «К
+/// нотам» only takes the recording's screen away.
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
@@ -22,6 +25,7 @@ struct PolkaPieceScreen: View {
     }
 
     @StateObject private var session: PolkaPieceSession
+    @StateObject private var materials: PolkaPieceMaterials
     @ObservedObject private var pageViews = PageViewModel.shared
     let details: PolkaPieceDetails?
     let back: () -> Void
@@ -40,6 +44,7 @@ struct PolkaPieceScreen: View {
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
+        _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
         self.details = details
         self.back = back
@@ -48,9 +53,29 @@ struct PolkaPieceScreen: View {
     private var text: UIText { session.text }
 
     var body: some View {
+        let recording = materials.shown
+        ZStack {
+            notes
+                .accessibilityHidden(recording != nil)
+                .allowsHitTesting(recording == nil)
+            if let recording {
+                PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
+                                     back: materials.showNotes)
+                    .id(recording)
+            }
+        }
+        .task { await materials.read() }
+        .onChange(of: recording) { _, shown in
+            if shown != nil { coverNotes() } else { session.score.focusPage() }
+        }
+    }
+
+    /// The notes' screen in the piece screen's frame.
+    private var notes: some View {
         let sight = pageViews.concert
-        PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true, turned: turned) { wide in
-            PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back)
+        return PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true, turned: turned) { wide in
+            PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
+                             touches: openTouchGuide, back: back)
         } content: { layout, open in
             PolkaPieceNotes(session: session, dark: colorScheme == .dark)
                 .accessibilityHidden(sight)
@@ -140,6 +165,14 @@ struct PolkaPieceScreen: View {
         var shown = pageViews.settings.shown(landscape: landscape ?? true)
         if pageViews.concert { shown.turning = .pages }
         session.score.showPageView(shown)
+        if materials.shown != nil { session.score.webView.resignFirstResponder() }
+    }
+
+    /// A recording of the piece covers the notes: their sound stops, and the page gives the keyboard's keys up, so a
+    /// key or a pedal does not turn pages nobody sees (`ScoreController.focusPage` takes them again with the notes).
+    private func coverNotes() {
+        session.stopSound()
+        session.score.webView.resignFirstResponder()
     }
 }
 

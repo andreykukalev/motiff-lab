@@ -47,5 +47,10 @@
   "wave-second-width": { "$type": "dimension", "$value": "28.25px", "$source": "canvas B-145: 40 секунд записи на 1130 pt строки" },
   "wave-flag-width": { "$type": "dimension", "$value": "52px", "$source": "canvas B-145: флажок времени над линией позиции 52×28" },
   "wave-flag-height": { "$type": "dimension", "$value": "28px", "$source": "canvas B-145: флажок времени над линией позиции 52×28" },
-  "wave-open-stripe": { "$type": "dimension", "$value": "6px", "$source": "canvas B-145: штриховка отрезка без конца, полосы по 6" }
+  "wave-open-stripe": { "$type": "dimension", "$value": "6px", "$source": "canvas B-145: штриховка отрезка без конца, полосы по 6" },
+  "wave-close-height": { "$type": "dimension", "$value": "250px", "$source": "canvas B-146: строка волны крупно 250 высотой" },
+  "wave-close-bar-step": { "$type": "dimension", "$value": "6px", "$source": "canvas B-146: столбики волны крупно через 6" },
+  "wave-close-bar-width": { "$type": "dimension", "$value": "3.72px", "$source": "canvas B-146: столбик волны крупно 3.72 шириной" },
+  "wave-edge-time-width": { "$type": "dimension", "$value": "120px", "$source": "canvas B-146: карточка границы, колонка времени не уже 120" },
+  "wave-edge-hint-width": { "$type": "dimension", "$value": "210px", "$source": "canvas B-146: подсказка у карточек границ не шире 210" }
 }

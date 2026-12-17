@@ -29,6 +29,12 @@ extension PolkaPieceSession {
         }
     }
 
+    /// The notes' sound stops where it is (a recording of the piece is shown over the notes); the place, the tempo and
+    /// the repeat stay.
+    func stopSound() {
+        if player.state != .stopped { player.apply(.press) }
+    }
+
     /// The app leaves the screen: the project file is written, so nothing waits for a Save button; back, the iPad's
     /// setting «Only draw with Apple Pencil» may have changed.
     func scenePhaseChanged(_ phase: ScenePhase) {

@@ -61,13 +61,56 @@ final class RecordingWaveRowsTests: XCTestCase {
         XCTAssertEqual(rows(0).bars(in: 0, of: 282), 0)
     }
 
-    func testTheTimeIsWrittenEveryTenSecondsFromTheRowsStartAndAtItsEnd() {
+    func testTheTimeIsWrittenAtEveryRoundTenSecondsOfARowAndAtItsEnd() {
         let landscape = rows(198_000)
+        XCTAssertEqual(landscape.labelEvery, 10_000)
         XCTAssertEqual(landscape.labels(of: 0), [0, 10_000, 20_000, 30_000, 40_000])
         XCTAssertEqual(landscape.labels(of: 4), [160_000, 170_000, 180_000, 190_000, 198_000])
         XCTAssertEqual(rows(198_000, width: 754).labels(of: 0), [0, 10_000, 20_000, 26_000])
+        XCTAssertEqual(rows(198_000, width: 754).labels(of: 1), [30_000, 40_000, 50_000], "B-147: a row from 0:26 has the round tens")
+        XCTAssertEqual(rows(198_000, width: 754).labels(of: 2), [60_000, 70_000, 78_000])
         XCTAssertEqual(rows(43_000).labels(of: 1), [40_000], "an end too near the label before it is not written")
         XCTAssertEqual(rows(0).labels(of: 0), [0])
+    }
+
+    /// B-146: the wave drawn close is one row that shows a stretch of the recording.
+    func testTheOneRowDrawnCloseShowsAStretchFromItsOrigin() {
+        let close = RecordingWaveRows(length: 198_000, width: 1130, stretch: 20_000, from: 10_000)
+        XCTAssertEqual(close.count, 1)
+        XCTAssertEqual(close.range(of: 0), 10_000..<30_000)
+        XCTAssertEqual(close.row(of: 5_000), 0)
+        XCTAssertEqual(close.row(of: 150_000), 0)
+        XCTAssertEqual(close.x(of: 20_000, in: 0), 565)
+        XCTAssertEqual(close.x(of: 5_000, in: 0), 0)
+        XCTAssertEqual(close.moment(at: 565, in: 0), 20_000)
+        XCTAssertEqual(close.span(of: 12_000..<26_000, in: 0), 113.0..<904.0)
+        XCTAssertNil(close.span(of: 40_000..<50_000, in: 0))
+        XCTAssertEqual(close.bars(in: 0, of: 188), 188)
+        XCTAssertEqual(RecordingWaveRows(length: 8_000, width: 1130, stretch: 20_000, from: 0).bars(in: 0, of: 188), 76,
+                       "a recording shorter than the row: only its bars")
+    }
+
+    func testAnEdgeAndTheSoundAreDrawnOnlyInTheRowThatHoldsThem() {
+        let landscape = rows(198_000)
+        XCTAssertTrue(landscape.holds(39_999, in: 0))
+        XCTAssertFalse(landscape.holds(40_000, in: 0), "a moment between two rows is the next one's")
+        XCTAssertTrue(landscape.holds(40_000, in: 1))
+        XCTAssertTrue(landscape.holds(198_000, in: 4), "the recording's end is in the last row")
+        let close = RecordingWaveRows(length: 198_000, width: 1130, stretch: 20_000, from: 10_000)
+        XCTAssertTrue(close.holds(10_000, in: 0))
+        XCTAssertTrue(close.holds(30_000, in: 0), "the row's two ends are in it")
+        XCTAssertFalse(close.holds(9_999, in: 0), "what the row does not show is not drawn at its edge")
+        XCTAssertFalse(close.holds(30_001, in: 0))
+    }
+
+    func testTheCloserTheWaveTheMoreOftenTheTimeIsWrittenAndOnlyRoundTimes() {
+        let close = RecordingWaveRows(length: 198_000, width: 1130, stretch: 20_000, from: 10_300)
+        XCTAssertEqual(close.labelEvery, 2_000, "B-146: every two seconds")
+        XCTAssertEqual(close.labels(of: 0), Array(stride(from: 12_000, through: 30_000, by: 2_000)), "no time at the row's own ends")
+        XCTAssertEqual(RecordingWaveRows(length: 198_000, width: 1130, stretch: 10_000, from: 0).labelEvery, 1_000)
+        XCTAssertEqual(RecordingWaveRows(length: 198_000, width: 1130, stretch: 5_000, from: 0).labelEvery, 500)
+        XCTAssertEqual(RecordingWaveRows(length: 198_000, width: 1130, stretch: 3_767, from: 42_100).labels(of: 0),
+                       [42_500, 43_000, 43_500, 44_000, 44_500, 45_000, 45_500])
     }
 
     func testAPressThatFollowsAnotherAtOnceDoesNotCount() {

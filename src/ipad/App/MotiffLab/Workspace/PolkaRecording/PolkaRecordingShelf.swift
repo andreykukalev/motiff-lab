@@ -5,18 +5,22 @@ import SwiftUI
 /// «0:12–0:26», «отрезок записи», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
 /// (which waits for a segment with both ends), the one button for the segment's edges, «Отсюда» or, in brass while the
 /// end is open, «Досюда», and the speed, 25 to 150 % with the pitch kept. In portrait it is two rows, the speed in the
-/// second (kit rules, «Платформа и экран»: nothing goes into «Ещё»). What needs the sound cannot act and says why while
-/// the sound is being opened, is not on this iPad or could not be read. «Отрезки», «Звук» and «Метка» of the canvas come
-/// with what they open.
+/// second, with «Звук», which opens «Звук записи» and is brass while it is open (B-147; kit rules, «Платформа и
+/// экран»: nothing goes into «Ещё»). What needs the sound cannot act and says why while the sound is being opened, is
+/// not on this iPad or could not be read. «Отрезки» and «Метка» of the canvas come with what they open.
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: TempoSetting
     let landscape: Bool
+    let soundOpen: Bool
+    let toggleSound: () -> Void
 
-    init(session: PolkaRecordingSession, landscape: Bool) {
+    init(session: PolkaRecordingSession, landscape: Bool, soundOpen: Bool, toggleSound: @escaping () -> Void) {
         self.session = session
         tempo = session.player.tempo
         self.landscape = landscape
+        self.soundOpen = soundOpen
+        self.toggleSound = toggleSound
     }
 
     private var text: UIText { session.text }
@@ -30,16 +34,19 @@ struct PolkaRecordingShelf: View {
                             action: session.play)
             repeatItem
             edgeButton
-            if landscape { tempoControl }
+            if landscape {
+                tempoControl
+                soundButton
+            }
             Spacer(minLength: 0)
         } second: {
             tempoControl
+            soundButton
         }
     }
 
-    /// The segment has both its ends: it is what Play plays and «Повтор» repeats.
     private var whole: Bool {
-        player.segment?.range != nil
+        session.wholeSegment != nil
     }
 
     @ViewBuilder private var place: some View {
@@ -74,6 +81,13 @@ struct PolkaRecordingShelf: View {
         return PolkaShelfButton(title: text[open ? "polkaRecording.untilHere" : "polkaRecording.fromHere"],
                                 spoken: text[open ? "polkaRecording.untilHere.spoken" : "polkaRecording.fromHere.spoken"],
                                 prominent: open, unavailable: session.soundWaits, action: session.markEdge)
+    }
+
+    /// «Звук» (B-147): opens «Звук записи», or closes it.
+    private var soundButton: some View {
+        PolkaShelfButton(title: text["polkaRecording.sound.short"], spoken: text["polkaRecording.sound.spoken"],
+                         prominent: soundOpen, unavailable: session.soundWaits, action: toggleSound)
+            .accessibilityIdentifier("ml-recording-sound")
     }
 
     private var tempoControl: some View {

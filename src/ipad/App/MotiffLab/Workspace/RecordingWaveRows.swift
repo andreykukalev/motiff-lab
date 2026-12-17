@@ -1,47 +1,73 @@
 import Foundation
 
-/// The recording's wave laid out in rows on its screen (2.0 stage 2; canvas B-145): the whole recording in rows of whole
-/// seconds, each as many as its width holds at the kit's width of a second, so a second is as wide in every row and on
-/// either shape of the screen (40 s a row of 1130 points, 26 s one of 754, B-147). Only the arithmetic of rows, moments
-/// and points, in whole milliseconds: the loudness is `RecordingWave`'s, what is drawn PolkaRecordingWaveView's.
+/// The recording's wave laid out in rows on its screen (2.0 stage 2; canvas B-145, B-146): the whole recording in rows
+/// of whole seconds, each as many as its width holds at the kit's width of a second, so a second is as wide in every
+/// row and on either shape of the screen (40 s a row of 1130 points, 26 s one of 754, B-147); or, drawn close, one row
+/// that shows a stretch of it from `origin` (`RecordingWaveZoom`). Only the arithmetic of rows, moments and points, in
+/// whole milliseconds: the loudness is `RecordingWave`'s, what is drawn PolkaRecordingWaveView's.
 struct RecordingWaveRows: Equatable, Sendable {
     /// The recording's length and a row's, in milliseconds.
     let length: Int
     let rowLength: Int
     /// A row's width, in points.
     let width: Double
+    /// Where the first row starts, in milliseconds: the recording's start, or the left of the one row drawn close.
+    let origin: Int
+    /// The rows: all the recording takes, one even before its length is known; one when it is drawn close.
+    let count: Int
+    /// The one row of the wave drawn close, which shows a stretch of the recording and not all of it.
+    let close: Bool
 
-    /// The time is written under a row every ten seconds from the row's start, and at its end (B-145).
-    static let labelEvery = 10_000
+    /// The steps the time is written under a row at, in milliseconds: the smallest that leaves `labelGap` points from
+    /// one time to the next (every ten seconds in the whole recording's rows, B-145; every two at B-146's scale).
+    static let labelSteps = [500, 1000, 2000, 10_000]
+    static let labelGap = 100.0
     /// How often the screen looks for the row the playing sound has entered, to bring it into view, in seconds.
     static let followEvery = 0.25
+    /// A second, in milliseconds: a moment that is a whole one is written without its tenths.
+    static let second = 1000
 
     init(length: Int, width: Double, secondWidth: Double) {
         self.length = max(0, length)
         self.width = max(0, width)
         rowLength = max(1, Int(self.width / max(1, secondWidth))) * 1000
+        origin = 0
+        count = max(1, (self.length + rowLength - 1) / rowLength)
+        close = false
     }
 
-    /// The rows the recording takes: one even before its length is known.
-    var count: Int {
-        max(1, (length + rowLength - 1) / rowLength)
+    /// One row that shows `stretch` milliseconds of the recording from `origin` on: the wave drawn close.
+    init(length: Int, width: Double, stretch: Int, from origin: Int) {
+        self.length = max(0, length)
+        self.width = max(0, width)
+        rowLength = max(1, stretch)
+        self.origin = max(0, origin)
+        count = 1
+        close = true
     }
 
     /// The stretch of the recording a row holds; the last row's ends with the recording.
     func range(of row: Int) -> Range<Int> {
-        let start = row * rowLength
+        let start = origin + row * rowLength
         return start..<max(start, min(length, start + rowLength))
     }
 
     /// The row a moment is in; the recording's very end is in the last row.
     func row(of moment: Int) -> Int {
-        min(count - 1, max(0, moment) / rowLength)
+        min(count - 1, max(0, moment - origin) / rowLength)
+    }
+
+    /// Whether a moment stands in a row, for what is drawn at it (an edge of the segment, the sound's line): in the
+    /// rows of the whole recording the row it is in; in the one row drawn close only a moment the row shows.
+    func holds(_ moment: Int, in row: Int) -> Bool {
+        let start = origin + row * rowLength
+        return self.row(of: moment) == row && moment >= start && moment <= start + rowLength
     }
 
     /// Where a moment stands in a row, in points from the row's left: 0 for one before the row, the row's whole width
     /// for one after it.
     func x(of moment: Int, in row: Int) -> Double {
-        Double(min(max(moment - row * rowLength, 0), rowLength)) / Double(rowLength) * width
+        Double(min(max(moment - origin - row * rowLength, 0), rowLength)) / Double(rowLength) * width
     }
 
     /// The part of a row a stretch of the recording covers, in points; nil when the stretch does not reach the row.
@@ -59,6 +85,11 @@ struct RecordingWaveRows: Equatable, Sendable {
         return min(at, held.upperBound)
     }
 
+    /// The milliseconds a run of `points` along a row covers (a finger's way along it), negative to the left.
+    func stretch(of points: Double) -> Int {
+        width > 0 ? Int((points / width * Double(rowLength)).rounded()) : 0
+    }
+
     /// How many of a whole row's `columns` bars the row's stretch takes: all but in the last row, which ends with the
     /// recording.
     func bars(in row: Int, of columns: Int) -> Int {
@@ -66,13 +97,22 @@ struct RecordingWaveRows: Equatable, Sendable {
         return min(columns, (held.count * columns + rowLength - 1) / rowLength)
     }
 
-    /// The moments written under a row: every ten seconds from its start, then its end (left out where it would stand
-    /// on the label before it, less than half a step away).
+    /// How often the time is written under a row, in milliseconds: the first of `labelSteps` wide enough at the row's
+    /// scale, else the last.
+    var labelEvery: Int {
+        Self.labelSteps.first { Double($0) / Double(rowLength) * width >= Self.labelGap } ?? Self.labelSteps[Self.labelSteps.count - 1]
+    }
+
+    /// The moments written under a row: the round ones of its stretch, a `labelEvery` apart (0:30, 0:40, 0:50 in a row
+    /// from 0:26, B-147), then in the whole recording's rows the row's end, left out where it would stand on the time
+    /// before it, less than half a step away. The one row drawn close has only the round ones.
     func labels(of row: Int) -> [Int] {
         let held = range(of: row)
-        let gap = Self.labelEvery / 2
-        var moments = Array(stride(from: held.lowerBound, to: max(held.lowerBound + 1, held.upperBound - gap), by: Self.labelEvery))
-        if held.upperBound - (moments.last ?? held.lowerBound) >= gap { moments.append(held.upperBound) }
-        return moments
+        let step = labelEvery
+        let first = (held.lowerBound + step - 1) / step * step
+        let moments = first <= held.upperBound ? Array(stride(from: first, through: held.upperBound, by: step)) : []
+        guard !close else { return moments }
+        if let last = moments.last, held.upperBound - last < step / 2 { return moments }
+        return moments + [held.upperBound]
     }
 }
