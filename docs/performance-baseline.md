@@ -94,7 +94,8 @@ The recording's screen (`Workspace/PolkaRecording`) adds three journeys on the s
 here until the iPad workflow has run them): `open-piece.recording` (`testRecordingOpen`: the recording's line tapped
 in the library to Play able to answer, 1000 ms; the wave of a recording never opened before comes when its levels are
 read, a `SPEED-GAP` line), `play.sound.recording` (`testRecordingPlay`: Play to the recording's player playing, 100 ms;
-the mark begins and ends within the press, as the player answers in it) and `tap.wave` (`testRecordingTap`: a touch of
+the mark begins and ends within the press, as the player answers in it: it ends when the sound is scheduled on the
+player's node, not at the first sound heard, which is the iPad's own check, `play.first-buffer.recording`) and `tap.wave` (`testRecordingTap`: a touch of
 the wave to the frame that draws the sound there, 100 ms). The sound's line is drawn each frame while the recording
 plays, by a `TimelineView` that makes none of the wave's bars again: its frames are the iPad's check
 (`recording.position-frames`, Instruments).

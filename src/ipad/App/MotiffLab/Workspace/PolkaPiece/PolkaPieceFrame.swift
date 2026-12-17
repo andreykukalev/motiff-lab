@@ -2,9 +2,9 @@ import SwiftUI
 
 /// The piece screen's one layout (kit rules, «Области» and «Платформа и экран»; canvas B-01, B-62, B-145, P-01, P-02),
 /// whatever the piece shows, its notes (PolkaPieceScreen) or its recording (PolkaRecordingScreen): the top bar, the
-/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf, with over it the
-/// notice of a screen whose content draws none (the notes' is among what stands over the notes, PolkaPieceOverNotes);
-/// the panel beside the content in landscape, under it in portrait. One layout for both orientations, so the
+/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel beside
+/// the content in landscape, under it in portrait. A screen's notice stands over the foot of its content
+/// (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. It only places: every state is its slots' owners'.
@@ -16,8 +16,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The height of the system the high panel leaves over it in portrait (the notes'); nil until it is read.
     let line: CGFloat?
     let hasStrip: Bool
-    /// The notice above the shelf, for a screen whose content does not draw its own.
-    let notice: PolkaPieceFrameNotice?
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
@@ -29,7 +27,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let over: () -> Over
 
     init(bare: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal, line: CGFloat? = nil,
-         hasStrip: Bool = false, notice: PolkaPieceFrameNotice? = nil, turned: @escaping (_ landscape: Bool) -> Void = { _ in },
+         hasStrip: Bool = false, turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
          @ViewBuilder panel: @escaping (PolkaPiecePanelLayout) -> Panel,
@@ -41,7 +39,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.panelHeight = panelHeight
         self.line = line
         self.hasStrip = hasStrip
-        self.notice = notice
         self.turned = turned
         self.header = header
         self.content = content
@@ -63,7 +60,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     private var screen: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let around = PolkaSize.topbar + (hasStrip ? PolkaSize.strip : 0) + PolkaPieceShelf.height(landscape: wide)
+            let around = PolkaSize.topbar + (hasStrip ? PolkaSize.strip : 0) + PolkaSize.shelfHeight(landscape: wide)
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
             let open = panelOpen && !bare
@@ -78,29 +75,41 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 .clipped()
                 if !bare {
                     if hasStrip { strip() }
-                    shelf(wide).overlay(alignment: .top) { noticeView }
+                    shelf(wide)
                 }
             }
             .onChange(of: wide, initial: true) { _, now in turned(now) }
         }
         .background(PolkaColor.paper)
     }
+}
 
-    /// The notice above the shelf, over the foot of the content (kit rules, «Уведомление»): it never lies on the shelf.
-    @ViewBuilder private var noticeView: some View {
-        if let notice {
-            PolkaNotice(text: notice.text, action: notice.action)
-                .padding(.horizontal, PolkaSpace.lg)
-                .alignmentGuide(.top) { $0[.bottom] + PolkaSpace.sm }
-                .id(notice.id)
+/// What stands over the foot of a piece screen's content, above the shelf and never on it, whose controls stay in reach
+/// (kit rules, «Компоненты и состояния»; B-103, B-105): one under another from the content's lower edge, the kit's `md`
+/// from its edges. A screen lays it over its content: the notes' with all that stands over the notes
+/// (PolkaPieceOverNotes), the recording's with its notice.
+struct PolkaPieceOverFoot<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: PolkaSpace.sm) {
+            Spacer(minLength: 0)
+            content()
         }
+        .padding(PolkaSpace.md)
     }
 }
 
-/// What the frame shows above the shelf: the words, what makes one notice another, and their action («Вернуть прежнее»)
-/// when they have one.
-struct PolkaPieceFrameNotice {
-    let text: String
-    let id: UUID
-    var action: PolkaAction?
+/// A session's notice as a piece screen shows it (kit rules, «Уведомление»), the notes' or the recording's: the words,
+/// and «Вернуть прежнее» when the notice has the way back.
+struct PolkaPieceTold: View {
+    let notice: PolkaPieceSession.Notice
+    let text: UIText
+    let bringBack: () -> Void
+
+    var body: some View {
+        PolkaNotice(text: notice.text,
+                    action: notice.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: bringBack) : nil)
+            .id(notice.id)
+    }
 }

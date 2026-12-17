@@ -1889,9 +1889,12 @@ stage.
   to do, and Play, «Повтор», «Отсюда» and the speed cannot act and say why · the notes' screen while its sound could
   not load (B-14): the piece is there, what needs the sound waits and says so · 2.0 stage 2 lane screen
   (`PolkaRecordingSessionTests.testAPieceWhoseSoundIsNotOnThisIPadSaysSoAndNothingPlays`)
-- `E-recscreen-2` · The sound's file cannot be read, or the iPad's audio does not start · as E-recscreen-1, in the
-  words «Добавить пьесу» says of a sound it could not read, and the notes' «Звук не загрузился» · one wording for one
-  failure wherever it is met · 2.0 stage 2 lane screen
+- `E-recscreen-2` · The sound's file cannot be read, or the iPad's audio does not start · as E-recscreen-1, each in
+  its own words: a file not read in the words «Добавить пьесу» says of a sound it could not read (add it in another
+  format), the audio that did not start as «Звук на этом iPad не включился» with «закройте пьесу и откройте её снова» ·
+  one wording for one failure wherever it is met, and two failures with two ways out are not said as one (brief 4.16,
+  6.5) · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testEachTroubleWithTheSoundHasItsOwnWordsAndPlayIsNamedInWords`)
 - `E-recscreen-3` · The sound stopped by itself: a call, another app's sound, the app in the background or the
   headphones gone (brief 6.6), or the recording heard to its end · the line under the wave says why, where the sound
   waits and what to do, for as long as it is so: until the musician's next act on the sound; VoiceOver hears it once ·

@@ -1,9 +1,60 @@
 import SwiftUI
 
+/// The shelf of a piece screen (kit rules, «Области», «Компоненты и состояния» and «Платформа и экран»; canvas B-62,
+/// B-145, P-01): dark, always at the bottom, 72 high in one row in landscape, 124 in two rows of Play's height in
+/// portrait (nothing goes into «Ещё»). The place's block stands first, a `ledge-3` divider after it, then what the
+/// screen puts in the first row; `second` is the portrait's second row, from its left.
+struct PolkaShelfRows<Place: View, First: View, Second: View>: View {
+    let landscape: Bool
+    let place: () -> Place
+    let first: () -> First
+    let second: () -> Second
+
+    init(landscape: Bool, @ViewBuilder place: @escaping () -> Place, @ViewBuilder first: @escaping () -> First,
+         @ViewBuilder second: @escaping () -> Second) {
+        self.landscape = landscape
+        self.place = place
+        self.first = first
+        self.second = second
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: PolkaSpace.sm) {
+                place()
+                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaSize.lineWidth, height: PolkaSize.touchMin)
+                    .accessibilityHidden(true)
+                first()
+            }
+            .frame(height: landscape ? PolkaSize.shelf : PolkaSize.play)
+            if !landscape {
+                HStack(spacing: PolkaSpace.sm) {
+                    second()
+                    Spacer(minLength: 0)
+                }
+                .frame(height: PolkaSize.play)
+            }
+        }
+        .padding(.horizontal, PolkaSpace.md)
+        .frame(height: PolkaSize.shelfHeight(landscape: landscape))
+        .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-shelf")
+    }
+}
+
+extension PolkaSize {
+    /// The shelf's height: one row in landscape, two in portrait (`size.shelf`, `size.shelf-portrait`).
+    static func shelfHeight(landscape: Bool) -> CGFloat {
+        landscape ? shelf : shelfPortrait
+    }
+}
+
 /// An item of the shelf (kit rules, «Компоненты и состояния»): 68×60, an icon of 26 over its `shelf-label`, `on-ledge`
 /// on the dark shelf; pressed `ledge-2`, selected in brass with a 22×3 bar under the label, `nodata` when it cannot act.
 /// With an accessibility text size the label goes and the icon stays, VoiceOver still reading the name (kit rules,
-/// «Размер текста», предложено). A VoiceOver name starts with the visible label («±1 такт, слушать с тактом до и после»).
+/// «Размер текста», предложено). A VoiceOver name starts with the visible label («±1 такт, слушать с тактом до и после»);
+/// Voice Control takes the visible label alone.
 struct PolkaShelfItem: View {
     let icon: PolkaIconName
     let title: String
@@ -21,6 +72,7 @@ struct PolkaShelfItem: View {
         .buttonStyle(PolkaShelfItemStyle(selected: selected))
         .polkaUnavailable(unavailable)
         .accessibilityLabel(spoken ?? title)
+        .accessibilityInputLabels([title])
         .polkaSelected(selected)
     }
 }
@@ -111,6 +163,7 @@ struct PolkaPlayStyle: ButtonStyle {
 /// is the brass one: the step the musician is in the middle of, which its words say too. Pressed `ledge-2`, on brass
 /// `state.play-pressed` (kit rules, «Нажатие и включение»); it cannot act in `nodata` with a `hair` frame. The canvas
 /// draws an icon before «Отсюда» and «Досюда» that the kit's 78 lack, so it has words alone until the kit has them.
+/// VoiceOver reads `spoken`; Voice Control takes the visible words.
 struct PolkaShelfButton: View {
     let title: String
     var spoken: String?
@@ -123,6 +176,7 @@ struct PolkaShelfButton: View {
             .buttonStyle(PolkaShelfButtonStyle(prominent: prominent))
             .polkaUnavailable(unavailable)
             .accessibilityLabel(spoken ?? title)
+            .accessibilityInputLabels([title])
     }
 }
 

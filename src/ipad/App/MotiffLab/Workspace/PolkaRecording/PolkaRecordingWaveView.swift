@@ -59,7 +59,7 @@ struct PolkaRecordingWaveView: View {
         var shown = rows.row(of: session.player.heard)
         while !Task.isCancelled, session.player.state == .playing {
             try? await Task.sleep(for: .seconds(RecordingWaveRows.followEvery))
-            session.looked(voiceOver: UIAccessibility.isVoiceOverRunning)
+            session.publishChange(forVoiceOver: UIAccessibility.isVoiceOverRunning)
             let row = rows.row(of: session.player.heard)
             guard row != shown, !Task.isCancelled else { continue }
             shown = row

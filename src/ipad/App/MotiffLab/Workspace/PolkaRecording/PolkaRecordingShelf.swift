@@ -23,32 +23,18 @@ struct PolkaRecordingShelf: View {
     private var player: RecordingPlayer { session.player }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: PolkaSpace.sm) {
-                place
-                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaSize.lineWidth, height: PolkaSize.touchMin)
-                    .accessibilityHidden(true)
-                PolkaPlayButton(playing: player.state == .playing, title: playTitle, unavailable: session.soundWaits,
-                                action: session.play)
-                repeatItem
-                edgeButton
-                if landscape { tempoControl }
-                Spacer(minLength: 0)
-            }
-            .frame(height: landscape ? PolkaSize.shelf : PolkaSize.play)
-            if !landscape {
-                HStack(spacing: PolkaSpace.sm) {
-                    tempoControl
-                    Spacer(minLength: 0)
-                }
-                .frame(height: PolkaSize.play)
-            }
+        PolkaShelfRows(landscape: landscape) {
+            place
+        } first: {
+            PolkaPlayButton(playing: player.state == .playing, title: playTitle, unavailable: session.soundWaits,
+                            action: session.play)
+            repeatItem
+            edgeButton
+            if landscape { tempoControl }
+            Spacer(minLength: 0)
+        } second: {
+            tempoControl
         }
-        .padding(.horizontal, PolkaSpace.md)
-        .frame(height: PolkaPieceShelf.height(landscape: landscape))
-        .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ml-shelf")
     }
 
     /// The segment has both its ends: it is what Play plays and «Повтор» repeats.
@@ -73,8 +59,7 @@ struct PolkaRecordingShelf: View {
     }
 
     private var playTitle: String {
-        if player.state == .playing { return text["polkaPiece.pause"] }
-        return text[whole ? "polkaPiece.listenPlace" : "polkaRecording.listen"]
+        player.state == .playing ? text["polkaPiece.pause"] : session.listenTitle
     }
 
     private var repeatItem: some View {
@@ -92,12 +77,7 @@ struct PolkaRecordingShelf: View {
     }
 
     private var tempoControl: some View {
-        PolkaTempo(value: text.format("polkaPiece.percent", String(tempo.percent)), caption: text["polkaRecording.speed"],
-                   name: text["polkaPiece.tempo.name"],
-                   slower: PolkaAction(title: text["polkaPiece.slower"]) { session.stepTempo(by: -1) },
-                   faster: PolkaAction(title: text["polkaPiece.faster"]) { session.stepTempo(by: 1) },
-                   canSlow: tempo.percent > TempoReading.percentRange.lowerBound,
-                   canSpeed: tempo.percent < TempoReading.percentRange.upperBound)
+        PolkaTempo(tempo: tempo, text: text, caption: text["polkaRecording.speed"], step: session.stepTempo)
             .polkaUnavailable(session.soundWaits)
     }
 }

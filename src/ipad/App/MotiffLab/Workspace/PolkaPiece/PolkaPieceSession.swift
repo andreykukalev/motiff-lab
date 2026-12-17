@@ -192,7 +192,7 @@ final class PolkaPieceSession: ObservableObject {
     func show(_ shown: Notice) {
         notice = shown
         noticeEnds?.cancel()
-        noticeEnds = shown.told { [weak self] in
+        noticeEnds = shown.announce { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }
         }
     }
@@ -233,11 +233,11 @@ final class PolkaPieceSession: ObservableObject {
 }
 
 extension PolkaPieceSession.Notice {
-    /// The notice told to VoiceOver as a piece screen shows it, the notes' or the recording's; `over` is called when
-    /// the kit's time for it has passed, for the screen to take it off. Returns that wait, nil when the notice stays
-    /// until it is closed (`PolkaNotice.shownFor`). Starts the wait.
+    /// Posts the notice to VoiceOver as a piece screen shows it, the notes' or the recording's, and starts the wait of
+    /// the kit's time for it, after which `over` is called for the screen to take it off. Returns that wait, nil when
+    /// the notice stays until it is closed (`PolkaNotice.shownFor`).
     @MainActor
-    func told(over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+    func announce(thenExpireOver over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
         UIAccessibility.post(notification: .announcement, argument: text)
         guard let seconds = PolkaNotice.shownFor else { return nil }
         return Task {

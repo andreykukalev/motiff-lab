@@ -136,7 +136,7 @@ final class PolkaRecordingSessionTests: XCTestCase {
         session.play()
         XCTAssertEqual(session.player.state, .playing)
         await until { session.player.state == .stopped }
-        XCTAssertEqual(session.hint, text["polkaRecording.ended"])
+        XCTAssertEqual(session.hint, text.format("polkaRecording.ended", text["polkaRecording.listen"]), "Play is named in words")
 
         session.play()
         XCTAssertEqual(session.hint, text["polkaRecording.hint"], "Play starts over and the words go")
@@ -145,7 +145,8 @@ final class PolkaRecordingSessionTests: XCTestCase {
                                         userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
         await Task.yield()
         XCTAssertEqual(session.player.state, .stopped)
-        XCTAssertEqual(session.hint, text.format("polkaRecording.interrupted", SourceLayers.duration(session.player.heard)))
+        XCTAssertEqual(session.hint, text.format("polkaRecording.interrupted", SourceLayers.duration(session.player.heard), session.listenTitle))
+        XCTAssertEqual(session.hint?.contains(text["polkaRecording.listen"]), true)
         session.step(later: true)
         XCTAssertEqual(session.hint, text["polkaRecording.hint"], "a move of the sound takes the words away")
     }
@@ -171,20 +172,43 @@ final class PolkaRecordingSessionTests: XCTestCase {
         var drawn = 0
         let watching = session.objectWillChange.sink { drawn += 1 }
         defer { watching.cancel() }
-        session.looked(voiceOver: false)
+        session.publishChange(forVoiceOver: false)
         XCTAssertEqual(drawn, 0)
-        session.looked(voiceOver: true)
+        session.publishChange(forVoiceOver: true)
         XCTAssertEqual(drawn, 1)
     }
 
+    /// Brief 4.16, 6.5: each trouble with the sound is said as what it is, with what to do. A file that could not be
+    /// read is not the iPad's audio that did not start; and no text sends the musician to a sign VoiceOver reads as a
+    /// shape, Play is named by its words.
+    func testEachTroubleWithTheSoundHasItsOwnWordsAndPlayIsNamedInWords() {
+        typealias Sound = PolkaRecordingSession.Sound
+        for language in ["ru", "en"] {
+            let text = UIText(language: language)
+            XCTAssertNil(Sound.ready.words(text))
+            XCTAssertEqual(Sound.failed(.noSound).words(text)?.line, text["polkaRecording.noAudio"])
+            XCTAssertEqual(Sound.failed(.noSound).words(text)?.short, text["polkaRecording.noAudio.short"])
+            XCTAssertEqual(Sound.failed(.unreadable).words(text)?.short, text["polkaRecording.failed.short"])
+            XCTAssertNotEqual(Sound.failed(.noSound).words(text)?.line, Sound.failed(.unreadable).words(text)?.line)
+            XCTAssertEqual(Sound.missing.words(text)?.line, text["polkaRecording.missing"])
+            XCTAssertEqual(Sound.loading.words(text)?.short, text["polkaPiece.soundLoading.short"])
+            let play = text["polkaRecording.listen"]
+            for said in [text.format("polkaRecording.ended", play), text.format("polkaRecording.busy", play),
+                         text.format("polkaRecording.interrupted", "0:12", play)] {
+                XCTAssertTrue(said.contains(play), said)
+                XCTAssertFalse(said.contains("▶"), said)
+            }
+        }
+    }
+
     /// Stage 2: the library opens a piece that is only its recording as it opens notes; a PDF alone still has no screen.
-    func testTheLibraryOpensNotesAndARecordingAndNotAPdfAlone() {
+    func testTheLibraryOpensNotesAndARecordingAndNotAPdfAlone() throws {
         XCTAssertTrue(PolkaLibraryRoot.opens(OpenPiece(id: 1, title: "Notes", pages: [], timemap: "")))
         XCTAssertTrue(PolkaLibraryRoot.opens(OpenPiece(id: 2, title: "By ear", pages: [], timemap: "", recording: "src_a")))
         XCTAssertFalse(PolkaLibraryRoot.opens(OpenPiece(id: 3, title: "Scan", pages: [], timemap: "", isDocument: true)))
 
         let sound = OriginalEntry(id: "src_a", kind: "audio", shown: "a.m4a", fileName: "a.m4a", sha256: nil, bytes: nil, pages: nil, kept: "device", inFile: false, held: [])
-        var summary = PieceSummary(origin: "imported", hasNotes: true)
+        var summary = try XCTUnwrap(PieceSummary(answer: #"{"project": {"hasNotes": true}}"#))
         XCTAssertTrue(PolkaLibraryRoot.mayOpen(nil), "not read yet: opening it tells")
         XCTAssertTrue(PolkaLibraryRoot.mayOpen(summary))
         summary.hasNotes = false

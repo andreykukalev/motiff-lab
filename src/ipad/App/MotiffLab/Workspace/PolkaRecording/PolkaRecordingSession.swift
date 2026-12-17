@@ -83,12 +83,13 @@ final class PolkaRecordingSession: ObservableObject {
 
     /// Why what needs the sound cannot act: it is being opened, it is not on this iPad, or it could not be read.
     var soundWaits: String? {
-        switch sound {
-        case .ready: return nil
-        case .loading: return text["polkaPiece.soundLoading.short"]
-        case .missing: return text["polkaRecording.missing.short"]
-        case .failed: return text["polkaRecording.failed.short"]
-        }
+        sound.words(text)?.short
+    }
+
+    /// What Play is called while the sound stands, the name the screen's texts send the musician to: «Слушать место»
+    /// with a whole segment, else «Слушать запись».
+    var listenTitle: String {
+        text[player.segment?.range != nil ? "polkaPiece.listenPlace" : "polkaRecording.listen"]
     }
 
     // MARK: - Listening
@@ -103,7 +104,7 @@ final class PolkaRecordingSession: ObservableObject {
         if player.state == .playing {
             PolkaSpeed.end(PolkaSpeed.playSound, pressed)
         } else {
-            show(PolkaPieceSession.Notice(text: text["polkaRecording.busy"]))
+            show(PolkaPieceSession.Notice(text: text.format("polkaRecording.busy", listenTitle)))
         }
     }
 
@@ -124,8 +125,9 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// The wave looked where the playing sound is (PolkaRecordingWaveView). A row says the sound's place as it was last
-    /// drawn, so while VoiceOver runs the screen is drawn anew with each look; with no VoiceOver nothing is drawn for it.
-    func looked(voiceOver: Bool) {
+    /// drawn, so while VoiceOver runs this publishes a change with each look and the screen is drawn anew; with no
+    /// VoiceOver nothing is published.
+    func publishChange(forVoiceOver voiceOver: Bool) {
         if voiceOver { objectWillChange.send() }
     }
 
@@ -211,13 +213,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// The line under the wave (B-145's hint): what stands in the way of the sound, why it stopped by itself, else what
     /// the next step with the recording is. Nil with a whole segment, which needs no words.
     var hint: String? {
-        switch sound {
-        case .loading: return text["polkaRecording.loading"]
-        case .missing: return text["polkaRecording.missing"]
-        case .failed(.unreadable): return text["polkaLibrary.reason.sound"] + " " + text["polkaLibrary.reason.sound.todo"]
-        case .failed(.noSound): return text["polkaPiece.soundFailed"]
-        case .ready: break
-        }
+        if let waits = sound.words(text) { return waits.line }
         if let halt = player.halt { return words(halt) }
         guard let segment = player.segment else { return text["polkaRecording.hint"] }
         return segment.end == nil ? text.format("polkaRecording.hint.open", SourceLayers.duration(segment.start)) : nil
@@ -226,8 +222,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// Why the sound stopped by itself, in the interface's words: what happened, where the sound waits and what to do.
     private func words(_ halt: RecordingPlayer.Halt) -> String {
         switch halt {
-        case .interrupted: return text.format("polkaRecording.interrupted", SourceLayers.duration(player.heard))
-        case .ended: return text["polkaRecording.ended"]
+        case .interrupted: return text.format("polkaRecording.interrupted", SourceLayers.duration(player.heard), listenTitle)
+        case .ended: return text.format("polkaRecording.ended", listenTitle)
         }
     }
 
@@ -244,7 +240,7 @@ final class PolkaRecordingSession: ObservableObject {
     func show(_ shown: PolkaPieceSession.Notice) {
         notice = shown
         noticeEnds?.cancel()
-        noticeEnds = shown.told { [weak self] in
+        noticeEnds = shown.announce { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }
         }
     }
@@ -260,4 +256,20 @@ final class PolkaRecordingSession: ObservableObject {
         return ScreensProbe.Recording(piece: piece.id, ready: sound == .ready, state: state)
     }
     #endif
+}
+
+extension PolkaRecordingSession.Sound {
+    /// What stands in the way of the sound, in the interface's words (brief 4.16, 6.5): `short` for what waits on the
+    /// shelf, `line` for under the wave, which says what happened and what to do. Nil when the sound is ready. A file
+    /// that could not be read and the iPad's audio that did not start are different troubles with different ways out.
+    func words(_ text: UIText) -> (short: String, line: String)? {
+        switch self {
+        case .ready: return nil
+        case .loading: return (text["polkaPiece.soundLoading.short"], text["polkaRecording.loading"])
+        case .missing: return (text["polkaRecording.missing.short"], text["polkaRecording.missing"])
+        case .failed(.unreadable):
+            return (text["polkaRecording.failed.short"], text["polkaLibrary.reason.sound"] + " " + text["polkaLibrary.reason.sound.todo"])
+        case .failed(.noSound): return (text["polkaRecording.noAudio.short"], text["polkaRecording.noAudio"])
+        }
+    }
 }

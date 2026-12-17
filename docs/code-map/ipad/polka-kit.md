@@ -26,7 +26,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
-  screen or in a panel), `PolkaShelfControls.swift` (shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (its number a button with
+  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (its number a button with
   `open`), `PolkaSegments.swift`, `PolkaSlider.swift` (B-65's slider: a whole value under the finger, one adjustable
   element; its measures the canvas's until the kit has a slider), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
   the kit's on colours; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift`, `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`

@@ -20,11 +20,13 @@ looped segment; saved segments, marks, the panel «Звук записи», zoom
   take is told), `place(at:)` and `step(later:)` (a touch of the wave and VoiceOver's step), `toggleRepeat`,
   `stepTempo`, `markEdge` («Отсюда» or «Досюда», whichever the shelf shows, dropped when it follows another at once),
   `clearSegment`. The words: `placeWords` (the place block's two lines and what VoiceOver hears), `hint` (the line
-  under the wave), `soundWaits` (why what needs the sound cannot act). `heard(at:)` asks the player where the sound is
-  once a frame for all the rows; `looked(voiceOver:)` draws the screen anew for the wave's look at the playing sound
+  under the wave), `soundWaits` (why what needs the sound cannot act), both from `Sound.words` (each trouble with the sound in its own
+  words: a file not read is not the iPad's audio that did not start), `listenTitle` (Play's name, which the texts
+  send the musician to). `heard(at:)` asks the player where the sound is
+  once a frame for all the rows; `publishChange(forVoiceOver:)` draws the screen anew for the wave's look at the playing sound
   while VoiceOver runs, so the place a row says is true.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave and the shelf; no strip
-  and no panel yet) and `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the recording's
+  and no panel yet; the session's notice over the foot of the wave, where the notes' stands: `PolkaPieceOverFoot`) and `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the recording's
   length, «Ещё» with «Сведения о пьесе»).
 - `PolkaRecordingWaveView.swift`: `PolkaRecordingWaveView` (the rows in one scroll, the line under them, the row the
   playing sound enters brought into view), `PolkaRecordingRow` (a row: the bars, the segment, the sound's line and its
@@ -32,7 +34,7 @@ looped segment; saved segments, marks, the panel «Звук записи», zoom
   bars; equal bars are not made again), `PolkaRecordingStripes` (the hatching of a segment with no end yet),
   `PolkaRecordingFollowing` (what follows the sound: a `TimelineView` that runs only while the sound plays).
 - `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the one button
-  «Отсюда» or «Досюда», the speed; two rows in portrait.
+  «Отсюда» or «Досюда», the speed, in the kit's `PolkaShelfRows` as the notes' shelf; two rows in portrait.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row, the bars of the last row, the time labels), `Workspace/RecordingMarkPresses.swift`
