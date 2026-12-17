@@ -1,6 +1,5 @@
 import AVFoundation
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A recording's sound read on the iPad (decision records 0014 and 0022): mono 16-bit at 22,050 Hz, as the web app takes it
 /// out (Scripts/import/recording.ts), so only the sound, never the file, goes to the scan server, in the parts music-core
@@ -248,9 +247,6 @@ struct HeardRecording: Sendable {
 /// server several at once (PartHearing), and the notes heard in each kept for music-core to join.
 @MainActor
 enum RecordingHearing {
-    /// The recordings the iPad can read the sound of: audio, and the sound of a video.
-    static let recordings: [UTType] = [.audio, .movie]
-
     /// The notes heard in the recording, or why there are none. `progress` tells what is happening.
     static func hear(_ url: URL, account: Account, text: UIText, progress: (String) -> Void) async -> Result<HeardRecording, RecordingProblem> {
         progress(text["transcribe.decoding"])

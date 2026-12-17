@@ -2,38 +2,20 @@ import AVFoundation
 import Foundation
 import YouTubeKit
 
-/// «По ссылке YouTube», only in Andrei's own builds (project.internal.yml, his request of 2026-12-09): he
-/// tests recognition on many recordings and no longer exports each from YouTube by hand. This iPad reads the video's
-/// streams (YouTubeKit: on the device first, the library author's server only when that fails, which learns the video's
-/// id and nothing else), takes the sound alone and copies it into an .m4a file named by the video's title, and the file
-/// becomes a recording piece as one picked in Files does (`RecordingPiece`); its notes are recognised in Sources as any
-/// recording's. The file lies in a folder of its own under the temporary folder only until the piece has its copy. Players
-/// never see this: the product takes only the player's own file (2026-10-31), and the App Store refuses a YouTube
-/// download (App Review Guidelines 5.2.3).
+/// The sound of a YouTube video, only in Andrei's own builds (project.internal.yml, his request of 2026-12-09): he
+/// tests recognition on many recordings and no longer exports each from YouTube by hand. «Добавить по ссылке»
+/// (PolkaLinkDialog, canvas B-151) asks for the link; this iPad reads the video's streams (YouTubeKit: on the device
+/// first, the library author's server only when that fails, which learns the video's id and nothing else), takes the
+/// sound alone and copies it into an .m4a file named by the video's title, and the file is added as any recording is
+/// (`PolkaIntake.add`). The file lies in a folder of its own under the temporary folder only until the piece has its
+/// copy. Players never see this: the product takes only the player's own file (2026-10-31), and the App Store refuses
+/// a YouTube download (App Review Guidelines 5.2.3).
 enum YouTubeAudio {
     /// Why a link gave no sound: not a video on YouTube, no sound to take, or what the system or YouTubeKit said went wrong
     /// (nil: nothing said).
     enum Failure: Error, Equatable, Sendable {
         case notLink, noSound
         case failed(String?)
-    }
-
-    /// Why no piece was made of a link: no sound from it, or no piece of its sound.
-    enum PieceFailure: Error, Equatable {
-        case sound(Failure)
-        case piece(RecordingPiece.Failure)
-    }
-
-    /// The piece made of the video's sound at `link` (`sound`), as a recording picked in Files is (`RecordingPiece`), music-core
-    /// writing in `language`, or why there is none.
-    static func piece(_ link: String, language: String) async -> Result<URL, PieceFailure> {
-        switch await sound(link) {
-        case .failure(let failure):
-            return .failure(.sound(failure))
-        case .success(let sound):
-            defer { try? FileManager.default.removeItem(at: sound.deletingLastPathComponent()) }
-            return await RecordingPiece.make(sound, language: language).mapError(PieceFailure.piece)
-        }
     }
 
     /// The video's sound at `link`, copied into an .m4a file named by its title in a folder of its own under the temporary

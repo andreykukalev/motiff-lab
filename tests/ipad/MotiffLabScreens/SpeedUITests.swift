@@ -344,7 +344,40 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
+    /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the file
+    /// looked at, the dialog drawn). The file comes as the app is launched (`-ml-screens-incoming`), so each
+    /// repetition launches the app again; the launch itself is outside the mark.
+    func testIncomingSoundToItsChoice() throws {
+        try incoming("sound", SpeedMark(action: "intake.choice", signpost: "intake-choice", budget: .panel)) { walk in
+            walk.element(id: "ml-intake-add").exists
+        }
+    }
+
+    /// «Звук из видео» shown until the first of the video's wave is drawn (`video.first-wave`), on the walk's 50 seconds
+    /// of sound; an hour's concert shows its first 20 seconds' wave as soon, the rest after.
+    func testVideoSoundToItsFirstWave() throws {
+        try incoming("video", SpeedMark(action: "video.first-wave", signpost: "video.first-wave", budget: .openPiece)) { walk in
+            let play = walk.element(id: "ml-video-play")
+            return play.exists && play.isEnabled
+        }
+    }
+
     // MARK: - Helpers
+
+    /// What `-ml-screens-incoming` names comes at each launch until `shown`; the app is closed between two.
+    private func incoming(_ what: String, _ mark: SpeedMark, shown: @escaping (Walk) -> Bool) throws {
+        try Speed.asked()
+        continueAfterFailure = true
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let walk = Walk(tag: "speed", dark: false, test: self)
+        defer {
+            walk.app.terminate()
+            XCUIDevice.shared.orientation = .portrait
+        }
+        Speed.signposts([mark], in: self, timeout: 40, settle: 0.5, act: {
+            walk.launch(["-ml-screens-reset", "-ml-screens-incoming", what])
+        }, until: { shown(walk) }, back: { walk.app.terminate() })
+    }
 
     /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
     private func speedPanel(_ walk: Walk, _ action: String) throws {

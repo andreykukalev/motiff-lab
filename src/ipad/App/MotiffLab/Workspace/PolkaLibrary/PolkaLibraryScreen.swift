@@ -153,6 +153,8 @@ struct PolkaLibraryScreen: View {
         } else if choosingWay {
             PolkaLibraryAddDialog(text: text, close: { choosingWay = false }) { chosen in
                 choosingWay = false
+                // A video is picked in the system's picker of «Фото» and only its sound is taken (PolkaIntake).
+                guard chosen != .video else { return PolkaIntake.shared.pickVideo() }
                 way = chosen
                 picking = true
             }

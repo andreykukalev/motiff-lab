@@ -471,4 +471,6 @@ enum PolkaMeasure {
     static let waveEdgeTimeWidth: CGFloat = 120
     /// canvas B-146: подсказка у карточек границ не шире 210
     static let waveEdgeHintWidth: CGFloat = 210
+    /// canvas B-152: диалог «Звук из видео» 900 шириной
+    static let videoDialogWidth: CGFloat = 900
 }

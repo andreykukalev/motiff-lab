@@ -178,16 +178,20 @@ final class SourcesController: ObservableObject {
 
     /// A recording added as an original without hearing it: its sound copied here (kept "device"), its description in the
     /// project file. The same recording as a deleted one comes back with its id, as music-core knows it by its bytes.
+    /// A sound that could not be kept leaves no original (`OriginalSounds.add`).
     func addRecording(_ picked: URL) async {
         guard let projectId else { return }
-        let fields = OriginalSounds.picked(picked).addition(now: Self.now())
-        guard let object = await change(.sourcesOriginalAdd, fields), let id = object["id"] as? String else { return }
-        guard OriginalSounds.keep(picked, project: projectId, original: id) else {
+        switch await OriginalSounds.add(picked, to: piece, project: projectId, now: Self.now()) {
+        case .failure(.refused(let answer)):
+            await took(answer)
+        case .failure(.notKept):
             status = text["sources.sheet.soundNotKept"]
-            return
+            await refresh()
+        case .success(let added):
+            guard await took(added.answer) != nil else { return }
+            await refresh()
+            toast = SourcesToast(text: text.format("sources.sheet.toastAdded", picked.lastPathComponent))
         }
-        await refresh()
-        toast = SourcesToast(text: text.format("sources.sheet.toastAdded", picked.lastPathComponent))
     }
 
     /// «Удалить только оригинал» or «Удалить вместе с нотами» (0030, section 4): the toast undoes it by writing the file
@@ -430,7 +434,13 @@ final class SourcesController: ObservableObject {
     /// shown over it are (a fragment for a draft taken there, `SourcesDrafts.swift`).
     @discardableResult
     func change(_ name: PieceCore.Call, _ fields: [String: Any], on shown: Int32? = nil) async -> [String: Any]? {
-        let answer = await call(name, fields, on: shown)
+        await took(call(name, fields, on: shown))
+    }
+
+    /// music-core's answer to one of the sheet's operations taken as the sources, saved to the project file at once;
+    /// nil, with why in `status`, when it is a refusal.
+    @discardableResult
+    private func took(_ answer: String) async -> [String: Any]? {
         guard let object = facadeObject(answer), object["error"] == nil, let read = SourceLayers(answer: answer) else {
             status = facadeObject(answer)?["message"] as? String ?? text["sources.sheet.failed"]
             refusedInWords = facadeObject(answer)?["error"] as? String == "unavailable"

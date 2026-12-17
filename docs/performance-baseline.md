@@ -114,6 +114,16 @@ The saved segments (lane segments) add two, not run yet either: `panel.recording
 answer, read as the screen appears, so the first frame holds it) and `play.sound.segment` (`testRecordingSegmentPlay`:
 a touch of a saved segment's row to the recording's player playing it, the mark and the 100 ms of Play).
 
+A recording that comes from outside (stage 2, lane E) adds two, not run yet either: `intake.choice`
+(`testIncomingSoundToItsChoice`: a sound's file handed to the app until «Добавить запись» asks where it goes, mark
+`intake-choice`, 150 ms as a dialog with its content; the file's protection and length are read inside it) and
+`video.first-wave` (`testVideoSoundToItsFirstWave`: «Звук из видео» shown until the first of the video's wave is
+drawn, the mark of the same name, 1000 ms; the wave of a long video grows after it, 20 seconds of sound at a time,
+and the dialog's own first frame does not wait for it). Both files come as the app is launched
+(`-ml-screens-incoming`), so each repetition launches the app again and the launch is outside the mark. The two
+budgets are proposed here, not in `docs/performance.md`: Andrei's to confirm. The stretch written at the end
+(`AVAssetExportSession`) has no mark: its time is the length of the stretch, and the dialog says «Добавляется…».
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap

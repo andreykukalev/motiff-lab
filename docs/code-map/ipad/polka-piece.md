@@ -51,7 +51,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее», or with another action the session offers, `offer`), which the notes' screen lays over the notes
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
-  ([polka-recording](polka-recording.md)) of the recording chosen among the materials: the notes stay alive under it
+  ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added
+  from outside (`landing`, [polka-intake](polka-intake.md): the materials are read again and it is shown, once): the notes stay alive under it
   (their web view is made once, in its place), with nothing else of their screen built (the frame's `covered`: no
   top bar, strip, shelf, panel or element over the notes, so VoiceOver and the UI tests, which read hidden elements
   too, find none), taking no touch, their sound stopped and their page covered
@@ -91,9 +92,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel,
   «Ещё» and «Что делает касание»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
   `open` (`beginOpening`) and ended by `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`),
-  or by `PolkaRecordingSession.appeared` when a recording's Play can answer; stage 2's `zoom` (a step of the
+  or by `PolkaRecordingSession.open` when a recording's Play can answer; stage 2's `zoom` (a step of the
   recording's wave) and `view-switch` (the notes and a recording of the piece changing places: `beginOpening` takes
-  the name of the interval it begins).
+  the name of the interval it begins), and `intake-choice` and `video.first-wave` of a recording that comes from
+  outside ([polka-intake](polka-intake.md)).
   `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-strip` (its value
   the stretch in view), `ml-panel`, `ml-page` (the page counter), `ml-materials` with its rows `ml-materials-notes`

@@ -113,6 +113,17 @@ final class RecordingWaveRowsTests: XCTestCase {
                        [42_500, 43_000, 43_500, 44_000, 44_500, 45_000, 45_500])
     }
 
+    func testAVideosWholeSoundInOneRowIsWrittenAtALongerStepTheLongerItIs() {
+        // Its one row is the whole video (PolkaVideoSoundWave); the kit's gap between two times is 100 points.
+        func video(_ length: Int) -> RecordingWaveRows {
+            RecordingWaveRows(length: length, width: 856, stretch: length, from: 0)
+        }
+        XCTAssertEqual(video(400_000).labels(of: 0), [0, 60_000, 120_000, 180_000, 240_000, 300_000, 360_000], "B-152: 6:40 every minute")
+        XCTAssertEqual(video(7_200_000).labels(of: 0), [0, 1_800_000, 3_600_000, 5_400_000, 7_200_000], "two hours: every half hour")
+        XCTAssertEqual(video(36_000_000).labelEvery, 3_600_000, "ten hours: every hour")
+        XCTAssertEqual(video(3_000).labelEvery, 500, "a short clip as a row drawn close")
+    }
+
     func testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway() {
         XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [0, 1, 2]))
         XCTAssertTrue(RecordingWaveRows.follows(true, row: 3, entered: true, seen: [0, 1, 2]), "the sound enters a row out of view: the rows go with it")

@@ -62,7 +62,9 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)),
   `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, «Отсюда»,
   «Досюда», «Повтор», the speed, Pause and back; the wave drawn close with the edges nudged, «Звук записи», and the
-  notes and a recording of one piece changing places ([polka-recording](ipad/polka-recording.md)).
+  notes and a recording of one piece changing places ([polka-recording](ipad/polka-recording.md)),
+  `PolkaIntakeUITests.swift` a file that comes from another app: added to a piece or as a new one, a protected track
+  refused, the stretch of a video's sound ([polka-intake](ipad/polka-intake.md)).
 - The speed tests ([`../performance-baseline.md`](../performance-baseline.md), «2.0 stage 1»), only with `SPEED_TEST`:
   `Speed.swift` the harness (`Speed.signposts` measures the app's `PolkaSpeed` intervals through
   `XCTOSSignpostMetric`, `Speed.hitches` a scroll), `SpeedUITests.swift` the journeys; `tests/ipad/speed-hitches.awk`

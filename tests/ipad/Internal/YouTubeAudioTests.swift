@@ -19,10 +19,10 @@ final class YouTubeAudioTests: XCTestCase {
         XCTAssertNil(YouTubeAudio.videoLink("https://vimeo.com/123"))
         XCTAssertNil(YouTubeAudio.videoLink("https://notyoutube.com/watch?v=dQw4w9WgXcQ"))
 
-        guard case .failure(let refused) = await YouTubeAudio.piece("https://vimeo.com/123", language: "ru") else {
-            return XCTFail("a link that is not YouTube made a piece")
+        guard case .failure(let refused) = await YouTubeAudio.sound("https://vimeo.com/123") else {
+            return XCTFail("a link that is not YouTube gave a sound")
         }
-        XCTAssertEqual(refused, .sound(.notLink))
+        XCTAssertEqual(refused, .notLink)
     }
 
     func testAVideosTitleGivesAFileNameFilesCanHold() {
