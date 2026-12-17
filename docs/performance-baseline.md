@@ -109,6 +109,11 @@ scroll view and has no hitch marks, a `SPEED-GAP` line, the iPad's check), `view
 1000 ms) and `view-switch.to-notes` (`testRecordingToNotes`: «К нотам» to the notes back on the screen, the same mark
 and budget; the notes' page lives under the recording, so nothing is engraved again).
 
+The saved segments (lane segments) add two, not run yet either: `panel.recording-segments`
+(`testRecordingSegmentsPanel`: the shelf's «Отрезки» to the panel's first frame, 150 ms; the list is music-core's
+answer, read as the screen appears, so the first frame holds it) and `play.sound.segment` (`testRecordingSegmentPlay`:
+a touch of a saved segment's row to the recording's player playing it, the mark and the 100 ms of Play).
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap

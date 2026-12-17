@@ -4,11 +4,11 @@ import SwiftUI
 /// kept, a stepper of 1 % and the speeds with a button of their own; the pause between laps of the segment; the pitch
 /// moved by semitones and by cents, for a recording that sounds between the piano's keys, with «Сбросить» for the pitch
 /// alone (Andrei's answer 2 of 16 December). A change is heard at once and kept by music-core
-/// (`RecordingSoundKeeper`), whose answer gives every limit here. The numbers shown are the player's, what is heard
+/// (`RecordingWorkKeeper`), whose answer gives every limit here. The numbers shown are the player's, what is heard
 /// now. A piece opened read-only says that nothing of this is saved. The canvas draws the speeds as four framed
 /// buttons; they are the kit's segments here, as the steps of the notes' «Скорость».
 struct PolkaRecordingSoundPanel: View {
-    @ObservedObject var settings: RecordingSoundKeeper
+    @ObservedObject var settings: RecordingWorkKeeper
     @ObservedObject var player: RecordingPlayer
     @ObservedObject var tempo: TempoSetting
     let text: UIText

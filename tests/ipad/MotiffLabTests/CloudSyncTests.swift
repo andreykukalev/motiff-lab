@@ -390,6 +390,19 @@ final class CloudSyncTests: XCTestCase {
         for (place, kind) in kinds { XCTAssertEqual(SyncConflict.kind(place), kind, place) }
     }
 
+    /// 2.0 stage 2 (decision record 0042, 10): what both devices changed in a recording's saved segments and marks, and
+    /// in a setting of its sound, is named, and so listed among the kinds of a conflict, each once.
+    func testARecordingsSegmentsAndItsSoundAreKindsOfAConflict() {
+        XCTAssertEqual(SyncConflict.kind("originals.segments"), .segments)
+        for setting in ["speedPercent", "pauseMs", "semitones", "cents"] {
+            XCTAssertEqual(SyncConflict.kind("originals.sound.\(setting)"), .recordingSound, setting)
+        }
+        XCTAssertEqual(SyncConflict.kind("originals.marks.ink"), .marks, "a PDF's page marks stay marks")
+        let conflict = SyncConflict(title: "By ear", copyTitle: "By ear (previous copy)",
+                                    places: ["originals.sound.cents", "originals.segments", "originals.sound.pauseMs"])
+        XCTAssertEqual(conflict.kinds, [.segments, .recordingSound])
+    }
+
     /// Version 0.6.1 (#582 item 1): the same file added here and on the web, neither with work of its own, is one piece: the
     /// one made first stays on both devices with both copies' details, and this iPad's copy goes here and online.
     func testTheSamePieceAddedHereAndOnTheWebIsOnePiece() async throws {

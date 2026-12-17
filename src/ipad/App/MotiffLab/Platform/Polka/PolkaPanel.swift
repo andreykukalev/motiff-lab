@@ -99,11 +99,7 @@ struct PolkaPanelPlaceRow: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
-            Rectangle().fill(PolkaColor.band)
-                .overlay(alignment: .leading) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
-                .overlay(alignment: .trailing) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
-                .frame(width: PolkaSize.placeSwatch.width, height: PolkaSize.placeSwatch.height)
-                .accessibilityHidden(true)
+            PolkaPlaceSwatch()
             Text(place.about).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             Text(place.name)
                 .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
@@ -117,6 +113,18 @@ struct PolkaPanelPlaceRow: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The swatch of the selected place (`size.place-swatch`: `band` between `edge` lines), before what is said of a place:
+/// a panel's row of the place, a saved segment of a recording in its list (B-148).
+struct PolkaPlaceSwatch: View {
+    var body: some View {
+        Rectangle().fill(PolkaColor.band)
+            .overlay(alignment: .leading) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
+            .overlay(alignment: .trailing) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
+            .frame(width: PolkaSize.placeSwatch.width, height: PolkaSize.placeSwatch.height)
+            .accessibilityHidden(true)
     }
 }
 

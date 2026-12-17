@@ -14,7 +14,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - The recording's screen of «Полка» ([polka-recording](polka-recording.md)): `PolkaRecording/`.
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
   `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
-  `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingSoundKeeper`, `RecordingMarkPresses`
+  `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
   and the walk's `RecordingSeed`.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`, `ScorePractice`,

@@ -4,18 +4,25 @@ import SwiftUI
 /// B-118, B-10): a piece that is only its recording, or one recording of a piece with notes, shown over the notes'
 /// screen (PolkaPieceScreen, `materials`). Laid out by the piece screen's one frame (PolkaPieceFrame), which the notes'
 /// screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), the shelf to listen, slow down and loop a
-/// segment (PolkaRecordingShelf), and «Звук записи» as its panel, opened by the shelf's «Звук» (B-147). It has no
-/// strip; a notice over the wave's foot says what the library tells of the piece, a press on Play the iPad's audio
-/// could not take, and a segment taken off, with the way back. All its state is its session's
-/// (PolkaRecordingSession) and the player's, but the open panel and its height, which are the screen's.
+/// segment (PolkaRecordingShelf), and one panel at a time, «Отрезки записи» from the shelf's «Отрезки» (B-148) or
+/// «Звук записи» from its «Звук» (B-147). It has no strip; a notice over the wave's foot says what the library tells
+/// of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the
+/// way back, and a mark put, with the offer of a name; the name's dialog stands over the whole screen. All its state
+/// is its session's (PolkaRecordingSession) and the player's, but the open panel and its height, which are the
+/// screen's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
     /// The piece's notes and recordings, when the piece has notes too; nil for a piece that is only its recording.
     let materials: PolkaPieceMaterials?
     let back: () -> Void
-    /// «Звук записи» open, and its height in portrait as chosen, kept through a turn of the iPad.
-    @State private var soundOpen = false
+    /// A panel of the recording's screen: one at a time (kit rules, «Области»).
+    enum Panel {
+        case segments, sound
+    }
+
+    /// The panel open, and a panel's height in portrait as chosen, kept through a turn of the iPad.
+    @State private var panel: Panel?
     @State private var panelHeight = PolkaPanelHeight.normal
     @Environment(\.scenePhase) private var scenePhase
 
@@ -28,20 +35,25 @@ struct PolkaRecordingScreen: View {
     }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: soundOpen, panelHeight: panelHeight, line: PolkaRecordingWave.leastHeight) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, panelHeight: panelHeight, line: PolkaRecordingWave.leastHeight) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
         } content: { _, _ in
             PolkaRecordingWaveView(session: session) { told }
         } panel: { layout in
-            if soundOpen {
-                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { soundOpen = false }, resize: { panelHeight = $0 })
+            switch panel {
+            case .segments:
+                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+            case .sound:
+                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+            case nil:
+                EmptyView()
             }
         } strip: {
             EmptyView()
         } shelf: { wide in
-            PolkaRecordingShelf(session: session, landscape: wide, soundOpen: soundOpen, toggleSound: toggleSound)
+            PolkaRecordingShelf(session: session, landscape: wide, panel: panel, toggle: toggle)
         } over: {
-            EmptyView()
+            if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
@@ -49,17 +61,18 @@ struct PolkaRecordingScreen: View {
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
     }
 
-    /// «Звук» on the shelf: «Звук записи» opens (its first frame is marked for the speed tests), or closes.
-    private func toggleSound() {
-        if !soundOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-        soundOpen.toggle()
+    /// «Отрезки» or «Звук» on the shelf: its panel opens (its first frame is marked for the speed tests) in place of
+    /// the other, or closes.
+    private func toggle(_ pressed: Panel) {
+        if panel != pressed { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        panel = panel == pressed ? nil : pressed
     }
 
-    /// The notice over the wave's foot, as the notes' stands over the foot of the notes: what the session tells, a
-    /// segment taken off with the way back.
+    /// The notice over the wave's foot, as the notes' stands over the foot of the notes: what the session tells, with
+    /// what it offers (the way back of a segment taken off or an entry removed, a name for a mark just put).
     @ViewBuilder private var told: some View {
         if let shown = session.notice {
-            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack)
+            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer)
         }
     }
 }

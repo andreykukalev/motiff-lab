@@ -111,15 +111,17 @@ struct PolkaPieceOverFoot<Content: View>: View {
 }
 
 /// A session's notice as a piece screen shows it (kit rules, «Уведомление»), the notes' or the recording's: the words,
-/// and «Вернуть прежнее» when the notice has the way back.
+/// and «Вернуть прежнее» when the notice has the way back, else what the screen offers with it (`offer`: a name for
+/// the mark a recording's notice tells of).
 struct PolkaPieceTold: View {
     let notice: PolkaPieceSession.Notice
     let text: UIText
     let bringBack: () -> Void
+    var offer: PolkaAction?
 
     var body: some View {
         PolkaNotice(text: notice.text,
-                    action: notice.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: bringBack) : nil)
+                    action: notice.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: bringBack) : offer)
             .id(notice.id)
     }
 }

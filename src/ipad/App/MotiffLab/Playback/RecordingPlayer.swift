@@ -138,6 +138,12 @@ final class RecordingPlayer: ObservableObject {
     func markEnd() {
         let before = model
         put(.until(Int(before.tick), after: segment, length: length), after: before)
+        turnRepeatOn()
+    }
+
+    /// «Повтор» on, when it is not: a segment just made or opened goes round («Досюда», a segment drawn by a finger, a
+    /// saved one opened).
+    func turnRepeatOn() {
         if !cycle { apply(.cycle) }
     }
 

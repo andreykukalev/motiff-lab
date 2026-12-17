@@ -52,7 +52,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61), saved by `PieceDetailsFile.save` and
   `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
   `PolkaLibraryDialog.swift`: the library's dialog frame. `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`),
-  a name (`PolkaLibraryNameDialog`), a dialog's buttons.
+  a name (`PolkaLibraryNameDialog`; `initial` for a name to change, `mayBeEmpty` where a name is no condition, as the recording's segments use it), a dialog's buttons.
 - `PolkaLibraryAsking.swift`: `PolkaLibraryAsking` (what the screen asks) and its dialog, which acts on the answer.
   `PolkaLibraryChoosing.swift`: the choosing bar, «Поставить тег» and «Добавить в плейлист» for the pieces ticked.
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). `PolkaLibraryTagEdits.swift`:
