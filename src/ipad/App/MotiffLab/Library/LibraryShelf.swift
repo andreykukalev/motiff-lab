@@ -187,7 +187,7 @@ enum LibraryShelf {
     }
 
     /// The pieces given under their composers (the panel's «По композитору», spec library-on-call §2): each composer once
-    /// whatever its letter case, in the language's order, with their pieces from A; the pieces without a composer last.
+    /// whatever its letter case, by surname (`surname`), with their pieces from A; the pieces without a composer last.
     static func byComposer(_ entries: [LibraryEntry], locale: Locale) -> [LibrarySection] {
         let fromA = entries.sorted { before($0, $1, locale: locale) }
         let named = composers(entries, locale: locale).map { name in
@@ -241,8 +241,8 @@ enum LibraryShelf {
         case .composer:
             return found.sorted { first, second in
                 switch (first.composer, second.composer) {
-                case let (one?, other?) where compare(one, other, locale: locale) != .orderedSame:
-                    return compare(one, other, locale: locale) == .orderedAscending
+                case let (one?, other?) where compareComposers(one, other, locale: locale) != .orderedSame:
+                    return compareComposers(one, other, locale: locale) == .orderedAscending
                 case (nil, _?):
                     return false
                 case (_?, nil):
@@ -254,9 +254,24 @@ enum LibraryShelf {
         }
     }
 
-    /// The composers on the shelf, each once whatever its letter case, in the language's order.
+    /// The composers on the shelf, each once whatever its letter case, by surname (`surname`).
     static func composers(_ entries: [LibraryEntry], locale: Locale) -> [String] {
-        distinct(entries.compactMap(\.composer), locale: locale)
+        distinct(entries.compactMap(\.composer), locale: locale, order: compareComposers)
+    }
+
+    /// The word a composer's name is filed under (answer 9 of build 1.20, canvas B-60): the part before a comma in
+    /// «Бах, Иоганн Себастьян», else the last word, so a particle is never it («Людвиг ван Бетховен» is «Бетховен»);
+    /// a name of one word is itself.
+    static func surname(_ composer: String) -> String {
+        let beforeComma = composer.firstIndex(of: ",").flatMap { clean(String(composer[..<$0])) }
+        return beforeComma ?? composer.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? composer
+    }
+
+    /// The order of two composers wherever they are listed: by surname in the language's order, two of one surname by
+    /// the whole name.
+    private static func compareComposers(_ one: String, _ other: String, locale: Locale) -> ComparisonResult {
+        let bySurname = compare(surname(one), surname(other), locale: locale)
+        return bySurname == .orderedSame ? compare(one, other, locale: locale) : bySurname
     }
 
     /// The tags on the shelf, each once whatever its letter case, in the language's order.
@@ -408,10 +423,12 @@ enum LibraryShelf {
         return order == .orderedSame ? one.url.path < other.url.path : order == .orderedAscending
     }
 
-    private static func distinct(_ texts: [String], locale: Locale) -> [String] {
+    private static func distinct(
+        _ texts: [String], locale: Locale, order: (String, String, Locale) -> ComparisonResult = compare
+    ) -> [String] {
         var seen = Set<String>()
         let unique = texts.filter { seen.insert($0.lowercased()).inserted }
-        return unique.sorted { compare($0, $1, locale: locale) == .orderedAscending }
+        return unique.sorted { order($0, $1, locale) == .orderedAscending }
     }
 }
 
