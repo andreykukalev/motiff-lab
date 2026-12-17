@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Where a recording goes, as its dialogs show it (canvas B-149, B-151, B-152, «Куда»): the pieces that can take one
-/// and the choice, the musician's or, until they choose, the one suggested (`PolkaIntake.suggested`).
+/// and the choice, the musician's or, until they choose, the one suggested (`PolkaIntake.suggested`). On the main actor,
+/// as the library it reads.
+@MainActor
 struct PolkaIntakeWhere {
     let pieces: [LibraryEntry]
     let target: PolkaIntake.Target

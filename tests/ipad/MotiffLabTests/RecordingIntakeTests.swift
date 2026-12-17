@@ -71,6 +71,50 @@ final class RecordingIntakeTests: XCTestCase {
         XCTAssertEqual(files.count, 1, "the one recording's one sound: no second original")
     }
 
+    /// The kit's Für Elise open in music-core, closed after the test with the sounds kept for it.
+    private func examplePiece() async throws -> (piece: OpenPiece, project: String) {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        let project = try XCTUnwrap(piece.own?.id)
+        addTeardownBlock {
+            _ = await MusicCore.run { MusicCore.close(piece: piece.id) }
+            try? FileManager.default.removeItem(at: OriginalSounds.folder(project: project))
+        }
+        return (piece, project)
+    }
+
+    func testARecordingIsAddedAsAnOriginalWhoseSoundIsKeptAndOneNotKeptLeavesNone() async throws {
+        let (piece, project) = try await examplePiece()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("sounds-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+
+        let added = try await OriginalSounds.add(try intakeTone(), to: piece.id, project: project, now: SourcesController.now(), in: root).get()
+        XCTAssertNotNil(OriginalSounds.file(project: project, original: added.id, in: root), "its sound is kept on this iPad")
+        let answered = try XCTUnwrap(SourceLayers(answer: added.answer), "music-core's answer is the piece's sources")
+        XCTAssertEqual(answered.original(added.id)?.kept, "device")
+
+        // A sound that cannot be kept (no folder can be made where the sounds go): the original is taken out again.
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let blocked = root.appendingPathComponent("not-a-folder")
+        try Data("a file".utf8).write(to: blocked)
+        let other = try intakeTone(2_000, named: "Other.wav")
+        guard case .failure(.notKept) = await OriginalSounds.add(other, to: piece.id, project: project, now: SourcesController.now(), in: blocked) else {
+            return XCTFail("a sound not kept is said")
+        }
+        let read = await PieceCore(piece: piece.id).sourceLayers(OriginalSounds.request(project: project)).value.map(SourceLayers.init)
+        let layers = try XCTUnwrap(read)
+        XCTAssertEqual(layers.originals.filter { $0.isRecording && !$0.isRemoved }.map(\.id), [added.id], "no original without its sound")
+    }
+
+    func testARecordingAddedWhosePiecesFileIsNotWrittenIsStillInThePiece() async throws {
+        let opened = try await examplePiece()
+        var piece = opened.piece
+        piece.file = FileManager.default.temporaryDirectory.appendingPathComponent("no-such-\(UUID().uuidString)/piece.motiff.json")
+        let added = try await RecordingIntake.add(try intakeTone(), to: piece, now: SourcesController.now()).get()
+        XCTAssertFalse(added.saved, "the file was not written")
+        XCTAssertNotNil(OriginalSounds.file(project: opened.project, original: added.original), "the recording is in the open piece with its sound")
+    }
+
     func testFreeSpaceIsAskedOfTheIPad() {
         XCTAssertFalse(RecordingIntake.lacksSpace(for: 1))
         XCTAssertTrue(RecordingIntake.lacksSpace(for: .max))

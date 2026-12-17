@@ -102,9 +102,9 @@ final class PolkaIntakeTests: XCTestCase {
     func testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses() async throws {
         let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
         let intake = PolkaIntake()
-        // «Отмена», and another file that comes meanwhile.
-        let leaves: [() -> Void] = [{ intake.dismiss() }, { intake.arrived(URL(fileURLWithPath: "/tmp/elsewhere.pdf")) }]
-        for leave in leaves {
+        // «Отмена», and another file that comes meanwhile (looked at, then refused: it is no sound).
+        let leaves: [(leave: () -> Void, asks: Bool)] = [({ intake.dismiss() }, false), ({ intake.arrived(URL(fileURLWithPath: "/tmp/elsewhere.pdf")) }, true)]
+        for (leave, asks) in leaves {
             let shared = inbox.appendingPathComponent("Concert-\(UUID().uuidString).mp4")
             try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
             try FileManager.default.copyItem(at: try intakeVideo(), to: shared)
@@ -114,31 +114,41 @@ final class PolkaIntakeTests: XCTestCase {
             XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path), "the Inbox copy goes as the dialog is left")
             session.close()
             if case .video = intake.step { XCTFail("the video's dialog is left") }
+            if asks { _ = try await asked(intake) }
             intake.dismiss()
         }
     }
 
-    func testAFileThatComesWhileARecordingIsAddedIsNotTakenAndLeavesNoCopy() async throws {
-        let library = library()
+    func testAFileThatComesWhileAnotherIsLookedAtIsNotTakenAndLeavesNoCopy() async throws {
         let intake = PolkaIntake()
-        let tone = try intakeTone(named: "Adding \(UUID().uuidString.prefix(8)).wav")
-        let before = Set(ProjectFiles.list(in: ProjectFiles.folder).map(\.url))
-        let adding = Task {
-            await intake.add(PolkaIntake.Sound(url: tone, name: tone.lastPathComponent, milliseconds: 1_000, origin: .files), to: .newPiece, in: library)
-        }
-        for _ in 0..<200 where !intake.busy { try await Task.sleep(nanoseconds: 5_000_000) }
-        XCTAssertTrue(intake.busy, "the adding runs")
+        let first = try intakeTone(2_000, named: "First.wav")
+        intake.arrived(first)
+        // The check runs on the main actor's next turn: the test holds it, so the second file comes while it is due.
+        XCTAssertTrue(intake.busy, "the first file is looked at from the moment it comes")
         let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
         let late = try intakeTone(named: "Late-\(UUID().uuidString).wav", in: inbox)
         intake.arrived(late)
         XCTAssertFalse(FileManager.default.fileExists(atPath: late.path), "no copy is left in the app's Inbox")
-        await adding.value
-        XCTAssertNil(intake.step, "only the first file was taken")
-        if let opened = library.piece?.id { _ = await MusicCore.run { MusicCore.close(piece: opened) } }
-        for made in ProjectFiles.list(in: ProjectFiles.folder).map(\.url) where !before.contains(made) {
-            if let id = await PieceSummary.read(made)?.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
-            try? FileManager.default.removeItem(at: made)
-        }
+        guard case .choosing(let sound) = try await asked(intake) else { return XCTFail("the first file is asked where it goes") }
+        XCTAssertEqual(sound.url, first, "only the first file was taken")
+        XCTAssertFalse(intake.busy)
+        intake.dismiss()
+    }
+
+    func testWhatIPadOSLeftInTheInboxGoesButTheFileOfTheDialogOnTheScreen() async throws {
+        let intake = PolkaIntake()
+        let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
+        let left = try intakeTone(named: "Left-\(UUID().uuidString).wav", in: inbox)
+        let shared = try intakeTone(named: "Shared-\(UUID().uuidString).wav", in: inbox)
+        intake.arrived(shared)
+        intake.clearInbox()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: left.path), "nothing goes while a file is looked at")
+        guard case .choosing = try await asked(intake) else { return XCTFail("the shared file is asked where it goes") }
+        intake.clearInbox()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: left.path), "a copy no dialog is about goes")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: shared.path), "the dialog's file stays")
+        intake.dismiss()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path))
     }
 
     func testARecordingAddedToAPieceIsOneMoreMaterialOfThatPieceWhichShowsIt() async throws {
@@ -219,7 +229,7 @@ final class PolkaIntakeTests: XCTestCase {
         let whys: [PolkaIntake.Why] = [
             .sound(.protected), .sound(.unreadable), .sound(.noSpace), .sound(.noSound),
             .video(.protected), .video(.noSound), .video(.unreadable), .video(.noSpace),
-            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected),
+            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected), .unsaved,
         ]
         for language in ["ru", "en"] {
             let text = UIText.of(language)
@@ -234,6 +244,10 @@ final class PolkaIntakeTests: XCTestCase {
         let russian = PolkaIntakeWords.refusal(PolkaIntake.Refused(name: "Autumn-live.m4p", why: .sound(.protected)), UIText.of("ru"))
         XCTAssertEqual(russian.title, "Эту запись открыть нельзя")
         XCTAssertTrue(russian.what.hasPrefix("«Autumn-live.m4p» защищена от копирования."), "canvas B-150")
+        let added = PolkaIntakeWords.refusal(PolkaIntake.Refused(name: "Lesson.wav", why: .unsaved), UIText.of("ru"))
+        XCTAssertEqual(added.title, "Запись добавлена", "a recording in the piece whose file was not written is not said to be not added")
+        XCTAssertEqual(PolkaIntake.Why.unsaved.icon, .info)
+        XCTAssertEqual(PolkaIntake.Why.video(.protected).icon, .lock)
         let sound = PolkaIntake.Sound(url: URL(fileURLWithPath: "/tmp/a.m4a"), name: "a.m4a", milliseconds: 127_000, origin: .files)
         XCTAssertEqual(PolkaIntakeWords.detail(of: sound, UIText.of("ru")), "2:07 · из «Файлов» · копия останется на этом iPad", "canvas B-149")
     }

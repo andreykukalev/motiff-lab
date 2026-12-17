@@ -5,7 +5,7 @@ import Foundation
 /// and filled it, gets a piece that is only a recording, «Этюд на слух», made as «Добавить пьесу» makes one
 /// (`RecordingPiece.make`) from a tone that swells and fades, 50 seconds long: two rows of the wave on either shape of
 /// the screen, loud and quiet stretches to see in them. `-ml-screens-materials`: it gets «Пьеса с записью», the example
-/// piece's notes with the same tone beside them as a recording, added as Sources adds one (`sources.original.add`, its
+/// piece's notes with the same tone beside them as a recording, added as Sources adds one (`OriginalSounds.add`, its
 /// sound kept on this iPad), for the walk between the notes and a recording. `-ml-screens-incoming <what>`: once the
 /// library is on the screen, a file comes as from another app (`arrive`): `sound`, the tone as «Урок.wav» in the app's
 /// Inbox; `protected`, a bought track's file, «Autumn-live.m4p»; `video`, the tone shown as a video's sound (the walk
@@ -64,9 +64,7 @@ enum RecordingSeed {
               case .success(let opened) = await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: notesTitle),
               let project = opened.own?.id else { return }
         let id = opened.id
-        let request = OriginalSounds.request(OriginalSounds.picked(picked).addition(now: SourcesController.now()), project: project)
-        let answer = await MusicCore.run { PieceCore(piece: id).send(.sourcesOriginalAdd, request) }
-        guard let original = facadeObject(answer)?["id"] as? String, OriginalSounds.keep(picked, project: project, original: original) else {
+        guard case .success = await OriginalSounds.add(picked, to: id, project: project, now: SourcesController.now()) else {
             _ = await MusicCore.run { MusicCore.close(piece: id) }
             return
         }

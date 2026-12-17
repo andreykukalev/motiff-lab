@@ -44,6 +44,8 @@ struct PolkaPieceScreen: View {
     /// The dialog shown over the screen; nil while none is.
     @State private var dialog: Dialog?
     @State private var landscape: Bool?
+    /// The piece's materials have been read once, as the notes landed.
+    @State private var materialsRead = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
@@ -75,10 +77,12 @@ struct PolkaPieceScreen: View {
         }
         .task(id: landing) {
             // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
-            // Again for a recording added from outside, which is then shown.
+            // Again for a recording added from outside, which is then shown; not when that is done (`landing` nil again).
+            guard landing != nil || !materialsRead else { return }
             _ = await session.score.whenRendered()
             guard !Task.isCancelled else { return }
             await materials.read()
+            materialsRead = true
             guard let landing, !Task.isCancelled else { return }
             materials.show(recording: landing)
             landed()

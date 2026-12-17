@@ -58,34 +58,27 @@ enum RecordingIntake {
         return .success(milliseconds)
     }
 
+    /// A recording added to a piece: its original's id, and whether the piece's file was written with it.
+    struct Added: Equatable {
+        let original: String
+        let saved: Bool
+    }
+
     /// The recording added to the piece open in music-core as one more original whose sound this iPad keeps, as
-    /// Sources adds one (`sources.original.add`, `OriginalSounds.keep`), and the piece's file written; answers the new
-    /// original's id. Never on a second copy of the piece: the caller opens it first. A sound that could not be kept
-    /// leaves no original behind (`sources.original.remove`).
-    static func add(_ sound: URL, to piece: OpenPiece) async -> Result<String, RecordingPiece.Failure> {
+    /// Sources adds one (`OriginalSounds.add`: a sound that could not be kept leaves no original), and the piece's file
+    /// written. Never on a second copy of the piece: the caller opens it first. A file that could not be written now
+    /// leaves the recording in the open piece, whose screen writes the file again as it goes (`saved` false).
+    static func add(_ sound: URL, to piece: OpenPiece, now: String) async -> Result<Added, RecordingPiece.Failure> {
         guard let project = piece.own?.id, let file = piece.file else { return .failure(.unopened(nil)) }
-        let id = piece.id
-        let now = ISO8601DateFormatter().string(from: Date())
-        let picked = await Task.detached(priority: .userInitiated) { OriginalSounds.picked(sound) }.value
-        let request = OriginalSounds.request(picked.addition(now: now), project: project)
-        let answer = await MusicCore.run { PieceCore(piece: id).send(.sourcesOriginalAdd, request) }
-        guard let original = facadeObject(answer)?["id"] as? String else {
+        switch await OriginalSounds.add(sound, to: piece.id, project: project, now: now) {
+        case .failure(.refused(let answer)):
             return .failure(.unopened(facadeObject(answer)?["message"] as? String))
-        }
-        let kept = await Task.detached(priority: .userInitiated) { OriginalSounds.keep(sound, project: project, original: original) }.value
-        guard kept else {
-            let gone = facadeRequest(["id": original, "withNotes": false, "now": now])
-            _ = await MusicCore.run { PieceCore(piece: id).send(.sourcesOriginalRemove, gone) }
+        case .failure(.notKept):
             return .failure(.soundNotKept)
+        case .success(let added):
+            let saved = (try? await ProjectFiles.save(piece: piece.id, to: file)) != nil
+            return .success(Added(original: added.id, saved: saved))
         }
-        do {
-            try await ProjectFiles.save(piece: id, to: file)
-        } catch {
-            // The piece is open with the recording in it and its sound is kept: its screen writes the file again as
-            // it goes, so the recording is not taken back; the musician is told that the file was not written now.
-            return .failure(.notSaved((error as? ProjectError) ?? ProjectError.core(nil, else: .notSaved)))
-        }
-        return .success(original)
     }
 
     /// The sound of a recording this iPad has no copy of (the piece came from online, where a sound never goes, ADR
@@ -129,6 +122,17 @@ enum RecordingIntake {
     static func isInboxCopy(_ url: URL, documents: URL = documents) -> Bool {
         let inbox = documents.appendingPathComponent("Inbox", isDirectory: true).resolvingSymlinksInPath().path + "/"
         return url.resolvingSymlinksInPath().path.hasPrefix(inbox)
+    }
+
+    /// Every copy in the app's Inbox removed but those `kept` (the files a dialog is about): what iPadOS left there of
+    /// a file the app was stopped before it took or gave up.
+    static func clearInbox(keeping kept: Set<URL>, documents: URL = documents) {
+        let inbox = documents.appendingPathComponent("Inbox", isDirectory: true)
+        let keep = Set(kept.map { $0.resolvingSymlinksInPath().path })
+        let files = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil)) ?? []
+        for file in files where !keep.contains(file.resolvingSymlinksInPath().path) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     /// The file is done with, taken or refused: a copy iPadOS made for the app is removed, so nothing is left behind

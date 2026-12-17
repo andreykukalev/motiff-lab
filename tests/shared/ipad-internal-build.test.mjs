@@ -20,13 +20,37 @@ const TRACE = /youtu|SoundCloud|PolkaLink|askLink|YouTubeKit|\bdownloading\(|\bb
 const WORDS = /youtube|soundcloud|добавить по ссылке|add by a link|тестовая сборка|test build/i;
 
 /**
+ * A line without its `//` comment, which no build carries. A `//` inside a string («"https://youtube.com/…"») or
+ * inside a multi-line string (`inText`: the line starts in one) is code; answers the code and whether the next line
+ * starts in a multi-line string.
+ */
+function withoutComment(line, inText) {
+    let multi = inText;
+    let single = false;
+    for (let at = 0; at < line.length; at++) {
+        if (line.startsWith('"""', at)) {
+            if (!single) multi = !multi;
+            at += 2;
+        } else if (line[at] === "\\" && (single || multi)) {
+            at++;
+        } else if (line[at] === '"' && !multi) {
+            single = !single;
+        } else if (!single && !multi && line.startsWith("//", at)) {
+            return { code: line.slice(0, at), inText: multi };
+        }
+    }
+    return { code: line, inText: multi };
+}
+
+/**
  * Swift as the default build compiles it: the lines between `#if INTERNAL_TOOLS` and its `#else` or `#endif` are
- * left out (conditions inside are followed), and so are comments, which no build carries.
+ * left out (conditions inside are followed), and so are comments (`withoutComment`).
  */
 function shipped(source) {
     const kept = [];
     /** One entry per open `#if`: whether it is the internal one, and whether its lines are compiled now. */
     const open = [];
+    let inText = false;
     for (const line of source.split("\n")) {
         const directive = /^\s*#(if|elseif|else|endif)\b(.*)$/.exec(line);
         if (directive?.[1] === "if") {
@@ -40,7 +64,9 @@ function shipped(source) {
         } else if (directive?.[1] === "endif") {
             open.pop();
         } else if (open.every((block) => block.compiled)) {
-            kept.push(line.replace(/\/\/.*$/, ""));
+            const read = withoutComment(line, inText);
+            inText = read.inText;
+            kept.push(read.code);
         }
     }
     assert.equal(open.length, 0, "every #if is closed");
@@ -71,6 +97,11 @@ test("the reading of #if INTERNAL_TOOLS keeps the other part and what lies outsi
     const source = ["a", "#if INTERNAL_TOOLS", "askLink()", "#if DEBUG", "x", "#endif", "#else", "b", "#endif", "#if DEBUG", "c // askLink", "#endif"].join("\n");
     assert.equal(shipped(source), "a\nb\nc ");
     assert.throws(() => shipped("#if DEBUG || INTERNAL_TOOLS\n#endif"), /cannot read/);
+    // A link in a string is code, not a comment, and so is one in a multi-line string; a comment after it goes.
+    assert.match(shipped('let link = "https://youtube.com/watch" // a note'), TRACE);
+    assert.equal(shipped('let link = "https://a.b/c" // a note'), 'let link = "https://a.b/c" ');
+    assert.equal(shipped('let quote = "\\"//" // a note'), 'let quote = "\\"//" ');
+    assert.match(shipped('let text = """\nsee https://youtu.be/x\n"""'), TRACE);
 });
 
 test("the words the app carries hold none of its texts", () => {

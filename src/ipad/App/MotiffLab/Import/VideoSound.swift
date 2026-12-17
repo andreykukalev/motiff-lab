@@ -151,6 +151,7 @@ enum VideoSound {
     /// The sound of the video from one moment to another, in milliseconds, written as `<name>.m4a` in a new folder
     /// under the temporary folder (the caller removes the folder once a piece has its copy), or why there is none: no
     /// free space for it, said plainly, or the iPad could not write it. Only the sound is written, only that stretch.
+    /// The task cancelled (the dialog's «Отмена») stops the writing, and nothing of it is left.
     static func extract(_ url: URL, from: Int, to: Int, name: String) async -> Result<URL, RecordingIntake.Refusal> {
         let lent = url.startAccessingSecurityScopedResource()
         defer { if lent { url.stopAccessingSecurityScopedResource() } }
@@ -165,8 +166,10 @@ enum VideoSound {
         session.outputURL = target
         session.outputFileType = .m4a
         session.timeRange = CMTimeRange(start: time(from), end: time(to))
-        await session.export()
-        guard session.status == .completed else {
+        if !Task.isCancelled {
+            await withTaskCancellationHandler { await session.export() } onCancel: { session.cancelExport() }
+        }
+        guard session.status == .completed, !Task.isCancelled else {
             try? FileManager.default.removeItem(at: folder)
             return .failure(isOutOfSpace(session.error) ? .noSpace : .unreadable)
         }

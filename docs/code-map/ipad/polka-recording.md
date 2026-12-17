@@ -70,6 +70,10 @@ facade; the pencil and «Получить ноты из записи» are later
   `PolkaRecordingHandle` (an edge's handle in the close row, dragged), `PolkaRecordingWave` (the wave's measures).
 - `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, the one of both stretches
   drawn on a wave: the recording's (`PolkaRecordingHandle`) and a video's sound's ([polka-intake](polka-intake.md)).
+- `PolkaWaveMarks.swift`: what a row of a wave draws about its bars, the recording's (`PolkaRecordingRow`) and a
+  video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
+  sound's line with its time in a flag), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
+  `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the speed's
   stepper and presets, the pause between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of

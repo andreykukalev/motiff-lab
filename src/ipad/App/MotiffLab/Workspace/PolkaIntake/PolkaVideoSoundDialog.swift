@@ -33,7 +33,7 @@ struct PolkaVideoSoundDialog: View {
                 if picking {
                     Button(text["polkaIntake.piece.back"]) { picking = false }.buttonStyle(.polka(.normal))
                 } else {
-                    PolkaIntakeButtons(target: place.target, busy: intake.busy, text: text,
+                    PolkaIntakeButtons(target: place.target, busy: intake.busy, stoppable: intake.stoppable, text: text,
                                        action: text[session.isWhole ? "polkaIntake.video.addAll" : "polkaIntake.video.add"],
                                        unavailable: session.state == .ready ? nil : text["polkaIntake.video.reading"],
                                        cancel: intake.dismiss) {
@@ -91,23 +91,21 @@ struct PolkaVideoSoundDialog: View {
 
 /// The wave of a video's sound (canvas B-152): the whole sound in one row, its bars `control-border` and those heard
 /// `ink`; the stretch tinted `band` between its `edge` lines, a brass handle at the foot of each to drag; the sound's
-/// line with its time over it; the time written under the row. A touch puts the sound there. For VoiceOver the row
-/// is one element that says the stretch and moves the sound by a swipe up or down, and each edge is one that the
-/// same swipe moves by a second.
+/// line with its time over it; the time written under the row (these as a recording's row draws them,
+/// PolkaWaveMarks.swift). A touch puts the sound there. For VoiceOver the row is one element that says the stretch and
+/// moves the sound by a swipe up or down, and each edge is one that the same swipe moves by a second.
 struct PolkaVideoSoundWave: View {
     @ObservedObject var session: VideoSoundSession
     let text: UIText
 
     private let look = PolkaRecordingRow.Look.rows
-    private var tintHeight: CGFloat { look.height + PolkaSpace.md * 2 }
-    private var lineHeight: CGFloat { look.height + PolkaSpace.lg * 2 }
 
     var body: some View {
         GeometryReader { proxy in
             let rows = RecordingWaveRows(length: session.length, width: proxy.size.width, stretch: max(1, session.length), from: 0)
             VStack(alignment: .leading, spacing: PolkaSpace.sm + PolkaMeasure.placeKnob) {
                 row(rows)
-                labels(rows)
+                if session.length > 0 { PolkaWaveLabels(rows: rows, row: 0, text: text).accessibilityHidden(true) }
             }
             .padding(.top, PolkaMeasure.waveFlagHeight + PolkaSpace.lg)
         }
@@ -120,11 +118,9 @@ struct PolkaVideoSoundWave: View {
         let whole = session.chosen
         return ZStack(alignment: .leading) {
             if session.state == .ready, let span = rows.span(of: whole, in: 0) {
-                RoundedRectangle(cornerRadius: PolkaRadius.xs).fill(PolkaColor.band)
-                    .frame(width: span.upperBound - span.lowerBound, height: tintHeight)
-                    .offset(x: span.lowerBound)
-                edge(at: span.lowerBound)
-                edge(at: span.upperBound)
+                PolkaWaveTint(span: span, height: look.tintHeight)
+                PolkaWaveEdge(x: span.lowerBound, height: look.tintHeight)
+                PolkaWaveEdge(x: span.upperBound, height: look.tintHeight)
             }
             Rectangle().fill(PolkaColor.controlBorder).frame(height: PolkaSize.lineWidth)
             if let wave = session.wave {
@@ -135,7 +131,9 @@ struct PolkaVideoSoundWave: View {
                 Text(text["polkaIntake.video.reading"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                     .frame(maxWidth: .infinity)
             }
-            if session.state == .ready { sound(at: rows.x(of: session.heard, in: 0)) }
+            if session.state == .ready {
+                PolkaWaveSoundLine(heard: session.heard, x: rows.x(of: session.heard, in: 0), height: look.lineHeight)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: look.height)
@@ -151,48 +149,10 @@ struct PolkaVideoSoundWave: View {
         // Over the row, not in it: the row is one element for VoiceOver, and each handle is its own.
         .overlay(alignment: .leading) {
             if session.state == .ready {
-                PolkaVideoSoundHandle(session: session, rows: rows, edge: .start, height: tintHeight, text: text)
-                PolkaVideoSoundHandle(session: session, rows: rows, edge: .end, height: tintHeight, text: text)
+                PolkaVideoSoundHandle(session: session, rows: rows, edge: .start, height: look.tintHeight, text: text)
+                PolkaVideoSoundHandle(session: session, rows: rows, edge: .end, height: look.tintHeight, text: text)
             }
         }
-    }
-
-    private func edge(at x: Double) -> some View {
-        Rectangle().fill(PolkaColor.edge)
-            .frame(width: PolkaMeasure.placeEdge, height: tintHeight)
-            .offset(x: x - PolkaMeasure.placeEdge / 2)
-    }
-
-    /// The sound's line and its time over it, as a recording's row draws them.
-    @ViewBuilder
-    private func sound(at x: Double) -> some View {
-        Rectangle().fill(PolkaColor.ink)
-            .frame(width: PolkaMeasure.soundLine, height: lineHeight)
-            .offset(x: x - PolkaMeasure.soundLine / 2)
-        Text(SourceLayers.duration(session.heard))
-            .polkaText(PolkaType.appLabel).monospacedDigit()
-            .foregroundStyle(PolkaColor.paper)
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minWidth: PolkaMeasure.waveFlagWidth, minHeight: PolkaMeasure.waveFlagHeight)
-            .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
-            .fixedSize()
-            .frame(width: 0)
-            .offset(x: x, y: -(lineHeight + PolkaMeasure.waveFlagHeight) / 2)
-    }
-
-    private func labels(_ rows: RecordingWaveRows) -> some View {
-        ZStack(alignment: .leading) {
-            ForEach(VideoSoundSession.labels(length: session.length, width: rows.width, gap: RecordingWaveRows.labelGap), id: \.self) { moment in
-                Text(SourceLayers.duration(moment))
-                    .polkaText(PolkaType.caption).monospacedDigit()
-                    .foregroundStyle(PolkaColor.textMuted)
-                    .fixedSize()
-                    .frame(width: 0, alignment: .leading)
-                    .offset(x: rows.x(of: moment, in: 0))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityHidden(true)
     }
 }
 

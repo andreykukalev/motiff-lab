@@ -85,12 +85,7 @@ final class VideoSoundSessionTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: own.path))
     }
 
-    func testTheTimesUnderTheWaveKeepApartWhateverTheLength() {
-        // B-152: 6:40 on 856 points is written every minute.
-        XCTAssertEqual(VideoSoundSession.labels(length: 400_000, width: 856, gap: 100), [0, 60_000, 120_000, 180_000, 240_000, 300_000, 360_000])
-        XCTAssertEqual(VideoSoundSession.labels(length: 3_000, width: 856, gap: 100), [0, 1_000, 2_000, 3_000])
-        XCTAssertEqual(VideoSoundSession.labels(length: 7_200_000, width: 856, gap: 100).count, 5, "two hours: every half hour")
-        XCTAssertEqual(VideoSoundSession.labels(length: 0, width: 856, gap: 100), [])
+    func testTheVideosDayIsWrittenInTheInterfacesLanguage() {
         XCTAssertEqual(VideoSoundSession.day(Date(timeIntervalSince1970: 1_797_328_800), language: "ru").contains("декабря"), true)
     }
 }

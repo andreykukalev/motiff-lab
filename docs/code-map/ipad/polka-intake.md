@@ -19,23 +19,29 @@ here; the test build's download is the one exception, started only by the musici
 - `PolkaIntake.swift`: `PolkaIntake`, the one owner of what is asked (`step`: `choosing` a place for a `Sound`,
   `video` with its session, `refused` with a `Why`; `byLink` only under `INTERNAL_TOOLS`), of `busy`, of `landing`
   (the recording a piece opens on) and of `pickingVideo`. `arrived(_:)` looks at the file (a video goes to its
-  session, a sound through `RecordingIntake.check`), marked `intake-choice` for the speed tests; `picked(_:)` takes
-  the system picker's video (`PickedVideo`); `refuse(video:_:)`; `takeSound(of:named:to:in:)` writes the stretch and
-  adds it; `add(_:to:in:)` is the one adding: a new piece by `RecordingPiece.make`, or to a piece of the library,
-  opened first when it is not on the screen, by `RecordingIntake.add`; whatever happens the sound's file is done
-  with (`finish`: a copy iPadOS made and a folder made for it are removed). `dismiss` gives up what was asked and
-  leaves nothing behind. `pieces(of:)`: only pieces with notes that are not read-only take a recording;
+  session, a sound through `RecordingIntake.check`, `busy` meanwhile, so a second file is not taken), marked
+  `intake-choice` for the speed tests; `picked(_:)` takes the system picker's video (`PickedVideo`);
+  `refuse(video:_:)`; `takeSound(of:named:to:in:)` writes the stretch (`writing`, which «Отмена» stops,
+  `stoppable`) and adds it; `add(_:to:in:)` is the one adding: a new piece by `RecordingPiece.make`, or to a piece of
+  the library, opened first when it is not on the screen, by `RecordingIntake.add` (a file not written then is told
+  as `Why.unsaved`, the recording being in the piece); whatever happens the sound's file is done with (`finish`: a
+  copy iPadOS made and a folder made for it are removed). `dismiss` gives up what was asked and leaves nothing
+  behind; `clearInbox`, as the app goes to the background, removes what iPadOS left in the Inbox that no dialog is
+  about. `pieces(of:)`: only pieces with notes that are not read-only take a recording;
   `suggested(among:open:recent:)`: the piece on the screen, else the one opened last, else a new piece.
 - `PolkaIntakeWhere.swift`: «Куда» as the dialogs draw it: `PolkaIntakeWhere` (the pieces, the target chosen or
   suggested), `PolkaIntakeTargetRows` (the two choices of B-149 and B-151), `PolkaIntakePieceField` (the piece as a
   field that opens the list), `PolkaIntakePieceList` (the pieces with the library's search, `LibraryShelf.apply`),
-  `PolkaIntakeCard` (the file's plate).
+  `PolkaIntakeCard` (the file's plate). `PolkaIntakeWhere` and `PolkaIntakeWords` are on the main actor, as the
+  library they read.
 - `PolkaIntakeDialogs.swift`: `PolkaIntakeHost` (the dialog by `step`, and the system's picker of videos, which asks
   for no access to «Фото»), `PolkaIntakeSoundDialog` (B-149), `PolkaIntakeButtons`, `PolkaIntakeRefusedDialog`
   (B-150, for a sound and for a video), `PolkaIntakeWords` (`detail`, `refusal`: a title, what happened, what to do;
   `line` for a notice).
 - `PolkaVideoSoundDialog.swift`: «Звук из видео» (B-152): `PolkaVideoSoundDialog`, `PolkaVideoSoundWave` (the whole
-  sound in one row with the stretch, the sound's line and the times; one VoiceOver element, the handles over it),
+  sound in one row with the stretch, the sound's line and the times, drawn by `PolkaWaveMarks` of
+  [polka-recording](polka-recording.md) and written at `RecordingWaveRows`' steps; one VoiceOver element, the handles
+  over it),
   `PolkaVideoSoundHandle` (the brass knob, `PolkaEdgeKnob` of [polka-recording](polka-recording.md), dragged; each
   edge adjustable for VoiceOver),
   `PolkaVideoSoundControls` (Play, «Начало здесь», «Конец здесь», the stretch in words, «Взять всё»).
@@ -45,11 +51,12 @@ here; the test build's download is the one exception, started only by the musici
 - Outside the folder: `Workspace/VideoSoundSession.swift` (it counts time, and the folder holds no number but 0, 1
   and 2): one video's sound while its dialog is open: `state`, `facts`, the `wave` as it is read (the first of it
   ends the mark `video.first-wave`), the `stretch` (the whole sound until one is marked; `moveEdge`, `markEdge`,
-  `takeAll`), listening with an `AVPlayer` given the sound alone, `labels`, `take(named:)`, `close` (once: the sound
+  `takeAll`), listening with an `AVPlayer` given the sound alone, `take(named:)`, `close` (once: the sound
   stops, the copy the system made, of «Фото» or in the Inbox, is removed; called by `PolkaIntake.step` as it leaves the
   session, never by the dialog). In [import](import.md): `RecordingIntake.swift` (what a file is, `isProtected`, `check`,
-  `add` to the piece open in music-core, `restore`, free space, the Inbox copy), `VideoSound.swift` (`facts`,
-  `levels` and the pure `Levels`, `soundOnly`, `extract` of a stretch as .m4a, `isOutOfSpace`), `PickedVideo.swift`
+  `add` to the piece open in music-core by `OriginalSounds.add`, then the file written, `restore`, free space, the
+  Inbox copy and `clearInbox`), `VideoSound.swift` (`facts`, `levels` and the pure `Levels`, `soundOnly`, `extract`
+  of a stretch as .m4a, stopped with its task, `isOutOfSpace`), `PickedVideo.swift`
   (the picker's video copied to a temporary folder).
 - The test build (`MOTIFF_INTERNAL=YES`, `src/ipad/App/project.internal.yml`): `src/ipad/Internal/PolkaLinkDialog.swift`
   (`PolkaLinkRow` in «Добавить пьесу», `PolkaLinkDialog`, B-151, YouTube only, and its words in Swift,

@@ -339,7 +339,7 @@ final class PolkaRecordingSession: ObservableObject {
 
     /// A moment to the tenth of a second, «0:12,4» (B-146): the time of an edge that moves by tenths.
     func exact(_ moment: Int) -> String {
-        text.format("polkaRecording.exact", SourceLayers.duration(moment), String(RecordingSegment.tenth(of: moment)))
+        PolkaWaveLabels.exact(moment, text)
     }
 
     /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.

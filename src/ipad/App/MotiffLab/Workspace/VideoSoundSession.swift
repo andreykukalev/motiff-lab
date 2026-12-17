@@ -53,8 +53,6 @@ final class VideoSoundSession: ObservableObject {
 
     /// How often the sound's place is read while it plays, in seconds.
     static let lookEvery = 0.05
-    /// A second, in milliseconds.
-    static let second = 1000
 
     init(video: URL, origin: Origin, temporary: URL? = nil) {
         self.video = video
@@ -126,7 +124,7 @@ final class VideoSoundSession: ObservableObject {
         guard let sound = await VideoSound.soundOnly(of: video), !closed else { return }
         let player = AVPlayer(playerItem: AVPlayerItem(asset: sound))
         if EngineKeeper.silent { player.volume = 0 }
-        let every = CMTime(seconds: Self.lookEvery, preferredTimescale: CMTimeScale(Self.second))
+        let every = CMTime(seconds: Self.lookEvery, preferredTimescale: CMTimeScale(RecordingWaveRows.second))
         watching = player.addPeriodicTimeObserver(forInterval: every, queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.looked(at: time) }
         }
@@ -169,7 +167,7 @@ final class VideoSoundSession: ObservableObject {
     /// The player's look at where the sound is: the place is published, and the sound stops at the end of what it plays.
     private func looked(at time: CMTime) {
         guard playing, time.isNumeric else { return }
-        heard = min(length, max(0, Int((time.seconds * Double(Self.second)).rounded())))
+        heard = min(length, max(0, Int((time.seconds * Double(RecordingWaveRows.second)).rounded())))
         let end = listensToStretch ? chosen.upperBound : length
         if heard >= end {
             pause()
@@ -212,24 +210,13 @@ final class VideoSoundSession: ObservableObject {
 
     // MARK: - What is written of it
 
-    /// The steps the time is written under the wave at, in milliseconds: the smallest that leaves `gap` points from
-    /// one time to the next, whatever the video's length (a minute's clip or a two hours' concert in one row).
-    static let labelSteps = [1000, 5000, 10_000, 30_000, 60_000, 300_000, 600_000, 1_800_000, 3_600_000]
     /// VoiceOver's step for an edge of the stretch, in milliseconds.
     static let edgeStep = 1000
-
-    /// The moments written under a wave `width` points wide: the round ones, the smallest step apart that keeps
-    /// `gap` points between two (B-152 writes every minute of 6:40 on 856 points).
-    static func labels(length: Int, width: Double, gap: Double) -> [Int] {
-        guard length > 0, width > 0 else { return [] }
-        let step = labelSteps.first { Double($0) / Double(length) * width >= gap } ?? labelSteps[labelSteps.count - 1]
-        return Array(stride(from: 0, through: length, by: step))
-    }
 
     /// The stretch's length in words' numbers: whole seconds under a minute (B-152: «55 с»), else nil and it is
     /// written as a time.
     var chosenSeconds: Int? {
-        chosen.count < 60 * Self.second ? (chosen.count + Self.second / 2) / Self.second : nil
+        chosen.count < 60 * RecordingWaveRows.second ? (chosen.count + RecordingWaveRows.second / 2) / RecordingWaveRows.second : nil
     }
 
     /// A day as the dialog names a video's («15 декабря»), in the interface's language.

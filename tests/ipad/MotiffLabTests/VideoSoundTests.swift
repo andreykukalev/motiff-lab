@@ -59,6 +59,19 @@ final class VideoSoundTests: XCTestCase {
         XCTAssertEqual(empty, .failure(.unreadable))
     }
 
+    @MainActor
+    func testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing() async throws {
+        let video = try intakeVideo()
+        let temporary = FileManager.default.temporaryDirectory
+        let folders = { Set(((try? FileManager.default.contentsOfDirectory(atPath: temporary.path)) ?? []).filter { $0.hasPrefix("video-sound-") }) }
+        let before = folders()
+        // The task starts on the main actor once the test waits for it: it is cancelled by then, as by «Отмена».
+        let writing = Task { await VideoSound.extract(video, from: 0, to: 2_000, name: "Stopped") }
+        writing.cancel()
+        if case .success = await writing.value { XCTFail("a stretch whose writing was stopped gives no sound") }
+        XCTAssertEqual(folders(), before, "nothing of it is left")
+    }
+
     func testWantOfFreeSpaceIsToldApartFromOtherFailures() {
         XCTAssertTrue(VideoSound.isOutOfSpace(NSError(domain: AVFoundationErrorDomain, code: AVError.Code.diskFull.rawValue)))
         XCTAssertTrue(VideoSound.isOutOfSpace(NSError(domain: NSCocoaErrorDomain, code: NSFileWriteOutOfSpaceError)))

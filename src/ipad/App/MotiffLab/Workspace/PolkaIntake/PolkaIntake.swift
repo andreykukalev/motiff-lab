@@ -41,11 +41,13 @@ final class PolkaIntake: ObservableObject {
         var temporary: URL?
     }
 
-    /// Why nothing was added: the file or video is refused (B-150), or the adding did not work (brief 6.5).
+    /// Why nothing was added: the file or video is refused (B-150), or the adding did not work (brief 6.5); or the
+    /// recording was added to the piece but the piece's file could not be written now (`unsaved`).
     enum Why: Equatable {
         case sound(RecordingIntake.Refusal)
         case video(RecordingIntake.Refusal)
         case notAdded(PolkaLibraryAdding.Reason)
+        case unsaved
     }
 
     struct Refused: Equatable {
@@ -79,8 +81,11 @@ final class PolkaIntake: ObservableObject {
             left.close()
         }
     }
-    /// A recording is being added (or a video's stretch written): the dialog waits.
+    /// A file that came is being looked at, a recording added or a video's stretch written: the dialog waits, and a
+    /// file that comes meanwhile is not taken.
     @Published private(set) var busy = false
+    /// The video's stretch being written (`takeSound`), which «Отмена» stops; nil while none is.
+    private var writing: Task<Result<URL, RecordingIntake.Refusal>, Never>?
     @Published private(set) var landing: Landing?
     /// The system's picker of videos is open («Звук из видео» of «Добавить пьесу», `pickVideo`).
     @Published var pickingVideo = false
@@ -88,8 +93,9 @@ final class PolkaIntake: ObservableObject {
     // MARK: - What comes
 
     /// A file another app shared with the app or «Файлы» opened with it (`onOpenURL`): a video goes to «Звук из
-    /// видео», a sound is looked at and then asked where it goes, or refused in words. A file that comes while a
-    /// recording is being added is not taken, and a copy iPadOS made of it is removed at once.
+    /// видео», a sound is looked at and then asked where it goes, or refused in words. A file that comes while another
+    /// is looked at or a recording is being added is not taken (one thing at a time, `busy` from this call on), and a
+    /// copy iPadOS made of it is removed at once.
     func arrived(_ url: URL) {
         guard url.isFileURL else { return }
         guard !busy else { return RecordingIntake.finished(with: url) }
@@ -100,8 +106,11 @@ final class PolkaIntake: ObservableObject {
             show(VideoSoundSession(video: url, origin: .file, temporary: RecordingIntake.isInboxCopy(url) ? url : nil))
             return Self.endWhenDrawn(mark)
         }
+        busy = true
         Task {
-            switch await RecordingIntake.check(url) {
+            let checked = await RecordingIntake.check(url)
+            busy = false
+            switch checked {
             case .success(let milliseconds):
                 let origin: Origin = RecordingIntake.isInboxCopy(url) ? .shared : .files
                 step = .choosing(Sound(url: url, name: url.lastPathComponent, milliseconds: milliseconds, origin: origin))
@@ -173,12 +182,20 @@ final class PolkaIntake: ObservableObject {
     // MARK: - Adding
 
     /// The stretch marked in «Звук из видео» written as a sound, then added as any recording; a stretch that could
-    /// not be written is refused in words.
+    /// not be written is refused in words. «Отмена» while it is written stops the writing and leaves the dialog
+    /// (`dismiss`), with nothing written left behind.
     func takeSound(of video: VideoSoundSession, named name: String, to target: Target, in library: LibraryModel) async {
         guard !busy else { return }
+        let writing = Task { await video.take(named: name) }
+        self.writing = writing
         busy = true
-        let taken = await video.take(named: name)
+        let taken = await writing.value
+        self.writing = nil
         busy = false
+        if writing.isCancelled {
+            if case .success(let url) = taken { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+            return dismiss()
+        }
         switch taken {
         case .success(let url):
             let sound = Sound(url: url, name: url.lastPathComponent, milliseconds: video.chosen.count, origin: .video,
@@ -193,12 +210,14 @@ final class PolkaIntake: ObservableObject {
     /// which then opens; or to a piece of the library, which is opened first when it is not the one on the screen,
     /// so the recording is added to the one copy of it open in music-core (`RecordingIntake.add`), and then shows
     /// the recording (`landing`). Either way the sound's file is done with: a copy iPadOS made and a folder made for
-    /// it are removed. What did not work is told with what to do.
+    /// it are removed. What did not work is told with what to do; a recording added whose piece's file could not be
+    /// written now is told as added (`unsaved`), so that it is not added twice.
     func add(_ sound: Sound, to target: Target, in library: LibraryModel) async {
         guard !busy else { return }
         busy = true
         defer { busy = false }
         var failed: PolkaLibraryAdding.Reason?
+        var unsaved = false
         switch target {
         case .newPiece:
             switch await RecordingPiece.make(sound.url, language: library.language) {
@@ -211,14 +230,18 @@ final class PolkaIntake: ObservableObject {
         case .piece(let file):
             if library.piece?.file != file { failed = await open(file, in: library) }
             if failed == nil, let piece = library.piece {
-                switch await RecordingIntake.add(sound.url, to: piece) {
-                case .success(let original): landing = Landing(file: file, original: original)
-                case .failure(let failure): failed = PolkaLibraryAdding.reason(failure)
+                switch await RecordingIntake.add(sound.url, to: piece, now: SourcesController.now()) {
+                case .success(let added):
+                    landing = Landing(file: file, original: added.original)
+                    unsaved = !added.saved
+                case .failure(let failure):
+                    failed = PolkaLibraryAdding.reason(failure)
                 }
             }
         }
         finish(sound)
-        step = failed.map { .refused(Refused(name: sound.name, why: .notAdded($0))) }
+        let why: Why? = failed.map(Why.notAdded) ?? (unsaved ? Why.unsaved : nil)
+        step = why.map { .refused(Refused(name: sound.name, why: $0)) }
     }
 
     /// The piece opened on its screen as from the library; nil when it is the piece on the screen now, else why not.
@@ -241,11 +264,31 @@ final class PolkaIntake: ObservableObject {
 
     /// The dialog closed, by «Отмена», «Понятно» or a touch outside: what was asked is given up, and nothing of the
     /// file is left behind (a copy iPadOS made, a folder made for a sound; a video's copy goes with its session as the
-    /// step is left). Not while a recording is being added.
+    /// step is left). While a video's stretch is written the writing stops, and the dialog goes once it has; not while
+    /// a recording is being added.
     func dismiss() {
+        if let writing { return writing.cancel() }
         guard !busy else { return }
         if case .choosing(let sound) = step { finish(sound) }
         step = nil
+    }
+
+    /// The app goes to the background: what iPadOS left in the app's Inbox that no dialog is about (a file shared
+    /// while the app was stopped before it was taken or given up) is removed; the file the dialog on the screen is
+    /// about stays. Nothing while a file is looked at or added. Not at launch: a file shared with an app that was not
+    /// running is put in the Inbox before the app starts, and handed to it only after.
+    func clearInbox() {
+        guard !busy else { return }
+        switch step {
+        case .choosing(let sound): RecordingIntake.clearInbox(keeping: [sound.url])
+        case .video(let session): RecordingIntake.clearInbox(keeping: [session.video])
+        default: RecordingIntake.clearInbox(keeping: [])
+        }
+    }
+
+    /// Whether «Отмена» can act while the dialog waits: only a video's stretch being written stops.
+    var stoppable: Bool {
+        writing != nil
     }
 
     private func finish(_ sound: Sound) {

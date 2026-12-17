@@ -94,13 +94,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 - `RecordingIntake.swift`, `VideoSound.swift`, `PickedVideo.swift` (2.0 stage 2, [polka-intake](polka-intake.md)): a
   recording that comes from outside. `RecordingIntake`: what a file is by its extension (`kind`), whether it is
   protected from copying (`isProtected`: `.m4p`, else AVFoundation's `hasProtectedContent`), `check` (its length or a
-  `Refusal`: protected, no sound, unreadable, no space), `add(_:to:)` (one more original of the piece open in
-  music-core, `sources.original.add`, its sound kept, the original taken back when the sound could not be kept, the
-  file written), `restore` (the sound of a recording that has none here, kept under the same original), the Inbox
-  copy iPadOS makes (`isInboxCopy`, `finished`). `VideoSound`: a video as what carries a sound: `facts`, `levels`
+  `Refusal`: protected, no sound, unreadable, no space), `add(_:to:now:)` (one more original of the piece open in
+  music-core by `OriginalSounds.add`, the one way Sources and the intake add one, then the file written: `Added`
+  says whether it was), `restore` (the sound of a recording that has none here, kept under the same original), the
+  Inbox copy iPadOS makes (`isInboxCopy`, `finished`, `clearInbox`). `VideoSound`: a video as what carries a sound: `facts`, `levels`
   (an `AVAssetReader` off the main thread, the levels so far handed over every 20 s of sound; `Levels` is the pure
   sum), `soundOnly` (a composition with no picture, for listening), `extract` (the stretch alone as .m4a through
-  `AVAssetExportSession`; want of free space told apart, `isOutOfSpace`). `PickedVideo`: the system picker's video
+  `AVAssetExportSession`, stopped when its task is cancelled; want of free space told apart, `isOutOfSpace`). `PickedVideo`: the system picker's video
   as a file in a temporary folder.
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled

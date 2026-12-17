@@ -85,10 +85,12 @@ struct PolkaIntakeSoundDialog: View {
 }
 
 /// A recording's dialog's two buttons: «Отмена» and the adding, named by where the recording goes («Добавить к
-/// пьесе», «Добавить новой пьесой»); while it is being added both wait and the main one says so.
+/// пьесе», «Добавить новой пьесой»); while it is being added both wait and the main one says so, but «Отмена» stays
+/// for what it can stop (`stoppable`: a video's stretch being written).
 struct PolkaIntakeButtons: View {
     let target: PolkaIntake.Target
     let busy: Bool
+    var stoppable = false
     let text: UIText
     /// The main button's words in place of the usual ones (B-151: «Загрузить», B-152: «Добавить звук участка»).
     var action: String?
@@ -99,7 +101,7 @@ struct PolkaIntakeButtons: View {
 
     var body: some View {
         Button(text["polkaLibrary.cancel"], action: cancel).buttonStyle(.polka(.normal))
-            .polkaUnavailable(busy ? text["polkaIntake.adding"] : nil)
+            .polkaUnavailable(busy && !stoppable ? text["polkaIntake.adding"] : nil)
         Button(busy ? text["polkaIntake.adding"] : action ?? text[target == .newPiece ? "polkaIntake.add.new" : "polkaIntake.add.toPiece"],
                action: add)
             .buttonStyle(.polka(.main))
@@ -109,7 +111,8 @@ struct PolkaIntakeButtons: View {
 }
 
 /// «Эту запись открыть нельзя» (canvas B-150; brief 6.5; Andrei's answer 4 for a video): what happened, in the
-/// file's name where it has one, then what will do instead, and «Понятно». Nothing of the file is kept by then.
+/// file's name where it has one, then what will do instead, and «Понятно». Nothing of the file is kept by then. Also
+/// a recording added whose piece's file could not be written now («Запись добавлена»).
 struct PolkaIntakeRefusedDialog: View {
     let refused: PolkaIntake.Refused
     let text: UIText
@@ -121,7 +124,7 @@ struct PolkaIntakeRefusedDialog: View {
             EmptyView()
         } content: {
             HStack(alignment: .top, spacing: PolkaSpace.md) {
-                PolkaIcon(refused.why.isProtection ? .lock : .nodata, size: PolkaMeasure.iconLarge)
+                PolkaIcon(refused.why.icon, size: PolkaMeasure.iconLarge)
                     .foregroundStyle(PolkaColor.ink)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
                     .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
@@ -144,13 +147,20 @@ struct PolkaIntakeRefusedDialog: View {
 }
 
 extension PolkaIntake.Why {
-    /// Whether the refusal is the file's protection (the lock stands by it).
-    var isProtection: Bool {
-        self == .sound(.protected) || self == .video(.protected)
+    /// The lock by the file's protection, the kit's «нет данных» by what could not be read or made, «i» by a recording
+    /// added whose file was not written now.
+    var icon: PolkaIconName {
+        switch self {
+        case .sound(.protected), .video(.protected): .lock
+        case .unsaved: .info
+        default: .nodata
+        }
     }
 }
 
-/// The intake's words (Russian from the canvas where it has them; brief 6.5: what happened and what to do).
+/// The intake's words (Russian from the canvas where it has them; brief 6.5: what happened and what to do). On the
+/// main actor, as the library's dialog whose words it shares (`PolkaLibraryNotAddedDialog.words`).
+@MainActor
 enum PolkaIntakeWords {
     /// Under a sound's name (B-149): «2:07 · из «Файлов» · копия останется на этом iPad».
     static func detail(of sound: PolkaIntake.Sound, _ text: UIText) -> String {
@@ -183,6 +193,8 @@ enum PolkaIntakeWords {
         case .notAdded(let reason):
             let (what, todo) = PolkaLibraryNotAddedDialog.words(reason, text)
             return (text["polkaIntake.notAdded.title"], what, todo)
+        case .unsaved:
+            return (text["polkaIntake.unsaved.title"], text["polkaIntake.unsaved"], text["polkaIntake.unsaved.advice"])
         }
     }
 
