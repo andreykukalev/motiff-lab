@@ -4,14 +4,30 @@ import XCTest
 /// The waveform of a piece that is only its recording (v1.1, finding 29): its columns from the loudness of every 100 ms,
 /// and a tap across it putting the sound at the moment under it, kept within the recording.
 final class RecordingWaveTests: XCTestCase {
-    func testEachColumnIsItsLoudestStretchAsAShareOfTheLoudest() {
+    private func height(_ level: Int) -> Double { RecordingWave.height(of: level) }
+
+    func testEachColumnIsItsLoudestStretchsHeight() {
         let wave = RecordingWave(levels: [0, 100, 50, 200, 0, 0, 400, 100])
-        XCTAssertEqual(wave.columns(4), [0.25, 0.5, 0, 1])
-        XCTAssertEqual(wave.columns(1), [1])
+        XCTAssertEqual(wave.columns(4), [height(100), height(200), 0, height(400)])
+        XCTAssertEqual(wave.columns(1), [height(400)])
         XCTAssertEqual(wave.columns(16).count, 16, "more columns than levels repeat a level")
         XCTAssertEqual(wave.columns(0), [])
         XCTAssertEqual(RecordingWave(levels: []).columns(4), [])
         XCTAssertEqual(RecordingWave(levels: [0, 0]).columns(2), [0, 0], "silence draws no division by nothing")
+    }
+
+    /// Andrei, 18.12 (brief 7.26, kit «Запись: отрезок, курсор, скорость»): the wave is drawn in decibels, so a quiet tail
+    /// shows: a straight line from the floor, −60 dBFS, to full scale.
+    func testALevelStandsAsHighAsItsDecibelsAboveTheFloor() {
+        XCTAssertEqual(height(32_768), 1, "full scale is the whole row")
+        XCTAssertEqual(height(65_535), 1, "and nothing stands higher")
+        XCTAssertEqual(height(3_277), 2.0 / 3, accuracy: 0.001, "−20 dBFS")
+        XCTAssertEqual(height(328), 1.0 / 3, accuracy: 0.001, "−40 dBFS")
+        XCTAssertEqual(height(104), 1.0 / 6, accuracy: 0.002, "a pedal's tail at −50 dBFS is a sixth of the row, not a dot")
+        XCTAssertEqual(height(33), 0, accuracy: 0.002, "−60 dBFS, the floor")
+        XCTAssertEqual(height(10), 0, "quieter than the floor")
+        XCTAssertEqual(height(0), 0, "silence")
+        XCTAssertEqual(RecordingWave(levels: [104, 32_768]).columns(2)[0], height(104), "a quiet level beside a loud one keeps its height")
     }
 
     func testATapPutsTheSoundAtTheMomentUnderItWithinTheRecording() {
@@ -46,22 +62,22 @@ final class RecordingWaveTests: XCTestCase {
         XCTAssertEqual(RecordingWave.step, 5_000)
     }
 
-    /// 2.0 stage 2 (B-146, the segment drawn large): any stretch of the recording in columns, each still a share of the
-    /// loudest of the whole recording; what lies before the start or past the end is silent.
-    func testAnyStretchIsDrawnInColumnsAsSharesOfTheLoudestOfAll() {
+    /// 2.0 stage 2 (B-146, the segment drawn large): any stretch of the recording in columns, each as high as its level,
+    /// whatever else the stretch holds; what lies before the start or past the end is silent.
+    func testAnyStretchIsDrawnInColumnsAtTheHeightsOfTheirLevels() {
         let wave = RecordingWave(levels: [0, 100, 50, 200, 0, 0, 400, 100])
         XCTAssertEqual(wave.window, 100, "a level every 100 ms unless said")
-        XCTAssertEqual(wave.columns(2, from: 100, to: 300), [0.25, 0.125])
+        XCTAssertEqual(wave.columns(2, from: 100, to: 300), [height(100), height(50)])
         XCTAssertEqual(wave.columns(8, from: 0, to: 800), wave.columns(8), "the whole recording is the stretch from its start to its end")
-        XCTAssertEqual(wave.columns(4, from: 600, to: 1_000), [1, 0.25, 0, 0], "past the end")
-        XCTAssertEqual(wave.columns(4, from: -200, to: 200), [0, 0, 0, 0.25], "before the start")
-        XCTAssertEqual(wave.columns(1, from: -100, to: 250), [0.25], "a column across the start takes what the recording has under it")
-        XCTAssertEqual(wave.columns(4, from: 300, to: 400), [0.5, 0.5, 0.5, 0.5], "closer than a level, the level repeats")
+        XCTAssertEqual(wave.columns(4, from: 600, to: 1_000), [height(400), height(100), 0, 0], "past the end")
+        XCTAssertEqual(wave.columns(4, from: -200, to: 200), [0, 0, 0, height(100)], "before the start")
+        XCTAssertEqual(wave.columns(1, from: -100, to: 250), [height(100)], "a column across the start takes what the recording has under it")
+        XCTAssertEqual(wave.columns(4, from: 300, to: 400), Array(repeating: height(200), count: 4), "closer than a level, the level repeats")
         XCTAssertEqual(wave.columns(3, from: 500, to: 500), [], "no stretch")
         XCTAssertEqual(wave.columns(3, from: 500, to: 100), [])
         let fine = RecordingWave(levels: [10, 20, 30, 40, 50], window: RecordingWave.fine)
-        XCTAssertEqual(fine.columns(5, from: 0, to: 100), [0.2, 0.4, 0.6, 0.8, 1], "a level every 20 ms")
-        XCTAssertEqual(fine.columns(1, from: 40, to: 80), [0.8])
+        XCTAssertEqual(fine.columns(5, from: 0, to: 100), [10, 20, 30, 40, 50].map(height), "a level every 20 ms")
+        XCTAssertEqual(fine.columns(1, from: 40, to: 80), [height(40)])
     }
 
     /// A tone growing through each of its two seconds, on disk in a folder of its own; both go after the test.

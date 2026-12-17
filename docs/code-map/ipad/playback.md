@@ -24,12 +24,16 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
   to the model. Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
-  is over) waits it (`rest`). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
+  is over) waits it (`rest`). A run's last stretch (a lap a pause follows, the file's end) has silence behind it
+  (`silence`, `RecordingRun.flush`) so the stretch unit lets out the window it holds (`held`, its latency in frames
+  of the file), and only the silence's end is told: the tail is heard at any speed, and the pause counts from the last
+  frame heard (`RecordingRun.wait`; E-recloop-12, Andrei 18.12). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
   `halt` says why the sound stopped when the musician did not stop it (`.interrupted`, `.ended`), until the
   musician's next act on the sound: the recording's screen words it ([polka-recording](polka-recording.md)).
   `RecordingSegment.swift`: the segment's rules in ms, pure (an open end, `from`, `until`, `between`, `moved`,
   `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
-  played → the place and the laps, the laps to queue, `heard`, frames ↔ ms). Edge cases `E-recloop-1` to `11`. Tests:
+  played → the place and the laps, the laps to queue, `heard` less what the stretch unit holds, the silence behind the
+  last stretch `flush`, the pause's `wait`, frames ↔ ms). Edge cases `E-recloop-1` to `13`. Tests:
   `RecordingPlayerTests`, `RecordingSegmentTests`, `RecordingRunTests`.
 
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
