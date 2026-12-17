@@ -35,7 +35,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   dialogs («Что делает касание», «Свой темп»: `Dialog`) stand over the screen, which alone ignores the keyboard, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceTopBar.swift` (and `PolkaPieceHeader`: what is known of the piece beside its title, from the kept
-  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Полстраницы вперёд», the bars, the notes'
+  models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Размер» for the screen's shape
+  (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд», the bars, the notes'
   size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a rule
   over every row), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the library's `PolkaLibraryDialog`, listing `PolkaTouch`, the touches that act in this stage,

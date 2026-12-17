@@ -4,9 +4,11 @@ import SwiftUI
 /// iPad for every piece (the version plan's decision 4), never in the project file or online. «По страницам» is the
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
 /// (RollDrawerHeight): «По ширине» in portrait (the kit «Полка», «Книжная ориентация»: upright the notes take the screen's
-/// width; a page whole there is a thumbnail over a panel), «Две рядом» in landscape, which portrait does not offer. The score's page
-/// applies it (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (spec §4.1, v1.7 e-5)
-/// is one choice for both shapes, off until the player turns it on (Andrei, 2026-11-29, v1.7.1: a page turns whole).
+/// width; a page whole there is a thumbnail over a panel), «Две рядом» in landscape, which portrait does not offer; the
+/// player chooses it in «Ещё», «Размер» (`PolkaPieceMore`; Andrei, 2026-12-17). The score's page applies it
+/// (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (spec §4.1, v1.7 e-5) is one
+/// choice for both shapes, off until the player turns it on (Andrei, 2026-11-29, v1.7.1: a page turns whole), and works
+/// with a page whole and across the width, not with two side by side (Andrei, 2026-12-17).
 /// Sight-reading (concert mode) is not kept: it is `PageViewModel`'s, for the piece open now (brief 4.2.11).
 struct PageViewSettings: Equatable, Sendable {
     enum Turning: String, CaseIterable, Sendable {
@@ -25,8 +27,8 @@ struct PageViewSettings: Equatable, Sendable {
         case two
     }
 
-    /// What the score's page is told for the screen's shape (`motiff.pageView`): with `ahead`, one page whole turns first to
-    /// the next one's top half over it.
+    /// What the score's page is told for the screen's shape (`motiff.pageView`): with `ahead`, one page (whole, or at its
+    /// last screen across the width) turns first to the next one's top half over it.
     struct Shown: Equatable, Sendable {
         var turning: Turning
         var size: Size

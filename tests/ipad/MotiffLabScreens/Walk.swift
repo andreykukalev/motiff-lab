@@ -79,15 +79,16 @@ final class Walk {
     /// The half page ahead as a launch's arguments say it (`PageViewSettings.aheadKey`).
     static let halfAhead = "-motiff.pageView.halfAhead"
 
-    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning and half
-    /// page ahead, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every launch
-    /// (the launch's arguments come before what is kept), the half page unless `arguments` say it themselves.
+    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning, sizes and
+    /// half page ahead, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every
+    /// launch (the launch's arguments come before what is kept), the half page unless `arguments` say it themselves.
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
         let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-ml-screens"] + half + arguments
+                               "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
+                               "-motiff.polka.pageSize.landscape", "two", "-ml-screens"] + half + arguments
         app.launch()
     }
 

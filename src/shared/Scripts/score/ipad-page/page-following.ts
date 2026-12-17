@@ -1,6 +1,7 @@
 // «При игре приложение листает само» on the iPad's score page (spec score-reading §4.1, v1.7 e-5; the rule is page-turn.ts
 // `followed`): while the music plays in «По страницам» the view follows the playhead, the next page's top half over the
-// page once the music is in its lower half (page-ahead.ts), the next view at once once it plays there. A turn by hand
+// page once the music is in its lower half (page-ahead.ts; at «По ширине» the lower half of the room on the page's last
+// screen), the next view at once once it plays there. A turn by hand
 // while it plays wins until the next «Играть» or a touch on the playhead or «к игре» (E-score-21, the lead's decision 30).
 // The view shown and how it turns are page-turning.ts's; «Лентой» follows in page-sounding.ts, as before.
 import { followed } from "../page-turn.js";

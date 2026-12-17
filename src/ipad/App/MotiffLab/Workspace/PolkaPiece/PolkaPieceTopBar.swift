@@ -85,7 +85,7 @@ struct PolkaPieceHeader: View {
             .buttonStyle(PolkaPressStyle(surface: .paper))
             .accessibilityLabel(text["polkaPiece.more"])
             .polkaPopover(isPresented: $more) {
-                PolkaPieceMore(session: session, details: details?.open, touches: touches) { more = false }
+                PolkaPieceMore(session: session, landscape: landscape, details: details?.open, touches: touches) { more = false }
             }
         }
     }
