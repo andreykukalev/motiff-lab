@@ -103,7 +103,8 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
-    /// it and `-ml-screens-recording` put a recording in it), then the piece opened last when it has a screen.
+    /// it and `-ml-screens-recording` or `-ml-screens-materials` put a recording in it), then the piece opened last when
+    /// it has a screen.
     private func launch() async {
         #if DEBUG
         if ScreensHook.active {

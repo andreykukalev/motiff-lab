@@ -125,7 +125,7 @@ struct PolkaRecordingEdges: View {
 }
 
 /// A handle on an edge of the segment in the row drawn close (canvas B-146; kit rules, «Выбранное место»: brass handles
-/// at its ends): a brass knob under the edge, taken within a touch target as tall as the tint; a drag moves the edge
+/// at its ends): a brass knob on the foot of the edge, taken within a touch target as tall as the tint; a drag moves the edge
 /// with the finger, as far as an edge may go. What a drag does, the edge's card does with buttons, and VoiceOver has
 /// the card.
 struct PolkaRecordingHandle: View {
@@ -144,7 +144,7 @@ struct PolkaRecordingHandle: View {
                 .frame(width: PolkaMeasure.placeKnob, height: PolkaMeasure.placeKnob)
                 .frame(width: PolkaSize.touchMin, height: height + PolkaMeasure.placeKnob, alignment: .bottom)
                 .contentShape(Rectangle())
-                .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaMeasure.placeKnob / 2)
+                .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2)
                 .gesture(
                     DragGesture()
                         .onChanged { drag in

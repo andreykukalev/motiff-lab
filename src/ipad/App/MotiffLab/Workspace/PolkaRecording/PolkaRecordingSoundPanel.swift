@@ -48,14 +48,15 @@ struct PolkaRecordingSoundPanel: View {
         }
     }
 
-    /// The two steppers of the pitch side by side, each half the panel's width (B-147).
+    /// The two steppers of the pitch side by side, each half the panel's width (B-147), each number over its unit in
+    /// the form the number takes («полутон», «полутона», «полутонов»).
     private func pitch(_ limits: RecordingWorkAnswer.Limits) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             stepper(name: text["polkaRecording.sound.semitones"], value: RecordingWorkAnswer.Sound.signed(player.semitones),
-                    caption: text.count("polkaRecording.sound.semitones.unit", abs(player.semitones)).dropping(String(abs(player.semitones))),
+                    caption: text.count("polkaRecording.sound.semitones.unit", abs(player.semitones)),
                     now: player.semitones, in: limits.semitones) { .semitones($0) }
             stepper(name: text["polkaRecording.sound.cents"], value: RecordingWorkAnswer.Sound.signed(player.cents),
-                    caption: text.count("polkaRecording.sound.cents.unit", abs(player.cents)).dropping(String(abs(player.cents))),
+                    caption: text.count("polkaRecording.sound.cents.unit", abs(player.cents)),
                     now: player.cents, in: limits.cents) { .cents($0) }
         }
     }
@@ -112,14 +113,18 @@ struct PolkaRecordingSoundPanelHost: View {
                             close: close, resize: resize) {
             PolkaRecordingSoundPanel(session: session)
         } footer: {
-            Button(text["polkaRecording.sound.asRecorded"]) { session.settings.reset(pitchOnly: false) }
-                .buttonStyle(.polka(.normal))
-                .polkaUnavailable(session.settings.work?.sound.asRecorded == false ? nil : text["polkaRecording.sound.isAsRecorded"])
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, PolkaSpace.lg)
-                .padding(.vertical, PolkaSpace.md)
-                .background(PolkaColor.paper)
-                .overlay(alignment: .top) { PolkaRule() }
+            Button {
+                session.settings.reset(pitchOnly: false)
+            } label: {
+                Text(text["polkaRecording.sound.asRecorded"]).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.polka(.normal))
+            .polkaUnavailable(session.settings.work?.sound.asRecorded == false ? nil : text["polkaRecording.sound.isAsRecorded"])
+            .accessibilityIdentifier("ml-sound-as-recorded")
+            .padding(.horizontal, PolkaSpace.lg)
+            .padding(.vertical, PolkaSpace.md)
+            .background(PolkaColor.paper)
+            .overlay(alignment: .top) { PolkaRule() }
         }
     }
 }

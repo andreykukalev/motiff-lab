@@ -52,6 +52,10 @@ final class PolkaPieceMaterials: ObservableObject {
         guard shown != nil else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.viewSwitch)
         shown = nil
+        #if DEBUG
+        // The UI tests' probe reads the notes' screen again: the recording's session named itself as it appeared.
+        ScreensProbe.latest = "score"
+        #endif
     }
 
     /// The notes by how they came (B-75): «Ноты из файла», «Ноты по скану», «Ноты по записи», else «Ноты».

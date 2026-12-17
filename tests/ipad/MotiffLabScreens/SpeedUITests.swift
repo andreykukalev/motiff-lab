@@ -240,6 +240,74 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
+    /// «Звук записи» opened by the shelf's «Звук» until its first frame (`panel.first-frame`) with its content, then
+    /// closed, not timed.
+    func testRecordingSoundPanel() throws {
+        try recording { walk in
+            let open = walk.element(id: "ml-recording-sound")
+            let foot = walk.button("Вернуть как в записи")
+            let close = walk.button("Закрыть панель")
+            Speed.signposts([SpeedMark(action: "panel.recording-sound", signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+                open.tap()
+            }, until: { foot.exists }, back: {
+                close.tap()
+                _ = Speed.wait(since: Speed.now()) { !foot.exists }
+                walk.pause(0.5)
+            })
+        }
+    }
+
+    /// A step of the wave closer by «Растянуть запись» until the row drawn close is on the screen (`zoom`), then «Вся
+    /// запись», not timed.
+    func testRecordingZoom() throws {
+        try recording { walk in
+            let closer = walk.button("Растянуть запись")
+            let all = walk.button("Вся запись")
+            Speed.signposts([SpeedMark(action: "zoom.step", signpost: "zoom", budget: .tap)], in: self, act: {
+                closer.tap()
+            }, until: { all.exists }, back: {
+                all.tap()
+                _ = Speed.wait(since: Speed.now()) { !all.exists }
+                walk.pause(0.5)
+            })
+            Speed.gap("zoom.pinch", .scroll, "two fingers over the wave are no scroll view: no hitch marks; the iPad's own check")
+        }
+    }
+
+    /// The piece's recording chosen among its materials until its Play can answer (`view-switch`), then «К нотам», not
+    /// timed here.
+    func testNotesToRecording() throws {
+        try materials { walk in
+            let menu = walk.element(id: "ml-materials")
+            let row = walk.element(id: "ml-materials-recording")
+            Speed.signposts([SpeedMark(action: "view-switch.to-recording", signpost: "view-switch", budget: .openPiece)], in: self, timeout: 30, act: {
+                menu.tap()
+                _ = row.waitForExistence(timeout: 5)
+                row.tap()
+            }, until: {
+                walk.probe().map { $0.screen == "recording" && $0.ready } ?? false
+            }, back: {
+                walk.button("К нотам").tap()
+                _ = Speed.wait(since: Speed.now()) { walk.probe().map { $0.screen == "score" && $0.ready } ?? false }
+                walk.pause(0.5)
+            })
+        }
+    }
+
+    /// «К нотам» until the notes are back on the screen (`view-switch`); the recording is chosen again, not timed.
+    func testRecordingToNotes() throws {
+        try materials { walk in
+            try walk.chooseRecording()
+            Speed.signposts([SpeedMark(action: "view-switch.to-notes", signpost: "view-switch", budget: .openPiece)], in: self, act: {
+                walk.button("К нотам").tap()
+            }, until: {
+                walk.probe().map { $0.screen == "score" && $0.ready } ?? false
+            }, back: {
+                try? walk.chooseRecording()
+            })
+        }
+    }
+
     // MARK: - Helpers
 
     /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
@@ -284,6 +352,14 @@ final class SpeedUITests: XCTestCase {
         try session(.landscapeLeft, Self.recording) { walk in
             try walk.openRecording()
             try walk.until("the wave drawn", timeout: 60) { $0.on("wave") }
+            try body(walk)
+        }
+    }
+
+    /// The walk's piece with notes and a recording opened from the library in landscape, on its notes (RecordingSeed).
+    private func materials(_ body: (Walk) throws -> Void) throws {
+        try session(.landscapeLeft, ["-ml-screens-reset", "-ml-screens-materials"]) { walk in
+            try walk.openNotesWithRecording()
             try body(walk)
         }
     }

@@ -244,9 +244,36 @@ final class Walk {
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
+    /// The walk's piece with notes and a recording (`-ml-screens-materials`: «Пьеса с записью», RecordingSeed) opened
+    /// from the library on its notes, the materials button in its top bar.
+    func openNotesWithRecording() throws {
+        let line = button(beginning: "Пьеса с записью")
+        if !line.waitForExistence(timeout: 20) {
+            let sections = button("Разделы")
+            if sections.exists { try press(sections, "«Разделы»") }
+            try press(button(beginning: "Все пьесы"), "«Все пьесы»")
+        }
+        try press(line, "the piece's line in the library", timeout: 10)
+        try need(element(id: "ml-notes"), "the notes", timeout: 30)
+        try until("the notes drawn", timeout: 30) { $0.screen == "score" && $0.ready }
+        try need(element(id: "ml-materials"), "the materials button", timeout: 10)
+    }
+
+    /// A recording of the piece chosen in the materials' menu, until its screen is there with its sound ready.
+    func chooseRecording() throws {
+        try press(element(id: "ml-materials"), "the materials button")
+        try press(element(id: "ml-materials-recording"), "the recording in the materials' menu")
+        try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
     /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).
     func waveRow() -> XCUIElement {
         said("Запись с 0:00 по")
+    }
+
+    /// The one row of the wave drawn close, «Запись с 0:10 по 0:30» (B-146).
+    func closeRow() -> XCUIElement {
+        said("Запись с ")
     }
 
     // MARK: - Pictures

@@ -45,15 +45,26 @@ final class RecordingSoundKeeper: ObservableObject {
         await kept()
     }
 
-    /// The speed, the pause between laps or the pitch changed: heard at once, then kept by music-core.
+    /// The speed, the pause between laps or the pitch changed: heard at once, then kept by music-core. The player
+    /// keeps a value within its own range, and that is the value sent: music-core changes nothing for one past its
+    /// limits.
     func set(_ change: RecordingSoundChange) {
+        let heard: RecordingSoundChange
         switch change {
-        case .speed(let percent): player.tempo.percent = percent
-        case .pause(let milliseconds): player.lapPause = milliseconds
-        case .semitones(let count): player.semitones = count
-        case .cents(let count): player.cents = count
+        case .speed(let percent):
+            player.tempo.percent = percent
+            heard = .speed(player.tempo.percent)
+        case .pause(let milliseconds):
+            player.lapPause = milliseconds
+            heard = .pause(player.lapPause)
+        case .semitones(let count):
+            player.semitones = count
+            heard = .semitones(player.semitones)
+        case .cents(let count):
+            player.cents = count
+            heard = .cents(player.cents)
         }
-        ask(.set(change))
+        ask(.set(heard))
     }
 
     /// «Сбросить» (the recording's own pitch, the speed and the pause as set) or «Вернуть как в записи» (all its own):

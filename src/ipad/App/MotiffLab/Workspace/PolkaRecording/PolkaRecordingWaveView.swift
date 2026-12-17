@@ -115,7 +115,7 @@ struct PolkaRecordingWaveView<Over: View>: View {
                 following = seen.contains(row)
             } else if row != shown {
                 scroll.scrollTo(row)
-            } else if !seen.contains(row) {
+            } else if !seen.isEmpty, !seen.contains(row) {
                 following = false
             }
             shown = row

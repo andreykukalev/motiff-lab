@@ -58,8 +58,11 @@ enum ScreensProbe {
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
     /// The recording's screen as its session says it (`PolkaRecordingSession`, which sets this as its screen appears):
     /// the piece, whether its sound is ready for Play, and its state as the UI tests assert it, ` at=19040 length=50000
-    /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1` (the sound's position, the recording's length and the segment
-    /// in milliseconds, `none` without one and `12000-open` before «Досюда»). Nil from it once the screen has gone.
+    /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1 zoom=0 pause=0 pitch=0/0` (the sound's position, the recording's
+    /// length and the segment in milliseconds, `none` without one and `12000-open` before «Досюда»; the milliseconds the
+    /// wave drawn close shows, 0 for the whole recording; the pause between laps; the pitch in semitones and cents).
+    /// Nil from it once the screen has gone; back on the notes of the same piece, `latest` is "score" again
+    /// (`PolkaPieceMaterials.showNotes`).
     struct Recording {
         let piece: Int32
         let ready: Bool
