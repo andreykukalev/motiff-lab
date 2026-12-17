@@ -12,6 +12,9 @@ struct PolkaIntakeHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // The screen under a dialog is out of VoiceOver's reach: the dialog is modal (kit rules, «Области»), and the
+            // dialog's own `isModal` covers only its siblings, not the screen it is laid over here.
+            .accessibilityHidden(intake.step != nil)
             .overlay { dialog }
             .photosPicker(isPresented: $intake.pickingVideo, selection: $video, matching: .videos, preferredItemEncoding: .current)
             .onChange(of: video) { _, picked in
