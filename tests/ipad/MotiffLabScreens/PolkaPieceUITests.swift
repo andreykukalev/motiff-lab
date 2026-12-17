@@ -89,14 +89,25 @@ final class PolkaPieceUITests: XCTestCase {
         try details(walk, name)
     }
 
-    /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): off at first, on by a touch, and off
-    /// again, as the rest of the walk turns whole pages.
+    /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes
+    /// (answer 7 of 1.20: «Лентой», «Две рядом», which landscape opens at, Walk.launch); at «Целиком» off at first, on by
+    /// a touch, and off again, as the rest of the walk turns whole pages; then the size the walk opened at again.
     private func halfPageSwitch(_ walk: Walk) throws {
         let half = walk.app.switches["Полстраницы вперёд"]
-        try walk.need(half, "«Полстраницы вперёд» under «Листать»")
+        try walk.press(walk.button("Лентой"), "«Листать: лентой»")
+        try walk.see("no «Полстраницы вперёд» while the piece scrolls") { !half.exists }
+        try walk.press(walk.button("Страницами"), "«Листать: страницами»")
+        let whole = walk.button("Целиком")
+        try walk.need(whole, "«Размер» while the pages turn")
+        let two = walk.button("Две рядом")
+        let opened = two.exists ? two : walk.button("По ширине")
+        if two.exists, two.isSelected { XCTAssertFalse(half.exists, "no «Полстраницы вперёд» at «Две рядом»") }
+        try walk.press(whole, "«Размер: целиком»")
+        try walk.need(half, "«Полстраницы вперёд» under «Размер»")
         XCTAssertEqual(half.value as? String, "0", "off until the musician turns it on")
         try turn(walk, half, to: "1", "the half page on")
         try turn(walk, half, to: "0", "the half page off")
+        try walk.press(opened, "«Размер» as the walk opened")
     }
 
     /// A touch of the switch, which then reads `value`. The miss says what the switch reads, where it stands and what
