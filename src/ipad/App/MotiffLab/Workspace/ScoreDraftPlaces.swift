@@ -252,6 +252,8 @@ extension ScoreController {
             stretchHeard = sound
             Task {
                 await sound.load(url)
+                // Another stretch asked for while this one loaded: that one sounds, not this.
+                guard stretchHeard === sound else { return }
                 sound.playOnce(RecordingSegment(start: stretch.from, end: stretch.to))
             }
             return
