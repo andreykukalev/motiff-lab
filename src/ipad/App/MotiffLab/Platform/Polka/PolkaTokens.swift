@@ -441,4 +441,20 @@ enum PolkaMeasure {
     static let sliderThumb: CGFloat = 26
     /// canvas B-65: обводка бегунка ползунка ink 2
     static let sliderThumbBorder: CGFloat = 2
+    /// canvas B-145: строка волны записи 104 высотой
+    static let waveRowHeight: CGFloat = 104
+    /// canvas B-145: строки волны через 174, блок строки с подписями времени 130
+    static let waveRowGap: CGFloat = 44
+    /// canvas B-145: столбики волны через 4
+    static let waveBarStep: CGFloat = 4
+    /// canvas B-145: столбик волны 2.48 шириной
+    static let waveBarWidth: CGFloat = 2.48
+    /// canvas B-145: 40 секунд записи на 1130 pt строки
+    static let waveSecondWidth: CGFloat = 28.25
+    /// canvas B-145: флажок времени над линией позиции 52×28
+    static let waveFlagWidth: CGFloat = 52
+    /// canvas B-145: флажок времени над линией позиции 52×28
+    static let waveFlagHeight: CGFloat = 28
+    /// canvas B-145: штриховка отрезка без конца, полосы по 6
+    static let waveOpenStripe: CGFloat = 6
 }

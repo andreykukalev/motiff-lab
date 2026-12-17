@@ -1,14 +1,13 @@
 import SwiftUI
 
-/// The piece screen of the kit «Полка» (version 2.0, stage 1; kit rules «Области», canvas B-01, B-62, B-63, B-65, P-01,
-/// P-02): the top bar, the notes at the width the panel leaves, the whole-piece strip and the shelf, in both orientations.
-/// One layout for both, so the notes' web view stays the same view through a turn of the iPad: the place in the notes
-/// (the page keeps its view on a resize, page-layout.ts `keepView`), the place chosen and the open panel all stay, and the
-/// page is told the view for the new shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the
-/// notice above the shelf among it (the place replaced or cleared, with the way back; the sound loading, B-14); in
-/// sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of
-/// «Скорость» are dialogs over the whole screen; a dialog's keyboard is not the screen's, which keeps its shape under it,
-/// and so its orientation, while the dialog moves into the room the keyboard leaves.
+/// The piece screen of the kit «Полка» for a piece's notes (version 2.0, stage 1; canvas B-01, B-62, B-63, B-65, P-01,
+/// P-02), laid out by the piece screen's one frame (PolkaPieceFrame), which a recording's screen shares: the top bar, the
+/// notes at the width the panel leaves, the whole-piece strip and the shelf, with «Скорость» as its panel. The notes'
+/// web view stays the same view through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
+/// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
+/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
+/// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
+/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs.
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
@@ -49,11 +48,24 @@ struct PolkaPieceScreen: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        ZStack {
-            screen.ignoresSafeArea(.keyboard)
+        let sight = pageViews.concert
+        PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true, turned: turned) { wide in
+            PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back)
+        } content: { layout, open in
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark)
+                .accessibilityHidden(sight)
+                .overlay { if sight { PolkaSightReading(session: session) } else { PolkaPieceOverNotes(session: session) } }
+                .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
+                                                    notesHeight: layout.room.height - layout.height) { placeLine = $0 })
+        } panel: { layout in
+            if let panel { panelView(panel, layout: layout) }
+        } strip: {
+            PolkaPieceStrip(session: session)
+        } shelf: { wide in
+            PolkaPieceShelf(session: session, landscape: wide, openSpeed: openSpeed)
+        } over: {
             dialogView
         }
-        .polkaPopoverHost()
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
@@ -64,38 +76,6 @@ struct PolkaPieceScreen: View {
             session.score.showConcert(on)
             showPageView()
         }
-    }
-
-    /// The top bar, the notes with the panel, the strip and the shelf.
-    private var screen: some View {
-        GeometryReader { proxy in
-            let wide = proxy.size.width > proxy.size.height
-            let sight = pageViews.concert
-            let chrome = sight ? 0 : PolkaSize.topbar + PolkaSize.strip + PolkaPieceShelf.height(landscape: wide)
-            let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - chrome, 0))
-            let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: placeLine)
-            let open = sight ? nil : panel
-            VStack(spacing: 0) {
-                if !sight { PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back) }
-                ZStack(alignment: wide ? .trailing : .bottom) {
-                    PolkaPieceNotes(session: session, dark: colorScheme == .dark)
-                        .accessibilityHidden(sight)
-                        .overlay { if sight { PolkaSightReading(session: session) } else { PolkaPieceOverNotes(session: session) } }
-                        .padding(open == nil ? EdgeInsets() : layout.notesInset)
-                        .modifier(PolkaPiecePlaceLineReader(session: session, active: !wide && open != nil && panelHeight == .high,
-                                                            notesHeight: room.height - layout.height) { placeLine = $0 })
-                    if let open { panelView(open, layout: layout) }
-                }
-                .frame(height: room.height)
-                .clipped()
-                if !sight {
-                    PolkaPieceStrip(session: session)
-                    PolkaPieceShelf(session: session, landscape: wide, openSpeed: openSpeed)
-                }
-            }
-            .onChange(of: wide, initial: true) { _, now in turned(landscape: now) }
-        }
-        .background(PolkaColor.paper)
     }
 
     @ViewBuilder private var dialogView: some View {
@@ -139,7 +119,7 @@ struct PolkaPieceScreen: View {
 
     /// The iPad turned (or the screen first laid out): the page gets the view for the new shape; the notes keep their
     /// place (the page's own `keepView`), the place chosen and the panel theirs, as this screen's state.
-    private func turned(landscape now: Bool) {
+    private func turned(_ now: Bool) {
         let first = landscape == nil
         landscape = now
         guard !first else {

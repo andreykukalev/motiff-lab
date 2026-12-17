@@ -9,9 +9,12 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 
 - The app: `MotiffLabApp.swift` (the root is `PolkaLibraryRoot`, no switch; the score page's web view prewarmed at launch).
 - The library of «Полка» ([polka-library](polka-library.md)): `PolkaLibrary/`.
-- The piece screen of «Полка» ([polka-piece](polka-piece.md)): `PolkaPiece/`.
+- The piece screen of «Полка» ([polka-piece](polka-piece.md)): `PolkaPiece/`, with the one frame both screens of a
+  piece are laid out by.
+- The recording's screen of «Полка» ([polka-recording](polka-recording.md)): `PolkaRecording/`.
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
-  `SelectionNext`, `NotesPicture`, `RecordingWave`.
+  `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
+  `RecordingWaveRows`, `RecordingMarkPresses` and the walk's `RecordingSeed`.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `ScorePhraseEdits`, `ScorePhraseMarks`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.

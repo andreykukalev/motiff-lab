@@ -52,10 +52,21 @@ enum ScreensHook {
 /// switch test), and on the score's screen its selection, the Pen and its ink.
 @MainActor
 enum ScreensProbe {
-    /// The screen that showed a piece last: "score" or "pdf", as its controller took the piece.
+    /// The screen that showed a piece last: "score", "pdf" or "recording", as its controller or session took the piece.
     static var latest = "library"
     static weak var score: ScoreController? { didSet { latest = "score" } }
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
+    /// The recording's screen as its session says it (`PolkaRecordingSession`, which sets this as its screen appears):
+    /// the piece, whether its sound is ready for Play, and its state as the UI tests assert it, ` at=19040 length=50000
+    /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1` (the sound's position, the recording's length and the segment
+    /// in milliseconds, `none` without one and `12000-open` before «Досюда»). Nil from it once the screen has gone.
+    struct Recording {
+        let piece: Int32
+        let ready: Bool
+        let state: String
+    }
+
+    static var recording: (@MainActor () -> Recording?)? { didSet { latest = "recording" } }
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
     /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
     /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch.
@@ -63,7 +74,12 @@ enum ScreensProbe {
         let screen = latest
         var ready = false
         var piece: Int32 = 0
-        if screen == "score", let score = Self.score {
+        var state = workspace()
+        if screen == "recording", let shown = Self.recording?() {
+            piece = shown.piece
+            ready = shown.ready
+            state = shown.state
+        } else if screen == "score", let score = Self.score {
             piece = score.piece?.id ?? 0
             ready = score.rendered && score.webView.alpha > 0.99
         } else if screen == "pdf", let pdf = Self.pdf {
@@ -74,7 +90,7 @@ enum ScreensProbe {
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")
         let core = "\(ProbeCounts.shared.takeLongestCall())/\(counts["pending"] ?? 0)"
         let load = ProbeCounts.shared.loadLine()
-        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(workspace()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
+        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(state) \(load) phases=\(ProbeCounts.shared.phaseLine())"
     }
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0

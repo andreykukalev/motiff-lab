@@ -25,42 +25,23 @@ struct PolkaPieceShelf: View {
 
     private var text: UIText { session.text }
 
-    /// The shelf's height: one row in landscape, two in portrait (`size.shelf`, `size.shelf-portrait`).
-    static func height(landscape: Bool) -> CGFloat {
-        landscape ? PolkaSize.shelf : PolkaSize.shelfPortrait
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: PolkaSpace.sm) {
-                place
-                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaSize.lineWidth, height: PolkaSize.touchMin)
-                    .accessibilityHidden(true)
-                PolkaPlayButton(playing: session.playing, title: playTitle, unavailable: soundWaits, action: session.play)
-                placeItems
-                if landscape {
-                    tempoControl
-                    hands
-                    Spacer(minLength: 0)
-                } else {
-                    Spacer(minLength: 0)
-                    tempoControl
-                }
+        PolkaShelfRows(landscape: landscape) {
+            place
+        } first: {
+            PolkaPlayButton(playing: session.playing, title: playTitle, unavailable: soundWaits, action: session.play)
+            placeItems
+            if landscape {
+                tempoControl
+                hands
+                Spacer(minLength: 0)
+            } else {
+                Spacer(minLength: 0)
+                tempoControl
             }
-            .frame(height: landscape ? PolkaSize.shelf : PolkaSize.play)
-            if !landscape {
-                HStack(spacing: PolkaSpace.sm) {
-                    hands
-                    Spacer(minLength: 0)
-                }
-                .frame(height: PolkaSize.play)
-            }
+        } second: {
+            hands
         }
-        .padding(.horizontal, PolkaSpace.md)
-        .frame(height: Self.height(landscape: landscape))
-        .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ml-shelf")
     }
 
     private var place: some View {
@@ -91,13 +72,8 @@ struct PolkaPieceShelf: View {
     /// The tempo: «70 %», or while the ramp runs the tempo it has come to and its target, «75 % → 100».
     private var tempoControl: some View {
         let value = tempo.ramp.map { text.format("polkaPiece.tempo.ramp", String(tempo.percent), String($0.ramp.target)) }
-            ?? text.format("polkaPiece.percent", String(tempo.percent))
-        return PolkaTempo(value: value, caption: text["polkaPiece.tempo"], name: text["polkaPiece.tempo.name"],
-                          slower: PolkaAction(title: text["polkaPiece.slower"]) { session.stepTempo(by: -1) },
-                          faster: PolkaAction(title: text["polkaPiece.faster"]) { session.stepTempo(by: 1) },
-                          canSlow: tempo.percent > TempoReading.percentRange.lowerBound,
-                          canSpeed: tempo.percent < TempoReading.percentRange.upperBound,
-                          open: PolkaAction(title: text["polkaPiece.speed.open"], perform: openSpeed))
+        return PolkaTempo(tempo: tempo, text: text, value: value, caption: text["polkaPiece.tempo"],
+                          open: PolkaAction(title: text["polkaPiece.speed.open"], perform: openSpeed), step: session.stepTempo)
     }
 
     /// Which hand sounds (B-105), where the piece's notes hold the hands apart.
@@ -122,5 +98,19 @@ struct PolkaPieceShelf: View {
     private var playTitle: String {
         if session.playing { return text["polkaPiece.pause"] }
         return text[selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"]
+    }
+}
+
+extension PolkaTempo {
+    /// The tempo on a piece screen's shelf, the notes' or the recording's: `value` (the percent as it is) over
+    /// `caption`, a step of one percent slower or faster handed to `step`, each off at its end of the range.
+    init(tempo: TempoSetting, text: UIText, value: String? = nil, caption: String, open: PolkaAction? = nil,
+         step: @escaping (_ percent: Int) -> Void) {
+        self.init(value: value ?? text.format("polkaPiece.percent", String(tempo.percent)), caption: caption,
+                  name: text["polkaPiece.tempo.name"],
+                  slower: PolkaAction(title: text["polkaPiece.slower"]) { step(-1) },
+                  faster: PolkaAction(title: text["polkaPiece.faster"]) { step(1) },
+                  canSlow: tempo.percent > TempoReading.percentRange.lowerBound,
+                  canSpeed: tempo.percent < TempoReading.percentRange.upperBound, open: open)
     }
 }

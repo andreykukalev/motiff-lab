@@ -97,6 +97,54 @@ struct PolkaPieceMore: View {
     @ViewBuilder
     private func item(_ title: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
         PolkaRule()
+        PolkaMoreItem(title: title, detail: detail, close: close, action: action)
+    }
+
+    /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.
+    private func row<Choice: View>(_ name: String, @ViewBuilder choice: () -> Choice) -> some View {
+        GridRow {
+            Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                .padding(.leading, PolkaSpace.sm)
+                .accessibilityHidden(true)
+            choice()
+                .gridColumnAlignment(.trailing)
+                .padding(.trailing, PolkaSpace.sm)
+        }
+    }
+}
+
+/// «Ещё» at the top bar's end (canvas B-102), on the notes' screen and the recording's: the button and what it opens
+/// under it, which gets the way to close it.
+struct PolkaMoreButton<Content: View>: View {
+    /// What VoiceOver calls the button.
+    let name: String
+    @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
+    @State private var open = false
+
+    var body: some View {
+        Button {
+            PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+            open = true
+        } label: {
+            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper))
+        .accessibilityLabel(name)
+        .polkaPopover(isPresented: $open) {
+            content { open = false }
+        }
+    }
+}
+
+/// A row of «Ещё» that closes it and opens what it names, an arrow at its end (B-102), on the notes' screen and the
+/// recording's.
+struct PolkaMoreItem: View {
+    let title: String
+    var detail: String?
+    let close: () -> Void
+    let action: () -> Void
+
+    var body: some View {
         Button {
             close()
             action()
@@ -111,17 +159,5 @@ struct PolkaPieceMore: View {
             .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
-    }
-
-    /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.
-    private func row<Choice: View>(_ name: String, @ViewBuilder choice: () -> Choice) -> some View {
-        GridRow {
-            Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                .padding(.leading, PolkaSpace.sm)
-                .accessibilityHidden(true)
-            choice()
-                .gridColumnAlignment(.trailing)
-                .padding(.trailing, PolkaSpace.sm)
-        }
     }
 }

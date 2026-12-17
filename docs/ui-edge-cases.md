@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-17, 2.0 stage 2 lane screen E-recscreen-1 to 11; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1830,3 +1830,108 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-4` · The high panel with the place on a page beside the view (pages turning): the page brings the
   place into view by its own rule (`reveal`) instead of a scroll down the page · as every «show the place» of the notes
   · 2.0 stage 1 kit update
+
+## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
+
+The segment of a recording picked up by ear (brief 4.13.10, canvas B-145 to B-147), with no interface yet: the rules
+are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' playback model (`PlaybackModel`).
+
+- `E-recloop-1` · «Отсюда» pressed at the recording's very end · the start is put the least segment before the end, so
+  «Досюда» has room · a start is always a place a segment can begin, as a selection is never empty · 2.0 stage 2 lane
+  sound (`RecordingSegmentTests.testFromHereStartsASegmentWithItsEndOpen`)
+- `E-recloop-2` · «Досюда» pressed with the sound before the start (the musician went back after «Отсюда»), or with no
+  start yet · the two moments make the segment in the order of time; with no start it begins at the recording's start ·
+  as a segment drawn by a finger backwards, and a selection dragged right to left in the notes · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testUntilHereEndsItWhereTheSoundIs`)
+- `E-recloop-3` · A segment shorter than the least length, 100 ms, one step of «Чуть раньше» («Досюда» at once after
+  «Отсюда», a finger that hardly moved) · its end goes later to make 100 ms, and at the recording's end its start goes
+  earlier · a selection always holds something to play (the notes' least is a beat) · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testASegmentIsAtLeastOneStepLong`)
+- `E-recloop-4` · «Чуть раньше» or «Чуть позже» at the recording's start or end, or towards the other edge · the edge
+  stops there, 100 ms from the other edge at the nearest; the other edge never moves; an open end has nothing to move ·
+  a stepper that stops at its limit (HIG: steppers), as the tempo's · 2.0 stage 2 lane sound
+  (`RecordingSegmentTests.testAnEdgeMovesByAStepAndStopsAtTheRecordingAndTheOtherEdge`)
+- `E-recloop-5` · «Досюда» pressed while the sound is paused · the segment is set and «Повтор» turns on, nothing
+  starts to sound, and Play starts at the segment's start · a place chosen while the notes stand (the model's T9 and
+  T2): only Play starts a sound · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`)
+- `E-recloop-6` · A touch of the wave, or a mark, in the pause between laps · the wait is over and the sound plays
+  from that place at once, by the rules of a touch while it plays (brief 6.8.4, rule 5); an edge moved in the pause
+  the same · the touch asks for the sound there · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
+- `E-recloop-7` · What the pause between laps is to Play and to the place · it is part of the playing: Play shows its
+  pause, a press of it pauses and no lap follows; the place waits at the segment's start, where «Отсюда» and «Досюда»
+  read it · the pauses of «Слушать подряд» (`PlacesInTurn`) · 2.0 stage 2 lane sound (the same test)
+- `E-recloop-8` · The speed or the pitch changed while a lap sounds · the lap goes on from where it is at the new speed,
+  nothing starts over; the pause between laps is the listener's own time at any speed · the notes' pace, which changes
+  the rate at once and keeps the place and the loop (`TempoSetting`) · 2.0 stage 2 lane sound
+  (`RecordingPlayerTests.testTheSpeedSlowsTheSoundAndTheSettingsKeepWithinTheirRanges`)
+- `E-recloop-9` · The pause between laps changed while a lap sounds, or in the pause · the lap goes on from where it
+  is and takes the new pause at its end; a pause under way runs out as it began · a setting applies from the next time
+  it is used · 2.0 stage 2 lane sound
+- `E-recloop-10` · The recording's end reached while it plays (no segment, «Повтор» off, or the sound put after the
+  segment, where the loop waits) · the sound stops, back at the segment's start with «Повтор» on, else at the
+  recording's start; Play at the end starts from the start; a segment that ends at the recording's end goes round as
+  any other; a touch past the end is kept at the end · the notes' end (`PlaybackEngine.advancePlaying`, `play`) ·
+  2.0 stage 2 lane sound (`RecordingPlayerTests.testTheRecordingsEndStopsTheSoundBackAtTheStart`,
+  `testATouchBeforeTheSegmentLeadsIntoItAndOneAfterItPlaysOn`)
+- `E-recloop-11` · Headphones plugged in, or another change of the audio route, while the recording plays · the sound
+  plays on from where it was heard (headphones gone pause it, brief 6.6) · the notes play on through an output added
+  (`PlayerInterruptionTests`) · 2.0 stage 2 lane sound; no test on the device's route (the simulator has none)
+
+## The recording's screen of 2.0 «Полка» (stage 2, lane screen, part 1)
+
+The screen of a piece that is only its recording (brief 4.13.10, canvas B-145, B-118, B-10): `Workspace/PolkaRecording`,
+the rows' rules in `Workspace/RecordingWaveRows`. The words written for these cases are in the lane's report for the
+stage.
+
+- `E-recscreen-1` · The recording's sound is not on this iPad (the piece came from online, where a sound never goes,
+  0030) · the screen opens with its top bar and shelf and no wave; the line over the shelf says what happened and what
+  to do, and Play, «Повтор», «Отсюда» and the speed cannot act and say why · the notes' screen while its sound could
+  not load (B-14): the piece is there, what needs the sound waits and says so · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testAPieceWhoseSoundIsNotOnThisIPadSaysSoAndNothingPlays`)
+- `E-recscreen-2` · The sound's file cannot be read, or the iPad's audio does not start · as E-recscreen-1, each in
+  its own words: a file not read in the words «Добавить пьесу» says of a sound it could not read (add it in another
+  format), the audio that did not start as «Звук на этом iPad не включился» with «закройте пьесу и откройте её снова» ·
+  one wording for one failure wherever it is met, and two failures with two ways out are not said as one (brief 4.16,
+  6.5) · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testEachTroubleWithTheSoundHasItsOwnWordsAndPlayIsNamedInWords`)
+- `E-recscreen-3` · The sound stopped by itself: a call, another app's sound, the app in the background or the
+  headphones gone (brief 6.6), or the recording heard to its end · the line under the wave says why, where the sound
+  waits and what to do, for as long as it is so: until the musician's next act on the sound; VoiceOver hears it once ·
+  brief 6.6: «после возврата понятно, что на паузе и где»; a notice of four seconds would be gone before the musician
+  is back · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testTheRecordingsEndAndAnInterruptionAreSaidUntilTheMusicianActs`,
+  `RecordingPlayerTests.testASoundThatStoppedByItselfSaysWhyUntilTheMusicianActs`)
+- `E-recscreen-4` · Play pressed while the iPad's audio is taken (a call goes on) · nothing starts, now or later, and
+  a notice says why and to press again · a press never goes without an answer (kit rules, «Недоступное»: what cannot
+  act says why) · 2.0 stage 2 lane screen; no test (the simulator has no call)
+- `E-recscreen-5` · «Отсюда» or «Досюда» pressed again within 0.3 s (a finger that bounced) · the second press is
+  dropped; the gap is counted from the last press that counted · the edge is set where the sound is at the press, so
+  a bounce would move the edge just set or close a segment too short to hear · 2.0 stage 2 lane screen
+  (`RecordingWaveRowsTests.testAPressThatFollowsAnotherAtOnceDoesNotCount`)
+- `E-recscreen-6` · A whole segment taken off: by «Снять выделение», or by «Отсюда», which starts the next one · a
+  notice says which segment went, with «Вернуть прежнее», which makes it the segment again; a start alone goes with no
+  words · a place of the notes replaced or cleared (kit rules, «Уведомление») · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testAWholeSegmentTakenOffComesBackFromItsNotice`)
+- `E-recscreen-7` · The playing sound enters a row that is out of view, or the sound is moved to one (VoiceOver's
+  step, a lap back to the segment's start) · the row is scrolled into view by as little as shows it, also when the
+  musician had scrolled away · the notes follow the sound on a new Play; a way to stay away while it plays
+  («Вернуться к игре» of the notes) waits for the owner's word · 2.0 stage 2 lane screen
+- `E-recscreen-8` · A segment that runs over the end of a row · it is tinted to the row's end and from the start of
+  the next; each edge stands in its own row, and one at the very boundary at the start of the later row · a selection
+  over a line break in the notes · 2.0 stage 2 lane screen
+  (`RecordingWaveRowsTests.testASegmentCoversThePartOfEachRowItReaches`)
+- `E-recscreen-9` · The last row of a recording that does not fill it, and a recording whose length is not known yet ·
+  the last row draws only its stretch (its bars, its line, its end's time), a touch past it puts the sound at the
+  recording's end; before the length is known there are no rows · the last line of a paragraph · 2.0 stage 2 lane
+  screen (`RecordingWaveRowsTests`)
+- `E-recscreen-10` · The recording's levels cannot be read, or are still being read, while its sound plays · the rows
+  stand with their line, the time and the sound's place, and everything works; the bars come when the levels do · the
+  notes' screen is read while its sound loads · 2.0 stage 2 lane screen
+- `E-recscreen-11` · VoiceOver on the wave · a row is one element, «Запись с 0:00 по 0:40», its value where the sound
+  is, kept true a few times a second while the sound plays and VoiceOver runs; a swipe up or down moves the sound five
+  seconds, the action «Звук отсюда» puts it at the row's start · every gesture has a button; the notes' «Начало
+  звука», adjustable by a bar · 2.0 stage 2 lane screen
+  (`PolkaRecordingSessionTests.testTheSpeedStepsWithinItsRangeAndVoiceOversStepStaysInTheRecording`,
+  `testALookAtThePlayingSoundDrawsTheScreenAnewOnlyForVoiceOver`)

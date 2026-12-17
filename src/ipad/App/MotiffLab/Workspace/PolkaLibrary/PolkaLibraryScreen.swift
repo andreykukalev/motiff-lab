@@ -178,9 +178,10 @@ struct PolkaLibraryScreen: View {
 
     // MARK: - Opening and adding
 
-    /// A piece opened on its screen where it was left; one without notes, or one that did not open, is told.
+    /// A piece opened on its screen where it was left; one with neither notes nor a recording, or one that did not
+    /// open, is told.
     private func open(_ entry: LibraryEntry) {
-        guard library.summaries[entry.url]?.hasNotes != false else { return tell(text.format("polkaLibrary.noNotes", entry.title)) }
+        guard PolkaLibraryRoot.mayOpen(library.summaries[entry.url]) else { return tell(text.format("polkaLibrary.noNotes", entry.title)) }
         PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)
@@ -199,9 +200,9 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// After an opening: a piece that opened on no notes gives way to the library again, a failure is said.
+    /// After an opening: a piece that opened as a PDF alone gives way to the library again, a failure is said.
     private func settled(_ title: String) {
-        if let piece = library.piece, !PolkaLibraryRoot.opensOnNotes(piece) {
+        if let piece = library.piece, !PolkaLibraryRoot.opens(piece) {
             library.piece = nil
             tell(text.format("polkaLibrary.noNotes", title))
         } else if let problem = library.failure {

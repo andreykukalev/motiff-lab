@@ -95,8 +95,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 - `RecordingPiece.swift`: a new piece that is only the recording picked (`open` with "recording", "device": "ipad",
   its length; project file version 17): its sound kept by `OriginalSounds.keep`, saved by `ProjectFiles.saveNew` titled
   by the recording's name as music-core cleans it (`OpenPiece.title`, v1.13; a picture's `PhotoPiece` the same); no sound is kept for a piece not saved.
-- `Recording.swift`: the sound read on the iPad a block at a time (`RecordingSound.read`, and `levels(of:)`, which keeps
-  only the levels, for the waveform); hearing a recording kept in the piece part by part (`RecordingHearing.hear` →
+- `Recording.swift`: the sound read on the iPad a block at a time (`RecordingSound.read`, and `levels(of:every:)`, which
+  keeps only the levels, for the waveform: every 100 ms, or every 20 for the recording's screen, 2.0 stage 2); hearing a recording kept in the piece part by part (`RecordingHearing.hear` →
   `HeardRecording`, its `request`) for its Notes (`SourcesController.hearFields` adds "tempo": "live");
   `RecordingChooser.blocker`, what hearing needs first, said in Sources. `ProTag.swift`: the plum «Pro» tag (out of
   `Recording.swift` in v2.0 stage 0).

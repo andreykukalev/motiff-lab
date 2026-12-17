@@ -231,6 +231,25 @@ final class Walk {
         try need(element(id: "ml-notes"), "the notes", timeout: 20)
     }
 
+    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
+    /// opened from the library on the recording's screen, its sound ready for Play. Its line is found under «Все пьесы»
+    /// when the library does not show it at once (behind «Разделы» in portrait).
+    func openRecording() throws {
+        let line = button(beginning: "Этюд на слух")
+        if !line.waitForExistence(timeout: 20) {
+            let sections = button("Разделы")
+            if sections.exists { try press(sections, "«Разделы»") }
+            try press(button(beginning: "Все пьесы"), "«Все пьесы»")
+        }
+        try press(line, "the recording's line in the library", timeout: 10)
+        try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).
+    func waveRow() -> XCUIElement {
+        said("Запись с 0:00 по")
+    }
+
     // MARK: - Pictures
 
     /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.

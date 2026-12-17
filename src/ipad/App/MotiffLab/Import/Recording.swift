@@ -20,11 +20,13 @@ struct RecordingSound: Sendable {
         return read && !samples.isEmpty ? RecordingSound(samples: Array(samples.prefix(wanted))) : nil
     }
 
-    /// How loud a file's sound is every 100 ms, all of it, as `levels(from:to:)` reads them, kept only as the levels: its
-    /// sound is read a block at a time and let go, so an hour's recording is never held whole (the waveform, v1.1); nil
-    /// when it has none the iPad can read.
-    static func levels(of url: URL) -> [Int]? {
-        let window = Int(sampleRate / 10)
+    /// How loud a file's sound is every `milliseconds`, all of it, kept only as the levels: every 100 ms as
+    /// `levels(from:to:)` reads them (the waveform, v1.1), or finer for the wave's closest zoom (`RecordingWave.fine`). Its
+    /// sound is read a block at a time and let go, so an hour's recording is never held whole; nil when it has none the
+    /// iPad can read.
+    static func levels(of url: URL, every milliseconds: Int = 100) -> [Int]? {
+        let every = max(1, milliseconds)
+        let window = max(1, Int((sampleRate * Double(every) / 1000).rounded()))
         var levels: [Int] = []
         var sum = 0
         var count = 0
@@ -43,8 +45,8 @@ struct RecordingSound: Sendable {
         })
         guard read, total > 0 else { return nil }
         if count > 0 { levels.append(Int((Double(sum) / Double(count)).rounded())) }
-        let tenths = (Int((Double(total) * 1000 / sampleRate).rounded()) + 99) / 100
-        return Array(levels.prefix(tenths))
+        let windows = (Int((Double(total) * 1000 / sampleRate).rounded()) + every - 1) / every
+        return Array(levels.prefix(windows))
     }
 
     /// Converts a file's sound to mono 16-bit at 22,050 Hz a block at a time, at most `wanted` samples: `length` gets about
