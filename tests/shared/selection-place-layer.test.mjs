@@ -160,11 +160,11 @@ test("an edge's grip, anywhere along the band's height, moves that edge", () => 
     assert.ok(root.children.filter((child) => child.className.startsWith("sel-edge")).length === 2, "the edges are drawn over the band again");
 });
 
-test("an edge's circle is drawn where its handle takes a press (edgeHandles), so the two cannot drift apart", () => {
+test("an edge's foot, where score.css draws its knob, is where its handle takes a press (edgeHandles), so the two cannot drift apart", () => {
     const { root, layer } = page();
     layer.decorate();
     const drawn = root.children.filter((child) => child.className.startsWith("sel-edge"))
-        .map((edge) => ({ x: parseFloat(edge.style.left), y: parseFloat(edge.style.top) + parseFloat(edge.style["--handle-y"]) }));
+        .map((edge) => ({ x: parseFloat(edge.style.left), y: parseFloat(edge.style.top) + parseFloat(edge.style.height) }));
     const band = root.children.find((child) => child.className === "sel-band");
     const box = { left: parseFloat(band.style.left), top: parseFloat(band.style.top), right: parseFloat(band.style.left) + parseFloat(band.style.width), bottom: parseFloat(band.style.top) + parseFloat(band.style.height) };
     assert.deepEqual(drawn, edgeHandles([box]));
@@ -337,13 +337,14 @@ test("the click after a stylus' tap is swallowed whenever it comes, until the ne
 test("a playhead's handle at the selection's edge takes the press; only on the edge's own handle the edge wins (0.8 finding 1)", () => {
     const { layer } = page();
     const at = (x, y, pointerType = "pen") => ({ pointerType, clientX: x, clientY: y });
-    assert.equal(layer.handleAt(at(300, 200)), true, "the start edge's circle, at the middle of the band");
-    assert.equal(layer.handleAt(at(500, 200)), true, "the end edge's circle");
+    assert.equal(layer.handleAt(at(300, 308)), true, "the start edge's knob, at the foot of the band");
+    assert.equal(layer.handleAt(at(500, 308)), true, "the end edge's knob");
     assert.equal(layer.handleAt(at(300, 90)), false, "at the edge's top, where the blue playhead's knob stands: the playhead");
-    assert.equal(layer.handleAt(at(300, 300)), false, "down the edge, away from its circle: the playhead");
-    assert.equal(layer.handleAt(at(400, 200)), false, "inside");
-    assert.equal(layer.handleAt(at(300, 200, "touch")), false, "a finger takes the playhead");
-    assert.equal(page({ on: false }).layer.handleAt(at(300, 200)), false);
+    assert.equal(layer.handleAt(at(300, 200)), false, "up the edge, away from its knob: the playhead");
+    assert.equal(layer.handleAt(at(400, 308)), false, "inside");
+    assert.equal(layer.handleAt(at(300, 308, "touch")), false, "a finger that scrolls and holds takes the playhead");
+    assert.equal(page({ rule: () => "touch" }).layer.handleAt(at(300, 308, "touch")), true, "the kit's finger takes the edge by its knob");
+    assert.equal(page({ on: false }).layer.handleAt(at(300, 308)), false);
 });
 
 test("the page scrolls by itself only at the edges of the part of the window the score shows, toward where the stylus went", () => {
