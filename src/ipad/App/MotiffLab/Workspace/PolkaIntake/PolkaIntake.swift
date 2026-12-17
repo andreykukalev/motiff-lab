@@ -25,7 +25,7 @@ final class PolkaIntake: ObservableObject {
         case files, shared, video
         #if INTERNAL_TOOLS
         /// A download of the test build.
-        case link
+        case byLink
         #endif
     }
 
@@ -60,7 +60,7 @@ final class PolkaIntake: ObservableObject {
         case video(VideoSoundSession)
         case refused(Refused)
         #if INTERNAL_TOOLS
-        case link
+        case byLink
         #endif
     }
 
@@ -146,7 +146,7 @@ final class PolkaIntake: ObservableObject {
     func askLink() {
         guard !busy else { return }
         dismiss()
-        step = .link
+        step = .byLink
     }
 
     /// A download of the test build is being made, or is over.

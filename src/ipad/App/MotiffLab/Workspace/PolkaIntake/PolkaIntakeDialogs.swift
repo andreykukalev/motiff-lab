@@ -31,7 +31,7 @@ struct PolkaIntakeHost: ViewModifier {
         case .refused(let refused):
             PolkaIntakeRefusedDialog(refused: refused, text: text, close: intake.dismiss)
         #if INTERNAL_TOOLS
-        case .link:
+        case .byLink:
             PolkaLinkDialog(intake: intake, library: library)
         #endif
         case nil:

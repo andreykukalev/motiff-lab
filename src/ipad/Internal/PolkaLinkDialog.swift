@@ -167,7 +167,7 @@ struct PolkaLinkDialog: View {
         intake.downloading(false)
         switch result {
         case .success(let sound):
-            let taken = PolkaIntake.Sound(url: sound, name: sound.lastPathComponent, milliseconds: 0, origin: .link,
+            let taken = PolkaIntake.Sound(url: sound, name: sound.lastPathComponent, milliseconds: 0, origin: .byLink,
                                           temporary: sound.deletingLastPathComponent())
             await intake.add(taken, to: target, in: library)
         case .failure(let failure):
