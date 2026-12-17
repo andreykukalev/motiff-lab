@@ -38,5 +38,13 @@
   "material-tile": { "$type": "dimension", "$value": "26px", "$source": "canvas B-12, B-58: плитка значка материала 26 в строке пьесы" },
   "slider-track": { "$type": "dimension", "$value": "4px", "$source": "canvas B-65: дорожка ползунка скорости 4 высотой" },
   "slider-thumb": { "$type": "dimension", "$value": "26px", "$source": "canvas B-65: бегунок ползунка скорости 26 в кружке" },
-  "slider-thumb-border": { "$type": "dimension", "$value": "2px", "$source": "canvas B-65: обводка бегунка ползунка ink 2" }
+  "slider-thumb-border": { "$type": "dimension", "$value": "2px", "$source": "canvas B-65: обводка бегунка ползунка ink 2" },
+  "wave-row-height": { "$type": "dimension", "$value": "104px", "$source": "canvas B-145: строка волны записи 104 высотой" },
+  "wave-row-gap": { "$type": "dimension", "$value": "44px", "$source": "canvas B-145: строки волны через 174, блок строки с подписями времени 130" },
+  "wave-bar-step": { "$type": "dimension", "$value": "4px", "$source": "canvas B-145: столбики волны через 4" },
+  "wave-bar-width": { "$type": "dimension", "$value": "2.48px", "$source": "canvas B-145: столбик волны 2.48 шириной" },
+  "wave-second-width": { "$type": "dimension", "$value": "28.25px", "$source": "canvas B-145: 40 секунд записи на 1130 pt строки" },
+  "wave-flag-width": { "$type": "dimension", "$value": "52px", "$source": "canvas B-145: флажок времени над линией позиции 52×28" },
+  "wave-flag-height": { "$type": "dimension", "$value": "28px", "$source": "canvas B-145: флажок времени над линией позиции 52×28" },
+  "wave-open-stripe": { "$type": "dimension", "$value": "6px", "$source": "canvas B-145: штриховка отрезка без конца, полосы по 6" }
 }

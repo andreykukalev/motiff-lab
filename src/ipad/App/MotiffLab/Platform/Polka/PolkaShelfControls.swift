@@ -105,3 +105,51 @@ struct PolkaPlayStyle: ButtonStyle {
             .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2)
     }
 }
+
+/// A button of the shelf with its words (canvas B-145: «Отсюда» in a `control-border` frame, «Досюда» on brass while the
+/// segment waits for its end; B-10 «Метка», «Спросить»): 48 high, corners `radius.md`, the `label` style. `prominent`
+/// is the brass one: the step the musician is in the middle of, which its words say too. Pressed `ledge-2`, on brass
+/// `state.play-pressed` (kit rules, «Нажатие и включение»); it cannot act in `nodata` with a `hair` frame. The canvas
+/// draws an icon before «Отсюда» and «Досюда» that the kit's 78 lack, so it has words alone until the kit has them.
+struct PolkaShelfButton: View {
+    let title: String
+    var spoken: String?
+    var prominent = false
+    var unavailable: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(title, action: action)
+            .buttonStyle(PolkaShelfButtonStyle(prominent: prominent))
+            .polkaUnavailable(unavailable)
+            .accessibilityLabel(spoken ?? title)
+    }
+}
+
+struct PolkaShelfButtonStyle: ButtonStyle {
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: configuration.isPressed) { state in
+            Self.look(prominent: prominent, state: state) { configuration.label }
+        }
+    }
+
+    static func look<Label: View>(prominent: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        let brass = prominent && state.enabled
+        let fill = brass ? (state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass) : state.pressed ? PolkaColor.ledge2 : Color.clear
+        let ink = !state.enabled ? PolkaColor.nodata : brass ? PolkaColor.onBrass : PolkaColor.onLedge
+        let frame = !state.enabled ? PolkaColor.hair : brass ? Color.clear : PolkaColor.controlBorder
+        return label()
+            .polkaText(PolkaType.label)
+            .lineLimit(1)
+            .foregroundStyle(ink)
+            .padding(.horizontal, PolkaSpace.lg)
+            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.control)
+            .background(fill, in: shape)
+            .overlay { shape.strokeBorder(frame, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .contentShape(shape)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+    }
+}
