@@ -48,7 +48,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryRecent.swift` («Продолжить», the recent rows, «Из чего состоит пьеса»), `PolkaLibraryEmpty.swift`
   (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries, the first launch's ways).
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
-  opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)), `PolkaLibraryAdding` (files
+  opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
   added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
   recording's file is a sound's alone and a protected one is refused first, `RecordingIntake.isProtected`),
   «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»),

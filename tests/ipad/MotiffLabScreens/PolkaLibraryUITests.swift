@@ -39,6 +39,8 @@ final class PolkaLibraryUITests: XCTestCase {
         walk.shot("library-first")
         try walk.press(walk.button("Добавить пьесу"), "«Добавить пьесу»")
         try walk.need(walk.button(beginning: "Файл с нотами"), "the ways to add a piece")
+        XCTAssertFalse(walk.button(beginning: "PDF").exists, "no PDF to add until the piece screen opens one (stage 7)")
+        XCTAssertFalse(walk.button(beginning: "Фото страниц").exists, "no photos of pages until stage 7")
         walk.shot("library-add")
         try walk.press(walk.button("Закрыть"), "the close of «Добавить пьесу»")
 
