@@ -404,7 +404,7 @@
 
     const scoreMarks = {
         band: () => [...document.querySelectorAll("body > .sel-band")].filter(shown).map(boxOf),
-        // The selection's edges, each with the centre of its handle as drawn (score.css .sel-edge::after, the kit's hollow circle).
+        // The selection's edges, each with the centre of its handle as drawn (score.css .sel-edge::after, the kit's knob at the foot).
         edges: () => [...document.querySelectorAll("body > .sel-edge")].filter(shown).map((edge) => {
             const box = boxOf(edge);
             const handle = drawnCentre(edge, "::after");

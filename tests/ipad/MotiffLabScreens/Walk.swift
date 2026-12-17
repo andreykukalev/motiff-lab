@@ -79,15 +79,16 @@ final class Walk {
     /// The half page ahead as a launch's arguments say it (`PageViewSettings.aheadKey`).
     static let halfAhead = "-motiff.pageView.halfAhead"
 
-    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning and half
-    /// page ahead, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every launch
-    /// (the launch's arguments come before what is kept), the half page unless `arguments` say it themselves.
+    /// The app launched again with `arguments`, in Russian and the walk's appearance. «Вид страницы»'s turning, sizes and
+    /// half page ahead, which a test changes and the iPad keeps (PageViewSettings), are read as their defaults at every
+    /// launch (the launch's arguments come before what is kept), the half page unless `arguments` say it themselves.
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
         let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-ml-screens"] + half + arguments
+                               "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
+                               "-motiff.polka.pageSize.landscape", "two", "-ml-screens"] + half + arguments
         app.launch()
     }
 
@@ -256,7 +257,31 @@ final class Walk {
         try need(element(id: "ml-notes"), "the notes", timeout: 20)
     }
 
+    /// The walk's recording (`-ml-screens-recording`: «Этюд на слух», a piece that is only its recording, RecordingSeed)
+    /// opened from the library on the recording's screen, its sound ready for Play. Its line is found under «Все пьесы»
+    /// when the library does not show it at once (behind «Разделы» in portrait).
+    func openRecording() throws {
+        let line = button(beginning: "Этюд на слух")
+        if !line.waitForExistence(timeout: 20) {
+            let sections = button("Разделы")
+            if sections.exists { try press(sections, "«Разделы»") }
+            try press(button(beginning: "Все пьесы"), "«Все пьесы»")
+        }
+        try press(line, "the recording's line in the library", timeout: 10)
+        try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).
+    func waveRow() -> XCUIElement {
+        said("Запись с 0:00 по")
+    }
+
     // MARK: - Pictures
+
+    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
+    func outside() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
+    }
 
     /// The screen as it is now, for the mockups, once it has settled for `settle` seconds: attached to the test and
     /// written to SCREENS_DIR, only when the pictures are asked for.

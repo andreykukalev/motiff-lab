@@ -310,6 +310,38 @@ final class FacadeAnswerFixturesTests: XCTestCase {
         XCTAssertEqual(reported, [])
     }
 
+    /// A recording's saved segments, marks and sound (v2.0, decision record 0042, project file 24): every `recording.*`
+    /// call answers the recording's whole state, a removal also the segment removed, which is put back as it was.
+    func testTheRecordingsSegmentsAndSoundDecode() throws {
+        let answers = Array(try Self.answers("recording").dropFirst())
+        XCTAssertEqual(answers.count, 9, "each recording call's answer, after the recording added")
+        let calls = ["recording.segments", "recording.segment.add", "recording.segment.add", "recording.segment.change", "recording.segment.remove",
+                     "recording.segment.add", "recording.sound.set", "recording.sound.reset", "recording.sound.reset"]
+        let states = try zip(answers, calls).map { try XCTUnwrap(FacadeAnswer.decode(RecordingWorkAnswer.self, $0.text, of: $1), "\($1): \(reported)") }
+        XCTAssertEqual(reported, [])
+
+        XCTAssertEqual(states[0].original, "src_rec")
+        XCTAssertEqual(states[0].durationMs, 161_000)
+        XCTAssertTrue(states[0].segments.isEmpty)
+        XCTAssertTrue(states[0].sound.asRecorded)
+        XCTAssertEqual(states[0].limits, .init(minSpeedPercent: 25, maxSpeedPercent: 150, maxPauseMs: 3000, maxSemitones: 12, maxCents: 50))
+        XCTAssertEqual(states[2].segments.map(\.id), ["sg_0002", "sg_0001"], "in time order, not in the order made")
+        XCTAssertEqual(states[2].segments.map(\.isMark), [true, false])
+        XCTAssertNil(states[2].segments[0].name)
+        XCTAssertEqual(states[3].segments[0], .init(id: "sg_0002", name: "Entry", startMs: 12_000, endMs: 20_000, createdAt: "2026-12-16T09:02:00.0000000+00:00"))
+        let removed = try XCTUnwrap(states[4].removed)
+        XCTAssertEqual(removed.id, "sg_0001")
+        XCTAssertEqual(states[4].segments.map(\.id), ["sg_0002"])
+        XCTAssertNil(states[5].removed, "only a removal answers the segment removed")
+        XCTAssertEqual(states[5].segments, states[3].segments, "put back as it was")
+        let restore = try XCTUnwrap(answers[5].request?["restore"] as? [String: Any])
+        XCTAssertEqual(restore["id"] as? String, removed.id)
+        XCTAssertEqual(restore["createdAt"] as? String, removed.createdAt, "sent back as it was answered")
+        XCTAssertEqual(states[6].sound, .init(speedPercent: 70, pauseMs: 2000, semitones: -2, cents: 15, asRecorded: false))
+        XCTAssertEqual(states[7].sound, .init(speedPercent: 70, pauseMs: 2000, semitones: 0, cents: 0, asRecorded: false), "the pitch alone reset")
+        XCTAssertTrue(states[8].sound.asRecorded)
+    }
+
     /// A version with bars taken into the notes, as a file saved before v1.1 holds it (the bar-by-bar merge left the
     /// iPad, ADR 0034 section 8): the answers of a bar taken and restored, read as any version is.
     func testAVersionWithTakenBarsDecodes() throws {

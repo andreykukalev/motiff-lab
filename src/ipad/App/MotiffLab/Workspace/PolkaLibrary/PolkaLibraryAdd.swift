@@ -74,8 +74,8 @@ final class PolkaLibraryAdding: ObservableObject {
             }
         }
         if way == .recording || way == .photos { await library.reload() }
-        // Several stay in the library; one that is no notes has no piece screen in stage 1.
-        if several || !(library.piece.map(PolkaLibraryRoot.opensOnNotes) ?? true) { library.piece = nil }
+        // Several stay in the library; one that is a PDF alone has no piece screen yet.
+        if several || !(library.piece.map(PolkaLibraryRoot.opens) ?? true) { library.piece = nil }
         library.showProblem(nil)
         several = false
         busy = false

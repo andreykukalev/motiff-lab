@@ -207,6 +207,53 @@ struct PieceCore: Sendable {
         return await typed("path.step", facadeRequest(fields))
     }
 
+    /// `recording.segments` (v2.0, decision record 0042, project file 24): the saved segments, marks and sound of the
+    /// recording `original` (its id among the piece's originals), on a piece with notes, a PDF piece and one that is only
+    /// its recording. This and the calls below answer the recording's whole state, and a change is kept in the project,
+    /// which `project.save` writes; what music-core's rules refuse answers `badRequest` and changes nothing.
+    func recordingWork(_ original: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        await typed("recording.segments", facadeRequest(["original": original]))
+    }
+
+    /// `recording.segment.add`: a segment from `startMs` to `endMs`, or with no end a mark at that point, made at `now`
+    /// (the device's time, ISO 8601), named or not.
+    func addRecordingSegment(_ original: String, startMs: Int, endMs: Int?, name: String?, now: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let fields: [String: Any] = ["original": original, "startMs": startMs, "endMs": endMs ?? NSNull(), "name": name ?? NSNull(), "now": now]
+        return await typed("recording.segment.add", facadeRequest(fields))
+    }
+
+    /// `recording.segment.add` with "restore": a segment or mark removed (`RecordingWorkAnswer.removed`) put back as it was.
+    func restoreRecordingSegment(_ original: String, _ segment: RecordingWorkAnswer.Segment, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let restore: [String: Any] = ["id": segment.id, "name": segment.name ?? NSNull(), "startMs": segment.startMs, "endMs": segment.endMs ?? NSNull(), "createdAt": segment.createdAt]
+        return await typed("recording.segment.add", facadeRequest(["original": original, "restore": restore]))
+    }
+
+    /// `recording.segment.change`: the segment or mark `id` as it is to be now: its name (nil for none), its start and its
+    /// end (nil makes it a mark at its start).
+    func changeRecordingSegment(_ original: String, id: String, name: String?, startMs: Int, endMs: Int?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let fields: [String: Any] = ["original": original, "id": id, "name": name ?? NSNull(), "startMs": startMs, "endMs": endMs ?? NSNull()]
+        return await typed("recording.segment.change", facadeRequest(fields))
+    }
+
+    /// `recording.segment.remove`: the segment or mark `id` removed, answered also as `removed`.
+    func removeRecordingSegment(_ original: String, id: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        await typed("recording.segment.remove", facadeRequest(["original": original, "id": id]))
+    }
+
+    /// `recording.sound.set`: the settings given, each within `RecordingWorkAnswer.limits`; the others stay.
+    func setRecordingSound(_ original: String, speedPercent: Int? = nil, pauseMs: Int? = nil, semitones: Int? = nil, cents: Int? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let settings: [String: Int?] = ["speedPercent": speedPercent, "pauseMs": pauseMs, "semitones": semitones, "cents": cents]
+        var fields: [String: Any] = ["original": original]
+        fields.merge(settings.compactMapValues { $0 }) { _, new in new }
+        return await typed("recording.sound.set", facadeRequest(fields))
+    }
+
+    /// `recording.sound.reset`: the recording as it is («Вернуть как в записи»), or with `pitchOnly` its own pitch at the
+    /// speed and pause set («Сбросить»).
+    func resetRecordingSound(_ original: String, pitchOnly: Bool, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        await typed("recording.sound.reset", facadeRequest(["original": original, "what": pitchOnly ? "pitch" : "all"]))
+    }
+
     /// The call `name` on this piece and its typed answer, read on the core's thread. Every typed call above takes the
     /// caller's isolation to here and on to `MusicCore.run`, so it is queued as it is issued and keeps its order with the
     /// caller's other calls (the note editor's begin, then an edit, then Save).

@@ -42,24 +42,24 @@ final class PageViewBaselineTests: XCTestCase {
         return arguments
     }
 
-    /// VIEW-13: «По страницам», «Страница» upright and «Две рядом» across at first, «Две рядом» only across; each choice
+    /// VIEW-13: «По страницам», «По ширине» upright (since 2.0, the kit «Полка») and «Две рядом» across at first, «Две рядом» only across; each choice
     /// kept on this iPad for the next screen, each shape its own size; the menu's words.
     func testVIEW13TheChoicesAreThisIPadsAndEachShapeKeepsItsSize() {
         let first = PageViewModel(defaults: defaults)
         XCTAssertEqual(PageViewSettings.Turning.allCases, [.pages, .scroll])
         XCTAssertEqual(first.settings.turning, .pages)
-        XCTAssertEqual([first.settings.size(landscape: false), first.settings.size(landscape: true)], [.page, .two])
+        XCTAssertEqual([first.settings.size(landscape: false), first.settings.size(landscape: true)], [.width, .two])
         XCTAssertEqual(PageViewSettings.sizes(landscape: false), [.page, .width], "«Две рядом» only where the window is wider than tall")
         XCTAssertEqual(PageViewSettings.sizes(landscape: true), [.page, .width, .two])
 
-        first.choose(.width, landscape: false)
+        first.choose(.page, landscape: false)
         first.choose(.two, landscape: false)
         let next = PageViewModel(defaults: defaults)
-        XCTAssertEqual(next.settings.size(landscape: false), .width, "kept at once; upright never takes two side by side")
+        XCTAssertEqual(next.settings.size(landscape: false), .page, "kept at once; upright never takes two side by side")
         XCTAssertEqual(next.settings.size(landscape: true), .two, "turned across: its own size")
         next.choose(.scroll)
         next.choose(.pages)
-        XCTAssertEqual(PageViewSettings.saved(in: defaults).shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
+        XCTAssertEqual(PageViewSettings.saved(in: defaults).shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page, ahead: false),
                        "back to «По страницам», at the size chosen before")
     }
 

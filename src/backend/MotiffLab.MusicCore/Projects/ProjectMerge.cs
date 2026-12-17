@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using MotiffLab.MusicCore.Import.Scan;
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects.File;
 
 namespace MotiffLab.MusicCore.Projects;
 
@@ -97,7 +99,26 @@ internal static class ProjectMerge
         return MergeCheck.ReadBack(merged, Json(project)) ? new MergedProject(project, conflicts) : null;
     }
 
-    private static JsonObject Json(Project project) => JsonNode.Parse(ProjectFile.Write(project))!.AsObject();
+    /// <summary>
+    /// A copy's file as the merge reads it. A recording's "sound" is left out of the file while it is as recorded (version
+    /// 24, decision record 0042); here it is the object with no settings that it stands for, so a reset on one device and a
+    /// change of another setting on the other merge setting by setting, not one whole against the other.
+    /// </summary>
+    private static JsonObject Json(Project project)
+    {
+        JsonObject file = JsonNode.Parse(ProjectFile.Write(project))!.AsObject();
+        HashSet<string> recordings = [.. project.Originals.Concat(project.Sources.Removed.Select(static removed => removed.Original))
+            .Where(static original => original.Kind == OriginalKind.Audio).Select(static original => original.Id)];
+        foreach (JsonObject original in (file["originals"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (recordings.Contains(MergeRules.Key(original, "id")) && !original.ContainsKey(RecordingCodec.Sound))
+            {
+                original[RecordingCodec.Sound] = new JsonObject();
+            }
+        }
+
+        return file;
+    }
 
     private static bool SameNotes(Project? project, string notesId, byte[] source) =>
         project is not null && project.NotesId == notesId && project.Source.AsSpan().SequenceEqual(source);

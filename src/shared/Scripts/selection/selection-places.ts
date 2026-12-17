@@ -75,14 +75,17 @@ export interface EdgeHandle {
     y: number;
 }
 
-/** The handles of a selection drawn as `boxes` in time order: at the middle of its start's edge and of its end's. */
+/**
+ * The handles of a selection drawn as `boxes` in time order: at the foot of its start's edge and of its end's, where the
+ * kit «Полка» draws their knobs (kit rules, «Отметки в нотах»; Andrei, 2026-12-16, brief 7.22 item 6).
+ */
 export function edgeHandles(boxes: readonly PlaceBox[]): EdgeHandle[] {
     if (boxes.length === 0) {
         return [];
     }
     const first = boxes[0];
     const last = boxes[boxes.length - 1];
-    return [{ x: first.left, y: (first.top + first.bottom) / 2 }, { x: last.right, y: (last.top + last.bottom) / 2 }];
+    return [{ x: first.left, y: first.bottom }, { x: last.right, y: last.bottom }];
 }
 
 /**

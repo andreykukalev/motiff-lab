@@ -38,6 +38,8 @@ internal static class MergeRules
         // and unchanged on the other goes); without one, S4's union, so an erased one comes back rather than another's lost.
         ["originals.marks.ink"] = ById,
         ["originals.marks.bookmarks"] = static entry => Key(entry, "page"),
+        // Version 24 (0042): a recording's saved segments and marks by id, three-way as every entity.
+        ["originals.segments"] = ById,
     };
 
     /// <summary>The lists merged value by value: the phrase boundaries set and taken away at each level, the views hidden.</summary>
@@ -52,6 +54,9 @@ internal static class MergeRules
     {
         "workspace", "workspace.phrases", "workspace.phrases.short", "workspace.phrases.sentences", "workspace.marks", "workspace.bookmarks",
         "workspace.settings", "notes.scan", "originals.marks",
+        // Version 24 (0042): a recording's sound, each setting written only when it is not as recorded, so two devices that
+        // changed different ones keep both; the same one changed differently is a conflict the copy saved last wins.
+        "originals.sound",
     };
 
     /// <summary>
@@ -64,7 +69,7 @@ internal static class MergeRules
         DraftsPath, PathPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
     };
 
-    /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks).</summary>
+    /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks, a recording's segments and sound).</summary>
     private static readonly HashSet<string> s_entryFields = new(StringComparer.Ordinal) { "notes", "originals" };
 
     /// <summary>The lists whose entries' fields have rules of their own (<see cref="HasEntryFields"/>).</summary>

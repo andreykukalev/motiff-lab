@@ -1,0 +1,443 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "sources.original.add",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "kind": "audio",
+    "fileName": "Live.m4a",
+    "kept": "device",
+    "durationMs": 161000,
+    "now": "2026-12-16T09:00:00Z"
+   },
+   "answer": {
+    "id": "src_rec",
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": 161000,
+      "hidden": false,
+      "notes": [],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     }
+    ],
+    "hidden": 0,
+    "drafts": []
+   }
+  },
+  {
+   "call": "recording.segments",
+   "request": {
+    "original": "src_rec"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.segment.add",
+   "request": {
+    "original": "src_rec",
+    "startMs": 42000,
+    "endMs": 58500,
+    "name": "Bridge",
+    "now": "2026-12-16T09:01:00Z"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.segment.add",
+   "request": {
+    "original": "src_rec",
+    "startMs": 12000,
+    "now": "2026-12-16T09:02:00Z"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": null,
+      "startMs": 12000,
+      "endMs": null,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.segment.change",
+   "request": {
+    "original": "src_rec",
+    "id": "sg_0002",
+    "name": "Entry",
+    "endMs": 20000
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.segment.remove",
+   "request": {
+    "original": "src_rec",
+    "id": "sg_0001"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    },
+    "removed": {
+     "id": "sg_0001",
+     "name": "Bridge",
+     "startMs": 42000,
+     "endMs": 58500,
+     "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+    }
+   }
+  },
+  {
+   "call": "recording.segment.add",
+   "request": {
+    "original": "src_rec",
+    "restore": {
+     "id": "sg_0001",
+     "name": "Bridge",
+     "startMs": 42000,
+     "endMs": 58500,
+     "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+    }
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.sound.set",
+   "request": {
+    "original": "src_rec",
+    "speedPercent": 70,
+    "pauseMs": 2000,
+    "semitones": -2,
+    "cents": 15
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 70,
+     "pauseMs": 2000,
+     "semitones": -2,
+     "cents": 15,
+     "asRecorded": false
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.sound.reset",
+   "request": {
+    "original": "src_rec",
+    "what": "pitch"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 70,
+     "pauseMs": 2000,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": false
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  },
+  {
+   "call": "recording.sound.reset",
+   "request": {
+    "original": "src_rec"
+   },
+   "answer": {
+    "original": "src_rec",
+    "durationMs": 161000,
+    "segments": [
+     {
+      "id": "sg_0002",
+      "name": "Entry",
+      "startMs": 12000,
+      "endMs": 20000,
+      "createdAt": "2026-12-16T09:02:00.0000000+00:00"
+     },
+     {
+      "id": "sg_0001",
+      "name": "Bridge",
+      "startMs": 42000,
+      "endMs": 58500,
+      "createdAt": "2026-12-16T09:01:00.0000000+00:00"
+     }
+    ],
+    "sound": {
+     "speedPercent": 100,
+     "pauseMs": 0,
+     "semitones": 0,
+     "cents": 0,
+     "asRecorded": true
+    },
+    "limits": {
+     "minSpeedPercent": 25,
+     "maxSpeedPercent": 150,
+     "maxPauseMs": 3000,
+     "maxSemitones": 12,
+     "maxCents": 50
+    }
+   }
+  }
+ ]
+}

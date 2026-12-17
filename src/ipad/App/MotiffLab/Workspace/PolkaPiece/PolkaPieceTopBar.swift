@@ -3,10 +3,12 @@ import SwiftUI
 /// The piece screen's top bar (kit rules, «Области»: 52 high; canvas B-01, B-62, P-01): «Библиотека» back, the piece's
 /// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, in the middle of the room between
 /// the back button and the controls, on `paper` over a `hair` line. The controls at its end are the later stages' (the
-/// notes' source, the pencil, «Ещё»): `trailing` holds them.
+/// notes' source, the pencil, «Ещё»): `trailing` holds them. A recording's screen says so before the title (`badge`,
+/// «Запись» on `ledge`, canvas B-10, B-145), in the middle with it.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     let subtitle: String?
+    var badge: String?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
 
@@ -22,6 +24,12 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             .buttonStyle(PolkaPressStyle(surface: .paper))
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
+                if let badge {
+                    Text(badge).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.onLedge).lineLimit(1)
+                        .padding(.horizontal, PolkaSpace.sm)
+                        .padding(.vertical, PolkaSpace.xs)
+                        .background(PolkaColor.ledge, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
+                }
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
@@ -59,7 +67,6 @@ struct PolkaPieceHeader: View {
     let back: () -> Void
     @ObservedObject private var key: KeyViewModel
     @ObservedObject private var tempo: TempoSetting
-    @State private var more = false
 
     init(session: PolkaPieceSession, landscape: Bool, details: PolkaPieceDetails? = nil, touches: @escaping () -> Void,
          back: @escaping () -> Void) {
@@ -76,16 +83,8 @@ struct PolkaPieceHeader: View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, subtitle: subtitle,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
-            Button {
-                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                more = true
-            } label: {
-                PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            }
-            .buttonStyle(PolkaPressStyle(surface: .paper))
-            .accessibilityLabel(text["polkaPiece.more"])
-            .polkaPopover(isPresented: $more) {
-                PolkaPieceMore(session: session, details: details?.open, touches: touches) { more = false }
+            PolkaMoreButton(name: text["polkaPiece.more"]) { close in
+                PolkaPieceMore(session: session, landscape: landscape, details: details?.open, touches: touches, close: close)
             }
         }
     }

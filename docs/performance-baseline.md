@@ -88,6 +88,18 @@ on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil an
 no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to
 until stage 6. These are the iPad's check before the stage's tag (`performance.md`).
 
+## 2.0 stage 2
+
+The recording's screen (`Workspace/PolkaRecording`) adds three journeys on the same marks, not run yet (no number
+here until the iPad workflow has run them): `open-piece.recording` (`testRecordingOpen`: the recording's line tapped
+in the library to Play able to answer, 1000 ms; the wave of a recording never opened before comes when its levels are
+read, a `SPEED-GAP` line), `play.sound.recording` (`testRecordingPlay`: Play to the recording's player playing, 100 ms;
+the mark begins and ends within the press, as the player answers in it: it ends when the sound is scheduled on the
+player's node, not at the first sound heard, which is the iPad's own check, `play.first-buffer.recording`) and `tap.wave` (`testRecordingTap`: a touch of
+the wave to the frame that draws the sound there, 100 ms). The sound's line is drawn each frame while the recording
+plays, by a `TimelineView` that makes none of the wave's bars again: its frames are the iPad's check
+(`recording.position-frames`, Instruments).
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap

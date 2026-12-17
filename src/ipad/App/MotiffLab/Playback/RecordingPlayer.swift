@@ -24,6 +24,16 @@ final class RecordingPlayer: ObservableObject {
     @Published private(set) var failure: Failure?
     /// How long the recording is, in whole milliseconds; 0 before it is loaded.
     @Published private(set) var length = 0
+    /// Why the sound stopped when the musician did not stop it, for the interface to word; nil again with the
+    /// musician's next act on the sound (Play, a touch of the wave, «Повтор», a segment set).
+    @Published private(set) var halt: Halt?
+
+    enum Halt: Equatable, Sendable {
+        /// A call, another app's sound, the background or the headphones gone paused it where it was (brief 6.6).
+        case interrupted
+        /// The recording was heard to its end (E-recloop-10).
+        case ended
+    }
 
     /// The speed, 25 % to 150 % of the recording's own with the pitch kept, «так же, как у нот» (brief 4.13.10): the
     /// notes' one model of the pace, whose ramp is never started here. A change is heard at once, the lap going on
@@ -316,6 +326,7 @@ final class RecordingPlayer: ObservableObject {
             }
         }
         if playing && changed { start() }
+        if halt != nil { halt = nil }
         show(run == nil ? .stopped : .playing)
     }
 
@@ -390,6 +401,7 @@ final class RecordingPlayer: ObservableObject {
         } else {
             end()
             show(.stopped)
+            halt = .ended
         }
     }
 
@@ -466,6 +478,7 @@ final class RecordingPlayer: ObservableObject {
     private func interrupted() {
         guard state != .stopped else { return }
         perform([.pause])
+        halt = .interrupted
     }
 
     /// The audio route changed under a sound that plays (headphones plugged in): the engine stopped and took the node's

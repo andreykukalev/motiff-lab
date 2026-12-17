@@ -4,9 +4,9 @@ using MotiffLab.MusicCore.Pieces;
 namespace MotiffLab.MusicCore.Projects;
 
 /// <summary>
-/// An original the player removed (decision record 0030, section 4): its description and the marks on its pages stay, so
-/// the Notes made from it keep their provenance and show it removed, and adding the same file again (the same fingerprint)
-/// revives it with its marks. Its bytes are gone from this device; a linked file was only unlinked, never touched.
+/// An original the player removed (decision record 0030, section 4): its description, the marks on its pages and the
+/// segments of its recording stay, so the Notes made from it keep their provenance and show it removed, and adding the
+/// same file again (the same fingerprint) revives it with them. Its bytes are gone from this device; a linked file was only unlinked, never touched.
 /// </summary>
 /// <param name="Original">The description as it was when removed.</param>
 /// <param name="At">When it was removed.</param>
@@ -14,6 +14,9 @@ public sealed record RemovedOriginal(PieceOriginal Original, DateTimeOffset At)
 {
     /// <summary>The player's marks on its pages when it was a PDF or photos, kept for its revival.</summary>
     public DocumentMarks Marks { get; init; } = DocumentMarks.Empty;
+
+    /// <summary>The segments, marks and sound the player made on it when it was a recording (version 24), kept for its revival.</summary>
+    public RecordingWork Recording { get; init; } = RecordingWork.Empty;
 }
 
 /// <summary>

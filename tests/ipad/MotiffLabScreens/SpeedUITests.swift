@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// The interface's speed against docs/performance.md's budgets on the screens of «Полка» (version 2.0, stage 1); how to
+/// The interface's speed against docs/performance.md's budgets on the screens of «Полка» (version 2.0, stages 1 and 2); how to
 /// run it and read it: docs/performance-baseline.md. Each test times one kind of action `Speed.repetitions` times by the
 /// app's own clock, the intervals it marks (Workspace/PolkaPiece/PolkaSpeed.swift), which XCTest records and
 /// tests/ipad/speed-hitches.awk judges, so no number holds XCTest's own making of a tap; scrolling by its hitches. What the
@@ -188,6 +188,58 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
+    // MARK: - The recording's screen
+
+    /// The recording opened from the library until Play can answer (`open-piece`), then «Библиотека», not timed.
+    func testRecordingOpen() throws {
+        try session(.landscapeLeft, Self.recording) { walk in
+            let line = walk.button(beginning: "Этюд на слух")
+            try walk.openRecording()
+            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.need(line, "the recording's line in the library", timeout: 10)
+            Speed.signposts([SpeedMark(action: "open-piece.recording", signpost: "open-piece", budget: .openPiece)], in: self, timeout: 30, act: {
+                line.tap()
+            }, until: {
+                walk.probe().map { $0.screen == "recording" && $0.ready } ?? false
+            }, back: {
+                if let probe = walk.probe() { print("SPEED-PHASES open-piece.recording \(probe["phases"] ?? "-") stall=\(probe["stall"] ?? "-")") }
+                walk.button("Библиотека").tap()
+                _ = line.waitForExistence(timeout: 10)
+                walk.pause(0.5)
+            })
+            Speed.gap("open-piece.recording.wave", .openPiece, "the mark ends when Play can answer; the wave of a recording never opened before is drawn when its levels are read")
+        }
+    }
+
+    /// Play on the recording until its player plays (`play.sound`), then its Pause, not timed.
+    func testRecordingPlay() throws {
+        try recording { walk in
+            let play = walk.button("Слушать запись")
+            let pause = walk.button("Пауза")
+            Speed.signposts([SpeedMark(action: "play.sound.recording", signpost: "play.sound", budget: .play)], in: self, act: {
+                play.tap()
+            }, until: { pause.exists }, back: {
+                pause.tap()
+                _ = play.waitForExistence(timeout: 10)
+                walk.pause(0.5)
+            })
+            Speed.gap("play.first-buffer.recording", .play, "the mark ends as the player plays; the first sound heard is the iPad's own check")
+        }
+    }
+
+    /// A touch of the wave, which puts the sound there (`tap`), until the frame that draws it.
+    func testRecordingTap() throws {
+        try recording { walk in
+            let row = try walk.need(walk.waveRow(), "the wave's first row")
+            var turn = 0
+            Speed.signposts([SpeedMark(action: "tap.wave", signpost: "tap", budget: .tap)], in: self, settle: 0.5, act: {
+                turn += 1
+                row.coordinate(withNormalizedOffset: CGVector(dx: turn % 2 == 0 ? 0.3 : 0.6, dy: 0.4)).tap()
+            }, until: { true }, back: { walk.pause(0.5) })
+            Speed.gap("recording.position-frames", .scroll, "the sound's line drawn each frame while it plays is no scroll view: no hitch marks; the iPad's own check (Instruments)")
+        }
+    }
+
     // MARK: - Helpers
 
     /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
@@ -224,6 +276,18 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
+    /// The library with the walk's one recording in it (RecordingSeed).
+    private static let recording = ["-ml-screens-reset", "-ml-screens-recording"]
+
+    /// The walk's recording opened from the library in landscape, its sound ready and its wave drawn.
+    private func recording(_ body: (Walk) throws -> Void) throws {
+        try session(.landscapeLeft, Self.recording) { walk in
+            try walk.openRecording()
+            try walk.until("the wave drawn", timeout: 60) { $0.on("wave") }
+            try body(walk)
+        }
+    }
+
     private func session(_ orientation: UIDeviceOrientation, _ arguments: [String], _ body: (Walk) throws -> Void) throws {
         try Speed.asked()
         continueAfterFailure = true
@@ -242,10 +306,5 @@ private extension Walk {
     /// The library's row `index` from the top among those in view (Für Elise's copies).
     func row(_ index: Int) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Für Elise")).element(boundBy: index)
-    }
-
-    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
-    func outside() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
     }
 }

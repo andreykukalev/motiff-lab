@@ -27,10 +27,13 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
 - `RecordingWave.swift`: a recording's levels (`RecordingSound.levels(of:every:)`) with their `window` in milliseconds:
   100 by default, `fine` (20) for the recording's screen of 2.0 stage 2. `read(_:every:kept:)` reads them off the main
   thread through `RecordingLevelsCache`; `columns(_:)` draws the whole recording, `columns(_:from:to:)` any stretch of
-  time, both as shares of the loudest level of all; `moment`, `share`. No 2.0 screen draws them yet (stage 2, lane
-  «screen»). `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
+  time, both as shares of the loudest level of all; `moment`, `share`. The recording's screen draws them
+  ([polka-recording](polka-recording.md)), laid out in rows by `RecordingWaveRows.swift` (seconds a row from the kit's
+  width of a second, a moment's row and place, a touch's moment, a segment's part of a row, the time labels; whole
+  milliseconds, no view); `RecordingMarkPresses.swift` drops a press of «Отсюда» or «Досюда» that follows another at
+  once; `RecordingSeed.swift` (Debug) makes the walk's recording for `-ml-screens-recording`. `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
   sound and a window, good only for the file they were read from (its size and date); never beside the sound, whose
-  folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`.
+  folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`, `RecordingWaveRowsTests`.
 
 ## The contract others may rely on
 

@@ -1,27 +1,31 @@
 // «Половина страницы заранее» on the iPad's score page (spec score-reading §4.1, v1.7 e-5; rules in ../page-turn.ts): the
-// next page's top half over the top of the page in view, down to the line between its systems nearest the page's middle,
-// a hairline at the line, and the page's own end below it, so the end of a page and the start of the next show at once
-// (rule 2). The page in view stays the live one (the playhead, the notes sounding, a stroke being written on its end); the
-// next page's top is a picture of it, its notes and the pencil's marks, laid exactly where that page shows once turned
-// to, and made again when they change. The selection, the bookmarks and the rings are drawn over the pages, not on them,
-// so the picture shows none of them. Only what is shown and how a press on it goes is here; when it shows is
-// page-turning.ts's and page-following.ts's.
-import { aheadCut, edgeTurn, halfLine, type Span } from "../page-turn.js";
+// next page's top half over the top of what shows of the page in view (the page whole in the room, or its last screen at
+// «По ширине»), down to the line between its systems nearest the middle, a hairline at the line, and the page's own end
+// below it, so the end of a page and the start of the next show at once (rule 2). The page in view stays the live one
+// (the playhead, the notes sounding, a stroke being written on its end); the next page's top is a picture of it, its
+// notes and the pencil's marks, laid exactly where that page shows once turned to, and made again when they change. The
+// selection, the bookmarks and the rings are drawn over the pages, not on them, so the picture shows none of them. Only
+// what is shown and how a press on it goes is here; when it shows is page-turning.ts's and page-following.ts's.
+import { aheadHalves, edgeTurn, type Span } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
 import { HOLD_MS } from "../../selection/selection-gesture.js";
 import { post, state } from "./page-state.js";
 
-/** Where the halves of a page part, in the document's pixels: the line, and how far down the next page shows above it. */
+/**
+ * Where the halves of a page part, in the document's pixels: the line, how far down the next page shows above it, and
+ * how far the page is scrolled within itself (`shift`: the next page's top lies that much below its own place).
+ */
 export interface AheadPart {
     line: number;
     cut: number;
+    shift: number;
 }
 
 /**
- * The picture shown, the page it lies over (from 1), its line, what makes it again when the next page or the marks
- * change, and the frame it is made again in, when one is asked for.
+ * The picture shown, the page it lies over (from 1), its line and where the page was scrolled to under it, what makes it
+ * again when the next page or the marks change, and the frame it is made again in, when one is asked for.
  */
-let shown: { element: HTMLElement; page: number; line: number; watch: MutationObserver; frame: number } | null = null;
+let shown: { element: HTMLElement; page: number; line: number; shift: number; watch: MutationObserver; frame: number } | null = null;
 
 /** Told whenever the half comes or goes (page-selection.ts: the selection's menu goes while the half covers it, E-score-26). */
 let changed: () => void = () => {};
@@ -54,19 +58,39 @@ function spansOn(page: number): Span[] {
 }
 
 /**
- * Where the halves of the page `element` (page `page`, from 1) part, in the document's pixels; null where nothing parts,
- * or where a system of the next page crosses the line with none above it (`aheadCut`): then the page turns whole.
+ * Where the halves of the page `element` (page `page`, from 1) part, in the document's pixels: over the page where it is
+ * whole in a room `room` high, else (`within`: «По ширине») over the room once the page is scrolled to its last screen.
+ * Null where nothing parts, where a system of the next page crosses the line with none above it (`aheadHalves`), or on a
+ * page taller than the room anywhere else: then it scrolls or turns whole.
  */
-export function partOn(element: HTMLElement, page: number): AheadPart | null {
+export function partOn(element: HTMLElement, page: number, room: number, within: boolean): AheadPart | null {
     const box = element.getBoundingClientRect();
-    const line = halfLine(spansOn(page), box.top + window.scrollY, box.bottom + window.scrollY);
-    const cut = line === null ? null : aheadCut(spansOn(page + 1), line);
-    return line === null || cut === null ? null : { line, cut };
+    const whole = box.height <= room + 1;
+    const lowest = document.documentElement.scrollHeight - window.innerHeight;
+    if (!whole && (!within || window.scrollY < lowest - 1)) {
+        return null;
+    }
+    const shift = whole ? 0 : window.scrollY;
+    const top = whole ? box.top + window.scrollY : shift;
+    const bottom = whole ? box.bottom + window.scrollY : Math.min(box.bottom + window.scrollY, shift + room);
+    const halves = aheadHalves(spansOn(page), spansOn(page + 1), top, bottom, shift);
+    return halves === null ? null : { ...halves, shift };
 }
 
 /**
- * Shows the top half of `next` over `page` (page `number`, from 1) down to `part`'s line: `next` copied with the pencil's
- * marks on it, cut at `part`'s cut, on its paper. Both pages stand in one row at the same height (score.css
+ * The page scrolled within itself under the picture (a finger, at «По ширине»): the picture lies on the document and
+ * would ride away with it, so it goes.
+ */
+export function hideAheadScrolledAway(): void {
+    if (shown !== null && Math.abs(window.scrollY - shown.shift) > 1) {
+        hideAhead();
+    }
+}
+
+/**
+ * Shows the top half of `next` over `page` (page `number`, from 1) down to `part`'s line, from where `next`'s top comes
+ * once turned to (`part`'s shift below the page's top): `next` copied with the pencil's marks on it, cut at `part`'s cut,
+ * on its paper. Both pages stand in one row at the same height (score.css
  * `data-turning`), so the document's heights compare. A press on it never reaches the page under it; a tap there, away
  * from the screen's edges (which turn as ever), calls `tapped`. The picture is made again when the next page's notes or
  * the marks change (a stroke, an undo, a ring). Tells Swift where it is (`ahead`), so no stroke begins on it, and the
@@ -77,13 +101,18 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
     const box = page.getBoundingClientRect();
     const left = box.left + window.scrollX;
     const top = box.top + window.scrollY;
+    // Where the next page's top comes, and from where the picture covers: on a page scrolled within itself from the room's
+    // top, so none of the page shows over the next one's top edge.
+    const from = top + part.shift;
+    const lid = Math.min(from, Math.max(top, part.shift));
     const element = document.createElement("div");
     element.id = "ahead";
     element.setAttribute("aria-hidden", "true");
-    Object.assign(element.style, { left: `${left}px`, top: `${top}px`, width: `${box.width}px`, height: `${Math.max(0, part.line - top)}px` });
+    Object.assign(element.style, { left: `${left}px`, top: `${lid}px`, width: `${box.width}px`, height: `${Math.max(0, part.line - lid)}px` });
     const cut = document.createElement("div");
     cut.className = "ahead-cut";
-    cut.style.height = `${Math.max(0, part.cut - top)}px`;
+    cut.style.marginTop = `${from - lid}px`;
+    cut.style.height = `${Math.max(0, part.cut - from)}px`;
     cut.append(pageCopy(next), ...inkCopy(next, top));
     element.append(cut);
     swallow(element, tapped);
@@ -113,8 +142,8 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
             watch.observe(watched, { subtree: true, childList: true, attributes: true, characterData: true });
         }
     }
-    shown = { element, page: number, line: part.line, watch, frame: 0 };
-    post({ ahead: { left, top, right: left + box.width, bottom: part.line } });
+    shown = { element, page: number, line: part.line, shift: part.shift, watch, frame: 0 };
+    post({ ahead: { left, top: lid, right: left + box.width, bottom: part.line } });
     changed();
 }
 

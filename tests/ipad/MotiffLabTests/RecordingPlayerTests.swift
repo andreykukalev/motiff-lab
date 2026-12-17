@@ -254,6 +254,35 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(pause, 3_000)
     }
 
+    /// The recording's screen says why the sound stopped by itself (the end heard, a call or the headphones gone), and
+    /// no longer once the musician acts on the sound; a pause of the musician's own has no reason.
+    func testASoundThatStoppedByItselfSaysWhyUntilTheMusicianActs() async throws {
+        let player = try await loaded()
+        defer { player.shutdown() }
+        player.apply(.press)
+        await until { player.heard > 100 }
+        player.apply(.press)
+        let own = player.halt
+        XCTAssertNil(own, "paused by the musician")
+
+        player.apply(.place(1_700))
+        player.apply(.press)
+        await until { player.state == .stopped }
+        let ended = player.halt
+        XCTAssertEqual(ended, .ended)
+        player.apply(.press)
+        let again = player.halt
+        XCTAssertNil(again, "Play at the end starts over")
+
+        await until { player.heard > 100 }
+        await system(AVAudioSession.interruptionNotification, [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        let interrupted = player.halt
+        XCTAssertEqual(interrupted, .interrupted)
+        player.apply(.place(500))
+        let touched = player.halt
+        XCTAssertNil(touched, "a touch of the wave")
+    }
+
     private func system(_ name: Notification.Name, _ info: [AnyHashable: Any]? = nil) async {
         NotificationCenter.default.post(name: name, object: nil, userInfo: info)
         // The keeper hears it on the main queue, posted from it: at once.
