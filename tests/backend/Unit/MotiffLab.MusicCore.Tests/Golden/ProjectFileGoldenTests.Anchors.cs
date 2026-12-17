@@ -11,8 +11,8 @@ namespace MotiffLab.MusicCore.Tests.Golden;
 /// </summary>
 public partial class ProjectFileGoldenTests
 {
-    /// <summary>What today's writer makes of <c>v23-worked.motiff.json</c> with its idea and its resume point in phrase focus attached to one anchor.</summary>
-    private const string Anchored = "v23-anchors.motiff.json";
+    /// <summary>What today's writer makes of <c>v24-worked.motiff.json</c> with its idea and its resume point in phrase focus attached to one anchor.</summary>
+    private const string Anchored = "v24-anchors.motiff.json";
 
     private static Project WithAnchor(out PhraseAnchor anchor)
     {
@@ -42,6 +42,7 @@ public partial class ProjectFileGoldenTests
         Assert.Equal(Text(File(Anchored)), Text(ProjectFile.Write(ProjectFile.Read(File("v18-anchors.motiff.json")))));
         Assert.Equal(Text(File(Anchored)), Text(ProjectFile.Write(ProjectFile.Read(File("v19-anchors.motiff.json")))));
         Assert.Equal(Text(File(Anchored)), Text(ProjectFile.Write(ProjectFile.Read(File("v22-anchors.motiff.json")))));
+        Assert.Equal(Text(File(Anchored)), Text(ProjectFile.Write(ProjectFile.Read(File("v23-anchors.motiff.json")))));
     }
 
     [Fact]

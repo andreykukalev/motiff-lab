@@ -16,11 +16,15 @@ internal static class SourcesMerge
     /// <summary>
     /// <paramref name="project"/> with the tombstones of both copies (its own first, then those of <paramref name="other"/>
     /// it has none for). A tombstone wins over a live description of the same original (by fingerprint, else by id)
-    /// unless that copy added or held it again after the removal, which revives it: then the tombstone goes.
+    /// unless that copy added or held it again after the removal, which revives it: then the tombstone goes. A recording
+    /// <paramref name="project"/> itself had removed, revived by the other copy's description laid over its own, takes the
+    /// segments and sound its tombstone kept (version 24): they are this copy's work on it, which the merge then compares
+    /// with the other's; left on the dropped tombstone they would read as removed here.
     /// </summary>
     public static Project WithTombstones(Project project, IReadOnlyList<RemovedOriginal> other)
     {
-        List<RemovedOriginal> all = [.. project.Sources.Removed];
+        IReadOnlyList<RemovedOriginal> own = project.Sources.Removed;
+        List<RemovedOriginal> all = [.. own];
         all.AddRange(other.Where(tombstone => !all.Any(each => each.Original.Id == tombstone.Original.Id)));
         List<RemovedOriginal> kept = [];
         foreach (RemovedOriginal tombstone in all)
@@ -28,6 +32,7 @@ internal static class SourcesMerge
             PieceOriginal? live = project.Originals.FirstOrDefault(original => Same(original, tombstone.Original));
             if (live is not null && Revives(live, tombstone))
             {
+                project = own.Contains(tombstone) ? project.WithRecordingBack(live, tombstone) : project;
                 continue;
             }
 

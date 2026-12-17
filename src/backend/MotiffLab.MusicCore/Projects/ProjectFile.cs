@@ -39,6 +39,11 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 24 (version 2.0 stage 2, decision record 0042) keeps what the musician made on a recording, in its original's entry:
+    /// "segments" (the saved segments and the marks at a point, one list) and "sound" (speed, pause between laps, semitones,
+    /// cents); a file of 23 or earlier has neither, and a build of 1.6 to 1.19 opens a file of 24 read-only ("minReader"
+    /// stays 18), keeping both as unknown fields of the original, written back as they came (checked with 1.19's
+    /// music-core, <c>Golden/README.md</c>);
     /// 23 (version 1.18, decision record 0040 amended) adds the door «Сам» to the path memory ("tryFirst" among a place's
     /// "doors" and as its "last"): a file of 22 or earlier has none, and a build of 1.6 to 1.17 opens a file of 23 read-only
     /// ("minReader" stays 18), keeping a place with that door whole as an unknown one of "path", written back as it came
@@ -94,7 +99,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 23;
+    public const int Version = 24;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
@@ -120,6 +125,13 @@ public static class ProjectFile
     /// 19): written back in its place, never clamped, until the player sets the step here (<see cref="LargerNotes.WithLargerNotes"/>).
     /// </summary>
     internal const string LargerNotesPath = "workspace/largerNotes";
+
+    /// <summary>
+    /// Where a recording's "segments" and "sound" stand in <see cref="Project.UnknownFields"/> as a later version's file held
+    /// them (version 24): this and the original's id; written back in their place until the player changes them here
+    /// (<see cref="RecordingWorks.WithRecording"/>).
+    /// </summary>
+    internal const string RecordingsPath = "originals.recording/";
 
     /// <summary>The top-level fields of a file of <see cref="Version"/>; any other is a later build's, kept as it came (0026 S6).</summary>
     internal static IReadOnlySet<string> RootFields { get; } = new HashSet<string>(StringComparer.Ordinal) { "format", "version", "minReader", "id", "formerIds", "fileName", "createdAt", "lastOpened", OriginalsList, NotesList, WorkspacePath };
@@ -234,7 +246,7 @@ public static class ProjectFile
             fields[path] = kept;
         }
 
-        (project, List<PieceOriginal> described) = ReadOriginalsLayer(project, Property(root, OriginalsList, JsonValueKind.Array), unknowns, fields);
+        (project, List<PieceOriginal> described) = ReadOriginalsLayer(project, Property(root, OriginalsList, JsonValueKind.Array), unknowns, fields, later: version > Version);
         project = ReadNotesLayer(project, Property(root, NotesList, JsonValueKind.Array), working, unknowns, fields);
         // The descriptions the piece's own data shows are worked out again, as for every earlier file, so they follow it.
         IReadOnlyList<PieceOriginal> derived = PieceOriginals.Derived(project);

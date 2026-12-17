@@ -32,6 +32,23 @@ public partial class FacadeAnswersContractTests
             ("sources.layers", """{"device":"ipad","here":["src_rec"]}"""),
             ("sources.layers", """{"device":"ipad","here":[]}"""),
         ],
+        // A recording's saved segments, marks and sound (project file version 24, decision record 0042), as
+        // RecordingFacadeTests makes them, on the example with a recording added: nothing yet, a segment and a mark, the
+        // mark named and given an end, the segment removed ("removed") and put back, the sound set, its pitch reset and
+        // the whole of it. Every call answers the recording's whole state with the sound's limits.
+        ["recording"] =
+        [
+            ("sources.original.add", """{"device":"ipad","here":[],"kind":"audio","fileName":"Live.m4a","kept":"device","durationMs":161000,"now":"2026-12-16T09:00:00Z"}"""),
+            ("recording.segments", """{"original":"src_rec"}"""),
+            ("recording.segment.add", """{"original":"src_rec","startMs":42000,"endMs":58500,"name":"Bridge","now":"2026-12-16T09:01:00Z"}"""),
+            ("recording.segment.add", """{"original":"src_rec","startMs":12000,"now":"2026-12-16T09:02:00Z"}"""),
+            ("recording.segment.change", """{"original":"src_rec","id":"sg_0002","name":"Entry","endMs":20000}"""),
+            ("recording.segment.remove", """{"original":"src_rec","id":"sg_0001"}"""),
+            ("recording.segment.add", """{"original":"src_rec","restore":{"id":"sg_0001","name":"Bridge","startMs":42000,"endMs":58500,"createdAt":"2026-12-16T09:01:00.0000000+00:00"}}"""),
+            ("recording.sound.set", """{"original":"src_rec","speedPercent":70,"pauseMs":2000,"semitones":-2,"cents":15}"""),
+            ("recording.sound.reset", """{"original":"src_rec","what":"pitch"}"""),
+            ("recording.sound.reset", """{"original":"src_rec"}"""),
+        ],
         // A bar's notes to correct on the piece opened strictly, as MusicCoreFacadeTests and AssistantFacadeTests correct
         // them: none yet (notes on the beat and off it), a note changed, one taken out and put back by an undo, the first
         // put back as imported; the note editor's draft (a note added and set, one taken out, an undo, a reset, Cancel,
