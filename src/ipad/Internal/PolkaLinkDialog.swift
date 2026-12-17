@@ -111,6 +111,7 @@ struct PolkaLinkDialog: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-link")
         .onAppear { focused = true }
     }

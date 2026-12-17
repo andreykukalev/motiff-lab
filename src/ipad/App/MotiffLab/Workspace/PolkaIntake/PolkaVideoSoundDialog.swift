@@ -42,6 +42,7 @@ struct PolkaVideoSoundDialog: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-video-sound")
         .task { await session.appeared() }
         .onDisappear { session.close() }
@@ -111,6 +112,7 @@ struct PolkaVideoSoundWave: View {
             .padding(.top, PolkaMeasure.waveFlagHeight + PolkaSpace.lg)
         }
         .frame(height: PolkaMeasure.waveFlagHeight + PolkaSpace.lg + look.height + PolkaSpace.sm + PolkaMeasure.placeKnob + PolkaSize.touchMin / 2)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-video-wave")
     }
 

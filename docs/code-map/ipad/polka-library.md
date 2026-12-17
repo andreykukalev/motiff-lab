@@ -9,7 +9,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 ## Files
 
 - `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
-  `PolkaLibraryBrowser`, `PolkaLibraryFacts`): the launch (the piece opened last when it has a screen, `opens`: not a PDF alone; `mayOpen` says of a line whether it is worth opening), the piece screen
+  `PolkaLibraryBrowser`, `PolkaLibraryFacts`), which also hosts the dialogs of a recording that comes from outside over
+  whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)): the launch (the piece opened last when it has a screen, `opens`: not a PDF alone; `mayOpen` says of a line whether it is worth opening), the piece screen
   while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md)), the sync passes, «Загрузить сохранённые онлайн», the deleting
   here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
   piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
@@ -46,9 +47,12 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   row, its tags and materials, `LibrarySource.polkaIcon`; the hair line under a recent row is «Недавние»'s, under its arrow too),
   `PolkaLibraryRecent.swift` («Продолжить», the recent rows, «Из чего состоит пьеса»), `PolkaLibraryEmpty.swift`
   (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries, the first launch's ways).
-- `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording), `PolkaLibraryAdding` (files
-  added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why),
-  «Добавить пьесу» (B-26), «Добавлены не все файлы» (B-139).
+- `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
+  opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)), `PolkaLibraryAdding` (files
+  added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
+  recording's file is a sound's alone and a protected one is refused first, `RecordingIntake.isProtected`),
+  «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»),
+  «Добавлены не все файлы» (B-139).
 - `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61), saved by `PieceDetailsFile.save` and
   `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
   `PolkaLibraryDialog.swift`: the library's dialog frame. `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`),

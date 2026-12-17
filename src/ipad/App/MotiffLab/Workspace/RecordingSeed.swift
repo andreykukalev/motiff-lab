@@ -6,8 +6,10 @@ import Foundation
 /// (`RecordingPiece.make`) from a tone that swells and fades, 50 seconds long: two rows of the wave on either shape of
 /// the screen, loud and quiet stretches to see in them. `-ml-screens-materials`: it gets «Пьеса с записью», the example
 /// piece's notes with the same tone beside them as a recording, added as Sources adds one (`sources.original.add`, its
-/// sound kept on this iPad), for the walk between the notes and a recording. Here, not in ScreensHook: Platform does not
-/// use Import.
+/// sound kept on this iPad), for the walk between the notes and a recording. `-ml-screens-incoming <what>`: once the
+/// library is on the screen, a file comes as from another app (`arrive`): `sound`, the tone as «Урок.wav» in the app's
+/// Inbox; `protected`, a bought track's file, «Autumn-live.m4p»; `video`, the tone shown as a video's sound (the walk
+/// has no video, and «Звук из видео» reads only the sound). Here, not in ScreensHook: Platform does not use Import.
 enum RecordingSeed {
     static let title = "Этюд на слух"
     static let notesTitle = "Пьеса с записью"
@@ -31,6 +33,27 @@ enum RecordingSeed {
         guard written else { return }
         if alone { _ = await RecordingPiece.make(picked, language: language) }
         if beside { await addToNotes(picked, language: language) }
+    }
+
+    /// What `-ml-screens-incoming` names comes to the intake, as `onOpenURL` hands it a file (the video straight to
+    /// «Звук из видео», since the file is a sound's). Its files go as the intake is done with them.
+    @MainActor
+    static func arrive(arguments: [String] = ProcessInfo.processInfo.arguments) async {
+        guard let index = arguments.firstIndex(of: "-ml-screens-incoming"), arguments.indices.contains(index + 1) else { return }
+        let what = arguments[index + 1]
+        let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
+        let folder = what == "video" ? FileManager.default.temporaryDirectory.appendingPathComponent("video-seed-\(UUID().uuidString)") : inbox
+        let file = folder.appendingPathComponent(what == "protected" ? "Autumn-live.m4p" : what == "video" ? "Концерт.wav" : "Урок.wav")
+        let written = await Task.detached(priority: .userInitiated) { () -> Bool in
+            guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return false }
+            return (try? RecordingSound.wav(tone()[...]).write(to: file)) != nil
+        }.value
+        guard written else { return }
+        if what == "video" {
+            PolkaIntake.shared.show(VideoSoundSession(video: file, origin: .file, temporary: folder))
+        } else {
+            PolkaIntake.shared.arrived(file)
+        }
     }
 
     /// The example piece opened, given the recording at `picked` as an original whose sound this iPad keeps, titled

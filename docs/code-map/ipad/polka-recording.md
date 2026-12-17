@@ -74,7 +74,11 @@ recording's sound («Звук записи») through the facade; saved segments
   piece's file unless it was opened to read), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда» or
   «Досюда» counts), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
   that is only a recording, `-ml-screens-materials` the example's notes with a recording, added with the fields
-  Sources adds one with, `OriginalSounds.Picked.addition`).
+  Sources adds one with, `OriginalSounds.Picked.addition`; `-ml-screens-incoming` a file that comes from another app,
+  [polka-intake](polka-intake.md)).
+- A recording whose sound is not on this iPad (`Sound.missing`) offers «Добавить файл записи» under its words
+  (`PolkaRecordingMissingSound`, in [polka-intake](polka-intake.md)): the file becomes this recording's sound and
+  `open()` runs again (the part of `appeared` that opens the sound and reads the wave).
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`; the probe line names the screen `recording` with

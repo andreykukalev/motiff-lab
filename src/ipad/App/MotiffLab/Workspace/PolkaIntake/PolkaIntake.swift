@@ -87,7 +87,7 @@ final class PolkaIntake: ObservableObject {
         dismiss()
         let mark = PolkaSpeed.begin(PolkaSpeed.intakeChoice)
         if RecordingIntake.kind(of: url) == .video {
-            step = .video(VideoSoundSession(video: url, origin: .file))
+            show(VideoSoundSession(video: url, origin: .file))
             return Self.endWhenDrawn(mark)
         }
         Task {
@@ -101,6 +101,11 @@ final class PolkaIntake: ObservableObject {
             }
             Self.endWhenDrawn(mark)
         }
+    }
+
+    /// «Звук из видео» opens on a video (one that came as a file, one picked in «Фото», the walk's seed).
+    func show(_ video: VideoSoundSession) {
+        step = .video(video)
     }
 
     private static func endWhenDrawn(_ mark: OSSignpostIntervalState) {
@@ -127,7 +132,7 @@ final class PolkaIntake: ObservableObject {
                     step = .refused(Refused(name: nil, why: .video(.unreadable)))
                     return
                 }
-                step = .video(VideoSoundSession(video: video.url, origin: .photos, temporary: video.folder))
+                show(VideoSoundSession(video: video.url, origin: .photos, temporary: video.folder))
             } catch {
                 step = .refused(Refused(name: nil, why: .video(VideoSound.isOutOfSpace(error) ? .noSpace : .unreadable)))
             }

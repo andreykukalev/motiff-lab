@@ -79,6 +79,7 @@ struct PolkaIntakeSoundDialog: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-intake")
     }
 }
@@ -136,6 +137,7 @@ struct PolkaIntakeRefusedDialog: View {
                 Button(text["polkaLibrary.notAdded.ok"], action: close).buttonStyle(.polka(.main))
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-intake-refused")
         .onAppear { UIAccessibility.post(notification: .announcement, argument: words.what + " " + words.todo) }
     }

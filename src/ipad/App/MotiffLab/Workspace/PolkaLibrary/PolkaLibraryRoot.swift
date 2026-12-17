@@ -123,6 +123,10 @@ struct PolkaLibraryRoot: View {
         await library.reload()
         if await library.reopenLast(), let piece = library.piece, !Self.opens(piece) { library.piece = nil }
         launched = true
+        #if DEBUG
+        // The walk's file from another app (`-ml-screens-incoming`), once the library is on the screen.
+        if ScreensHook.active { await RecordingSeed.arrive() }
+        #endif
         await refreshOnline()
     }
 
