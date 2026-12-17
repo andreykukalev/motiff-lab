@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// The place's block on the shelf (kit rules, «Компоненты и состояния»; canvas B-62, B-63, P-07): with no place a hint;
-/// a place by its name in `title-panel` and its bars in `caption`; the musician's own phrase by its name in their hand
-/// (`hand-place`). A cross of 44 takes the place off; the arrows to the neighbouring phrases, 44×48 (kit rules,
+/// The place's block on the shelf (kit rules, «Компоненты и состояния»; canvas B-62, B-63, P-07): with no place a hint,
+/// or where the sound is in the same two lines as a place (a recording, B-118: «с 0:42», «запись, 3:18»); a place by
+/// its name in `title-panel` and its bars in `caption` (a recording's segment by its times, B-145); the musician's own
+/// phrase by its name in their hand (`hand-place`). A cross of 44 takes the place off; the arrows to the neighbouring phrases, 44×48 (kit rules,
 /// «Расхождения холста с китом»), stand on either side when the caller gives them. VoiceOver reads the place in words
 /// the caller gives («Такты 9–16, своя фраза «Возвращение»»).
 struct PolkaPlaceBlock: View {
     enum Place: Equatable {
         case empty(hint: String)
+        /// No place: where the sound is and what it is the sound of.
+        case sound(name: String, detail: String)
         case bars(name: String, bars: String)
         case phrase(name: String, bars: String)
     }
@@ -39,8 +42,10 @@ struct PolkaPlaceBlock: View {
     }
 
     private var hasPlace: Bool {
-        if case .empty = place { return false }
-        return true
+        switch place {
+        case .empty, .sound: return false
+        case .bars, .phrase: return true
+        }
     }
 
     @ViewBuilder private var words: some View {
@@ -48,7 +53,7 @@ struct PolkaPlaceBlock: View {
         case .empty(let hint):
             Text(hint).polkaText(PolkaType.body).foregroundStyle(PolkaColor.onLedgeMuted)
                 .padding(.horizontal, PolkaSpace.sm)
-        case .bars(let name, let bars), .phrase(let name, let bars):
+        case .sound(let name, let bars), .bars(let name, let bars), .phrase(let name, let bars):
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(name)
                     .polkaText(isPhrase ? PolkaType.handPlace : PolkaType.titlePanel)

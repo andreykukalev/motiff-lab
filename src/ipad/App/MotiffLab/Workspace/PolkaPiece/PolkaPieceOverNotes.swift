@@ -21,8 +21,7 @@ struct PolkaPieceOverNotes: View {
     var body: some View {
         ZStack {
             if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
-            VStack(spacing: PolkaSpace.sm) {
-                Spacer(minLength: 0)
+            PolkaPieceOverFoot {
                 if let zoomed = zoom.shown {
                     PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed),
                                 action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
@@ -35,7 +34,6 @@ struct PolkaPieceOverNotes: View {
                     pageCounter
                 }
             }
-            .padding(PolkaSpace.md)
         }
     }
 
@@ -44,9 +42,7 @@ struct PolkaPieceOverNotes: View {
     /// lies on the shelf, whose controls stay in reach while it shows.
     @ViewBuilder private var told: some View {
         if let shown = session.notice {
-            PolkaNotice(text: shown.text,
-                        action: shown.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack) : nil)
-                .id(shown.id)
+            PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack)
         } else if !session.ready, !session.soundFailed {
             PolkaNotice(text: text["polkaPiece.soundLoading"])
         }

@@ -20,7 +20,7 @@ entries that protect it (the UX baseline, `docs/ux-baseline.md`, by its area ids
 | Folder | Map | Holds |
 | --- | --- | --- |
 | `Platform/` | [platform](ipad/platform.md) ([the kit «Полка»](ipad/polka-kit.md)) | music-core's port, the score page's port, the kit «Полка»'s tokens and components, words, project files, device settings, the Debug probe |
-| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the library of «Полка»](ipad/polka-library.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the app, the two screens of «Полка», the score's controller and the kept workspace parts |
+| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the recording's screen](ipad/polka-recording.md), [the library of «Полка»](ipad/polka-library.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the app, the screens of «Полка», the score's controller and the kept workspace parts |
 | `Selection/` | [selection](ipad/selection.md) | the one selection, its tools and history, phrases |
 | `Playback/` | [playback](ipad/playback.md) | the player, the engine, metronome, tempo and its ramp, places in turn, Expand |
 | `Roll/` | [roll](ipad/roll.md) | the piano roll's controller (no screen in stage 1) |
@@ -50,14 +50,17 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,
   `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `shot`, `failed`; `Walk.picturesAsked()`
   skips a pictures-only test unless `SCREENS_DIR` is set. `-ml-screens-reset` empties the library and the settings
-  before the launch, `-ml-screens-copies <n>` fills it with n copies of the example piece (`ScreensHook.fill`).
+  before the launch, `-ml-screens-copies <n>` fills it with n copies of the example piece (`ScreensHook.fill`),
+  `-ml-screens-recording` puts a piece that is only a recording of a tone in it (`RecordingSeed`).
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
   baseline ids it protects (`resume`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
   each run once light and, for the pictures, dark.
 - `PolkaGalleryUITests.swift` pictures the kit's gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the piece
   screen in both orientations, its shelf, «Скорость», «Ещё» and sight-reading ([polka-piece](ipad/polka-piece.md)),
-  `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)).
+  `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)),
+  `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, «Отсюда»,
+  «Досюда», «Повтор», the speed, Pause and back ([polka-recording](ipad/polka-recording.md)).
 - The speed tests ([`../performance-baseline.md`](../performance-baseline.md), «2.0 stage 1»), only with `SPEED_TEST`:
   `Speed.swift` the harness (`Speed.signposts` measures the app's `PolkaSpeed` intervals through
   `XCTOSSignpostMetric`, `Speed.hitches` a scroll), `SpeedUITests.swift` the journeys; `tests/ipad/speed-hitches.awk`
