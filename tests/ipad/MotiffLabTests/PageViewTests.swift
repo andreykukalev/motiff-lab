@@ -13,11 +13,11 @@ final class PageViewTests: XCTestCase {
         UserDefaults(suiteName: "page-view-\(UUID().uuidString)")!
     }
 
-    func testPagesTurnByDefaultAPageInPortraitAndTwoInLandscape() {
+    func testPagesTurnByDefaultAcrossTheWidthInPortraitAndTwoInLandscape() {
         let settings = PageViewSettings.saved(in: freshDefaults())
         XCTAssertEqual(settings.turning, .pages)
-        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .page, ahead: false),
-                       "the half page ahead off: a page turns whole (Andrei, 2026-11-29)")
+        XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
+                       "upright the notes take the screen's width (the kit «Полка»); the half page ahead off (Andrei, 2026-11-29)")
         XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: false))
         XCTAssertEqual(
             settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": false] as NSDictionary,
@@ -30,21 +30,21 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(PageViewSettings.sizes(landscape: false), [.page, .width])
         let model = PageViewModel(defaults: freshDefaults())
         model.choose(.two, landscape: false)
-        XCTAssertEqual(model.settings.portraitSize, .page, "portrait does not take two side by side")
+        XCTAssertEqual(model.settings.portraitSize, .width, "portrait does not take two side by side")
     }
 
     func testEachChoiceIsKeptOnTheDeviceForEveryPieceAndEachShapeKeepsItsSize() {
         let defaults = freshDefaults()
         let model = PageViewModel(defaults: defaults)
         model.choose(.scroll)
-        model.choose(.width, landscape: false)
+        model.choose(.page, landscape: false)
         model.choose(.page, landscape: true)
         model.choose(ahead: false)
         let kept = PageViewSettings.saved(in: defaults)
         XCTAssertFalse(kept.ahead, "one choice for both shapes")
         XCTAssertFalse(kept.shown(landscape: true).ahead)
         XCTAssertEqual(kept.turning, .scroll)
-        XCTAssertEqual(kept.size(landscape: false), .width)
+        XCTAssertEqual(kept.size(landscape: false), .page)
         XCTAssertEqual(kept.size(landscape: true), .page)
         XCTAssertEqual(PageViewModel(defaults: defaults).settings, kept, "the next screen opens with them")
     }
@@ -56,6 +56,16 @@ final class PageViewTests: XCTestCase {
         defaults.set("huge", forKey: PageViewSettings.sizeKey(landscape: true))
         defaults.set("yes", forKey: PageViewSettings.aheadKey)
         XCTAssertEqual(PageViewSettings.saved(in: defaults), PageViewSettings())
+    }
+
+    /// Version 2.0 (ADR 0041): the sizes 1.19 kept were chosen in its «Вид страницы», which «Полка» does not have; an iPad
+    /// updated from it opens at «Полка»'s sizes, not at a size nothing on the screen can change.
+    func testTheSizesKeptByTheOldInterfaceAreNotRead() {
+        let defaults = freshDefaults()
+        defaults.set("page", forKey: "motiff.pageView.size.portrait")
+        defaults.set("width", forKey: "motiff.pageView.size.landscape")
+        let settings = PageViewSettings.saved(in: defaults)
+        XCTAssertEqual([settings.size(landscape: false), settings.size(landscape: true)], [.width, .two])
     }
 
     /// v1.7.1: 1.7 kept the half page ahead «on» with every other choice; an iPad updated from it turns whole pages too,

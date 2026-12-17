@@ -1,0 +1,142 @@
+{
+  "id": "score-page-drag-width",
+  "protects": [
+    "VIEW-14"
+  ],
+  "says": "«Полстраницы вперёд» at «По ширине» under a finger: the next page's top lies on the page at its last screen, so when a finger scrolls the page within itself the half goes rather than ride away with it. Chromium only: it is the browser's own scrolling under real touches, which the replayer's made-up pointers in WKWebView cannot press. VIEW-14.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "chromiumOnly": true,
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "$fixture.pages.0"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the engraved page twice (ScoreController.render), so the next page's top has systems to keep uncut"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "pen": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "places": true
+      }
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "pageView",
+      "with": {
+        "turning": "pages",
+        "size": "width",
+        "ahead": true
+      },
+      "note": "«Страницами», «По ширине», «Полстраницы вперёд» on (PolkaPieceMore)"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      },
+      "note": "to the page's last screen"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      },
+      "note": "the half"
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": {
+            "left": 16,
+            "top": 667,
+            "right": 1008,
+            "bottom": 1114
+          }
+        }
+      },
+      "note": "the next page's top over the upper part of the room"
+    },
+    {
+      "pointer": "touch",
+      "path": [
+        {
+          "bar": 30,
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "bar": 30,
+          "x": 0.5,
+          "y": 0.5,
+          "dy": 150
+        }
+      ],
+      "note": "a finger on the page's end, under the half's line, drags it down"
+    },
+    {
+      "wait": 600,
+      "note": "the page glides on and comes to rest"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": null
+            }
+          ]
+        },
+        "marks": {
+          "ahead": null
+        }
+      },
+      "note": "the page scrolled within itself: the half is gone, the page whole under the finger (page-ahead.ts hideAheadScrolledAway)"
+    }
+  ]
+}

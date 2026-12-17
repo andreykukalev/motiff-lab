@@ -5,17 +5,17 @@
 // (`turn`, from a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here. A
 // finger moves the row itself, one indivisible page under it (Andrei, 2026-11-29, v1.7.1): the browser scrolls it and
 // lets it go on the nearest view (score.css's snapping), and once it rests the view it rests on is the one shown.
-// One page whole turns first to the next one's top half over it, where the player keeps that (page-ahead.ts, v1.7 e-5),
-// and a place gone to opens the view that holds it (`showPlace`); while the music plays the view follows it
-// (page-following.ts). While the player has zoomed in, the row is free to look round; at the chosen size it comes back to
-// the nearest view.
+// One page, whole or at its last screen across the width, turns first to the next one's top half over it, where the
+// player keeps that (page-ahead.ts, v1.7 e-5), and a place gone to opens the view that holds it (`showPlace`); while the
+// music plays the view follows it (page-following.ts). While the player has zoomed in, the row is free to look round; at
+// the chosen size it comes back to the nearest view.
 import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 import { READING_LINE_PX } from "./page-state.js";
 import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
-import { aheadCovers, aheadShown, hideAhead, partOn, showAhead, type AheadPart } from "./page-ahead.js";
+import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
@@ -134,7 +134,8 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
 }
 
 function turnView(by: number, count: number, size: PageSize): boolean {
-    // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
+    // One page, whole or at its last screen: forward first shows the next one's top half over it, back from that shows the
+    // page as it was.
     const part = aheadPart(first);
     const half = aheadStep(aheadShown(), by, part !== null);
     if (half.turn === 0 && half.half !== aheadShown()) {
@@ -163,16 +164,17 @@ function turnView(by: number, count: number, size: PageSize): boolean {
 
 /**
  * Where the halves of `page` part for the half page ahead, in the document's pixels: only where the player keeps it on,
- * at «Страница» (one page whole), with a page after it, at the chosen size and whole in the room (not under the roll's
- * drawer, not zoomed in, E-score-24), and where the next page's top shows uncut; else null, and it turns whole.
+ * with one page to a view and a page after it, at the chosen size (not zoomed in, E-score-24), and where the next page's
+ * top shows uncut. At «Страница» the page is whole in the room (not under the roll's drawer); at «По ширине» it is at its
+ * last screen. Else null, and it scrolls or turns whole.
  */
 export function aheadPart(page: number): AheadPart | null {
     const all = pages();
     const element = all[page - 1];
-    if (chosen === null || !chosen.ahead || chosen.size !== "page" || element === undefined || page >= all.length || zoomed()) {
+    if (chosen === null || !chosen.ahead || chosen.size === "two" || element === undefined || page >= all.length || zoomed()) {
         return null;
     }
-    return element.getBoundingClientRect().height > roomInView() + 1 ? null : partOn(element, page);
+    return partOn(element, page, roomInView(), chosen.size === "width");
 }
 
 /** The next page's top half over the view's page as `part` parts it; a tap on it shows the next page whole, as a turn by hand. */
@@ -303,7 +305,8 @@ function settle(): void {
 }
 
 /**
- * Listens to the pinch, the scroll and the fingers: zoomed in, the row may be moved every way (`data-zoomed`); back at
+ * Listens to the pinch, the scroll and the fingers: a page scrolled within itself loses the next page's top half over it
+ * (`hideAheadScrolledAway`); zoomed in, the row may be moved every way (`data-zoomed`); back at
  * the chosen size, or moved off a view by a finger or anything else, the nearest view comes back whole once the row stands
  * still and no finger is on it.
  */
@@ -313,6 +316,7 @@ export function listenTurning(): void {
         settleSoon();
     });
     window.addEventListener("scroll", () => {
+        hideAheadScrolledAway();
         if (turningPages() && !zoomed()) {
             settleSoon();
         }
