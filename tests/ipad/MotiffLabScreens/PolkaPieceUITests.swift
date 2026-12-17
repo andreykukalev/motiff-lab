@@ -7,7 +7,7 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65: «Повтор», the next stretch, «+ дальше», the tempo's
-/// «Скорость»), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// «Скорость»), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -65,6 +65,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
         try walk.need(walk.button("±1 такт, слушать с тактом до и после"), "«±1 такт»")
         walk.shot(name)
+        try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
         try walk.press(walk.button("Следующая фраза"), "the next stretch")
         try walk.press(walk.button("+ дальше, присоединить следующую фразу"), "«+ дальше»")
         walk.shot(name + "-joined")
@@ -87,6 +88,33 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
         try touchGuide(walk, name)
         try details(walk, name)
+    }
+
+    /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
+    /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
+    /// double tap on another bar of the first system (at `x` across the screen) makes it the place and takes the cursor to
+    /// its start, playing on; «Вернуть прежнее» brings the place before back and the cursor into it, still playing; then
+    /// the sound pauses.
+    private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
+        let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
+        guard let place = chosen.span("sel") else { return }
+        func cursor(in span: Range<Int>, _ probe: Probe) -> Bool {
+            probe.int("tick").map { span.contains($0) } ?? false
+        }
+        if !chosen.on("loop") { try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» on") }
+        try walk.press(walk.button("Слушать место"), "Play of the place")
+        try walk.until("the place playing round", timeout: 10) { $0.on("playing") && $0.on("loop") && cursor(in: place, $0) }
+        walk.app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.25)).doubleTap()
+        try walk.until("another bar the place, the cursor at its start, playing on", timeout: 6) { probe in
+            guard let now = probe.span("sel"), now != place else { return false }
+            return probe.on("playing") && cursor(in: now, probe)
+        }
+        try walk.press(walk.button("Вернуть прежнее"), "the new place's «Вернуть прежнее»")
+        try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
+            probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
+        }
+        try walk.press(walk.button("Пауза"), "Pause")
+        try walk.until("the sound paused") { !$0.on("playing") }
     }
 
     /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes

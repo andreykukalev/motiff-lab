@@ -103,8 +103,13 @@ selected exactly, or the one that holds the selection's start.
 
 `PlaybackModel` follows the shared case file above, but for the iPad's own cases (`Golden/playback-model-ipad.json`): a
 selection changed while Цикл plays, and `place`, the score's tap on a beat and the position put back from the PDF, which
-leaves Цикл on and, outside the selection, makes a lead-in that Play plays from (answers 14 and 16, PLAY-06). The roll's
-taps stay `seek` (T12, Цикл off outside the selection). The rest: not recorded yet.
+leaves Цикл on and, outside the selection, makes a lead-in that Play plays from (answers 14 and 16, PLAY-06). Since 17.12
+(kit «Курсор звука, место и что звучит», brief 6.8.4 items 4, 6 and 8) the position is the one cursor: `select` carries
+how the musician changed the place (`PlaceChange`: `new` takes the cursor to the place's start, `edge` keeps it only
+inside, `back` is «Вернуть прежнее», the cursor where it stood; `kept`, the rule above, for a change no step of theirs
+made), the transport as it was, so playing plays on from there; and the black playhead let go outside the selection
+with Цикл on leaves Цикл on as a lead-in (`release`), before it playing into it, after it on while the loop waits. The
+roll's taps stay `seek` (T12, Цикл off outside the selection). The rest: not recorded yet.
 
 ## The state it owns
 

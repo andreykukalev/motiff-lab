@@ -36,6 +36,10 @@ final class SelectionModel: ObservableObject {
     @Published private(set) var steps = SelectionHistory<SelectionSpan>()
     /// A clear or a replace, for a while after it (#511 11); nil while none is recent.
     @Published private(set) var toast: Toast?
+    /// How the selection changed last (17.12, kit «Курсор звука, место и что звучит»): the kind of the step the player's
+    /// gesture made, which the sound's one cursor follows; nil for a change that is no step of theirs (the resume point,
+    /// Undo, Redo). Set before the selection itself, so whoever reads the new selection reads this with it.
+    private(set) var changed: SelectionHistory<SelectionSpan>.Step.Kind?
     /// The piece as its selection's history knows it (SelectionHistories.key).
     private var historyKey: String?
     /// «Привязать заново» is on its way to music-core: a second tap meanwhile does nothing (E-insights-4).
@@ -54,7 +58,11 @@ final class SelectionModel: ObservableObject {
         let answer = await PieceCore(piece: piece).select(request)
         guard var chosen = answer.value?.selection.map(ScoreSelection.init) else { return false }
         if picked { chosen.picked = chosen.noteIds }
-        if step { record(from: selection, to: chosen, gesture: gesture, replaces: replaces) }
+        if step {
+            record(from: selection, to: chosen, gesture: gesture, replaces: replaces)
+        } else {
+            changed = nil
+        }
         answered(chosen)
         return true
     }
@@ -119,11 +127,16 @@ final class SelectionModel: ObservableObject {
         phraseSteps = SelectionHistory()
     }
 
-    /// A change of the selection the player made: a step of the history, or a part of its gesture's step. A clear or a
-    /// replace shows «Вернуть»; any other step puts it away, as it would no longer take back the clear.
+    /// A change of the selection the player made: a step of the history, or a part of its gesture's step, whose kind is
+    /// `changed` (a gesture that ends where its step began changed no more than an edge). A clear or a replace shows
+    /// «Вернуть»; any other step puts it away, as it would no longer take back the clear.
     func record(from before: ScoreSelection?, to after: ScoreSelection?, gesture: String?, replaces: Bool = false) {
-        guard let historyKey else { return }
+        guard let historyKey else {
+            changed = nil
+            return
+        }
         let step = steps.record(from: SelectionSpan(before), to: SelectionSpan(after), gesture: gesture, replaces: replaces)
+        changed = step?.kind ?? (gesture == nil ? nil : .change)
         SelectionHistories.keep(steps, of: historyKey)
         switch step?.kind {
         case .clear?, .replace?:

@@ -85,7 +85,7 @@ struct PolkaPieceNotes: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(text.format("bars.one", String(bar.number)))
-            .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.score.selectBars(bar.number, bar.number, extend: false) }
+            .accessibilityAction(named: text["polkaPiece.bar.choose"]) { session.chooseBar(bar.number) }
             .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.player.apply(.place(bar.id)) }
     }
 
