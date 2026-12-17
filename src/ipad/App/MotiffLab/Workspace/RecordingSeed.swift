@@ -43,10 +43,12 @@ enum RecordingSeed {
         let id = opened.id
         let request = OriginalSounds.request(OriginalSounds.picked(picked).addition(now: SourcesController.now()), project: project)
         let answer = await MusicCore.run { PieceCore(piece: id).send(.sourcesOriginalAdd, request) }
-        if let original = facadeObject(answer)?["id"] as? String, OriginalSounds.keep(picked, project: project, original: original) {
-            try? await ProjectFiles.save(ProjectFiles.newURL(for: notesTitle), open: id, title: notesTitle, composer: nil, tags: [])
+        guard let original = facadeObject(answer)?["id"] as? String, OriginalSounds.keep(picked, project: project, original: original) else {
+            _ = await MusicCore.run { MusicCore.close(piece: id) }
+            return
         }
-        _ = await MusicCore.run { MusicCore.close(piece: id) }
+        // Saved to a new project file and closed.
+        _ = await ProjectFiles.saveNew(piece: id, title: notesTitle)
     }
 
     /// A 440 Hz tone whose loudness goes up and down every four seconds.
