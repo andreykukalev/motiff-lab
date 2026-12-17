@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 14; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2062,8 +2062,13 @@ The words written for these cases are in the lane's report for the stage.
 - `E-recsaved-8` · The drawing finger leaves its row, or the recording's end · the segment follows the finger along
   the row it was held on and ends at that row's end or the recording's; a longer one is made by «Отсюда» and «Досюда»
   or by the handles of the wave drawn close · a selection drawn in one line of the notes · 2.0 stage 2 lane segments
-- `E-recsaved-9` · A hold with no move, or a gesture the system took away · nothing changes; the segment before the
-  finger stays · a touch that did nothing leaves nothing · the same test
+- `E-recsaved-9` · A hold with no move, or a gesture taken away (the system takes the touch, the app leaves the
+  screen) · nothing changes; the segment before the finger stays, a sound the drawing made wait plays on, and the
+  handles move again. On iPadOS 17 SwiftUI tells no end of a gesture taken away: the gesture tells it itself when its
+  finger is gone with no end told (`HoldThenDrag`), and a drawing still open at the next hold is taken back first · a
+  touch that did nothing leaves nothing · the same test,
+  `PolkaRecordingSavedTests.testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNextHold`; the gesture itself on
+  the iPad
 - `E-recsaved-10` · A whole segment that was not saved, replaced by a drawn one or by a saved one opened · the notice
   with «Вернуть прежнее», as E-recscreen-6; a saved segment replaced goes with no words, the list has it ·
   (`PolkaRecordingSavedTests.testATouchOfASavedSegmentLoopsAndPlaysItAndOfAMarkMovesTheSound`)
@@ -2074,10 +2079,17 @@ The words written for these cases are in the lane's report for the stage.
 - `E-recsaved-12` · The player's length and music-core's differ by a rounding, or a kept entry lies past the sound on
   this iPad · what is saved is held to the length music-core knows before it is asked (`RecordingWorkAnswer.held`),
   and a kept segment is opened as far as the sound goes (`RecordingSegment.within`) · music-core refuses a segment
-  past its length; a refusal for a millisecond would be a failure the musician cannot act on
-  (`RecordingEntriesTests`)
+  past its length; a refusal for a millisecond would be a failure the musician cannot act on; a mark may stand at
+  the recording's very end (`RecordingEntriesTests`)
 - `E-recsaved-13` · Flags close to each other, and a name near the row's end · past the row's middle a name is
   written to the left of its line; names that meet overlap, each still touchable where it shows, and «Отрезки» lists
-  them all · the pencil's marks in the notes are not moved apart either · 2.0 stage 2 lane segments; the iPad's check
+  them all; a flag's touch zone is the least one (44) and stands in the room between two rows (44), never over the
+  times written under the row before · the pencil's marks in the notes are not moved apart either · 2.0 stage 2 lane
+  segments (`PolkaRecordingSavedTests.testAFlagFitsBetweenTwoRowsOfTheWave`); the iPad's check
 - `E-recsaved-14` · music-core does not keep a change (the list was not read, a call failed) · a notice says it was
   not saved and what to do; the list is read again · a press never goes without an answer · 2.0 stage 2 lane segments
+- `E-recsaved-15` · The recording's sound is not on this iPad (the piece came by sync, which carries no sound) ·
+  «Отрезки» still lists the segments and marks the piece keeps, and they can be named and removed; what needs the
+  sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
+  piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
+  (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)

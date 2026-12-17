@@ -32,9 +32,12 @@ extension RecordingWorkAnswer {
     }
 
     /// A segment, or with no end a mark, as music-core will hold it (0042, decision 5: within the length it knows,
-    /// which may be a millisecond off the one the player reads from the sound's file; as it is while it knows none),
-    /// by the segment's own rule (`RecordingSegment.within`).
+    /// which may be a millisecond off the one the player reads from the sound's file; as it is while it knows none):
+    /// a segment by its own rule (`RecordingSegment.within`), a mark at its point, which may be the recording's very
+    /// end, and no later.
     func held(_ stretch: RecordingSegment) -> RecordingSegment {
-        durationMs.map(stretch.within) ?? stretch
+        guard let durationMs else { return stretch }
+        guard stretch.end != nil else { return RecordingSegment(start: min(max(0, stretch.start), durationMs), end: nil) }
+        return stretch.within(durationMs)
     }
 }

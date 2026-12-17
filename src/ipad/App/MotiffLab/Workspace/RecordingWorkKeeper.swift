@@ -21,7 +21,7 @@ final class RecordingWorkKeeper: ObservableObject {
     private var unsaved = false
 
     /// music-core's answer to a call, and the entries the list had when the call's turn came.
-    private struct Answered {
+    private struct Answered: Sendable {
         let work: RecordingWorkAnswer
         let before: [RecordingWorkAnswer.Segment]
     }

@@ -51,7 +51,8 @@ private struct HoldThenDragRecognizer: UIGestureRecognizerRepresentable {
 /// drag's first value, at the place the drag began (`startLocation`: where the finger was held, not where it has moved
 /// to since); a hold the finger never moves after is not told, and nothing is owed for it. SwiftUI does not call
 /// `onEnded` for a gesture taken away, but it does put a `@GestureState` back: the finger's place going back to nil
-/// with no `onEnded` is the cancellation.
+/// with no `onEnded` is the cancellation. A view taken off the screen under the finger may tell nothing more, so a caller
+/// that keeps something open from `.began` closes it at the next `.began` too.
 private struct HoldThenDragSequence: ViewModifier {
     let act: (HoldThenDrag.Phase, CGPoint) -> Void
     /// Where the held finger is; nil with none. SwiftUI puts it back to nil when the gesture ends or is taken away.

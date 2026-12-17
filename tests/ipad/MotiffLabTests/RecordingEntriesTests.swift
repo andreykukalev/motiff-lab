@@ -49,17 +49,20 @@ final class RecordingEntriesTests: XCTestCase {
     }
 
     /// The player reads the length from the sound's file, music-core knows the one written when the recording was
-    /// added and refuses a stretch past it: a stretch is held within music-core's by the segment's own rule
-    /// (`RecordingSegment.within`: the recording's ends, the least length), a mark as a segment's start.
-    func testAStretchIsHeldWithinTheLengthMusicCoreKnowsByTheSegmentsOwnRule() {
+    /// added and refuses a stretch past it: a segment is held within music-core's by the segment's own rule
+    /// (`RecordingSegment.within`: the recording's ends, the least length); a mark stays at its point, the recording's
+    /// very end too, and is only brought back to that end.
+    func testAStretchIsHeldWithinTheLengthMusicCoreKnows() {
         let kept = work(length: 4_000, [])
         XCTAssertEqual(kept.held(RecordingSegment(start: 3_500, end: 4_001)), RecordingSegment(start: 3_500, end: 4_000))
         XCTAssertEqual(kept.held(RecordingSegment(start: -20, end: 300)), RecordingSegment(start: 0, end: 300))
         XCTAssertEqual(kept.held(RecordingSegment(start: 4_000, end: 4_100)),
                        RecordingSegment(start: 4_000 - RecordingSegment.least, end: 4_000), "the least segment, at the recording's end")
-        for stretch in [RecordingSegment(start: 3_990, end: 4_050), RecordingSegment(start: 4_200, end: nil), RecordingSegment(start: 1_000, end: nil)] {
-            XCTAssertEqual(kept.held(stretch), stretch.within(4_000), "one rule, the segment's")
-        }
+        let short = RecordingSegment(start: 3_990, end: 4_050)
+        XCTAssertEqual(kept.held(short), short.within(4_000), "one rule, the segment's")
+        XCTAssertEqual(kept.held(RecordingSegment(start: 1_000, end: nil)), RecordingSegment(start: 1_000, end: nil))
+        XCTAssertEqual(kept.held(RecordingSegment(start: 4_000, end: nil)), RecordingSegment(start: 4_000, end: nil), "a mark at the very end")
+        XCTAssertEqual(kept.held(RecordingSegment(start: 4_200, end: nil)), RecordingSegment(start: 4_000, end: nil))
         let any = RecordingSegment(start: 10, end: 999_999)
         XCTAssertEqual(work(length: nil, []).held(any), any, "no length known: as it is")
     }
