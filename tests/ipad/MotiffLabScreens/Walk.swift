@@ -215,7 +215,33 @@ final class Walk {
             }
             pause(0.25)
         } while Date().timeIntervalSince(start) < standing || (last != nil && Date().timeIntervalSince(start) < 2 * standing)
-        throw miss("\(what) is there but cannot be pressed where it stands")
+        throw miss("\(what) is there but cannot be pressed where it stands: \(unpressed(element, in: window, refused: last == nil))")
+    }
+
+    /// Why a control that is there got no press, for a miss: whether the last look found it unpressable (`refused`) or only
+    /// moving, its frame and the window's, and what the tree holds at its middle (`standing`): with its frame on the window
+    /// and nothing but itself there, the tree has nothing over it, and what refuses the press is not an element of the app's.
+    private func unpressed(_ element: XCUIElement, in window: CGRect, refused: Bool) -> String {
+        guard let frame = try? element.snapshot().frame else { return "no snapshot of it" }
+        let middle = CGPoint(x: frame.midX, y: frame.midY)
+        return (refused ? "took no press at the last look" : "did not stand still") + ", frame \(frame) in window \(window), at its middle "
+            + standing(at: middle).joined(separator: " | ")
+    }
+
+    /// The innermost elements whose frame holds `point`, in the tree's order (the last lies over the others), each by its
+    /// kind (`XCUIElement.ElementType`'s number: 1 other, 4 window, 9 button, 46 scroll view, 48 text, 49 field), label, id
+    /// and frame, from one snapshot of the tree (at most 12).
+    func standing(at point: CGPoint) -> [String] {
+        guard let root = try? app.snapshot() else { return ["(no snapshot)"] }
+        var found: [String] = []
+        var left: [XCUIElementSnapshot] = [root]
+        while let next = left.popLast(), found.count < 12 {
+            if next.frame.contains(point), !next.children.contains(where: { $0.frame.contains(point) }) {
+                found.append("kind \(next.elementType.rawValue) «\(next.label)» \(next.identifier) \(next.frame)")
+            }
+            left.append(contentsOf: next.children.reversed())
+        }
+        return found
     }
 
     func pause(_ seconds: TimeInterval) {
