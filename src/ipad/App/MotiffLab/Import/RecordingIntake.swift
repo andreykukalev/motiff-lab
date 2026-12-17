@@ -38,10 +38,12 @@ enum RecordingIntake {
         return nil
     }
 
-    /// Whether the iPad says the file is protected from copying: by its extension, else as AVFoundation reads it. A
-    /// file it cannot read at all is not known to be protected.
+    /// Whether the iPad says the file is protected from copying: by its extension, else as AVFoundation reads it, inside
+    /// the file's security scope (a file picked in «Файлы»). A file it cannot read at all is not known to be protected.
     static func isProtected(_ url: URL) async -> Bool {
         if protectedExtensions.contains(url.pathExtension.lowercased()) { return true }
+        let lent = url.startAccessingSecurityScopedResource()
+        defer { if lent { url.stopAccessingSecurityScopedResource() } }
         return (try? await AVURLAsset(url: url).load(.hasProtectedContent)) ?? false
     }
 

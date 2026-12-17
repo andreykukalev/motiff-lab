@@ -189,6 +189,19 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertNil(intake.landing, "a piece that is only its recording opens on it by itself")
     }
 
+    func testAProtectedTrackPickedInAddPieceIsRefusedAsProtected() async throws {
+        let library = library()
+        let before = ProjectFiles.list(in: ProjectFiles.folder).count
+        let bought = try intakeTone(named: "Autumn-live.m4p")
+        let adding = PolkaLibraryAdding()
+        await adding.add([bought], as: .recording, to: library)
+        XCTAssertEqual(adding.notAdded?.files, [PolkaLibraryAdding.File(name: "Autumn-live.m4p", reason: .protected)], "canvas B-150")
+        XCTAssertEqual(ProjectFiles.list(in: ProjectFiles.folder).count, before, "no piece is made of it")
+        let (what, todo) = PolkaLibraryNotAddedDialog.words(.protected, UIText.of("ru"))
+        XCTAssertEqual(what, "Запись защищена от копирования.")
+        XCTAssertTrue(todo.hasPrefix("Подойдёт файл без защиты"))
+    }
+
     func testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording() async throws {
         let library = library()
         let piece = try await withNotes(library)
