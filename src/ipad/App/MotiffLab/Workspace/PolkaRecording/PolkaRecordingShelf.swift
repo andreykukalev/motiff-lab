@@ -3,8 +3,8 @@ import SwiftUI
 /// The shelf of a recording's screen (canvas B-145; kit rules, «Области» and «Компоненты и состояния»): the place block
 /// (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then «с 0:12», «конец ещё не задан»; then
 /// «0:12–0:26», «отрезок записи», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
-/// (which waits for a segment with both ends), the one button for the segment's edges, «Отсюда» or, in brass while the
-/// end is open, «Досюда», and the speed, 25 to 150 % with the pitch kept. In portrait it is two rows, the speed in the
+/// (which waits for a segment with both ends), «Отсюда» and «Досюда» as icons, «Досюда» in brass while the end is open
+/// (R-06), and the speed, 25 to 150 % with the pitch kept. In portrait it is two rows, the speed in the
 /// second, with «Отрезки», which opens «Отрезки записи» and is brass with the kit's bar while it is open (B-148),
 /// «Звук», which opens «Звук записи» and is brass while it is open (B-147), and «Метка», which puts a mark where the
 /// sound is (Andrei's answer 1 of 16 December; kit rules, «Платформа и экран»: nothing goes into «Ещё»). What needs
@@ -37,7 +37,7 @@ struct PolkaRecordingShelf: View {
             PolkaPlayButton(playing: player.state == .playing, title: playTitle, unavailable: session.soundWaits,
                             action: session.play)
             repeatItem
-            edgeButton
+            edgeButtons
             if landscape {
                 tempoControl
                 segmentsItem
@@ -86,12 +86,24 @@ struct PolkaRecordingShelf: View {
                               selected: whole && player.cycle, unavailable: waits, action: session.toggleRepeat)
     }
 
-    /// «Отсюда», or «Досюда» while the segment waits for its end (B-145): one button, as the canvas draws it.
-    private var edgeButton: some View {
-        let open = session.segmentOpen
-        return PolkaShelfButton(title: text[open ? "polkaRecording.untilHere" : "polkaRecording.fromHere"],
-                                spoken: text[open ? "polkaRecording.untilHere.spoken" : "polkaRecording.fromHere.spoken"],
-                                prominent: open, unavailable: session.soundWaits, action: session.markEdge)
+    /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12; R-06): icons alone, each putting
+    /// its edge where the cursor is at any moment; «Досюда» is lit in brass while the segment's end is open and the
+    /// segment grows behind the cursor. Their hints say the cursor's time, so they follow it.
+    private var edgeButtons: some View {
+        PolkaRecordingFollowing(session: session) { heard in
+            HStack(spacing: 0) {
+                edgeButton(.start, heard)
+                edgeButton(.end, heard)
+            }
+        }
+    }
+
+    private func edgeButton(_ edge: RecordingSegment.Edge, _ heard: Int) -> some View {
+        let start = edge == .start
+        return PolkaShelfIconButton(icon: start ? .loopin : .loopout,
+                                    title: text[start ? "polkaRecording.fromHere" : "polkaRecording.untilHere"],
+                                    hint: session.edgeHint(edge, at: heard), selected: !start && session.segmentOpen,
+                                    unavailable: session.soundWaits) { session.markEdge(edge) }
     }
 
     /// «Отрезки» (B-148): opens «Отрезки записи», or closes it. The list is there to read whatever the sound is.

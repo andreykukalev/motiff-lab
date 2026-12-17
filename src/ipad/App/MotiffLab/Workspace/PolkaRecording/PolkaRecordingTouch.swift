@@ -1,0 +1,110 @@
+import Foundation
+
+/// What a finger or the Pencil moved along the recording's wave does (kit rules, «Запись: отрезок, курсор, скорость»,
+/// 18.12; brief 4.13.10 and 7.26; canvas R-02 to R-04), by what it took as it went down (`RecordingWaveTouch`): an
+/// edge's handle moves the edge while the second at it goes round; the cursor, and any place inside the segment, moves
+/// the cursor with the sound following it; elsewhere a new segment is drawn by the player's rules of «Отсюда» and
+/// «Досюда», the segment before shown dashed until the finger lifts. The playing sound waits for the finger and plays
+/// on when it lifts. The gesture is the wave's views'; the segment and the cursor stay the player's.
+extension PolkaRecordingSession {
+    /// A finger on the wave: what it took, the moment it went down at, the segment and the cursor before it, whether the
+    /// sound was playing (it waits while the finger acts) and whether the finger has acted yet.
+    struct Drawing: Equatable {
+        var taken = RecordingWaveTouch.draw
+        let anchor: Int
+        let before: RecordingSegment?
+        var cursor = 0
+        var resumes = false
+        var drew = false
+    }
+
+    /// What a finger that went down `x` points into a row of `rows` takes (`RecordingWaveTouch.taken`), by the handles
+    /// and the cursor as that row draws them.
+    func taken(at x: Double, in row: Int, of rows: RecordingWaveRows) -> RecordingWaveTouch {
+        let heard = player.heard
+        let moment = rows.moment(at: x, in: row)
+        return RecordingWaveTouch.taken(at: x, handles: handles(in: row, of: rows),
+                                        cursor: rows.holds(heard, in: row) ? rows.x(of: heard, in: row) : nil,
+                                        inside: wholeSegment?.contains(moment) ?? false)
+    }
+
+    /// Where the whole segment's handles stand in a row, in points, spread apart while it is short there
+    /// (`RecordingWaveTouch.handles`); nil where an edge is not in the row, and with no whole segment.
+    func handles(in row: Int, of rows: RecordingWaveRows) -> (start: Double?, end: Double?) {
+        guard let whole = wholeSegment else { return (nil, nil) }
+        let edges = rows.edges(of: whole, in: row)
+        return RecordingWaveTouch.handles(start: edges.start, end: edges.end)
+    }
+
+    /// A finger went down on the wave at a moment, taking `taken`: nothing changes until it moves. A drawing whose
+    /// gesture never told its end is taken back first, as one the system took away (E-recsaved-9): the segment it
+    /// replaced is the segment again and a sound it made wait plays on.
+    func beginDraw(_ taken: RecordingWaveTouch = .draw, at moment: Int) {
+        endDraw(cancelled: true)
+        guard sound == .ready else { return }
+        drawing = Drawing(taken: taken, anchor: moment, before: player.segment, cursor: player.heard)
+    }
+
+    /// The finger moved to a moment, `moved` points from where it went down. A new segment starts only once the finger
+    /// has gone `PolkaMeasure.waveDrawThreshold` (R-02), then lies between where it went down and where it is, in either
+    /// order and across rows (`RecordingSegment.between`); an edge moves as far as the finger, as far as an edge may
+    /// (`moveEdge`); the cursor goes under the finger and the sound follows it (the playback model's drag of the cursor).
+    /// The playing sound waits from the first move (E-recsaved-7).
+    func draw(to moment: Int, moved: Double) {
+        guard var drawn = drawing else { return }
+        if !drawn.drew {
+            if drawn.taken == .draw, !RecordingWaveTouch.draws(after: moved) || moment == drawn.anchor { return }
+            drawn.resumes = player.state == .playing
+            drawn.drew = true
+            drawing = drawn
+            take(drawn)
+        }
+        switch drawn.taken {
+        case .draw: player.draw(drawn.anchor, moment)
+        case .cursor: scrub(to: moment)
+        case .edge(let edge):
+            guard let from = edge == .start ? drawn.before?.start : drawn.before?.end else { return }
+            moveEdge(edge, to: from + moment - drawn.anchor)
+            if let whole = wholeSegment { player.audition(RecordingScrub.edgeSecond(at: edge, of: whole)) }
+        }
+    }
+
+    /// The finger's first move: the playing sound waits for it, the cursor's own way (the model's grab) for the cursor.
+    private func take(_ drawn: Drawing) {
+        if drawn.taken == .cursor {
+            player.apply(.grab)
+        } else if drawn.resumes {
+            player.apply(.press)
+        }
+    }
+
+    /// The finger lifted, or the system took the gesture away (`cancelled`), which puts back what it changed. A segment
+    /// drawn is the segment, «Повтор» comes on as with «Досюда», VoiceOver hears it and a whole segment it replaced has
+    /// its way back; an edge moved stops its second; the cursor stays where it was let go. A sound that waited plays on:
+    /// round the segment drawn from its start, else from where it was.
+    func endDraw(cancelled: Bool = false) {
+        guard let drawn = drawing else { return }
+        drawing = nil
+        guard drawn.drew else { return }
+        if case .edge = drawn.taken { player.audition(nil) }
+        if drawn.taken == .cursor {
+            if cancelled { scrub(to: drawn.cursor, jump: true) }
+            player.apply(.release(.black, resume: drawn.resumes))
+        } else if cancelled {
+            player.hold(segment: drawn.before)
+        } else if drawn.taken == .draw {
+            player.turnRepeatOn()
+            if drawn.resumes, let start = player.segment?.start { place(at: start) }
+            announceSegment()
+            tellTaken(drawn.before)
+        }
+        if drawn.resumes, drawn.taken != .cursor { play() }
+    }
+
+    /// The segment before the finger, shown dashed while a new one is drawn (R-02); nil with none, or while nothing is
+    /// drawn.
+    var replaced: Range<Int>? {
+        guard let drawn = drawing, drawn.drew, drawn.taken == .draw, let before = drawn.before?.range else { return nil }
+        return Int(before.lowerBound)..<Int(before.upperBound)
+    }
+}

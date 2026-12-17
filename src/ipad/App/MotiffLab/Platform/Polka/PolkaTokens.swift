@@ -459,8 +459,6 @@ enum PolkaMeasure {
     static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
-    /// canvas B-145: штриховка отрезка без конца, полосы по 6
-    static let waveOpenStripe: CGFloat = 6
     /// canvas B-146: строка волны крупно 250 высотой
     static let waveCloseHeight: CGFloat = 250
     /// canvas B-146: столбики волны крупно через 6

@@ -77,19 +77,19 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.press(walk.button("Слушать запись"), "Play")
         try walk.until("the sound playing on from the touch") { $0.on("playing") && ($0.int("at") ?? 0) > touched + 300 }
 
-        try walk.press(walk.button("Поставить начало отрезка там, где сейчас звук"), "«Отсюда»")
+        try walk.press(walk.button("Отсюда"), "«Отсюда»")
         try walk.until("the segment's start set, its end open") { $0["sel"]?.hasSuffix("-open") == true && $0.on("playing") }
         try walk.need(walk.said("конец ещё не задан"), "the place block of a segment with no end")
         try walk.need(walk.said("Начало стоит на"), "the line that says what «Досюда» does")
         walk.shot("recording-from-here", settle: 0)
         walk.pause(1.5)
 
-        try walk.press(walk.button("Поставить конец отрезка там, где сейчас звук"), "«Досюда»")
+        try walk.press(walk.button("Досюда"), "«Досюда»")
         let whole = try walk.until("the segment whole and going round") { $0.span("sel") != nil && $0.on("loop") && $0.on("playing") }
         guard let segment = whole.span("sel") else { throw walk.miss("the segment in the probe") }
         try walk.until("the sound inside the segment") { probe in probe.int("at").map { segment.lowerBound <= $0 && $0 <= segment.upperBound } ?? false }
         try walk.need(walk.said("отрезок записи"), "the place block of a whole segment")
-        try walk.need(walk.button("Поставить начало отрезка там, где сейчас звук"), "«Отсюда» again for the next segment")
+        try walk.need(walk.button("Отсюда"), "«Отсюда» again for the next segment")
         walk.shot("recording-segment", settle: 0)
 
         let again = walk.button(beginning: "Повтор")
@@ -125,9 +125,9 @@ final class PolkaRecordingUITests: XCTestCase {
         let row = try walk.need(walk.closeRow(), "the row drawn close")
 
         try touch(walk, row, at: 0.3)
-        try walk.press(walk.button("Поставить начало отрезка там, где сейчас звук"), "«Отсюда» in the row drawn close")
+        try walk.press(walk.button("Отсюда"), "«Отсюда» in the row drawn close")
         try touch(walk, row, at: 0.6)
-        try walk.press(walk.button("Поставить конец отрезка там, где сейчас звук"), "«Досюда» in the row drawn close")
+        try walk.press(walk.button("Досюда"), "«Досюда» in the row drawn close")
         let set = try walk.until("a whole segment in the row drawn close") { $0.span("sel") != nil }
         guard let before = set.span("sel") else { throw walk.miss("the segment in the probe") }
         try walk.need(walk.element(id: "ml-recording-edge-start"), "the card of the segment's start")

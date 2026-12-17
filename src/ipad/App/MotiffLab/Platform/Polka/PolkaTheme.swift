@@ -122,10 +122,10 @@ extension View {
     }
 
     /// A control that cannot act says why, beside it or in its hint (kit rules, «Недоступное»): off while `reason` is
-    /// given, which VoiceOver reads as the hint.
-    func polkaUnavailable(_ reason: String?) -> some View {
+    /// given, which VoiceOver reads as the hint in place of the one it has while it can act (`hint`).
+    func polkaUnavailable(_ reason: String?, hint: String = "") -> some View {
         disabled(reason != nil)
-            .accessibilityHint(reason ?? "")
+            .accessibilityHint(reason ?? hint)
     }
 }
 
