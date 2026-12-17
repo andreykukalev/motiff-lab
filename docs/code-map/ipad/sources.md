@@ -31,8 +31,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   under the literal call name (`sources.notes.recognise`, `.notes.hear`, read by the facade-calls contract test; with
   `keptPdf`, also the marked reading's). The first notes of a piece with none, the first pages of a
   piece that is only its recording, and a removal that takes a version away open the piece again in place (`tell`,
-  `reopen`, the toast handed over). The recording heard (`performance`) is handed to the next screen of the file
-  (`handOver`, `takeHanded`, `leave`, `switchReturned`, `handedAway`, `putAway`).
+  `reopen`, the toast handed over).
 - `SourcesRecognising.swift`: the readers of `recognise`, which write no state: `readPages` (the scan server),
   `hearRecording` (progress told back), `hearFields`, `gridHint`, `hint`, `jobPlanLine`, `readingOther`; `Recognised`,
   `Refusal`, `toastText` (music-core's lines of the corrections carried, "carried", and of the marks
@@ -40,7 +39,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 - `SourcesFrame.swift` (v1.8 з-6, 0037): `writeFrame`, «Такты и ритм» on recording notes already recognised
   (`sources.notes.frame`), saved, the piece opened again with an Undo toast (`frameToast`).
 - `SourcesHandover.swift`: `SourcesToast` and `SourcesHandover`, what the next screen of the same file is handed (the
-  toast, the view, the switch, the recording).
+  toast, the view, the switch).
 - `SourcesDrafts.swift` (ADR 0034): the drafts' steps on the controller (`addToDraft`, `createDraft`: «Создать» and
   «С ассистентом · Pro» make a new draft told by `madeToast`, «Создан черновик «…» · Отменить», as the key's and the
   guitar's, v1.14; `findNewOnRecording`, rename, remove, open, the places' and seams' steps undone by `drafts.undo`; v1.9 и-4 the guitar
@@ -50,8 +49,6 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 - `OriginalsController.swift`, `Originals.swift` (`OriginalEntry`, `OriginalBadge`, `OriginalAway`, `OriginalLink`),
   `KeptCopies.swift`: where an original's bytes are, a link to it in Files checked by size and date, and «Привязать
   оригинал» (`sources.relink`, `sources.held`).
-- `RecordingListening.swift`: the recording's sound (`.shared`): counts the capsules showing it and stops at none unless
-  handed over; a call, the background or the headphones gone pause it (`EngineKeeper`).
 
 ## Views
 
@@ -75,7 +72,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 ## The state it owns
 
 `SourcesModel`: its five values, set only by its methods. `SourcesController`: the layers, `status`, `toast`,
-`reading` and `progress` (only `recognise`), `fresh`, `performance`, `stepping`. The views observe them.
+`reading` and `progress` (only `recognise`), `fresh`, `stepping`. The recording's sound is no longer here: since
+stage 2 of 2.0 it is `Playback/RecordingPlayer` ([playback](playback.md)); the old player (AVAudioPlayer) and the
+capsule's hand-over are gone. The views observe them.
 
 ## Baseline entries that protect it
 

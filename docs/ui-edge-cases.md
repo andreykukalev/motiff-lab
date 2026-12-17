@@ -661,8 +661,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-key-13` · very high or low notes · music-core moves a note that would leave the MIDI range an octave less; the app
   shows what it answers · core key · v1.10
 - `E-key-14` · a piece from a recording in another key · its Notes (heard ones too) show and sound moved; the recording's
-  own sound (`RecordingListening`, «Исполнение», «Как на записи») plays as recorded and goes on through a key change, as
-  nothing sends it semitones · spec 4 «Запись» · v1.10 robustness; `KeyViewTests`, core `KeyFacadeTests`
+  own sound (`RecordingPlayer`: the recording's screen, a draft's «Как на записи»; «Исполнение» until 2.0) plays as
+  recorded and goes on through a key change, as nothing sends it the key's semitones · spec 4 «Запись» · v1.10 robustness; `KeyViewTests`, core `KeyFacadeTests`
 - `E-key-15` · concert mode in another key · the pages are the moved layout (the same render as «Пюпитр»:
   `pagesToShow`); nothing plays as it comes on (E-concert-1), and Play afterwards sounds moved (`Player.semitones`); a PDF
   in concert mode stays the picture (E-key-5) · spec 3 · v1.10 robustness; `KeyViewTests`
