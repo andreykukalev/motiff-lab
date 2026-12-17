@@ -2,10 +2,12 @@ import SwiftUI
 
 /// The piece screen's top bar (kit rules, «Области»: 52 high; canvas B-01, B-62, P-01): «Библиотека» back, the piece's
 /// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, on `paper` over a `hair` line. The
-/// controls at its end are the later stages' (the notes' source, the pencil, «Ещё»): `trailing` holds them.
+/// controls at its end are the later stages' (the notes' source, the pencil, «Ещё»): `trailing` holds them. A recording's
+/// screen says so before the title (`badge`, «Запись» on `ledge`, canvas B-10, B-145).
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     let subtitle: String?
+    var badge: String?
     let back: PolkaAction
     @ViewBuilder let trailing: Trailing
 
@@ -21,6 +23,12 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             .buttonStyle(PolkaPressStyle(surface: .paper))
             HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
+                if let badge {
+                    Text(badge).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.onLedge).lineLimit(1)
+                        .padding(.horizontal, PolkaSpace.sm)
+                        .padding(.vertical, PolkaSpace.xs)
+                        .background(PolkaColor.ledge, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
+                }
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {

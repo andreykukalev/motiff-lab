@@ -39,7 +39,7 @@ struct PolkaGalleryShelf: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
-            PolkaGallerySample(name: "Блок места: своя фраза, место, нет места", surface: .shelf) {
+            PolkaGallerySample(name: "Блок места: своя фраза, место, нет места, нет места в записи", surface: .shelf) {
                 PolkaGalleryFlow {
                     PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "такты 1–8"), spoken: "Такты 1–8, своя фраза «Тема»",
                                     clear: polkaGalleryAction("Снять выделение"), previous: polkaGalleryAction("Предыдущая фраза"),
@@ -48,6 +48,8 @@ struct PolkaGalleryShelf: View {
                                     clear: polkaGalleryAction("Снять выделение"))
                     PolkaPlaceBlock(place: .empty(hint: "Коснитесь такта, чтобы выбрать место"),
                                     spoken: "Коснитесь такта, чтобы выбрать место", clear: polkaGalleryAction("Снять выделение"))
+                    PolkaPlaceBlock(place: .sound(name: "с 0:42", detail: "запись, 3:18"), spoken: "Звук с 0:42, запись, 3:18",
+                                    clear: polkaGalleryAction("Снять выделение"))
                 }
             }
             PolkaGallerySample(name: "Play: пауза, играет, нажатое, недоступно", surface: .shelf) {
@@ -70,6 +72,14 @@ struct PolkaGalleryShelf: View {
                     PolkaShelfItemStyle.look(selected: false, state: PolkaControlState(focused: true)) {
                         PolkaShelfItemFace(icon: .ask, title: "Спросить", selected: false)
                     }
+                }
+            }
+            PolkaGallerySample(name: "Кнопки полки со словами: обычная, главная, нажатая, недоступная", surface: .shelf) {
+                PolkaGalleryFlow {
+                    PolkaShelfButton(title: "Отсюда", spoken: "Поставить начало отрезка там, где сейчас звук") {}
+                    PolkaShelfButton(title: "Досюда", spoken: "Поставить конец отрезка там, где сейчас звук", prominent: true) {}
+                    PolkaShelfButtonStyle.look(prominent: false, state: PolkaControlState(pressed: true)) { Text("Отсюда") }
+                    PolkaShelfButton(title: "Отсюда", unavailable: "Звук ещё загружается") {}
                 }
             }
             PolkaGallerySample(name: "Темп и сегменты", surface: .shelf) {

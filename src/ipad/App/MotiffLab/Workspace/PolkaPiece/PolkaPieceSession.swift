@@ -191,13 +191,9 @@ final class PolkaPieceSession: ObservableObject {
     /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: Notice) {
         notice = shown
-        UIAccessibility.post(notification: .announcement, argument: shown.text)
         noticeEnds?.cancel()
-        guard let seconds = PolkaNotice.shownFor else { return }
-        noticeEnds = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, self?.notice?.id == shown.id else { return }
-            self?.notice = nil
+        noticeEnds = shown.told { [weak self] in
+            if self?.notice?.id == shown.id { self?.notice = nil }
         }
     }
 
@@ -233,5 +229,21 @@ final class PolkaPieceSession: ObservableObject {
     /// The pages in view: the strip's frame goes there.
     func show(tick: Double) {
         Task { await score.reveal(tick) }
+    }
+}
+
+extension PolkaPieceSession.Notice {
+    /// The notice told to VoiceOver as a piece screen shows it, the notes' or the recording's; `over` is called when
+    /// the kit's time for it has passed, for the screen to take it off. Returns that wait, nil when the notice stays
+    /// until it is closed (`PolkaNotice.shownFor`). Starts the wait.
+    @MainActor
+    func told(over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+        UIAccessibility.post(notification: .announcement, argument: text)
+        guard let seconds = PolkaNotice.shownFor else { return nil }
+        return Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            over()
+        }
     }
 }

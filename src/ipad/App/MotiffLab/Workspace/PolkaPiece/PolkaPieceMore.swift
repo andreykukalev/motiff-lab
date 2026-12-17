@@ -63,17 +63,8 @@ struct PolkaPieceMore: View {
         .frame(width: PolkaSize.panelWidth)
     }
 
-    /// A row that closes «Ещё» and opens what it names.
     private func item(_ title: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
-        Button {
-            close()
-            action()
-        } label: {
-            PolkaTitleAndDetail(title: title, detail: detail)
-                .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-                .padding(.horizontal, PolkaSpace.sm)
-        }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        PolkaMoreItem(title: title, detail: detail, close: close, action: action)
     }
 
     /// A row of «Как читать»: its name, then its choice.
@@ -84,5 +75,25 @@ struct PolkaPieceMore: View {
             Spacer(minLength: 0)
             choice()
         }
+    }
+}
+
+/// A row of «Ещё» that closes it and opens what it names, on the notes' screen and the recording's.
+struct PolkaMoreItem: View {
+    let title: String
+    var detail: String?
+    let close: () -> Void
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            close()
+            action()
+        } label: {
+            PolkaTitleAndDetail(title: title, detail: detail)
+                .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+                .padding(.horizontal, PolkaSpace.sm)
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
     }
 }
