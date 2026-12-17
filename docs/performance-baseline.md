@@ -86,7 +86,7 @@ as the player plays); a page turned by a swipe, a tap at the edge or a pedal (`p
 itself, no mark from their start); a blank frame while turning (`rotation.frames`: the iPad's screen); 120 frames a second
 on ProMotion (`score-scroll.120hz`); dragging the place's handles, the pencil and a panel's edge (`drag`: no scroll view,
 no hitch marks); scrolling's hitches in the simulator. The view switch (notes, PDF, recording) has no view to switch to
-until stage 6. These are the iPad's check before the stage's tag (`performance.md`).
+until stage 2 (notes and recording, below) and stage 6 (PDF). These are the iPad's check before the stage's tag (`performance.md`).
 
 ## 2.0 stage 2
 
@@ -99,6 +99,15 @@ player's node, not at the first sound heard, which is the iPad's own check, `pla
 the wave to the frame that draws the sound there, 100 ms). The sound's line is drawn each frame while the recording
 plays, by a `TimelineView` that makes none of the wave's bars again: its frames are the iPad's check
 (`recording.position-frames`, Instruments).
+
+Part 2 of the screen (the wave drawn close, «Звук записи», the notes and the recordings of one piece) adds four more,
+not run yet either: `panel.recording-sound` (`testRecordingSoundPanel`: the shelf's «Звук» to the panel's first frame,
+150 ms; its content is music-core's answer, read as the screen appears, so the first frame holds it), `zoom.step`
+(`testRecordingZoom`: «Растянуть запись» to the wave drawn at the new scale, mark `zoom`, 100 ms; the pinch is no
+scroll view and has no hitch marks, a `SPEED-GAP` line, the iPad's check), `view-switch.to-recording`
+(`testNotesToRecording`: a recording chosen among the materials to its Play able to answer, mark `view-switch`,
+1000 ms) and `view-switch.to-notes` (`testRecordingToNotes`: «К нотам» to the notes back on the screen, the same mark
+and budget; the notes' page lives under the recording, so nothing is engraved again).
 
 ## 1.19's baseline
 

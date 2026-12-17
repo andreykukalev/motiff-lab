@@ -24,7 +24,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Вернуться к игре», the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
-  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice.
+  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice;
+  `stopSound`, as a recording of the piece opens over the notes.
+- `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
+  recordings read from `sources.layers` (not removed, on this iPad's list) and which of them is shown over the notes
+  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsButton`,
+  the top bar's button with its short menu of the notes and the recordings, in both screens' top bars, shown only
+  when the piece has notes and a recording. The rest of B-75 (PDF, a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
   2026-12-16): the title and composer of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
@@ -37,8 +43,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   of a screen's notice: `PolkaPieceOverFoot` (what stands over the foot of the content, above the shelf, `md` from the
   edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее»), which the notes' screen lays over the notes
   (`PolkaPieceOverNotes`) and the recording's over its wave.
-- `PolkaPieceScreen.swift`: the notes' screen on the frame: the web view in `content`, `PolkaPieceStrip`,
-  `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; in sight-reading
+- `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
+  ([polka-recording](polka-recording.md)) of the recording chosen among the materials: the notes stay alive under it
+  (their web view is made once), hidden from VoiceOver and touches, their sound stopped and the keyboard given up
+  (`coverNotes`), and «К нотам» only takes the recording's screen away. The notes: the web view in `content`,
+  `PolkaPieceStrip`, `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; in sight-reading
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
@@ -62,16 +71,20 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
   the dialog with one number field in the piece's beat, its percent or the bound it passed beside it, `OwnTempo`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
-  normal, high, dragged; the grab handle and «Выше или ниже»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
+  normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
+  content, «Звук записи»'s «Вернуть как в записи»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
   page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top).
 - `PolkaSpeed.swift`: the `os_signpost` intervals of `docs/performance-baseline.md` («2.0 stage 1»; subsystem
   `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel,
   «Ещё» and «Что делает касание»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
   `open` (`beginOpening`) and ended by `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`),
-  or by `PolkaRecordingSession.appeared` when a recording's Play can answer.
+  or by `PolkaRecordingSession.appeared` when a recording's Play can answer; stage 2's `zoom` (a step of the
+  recording's wave) and `view-switch` (the notes and a recording of the piece changing places: `beginOpening` takes
+  the name of the interval it begins).
   `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-strip` (its value
-  the stretch in view), `ml-panel`, `ml-page` (the page counter).
+  the stretch in view), `ml-panel`, `ml-page` (the page counter), `ml-materials` with its rows `ml-materials-notes`
+  and `ml-materials-recording`.
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
@@ -87,7 +100,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 ## The state it owns
 
 The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
-sounding, the place «+ дальше» made, the zoom shown. The screen: the open panel, its portrait height as chosen (kept
+sounding, the place «+ дальше» made, the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
+shown over the notes. The screen: the open panel, its portrait height as chosen (kept
 through a turn), the place's system height last read and which dialog shows (`Dialog`); the header: whether «Ещё»
 is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
 the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models' (`SelectionModel`,
