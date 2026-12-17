@@ -124,11 +124,9 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.button("Вся запись"), "«Вся запись»")
         let row = try walk.need(walk.closeRow(), "the row drawn close")
 
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4)).tap()
-        walk.pause(0.5)
+        try touch(walk, row, at: 0.3)
         try walk.press(walk.button("Поставить начало отрезка там, где сейчас звук"), "«Отсюда» in the row drawn close")
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.4)).tap()
-        walk.pause(0.5)
+        try touch(walk, row, at: 0.6)
         try walk.press(walk.button("Поставить конец отрезка там, где сейчас звук"), "«Досюда» in the row drawn close")
         let set = try walk.until("a whole segment in the row drawn close") { $0.span("sel") != nil }
         guard let before = set.span("sel") else { throw walk.miss("the segment in the probe") }
@@ -151,6 +149,15 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.waveRow(), "the wave's first row")
         XCTAssertFalse(walk.element(id: "ml-recording-edge-start").exists, "the cards are the row drawn close's")
         XCTAssertFalse(walk.button("Показать больше записи").isEnabled, "nothing more to show of a whole recording")
+    }
+
+    /// A touch of the row drawn close at `across` of its width, which puts the sound there: the miss names the row's
+    /// frame and the window's, for a touch that moved nothing.
+    private func touch(_ walk: Walk, _ row: XCUIElement, at across: CGFloat) throws {
+        let before = walk.probe()?.int("at")
+        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0.4)).tap()
+        let frames = "row \(row.frame) in window \(walk.app.windows.firstMatch.frame)"
+        try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
     }
 
     /// B-147: «Звук» opens «Звук записи»; a speed with a button of its own, a pause between laps and the pitch change what

@@ -33,8 +33,8 @@ enum RecordingSeed {
         if beside { await addToNotes(picked, language: language) }
     }
 
-    /// The example piece opened, given the recording at `picked` as an original whose sound this iPad keeps, saved as
-    /// `notesTitle` and closed.
+    /// The example piece opened, given the recording at `picked` as an original whose sound this iPad keeps, titled
+    /// `notesTitle` (the score's own title would name its line otherwise), saved and closed.
     @MainActor
     private static func addToNotes(_ picked: URL, language: String) async {
         guard let example = OpenPiece.example,
@@ -47,7 +47,8 @@ enum RecordingSeed {
             _ = await MusicCore.run { MusicCore.close(piece: id) }
             return
         }
-        // Saved to a new project file and closed.
+        // Titled in its details, as the library's line reads it, then saved to a new project file and closed.
+        _ = await MusicCore.run { PieceCore(piece: id).send(.projectMetadata, facadeRequest(["title": notesTitle])) }
         _ = await ProjectFiles.saveNew(piece: id, title: notesTitle)
     }
 
