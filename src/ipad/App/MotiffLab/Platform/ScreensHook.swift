@@ -72,7 +72,8 @@ enum ScreensProbe {
     static var recording: (@MainActor () -> Recording?)? { didSet { latest = "recording" } }
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
     /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
-    /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch.
+    /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch; before them, what UIKit
+    /// shows over the app's views (`over`).
     static func line() -> String {
         let screen = latest
         var ready = false
@@ -93,7 +94,34 @@ enum ScreensProbe {
         let live = ["score", "roll", "pdf", "player"].map { "\($0):\(counts[$0] ?? 0)" }.joined(separator: ",")
         let core = "\(ProbeCounts.shared.takeLongestCall())/\(counts["pending"] ?? 0)"
         let load = ProbeCounts.shared.loadLine()
-        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(state) \(load) phases=\(ProbeCounts.shared.phaseLine())"
+        return "screen=\(screen) ready=\(ready ? 1 : 0) piece=\(piece) live=\(live) renders=\(counts["renders"] ?? 0) core=\(core) mem=\(footprint())\(state) \(over()) \(load) phases=\(ProbeCounts.shared.phaseLine())"
+    }
+
+    /// What UIKit shows over the app's own views, so a miss names who covers a control: `over=none first=none`, or
+    /// `over=UIWindow*:PresentationHostingController<AnyView>@UIView,UITextEffectsWindow first=UITextField`. Each window
+    /// that presents, by its type (`*` the key one), with the view controllers presented from its root, one over another
+    /// (`>`), a popover with the type of the view it points at (`@`); a window after the app's first by its type alone;
+    /// and the type of the view that has the keyboard.
+    static func over() -> String {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        func name(_ thing: AnyObject) -> String { String(describing: type(of: thing)).replacingOccurrences(of: " ", with: "") }
+        var shown: [String] = []
+        for (index, window) in windows.enumerated() {
+            var chain: [String] = []
+            var next = window.rootViewController?.presentedViewController
+            while let controller = next {
+                let source = controller.popoverPresentationController?.sourceView
+                chain.append(name(controller) + (source.map { "@" + name($0) } ?? ""))
+                next = controller.presentedViewController
+            }
+            if chain.isEmpty, index == 0 { continue }
+            shown.append(name(window) + (window.isKeyWindow ? "*" : "") + (chain.isEmpty ? "" : ":" + chain.joined(separator: ">")))
+        }
+        func first(in view: UIView) -> UIView? {
+            view.isFirstResponder ? view : view.subviews.lazy.compactMap(first(in:)).first
+        }
+        let typing = windows.lazy.compactMap { first(in: $0) }.first
+        return "over=\(shown.isEmpty ? "none" : shown.joined(separator: ",")) first=\(typing.map(name) ?? "none")"
     }
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0

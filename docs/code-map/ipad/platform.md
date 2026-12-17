@@ -98,7 +98,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `MotiffLabApp.swift` (the app, its settings and account in the environment; in Debug, `-ml-polka-gallery` opens the kit's
   gallery in its place); `ScreensHook.swift` (the Debug probe
   `ScreensProbe`, under `-ml-screens`: the score's screen, the PDF's, and the recording's as its session says it
-  through `ScreensProbe.recording`, a closure, so Platform names no type above it); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
+  through `ScreensProbe.recording`, a closure, so Platform names no type above it;
+  `over=` and `first=`: the view controllers UIKit presents over the app's windows and the view with the keyboard); `ProbeCounts.swift` (what the probe counts, kept code too: the switch's phases,
   the main thread's longest stall `stall=`, the files served `served=`; out of `ScreensHook` in v2.0 stage 0).
 
 ## The contract others may rely on
