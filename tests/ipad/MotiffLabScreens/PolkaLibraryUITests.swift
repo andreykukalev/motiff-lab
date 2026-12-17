@@ -74,7 +74,16 @@ final class PolkaLibraryUITests: XCTestCase {
         let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
         try walk.need(named, "the selection named over the list")
         walk.shot("library-selection")
-        try walk.press(walk.button("Очистить поиск"), "«Очистить поиск»")
+        // EXPERIMENT (portrait miss of runs 49988486251, 49999581949): XCTest calls «Очистить поиск» unpressable here. A
+        // touch at its middle by place says whether the app takes it (the search empties) or the touch is lost too.
+        let clear = walk.button("Очистить поиск")
+        try walk.need(clear, "«Очистить поиск»")
+        let place = clear.frame
+        print("CLEAR-PROBE hittable=\(clear.isHittable) frame=\(place) value=\(String(describing: search.value))")
+        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
+        walk.pause(1)
+        print("CLEAR-PROBE after value=\(String(describing: search.value)) clear=\(clear.exists)")
+        XCTAssertFalse(clear.exists, "a touch at «Очистить поиск» empties the search")
         try walk.press(search, "the search")
         search.typeText("Карнавал")
         try walk.need(walk.element("По запросу «Карнавал» ничего не нашлось"), "nothing found")
