@@ -66,6 +66,7 @@ enum OriginalSounds {
     /// (`sources.original.add`, kept "device", described off the main thread by `picked`) and its sound copied here
     /// (`keep`): the one way Sources, the intake and the walk's seed add one. A sound that could not be kept leaves no
     /// original behind (`sources.original.remove`). The piece's file is not written here: the caller saves it.
+    /// E-intake-4 (docs/ui-edge-cases.md).
     static func add(_ file: URL, to piece: Int32, project: String, now: String, in root: URL = root) async -> Result<Added, AddFailure> {
         let described = await Task.detached(priority: .userInitiated) { Self.picked(file) }.value
         let adding = request(described.addition(now: now), project: project)

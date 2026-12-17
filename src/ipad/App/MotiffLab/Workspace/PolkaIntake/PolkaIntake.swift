@@ -47,6 +47,7 @@ final class PolkaIntake: ObservableObject {
         case sound(RecordingIntake.Refusal)
         case video(RecordingIntake.Refusal)
         case notAdded(PolkaLibraryAdding.Reason)
+        // E-intake-10 (docs/ui-edge-cases.md).
         case unsaved
     }
 
@@ -184,6 +185,7 @@ final class PolkaIntake: ObservableObject {
     /// The stretch marked in «Звук из видео» written as a sound, then added as any recording; a stretch that could
     /// not be written is refused in words. «Отмена» while it is written stops the writing and leaves the dialog
     /// (`dismiss`), with nothing written left behind.
+    /// E-video-8 (docs/ui-edge-cases.md).
     func takeSound(of video: VideoSoundSession, named name: String, to target: Target, in library: LibraryModel) async {
         guard !busy else { return }
         let writing = Task { await video.take(named: name) }
@@ -277,6 +279,7 @@ final class PolkaIntake: ObservableObject {
     /// while the app was stopped before it was taken or given up) is removed; the file the dialog on the screen is
     /// about stays. Nothing while a file is looked at or added. Not at launch: a file shared with an app that was not
     /// running is put in the Inbox before the app starts, and handed to it only after.
+    /// E-intake-9 (docs/ui-edge-cases.md).
     func clearInbox() {
         guard !busy else { return }
         switch step {
