@@ -121,7 +121,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   room, E-score-24, and a «back» would only take away a half scrolled out of sight); while the music plays it comes back
   when the playhead is in the lower half · as a new layout keeps the page in view (E-score-11) · v1.7 e-5, r-1;
   `PdfPagingTests`; the drawer and new pages: page scenario `score-page-turn` (b-1)
-- `E-score-24` · Where the next page's top half does not come · «Две рядом» and «По ширине» (spec §4.1), the last page,
+- `E-score-24` · Where the next page's top half does not come · «Две рядом» (spec §4.1; «По ширине» too until 2.0,
+  where it comes at the page's last screen, Andrei, 2026-12-17, VIEW-14), the last page,
   a page of one system (nothing parts), a next page whose system crosses the line with none above it (its top would show
   cut), a page not whole in the room (the roll's drawer over its foot, then forward scrolls as E-score-10), zoomed in by
   a pinch, and «Цикл» whose start lies on the page above the line (the half would come and go every round); on a PDF a

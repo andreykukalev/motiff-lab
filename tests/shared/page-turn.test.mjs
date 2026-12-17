@@ -49,6 +49,18 @@ test("playing, one page shows the next one's top half in its lower half, then th
     assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 1, "page", true), { first: 1, half: false }, "a piece of one page");
 });
 
+// The notes' page only: the PDF's view, which no screen of 2.0 shows, keeps its half with a page whole (PdfTurn).
+test("the half page ahead parts what shows: the page whole in the room, or the room on the last screen of a page across the width", () => {
+    const page = [{ top: 100, bottom: 300 }, { top: 340, bottom: 540 }, { top: 580, bottom: 780 }, { top: 820, bottom: 1020 }, { top: 1060, bottom: 1260 }];
+    assert.deepEqual(turns.aheadHalves(page, page, 0, 1360, 0), { line: 560, cut: 560 }, "whole in the room: the gap nearest the page's middle, as before");
+    // «По ширине», the page scrolled to its last screen: a room 700 high shows 660 to 1360 of it.
+    assert.deepEqual(turns.aheadHalves(page, page, 660, 1360, 660), { line: 1040, cut: 980 },
+        "the gap nearest the room's middle (1010), not the page's (680); the next page's first system, 660 lower where it shows, ends above it, its second would be cut");
+    assert.deepEqual(turns.aheadHalves(page, [{ top: 100, bottom: 500 }], 660, 1360, 660), null, "the next page's first system would be cut by the line: the page turns whole");
+    assert.deepEqual(turns.aheadHalves(page, page, 1100, 1360, 1100), null, "one system in the room: nothing parts there, though the page has gaps above");
+    assert.deepEqual(turns.aheadHalves(page, page, 700, 1000, 700), { line: 800, cut: 800 }, "two systems the room's edges cut still part; the next page's paper above its first system shows down to the line");
+});
+
 test("playing, two side by side shift by one page once the music is on the right one", () => {
     assert.deepEqual(turns.followed({ first: 1, half: false }, 1, true, 4, "two", true), { first: 1, half: false }, "the left page: the pair stays");
     assert.deepEqual(turns.followed({ first: 1, half: false }, 2, false, 4, "two", true), { first: 2, half: false }, "the right page: 1–2 → 2–3 (answer 3а)");

@@ -88,7 +88,7 @@ struct PolkaPieceHeader: View {
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             PolkaMaterialsButton(materials: materials)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                PolkaPieceMore(session: session, details: details?.open, touches: touches, close: close)
+                PolkaPieceMore(session: session, landscape: landscape, details: details?.open, touches: touches, close: close)
             }
         }
     }

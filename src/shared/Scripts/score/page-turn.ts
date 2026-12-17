@@ -131,8 +131,21 @@ export function aheadCut(spans: readonly Span[], line: number): number | null {
 }
 
 /**
+ * «Половина страницы заранее» over what shows of a page from `top` to `bottom`: the page itself where it is whole in the
+ * room, the room on the last screen of a page across the width (Andrei, 2026-12-17: the half works in both sizes). The
+ * `line` parts the page's `spans` that show there, nearest the middle of what shows (`halfLine`); the `next` page's
+ * spans lie `shift` lower, where they show once its top comes to `top`, and show uncut down to `cut` (`aheadCut`). Null
+ * where nothing parts or the half would cut a system: then the page turns whole.
+ */
+export function aheadHalves(spans: readonly Span[], next: readonly Span[], top: number, bottom: number, shift: number): { line: number; cut: number } | null {
+    const line = halfLine(spans.filter((span) => span.bottom > top && span.top < bottom), top, bottom);
+    const cut = line === null ? null : aheadCut(next.map((span) => ({ top: span.top + shift, bottom: span.bottom + shift })), line);
+    return line === null || cut === null ? null : { line, cut };
+}
+
+/**
  * A «forward» (`by` 1) or a «back» (-1) with the half page ahead (spec §4.1): forward first shows the next page's top
- * half (`half`) where it may (`ahead`: one page whole on the screen, a next one, a line), then the next page whole
+ * half (`half`) where it may (`ahead`: one page on the screen, whole or at its last screen, a next one, a line), then the next page whole
  * (`turn` 1); back from the half shows the page whole again, else the page before whole (E-score-20). `turn` is what is
  * left to turn after it.
  */

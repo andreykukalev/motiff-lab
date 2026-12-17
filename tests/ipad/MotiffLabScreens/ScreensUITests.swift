@@ -24,7 +24,7 @@ final class ScreensUITests: XCTestCase {
 
     static let resume = Journey(name: "resume", protects: ["LIBR-02", "PLACE-06"], run: { try $0.resume($1) })
     static let turn = Journey(name: "turn", protects: ["FRAME-02", "FRAME-03", "FRAME-04"], run: { try $0.turn($1) })
-    static let half = Journey(name: "half-page", protects: ["READ-04"], orientation: .portrait,
+    static let half = Journey(name: "half-page", protects: ["READ-04", "VIEW-13"], orientation: .portrait,
                               arguments: [Walk.halfAhead, "<true/>"], run: { try $0.halfPage($1) })
     static let sections = Journey(name: "library-sections", protects: ["LIBR-01"], run: { try $0.sections($1) })
 
@@ -113,10 +113,17 @@ final class ScreensUITests: XCTestCase {
     }
 
     /// The half page ahead (B-103), on as the launch says it (`motiff.pageView.halfAhead`; its switch in «Ещё» is
-    /// walked by PolkaPieceUITests): «Следующая страница» turns the view, first to half of the next page where one page
-    /// shows whole, with its notice and the counter «стр. 1 → 2», then to the next page whole.
+    /// walked by PolkaPieceUITests), with a page whole chosen in «Ещё», «Размер», and read back as chosen (upright the
+    /// notes open across the width, where «Следующая страница» first scrolls within the page): «Следующая страница» turns
+    /// the view, first to half of the next page, with its notice and the counter «стр. 1 → 2», then to the next page whole.
     private func halfPage(_ walk: Walk) throws {
         try walk.openFurElise()
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
+        let whole = walk.button("Целиком")
+        try walk.press(whole, "«Размер: целиком» in «Ещё»")
+        try walk.see("«Целиком» read as chosen") { whole.isSelected }
+        walk.outside()
+        try walk.see("«Ещё» closed") { !whole.exists }
         let counter = walk.element(id: "ml-page")
         try walk.need(counter, "the page counter", timeout: 10)
         let first = counter.label
@@ -125,7 +132,7 @@ final class ScreensUITests: XCTestCase {
         let frame = walk.app.windows.firstMatch.frame
         let side = frame.width > frame.height ? "land" : "port"
         guard counter.label.contains("→") else {
-            // Two pages side by side, or a page taller than the screen: the page turns whole (page-turn.ts `aheadStep`).
+            // A page of one system, or one whose next page's top would show cut: it turns whole (page-turn.ts `aheadHalves`).
             walk.shot("walk-half-whole-" + side)
             return
         }

@@ -1,0 +1,388 @@
+{
+  "id": "score-page-turn-width",
+  "protects": [
+    "VIEW-13",
+    "VIEW-14"
+  ],
+  "says": "«Полстраницы вперёд» at «По ширине» (Andrei, 2026-12-17: the half works in both sizes): a page across the width is taller than the room, so «forward» first scrolls within it; at its last screen the next «forward» lays the next page's top over the upper part of what shows, down to the line between the systems nearest the room's middle, uncut, and the one after shows the next page from its top; «back» from the half shows the page as it was. While the music plays, the half comes once it is in the lower half of the room on the page's last screen. «Две рядом» has no half.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "$fixture.pages.0"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the engraved page twice (ScoreController.render), so the next page's top has systems to keep uncut"
+    },
+    {
+      "call": "pen",
+      "with": false
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "pen": {
+          "select": "longPress",
+          "tap": true,
+          "handles": false,
+          "hold": true
+        },
+        "places": true
+      }
+    },
+    {
+      "call": "mode",
+      "with": {
+        "name": "navigate"
+      }
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": null,
+        "loop": false
+      }
+    },
+    {
+      "call": "pageView",
+      "with": {
+        "turning": "pages",
+        "size": "width",
+        "ahead": true
+      },
+      "note": "«Страницами», «По ширине», «Полстраницы вперёд» on (PolkaPieceMore)"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "pages"
+          ],
+          "includes": [
+            {
+              "pages": {
+                "first": 1,
+                "last": 1,
+                "count": 2
+              }
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "ahead": null
+        }
+      },
+      "note": "one page across the room's width, 1403 px high in a room of 768: it scrolls within itself"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      },
+      "note": "a key or a pedal"
+    },
+    {
+      "expect": {
+        "returned": true,
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": []
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": null
+        }
+      },
+      "note": "more of the page lies below: «forward» scrolls within it, to its last screen, with no half yet"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      }
+    },
+    {
+      "expect": {
+        "returned": true,
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": {
+                "left": 16,
+                "top": 667,
+                "right": 1008,
+                "bottom": 1114
+              }
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": {
+            "left": 16,
+            "top": 667,
+            "right": 1008,
+            "bottom": 1114,
+            "stroked": true
+          }
+        }
+      },
+      "note": "at the last screen the next page's top lies over the upper part of the room, from the room's top down to the line between the systems nearest the room's middle (not the page's); the page stays where it was, and Swift is told where"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": -1
+      }
+    },
+    {
+      "expect": {
+        "returned": true,
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": null
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": null
+        }
+      },
+      "note": "«back» from the half shows the page as it was, at its last screen"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      }
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      }
+    },
+    {
+      "expect": {
+        "returned": true,
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": {
+                "left": 16,
+                "top": 667,
+                "right": 1008,
+                "bottom": 1114
+              }
+            },
+            {
+              "ahead": null
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 1024,
+            "y": 0
+          },
+          "ahead": null
+        }
+      },
+      "note": "the half again, then the next «forward» shows the next page from its top"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": -1
+      }
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": []
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": null
+        }
+      },
+      "note": "«back» from a page's top shows the end of the page before, never its half (E-score-20)"
+    },
+    {
+      "call": "show",
+      "with": {
+        "pages": [
+          "$fixture.pages.0",
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21000 29700\"></svg>"
+        ],
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the engraved page and a blank second one, so the music plays on page 1"
+    },
+    {
+      "expect": {
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": null
+        }
+      },
+      "note": "the view stays at the page's last screen"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 19440,
+        "playing": true,
+        "follow": true
+      },
+      "note": "Play: the music in the page's last system, in the lower half of the room (ScoreController.playhead)"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": {
+                "left": 16,
+                "top": 667,
+                "right": 1008,
+                "bottom": 1114
+              }
+            }
+          ]
+        },
+        "marks": {
+          "scroll": {
+            "x": 0,
+            "y": 667
+          },
+          "ahead": {
+            "left": 16,
+            "top": 667,
+            "right": 1008,
+            "bottom": 1114,
+            "stroked": null
+          }
+        }
+      },
+      "note": "the next page's top comes by itself (spec §4.1), the view where it was"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 0,
+        "playing": true
+      },
+      "note": "the music jumps to the page's first system (a repeat)"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": [
+            {
+              "ahead": null
+            }
+          ]
+        },
+        "marks": {
+          "ahead": null
+        }
+      },
+      "note": "the half goes at once as the view follows the music up the page"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 0,
+        "playing": false
+      }
+    },
+    {
+      "call": "pageView",
+      "with": {
+        "turning": "pages",
+        "size": "two",
+        "ahead": true
+      },
+      "note": "«Две рядом» (landscape), the half still on"
+    },
+    {
+      "call": "turn",
+      "with": {
+        "by": 1
+      }
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "ahead"
+          ],
+          "messages": []
+        },
+        "marks": {
+          "ahead": null
+        }
+      },
+      "note": "two pages side by side turn by one page, with no half (the owner asked for the half at «Целиком» and «По ширине»)"
+    }
+  ]
+}

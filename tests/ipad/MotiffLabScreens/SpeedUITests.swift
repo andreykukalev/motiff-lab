@@ -383,9 +383,4 @@ private extension Walk {
     func row(_ index: Int) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Für Elise")).element(boundBy: index)
     }
-
-    /// A tap away from an open popover, on the notes' paper, which closes it and does nothing else.
-    func outside() {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).tap()
-    }
 }
