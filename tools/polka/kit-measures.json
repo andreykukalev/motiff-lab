@@ -16,6 +16,7 @@
   "neighbour-height": { "$type": "dimension", "$value": "48px", "$source": "kit rules, «Расхождения холста с китом»: стрелки к соседней фразе 44×48" },
   "place-edge": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Отметки в нотах»: края выбранного места edge 2 pt" },
   "answer-stripe": { "$type": "dimension", "$value": "4px", "$source": "kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева" },
+  "ahead-seam": { "$type": "dimension", "$value": "2px", "$source": "canvas B-103: шов половины страницы, пунктир 2 control-border" },
   "sound-line": { "$type": "dimension", "$value": "2.5px", "$source": "canvas B-62: линия позиции звука 2.5" },
   "sound-flag-width": { "$type": "dimension", "$value": "32px", "$source": "kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44" },
   "sound-flag-height": { "$type": "dimension", "$value": "26px", "$source": "kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44" },

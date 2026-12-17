@@ -6,7 +6,10 @@ import SwiftUI
 /// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
 /// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last). Its other rows (what shows in the
 /// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
-/// settings, the piece's step of «Ноты крупнее»; this only shows and asks them.
+/// settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: a hair rule over
+/// every row, the names in one column and the choices in the other (the two groups of segments as wide as each other),
+/// every row's words starting at one inset, and an arrow at the end of a row that opens something. The canvas's round
+/// tiles with a sign at the start of those rows wait for the owner: its sign of «Игра с листа» is not among the kit's.
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
@@ -29,33 +32,39 @@ struct PolkaPieceMore: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             Text(text["polkaPiece.more.reading"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
+                .padding(.horizontal, PolkaSpace.sm)
                 .accessibilityAddTraits(.isHeader)
-            row(text["polkaPiece.more.turning"]) {
-                PolkaSegments(name: text["polkaPiece.more.turning"], options: [
-                    PolkaOption(value: PageViewSettings.Turning.pages, title: text["polkaPiece.more.pages"]),
-                    PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
-                ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
-            }
-            PolkaToggle(title: text["polkaPiece.more.ahead"],
-                        isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
-            row(text["polkaPiece.more.bars"]) {
-                PolkaSegments(name: text["polkaPiece.more.bars"], options: [
-                    PolkaOption(value: true, title: text["polkaPiece.more.even"]),
-                    PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
-                ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
-            }
-            if let size = largerNotes.answer {
-                row(text["polkaPiece.more.size"]) {
-                    PolkaTempo(value: text.format("polkaPiece.percent", String(size.percent)), caption: nil,
-                               name: text["polkaPiece.more.size"],
-                               slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
-                               faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
-                               canSlow: size.step > 0, canSpeed: size.step < size.maxStep, surface: .paper)
+            Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+                PolkaRule()
+                row(text["polkaPiece.more.turning"]) {
+                    PolkaSegments(name: text["polkaPiece.more.turning"], options: [
+                        PolkaOption(value: PageViewSettings.Turning.pages, title: text["polkaPiece.more.pages"]),
+                        PolkaOption(value: PageViewSettings.Turning.scroll, title: text["polkaPiece.more.scroll"]),
+                    ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
+                }
+                PolkaToggle(title: text["polkaPiece.more.ahead"],
+                            isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
+                    .padding(.horizontal, PolkaSpace.sm)
+                PolkaRule()
+                row(text["polkaPiece.more.bars"]) {
+                    PolkaSegments(name: text["polkaPiece.more.bars"], options: [
+                        PolkaOption(value: true, title: text["polkaPiece.more.even"]),
+                        PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
+                    ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
+                }
+                if let size = largerNotes.answer {
+                    PolkaRule()
+                    row(text["polkaPiece.more.size"]) {
+                        PolkaTempo(value: text.format("polkaPiece.percent", String(size.percent)), caption: nil,
+                                   name: text["polkaPiece.more.size"],
+                                   slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
+                                   faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
+                                   canSlow: size.step > 0, canSpeed: size.step < size.maxStep, surface: .paper)
+                    }
                 }
             }
-            PolkaRule()
             item(text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"]) { session.startSightReading() }
             if let details { item(text["polkaLibrary.details"], action: details) }
             item(text["polkaPiece.more.touches"], action: touches)
@@ -63,17 +72,22 @@ struct PolkaPieceMore: View {
         .frame(width: PolkaSize.panelWidth)
     }
 
+    /// A row that closes «Ещё» and opens what it names, under its rule.
+    @ViewBuilder
     private func item(_ title: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
+        PolkaRule()
         PolkaMoreItem(title: title, detail: detail, close: close, action: action)
     }
 
-    /// A row of «Как читать»: its name, then its choice.
+    /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.
     private func row<Choice: View>(_ name: String, @ViewBuilder choice: () -> Choice) -> some View {
-        HStack(spacing: PolkaSpace.md) {
+        GridRow {
             Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                .padding(.leading, PolkaSpace.sm)
                 .accessibilityHidden(true)
-            Spacer(minLength: 0)
             choice()
+                .gridColumnAlignment(.trailing)
+                .padding(.trailing, PolkaSpace.sm)
         }
     }
 }
@@ -101,7 +115,8 @@ struct PolkaMoreButton<Content: View>: View {
     }
 }
 
-/// A row of «Ещё» that closes it and opens what it names, on the notes' screen and the recording's.
+/// A row of «Ещё» that closes it and opens what it names, an arrow at its end (B-102), on the notes' screen and the
+/// recording's.
 struct PolkaMoreItem: View {
     let title: String
     var detail: String?
@@ -113,9 +128,14 @@ struct PolkaMoreItem: View {
             close()
             action()
         } label: {
-            PolkaTitleAndDetail(title: title, detail: detail)
-                .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-                .padding(.horizontal, PolkaSpace.sm)
+            HStack(spacing: PolkaSpace.md) {
+                PolkaTitleAndDetail(title: title, detail: detail)
+                Spacer(minLength: 0)
+                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
+            .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
     }

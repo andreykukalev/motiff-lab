@@ -81,9 +81,9 @@ final class PolkaPieceUITests: XCTestCase {
         let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
         XCTAssertFalse(walk.button("Библиотека").exists, "only the notes show while sight-reading")
         walk.shot(name + "-sight")
-        // Its label, held, leaves: the label stands at the cover's top, in the middle, the kit's `space.md` below its edge
-        // and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.midX, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
+        // Its label, held, leaves: the label stands at the cover's top, at its end (B-27), the kit's `space.md` inside its
+        // edges and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
+        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.maxX - 12 - 44, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
         try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
         try touchGuide(walk, name)
         try details(walk, name)

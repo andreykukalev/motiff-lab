@@ -5,9 +5,9 @@ import SwiftUI
 /// notes at the width the panel leaves, the whole-piece strip and the shelf, with «Скорость» as its panel. The notes'
 /// web view stays the same view through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
-/// shape («Вид страницы»). A notice over the shelf says what changed (the place replaced or cleared, with the way back)
-/// and that the sound is loading (B-14). Over the notes stands what PolkaPieceOverNotes draws; in sight-reading (B-27)
-/// only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs.
+/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
+/// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
+/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs.
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
@@ -49,8 +49,7 @@ struct PolkaPieceScreen: View {
 
     var body: some View {
         let sight = pageViews.concert
-        PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true,
-                        notice: notice, turned: turned) { wide in
+        PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true, turned: turned) { wide in
             PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back)
         } content: { layout, open in
             PolkaPieceNotes(session: session, dark: colorScheme == .dark)
@@ -88,15 +87,6 @@ struct PolkaPieceScreen: View {
         case nil:
             EmptyView()
         }
-    }
-
-    /// The notice over the shelf: what the session tells, else that the sound is still loading (B-14).
-    private var notice: PolkaPieceFrameNotice? {
-        if let shown = session.notice {
-            return PolkaPieceFrameNotice(text: shown.text, id: shown.id,
-                                         action: shown.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack) : nil)
-        }
-        return !session.ready && !session.soundFailed ? PolkaPieceFrameNotice(text: text["polkaPiece.soundLoading"]) : nil
     }
 
     private func openSpeed() {

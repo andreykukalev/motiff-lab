@@ -393,6 +393,8 @@ enum PolkaMeasure {
     static let placeEdge: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева
     static let answerStripe: CGFloat = 4
+    /// canvas B-103: шов половины страницы, пунктир 2 control-border
+    static let aheadSeam: CGFloat = 2
     /// canvas B-62: линия позиции звука 2.5
     static let soundLine: CGFloat = 2.5
     /// kit rules, «Итоги проверки 15 декабря»: флажок позиции звука, рисунок 32×26, зона 44×44

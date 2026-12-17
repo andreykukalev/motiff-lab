@@ -132,8 +132,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private(set) var piece: OpenPiece?
     private(set) var dark = false
     private var pageReady = false
-    /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`.
-    var shown = false
+    /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
+    /// what is read from the page once it is drawn (the piece screen's strip).
+    @Published var shown = false
     /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
     private var contentWatch: WebContentWatch?
     /// One render at a time (ScoreRender.swift).

@@ -156,12 +156,15 @@ struct PolkaChoiceRowStyle: ButtonStyle {
 
 /// A drop-down list (kit rules, «Компоненты и состояния»; canvas B-57, B-59): 48 high in a `control-border` frame, its
 /// caption over the value, which stands large; open, the system's menu lists the options with the chosen one ticked.
-/// `marked` shows a choice that narrows what is listed (a filter set) with the kit's selected look on paper.
+/// `marked` shows a choice that narrows what is listed (a filter set) with the kit's selected look on paper. With
+/// `fitsAll` the closed list is as wide as its widest option, so a short list of fixed words is never cut and does not
+/// change its width with the choice; a list of the musician's own words (composers, tags) takes the room it is given.
 struct PolkaDropdown<Value: Hashable>: View {
     let caption: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
     var marked = false
+    var fitsAll = false
 
     var body: some View {
         Menu {
@@ -171,7 +174,7 @@ struct PolkaDropdown<Value: Hashable>: View {
                 }
             }
         } label: {
-            PolkaDropdownFace(caption: caption, value: title, marked: marked)
+            PolkaDropdownFace(caption: caption, value: title, marked: marked, widest: fitsAll ? options.map(\.title) : [])
         }
         .menuIndicator(.hidden)
         .tint(PolkaColor.ink)
@@ -189,13 +192,20 @@ struct PolkaDropdownFace: View {
     let caption: String
     let value: String
     let marked: Bool
+    /// The values the face makes room for, whichever shows (`PolkaDropdown.fitsAll`).
+    var widest: [String] = []
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         HStack(spacing: PolkaSpace.sm) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-                Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                ZStack(alignment: .leading) {
+                    ForEach(widest, id: \.self) { other in
+                        Text(other).polkaText(PolkaType.label).lineLimit(1).hidden().accessibilityHidden(true)
+                    }
+                    Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                }
             }
             Spacer(minLength: 0)
             PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)

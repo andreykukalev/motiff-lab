@@ -32,26 +32,29 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
-  landscape, under it in portrait), so the content's view stays through a turn. It owns the popover host, the notice's
-  place over the shelf (`PolkaPieceFrameNotice`), the room the panel leaves (`PolkaPiecePanelLayout`) and the rule
-  that only the screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape).
+  landscape, under it in portrait), so the content's view stays through a turn. It owns the popover host, the place
+  above the shelf of the notice of a screen whose content draws none (`PolkaPieceFrameNotice`, the recording's; the
+  notes' is `PolkaPieceOverNotes`'), the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
+  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape).
 - `PolkaPieceScreen.swift`: the notes' screen on the frame: the web view in `content`, `PolkaPieceStrip`,
-  `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; the notice over
-  the shelf (or «Звук загружается», B-14); in sight-reading only the notes (`bare`). Its dialogs («Что делает
-  касание», «Свой темп»: `Dialog`) are the frame's `over`, so a dialog with a field moves into the room the keyboard
-  leaves and the notes keep their shape.
-- `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, with `badge` for the recording's «Запись»; and `PolkaPieceHeader`:
-  what is known of the piece beside its title, from the kept models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how
-  the pages go, «Полстраницы вперёд», the bars, the notes' size, «Игра с листа», «Сведения о пьесе», «Что делает
-  касание»; `PolkaMoreButton`, the button with its popover, and `PolkaMoreItem`, a row that opens what it names, both
-  the recording's screen's too), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
+  `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; in sight-reading
+  only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
+  dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
+- `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
+  `badge` for the recording's «Запись»; and `PolkaPieceHeader`: what is known of the piece beside its title, from the
+  kept models; «Ещё»), `PolkaPieceMore.swift` («Ещё», B-102: how the pages go, «Полстраницы вперёд», the bars, the
+  notes' size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a
+  rule over every row; `PolkaMoreButton`, the button with its popover, and `PolkaMoreItem`, a row that opens what it
+  names, an arrow at its end, both the recording's screen's too), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the library's `PolkaLibraryDialog`, listing `PolkaTouch`, the touches that act in this stage,
   each with its words; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
-  `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the page in view with its
-  turn buttons, the two halves' names), `PolkaSightReading.swift` (B-27: the cover that turns by a tap or a swipe, its
-  label held to leave), `PolkaPieceStrip.swift` (the whole piece in one line), `PolkaPieceShelf.swift` (B-62 to B-66:
+  `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the session's notice
+  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
+  sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
+  by a tap or a swipe, its label at the top's end held to leave), `PolkaPieceStrip.swift` (the whole piece in one line;
+  the stretch in view is read as the pages move and once they are drawn, `ScoreController.$shown`), `PolkaPieceShelf.swift` (B-62 to B-66:
   place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands; two rows in portrait),
   `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
   the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:

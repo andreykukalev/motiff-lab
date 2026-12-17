@@ -119,7 +119,7 @@
   "polkaPiece.rampStep": "Speed {0} %",
   "polkaPiece.rampReached": "Aim reached: {0} %. Repeat goes on at this speed.",
   "polkaPiece.rampStopped": "Speeding up stopped at {0} %.",
-  "polkaPiece.resumed": "As you left it last time: {0}. The sound starts when you press ▶.",
+  "polkaPiece.resumed": "As you left it last time: {0}. The sound starts when you press ▶︎.",
   "polkaPiece.resumed.left": "left hand",
   "polkaPiece.resumed.right": "right hand",
   "polkaPiece.resumed.repeat": "repeat",

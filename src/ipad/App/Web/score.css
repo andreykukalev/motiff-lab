@@ -70,11 +70,15 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 }
 .page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-paper); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
+/* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются цветом ink»): Verovio's picture names
+   black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default, black too,
+   which the dark page hid. */
+.page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 
-/* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, a `hair`
-   line under it where the page goes on. */
-#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-size-line-width) solid var(--polka-color-hair); }
+/* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
+   where the page goes on a dashed `control-border` line under it. */
+#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
 /* The chosen place: the band over its bars on each system, an `edge` line down each end with a brass knob at its foot. A

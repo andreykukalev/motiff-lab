@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The piece screen's one layout (kit rules, «Области» and «Платформа и экран»; canvas B-01, B-62, B-145, P-01, P-02),
 /// whatever the piece shows, its notes (PolkaPieceScreen) or its recording (PolkaRecordingScreen): the top bar, the
-/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf with the notice over
-/// it; the panel beside the content in landscape, under it in portrait. One layout for both orientations, so the
+/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf, with over it the
+/// notice of a screen whose content draws none (the notes' is among what stands over the notes, PolkaPieceOverNotes);
+/// the panel beside the content in landscape, under it in portrait. One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. It only places: every state is its slots' owners'.
@@ -15,6 +16,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The height of the system the high panel leaves over it in portrait (the notes'); nil until it is read.
     let line: CGFloat?
     let hasStrip: Bool
+    /// The notice above the shelf, for a screen whose content does not draw its own.
     let notice: PolkaPieceFrameNotice?
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
@@ -84,7 +86,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         .background(PolkaColor.paper)
     }
 
-    /// The notice over the shelf (kit rules, «Уведомление»).
+    /// The notice above the shelf, over the foot of the content (kit rules, «Уведомление»): it never lies on the shelf.
     @ViewBuilder private var noticeView: some View {
         if let notice {
             PolkaNotice(text: notice.text, action: notice.action)
@@ -95,10 +97,10 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     }
 }
 
-/// What the frame shows over the shelf: the words, their action («Вернуть прежнее») when they have one, and what makes
-/// one notice another (nil for a standing one, as «Звук загружается»).
+/// What the frame shows above the shelf: the words, what makes one notice another, and their action («Вернуть прежнее»)
+/// when they have one.
 struct PolkaPieceFrameNotice {
     let text: String
-    var id: UUID?
+    let id: UUID
     var action: PolkaAction?
 }

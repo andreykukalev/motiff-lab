@@ -120,9 +120,12 @@ struct PolkaPanelPlaceRow: View {
     }
 }
 
-/// A thin `line` rule across its container (the panel's header and place row; an answer's actions).
+/// A thin rule across its container, `line` (the panel's header and place row; an answer's actions) or the colour given
+/// (`hair` under a library row).
 struct PolkaRule: View {
+    var colour = PolkaColor.line
+
     var body: some View {
-        Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
+        Rectangle().fill(colour).frame(height: PolkaSize.lineWidth)
     }
 }

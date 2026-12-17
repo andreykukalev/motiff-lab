@@ -59,11 +59,12 @@ struct PolkaLibraryTop: View {
         PolkaLibraryFilters(library: library, browser: browser, text: text, saveSelection: { ask(.saveSelection) })
     }
 
-    /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once.
+    /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once. As high as the
+    /// dropdowns it stands with (kit rules: no buttons of different heights in one row).
     @ViewBuilder private var chooseButton: some View {
         if browser.chosen == nil && browser.list.found > 0 {
             Button(text["polkaLibrary.choose"]) { browser.choose(true) }
-                .buttonStyle(.polka(.normal, place: .panel))
+                .buttonStyle(.polka(.normal))
                 .accessibilityHint(text["polkaLibrary.choose.hint"])
         }
     }

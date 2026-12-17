@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// The piece screen's top bar (kit rules, «Области»: 52 high; canvas B-01, B-62, P-01): «Библиотека» back, the piece's
-/// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, on `paper` over a `hair` line. The
-/// controls at its end are the later stages' (the notes' source, the pencil, «Ещё»): `trailing` holds them. A recording's
-/// screen says so before the title (`badge`, «Запись» on `ledge`, canvas B-10, B-145).
+/// title in `title-page` and what is known of it beside it in `caption`, `text-muted`, in the middle of the room between
+/// the back button and the controls, on `paper` over a `hair` line. The controls at its end are the later stages' (the
+/// notes' source, the pencil, «Ещё»): `trailing` holds them. A recording's screen says so before the title (`badge`,
+/// «Запись» on `ledge`, canvas B-10, B-145), in the middle with it.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     let subtitle: String?
@@ -35,9 +36,9 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                     Text(subtitle).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
-            .padding(.leading, PolkaSpace.sm)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             trailing
         }
         .foregroundStyle(PolkaColor.ink)
@@ -53,8 +54,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 
 /// The piece screen's top bar as stage 1 fills it (canvas B-62, P-01): what is known of the piece beside its title, read
 /// from music-core through the kept models (the composer from the project, the written key from KeyViewModel, the piece's
-/// own tempo from the playback score; landscape gives all three, portrait the key alone), and «Ещё» at its end (B-102).
-/// The meter waits for the library's card of the piece (its music-core call), so it is not read a second way here.
+/// own tempo from the playback score, the meter from the library's card of the piece, `details`, so it is not read a
+/// second way here; landscape gives all four, portrait the key and the meter), and «Ещё» at its end (B-102).
 /// The title and composer are the ones of the piece's line in the library (`details`), so what «Сведения о пьесе»
 /// writes while the piece is open shows at once.
 struct PolkaPieceHeader: View {
@@ -91,7 +92,7 @@ struct PolkaPieceHeader: View {
     private var subtitle: String? {
         let pieceTempo = tempo.reading.flatMap { $0.known && $0.pieceSource != "default" ? $0.pieceText : nil }
         let composer = details.map { $0.composer } ?? session.piece.own?.composer
-        let known = landscape ? [composer, key.originalName, pieceTempo] : [key.originalName]
+        let known = landscape ? [composer, key.originalName, details?.meter, pieceTempo] : [key.originalName, details?.meter]
         let words = known.compactMap { $0 }.filter { !$0.isEmpty }
         return words.isEmpty ? nil : words.joined(separator: " · ")
     }

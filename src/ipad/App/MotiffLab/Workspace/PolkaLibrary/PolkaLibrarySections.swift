@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The library's column of sections (kit rules, «Области»: 304 wide; canvas B-12, B-58, B-99): «Библиотека» with «Добавить
 /// пьесу», then «Недавние» and «Все пьесы», the playlists and the tags, each with its count. The section shown is marked
-/// as the canvas draws it, a dark row (`ledge`, `on-ledge`), and read as selected. Under the playlists «Новый плейлист»
+/// as the canvas draws it, a row of `ink` with `paper` on it (dark in the light theme, light in the dark one, where a
+/// `ledge` row was lost on the column), and read as selected. Under the playlists «Новый плейлист»
 /// (B-99); of the tags the four most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
 /// deleted from its context menu) and «Не пьесы»: «Справка», «Играть поверх» and, at the foot, «Настройки», which open
@@ -134,13 +135,13 @@ struct PolkaLibrarySections: View {
                 Spacer(minLength: PolkaSpace.sm)
                 if let count {
                     Text(String(count)).polkaText(PolkaType.small).monospacedDigit()
-                        .foregroundStyle(chosen ? PolkaColor.onLedgeMuted : PolkaColor.textMuted)
+                        .foregroundStyle(chosen ? PolkaColor.paper : PolkaColor.textMuted)
                 }
             }
-            .foregroundStyle(chosen ? PolkaColor.onLedge : PolkaColor.ink)
+            .foregroundStyle(chosen ? PolkaColor.paper : PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
-            .background(chosen ? PolkaColor.ledge : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background(chosen ? PolkaColor.ink : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
@@ -166,7 +167,8 @@ struct PolkaLibraryTitleRow: View {
     }
 }
 
-/// «Добавить пьесу»: the plus on `ledge`, 44 square, corners `radius.md`.
+/// «Добавить пьесу»: the plus in the main button's colours (kit rules: `ink` with `paper` on it, so in the dark theme a
+/// light button, not a black one lost on the dark column), 44 square, corners `radius.md`.
 struct PolkaLibraryAddButton: View {
     let text: UIText
     let add: () -> Void
@@ -174,9 +176,9 @@ struct PolkaLibraryAddButton: View {
     var body: some View {
         Button(action: add) {
             PolkaIcon(.plus, size: PolkaMeasure.iconLarge)
-                .foregroundStyle(PolkaColor.onLedge)
+                .foregroundStyle(PolkaColor.paper)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .background(PolkaColor.ledge, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
         .buttonStyle(PolkaPressStyle(surface: .shelf, cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text["polkaLibrary.add"])

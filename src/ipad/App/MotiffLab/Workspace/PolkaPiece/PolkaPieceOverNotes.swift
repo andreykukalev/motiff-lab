@@ -2,8 +2,8 @@ import SwiftUI
 
 /// What stands over the notes' edges (canvas B-66, B-103, B-104; kit rules, «У каждого жеста есть видимая альтернатива
 /// кнопкой»): the way back to the playing when the musician has moved the notes away from it, the notes zoomed by a pinch
-/// with the way back to their size, the page in view with the buttons that turn it, and, while half of the next page
-/// shows over this one, the names of the two halves. The page draws none of these, so none engraves the notes again.
+/// with the way back to their size, the session's notice, the page in view with the buttons that turn it, and, while half
+/// of the next page shows over this one, the names of the two halves. The page draws none of these, so none engraves the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var score: ScoreController
@@ -29,12 +29,26 @@ struct PolkaPieceOverNotes: View {
                 } else if session.playing, let away = score.playheadAway {
                     backToPlay(bar: session.player.barNumber(at: away))
                 }
+                told
                 HStack {
                     Spacer(minLength: 0)
                     pageCounter
                 }
             }
             .padding(PolkaSpace.md)
+        }
+    }
+
+    /// The notice above the shelf (kit rules, «Компоненты и состояния»; B-103, B-105, where it stands over the foot of the
+    /// notes, above the page in view): what the session tells, else that the sound is still loading (B-14). It never
+    /// lies on the shelf, whose controls stay in reach while it shows.
+    @ViewBuilder private var told: some View {
+        if let shown = session.notice {
+            PolkaNotice(text: shown.text,
+                        action: shown.bringsBack ? PolkaAction(title: text["polkaPiece.bringBack"], perform: session.bringBack) : nil)
+                .id(shown.id)
+        } else if !session.ready, !session.soundFailed {
+            PolkaNotice(text: text["polkaPiece.soundLoading"])
         }
     }
 
@@ -60,14 +74,7 @@ struct PolkaPieceOverNotes: View {
     /// buttons that turn it, which are what a swipe or a tap at the edge does.
     private var pageCounter: some View {
         let pages = score.pages
-        let words: String
-        if score.aheadArea != nil, pages.first < pages.count {
-            words = text.format("polkaPiece.page.ahead", String(pages.first), String(pages.first + 1), String(pages.count))
-        } else if pages.last > pages.first {
-            words = text.format("polkaPiece.pages", String(pages.first), String(pages.last), String(pages.count))
-        } else {
-            words = text.format("polkaPiece.page", String(pages.first), String(pages.count))
-        }
+        let words = session.pagesInView
         let turns = pageViews.settings.turning == .pages
         return HStack(spacing: 0) {
             if turns { turnButton(.left, by: -1, title: text["pageView.previous"], enabled: pages.first > 1) }
@@ -90,24 +97,29 @@ struct PolkaPieceOverNotes: View {
         .accessibilityLabel(title)
     }
 
-    /// The names of the two halves while half of the next page shows over this one (B-103): the next page's start over its
-    /// half, this page's end under it.
+    /// The names of the two halves while half of the next page shows over this one (B-103): at the seam's end, the next
+    /// page's start over the seam and this page's end under it, each a plate with its arrow.
     private func halves(_ area: CGRect) -> some View {
         let page = score.pages.first
-        return ZStack(alignment: .topLeading) {
-            label(text.format("polkaPiece.half.next", String(page + 1)))
-                .offset(x: area.minX + PolkaSpace.sm, y: area.minY + PolkaSpace.sm)
-            label(text.format("polkaPiece.half.this", String(page)))
-                .offset(x: area.minX + PolkaSpace.sm, y: area.maxY + PolkaSpace.sm)
+        // Two plates of one height, the seam between them: a frame twice as high as the seam is deep has it in its middle.
+        return VStack(alignment: .trailing, spacing: PolkaSpace.sm + PolkaSpace.sm) {
+            label(text.format("polkaPiece.half.next", String(page + 1)), icon: .up)
+            label(text.format("polkaPiece.half.this", String(page)), icon: .down)
         }
+        .frame(width: max(area.maxX - PolkaSpace.sm, 0), height: max(area.maxY + area.maxY, 0), alignment: .trailing)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func label(_ words: String) -> some View {
-        Text(words).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-            .padding(.horizontal, PolkaSpace.xs)
-            .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
+    private func label(_ words: String, icon: PolkaIconName) -> some View {
+        HStack(spacing: PolkaSpace.xs) {
+            PolkaIcon(icon, size: PolkaMeasure.iconSmall)
+            Text(words).polkaText(PolkaType.labelSm)
+        }
+        .foregroundStyle(PolkaColor.text2)
+        .padding(.horizontal, PolkaSpace.sm)
+        .padding(.vertical, PolkaSpace.xs)
+        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
     }
 }

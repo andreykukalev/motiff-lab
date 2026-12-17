@@ -27,6 +27,7 @@ struct PolkaLibraryRecent: View {
                                         open: { open(item.entry) }, details: { details(item.entry) })
                         unfold(item.entry)
                     }
+                    .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
                     if unfolded.contains(item.entry.url) {
                         PolkaLibraryMadeOf(sources: item.entry.sources, text: text)
                             .padding(.vertical, PolkaSpace.sm)
@@ -60,9 +61,11 @@ struct PolkaLibraryContinue: View {
     let open: () -> Void
     @EnvironmentObject private var facts: PolkaLibraryFacts
 
-    /// «такты 1–8 · 70 % · повтор / левая рука».
-    private var stopped: String {
+    /// «такты 1–8 · 70 % · повтор / левая рука»; nil while nothing is known of where the musician stopped (a dash alone
+    /// at the card's end says nothing).
+    private var stopped: String? {
         let card = facts.cards[entry.url]
+        guard PolkaLibraryFactsWords.knowsStop(card, entry: entry) else { return nil }
         let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)
         let place = PolkaLibraryFactsWords.stopped(card, entry: entry, text: text)
         return ([place] + played).joined(separator: PolkaLibraryFactsWords.separator)
@@ -81,7 +84,9 @@ struct PolkaLibraryContinue: View {
                     Text(entry.title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
                 Spacer(minLength: PolkaSpace.md)
-                Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                if let stopped {
+                    Text(stopped).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                }
             }
             .padding(PolkaSpace.md)
             .frame(maxWidth: .infinity)
@@ -91,7 +96,7 @@ struct PolkaLibraryContinue: View {
         .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaLibrary.continue.spoken", entry.title))
-        .accessibilityValue(text.format("polkaLibrary.stopped.line", stopped))
+        .accessibilityValue(stopped.map { text.format("polkaLibrary.stopped.line", $0) } ?? "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
     }
