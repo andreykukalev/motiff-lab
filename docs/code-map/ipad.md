@@ -51,7 +51,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `shot`, `failed`; `Walk.picturesAsked()`
   skips a pictures-only test unless `SCREENS_DIR` is set. `-ml-screens-reset` empties the library and the settings
   before the launch, `-ml-screens-copies <n>` fills it with n copies of the example piece (`ScreensHook.fill`),
-  `-ml-screens-recording` puts a piece that is only a recording of a tone in it (`RecordingSeed`).
+  `-ml-screens-recording` puts a piece that is only a recording of a tone in it and `-ml-screens-materials` the
+  example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`).
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
   baseline ids it protects (`resume`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
@@ -60,7 +61,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   screen in both orientations, its shelf, «Скорость», «Ещё» and sight-reading ([polka-piece](ipad/polka-piece.md)),
   `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)),
   `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, «Отсюда»,
-  «Досюда», «Повтор», the speed, Pause and back ([polka-recording](ipad/polka-recording.md)).
+  «Досюда», «Повтор», the speed, Pause and back; the wave drawn close with the edges nudged, «Звук записи», and the
+  notes and a recording of one piece changing places ([polka-recording](ipad/polka-recording.md)).
 - The speed tests ([`../performance-baseline.md`](../performance-baseline.md), «2.0 stage 1»), only with `SPEED_TEST`:
   `Speed.swift` the harness (`Speed.signposts` measures the app's `PolkaSpeed` intervals through
   `XCTOSSignpostMetric`, `Speed.hitches` a scroll), `SpeedUITests.swift` the journeys; `tests/ipad/speed-hitches.awk`

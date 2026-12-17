@@ -155,6 +155,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
     /// screen said (ScorePaging.swift).
     var pageViewWanted: PageViewSettings.Shown?
+    /// Another screen of the piece stands over the notes (a recording's; written by `PolkaPieceSession.coverNotes`
+    /// alone): the page gives the keyboard's keys up and takes none until the notes show again (ScorePaging.swift).
+    var covered = false {
+        didSet { if covered != oldValue { coverChanged() } }
+    }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
     /// The two fingers' double tap that brings the chosen size back (ScorePaging.swift); a finger moves the row of pages

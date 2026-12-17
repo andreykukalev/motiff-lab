@@ -58,8 +58,9 @@ struct PolkaPiecePanelLayout: Equatable {
 }
 
 /// A panel in its place, with what portrait adds: the grab handle on its top edge and «Выше или ниже» in its header.
-/// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for).
-struct PolkaPiecePanelHost<Content: View>: View {
+/// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
+/// at its foot, which stay in view while its content scrolls («Звук записи», B-147).
+struct PolkaPiecePanelHost<Content: View, Footer: View>: View {
     let layout: PolkaPiecePanelLayout
     let title: String
     let icon: PolkaIconName?
@@ -69,6 +70,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
     let close: () -> Void
     let resize: (PolkaPanelHeight) -> Void
     @ViewBuilder let content: Content
+    @ViewBuilder let footer: Footer
     @State private var dragFrom: CGFloat?
 
     var body: some View {
@@ -78,7 +80,7 @@ struct PolkaPiecePanelHost<Content: View>: View {
         } content: {
             content
         } footer: {
-            EmptyView()
+            footer
         }
         .accessibilityIdentifier("ml-panel")
         .frame(width: layout.landscape ? PolkaSize.panelWidth : nil, height: layout.landscape ? nil : layout.height)
@@ -109,5 +111,14 @@ struct PolkaPiecePanelHost<Content: View>: View {
                     .onEnded { _ in dragFrom = nil }
             )
             .accessibilityHidden(true)
+    }
+}
+
+extension PolkaPiecePanelHost where Footer == EmptyView {
+    /// A panel with nothing at its foot.
+    init(layout: PolkaPiecePanelLayout, title: String, icon: PolkaIconName?, place: PolkaPanelPlace? = nil, text: UIText,
+         close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void, @ViewBuilder content: () -> Content) {
+        self.init(layout: layout, title: title, icon: icon, place: place, text: text, close: close, resize: resize,
+                  content: content, footer: { EmptyView() })
     }
 }

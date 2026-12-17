@@ -6,9 +6,16 @@ import XCTest
 /// the library on its screen (the top bar's «Запись», the wave, the shelf), a touch of the wave moves the sound, Play
 /// plays and the sound's place moves, «Отсюда» sets the segment's start and the place block says its end is not set,
 /// «Досюда» closes it and it goes round at once, «Повтор» (which waits for a whole segment) turns off and on, the speed
-/// goes a step slower, Pause stops, and «Библиотека» comes back. Each asserts by the probe (`screen=recording … at= sel=
-/// loop= playing= tempo= wave=`) and the screen's names. Landscape and portrait always; the dark theme, and the
-/// pictures, when the pictures are asked for (SCREENS_DIR).
+/// goes a step slower, Pause stops; the wave is stretched by its button, a segment set in it has its two cards and each
+/// «Чуть раньше» or «Чуть позже» moves its edge a tenth of a second, «Вся запись» brings the rows back (B-146); «Звук»
+/// opens «Звук записи», whose pitch, pause and speed change what the probe hears, «Сбросить» takes the pitch back alone
+/// and «Вернуть как в записи» all, and a speed left set is there when the piece opens again (B-147); and «Библиотека»
+/// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
+/// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, «К нотам»
+/// and the menu bring the notes back where they were (B-10).
+/// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= zoom= pause= pitch=`) and the
+/// screen's names. Landscape and portrait always; the dark theme, and the pictures, when the pictures are asked for
+/// (SCREENS_DIR).
 @MainActor
 final class PolkaRecordingUITests: XCTestCase {
     func testLandscape() throws { try listen(.landscapeLeft, dark: false) }
@@ -21,6 +28,10 @@ final class PolkaRecordingUITests: XCTestCase {
         try listen(.portrait, dark: true)
     }
 
+    func testNotesAndRecordingLandscape() throws { try switchViews(.landscapeLeft) }
+
+    func testNotesAndRecordingPortrait() throws { try switchViews(.portrait) }
+
     private func listen(_ orientation: UIDeviceOrientation, dark: Bool) throws {
         XCUIDevice.shared.orientation = orientation
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -30,6 +41,8 @@ final class PolkaRecordingUITests: XCTestCase {
         do {
             try open(walk)
             try loop(walk)
+            try exact(walk)
+            try sound(walk)
             try leave(walk)
         } catch {
             walk.failed("recording")
@@ -102,11 +115,162 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.button("Слушать запись"), "Play of the recording")
     }
 
-    /// «Библиотека» brings the library back, the recording on it.
+    /// B-146: the wave stretched by its button, a segment set in the row drawn close, its edges moved by their cards,
+    /// and the whole recording back. The sound stands (paused) all the way.
+    private func exact(_ walk: Walk) throws {
+        try walk.press(walk.button("Растянуть запись"), "«Растянуть запись»")
+        try walk.until("the wave drawn close") { ($0.int("zoom") ?? 0) > 0 }
+        try walk.need(walk.said("записи. Растянуть можно двумя пальцами или кнопками."), "the line that says how much is on the screen")
+        try walk.need(walk.button("Вся запись"), "«Вся запись»")
+        let row = try walk.need(walk.closeRow(), "the row drawn close")
+
+        try touch(walk, row, at: 0.3)
+        try walk.press(walk.button("Поставить начало отрезка там, где сейчас звук"), "«Отсюда» in the row drawn close")
+        try touch(walk, row, at: 0.6)
+        try walk.press(walk.button("Поставить конец отрезка там, где сейчас звук"), "«Досюда» in the row drawn close")
+        let set = try walk.until("a whole segment in the row drawn close") { $0.span("sel") != nil }
+        guard let before = set.span("sel") else { throw walk.miss("the segment in the probe") }
+        try walk.need(walk.element(id: "ml-recording-edge-start"), "the card of the segment's start")
+        try walk.need(walk.element(id: "ml-recording-edge-end"), "the card of the segment's end")
+        try walk.need(walk.said("Каждое касание сдвигает границу на десятую долю секунды"), "what a press of a card's button does")
+
+        try walk.press(walk.button("Начало отрезка: Чуть позже"), "«Чуть позже» of the start")
+        try walk.until("the start a tenth of a second later") { $0.span("sel") == (before.lowerBound + 100)..<before.upperBound }
+        try walk.press(walk.button("Конец отрезка: Чуть раньше"), "«Чуть раньше» of the end")
+        try walk.until("the end a tenth of a second earlier") { $0.span("sel") == (before.lowerBound + 100)..<(before.upperBound - 100) }
+        walk.shot("recording-close")
+
+        try walk.press(walk.button("Растянуть запись"), "«Растянуть запись» again")
+        let closer = try walk.until("a step closer") { probe in probe.int("zoom").map { $0 > 0 && $0 < (set.int("zoom") ?? 0) } ?? false }
+        try walk.press(walk.button("Показать больше записи"), "«Показать больше записи»")
+        try walk.until("a step back") { ($0.int("zoom") ?? 0) > (closer.int("zoom") ?? 0) }
+        try walk.press(walk.button("Вся запись"), "«Вся запись»")
+        try walk.until("the whole recording in rows again") { $0.int("zoom") == 0 }
+        try walk.need(walk.waveRow(), "the wave's first row")
+        XCTAssertFalse(walk.element(id: "ml-recording-edge-start").exists, "the cards are the row drawn close's")
+        XCTAssertFalse(walk.button("Показать больше записи").isEnabled, "nothing more to show of a whole recording")
+    }
+
+    /// A touch of the row drawn close at `across` of its width, which puts the sound there: the miss names the row's
+    /// frame and the window's, for a touch that moved nothing.
+    private func touch(_ walk: Walk, _ row: XCUIElement, at across: CGFloat) throws {
+        let before = walk.probe()?.int("at")
+        // By points from the element's top, not by a share of its height: 80 pt down is in the row's bars whether the
+        // element has the row's own frame (the bars from its top, 250 pt high as B-146 draws them, 104 pt where the room
+        // is short) or the whole wave's, as it had (run 50052373296: 1044 pt high in portrait, the bars under 60 pt of
+        // headroom).
+        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0)).withOffset(CGVector(dx: 0, dy: 80)).tap()
+        let frames = "row \(row.frame) in window \(walk.app.windows.firstMatch.frame)"
+        try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
+    }
+
+    /// B-147: «Звук» opens «Звук записи»; a speed with a button of its own, a pause between laps and the pitch change what
+    /// is heard; «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; a speed is left set for `leave`.
+    private func sound(_ walk: Walk) throws {
+        try walk.press(walk.element(id: "ml-recording-sound"), "«Звук»")
+        let panel = try walk.need(walk.element(id: "ml-panel"), "«Звук записи»")
+        try walk.need(walk.said("Послушали, сыграли сами"), "what the pause between laps is for")
+        try walk.press(walk.button("70 %"), "the speed's own button")
+        try walk.until("the speed 70 %") { $0.int("tempo") == 70 }
+        try walk.press(walk.button("2 с"), "a pause of two seconds")
+        try walk.until("the pause between laps set") { $0.int("pause") == 2_000 }
+        walk.shot("recording-sound")
+
+        // The pitch is at the panel's foot; each stepper is one adjustable element (PolkaTempo), its + at its right.
+        panel.swipeUp()
+        let semitones = try walk.need(walk.element("Сдвиг на полутоны"), "the semitones")
+        semitones.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        try walk.until("a semitone up") { $0["pitch"] == "1/0" }
+        let cents = try walk.need(walk.element("Подстройка"), "the cents")
+        cents.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        try walk.until("a cent down") { $0["pitch"] == "1/-1" }
+        try walk.press(walk.button("Сбросить высоту: вернуть её как в записи"), "«Сбросить»")
+        let reset = try walk.until("the pitch the recording's own") { $0["pitch"] == "0/0" }
+        XCTAssertEqual(reset.int("tempo"), 70, "«Сбросить» keeps the speed")
+        XCTAssertEqual(reset.int("pause"), 2_000, "and the pause")
+
+        try walk.press(walk.button("Вернуть как в записи"), "«Вернуть как в записи»")
+        try walk.until("the sound as recorded") { $0.int("tempo") == 100 && $0.int("pause") == 0 && $0["pitch"] == "0/0" }
+        XCTAssertFalse(walk.button("Вернуть как в записи").isEnabled, "nothing to take back")
+        panel.swipeDown()
+        try walk.press(walk.button("85 %"), "the speed left set")
+        try walk.until("the speed 85 %") { $0.int("tempo") == 85 }
+        try walk.press(walk.button("Закрыть панель"), "the panel's close button")
+        try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
+    }
+
+    /// «Библиотека» brings the library back, the recording on it; opened again, it sounds at the speed left set.
     private func leave(_ walk: Walk) throws {
         try walk.press(walk.button("Библиотека"), "«Библиотека»")
         try walk.see("the library back", timeout: 10) { !walk.element(id: "ml-wave").exists && walk.button(beginning: "Этюд на слух").exists
             || walk.button("Продолжить: Этюд на слух").exists }
         walk.shot("recording-library")
+        try walk.openRecording()
+        try walk.until("the speed kept with the piece") { $0.int("tempo") == 85 }
+        try walk.press(walk.button("Библиотека"), "«Библиотека» again")
+    }
+
+    // MARK: - Notes and a recording in one piece
+
+    /// B-10: from the notes to the piece's recording by the materials button, back by «К нотам» and by the menu, the
+    /// notes where they were each time.
+    private func switchViews(_ orientation: UIDeviceOrientation) throws {
+        XCUIDevice.shared.orientation = orientation
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let walk = Walk(tag: "polka-materials-" + (orientation.isLandscape ? "land" : "port"), dark: false, test: self)
+        walk.launch(["-ml-screens-reset", "-ml-screens-materials"])
+        defer { walk.app.terminate() }
+        do {
+            try walk.openNotesWithRecording()
+            let notes = try walk.until("the notes' place") { $0.screen == "score" && $0.ready }
+            walk.shot("materials-notes")
+
+            try walk.chooseRecording()
+            try walk.need(walk.button("К нотам"), "the way back to the notes")
+            try walk.need(walk.element(id: "ml-wave"), "the recording's wave")
+            try walk.need(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
+            try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
+            XCTAssertFalse(walk.button("Следующая страница").exists, "the notes' controls are out of reach under the recording")
+            XCTAssertEqual(walk.app.buttons.matching(identifier: "ml-materials").count, 1, "one materials button: the recording's")
+            try pageKeyUnderRecording(walk)
+            try walk.press(walk.button("Слушать запись"), "Play of the recording")
+            try walk.until("the recording playing") { $0.on("playing") }
+            walk.shot("materials-recording", settle: 0)
+
+            try walk.press(walk.button("К нотам"), "«К нотам»")
+            let back = try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
+            try walk.see("the recording's screen gone") { !walk.element(id: "ml-wave").exists }
+            XCTAssertEqual(back["scroll"], notes["scroll"], "the notes are where they were")
+            XCTAssertEqual(back["across"], notes["across"], "on the page they were left at: no key turned it under the recording")
+            XCTAssertEqual(back["sel"], notes["sel"])
+            try walk.need(walk.button("Библиотека"), "the notes' way back")
+
+            try walk.chooseRecording()
+            try walk.press(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
+            try walk.press(walk.element(id: "ml-materials-notes"), "the notes in the materials' menu")
+            try walk.until("the notes back by the menu", timeout: 10) { $0.screen == "score" && $0.ready }
+            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        } catch {
+            walk.failed("materials")
+            throw error
+        }
+    }
+
+    /// E-recscreen-24: while the recording covers the notes, a field of «Сведения о пьесе» (from the recording's «Ещё»)
+    /// takes the keyboard and lets it go, which asks the notes' page to take the page-turn keys again
+    /// (`ScoreController.focusPage`); the right arrow, a pedal's key, then turns no page of the notes. `switchViews`
+    /// compares the notes' place once they are back.
+    private func pageKeyUnderRecording(_ walk: Walk) throws {
+        try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё» of the recording")
+        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «Ещё»")
+        try walk.need(walk.element("Название"), "the piece's details over the recording")
+        let title = walk.app.textFields["Название"]
+        try walk.press(title, "the title's field")
+        try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        try walk.press(walk.button("Готово"), "«Готово» of the details")
+        try walk.see("the details closed", timeout: 10) { !walk.button("Готово").exists }
+        walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+        walk.pause(1)
+        try walk.need(walk.element(id: "ml-wave"), "the recording still on the screen")
     }
 }

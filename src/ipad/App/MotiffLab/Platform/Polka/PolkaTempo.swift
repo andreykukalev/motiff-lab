@@ -4,7 +4,8 @@ import SwiftUI
 /// frame, the number in the `tempo` style over its caption; on the shelf, or on paper as the notes' size in B-102. A −
 /// or + steps on while held and is off at its bound (Andrei's answer 15 of 1.4). For VoiceOver the group is one
 /// adjustable element named by `name` («Темп»), its value the number. With `open` the number is a button too (the shelf's
-/// tempo opens «Скорость», B-65), and VoiceOver has it as the element's named action.
+/// tempo opens «Скорость», B-65), and VoiceOver has it as the element's named action. `wide`, the group takes the width
+/// it is given, its number in the middle (the steppers of «Звук записи», B-147).
 struct PolkaTempo: View {
     let value: String
     let caption: String?
@@ -15,6 +16,7 @@ struct PolkaTempo: View {
     var canSpeed = true
     var surface: PolkaSurface = .shelf
     var open: PolkaAction?
+    var wide = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -55,7 +57,7 @@ struct PolkaTempo: View {
             }
         }
         .padding(.horizontal, PolkaSpace.sm)
-        .frame(minHeight: PolkaSize.control)
+        .frame(maxWidth: wide ? .infinity : nil, minHeight: PolkaSize.control)
     }
 
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {

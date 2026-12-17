@@ -39,9 +39,7 @@ struct PolkaPieceMore: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            Text(text["polkaPiece.more.reading"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
-                .padding(.horizontal, PolkaSpace.sm)
-                .accessibilityAddTraits(.isHeader)
+            PolkaMoreHeading(words: text["polkaPiece.more.reading"])
             Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
                 PolkaRule()
                 row(text["polkaPiece.more.turning"]) {
@@ -133,6 +131,18 @@ struct PolkaMoreButton<Content: View>: View {
         .polkaPopover(isPresented: $open) {
             content { open = false }
         }
+    }
+}
+
+/// The heading of a group in what a top bar's button opens, «Ещё» (B-102: «Как читать») and the materials' menu
+/// (B-75: «Ноты», «Оригиналы»): `overline`, `text-muted`, at the rows' inset, a header for VoiceOver.
+struct PolkaMoreHeading: View {
+    let words: String
+
+    var body: some View {
+        Text(words).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
+            .padding(.horizontal, PolkaSpace.sm)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

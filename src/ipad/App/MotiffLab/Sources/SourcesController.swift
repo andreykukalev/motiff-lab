@@ -48,9 +48,6 @@ final class SourcesController: ObservableObject {
         if let handed { layers = handed }
     }
 
-    /// The ids of the originals whose sound is kept on this iPad, for music-core to count them here.
-    var here: [String] { projectId.map { OriginalSounds.ids(project: $0) } ?? [] }
-
     /// The piece's sources as it opens; the sounds of recordings deleted meanwhile leave this iPad. The recording the
     /// screen before handed over (`handOver`) goes on over this one when this piece shows it, and stops when it does not.
     func load(piece: Int32, file: URL?) async {
@@ -134,7 +131,8 @@ final class SourcesController: ObservableObject {
     /// Reads the sources again; false when music-core did not answer them.
     @discardableResult
     func refresh() async -> Bool {
-        guard let read = await PieceCore(piece: piece).sourceLayers(request()).value.map(SourceLayers.init) else { return false }
+        let request = OriginalSounds.request(project: projectId)
+        guard let read = await PieceCore(piece: piece).sourceLayers(request).value.map(SourceLayers.init) else { return false }
         layers = read
         if let performance, !layers.views.contains(where: { $0.id == performance && $0.kind == "performance" && !$0.hidden }) {
             self.performance = nil
@@ -182,10 +180,7 @@ final class SourcesController: ObservableObject {
     /// project file. The same recording as a deleted one comes back with its id, as music-core knows it by its bytes.
     func addRecording(_ picked: URL) async {
         guard let projectId else { return }
-        let sound = OriginalSounds.picked(picked)
-        var fields: [String: Any] = ["kind": "audio", "fileName": sound.fileName, "kept": "device", "now": Self.now()]
-        if let milliseconds = sound.milliseconds { fields["durationMs"] = milliseconds }
-        if let data = sound.data { fields["data"] = data.base64EncodedString() }
+        let fields = OriginalSounds.picked(picked).addition(now: Self.now())
         guard let object = await change(.sourcesOriginalAdd, fields), let id = object["id"] as? String else { return }
         guard OriginalSounds.keep(picked, project: projectId, original: id) else {
             status = text["sources.sheet.soundNotKept"]
@@ -448,17 +443,9 @@ final class SourcesController: ObservableObject {
     }
 
     private func call(_ name: PieceCore.Call, _ fields: [String: Any] = [:], on shown: Int32? = nil) async -> String {
-        let body = request(fields)
+        let body = OriginalSounds.request(fields, project: projectId)
         let piece = shown ?? self.piece
         return await MusicCore.run { PieceCore(piece: piece).send(name, body) }
-    }
-
-    /// A request of the sheet's calls: its fields, with this iPad and the originals whose sound it keeps.
-    private func request(_ fields: [String: Any] = [:]) -> String {
-        var request = fields
-        request["device"] = "ipad"
-        request["here"] = here
-        return facadeRequest(request)
     }
 
     func save() async {

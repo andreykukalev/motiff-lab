@@ -31,11 +31,22 @@ extension ScoreController {
         focusPage()
     }
 
-    /// In «По страницам» the page takes the keyboard's keys whenever nothing is typed in, so a key or a pedal turns it
+    /// Whether the page takes the keyboard's keys now: in «По страницам», its pages drawn, nothing typed in, and no
+    /// other screen of the piece over the notes (`covered`).
+    var takesKeys: Bool { shown && turnsPages && !covered && !Typing.shared.focus.editing }
+
+    /// In «По страницам» the page takes the keyboard's keys whenever it `takesKeys`, so a key or a pedal turns it
     /// before the player first touches it (`TurningWebView.keyCommands`); a field that takes the focus keeps it.
     func focusPage() {
-        guard shown, turnsPages, !Typing.shared.focus.editing, !webView.isFirstResponder else { return }
+        guard takesKeys, !webView.isFirstResponder else { return }
         webView.becomeFirstResponder()
+    }
+
+    /// The notes were covered or show again (`covered`): covered, the page gives the keys up, once, so no key or pedal
+    /// turns pages nobody sees, whoever asks it to take them meanwhile (a render's end, a field that let the keyboard
+    /// go, «Вид страницы» told again); shown again, it takes them back as `focusPage` says.
+    func coverChanged() {
+        if covered { webView.resignFirstResponder() } else { focusPage() }
     }
 
     func sendPageViewNow() async {
@@ -44,9 +55,10 @@ extension ScoreController {
     }
 
     /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», outside Expand, which
-    /// stays on its passage, and while no stroke is being written, so the stroke stays on its page's bars (#521 10,
-    /// E-score-9; the PDF's alike, E-pdf-6).
-    var turnsNow: Bool { turnsPages && !focusModel.focused && !ink.down }
+    /// stays on its passage, while no stroke is being written, so the stroke stays on its page's bars (#521 10,
+    /// E-score-9; the PDF's alike, E-pdf-6), and while the notes are not `covered`, so the place they come back at is
+    /// the one they were left at (E-recscreen-24).
+    var turnsNow: Bool { turnsPages && !covered && !focusModel.focused && !ink.down }
 
     /// Turns `by` views forward (1) or back (-1) in «По страницам», at the chosen size: zoomed in, the size comes back
     /// first. Nothing unless it `turnsNow`.

@@ -6,7 +6,8 @@ import WebKit
 /// again for a mark. For VoiceOver (kit rules, «Ручки места не лежат внутри картинки нот: для VoiceOver картинка нот одна,
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты», whose actions do what the gestures do; the bars
 /// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the place's two
-/// edges stand over their handles, adjustable a bar at a time; the sound's position is adjustable too.
+/// edges stand over their handles, adjustable a bar at a time; the sound's position is adjustable too. Under a recording
+/// of the piece (`spoken` false) none of these elements is built: the notes are not on the screen.
 struct PolkaPieceNotes: View {
     /// A bar in view as VoiceOver has it: its start, its printed number and where it is drawn in the notes' view.
     struct SpokenBar: Identifiable, Equatable {
@@ -19,14 +20,17 @@ struct PolkaPieceNotes: View {
     @ObservedObject var selection: SelectionModel
     @ObservedObject var score: ScoreController
     let dark: Bool
+    /// Whether VoiceOver has the notes' elements: not while another screen of the piece covers the notes.
+    let spoken: Bool
     @State private var bars: [SpokenBar] = []
     @State private var voiceOver = UIAccessibility.isVoiceOverRunning
 
-    init(session: PolkaPieceSession, dark: Bool) {
+    init(session: PolkaPieceSession, dark: Bool, spoken: Bool) {
         self.session = session
         selection = session.score.selectionModel
         score = session.score
         self.dark = dark
+        self.spoken = spoken
     }
 
     private var text: UIText { session.text }
@@ -34,7 +38,7 @@ struct PolkaPieceNotes: View {
     var body: some View {
         PolkaPieceWebView(score: session.score, piece: session.piece, dark: dark)
             .accessibilityHidden(true)
-            .overlay { elements }
+            .overlay { if spoken { elements } }
             .task(id: voiceOver ? score.pages : nil) { await readBars() }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 voiceOver = UIAccessibility.isVoiceOverRunning

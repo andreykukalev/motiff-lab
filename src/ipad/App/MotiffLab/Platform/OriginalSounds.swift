@@ -70,6 +70,16 @@ enum OriginalSounds {
         return Picked(fileName: url.lastPathComponent, milliseconds: milliseconds(of: url), data: data)
     }
 
+    /// A request of the calls that see the piece's sources as this iPad has them (`sources.layers`, the Sources
+    /// sheet's operations): its fields, with this iPad as the device and, as "here", the originals of `project` whose
+    /// sound it keeps (none for a piece with no project).
+    static func request(_ fields: [String: Any] = [:], project: String?) -> String {
+        var request = fields
+        request["device"] = "ipad"
+        request["here"] = project.map { ids(project: $0) } ?? []
+        return facadeRequest(request)
+    }
+
     /// How long a recording is, in whole milliseconds; nil when the iPad cannot read it.
     static func milliseconds(of url: URL) -> Int? {
         let lent = url.startAccessingSecurityScopedResource()
@@ -93,5 +103,15 @@ enum OriginalSounds {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_-"))
         let cleaned = String(name.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
         return cleaned.isEmpty ? "_" : cleaned
+    }
+}
+
+extension OriginalSounds.Picked {
+    /// The fields of `sources.original.add` for the recording added at `now`, its sound kept on this device.
+    func addition(now: String) -> [String: Any] {
+        var fields: [String: Any] = ["kind": "audio", "fileName": fileName, "kept": "device", "now": now]
+        if let milliseconds { fields["durationMs"] = milliseconds }
+        if let data { fields["data"] = data.base64EncodedString() }
+        return fields
     }
 }

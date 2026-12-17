@@ -7,10 +7,16 @@ import SwiftUI
 /// (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
-/// content keeps its shape. It only places: every state is its slots' owners'.
+/// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
+/// content alone, where it stands. It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
     let bare: Bool
+    /// Another screen of the piece stands over this one (a recording's over the notes'): only the content is built, in
+    /// the place and at the size it has with everything around it, so its view stays the same view and nothing that is
+    /// covered is there for VoiceOver, a keyboard or a switch to reach. Hiding them from accessibility left them in
+    /// the tree the UI tests read (walk runs 50052373296 and 50058577721).
+    let covered: Bool
     let panelOpen: Bool
     let panelHeight: PolkaPanelHeight
     /// The height of the system the high panel leaves over it in portrait (the notes'); nil until it is read.
@@ -26,8 +32,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let shelf: (_ landscape: Bool) -> Shelf
     let over: () -> Over
 
-    init(bare: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal, line: CGFloat? = nil,
-         hasStrip: Bool = false, turned: @escaping (_ landscape: Bool) -> Void = { _ in },
+    init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
+         line: CGFloat? = nil, hasStrip: Bool = false, turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
          @ViewBuilder panel: @escaping (PolkaPiecePanelLayout) -> Panel,
@@ -35,6 +41,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
          @ViewBuilder shelf: @escaping (_ landscape: Bool) -> Shelf,
          @ViewBuilder over: @escaping () -> Over) {
         self.bare = bare
+        self.covered = covered
         self.panelOpen = panelOpen
         self.panelHeight = panelHeight
         self.line = line
@@ -51,7 +58,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     var body: some View {
         ZStack {
             screen.ignoresSafeArea(.keyboard)
-            over()
+            if !covered { over() }
         }
         .polkaPopoverHost()
     }
@@ -64,20 +71,23 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
             let open = panelOpen && !bare
+            let alone = bare || covered
             VStack(spacing: 0) {
-                if !bare { header(wide) }
+                if !alone { header(wide) }
                 ZStack(alignment: wide ? .trailing : .bottom) {
                     content(layout, open)
                         .padding(open ? layout.notesInset : EdgeInsets())
-                    if open { panel(layout) }
+                    if open, !covered { panel(layout) }
                 }
                 .frame(height: room.height)
                 .clipped()
-                if !bare {
+                if !alone {
                     if hasStrip { strip() }
                     shelf(wide)
                 }
             }
+            // Covered, the content stays under the top bar's place, which is not built.
+            .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
             .onChange(of: wide, initial: true) { _, now in turned(now) }
         }
         .background(PolkaColor.paper)

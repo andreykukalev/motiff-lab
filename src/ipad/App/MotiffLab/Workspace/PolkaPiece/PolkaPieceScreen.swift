@@ -7,7 +7,11 @@ import SwiftUI
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
 /// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
-/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs.
+/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs. A recording of
+/// the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
+/// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
+/// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
+/// they were, their panel open as it was (the screen's state).
 struct PolkaPieceScreen: View {
     /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
     enum Panel: Equatable {
@@ -22,6 +26,7 @@ struct PolkaPieceScreen: View {
     }
 
     @StateObject private var session: PolkaPieceSession
+    @StateObject private var materials: PolkaPieceMaterials
     @ObservedObject private var pageViews = PageViewModel.shared
     let details: PolkaPieceDetails?
     let back: () -> Void
@@ -40,6 +45,7 @@ struct PolkaPieceScreen: View {
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
+        _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
         self.details = details
         self.back = back
@@ -48,13 +54,39 @@ struct PolkaPieceScreen: View {
     private var text: UIText { session.text }
 
     var body: some View {
+        let recording = materials.shown
+        ZStack {
+            // Under a recording only the notes' own view is built (`PolkaPieceFrame.covered`): it keeps its place, and
+            // no control of the notes' screen is left under the recording's.
+            notes(covered: recording != nil)
+                .allowsHitTesting(recording == nil)
+            if let recording {
+                PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
+                                     back: materials.showNotes)
+                    .id(recording)
+            }
+        }
+        .task {
+            // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
+            _ = await session.score.whenRendered()
+            if !Task.isCancelled { await materials.read() }
+        }
+        .onChange(of: recording) { _, shown in session.coverNotes(shown != nil) }
+    }
+
+    /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them.
+    private func notes(covered: Bool) -> some View {
         let sight = pageViews.concert
-        PolkaPieceFrame(bare: sight, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine, hasStrip: true, turned: turned) { wide in
-            PolkaPieceHeader(session: session, landscape: wide, details: details, touches: openTouchGuide, back: back)
+        return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine,
+                               hasStrip: true, turned: turned) { wide in
+            PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
+                             touches: openTouchGuide, back: back)
         } content: { layout, open in
-            PolkaPieceNotes(session: session, dark: colorScheme == .dark)
+            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
                 .accessibilityHidden(sight)
-                .overlay { if sight { PolkaSightReading(session: session) } else { PolkaPieceOverNotes(session: session) } }
+                .overlay {
+                    if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
+                }
                 .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
                                                     notesHeight: layout.room.height - layout.height) { placeLine = $0 })
         } panel: { layout in
@@ -70,7 +102,8 @@ struct PolkaPieceScreen: View {
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
-        .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
+        // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
+        .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)

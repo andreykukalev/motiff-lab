@@ -3,13 +3,16 @@ import Combine
 import XCTest
 @testable import MotiffLab
 
-/// The recording's screen (2.0 stage 2; brief 4.13.10; canvas B-145, B-118) as its session holds it, on a piece made
-/// from a tone as «Добавить пьесу» makes one: the sound and the wave as it opens, the words of the place block and of
-/// the line under the wave through «Отсюда» and «Досюда», what is said when the sound is not on this iPad, when the
-/// recording ends and when the iPad's audio is taken, and which pieces the library opens.
+/// The recording's screen (2.0 stage 2; brief 4.13.10; canvas B-145 to B-147, B-118) as its session holds it, on a
+/// piece made from a tone as «Добавить пьесу» makes one: the sound and the wave as it opens, the words of the place
+/// block and of the line under the wave through «Отсюда» and «Досюда», what is said when the sound is not on this
+/// iPad, when the recording ends and when the iPad's audio is taken, which pieces the library opens; the wave drawn
+/// close and the segment's edges moved by tenths of a second (B-146); and the sound's settings heard at once, kept by
+/// music-core and there on the next opening, but never written for a piece opened read-only (B-147).
 @MainActor
 final class PolkaRecordingSessionTests: XCTestCase {
-    /// A piece that is only a recording of `seconds` of a tone, opened; its files and its sound go after the test.
+    /// A piece that is only a recording of `seconds` of a tone, opened, with its project file as the library gives it;
+    /// its files and its sound go after the test.
     private func piece(seconds: Int = 4) async throws -> OpenPiece {
         let samples = (0..<Int(RecordingSound.sampleRate) * seconds).map { Int16(6_000 * sin(Double($0) * 2 * .pi * 330 / RecordingSound.sampleRate)) }
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("session-\(UUID().uuidString)")
@@ -17,19 +20,31 @@ final class PolkaRecordingSessionTests: XCTestCase {
         let picked = folder.appendingPathComponent("By ear.wav")
         try RecordingSound.wav(samples[...]).write(to: picked)
         let project = try await RecordingPiece.make(picked, language: "en").get()
-        let opened = try await OpenPiece.open(fileName: project.lastPathComponent, data: Data(contentsOf: project), language: "en").get()
+        var opened = try await reopened(project)
+        opened.file = project
+        let sounds = opened.own?.id.map { OriginalSounds.folder(project: $0) }
         addTeardownBlock {
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: project)
-            if let id = opened.own?.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
-            _ = await MusicCore.run { MusicCore.close(piece: opened.id) }
+            if let sounds { try? FileManager.default.removeItem(at: sounds) }
         }
+        return opened
+    }
+
+    /// The project file opened as the library opens it, under a number of its own, closed after the test.
+    private func reopened(_ project: URL) async throws -> OpenPiece {
+        let opened = try await OpenPiece.open(fileName: project.lastPathComponent, data: Data(contentsOf: project), language: "en").get()
+        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: opened.id) } }
         return opened
     }
 
     /// A session whose sound is ready; the test shuts it.
     private func ready(seconds: Int = 4) async throws -> PolkaRecordingSession {
-        let session = PolkaRecordingSession(piece: try await piece(seconds: seconds))
+        try await ready(piece(seconds: seconds))
+    }
+
+    private func ready(_ piece: OpenPiece) async throws -> PolkaRecordingSession {
+        let session = PolkaRecordingSession(piece: piece)
         await session.appeared()
         XCTAssertEqual(session.sound, .ready)
         return session
@@ -199,6 +214,194 @@ final class PolkaRecordingSessionTests: XCTestCase {
                 XCTAssertFalse(said.contains("▶"), said)
             }
         }
+    }
+
+    // MARK: - The wave drawn close (B-146)
+
+    /// «Растянуть запись» shows the place of the sound close, or a whole segment at once; the place block then says the
+    /// segment's ends to the tenth of a second; «Показать больше записи» and «Вся запись» bring the rows back, and so
+    /// does a pinch back to the whole recording's scale.
+    func testTheWaveIsDrawnCloseByStepsAndAWholeSegmentAtOnce() async throws {
+        let session = try await ready(seconds: 20)
+        defer { session.disappeared() }
+        let text = session.text
+        let scales = PolkaRecordingSession.scales
+        session.rowWidth = 1130
+        XCTAssertNil(session.zoom)
+        XCTAssertEqual(session.zoomWords, text["polkaRecording.zoom.whole"])
+        XCTAssertTrue(session.soundInView, "the rows hold the whole recording")
+
+        session.place(at: 10_000)
+        session.zoomCloser()
+        XCTAssertEqual(session.zoom, RecordingWaveZoom(secondWidth: scales.whole * 2, centre: 10_000), "about the sound")
+        XCTAssertEqual(session.zoomWords, text.count("polkaRecording.zoom.seconds", 20))
+        XCTAssertTrue(session.canZoomCloser)
+        session.zoomFarther()
+        XCTAssertNil(session.zoom, "the first step back is the whole recording")
+
+        session.player.hold(segment: RecordingSegment(start: 4_000, end: 8_000))
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", "0:04", "0:08"))
+        session.zoomCloser()
+        XCTAssertEqual(session.zoom?.centre, 6_000, "about the segment's middle")
+        XCTAssertEqual(session.zoom.map { $0.holds(4_000, width: 1130, length: 20_000) && $0.holds(8_000, width: 1130, length: 20_000) }, true)
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", session.exact(4_000), session.exact(8_000)),
+                       "drawn close, the ends are said to the tenth")
+        session.showWhole()
+        XCTAssertNil(session.zoom)
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", "0:04", "0:08"))
+
+        session.pinch(from: scales.whole, by: 0.5)
+        XCTAssertNil(session.zoom, "the whole recording cannot be pinched smaller")
+        session.pinch(from: scales.whole, by: 2)
+        XCTAssertEqual(session.zoom?.secondWidth, scales.whole * 2)
+        session.pinch(from: scales.whole * 2, by: 0.1)
+        XCTAssertEqual(session.zoom?.secondWidth, scales.whole, "the row stays under the fingers until they lift")
+        session.endPinch()
+        XCTAssertNil(session.zoom, "pinched back to the whole recording: its rows")
+    }
+
+    /// The row drawn close goes with the sound when the musician puts it elsewhere, and keeps a moved edge in view.
+    func testTheRowDrawnCloseKeepsTheSoundAndAMovedEdgeInView() async throws {
+        let session = try await ready(seconds: 20)
+        defer { session.disappeared() }
+        session.rowWidth = 565
+        session.place(at: 2_000)
+        session.zoomCloser()
+        session.zoomCloser()
+        XCTAssertEqual(session.zoom?.span(width: 565), 5_000)
+        XCTAssertTrue(session.soundInView)
+        session.step(later: true)
+        session.step(later: true)
+        XCTAssertEqual(session.player.heard, 12_000)
+        XCTAssertTrue(session.soundInView, "VoiceOver's step took the row with the sound")
+        let moved = try XCTUnwrap(session.zoom)
+        session.drag(from: moved, by: 565)
+        XCTAssertFalse(session.soundInView, "dragged a row's width away")
+        session.followSound()
+        XCTAssertTrue(session.soundInView, "«Вернуться к игре»")
+    }
+
+    /// «Чуть раньше» and «Чуть позже» move an edge by a tenth of a second, and an edge with no room that way cannot
+    /// move (E-recloop-4); a handle dragged takes its edge as far as an edge may go.
+    func testAnEdgeMovesByATenthOfASecondAndStopsWhereItHasNoRoom() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        XCTAssertFalse(session.canNudge(.start, later: true), "no segment")
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: nil))
+        XCTAssertFalse(session.canNudge(.start, later: true), "its end is still open")
+        XCTAssertNil(session.wholeSegment)
+
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 1_300))
+        XCTAssertEqual(session.wholeSegment, 1_000..<1_300)
+        session.nudge(.start, later: true)
+        session.nudge(.end, later: false)
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_100, end: 1_200))
+        XCTAssertFalse(session.canNudge(.start, later: true), "the edges come no nearer than a tenth")
+        XCTAssertFalse(session.canNudge(.end, later: false))
+        XCTAssertTrue(session.canNudge(.start, later: false))
+        XCTAssertTrue(session.canNudge(.end, later: true))
+        XCTAssertEqual(session.moment(of: .start), 1_100)
+        XCTAssertEqual(session.moment(of: .end), 1_200)
+
+        session.moveEdge(.end, to: 9_000)
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_100, end: 4_000), "no further than the recording's end")
+        XCTAssertFalse(session.canNudge(.end, later: true))
+        session.moveEdge(.start, to: -500)
+        XCTAssertEqual(session.player.segment?.start, 0)
+        XCTAssertFalse(session.canNudge(.start, later: false))
+        session.moveEdge(.start, to: 3_990)
+        XCTAssertEqual(session.player.segment?.start, 3_900, "the least segment from the other edge")
+        XCTAssertEqual(session.exact(12_437), session.text.format("polkaRecording.exact", "0:12", "4"))
+    }
+
+    // MARK: - «Звук записи» (B-147)
+
+    /// A setting is heard at once and kept by music-core, whose answer holds the limits (Andrei's: 12 semitones and
+    /// 50 cents either way); «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; and the piece's file
+    /// has them for the next opening.
+    func testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening() async throws {
+        let opened = try await piece()
+        let session = try await ready(opened)
+        let settings = session.settings
+        let player = session.player
+        let limits = try XCTUnwrap(settings.work?.limits)
+        XCTAssertEqual(limits.semitones, -12...12)
+        XCTAssertEqual(limits.cents, -50...50)
+        XCTAssertEqual(limits.pauses, [0, 1_000, 2_000, 3_000])
+        XCTAssertEqual(settings.work?.sound.asRecorded, true)
+
+        settings.set(.semitones(3))
+        XCTAssertEqual(player.semitones, 3, "heard before music-core answers")
+        settings.set(.cents(-20))
+        settings.set(.pause(2_000))
+        session.stepTempo(by: -30)
+        XCTAssertEqual(player.tempo.percent, 70)
+        await settings.kept()
+        XCTAssertEqual(settings.work?.sound, RecordingWorkAnswer.Sound(speedPercent: 70, pauseMs: 2_000, semitones: 3, cents: -20, asRecorded: false))
+
+        settings.set(.semitones(40))
+        XCTAssertEqual(player.semitones, 12, "the player keeps the nearest it allows")
+        await settings.kept()
+        XCTAssertEqual(settings.work?.sound.semitones, 12, "and that is what music-core is sent")
+        XCTAssertEqual(player.semitones, 12)
+
+        settings.reset(pitchOnly: true)
+        await settings.kept()
+        XCTAssertEqual([player.semitones, player.cents, player.tempo.percent, player.lapPause], [0, 0, 70, 2_000], "«Сбросить»: the pitch alone")
+        XCTAssertEqual(settings.work?.sound.asRecorded, false)
+
+        await settings.save()
+        session.disappeared()
+        let again = try await ready(reopened(try XCTUnwrap(opened.file)))
+        XCTAssertEqual(again.player.tempo.percent, 70, "the piece's file kept the speed")
+        XCTAssertEqual(again.player.lapPause, 2_000)
+        XCTAssertEqual(again.settings.work?.sound.asRecorded, false)
+        again.settings.reset(pitchOnly: false)
+        await again.settings.kept()
+        XCTAssertEqual([again.player.tempo.percent, again.player.lapPause], [100, 0], "«Вернуть как в записи»")
+        XCTAssertEqual(again.settings.work?.sound.asRecorded, true)
+        again.disappeared()
+    }
+
+    /// Two changes made one after the other, before music-core has answered the first: the player keeps the later
+    /// one all the way. The first answer, which holds the earlier value, is what the piece keeps for that instant, but
+    /// it does not take the later change back from what is heard.
+    func testOnlyTheLastAnswerOfMusicCoreDrivesThePlayer() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let settings = session.settings
+        let player = session.player
+        // Each answer as it comes: the semitones music-core keeps, and those heard before the answer is followed.
+        var answered: [[Int]] = []
+        let answers = settings.$work.dropFirst().sink { work in
+            answered.append([work?.sound.semitones ?? 0, player.semitones])
+        }
+        defer { answers.cancel() }
+        settings.set(.semitones(3))
+        settings.set(.semitones(5))
+        await settings.kept()
+        XCTAssertEqual(answered, [[3, 5], [5, 5]], "the answer to the first change left the later one heard")
+        XCTAssertEqual(player.semitones, 5)
+        XCTAssertEqual(settings.work?.sound.semitones, 5)
+    }
+
+    /// A piece a later version saved is opened read-only (0026): its sound changes as any other's, and its file is
+    /// not written.
+    func testAPieceOpenedReadOnlyChangesTheSoundAndItsFileIsNotWritten() async throws {
+        var opened = try await piece()
+        opened.own?.readOnly = true
+        let file = try XCTUnwrap(opened.file)
+        let before = try Data(contentsOf: file)
+        let session = try await ready(opened)
+        XCTAssertTrue(session.settings.readOnly)
+        session.settings.set(.speed(60))
+        session.settings.set(.cents(15))
+        await session.settings.kept()
+        XCTAssertEqual(session.player.tempo.percent, 60)
+        XCTAssertEqual(session.settings.work?.sound.cents, 15, "music-core holds it while the piece is open")
+        await session.settings.save()
+        session.disappeared()
+        XCTAssertEqual(try Data(contentsOf: file), before)
     }
 
     /// Stage 2: the library opens a piece that is only its recording as it opens notes; a PDF alone still has no screen.

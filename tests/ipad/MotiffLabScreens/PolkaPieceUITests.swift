@@ -95,10 +95,23 @@ final class PolkaPieceUITests: XCTestCase {
         let half = walk.app.switches["Полстраницы вперёд"]
         try walk.need(half, "«Полстраницы вперёд» under «Листать»")
         XCTAssertEqual(half.value as? String, "0", "off until the musician turns it on")
-        try walk.press(half, "«Полстраницы вперёд»")
-        try walk.see("the half page on") { half.value as? String == "1" }
-        try walk.press(half, "«Полстраницы вперёд» again")
-        try walk.see("the half page off") { half.value as? String == "0" }
+        try turn(walk, half, to: "1", "the half page on")
+        try turn(walk, half, to: "0", "the half page off")
+    }
+
+    /// A touch of the switch, which then reads `value`. The miss says what the switch reads, where it stands and what
+    /// the tree holds at its middle; with the probe's phases (a `view-` phase is «Вид страницы» told to the page, so the
+    /// switch's change reached its owner) and the log's wait after the touch (a switch that moved keeps the app busy
+    /// for a third of a second or more), it tells a touch that never reached the switch from one that was undone.
+    private func turn(_ walk: Walk, _ half: XCUIElement, to value: String, _ what: String) throws {
+        try walk.press(half, "«Полстраницы вперёд» for " + what)
+        do {
+            try walk.see(what) { half.value as? String == value }
+        } catch {
+            let frame = half.frame
+            throw walk.miss("\(what): not so after 5 s; the switch reads \(half.value ?? "nothing"), enabled \(half.isEnabled), "
+                + "frame \(frame), at its middle " + walk.standing(at: CGPoint(x: frame.midX, y: frame.midY)).joined(separator: " | "))
+        }
     }
 
     /// «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. One beat
