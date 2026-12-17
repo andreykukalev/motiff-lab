@@ -1,0 +1,256 @@
+import os
+import PhotosUI
+import SwiftUI
+
+/// How a recording comes into the library from outside «Добавить пьесу»'s own file picker (2.0 stage 2; brief 4.1.13,
+/// 4.13.2, 6.5, 7.20, 7.21; canvas B-149, B-150, B-152): a sound's file another app shares or «Файлы» opens with the
+/// app, the sound taken from a video. The one owner of what is asked of the musician about it (`step`: where the
+/// recording goes, the video's stretch, why it cannot be taken) and of the adding itself: to a piece of the library,
+/// as one more original whose sound this iPad keeps, or as a new piece that is only the recording; the piece then
+/// opens on the recording (`landing`). The library's root shows its dialogs over whichever screen is on
+/// (PolkaIntakeDialogs) and hands it the library. Nothing leaves the iPad here.
+@MainActor
+final class PolkaIntake: ObservableObject {
+    static let shared = PolkaIntake()
+
+    /// Where a recording goes: a piece of the library, by its project file, or a new piece of its own.
+    enum Target: Equatable {
+        case piece(URL)
+        case newPiece
+    }
+
+    /// How a sound came: a file opened where it lies («Файлы»), a copy iPadOS made of what another app shared, the
+    /// sound taken from a video.
+    enum Origin: Equatable {
+        case files, shared, video
+        #if INTERNAL_TOOLS
+        /// A download of the test build.
+        case link
+        #endif
+    }
+
+    /// A sound the iPad can take, ready to be added.
+    struct Sound: Equatable, Identifiable {
+        let id = UUID()
+        let url: URL
+        /// Its name as the musician sees it: the file's, or the name given to a video's sound.
+        let name: String
+        let milliseconds: Int
+        let origin: Origin
+        /// The folder made for the sound under the temporary folder, removed once it is added or given up.
+        var temporary: URL?
+    }
+
+    /// Why nothing was added: the file or video is refused (B-150), or the adding did not work (brief 6.5).
+    enum Why: Equatable {
+        case sound(RecordingIntake.Refusal)
+        case video(RecordingIntake.Refusal)
+        case notAdded(PolkaLibraryAdding.Reason)
+    }
+
+    struct Refused: Equatable {
+        /// The file's name, when there is one to name.
+        let name: String?
+        let why: Why
+    }
+
+    /// What is asked of the musician now.
+    enum Step {
+        case choosing(Sound)
+        case video(VideoSoundSession)
+        case refused(Refused)
+        #if INTERNAL_TOOLS
+        case link
+        #endif
+    }
+
+    /// The recording a piece opens on: the piece's file and the recording among its originals.
+    struct Landing: Equatable {
+        let file: URL
+        let original: String
+    }
+
+    @Published private(set) var step: Step?
+    /// A recording is being added (or a video's stretch written): the dialog waits.
+    @Published private(set) var busy = false
+    @Published private(set) var landing: Landing?
+    /// The system's picker of videos is asked for («Звук из видео» of «Добавить пьесу»).
+    @Published var pickingVideo = false
+
+    // MARK: - What comes
+
+    /// A file another app shared with the app or «Файлы» opened with it (`onOpenURL`): a video goes to «Звук из
+    /// видео», a sound is looked at and then asked where it goes, or refused in words. A file that comes while a
+    /// recording is being added waits for nothing: it is left alone.
+    func arrived(_ url: URL) {
+        guard url.isFileURL, !busy else { return }
+        dismiss()
+        let mark = PolkaSpeed.begin(PolkaSpeed.intakeChoice)
+        if RecordingIntake.kind(of: url) == .video {
+            step = .video(VideoSoundSession(video: url, origin: .file))
+            return Self.endWhenDrawn(mark)
+        }
+        Task {
+            switch await RecordingIntake.check(url) {
+            case .success(let milliseconds):
+                let origin: Origin = RecordingIntake.isInboxCopy(url) ? .shared : .files
+                step = .choosing(Sound(url: url, name: url.lastPathComponent, milliseconds: milliseconds, origin: origin))
+            case .failure(let refusal):
+                RecordingIntake.finished(with: url)
+                step = .refused(Refused(name: url.lastPathComponent, why: .sound(refusal)))
+            }
+            Self.endWhenDrawn(mark)
+        }
+    }
+
+    private static func endWhenDrawn(_ mark: OSSignpostIntervalState) {
+        DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.intakeChoice, mark) }
+    }
+
+    /// The video picked in the system's picker (nil: the picker closed with none): its copy is read for «Звук из
+    /// видео»; a video that could not be handed over (not loaded from iCloud, no room for its copy) is refused in
+    /// words, for want of free space when the system says that is why.
+    func picked(_ item: PhotosPickerItem?) {
+        guard let item, !busy else { return }
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                guard let video = try await item.loadTransferable(type: PickedVideo.self) else {
+                    step = .refused(Refused(name: nil, why: .video(.unreadable)))
+                    return
+                }
+                step = .video(VideoSoundSession(video: video.url, origin: .photos, temporary: video.folder))
+            } catch {
+                step = .refused(Refused(name: nil, why: .video(VideoSound.isOutOfSpace(error) ? .noSpace : .unreadable)))
+            }
+        }
+    }
+
+    /// «Звук из видео» found that the video's sound cannot be taken (protected, none in it, not read): said plainly
+    /// in its place, as a protected track is (Andrei's answer 4), and a copy iPadOS made of the video is removed.
+    func refuse(video: VideoSoundSession, _ refusal: RecordingIntake.Refusal) {
+        RecordingIntake.finished(with: video.video)
+        step = .refused(Refused(name: nil, why: .video(refusal)))
+    }
+
+    #if INTERNAL_TOOLS
+    /// «Добавить по ссылке» (test build only): the dialog that asks for the link.
+    func askLink() {
+        guard !busy else { return }
+        dismiss()
+        step = .link
+    }
+
+    /// A download of the test build is being made, or is over.
+    func downloading(_ on: Bool) {
+        busy = on
+    }
+    #endif
+
+    // MARK: - Adding
+
+    /// The stretch marked in «Звук из видео» written as a sound, then added as any recording; a stretch that could
+    /// not be written is refused in words.
+    func takeSound(of video: VideoSoundSession, named name: String, to target: Target, in library: LibraryModel) async {
+        guard !busy else { return }
+        busy = true
+        let taken = await video.take(named: name)
+        busy = false
+        switch taken {
+        case .success(let url):
+            let sound = Sound(url: url, name: url.lastPathComponent, milliseconds: video.chosen.count, origin: .video,
+                              temporary: url.deletingLastPathComponent())
+            await add(sound, to: target, in: library)
+        case .failure(let refusal):
+            step = .refused(Refused(name: nil, why: .video(refusal)))
+        }
+    }
+
+    /// The sound added where the musician chose: as a new piece that is only the recording (`RecordingPiece.make`),
+    /// which then opens; or to a piece of the library, which is opened first when it is not the one on the screen,
+    /// so the recording is added to the one copy of it open in music-core (`RecordingIntake.add`), and then shows
+    /// the recording (`landing`). Either way the sound's file is done with: a copy iPadOS made and a folder made for
+    /// it are removed. What did not work is told with what to do.
+    func add(_ sound: Sound, to target: Target, in library: LibraryModel) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        var failed: PolkaLibraryAdding.Reason?
+        switch target {
+        case .newPiece:
+            switch await RecordingPiece.make(sound.url, language: library.language) {
+            case .success(let file):
+                await library.reload()
+                failed = await open(file, in: library)
+            case .failure(let failure):
+                failed = PolkaLibraryAdding.reason(failure)
+            }
+        case .piece(let file):
+            failed = library.piece?.file == file ? nil : await open(file, in: library)
+            if failed == nil, let piece = library.piece {
+                switch await RecordingIntake.add(sound.url, to: piece) {
+                case .success(let original): landing = Landing(file: file, original: original)
+                case .failure(let failure): failed = PolkaLibraryAdding.reason(failure)
+                }
+            }
+        }
+        finish(sound)
+        step = failed.map { .refused(Refused(name: sound.name, why: .notAdded($0))) }
+    }
+
+    /// The piece opened on its screen as from the library; nil when it is the piece on the screen now, else why not.
+    private func open(_ file: URL, in library: LibraryModel) async -> PolkaLibraryAdding.Reason? {
+        PolkaSpeed.beginOpening()
+        library.showProblem(nil)
+        await library.openProject(file)
+        if library.piece?.file == file { return nil }
+        PolkaSpeed.endOpening()
+        defer { library.showProblem(nil) }
+        return library.failure.map { PolkaLibraryAdding.reason($0, nil) } ?? .notSaved
+    }
+
+    /// The piece's screen has shown the recording it opened on, or the piece gave way to another.
+    func landed() {
+        landing = nil
+    }
+
+    // MARK: - Closing
+
+    /// The dialog closed, by «Отмена», «Понятно» or a touch outside: what was asked is given up, and nothing of the
+    /// file is left behind (a copy iPadOS made, a folder made for a sound). Not while a recording is being added.
+    func dismiss() {
+        guard !busy else { return }
+        switch step {
+        case .choosing(let sound): finish(sound)
+        // Its session removes the copy the system made of a video picked in «Фото» as its dialog goes.
+        case .video(let video): RecordingIntake.finished(with: video.video)
+        default: break
+        }
+        step = nil
+    }
+
+    private func finish(_ sound: Sound) {
+        RecordingIntake.finished(with: sound.url)
+        if let temporary = sound.temporary { try? FileManager.default.removeItem(at: temporary) }
+    }
+
+    // MARK: - Where a recording may go
+
+    /// The pieces a recording can be added to, as the library orders them: those with notes that are not opened to
+    /// read (canvas B-149: «Запись станет ещё одним материалом пьесы, рядом с нотами»). A piece that is only a
+    /// recording shows its one recording, and one that is only a PDF has no screen yet.
+    static func pieces(of library: LibraryModel) -> [LibraryEntry] {
+        library.entries.filter { entry in
+            library.summaries[entry.url].map { $0.hasNotes && !$0.readOnly } ?? false
+        }
+    }
+
+    /// Where a recording goes before the musician chooses: the piece on the screen when it can take one, else the one
+    /// opened last that can, else a new piece.
+    static func suggested(among pieces: [LibraryEntry], open: URL?, recent: [URL]) -> Target {
+        let files = Set(pieces.map(\.url))
+        if let open, files.contains(open) { return .piece(open) }
+        return recent.first(where: files.contains).map(Target.piece) ?? .newPiece
+    }
+}

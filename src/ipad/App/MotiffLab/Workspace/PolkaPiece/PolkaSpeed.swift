@@ -31,6 +31,11 @@ enum PolkaSpeed {
     /// able to answer (`beginOpening`, `endOpening` in `PolkaRecordingSession.appeared`), or «К нотам» to the notes back
     /// on the screen.
     static let viewSwitch: StaticString = "view-switch"
+    /// A file that came from another app or «Файлы» (or the sound taken from a video) to the dialog that asks where it
+    /// goes, or says why it cannot be opened, on the screen.
+    static let intakeChoice: StaticString = "intake.choice"
+    /// «Звук из видео» shown to the first of the video's wave drawn (the rest of a long video's is read after).
+    static let videoFirstWave: StaticString = "video.first-wave"
 
     /// A fixed name, not the bundle's identifier, which each Mac's signing may change: the speed tests name it.
     private static let signposter = OSSignposter(subsystem: "lab.motiff", category: "speed")

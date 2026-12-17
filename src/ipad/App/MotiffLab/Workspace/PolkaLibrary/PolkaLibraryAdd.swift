@@ -2,11 +2,13 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A way into the library that stage 1 has (brief 4.1.9, 4.1.13; canvas B-26): a file with notes, a PDF, photos of the
-/// pages (pictures picked in Files; the camera's screen is a later stage's), a recording. A folder is left out: what it
-/// adds is shown first on «Что нашлось в папке» (B-114), a later stage's screen (track note claude-v20-s1-library).
+/// A way into the library (brief 4.1.9, 4.1.13; canvas B-26): a file with notes, a PDF, photos of the pages (pictures
+/// picked in Files; the camera's screen is a later stage's), a recording's file, and since stage 2 the sound of a
+/// video picked in «Фото» (brief 4.1.13, canvas B-152; the canvas has no row for it yet, track note
+/// claude-v20-s2-intake). A folder is left out: what it adds is shown first on «Что нашлось в папке» (B-114), a later
+/// stage's screen (track note claude-v20-s1-library).
 enum PolkaLibraryWay: String, CaseIterable, Identifiable {
-    case notes, pdf, photos, recording
+    case notes, pdf, photos, recording, video
 
     var id: String { rawValue }
 
@@ -16,16 +18,20 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
         case .pdf: .pdf
         case .photos: .camera
         case .recording: .wave
+        case .video: .eye
         }
     }
 
-    /// What Files offers for it: the kept ways in (`OpenPiece.openable`, `PhotoPiece.images`, `RecordingHearing.recordings`).
+    /// What Files offers for it: the kept ways in (`OpenPiece.openable`, `PhotoPiece.images`), a sound's file for a
+    /// recording. A video is never added as a file (brief 4.1.13: only the sound of the stretch the musician marks
+    /// is kept), so it is not among a recording's files, and its own way opens the system's picker of «Фото», not Files.
     var types: [UTType] {
         switch self {
         case .notes: OpenPiece.openable.filter { $0 != .pdf }
         case .pdf: [.pdf]
         case .photos: PhotoPiece.images
-        case .recording: RecordingHearing.recordings
+        case .recording: [.audio]
+        case .video: []
         }
     }
 
@@ -43,6 +49,8 @@ final class PolkaLibraryAdding: ObservableObject {
     /// Why a file made no piece.
     enum Reason: Equatable {
         case locked, unreadablePdf, unread(String?), notSaved, soundUnread(String?), picture
+        /// A recording protected from copying (canvas B-150).
+        case protected
     }
 
     struct File: Identifiable, Equatable {
@@ -93,16 +101,24 @@ final class PolkaLibraryAdding: ObservableObject {
 
     private func addOne(_ url: URL, _ way: PolkaLibraryWay, _ library: LibraryModel) async -> Reason? {
         if way == .recording {
+            if await RecordingIntake.isProtected(url) { return .protected }
             switch await RecordingPiece.make(url, language: library.language) {
             case .success: return nil
-            case .failure(.unopened(let words)): return .soundUnread(words)
-            case .failure(.soundNotKept): return .soundUnread(nil)
-            case .failure(.notSaved): return .notSaved
+            case .failure(let failure): return Self.reason(failure)
             }
         }
         library.showProblem(nil)
         await library.open(.success(url))
         return library.failure.map { Self.reason($0, url) }
+    }
+
+    /// Why a recording made no piece or did not get into one, as the musician is told it.
+    static func reason(_ failure: RecordingPiece.Failure) -> Reason {
+        switch failure {
+        case .unopened(let words): .soundUnread(words)
+        case .soundNotKept: .soundUnread(nil)
+        case .notSaved: .notSaved
+        }
     }
 
     /// The library's problem with a file (a PDF picked, when `url` is given), as the musician is told it.
@@ -254,6 +270,7 @@ struct PolkaLibraryNotAddedDialog: View {
         case .notSaved: (text["polkaLibrary.reason.notSaved"], text["polkaLibrary.reason.notSaved.todo"])
         case .soundUnread(let words): (text["polkaLibrary.reason.sound"], words ?? text["polkaLibrary.reason.sound.todo"])
         case .picture: (text["polkaLibrary.reason.picture"], text["polkaLibrary.reason.picture.todo"])
+        case .protected: (text["polkaIntake.protected.short"], text["polkaIntake.protected.todo"])
         }
     }
 }
