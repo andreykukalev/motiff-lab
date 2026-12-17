@@ -3,7 +3,8 @@ import SwiftUI
 /// «Свой темп», opened by «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22; the canvas draws only
 /// the button, B-65): a dialog over the piece screen with one number field, the tempo to play at in the piece's beat.
 /// Over the field, the beat and the tempos the pace reaches; beside it, the percent of the piece's tempo the typed one
-/// is, or the bound it passed (OwnTempo), which VoiceOver hears as it changes. The action sets the pace and closes, and
+/// is, or the bound it passed (OwnTempo); under it, where the piece counts half notes (2/2, 3/2), the typed quarters in
+/// halves (Andrei, 2026-12-17). VoiceOver hears both as they change. The action sets the pace and closes, and
 /// waits for a tempo the pace takes; «Отмена», a touch outside and VoiceOver's escape close it. The field takes the
 /// keyboard only when touched, and it is the ordinary keyboard on its digits, docked: iPadOS 26 shows the number pad as a
 /// popover at its field whose dismiss region swallows the first touch on the dialog's buttons (the owner's choice,
@@ -39,6 +40,9 @@ struct PolkaOwnTempo: View {
                     Text(beside).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit()
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                if !under.isEmpty {
+                    Text(under).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit()
+                }
             }
         } footer: {
             PolkaLibraryDialogButtons {
@@ -51,8 +55,8 @@ struct PolkaOwnTempo: View {
             let digits = TypedTempo.digits(now)
             if digits != now { typed = digits }
         }
-        .onChange(of: own) { _, _ in
-            if !beside.isEmpty { UIAccessibility.post(notification: .announcement, argument: beside) }
+        .onChange(of: announced) { _, now in
+            if !now.isEmpty { UIAccessibility.post(notification: .announcement, argument: now) }
         }
     }
 
@@ -72,6 +76,16 @@ struct PolkaOwnTempo: View {
         case .tooSlow(let least): text.format("polkaPiece.own.tooSlow", String(least))
         case .tooFast(let most): text.format("polkaPiece.own.tooFast", String(most))
         }
+    }
+
+    /// Under the field, where the piece counts half notes: the typed quarters in halves; nothing before a number.
+    private var under: String {
+        reading.halves(typed).map { text.count("polkaPiece.own.halves", $0) } ?? ""
+    }
+
+    /// What VoiceOver hears as the typed tempo changes: the line beside the field, then the one under it.
+    private var announced: String {
+        [beside, under].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private var pace: Int? {

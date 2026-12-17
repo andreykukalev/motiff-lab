@@ -82,7 +82,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaTempo` of either screen's shelf, `PolkaTempo.init(tempo:text:…step:)`),
   `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
   the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
-  the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`),
+  the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`, and under it in 2/2 and 3/2 the quarters in halves, `TempoReading.halves` from `halfBeat`, the first bar's `beatTicks`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи»), `PolkaPiecePlaceLine.swift` (the bars and systems from the
