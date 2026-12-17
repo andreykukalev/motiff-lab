@@ -70,7 +70,15 @@ final class PolkaIntake: ObservableObject {
         let original: String
     }
 
-    @Published private(set) var step: Step?
+    /// What is asked now. A video's session that is left (another step, or none) is closed here, the one place: its
+    /// sound stops and the copy the system made of the video goes (`VideoSoundSession.close`).
+    @Published private(set) var step: Step? {
+        didSet {
+            guard case .video(let left) = oldValue else { return }
+            if case .video(let shown) = step, shown === left { return }
+            left.close()
+        }
+    }
     /// A recording is being added (or a video's stretch written): the dialog waits.
     @Published private(set) var busy = false
     @Published private(set) var landing: Landing?
@@ -81,13 +89,15 @@ final class PolkaIntake: ObservableObject {
 
     /// A file another app shared with the app or «Файлы» opened with it (`onOpenURL`): a video goes to «Звук из
     /// видео», a sound is looked at and then asked where it goes, or refused in words. A file that comes while a
-    /// recording is being added waits for nothing: it is left alone.
+    /// recording is being added is not taken, and a copy iPadOS made of it is removed at once.
     func arrived(_ url: URL) {
-        guard url.isFileURL, !busy else { return }
+        guard url.isFileURL else { return }
+        guard !busy else { return RecordingIntake.finished(with: url) }
         dismiss()
         let mark = PolkaSpeed.begin(PolkaSpeed.intakeChoice)
         if RecordingIntake.kind(of: url) == .video {
-            show(VideoSoundSession(video: url, origin: .file))
+            // A copy iPadOS made of a video another app shared goes with its session.
+            show(VideoSoundSession(video: url, origin: .file, temporary: RecordingIntake.isInboxCopy(url) ? url : nil))
             return Self.endWhenDrawn(mark)
         }
         Task {
@@ -140,9 +150,9 @@ final class PolkaIntake: ObservableObject {
     }
 
     /// «Звук из видео» found that the video's sound cannot be taken (protected, none in it, not read): said plainly
-    /// in its place, as a protected track is (Andrei's answer 4), and a copy iPadOS made of the video is removed.
+    /// in its place, as a protected track is (Andrei's answer 4); the session is left, so a copy of the video goes.
     func refuse(video: VideoSoundSession, _ refusal: RecordingIntake.Refusal) {
-        RecordingIntake.finished(with: video.video)
+        guard case .video(let shown) = step, shown === video else { return }
         step = .refused(Refused(name: nil, why: .video(refusal)))
     }
 
@@ -230,15 +240,11 @@ final class PolkaIntake: ObservableObject {
     // MARK: - Closing
 
     /// The dialog closed, by «Отмена», «Понятно» or a touch outside: what was asked is given up, and nothing of the
-    /// file is left behind (a copy iPadOS made, a folder made for a sound). Not while a recording is being added.
+    /// file is left behind (a copy iPadOS made, a folder made for a sound; a video's copy goes with its session as the
+    /// step is left). Not while a recording is being added.
     func dismiss() {
         guard !busy else { return }
-        switch step {
-        case .choosing(let sound): finish(sound)
-        // Its session removes the copy the system made of a video picked in «Фото» as its dialog goes.
-        case .video(let video): RecordingIntake.finished(with: video.video)
-        default: break
-        }
+        if case .choosing(let sound) = step { finish(sound) }
         step = nil
     }
 

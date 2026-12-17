@@ -36,7 +36,8 @@ here; the test build's download is the one exception, started only by the musici
   `line` for a notice).
 - `PolkaVideoSoundDialog.swift`: «Звук из видео» (B-152): `PolkaVideoSoundDialog`, `PolkaVideoSoundWave` (the whole
   sound in one row with the stretch, the sound's line and the times; one VoiceOver element, the handles over it),
-  `PolkaVideoSoundHandle` and `PolkaEdgeKnob` (the brass knob dragged; each edge adjustable for VoiceOver),
+  `PolkaVideoSoundHandle` (the brass knob, `PolkaEdgeKnob` of [polka-recording](polka-recording.md), dragged; each
+  edge adjustable for VoiceOver),
   `PolkaVideoSoundControls` (Play, «Начало здесь», «Конец здесь», the stretch in words, «Взять всё»).
 - `PolkaRecordingMissingSound.swift`: «Добавить файл записи» under the words that a recording's sound is not on this
   iPad ([polka-recording](polka-recording.md)), and `PolkaRecordingSession.restoreSound(from:)`: the file becomes
@@ -44,8 +45,9 @@ here; the test build's download is the one exception, started only by the musici
 - Outside the folder: `Workspace/VideoSoundSession.swift` (it counts time, and the folder holds no number but 0, 1
   and 2): one video's sound while its dialog is open: `state`, `facts`, the `wave` as it is read (the first of it
   ends the mark `video.first-wave`), the `stretch` (the whole sound until one is marked; `moveEdge`, `markEdge`,
-  `takeAll`), listening with an `AVPlayer` given the sound alone, `labels`, `take(named:)`, `close` (the copy the
-  system made is removed). In [import](import.md): `RecordingIntake.swift` (what a file is, `isProtected`, `check`,
+  `takeAll`), listening with an `AVPlayer` given the sound alone, `labels`, `take(named:)`, `close` (once: the sound
+  stops, the copy the system made, of «Фото» or in the Inbox, is removed; called by `PolkaIntake.step` as it leaves the
+  session, never by the dialog). In [import](import.md): `RecordingIntake.swift` (what a file is, `isProtected`, `check`,
   `add` to the piece open in music-core, `restore`, free space, the Inbox copy), `VideoSound.swift` (`facts`,
   `levels` and the pure `Levels`, `soundOnly`, `extract` of a stretch as .m4a, `isOutOfSpace`), `PickedVideo.swift`
   (the picker's video copied to a temporary folder).
@@ -58,7 +60,8 @@ here; the test build's download is the one exception, started only by the musici
 ## State and its owner
 
 - What is asked, whether an adding runs, the recording to land on: `PolkaIntake` (`shared`; the root observes it).
-- The video's stretch, wave and place: `VideoSoundSession`, owned by the `step` that shows it.
+- The video's stretch, wave and place: `VideoSoundSession`, owned by the `step` that shows it, which closes it as it
+  is left (`step`'s `didSet`).
 - Where the recording goes while a dialog is open: the dialog's own `chosen` (nil: the suggestion).
 - The recording on the screen: still `PolkaPieceMaterials.shown`; `landing` only asks for it once.
 

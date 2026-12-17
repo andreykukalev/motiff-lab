@@ -99,6 +99,48 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: video.path), "the musician's video stays")
     }
 
+    func testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses() async throws {
+        let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
+        let intake = PolkaIntake()
+        // «Отмена», and another file that comes meanwhile.
+        let leaves: [() -> Void] = [{ intake.dismiss() }, { intake.arrived(URL(fileURLWithPath: "/tmp/elsewhere.pdf")) }]
+        for leave in leaves {
+            let shared = inbox.appendingPathComponent("Concert-\(UUID().uuidString).mp4")
+            try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: try intakeVideo(), to: shared)
+            intake.arrived(shared)
+            guard case .video(let session) = try await asked(intake) else { return XCTFail("a video's sound is shown") }
+            leave()
+            XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path), "the Inbox copy goes as the dialog is left")
+            session.close()
+            if case .video = intake.step { XCTFail("the video's dialog is left") }
+            intake.dismiss()
+        }
+    }
+
+    func testAFileThatComesWhileARecordingIsAddedIsNotTakenAndLeavesNoCopy() async throws {
+        let library = library()
+        let intake = PolkaIntake()
+        let tone = try intakeTone(named: "Adding \(UUID().uuidString.prefix(8)).wav")
+        let before = Set(ProjectFiles.list(in: ProjectFiles.folder).map(\.url))
+        let adding = Task {
+            await intake.add(PolkaIntake.Sound(url: tone, name: tone.lastPathComponent, milliseconds: 1_000, origin: .files), to: .newPiece, in: library)
+        }
+        for _ in 0..<200 where !intake.busy { try await Task.sleep(nanoseconds: 5_000_000) }
+        XCTAssertTrue(intake.busy, "the adding runs")
+        let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
+        let late = try intakeTone(named: "Late-\(UUID().uuidString).wav", in: inbox)
+        intake.arrived(late)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: late.path), "no copy is left in the app's Inbox")
+        await adding.value
+        XCTAssertNil(intake.step, "only the first file was taken")
+        if let opened = library.piece?.id { _ = await MusicCore.run { MusicCore.close(piece: opened) } }
+        for made in ProjectFiles.list(in: ProjectFiles.folder).map(\.url) where !before.contains(made) {
+            if let id = await PieceSummary.read(made)?.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
+            try? FileManager.default.removeItem(at: made)
+        }
+    }
+
     func testARecordingAddedToAPieceIsOneMoreMaterialOfThatPieceWhichShowsIt() async throws {
         let library = library()
         let piece = try await withNotes(library)

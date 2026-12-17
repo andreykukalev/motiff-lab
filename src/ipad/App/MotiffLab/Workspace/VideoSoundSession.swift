@@ -6,8 +6,8 @@ import os
 /// the wave as it is read, the stretch the musician marks (all of it until they mark one), where the sound is while
 /// they listen, and the stretch written as a sound's file at the end. «Звук из видео» (PolkaVideoSoundDialog) only
 /// draws this and hands the musician's actions in. The video is only read: it is never shown, and a copy the system
-/// made of it for the app (a video picked in «Фото») is removed as the dialog closes. Here, outside the «Полка»
-/// folders, because it counts time.
+/// made of it for the app (a video picked in «Фото», or shared by another app into the app's Inbox) is removed as
+/// PolkaIntake leaves it (`close`). Here, outside the «Полка» folders, because it counts time.
 @MainActor
 final class VideoSoundSession: ObservableObject {
     enum State: Equatable {
@@ -24,7 +24,8 @@ final class VideoSoundSession: ObservableObject {
 
     let video: URL
     let origin: Origin
-    /// The folder of the copy the system made for the app, removed as the session closes (once: `close`); nil for the musician's own file.
+    /// The copy the system made for the app (the folder of a video picked in «Фото», the Inbox copy of one another app
+    /// shared), removed as the session closes; nil for the musician's own file.
     private let temporary: URL?
     @Published private(set) var state = State.reading
     @Published private(set) var facts: VideoSound.Facts?
@@ -43,8 +44,9 @@ final class VideoSoundSession: ObservableObject {
     private var keeper: EngineKeeper?
     /// The speed mark of the first wave, while it runs.
     private var firstWave: OSSignpostIntervalState?
-    /// The musician's own file is lent to the app while the session reads and plays it.
-    private let lent: Bool
+    /// The musician's own file is lent to the app while the session reads and plays it, until `close`.
+    private var lent: Bool
+    private var closed = false
     /// The sound began inside the stretch, so it stops at the stretch's end; else at the video's.
     private var listensToStretch = false
     private var asked = false
@@ -118,9 +120,10 @@ final class VideoSoundSession: ObservableObject {
         PolkaSpeed.end(PolkaSpeed.videoFirstWave, mark)
     }
 
-    /// The video's sound alone made ready to be heard (`VideoSound.soundOnly`: the player is given no picture).
+    /// The video's sound alone made ready to be heard (`VideoSound.soundOnly`: the player is given no picture); not
+    /// once the session is closed.
     private func preparePlayer() async {
-        guard let sound = await VideoSound.soundOnly(of: video) else { return }
+        guard let sound = await VideoSound.soundOnly(of: video), !closed else { return }
         let player = AVPlayer(playerItem: AVPlayerItem(asset: sound))
         if EngineKeeper.silent { player.volume = 0 }
         let every = CMTime(seconds: Self.lookEvery, preferredTimescale: CMTimeScale(Self.second))
@@ -249,15 +252,18 @@ final class VideoSoundSession: ObservableObject {
         return await VideoSound.extract(video, from: chosen.lowerBound, to: chosen.upperBound, name: name)
     }
 
-    /// The dialog went: the sound stops, the reading with it, and the copy the system made of the video is removed.
-    /// The musician's own video stays as it is.
+    /// The session is left (PolkaIntake, as its step goes): the sound stops, the file lent is given back, and the copy
+    /// the system made of the video is removed; the musician's own video stays as it is. Once; later calls do nothing.
     func close() {
+        guard !closed else { return }
+        closed = true
         pause()
         if let watching { player?.removeTimeObserver(watching) }
         watching = nil
         player = nil
         keeper = nil
         if lent { video.stopAccessingSecurityScopedResource() }
+        lent = false
         if let temporary { try? FileManager.default.removeItem(at: temporary) }
     }
 }
