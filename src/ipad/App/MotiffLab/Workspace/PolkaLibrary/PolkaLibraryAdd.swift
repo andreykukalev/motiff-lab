@@ -37,6 +37,11 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
 
     /// Whether the way leads to Pro later (canvas B-26: «распознать скан», «распознать ноты», «ноты из записи»).
     var pro: Bool { self != .notes }
+
+    /// The ways «Добавить пьесу» offers now. A PDF and photos of pages are left out until the piece screen shows them
+    /// and recognises them (plan of 2.0, stage 7): added today, they made a piece with nothing to open (Andrei's choice
+    /// of 2026-12-17 after the test of 1.20).
+    static let offered: [PolkaLibraryWay] = [.notes, .recording, .video]
 }
 
 /// Files picked to add, made into pieces one by one through the kept paths (brief 4.1.9: one way to add, whatever asks):
@@ -157,7 +162,7 @@ struct PolkaLibraryAddDialog: View {
             PolkaLibraryCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                ForEach(PolkaLibraryWay.allCases) { way in
+                ForEach(PolkaLibraryWay.offered) { way in
                     PolkaLibraryWayRow(icon: way.icon, title: text["polkaLibrary.way." + way.rawValue],
                                        line: text["polkaLibrary.way." + way.rawValue + ".line"],
                                        pro: way.pro ? text["polkaLibrary.way." + way.rawValue + ".pro"] : nil) { choose(way) }
