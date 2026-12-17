@@ -199,7 +199,7 @@ final class PolkaIntake: ObservableObject {
                 failed = PolkaLibraryAdding.reason(failure)
             }
         case .piece(let file):
-            failed = library.piece?.file == file ? nil : await open(file, in: library)
+            if library.piece?.file != file { failed = await open(file, in: library) }
             if failed == nil, let piece = library.piece {
                 switch await RecordingIntake.add(sound.url, to: piece) {
                 case .success(let original): landing = Landing(file: file, original: original)

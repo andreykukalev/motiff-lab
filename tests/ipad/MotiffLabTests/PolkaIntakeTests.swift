@@ -150,10 +150,11 @@ final class PolkaIntakeTests: XCTestCase {
     func testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording() async throws {
         let library = library()
         let piece = try await withNotes(library)
+        let file = try XCTUnwrap(piece.file)
         await library.reload()
-        XCTAssertEqual(PolkaIntake.pieces(of: library).map(\.url), [try XCTUnwrap(piece.file)])
+        XCTAssertEqual(PolkaIntake.pieces(of: library).map(\.url), [file])
         let place = PolkaIntakeWhere(library: library, chosen: nil)
-        XCTAssertEqual(place.target, .piece(try XCTUnwrap(piece.file)), "the piece on the screen is suggested")
+        XCTAssertEqual(place.target, .piece(file), "the piece on the screen is suggested")
         XCTAssertEqual(PolkaIntakeWhere(library: library, chosen: .newPiece).target, .newPiece)
         let gone = PolkaIntake.Target.piece(URL(fileURLWithPath: "/library/gone.motiff.json"))
         XCTAssertEqual(PolkaIntakeWhere(library: library, chosen: gone).target, place.target, "a piece that left the library is no choice")
