@@ -103,6 +103,28 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
     }
 });
 
+// The kit of 17 December (kit rules, «Курсор звука, место и что звучит», «Игра с листа: выход сдвигом»; Andrei's answers 8
+// and 9): the light strip is 48 high, the red cursor has its colours, and the slider's parts, its opacity and its
+// threshold are tokens, written for the iPad and the notes page.
+test("the strip, the cursor and the sight-reading slider of 17 December are the kit's tokens", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    const [light, dark] = css.split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let strip: CGFloat = 48\n/);
+    assert.match(swift, /static let playhead = PolkaColorPair\(light: PolkaRGBA\(0xD2381C\), dark: PolkaRGBA\(0xFF8A70\)\)/);
+    assert.match(swift, /static let playheadText = PolkaColorPair\(light: PolkaRGBA\(0xB8301A\)\)/);
+    assert.match(swift, /static let viewportFill = PolkaColorPair\(light: PolkaRGBA\(0x141414, alpha: 0\.07\)\)/);
+    assert.match(swift, /static let exitSlider = CGSize\(width: 216, height: 44\)\n {4}static let exitSliderHandle: CGFloat = 36\n {4}static let exitSliderTop: CGFloat = 24\n/);
+    assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
+    assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n\}/);
+    assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
+    assert.match(light, /--polka-size-strip: 48px;/);
+    assert.match(light, /--polka-color-playhead: #D2381C;/);
+    assert.match(dark, /--polka-color-playhead: #FF8A70;/);
+    assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
+    assert.match(light, /--polka-opacity-exit-slider-rest: 0\.85;/);
+});
+
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
     const tokens = readJson(TOKENS);
     const faces = readJson(FACES).faces;
