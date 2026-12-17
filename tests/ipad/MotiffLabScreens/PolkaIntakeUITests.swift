@@ -66,15 +66,15 @@ final class PolkaIntakeUITests: XCTestCase {
         try journey("piece", orientation, ["-ml-screens-reset", "-ml-screens-materials", "-ml-screens-incoming", "sound"]) { walk in
             try walk.need(walk.element(id: "ml-intake"), "«Добавить запись»", timeout: 30)
             try walk.need(walk.said("Куда"), "«Куда»")
-            try touch(walk, walk.element(id: "ml-intake-to-piece"), "«К пьесе в библиотеке»")
+            try walk.press(walk.element(id: "ml-intake-to-piece"), "«К пьесе в библиотеке»")
             let piece = try walk.need(walk.element(id: "ml-intake-piece"), "the piece the recording goes to")
             XCTAssertTrue(piece.label.contains("Пьеса с записью"), piece.label)
             walk.shot("intake-to-piece")
             // The pieces to choose from, and back.
-            try touch(walk, piece, "the piece's field")
+            try walk.press(piece, "the piece's field")
             let listed = walk.element(id: "ml-intake").buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Пьеса с записью")).firstMatch
-            try touch(walk, listed, "the piece among the pieces with notes")
-            try touch(walk, walk.button("Добавить к пьесе"), "the main button")
+            try walk.press(listed, "the piece among the pieces with notes")
+            try walk.press(walk.button("Добавить к пьесе"), "the main button")
             try walk.until("the piece open on the recording added", timeout: 40) { $0.screen == "recording" && $0.ready }
             try walk.need(walk.button("К нотам"), "the recording is inside the piece with notes")
             XCTAssertFalse(walk.element(id: "ml-intake").exists, "the dialog is gone")
@@ -82,17 +82,6 @@ final class PolkaIntakeUITests: XCTestCase {
             try walk.press(walk.button("К нотам"), "«К нотам»")
             try walk.until("the piece's notes", timeout: 20) { $0.screen == "score" && $0.ready }
         }
-    }
-
-    /// A control of the dialog over a library full of pieces, touched at its place once it is there and still. XCTest's
-    /// own hit test (`isHittable`, which `Walk.press` asks) found a library row under the dialog's row (run 50153525738),
-    /// as it found the whole search field over its «✕» (#1028); the touch itself reaches the dialog, which the next step
-    /// of the journey checks.
-    private func touch(_ walk: Walk, _ element: XCUIElement, _ what: String) throws {
-        try walk.need(element, what)
-        walk.pause(0.5)
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        walk.pause(0.5)
     }
 
     /// B-150: what happened, with the file's name, what will do, «Понятно»; nothing of the file becomes a piece.
