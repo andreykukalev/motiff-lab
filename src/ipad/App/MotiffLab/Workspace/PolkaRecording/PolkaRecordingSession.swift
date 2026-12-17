@@ -1,13 +1,14 @@
 import Combine
 import SwiftUI
 
-/// One open recording on its screen of the kit «Полка» (version 2.0, stage 2; brief 4.13.10; canvas B-145 to B-147,
+/// One open recording on its screen of the kit «Полка» (version 2.0, stage 2; brief 4.13.10; canvas B-145 to B-148,
 /// B-118): the sound's player (`RecordingPlayer`, the one owner of the position, the segment, «Повтор» and of how the
 /// sound is heard now), the wave read from the sound's copy on this iPad, how close it is drawn (`RecordingWaveZoom`),
-/// the recording's sound as music-core keeps it (`RecordingSoundKeeper`, decision record 0042) and what the screen
-/// tells. The screen (PolkaRecordingScreen), its wave, its shelf and «Звук записи» only draw what this and the player
-/// hold and hand the musician's actions in. The segment is not saved in this part. A piece opened read-only (a later
-/// version's file) plays and takes the sound's settings as any other, and its file is not written.
+/// the recording's saved segments, marks and sound as music-core keeps them (`RecordingWorkKeeper`, decision record
+/// 0042) and what the screen tells. The screen (PolkaRecordingScreen), its wave, its shelf and its panels only draw
+/// what this and the player hold and hand the musician's actions in. What it does with the saved segments and marks
+/// and with a segment drawn by a finger is in PolkaRecordingSaved.swift. A piece opened read-only (a later version's
+/// file) plays and takes the sound's settings as any other, keeps no new segment or mark, and its file is not written.
 @MainActor
 final class PolkaRecordingSession: ObservableObject {
     /// The piece's sound as the screen has it.
@@ -24,8 +25,9 @@ final class PolkaRecordingSession: ObservableObject {
     /// The recording on the screen, its id among the piece's originals: the piece's one, or one of a piece with notes.
     let original: String?
     let player = RecordingPlayer()
-    /// The recording's sound as music-core keeps it, with its limits («Звук записи», B-147).
-    let settings: RecordingSoundKeeper
+    /// The recording's saved segments, marks and sound as music-core keeps them, with its limits («Отрезки записи»,
+    /// B-148; «Звук записи», B-147).
+    let settings: RecordingWorkKeeper
     let text = UIText.current
     @Published private(set) var sound = Sound.loading
     /// How loud the recording is along its length; nil until its levels are read, and when they cannot be.
@@ -43,8 +45,18 @@ final class PolkaRecordingSession: ObservableObject {
     /// Where the sound was heard at the frame last drawn, read from the player once for all that shows it.
     private var read: (frame: Date, moves: Int, heard: Int)?
     private var presses = RecordingMarkPresses()
-    /// The whole segment the last press took off, for the notice's «Вернуть прежнее».
-    private var taken: RecordingSegment?
+    /// The whole segment the last press took off, or the saved segment or mark the last removal took, for the
+    /// notice's «Вернуть прежнее»: one of the two, the one the notice shown tells of.
+    var taken: RecordingSegment?
+    var removed: RecordingWorkAnswer.Segment?
+    /// The mark the notice shown offers to name («Назвать метку»), with the notice it is offered by.
+    var offered: (by: UUID, mark: RecordingWorkAnswer.Segment)?
+    /// The name asked for (PolkaRecordingNaming, over the screen): of a segment being saved, or of an entry kept.
+    @Published var naming: Naming?
+    /// The presses of «Метка» that count, as those of «Отсюда» and «Досюда» (`RecordingMarkPresses`).
+    var markPresses = RecordingMarkPresses()
+    /// A finger held on the wave and moved draws a segment (PolkaRecordingSaved.swift); nil while none does.
+    var drawing: Drawing?
     private var following: Set<AnyCancellable> = []
     private var noticeEnds: Task<Void, Never>?
     private var asked = false
@@ -56,7 +68,7 @@ final class PolkaRecordingSession: ObservableObject {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         self.original = original ?? piece.recording
-        settings = RecordingSoundKeeper(piece: piece, original: self.original, player: player)
+        settings = RecordingWorkKeeper(piece: piece, original: self.original, player: player)
     }
 
     // MARK: - The sound and the wave
@@ -230,7 +242,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// The row drawn close moved to show a moment it does not. Changes `zoom`.
-    private func bringIntoView(_ moment: Int) {
+    func bringIntoView(_ moment: Int) {
         guard let zoom else { return }
         let next = zoom.following(moment, width: rowWidth, length: player.length)
         if next != zoom { self.zoom = next }
@@ -292,7 +304,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// A handle of the segment dragged along the row drawn close: its edge goes to the moment, as far as an edge may
     /// (`RecordingSegment.moved`: the recording's ends, the least segment from the other edge).
     func moveEdge(_ edge: RecordingSegment.Edge, to moment: Int) {
-        guard let segment = player.segment, let stands = self.moment(of: edge) else { return }
+        guard drawing == nil, let segment = player.segment, let stands = self.moment(of: edge) else { return }
         player.hold(segment: segment.moved(edge, by: moment - stands, length: player.length))
     }
 
@@ -325,35 +337,48 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A whole segment was taken off, by «Снять выделение» or by «Отсюда» for the next one: a notice with the way back,
-    /// as for a place of the notes (kit rules, «Уведомление»). A start alone goes with no words.
-    private func tellTaken(_ segment: RecordingSegment?) {
-        guard let segment, let end = segment.end, player.segment != segment else { return }
+    /// as for a place of the notes (kit rules, «Уведомление»). A start alone goes with no words, and so does a saved
+    /// segment, which «Отрезки» still has.
+    func tellTaken(_ segment: RecordingSegment?) {
+        guard let segment, let end = segment.end, player.segment != segment,
+              settings.work?.saved(as: segment, length: player.length) == nil else { return }
         taken = segment
+        removed = nil
         let span = text.format("polkaRecording.span", SourceLayers.duration(segment.start), SourceLayers.duration(end))
         show(PolkaPieceSession.Notice(text: text.format("polkaPiece.cleared", span), bringsBack: true))
     }
 
-    /// «Вернуть прежнее»: the segment taken off is the segment again.
+    /// «Вернуть прежнее»: the segment taken off is the segment again, or the saved segment or mark removed is back
+    /// in «Отрезки» as it was.
     func bringBack() {
         notice = nil
-        player.hold(segment: taken)
+        if let removed {
+            restore(removed)
+        } else {
+            player.hold(segment: taken)
+        }
         taken = nil
+        removed = nil
     }
 
     /// The segment in the place block's two lines and for VoiceOver: «с 0:12», «конец ещё не задан» (B-145), or
     /// «0:12–0:26», «отрезок записи» (B-10, B-147), its ends to the tenth of a second while the wave is drawn close
-    /// (B-146: «0:12,4–0:25,8»); nil with no segment.
-    var placeWords: (name: String, detail: String, spoken: String)? {
+    /// (B-146: «0:12,4–0:25,8»); a saved segment with a name by its name over its ends (B-148: «тема», «0:12–0:26»),
+    /// `named`, which the block writes in the musician's hand; nil with no segment.
+    var placeWords: (name: String, detail: String, spoken: String, named: Bool)? {
         guard let segment = player.segment else { return nil }
         let close = zoom != nil
         func time(_ moment: Int) -> String { close ? exact(moment) : SourceLayers.duration(moment) }
         let from = time(segment.start)
         guard let end = segment.end else {
             let name = text.format("polkaRecording.from", from)
-            return (name, text["polkaRecording.endOpen"], text.format("polkaRecording.open.spoken", from))
+            return (name, text["polkaRecording.endOpen"], text.format("polkaRecording.open.spoken", from), false)
         }
         let span = text.format("polkaRecording.span", from, time(end))
-        return (span, text["polkaRecording.segment"], text.format("polkaRecording.segment.spoken", from, time(end)))
+        if let name = current?.name {
+            return (name, span, text.format("polkaRecording.segment.named.spoken", name, from, time(end)), true)
+        }
+        return (span, text["polkaRecording.segment"], text.format("polkaRecording.segment.spoken", from, time(end)), false)
     }
 
     // MARK: - What the screen tells
@@ -397,14 +422,15 @@ final class PolkaRecordingSession: ObservableObject {
     #if DEBUG
     /// The screen's state for the UI tests' probe (`ScreensProbe.recording`): where the sound is and the segment in
     /// milliseconds, «Повтор», whether it plays, the speed, whether the wave is drawn, the milliseconds a row drawn
-    /// close shows (0 for the whole recording), and the sound as it is heard: the pause between laps, the semitones
-    /// and the cents.
+    /// close shows (0 for the whole recording), the sound as it is heard: the pause between laps, the semitones
+    /// and the cents, and what is kept: the saved segments and the marks, counted.
     private var probed: ScreensProbe.Recording {
         let segment = player.segment
         let chosen = segment.map { held in "\(held.start)-\(held.end.map { String($0) } ?? "open")" } ?? "none"
         let state = " at=\(player.heard) length=\(player.length) sel=\(chosen) loop=\(player.cycle ? 1 : 0)"
             + " playing=\(player.state == .playing ? 1 : 0) tempo=\(player.tempo.percent) wave=\(wave == nil ? 0 : 1)"
             + " zoom=\(zoom?.span(width: rowWidth) ?? 0) pause=\(player.lapPause) pitch=\(player.semitones)/\(player.cents)"
+            + " kept=\(settings.work?.segmentCount ?? 0)/\(settings.work?.markCount ?? 0)"
         return ScreensProbe.Recording(piece: piece.id, ready: sound == .ready, state: state)
     }
     #endif

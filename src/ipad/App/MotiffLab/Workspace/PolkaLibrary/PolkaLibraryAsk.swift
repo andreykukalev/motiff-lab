@@ -30,14 +30,18 @@ struct PolkaLibraryConfirm: View {
     }
 }
 
-/// A name asked for (a new playlist, a selection saved): one field, then «Отмена» and the action, which acts only on a
-/// name (the kit: an action that would do nothing is not offered, so it waits for one).
+/// A name asked for (a new playlist, a selection saved, a recording's segment or mark): one field, then «Отмена» and
+/// the action, which acts only on a name (the kit: an action that would do nothing is not offered, so it waits for
+/// one), unless the name `mayBeEmpty` (a segment is saved with none, and an emptied name is taken off): then `save`
+/// gets "" for none. `initial` is the name the field opens with.
 struct PolkaLibraryNameDialog: View {
     let title: String
     let placeholder: String
     let action: String
     let text: UIText
     var line: String?
+    var initial = ""
+    var mayBeEmpty = false
     let save: (String) -> Void
     let close: () -> Void
     @State private var name = ""
@@ -65,16 +69,20 @@ struct PolkaLibraryNameDialog: View {
             PolkaLibraryDialogButtons {
                 Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
                 Button(action, action: done).buttonStyle(.polka(.main))
-                    .disabled(LibraryShelf.clean(name) == nil)
+                    .disabled(!mayBeEmpty && LibraryShelf.clean(name) == nil)
             }
         }
-        .onAppear { focused = true }
+        .onAppear {
+            name = initial
+            focused = true
+        }
     }
 
     private func done() {
-        guard let clean = LibraryShelf.clean(name) else { return }
+        let clean = LibraryShelf.clean(name)
+        guard mayBeEmpty || clean != nil else { return }
         close()
-        save(clean)
+        save(clean ?? "")
     }
 }
 
