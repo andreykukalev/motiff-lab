@@ -155,7 +155,9 @@ final class PolkaRecordingUITests: XCTestCase {
     /// frame and the window's, for a touch that moved nothing.
     private func touch(_ walk: Walk, _ row: XCUIElement, at across: CGFloat) throws {
         let before = walk.probe()?.int("at")
-        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0.4)).tap()
+        // The row's element is as tall as the whole wave (portrait: 1044 pt, run 50052373296); the row itself stands at its
+        // top, under the headroom (B-146: 250 pt high), so the touch goes in by points, not by a share of the height.
+        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0)).withOffset(CGVector(dx: 0, dy: 190)).tap()
         let frames = "row \(row.frame) in window \(walk.app.windows.firstMatch.frame)"
         try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
     }
@@ -226,6 +228,8 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.need(walk.element(id: "ml-wave"), "the recording's wave")
             try walk.need(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
             try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
+            XCTAssertFalse(walk.button("Следующая страница").exists, "the notes' controls are out of reach under the recording")
+            XCTAssertEqual(walk.app.buttons.matching(identifier: "ml-materials").count, 1, "one materials button: the recording's")
             try pageKeyUnderRecording(walk)
             try walk.press(walk.button("Слушать запись"), "Play of the recording")
             try walk.until("the recording playing") { $0.on("playing") }

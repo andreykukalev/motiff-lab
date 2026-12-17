@@ -55,7 +55,10 @@ struct PolkaPieceScreen: View {
     var body: some View {
         let recording = materials.shown
         ZStack {
+            // Under a recording the notes are one hidden element: hidden alone, their controls stayed in the tree that
+            // VoiceOver and the walk read (run 50052373296: two «Ещё», the notes' first and pressable nowhere).
             notes
+                .accessibilityElement(children: recording == nil ? .contain : .ignore)
                 .accessibilityHidden(recording != nil)
                 .allowsHitTesting(recording == nil)
             if let recording {
