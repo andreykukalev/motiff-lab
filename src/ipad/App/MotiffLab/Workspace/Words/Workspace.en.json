@@ -105,6 +105,8 @@
   "polkaPiece.own.is": "that is {0} %",
   "polkaPiece.own.tooSlow": "under {0}: too slow",
   "polkaPiece.own.tooFast": "over {0}: too fast",
+  "polkaPiece.own.halves.one": "= {0} half note",
+  "polkaPiece.own.halves.many": "= {0} half notes",
   "polkaPiece.own.set": "Play at this tempo",
   "polkaPiece.ramp": "Speed up with every round",
   "polkaPiece.ramp.detail": "Turns on repeat for the place",
