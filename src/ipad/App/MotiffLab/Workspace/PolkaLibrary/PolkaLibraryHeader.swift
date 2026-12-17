@@ -10,14 +10,23 @@ struct PolkaLibrarySearchField: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(.search, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
-            TextField(text["polkaLibrary.search"], text: $search)
-                .polkaText(PolkaType.body)
-                .foregroundStyle(PolkaColor.ink)
-                .focused($focused)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
+            // A touch on the magnifier or beside the words types in the field. The touch is taken beside «Очистить
+            // поиск», never over it: over the whole field it left the button out of the accessibility hit test, which
+            // answered with the field where the button stands (the walk in portrait, run 49988486251).
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaIcon(.search, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+                TextField(text["polkaLibrary.search"], text: $search)
+                    .polkaText(PolkaType.body)
+                    .foregroundStyle(PolkaColor.ink)
+                    .focused($focused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+            }
+            .padding(.leading, PolkaSpace.md)
+            .frame(minHeight: PolkaSize.touchMin)
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
             if !search.isEmpty {
                 Button {
                     search = ""
@@ -29,9 +38,7 @@ struct PolkaLibrarySearchField: View {
                 .accessibilityLabel(text["polkaLibrary.search.clear"])
             }
         }
-        .padding(.leading, PolkaSpace.md)
         .polkaLibraryField(focused: focused)
-        .onTapGesture { focused = true }
     }
 }
 
