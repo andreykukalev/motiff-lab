@@ -2055,12 +2055,15 @@ Format: id · the case · what the app does · source · tests.
   нельзя» says so with the file's name and what will do; no piece, no original and no sound's copy is made. Picked
   in «Добавить пьесу» among several, it is one line of «Добавлены не все файлы» with the same words · B-150, B-139 ·
   `RecordingIntakeTests.testAProtectedTrackIsRefusedAndAToneIsTakenWithItsLength`,
-  `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoesAndAProtectedOneIsRefusedWithNothingLeft`; the walk
+  `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoesAndAProtectedOneIsRefusedWithNothingLeft`,
+  `testAProtectedTrackPickedInAddPieceIsRefusedAsProtected`; the walk
 - `E-intake-6` · A file with a sound's extension and no sound the iPad reads · refused in words with the formats
   that will do; nothing is made · brief 6.5 · `RecordingIntakeTests` (the same test)
-- `E-intake-7` · A second file comes while a recording is being added · it is left alone; one that comes while a
-  dialog only asks replaces what was asked, whose file is given up as by «Отмена» · one thing asked at a time ·
-  by reading (`PolkaIntake.arrived`, `dismiss`)
+- `E-intake-7` · A second file comes while a recording is being added · it is not taken, and a copy iPadOS made of
+  it is removed at once; one that comes while a dialog only asks replaces what was asked, whose file is given up as
+  by «Отмена» (a video's copy too) · one thing asked at a time ·
+  `PolkaIntakeTests.testAFileThatComesWhileARecordingIsAddedIsNotTakenAndLeavesNoCopy`,
+  `testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses`
 - `E-intake-8` · A MIDI file opened with the app from «Файлы» · the app is not offered for it: its document types
   are the sound and video formats alone (MIDI conforms to `public.audio`, so that type is not named) · Info.plist ·
   by reading
@@ -2086,8 +2089,9 @@ Format: id · the case · what the app does · source · tests.
   (B-150's dialog), each in its own words · answer 4 · `VideoSoundTests.testAVideosSoundIsKnownAndAVideoWithoutSoundSaysSo`,
   `VideoSoundSessionTests.testAVideoWithoutSoundIsRefusedInWords`, `PolkaIntakeTests.testEveryRefusalSaysWhatHappened…`
 - `E-video-7` · A video's file shared or opened with the app · goes to «Звук из видео» like one picked in «Фото»,
-  named by its file; the «Запись» way of «Добавить пьесу» offers sound files alone, so a video is never kept as a
-  file · brief 4.1.13 · `PolkaIntakeTests.testAVideoThatCameOpensItsSound`
+  named by its file; a copy iPadOS made of it goes as its dialog is left, however; the «Запись» way of «Добавить
+  пьесу» offers sound files alone, so a video is never kept as a file · brief 4.1.13 ·
+  `PolkaIntakeTests.testAVideoThatCameOpensItsSound`, `testAVideoAnotherAppSharedGoesWithItsDialogWhicheverWayItCloses`
 - `E-link-1` · «Добавить по ссылке» · only in the test build (`MOTIFF_INTERNAL`): its row, dialog, words and download
   are not compiled into any other build and its words are in no file of words the app carries; YouTube alone, and
   the dialog says so; the download starts only on «Загрузить»; a link that is not a YouTube video cannot be loaded
