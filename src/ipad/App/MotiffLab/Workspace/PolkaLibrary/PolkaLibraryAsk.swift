@@ -33,19 +33,32 @@ struct PolkaLibraryConfirm: View {
 /// A name asked for (a new playlist, a selection saved, a recording's segment or mark): one field, then «Отмена» and
 /// the action, which acts only on a name (the kit: an action that would do nothing is not offered, so it waits for
 /// one), unless the name `mayBeEmpty` (a segment is saved with none, and an emptied name is taken off): then `save`
-/// gets "" for none. `initial` is the name the field opens with.
+/// gets "" for none. `initial` is the name the field opens with, once: what is typed stays when the dialog is drawn or
+/// shown again.
 struct PolkaLibraryNameDialog: View {
     let title: String
     let placeholder: String
     let action: String
     let text: UIText
-    var line: String?
-    var initial = ""
-    var mayBeEmpty = false
+    let line: String?
+    let mayBeEmpty: Bool
     let save: (String) -> Void
     let close: () -> Void
-    @State private var name = ""
+    @State private var name: String
     @FocusState private var focused: Bool
+
+    init(title: String, placeholder: String, action: String, text: UIText, line: String? = nil, initial: String = "",
+         mayBeEmpty: Bool = false, save: @escaping (String) -> Void, close: @escaping () -> Void) {
+        self.title = title
+        self.placeholder = placeholder
+        self.action = action
+        self.text = text
+        self.line = line
+        self.mayBeEmpty = mayBeEmpty
+        self.save = save
+        self.close = close
+        _name = State(initialValue: initial)
+    }
 
     var body: some View {
         PolkaLibraryDialog(title: title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
@@ -72,10 +85,7 @@ struct PolkaLibraryNameDialog: View {
                     .disabled(!mayBeEmpty && LibraryShelf.clean(name) == nil)
             }
         }
-        .onAppear {
-            name = initial
-            focused = true
-        }
+        .onAppear { focused = true }
     }
 
     private func done() {

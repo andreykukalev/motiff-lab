@@ -3,7 +3,7 @@ import Foundation
 /// The saved segments and marks of a recording as its screen uses them (2.0 stage 2; brief 4.13.10; canvas B-148;
 /// decision record 0042): one list in the order of the recording, an entry with an end a segment, one without a mark
 /// at a point. Only the rules that read music-core's answer, with no sound and no words: which entry the segment in
-/// the loop is, which entry a call has just made, what of a stretch music-core will hold. The list, its order and
+/// the loop is, which entry a call has just made, how music-core will hold a stretch. The list, its order and
 /// every limit are music-core's (`RecordingWorkAnswer`); the segment's own rules are `RecordingSegment`'s.
 extension RecordingWorkAnswer.Segment {
     /// The entry as the player holds a segment; nil for a mark.
@@ -31,14 +31,10 @@ extension RecordingWorkAnswer {
         return segments.first { !known.contains($0.id) }
     }
 
-    /// A stretch as music-core will hold it (0042, decision 5: within the length it knows, which may be a millisecond
-    /// off the one the player reads from the sound's file; any stretch while it knows none): its ends brought within
-    /// that length. Nil when nothing of a segment is left there.
-    func held(start: Int, end: Int?) -> (start: Int, end: Int?)? {
-        let most = durationMs ?? Int.max
-        let from = min(max(0, start), most)
-        guard let end else { return (from, nil) }
-        let until = min(end, most)
-        return until > from ? (from, until) : nil
+    /// A segment, or with no end a mark, as music-core will hold it (0042, decision 5: within the length it knows,
+    /// which may be a millisecond off the one the player reads from the sound's file; as it is while it knows none),
+    /// by the segment's own rule (`RecordingSegment.within`).
+    func held(_ stretch: RecordingSegment) -> RecordingSegment {
+        durationMs.map(stretch.within) ?? stretch
     }
 }

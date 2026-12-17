@@ -5,9 +5,14 @@ import SwiftUI
 /// way): each where its start is in this row. A touch of a flag is a touch of its row in «Отрезки»: a segment goes
 /// round, a mark takes the sound to its point. A name is the musician's writing, so it is in their hand; an entry with
 /// no name has the kit's flag for a mark and its loop for a segment, and a named mark has the flag before its name.
-/// Past the row's middle a name is written to the left of its line, so the row's end never cuts it. Each is an
-/// element of its own for VoiceOver, beside the row's one.
+/// Past the row's middle a name is written to the left of its line, so the row's end never cuts it. A flag stands in
+/// the room between two rows and no higher (`rise`), so it never lies over the times written under the row before.
+/// Each is an element of its own for VoiceOver, beside the row's one.
 struct PolkaRecordingFlags: View {
+    /// How far over its row a flag's touch zone stands, and how tall it is: the least touch zone, which the room
+    /// between two rows (`PolkaMeasure.waveRowGap`) holds whole.
+    static let rise = PolkaSize.touchMin
+
     @ObservedObject var session: PolkaRecordingSession
     let rows: RecordingWaveRows
     let row: Int
@@ -43,7 +48,8 @@ struct PolkaRecordingFlags: View {
             }
             .foregroundStyle(PolkaColor.pencil)
             .padding(.horizontal, PolkaSpace.sm)
-            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin, alignment: leftwards ? .trailing : .leading)
+            .frame(minWidth: PolkaSize.touchMin, alignment: leftwards ? .trailing : .leading)
+            .frame(height: Self.rise)
         }
         .buttonStyle(PolkaPressStyle(surface: .paper))
         .polkaUnavailable(session.soundWaits)
@@ -51,6 +57,6 @@ struct PolkaRecordingFlags: View {
         .accessibilityIdentifier("ml-recording-flag")
         .fixedSize()
         .frame(width: 0, alignment: leftwards ? .trailing : .leading)
-        .offset(x: at, y: -(PolkaSize.touchMin + PolkaSpace.xs))
+        .offset(x: at, y: -Self.rise)
     }
 }

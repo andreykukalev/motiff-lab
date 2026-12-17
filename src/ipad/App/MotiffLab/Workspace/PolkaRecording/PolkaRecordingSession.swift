@@ -76,7 +76,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// The screen appeared: the sound's copy on this iPad is opened and its levels are read, side by side (the levels as
     /// kept from the last opening, `RecordingLevelsCache`), and it sounds as music-core keeps its settings. The speed
     /// mark of the opening (from the library, or from the piece's notes) ends when Play can answer, or it is known that
-    /// it cannot; the wave may come after. Once.
+    /// it cannot; the wave may come after. A recording whose sound is not on this iPad still has what the piece keeps
+    /// of it, its saved segments and marks, read (E-recsaved-15). Once.
     func appeared() async {
         guard !asked else { return }
         asked = true
@@ -84,7 +85,8 @@ final class PolkaRecordingSession: ObservableObject {
         guard let project = piece.own?.id, let original,
               let url = OriginalSounds.file(project: project, original: original) else {
             sound = .missing
-            return PolkaSpeed.endOpening()
+            PolkaSpeed.endOpening()
+            return await settings.read()
         }
         async let levels = RecordingWave.read(url, every: RecordingWave.fine)
         await player.load(url)
@@ -287,8 +289,13 @@ final class PolkaRecordingSession: ObservableObject {
             player.markStart()
         }
         bringIntoView(player.heard)
-        if let said = placeWords { UIAccessibility.post(notification: .announcement, argument: said.spoken) }
+        announceSegment()
         tellTaken(before)
+    }
+
+    /// VoiceOver hears the segment as it is now, after a press or a finger made it.
+    func announceSegment() {
+        if let said = placeWords { UIAccessibility.post(notification: .announcement, argument: said.spoken) }
     }
 
     /// «Чуть раньше» or «Чуть позже» (B-146): an edge a tenth of a second earlier or later, by the player's rule; the

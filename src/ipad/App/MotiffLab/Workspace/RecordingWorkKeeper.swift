@@ -15,17 +15,23 @@ final class RecordingWorkKeeper: ObservableObject {
     private let original: String?
     private let player: RecordingPlayer
     /// The calls to music-core, one after another, and how many were made.
-    private var keeping: Task<RecordingWorkAnswer?, Never>?
+    private var keeping: Task<Answered?, Never>?
     private var sent = 0
     /// A setting changed since the piece's file was last written.
     private var unsaved = false
+
+    /// music-core's answer to a call, and the entries the list had when the call's turn came.
+    private struct Answered {
+        let work: RecordingWorkAnswer
+        let before: [RecordingWorkAnswer.Segment]
+    }
 
     private enum Ask {
         case read
         case set(RecordingSoundChange)
         case reset(pitchOnly: Bool)
         /// A segment, or with no end a mark, made at `now` (the device's time, ISO 8601).
-        case add(start: Int, end: Int?, name: String?, now: String)
+        case add(RecordingSegment, name: String?, now: String)
         case restore(RecordingWorkAnswer.Segment)
         case rename(RecordingWorkAnswer.Segment, to: String?)
         case remove(id: String)
@@ -82,38 +88,38 @@ final class RecordingWorkKeeper: ObservableObject {
         ask(.reset(pitchOnly: pitchOnly))
     }
 
-    /// A segment from `start` to `end` saved, or with no end a mark at `start`, named or not, as far as music-core
-    /// holds one to the length it knows (`RecordingWorkAnswer.held`). Answers the entry made, nil when none was: the
-    /// piece is opened read-only, or music-core refused it. The calls made before are answered first, so the entry
-    /// the list did not have is this one.
+    /// A segment from `start` to `end` saved, or with no end a mark at `start`, named or not, as music-core holds one
+    /// to the length it knows (`RecordingWorkAnswer.held`). Answers the entry made, nil when none was: the piece is
+    /// opened read-only, what it keeps was not read, or music-core refused it. The entry made is the one the list had
+    /// not when this call's turn came, after every call made before it, so calls that overlap (a mark put while a
+    /// segment is being saved) each answer their own.
     func add(start: Int, end: Int?, name: String?) async -> RecordingWorkAnswer.Segment? {
-        await kept()
-        guard let work, let held = work.held(start: start, end: end) else { return nil }
-        return await change(.add(start: held.start, end: held.end, name: name, now: SourcesController.now()))?.made(since: work.segments)
+        let made = await change(.add(RecordingSegment(start: start, end: end), name: name, now: SourcesController.now()))
+        return made.flatMap { $0.work.made(since: $0.before) }
     }
 
     /// A segment or mark removed put back as it was, under its id (the undo of a removal).
     func restore(_ entry: RecordingWorkAnswer.Segment) async -> RecordingWorkAnswer? {
-        await change(.restore(entry))
+        await change(.restore(entry))?.work
     }
 
     /// A segment or mark named anew, nil for no name; where it stands stays.
     func rename(_ entry: RecordingWorkAnswer.Segment, to name: String?) async -> RecordingWorkAnswer? {
-        await change(.rename(entry, to: name))
+        await change(.rename(entry, to: name))?.work
     }
 
     /// A segment or mark removed; the answer has it as `removed`, for `restore`.
     func remove(_ entry: RecordingWorkAnswer.Segment) async -> RecordingWorkAnswer? {
-        await change(.remove(id: entry.id))
+        await change(.remove(id: entry.id))?.work
     }
 
     /// A change of the segments and marks asked of music-core, and its answer; none for a piece opened read-only.
     /// What music-core kept is written to the piece's file at once: a segment saved is the musician's work, not a
     /// setting to be written as the screen goes.
-    private func change(_ ask: Ask) async -> RecordingWorkAnswer? {
-        guard !readOnly, let answer = await self.ask(ask)?.value else { return nil }
+    private func change(_ ask: Ask) async -> Answered? {
+        guard !readOnly, let answered = await self.ask(ask)?.value else { return nil }
         await save()
-        return answer
+        return answered
     }
 
     /// music-core has answered every call made so far: what was changed is kept in the piece.
@@ -137,43 +143,46 @@ final class RecordingWorkKeeper: ObservableObject {
     /// A call to music-core, after those made before it; the task ends with its answer, nil when the call failed.
     /// Changes `work` and, for the last call made, the player's sound, when it is answered.
     @discardableResult
-    private func ask(_ ask: Ask) -> Task<RecordingWorkAnswer?, Never>? {
+    private func ask(_ ask: Ask) -> Task<Answered?, Never>? {
         guard let original else { return nil }
         let core = PieceCore(piece: piece.id)
         let before = keeping
         sent += 1
         let number = sent
-        let asked = Task { [weak self] () -> RecordingWorkAnswer? in
+        let asked = Task { [weak self] () -> Answered? in
             _ = await before?.value
-            let answer = await RecordingWorkKeeper.answer(to: ask, of: core, original).value
+            let had = self?.work
+            let answer = await RecordingWorkKeeper.answer(to: ask, of: core, original, had: had)
             self?.took(answer, of: ask, number)
-            return answer
+            return answer.map { Answered(work: $0, before: had?.segments ?? []) }
         }
         keeping = asked
         return asked
     }
 
-    /// The facade call an ask is (decision record 0042, 11).
-    private static func answer(to ask: Ask, of core: PieceCore, _ original: String) async -> PieceCore.Answer<RecordingWorkAnswer> {
+    /// The facade call an ask is (decision record 0042, 11), and its answer; `had` is what music-core kept when the
+    /// call's turn came. A segment or mark is added only to a list that was read, held as music-core will hold it.
+    private static func answer(to ask: Ask, of core: PieceCore, _ original: String, had: RecordingWorkAnswer?) async -> RecordingWorkAnswer? {
         switch ask {
-        case .read: return await core.recordingWork(original)
-        case .set(.speed(let percent)): return await core.setRecordingSound(original, speedPercent: percent)
-        case .set(.pause(let milliseconds)): return await core.setRecordingSound(original, pauseMs: milliseconds)
-        case .set(.semitones(let count)): return await core.setRecordingSound(original, semitones: count)
-        case .set(.cents(let count)): return await core.setRecordingSound(original, cents: count)
-        case .reset(let pitchOnly): return await core.resetRecordingSound(original, pitchOnly: pitchOnly)
-        case .add(let start, let end, let name, let now):
-            return await core.addRecordingSegment(original, startMs: start, endMs: end, name: name, now: now)
-        case .restore(let entry): return await core.restoreRecordingSegment(original, entry)
+        case .read: return await core.recordingWork(original).value
+        case .set(.speed(let percent)): return await core.setRecordingSound(original, speedPercent: percent).value
+        case .set(.pause(let milliseconds)): return await core.setRecordingSound(original, pauseMs: milliseconds).value
+        case .set(.semitones(let count)): return await core.setRecordingSound(original, semitones: count).value
+        case .set(.cents(let count)): return await core.setRecordingSound(original, cents: count).value
+        case .reset(let pitchOnly): return await core.resetRecordingSound(original, pitchOnly: pitchOnly).value
+        case .add(let stretch, let name, let now):
+            guard let held = had?.held(stretch) else { return nil }
+            return await core.addRecordingSegment(original, startMs: held.start, endMs: held.end, name: name, now: now).value
+        case .restore(let entry): return await core.restoreRecordingSegment(original, entry).value
         case .rename(let entry, let name):
-            return await core.changeRecordingSegment(original, id: entry.id, name: name, startMs: entry.startMs, endMs: entry.endMs)
-        case .remove(let id): return await core.removeRecordingSegment(original, id: id)
+            return await core.changeRecordingSegment(original, id: entry.id, name: name, startMs: entry.startMs, endMs: entry.endMs).value
+        case .remove(let id): return await core.removeRecordingSegment(original, id: id).value
         }
     }
 
     /// music-core's answer to call `number`. A change it refused (a value past its limits, a segment past the length
-    /// it knows) changed nothing there, so what it keeps is read again and the sound goes back to that. The player follows the answer of the last call
-    /// only: an earlier one would take a later change back for an instant.
+    /// it knows) changed nothing there, so what it keeps is read again and the sound goes back to that. The player
+    /// follows the answer of the last call only: an earlier one would take a later change back for an instant.
     private func took(_ answer: RecordingWorkAnswer?, of ask: Ask, _ number: Int) {
         guard let answer else {
             if ask.changes { self.ask(.read) }

@@ -71,7 +71,7 @@ struct PolkaRecordingEntryRow: View {
         }
         .padding(.leading, PolkaSpace.md)
         .padding(.trailing, PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.panelHeader)
+        .frame(minHeight: PolkaMeasure.segmentsRow)
         .background(chosen ? PolkaColor.paper : Color.clear, in: shape)
         .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
         .accessibilityIdentifier("ml-segments-row")

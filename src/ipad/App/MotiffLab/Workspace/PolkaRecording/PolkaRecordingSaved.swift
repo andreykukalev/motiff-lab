@@ -62,7 +62,7 @@ extension PolkaRecordingSession {
         guard let segment = entry.segment else { return place(at: entry.startMs) }
         let before = player.segment
         player.hold(segment: segment)
-        if !player.cycle { player.apply(.cycle) }
+        player.turnRepeatOn()
         if let start = player.segment?.start { place(at: start) }
         tellTaken(before)
         if player.state == .stopped { play() }
@@ -153,9 +153,12 @@ extension PolkaRecordingSession {
     // MARK: - A segment drawn by a finger
 
     /// A finger was held on the wave at a moment (brief 4.13.10: «выделить отрезок на волне пальцем»; kit rules,
-    /// «Удержание и ведение»): a segment may follow. Nothing changes until the finger moves.
+    /// «Удержание и ведение»): a segment may follow. Nothing changes until the finger moves. A drawing whose gesture
+    /// never told its end is taken back first, as one the system took away (E-recsaved-9): the segment it replaced is
+    /// the segment again and a sound it made wait plays on.
     func beginDraw(at moment: Int) {
-        guard sound == .ready, drawing == nil else { return }
+        endDraw(cancelled: true)
+        guard sound == .ready else { return }
         drawing = Drawing(anchor: moment, before: player.segment)
     }
 
@@ -183,9 +186,9 @@ extension PolkaRecordingSession {
         if cancelled {
             player.hold(segment: drawn.before)
         } else {
-            if !player.cycle { player.apply(.cycle) }
+            player.turnRepeatOn()
             if drawn.resumes, let start = player.segment?.start { place(at: start) }
-            if let said = placeWords { UIAccessibility.post(notification: .announcement, argument: said.spoken) }
+            announceSegment()
             tellTaken(drawn.before)
         }
         if drawn.resumes { play() }

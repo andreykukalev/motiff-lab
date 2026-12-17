@@ -5,15 +5,16 @@ import XCTest
 /// December; decision record 0042) as the recording's session keeps them through music-core: a segment saved with a
 /// name given at once or later and there on the next opening; a mark put where the sound is without stopping it, its
 /// name offered; a touch of a segment that loops and plays it and of a mark that moves the sound; a removal with its
-/// way back; a piece opened read-only that keeps nothing new; and a segment drawn by a held finger with the rules of
-/// «Отсюда» and «Досюда».
+/// way back; a piece opened read-only that keeps nothing new; a recording whose sound is not on this iPad, which still
+/// lists what the piece keeps; and a segment drawn by a held finger with the rules of «Отсюда» and «Досюда».
 @MainActor
 final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     private typealias Entry = RecordingWorkAnswer.Segment
 
     /// A session with the segment 0:01–0:03 saved as «Theme».
     private func withTheme(_ piece: OpenPiece? = nil) async throws -> (session: PolkaRecordingSession, theme: Entry) {
-        let session = try await piece.map { try await ready($0) } ?? ready()
+        let session: PolkaRecordingSession
+        if let piece { session = try await ready(piece) } else { session = try await ready() }
         session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
         await session.keep(.saving(1_000..<3_000), as: "Theme")
         return (session, try XCTUnwrap(session.entries.first))
@@ -83,7 +84,6 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         await until { session.entries.count == 1 && session.notice != nil }
         XCTAssertEqual(session.player.state, .playing, "the sound goes on")
         session.play()
-        try await Task.sleep(for: .milliseconds(200))
         await session.settings.kept()
         let mark = try XCTUnwrap(session.entries.first)
         XCTAssertEqual(session.entries.count, 1, "the second press followed at once")
@@ -249,5 +249,81 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.play()
         session.bringBack()
         XCTAssertEqual(session.player.segment, drawn)
+    }
+
+    /// E-recsaved-9: a gesture that went without telling its end (iPadOS 17 tells none of a gesture taken away) leaves
+    /// no drawing open: the next hold takes it back first, as cancelled, so the segment before is the segment, the
+    /// sound that waited plays on, and the handles move again once the new drawing ends.
+    func testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNextHold() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let own = RecordingSegment(start: 200, end: 900)
+        session.player.hold(segment: own)
+        session.play()
+        session.beginDraw(at: 2_000)
+        session.draw(to: 3_000)
+        XCTAssertEqual(session.player.state, .stopped)
+
+        session.beginDraw(at: 1_500)
+        XCTAssertEqual(session.player.segment, own, "the drawing left open is taken back")
+        XCTAssertEqual(session.player.state, .playing, "and the sound it made wait plays on")
+        XCTAssertEqual(session.drawing, PolkaRecordingSession.Drawing(anchor: 1_500, before: own), "the new hold begins its own")
+        session.draw(to: 1_900)
+        session.endDraw()
+        session.play()
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_500, end: 1_900))
+        XCTAssertNil(session.drawing)
+        session.moveEdge(.start, to: 1_400)
+        XCTAssertEqual(session.player.segment?.start, 1_400, "a handle moves again")
+    }
+
+    /// E-recsaved-15: a recording whose sound is not on this iPad (the piece came by sync, which carries no sound) still
+    /// lists the segments and marks the piece keeps, and they can be named and removed; what needs the sound waits
+    /// and says for what.
+    func testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps() async throws {
+        let opened = try await piece()
+        let (first, theme) = try await withTheme(opened)
+        first.disappeared()
+        let file = try XCTUnwrap(opened.file)
+        try FileManager.default.removeItem(at: OriginalSounds.folder(project: try XCTUnwrap(opened.own?.id)))
+        var again = try await reopened(file)
+        again.file = file
+        let session = PolkaRecordingSession(piece: again)
+        await session.appeared()
+        defer { session.disappeared() }
+        XCTAssertEqual(session.sound, .missing)
+        XCTAssertEqual(session.entries, [theme], "what the piece keeps is read without the sound")
+        XCTAssertNil(session.keepsNothing, "nothing failed to be read")
+        let waits = try XCTUnwrap(session.soundWaits)
+        XCTAssertEqual(session.cannotSave, waits)
+        session.open(theme)
+        XCTAssertNil(session.player.segment, "a touch waits for the sound")
+        await session.keep(.entry(theme), as: "Bridge")
+        XCTAssertEqual(session.entries.map(\.name), ["Bridge"], "a name needs no sound")
+    }
+
+    /// A mark put while a segment is being saved, both after a call still on its way: each call answers the entry it
+    /// made, never the other's, so the segment saved is the one held in the loop and the mark's notice is the mark's.
+    func testCallsThatOverlapEachAnswerTheEntryTheyMade() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let keeper = session.settings
+        keeper.set(.speed(80))
+        async let marked = keeper.add(start: 500, end: nil, name: nil)
+        async let saved = keeper.add(start: 1_000, end: 3_000, name: "Theme")
+        let made = await [marked, saved]
+        let mark = try XCTUnwrap(made[0])
+        let theme = try XCTUnwrap(made[1])
+        XCTAssertEqual([mark.startMs, mark.endMs], [500, nil])
+        XCTAssertEqual([theme.startMs, theme.endMs], [1_000, 3_000])
+        XCTAssertEqual(theme.name, "Theme")
+        XCTAssertEqual(session.entries, [mark, theme])
+    }
+
+    /// A flag stands in the room between two rows of the wave and no higher: it never lies over the times written
+    /// under the row before.
+    func testAFlagFitsBetweenTwoRowsOfTheWave() {
+        XCTAssertLessThanOrEqual(PolkaRecordingFlags.rise, PolkaMeasure.waveRowGap)
+        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "and is no less than a touch zone")
     }
 }
