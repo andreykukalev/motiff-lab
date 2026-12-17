@@ -121,7 +121,15 @@ final class PolkaPieceUITests: XCTestCase {
         let before = walk.tempo().value as? String
         try walk.press(walk.button("Ввести свой темп игры"), "«Ввести свой»")
         let field = walk.app.textFields["Темп"]
+        try walk.need(field, "the tempo's field")
+        for look in 0..<4 {
+            let probe = walk.probe()
+            print("OWN-TEMPO look \(look): focus \(field.value(forKey: "hasKeyboardFocus") ?? "nil") hittable \(field.isHittable) "
+                + "over=\(probe?["over"] ?? "?") first=\(probe?["first"] ?? "?") keyboards \(walk.app.keyboards.count) keys \(walk.app.keys.count)")
+            walk.pause(0.5)
+        }
         try walk.press(field, "the tempo's field")
+        print("OWN-TEMPO pressed: over=\(walk.probe()?["over"] ?? "?") first=\(walk.probe()?["first"] ?? "?") keyboards \(walk.app.keyboards.count)")
         do {
             try walk.see("the tempo's field takes the keyboard") { field.value(forKey: "hasKeyboardFocus") as? Bool == true }
         } catch {
