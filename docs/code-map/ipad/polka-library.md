@@ -9,8 +9,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 ## Files
 
 - `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
-  `PolkaLibraryBrowser`, `PolkaLibraryFacts`): the launch (the piece opened last when it opens on its notes, `opensOnNotes`), the piece screen
-  ([polka-piece](polka-piece.md)) while a piece is open, the sync passes, «Загрузить сохранённые онлайн», the deleting
+  `PolkaLibraryBrowser`, `PolkaLibraryFacts`): the launch (the piece opened last when it has a screen, `opens`: not a PDF alone; `mayOpen` says of a line whether it is worth opening), the piece screen
+  while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md)), the sync passes, «Загрузить сохранённые онлайн», the deleting
   here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
   piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
   and its deleting (`deleteOpen`: the piece discarded first, `ProjectFiles.discard`, so no save writes its file back;

@@ -96,6 +96,35 @@ final class PolkaRecordingSessionTests: XCTestCase {
         XCTAssertEqual(session.hint, text["polkaRecording.hint"])
     }
 
+    /// Kit rules, «Уведомление»: a whole segment taken off, by «Снять выделение» or by «Отсюда» for the next one, is
+    /// told with the way back, and «Вернуть прежнее» makes it the segment again; a start alone goes with no words.
+    func testAWholeSegmentTakenOffComesBackFromItsNotice() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let whole = RecordingSegment(start: 1_000, end: 3_000)
+        let said = session.text.format("polkaPiece.cleared", session.text.format("polkaRecording.span", "0:01", "0:03"))
+        session.player.hold(segment: whole)
+
+        session.clearSegment()
+        XCTAssertEqual(session.notice?.text, said)
+        XCTAssertEqual(session.notice?.bringsBack, true)
+        session.bringBack()
+        XCTAssertEqual(session.player.segment, whole)
+        XCTAssertNil(session.notice)
+
+        session.place(at: 2_000)
+        session.markEdge()
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 2_000, end: nil), "«Отсюда» starts the next segment")
+        XCTAssertEqual(session.notice?.text, said)
+        session.bringBack()
+        XCTAssertEqual(session.player.segment, whole)
+
+        session.player.hold(segment: RecordingSegment(start: 500, end: nil))
+        session.clearSegment()
+        XCTAssertNil(session.player.segment)
+        XCTAssertNil(session.notice, "a start alone goes with no words")
+    }
+
     /// Brief 6.6 and 6.5: the recording heard to its end, and the audio taken by a call, are said under the wave for as
     /// long as they are so; the musician's next press takes the words away.
     func testTheRecordingsEndAndAnInterruptionAreSaidUntilTheMusicianActs() async throws {

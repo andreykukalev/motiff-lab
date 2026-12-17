@@ -32,6 +32,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// Where the sound was heard at the frame last drawn, read from the player once for all that shows it.
     private var read: (frame: Date, moves: Int, heard: Int)?
     private var presses = RecordingMarkPresses()
+    /// The whole segment the last press took off, for the notice's «Вернуть прежнее».
+    private var taken: RecordingSegment?
     private var following: Set<AnyCancellable> = []
     private var noticeEnds: Task<Void, Never>?
     private var asked = false
@@ -151,18 +153,38 @@ final class PolkaRecordingSession: ObservableObject {
     func markEdge() {
         guard presses.counts(at: ProcessInfo.processInfo.systemUptime) else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        let before = player.segment
         if segmentOpen {
             player.markEnd()
         } else {
             player.markStart()
         }
         if let said = placeWords { UIAccessibility.post(notification: .announcement, argument: said.spoken) }
+        tellTaken(before)
     }
 
     /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.
     func clearSegment() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        let before = player.segment
         player.hold(segment: nil)
+        tellTaken(before)
+    }
+
+    /// A whole segment was taken off, by «Снять выделение» or by «Отсюда» for the next one: a notice with the way back,
+    /// as for a place of the notes (kit rules, «Уведомление»). A start alone goes with no words.
+    private func tellTaken(_ segment: RecordingSegment?) {
+        guard let segment, let end = segment.end, player.segment != segment else { return }
+        taken = segment
+        let span = text.format("polkaRecording.span", SourceLayers.duration(segment.start), SourceLayers.duration(end))
+        show(PolkaPieceSession.Notice(text: text.format("polkaPiece.cleared", span), bringsBack: true))
+    }
+
+    /// «Вернуть прежнее»: the segment taken off is the segment again.
+    func bringBack() {
+        notice = nil
+        player.hold(segment: taken)
+        taken = nil
     }
 
     /// The segment in the place block's two lines and for VoiceOver: «с 0:12», «конец ещё не задан» (B-145), or

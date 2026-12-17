@@ -4,7 +4,8 @@ import SwiftUI
 /// canvas B-145, B-118, B-10), laid out by the piece screen's one frame (PolkaPieceFrame), which the notes' screen
 /// shares: the top bar, the recording's wave in rows (PolkaRecordingWaveView) and the shelf to listen, slow down and
 /// loop a segment (PolkaRecordingShelf). It has no strip and no panel in this part; a notice over the shelf says what
-/// the library tells of the piece and a press on Play the iPad's audio could not take. All its state is its session's
+/// the library tells of the piece, a press on Play the iPad's audio could not take, and a segment taken off, with the
+/// way back. All its state is its session's
 /// (PolkaRecordingSession) and the player's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
@@ -18,7 +19,7 @@ struct PolkaRecordingScreen: View {
     }
 
     var body: some View {
-        PolkaPieceFrame(notice: session.notice.map { PolkaPieceFrameNotice(text: $0.text, id: $0.id) }) { _ in
+        PolkaPieceFrame(notice: notice) { _ in
             PolkaRecordingHeader(session: session, details: details, back: back)
         } content: { _, _ in
             PolkaRecordingWaveView(session: session)
@@ -34,6 +35,14 @@ struct PolkaRecordingScreen: View {
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
+    }
+
+    /// The notice over the shelf: what the session tells, a segment taken off with the way back.
+    private var notice: PolkaPieceFrameNotice? {
+        session.notice.map { shown in
+            let back = PolkaAction(title: session.text["polkaPiece.bringBack"], perform: session.bringBack)
+            return PolkaPieceFrameNotice(text: shown.text, id: shown.id, action: shown.bringsBack ? back : nil)
+        }
     }
 }
 
