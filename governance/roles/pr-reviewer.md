@@ -60,8 +60,10 @@ is wrong, what to do), then at most three non-blocking notes. A finding names a 
 
 ## The loop
 
-- «CHANGES» goes back to the developer, who fixes the blocking findings and pushes once; the reviewer then checks only
-  those findings and what the fix touched.
-- At most two rounds of «CHANGES». If blocking findings remain after the second, the lead decides: merge with a GitHub
-  issue for each remaining finding, or stop and ask Andrei. The loop never runs a third time.
+- The review starts on a green `build-test` and `ipad-gate`: the code it reads compiles and passes its tests.
+- One round of «CHANGES» (Andrei, 2026-12-17): the developer fixes the blocking findings and pushes once; the reviewer
+  then checks only those findings and what the fix touched, and raises nothing new. A blocking finding is a defect or a
+  departure from the spec, the kit or the brief; the non-blocking notes go to the lead's list for the end of the
+  version or stage. If a blocking finding remains after the fix, the lead decides: merge with a GitHub issue for it, or
+  stop and ask Andrei.
 - The developer merges only after «APPROVE» or the lead's decision.

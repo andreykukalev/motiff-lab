@@ -83,7 +83,8 @@ controls, and nobody designed the screen as a whole, so the interface got worse 
 - **Version 2.0 «Полка»** (0041): the kit `design/polka` and the canvas «Полка» are the approved design of every
   screen of 2.0, so its screens need no new mockup; a screen, state or text they do not show goes to Andrei as a
   question, never to an agent's taste. The UX designer's review of live screenshots before each tag stays, against the
-  canvas and the kit, as does the speed check (`docs/performance.md`).
+  canvas and the kit, as does the speed check (`docs/performance.md`), except for the test build in the middle of a
+  stage (`roles/product-lead.md`, «A stage of 2.0»).
 - **Feature freeze** from 2026-12-11: no new features until the app's interface has been redesigned and rebuilt from
   approved mockups. Versions in this period only rework what exists. Andrei lifts the freeze.
 
@@ -132,7 +133,7 @@ project instructions give.
 | Architect | `roles/architect.md` | A change touches Music Core, both apps or saved data |
 | UX designer | `roles/ux-designer.md` | Before any change the player sees; the review before each tag |
 | Developer | `roles/developer.md` | One per change |
-| Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test`; at most two rounds |
+| Pull request reviewer | `roles/pr-reviewer.md` | Every pull request to `develop`, on green `build-test` and `ipad-gate`; one round |
 | Version mechanics | `roles/product-lead.md` | Tag, note, thread |
 | Release reviewer | `roles/release-reviewer.md` | Before a release to `main` |
 

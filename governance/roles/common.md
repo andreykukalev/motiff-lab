@@ -113,10 +113,23 @@ Andrei, 2026-11-26).
   cancelled iPad run blocks the merge. After a merge that touches those inputs, `develop` only builds the app for a
   real iPad and music-core's cache (the pull request ran the tests on its merge commit); the tests run on
   every version tag (`v*`, with the asserting walk of the screens) and by hand; the walk and the switch tests also run
-  nightly on `develop` when it changed, once that schedule is on `main`. A failing walk fails its run. By hand, tick
-  Walk for the asserting walk (a few minutes); Screenshots, the pictures for the mockups, holds the only Mac for about an
-  hour and every pull request's iPad run queues behind it, so start it only when the pictures are needed. For
-  `src/ipad/App`, fix the expectations in `tests/ipad/MotiffLabTests` in the same commit.
+  nightly on `develop` when it changed. A failing walk fails its run. For `src/ipad/App`, fix the expectations in
+  `tests/ipad/MotiffLabTests` in the same commit.
+- The heavy runs belong to a version (or a stage of 2.0) as a whole, not to its pull requests (Andrei chose it on 2026-12-17; in
+  14–17 December the agents' walks by hand took half of the Mac's time, and most of their red steps were the test's
+  mechanics, not the app):
+  - **The walk** (the asserting walk of the screens) runs nightly on `develop` and once before the tag; nobody starts
+    it for one pull request. The lead reads the nightly result once a day and sorts its red steps in one go: an app
+    defect goes to the next pull request of the track that owns it, the test's mechanics to one fix of the walk that
+    the next nightly run checks. A walk is started by hand only by the pull request that changes the walk's own
+    helpers (`tests/ipad/MotiffLabScreens/Walk.swift`), once, and never again only to see a fixed step pass.
+  - **The speed test** (`docs/performance.md`) runs only at the end of a version or stage, before the tag, on Andrei's
+    Mac, not with the walk of a pull request.
+  - **The screenshots** (Screenshots: about an hour, the only Mac takes no other run meanwhile) run once per version or
+    stage, after a green walk, for the UX designer's review before the tag. A red step does not start them again: the
+    pictures already taken are kept in the artifact and used.
+  - A run is never repeated in the hope that a step passes; a step that fails by chance is a defect of the test and is
+    fixed as one.
 - When Andrei's Mac is off, iPad runs wait for it in the queue, and so do the pull requests that need them: Andrei
   deletes the repository variable `IPAD_RUNNER` (Settings → Secrets and variables → Actions → Variables), cancels the
   waiting runs and starts them again (a re-run or a new push), and they run on GitHub's macOS (10–20 minutes);
@@ -124,9 +137,10 @@ Andrei, 2026-11-26).
 - Andrei's Mac is the only machine for iPad runs, and there will be no other (Andrei, 2026-11-18). A longer queue
   makes nothing faster: every run that lands wakes an agent, which reads its whole context again, and every merge
   makes the waiting pull requests build again on the new `develop`. So a lead runs at most two tracks whose pull
-  requests need the iPad run: one pull request on the Mac, the next reviewed before its push. The reviewer reads the
-  developer's committed, unpushed worktree; the developer pushes once after APPROVE. Small follow-ups ride in the next
-  real pull request, never one of their own.
+  requests need the iPad run. The Mac compiles before the reviewer reads (Andrei, 2026-12-17; the cloud has no Xcode,
+  and a review of Swift that does not compile is read twice): the developer pushes as soon as the local checks pass,
+  the pull request's iPad run (about 5 minutes) shows what does not compile or fails, and the reviewer starts on a
+  green `build-test` and `ipad-gate`. Small follow-ups ride in the next real pull request, never one of their own.
 - The browser tests belong to the archived web and run only by hand.
 
 ## Never

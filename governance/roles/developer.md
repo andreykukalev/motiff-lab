@@ -1,7 +1,7 @@
 # Role: Developer
 
 One agent per change, from start to end. Automated tests, the code-quality checks and the pull request reviewer
-(`roles/pr-reviewer.md`, at most two rounds of changes) are its feedback loop.
+(`roles/pr-reviewer.md`, one round of changes) are its feedback loop.
 
 The developer owns the feature's quality (Andrei, 2026-11-26): it keeps the whole task's context (`roles/common.md`,
 «Context and completeness») and finds the edge cases of what it touches before the pull request opens. The reviewer
@@ -77,8 +77,11 @@ sees only the diff and the spec section (`roles/pr-reviewer.md`) and cannot find
    a line in the pull request.
 8. Open the pull request to `develop` (template `.github/pull_request_template.md`), assignee Andrei. Its description
    is a few lines (Andrei, 2026-11-26): what changed, why, how it was checked, what is needed from him; details stay in
-   the code, the commit messages and the version note. When `build-test` is green, tell the lead, which starts the
-   reviewer; fix its blocking findings (at most two rounds). A red CI: reproduce it locally, fix, push once.
+   the code, the commit messages and the version note. Push as soon as the local checks pass: the pull request's iPad
+   run is where Swift compiles (the cloud has no Xcode). When `build-test` and `ipad-gate` are green, tell the lead,
+   which starts the reviewer; fix its blocking findings (one round). A red CI: reproduce it locally where it can be,
+   fix, push once. Do not start the walk, the speed test or the screenshots for the pull request (`roles/common.md`,
+   «CI and heavy checks»).
 9. Catch up with `develop` once, right before the merge (Andrei, 2026-11-26): after «APPROVE» or the lead's decision,
    merge the current `develop` into the branch (or GitHub's «Update branch»), run the checks again and push. Not after
    every other pull request lands: each catch-up restarts CI and the iPad run on the one Mac. Earlier only when a
