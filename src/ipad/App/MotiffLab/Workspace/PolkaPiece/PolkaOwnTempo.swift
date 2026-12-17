@@ -4,7 +4,10 @@ import SwiftUI
 /// the button, B-65): a dialog over the piece screen with one number field, the tempo to play at in the piece's beat.
 /// Over the field, the beat and the tempos the pace reaches; beside it, the percent of the piece's tempo the typed one
 /// is, or the bound it passed (OwnTempo), which VoiceOver hears as it changes. The action sets the pace and closes, and
-/// waits for a tempo the pace takes; «Отмена», a touch outside and VoiceOver's escape close it.
+/// waits for a tempo the pace takes; «Отмена», a touch outside and VoiceOver's escape close it. The field takes the
+/// keyboard only when touched, and it is the ordinary keyboard on its digits, docked: iPadOS 26 shows the number pad as a
+/// popover at its field whose dismiss region swallows the first touch on the dialog's buttons (the owner's choice,
+/// 2026-12-17).
 struct PolkaOwnTempo: View {
     let reading: TempoReading
     let text: UIText
@@ -26,7 +29,7 @@ struct PolkaOwnTempo: View {
                 HStack(spacing: PolkaSpace.md) {
                     TextField(field, text: $typed)
                         .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                        .keyboardType(.numberPad)
+                        .keyboardType(.numbersAndPunctuation)
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(done)
@@ -44,7 +47,6 @@ struct PolkaOwnTempo: View {
                     .disabled(pace == nil)
             }
         }
-        .onAppear { focused = true }
         .onChange(of: typed) { _, now in
             let digits = TypedTempo.digits(now)
             if digits != now { typed = digits }

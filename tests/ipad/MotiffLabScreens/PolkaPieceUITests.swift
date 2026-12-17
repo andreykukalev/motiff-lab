@@ -114,23 +114,24 @@ final class PolkaPieceUITests: XCTestCase {
         }
     }
 
-    /// «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. One beat
-    /// a minute is not taken, and the field says the slowest that is; that one, typed, shows its percent, and «Играть в
-    /// этом темпе», pressed once the number pad's popover is closed where the system showed one, sets the pace, as the
-    /// shelf's tempo then reads. The step «100» brings the pace back for the rest.
+    /// «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. The
+    /// field takes the keyboard when touched, the docked one on its digits, never the number pad's popover, whose
+    /// dismiss region would swallow the next touch (iPadOS 26; the owner's choice of 2026-12-17). One beat a minute is
+    /// not taken, and the field says the slowest that is; that one, typed, shows its percent, and «Играть в этом темпе»,
+    /// pressed once, sets the pace, as the shelf's tempo then reads. The step «100» brings the pace back for the rest.
     private func ownTempo(_ walk: Walk, _ name: String) throws {
         let before = walk.tempo().value as? String
         try walk.press(walk.button("Ввести свой темп игры"), "«Ввести свой»")
         let field = walk.app.textFields["Темп"]
-        // The dialog gives its field the keyboard as it opens, so the field is not pressed: on an iPad the system may show
-        // the number pad as a popover at the field (iPadOS 26 on), and until that popover is closed its dismiss region
-        // takes every touch on the window, the field's too (walk runs 50073313003 and 50082013357).
         try walk.need(field, "the tempo's field")
+        XCTAssertFalse(field.value(forKey: "hasKeyboardFocus") as? Bool == true, "the field takes no keyboard by itself")
+        try walk.press(field, "the tempo's field")
         do {
             try walk.see("the tempo's field takes the keyboard") { field.value(forKey: "hasKeyboardFocus") as? Bool == true }
         } catch {
             throw walk.miss("the tempo's field does not take the keyboard: \(focused(walk)) has it")
         }
+        XCTAssertFalse(walk.app.otherElements["PopoverDismissRegion"].exists, "the keyboard comes docked, not as a popover")
         let play = walk.button("Играть в этом темпе")
         XCTAssertFalse(play.isEnabled, "no tempo typed, none to play at")
         field.typeText("1")
@@ -143,7 +144,6 @@ final class PolkaPieceUITests: XCTestCase {
         field.typeText(XCUIKeyboardKey.delete.rawValue + least)
         try walk.need(walk.app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "это ")).firstMatch,
                       "the percent of the tempo typed")
-        walk.closeNumberPad()
         try walk.press(play, "«Играть в этом темпе»")
         try walk.see("the dialog gone") { !field.exists }
         try walk.see("the pace set by the tempo typed") { walk.tempo().value as? String != before }
