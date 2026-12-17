@@ -118,12 +118,11 @@ final class RecordingWaveZoomTests: XCTestCase {
     }
 
     func testThePanelOffersOnlyWhatTheLimitsAllow() {
-        XCTAssertEqual(limits().speedPresets, [50, 70, 85, 100])
-        XCTAssertEqual(limits(minSpeed: 60).speedPresets, [70, 85, 100])
         XCTAssertEqual(limits().pauses, [0, 1_000, 2_000, 3_000])
         XCTAssertEqual(limits(maxPause: 2_500).pauses, [0, 1_000, 2_000])
         XCTAssertEqual(limits(maxPause: 0).pauses, [0])
         XCTAssertEqual(limits().speeds, 25...150)
+        XCTAssertEqual(limits(minSpeed: 60).speeds, 60...150, "the shelf's speed goes as far as music-core allows")
         XCTAssertEqual(limits().semitones, -12...12)
         XCTAssertEqual(limits().cents, -50...50)
     }

@@ -1,0 +1,129 @@
+import SwiftUI
+
+/// The speed on either piece screen's shelf, the notes' tempo and the recording's speed alike (kit rules, «Скорость (и
+/// у нот, и у записи)»; brief 4.4.5, 4.13.10, 7.26; canvas R-05): «−, число, +» (PolkaTempo), whose − and + go to the
+/// next value of 5 % (`TempoReading.step`, `ClosedRange.stepped`: no steps of 1 %), faster the longer they are held
+/// (PolkaHold), and whose number opens the popover: «Скорость», the speed large with the beat it is heard at («♩ = 39»,
+/// while the piece's tempo is known), the presets 50 … 110 % (`TempoReading.steps`), the slider 25–150 % in the same
+/// steps, a hint, and under them what the screen adds (`extra`: the notes' own tempo, ramp and piece tempo). It owns
+/// nothing but whether the popover is open: the speed is the caller's, read and written through `percent` (the notes'
+/// `TempoSetting`, the recording's `RecordingWorkKeeper`). Lives beside the piece screens, not in the kit, because it
+/// reads the tempo's rules (Playback), which the kit may not.
+struct PolkaSpeedControl<Extra: View>: View {
+    /// The speed in percent; its `get` is read at each step, so a held − or + steps on from the speed as it now is.
+    let percent: Binding<Int>
+    let text: UIText
+    /// The words under the number: «темп», «скорость».
+    let caption: String
+    var range = TempoReading.percentRange
+    /// The piece's tempo as read, for the beat the speed is heard at; nil where there is none (a recording).
+    var reading: TempoReading?
+    /// What the number shows in place of the percent (the ramp's «75 % → 100»).
+    var value: String?
+    /// A line under the slider (the recording's «Высота звука не меняется»).
+    var hint: String?
+    /// Why the speed cannot change now (the sound not ready).
+    var unavailable: String?
+    /// What the screen adds under the slider, given the way to close the popover.
+    @ViewBuilder let extra: (_ close: @escaping () -> Void) -> Extra
+    @State private var open = false
+
+    var body: some View {
+        let now = percent.wrappedValue
+        PolkaTempo(value: value ?? percentText(now), caption: caption, name: text["polkaPiece.tempo.name"],
+                   slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
+                   faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
+                   canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
+                   open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true)
+            .polkaUnavailable(unavailable)
+            .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
+                PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, hint: hint) {
+                    extra { open = false }
+                }
+            }
+    }
+
+    /// A step of − or + to the next value of the grid; none past the range's end.
+    private func step(up: Bool) {
+        let next = range.stepped(from: percent.wrappedValue, by: TempoReading.step, up: up)
+        if next != percent.wrappedValue { percent.wrappedValue = next }
+    }
+
+    private func show() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        open = true
+    }
+
+    private func percentText(_ value: Int) -> String {
+        text.format("polkaPiece.percent", String(value))
+    }
+}
+
+extension PolkaSpeedControl where Extra == EmptyView {
+    /// The speed with nothing of the screen's own under the slider (the recording's).
+    init(percent: Binding<Int>, text: UIText, caption: String, range: ClosedRange<Int> = TempoReading.percentRange,
+         hint: String? = nil, unavailable: String? = nil) {
+        self.init(percent: percent, text: text, caption: caption, range: range, hint: hint, unavailable: unavailable) { _ in EmptyView() }
+    }
+}
+
+/// What the speed's number opens (canvas R-05): the title and the speed with its beat in one row, the presets, the
+/// slider, the hint and the screen's own rows, as wide as the canvas draws it or as the screen leaves room for.
+private struct PolkaSpeedPopover<Extra: View>: View {
+    let percent: Binding<Int>
+    let text: UIText
+    let range: ClosedRange<Int>
+    let reading: TempoReading?
+    let hint: String?
+    @ViewBuilder let extra: () -> Extra
+    @Environment(\.polkaPopoverWidth) private var room
+
+    var body: some View {
+        let now = percent.wrappedValue
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
+                Text(text["polkaPiece.speed"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
+                    Text(percentText(now)).polkaText(PolkaType.display).monospacedDigit()
+                    if let mark = beat(at: now) {
+                        Text(mark).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken(now))
+            }
+            PolkaSegments(name: text["polkaPiece.speed.steps"], options: TempoReading.steps.filter(range.contains).map {
+                PolkaOption(value: $0, title: String($0), spoken: percentText($0))
+            }, selection: percent)
+            PolkaSlider(name: text["polkaPiece.speed"], range: range, value: percent, step: TempoReading.step, spoken: spoken)
+            if let hint {
+                Text(hint).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            extra()
+        }
+        .padding(.horizontal, PolkaSpace.sm)
+        .padding(.vertical, PolkaSpace.xs)
+        .frame(width: min(PolkaMeasure.speedPopoverWidth - 2 * PolkaSpace.sm, room ?? .infinity), alignment: .leading)
+    }
+
+    /// The beat the speed is heard at as a metronome mark writes it, «♩ = 39» («♩ ≈ 39» from a recording's bars); nil
+    /// while the piece's tempo is not known.
+    private func beat(at percent: Int) -> String? {
+        guard let reading, reading.known else { return nil }
+        return reading.pieceText(beats: String(reading.heard(at: percent)))
+    }
+
+    /// The speed as VoiceOver says it: «70 %, = 39 четвертей в минуту» while the beat is known.
+    private func spoken(_ value: Int) -> String {
+        guard let reading, reading.known else { return percentText(value) }
+        let key = reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
+        return [percentText(value), text.format(key, String(reading.heard(at: value)))].joined(separator: ", ")
+    }
+
+    private func percentText(_ value: Int) -> String {
+        text.format("polkaPiece.percent", String(value))
+    }
+}

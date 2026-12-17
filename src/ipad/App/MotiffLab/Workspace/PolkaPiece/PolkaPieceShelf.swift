@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The shelf (kit rules, «Области» and «Компоненты и состояния»: dark, always at the bottom, 72 high, Play 58; canvas B-62
 /// to B-66, B-14, P-01) of stage 1: the place's block with the neighbouring stretches, a `ledge-3` divider, Play,
-/// «Повтор», «±1 такт», «+ дальше», the tempo (its number opens «Скорость») and, where the piece's hands can be heard
+/// «Повтор», «±1 такт», «+ дальше», the tempo (PolkaSpeedControl: its number opens the speed's popover) and, where the piece's hands can be heard
 /// apart, which hand sounds. In portrait it is two rows of Play's height, 124 high (P-01, kit rules «Платформа и экран»:
 /// nothing goes into «Ещё»), the hands in the second. While the sound loads (B-14) what needs it cannot act and says why; with no place
 /// its block says how to choose one, the place's items say they wait for one, and Play plays the piece from the sound's
@@ -12,15 +12,15 @@ struct PolkaPieceShelf: View {
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
     let landscape: Bool
-    /// Opens «Скорость» (B-65).
-    let openSpeed: () -> Void
+    /// Opens «Свой темп» from the speed's popover.
+    let enterOwn: () -> Void
 
-    init(session: PolkaPieceSession, landscape: Bool, openSpeed: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, enterOwn: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         self.landscape = landscape
-        self.openSpeed = openSpeed
+        self.enterOwn = enterOwn
     }
 
     private var text: UIText { session.text }
@@ -31,13 +31,12 @@ struct PolkaPieceShelf: View {
         } first: {
             PolkaPlayButton(playing: session.playing, title: playTitle, unavailable: soundWaits, action: session.play)
             placeItems
+            if !landscape { Spacer(minLength: 0) }
+            // One tempo in either shape, so its popover stays open through a turn (E-speed-4).
+            tempoControl
             if landscape {
-                tempoControl
                 hands
                 Spacer(minLength: 0)
-            } else {
-                Spacer(minLength: 0)
-                tempoControl
             }
         } second: {
             hands
@@ -69,11 +68,17 @@ struct PolkaPieceShelf: View {
                        action: session.joinNext)
     }
 
-    /// The tempo: «70 %», or while the ramp runs the tempo it has come to and its target, «75 % → 100».
+    /// The tempo: «70 %», or while the ramp runs the tempo it has come to and its target, «75 % → 100». Set by hand,
+    /// it ends the ramp (TempoSetting).
     private var tempoControl: some View {
         let value = tempo.ramp.map { text.format("polkaPiece.tempo.ramp", String(tempo.percent), String($0.ramp.target)) }
-        return PolkaTempo(tempo: tempo, text: text, value: value, caption: text["polkaPiece.tempo"],
-                          open: PolkaAction(title: text["polkaPiece.speed.open"], perform: openSpeed), step: session.stepTempo)
+        return PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
+                                 caption: text["polkaPiece.tempo"], reading: tempo.reading, value: value) { close in
+            PolkaPieceSpeed(session: session) {
+                close() // E-speed-5: no popover under the dialog
+                enterOwn()
+            }
+        }
     }
 
     /// Which hand sounds (B-105), where the piece's notes hold the hands apart.
@@ -98,19 +103,5 @@ struct PolkaPieceShelf: View {
     private var playTitle: String {
         if session.playing { return text["polkaPiece.pause"] }
         return text[selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"]
-    }
-}
-
-extension PolkaTempo {
-    /// The tempo on a piece screen's shelf, the notes' or the recording's: `value` (the percent as it is) over
-    /// `caption`, a step of one percent slower or faster handed to `step`, each off at its end of the range.
-    init(tempo: TempoSetting, text: UIText, value: String? = nil, caption: String, open: PolkaAction? = nil,
-         step: @escaping (_ percent: Int) -> Void) {
-        self.init(value: value ?? text.format("polkaPiece.percent", String(tempo.percent)), caption: caption,
-                  name: text["polkaPiece.tempo.name"],
-                  slower: PolkaAction(title: text["polkaPiece.slower"]) { step(-1) },
-                  faster: PolkaAction(title: text["polkaPiece.faster"]) { step(1) },
-                  canSlow: tempo.percent > TempoReading.percentRange.lowerBound,
-                  canSpeed: tempo.percent < TempoReading.percentRange.upperBound, open: open)
     }
 }

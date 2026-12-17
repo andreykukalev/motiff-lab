@@ -164,8 +164,9 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    /// The shelf's tempo, which opens «Скорость» at its middle, the number: one adjustable element for VoiceOver
-    /// («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own in the tree.
+    /// The shelf's tempo or speed, whose number at its middle opens the speed's popover (PolkaSpeedControl): one
+    /// adjustable element for VoiceOver («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own
+    /// in the tree; its − at its left and + at its right step by 5 %.
     func tempo() -> XCUIElement {
         element("Темп")
     }

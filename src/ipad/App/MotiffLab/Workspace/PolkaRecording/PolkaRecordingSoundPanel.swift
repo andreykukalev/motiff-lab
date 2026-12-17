@@ -1,22 +1,20 @@
 import SwiftUI
 
-/// «Звук записи» (canvas B-147; brief 4.13.10), opened by «Звук» on the recording's shelf: the speed with the pitch
-/// kept, a stepper of 1 % and the speeds with a button of their own; the pause between laps of the segment; the pitch
-/// moved by semitones and by cents, for a recording that sounds between the piano's keys, with «Сбросить» for the pitch
-/// alone (Andrei's answer 2 of 16 December). A change is heard at once and kept by music-core
-/// (`RecordingWorkKeeper`), whose answer gives every limit here. The numbers shown are the player's, what is heard
-/// now. A piece opened read-only says that nothing of this is saved. The canvas draws the speeds as four framed
-/// buttons; they are the kit's segments here, as the steps of the notes' «Скорость».
+/// «Звук записи» (canvas B-147; brief 4.13.10), opened by «Звук» on the recording's shelf: the pause between laps of
+/// the segment; the pitch moved by semitones and by cents, for a recording that sounds between the piano's keys, with
+/// «Сбросить» for the pitch alone (Andrei's answer 2 of 16 December). The speed is the shelf's alone, as the notes'
+/// (PolkaSpeedControl; brief 7.26: no steps of 1 %, so B-147's stepper and presets left the panel; question 4 to
+/// Andrei). A change is heard at once and kept by music-core (`RecordingWorkKeeper`), whose answer gives every limit
+/// here. The numbers shown are the player's, what is heard now. A piece opened read-only says that nothing of this is
+/// saved.
 struct PolkaRecordingSoundPanel: View {
     @ObservedObject var settings: RecordingWorkKeeper
     @ObservedObject var player: RecordingPlayer
-    @ObservedObject var tempo: TempoSetting
     let text: UIText
 
     init(session: PolkaRecordingSession) {
         settings = session.settings
         player = session.player
-        tempo = session.player.tempo
         text = session.text
     }
 
@@ -24,12 +22,6 @@ struct PolkaRecordingSoundPanel: View {
         if let limits = settings.work?.limits {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if settings.readOnly { note("polkaRecording.sound.readOnly").accessibilityIdentifier("ml-sound-read-only") }
-                heading("polkaRecording.sound.speed")
-                stepper(name: text["polkaRecording.sound.speed"], value: text.format("polkaPiece.percent", String(tempo.percent)),
-                        caption: text["polkaRecording.sound.keepsPitch"], now: tempo.percent, in: limits.speeds) { .speed($0) }
-                PolkaSegments(name: text["polkaRecording.sound.presets"], options: limits.speedPresets.map {
-                    PolkaOption(value: $0, title: text.format("polkaPiece.percent", String($0)))
-                }, selection: Binding(get: { tempo.percent }, set: { settings.set(.speed($0)) }))
                 heading("polkaRecording.sound.pause")
                 PolkaSegments(name: text["polkaRecording.sound.pause"], options: limits.pauses.map { PolkaOption(value: $0, title: pause($0)) },
                               selection: Binding(get: { player.lapPause }, set: { settings.set(.pause($0)) }))
@@ -61,7 +53,7 @@ struct PolkaRecordingSoundPanel: View {
         }
     }
 
-    /// A section's name over a rule (B-147: «Скорость», «Пауза между повторами», «Высота»).
+    /// A section's name over a rule (B-147: «Пауза между повторами», «Высота»).
     private func heading(_ key: String) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             Text(text[key]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).fixedSize()

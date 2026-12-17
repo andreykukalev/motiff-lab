@@ -46,12 +46,16 @@ struct PolkaPopoverKey: PreferenceKey {
 }
 
 /// The popover over the screen: a touch anywhere outside it closes it; it stands below its control (above it with its
-/// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle.
+/// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle. Content taller
+/// than the room on its side scrolls inside it, so the popover never leaves the screen (the speed's, with the notes'
+/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`).
 struct PolkaPopoverLayer: View {
     let item: PolkaPopoverItem
     let source: CGRect
     let room: CGSize
     @State private var size = CGSize.zero
+    /// The content's own size, as it lays itself out.
+    @State private var content = CGSize.zero
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -73,24 +77,52 @@ struct PolkaPopoverLayer: View {
     }
     private var top: CGFloat { below ? source.maxY + tip.height : source.minY - tip.height - size.height }
 
+    /// The most the content may take: the screen's width, and the room on the popover's side of its control, less the
+    /// screen's margin and the plate's padding.
+    private var fits: CGSize {
+        let inset = 2 * PolkaSpace.sm
+        let side = below ? room.height - source.maxY : source.minY
+        return CGSize(width: max(room.width - inset - inset, 0), height: max(side - tip.height - PolkaSpace.sm - inset, 0))
+    }
+
     private var bubble: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
-        return item.content
-            .fixedSize()
-            .padding(PolkaSpace.sm)
-            // The shadow is the plate's alone: laid on the whole popover, every control in it would cast one too.
-            .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
-            .overlay(alignment: below ? .topLeading : .bottomLeading) {
-                PolkaPopoverTip(up: below)
-                    .fill(PolkaColor.paper)
-                    .frame(width: tip.width, height: tip.height)
-                    .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
-                    .accessibilityHidden(true)
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape, item.close)
+        return ScrollView {
+            item.content
+                .environment(\.polkaPopoverWidth, fits.width)
+                .fixedSize()
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { content = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: content.width, height: min(content.height, fits.height))
+        .padding(PolkaSpace.sm)
+        // The shadow is the plate's alone: laid on the whole popover, every control in it would cast one too.
+        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
+        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        .overlay(alignment: below ? .topLeading : .bottomLeading) {
+            PolkaPopoverTip(up: below)
+                .fill(PolkaColor.paper)
+                .frame(width: tip.width, height: tip.height)
+                .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, item.close)
+        // Not drawn until its content has laid itself out, so it never shows at no size.
+        .opacity(content == .zero ? 0 : 1)
+    }
+}
+
+/// How wide a popover's content may be on its screen (PolkaPopoverLayer); nil outside a popover.
+private struct PolkaPopoverWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+    var polkaPopoverWidth: CGFloat? {
+        get { self[PolkaPopoverWidthKey.self] }
+        set { self[PolkaPopoverWidthKey.self] = newValue }
     }
 }
 
