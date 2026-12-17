@@ -7,9 +7,11 @@ import Foundation
 ///
 /// The Swift port of the reference, src/shared/Scripts/playback/playback-model.ts: the same pure rules (the
 /// design's T1–T16, the drag of a playhead included), run on the same case file, tests/ipad/MotiffLabTests/Golden/playback-model.json
-/// (PlaybackPositionTests), but for two rules of the iPad's own (Golden/playback-model-ipad.json): a selection changed while
-/// Цикл plays takes the position to its start when it does not hold it (`select`), and a tap on the score's beat leaves Цикл
-/// on (`place`). Player owns the selection, Цикл and the lead-in and sends the steps to the engine.
+/// (PlaybackPositionTests), but for rules of the iPad's own (Golden/playback-model-ipad.json): a selection changed while
+/// Цикл plays takes the position to its start when it does not hold it (`select`), a new place or an edge moved as the
+/// musician changed it (`PlaceChange`, 17.12), a tap on the score's beat leaves Цикл on (`place`), and so does the black
+/// playhead let go outside the selection (`release`). Player owns the selection, Цикл and the lead-in and sends the steps
+/// to the engine.
 enum PlaybackModel {
     /// The selection and Цикл are the player's own, the tick and the transport the engine's.
     struct State: Equatable {
@@ -36,8 +38,9 @@ enum PlaybackModel {
         case report(tick: Double, transport: TransportState)
         /// T7, T8: the Цикл control.
         case cycle
-        /// T9–T11: the selection appeared, changed or went (nil).
-        case select(Range<Double>?)
+        /// T9–T11: the selection appeared, changed or went (nil), and how the musician changed it (`kept` for a change no
+        /// step of theirs made now: the resume point, Undo, the recording's segment).
+        case select(Range<Double>?, PlaceChange = .kept)
         /// T12: a tap on a beat or a bar, or on the whole-piece strip, moves the black playhead.
         case seek(Double)
         /// T12 on the iPad's score (Andrei's answers 14 and 16, 2026-11-18): a tap on a beat, or the position kept with the
@@ -52,6 +55,20 @@ enum PlaybackModel {
         case drag(Handle, to: Double, jump: Bool = false)
         /// T16: a playhead let go where the position now is, playing on when it played as the gesture began.
         case release(Handle, resume: Bool)
+    }
+
+    /// How the place changed, for where the one cursor goes (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
+    /// item 6). The selection is what sounds, so its start is the start of what sounds.
+    enum PlaceChange: Equatable {
+        /// Not by the musician now: the rule of T9–T11 as before (`select`).
+        case kept
+        /// A new place by any path (drawn, a bar chosen, a phrase, a neighbour): the cursor to its start, playing on.
+        case new
+        /// An edge moved: the cursor stays if the place still holds it, else to its start, playing on.
+        case edge
+        /// «Вернуть прежнее» after a new place (the lead's decision of 17.12): the place before and the cursor where it was,
+        /// playing on; outside the place with Цикл on it is a lead-in, as a tap there makes (`place`).
+        case back(Double)
     }
 
     /// The colour of the Play button and its words: the selection's (cobalt) or the piece's (ink).
@@ -125,8 +142,8 @@ enum PlaybackModel {
             return (after, [])
         case .cycle:
             return cycle(state)
-        case .select(let selection):
-            return select(state, selection)
+        case .select(let selection, let change):
+            return select(state, selection, change)
         case .seek(let at):
             return seek(state, to: at)
         case .place(let at):
@@ -175,12 +192,10 @@ enum PlaybackModel {
     }
 
     /// T9 a selection appears: Цикл turns on (design question В2); T10 it changes: Цикл as it was; T11 it goes: nothing
-    /// loops, Цикл is kept. The engine loops the new selection while Цикл is on. Stopped, the position stays (Play starts at
-    /// the selection's start, T2). The iPad's own rule (v0.6.3, #608 item 3, the lead's decision reversing #521 5 here; the
-    /// web's reference keeps it): playing with Цикл on, Цикл follows the selection, so a position the new selection does not
-    /// hold, behind it or ahead of it, goes to its start and the selection loops from there; one it holds plays on.
+    /// loops, Цикл is kept. The engine loops the new selection while Цикл is on. Where the position goes is the change's
+    /// (`cursor`); the transport stays as it was, so playing plays on from there.
     /// Golden/playback-model-ipad.json holds these cases in place of the shared ones they replace.
-    private static func select(_ state: State, _ selection: Range<Double>?) -> Decision {
+    private static func select(_ state: State, _ selection: Range<Double>?, _ change: PlaceChange) -> Decision {
         guard selection != state.selection else { return (state, []) }
         var after = state
         after.selection = selection
@@ -188,15 +203,34 @@ enum PlaybackModel {
         if state.selection == nil && selection != nil {
             after.loop = true
         }
-        if let wanted = engineLoop(after) {
-            if playing(state.transport) && !wanted.contains(state.tick) {
-                after.tick = wanted.lowerBound
-                return (after, [.loop(wanted), .seek(wanted.lowerBound)])
-            }
-            return (after, [.loop(wanted)])
+        let wanted = engineLoop(after)
+        var steps: [TransportStep] = wanted.map { [.loop($0)] } ?? (engineLoop(state) != nil ? [.loopOff] : [])
+        if let to = cursor(state, in: selection, looping: wanted != nil, change) {
+            after.tick = to
+            after.leadIn = wanted.map { !$0.contains(to) } ?? false
+            steps.append(.seek(to))
         }
-        let steps: [TransportStep] = engineLoop(state) != nil ? [.loopOff] : []
         return (after, steps)
+    }
+
+    /// Where the position goes with a new selection, nil where it stays. Kept: stopped, it stays (Play starts at the
+    /// selection's start, T2); the iPad's own rule (v0.6.3, #608 item 3, the lead's decision reversing #521 5 here; the web's
+    /// reference keeps it): playing with Цикл on, a position the new selection does not hold, behind it or ahead of it, goes
+    /// to its start, one it holds plays on. 17.12 (kit «Курсор звука, место и что звучит», brief 6.8.4 item 6, the old rule
+    /// «the position stays» cancelled): a new place takes it to its start, an edge moved keeps it only inside, and «Вернуть
+    /// прежнее» puts it back where it was, with a place or none.
+    private static func cursor(_ state: State, in selection: Range<Double>?, looping: Bool, _ change: PlaceChange) -> Double? {
+        if case .back(let at) = change { return max(0, at) }
+        guard let selection else { return nil }
+        let holds = selection.contains(state.tick)
+        switch change {
+        case .new:
+            return selection.lowerBound
+        case .edge:
+            return holds ? nil : selection.lowerBound
+        case .kept, .back:
+            return playing(state.transport) && looping && !holds ? selection.lowerBound : nil
+        }
     }
 
     /// T12: the black playhead is the piece's, so taking it out of the selection leaves the loop: Цикл turns off first (В8).
@@ -259,20 +293,21 @@ enum PlaybackModel {
         return (after, [step])
     }
 
-    /// T16, the rules of letting go: the black playhead let go outside the selection with Цикл on turns Цикл off (as T12);
-    /// the blue one stays inside the selection and leaves Цикл alone. The drag's notes fade first; playing when the gesture
-    /// began, it plays on from there.
+    /// T16, the rules of letting go: the drag's notes fade first; playing when the gesture began, it plays on from there.
+    /// The iPad's own (17.12, kit «Курсор звука, место и что звучит», C-06 «Курсор за местом, повтор ждёт»; brief 6.8.4
+    /// items 4 and 8): the black playhead let go outside the selection with Цикл on leaves Цикл on and is a lead-in, as a
+    /// tap there (`place`): before the selection it plays into it, after it on through the piece while the loop waits.
+    /// The blue one stays inside the selection and leaves Цикл alone.
     private static func release(_ state: State, _ handle: Handle, resume: Bool) -> Decision {
         var after = state
-        after.leadIn = false
         var steps: [TransportStep] = [.scrubEnd]
-        if handle == .black && engineLoop(state) != nil && !inside(state.tick, state.selection) {
-            after.loop = false
-            steps.append(.loopOff)
-        }
+        let loop = handle == .black && !inside(state.tick, state.selection) ? engineLoop(state) : nil
+        after.leadIn = loop != nil
         if resume && !playing(state.transport) {
             after.transport = .playing
-            steps.append(.play)
+            // The engine plays a loop from its start when it starts outside it (PlaybackEngine.play), so it starts with
+            // none and loops as it gets there, as Play after a lead-in (`press`).
+            steps += loop.map { [.loopOff, .play, .loop($0)] } ?? [.play]
         }
         return (after, steps)
     }

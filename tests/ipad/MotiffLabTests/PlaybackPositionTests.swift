@@ -13,8 +13,8 @@ final class PlaybackPositionTests: XCTestCase {
     }
 
     func testThePortAnswersEveryCaseAsTheReferenceDoes() throws {
-        // The iPad's own rules (v0.6.3, #608 item 3; 0.8, answers 14 and 16): its cases stand in for the shared ones they name,
-        // or add the score's `place`; the web runs the shared ones.
+        // The iPad's own rules (v0.6.3, #608 item 3; 0.8, answers 14 and 16; 17.12, the one cursor): its cases stand in for the
+        // shared ones they name, or add the score's `place` and how the place changed; the web runs the shared ones.
         let own = try Self.file("playback-model-ipad")
         let replaces = try XCTUnwrap(own["replaces"] as? [String])
         let ownCases = try XCTUnwrap(own["cases"] as? [[String: Any]])
@@ -116,7 +116,7 @@ final class PlaybackPositionTests: XCTestCase {
             }
         case "select":
             let selection = try span(object["selection"], label)
-            return .select(selection)
+            return .select(selection, try change(object, label))
         case "seek":
             if let at = number(object["at"]) { return .seek(at) }
         case "place":
@@ -129,6 +129,24 @@ final class PlaybackPositionTests: XCTestCase {
             break
         }
         throw Malformed(what: "\(label): an event")
+    }
+
+    /// How the musician changed the place (the iPad's cases of 17.12): `new`, `edge`, or `back` with the cursor's `at`;
+    /// none for a change no step of theirs made (`kept`).
+    private static func change(_ object: [String: Any], _ label: String) throws -> PlaybackModel.PlaceChange {
+        switch object["change"] as? String {
+        case nil:
+            return .kept
+        case "new":
+            return .new
+        case "edge":
+            return .edge
+        case "back":
+            if let at = number(object["at"]) { return .back(at) }
+        default:
+            break
+        }
+        throw Malformed(what: "\(label): a change of the place")
     }
 
     /// A playhead taken, dragged or let go (T14–T16); nil when a field is missing.

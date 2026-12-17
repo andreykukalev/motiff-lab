@@ -10,10 +10,12 @@ import SwiftUI
 /// in the models it calls.
 @MainActor
 final class PolkaPieceSession: ObservableObject {
-    /// A notice above the shelf (kit, «Уведомление»): what changed; the place replaced or cleared has the way back.
+    /// A notice above the shelf (kit, «Уведомление»): what changed; a new place or the place cleared has the way back,
+    /// and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
     struct Notice: Equatable {
         var text: String
         var bringsBack = false
+        var cursor: Double?
         var id = UUID()
     }
 
@@ -48,6 +50,9 @@ final class PolkaPieceSession: ObservableObject {
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
     private var noticeEnds: Task<Void, Never>?
+    /// «Вернуть прежнее» after a new place: the cursor it puts back with the place before, as the next change of the place
+    /// arrives (`playRangeChanged`).
+    private var returning: Double?
     private var turning: OSSignpostIntervalState?
 
     init(piece: OpenPiece) {
@@ -55,6 +60,11 @@ final class PolkaPieceSession: ObservableObject {
         self.piece = piece
         score = ScoreController(mode: .select, gestures: .kit)
         player = Player()
+        #if DEBUG
+        ScreensProbe.sound = { [weak player = self.player] in
+            player.map { " tick=\(Int($0.tick)) loop=\($0.cycle ? 1 : 0) playing=\($0.state == .playing ? 1 : 0)" } ?? ""
+        }
+        #endif
     }
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
@@ -114,7 +124,12 @@ final class PolkaPieceSession: ObservableObject {
     /// The bar the sound's position is in chosen as the place: the button for the double tap.
     func chooseSoundBar() {
         guard let bar = player.barNumber(at: player.tick) else { return }
-        score.selectBars(bar, bar, extend: false)
+        chooseBar(bar)
+    }
+
+    /// A bar chosen as the place, as a double tap on it chooses it: a new place in place of the one there was (17.12).
+    func chooseBar(_ bar: Int) {
+        Task { await score.select(request: ScoreController.barsRequest(bar, bar), replaces: true) }
     }
 
     /// Once the sound has loaded: the beat lines the place snaps to, and the playback model as the page draws it.
@@ -137,11 +152,33 @@ final class PolkaPieceSession: ObservableObject {
         inTurn.followed(state: state, loop: player.loop, tick: player.tick)
     }
 
-    /// The place changed: «±1 такт» under way ends and the model takes the new place.
+    /// The place changed: «±1 такт» under way ends and the model takes the new place, with how the musician changed it,
+    /// for where the one cursor goes (17.12); a new place is told with the way back.
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         inTurn.stop()
-        player.apply(.select(range?.range))
+        let kind = score.selectionModel.changed
+        let change = returning.map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
+        returning = nil
+        let before = player.tick
+        let after = player.apply(.select(range?.range, change))
         syncPlayheads()
+        if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
+            tellNewPlace(place, cursor: before)
+        }
+    }
+
+    /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
+    /// item 6): a place made or chosen in place of another is new, an edge moved keeps it inside; a change that is no
+    /// step of the musician's (the resume point, Undo) and a clear follow the model's older rule.
+    nonisolated static func placeChange(_ kind: SelectionHistory<SelectionSpan>.Step.Kind?) -> PlaybackModel.PlaceChange {
+        switch kind {
+        case .create?, .replace?:
+            return .new
+        case .change?:
+            return .edge
+        case .clear?, nil:
+            return .kept
+        }
     }
 
     private func syncPlayheads() {
@@ -165,25 +202,24 @@ final class PolkaPieceSession: ObservableObject {
         score.selectBars(first, last, extend: false)
     }
 
-    /// The place replaced or cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver
-    /// runs (PolkaNotice.shownFor). SelectionModel shows its toast as it records the step, before the new place is stored,
-    /// so the place stored now is the one before and the new one is read on the next turn of the main queue.
+    /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
+    /// (PolkaNotice.shownFor). A place replaced is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
-        guard let before = score.selectionModel.selection else { return }
-        DispatchQueue.main.async { [weak self] in self?.tellPlaceLeft(before, replaced: toast.replaced) }
+        guard !toast.replaced, let before = score.selectionModel.selection else { return }
+        show(Notice(text: text.format("polkaPiece.cleared", bars(before.firstBar, before.lastBar)), bringsBack: true))
     }
 
-    private func tellPlaceLeft(_ before: ScoreSelection, replaced: Bool) {
-        let old = bars(before.firstBar, before.lastBar)
-        if replaced, let now = score.selectionModel.selection {
-            show(Notice(text: text.format("polkaPiece.replaced", bars(now.firstBar, now.lastBar), old), bringsBack: true))
-        } else {
-            show(Notice(text: text.format("polkaPiece.cleared", old), bringsBack: true))
-        }
+    /// A new place (C-03): where it is and that the cursor is at its start, playing on from there if it played, with the
+    /// way back to the place before and the cursor where it stood (`cursor`).
+    private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
+        let words = player.state == .playing ? "polkaPiece.newPlace" : "polkaPiece.newPlace.stopped"
+        show(Notice(text: text.format(words, bars(place.firstBar, place.lastBar)), bringsBack: true, cursor: cursor))
     }
 
-    /// «Вернуть прежнее»: the place before comes back.
+    /// «Вернуть прежнее»: the place before comes back, and after a new place the cursor where it stood, playing on if it
+    /// played (the lead's decision of 17.12).
     func bringBack() {
+        returning = score.selectionModel.steps.canUndo ? notice?.cursor : nil
         notice = nil
         score.undoSelection()
     }

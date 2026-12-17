@@ -10,8 +10,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   ([polka-library](polka-library.md), `PolkaLibraryRoot`, which also passes `-ml-polka-panel`'s sample panel).
 - `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select, gestures: .kit`, one web view while
   the piece is open, `Web/score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
-  sound's position, the place is what plays, the playheads follow); the notice over the shelf (`show`; the place's with
-  «Вернуть прежнее»), the bar moves that stand for the gestures (`moveEdge`, `moveSound`, `chooseSoundBar`, `turn`), the
+  sound's position, the place is what plays, the playheads follow); the one cursor (17.12, C-03): the model gets how the
+  place changed (`placeChange` of `SelectionModel.changed`), a new place is told with «Вернуть прежнее»
+  (`tellNewPlace`), which brings back the place and the cursor where it stood (`bringBack`, `Notice.cursor`), a place
+  cleared too; the notice over the shelf (`show`), the bar moves that stand for the gestures (`moveEdge`, `moveSound`,
+  `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop= playing=`
+  (`ScreensProbe.sound`, Debug), the
   stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «±1 такт» (`listenAround`: the
@@ -121,5 +125,5 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPlaceMovesTests.swift`,
-`PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
+`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).
