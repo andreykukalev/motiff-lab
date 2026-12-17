@@ -473,4 +473,24 @@ enum PolkaMeasure {
     static let waveEdgeHintWidth: CGFloat = 210
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonWidth: CGFloat = 52
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonHeight: CGFloat = 60
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
+    static let iconShelfEdge: CGFloat = 28
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху
+    static let playheadKnob: CGFloat = 20
+    /// canvas R-01: кружок-ручка курсора в белом кольце 3
+    static let playheadKnobBorder: CGFloat = 3
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-02: провести вне отрезка — новый отрезок только после 10 pt движения
+    static let waveDrawThreshold: CGFloat = 10
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: отрезок короче 90 pt — ручки расходятся в стороны
+    static let waveShortSegment: CGFloat = 90
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeWidth: CGFloat = 360
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeHeight: CGFloat = 160
+    /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
+    static let waveLoupeSecond: CGFloat = 150
 }

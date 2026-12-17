@@ -8,7 +8,7 @@ questions (pressed and on states, the dark page's pens and markers, the sizes th
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion. Units are iOS points |
-| `icons/` | 78 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+| `icons/` | 80 icons (loopin and loopout from the kit of 18.12), SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
 brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all

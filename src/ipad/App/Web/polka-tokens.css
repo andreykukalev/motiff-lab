@@ -172,6 +172,16 @@
   --polka-measure-wave-edge-time-width: 120px;
   --polka-measure-wave-edge-hint-width: 210px;
   --polka-measure-video-dialog-width: 900px;
+  --polka-measure-shelf-icon-button-width: 52px;
+  --polka-measure-shelf-icon-button-height: 60px;
+  --polka-measure-icon-shelf-edge: 28px;
+  --polka-measure-playhead-knob: 20px;
+  --polka-measure-playhead-knob-border: 3px;
+  --polka-measure-wave-draw-threshold: 10px;
+  --polka-measure-wave-short-segment: 90px;
+  --polka-measure-wave-loupe-width: 360px;
+  --polka-measure-wave-loupe-height: 160px;
+  --polka-measure-wave-loupe-second: 150px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;
