@@ -240,13 +240,20 @@ extension ScoreController {
     }
 
     /// «▶ Как в нотах», «▶ Как на записи» or «▶ Как в варианте» on the card or the pill (`canHear`): the recording's stretch
-    /// (`RecordingListening`, the score's `player` paused first: one thing sounds at a time), else the base's or the
-    /// variant's own notes, heard once as a version's bar is heard from its marker.
+    /// heard once by a recording's player of its own (`stretchHeard`, `RecordingPlayer.playOnce`; the score's `player`
+    /// paused first and the stretch heard before stopped: one thing sounds at a time), else the base's or the variant's
+    /// own notes, heard once as a version's bar is heard from its marker. Changes `stretchHeard`.
     func hearTechnique(_ spot: DraftTechniquesModel.Spot, variant: Bool, pausing player: Player) {
         guard canHear(spot, variant: variant) else { return }
         if variant, let url = recordingHeard(spot), let stretch = spot.occurrence.recording {
             if PlaybackModel.playing(player.state) { player.apply(.press) }
-            RecordingListening.shared.playStretch(url, from: stretch.from, to: stretch.to)
+            stretchHeard?.shutdown()
+            let sound = RecordingPlayer()
+            stretchHeard = sound
+            Task {
+                await sound.load(url)
+                sound.playOnce(RecordingSegment(start: stretch.from, end: stretch.to))
+            }
             return
         }
         let side = spot.heard(variant: variant)
