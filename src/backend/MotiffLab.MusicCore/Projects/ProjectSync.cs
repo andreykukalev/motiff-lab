@@ -164,6 +164,9 @@ internal static class ProjectSync
         ["originals.removed"] = FieldClass.Import,
         ["originals.data"] = FieldClass.Import,
         ["originals.marks"] = FieldClass.Player,
+        // Version 24 (0042): what the player made on a recording, the segments merged by id and the sound setting by setting.
+        ["originals.segments"] = FieldClass.Player,
+        ["originals.sound"] = FieldClass.Player,
         ["workspace"] = FieldClass.Player,
         ["workspace.working"] = FieldClass.Player,
         ["workspace.metadata"] = FieldClass.Player,
@@ -347,7 +350,8 @@ internal static class ProjectSync
         // This device's copy wins with the page marks it does not write as the pull brings them, so it never sends old ones,
         // and with the originals of both (PieceOriginals.Merge, as the pull unites them), so an original only online stays.
         Project mine = fetched.WritesDocumentMarks(device) || here.DocumentMarks.Equals(fetched.DocumentMarks) ? here : here with { DocumentMarks = fetched.DocumentMarks };
-        mine = mine.Originals.SequenceEqual(fetched.Originals) ? mine : mine with { KeptOriginals = fetched.Originals };
+        // A recording's segments and sound follow it to the id the united originals know it by (version 24).
+        mine = mine.Originals.SequenceEqual(fetched.Originals) ? mine : mine with { KeptOriginals = fetched.Originals, Sources = mine.Sources with { Recordings = mine.RecordingsOnto(fetched.Originals) } };
         bool hereWins = savedHere >= savedOnline;
         (Project winner, Project loser, Project lost) = hereWins ? (mine, fetched, online) : (fetched, here, here);
         if (ProjectMerge.Merged(winner, loser, @base) is not { } merged)
