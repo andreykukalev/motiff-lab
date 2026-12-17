@@ -28,20 +28,28 @@ struct PolkaRecordingZoomLine: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("ml-recording-zoom")
             HStack(spacing: 0) {
-                step(.minus, text["polkaRecording.zoom.farther"], session.zoomFarther,
+                step(.minus, text["polkaRecording.zoom.farther"], announcing(session.zoomFarther),
                      unavailable: session.zoom == nil ? text["polkaRecording.zoom.isWhole"] : nil)
                 Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: PolkaSpace.xxxl)
-                step(.plus, text["polkaRecording.zoom.closer"], session.zoomCloser,
+                step(.plus, text["polkaRecording.zoom.closer"], announcing(session.zoomCloser),
                      unavailable: session.canZoomCloser ? nil : text["polkaRecording.zoom.isClosest"])
             }
             .background(PolkaColor.paper, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
             if session.zoom != nil {
-                Button(text["polkaRecording.zoom.all"], action: session.showWhole).buttonStyle(.polka(.normal))
+                Button(text["polkaRecording.zoom.all"], action: announcing(session.showWhole)).buttonStyle(.polka(.normal))
             }
         }
         .padding(.horizontal, PolkaRecordingWave.margin)
         .padding(.top, PolkaSpace.md)
+    }
+
+    /// A button's press: the wave changes, and VoiceOver hears how much of the recording is on the screen now.
+    private func announcing(_ change: @escaping () -> Void) -> () -> Void {
+        {
+            change()
+            session.announceZoom()
+        }
     }
 
     private func step(_ icon: PolkaIconName, _ name: String, _ action: @escaping () -> Void, unavailable: String?) -> some View {

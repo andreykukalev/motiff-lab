@@ -187,21 +187,18 @@ final class PolkaRecordingSession: ObservableObject {
     func zoomCloser() {
         PolkaSpeed.untilDrawn(PolkaSpeed.zoom)
         zoom = RecordingWaveZoom.closer(than: zoom, segment: wholeSegment, moment: player.heard, width: rowWidth, Self.scales)
-        sayZoom()
     }
 
     /// «Показать больше записи»: a step back, from the first to the whole recording.
     func zoomFarther() {
         PolkaSpeed.untilDrawn(PolkaSpeed.zoom)
         zoom = zoom?.farther(Self.scales)
-        sayZoom()
     }
 
     /// «Вся запись»: the whole recording in rows again.
     func showWhole() {
         PolkaSpeed.untilDrawn(PolkaSpeed.zoom)
         zoom = nil
-        sayZoom()
     }
 
     /// Two fingers spread or brought together over the wave, from the scale the pinch began at; from the whole
@@ -215,7 +212,6 @@ final class PolkaRecordingSession: ObservableObject {
     /// The pinch ended: brought back to the whole recording's scale, the wave is in rows again.
     func endPinch() {
         zoom = zoom?.settled(Self.scales)
-        sayZoom()
     }
 
     /// A finger dragged along the row drawn close, from the zoom the drag began at.
@@ -246,7 +242,9 @@ final class PolkaRecordingSession: ObservableObject {
         return text.count("polkaRecording.zoom.seconds", zoom.seconds(width: rowWidth, length: player.length))
     }
 
-    private func sayZoom() {
+    /// VoiceOver hears how much of the recording is on the screen now: the wave's views call it after a button of
+    /// the line over the wave and after a pinch has changed it.
+    func announceZoom() {
         UIAccessibility.post(notification: .announcement, argument: zoomWords)
     }
 

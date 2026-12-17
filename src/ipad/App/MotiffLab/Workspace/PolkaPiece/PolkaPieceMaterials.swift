@@ -20,10 +20,9 @@ final class PolkaPieceMaterials: ObservableObject {
         self.piece = piece
     }
 
-    /// The piece's recordings and notes read from music-core, as the screen appears.
+    /// The piece's recordings and notes read from music-core, once the notes have landed (PolkaPieceScreen).
     func read() async {
-        let here = piece.own.map { OriginalSounds.ids(project: $0.id) } ?? []
-        let request = facadeRequest(["device": "ipad", "here": here])
+        let request = OriginalSounds.request(project: piece.own?.id)
         guard let layers = await PieceCore(piece: piece.id).sourceLayers(request).value.map(SourceLayers.init) else { return }
         take(layers)
     }
@@ -121,13 +120,13 @@ struct PolkaMaterialsButton: View {
     private var menu: some View {
         let text = materials.text
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            heading(text["polkaPiece.materials.notes"])
+            PolkaMoreHeading(words: text["polkaPiece.materials.notes"])
             PolkaChoiceRow(title: materials.notesName, detail: text["polkaPiece.materials.working"], chosen: materials.shown == nil) {
                 open = false
                 materials.showNotes()
             }
             .accessibilityIdentifier("ml-materials-notes")
-            heading(text["polkaPiece.materials.originals"])
+            PolkaMoreHeading(words: text["polkaPiece.materials.originals"])
             ForEach(materials.recordings) { recording in
                 PolkaChoiceRow(title: recording.shown, detail: materials.detail(of: recording), chosen: materials.shown == recording.id) {
                     open = false
@@ -138,11 +137,5 @@ struct PolkaMaterialsButton: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaPiece.materials"])
-    }
-
-    private func heading(_ words: String) -> some View {
-        Text(words).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
-            .padding(.horizontal, PolkaSpace.sm)
-            .accessibilityAddTraits(.isHeader)
     }
 }

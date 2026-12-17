@@ -29,9 +29,17 @@ extension PolkaPieceSession {
         }
     }
 
-    /// The notes' sound stops where it is (a recording of the piece is shown over the notes); the place, the tempo and
-    /// the repeat stay.
-    func stopSound() {
+    /// A recording of the piece covers the notes, or they show again (the screen, by what the piece's materials show):
+    /// covered, the notes' sound stops, one sound at a time, and the page gives the keyboard's keys up
+    /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
+    /// by itself.
+    func coverNotes(_ covered: Bool) {
+        if covered { stopSound() }
+        score.covered = covered
+    }
+
+    /// The notes' sound stops where it is; the place, the tempo and the repeat stay.
+    private func stopSound() {
         if player.state != .stopped { player.apply(.press) }
     }
 

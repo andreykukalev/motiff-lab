@@ -41,12 +41,7 @@ enum RecordingSeed {
               case .success(let opened) = await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: notesTitle),
               let project = opened.own?.id else { return }
         let id = opened.id
-        let sound = OriginalSounds.picked(picked)
-        var fields: [String: Any] = ["kind": "audio", "fileName": sound.fileName, "kept": "device", "device": "ipad", "here": [String](),
-                                     "now": ISO8601DateFormatter().string(from: Date())]
-        if let milliseconds = sound.milliseconds { fields["durationMs"] = milliseconds }
-        if let data = sound.data { fields["data"] = data.base64EncodedString() }
-        let request = facadeRequest(fields)
+        let request = OriginalSounds.request(OriginalSounds.picked(picked).addition(now: SourcesController.now()), project: project)
         let answer = await MusicCore.run { PieceCore(piece: id).send(.sourcesOriginalAdd, request) }
         if let original = facadeObject(answer)?["id"] as? String, OriginalSounds.keep(picked, project: project, original: original) {
             try? await ProjectFiles.save(ProjectFiles.newURL(for: notesTitle), open: id, title: notesTitle, composer: nil, tags: [])

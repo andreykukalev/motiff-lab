@@ -64,10 +64,12 @@ struct PolkaPieceScreen: View {
                     .id(recording)
             }
         }
-        .task { await materials.read() }
-        .onChange(of: recording) { _, shown in
-            if shown != nil { coverNotes() } else { session.score.focusPage() }
+        .task {
+            // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
+            _ = await session.score.whenRendered()
+            await materials.read()
         }
+        .onChange(of: recording) { _, shown in session.coverNotes(shown != nil) }
     }
 
     /// The notes' screen in the piece screen's frame.
@@ -95,7 +97,8 @@ struct PolkaPieceScreen: View {
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
-        .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
+        // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
+        .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -165,14 +168,6 @@ struct PolkaPieceScreen: View {
         var shown = pageViews.settings.shown(landscape: landscape ?? true)
         if pageViews.concert { shown.turning = .pages }
         session.score.showPageView(shown)
-        if materials.shown != nil { session.score.webView.resignFirstResponder() }
-    }
-
-    /// A recording of the piece covers the notes: their sound stops, and the page gives the keyboard's keys up, so a
-    /// key or a pedal does not turn pages nobody sees (`ScoreController.focusPage` takes them again with the notes).
-    private func coverNotes() {
-        session.stopSound()
-        session.score.webView.resignFirstResponder()
     }
 }
 

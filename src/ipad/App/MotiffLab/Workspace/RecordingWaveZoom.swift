@@ -24,7 +24,9 @@ struct RecordingWaveZoom: Equatable, Sendable {
 
     /// A button's step: twice as close, or half.
     static let step = 2.0
-    /// A segment shown close takes three quarters of the row (B-146: 13,4 s of the 18 on the screen).
+    /// A segment shown close takes three quarters of the row. Canvas B-146: its segment of 13,4 s in the 18 s on the
+    /// screen, 0.74. A share, not a dimension, so `tools/polka/kit-measures.json` cannot hold it (the track note's
+    /// question 20).
     static let segmentShare = 0.75
     /// Where the sound stands in the row that has just paged on to it, as a share of the row from its left.
     static let pagedShare = 0.1
@@ -120,6 +122,13 @@ struct RecordingWaveZoom: Equatable, Sendable {
     func following(_ heard: Int, width: Double, length: Int) -> RecordingWaveZoom {
         guard !holds(heard, width: width, length: length) else { return self }
         return placed(from: heard - Int(Double(span(width: width)) * Self.pagedShare), width: width, length: length)
+    }
+
+    /// Whether the row drawn close still follows the playing sound, at a look for it (E-recscreen-16): never under
+    /// the finger that moves the row (`dragged`), which the look would take back to the sound; else as before the
+    /// look, and again once the sound is in the row.
+    static func follows(_ following: Bool, dragged: Bool, inView: Bool) -> Bool {
+        !dragged && (following || inView)
     }
 
     /// The row from a moment on, kept within the recording.
