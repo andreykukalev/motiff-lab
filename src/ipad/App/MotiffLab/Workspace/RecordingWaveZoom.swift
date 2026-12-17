@@ -124,11 +124,12 @@ struct RecordingWaveZoom: Equatable, Sendable {
         return placed(from: heard - Int(Double(span(width: width)) * Self.pagedShare), width: width, length: length)
     }
 
-    /// Whether the row drawn close still follows the playing sound, at a look for it (E-recscreen-16): never under
-    /// the finger that moves the row (`dragged`), which the look would take back to the sound; else as before the
-    /// look, and again once the sound is in the row.
-    static func follows(_ following: Bool, dragged: Bool, inView: Bool) -> Bool {
-        !dragged && (following || inView)
+    /// Whether the row drawn close follows the playing sound after a look for it (E-recscreen-16): as before the look,
+    /// and again once the sound is in the row. Nil under the finger that moves the row (`dragged`): the look changes
+    /// nothing and pages nothing, or it would take the row back from under the finger; the drag's end says whether the
+    /// row follows on.
+    static func follows(_ following: Bool, dragged: Bool, inView: Bool) -> Bool? {
+        dragged ? nil : following || inView
     }
 
     /// The row from a moment on, kept within the recording.

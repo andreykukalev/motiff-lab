@@ -363,6 +363,28 @@ final class PolkaRecordingSessionTests: XCTestCase {
         again.disappeared()
     }
 
+    /// Two changes made one after the other, before music-core has answered the first: the player keeps the later
+    /// one all the way. The first answer, which holds the earlier value, is what the piece keeps for that instant, but
+    /// it does not take the later change back from what is heard.
+    func testOnlyTheLastAnswerOfMusicCoreDrivesThePlayer() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let settings = session.settings
+        let player = session.player
+        // Each answer as it comes: the semitones music-core keeps, and those heard before the answer is followed.
+        var answered: [[Int]] = []
+        let answers = settings.$work.dropFirst().sink { work in
+            answered.append([work?.sound.semitones ?? 0, player.semitones])
+        }
+        defer { answers.cancel() }
+        settings.set(.semitones(3))
+        settings.set(.semitones(5))
+        await settings.kept()
+        XCTAssertEqual(answered, [[3, 5], [5, 5]], "the answer to the first change left the later one heard")
+        XCTAssertEqual(player.semitones, 5)
+        XCTAssertEqual(settings.work?.sound.semitones, 5)
+    }
+
     /// A piece a later version saved is opened read-only (0026): its sound changes as any other's, and its file is
     /// not written.
     func testAPieceOpenedReadOnlyChangesTheSoundAndItsFileIsNotWritten() async throws {

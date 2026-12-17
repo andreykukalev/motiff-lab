@@ -153,15 +153,16 @@ struct PolkaRecordingWaveView<Over: View>: View {
     }
 
     /// While the sound plays over the row drawn close: the row pages on when the sound leaves it; under the finger
-    /// that moves it, and moved away by the musician, it stays until the sound is in it again or «Вернуться к игре»
-    /// is pressed (`RecordingWaveZoom.follows`).
+    /// that moves it nothing follows, and moved away by the musician it stays until the sound is in it again or
+    /// «Вернуться к игре» is pressed (`RecordingWaveZoom.follows`).
     private func followClose() async {
         while !Task.isCancelled, player.state == .playing {
             try? await Task.sleep(for: .seconds(RecordingWaveRows.followEvery))
             session.publishChange(forVoiceOver: UIAccessibility.isVoiceOverRunning)
             guard !Task.isCancelled else { return }
-            following = RecordingWaveZoom.follows(following, dragged: dragFrom != nil, inView: session.soundInView)
-            if following { session.followSound() }
+            guard let follows = RecordingWaveZoom.follows(following, dragged: dragFrom != nil, inView: session.soundInView) else { continue }
+            following = follows
+            if follows { session.followSound() }
         }
     }
 

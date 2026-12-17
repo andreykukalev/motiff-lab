@@ -67,7 +67,7 @@ struct PolkaPieceScreen: View {
         .task {
             // Once the notes have landed with their marks: the materials' call to music-core is not in a piece's opening.
             _ = await session.score.whenRendered()
-            await materials.read()
+            if !Task.isCancelled { await materials.read() }
         }
         .onChange(of: recording) { _, shown in session.coverNotes(shown != nil) }
     }

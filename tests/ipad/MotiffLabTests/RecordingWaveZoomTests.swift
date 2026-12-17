@@ -93,6 +93,17 @@ final class RecordingWaveZoomTests: XCTestCase {
         XCTAssertEqual(zoom.following(197_000, width: width, length: length).start(width: width, length: length), 178_000)
     }
 
+    /// E-recscreen-16: under the finger that moves the row, a look for the playing sound changes nothing, so the row is
+    /// not taken back to the sound and «Вернуться к игре» does not come and go; with the finger off, the row follows
+    /// as before the look, and again once the sound is in it.
+    func testALookForThePlayingSoundLeavesTheRowUnderTheFingerAlone() {
+        XCTAssertNil(RecordingWaveZoom.follows(true, dragged: true, inView: false), "dragged away from the sound: not paged back")
+        XCTAssertNil(RecordingWaveZoom.follows(false, dragged: true, inView: true))
+        XCTAssertEqual(RecordingWaveZoom.follows(true, dragged: false, inView: false), true, "the sound left the row by itself: it pages on")
+        XCTAssertEqual(RecordingWaveZoom.follows(false, dragged: false, inView: false), false, "moved away by the musician: it stays")
+        XCTAssertEqual(RecordingWaveZoom.follows(false, dragged: false, inView: true), true, "the sound is in the row again")
+    }
+
     func testAnEdgesExactTimeHasTheTenthsOfItsSecond() {
         XCTAssertEqual(RecordingSegment.tenth(of: 12_437), 4)
         XCTAssertEqual(RecordingSegment.tenth(of: 25_800), 8)
