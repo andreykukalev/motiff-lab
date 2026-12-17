@@ -309,9 +309,11 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         defer { session.disappeared() }
         let keeper = session.settings
         keeper.set(.speed(80))
-        async let marked = keeper.add(start: 500, end: nil, name: nil)
-        async let saved = keeper.add(start: 1_000, end: 3_000, name: "Theme")
-        let made = await [marked, saved]
+        // The mark's call first, then the save's, both before either answers: on the old keeper the save took the
+        // mark's entry in this order (async lets reach the main actor in no fixed order).
+        let marked = Task { await keeper.add(start: 500, end: nil, name: nil) }
+        let saved = Task { await keeper.add(start: 1_000, end: 3_000, name: "Theme") }
+        let made = [await marked.value, await saved.value]
         let mark = try XCTUnwrap(made[0])
         let theme = try XCTUnwrap(made[1])
         XCTAssertEqual([mark.startMs, mark.endMs], [500, nil])
