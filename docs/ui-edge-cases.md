@@ -146,6 +146,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   страницам» the view that holds it opens, whatever offset across the row was kept; «Лентой» scrolls to it as before, so
   either way the notes come back on the page left, not the first · as a place gone to (E-score-14), the PDF's own
   (E-pdf-7) · v1.7 r-1; node test `view-anchor`, page scenario `score-page-turn` (b-1), `PageViewTests`
+- `E-score-28` · A key or a pedal pressed while the row a finger let go is still coming to rest (the browser has snapped
+  it, its settling timer has not run yet) · the row comes to rest first and the turn goes from the view the player sees,
+  not the one the finger left; before, the turn counted from the old view and could do nothing · as the row at rest
+  (E-score-21 for the turn by hand) · 2.0 stage 2 (page scenario `score-page-drag` step 16 failed now and then on CI);
+  page scenario `score-page-drag`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

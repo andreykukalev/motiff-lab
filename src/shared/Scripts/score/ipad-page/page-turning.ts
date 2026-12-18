@@ -125,6 +125,9 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
     if (!turningPages() || chosen === null || all.length === 0) {
         return false;
     }
+    // A key or a pedal right after a finger let the row go: the row comes to rest first (`settle`, not waiting for its
+    // timer), so the turn goes from the view the player sees, not the one the finger left (E-score-28).
+    restNow();
     const moved = turnView(Number(by) || 0, all.length, chosen.size);
     // E-score-21: a turn by hand holds the view while the music plays, until the next Play or a touch on the playhead.
     if (moved && by !== 0) {
@@ -265,6 +268,16 @@ export function holdTurningWhileWriting(on: boolean): void {
     }
 }
 
+/** The row comes to rest at once when its timer (`settleSoon`) is still running; nothing when it is not. */
+function restNow(): void {
+    if (settling === 0) {
+        return;
+    }
+    window.clearTimeout(settling);
+    settling = 0;
+    settle();
+}
+
 /** Starts the timer after which the row, standing still, comes to rest on the nearest view (`settle`). */
 function settleSoon(): void {
     window.clearTimeout(settling);
@@ -278,6 +291,7 @@ function settleSoon(): void {
  * Back on the view shown, the next page's top half over it stays.
  */
 function settle(): void {
+    settling = 0;
     const all = pages();
     if (!turningPages() || zoomed() || chosen === null || all.length === 0 || touching || writingOn) {
         return;
