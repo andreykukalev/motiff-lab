@@ -53,15 +53,19 @@ extension View {
 /// title, by composer or by the date opened; one composer, one tag, one playlist and «Только PDF без нот»; a filter set
 /// has the kit's selected look (PolkaDropdown's `marked`); while they or the search narrow the pieces, at the end
 /// «Сохранить подборку» (B-59: kept by name, it updates itself; not offered for a selection already saved, nor while
-/// nothing is found, B-143) and «Сбросить всё», which clears the search and the filters at once.
+/// nothing is found, B-143) and «Сбросить всё», which clears the search and the filters at once. In a row over the pieces,
+/// or one under the other in «Отбор» (L2-04).
 struct PolkaLibraryFilters: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
     let text: UIText
+    var axis = Axis.horizontal
     let saveSelection: () -> Void
 
     var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
+        let stack = axis == .horizontal ? AnyLayout(HStackLayout(spacing: PolkaSpace.sm))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: PolkaSpace.sm))
+        stack {
             dropdown("polkaLibrary.composer", library.composers, $library.query.composer)
             dropdown("polkaLibrary.tag", library.tags, $library.query.tag)
             if !library.playlists.isEmpty {

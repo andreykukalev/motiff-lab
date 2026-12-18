@@ -33,6 +33,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift` (with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).
+- `PolkaFlow.swift`: `PolkaFlow`, a layout that puts its subviews in rows and wraps them (the library card's materials
+  and tags, the gallery's rows).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryPages.swift`: every component in its
   states, opened in place of the app by `-ml-polka-gallery` (`-ml-polka-theme light|dark`), pictured by
   `tests/ipad/MotiffLabScreens/PolkaGalleryUITests.swift`.

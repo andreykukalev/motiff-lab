@@ -2,9 +2,11 @@ import XCTest
 @testable import MotiffLab
 
 /// What the library of «Полка» lists (brief 4.1.4–4.1.6, 6.8.2; PolkaLibraryList): the search finds a piece whatever the
-/// letter case and the accents, «е» finds «ё», every word typed must be found; the pieces stand in groups by their first
-/// letter, by composer (those without one last) or by when they were opened; while a filter narrows and nothing is found,
-/// it says how many the search alone finds (B-143); and a library of 201 pieces is listed well within a key's 100 ms.
+/// letter case and the accents, «е» finds «ё», every word typed must be found; from 20 pieces found they stand in groups by
+/// their first letter or by composer (those without one last), fewer in one list without groups (kit rules, L2-03), and
+/// by when they were opened at any count (Andrei's answer 10 of 17.12); the index at the list's edge says each letter's
+/// pieces and the letter at the top; while a filter narrows and nothing is found, it says how many the search alone finds
+/// (B-143); and a library of 201 pieces is listed well within a key's 100 ms.
 final class PolkaLibraryListTests: XCTestCase {
     private let russian = Locale(identifier: "ru")
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -30,8 +32,13 @@ final class PolkaLibraryListTests: XCTestCase {
         ]
     }
 
-    private func list(_ query: LibraryQuery) -> PolkaLibraryList {
-        PolkaLibraryList.of(shelf, query, locale: russian, now: now, calendar: calendar)
+    /// The shelf and enough studies by Черни under «Э» to stand in groups (20 pieces in all).
+    private var large: [LibraryEntry] {
+        shelf + (1...(LibraryShelf.groupsFrom - shelf.count)).map { entry("Этюд \($0)", "Карл Черни") }
+    }
+
+    private func list(_ query: LibraryQuery, _ pieces: [LibraryEntry]? = nil) -> PolkaLibraryList {
+        PolkaLibraryList.of(pieces ?? shelf, query, locale: russian, now: now, calendar: calendar)
     }
 
     private func titles(_ search: String) -> [String] {
@@ -56,23 +63,59 @@ final class PolkaLibraryListTests: XCTestCase {
     }
 
     func testByTitleGroupsUnderTheFirstLetterFromA() {
-        let made = list(LibraryQuery())
+        let made = list(LibraryQuery(), large)
+        let letters = made.index.map(\.letter)
         // The Cyrillic letters in their order; where the Latin ones stand is the language's collation.
-        XCTAssertEqual(made.letters.filter { $0 != "F" }, ["В", "Е", "И", "М"])
-        XCTAssertEqual(Set(made.letters), ["В", "Е", "И", "М", "F"])
+        XCTAssertEqual(letters.filter { $0 != "F" }, ["В", "Е", "И", "М", "Э"])
+        XCTAssertEqual(Set(letters), ["В", "Е", "И", "М", "Э", "F"])
         let waltzes = made.groups.first { $0.kind == .letter("В") }
         XCTAssertEqual(waltzes?.pieces.map(\.title), ["Вальс до-диез минор", "Вальс ля минор"])
+        XCTAssertEqual(made.index.first { $0.letter == "Э" }?.pieces, 14, "«Буква Э, 14 пьес»")
     }
 
     func testByComposerPutsThePiecesWithoutOneLast() {
         var query = LibraryQuery()
         query.sort = .composer
-        let kinds = list(query).groups.map(\.kind)
+        let made = list(query, large)
+        let kinds = made.groups.map(\.kind)
         XCTAssertEqual(kinds.last, .composer(nil))
-        XCTAssertEqual(kinds.count, 5)
+        XCTAssertEqual(kinds.count, 6)
         XCTAssertTrue(kinds.contains(.composer("Фредерик Шопен")))
+        // The index by composer: each name's first letter, the pieces without a composer under none.
+        XCTAssertEqual(Set(made.index.map(\.letter)), ["L", "Н", "Ф", "К"])
+        XCTAssertEqual(made.index.first { $0.letter == "К" }?.pieces, 15, "Карл Черни and Кристиан Петцольд under «К»")
     }
 
+    /// Kit rules, «Группы» (L2-03): fewer than 20 pieces found stand in one list without a header, by title or composer;
+    /// the order by composer still puts the pieces without one last.
+    func testFewerThanTwentyPiecesStandInOneListWithoutGroups() {
+        let byTitle = list(LibraryQuery())
+        XCTAssertEqual(byTitle.groups.map(\.kind), [.all])
+        XCTAssertEqual(byTitle.groups.first?.pieces.count, shelf.count)
+        XCTAssertEqual(byTitle.index, [], "no letters at the edge without letter groups")
+        var query = LibraryQuery()
+        query.sort = .composer
+        let byComposer = list(query)
+        XCTAssertEqual(byComposer.groups.map(\.kind), [.all])
+        XCTAssertEqual(byComposer.groups.first?.pieces.last?.title, "Импровизация")
+        XCTAssertEqual(list(LibraryQuery(search: "карнавал")).groups, [], "nothing found, no group")
+        XCTAssertEqual(list(LibraryQuery(), large).groups.count, 6, "from 20 the letters")
+    }
+
+    /// The letter the index marks is the one of the group at the list's top, the first shown in the list's order; the
+    /// pieces without a composer are under none.
+    func testTheIndexMarksTheLetterOfTheGroupAtTheTop() {
+        let byTitle = list(LibraryQuery(), large)
+        XCTAssertEqual(byTitle.indexLetter(shown: ["letter:М", "letter:Э"])?.letter, "М")
+        XCTAssertNil(byTitle.indexLetter(shown: []))
+        var query = LibraryQuery()
+        query.sort = .composer
+        let byComposer = list(query, large)
+        XCTAssertEqual(byComposer.indexLetter(shown: ["composer:Карл Черни"])?.letter, "К")
+        XCTAssertNil(byComposer.indexLetter(shown: ["composer:"]), "the pieces without a composer")
+    }
+
+    /// At any count (Andrei's answer 10 of 17.12): six pieces still stand under their dates.
     func testByDateOpenedGroupsTodayThisWeekAndEarlier() {
         var query = LibraryQuery()
         query.sort = .recent
