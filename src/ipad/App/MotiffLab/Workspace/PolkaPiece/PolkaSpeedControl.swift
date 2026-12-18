@@ -92,9 +92,9 @@ private struct PolkaSpeedPopover<Extra: View>: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(now))
             }
-            PolkaSegments(name: text["polkaPiece.speed.steps"], options: TempoReading.steps.filter(range.contains).map {
+            PolkaPresets(name: text["polkaPiece.speed.steps"], options: TempoReading.steps.filter(range.contains).map {
                 PolkaOption(value: $0, title: String($0), spoken: text.percent($0))
-            }, selection: percent, type: PolkaType.preset, chosenType: PolkaType.preset.bolder)
+            }, selection: percent)
             PolkaSlider(name: text["polkaPiece.speed"], range: range, value: percent, step: PolkaBehavior.speedStep,
                         marks: TempoReading.sliderMarks, spoken: spoken)
             if let hint {

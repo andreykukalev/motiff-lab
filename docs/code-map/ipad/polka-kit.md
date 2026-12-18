@@ -31,8 +31,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`
-  and the held button), `PolkaSegments.swift` (an option's `spoken` words; `type` and `chosenType`, the speed's presets in
-  `typography.preset`, one face heavier when chosen, `PolkaTextStyle.bolder`; none chosen when the value is no option),
+  and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
+  framed buttons in `typography.preset`, the chosen one in an `ink` frame on `surface-3` and one face heavier,
+  `PolkaTextStyle.bolder`; none chosen when the value is no option),
   `PolkaSlider.swift` (R-05's slider, `size.slider`: track, thumb, ticks every `step` and long ones with their numbers
   every `marks`; the value of its grid under the finger anywhere along its 60-high row, one adjustable element;
   `ClosedRange.stepped`, the one rule of a step to the grid's next value), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
