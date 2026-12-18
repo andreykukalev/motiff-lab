@@ -268,6 +268,16 @@ final class PolkaPieceSession: ObservableObject {
     func show(tick: Double) {
         Task { await score.reveal(tick) }
     }
+
+    /// «Такт до места» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
+    /// the cursor follows as for an edge moved, kept where it is inside what sounds, else at its start, playing on
+    /// (E-leadbar-2). Changes the player's loop and position. Here beside `leadBar`, its one writer.
+    func toggleLeadBar() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        leadBar.toggle()
+        player.apply(.select(whatSounds, .edge))
+        syncPlayheads()
+    }
 }
 
 extension PolkaPieceSession.Notice {

@@ -29,16 +29,6 @@ extension PolkaPieceSession {
         player.apply(.cycle)
     }
 
-    /// «Такт до места» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;
-    /// the cursor follows as for an edge moved, kept where it is inside what sounds, else at its start, playing on
-    /// (E-leadbar-2). Changes the player's loop and position.
-    func toggleLeadBar() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        leadBar.toggle()
-        player.apply(.select(whatSounds, .edge))
-        syncPlayheads()
-    }
-
     /// What sounds now: the place as Play takes it, with the bar before it while «Такт до места» is on.
     var whatSounds: Range<Double>? {
         sounding(score.focusModel.playRange?.range)
