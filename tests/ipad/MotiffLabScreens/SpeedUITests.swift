@@ -382,7 +382,7 @@ final class SpeedUITests: XCTestCase {
     /// The speed's popover opened by the tempo's number until its ramp shows, closed again by a touch outside, not timed.
     private func speedPanel(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
-        let ramp = walk.element("Ускоряться с каждым кругом")
+        let ramp = walk.element("Ускорять по кругу")
         Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
             open.tap()
         }, until: { ramp.exists }, back: {

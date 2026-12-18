@@ -54,6 +54,7 @@
   "place-ring": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): ручка края места: кольцо 18 в зоне 44" },
   "place-ring-border": { "$type": "dimension", "$value": "3px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): кольцо ручки белое, рамка edge 3 pt" },
   "lead-bar-edge": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): такт до места: пунктирный край edge 2 pt" },
+  "lead-bar-stripe": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)" },
   "strip-track": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16" },
   "strip-place-border": { "$type": "dimension", "$value": "1.5px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5" },
   "strip-viewport-border": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, рамка ink 2" },

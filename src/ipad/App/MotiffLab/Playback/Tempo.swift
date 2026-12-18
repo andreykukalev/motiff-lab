@@ -181,16 +181,43 @@ struct TempoReading: Equatable, Sendable {
 
     /// The piece tempo as `pieceText` writes it, with `beats` for its number: «888» for the widest it can read.
     func pieceText(beats: String) -> String {
+        mark(note, beats)
+    }
+
+    /// The note the meter at the start counts, as a metronome mark writes it: "𝅗𝅥" where it counts half notes (2/2,
+    /// 3/2: `halfBeat`), else the beat's (`note`).
+    var countedNote: String { halfBeat ? "𝅗𝅥" : note }
+
+    /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts, so what it
+    /// is counted in is never lost: «♩ = 72», «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2 (in halves as «Свой темп» says them,
+    /// `halves`), «♩ ≈ 72» from a recording (Andrei, 18.12, answer 2).
+    var countedText: String {
+        mark(countedNote, String(halfBeat ? Self.halves(startBeats) : startBeats))
+    }
+
+    private func mark(_ sign: String, _ beats: String) -> String {
         switch source {
-        case "assumed": return "\(note) ?"
-        case "inferred": return "\(note) ≈ \(beats)"
-        default: return "\(note) = \(beats)"
+        case "assumed": return "\(sign) ?"
+        case "inferred": return "\(sign) ≈ \(beats)"
+        default: return "\(sign) = \(beats)"
         }
     }
 
     /// Beats a minute heard at `percent`, rounded: the effective speed, the piece tempo × the pace (120 at 80 % is 96).
     func heard(at percent: Int) -> Int {
         Int((beatsPerMinute * Double(percent) / 100).rounded())
+    }
+
+    /// Beats heard at `percent` in the note the meter counts (`countedNote`): halves in 2/2 and 3/2, rounded as
+    /// `countedText` rounds them, else `heard(at:)` (Andrei, 18.12: the speed's heading counts as «Темп пьесы»).
+    func countedHeard(at percent: Int) -> Int {
+        halfBeat ? Self.halves(heard(at: percent)) : heard(at: percent)
+    }
+
+    /// The beat heard at `percent` as a metronome mark writes it, in the note the meter counts: «𝅗𝅥 = 18» in 2/2,
+    /// «♩. = 40» in 6/8, «♩ = 39» in x/4, «♩ ≈ 39» from a recording.
+    func countedHeardText(at percent: Int) -> String {
+        mark(countedNote, String(countedHeard(at: percent)))
     }
 
     /// The effective speed as the pace section says it: "♩ 96", "♩ ≈ 96" from a recording, nil for a recording's own clock.

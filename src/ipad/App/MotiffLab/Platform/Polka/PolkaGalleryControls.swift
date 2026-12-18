@@ -36,6 +36,7 @@ struct PolkaGalleryButtons: View {
 struct PolkaGalleryShelf: View {
     @State private var hands = "both"
     @State private var repeating = true
+    @State private var leading = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
@@ -63,8 +64,10 @@ struct PolkaGalleryShelf: View {
             PolkaGallerySample(name: "Элементы полки: выбранное, обычное, нажатое, недоступное, фокус", surface: .shelf) {
                 PolkaFlow {
                     PolkaShelfItem(icon: .loop, title: "Повтор", selected: repeating) { repeating.toggle() }
-                    PolkaShelfItem(icon: .ctx, title: "±1 такт", spoken: "±1 такт, слушать с тактом до и после") {}
-                    PolkaShelfItem(icon: .join, title: "+ дальше", spoken: "+ дальше, присоединить следующую фразу") {}
+                    PolkaShelfItem(icon: .ctx, title: "Такт до места", detail: leading ? "вкл · с такта 9" : "выкл",
+                                   hint: "Звучит с такта 9, место не меняется", toggle: true, selected: leading) { leading.toggle() }
+                    PolkaShelfItem(icon: .join, title: "Добавить такт 14", detail: "станет 5 тактов", hint: "Место станет тактами 10–14") {}
+                    PolkaShelfItem(icon: .join, title: "Добавить такт", detail: " ", unavailable: "Место уже самое длинное: 32 такта") {}
                     PolkaShelfItemStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaShelfItemFace(icon: .metro, title: "Метроном", selected: false)
                     }
@@ -120,7 +123,7 @@ struct PolkaGalleryChoices: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Переключатель: вкл, выкл, недоступно") {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaToggle(title: "Ускоряться с каждым кругом", detail: "Включает повтор места", isOn: $ramp)
+                    PolkaToggle(title: "Ускорять по кругу", detail: "Включает повтор места", isOn: $ramp)
                     PolkaToggle(title: "Номера и границы ваших фраз", isOn: $phrases)
                     PolkaToggle(title: "Рисунки, заметки, закраска, закладки", detail: "ваши пометки", isOn: $ramp,
                                 unavailable: "Пометки скрыты, пока открыты другие ноты")
@@ -141,6 +144,10 @@ struct PolkaGalleryChoices: View {
                         PolkaOption(value: "all", title: "Все"), PolkaOption(value: "chopin", title: "Фредерик Шопен"),
                     ], selection: $composer, marked: composer != "all")
                 }
+            }
+            PolkaGallerySample(name: "Выход из игры с листа: ведите до конца, касание не выходит") {
+                PolkaExitSlider(name: "Выйти из игры с листа", slide: "Ведите до конца, чтобы выйти",
+                                release: "Отпустите, чтобы выйти") {}
             }
             PolkaGallerySample(name: "Сегменты и шаг на бумаге") {
                 PolkaFlow {

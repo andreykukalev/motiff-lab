@@ -52,13 +52,19 @@ extension PolkaSize {
 
 /// An item of the shelf (kit rules, «Компоненты и состояния»): 68×60, an icon of 26 over its `shelf-label`, `on-ledge`
 /// on the dark shelf; pressed `ledge-2`, selected in brass with a 22×3 bar under the label, `nodata` when it cannot act.
-/// With an accessibility text size the label goes and the icon stays, VoiceOver still reading the name (kit rules,
-/// «Размер текста», предложено). A VoiceOver name starts with the visible label («±1 такт, слушать с тактом до и после»);
-/// Voice Control takes the visible label alone.
+/// With a `detail` it is the wide item of 17.12 («Такт до места», «Добавить такт N»; kit «Курсор звука, место и что
+/// звучит», C-04, C-05): 110 wide, an icon of 22, the label and under it the detail in `shelf-sub`, `on-ledge-muted`.
+/// With an accessibility text size the words go and the icon stays, VoiceOver still reading the name (kit rules,
+/// «Размер текста», предложено). A VoiceOver name starts with the visible label («Повтор, играть место по кругу»), or is
+/// the label alone with the rest in `hint` (17.12: «Добавить такт 9», «место станет тактами 5–9»); `toggle` reads it as
+/// a switch, on while `selected`. Voice Control takes the visible label alone.
 struct PolkaShelfItem: View {
     let icon: PolkaIconName
     let title: String
+    var detail: String?
     var spoken: String?
+    var hint: String?
+    var toggle = false
     var selected = false
     var unavailable: String?
     let action: () -> Void
@@ -66,13 +72,16 @@ struct PolkaShelfItem: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let words = !typeSize.isAccessibilitySize
         Button(action: action) {
-            PolkaShelfItemFace(icon: icon, title: typeSize.isAccessibilitySize ? nil : title, selected: selected)
+            PolkaShelfItemFace(icon: icon, title: words ? title : nil, detail: words ? detail : nil, selected: selected,
+                               size: detail == nil ? PolkaMeasure.iconShelf : PolkaMeasure.iconLarge)
         }
-        .buttonStyle(PolkaShelfItemStyle(selected: selected))
-        .polkaUnavailable(unavailable)
+        .buttonStyle(PolkaShelfItemStyle(selected: selected, width: detail == nil ? PolkaMeasure.shelfItemWidth : PolkaSize.shelfItemWide))
+        .polkaUnavailable(unavailable, hint: hint ?? "")
         .accessibilityLabel(spoken ?? title)
         .accessibilityInputLabels([title])
+        .accessibilityAddTraits(toggle ? .isToggle : [])
         .polkaSelected(selected)
     }
 }
@@ -101,18 +110,23 @@ struct PolkaShelfIconButton: View {
     }
 }
 
-/// What an item shows: the icon, the label and the selection's bar (clear while not selected, so nothing moves).
+/// What an item shows: the icon, the label, the wide item's detail and the selection's bar (clear while not selected,
+/// so nothing moves).
 struct PolkaShelfItemFace: View {
     let icon: PolkaIconName
     let title: String?
+    var detail: String?
     let selected: Bool
     var size = PolkaMeasure.iconShelf
 
     var body: some View {
-        VStack(spacing: PolkaSpace.xs) {
+        VStack(spacing: detail == nil ? PolkaSpace.xs : PolkaSpace.xxs) {
             PolkaIcon(icon, size: size)
             if let title {
                 Text(title).polkaText(PolkaType.shelfLabel).lineLimit(1)
+            }
+            if let detail {
+                Text(detail).polkaText(PolkaType.shelfSub).foregroundStyle(PolkaColor.onLedgeMuted).lineLimit(1)
             }
             Capsule()
                 .fill(selected ? PolkaColor.brass : Color.clear)

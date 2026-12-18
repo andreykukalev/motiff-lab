@@ -6,9 +6,9 @@ import XCTest
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
-/// place, the shelf's items act once the sound has loaded (B-62 to B-65: «Повтор», the next stretch, «+ дальше», the tempo's
-/// popover), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
-/// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
+/// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», «Такт до места», «Добавить
+/// такт N» with «Убрать такт N», no arrows without an own phrase, the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
 final class PolkaPieceUITests: XCTestCase {
@@ -63,12 +63,13 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
-        try walk.need(walk.button("±1 такт, слушать с тактом до и после"), "«±1 такт»")
+        try walk.need(walk.element("Такт до места"), "«Такт до места»")
+        XCTAssertFalse(walk.button("Следующая фраза").exists, "no arrows without an own phrase (brief 4.3.12)")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
-        try walk.press(walk.button("Следующая фраза"), "the next stretch")
-        try walk.press(walk.button("+ дальше, присоединить следующую фразу"), "«+ дальше»")
-        walk.shot(name + "-joined")
+        try leadBar(walk)
+        try addBar(walk, name)
+        try strip(walk, name)
         try speed(walk, name)
         try ownTempo(walk, name)
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
@@ -76,15 +77,29 @@ final class PolkaPieceUITests: XCTestCase {
         try halfPageSwitch(walk)
         walk.shot(name + "-more")
         try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
-        let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
+        try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
         XCTAssertFalse(walk.button("Библиотека").exists, "only the notes show while sight-reading")
         walk.shot(name + "-sight")
-        // Its label, held, leaves: the label stands at the cover's top, at its end (B-27), the kit's `space.md` inside its
-        // edges and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.maxX - 12 - 44, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
-        try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
+        try sightReadingExit(walk)
         try touchGuide(walk, name)
         try details(walk, name)
+    }
+
+    /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
+    /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
+    /// leaves.
+    private func sightReadingExit(_ walk: Walk) throws {
+        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top")
+        let origin = walk.app.coordinate(withNormalizedOffset: .zero)
+        let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
+        handle.tap()
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a tap on the slider does not leave")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.midX, dy: slider.midY)))
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a drag halfway springs back")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
+        try walk.need(walk.button("Библиотека"), "the screen back after the slider was slid to its end", timeout: 6)
     }
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
@@ -112,6 +127,59 @@ final class PolkaPieceUITests: XCTestCase {
         }
         try walk.press(walk.button("Пауза"), "Pause")
         try walk.until("the sound paused") { !$0.on("playing") }
+    }
+
+    /// «Такт до места» (C-04, brief 4.4.3), checked in the app's state (the probe's `sounds`, what the player sounds): on,
+    /// the switch is chosen, what sounds starts before the place and ends with it, and the place stays as it was; off
+    /// again, what sounds is the place alone, as the rest of the walk plays it. The switch is a toggle to VoiceOver, so it
+    /// is found whatever its kind. The walk's place is no bar of the piece's start, so the switch must act here.
+    private func leadBar(_ walk: Walk) throws {
+        let lead = walk.element("Такт до места")
+        let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
+        guard let place = chosen.span("sel") else { return }
+        guard lead.isEnabled else {
+            XCTFail("«Такт до места» cannot act on the walk's place \(place) (the piece's first bar?): its step is not walked")
+            return
+        }
+        try walk.press(lead, "«Такт до места» on")
+        try walk.until("what sounds starts a bar before the place and ends with it, the place as it was") { probe in
+            guard let sounds = probe.span("sounds") else { return false }
+            return probe.span("sel") == place && sounds.lowerBound < place.lowerBound && sounds.upperBound == place.upperBound
+        }
+        try walk.see("«Такт до места» chosen") { lead.isSelected || lead.value as? String == "1" }
+        try walk.press(lead, "«Такт до места» off")
+        try walk.until("the place alone sounds again") { $0.span("sounds") == place && $0.span("sel") == place }
+        try walk.see("«Такт до места» off") { !lead.isSelected && lead.value as? String != "1" }
+    }
+
+    /// «Добавить такт N» (C-05, brief 4.3.13): the place one bar longer at its end, told with «Убрать такт N», which takes
+    /// the bar back.
+    private func addBar(_ walk: Walk, _ name: String) throws {
+        let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
+        guard let place = chosen.span("sel") else { return }
+        try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N»")
+        try walk.until("the place a bar longer, from the same start") { probe in
+            guard let now = probe.span("sel") else { return false }
+            return now.lowerBound == place.lowerBound && now.upperBound > place.upperBound
+        }
+        walk.shot(name + "-added")
+        try walk.press(walk.button(beginning: "Убрать такт"), "the notice's «Убрать такт N»")
+        try walk.until("the place as it was before the bar") { $0.span("sel") == place }
+    }
+
+    /// The overview strip (C-07; kit rules, «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»): a
+    /// touch near the end of its track scrolls the notes there, as its value («На экране такты …») says, and the place and
+    /// the cursor stay where they were.
+    private func strip(_ walk: Walk, _ name: String) throws {
+        let before = try walk.until("the place chosen, the sound paused") { $0.span("sel") != nil && !$0.on("playing") }
+        let strip = try walk.need(walk.element(id: "ml-strip"), "the overview strip")
+        let shown = strip.value as? String
+        strip.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        try walk.see("the notes scrolled towards the piece's end") { strip.value as? String != shown }
+        walk.shot(name + "-strip")
+        try walk.until("the place and the cursor where they were") { probe in
+            probe.span("sel") == before.span("sel") && probe.int("tick") == before.int("tick")
+        }
     }
 
     /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes
@@ -160,14 +228,14 @@ final class PolkaPieceUITests: XCTestCase {
         tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.see("a step slower by 5 %") { walk.tempo().value as? String == "95 %" }
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
+        try walk.need(walk.element("Ускорять по кругу"), "the ramp's switch")
         walk.shot(name + "-speed")
         let presets = ["50 %", "60 %", "70 %", "80 %", "90 %", "100 %", "110 %"]
         XCTAssertEqual(presets.filter { walk.button($0).isSelected }, [], "95 % is no preset, so none is chosen")
         try walk.press(walk.button("100 %"), "the preset «100 %»")
         try walk.see("the preset «100 %» chosen") { walk.button("100 %").isSelected }
         walk.outside()
-        try walk.see("the popover closed") { !walk.element("Ускоряться с каждым кругом").exists }
+        try walk.see("the popover closed") { !walk.element("Ускорять по кругу").exists }
         try walk.see("the preset set the tempo") { walk.tempo().value as? String == before }
     }
 
@@ -274,7 +342,7 @@ final class PolkaPieceUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
-        try walk.need(walk.element("Вся пьеса одной линией: где вы сейчас и где ваши пометки"), "the whole-piece strip")
+        try walk.need(walk.element("Обзор пьесы"), "the overview strip")
         try walk.need(walk.element("Дважды коснитесь такта, чтобы выбрать место"), "the shelf's hint with no place")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         walk.shot("polka-piece-" + side)

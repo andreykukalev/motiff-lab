@@ -140,7 +140,7 @@ final class PageViewModel: ObservableObject {
         keep(next)
     }
 
-    /// «Игра с листа» on (the piece screen's «Ещё») or off (its label held, VoiceOver's action).
+    /// «Игра с листа» on (the piece screen's «Ещё») or off (its exit slider, VoiceOver's action, Esc or Cmd+.).
     func choose(concert on: Bool) {
         guard on != concert else { return }
         concert = on

@@ -540,6 +540,8 @@ enum PolkaMeasure {
     static let placeRingBorder: CGFloat = 3
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): такт до места: пунктирный край edge 2 pt
     static let leadBarEdge: CGFloat = 2
+    /// kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)
+    static let leadBarStripe: CGFloat = 6
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16
     static let stripTrack: CGFloat = 16
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5

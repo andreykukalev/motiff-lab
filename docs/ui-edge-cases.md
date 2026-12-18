@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -411,7 +411,7 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   (no palette, no tool), the marks shown and not changed (answer 8а); keys and pedals turn as in «Вид страницы» (§4.1),
   the pages' view keeping the keyboard under the cover; «Лентой» they do what the view does with them · spec §5 · v1.7
   e-7; `ConcertModeTests`
-- `E-concert-3` · A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
+- `E-concert-3` · (1.x; in 2.0 the exit slider leaves instead: `E-sight-1`) A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
   turns forward; once the hold begins (0.3 s) the tap fails, so a hold never turns; a finger that moves out of the
   corner, a touch the iPad takes away (a call, Control Centre, the app sent to the background) or a release before the
   circle fills: the circle goes and nothing happens; full, once, «Пюпитр» on this piece and on the same page, concert
@@ -2344,3 +2344,73 @@ Format: id · the case · what the app does · source · tests.
   moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
 - `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
   no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
+
+## The shelf's bars, the overview strip and sight-reading's exit, of 2.0 «Полка» (lanes T, S, D of 17 December)
+
+Kit rules, «Курсор звука, место и что звучит» and «Игра с листа: выход сдвигом»; brief 4.2.11, 4.3.12, 4.3.13, 4.4.3,
+6.8.4; canvas C-01…C-08, D-01…D-03; Andrei's answers of 17.12 (brief 7.25).
+Format: id · the case · what the app does · source · tests.
+
+- `E-leadbar-1` · «Такт до места» on a place that starts at the piece's first bar (bar 1 of a piece without a pickup,
+  or the pickup itself) · the switch cannot act and says why («Перед местом нет такта: оно в начале пьесы»); bar 1
+  after a pickup has the pickup before it, which then sounds («вкл · с затакта») · kit rules, «Недоступное»; a pickup
+  is the lead into bar 1 · `PolkaPieceJoinTests.testTheFirstBarHasNoLeadBar`
+- `E-leadbar-2` · «Такт до места» turned on or off, playing or paused, the cursor inside or outside the place · the
+  place stays; what sounds gains or loses the bar before it, and the cursor follows as for an edge moved: it stays
+  where it is inside what sounds, else goes to its start, playing on; the switch stays as chosen when the place changes
+  and applies to the new place, off as the piece opens (Andrei's answer 4) · kit rules, «Правило состояния»: «Сдвиг
+  края» · `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`, `PolkaPieceUITests.leadBar` (the probe's
+  `sounds`)
+- `E-leadbar-3` · A place that starts inside its bar, with «Такт до места» on · what sounds starts at the start of the
+  whole bar before the bar the place starts in · «такт до места» is a bar, as the strip and the notes draw it ·
+  `PolkaPieceJoinTests.testAPlaceStartingInsideItsBarLeadsFromTheWholeBarBefore`
+- `E-leadbar-4` · A new place chosen with «Такт до места» on · the cursor goes to the start of what sounds, the bar
+  before the place, and the notice says so: «Место: такты 9–10, звучит с такта 8. Курсор в начале.» («…с затакта»
+  before bar 1), not «Курсор в его начале» · kit rules: a new place puts the cursor at the start of what sounds ·
+  `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`
+- `E-addbar-1` · «Добавить такт» on a place that ends at the piece's last bar · it cannot act, its title has no
+  number, and it says why («Дальше пьеса кончается: место уже у её конца.») · kit rules, «Недоступное» ·
+  `PolkaPieceJoinTests.testNoBarIsAddedAtThePiecesEnd`
+- `E-addbar-2` · «Добавить такт» on a place of 32 bars, the most music-core keeps in one · it cannot act and says so
+  («Место уже самое длинное: 32 такта») before music-core is asked; at the piece's end that reason is said first ·
+  brief 4.3.13 («> 32 bars refused») · `PolkaPieceJoinTests.testNoBarIsAddedToTheLongestPlace`
+- `E-addbar-3` · «Добавить такт» pressed again and again, or «Убрать такт N» after it · each press adds one bar and
+  tells it with its own «Убрать такт N», which takes back that one bar (the step's Undo); the cursor stays where it is
+  inside the place (an edge moved); a press while music-core has not answered the one before does nothing (it would
+  ask for the same bar again, a second step and notice) · as «Вернуть прежнее» (`bringBack`) ·
+  `PolkaPieceUITests.addBar`, `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`
+- `E-addbar-4` · An edge or a handle moved, or another place chosen, while «Убрать такт N» (or a new place's «Вернуть
+  прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change ·
+  review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`,
+  `PolkaPieceCursorTests.testANewPlacesWayBackGoesOnceAnEdgeMoves`
+- `E-strip-1` · The overview strip with no place chosen · its left says «Место не выбрано» and «Звучит пьеса от
+  курсора», the track has no place and no hatched bar; the cursor's bar stands at the right · kit rules, «Полоса всей
+  пьесы» names only the place's words; with none, Play plays the piece from the cursor (playback model T3) ·
+  `PolkaStripWordsTests.testWithNoPlaceThePieceSoundsFromTheCursor`
+- `E-strip-2` · The strip before the piece's beats are read (the sound still loading, or it failed) · the place's words
+  stand (the selection has its bars), the right slot and the track's bar numbers are empty, and VoiceOver's value is the
+  page in view («страница 2 из 5») until the bars on screen can be said · a number not known is not shown ·
+  `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
+- `E-strip-3` · A touch or a drag on the strip's track, the cursor and the place far from where it goes · the notes
+  scroll there (a touch jumps, a drag follows the finger); the cursor and the place stay; the window of the visible
+  follows the notes · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не трогают»); the touch
+  that jumps is the analysis' assumption of 17.12 · `PolkaPieceUITests.strip`
+- `E-strip-4` · The screen narrower than the strip's words, its track and its slot (Split View, Slide Over) · the words
+  at the left go, the track and the cursor's bar stay; the place and what sounds are still on the shelf and in the
+  notes · the track is the strip's purpose; the kit gives no narrow strip · none (layout)
+- `E-strip-5` · The cursor in a pickup, a place from the pickup · the slot says «затакт», the place «затакт – такт 3 ·
+  4 такта» (the pickup counted as a bar, as the shelf counts it); the track's first number is still «1» · `barsText`,
+  as everywhere · `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
+- `E-sight-1` · Sight-reading's exit slider touched, tapped, slid part of the way, or slid and taken off the iPad's
+  screen (a call, Control Centre) · a tap and a release short of 85 % of the track spring the handle back with the hint
+  gone, and the pages stay; only a release past it leaves; a touch the iPad takes away springs it back too and does not
+  leave, however far it was · kit rules, «Игра с листа: выход сдвигом» (a tap never leaves); a cancelled gesture puts
+  everything back (as E-concert-3) ·
+  `PolkaExitSliderTests`, `PolkaPieceUITests.sightReadingExit`
+- `E-sight-2` · The slider while a finger turns the pages, and a swipe that starts on it · the slider takes its own
+  touch, so a drag on it never turns a page and a tap on it is no tap on the right half; elsewhere the cover turns as
+  before · the slider's touch is its own (one gesture per touch) · `PolkaPieceUITests.sightReadingExit`
+- `E-sight-3` · Esc or Cmd+. on a keyboard, VoiceOver's escape (two fingers' scrub) or Switch Control · each leaves
+  in one action while sight-reading is on, the pages' web view keeping the keyboard; off, the keys are not the notes'
+  (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·
+  `ConcertModeTests.testEscAndCommandPeriodLeaveOnlyWhileSightReading`

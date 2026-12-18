@@ -29,15 +29,18 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
-  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; its number a button with
-52×60 icon button named for VoiceOver and the pointer: the recording's «Отсюда» and «Досюда», 18.12), `PolkaTempo.swift` (`wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; its number a button with
+  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item (with a `detail`, the wide item of 17.12 with its second line, `toggle` for a switch), Play, `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`, and `PolkaShelfIconButton`, a
+  52×60 icon button named for VoiceOver and the pointer: the recording's «Отсюда» and «Досюда», 18.12), `PolkaTempo.swift` (`wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`
   and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
   framed buttons in `typography.preset`, the chosen one in an `ink` frame on `surface-3` and one face heavier,
   `PolkaTextStyle.bolder`; none chosen when the value is no option),
   `PolkaSlider.swift` (R-05's slider, `size.slider`: track, thumb, ticks every `step` and long ones with their numbers
   every `marks`; the value of its grid under the finger anywhere along its 60-high row, one adjustable element;
-  `ClosedRange.stepped`, the one rule of a step to the grid's next value), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's; `width`, one width in every state, the recording's shelf), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
+  `ClosedRange.stepped`, the one rule of a step to the grid's next value), `PolkaExitSlider.swift` (17.12, D-01…D-03:
+  the way out of sight-reading by a slide, `exit-slider` measures, `exit-slider-rest` at rest; a release past
+  `exit-slider-threshold` leaves, short of it the handle springs back, a tap never leaves (`slid(across:)`, `leaves`);
+  its hints while held; one button for VoiceOver whose action and escape leave), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's; `width`, one width in every state, the recording's shelf), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift` (with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).

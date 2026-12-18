@@ -87,7 +87,7 @@ final class ScreensUITests: XCTestCase {
         try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
         let page = strip.value as? String
-        let ramp = walk.element("Ускоряться с каждым кругом")
+        let ramp = walk.element("Ускорять по кругу")
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(ramp, "the speed's popover")
         walk.shot("walk-turn-land")
