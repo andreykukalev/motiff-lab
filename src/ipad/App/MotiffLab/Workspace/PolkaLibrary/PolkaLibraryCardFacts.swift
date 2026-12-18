@@ -38,7 +38,7 @@ enum PolkaLibraryFactsWords {
         if !entry.sources.contains(.notes), entry.sources.contains(.recording) {
             // A piece that is only its recording: where its sound was left, as this iPad keeps it (E-polka-library-1).
             let kept = entry.project.flatMap { defaults.object(forKey: ViewStates.recordingPlaceKey($0)) as? Int }
-            return kept.map { .at(text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
+            return kept.map { Place.at(text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
         }
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }

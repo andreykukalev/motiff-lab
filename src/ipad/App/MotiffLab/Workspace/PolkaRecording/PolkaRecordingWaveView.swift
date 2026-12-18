@@ -276,13 +276,13 @@ struct PolkaRecordingRow: View {
         // The flags over the row and outside its one element: each flag is a button of its own, each handle an element.
         VStack(alignment: .leading, spacing: 0) {
             PolkaRecordingFlags(session: session, rows: rows, row: row)
-            bars(held)
+            element(held)
         }
     }
 
     /// The row's one element for VoiceOver: its bars with what is drawn over them and the time under them, the handles
     /// over it.
-    private func bars(_ held: Range<Int>) -> some View {
+    private func element(_ held: Range<Int>) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             ZStack(alignment: .leading) {
                 segment
@@ -372,7 +372,7 @@ struct PolkaRecordingRow: View {
         let ring = Double(PolkaMeasure.placeRing / 2 + PolkaSpace.xs)
         let arm = Double(PolkaMeasure.placeBracket + PolkaSpace.xs)
         let gap = Double(PolkaSpace.xs)
-        let rings = [at.start, at.end].compactMap { $0.map { ($0 - ring)...($0 + ring) } }
+        let rings = [at.start, at.end].compactMap { handle in handle.map { ($0 - ring)...($0 + ring) } }
         let brackets = [edges.start.map { ($0 - gap)...($0 + arm) }, edges.end.map { ($0 - arm)...($0 + gap) }]
         return rings + brackets.compactMap { $0 }
     }

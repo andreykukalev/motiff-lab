@@ -87,10 +87,10 @@ struct PolkaRecordingFlagLanes: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let lanes = lanes(subviews)
+        let laid = lanes(subviews)
         for (index, anchor) in anchors.enumerated() {
             let x = bounds.minX + anchor.x
-            let foot = bounds.maxY - PolkaRecordingFlags.clearance - PolkaRecordingFlags.rise * CGFloat(lanes[index])
+            let foot = bounds.maxY - PolkaRecordingFlags.clearance - PolkaRecordingFlags.rise * CGFloat(laid[index])
             let name = subviews[anchors.count + index]
             name.place(at: CGPoint(x: x, y: foot), anchor: anchor.leftwards ? .bottomTrailing : .bottomLeading,
                        proposal: ProposedViewSize(name.sizeThatFits(.unspecified)))
