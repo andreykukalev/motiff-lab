@@ -78,7 +78,8 @@ final class ScreensUITests: XCTestCase {
 
     /// A bar chosen, the next page turned to, the speed's popover opened; the iPad turned to portrait and back keeps all
     /// three. The popover is modal for VoiceOver, so XCTest sees only it while it is open: the place is read from the
-    /// probe, and the page once the popover is closed (a touch outside), then it is opened again for the next turn.
+    /// probe, and the page (the strip's first bar on the screen, `firstBar`) once the popover is closed (a touch outside),
+    /// then it is opened again for the next turn.
     private func turn(_ walk: Walk) throws {
         try walk.openFurElise()
         let place = try choosePlace(walk)
@@ -86,7 +87,8 @@ final class ScreensUITests: XCTestCase {
         let first = strip.value as? String
         try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
-        let page = strip.value as? String
+        let page = firstBar(strip)
+        let shown = strip.value as? String
         let ramp = walk.element("Ускорять по кругу")
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(ramp, "the speed's popover")
@@ -104,9 +106,9 @@ final class ScreensUITests: XCTestCase {
             walk.outside()
             try walk.see("the popover closed by a touch outside") { !ramp.exists }
             do {
-                try walk.see("the page kept in \(side)") { strip.value as? String == page }
+                try walk.see("the page kept in \(side)") { page != nil && firstBar(strip) == page }
             } catch {
-                throw walk.miss("the page kept in \(side): «\(page ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
+                throw walk.miss("the page kept in \(side): «\(shown ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
             }
             try walk.until("the place kept by the touch outside") { $0.ready && $0.span("sel") == place }
             if !orientation.isLandscape {
@@ -170,6 +172,14 @@ final class ScreensUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// The first bar on the screen, the page in view's, from the strip's value («На экране такты 33–95 из 105»; before the
+    /// beats are read «страница 2 из 4», its first page): what a turn of the iPad keeps. The value names every bar on the
+    /// screen (#1051), so its last bar is not kept: landscape shows two pages side by side («Две рядом») where portrait
+    /// shows one.
+    private func firstBar(_ strip: XCUIElement) -> Int? {
+        (strip.value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) }
+    }
 
     /// A bar of the first system chosen by a double tap (the kit's gesture, PolkaPieceUITests' place); its span in ticks.
     private func choosePlace(_ walk: Walk) throws -> Range<Int>? {
