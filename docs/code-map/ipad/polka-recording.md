@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 B-146, B-147, B-118, B-10): the screen of a recording, for picking music up by ear: of a piece that is only its
 recording, and of a recording of a piece with notes, opened from the notes' materials button
 ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). Built of the kit ([polka-kit](polka-kit.md)) on the piece
-screen's one frame (`PolkaPieceFrame`) and the recording's player ([playback](playback.md), `RecordingPlayer`). It
+screen's one frame (`PolkaPieceFrame`, [polka-shared](polka-shared.md)) and the recording's player ([playback](playback.md), `RecordingPlayer`). It
 opens the recording, plays it with a looped segment, draws the wave close with the exact edges, and keeps the
 recording's sound («Звук записи») and its saved segments and marks («Отрезки записи», «Метка», B-148) through the
 facade; the pencil and «Получить ноты из записи» are later parts.
@@ -57,7 +57,7 @@ facade; the pencil and «Получить ноты из записи» are later
   recording's order, the empty and read-only lines), `PolkaRecordingEntryRow` (a row and its button with «Назвать» or
   «Переименовать» and «Удалить», VoiceOver's actions too), `PolkaRecordingSegmentsPanelHost` (the panel's host with
   the counts and the footer «Сохранить выделенное как отрезок»), `PolkaRecordingNaming` (the name's dialog over the
-  screen, the library's `PolkaLibraryNameDialog`).
+  screen, the shared `PolkaNameDialog`).
 - `PolkaRecordingFlags.swift`: `PolkaRecordingFlags`, the flags of the entries over a row of the wave, each a button
   that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the
   cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
@@ -89,7 +89,7 @@ facade; the pencil and «Получить ноты из записи» are later
   `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
-  read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
+  read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the shared `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
 - `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, one width in all
   (`shelf-place-width`, E-recscreen-31), Play, «Повтор», the icon
@@ -115,8 +115,9 @@ facade; the pencil and «Получить ноты из записи» are later
   Sources adds one with, `OriginalSounds.Picked.addition`; `-ml-screens-incoming` a file that comes from another app,
   [polka-intake](polka-intake.md)).
 - A recording whose sound is not on this iPad (`Sound.missing`) offers «Добавить файл записи» under its words
-  (`PolkaRecordingMissingSound`, in [polka-intake](polka-intake.md)): the file becomes this recording's sound and
-  `open()` runs again (the part of `appeared` that opens the sound and reads the wave).
+  (`PolkaRecordingMissingSound.swift`, with `PolkaRecordingSession.restoreSound(from:)`): the file becomes this
+  recording's sound (`RecordingIntake.restore`; a file refused is told by `PolkaSoundRefusal.line`) and `open()` runs
+  again (the part of `appeared` that opens the sound and reads the wave); no second piece.
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-recording-segments`, `ml-recording-mark`, `ml-segments-save`,

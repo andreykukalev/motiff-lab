@@ -16,8 +16,8 @@ struct PolkaLibraryTagsDialog: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        PolkaLibraryDialog(title: text["polkaLibrary.tags.all"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
-            PolkaLibraryCloseButton(title: text["polkaLibrary.close"], close: close)
+        PolkaDialog(title: text["polkaLibrary.tags.all"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+            PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(text["polkaLibrary.tags.merge"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)

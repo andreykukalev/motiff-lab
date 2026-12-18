@@ -56,8 +56,8 @@ struct PolkaIntakeSoundDialog: View {
 
     var body: some View {
         let place = PolkaIntakeWhere(library: library, chosen: chosen)
-        PolkaLibraryDialog(title: text[picking ? "polkaIntake.piece.choose" : "polkaIntake.title"], width: PolkaMeasure.dialogNarrowWidth,
-                           close: intake.dismiss) {
+        PolkaDialog(title: text[picking ? "polkaIntake.piece.choose" : "polkaIntake.title"], width: PolkaMeasure.dialogNarrowWidth,
+                    close: intake.dismiss) {
             EmptyView()
         } content: {
             if picking {
@@ -72,7 +72,7 @@ struct PolkaIntakeSoundDialog: View {
                 }
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 if picking {
                     Button(text["polkaIntake.piece.back"]) { picking = false }.buttonStyle(.polka(.normal))
                 } else {
@@ -123,7 +123,7 @@ struct PolkaIntakeRefusedDialog: View {
 
     var body: some View {
         let words = PolkaIntakeWords.refusal(refused, text)
-        PolkaLibraryDialog(title: words.title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
+        PolkaDialog(title: words.title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
             EmptyView()
         } content: {
             HStack(alignment: .top, spacing: PolkaSpace.md) {
@@ -139,7 +139,7 @@ struct PolkaIntakeRefusedDialog: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 Button(text["polkaLibrary.notAdded.ok"], action: close).buttonStyle(.polka(.main))
             }
         }
@@ -162,7 +162,7 @@ extension PolkaIntake.Why {
 }
 
 /// The intake's words (Russian from the canvas where it has them; brief 6.5: what happened and what to do). On the
-/// main actor, as the library's dialog whose words it shares (`PolkaLibraryNotAddedDialog.words`).
+/// main actor, as the library's dialog whose words it shares (`PolkaNotAddedDialog.words`).
 @MainActor
 enum PolkaIntakeWords {
     /// Under a sound's name (B-149): «2:07 · из «Файлов» · копия останется на этом iPad».
@@ -179,12 +179,9 @@ enum PolkaIntakeWords {
     static func refusal(_ refused: PolkaIntake.Refused, _ text: UIText) -> (title: String, what: String, todo: String) {
         let name = refused.name ?? ""
         switch refused.why {
-        case .sound(.protected):
-            return (text["polkaIntake.refused.title"], text.format("polkaIntake.protected", name), text["polkaIntake.protected.advice"])
-        case .sound(.noSpace):
-            return (text["polkaIntake.refused.title"], text["polkaIntake.noSpace"], text["polkaIntake.noSpace.advice"])
-        case .sound:
-            return (text["polkaIntake.refused.title"], text.format("polkaIntake.unreadable", name), text["polkaIntake.unreadable.advice"])
+        case .sound(let sound):
+            let words = PolkaSoundRefusal.words(sound, name: name, text)
+            return (text["polkaIntake.refused.title"], words.what, words.todo)
         case .video(.protected):
             return (text["polkaIntake.video.refused.title"], text["polkaIntake.video.protected"], text["polkaIntake.video.advice"])
         case .video(.noSound):
@@ -194,16 +191,10 @@ enum PolkaIntakeWords {
         case .video(.unreadable):
             return (text["polkaIntake.video.refused.title"], text["polkaIntake.video.unreadable"], text["polkaIntake.video.advice"])
         case .notAdded(let reason):
-            let (what, todo) = PolkaLibraryNotAddedDialog.words(reason, text)
+            let (what, todo) = PolkaNotAddedDialog.words(reason, text)
             return (text["polkaIntake.notAdded.title"], what, todo)
         case .unsaved:
             return (text["polkaIntake.unsaved.title"], text["polkaIntake.unsaved"], text["polkaIntake.unsaved.advice"])
         }
-    }
-
-    /// A refusal in one line, for a notice (the recording's screen, a sound's file not taken for a recording).
-    static func line(_ refusal: RecordingIntake.Refusal, name: String, _ text: UIText) -> String {
-        let words = Self.refusal(PolkaIntake.Refused(name: name, why: .sound(refusal)), text)
-        return words.what + " " + words.todo
     }
 }

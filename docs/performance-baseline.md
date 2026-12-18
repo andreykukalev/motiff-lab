@@ -44,7 +44,7 @@ SPEED-MISS <actions> <repetition>: not done in time
 - Milliseconds, except scrolling: milliseconds of hitches per second of motion (Apple's hitch time ratio). The verdict is
   the 90th percentile's (nearest rank); the median is the upper middle.
 - `by app` (2.0): the app's own clock, an `os_signpost` interval of `PolkaSpeed` (subsystem `lab.motiff`, category
-  `speed`, `Workspace/PolkaPiece/PolkaSpeed.swift`), begun where the action is taken and ended where its answer is drawn.
+  `speed`, `Platform/PolkaSpeed.swift`), begun where the action is taken and ended where its answer is drawn.
   XCTest records it (`XCTOSSignpostMetric`) and prints `measured [Duration (<signpost>), s] … values: […]`; the test
   announces each with `SPEED-SIGNPOST <action> <signpost> budget <ms>` and `tests/ipad/speed-hitches.awk` turns it into
   a SPEED line. No such number holds XCTest's own making of a tap (about 630 ms in 1.19, below).

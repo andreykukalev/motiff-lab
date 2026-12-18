@@ -45,8 +45,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters (in a narrow window behind «Отбор», a
   popover), «Подробно/Кратко»,
   the choosing bar or «N из M. Найдено по …» (`PolkaLibraryFoundWords`); the portrait bar. `PolkaLibrarySections.swift`:
-  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the search field
-  (`polkaLibraryField`), the filters, the order, the tick box.
+  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the filters, the order, the
+  tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
   `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters
   at the edge in every width, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`; the current
@@ -60,12 +60,12 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
   added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
   recording's file is a sound's alone and a protected one is refused first, `RecordingIntake.isProtected`),
-  «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»),
-  «Добавлены не все файлы» (B-139).
+  «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»);
+  «Добавлены не все файлы» (B-139) is the shared `PolkaNotAddedDialog`.
 - `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61), saved by `PieceDetailsFile.save` and
   `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
-  `PolkaLibraryDialog.swift`: the library's dialog frame. `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`),
-  a name (`PolkaLibraryNameDialog`; `initial` for a name to change, `mayBeEmpty` where a name is no condition, as the recording's segments use it), a dialog's buttons.
+  `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`). The dialog's frame, its buttons and a name asked
+  for are the shared `PolkaDialog`, `PolkaDialogButtons` and `PolkaNameDialog` ([polka-shared](polka-shared.md)).
 - `PolkaLibraryAsking.swift`: `PolkaLibraryAsking` (what the screen asks) and its dialog, which acts on the answer.
   `PolkaLibraryChoosing.swift`: the choosing bar, «Поставить тег» and «Добавить в плейлист» for the pieces ticked.
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). `PolkaLibraryTagEdits.swift`:

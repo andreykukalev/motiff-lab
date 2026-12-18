@@ -37,7 +37,7 @@ here; the test build's download is the one exception, started only by the musici
 - `PolkaIntakeDialogs.swift`: `PolkaIntakeHost` (the dialog by `step`, and the system's picker of videos, which asks
   for no access to «Фото»), `PolkaIntakeSoundDialog` (B-149), `PolkaIntakeButtons`, `PolkaIntakeRefusedDialog`
   (B-150, for a sound and for a video), `PolkaIntakeWords` (`detail`, `refusal`: a title, what happened, what to do;
-  `line` for a notice).
+  a sound's refusal in the shared `PolkaSoundRefusal`, [polka-shared](polka-shared.md)).
 - `PolkaVideoSoundDialog.swift`: «Звук из видео» (B-152): `PolkaVideoSoundDialog`, `PolkaVideoSoundWave` (the whole
   sound in one row with the stretch as a place, the red cursor and the times, drawn by `PolkaWaveMarks` of
   [polka-recording](polka-recording.md) and written at `RecordingWaveRows`' steps; one VoiceOver element, the handles
@@ -45,9 +45,6 @@ here; the test build's download is the one exception, started only by the musici
   `PolkaVideoSoundHandle` (the ring, `PolkaEdgeKnob` of [polka-recording](polka-recording.md), dragged; each
   edge adjustable for VoiceOver),
   `PolkaVideoSoundControls` (Play, «Начало здесь», «Конец здесь», the stretch in words, «Взять всё»).
-- `PolkaRecordingMissingSound.swift`: «Добавить файл записи» under the words that a recording's sound is not on this
-  iPad ([polka-recording](polka-recording.md)), and `PolkaRecordingSession.restoreSound(from:)`: the file becomes
-  that recording's sound (`RecordingIntake.restore`) and the recording opens again; no second piece.
 - Outside the folder: `Workspace/VideoSoundSession.swift` (it counts time, and the folder holds no number but 0, 1
   and 2): one video's sound while its dialog is open: `state`, `facts`, the `wave` as it is read (the first of it
   ends the mark `video.first-wave`), the `stretch` (the whole sound until one is marked; `moveEdge`, `markEdge`,

@@ -11,6 +11,6 @@ struct PolkaPieceDetails {
     /// The piece's meter as its card in the library says it (`PolkaPieceCard`, music-core's `project.card`); nil until
     /// the card is read, and for a piece without notes.
     var meter: String?
-    var told: PolkaPieceSession.Notice?
+    var told: PolkaSessionNotice?
     let open: () -> Void
 }

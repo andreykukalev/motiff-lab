@@ -96,7 +96,7 @@ extension PolkaPieceSession {
     func tellAdded(_ bar: Int, to place: ScoreSelection) {
         guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
         let length = text.count("polkaPiece.barCount", now.lastBar - now.firstBar + 1)
-        show(Notice(text: text.format("polkaPiece.added", bars(now.firstBar, now.lastBar), length, String(bar)),
+        show(PolkaSessionNotice(text: text.format("polkaPiece.added", bars(now.firstBar, now.lastBar), length, String(bar)),
                     bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar)), made: now.onset..<now.end))
     }
 
@@ -126,7 +126,7 @@ extension PolkaPieceSession {
         guard let unit = ownPhrase, let units = score.selectionModel.phrases?.units.filter(\.own) else { return }
         let next = after ? units.first(where: { $0.number > unit.number }) : units.last(where: { $0.number < unit.number })
         guard let next else {
-            show(Notice(text: text[end]))
+            show(PolkaSessionNotice(text: text[end]))
             return
         }
         Task { await score.select(.span(next.selectableOnset..<next.selectableEnd)) }
@@ -150,7 +150,7 @@ extension PolkaPieceSession {
             UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", String(step.pace)))
             return
         }
-        show(Notice(text: text.format("polkaPiece.rampReached", String(step.pace))))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", String(step.pace))))
     }
 
     /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so.
@@ -159,7 +159,7 @@ extension PolkaPieceSession {
             rampTurnedOff = false
             return
         }
-        show(Notice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent))))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent))))
     }
 
     // MARK: - Back where the musician stopped
@@ -173,6 +173,6 @@ extension PolkaPieceSession {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }
         if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
-        show(Notice(text: text.format("polkaPiece.resumed", parts.joined(separator: ", "))))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.resumed", parts.joined(separator: ", "))))
     }
 }

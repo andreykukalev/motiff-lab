@@ -114,7 +114,7 @@ struct PolkaPieceOverFoot<Content: View>: View {
 /// and the way back when the notice has one, by the name it gives («Убрать такт 9», a recording's «Вернуть прежний») or
 /// «Вернуть прежнее», else what the screen offers with it (`offer`: a name for the mark a recording's notice tells of).
 struct PolkaPieceTold: View {
-    let notice: PolkaPieceSession.Notice
+    let notice: PolkaSessionNotice
     let text: UIText
     let bringBack: () -> Void
     var offer: PolkaAction?

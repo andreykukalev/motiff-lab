@@ -121,7 +121,7 @@ struct PolkaIntakePieceList: View {
     var body: some View {
         let found = LibraryShelf.apply(place.pieces, LibraryQuery(search: search), locale: Locale(identifier: text.language))
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaLibrarySearchField(search: $search, text: text)
+            PolkaSearchField(search: $search, text: text)
             if offersNew && search.isEmpty {
                 PolkaChoiceRow(title: text["polkaIntake.newPiece"], detail: text["polkaIntake.newPiece.line"], chosen: place.piece == nil) {
                     choose(.newPiece)
