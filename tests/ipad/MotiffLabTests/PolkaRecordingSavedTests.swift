@@ -249,10 +249,18 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.entries, [mark, theme])
     }
 
-    /// A flag stands in the room between two rows of the wave and no higher: it never lies over the times written
-    /// under the row before.
-    func testAFlagFitsBetweenTwoRowsOfTheWave() {
-        XCTAssertLessThanOrEqual(PolkaRecordingFlags.rise, PolkaMeasure.waveRowGap)
-        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "and is no less than a touch zone")
+    /// E-recsaved-13 (the stage 2 screens check, B1): names that would meet stand in lanes, a later one a lane higher,
+    /// and the lowest lane stands over the cursor's knob; a lane is a touch zone tall.
+    func testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob() {
+        let gap = Double(PolkaSpace.xs)
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120], gap: gap), [0, 1], "«тема первая» and «вход» apart")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 102...150], gap: gap), [0, 1], "nearer than the gap")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 104...150, 60...90], gap: gap), [0, 0, 1])
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 90...200], gap: gap), [0, 1, 2])
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 200...300, 210...260], gap: gap), [0, 1, 0, 1],
+                       "a name clear of those before goes back to the lowest lane")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [300...400, 100...200], gap: gap), [0, 0], "a name to the left of its line")
+        XCTAssertGreaterThan(PolkaRecordingFlags.clearance, PolkaSpace.lg + PolkaMeasure.playheadKnob / 2, "clear of the knob's top")
+        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "a lane is no less than a touch zone")
     }
 }

@@ -2109,11 +2109,14 @@ The words written for these cases are in the lane's report for the stage.
   and a kept segment is opened as far as the sound goes (`RecordingSegment.within`) · music-core refuses a segment
   past its length; a refusal for a millisecond would be a failure the musician cannot act on; a mark may stand at
   the recording's very end (`RecordingEntriesTests`)
-- `E-recsaved-13` · Flags close to each other, and a name near the row's end · past the row's middle a name is
-  written to the left of its line; names that meet overlap, each still touchable where it shows, and «Отрезки» lists
-  them all; a flag's touch zone is the least one (44) and stands in the room between two rows (44), never over the
-  times written under the row before · the pencil's marks in the notes are not moved apart either · 2.0 stage 2 lane
-  segments (`PolkaRecordingSavedTests.testAFlagFitsBetweenTwoRowsOfTheWave`); the iPad's check
+- `E-recsaved-13` · Flags close to each other, a name near the row's end, and a name over the cursor · past the row's
+  middle a name is written to the left of its line; a name that would meet one before it stands a lane higher, its
+  line going down behind the names under it, and the lowest lane stands over the cursor's knob, so no name covers
+  another or the knob; a lane is a touch zone (44) tall, the lowest one in the room between two rows (44) and the room
+  over the knob added under it, each lane more added over it, never over the times written under the row before ·
+  B-148 (names apart and clear of the cursor), the stage 2 screens check B1 (18.12: «тема первая» and «вход» drawn
+  over each other and under the knob) · 2.0 stage 2 lane segments, stage 2 screens fix
+  (`PolkaRecordingSavedTests.testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob`); the iPad's check
 - `E-recsaved-14` · music-core does not keep a change (the list was not read, a call failed) · a notice says it was
   not saved and what to do; the list is read again · a press never goes without an answer · 2.0 stage 2 lane segments
 - `E-recsaved-15` · The recording's sound is not on this iPad (the piece came by sync, which carries no sound) ·

@@ -59,7 +59,8 @@ facade; the pencil and «Получить ноты из записи» are later
   the counts and the footer «Сохранить выделенное как отрезок»), `PolkaRecordingNaming` (the name's dialog over the
   screen, the library's `PolkaLibraryNameDialog`).
 - `PolkaRecordingFlags.swift`: `PolkaRecordingFlags`, the flags of the entries over a row of the wave, each a button
-  that opens its entry.
+  that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the
+  cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave, the shelf and one of «Отрезки
   записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it; no strip yet; the session's notice over the foot of the wave, not over the line under it) and
   `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the

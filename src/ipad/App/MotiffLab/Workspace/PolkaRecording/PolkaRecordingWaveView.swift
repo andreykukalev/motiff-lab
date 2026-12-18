@@ -273,6 +273,16 @@ struct PolkaRecordingRow: View {
 
     var body: some View {
         let held = rows.range(of: row)
+        // The flags over the row and outside its one element: each flag is a button of its own, each handle an element.
+        VStack(alignment: .leading, spacing: 0) {
+            PolkaRecordingFlags(session: session, rows: rows, row: row)
+            bars(held)
+        }
+    }
+
+    /// The row's one element for VoiceOver: its bars with what is drawn over them and the time under them, the handles
+    /// over it.
+    private func bars(_ held: Range<Int>) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             ZStack(alignment: .leading) {
                 segment
@@ -286,6 +296,7 @@ struct PolkaRecordingRow: View {
                 if let wave = session.wave {
                     PolkaRecordingBars(wave: wave, rows: rows, row: row, heard: false, look: look).equatable()
                 }
+                PolkaRecordingFlagLines(session: session, rows: rows, row: row, height: look.height)
                 PolkaRecordingFollowing(session: session) { heard in
                     ZStack(alignment: .leading) { sound(heard) }
                 }
@@ -308,8 +319,6 @@ struct PolkaRecordingRow: View {
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in session.step(later: direction == .increment) }
         .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.place(at: held.lowerBound) }
-        // Over the row and outside its one element: each flag is a button of its own, each handle an element.
-        .overlay(alignment: .topLeading) { PolkaRecordingFlags(session: session, rows: rows, row: row, height: look.height) }
         .overlay(alignment: .topLeading) { handles }
     }
 
