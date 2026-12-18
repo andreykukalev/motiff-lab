@@ -341,9 +341,9 @@ final class RecordingPlayer: ObservableObject {
         guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else { return quiet() }
         file.framePosition = from
         guard (try? file.read(into: buffer, frameCount: count)) != nil else { return quiet() }
+        let done: AVAudioPlayerNodeCompletionHandler? = loops ? nil : Self.heard(aside: stretch, of: self)
         node.stop()
-        node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [], completionCallbackType: .dataPlayedBack,
-                            completionHandler: loops ? nil : Self.heard(aside: stretch, of: self))
+        node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [], completionCallbackType: .dataPlayedBack, completionHandler: done)
         node.play()
         aside = stretch
     }
