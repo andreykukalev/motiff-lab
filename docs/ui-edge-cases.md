@@ -1878,6 +1878,20 @@ are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' play
 - `E-recloop-11` · Headphones plugged in, or another change of the audio route, while the recording plays · the sound
   plays on from where it was heard (headphones gone pause it, brief 6.6) · the notes play on through an output added
   (`PlayerInterruptionTests`) · 2.0 stage 2 lane sound; no test on the device's route (the simulator has none)
+- `E-recloop-12` · The end of a lap a pause follows, or of the recording, at any speed (25 to 150 %): a quiet tail,
+  a piano's decay, at the stretch's end (Andrei, 18.12: tails cut off, more at 70 % than at 100 %) · every frame of the
+  stretch is heard to its end: the stretch unit holds a window of the file, which it lets out slower as the speed
+  falls and only while frames come in, so the node plays silence behind the last stretch (as long as the unit holds,
+  at least 0.1 s of the file) and the end is told when that is heard; the pause between laps counts from the last frame
+  heard, in the listener's time · brief 7.26, kit «Запись: отрезок, курсор, скорость»: no gate, no cut of silence ·
+  18.12 fix (`RecordingRunTests.testTheSilenceBehindTheLastStretchIsAtLeastWhatTheStretchUnitHolds`,
+  `testThePauseBetweenLapsCountsFromTheLastFrameHeard`); no test of the sound itself (the tests are silent)
+- `E-recloop-13` · The sound paused, or the place read («Отсюда», the wave's line), below the recording's own speed ·
+  the place is the frame heard, not the one the stretch unit took in: what the unit holds is not heard yet, as many
+  frames at any speed, so Play after a pause skips nothing · as E-recloop-12 · 18.12 fix
+  (`RecordingRunTests.testTheFramesTheStretchUnitHoldsAreNotHeardYetAtAnySpeed`)
+- `E-recloop-14` · A pause, a change of the pause between laps or a new route while a lap's last frames play out · the
+  sound goes on at the loop's start, one lap more, never past the loop to the file's end · brief 4.13.10 · (`RecordingRunTests`)
 
 ## The recording's screen of 2.0 «Полка» (stage 2, lane screen, part 1)
 
@@ -2028,6 +2042,12 @@ E-recscreen-12.
   a double tap at its middle are on the row: the room around the row takes a finger's drag as a layer behind the
   row, not as the content shape of the row's container, which gave the element the whole wave's frame · kit rules,
   «Имена и объявления» · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests`, `touch(_:_:at:)`)
+- `E-recscreen-28` · A quiet stretch of the recording (a pedal's tail, a decay, a soft start) · the wave is drawn in
+  decibels, a straight line from −60 dBFS (a dot) to full scale (the row's height), so a tail 50 dB down stands a sixth
+  of the row; quieter than the floor and silence are a dot; a stretch drawn close keeps its heights; the levels kept on
+  the iPad are the same numbers, only drawn anew, so nothing kept is read again · brief 7.26, kit «Запись: отрезок,
+  курсор, скорость» (no range given: the floor is this fix's, asked of Andrei) · 18.12 fix
+  (`RecordingWaveTests.testALevelStandsAsHighAsItsDecibelsAboveTheFloor`); a video's sound's wave is drawn the same
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 

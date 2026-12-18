@@ -52,12 +52,58 @@ final class RecordingRunTests: XCTestCase {
 
     /// The place heard is the node's count moved on from its last render and held back by the latency (as `Player.heard`).
     func testTheFramesHeardMoveOnFromTheLastRenderLessTheLatency() {
-        XCTAssertEqual(RecordingRun.heard(played: 44_100, since: 0.1, latency: 0.05, perSecond: 22_050), 44_100 + 1_102, "at half speed")
+        XCTAssertEqual(RecordingRun.heard(played: 44_100, since: 0.1, latency: 0.05, held: 0, perSecond: 22_050), 44_100 + 1_102, "at half speed")
         XCTAssertEqual(
-            RecordingRun.heard(played: 44_100, since: 10, latency: 0, perSecond: 44_100), 44_100 + Int64(Player.heardAhead * 44_100),
+            RecordingRun.heard(played: 44_100, since: 10, latency: 0, held: 0, perSecond: 44_100), 44_100 + Int64(Player.heardAhead * 44_100),
             "a render long ago means the audio stopped: the place waits near it"
         )
-        XCTAssertEqual(RecordingRun.heard(played: 100, since: 0, latency: 0.5, perSecond: 44_100), 0, "never before the run's start")
+        XCTAssertEqual(RecordingRun.heard(played: 100, since: 0, latency: 0.5, held: 0, perSecond: 44_100), 0, "never before the run's start")
+    }
+
+    /// E-recloop-12 (Andrei, 18.12: quiet tails cut off, more at 70 % than at 100 %): what the stretch unit holds is
+    /// frames of the file not heard yet, as many at any speed; the node's count less them is what was heard.
+    func testTheFramesTheStretchUnitHoldsAreNotHeardYetAtAnySpeed() {
+        for perSecond in [11_025.0, 30_870, 44_100, 66_150] {
+            XCTAssertEqual(
+                RecordingRun.heard(played: 44_100, since: 0, latency: 0, held: 4_096, perSecond: perSecond), 44_100 - 4_096,
+                "at \(perSecond / 441) %"
+            )
+        }
+        XCTAssertEqual(RecordingRun.heard(played: 1_000, since: 0, latency: 0, held: 4_096, perSecond: 44_100), 0, "never before the run's start")
+    }
+
+    /// E-recloop-12: behind a run's last stretch the node plays silence as long as the stretch unit holds, at least a
+    /// tenth of a second of the file, so the unit lets the stretch's last frame out before its end is told.
+    func testTheSilenceBehindTheLastStretchIsAtLeastWhatTheStretchUnitHolds() {
+        XCTAssertEqual(RecordingRun.flush(held: 8_192, rate: 44_100), 8_192)
+        XCTAssertEqual(RecordingRun.flush(held: 0, rate: 44_100), 4_410, "a unit that tells no latency")
+        XCTAssertEqual(RecordingRun.flush(held: 100, rate: 48_000), 4_800)
+    }
+
+    /// E-recloop-12: the pause between laps counts from the lap's last frame heard, in the listener's time, at any speed:
+    /// the silence behind the lap went through the stretch unit at the speed, and its end was told when what the unit
+    /// holds would be out at the recording's own speed.
+    func testThePauseBetweenLapsCountsFromTheLastFrameHeard() {
+        for speed in [0.25, 0.7, 1, 1.5] {
+            XCTAssertEqual(RecordingRun.wait(500, flush: 4_410, held: 4_410, rate: 44_100, speed: speed), 400, "at \(speed): 100 ms were heard before")
+        }
+        XCTAssertEqual(RecordingRun.wait(1_000, flush: 4_410, held: 0, rate: 44_100, speed: 0.25), 600, "a tenth of the file is 400 ms at a quarter")
+        XCTAssertEqual(RecordingRun.wait(1_000, flush: 4_410, held: 0, rate: 44_100, speed: 1), 900)
+        XCTAssertEqual(RecordingRun.wait(200, flush: 4_410, held: 0, rate: 44_100, speed: 0.25), 0, "a pause shorter than the silence: the next lap at once")
+        XCTAssertEqual(RecordingRun.wait(300, flush: 4_410, held: 0, rate: 0, speed: 1), 300, "a recording not loaded yet")
+    }
+
+    func testALapStoppedWhileItsSilencePlaysOutGoesOnAtTheLoopsStart() {
+        let lapped = RecordingRun(from: 1_000, loop: 1_000..<3_000, length: 10_000, seamless: false)
+        let played = lapped.place(after: 5_000)
+        XCTAssertEqual(played.frame, 3_000, "past the lap's end the place waits at it while the silence plays")
+        let on = lapped.goesOn(from: played, loop: 1_000..<3_000)
+        XCTAssertEqual(on.frame, 1_000, "the loop's start, never on to the file's end")
+        XCTAssertEqual(on.laps, 1)
+        let inside = lapped.place(after: 500)
+        XCTAssertEqual(lapped.goesOn(from: inside, loop: 1_000..<3_000).frame, 1_500, "inside the lap the place stays")
+        let once = RecordingRun(from: 1_000, loop: nil, length: 10_000, seamless: false)
+        XCTAssertEqual(once.goesOn(from: once.place(after: 20_000), loop: nil).frame, 10_000, "no loop: the file's end")
     }
 
     func testFramesAndWholeMilliseconds() {
