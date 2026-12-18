@@ -1,8 +1,7 @@
 import XCTest
 @testable import MotiffLab
 
-/// The waveform of a piece that is only its recording (v1.1, finding 29): its columns from the loudness of every 100 ms,
-/// and a tap across it putting the sound at the moment under it, kept within the recording.
+/// The waveform of a piece that is only its recording (v1.1, finding 29): its columns from the loudness of every 100 ms.
 final class RecordingWaveTests: XCTestCase {
     private func height(_ level: Int) -> Double { RecordingWave.height(of: level) }
 
@@ -28,15 +27,6 @@ final class RecordingWaveTests: XCTestCase {
         XCTAssertEqual(height(10), 0, "quieter than the floor")
         XCTAssertEqual(height(0), 0, "silence")
         XCTAssertEqual(RecordingWave(levels: [104, 32_768]).columns(2)[0], height(104), "a quiet level beside a loud one keeps its height")
-    }
-
-    func testATapPutsTheSoundAtTheMomentUnderItWithinTheRecording() {
-        XCTAssertEqual(RecordingWave.moment(at: 0.5, length: 60_000), 30_000)
-        XCTAssertEqual(RecordingWave.moment(at: -0.2, length: 60_000), 0)
-        XCTAssertEqual(RecordingWave.moment(at: 1.4, length: 60_000), 60_000)
-        XCTAssertEqual(RecordingWave.share(of: 15_000, length: 60_000), 0.25)
-        XCTAssertEqual(RecordingWave.share(of: 90_000, length: 60_000), 1)
-        XCTAssertEqual(RecordingWave.share(of: 1_000, length: 0), 0, "a recording not loaded yet keeps the cursor at the start")
     }
 
     /// The waveform is read a block at a time and kept only as its levels (an hour of sound is never held whole), the same

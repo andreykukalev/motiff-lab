@@ -5,8 +5,8 @@ import XCTest
 /// December; decision record 0042) as the recording's session keeps them through music-core: a segment saved with a
 /// name given at once or later and there on the next opening; a mark put where the sound is without stopping it, its
 /// name offered; a touch of a segment that loops and plays it and of a mark that moves the sound; a removal with its
-/// way back; a piece opened read-only that keeps nothing new; a recording whose sound is not on this iPad, which still
-/// lists what the piece keeps; and a segment drawn by a held finger with the rules of «Отсюда» and «Досюда».
+/// way back; a piece opened read-only that keeps nothing new; and a recording whose sound is not on this iPad, which
+/// still lists what the piece keeps.
 @MainActor
 final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     private typealias Entry = RecordingWorkAnswer.Segment
@@ -44,6 +44,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         let theme = try XCTUnwrap(session.entries.first)
         XCTAssertEqual(session.entries.count, 1)
         XCTAssertEqual([theme.startMs, theme.endMs], [1_000, 3_000])
+        XCTAssertEqual(session.length(of: theme), text.format("polkaRecording.saved.length", "2", "0"), "«2,0 с», R-01's way")
         XCTAssertEqual(theme.name, "Theme")
         XCTAssertEqual(session.current?.id, theme.id, "the segment in the loop is the saved one")
         XCTAssertEqual(session.cannotSave, text["polkaRecording.saved.isSaved"])
@@ -204,85 +205,6 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(try Data(contentsOf: file), before)
     }
 
-    /// Brief 4.13.10: a segment drawn by a finger held on the wave and moved, in either direction, with the rules of
-    /// the edges set by «Отсюда» and «Досюда»: the least length, the recording's ends. A hold alone changes nothing;
-    /// a gesture the system took away leaves the segment as it was; the playing sound waits and then goes round.
-    func testASegmentIsDrawnByAHeldFingerWithTheRulesOfTheEdges() async throws {
-        let session = try await ready()
-        defer { session.disappeared() }
-        // «Повтор» off: it turns off only while a segment stands, and stays off once the segment is taken off.
-        session.player.hold(segment: RecordingSegment(start: 3_000, end: 3_500))
-        session.toggleRepeat()
-        session.player.hold(segment: nil)
-        XCTAssertFalse(session.player.cycle)
-        session.beginDraw(at: 1_000)
-        session.draw(to: 1_000)
-        XCTAssertNil(session.player.segment, "a hold alone draws nothing")
-        session.endDraw()
-        XCTAssertNil(session.drawing)
-        XCTAssertFalse(session.player.cycle)
-
-        session.beginDraw(at: 1_000)
-        session.draw(to: 1_040)
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 1_000 + RecordingSegment.least), "never shorter than the least")
-        session.draw(to: 9_000)
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 4_000), "no further than the recording")
-        session.moveEdge(.start, to: 0)
-        XCTAssertEqual(session.player.segment?.start, 1_000, "a handle does not move under the drawing finger")
-        session.draw(to: 200)
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 200, end: 1_000), "drawn to the left")
-        session.endDraw()
-        XCTAssertTrue(session.player.cycle, "«Повтор» comes on, as with «Досюда»")
-        XCTAssertNil(session.notice, "nothing was replaced")
-
-        let drawn = RecordingSegment(start: 200, end: 1_000)
-        session.beginDraw(at: 2_000)
-        session.draw(to: 2_500)
-        session.endDraw(cancelled: true)
-        XCTAssertEqual(session.player.segment, drawn, "a gesture taken away changes nothing")
-
-        session.play()
-        XCTAssertEqual(session.player.state, .playing)
-        session.beginDraw(at: 2_000)
-        XCTAssertEqual(session.player.state, .playing, "the hold alone does not stop the sound")
-        session.draw(to: 3_000)
-        XCTAssertEqual(session.player.state, .stopped, "the sound waits while the finger draws")
-        session.endDraw()
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 2_000, end: 3_000))
-        XCTAssertEqual(session.player.state, .playing, "and goes round the new segment")
-        XCTAssertTrue((2_000..<3_000).contains(session.player.heard), "\(session.player.heard)")
-        XCTAssertEqual(session.notice?.bringsBack, true, "the whole segment it replaced has its way back")
-        session.play()
-        session.bringBack()
-        XCTAssertEqual(session.player.segment, drawn)
-    }
-
-    /// E-recsaved-9: a gesture that went without telling its end (iPadOS 17 tells none of a gesture taken away) leaves
-    /// no drawing open: the next hold takes it back first, as cancelled, so the segment before is the segment, the
-    /// sound that waited plays on, and the handles move again once the new drawing ends.
-    func testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNextHold() async throws {
-        let session = try await ready()
-        defer { session.disappeared() }
-        let own = RecordingSegment(start: 200, end: 900)
-        session.player.hold(segment: own)
-        session.play()
-        session.beginDraw(at: 2_000)
-        session.draw(to: 3_000)
-        XCTAssertEqual(session.player.state, .stopped)
-
-        session.beginDraw(at: 1_500)
-        XCTAssertEqual(session.player.segment, own, "the drawing left open is taken back")
-        XCTAssertEqual(session.player.state, .playing, "and the sound it made wait plays on")
-        XCTAssertEqual(session.drawing, PolkaRecordingSession.Drawing(anchor: 1_500, before: own), "the new hold begins its own")
-        session.draw(to: 1_900)
-        session.endDraw()
-        session.play()
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_500, end: 1_900))
-        XCTAssertNil(session.drawing)
-        session.moveEdge(.start, to: 1_400)
-        XCTAssertEqual(session.player.segment?.start, 1_400, "a handle moves again")
-    }
-
     /// E-recsaved-15: a recording whose sound is not on this iPad (the piece came by sync, which carries no sound) still
     /// lists the segments and marks the piece keeps, and they can be named and removed; what needs the sound waits
     /// and says for what.
@@ -328,10 +250,18 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.entries, [mark, theme])
     }
 
-    /// A flag stands in the room between two rows of the wave and no higher: it never lies over the times written
-    /// under the row before.
-    func testAFlagFitsBetweenTwoRowsOfTheWave() {
-        XCTAssertLessThanOrEqual(PolkaRecordingFlags.rise, PolkaMeasure.waveRowGap)
-        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "and is no less than a touch zone")
+    /// E-recsaved-13 (the stage 2 screens check, B1): names that would meet stand in lanes, a later one a lane higher,
+    /// and the lowest lane stands over the cursor's knob; a lane is a touch zone tall.
+    func testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob() {
+        let gap = Double(PolkaSpace.xs)
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120], gap: gap), [0, 1], "«тема первая» and «вход» apart")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 102...150], gap: gap), [0, 1], "nearer than the gap")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 104...150, 60...90], gap: gap), [0, 0, 1])
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 90...200], gap: gap), [0, 1, 2])
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 200...300, 210...260], gap: gap), [0, 1, 0, 1],
+                       "a name clear of those before goes back to the lowest lane")
+        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [300...400, 100...200], gap: gap), [0, 0], "a name to the left of its line")
+        XCTAssertGreaterThan(PolkaRecordingFlags.clearance, PolkaSpace.lg + PolkaMeasure.playheadKnob / 2, "clear of the knob's top")
+        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "a lane is no less than a touch zone")
     }
 }

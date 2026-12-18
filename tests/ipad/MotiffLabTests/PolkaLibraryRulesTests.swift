@@ -2,9 +2,9 @@ import XCTest
 @testable import MotiffLab
 
 /// The rules of the library of «Полка» the lines and dialogs follow: the words searched for marked whatever their letter
-/// case and accents, and where they were found («Найдено по названию», B-59); a piece's card as music-core answers it and
-/// where the musician stopped in words (B-12, B-58); saved selections by name (brief 6.8.2 item 7); the tags of several
-/// pieces put on, renamed (merged) and taken off (items 4, 8).
+/// case and accents, and where they were found («Найдено по названию», B-59); a piece's card as music-core answers it, its
+/// words (kit rules, «Библиотека: карточка пьесы»: «≈» for an assumed key, the materials' words, «Ваше место»); saved
+/// selections by name (brief 6.8.2 item 7); the tags of several pieces put on, renamed (merged) and taken off (items 4, 8).
 final class PolkaLibraryRulesTests: XCTestCase {
     private let russian = UIText.of("ru")
 
@@ -71,24 +71,54 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertNil(PolkaLibraryFactsWords.line(bare))
     }
 
-    func testSaysWhereTheMusicianStoppedAndHowItWasPlayed() throws {
+    func testSaysWhereThePieceOpensAndHowItWasPlayed() throws {
         let piece = entry("Вальс")
         var card = try XCTUnwrap(PolkaPieceCard(answer: answer))
-        XCTAssertEqual(PolkaLibraryFactsWords.line(card), "ля минор · 3/8")
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "такты 1–8")
-        XCTAssertTrue(PolkaLibraryFactsWords.knowsStop(card, entry: piece))
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("такты 1–8"))
         XCTAssertEqual(PolkaLibraryFactsWords.played(card.stopped, text: russian), ["70 %", "повтор", "левая рука"])
-        XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian),
-                       "ля минор · 3/8, тональность определена по нотам")
         card.stopped = PolkaPieceCard.Stopped(firstBar: 33, lastBar: 33, start: false)
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "такт 33")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("такт 33"))
         XCTAssertEqual(PolkaLibraryFactsWords.played(card.stopped, text: russian), [])
         card.stopped = PolkaPieceCard.Stopped(firstBar: 1, lastBar: 1, start: true)
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "начало")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .at("начало"))
         card.stopped = nil
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(card, entry: piece, text: russian), "—")
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(nil, entry: piece, text: russian), "—")
-        XCTAssertFalse(PolkaLibraryFactsWords.knowsStop(nil, entry: piece), "«Продолжить» says nothing of a place not known")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(card, entry: piece, text: russian), .notOpened, "a card without a resume point")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.notOpened, text: russian), "ещё не открывали")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: piece, text: russian), .unknown, "its card not read yet")
+        XCTAssertEqual(PolkaLibraryFactsWords.placeWords(.unknown, text: russian), "—")
+        XCTAssertEqual(PolkaLibraryPlaceLine.spoken(.at("такт 33"), text: russian), "Ваше место: такт 33")
+        XCTAssertEqual(PolkaLibraryPlaceLine.spoken(.notOpened, text: russian), "ещё не открывали")
+    }
+
+    /// Kit rules, «Порядок строк» 2: the key the app assumed is written «≈ ля минор», VoiceOver says «предположительно».
+    func testAnAssumedKeyIsMarkedInWordsAndSaid() throws {
+        let piece = entry("Вальс")
+        var card = try XCTUnwrap(PolkaPieceCard(answer: answer))
+        XCTAssertEqual(PolkaLibraryFactsWords.line(card), "≈ ля минор · 3/8")
+        XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian), "предположительно ля минор · 3/8")
+        card.keyInferred = false
+        XCTAssertEqual(PolkaLibraryFactsWords.line(card), "ля минор · 3/8")
+        XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian), "ля минор · 3/8")
+    }
+
+    /// A piece that is its recording alone: the library keeps no place in its sound, so «Ваше место» says «—», never a
+    /// made-up value, and its key line says it has no notes.
+    func testARecordingAloneHasNoPlaceMadeUp() {
+        var recording = entry("Этюд на слух")
+        recording.sources = [.recording]
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian), .unknown)
+        XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: recording, card: nil, text: russian), "нот пока нет")
+    }
+
+    /// Andrei's answer 7 of 17.12: «Ноты распознаны» only for notes from a scan or photos, «Ноты из записи» for notes from a
+    /// recording, each in place of «Ноты»; «Фото страниц» and «MIDI» stay; the guitar's draft is not listed.
+    func testTheCardNamesTheNotesByWhereTheyCameFrom() {
+        XCTAssertEqual(LibrarySource.onCard([.notes, .marks]), [.notes, .marks])
+        XCTAssertEqual(LibrarySource.onCard([.pdf, .notes, .scanned]), [.pdf, .scanned])
+        XCTAssertEqual(LibrarySource.onCard([.notes, .heard, .guitar]), [.heard])
+        XCTAssertEqual(LibrarySource.cardWords([.pdf, .notes, .scanned, .recording], russian), "PDF, Ноты распознаны, Запись")
+        XCTAssertEqual(LibrarySource.cardWords([.notes, .heard], russian), "Ноты из записи")
+        XCTAssertEqual(LibrarySource.cardWords([.notes, .photos, .midi], russian), "Ноты, Фото страниц, MIDI")
     }
 
     func testAPdfAloneSaysThePageItWasLeftOn() throws {
@@ -97,9 +127,9 @@ final class PolkaLibraryRulesTests: XCTestCase {
         var pdf = entry("Скан")
         pdf.withoutNotes = true
         pdf.sources = [.pdf]
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(nil, entry: pdf, text: russian, defaults: defaults), "—")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: pdf, text: russian, defaults: defaults), .notOpened)
         defaults.set(3, forKey: ViewStates.pdfPageKey("Скан"))
-        XCTAssertEqual(PolkaLibraryFactsWords.stopped(nil, entry: pdf, text: russian, defaults: defaults), "страница 3")
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: pdf, text: russian, defaults: defaults), .at("страница 3"))
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: pdf, card: nil, text: russian), "нот пока нет")
     }
 
@@ -131,6 +161,20 @@ final class PolkaLibraryRulesTests: XCTestCase {
         let saved = PolkaLibrarySelections.saving("Бах", LibraryQuery(search: "бах"), in: [])
         PolkaLibrarySelections.write(saved, defaults)
         XCTAssertEqual(PolkaLibrarySelections.read(defaults), saved)
+    }
+
+    /// Kit rules, «Вид «Подробно / Кратко»»: the look chosen is kept on the iPad and comes back with the next library.
+    @MainActor
+    func testTheCardsLookIsKeptOnTheDevice() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaLibraryLook"))
+        defaults.removePersistentDomain(forName: "PolkaLibraryLook")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let library = LibraryModel(language: "ru", folder: { folder }, defaults: defaults)
+        let browser = PolkaLibraryBrowser(library: library, defaults: defaults)
+        XCTAssertEqual(browser.look, .detailed, "whole cards at first")
+        browser.look = .brief
+        XCTAssertEqual(defaults.string(forKey: PolkaLibraryBrowser.lookKey), "brief")
+        XCTAssertEqual(PolkaLibraryBrowser(library: library, defaults: defaults).look, .brief)
     }
 
     // MARK: - Tags of several pieces

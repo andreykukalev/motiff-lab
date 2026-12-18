@@ -95,7 +95,7 @@ struct PolkaPieceStrip: View {
         case .place?:
             shape.fill(PolkaColor.brass).overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }
         case .lead?:
-            PolkaRecordingStripes().fill(PolkaColor.brass).clipShape(shape)
+            PolkaLeadBarStripes().fill(PolkaColor.brass).clipShape(shape)
                 .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaSize.lineWidth) }
         case nil:
             Color.clear
@@ -151,7 +151,7 @@ struct PolkaPieceStrip: View {
                 let lead = band(sounding.lowerBound, place.onset, in: row)
                 var hatched = context
                 hatched.clip(to: Path(lead))
-                hatched.fill(PolkaRecordingStripes().path(in: lead), with: .color(PolkaColor.brass))
+                hatched.fill(PolkaLeadBarStripes().path(in: lead), with: .color(PolkaColor.brass))
             }
             let shape = Path(roundedRect: band(place.onset, place.end, in: row), cornerRadius: PolkaSpace.xxs)
             context.fill(shape, with: .color(PolkaColor.brass))
@@ -199,5 +199,25 @@ struct PolkaPieceStrip: View {
         .lineLimit(1)
         .frame(width: PolkaSize.stripSlot, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The hatching of the bar before the place while «Такт до места» sounds it (kit rules, «Курсор звука, место и что
+/// звучит»: «Заштрихован латунью»): slanted stripes, one filled and one clear, each `lead-bar-stripe` wide, counted from
+/// the left.
+struct PolkaLeadBarStripes: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let stripe = PolkaMeasure.leadBarStripe
+        var x = rect.minX - rect.height
+        while x < rect.maxX {
+            path.move(to: CGPoint(x: x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
+            path.addLine(to: CGPoint(x: x + rect.height + stripe, y: rect.minY))
+            path.addLine(to: CGPoint(x: x + stripe, y: rect.maxY))
+            path.closeSubpath()
+            x += stripe * 2
+        }
+        return path
     }
 }

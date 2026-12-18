@@ -88,6 +88,15 @@ struct RecordingWaveRows: Equatable, Sendable {
         return x(of: stretch.lowerBound, in: row)..<x(of: stretch.upperBound, in: row)
     }
 
+    /// Where a stretch's start and end stand in a row, in points from its left; nil for an edge not in it. A start is in
+    /// the row it begins, an end in the row it closes, so a stretch whose end is a row's end closes in that row.
+    func edges(of stretch: Range<Int>, in row: Int) -> (start: Double?, end: Double?) {
+        let held = range(of: row)
+        let start = held.contains(stretch.lowerBound) ? x(of: stretch.lowerBound, in: row) : nil
+        let end = stretch.upperBound > held.lowerBound && stretch.upperBound <= held.upperBound ? x(of: stretch.upperBound, in: row) : nil
+        return (start, end)
+    }
+
     /// The moment under a touch `x` points from a row's left, kept within the row's stretch.
     func moment(at x: Double, in row: Int) -> Int {
         guard width > 0 else { return range(of: row).lowerBound }
@@ -125,5 +134,13 @@ struct RecordingWaveRows: Equatable, Sendable {
         guard !close else { return moments }
         if let last = moments.last, held.upperBound - last < step / 2 { return moments }
         return moments + [held.upperBound]
+    }
+
+    /// Whether a time written under a row, `width` points wide from `x` (to its left when `trailing`), stays clear of
+    /// what the segment draws over the times (`zones`: its handles' rings and its brackets): a time they would cover is
+    /// not written (the stage 2 screens check S2, E-recscreen-30).
+    static func clear(of zones: [ClosedRange<Double>], from x: Double, width: Double, trailing: Bool) -> Bool {
+        let from = trailing ? x - width : x
+        return zones.allSatisfy { $0.upperBound <= from || $0.lowerBound >= from + width }
     }
 }

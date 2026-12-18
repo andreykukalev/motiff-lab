@@ -57,15 +57,4 @@ enum SourcesHandover {
     static func drop(_ file: URL?) {
         if let file { layers[file.standardizedFileURL] = nil }
     }
-
-    /// The recording heard over the views as the screen hands over (v0.10, finding 24), by the project file of the next
-    /// screen: it opens there again and its sound goes on. Read once.
-    private static var performances: [URL: String] = [:]
-
-    static func give(performance id: String, to file: URL) { performances[file.standardizedFileURL] = id }
-
-    static func performance(for file: URL?) -> String? {
-        guard let file else { return nil }
-        return performances.removeValue(forKey: file.standardizedFileURL)
-    }
 }

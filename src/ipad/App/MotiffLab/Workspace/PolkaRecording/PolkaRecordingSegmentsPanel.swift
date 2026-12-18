@@ -92,9 +92,8 @@ struct PolkaRecordingEntryRow: View {
             Spacer(minLength: PolkaSpace.sm)
             VStack(alignment: .trailing, spacing: PolkaSpace.xs) {
                 Text(session.time(of: entry)).polkaText(PolkaType.caption).monospacedDigit()
-                if let end = entry.endMs {
-                    Text(text.format("polkaRecording.saved.length", SourceLayers.duration(end - entry.startMs)))
-                        .polkaText(PolkaType.small).monospacedDigit()
+                if let length = session.length(of: entry) {
+                    Text(length).polkaText(PolkaType.small).monospacedDigit()
                 }
             }
             .foregroundStyle(PolkaColor.textMuted)

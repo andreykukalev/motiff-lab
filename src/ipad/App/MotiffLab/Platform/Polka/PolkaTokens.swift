@@ -268,6 +268,10 @@ enum PolkaType {
     static let groupLetter = PolkaTextStyle(family: .title, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Вторая строка элемента полки («вкл · с такта 9», «станет 5 тактов»), on-ledge-muted. На холсте 11,5; в реализации 12 (минимум кита)
     static let shelfSub = PolkaTextStyle(family: .ui, weight: 400, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Крупное число скорости в окне, цифры табличные
+    static let speedValue = PolkaTextStyle(family: .ui, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Готовые значения 50…110; выбранное 700 и рамка ink 2
+    static let preset = PolkaTextStyle(family: .ui, weight: 600, size: 14.5, lineHeight: 1, trackingEm: 0, uppercase: false)
 
     /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.
     static let all: [(name: String, style: PolkaTextStyle)] = [
@@ -291,6 +295,8 @@ enum PolkaType {
         ("card-composer", cardComposer),
         ("group-letter", groupLetter),
         ("shelf-sub", shelfSub),
+        ("speed-value", speedValue),
+        ("preset", preset),
     ]
 }
 
@@ -376,6 +382,15 @@ enum PolkaSize {
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
     static let exitSliderTop: CGFloat = 24
+    /// Ширина окна скорости (R-05), одно окно для нот и записи
+    static let speedPopover: CGFloat = 430
+    /// Ползунок скорости (R-05): дорожка, бегунок, риски каждые 5 %, длинные на 25/50/…/150 с подписями
+    static let sliderTrack: CGFloat = 6
+    static let sliderThumb: CGFloat = 28
+    static let sliderTick: CGFloat = 5
+    static let sliderTickMajor: CGFloat = 10
+    static let sliderTickWidth: CGFloat = 1.5
+    static let sliderHeight: CGFloat = 60
 }
 
 /// The two shadows (`shadow`).
@@ -399,10 +414,20 @@ enum PolkaOpacity {
     static let exitSliderRest: Double = 0.85
 }
 
-/// Thresholds of behaviour (`behavior`), each a fraction.
+/// Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.
 enum PolkaBehavior {
     /// Доля дорожки, за которой отпускание выходит из игры с листа; меньше: ручка возвращается
     static let exitSliderThreshold: Double = 0.85
+    /// Удержание − и +: через сколько начинается повтор
+    static let repeatDelay: TimeInterval = 0.4
+    /// Удержание: шаг 5 % каждые …
+    static let repeatInterval: TimeInterval = 0.15
+    /// Удержание: после этого шаги чаще
+    static let repeatFastAfter: TimeInterval = 1.5
+    /// Удержание: быстрый шаг (80, а не 60 мс, чтобы не проскакивать нужное значение)
+    static let repeatIntervalFast: TimeInterval = 0.08
+    /// Шаг скорости в процентах для −, + и ползунка; своё точное значение (например 69) сохраняется, − и + ведут к ближайшему кратному 5
+    static let speedStep: Int = 5
 }
 
 /// What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).
@@ -471,21 +496,7 @@ enum PolkaMeasure {
     static let libraryTagsColumn: CGFloat = 176
     /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
     static let libraryMaterialsColumn: CGFloat = 120
-    /// canvas B-58, B-59, B-60: столбец «Тональность · размер» списка пьес 150
-    static let libraryKeyColumn: CGFloat = 150
-    /// canvas B-58, B-59, B-60, P-05: столбец «Остановились» списка пьес 92
-    static let libraryStoppedColumn: CGFloat = 92
-    /// canvas B-12: тональность, размер и темп недавней пьесы, 200
-    static let libraryRecentFactsColumn: CGFloat = 200
-    /// canvas B-12: «остановились: …» недавней пьесы, 190
-    static let libraryRecentStoppedColumn: CGFloat = 190
-    /// canvas B-12, B-58: плитка значка материала 26 в строке пьесы
-    static let materialTile: CGFloat = 26
-    /// canvas B-65: дорожка ползунка скорости 4 высотой
-    static let sliderTrack: CGFloat = 4
-    /// canvas B-65: бегунок ползунка скорости 26 в кружке
-    static let sliderThumb: CGFloat = 26
-    /// canvas B-65: обводка бегунка ползунка ink 2
+    /// canvas R-05: обводка бегунка ползунка скорости ink 2 (дорожка, бегунок и риски: size.slider)
     static let sliderThumbBorder: CGFloat = 2
     /// canvas B-145: строка волны записи 104 высотой
     static let waveRowHeight: CGFloat = 104
@@ -498,15 +509,11 @@ enum PolkaMeasure {
     /// canvas B-145: 40 секунд записи на 1130 pt строки
     static let waveSecondWidth: CGFloat = 28.25
     /// canvas B-145: флажок времени над линией позиции 52×28
-    static let waveFlagWidth: CGFloat = 52
-    /// canvas B-145: флажок времени над линией позиции 52×28
     static let waveFlagHeight: CGFloat = 28
     /// canvas B-148: строка списка «Отрезки записи» не ниже 60
     static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
-    /// canvas B-145: штриховка отрезка без конца, полосы по 6
-    static let waveOpenStripe: CGFloat = 6
     /// canvas B-146: строка волны крупно 250 высотой
     static let waveCloseHeight: CGFloat = 250
     /// canvas B-146: столбики волны крупно через 6
@@ -533,6 +540,8 @@ enum PolkaMeasure {
     static let placeRingBorder: CGFloat = 3
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): такт до места: пунктирный край edge 2 pt
     static let leadBarEdge: CGFloat = 2
+    /// kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)
+    static let leadBarStripe: CGFloat = 6
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16
     static let stripTrack: CGFloat = 16
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5
@@ -561,14 +570,26 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
-    /// canvas R-05: всплывающее окно «Скорость» 430 шириной; в ките токена нет (вопрос 7 Андрею, 17.12)
-    static let speedPopoverWidth: CGFloat = 430
-    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; значений нет ни в ките, ни в брифе: первый повтор через 0,4 с (предложено, вопрос 1 Андрею, 17.12)
-    static let holdDelay: TimeInterval = 0.4
-    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; повтор каждые 0,15 с (предложено, вопрос 1 Андрею, 17.12)
-    static let holdInterval: TimeInterval = 0.15
-    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; после 1,5 с удержания быстрее (предложено, вопрос 1 Андрею, 17.12)
-    static let holdFastAfter: TimeInterval = 1.5
-    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; быстрый повтор каждые 0,06 с (предложено, вопрос 1 Андрею, 17.12)
-    static let holdFastInterval: TimeInterval = 0.06
+    /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
+    static let shelfPlaceWidth: CGFloat = 176
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonWidth: CGFloat = 52
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonHeight: CGFloat = 60
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
+    static let iconShelfEdge: CGFloat = 28
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху
+    static let playheadKnob: CGFloat = 20
+    /// canvas R-01: кружок-ручка курсора в белом кольце 3
+    static let playheadKnobBorder: CGFloat = 3
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-02: провести вне отрезка — новый отрезок только после 10 pt движения
+    static let waveDrawThreshold: CGFloat = 10
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: отрезок короче 90 pt — ручки расходятся в стороны
+    static let waveShortSegment: CGFloat = 90
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeWidth: CGFloat = 360
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeHeight: CGFloat = 160
+    /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
+    static let waveLoupeSecond: CGFloat = 150
 }

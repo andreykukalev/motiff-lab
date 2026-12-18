@@ -58,7 +58,7 @@ struct PolkaGalleryPanels: View {
     private let place = PolkaPanelPlace(about: "о месте", name: "Тема", handwritten: true, bars: "такты 1–8")
 
     var body: some View {
-        PolkaGalleryFlow {
+        PolkaFlow {
             PolkaGallerySample(name: "Панель справа") {
                 PolkaPanel(title: "Гармония и строение", icon: .chord, place: place, close: polkaGalleryAction("Закрыть панель")) {
                     EmptyView()
@@ -127,14 +127,14 @@ struct PolkaGalleryType: View {
                 }
             }
             PolkaGallerySample(name: "Цвета темы") {
-                PolkaGalleryFlow(spacing: PolkaSpace.sm) {
+                PolkaFlow(spacing: PolkaSpace.sm) {
                     ForEach(PolkaPalette.byName.keys.sorted(), id: \.self) { name in
                         PolkaGallerySwatch(name: name, pair: PolkaPalette.byName[name] ?? PolkaPalette.ink)
                     }
                 }
             }
             PolkaGallerySample(name: "Значки") {
-                PolkaGalleryFlow(spacing: PolkaSpace.sm) {
+                PolkaFlow(spacing: PolkaSpace.sm) {
                     ForEach(PolkaIconName.allCases, id: \.self) { icon in
                         VStack(spacing: PolkaSpace.xs) {
                             PolkaIcon(icon, size: PolkaMeasure.iconShelf)

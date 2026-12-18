@@ -10,7 +10,8 @@ draft's view and the pure rules the cards used, waiting for the stage that shows
   another as music-core opened it (`drafts.open`, `OpenPiece.draft`): the marks picked on the page (`pickMarker`,
   `pickSeam`, `pickAnchor`, `pickLabel`, `pickPlace`, `pickTechnique`, `stepTechnique`, `hideTechniqueNumbers`; the card
   at a mark moved or closed, `moveCardAtMark`, `closeCardAtMark`), the hearing (`hearVariant` whole by default,
-  `hearAsTaken`, `hearNow`, `hearSeam`, `hearDraft`, `hearProposal`, `hearTechnique`, `recordingHeard`), `placeTempo`,
+  `hearAsTaken`, `hearNow`, `hearSeam`, `hearDraft`, `hearProposal`, `hearTechnique`, `recordingHeard`; the recording's stretch heard once through
+  `ScoreController.stretchHeard`, a `RecordingPlayer` for each), `placeTempo`,
   `variantBars`, `playDraft`, `loopPlace`.
 - `DraftVisitPieces.swift` (r-1): the numbers a draft's visit shows its view under, each closed in music-core once no
   longer shown; one opened after the visit left is closed at once.

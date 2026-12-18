@@ -80,7 +80,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
   C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle
-  the track with the place, the bar before it hatched (`PolkaRecordingStripes`, the recording's hatching), the window of the stretch in view and the one red cursor, at its
+  the track with the place, the bar before it hatched (`PolkaLeadBarStripes`, `lead-bar-stripe`), the window of the stretch in view and the one red cursor, at its
   right the cursor's bar of the piece's; a touch or a drag scrolls the notes and moves neither the cursor nor the place;
   VoiceOver «Обзор пьесы», the bars on screen, a screen a step; the stretch in view is read as the pages move and once
   they are drawn, `ScoreController.$shown`), `PolkaStripWords.swift` (its words from the bars alone, pure:
@@ -88,7 +88,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place block with the arrows only for an own phrase, Play, «Повтор», «Такт до места», «Добавить такт N» (the kit's wide
   `PolkaShelfItem` with its second line, unavailable with why), the tempo, the hands, in the kit's `PolkaShelfRows`),
   `PolkaSpeedControl.swift` (the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
-  `TempoReading.step`, held faster, and the number's popover: value and beat, presets, slider, hint, the screen's
+  `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
+  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
   `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp,
   the piece's tempo; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
   the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`, and under it in 2/2 and 3/2 the quarters in halves, `TempoReading.halves` from `halfBeat`, the first bar's `beatTicks`),

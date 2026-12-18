@@ -3,7 +3,7 @@ import XCTest
 
 /// The saved segments and marks of a recording on its screen of the kit «Полка» (Workspace/PolkaRecording; version 2.0,
 /// stage 2; canvas B-148; brief 4.13.10; Andrei's answer 1 of 16 December), launched on a library that holds one piece
-/// that is only a recording (`-ml-screens-recording`): a finger held on the wave and moved draws a segment that goes
+/// that is only a recording (`-ml-screens-recording`): a finger moved along the wave draws a segment that goes
 /// round; «Метка» puts a mark while the sound plays on and its notice offers the name; «Отрезки» opens «Отрезки записи»
 /// with the mark in it; «Сохранить выделенное как отрезок» asks the name and saves, then waits for another segment; a
 /// touch of the mark's row puts the sound at its point and of the segment's row makes it the loop and plays it; the
@@ -38,14 +38,14 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
         }
     }
 
-    /// A finger held on the wave's first row and moved along it: the segment between the two places, «Повтор» on, the
-    /// sound standing as it stood.
+    /// A finger moved along the wave's first row (no hold needed; the walk's held start draws as well): the segment
+    /// between the two places, «Повтор» on, the sound standing as it stood.
     private func draw(_ walk: Walk) throws -> Range<Int> {
         let row = try walk.need(walk.waveRow(), "the wave's first row")
         let from = row.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
         let to = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         from.press(forDuration: 1, thenDragTo: to)
-        let whole = try walk.until("a segment drawn by the held finger") { $0.span("sel") != nil && $0.on("loop") && !$0.on("playing") }
+        let whole = try walk.until("a segment drawn by the finger") { $0.span("sel") != nil && $0.on("loop") && !$0.on("playing") }
         guard let drawn = whole.span("sel") else { throw walk.miss("the segment in the probe") }
         XCTAssertGreaterThan(drawn.upperBound - drawn.lowerBound, 2_000, "as long as the finger went")
         try walk.need(walk.said("отрезок записи"), "the place block of the segment drawn")
@@ -59,10 +59,12 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
         try walk.press(walk.button("Слушать место"), "Play of the segment")
         let before = try walk.until("the segment playing") { $0.on("playing") }
         try walk.press(walk.element(id: "ml-recording-mark"), "«Метка»")
-        let after = try walk.until("a mark kept while the sound plays on") { $0["kept"] == "0/1" && $0.on("playing") }
+        // The notice stays the kit's 4 s: it is looked for and its action pressed first, the probe asked after. A slow
+        // simulator's queries (the tag run of 1.21) took longer than the notice stayed.
         try walk.need(walk.said("Метка поставлена на"), "the notice of the mark")
         walk.shot("segments-marked", settle: 0)
         try walk.press(walk.button("Назвать метку"), "«Назвать метку» of the notice")
+        let after = try walk.until("a mark kept while the sound plays on") { $0["kept"] == "0/1" && $0.on("playing") }
         let name = walk.app.textFields["Название метки"]
         try walk.need(name, "the mark's name")
         name.typeText("вход")
@@ -102,7 +104,7 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
     private func touch(_ walk: Walk, _ drawn: Range<Int>, mark: ClosedRange<Int>) throws {
         try walk.press(walk.button("Снять выделение"), "«Снять выделение»")
         try walk.until("no segment") { $0["sel"] == "none" }
-        XCTAssertFalse(walk.button("Вернуть прежнее").exists, "a saved segment taken off is in the list: no way back is offered")
+        XCTAssertFalse(walk.button("Вернуть прежний").exists, "a saved segment taken off is in the list: no way back is offered")
         try walk.press(walk.button(beginning: "Перейти к метке «вход»"), "the mark's row")
         let moved = try walk.until("the sound at the mark") { probe in probe.int("at").map { drawn.contains($0) } ?? false }
         XCTAssertFalse(moved.on("playing"), "a mark starts nothing")
@@ -129,11 +131,11 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
 
         try walk.press(walk.button("Отрезок «тема первая»: переименовать или удалить"), "the row's button again")
         try walk.press(walk.button("Удалить отрезок"), "«Удалить отрезок»")
-        try walk.until("the segment removed, the mark kept") { $0["kept"] == "0/1" }
+        // The notice before the probe and its «Вернуть прежнее» at once: it stays 4 s (as «Назвать метку» above).
         try walk.need(walk.said("Отрезок удалён: «тема первая»"), "the notice of the removal")
         walk.shot("segments-removed", settle: 0)
         try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
-        try walk.until("the segment back") { $0["kept"] == "1/1" }
+        try walk.until("the segment back, the mark kept") { $0["kept"] == "1/1" }
         try walk.need(walk.button(beginning: "Открыть отрезок «тема первая»"), "the row back under its name")
     }
 

@@ -10,9 +10,9 @@ import UIKit
 /// answers 17 and 19) the owner is `paused` too as the app goes to the background or the screen locks, so the music
 /// stays paused when the player comes back, and as the headphones, a cable or AirPods it played through go, as Apple
 /// advises, rather than go on from the speaker. Since v1.5 (a-2, answers 29 and 30) the metronome clicking on its own
-/// stops in the same cases, and a recording heard through the «Исполнение» capsule pauses: its AVAudioPlayer has no engine
-/// (`engine` nil), so it hears only the pauses, the one source of them for every sound the app makes. Under the app's own
-/// tests every engine kept is silent (`silent`).
+/// stops in the same cases, and a video's sound heard before it is taken pauses (`VideoSoundSession`): its AVPlayer has
+/// no engine (`engine` nil), so it hears only the pauses, the one source of them for every sound the app makes. Under
+/// the app's own tests every engine kept is silent (`silent`).
 @MainActor
 final class EngineKeeper {
     /// Posted by the app when it gives the sound back to playback (dictation's microphone let go): every engine kept
@@ -20,7 +20,7 @@ final class EngineKeeper {
     static let soundReturned = Notification.Name("motiff.soundReturned")
 
     /// Whether the app runs under its own tests (Debug builds only: the UI walk's `-ml-screens`, or the Swift tests the app
-    /// hosts): then every engine kept plays on its clock as ever but sends nothing to the speakers, and a recording heard
+    /// hosts): then every engine kept plays on its clock as ever but sends nothing to the speakers, and a video's sound heard
     /// plays at volume 0, so a test run on the Mac that runs the iPad workflow is not heard in the room.
     static let silent: Bool = {
         #if DEBUG
@@ -32,7 +32,7 @@ final class EngineKeeper {
         #endif
     }()
 
-    /// Nil for a sound with no engine of its own (an AVAudioPlayer): nothing to start again.
+    /// Nil for a sound with no engine of its own (an AVPlayer): nothing to start again.
     private let engine: AVAudioEngine?
     private let paused: @MainActor () -> Void
     /// Whether the owner wants its engine running now (the metronome only while it clicks).

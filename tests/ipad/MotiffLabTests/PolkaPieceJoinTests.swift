@@ -46,7 +46,7 @@ final class PolkaPieceJoinTests: XCTestCase {
         let length = session.text.count("polkaPiece.barCount", 2)
         XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.added", session.bars(5, 6), length, "6"))
         XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertEqual(session.notice?.back, session.text.format("polkaPiece.removeBar", "6"), "«Убрать такт 6», not «Вернуть прежнее»")
+        XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6"), "«Убрать такт 6», not «Вернуть прежнее»")
         XCTAssertNil(session.notice?.cursor, "the cursor stayed where it was: nothing to put back")
     }
 

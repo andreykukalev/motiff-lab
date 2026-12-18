@@ -11,13 +11,14 @@ import SwiftUI
 @MainActor
 final class PolkaPieceSession: ObservableObject {
     /// A notice above the shelf (kit, «Уведомление»): what changed; a new place, the place cleared or a bar added has the
-    /// way back, named «Вернуть прежнее» unless it says what it takes back (`back`: «Убрать такт 9»), and a new place the
-    /// cursor where it stood before it (`cursor`), which the way back puts back too.
+    /// way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
     struct Notice: Equatable {
         var text: String
         var bringsBack = false
-        var back: String?
         var cursor: Double?
+        /// The way back's words where they are not «Вернуть прежнее»: what it takes back («Убрать такт 9»), a recording's
+        /// segment's «Вернуть прежний» (kit rules, «Запись: отрезок, курсор, скорость»).
+        var backTitle: String?
         var id = UUID()
     }
 

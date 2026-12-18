@@ -111,6 +111,16 @@ final class RecordingWaveZoomTests: XCTestCase {
         XCTAssertEqual(RecordingSegment.tenth(of: 0), 0)
     }
 
+    /// The stage 2 screens check, S8: a segment's length is counted from its ends as their exact times write them, so
+    /// «0:12,4–0:25,8» is «13,4 с» (R-01), not the 13,3 of the milliseconds between them.
+    func testASegmentsLengthAddsUpWithItsExactEnds() {
+        XCTAssertTrue(RecordingSegment.length(from: 12_437, to: 25_830) == (13, 4))
+        XCTAssertTrue(RecordingSegment.length(from: 9_600, to: 23_000) == (13, 4))
+        XCTAssertTrue(RecordingSegment.length(from: 0, to: 500) == (0, 5))
+        XCTAssertTrue(RecordingSegment.length(from: 1_000, to: 61_099) == (60, 0))
+        XCTAssertTrue(RecordingSegment.length(from: 3_000, to: 1_000) == (0, 0), "never less than nothing")
+    }
+
     // MARK: - «Звук записи»
 
     private func limits(minSpeed: Int = 25, maxPause: Int = 3_000) -> RecordingWorkAnswer.Limits {

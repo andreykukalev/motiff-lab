@@ -86,16 +86,28 @@ final class AddPieceBaselineTests: XCTestCase {
         XCTAssertEqual(wave.levels.count, 20, "how loud it is every 100 ms of its two seconds")
         XCTAssertEqual(wave.columns(40).count, 40, "drawn in columns across the screen")
 
-        let listening = RecordingListening()
-        listening.load(sound)
-        XCTAssertEqual(listening.length, 2000)
-        XCTAssertEqual(RecordingWave.share(of: listening.elapsed, length: listening.length), 0, "the cursor at the start")
-        listening.seek(to: RecordingWave.moment(at: 0.25, length: listening.length))
-        XCTAssertEqual(listening.elapsed, 500, "a tap a quarter across puts the sound a quarter in")
-        XCTAssertEqual(RecordingWave.share(of: listening.elapsed, length: listening.length), 0.25, "and the cursor there")
-        XCTAssertFalse(listening.playing, "the tap only moves it")
-        listening.seek(to: RecordingWave.moment(at: 1.3, length: listening.length))
-        XCTAssertEqual(listening.elapsed, 2000, "kept within the recording")
+        // The recording's screen since 2.0: its player, and the wave in rows of a landscape screen's width (B-145).
+        let player = RecordingPlayer()
+        defer { player.shutdown() }
+        await player.load(sound)
+        let (ready, length) = (player.ready, player.length)
+        XCTAssertTrue(ready, "the sound the screen plays is loaded")
+        XCTAssertEqual(length, 2000)
+        let rows = RecordingWaveRows(length: length, width: 1130, secondWidth: PolkaMeasure.waveSecondWidth)
+        let start = rows.x(of: player.heard, in: 0)
+        XCTAssertEqual(start, 0, "the cursor at the start")
+        let quarter = rows.x(of: length, in: 0) / 4
+        player.apply(.place(Double(rows.moment(at: quarter, in: 0))))
+        let (at, state) = (player.heard, player.state)
+        XCTAssertEqual(at, 500, "a tap a quarter along the wave puts the sound a quarter in")
+        XCTAssertEqual(rows.x(of: at, in: 0), quarter, accuracy: 0.01, "and the cursor there")
+        XCTAssertEqual(state, .stopped, "the tap only moves it")
+        player.apply(.place(Double(rows.moment(at: rows.width, in: 0))))
+        let beyond = player.heard
+        XCTAssertEqual(beyond, 2000, "a tap past the wave's end: kept within the recording")
+        player.apply(.place(9_000))
+        let kept = player.heard
+        XCTAssertEqual(kept, 2000, "the sound itself never goes past the end")
     }
 
     /// ADD-03 (v1.5 r-2b, the lead's a-2/2): a piece added is saved under the work's title as the library shows it, with a

@@ -92,6 +92,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
     var hearNotes: (@MainActor ([PlaybackNote], Range<Double>) -> Void)?
+    /// The player of the recording's stretch a draft's приём was last heard from (a new one for each stretch); written
+    /// only by `hearTechnique` (ScoreDraftPlaces.swift).
+    var stretchHeard: RecordingPlayer?
     /// The way to the versions from the score (its marker's popover, by the marker's bar): the screen opens Sources.
     var versionPicked: (@MainActor (Int) -> Void)?
     /// The piece's notes changed (a correction, the piece's tempo set): the player and the roll load them again.

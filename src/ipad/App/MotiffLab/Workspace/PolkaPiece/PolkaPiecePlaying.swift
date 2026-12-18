@@ -104,7 +104,7 @@ extension PolkaPieceSession {
         guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
         let length = text.count("polkaPiece.barCount", now.lastBar - now.firstBar + 1)
         show(Notice(text: text.format("polkaPiece.added", bars(now.firstBar, now.lastBar), length, String(bar)),
-                    bringsBack: true, back: text.format("polkaPiece.removeBar", String(bar))))
+                    bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar))))
     }
 
     // MARK: - The neighbouring own phrases

@@ -112,18 +112,20 @@ struct PolkaTitleAndDetail: View {
 
 /// A choice row (kit rules, «Компоненты и состояния»): 48 or more high, a circle on the left, a caption under the
 /// title. Chosen, it has the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`) and its circle a
-/// dot, so the choice shows by shape as well as colour, and VoiceOver reads it as selected.
+/// dot, so the choice shows by shape as well as colour, and VoiceOver reads it as selected. A row that cannot be chosen
+/// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `hair` (kit rules, «Недоступное»).
 struct PolkaChoiceRow: View {
     let title: String
     var detail: String?
     let chosen: Bool
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.md) {
-                PolkaChoiceMark(chosen: chosen)
-                PolkaTitleAndDetail(title: title, detail: detail)
+                PolkaChoiceMark(chosen: chosen, enabled: enabled)
+                PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, PolkaSpace.md)
@@ -134,13 +136,15 @@ struct PolkaChoiceRow: View {
     }
 }
 
-/// The row's circle, the icon's large size: a `control-border` ring, or an `ink` ring with an `ink` dot when chosen.
+/// The row's circle, the icon's large size: a `control-border` ring, `hair` while the row cannot be chosen, or an `ink`
+/// ring with an `ink` dot when chosen.
 struct PolkaChoiceMark: View {
     let chosen: Bool
+    var enabled = true
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder,
+            Circle().strokeBorder(chosen ? PolkaColor.ink : enabled ? PolkaColor.controlBorder : PolkaColor.hair,
                                   lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
             if chosen {
                 Circle().fill(PolkaColor.ink).padding(PolkaMeasure.selectedBorder + PolkaSpace.xs)
