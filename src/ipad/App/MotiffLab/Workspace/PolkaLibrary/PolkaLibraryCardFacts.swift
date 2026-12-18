@@ -77,14 +77,7 @@ enum PolkaLibraryFactsWords {
 }
 
 /// Words with the ones searched for marked on `band` (canvas B-59: «Вальс» marked in each title found).
-struct PolkaLibraryMarked: View {
-    let words: String
-    let marked: [String]
-
-    var body: some View {
-        Text(Self.attributed(words, marked))
-    }
-
+enum PolkaLibraryMarked {
     static func attributed(_ words: String, _ marked: [String]) -> AttributedString {
         var shown = AttributedString(words)
         for range in PolkaLibraryList.marks(in: words, marked) {

@@ -2198,7 +2198,7 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
   order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
   for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0
   stage 1 lane library-redo (`PolkaLibraryListTests.testFewerThanTwentyPiecesStandInOneListWithoutGroups`)
-- `E-polka-library-3` · The index when grouped by composer · it shows the composers' initials (two composers on one
+- `E-polka-library-3` · The index when grouped by composer · it shows the initials of the composers' surnames, which the list is sorted by (two composers on one
   letter are one mark, their pieces counted together); the group «Без композитора» has no letter, and while it is the
   first group in view no letter is current · the index stands in every width (kit), and a letter that leads nowhere would be a dead control ·
   2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfTheGroupAtTheTop`)

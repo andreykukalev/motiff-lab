@@ -81,9 +81,17 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertEqual(kinds.last, .composer(nil))
         XCTAssertEqual(kinds.count, 6)
         XCTAssertTrue(kinds.contains(.composer("Фредерик Шопен")))
-        // The index by composer: each name's first letter, the pieces without a composer under none.
-        XCTAssertEqual(Set(made.index.map(\.letter)), ["L", "Н", "Ф", "К"])
-        XCTAssertEqual(made.index.first { $0.letter == "К" }?.pieces, 15, "Карл Черни and Кристиан Петцольд under «К»")
+        // The index by composer: each surname's first letter, the list's order (by surname), so a touch on a letter lands
+        // on its composer; Карл Черни is under «Ч», not «К»; the pieces without a composer under none.
+        let letters = made.index.map(\.letter)
+        XCTAssertEqual(Set(letters), ["B", "Н", "П", "Ч", "Ш"])
+        XCTAssertEqual(letters.count, 5, "one mark per surname letter")
+        let groupLetters = made.groups.compactMap { group -> String? in
+            guard case .composer(let name?) = group.kind else { return nil }
+            return LibraryShelf.fold(LibraryShelf.surname(name)).first.map { String($0).uppercased() }
+        }
+        XCTAssertEqual(letters, groupLetters, "the index in the list's order")
+        XCTAssertEqual(made.index.first { $0.letter == "Ч" }?.pieces, 14, "the studies by Карл Черни")
     }
 
     /// Kit rules, «Группы» (L2-03): fewer than 20 pieces found stand in one list without a header, by title or composer;
@@ -100,6 +108,7 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertEqual(byComposer.groups.first?.pieces.last?.title, "Импровизация")
         XCTAssertEqual(list(LibraryQuery(search: "карнавал")).groups, [], "nothing found, no group")
         XCTAssertEqual(list(LibraryQuery(), large).groups.count, 6, "from 20 the letters")
+        XCTAssertEqual(list(LibraryQuery(), Array(large.dropLast())).groups.map(\.kind), [.all], "19 pieces: one list")
     }
 
     /// The letter the index marks is the one of the group at the list's top, the first shown in the list's order; the
@@ -111,7 +120,7 @@ final class PolkaLibraryListTests: XCTestCase {
         var query = LibraryQuery()
         query.sort = .composer
         let byComposer = list(query, large)
-        XCTAssertEqual(byComposer.indexLetter(shown: ["composer:Карл Черни"])?.letter, "К")
+        XCTAssertEqual(byComposer.indexLetter(shown: ["composer:Карл Черни"])?.letter, "Ч")
         XCTAssertNil(byComposer.indexLetter(shown: ["composer:"]), "the pieces without a composer")
     }
 

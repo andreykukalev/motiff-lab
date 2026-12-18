@@ -134,16 +134,17 @@ struct PolkaLibraryList: Equatable, Sendable {
         return ranges
     }
 
-    /// The index at the list's edge, in the list's order: the groups' letters, or the first letters of the composers'
-    /// names (folded, in capitals) by composer; none for a list without letter or composer groups, nor for the pieces
-    /// without a composer.
+    /// The index at the list's edge, in the list's order: the groups' letters, or by composer the first letters of the
+    /// composers' surnames, which the list is sorted by (`LibraryShelf.surname`; folded, in capitals); none for a list
+    /// without letter or composer groups, nor for the pieces without a composer.
     var index: [IndexLetter] { // E-polka-library-3
         var letters: [IndexLetter] = []
         for group in groups {
             let letter: String
             switch group.kind {
             case .letter(let initial): letter = initial
-            case .composer(let name?): letter = LibraryShelf.fold(name).first.map { String($0).uppercased() } ?? ""
+            case .composer(let name?):
+                letter = LibraryShelf.fold(LibraryShelf.surname(name)).first.map { String($0).uppercased() } ?? ""
             case .composer(nil), .when, .all: continue
             }
             if let last = letters.last, last.letter == letter {
