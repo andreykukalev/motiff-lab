@@ -67,7 +67,7 @@ equal, and a folder always uses its own types:
 | `Workspace/PolkaIntake/` | every folder but `Workspace/PolkaLibrary` |
 | `Workspace/PolkaPiece/` | every folder but `Workspace/PolkaLibrary`, `Workspace/PolkaIntake` |
 | `Workspace/PolkaRecording/` | every folder but `Workspace/PolkaLibrary`, `Workspace/PolkaIntake`, `Workspace/PolkaPiece` |
-| `Workspace/PolkaShared/` | every folder but `Workspace/PolkaLibrary`, `Workspace/PolkaIntake`, `Workspace/PolkaPiece`, `Workspace/PolkaRecording` |
+| `Workspace/PolkaShared/` | every folder but `Workspace`, `Workspace/PolkaLibrary`, `Workspace/PolkaIntake`, `Workspace/PolkaPiece`, `Workspace/PolkaRecording` |
 | `Selection/` | `Platform` |
 | `Playback/` | `Platform`, `Selection` |
 | `Roll/` | `Platform`, `Selection` |
@@ -85,8 +85,10 @@ equal, and a folder always uses its own types:
 `Workspace/`'s own files (the app and the kept score layer) use every folder, but each of its subfolders is a folder of
 its own (a key with a slash in the table splits its parent), and a new one must be listed: the screens of «Полка» stand
 in a line, library, intake, notes, recording, and each uses every folder but the screens before it, so no two of them
-use each other, directly or round a loop (Andrei, 2026-12-18: the screens had begun to reach into each other). What two
-screens share lives in `Workspace/PolkaShared/`, which uses no screen; what knows no screen at all goes into the kit,
+use each other (Andrei, 2026-12-18: the screens had begun to reach into each other). What two screens share lives in
+`Workspace/PolkaShared/`, which uses no screen and not `Workspace`'s own files either. Those files, the app (which opens
+the screens) and the kept score layer (which the screens use), are one folder, so a loop through them is not seen: keep
+the kept layer free of screens. What knows no screen at all goes into the kit,
 `Platform/Polka` ([code map](../../docs/code-map/ipad/polka-shared.md)).
 
 A finding `src/ipad/App/MotiffLab/Marks/Check.swift:12 | dependencies ipad-folder | Workspace: ScoreController` says

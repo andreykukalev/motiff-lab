@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// A notice above the shelf (kit, «Уведомление»): what changed; a new place, the place cleared or a bar added has the
 /// way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
@@ -13,4 +13,20 @@ struct PolkaSessionNotice: Equatable {
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
     var id = UUID()
+}
+
+extension PolkaSessionNotice {
+    /// Posts the notice to VoiceOver as a piece screen shows it, the notes' or the recording's, and starts the wait of
+    /// the kit's time for it, after which `over` is called for the screen to take it off. Returns that wait, nil when
+    /// the notice stays until it is closed (`PolkaNotice.shownFor`).
+    @MainActor
+    func announce(thenExpireOver over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+        UIAccessibility.post(notification: .announcement, argument: text)
+        guard let seconds = PolkaNotice.shownFor else { return nil }
+        return Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            over()
+        }
+    }
 }

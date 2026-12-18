@@ -14,7 +14,7 @@ The screens stand in a line, and each may use only the screens after it (`IPAD_F
 `tools/quality/dependencies.mjs`, `governance/quality/README.md`; the `dependencies` check fails on any other use):
 `PolkaLibrary` (the app's root: it opens the rest), `PolkaIntake` (a file that comes in: it may show the notes'
 session and the recording's wave), `PolkaPiece` (the notes' screen: it lays the recording's over itself),
-`PolkaRecording`, and last this folder, which uses no screen. A part a second screen needs comes here, never into the
+`PolkaRecording`, and last this folder, which uses no screen and none of `Workspace`'s own files. A part a second screen needs comes here, never into the
 screen that had it first; a part every app could use and that knows nothing of a piece goes into the kit instead.
 
 ## Files
@@ -30,7 +30,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its words,
   the way back and its name, the cursor and the place it takes back; `PolkaPieceSession` and `PolkaRecordingSession`
-  each hold one, `PolkaPieceTold` draws it.
+  each hold one, `PolkaPieceTold` draws it, and `announce(thenExpireOver:)` tells it to VoiceOver and times it out
+  (`PolkaNotice.shownFor`).
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
   `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen.

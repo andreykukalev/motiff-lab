@@ -95,16 +95,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
   process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
-- `PolkaSpeed.swift`: the `os_signpost` intervals of the screens of «Полка», both screens', the library's and the kept
-  score's that mark them, (`docs/performance-baseline.md` «2.0 stage 1»; subsystem
-  `lab.motiff`, category `speed`), the library's too: `tap`, `page-turn`, `play.sound`, `panel.first-frame` (a panel,
-  «Ещё» and «Что делает касание»), `rotation.blank-frame`, `library.first-frame`, `library-search`, and `open-piece`, begun by the library's
-  `open` (`beginOpening`) and ended by `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`),
-  or by `PolkaRecordingSession.open` when a recording's Play can answer; stage 2's `zoom` (a step of the
-  recording's wave) and `view-switch` (the notes and a recording of the piece changing places: `beginOpening` takes
-  the name of the interval it begins), and `intake-choice` and `video.first-wave` of a recording that comes from
-  outside ([polka-intake](polka-intake.md)). It names no screen, so every folder may mark them.
-  `SpeedUITests` measures each through `XCTOSSignpostMetric`.
+- `PolkaSpeed.swift`: the `os_signpost` intervals the screens of «Полка» and the kept score mark
+  (`docs/performance-baseline.md` «2.0 stage 1»; subsystem `lab.motiff`, category `speed`): `tap`, `page-turn`,
+  `play.sound`, `panel.first-frame` (a panel, «Ещё» and «Что делает касание»), `rotation.blank-frame`,
+  `library.first-frame`, `library-search`, and `open-piece`, begun by the library's `open` (`beginOpening`) and ended by
+  `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`), or by `PolkaRecordingSession.open` when
+  a recording's Play can answer; stage 2's `zoom` (a step of the recording's wave) and `view-switch` (the notes and a
+  recording of the piece changing places: `beginOpening` takes the name of the interval it begins), and `intake-choice`
+  and `video.first-wave` of a recording that comes from outside ([polka-intake](polka-intake.md)). It names no screen,
+  so every folder may mark them; `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - `Polka/`: version 2.0's kit «Полка», its generated tokens and icons and its SwiftUI components, mapped in
   [`polka-kit.md`](polka-kit.md).
 - `MotiffLabApp.swift` (the app, its settings and account in the environment; in Debug, `-ml-polka-gallery` opens the kit's

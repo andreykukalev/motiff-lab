@@ -26,8 +26,10 @@ export const IPAD_FOLDERS = 'src/ipad/App/MotiffLab';
  * nothing above it; a feature uses `Platform` and, where the table says so, reads Selection; `Workspace`'s own files
  * (the app and the kept score layer) use every folder ('*'). A key with a slash makes each subfolder of its parent a
  * folder of its own, which the table must list: the screens of «Полка» in `Workspace/` stand in a line, each using
- * every folder but the screens above it (`{ but: [...] }`), so no two use each other, directly or round a loop, and
- * what two of them share lives in `Workspace/PolkaShared` below them all. A folder may always use its own types.
+ * every folder but the screens above it (`{ but: [...] }`), so no two use each other, and what two of them share lives
+ * in `Workspace/PolkaShared` below them all, which uses no screen and not `Workspace`'s own files either. Those files
+ * (the app, which opens the screens, and the kept score layer, which the screens use) are one folder, so a loop through
+ * them is not seen. A folder may always use its own types.
  * governance/quality/README.md shows the same table, and tools/quality/dependencies.test.mjs checks that the two agree.
  */
 export const IPAD_FOLDER_USES = {
@@ -38,7 +40,7 @@ export const IPAD_FOLDER_USES = {
   'Workspace/PolkaPiece': { but: ['Workspace/PolkaLibrary', 'Workspace/PolkaIntake'] },
   'Workspace/PolkaRecording': { but: ['Workspace/PolkaLibrary', 'Workspace/PolkaIntake', 'Workspace/PolkaPiece'] },
   'Workspace/PolkaShared': {
-    but: ['Workspace/PolkaLibrary', 'Workspace/PolkaIntake', 'Workspace/PolkaPiece', 'Workspace/PolkaRecording'],
+    but: ['Workspace', 'Workspace/PolkaLibrary', 'Workspace/PolkaIntake', 'Workspace/PolkaPiece', 'Workspace/PolkaRecording'],
   },
   Selection: ['Platform'],
   Playback: ['Platform', 'Selection'],
@@ -586,15 +588,15 @@ function mayUse(from, to, uses) {
     || (Array.isArray(allowed?.but) && !allowed.but.includes(to));
 }
 
-/** The table's entry in words, as the README shows it. */
-export function ipadAllowedText(allowed, quote = (name) => name) {
+/** The table's entry in words, as the README shows it (`none` where it allows nothing). */
+export function ipadAllowedText(allowed, quote = (name) => name, none = 'nothing') {
   if (allowed === '*') {
     return 'every folder';
   }
   if (allowed.but) {
     return `every folder but ${allowed.but.map(quote).join(', ')}`;
   }
-  return allowed.length ? allowed.map(quote).join(', ') : 'nothing';
+  return allowed.length ? allowed.map(quote).join(', ') : none;
 }
 
 /**
@@ -628,7 +630,7 @@ export function ipadFolderViolations(files, read, uses = IPAD_FOLDER_USES) {
         if (!mayUse(f.folder, folder, uses)) {
           const where = owners.filter((o) => o.folder === folder).map((o) => o.file).join(', ');
           out.push(violation('ipad-folder', f.file, `${folder}: ${name}`, line, `${f.file} names ${name}, a type of `
-            + `${folder}/ (${where}); ${f.folder}/ may use ${ipadAllowedText(uses[f.folder]).replace(/^nothing$/, 'nothing above it')}. Move the type down to `
+            + `${folder}/ (${where}); ${f.folder}/ may use ${ipadAllowedText(uses[f.folder], undefined, 'nothing above it')}. Move the type down to `
             + 'Platform, read it through a protocol the folder may use, or let Workspace do it; if the task cannot, '
             + 'node tools/quality/quality.mjs --only dependencies --update-baseline --why "<reason> (#issue)".'));
         }
