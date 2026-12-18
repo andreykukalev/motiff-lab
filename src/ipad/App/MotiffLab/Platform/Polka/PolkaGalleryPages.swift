@@ -9,7 +9,7 @@ struct PolkaGalleryCards: View {
             PolkaGallerySample(name: "Карточка: обычная, выбранная") {
                 VStack(spacing: PolkaSpace.md) {
                     PolkaCard { Text("Сейчас круг 3: 75 %, цель 100 %.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
-                    PolkaCard(selected: true) { Text("Темп пьесы: 72").polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink) }
+                    PolkaCard(selected: true) { Text("Темп пьесы: ♩ = 72 · из нот").polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink) }
                 }
             }
             PolkaGallerySample(name: "Карточка ответа: определено, предположение, не хватает данных") {

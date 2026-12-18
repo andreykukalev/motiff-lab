@@ -141,7 +141,7 @@ extension PolkaPieceSession {
 
     // MARK: - The tempo
 
-    /// «Ускоряться с каждым кругом» on (the place loops, the tempo starts at the ramp's start) or off (the tempo stays).
+    /// «Ускорять по кругу» on (the place loops, the tempo starts at the ramp's start) or off (the tempo stays).
     func setRamp(_ on: Bool) {
         if on {
             player.startRamp()

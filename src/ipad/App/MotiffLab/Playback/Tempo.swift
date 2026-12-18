@@ -181,10 +181,25 @@ struct TempoReading: Equatable, Sendable {
 
     /// The piece tempo as `pieceText` writes it, with `beats` for its number: «888» for the widest it can read.
     func pieceText(beats: String) -> String {
+        mark(note, beats)
+    }
+
+    /// The note the meter at the start counts, as a metronome mark writes it: "𝅗𝅥" where it counts half notes (2/2,
+    /// 3/2: `halfBeat`), else the beat's (`note`).
+    var countedNote: String { halfBeat ? "𝅗𝅥" : note }
+
+    /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts, so what it
+    /// is counted in is never lost: «♩ = 72», «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2 (in halves as «Свой темп» says them,
+    /// `halves`), «♩ ≈ 72» from a recording (Andrei, 18.12, answer 2).
+    var countedText: String {
+        mark(countedNote, String(halfBeat ? Self.halves(startBeats) : startBeats))
+    }
+
+    private func mark(_ sign: String, _ beats: String) -> String {
         switch source {
-        case "assumed": return "\(note) ?"
-        case "inferred": return "\(note) ≈ \(beats)"
-        default: return "\(note) = \(beats)"
+        case "assumed": return "\(sign) ?"
+        case "inferred": return "\(sign) ≈ \(beats)"
+        default: return "\(sign) = \(beats)"
         }
     }
 

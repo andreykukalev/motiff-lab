@@ -102,10 +102,8 @@ struct PolkaLibraryCard: View {
         if !muted.isEmpty { line = line + mutedText(PolkaLibraryFactsWords.separator + muted.joined(separator: PolkaLibraryFactsWords.separator)) }
         guard recent else { return line }
         if let bpm = card?.tempo {
-            let music = PolkaTextStyle(family: .music, weight: PolkaType.caption.weight, size: PolkaType.caption.size,
-                                       lineHeight: PolkaType.caption.lineHeight, trackingEm: PolkaType.caption.trackingEm, uppercase: false)
             line = line + mutedText(PolkaLibraryFactsWords.separator)
-                + Text(verbatim: "♩").font(music.font).foregroundStyle(PolkaColor.textMuted)
+                + Text(verbatim: "♩").font(PolkaType.caption.music.font).foregroundStyle(PolkaColor.textMuted)
                 + mutedText(text.format("polkaLibrary.tempo", String(bpm)))
         }
         let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)

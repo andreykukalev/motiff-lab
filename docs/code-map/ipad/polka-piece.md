@@ -90,8 +90,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaSpeedControl.swift` (the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
   `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
   value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
-  `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp,
-  the piece's tempo; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
+  `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp
+  «Ускорять по кругу», the piece's tempo on one line in the note the meter counts, `pieceLine` with
+  `TempoReading.countedText`, «Темп пьесы: ♩ = 72 · из нот», «𝅗𝅥» and halves in 2/2; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
   the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`, and under it in 2/2 and 3/2 the quarters in halves, `TempoReading.halves` from `halfBeat`, the first bar's `beatTicks`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled

@@ -218,14 +218,14 @@ final class PolkaPieceUITests: XCTestCase {
         tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.see("a step slower by 5 %") { walk.tempo().value as? String == "95 %" }
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
+        try walk.need(walk.element("Ускорять по кругу"), "the ramp's switch")
         walk.shot(name + "-speed")
         let presets = ["50 %", "60 %", "70 %", "80 %", "90 %", "100 %", "110 %"]
         XCTAssertEqual(presets.filter { walk.button($0).isSelected }, [], "95 % is no preset, so none is chosen")
         try walk.press(walk.button("100 %"), "the preset «100 %»")
         try walk.see("the preset «100 %» chosen") { walk.button("100 %").isSelected }
         walk.outside()
-        try walk.see("the popover closed") { !walk.element("Ускоряться с каждым кругом").exists }
+        try walk.see("the popover closed") { !walk.element("Ускорять по кругу").exists }
         try walk.see("the preset set the tempo") { walk.tempo().value as? String == before }
     }
 

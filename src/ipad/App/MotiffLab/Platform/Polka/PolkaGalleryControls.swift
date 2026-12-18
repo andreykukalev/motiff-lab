@@ -123,7 +123,7 @@ struct PolkaGalleryChoices: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Переключатель: вкл, выкл, недоступно") {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaToggle(title: "Ускоряться с каждым кругом", detail: "Включает повтор места", isOn: $ramp)
+                    PolkaToggle(title: "Ускорять по кругу", detail: "Включает повтор места", isOn: $ramp)
                     PolkaToggle(title: "Номера и границы ваших фраз", isOn: $phrases)
                     PolkaToggle(title: "Рисунки, заметки, закраска, закладки", detail: "ваши пометки", isOn: $ramp,
                                 unavailable: "Пометки скрыты, пока открыты другие ноты")

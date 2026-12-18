@@ -120,6 +120,38 @@ final class TempoTests: XCTestCase {
         XCTAssertNil(try XCTUnwrap(reading("{\(tempo)}")).halves("80"), "no bars, no halves")
     }
 
+    /// The piece's tempo in the speed's popover (Andrei, 18.12, answer 2): one line with the note the meter counts and the
+    /// number in it, a half note in 2/2, a dotted quarter in 6/8, a quarter otherwise (3/8 too, as the app counts it),
+    /// and where it comes from; none for the default of a piece without a tempo, nor while it is not known.
+    func testThePiecesTempoIsOneLineInTheNoteTheMeterCounts() throws {
+        let russian = UIText(language: "ru")
+        func line(_ json: String) throws -> String? {
+            PolkaPieceSpeed.pieceLine(try XCTUnwrap(reading(json)), text: russian)
+        }
+        func tempo(_ source: String, perMinute: Int = 72, beat: String = "quarter", beats: Int = 72, player: String = "null",
+                   bars: String = "") -> String {
+            """
+            {"tempos": [{"at": 0, "microsecondsPerQuarter": \(60_000_000 / perMinute), "source": "\(source)"}],
+             "tempo": {"perMinute": \(perMinute), "source": "\(source)", "beat": "\(beat)", "beatsPerMinute": \(beats),
+                       "piece": {"perMinute": \(perMinute), "source": "\(source)", "beatsPerMinute": \(beats)},
+                       "player": \(player)}\(bars)}
+            """
+        }
+        XCTAssertEqual(try line(tempo("notated")), "Темп пьесы: ♩ = 72 · из нот")
+        XCTAssertEqual(try line(tempo("notated", perMinute: 90, beat: "dottedQuarter", beats: 60)), "Темп пьесы: ♩. = 60 · из нот")
+        let cut = #", "bars": [{"number": 1, "onset": 0, "beatTicks": 960, "beatsPerBar": 2}]"#
+        XCTAssertEqual(try line(tempo("notated", perMinute: 144, beats: 144, bars: cut)), "Темп пьесы: 𝅗𝅥 = 72 · из нот",
+                       "in 2/2 the number is in halves too")
+        XCTAssertEqual(try line(tempo("notated", perMinute: 145, beats: 145, bars: cut)), "Темп пьесы: 𝅗𝅥 = 73 · из нот",
+                       "a half rounded up, as «Свой темп» says it")
+        XCTAssertEqual(try line(tempo("player", player: "72")), "Темп пьесы: ♩ = 72 · ваш")
+        XCTAssertEqual(try line(tempo("inferred")), "Темп пьесы: ♩ ≈ 72 · по записи")
+        XCTAssertNil(try line(tempo("default", perMinute: 80, beats: 80)), "a piece without a tempo says none")
+        XCTAssertNil(try line(tempo("assumed")), "a recording's own clock is no tempo")
+        XCTAssertEqual(PolkaPieceSpeed.pieceLine(try XCTUnwrap(reading(tempo("player", player: "72"))), text: UIText(language: "en")),
+                       "Piece tempo: ♩ = 72 · yours")
+    }
+
     /// The speed's slider (canvas R-05; kit rules, «Скорость»: «ползунок 25–150 % шагами по 5 %») sets the value of
     /// its grid nearest the finger, held within its range; with no step it takes every whole value.
     func testTheSliderSetsTheValueOfItsGridUnderTheFingerWithinItsRange() {

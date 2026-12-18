@@ -36,6 +36,11 @@ extension TempoReading {
     /// number and in every other meter.
     func halves(_ typed: String) -> Int? {
         guard halfBeat, let quarters = TypedTempo.beats(typed) else { return nil }
-        return (quarters + 1) / 2
+        return Self.halves(quarters)
+    }
+
+    /// Half notes of `quarters` quarter notes, a half rounded up as `quarterNotes` rounds (81 is 41).
+    static func halves(_ quarters: Int) -> Int {
+        (quarters + 1) / 2
     }
 }
