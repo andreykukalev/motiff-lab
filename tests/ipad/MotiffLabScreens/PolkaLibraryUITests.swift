@@ -73,7 +73,9 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(name, "the selection's name")
         name.typeText("Бетховен")
         walk.shot("library-selection-name")
-        try walk.press(walk.button("Сохранить"), "«Сохранить»")
+        // The dialog's button says what it saves, as the one over the list that opened it: the dialog's is the last.
+        let save = walk.app.buttons.matching(NSPredicate(format: "label == %@", "Сохранить подборку"))
+        try walk.press(save.element(boundBy: max(save.count - 1, 0)), "«Сохранить подборку» of the dialog")
         let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
         try walk.need(named, "the selection named over the list")
         walk.shot("library-selection")
@@ -95,7 +97,7 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(walk.element("Удалить пьесу?"), "the one confirmation")
         walk.shot("library-choose-delete")
         try walk.press(walk.button("Отмена"), "«Отмена»")
-        try walk.press(walk.button("Готово"), "the end of the choosing")
+        try walk.press(walk.button("Закончить выбор"), "the end of the choosing")
 
         try section(walk, wide: wide, beginning: "Все теги")
         try walk.need(walk.button("Переименовать тег «Классика»"), "the tags with their rename")
