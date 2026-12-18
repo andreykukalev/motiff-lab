@@ -172,6 +172,7 @@ struct PolkaChoiceRowStyle: ButtonStyle {
             .frame(minHeight: PolkaSize.control)
             .background(fill, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+            .polkaOnSelected(chosen)
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
@@ -241,6 +242,7 @@ struct PolkaDropdownFace: View {
             shape.strokeBorder(marked ? PolkaColor.ink : PolkaColor.controlBorder,
                                lineWidth: marked ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
         }
+        .polkaOnSelected(marked)
         .contentShape(shape)
     }
 }

@@ -56,7 +56,7 @@ struct PolkaLibraryAskingDialog: View {
                             action: text["polkaLibrary.playlists.create"], text: text, save: createPlaylist, close: close)
         case .saveSelection:
             PolkaNameDialog(title: text["polkaLibrary.selections.save"], placeholder: text["polkaLibrary.selections.name"],
-                            action: text["polkaLibrary.selections.save.action"], text: text,
+                            action: text["polkaLibrary.selections.save"], text: text,
                             line: text["polkaLibrary.selections.save.line"], save: browser.saveSelection, close: close)
         }
     }

@@ -21,6 +21,7 @@ struct PolkaCard<Content: View>: View {
                 shape.strokeBorder(selected ? PolkaColor.ink : PolkaColor.line,
                                    lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
             }
+            .polkaOnSelected(selected)
             .polkaSelected(selected)
     }
 }

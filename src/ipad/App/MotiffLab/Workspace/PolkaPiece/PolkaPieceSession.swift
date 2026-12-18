@@ -300,11 +300,14 @@ final class PolkaPieceSession: ObservableObject {
         Task { [weak self] in await self?.readView() }
     }
 
-    /// The piece's stretch in view, from the first tick of the first page shown to that of the page after the last.
+    /// The piece's stretch in view, from the first tick of the first page shown to that of the page after the last. Pages
+    /// that moved while it was read leave it to the read they started: a view changed in «Ещё» passes the pages by on its
+    /// way, and that read's answer, coming last, put the strip's frame over the first page (B2 of the 1.22 screen check).
     func readView() async {
         let pages = score.pages
         guard pages.count > 0, let start = await score.firstTick(onPage: pages.first) else { return }
         let end = pages.last < pages.count ? await score.firstTick(onPage: pages.last + 1) : nil
+        guard score.pages == pages else { return }
         inView = start..<max(end ?? pieceEnd, start + 1)
     }
 

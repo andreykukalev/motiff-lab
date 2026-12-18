@@ -2,7 +2,8 @@ import SwiftUI
 
 /// «Выбрать» (brief 6.8.2 item 8; canvas B-58's button, the rest not drawn: built from the kit's parts): over the list, how
 /// many pieces are ticked and, once one is, what can be done to them all at once («Поставить тег», «Добавить в
-/// плейлист», «Удалить…», which asks once with the count), and «Готово», which ends the choosing.
+/// плейлист», «Удалить…», which asks once with the count), and «Закончить выбор», which ends the choosing (kit rules: a
+/// button names the action and its object, never «Готово»; S6 of the 1.22 screen check).
 struct PolkaLibraryChoosingBar: View {
     let count: Int
     let playlists: Bool
@@ -31,14 +32,14 @@ struct PolkaLibraryChoosingBar: View {
                     }
                     Button(text["polkaLibrary.choose.delete"], action: delete).buttonStyle(.polka(.danger))
                 }
-                Button(text["polkaLibrary.details.done"], action: done).buttonStyle(.polka(.text))
+                Button(text["polkaLibrary.choose.done"], action: done).buttonStyle(.polka(.text))
             }
         }
     }
 }
 
 /// «Поставить тег» for the pieces ticked: the tags typed or picked (the library's offered as B-61 offers them), then
-/// «Поставить»; each piece keeps its own tags.
+/// «Поставить тег»; each piece keeps its own tags.
 struct PolkaLibraryTagPiecesDialog: View {
     let pieces: [URL]
     @ObservedObject var library: LibraryModel

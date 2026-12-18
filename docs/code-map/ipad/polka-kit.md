@@ -26,7 +26,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   `UIAppFonts`.
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaSurface` (paper or the shelf: which colour a
   place and a state take, once), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle`, the focus ring (the
-  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
+  system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `polkaOnSelected` (what
+  stands on `surface-selected`, which has no dark value, in the light theme's colours in both themes), `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item (with a `detail`, the wide item of 17.12 with its second line, `toggle` for a switch), Play, `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`, and `PolkaShelfIconButton`, a

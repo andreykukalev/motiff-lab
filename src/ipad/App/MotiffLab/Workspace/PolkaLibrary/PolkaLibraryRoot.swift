@@ -82,7 +82,7 @@ struct PolkaLibraryRoot: View {
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: piece),
                                          landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
-                                         landed: intake.landed) { library.piece = nil }
+                                         landed: intake.landed, saved: { url in Task { await facts.want(url) } }) { library.piece = nil }
                             .id(piece.id)
                     }
                     pieceDialogs(piece)

@@ -34,7 +34,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
-  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice;
+  project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`), the file then told to the
+  root, which has the library's card of it read again (`PolkaLibraryFacts.want`); the resume notice;
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
   and `ScoreController.covered` is written, there alone.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
@@ -63,8 +64,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   VoiceOver runs), its value the bar, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к курсору · такт N» whenever the cursor is out of
   sight, playing or not, C-07's capsule in a `playhead` frame with its red mark, why the page does not follow only while playing; the zoom's notice, the session's notice
-  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
-  sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
+  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`;
+  sight-reading's counter is `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
   C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle
@@ -111,5 +112,5 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaStripWordsTests.swift` (the strip's words),
-`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
+`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

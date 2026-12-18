@@ -11,6 +11,8 @@ struct PolkaLibraryFilters: View {
     @ObservedObject var browser: PolkaLibraryBrowser
     let text: UIText
     var axis = Axis.horizontal
+    /// «Сбросить всё» at the end; the portrait row that scrolls puts it outside itself (`PolkaLibraryClearAll`).
+    var clearsAll = true
     let saveSelection: () -> Void
 
     var body: some View {
@@ -34,12 +36,7 @@ struct PolkaLibraryFilters: View {
                     .buttonStyle(.polka(.normal))
                     .accessibilityHint(text["polkaLibrary.selections.save.line"])
                 }
-                Button {
-                    browser.clearAll()
-                } label: {
-                    Label { Text(text["polkaLibrary.clearAll"]) } icon: { PolkaIcon(.x, size: PolkaMeasure.iconSmall) }
-                }
-                .buttonStyle(.polka(.text))
+                if clearsAll { PolkaLibraryClearAll(browser: browser, text: text) }
             }
         }
     }
@@ -50,6 +47,21 @@ struct PolkaLibraryFilters: View {
             + values.map { PolkaOption<String?>(value: $0, title: $0) }
         return PolkaDropdown(caption: text[caption], options: options, selection: selection, marked: selection.wrappedValue != nil)
             .frame(maxWidth: PolkaMeasure.libraryTagsColumn)
+    }
+}
+
+/// «Сбросить всё»: the search and the filters cleared at once.
+struct PolkaLibraryClearAll: View {
+    let browser: PolkaLibraryBrowser
+    let text: UIText
+
+    var body: some View {
+        Button {
+            browser.clearAll()
+        } label: {
+            Label { Text(text["polkaLibrary.clearAll"]) } icon: { PolkaIcon(.x, size: PolkaMeasure.iconSmall) }
+        }
+        .buttonStyle(.polka(.text))
     }
 }
 
