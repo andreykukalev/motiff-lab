@@ -43,6 +43,8 @@ final class PolkaPieceSession: ObservableObject {
     /// «Вернуть прежнее» after a new place: the cursor it puts back with the place before, as the next change of the place
     /// arrives (`playRangeChanged`).
     private var returning: Double?
+    /// The last tap on the notes: the cursor before it moved it, the beat tapped and when (`cursorBefore`).
+    private var lastTap: TapMove?
     private var turning: OSSignpostIntervalState?
 
     init(piece: OpenPiece) {
@@ -92,8 +94,10 @@ final class PolkaPieceSession: ObservableObject {
     // MARK: - The sound
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
+    /// Kept as the first tap of a double tap it may be (`lastTap`).
     private func placeTapped(_ beat: Range<Double>) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        lastTap = TapMove(from: player.tick, beat: beat, at: .now)
         player.apply(.place(beat.lowerBound))
     }
 
@@ -156,8 +160,29 @@ final class PolkaPieceSession: ObservableObject {
         let after = player.apply(.select(sounding(range?.range), change))
         syncPlayheads()
         if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
-            tellNewPlace(place, cursor: before)
+            tellNewPlace(place, cursor: Self.cursorBefore(place.onset..<place.end, standing: before, tap: lastTap, now: .now))
         }
+        if change != .kept { lastTap = nil }
+    }
+
+    /// A tap on the notes that moved the cursor: from where, to which beat, when.
+    struct TapMove {
+        let from: Double
+        let beat: Range<Double>
+        let at: ContinuousClock.Instant
+    }
+
+    /// How long after a tap a new place holding its beat still counts as the double tap it began: the page pairs taps
+    /// 320 ms apart (selection-places.ts, DOUBLE_TAP_MS), and its answer comes back through music-core.
+    nonisolated static let doubleTapAnswer: Duration = .seconds(1)
+
+    /// Where the cursor stood before the musician made the new place `place`, for «Вернуть прежнее»: a double tap's first
+    /// tap moves the cursor (the page's, kit «Зоны касания и жесты»), so when the new place holds that tap's beat and came
+    /// within `doubleTapAnswer`, the cursor from before the tap; else where it stood as the place changed (`standing`).
+    nonisolated static func cursorBefore(_ place: Range<Double>, standing: Double, tap: TapMove?,
+                                         now: ContinuousClock.Instant) -> Double {
+        guard let tap, now - tap.at <= doubleTapAnswer, place.contains(tap.beat.lowerBound) else { return standing }
+        return tap.from
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
