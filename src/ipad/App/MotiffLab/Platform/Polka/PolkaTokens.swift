@@ -495,8 +495,6 @@ enum PolkaMeasure {
     static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
-    /// canvas B-145: штриховка отрезка без конца, полосы по 6
-    static let waveOpenStripe: CGFloat = 6
     /// canvas B-146: строка волны крупно 250 высотой
     static let waveCloseHeight: CGFloat = 250
     /// canvas B-146: столбики волны крупно через 6
@@ -551,6 +549,26 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonWidth: CGFloat = 52
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
+    static let shelfIconButtonHeight: CGFloat = 60
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
+    static let iconShelfEdge: CGFloat = 28
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху
+    static let playheadKnob: CGFloat = 20
+    /// canvas R-01: кружок-ручка курсора в белом кольце 3
+    static let playheadKnobBorder: CGFloat = 3
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-02: провести вне отрезка — новый отрезок только после 10 pt движения
+    static let waveDrawThreshold: CGFloat = 10
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: отрезок короче 90 pt — ручки расходятся в стороны
+    static let waveShortSegment: CGFloat = 90
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeWidth: CGFloat = 360
+    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
+    static let waveLoupeHeight: CGFloat = 160
+    /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
+    static let waveLoupeSecond: CGFloat = 150
     /// canvas R-05: всплывающее окно «Скорость» 430 шириной; в ките токена нет (вопрос 7 Андрею, 17.12)
     static let speedPopoverWidth: CGFloat = 430
     /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; значений нет ни в ките, ни в брифе: первый повтор через 0,4 с (предложено, вопрос 1 Андрею, 17.12)

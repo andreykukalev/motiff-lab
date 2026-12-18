@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// A brass knob at the foot of an edge (kit rules, «Выбранное место»), in a touch target 44 wide as tall as the tint:
-/// a drag hands over where the edge would stand, counted from where it stood as the drag began. The one knob of a
-/// stretch drawn on a wave: the recording's segment (PolkaRecordingHandle) and the stretch of a video's sound
-/// (PolkaVideoSoundHandle).
+/// a drag hands over where the edge would stand, counted from where it stood as the drag began. The knob of the stretch
+/// of a video's sound (PolkaVideoSoundHandle); the recording's segment has rings the wave's one gesture takes
+/// (PolkaWaveRing, PolkaRecordingTouches).
 struct PolkaEdgeKnob: View {
     let height: CGFloat
     /// Where the edge stands, in milliseconds.

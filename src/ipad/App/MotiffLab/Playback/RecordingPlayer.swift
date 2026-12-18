@@ -166,6 +166,14 @@ final class RecordingPlayer: ObservableObject {
         put(new?.within(length), after: model)
     }
 
+    /// While an edge of the segment is dragged (kit rules, 18.12; R-03): `stretch`, the second at the edge, goes round
+    /// at the speed set, apart from the place and the segment, while the sound stands; nil ends it. A stretch within a
+    /// tenth of the one going round leaves it be (`RecordingScrub.near`).
+    func audition(_ stretch: Range<Int>?) {
+        guard let stretch else { return quiet() }
+        if !RecordingScrub.near(aside, stretch) { sound(stretch, loops: true) }
+    }
+
     /// The stretch heard once (a draft's приём «Как на записи», `ScoreController.hearTechnique`): held as the segment
     /// with «Повтор» on and played from its start, and at its end the sound stops back at its start instead of going
     /// round. Nothing before the recording is loaded (`ready`). Changes the segment, «Повтор» and the transport.
@@ -213,6 +221,8 @@ final class RecordingPlayer: ObservableObject {
     private var silence: AVAudioPCMBuffer?
     /// The pause between laps under way.
     private var resting: Task<Void, Never>?
+    /// What a gesture over the wave sounds apart from the playing (`RecordingScrub`), in milliseconds; nil with none.
+    private var aside: Range<Int>?
     /// Pauses the sound on a call, in the background and when the headphones go, and starts the engine again
     /// (brief 6.6, `EngineKeeper`); none once shut down.
     private var keeper: EngineKeeper?
@@ -315,6 +325,29 @@ final class RecordingPlayer: ObservableObject {
         ready = false
     }
 
+    /// A gesture's stretch of the file on the node, once or round, through the stretch unit as the playing; only while
+    /// nothing else plays. Read whole first (a second at most), so a stretch that goes round needs no more scheduling.
+    /// Changes `aside`.
+    private func sound(_ stretch: Range<Int>, loops: Bool) {
+        guard let file, run == nil, resting == nil, audio.isRunning else { return }
+        let from = RecordingRun.frame(at: Double(stretch.lowerBound), rate: sampleRate)
+        let count = AVAudioFrameCount(clamping: min(frames, RecordingRun.frame(at: Double(stretch.upperBound), rate: sampleRate)) - from)
+        guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else { return quiet() }
+        file.framePosition = from
+        guard (try? file.read(into: buffer, frameCount: count)) != nil else { return quiet() }
+        node.stop()
+        node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [])
+        node.play()
+        aside = stretch
+    }
+
+    /// A gesture's sound stops. Changes `aside`.
+    private func quiet() {
+        guard aside != nil else { return }
+        aside = nil
+        node.stop()
+    }
+
     private func tunePitch() {
         unit.pitch = Float(semitones * 100 + cents)
     }
@@ -325,6 +358,7 @@ final class RecordingPlayer: ObservableObject {
         guard file != nil else { return }
         var playing = state == .playing
         var changed = false
+        var scrubbed: Int?
         for step in steps {
             switch step {
             case .pause:
@@ -336,11 +370,11 @@ final class RecordingPlayer: ObservableObject {
                     changed = true
                 }
             case .seek(let at), .scrub(_, let at):
-                // A cursor dragged has no notes to sound here: the place follows it, silent. E-recloop-6: in the pause
-                // between laps the wait is over, and the sound plays from the place at once.
+                // E-recloop-6: in the pause between laps the wait is over, and the sound plays from the place at once.
                 settle()
                 place = min(max(0, RecordingRun.frame(at: at, rate: sampleRate)), frames)
                 changed = true
+                if case .scrub = step { scrubbed = Int(at) }
             case .loop(let range):
                 settle()
                 loop = RecordingRun.frame(at: range.lowerBound, rate: sampleRate)..<RecordingRun.frame(at: range.upperBound, rate: sampleRate)
@@ -350,8 +384,13 @@ final class RecordingPlayer: ObservableObject {
                 loop = nil
                 changed = true
             case .scrubEnd:
-                break
+                quiet()
             }
+        }
+        // A cursor dragged while the sound stands (the model's grab paused it) sounds what is under it (kit rules, 18.12).
+        if let scrubbed, !playing {
+            let grain = RecordingScrub.grain(at: scrubbed, sounding: aside, length: length)
+            if grain != aside { sound(grain, loops: false) }
         }
         if playing && changed { start() }
         if halt != nil { halt = nil }
@@ -365,6 +404,7 @@ final class RecordingPlayer: ObservableObject {
     private func begin() -> Bool {
         keeper?.restart()
         guard keeper?.running == true else { return false }
+        quiet()
         if let loop, !loop.contains(place) {
             place = loop.lowerBound
         } else if place >= frames {
