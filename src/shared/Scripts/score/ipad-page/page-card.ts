@@ -20,6 +20,7 @@ import type { PageCommands, PageOssia, PagePoint, TickRange } from "../page-cont
 import { post, state } from "./page-state.js";
 import { tint } from "./page-marks.js";
 import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
+import { drawLeadBar } from "./page-lead-bar.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { placeCardPhrases } from "./page-phrases.js";
 import { drawCardClosed } from "./page-closed.js";
@@ -179,7 +180,7 @@ export function drawCardHeads(): void {
     }
     const tick = cardGrabs.drag.heard(heard.tick - card.offset);
     const view = viewOf({ selection: cardPassage(), loop: true, tick, transport: heard.playing ? "playing" : "stopped" });
-    cardHeads.place({ global: view.blue ?? view.black, globalPlays: view.playing, held: cardGrabs.held !== null });
+    cardHeads.place({ global: view.blue ?? view.black, held: cardGrabs.held !== null });
 }
 
 /**
@@ -193,10 +194,12 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
         grabs.cancel();
         press.cancel();
     }
-    // The page's playheads go under the veil and come back out of it (drawHeads), the card's go with it.
+    // The page's playheads go under the veil and come back out of it (drawHeads), the card's go with it; the bar before the
+    // place goes in focus and comes back after it, also when the pages were laid out in focus.
     if (state.heads !== null) {
         reportPlace(drawHeads());
     }
+    drawLeadBar();
     if (!state.focus) {
         cardGrabs.cancel();
         cardHeads.hide();

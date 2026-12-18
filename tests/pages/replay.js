@@ -415,6 +415,8 @@
             return { x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };
         }),
         // The cursor's handle: its line itself (one cursor since 17.12).
+        // The bar before the place while «Такт до места» sounds it (page-lead-bar.ts), one box per system.
+        leadBar: () => [...document.querySelectorAll("body > .lead-bar")].filter(shown).map(boxOf),
         grips: () => [["black", ".ph-black"]].flatMap(([handle, selector]) => [...document.querySelectorAll(selector)].filter(shown).map((grip) => {
             const box = boxOf(grip);
             return { handle, x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };

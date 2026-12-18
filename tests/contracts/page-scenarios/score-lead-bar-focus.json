@@ -1,0 +1,104 @@
+{
+  "id": "score-lead-bar-focus",
+  "protects": [
+    "PLAY-10"
+  ],
+  "says": "The bar before the place while «Такт до места» sounds it (17.12, C-04) is drawn over its bar, goes when the selection is lifted into focus, and comes back when focus closes.",
+  "page": "score",
+  "fixture": "fur-elise-score.json",
+  "viewport": {
+    "width": 1024,
+    "height": 1100
+  },
+  "steps": [
+    {
+      "call": "show",
+      "with": {
+        "pages": "$fixture.pages",
+        "timemap": "$fixture.timemap",
+        "dark": false
+      },
+      "note": "the app shows the engraved pages (ScoreController.render)"
+    },
+    {
+      "call": "select",
+      "with": {
+        "start": 960,
+        "end": 2400,
+        "startLabel": "Start",
+        "endLabel": "End"
+      },
+      "note": "bars 3 and 4 the place"
+    },
+    {
+      "call": "playheads",
+      "with": {
+        "selection": {
+          "start": 960,
+          "end": 2400
+        },
+        "loop": true,
+        "lead": {
+          "start": 480,
+          "end": 960,
+          "label": "такт до места"
+        }
+      },
+      "note": "«Такт до места» on: the session sends bar 2 as the bar before the place (PagePlayheads.lead)"
+    },
+    {
+      "expect": {
+        "marks": {
+          "leadBar": [
+            {
+              "left": 196,
+              "top": 176,
+              "right": 327,
+              "bottom": 311
+            }
+          ]
+        }
+      },
+      "note": "drawn over bar 2"
+    },
+    {
+      "call": "focus",
+      "with": {
+        "open": true,
+        "label": "Фрагмент",
+        "back": "Назад"
+      },
+      "note": "the place lifted into focus"
+    },
+    {
+      "expect": {
+        "marks": {
+          "leadBar": []
+        }
+      },
+      "note": "none in focus"
+    },
+    {
+      "call": "focus",
+      "with": {
+        "open": false
+      },
+      "note": "focus closed"
+    },
+    {
+      "expect": {
+        "marks": {
+          "leadBar": [
+            {
+              "left": 196,
+              "top": 176,
+              "right": 327,
+              "bottom": 311
+            }
+          ]
+        }
+      },
+      "note": "back over bar 2"
+    }
+  ]
+}

@@ -119,7 +119,7 @@ export function drawHeads(): Playhead | undefined {
     } else {
         // The model's position (playback-model.ts viewOf `black`), playing or standing: no second line held to what sounds.
         const tick = grabs.drag.heard(heard.tick);
-        at = heads.place({ global: tick, globalPlays: heard.playing, held: grabs.held === "black", words: state.heads.words ?? undefined });
+        at = heads.place({ global: tick, held: grabs.held === "black", words: state.heads.words ?? undefined });
     }
     reportGrips();
     return at;

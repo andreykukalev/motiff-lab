@@ -11,8 +11,6 @@ import type { Playhead } from "./score-geometry.js";
 /** Where the cursor goes this frame, in ticks; null hides it. */
 export interface PlayheadPlaces {
     global: number | null;
-    /** Whether the piece plays from the cursor: the stylesheet draws it quieter while it stands (`stop`). */
-    globalPlays: boolean;
     /** Whether the player holds the cursor (its line, or a long press on the notes): drawn wider, with its words. */
     held?: boolean;
     /** The words beside the cursor while it is held («такт 11 · проходимые ноты звучат»), the app's (Swift's) own. */
@@ -26,10 +24,9 @@ export interface ModelPlaces {
     playing: boolean;
 }
 
-/** The cursor's line, its class while it is held and while the piece stands, and its words while it is held. */
+/** The cursor's line, its class while it is held, and its words while it is held; the same cursor playing or paused (kit 17.12). */
 export const BLACK_CLASS = "ph-black";
 export const HELD_CLASS = "held";
-export const STOP_CLASS = "stop";
 const WORDS_CLASS = "words";
 
 /** What the cursor needs from the score view. */
@@ -76,7 +73,6 @@ export class ScorePlayheadMarks {
         show(this.host, black);
         transform(black, at.x - 1, at.top);
         height(black, at.bottom - at.top);
-        black.classList.toggle(STOP_CLASS, !places.globalPlays);
         black.classList.toggle(HELD_CLASS, held);
         // Only while the page holds it, not until the app takes its words back (E-pagecursor-1).
         this.placeWords(black, held ? places.words ?? "" : "");
