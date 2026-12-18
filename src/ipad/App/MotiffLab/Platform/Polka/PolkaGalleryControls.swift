@@ -36,6 +36,7 @@ struct PolkaGalleryButtons: View {
 struct PolkaGalleryShelf: View {
     @State private var hands = "both"
     @State private var repeating = true
+    @State private var leading = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
@@ -63,8 +64,10 @@ struct PolkaGalleryShelf: View {
             PolkaGallerySample(name: "Элементы полки: выбранное, обычное, нажатое, недоступное, фокус", surface: .shelf) {
                 PolkaGalleryFlow {
                     PolkaShelfItem(icon: .loop, title: "Повтор", selected: repeating) { repeating.toggle() }
-                    PolkaShelfItem(icon: .ctx, title: "±1 такт", spoken: "±1 такт, слушать с тактом до и после") {}
-                    PolkaShelfItem(icon: .join, title: "+ дальше", spoken: "+ дальше, присоединить следующую фразу") {}
+                    PolkaShelfItem(icon: .ctx, title: "Такт до места", detail: leading ? "вкл · с такта 9" : "выкл",
+                                   hint: "Звучит с такта 9, место не меняется", toggle: true, selected: leading) { leading.toggle() }
+                    PolkaShelfItem(icon: .join, title: "Добавить такт 14", detail: "станет 5 тактов", hint: "Место станет тактами 10–14") {}
+                    PolkaShelfItem(icon: .join, title: "Добавить такт", detail: " ", unavailable: "Место уже самое длинное: 32 такта") {}
                     PolkaShelfItemStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaShelfItemFace(icon: .metro, title: "Метроном", selected: false)
                     }

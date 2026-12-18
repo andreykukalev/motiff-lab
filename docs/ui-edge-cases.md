@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 3, E-addbar-1 to 3; 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2224,3 +2224,32 @@ Format: id · the case · what the app does · source · tests.
   moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
 - `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
   no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
+
+## The shelf's bars, the overview strip and sight-reading's exit, of 2.0 «Полка» (lanes T, S, D of 17 December)
+
+Kit rules, «Курсор звука, место и что звучит» and «Игра с листа: выход сдвигом»; brief 4.2.11, 4.3.12, 4.3.13, 4.4.3,
+6.8.4; canvas C-01…C-08, D-01…D-03; Andrei's answers of 17.12 (brief 7.25).
+Format: id · the case · what the app does · source · tests.
+
+- `E-leadbar-1` · «Такт до места» on a place that starts at the piece's first bar (bar 1 of a piece without a pickup,
+  or the pickup itself) · the switch cannot act and says why («Перед местом нет такта: оно в начале пьесы»); bar 1
+  after a pickup has the pickup before it, which then sounds («вкл · с затакта») · kit rules, «Недоступное»; a pickup
+  is the lead into bar 1 · `PolkaPieceJoinTests.testTheFirstBarHasNoLeadBar`
+- `E-leadbar-2` · «Такт до места» turned on or off, playing or paused, the cursor inside or outside the place · the
+  place stays; what sounds gains or loses the bar before it, and the cursor follows as for an edge moved: it stays
+  where it is inside what sounds, else goes to its start, playing on; the switch stays as chosen when the place changes
+  and applies to the new place, off as the piece opens (Andrei's answer 4) · kit rules, «Правило состояния»: «Сдвиг
+  края» · `PolkaPieceUITests.leadBar`
+- `E-leadbar-3` · A place that starts inside its bar, with «Такт до места» on · what sounds starts at the start of the
+  whole bar before the bar the place starts in · «такт до места» is a bar, as the strip and the notes draw it ·
+  `PolkaPieceJoinTests.testAPlaceStartingInsideItsBarLeadsFromTheWholeBarBefore`
+- `E-addbar-1` · «Добавить такт» on a place that ends at the piece's last bar · it cannot act, its title has no
+  number, and it says why («Дальше пьеса кончается: место уже у её конца.») · kit rules, «Недоступное» ·
+  `PolkaPieceJoinTests.testNoBarIsAddedAtThePiecesEnd`
+- `E-addbar-2` · «Добавить такт» on a place of 32 bars, the most music-core keeps in one · it cannot act and says so
+  («Место уже самое длинное: 32 такта») before music-core is asked; at the piece's end that reason is said first ·
+  brief 4.3.13 («> 32 bars refused») · `PolkaPieceJoinTests.testNoBarIsAddedToTheLongestPlace`
+- `E-addbar-3` · «Добавить такт» pressed again and again, or «Убрать такт N» after it · each press adds one bar and
+  tells it with its own «Убрать такт N», which takes back that one bar (the step's Undo); the cursor stays where it is
+  inside the place (an edge moved) · as «Вернуть прежнее» (`bringBack`) · `PolkaPieceUITests.addBar`,
+  `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`

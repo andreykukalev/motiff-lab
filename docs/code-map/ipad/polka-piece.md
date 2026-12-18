@@ -18,12 +18,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`ScreensProbe.sound`, Debug), the
   stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
-- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «±1 такт» (`listenAround`: the
-  kept `PlacesInTurn` with one place, the loop given back after), the neighbouring stretches and «+ дальше»
-  (`SelectionNext` with no phrases, `PolkaPlaceMoves.previous`), the ramp
-  (`TempoSetting`, `Player.startRamp`), and their notices (the piece's ends, the join, the ramp's steps and its stop,
-  the visit resumed, B-105).
-- `PolkaPlaceMoves.swift`: the pure rules the kept ones do not make: the stretch before the place, the bars around it.
+- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «Такт до места» (`leadBar`,
+  `toggleLeadBar`: what sounds, `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its
+  selection; the place unchanged), «Добавить такт N» (`growth`, `addBar`, `tellAdded`: one bar at the place's end, refused
+  at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), the arrows only with an own phrase
+  chosen (`ownPhrase`, by the own phrases), the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
+  steps and its stop, the visit resumed, B-105).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
   «Вернуться к игре», the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
@@ -48,7 +48,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands over the foot of the content, above the shelf, `md` from the
-  edges) and `PolkaPieceTold` (a session's notice with «Вернуть прежнее», or with another action the session offers, `offer`), which the notes' screen lays over the notes
+  edges) and `PolkaPieceTold` (a session's notice with its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть прежнее», or with another action the session offers, `offer`), which the notes' screen lays over the notes
   (`PolkaPieceOverNotes`) and the recording's over its wave.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added
@@ -78,8 +78,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
   sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe, its label at the top's end held to leave), `PolkaPieceStrip.swift` (the whole piece in one line;
-  the stretch in view is read as the pages move and once they are drawn, `ScoreController.$shown`), `PolkaPieceShelf.swift` (B-62 to B-66:
-  place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands, in the kit's `PolkaShelfRows`),
+  the stretch in view is read as the pages move and once they are drawn, `ScoreController.$shown`), `PolkaPieceShelf.swift` (B-62 to B-66, C-04, C-05:
+  place block with the arrows only for an own phrase, Play, «Повтор», «Такт до места», «Добавить такт N» (the kit's wide
+  `PolkaShelfItem` with its second line, unavailable with why), the tempo, the hands, in the kit's `PolkaShelfRows`),
   `PolkaSpeedControl.swift` (the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
   `TempoReading.step`, held faster, and the number's popover: value and beat, presets, slider, hint, the screen's
   `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp,
@@ -115,8 +116,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 
 ## The state it owns
 
-The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «±1 такт»
-sounding, the place «+ дальше» made, the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
+The session: the notice, the stretch in view, whether the sound plays or failed, the resume point's id, «Такт до места»
+(`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
 shown over the notes. The screen: the open panel, its portrait height as chosen (kept
 through a turn), the place's system height last read and which dialog shows (`Dialog`); the header: whether «Ещё»
 is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
@@ -127,6 +128,6 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
-`tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPlaceMovesTests.swift`,
+`tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar),
 `PolkaPieceCursorTests.swift` (the one cursor), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).

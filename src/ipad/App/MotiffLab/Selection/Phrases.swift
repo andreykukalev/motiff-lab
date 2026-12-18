@@ -129,6 +129,10 @@ struct PhraseUnit: Equatable, Sendable {
 
 /// The passage selected on the score (facade `select`): where it starts and ends, its bars and its notes.
 struct ScoreSelection: Equatable, Sendable {
+    /// The most bars a selection holds, as music-core keeps it (`MotifSelection.MaxBars`, which refuses a longer one): what
+    /// the shelf's «Добавить такт» grows a place to, and says so past it.
+    static let mostBars = 32
+
     var onset: Double
     var end: Double
     var firstBar: Int

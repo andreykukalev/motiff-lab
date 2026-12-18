@@ -27,7 +27,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
-  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
+  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item (with a `detail`, the wide item of 17.12 with its second line, `toggle` for a switch), Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the `hold…` measures and the held
   button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaSlider.swift` (B-65's slider: the value of its grid,
   `step`, under the finger, one adjustable element; `ClosedRange.stepped`, the one rule of a step to the grid's next

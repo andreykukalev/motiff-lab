@@ -6,8 +6,8 @@ import XCTest
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
-/// place, the shelf's items act once the sound has loaded (B-62 to B-65: «Повтор», the next stretch, «+ дальше», the tempo's
-/// popover), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», «Такт до места», «Добавить
+/// такт N» with «Убрать такт N», no arrows without an own phrase, the tempo's popover), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -63,12 +63,12 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
-        try walk.need(walk.button("±1 такт, слушать с тактом до и после"), "«±1 такт»")
+        try walk.need(walk.button("Такт до места"), "«Такт до места»")
+        XCTAssertFalse(walk.button("Следующая фраза").exists, "no arrows without an own phrase (brief 4.3.12)")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
-        try walk.press(walk.button("Следующая фраза"), "the next stretch")
-        try walk.press(walk.button("+ дальше, присоединить следующую фразу"), "«+ дальше»")
-        walk.shot(name + "-joined")
+        try leadBar(walk)
+        try addBar(walk, name)
         try speed(walk, name)
         try ownTempo(walk, name)
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
@@ -112,6 +112,34 @@ final class PolkaPieceUITests: XCTestCase {
         }
         try walk.press(walk.button("Пауза"), "Pause")
         try walk.until("the sound paused") { !$0.on("playing") }
+    }
+
+    /// «Такт до места» (C-04, brief 4.4.3): on, the switch is chosen and the place stays as it was; off again, as the rest
+    /// of the walk plays the place alone. A place that starts the piece has no bar before it, and the switch cannot act.
+    private func leadBar(_ walk: Walk) throws {
+        let lead = walk.button("Такт до места")
+        let place = try walk.until("the place chosen") { $0.span("sel") != nil }.span("sel")
+        guard lead.isEnabled else { return }
+        try walk.press(lead, "«Такт до места» on")
+        try walk.see("«Такт до места» chosen") { lead.isSelected }
+        try walk.until("the place as it was") { $0.span("sel") == place }
+        try walk.press(lead, "«Такт до места» off")
+        try walk.see("«Такт до места» off") { !lead.isSelected }
+    }
+
+    /// «Добавить такт N» (C-05, brief 4.3.13): the place one bar longer at its end, told with «Убрать такт N», which takes
+    /// the bar back.
+    private func addBar(_ walk: Walk, _ name: String) throws {
+        let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
+        guard let place = chosen.span("sel") else { return }
+        try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N»")
+        try walk.until("the place a bar longer, from the same start") { probe in
+            guard let now = probe.span("sel") else { return false }
+            return now.lowerBound == place.lowerBound && now.upperBound > place.upperBound
+        }
+        walk.shot(name + "-added")
+        try walk.press(walk.button(beginning: "Убрать такт"), "the notice's «Убрать такт N»")
+        try walk.until("the place as it was before the bar") { $0.span("sel") == place }
     }
 
     /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes
