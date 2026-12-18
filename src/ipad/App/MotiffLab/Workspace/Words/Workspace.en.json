@@ -213,7 +213,6 @@
   "polkaPiece.bar.soundHere": "Sound from here",
   "polkaRecording.badge": "Recording",
   "polkaRecording.from": "from {0}",
-  "polkaRecording.endOpen": "the end is not set yet",
   "polkaRecording.span": "{0}–{1}",
   "polkaRecording.whole": "recording, {0}",
   "polkaRecording.whole.spoken": "The sound is at {0}, the recording is {1} long",

@@ -96,8 +96,9 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertNil(session.notice, "a press that cannot act says nothing more")
     }
 
-    /// B-145, R-06: «Отсюда» puts the start where the cursor is and the block reads «с 0:01,0», «конец ещё не задан»,
-    /// and the segment grows behind the cursor; «Досюда» closes it, «2,0 с», «0:01,0–0:03,0» (R-01, the ends to the
+    /// B-145, R-06: «Отсюда» puts the start where the cursor is and the segment grows behind the cursor, the block saying
+    /// its length and ends as far as it has grown, «1,5 с», «0:01,0–0:02,5» (B5 of the 1.22 screen check: «конец ещё не
+    /// задан» did not fit the block), VoiceOver that its end is not set; «Досюда» closes it, «2,0 с», «0:01,0–0:03,0» (R-01, the ends to the
     /// tenth: Andrei's answer 2 of 18.12), and «Повтор» is on; a press of the same edge that follows at once is
     /// dropped, and after the gap «Досюда» sets the end again.
     func testFromHereAndToHereMakeTheSegmentTheBlockAndTheHintSay() async throws {
@@ -111,8 +112,11 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         session.markEdge(.start)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: nil))
         XCTAssertTrue(session.segmentOpen)
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.from", session.exact(1_000)))
-        XCTAssertEqual(session.placeWords?.detail, text["polkaRecording.endOpen"])
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.saved.length", "0", "0"), "not grown yet")
+        XCTAssertEqual(session.placeWords?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(1_000)))
+        XCTAssertEqual(session.placeWords(at: 2_500)?.name, text.format("polkaRecording.saved.length", "1", "5"), "grown to the cursor (R-06)")
+        XCTAssertEqual(session.placeWords(at: 2_500)?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(2_500)))
+        XCTAssertEqual(session.placeWords(at: 2_500)?.spoken, text.format("polkaRecording.open.spoken", session.exact(1_000)))
         XCTAssertEqual(session.hint, text.format("polkaRecording.hint.open", session.exact(1_000)))
         XCTAssertEqual(session.edgeHint(.end, at: 2_500), text.format("polkaRecording.untilHere.hint", "0:02,5"))
 

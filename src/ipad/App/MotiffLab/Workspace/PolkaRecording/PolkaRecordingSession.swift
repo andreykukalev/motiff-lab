@@ -446,21 +446,29 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// The segment in the place block's two lines and for VoiceOver, its ends to the tenth of a second (Andrei's answer
-    /// 2 of 18.12): «с 0:12,4», «конец ещё не задан» (B-145); its length over its ends, «13,4 с», «0:12,4–0:25,8»
-    /// (R-01, R-06: so they fit the block's one width); a saved segment with a name by its name over its ends (B-148:
-    /// «тема», «0:12,4–0:25,8»), `named`, which the block writes in the musician's hand; nil with no segment.
-    var placeWords: (name: String, detail: String, spoken: String, named: Bool)? {
+    /// 2 of 18.12): its length over its ends, «13,4 с», «0:12,4–0:25,8» (R-01, R-06: so they fit the block's one width),
+    /// one whose end is open as far as it has grown behind the cursor at `heard` (R-06: «5,4 с», «0:41,6–0:47,0»; B-145's
+    /// «конец ещё не задан» did not fit, B5 of the 1.22 screen check), which VoiceOver hears as «с 0:41,6, конец ещё не
+    /// задан»; a saved segment with a name by its name over its ends (B-148: «тема», «0:12,4–0:25,8»), `named`, which the
+    /// block writes in the musician's hand; nil with no segment.
+    func placeWords(at heard: Int) -> (name: String, detail: String, spoken: String, named: Bool)? {
         guard let segment = player.segment else { return nil }
         let from = exact(segment.start)
         guard let end = segment.end else {
-            let name = text.format("polkaRecording.from", from)
-            return (name, text["polkaRecording.endOpen"], text.format("polkaRecording.open.spoken", from), false)
+            let grown = self.grown(at: heard) ?? segment.start..<segment.start
+            return (length(from: grown.lowerBound, to: grown.upperBound), span(from: grown.lowerBound, to: grown.upperBound),
+                    text.format("polkaRecording.open.spoken", from), false)
         }
         let ends = span(from: segment.start, to: end)
         if let name = current?.name {
             return (name, ends, text.format("polkaRecording.segment.named.spoken", name, from, exact(end)), true)
         }
         return (length(from: segment.start, to: end), ends, text.format("polkaRecording.segment.spoken", from, exact(end)), false)
+    }
+
+    /// The place block's words with the cursor where the player has it now.
+    var placeWords: (name: String, detail: String, spoken: String, named: Bool)? {
+        placeWords(at: player.heard)
     }
 
     // MARK: - What the screen tells

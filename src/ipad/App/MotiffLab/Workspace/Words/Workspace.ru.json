@@ -218,7 +218,6 @@
   "polkaPiece.bar.soundHere": "Звук отсюда",
   "polkaRecording.badge": "Запись",
   "polkaRecording.from": "с {0}",
-  "polkaRecording.endOpen": "конец ещё не задан",
   "polkaRecording.span": "{0}–{1}",
   "polkaRecording.whole": "запись, {0}",
   "polkaRecording.whole.spoken": "Звук с {0}, запись длиной {1}",

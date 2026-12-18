@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The shelf of a recording's screen (canvas B-145; kit rules, «Области» and «Компоненты и состояния»): the place block,
-/// as wide in every state (R-01…R-06), (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then «с 0:12», «конец ещё не задан»; then
-/// «0:12–0:26», «отрезок записи», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
+/// as wide in every state (R-01…R-06), (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then, while its end is open, its
+/// length and ends as far as it has grown, «5,4 с», «0:41,6–0:47,0», R-06; then «13,4 с», «0:12,4–0:25,8», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
 /// (which waits for a segment with both ends), «Отсюда» and «Досюда» as icons, «Досюда» in brass while the end is open
 /// (R-06), and the speed with the pitch kept, as the notes' (PolkaSpeedControl: − and + by 5 %, the number opens the
 /// presets and the slider; brief 4.13.10, 7.26). In portrait it is two rows, the speed in the
@@ -70,9 +70,13 @@ struct PolkaRecordingShelf: View {
         let clear = PolkaAction(title: text["polkaPiece.clear"], perform: session.clearSegment)
         if let waits = session.soundWaits {
             PolkaPlaceBlock(place: .empty(hint: waits), spoken: waits, clear: clear, width: width)
+        } else if session.segmentOpen {
+            // It grows behind the cursor (R-06): its words follow the sound as the wave's band does.
+            PolkaRecordingFollowing(session: session) { heard in
+                if let words = session.placeWords(at: heard) { segmentBlock(words, clear: clear) }
+            }
         } else if let words = session.placeWords {
-            PolkaPlaceBlock(place: words.named ? .phrase(name: words.name, bars: words.detail) : .bars(name: words.name, bars: words.detail),
-                            spoken: words.spoken, clear: clear, width: width)
+            segmentBlock(words, clear: clear)
         } else {
             let length = SourceLayers.duration(player.length)
             PolkaRecordingFollowing(session: session) { heard in
@@ -81,6 +85,11 @@ struct PolkaRecordingShelf: View {
                                 spoken: text.format("polkaRecording.whole.spoken", at, length), clear: clear, width: width)
             }
         }
+    }
+
+    private func segmentBlock(_ words: (name: String, detail: String, spoken: String, named: Bool), clear: PolkaAction) -> some View {
+        PolkaPlaceBlock(place: words.named ? .phrase(name: words.name, bars: words.detail) : .bars(name: words.name, bars: words.detail),
+                        spoken: words.spoken, clear: clear, width: width)
     }
 
     private var playTitle: String {
