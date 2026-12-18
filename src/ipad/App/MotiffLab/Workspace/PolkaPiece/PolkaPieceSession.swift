@@ -19,6 +19,9 @@ final class PolkaPieceSession: ObservableObject {
         /// The way back's words where they are not «Вернуть прежнее»: what it takes back («Убрать такт 9»), a recording's
         /// segment's «Вернуть прежний» (kit rules, «Запись: отрезок, курсор, скорость»).
         var backTitle: String?
+        /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
+        /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
+        var made: Range<Double>?
         var id = UUID()
     }
 
@@ -42,6 +45,8 @@ final class PolkaPieceSession: ObservableObject {
     /// «Такт до места» on: each lap sounds the bar before the place too (brief 4.4.3; PolkaPiecePlaying.swift). This
     /// session's alone: off as every piece opens, never kept (Andrei's answer 4 of 17.12).
     @Published private(set) var leadBar = false
+    /// «Добавить такт» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
+    var addingBar = false
     /// The resume point this visit keeps (music-core's id), once read or saved (PolkaPieceLife.swift).
     var resumeId: String?
     /// The ramp turned off by its switch, which needs no notice that it stopped.
@@ -62,7 +67,10 @@ final class PolkaPieceSession: ObservableObject {
         player = Player()
         #if DEBUG
         ScreensProbe.sound = { [weak player = self.player] in
-            player.map { " tick=\(Int($0.tick)) loop=\($0.cycle ? 1 : 0) playing=\($0.state == .playing ? 1 : 0)" } ?? ""
+            player.map { (player: Player) -> String in
+                let sounds = player.selection.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" } ?? "none"
+                return " tick=\(Int(player.tick)) loop=\(player.cycle ? 1 : 0) playing=\(player.state == .playing ? 1 : 0) sounds=\(sounds)"
+            } ?? ""
         }
         #endif
     }
@@ -149,8 +157,10 @@ final class PolkaPieceSession: ObservableObject {
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
-    /// the one cursor goes (17.12); a new place is told with the way back.
+    /// the one cursor goes (17.12); a new place is told with the way back. A notice whose way back takes back another
+    /// place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
+        if let made = notice?.made, range?.range != made { notice = nil }
         let kind = score.selectionModel.changed
         let change = returning.map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         returning = nil
@@ -211,11 +221,22 @@ final class PolkaPieceSession: ObservableObject {
         show(Notice(text: text.format("polkaPiece.cleared", bars(before.firstBar, before.lastBar)), bringsBack: true))
     }
 
-    /// A new place (C-03): where it is and that the cursor is at its start, playing on from there if it played, with the
-    /// way back to the place before and the cursor where it stood (`cursor`).
+    /// A new place (C-03): where it is and that the cursor is at the start of what sounds, playing on from there if it
+    /// played, with the way back to the place before and the cursor where it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        let words = player.state == .playing ? "polkaPiece.newPlace" : "polkaPiece.newPlace.stopped"
-        show(Notice(text: text.format(words, bars(place.firstBar, place.lastBar)), bringsBack: true, cursor: cursor))
+        show(Notice(text: newPlaceWords(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
+    }
+
+    /// The new place's words, as the model has taken it: «Место: такты 5–8. Курсор в его начале…»; where what sounds
+    /// starts before the place («Такт до места» on), the cursor is there, and the words say so: «Место: такты 5–8, звучит
+    /// с такта 4. Курсор в начале…» (E-leadbar-4).
+    func newPlaceWords(_ place: ScoreSelection) -> String {
+        let playing = player.state == .playing
+        let named = bars(place.firstBar, place.lastBar)
+        guard let sounds = player.selection, sounds.lowerBound < place.onset, let lead = player.barBeats.at(sounds.lowerBound) else {
+            return text.format(playing ? "polkaPiece.newPlace" : "polkaPiece.newPlace.stopped", named)
+        }
+        return text.format(playing ? "polkaPiece.newPlace.lead" : "polkaPiece.newPlace.lead.stopped", named, fromBar(lead.bar))
     }
 
     /// «Вернуть прежнее»: the place before comes back, and after a new place the cursor where it stood, playing on if it

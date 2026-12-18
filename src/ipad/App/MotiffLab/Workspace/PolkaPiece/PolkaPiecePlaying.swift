@@ -76,25 +76,28 @@ extension PolkaPieceSession {
 
     /// «Добавить такт N» (brief 4.3.13; kit «Полка», C-05): the place's end a bar later, an edge moved, so the cursor stays
     /// where it is inside the place (17.12); the notice tells the place it made, with «Убрать такт N» to take it back
-    /// (E-addbar-3).
+    /// (E-addbar-3). A press while music-core has not answered the one before does nothing (`addingBar`).
     /// Changes the place.
     func addBar() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard let place = score.selectionModel.selection, let bars = pieceBars,
+        guard !addingBar, let place = score.selectionModel.selection, let bars = pieceBars,
               case .adds(let bar) = Self.growth(of: place.firstBar...place.lastBar, lastBar: bars.upperBound) else { return }
+        addingBar = true
         Task {
             await score.select(request: ScoreController.barsRequest(place.firstBar, bar))
+            addingBar = false
             tellAdded(bar, to: place)
         }
     }
 
     /// The place «Добавить такт» made of `place` by adding `bar`, told with the way to take the bar back (`bringBack`, the
-    /// step's Undo). Nothing is told when music-core refused it or another place was chosen meanwhile.
+    /// step's Undo), which goes once the place is another (`Notice.made`, E-addbar-4). Nothing is told when music-core
+    /// refused it or another place was chosen meanwhile.
     func tellAdded(_ bar: Int, to place: ScoreSelection) {
         guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
         let length = text.count("polkaPiece.barCount", now.lastBar - now.firstBar + 1)
         show(Notice(text: text.format("polkaPiece.added", bars(now.firstBar, now.lastBar), length, String(bar)),
-                    bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar))))
+                    bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar)), made: now.onset..<now.end))
     }
 
     // MARK: - The neighbouring own phrases

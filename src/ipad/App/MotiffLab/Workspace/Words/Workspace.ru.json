@@ -74,6 +74,8 @@
   "polkaPiece.soundFailed": "Звук не загрузился. Закройте пьесу и откройте её снова",
   "polkaPiece.newPlace": "Место: {0}. Курсор в его начале, игра продолжается отсюда.",
   "polkaPiece.newPlace.stopped": "Место: {0}. Курсор в его начале.",
+  "polkaPiece.newPlace.lead": "Место: {0}, звучит {1}. Курсор в начале, игра продолжается отсюда.",
+  "polkaPiece.newPlace.lead.stopped": "Место: {0}, звучит {1}. Курсор в начале.",
   "polkaPiece.cleared": "Место снято: {0}.",
   "polkaPiece.bringBack": "Вернуть прежнее",
   "polkaPiece.higherLower": "Выше или ниже",

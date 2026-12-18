@@ -71,6 +71,8 @@
   "polkaPiece.soundFailed": "The sound did not load. Close the piece and open it again",
   "polkaPiece.newPlace": "The place: {0}. The playhead is at its start, playing on from here.",
   "polkaPiece.newPlace.stopped": "The place: {0}. The playhead is at its start.",
+  "polkaPiece.newPlace.lead": "The place: {0}, sounding {1}. The playhead is at the start, playing on from here.",
+  "polkaPiece.newPlace.lead.stopped": "The place: {0}, sounding {1}. The playhead is at the start.",
   "polkaPiece.cleared": "Place cleared: {0}.",
   "polkaPiece.bringBack": "Bring the place back",
   "polkaPiece.higherLower": "Higher or lower",

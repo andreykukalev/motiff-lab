@@ -63,7 +63,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the place chosen", timeout: 6)
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
-        try walk.need(walk.button("Такт до места"), "«Такт до места»")
+        try walk.need(walk.element("Такт до места"), "«Такт до места»")
         XCTAssertFalse(walk.button("Следующая фраза").exists, "no arrows without an own phrase (brief 4.3.12)")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
@@ -129,17 +129,27 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.until("the sound paused") { !$0.on("playing") }
     }
 
-    /// «Такт до места» (C-04, brief 4.4.3): on, the switch is chosen and the place stays as it was; off again, as the rest
-    /// of the walk plays the place alone. A place that starts the piece has no bar before it, and the switch cannot act.
+    /// «Такт до места» (C-04, brief 4.4.3), checked in the app's state (the probe's `sounds`, what the player sounds): on,
+    /// the switch is chosen, what sounds starts before the place and ends with it, and the place stays as it was; off
+    /// again, what sounds is the place alone, as the rest of the walk plays it. The switch is a toggle to VoiceOver, so it
+    /// is found whatever its kind. The walk's place is no bar of the piece's start, so the switch must act here.
     private func leadBar(_ walk: Walk) throws {
-        let lead = walk.button("Такт до места")
-        let place = try walk.until("the place chosen") { $0.span("sel") != nil }.span("sel")
-        guard lead.isEnabled else { return }
+        let lead = walk.element("Такт до места")
+        let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
+        guard let place = chosen.span("sel") else { return }
+        guard lead.isEnabled else {
+            XCTFail("«Такт до места» cannot act on the walk's place \(place) (the piece's first bar?): its step is not walked")
+            return
+        }
         try walk.press(lead, "«Такт до места» on")
-        try walk.see("«Такт до места» chosen") { lead.isSelected }
-        try walk.until("the place as it was") { $0.span("sel") == place }
+        try walk.until("what sounds starts a bar before the place and ends with it, the place as it was") { probe in
+            guard let sounds = probe.span("sounds") else { return false }
+            return probe.span("sel") == place && sounds.lowerBound < place.lowerBound && sounds.upperBound == place.upperBound
+        }
+        try walk.see("«Такт до места» chosen") { lead.isSelected || lead.value as? String == "1" }
         try walk.press(lead, "«Такт до места» off")
-        try walk.see("«Такт до места» off") { !lead.isSelected }
+        try walk.until("the place alone sounds again") { $0.span("sounds") == place && $0.span("sel") == place }
+        try walk.see("«Такт до места» off") { !lead.isSelected && lead.value as? String != "1" }
     }
 
     /// «Добавить такт N» (C-05, brief 4.3.13): the place one bar longer at its end, told with «Убрать такт N», which takes

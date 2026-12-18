@@ -12,15 +12,17 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the piece is open, `Web/score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
   sound's position, the place is what plays, the playheads follow); the one cursor (17.12, C-03): the model gets how the
   place changed (`placeChange` of `SelectionModel.changed`), a new place is told with «Вернуть прежнее»
-  (`tellNewPlace`), which brings back the place and the cursor where it stood (`bringBack`, `Notice.cursor`), a place
-  cleared too; the notice over the shelf (`show`), the bar moves that stand for the gestures (`moveEdge`, `moveSound`,
-  `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop= playing=`
-  (`ScreensProbe.sound`, Debug), the
+  (`tellNewPlace`, `newPlaceWords`: from the bar before while «Такт до места» sounds it), which brings back the place
+  and the cursor where it stood (`bringBack`, `Notice.cursor`), a place cleared too; a notice whose way back would take
+  back another place goes as the place changes (`Notice.made`); the notice over the shelf (`show`), «Такт до места»'s
+  switch (`leadBar`, `toggleLeadBar`, beside its one writer), the bar moves that stand for the gestures (`moveEdge`,
+  `moveSound`, `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop=
+  playing= sounds=` (`ScreensProbe.sound`, Debug), the
   stretch in view for the strip, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
-- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «Такт до места» (`leadBar`,
-  `toggleLeadBar`: what sounds, `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its
-  selection; the place unchanged), «Добавить такт N» (`growth`, `addBar`, `tellAdded`: one bar at the place's end, refused
+- `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «Такт до места» (what sounds,
+  `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
+  «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
   at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), the arrows only with an own phrase
   chosen (`ownPhrase`, by the own phrases), the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
   steps and its stop, the visit resumed, B-105).

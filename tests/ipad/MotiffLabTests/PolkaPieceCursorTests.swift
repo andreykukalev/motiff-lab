@@ -5,7 +5,9 @@ import XCTest
 /// The one cursor on the notes of «Полка» (17.12, kit «Курсор звука, место и что звучит», canvas C-03; brief 6.8.4 item
 /// 6; PolkaPieceSession): the session hands the playback model how the musician changed the place, from the selection's
 /// own history (SelectionModel.changed); a new place is told with «Вернуть прежнее», which brings back the place and the
-/// cursor where it stood. The engine is not running here, so the cursor before every change stands at 0.
+/// cursor where it stood; a notice whose way back would take back another step goes. The engine is not running here, so
+/// the cursor before every change stands at 0, but for «Такт до места», which needs the piece's beats: there the kit's
+/// piece is loaded and sounds nothing.
 @MainActor
 final class PolkaPieceCursorTests: XCTestCase {
     private let first = ScoreSelection(onset: 1_920, end: 2_400, firstBar: 5, lastBar: 5)
@@ -16,6 +18,24 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.score.selectionModel.open(session.piece)
         session.wire()
         return session
+    }
+
+    /// The kit's piece with its sound loaded, so the player has its beats, the session wired as the screen wires it; the
+    /// test shuts the player down and closes the piece.
+    private func loaded() async throws -> PolkaPieceSession {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        let session = PolkaPieceSession(piece: piece)
+        await session.player.load(piece: piece.id)
+        session.score.selectionModel.open(piece)
+        session.wire()
+        return session
+    }
+
+    /// Bars `bars` of the loaded piece as a place, from the player's beats.
+    private func place(_ bars: ClosedRange<Int>, in session: PolkaPieceSession) throws -> ScoreSelection {
+        let span = try XCTUnwrap(session.player.barBeats.span(bars: bars), "the piece has bars \(bars)")
+        return ScoreSelection(onset: span.lowerBound, end: span.upperBound, firstBar: bars.lowerBound, lastBar: bars.upperBound)
     }
 
     /// The place changed by the musician as ScoreController.select does it: a step of the history, the selection, then
@@ -102,5 +122,64 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.cleared", session.bars(5, 5)))
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertNil(session.notice?.cursor, "a clear leaves the cursor where it is")
+    }
+
+    /// E-addbar-4: «Убрать такт N» takes back the bar it added and nothing else. The place it made told late, as the
+    /// play range follows, keeps it; an edge moved after it takes the notice away, which would otherwise undo the edge.
+    func testTheAddedBarsWayBackGoesOnceThePlaceIsAnother() {
+        let session = session(9_000_807)
+        choose(first, in: session)
+        session.closeNotice()
+        let added = ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6)
+        let selection = session.score.selectionModel
+        selection.record(from: first, to: added, gesture: nil)
+        selection.answered(added)
+        session.tellAdded(6, to: first)
+        XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6"))
+        session.score.focusModel.updatePlayRange()
+        XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
+        choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
+        XCTAssertNil(session.notice, "an edge moved after it: «Убрать такт 6» is no longer offered")
+    }
+
+    /// The same for a new place's «Вернуть прежнее»: an edge moved after it takes the notice away.
+    func testANewPlacesWayBackGoesOnceAnEdgeMoves() {
+        let session = session(9_000_808)
+        choose(first, in: session)
+        XCTAssertNotNil(session.notice)
+        choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
+        XCTAssertNil(session.notice, "«Вернуть прежнее» would undo the edge, not the new place")
+    }
+
+    /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start
+    /// of the bar before the place to the place's end, the place unchanged; a new place keeps the bar before it, and its
+    /// notice says what sounds from there, the cursor at its start; off, the place alone sounds again.
+    func testTheLeadBarIsWhatThePlayerSounds() async throws {
+        let session = try await loaded()
+        defer {
+            session.player.shutdown()
+            _ = MusicCore.close(piece: session.piece.id)
+        }
+        XCTAssertTrue(session.player.ready, "the notes' sound loaded")
+        let fifth = try place(5...6, in: session)
+        choose(fifth, in: session)
+        XCTAssertEqual(session.player.selection, fifth.onset..<fifth.end, "off: the place alone")
+        session.closeNotice()
+
+        session.toggleLeadBar()
+        let fourth = try place(4...4, in: session)
+        XCTAssertEqual(session.player.selection, fourth.onset..<fifth.end, "from the bar before to the place's end")
+        XCTAssertEqual(session.score.selectionModel.selection, fifth, "the place itself unchanged")
+
+        let ninth = try place(9...10, in: session)
+        choose(ninth, in: session, replaces: true)
+        let eighth = try place(8...8, in: session)
+        XCTAssertEqual(session.player.selection, eighth.onset..<ninth.end, "the switch applies to the new place")
+        XCTAssertEqual(session.notice?.text,
+                       session.text.format("polkaPiece.newPlace.lead.stopped", session.bars(9, 10), session.fromBar(8)),
+                       "the cursor is at the bar before, and the notice says so, not «at its start»")
+
+        session.toggleLeadBar()
+        XCTAssertEqual(session.player.selection, ninth.onset..<ninth.end, "off: the place alone again")
     }
 }
