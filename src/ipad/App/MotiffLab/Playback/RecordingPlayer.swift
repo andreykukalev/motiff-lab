@@ -166,10 +166,24 @@ final class RecordingPlayer: ObservableObject {
         put(new?.within(length), after: model)
     }
 
-    /// The segment changed: the model takes its range as the selection (T9 to T11). Changes `segment`.
+    /// The stretch heard once (a draft's приём «Как на записи», `ScoreController.hearTechnique`): held as the segment
+    /// with «Повтор» on and played from its start, and at its end the sound stops back at its start instead of going
+    /// round. Nothing before the recording is loaded (`ready`). Changes the segment, «Повтор» and the transport.
+    func playOnce(_ stretch: RecordingSegment) {
+        guard ready else { return }
+        hold(segment: stretch)
+        turnRepeatOn()
+        once = true
+        apply(.place(Double(segment?.start ?? 0)))
+        if state != .playing { apply(.press) }
+    }
+
+    /// The segment changed: the model takes its range as the selection (T9 to T11). Changes `segment`; a stretch heard
+    /// once (`playOnce`) goes round again as any segment.
     private func put(_ new: RecordingSegment?, after before: PlaybackModel.State) {
         guard ready, new != segment else { return }
         segment = new
+        once = false
         _ = decide(.select(new?.range), from: before)
     }
 
@@ -191,6 +205,8 @@ final class RecordingPlayer: ObservableObject {
     /// The runs started so far: a stretch's end told for an earlier run is dropped.
     private var runs = 0
     private var lapsBefore = 0
+    /// The loop is a stretch heard once (`playOnce`): its lap's end stops the sound.
+    private var once = false
     /// What the stretch unit holds of the file, in its frames, whatever the speed: its latency (E-recloop-12).
     private var held: Int64 = 0
     /// The silence played behind a run's last stretch, `RecordingRun.flush` frames long (E-recloop-12).
@@ -363,7 +379,7 @@ final class RecordingPlayer: ObservableObject {
     private func start() {
         settle()
         guard let file, let silence, audio.isRunning else { return }
-        let plan = RecordingRun(from: place, loop: loop, length: frames, seamless: lapPause == 0)
+        let plan = RecordingRun(from: place, loop: loop, length: frames, seamless: lapPause == 0 && !once)
         guard !plan.first.isEmpty else { return end() }
         runs += 1
         Self.schedule(plan.first, of: file, on: node, then: plan.lap == nil ? nil : Self.told(run: runs, to: self))
@@ -419,9 +435,10 @@ final class RecordingPlayer: ObservableObject {
         _ = heardPlace()
         let slack = Int64(sampleRate * (Self.endSlack + running.latency * Double(unit.rate)))
         guard (run?.furthest ?? 0) + slack >= Int64(running.plan.first.count) else { return }
-        if running.plan.rounds {
+        if running.plan.rounds, !once {
             rest()
         } else {
+            once = false
             end()
             show(.stopped)
             halt = .ended

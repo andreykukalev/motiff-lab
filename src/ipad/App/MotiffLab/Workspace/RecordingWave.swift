@@ -70,14 +70,4 @@ struct RecordingWave: Equatable, Sendable {
             return Self.height(of: levels[first..<last].max() ?? 0)
         }
     }
-
-    /// The moment under a share of the width, from 0 to 1, within a recording `length` milliseconds long.
-    static func moment(at share: Double, length: Int) -> Int {
-        Int((min(1, max(0, share)) * Double(length)).rounded())
-    }
-
-    /// Where a moment stands as a share of the width, from 0 to 1.
-    static func share(of moment: Int, length: Int) -> Double {
-        length > 0 ? min(1, max(0, Double(moment) / Double(length))) : 0
-    }
 }
