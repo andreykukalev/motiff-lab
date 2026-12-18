@@ -179,7 +179,7 @@ export function drawCardHeads(): void {
     }
     const tick = cardGrabs.drag.heard(heard.tick - card.offset);
     const view = viewOf({ selection: cardPassage(), loop: true, tick, transport: heard.playing ? "playing" : "stopped" });
-    cardHeads.place({ global: view.blue ?? view.black, selection: null, globalPlays: view.playing, held: cardGrabs.held !== null });
+    cardHeads.place({ global: view.blue ?? view.black, globalPlays: view.playing, held: cardGrabs.held !== null });
 }
 
 /**
@@ -195,7 +195,7 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
     }
     // The page's playheads go under the veil and come back out of it (drawHeads), the card's go with it.
     if (state.heads !== null) {
-        reportPlace(drawHeads(), !heard.playing);
+        reportPlace(drawHeads());
     }
     if (!state.focus) {
         cardGrabs.cancel();

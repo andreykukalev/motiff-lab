@@ -162,8 +162,9 @@ export class PlaceLayer {
     }
 
     /**
-     * Draws the selection's edges over the band the selection layer drew: the band's full height at its start and its end
-     * (where a press takes the edge), each with the kit's knob at its foot (`edgeHandles`, score.css `.sel-edge`); none
+     * Draws the selection's edges over the band the selection layer drew: the band's height at its start and its end
+     * (where a press takes the edge), each with the kit's brackets and its ring at its foot (`edgeHandles`, score.css
+     * `.sel-edge`); none
      * while the rule is off, or while a new passage is drawn, and never for a host without edges (the pen's colour bars).
      */
     decorate(): void {

@@ -236,7 +236,7 @@ export function listenTaps(): void {
         if (tapOnChordName(target) || tapOnMark(target) || tapOnFinger(target, false)) {
             return;
         }
-        // A press on the cobalt knob is the knob's, a tap on it included: it never places the playhead or selects a bar.
+        // A press on a grip is the grip's, a tap on it included: it never places the playhead or selects a bar.
         // The release of a long press that put the playhead is no tap on a beat (#543 3.1).
         const pressed = press.swallowsClick();
         const placed = places.swallowsClick();

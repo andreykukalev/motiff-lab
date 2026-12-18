@@ -179,7 +179,7 @@
     /**
      * A point on the score, in window pixels: the nth bar on the pages (from 1), or with `card` the nth bar of Expand's
      * card, `x` across it and `y` down its ink, from 0 to 1 (below 0 or past 1 is beside it); or the handle of the
-     * selection's `edge` ("start" or "end"), or of a playhead (`grip`: "black" or "blue"), or a marker over the bars
+     * selection's `edge` ("start" or "end"), or of a playhead (`grip`: "black", the cursor's line), or a marker over the bars
      * (`marker`, `markerPoint`), or a phrase's number or a section's letter (`phrase`, `section`, `phrasePoint`), as the page
      * draws it, moved by `dx` and `dy` pixels.
      */
@@ -404,7 +404,7 @@
 
     const scoreMarks = {
         band: () => [...document.querySelectorAll("body > .sel-band")].filter(shown).map(boxOf),
-        // The selection's edges, each with the centre of its handle as drawn (score.css .sel-edge::after, the kit's knob at the foot).
+        // The selection's edges, each with the centre of its handle as drawn (score.css .sel-edge::after, the kit's ring under the foot).
         edges: () => [...document.querySelectorAll("body > .sel-edge")].filter(shown).map((edge) => {
             const box = boxOf(edge);
             const handle = drawnCentre(edge, "::after");
@@ -414,8 +414,8 @@
             const box = boxOf(handle);
             return { x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };
         }),
-        // The playheads' handles: the black line itself, the cobalt knob of the line inside the selection.
-        grips: () => [["black", ".ph-black"], ["blue", ".ph-sel .knob"]].flatMap(([handle, selector]) => [...document.querySelectorAll(selector)].filter(shown).map((grip) => {
+        // The cursor's handle: its line itself (one cursor since 17.12).
+        grips: () => [["black", ".ph-black"]].flatMap(([handle, selector]) => [...document.querySelectorAll(selector)].filter(shown).map((grip) => {
             const box = boxOf(grip);
             return { handle, x: round((box.left + box.right) / 2), y: round((box.top + box.bottom) / 2) };
         })),

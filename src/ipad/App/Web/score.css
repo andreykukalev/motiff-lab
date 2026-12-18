@@ -1,8 +1,8 @@
 /* The notes of the piece screen in the kit «Полка» (version 2.0, 0041). Every value is a token of polka-tokens.css by name
    (design/polka, tools/polka/build.mjs). The pages lie on the paper of the screen with no frame (canvas B-01, B-62), one
    at a time or as one strip, as page-turning.ts lays them out, in the kit's spacing. Only
-   the marks of stage 1 show: the chosen place (kit rules, «Отметки в нотах»: `band` with `edge` lines and brass handles
-   at its ends) and the sound's position (a `brass` line with a flag above the staves); every other mark the score modules
+   the marks of stage 1 show: the chosen place, the bar before it while it sounds and the sound's cursor (kit rules,
+   «Курсор звука, место и что звучит», 17.12, C-01…C-08); every other mark the score modules
    draw is hidden until its stage gives it the kit's look. The pen and the marker are a later stage's: their colours are
    `--polka-color-pen-*` and `--polka-color-marker-*`, which polka-tokens.css sets to the dark page's own under
    data-polka-theme="dark" (kit rules, «Перья и маркер на тёмной странице»: graphite becomes dark.pencil; the dark
@@ -81,22 +81,37 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 #ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
-/* The chosen place: the band over its bars on each system, an `edge` line down each end with a brass knob at its foot. A
-   press anywhere down an end takes it (selection-place-layer.ts `handleAt`), a touch target wide. */
+/* The chosen place (17.12): the band over its bars on each system, the kit's corner brackets at its two ends and a ring
+   under each end's foot, no line down its height. A press near an end takes it (selection-place-layer.ts `handleAt`,
+   `placeAt`), its ring within that reach (the brackets are drawn by a mask over one bordered box). */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
-.sel-edge { position: absolute; z-index: 2; width: var(--polka-measure-place-edge); margin-left: calc(var(--polka-measure-place-edge) / -2); background: var(--polka-color-edge); pointer-events: none; }
+.sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
+.sel-edge::before {
+  --bracket: var(--polka-measure-place-bracket);
+  content: "";
+  position: absolute;
+  top: calc(var(--polka-measure-place-bracket-width) / -2);
+  bottom: calc(var(--polka-measure-place-bracket-width) / -2);
+  width: var(--bracket);
+  box-sizing: border-box;
+  border: var(--polka-measure-place-bracket-width) solid var(--polka-color-edge);
+  -webkit-mask: linear-gradient(var(--polka-color-ink) 0 var(--bracket), transparent var(--bracket) calc(100% - var(--bracket)), var(--polka-color-ink) calc(100% - var(--bracket)));
+  mask: linear-gradient(var(--polka-color-ink) 0 var(--bracket), transparent var(--bracket) calc(100% - var(--bracket)), var(--polka-color-ink) calc(100% - var(--bracket)));
+}
+.sel-edge.start::before { left: calc(var(--polka-measure-place-bracket-width) / -2); border-right: 0; }
+.sel-edge.end::before { right: calc(var(--polka-measure-place-bracket-width) / -2); border-left: 0; }
 .sel-edge::after {
   content: "";
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 100%;
-  width: var(--polka-measure-place-knob);
-  height: var(--polka-measure-place-knob);
+  width: var(--polka-measure-place-ring);
+  height: var(--polka-measure-place-ring);
   box-sizing: border-box;
   border-radius: 50%;
-  background: var(--polka-color-brass);
-  border: var(--polka-measure-place-knob-border) solid var(--polka-color-edge);
-  transform: translate(-50%, -50%);
+  background: var(--polka-color-paper);
+  border: var(--polka-measure-place-ring-border) solid var(--polka-color-edge);
+  transform: translate(-50%, calc(var(--polka-measure-place-bracket-width) / 2));
 }
 .sel-edge.hot::after { background: var(--polka-color-edge); }
 .sel-ghost, .sel-add { position: absolute; box-sizing: border-box; border: var(--polka-measure-place-edge) dashed var(--polka-color-edge); border-radius: var(--polka-radius-xs); pointer-events: none; }
@@ -104,10 +119,36 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .sel-trace { position: absolute; z-index: 2; box-sizing: border-box; border: var(--polka-size-line-width) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-xs); pointer-events: none; }
 .sel-target { position: absolute; z-index: 1; width: var(--polka-measure-place-edge); height: var(--polka-space-sm); background: var(--polka-color-edge); transform: translate(-50%, -100%); pointer-events: none; }
 
-/* The sound's position (kit rules, «Отметки в нотах», B-62): a brass line across the system with its flag above the
-   staves, outside the place (.ph-black) and inside it (.ph-sel and its knob). The flag is drawn 32×26 and taken within a
-   touch target of 44 (kit rules, «Итоги проверки 15 декабря»), the line a touch target wide down its length. */
-.ph-black, .ph-sel {
+/* The bar before the place while «Такт до места» sounds it (17.12, C-04, page-lead-bar.ts): hatched brass, a dashed `edge`
+   border open toward the place, no handles; its words under its left end. */
+.lead-bar {
+  position: absolute;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(135deg, var(--polka-color-band) 0 var(--polka-measure-lead-bar-stripe), transparent var(--polka-measure-lead-bar-stripe) calc(var(--polka-measure-lead-bar-stripe) * 2));
+  border: var(--polka-measure-lead-bar-edge) dashed var(--polka-color-edge);
+  border-right: 0;
+  border-radius: var(--polka-radius-xs) 0 0 var(--polka-radius-xs);
+  pointer-events: none;
+}
+.lead-bar-label {
+  position: absolute;
+  z-index: 2;
+  margin-left: var(--polka-space-sm);
+  transform: translateY(-50%);
+  padding: var(--polka-space-xs) var(--polka-space-sm);
+  border-radius: var(--polka-radius-xs);
+  border: var(--polka-measure-control-border-width) solid var(--polka-color-edge);
+  background: var(--polka-color-paper);
+  color: var(--polka-color-brass-text);
+  font: var(--polka-type-shelf-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The sound's cursor (17.12, C-01, C-02, C-06; playheads.ts): one `playhead` line across the system with its triangle head
+   above the staves, the same standing and playing; held, wider, with its words beside the head. The line is a touch
+   target wide down its length and over its head. Nothing else on the notes is this colour. */
+.ph-black {
   position: absolute;
   left: 0;
   top: 0;
@@ -117,24 +158,36 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   padding: var(--polka-space-sm) 0;
   box-sizing: content-box;
   will-change: transform;
-  background: var(--polka-color-brass);
+  background: var(--polka-color-playhead);
+  border-radius: var(--polka-space-2xs);
   pointer-events: none;
 }
-.ph-black::after, .ph-sel .knob {
+.ph-black.held { width: var(--polka-measure-playhead-line-dragged); }
+.ph-black::after {
   content: "";
   position: absolute;
   left: 50%;
   bottom: 100%;
-  top: auto;
-  width: var(--polka-measure-sound-flag-width);
-  height: var(--polka-measure-sound-flag-height);
-  border-radius: var(--polka-radius-xs);
-  background: var(--polka-color-brass);
+  width: var(--polka-measure-playhead-head-width);
+  height: var(--polka-measure-playhead-head-height);
+  background: var(--polka-color-playhead);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform: translateX(-50%);
 }
-:is(.ph-black, .ph-sel .knob).grip { pointer-events: auto; touch-action: none; }
-.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--polka-measure-sound-flag-height)); bottom: 0; width: var(--polka-size-touch-min); transform: translateX(-50%); }
-.ph-sel .knob.grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); transform: translate(-50%, -50%); }
+.ph-black.grip { pointer-events: auto; touch-action: none; }
+.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--polka-measure-playhead-head-height)); bottom: 0; width: var(--polka-size-touch-min); transform: translateX(-50%); }
+.ph-black .words {
+  position: absolute;
+  left: calc(100% + var(--polka-space-md));
+  bottom: 100%;
+  padding: var(--polka-space-xs) var(--polka-space-sm);
+  border-radius: var(--polka-radius-xs);
+  background: var(--polka-color-playhead);
+  color: var(--polka-color-paper);
+  font: var(--polka-type-shelf-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
 .page :is(g.note, g.chord).playing { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }
 .page :is(g.note, g.chord).sel-picked { fill: var(--polka-color-edge); stroke: var(--polka-color-edge); color: var(--polka-color-edge); }
 .page svg .closed { visibility: hidden; }
@@ -146,7 +199,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
 
-/* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place and
-   the sound's position go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .ph-black, .ph-sel) { display: none; }
+/* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
+   bar before it and the sound's cursor go, the notes in `ink`. */
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black) { display: none; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

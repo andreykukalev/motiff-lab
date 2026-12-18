@@ -78,7 +78,10 @@ final class PolkaPieceSession: ObservableObject {
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
-        score.playheadGestured = { [weak self] gesture in self?.player.handle(gesture) }
+        score.playheadGestured = { [weak self] gesture in
+            self?.player.handle(gesture)
+            self?.syncPlayheads()
+        }
         score.concertLeft = { [weak self] in self?.endSightReading() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)
@@ -186,11 +189,21 @@ final class PolkaPieceSession: ObservableObject {
         }
     }
 
-    /// The page's playheads: the one held to what sounds, as the model has taken it (the place's play range is still the
-    /// one before while its change is told), and whether it loops.
+    /// The page's cursor (17.12): what sounds, as the model has taken it (the place's play range is still the one before
+    /// while its change is told), whether it loops, the bar before the place while it sounds (`lead`) and the cursor's
+    /// words while it is held (C-06). The page only draws them; a held cursor's are sent again as it is dragged (`wire`).
     func syncPlayheads() {
         let selection: Any = player.selection.map { PlayheadsShown.selection($0) as Any } ?? NSNull()
-        score.showPlayheads(["selection": selection, "loop": player.cycle])
+        let lead = PlayheadsShown.lead(sounds: player.selection, placeStart: score.selectionModel.selection?.onset)
+        let leadShown: Any = lead.map { PlayheadsShown.selection($0).merging(["label": text["polkaPiece.leadBar.mark"]]) { $1 } as Any } ?? NSNull()
+        score.showPlayheads(["selection": selection, "loop": player.cycle, "lead": leadShown, "words": heldWords.map { $0 as Any } ?? NSNull()])
+    }
+
+    /// The words beside the cursor while it is held (kit «Курсор звука, место и что звучит», C-06): «такт 11 · проходимые
+    /// ноты звучат», at the bar it was last dragged to; nil while it is not held.
+    private var heldWords: String? {
+        guard let held = player.drag, let bar = player.barNumber(at: held.last) else { return nil }
+        return text.format("polkaPiece.sound.held", bars(bar, bar))
     }
 
     // MARK: - The place

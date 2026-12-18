@@ -3,9 +3,13 @@
   "protects": [
     "SEL-02"
   ],
-  "says": "With the playhead's handle on the selection's start edge, a stylus press on that handle takes the playhead first, and the edge is dragged by its own round handle.",
+  "says": "With the sound's cursor on the selection's start edge (17.12: one cursor, its line its handle), a finger on the line takes the cursor first, and the edge is dragged by its own ring; standing, the cursor scrolled out of sight is told, for «Вернуться к курсору».",
   "page": "score",
   "fixture": "fur-elise-score.json",
+  "viewport": {
+    "width": 1024,
+    "height": 1100
+  },
   "steps": [
     {
       "call": "show",
@@ -107,17 +111,17 @@
               "bottom": 311,
               "handle": {
                 "x": 327,
-                "y": 311
+                "y": 321
               }
             },
             {
               "edge": "end",
-              "x": 570,
+              "x": 572,
               "top": 176,
               "bottom": 311,
               "handle": {
                 "x": 572,
-                "y": 311
+                "y": 321
               }
             }
           ],
@@ -126,29 +130,24 @@
               "handle": "black",
               "x": 342,
               "y": 244
-            },
-            {
-              "handle": "blue",
-              "x": 341,
-              "y": 163
             }
           ]
         },
-        "note": "the playhead's knob 14 px right of the start edge, within the edge's reach (EDGE_REACH, 20 px), above the band; the edge's own handle at the foot of the edge"
+        "note": "the cursor's line 16 px right of the start edge, within the edge's reach (EDGE_REACH, 20 px); the edge's own ring under its foot; no second line held to the selection (17.12)"
       }
     },
     {
-      "pointer": "pen",
+      "pointer": "touch",
       "path": [
         {
-          "grip": "blue"
+          "grip": "black"
         },
         {
-          "grip": "blue",
+          "grip": "black",
           "dx": 60
         }
       ],
-      "note": "the stylus on the playhead's knob at the start edge, dragged right"
+      "note": "a finger on the cursor's line at the start edge, dragged right"
     },
     {
       "expect": {
@@ -161,20 +160,20 @@
               {
                 "drag": {
                   "phase": "grab",
-                  "handle": "blue"
+                  "handle": "black"
                 }
               },
               {
                 "drag": {
                   "phase": "move",
-                  "handle": "blue",
+                  "handle": "black",
                   "tick": 1440
                 }
               },
               {
                 "drag": {
                   "phase": "release",
-                  "handle": "blue"
+                  "handle": "black"
                 }
               }
             ]
@@ -188,7 +187,7 @@
             "messages": []
           }
         ],
-        "note": "the playhead is taken first, on to 1440 on the grid and let go; the edge does not move (Andrei, 2026-11-18 21:41 UTC, answer 3; until 0.9 the edge moved)"
+        "note": "the cursor is taken first, on to 1440 on the grid and let go; the edge does not move (Andrei, 2026-11-18 21:41 UTC, answer 3)"
       }
     },
     {
@@ -211,7 +210,7 @@
           "dx": -50
         }
       ],
-      "note": "the stylus on the start edge's own handle, the playhead's line beside it, dragged left"
+      "note": "the stylus on the start edge's own ring, the cursor's line beside it, dragged left"
     },
     {
       "expect": {
@@ -240,6 +239,58 @@
           }
         ],
         "note": "the edge's handle moves the edge, on the sixteenth grid (SEL-04); the playhead is not taken"
+      }
+    },
+    {
+      "call": "reveal",
+      "with": {
+        "start": 72000
+      },
+      "note": "the page scrolled to the piece's last bar while the cursor stands (a finger or the strip, C-07)"
+    },
+    {
+      "wait": 1000,
+      "note": "the page's smooth scroll (reveal) and the frame after its last scroll event, where the page reports (page-layout.ts listenScroll)"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "playheadAway"
+          ],
+          "messages": [
+            {
+              "playheadAway": 960
+            }
+          ]
+        },
+        "note": "standing, the cursor out of sight is told with its bar, for «Вернуться к курсору · такт N» (brief 6.8.4 item 9; before 17.12 only while playing)"
+      }
+    },
+    {
+      "call": "reveal",
+      "with": {
+        "start": 960
+      },
+      "note": "the page back at the cursor"
+    },
+    {
+      "wait": 1000,
+      "note": "the page's smooth scroll (reveal) and the frame after its last scroll event, where the page reports (page-layout.ts listenScroll)"
+    },
+    {
+      "expect": {
+        "posted": {
+          "kinds": [
+            "playheadAway"
+          ],
+          "messages": [
+            {
+              "playheadAway": -1
+            }
+          ]
+        },
+        "note": "back in sight, told as the page scrolls"
       }
     }
   ]
