@@ -7,7 +7,7 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», «Такт до места», «Добавить
-/// такт N» with «Убрать такт N», no arrows without an own phrase, the tempo's popover), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// такт N» with «Убрать такт N», no arrows without an own phrase, the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -69,6 +69,7 @@ final class PolkaPieceUITests: XCTestCase {
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.45 : 0.6)
         try leadBar(walk)
         try addBar(walk, name)
+        try strip(walk, name)
         try speed(walk, name)
         try ownTempo(walk, name)
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
@@ -140,6 +141,21 @@ final class PolkaPieceUITests: XCTestCase {
         walk.shot(name + "-added")
         try walk.press(walk.button(beginning: "Убрать такт"), "the notice's «Убрать такт N»")
         try walk.until("the place as it was before the bar") { $0.span("sel") == place }
+    }
+
+    /// The overview strip (C-07; kit rules, «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»): a
+    /// touch near the end of its track scrolls the notes there, as its value («На экране такты …») says, and the place and
+    /// the cursor stay where they were.
+    private func strip(_ walk: Walk, _ name: String) throws {
+        let before = try walk.until("the place chosen, the sound paused") { $0.span("sel") != nil && !$0.on("playing") }
+        let strip = try walk.need(walk.element(id: "ml-strip"), "the overview strip")
+        let shown = strip.value as? String
+        strip.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        try walk.see("the notes scrolled towards the piece's end") { strip.value as? String != shown }
+        walk.shot(name + "-strip")
+        try walk.until("the place and the cursor where they were") { probe in
+            probe.span("sel") == before.span("sel") && probe.int("tick") == before.int("tick")
+        }
     }
 
     /// «Полстраницы вперёд» in «Ещё» (brief 4.2.4, the owner's answer 1 of 7.22): not there where no half page comes
@@ -299,7 +315,7 @@ final class PolkaPieceUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
-        try walk.need(walk.element("Вся пьеса одной линией: где вы сейчас и где ваши пометки"), "the whole-piece strip")
+        try walk.need(walk.element("Обзор пьесы"), "the overview strip")
         try walk.need(walk.element("Дважды коснитесь такта, чтобы выбрать место"), "the shelf's hint with no place")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         walk.shot("polka-piece-" + side)

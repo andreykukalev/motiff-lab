@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 3, E-addbar-1 to 3; 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 3, E-addbar-1 to 3, E-strip-1 to 5; 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2253,3 +2253,21 @@ Format: id · the case · what the app does · source · tests.
   tells it with its own «Убрать такт N», which takes back that one bar (the step's Undo); the cursor stays where it is
   inside the place (an edge moved) · as «Вернуть прежнее» (`bringBack`) · `PolkaPieceUITests.addBar`,
   `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`
+- `E-strip-1` · The overview strip with no place chosen · its left says «Место не выбрано» and «Звучит пьеса от
+  курсора», the track has no place and no hatched bar; the cursor's bar stands at the right · kit rules, «Полоса всей
+  пьесы» names only the place's words; with none, Play plays the piece from the cursor (playback model T3) ·
+  `PolkaStripWordsTests.testWithNoPlaceThePieceSoundsFromTheCursor`
+- `E-strip-2` · The strip before the piece's beats are read (the sound still loading, or it failed) · the place's words
+  stand (the selection has its bars), the right slot and the track's bar numbers are empty, and VoiceOver's value is the
+  page in view («страница 2 из 5») until the bars on screen can be said · a number not known is not shown ·
+  `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
+- `E-strip-3` · A touch or a drag on the strip's track, the cursor and the place far from where it goes · the notes
+  scroll there (a touch jumps, a drag follows the finger); the cursor and the place stay; the window of the visible
+  follows the notes · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не трогают»); the touch
+  that jumps is the analysis' assumption of 17.12 · `PolkaPieceUITests.strip`
+- `E-strip-4` · The screen narrower than the strip's words, its track and its slot (Split View, Slide Over) · the words
+  at the left go, the track and the cursor's bar stay; the place and what sounds are still on the shelf and in the
+  notes · the track is the strip's purpose; the kit gives no narrow strip · none (layout)
+- `E-strip-5` · The cursor in a pickup, a place from the pickup · the slot says «затакт», the place «затакт – такт 3 ·
+  4 такта» (the pickup counted as a bar, as the shelf counts it); the track's first number is still «1» · `barsText`,
+  as everywhere · `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`

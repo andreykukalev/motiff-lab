@@ -63,7 +63,7 @@ facade; the pencil and «Получить ноты из записи» are later
   the bars, the segment, the sound's line and its time, the time written under it, the edges' handles in the close
   row; one VoiceOver element), `PolkaRecordingBars` and `PolkaRecordingBarsShape` (a row's bars, each as high as
   `RecordingWave.height(of:)` gives, the levels in decibels from −60 dBFS, E-recscreen-28; equal bars are not made
-  again), `PolkaRecordingStripes` (the hatching of a segment with no end yet), `PolkaRecordingFollowing` (what
+  again), `PolkaRecordingStripes` (the hatching of a segment with no end yet, and of the bar before the place in the notes' overview strip), `PolkaRecordingFollowing` (what
   follows the sound: a `TimelineView` that runs only while the sound plays).
 - `PolkaRecordingClose.swift`: what B-146 adds to the wave: `PolkaRecordingZoomLine` (how much a row shows, «Показать
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
