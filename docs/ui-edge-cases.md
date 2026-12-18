@@ -2179,6 +2179,12 @@ Format: id · the case · what the app does · source · tests.
   notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Уведомление» · (`PolkaRecordingSessionTests`)
 - `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
   pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
+- `E-reccursor-14` · A segment drawn by a finger while the sound stands · at the lift the cursor goes to the new
+  segment's start, as it does while the sound plays, and Play starts there; a drawing taken away leaves the cursor
+  where it was · kit rules, «Курсор звука, место и что звучит» (state rule: «Новое место любым путём: курсор в начало
+  того, что звучит»), R-02, the stage 2 screens check S5 (18.12: the cursor left at 0:00 by a segment drawn at
+  0:09–0:23; the app's, not the walk's) · stage 2 screens fix
+  (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
