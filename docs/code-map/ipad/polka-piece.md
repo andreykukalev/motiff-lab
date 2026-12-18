@@ -81,7 +81,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the stretch in view is read as the pages move and once they are drawn, `ScoreController.$shown`), `PolkaPieceShelf.swift` (B-62 to B-66:
   place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands, in the kit's `PolkaShelfRows`),
   `PolkaSpeedControl.swift` (the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
-  `TempoReading.step`, held faster, and the number's popover: value and beat, presets, slider, hint, the screen's
+  `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
+  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
   `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp,
   the piece's tempo; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
   the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`, and under it in 2/2 and 3/2 the quarters in halves, `TempoReading.halves` from `halfBeat`, the first bar's `beatTicks`),

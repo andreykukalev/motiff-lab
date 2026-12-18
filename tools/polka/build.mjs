@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
-// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source, a size or a
-// duration; a measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 80 icons of
+// canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
+// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 80 icons of
 // design/polka/icons. This writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' names
@@ -153,8 +153,8 @@ function colours(tokens) {
 
 /**
  * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize, any other
- * part of such a value (`handle`, `top`) as a dimension of its own; a stroke style (`strokeStyle`) as its dash's lengths
- * and its line cap.
+ * part of such a value (`handle`, `top`; all of an object without both, the slider's `track`, `thumb`, `height`) as a
+ * dimension of its own; a stroke style (`strokeStyle`) as its dash's lengths and its line cap.
  */
 function dimensions(group) {
     return entries(group).flatMap(([name, token]) => {
@@ -166,13 +166,12 @@ function dimensions(group) {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
         } else if (typeof value === "object") {
-            const { width, height, ...parts } = value;
-            lines = [`    static let ${id} = CGSize(width: ${points(width)}, height: ${points(height)})`,
-                ...Object.entries(parts).map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
+            const sized = "width" in value && "height" in value;
+            const parts = Object.entries(value).filter(([part]) => !sized || (part !== "width" && part !== "height"));
+            lines = [...(sized ? [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`] : []),
+                ...parts.map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
         } else if (size) {
             lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
-        } else if (token.$type === "duration") {
-            lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
         } else {
             lines = [`    static let ${id}: CGFloat = ${points(value)}`];
         }
@@ -218,9 +217,18 @@ function shadows(group) {
     });
 }
 
-/** Plain numbers (`opacity`, `behavior`): a fraction each. */
+/** Plain numbers (`opacity`): a fraction each. */
 function numbers(group) {
     return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: Double = ${token.$value}`]);
+}
+
+/** Behaviour (`behavior`): a duration in seconds (the hold's times), a whole number as an Int (the speed's step), a fraction. */
+function behaviours(group) {
+    return entries(group).flatMap(([name, token]) => {
+        const v = token.$value;
+        const typed = token.$type === "duration" ? `TimeInterval = ${seconds(v)}` : Number.isInteger(v) ? `Int = ${v}` : `Double = ${v}`;
+        return [...doc(token.$description), `    static let ${swiftName(name)}: ${typed}`];
+    });
 }
 
 function durations(group) {
@@ -255,7 +263,8 @@ export function swiftTokens(tokens, measures, faces) {
         ...swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
         ...swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
         ...swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
-        ...swiftEnum("PolkaBehavior", "Thresholds of behaviour (`behavior`), each a fraction.", numbers(tokens.behavior)),
+        ...swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
+            behaviours(tokens.behavior)),
         ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
         "",
     ].join("\n").replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");

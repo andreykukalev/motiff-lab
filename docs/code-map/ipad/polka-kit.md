@@ -12,14 +12,16 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaTokens.swift`: `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
     `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
-    (the 20 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
-    `exitSliderHandle`, each a dimension of its own), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`,
-    `PolkaBehavior` (fractions: the sight-reading slider's rest and threshold), `PolkaMeasure`.
+    (the 22 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
+    `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
+    `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
+    sight-reading slider's threshold; a whole number as an `Int`, the speed's step; a duration in seconds, the hold's
+    times), `PolkaMeasure`.
   - `PolkaIconName.swift`: the 80 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template); `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
     rules for the notes page (dark colours under `:root[data-polka-theme="dark"]`).
 - `PolkaValues.swift`: the types the tokens are made of (`PolkaRGBA`, `PolkaColorPair`, `PolkaTextStyle`,
-  `PolkaShadowToken`), `UIColor.polka(_:)`, `Color(polka:)`, `View.polkaText(_:)`, `View.polkaShadow(_:)`. `PolkaFonts.swift`: a style's face.
+  `PolkaShadowToken`; `PolkaTextStyle.bolder`, the next face up), `UIColor.polka(_:)`, `Color(polka:)`, `View.polkaText(_:)`, `View.polkaShadow(_:)`. `PolkaFonts.swift`: a style's face.
   The faces: `src/ipad/App/PolkaFonts` (SIL OFL, each family's licence beside them), registered by `Info.plist`'s
   `UIAppFonts`.
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaSurface` (paper or the shelf: which colour a
@@ -27,12 +29,15 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
-  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`; `PolkaShelfIconButton`, a
+  screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
 52×60 icon button named for VoiceOver and the pointer: the recording's «Отсюда» and «Досюда», 18.12), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
-  `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the `hold…` measures and the held
-  button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaSlider.swift` (B-65's slider: the value of its grid,
-  `step`, under the finger, one adjustable element; `ClosedRange.stepped`, the one rule of a step to the grid's next
-  value; its measures the canvas's until the kit has a slider), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
+  `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`
+  and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
+  framed buttons in `typography.preset`, the chosen one in an `ink` frame on `surface-3` and one face heavier,
+  `PolkaTextStyle.bolder`; none chosen when the value is no option),
+  `PolkaSlider.swift` (R-05's slider, `size.slider`: track, thumb, ticks every `step` and long ones with their numbers
+  every `marks`; the value of its grid under the finger anywhere along its 60-high row, one adjustable element;
+  `ClosedRange.stepped`, the one rule of a step to the grid's next value), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift` (with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).

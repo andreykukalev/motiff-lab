@@ -151,8 +151,8 @@ final class PolkaPieceUITests: XCTestCase {
     }
 
     /// The shelf's tempo (kit rules, «Скорость (и у нот, и у записи)»; canvas R-05): − steps to the next 5 %, and the
-    /// number opens the popover with the presets, the slider and the notes' ramp; a preset sets the tempo, and a touch
-    /// outside closes the popover.
+    /// number opens the popover with the presets, the slider and the notes' ramp; at 95 %, which no preset is, none is
+    /// chosen (Andrei's answer 3 of 18.12); a preset sets the tempo and is chosen, and a touch outside closes the popover.
     private func speed(_ walk: Walk, _ name: String) throws {
         let tempo = try walk.need(walk.tempo(), "the shelf's tempo")
         let before = tempo.value as? String
@@ -162,7 +162,10 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
         walk.shot(name + "-speed")
+        let presets = ["50 %", "60 %", "70 %", "80 %", "90 %", "100 %", "110 %"]
+        XCTAssertEqual(presets.filter { walk.button($0).isSelected }, [], "95 % is no preset, so none is chosen")
         try walk.press(walk.button("100 %"), "the preset «100 %»")
+        try walk.see("the preset «100 %» chosen") { walk.button("100 %").isSelected }
         walk.outside()
         try walk.see("the popover closed") { !walk.element("Ускоряться с каждым кругом").exists }
         try walk.see("the preset set the tempo") { walk.tempo().value as? String == before }

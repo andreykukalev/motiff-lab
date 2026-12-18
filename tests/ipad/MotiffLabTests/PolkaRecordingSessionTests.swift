@@ -141,7 +141,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         // The shelf's speed writes through the keeper (PolkaSpeedControl), heard at once and held within the range.
         session.settings.set(.speed(70))
         XCTAssertEqual(session.player.tempo.percent, 70)
-        session.settings.set(.speed(TempoReading.percentRange.lowerBound - TempoReading.step))
+        session.settings.set(.speed(TempoReading.percentRange.lowerBound - PolkaBehavior.speedStep))
         XCTAssertEqual(session.player.tempo.percent, TempoReading.percentRange.lowerBound)
         session.step(later: false)
         XCTAssertEqual(session.player.heard, 0)

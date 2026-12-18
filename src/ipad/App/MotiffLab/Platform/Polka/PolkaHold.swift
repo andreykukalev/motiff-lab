@@ -2,14 +2,14 @@ import SwiftUI
 
 /// A − or + held steps faster the longer it is held (kit rules, «Скорость (и у нот, и у записи)»: «удержание шагает
 /// быстрее»): its schedule and the button style that runs it. Only the speed's − and + use it (PolkaTempo `accelerates`);
-/// the other steppers keep the system's repeat. Its times are the kit's measures (PolkaMeasure.hold…).
+/// the other steppers keep the system's repeat. Its times are the kit's tokens (`behavior.repeat-…`).
 enum PolkaHold {
     /// When the next step of a hold comes, in seconds from the press, after the step at `last` (nil before the first):
-    /// the first after `holdDelay`, then every `holdInterval`, and once the hold has lasted `holdFastAfter`, every
-    /// `holdFastInterval`.
+    /// the first after `repeatDelay`, then every `repeatInterval`, and once the hold has lasted `repeatFastAfter`, every
+    /// `repeatIntervalFast`.
     static func next(after last: TimeInterval?) -> TimeInterval {
-        guard let last else { return PolkaMeasure.holdDelay }
-        return last + (last < PolkaMeasure.holdFastAfter ? PolkaMeasure.holdInterval : PolkaMeasure.holdFastInterval)
+        guard let last else { return PolkaBehavior.repeatDelay }
+        return last + (last < PolkaBehavior.repeatFastAfter ? PolkaBehavior.repeatInterval : PolkaBehavior.repeatIntervalFast)
     }
 }
 
