@@ -357,6 +357,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.element("Обзор пьесы"), "the overview strip")
         try walk.need(walk.element("Дважды коснитесь такта, чтобы выбрать место"), "the shelf's hint with no place")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
+        try walk.need(walk.said("ля минор · 3/8"), "the top line's key and meter from the first open (C-01, P-01)", timeout: 10)
         walk.shot("polka-piece-" + side)
         // On the first system of the first page, in both orientations.
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The piece screen's top bar as stage 1 fills it (canvas B-62, P-01): what is known of the piece beside its title, read
 /// from music-core through the kept models (the composer from the project, the written key from KeyViewModel, the piece's
-/// own tempo from the playback score, the meter from the library's card of the piece, `details`, so it is not read a
-/// second way here; landscape gives all four, portrait the key and the meter), and «Ещё» at its end (B-102).
+/// own tempo from the playback score, the meter from the library's card of the piece, read as it opens, `details`, so it
+/// is not read a second way here; landscape gives all four, portrait the key and the meter), and «Ещё» at its end (B-102).
 /// The title and composer are the ones of the piece's line in the library (`details`), so what «Сведения о пьесе»
 /// writes while the piece is open shows at once. A piece with a recording beside its notes has the materials button
 /// before «Ещё» (B-10; PolkaMaterialsButton).
