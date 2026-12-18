@@ -2318,7 +2318,8 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
 
 - `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
   a card not read yet says «—», no place made up; a piece that is its recording alone says where the musician stopped
-  in it on this iPad, «3:12 записи», the place it opens at (E-recscreen-33), else «ещё не открывали»; a piece with
+  in it on this iPad, «3:12 записи», the place it opens at (E-recscreen-33), «начало» at its start as the notes' card
+  says, else «ещё не открывали»; a piece with
   notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the
   device keeps is said (`docs/ui-conventions.md`); kit rules «Справа» («3:12 записи»), the stage 2 screens check S9,
   Andrei's answer 4 of 18.12 · 2.0 stage 1 lane library-redo, answers 18.12

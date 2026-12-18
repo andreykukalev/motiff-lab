@@ -38,7 +38,9 @@ enum PolkaLibraryFactsWords {
         if let recording = entry.recording {
             // Where the recording opens, as this iPad keeps it (E-polka-library-1; Andrei's answer 4 of 18.12).
             let kept = entry.project.flatMap { ViewStates.recordingPlace($0, recording, in: defaults) }
-            return kept.map { .at(text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
+            // At its start it says «начало», as the notes' card does.
+            return kept.map { .at($0 == 0 ? text["polkaLibrary.stopped.start"]
+                : text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
         }
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }

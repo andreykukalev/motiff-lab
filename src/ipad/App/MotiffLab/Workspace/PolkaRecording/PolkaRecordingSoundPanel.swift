@@ -99,7 +99,7 @@ struct PolkaRecordingSoundPanelHost: View {
         let text = session.text
         let place = session.wholeSegment.map { segment in
             PolkaPanelPlace(about: text["polkaRecording.sound.about"],
-                            name: text.format("polkaRecording.sound.segment", SourceLayers.duration(segment.lowerBound), SourceLayers.duration(segment.upperBound)),
+                            name: text.format("polkaRecording.sound.segment", session.span(from: segment.lowerBound, to: segment.upperBound)),
                             handwritten: false, bars: "")
         }
         PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.sound"], icon: .wave, place: place, text: text,

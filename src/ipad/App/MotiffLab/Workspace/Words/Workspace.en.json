@@ -272,7 +272,7 @@
   "polkaRecording.sound.short": "Sound",
   "polkaRecording.sound.spoken": "Recording sound: pause between repeats and pitch",
   "polkaRecording.sound.about": "about the recording",
-  "polkaRecording.sound.segment": "segment {0}–{1}",
+  "polkaRecording.sound.segment": "segment {0}",
   "polkaRecording.sound.less": "{0}: less",
   "polkaRecording.sound.more": "{0}: more",
   "polkaRecording.sound.pause": "Pause between repeats",

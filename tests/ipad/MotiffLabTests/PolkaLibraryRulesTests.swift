@@ -115,7 +115,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         ViewStates.keepRecordingPlace(192_400, "Этюд на слух", "src_rec", in: defaults)
         XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .at("3:12 записи"))
         ViewStates.keepRecordingPlace(0, "Этюд на слух", "src_rec", in: defaults)
-        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .at("0:00 записи"),
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .at("начало"),
                        "opened and left at its start")
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: recording, card: nil, text: russian), "нот пока нет")
     }

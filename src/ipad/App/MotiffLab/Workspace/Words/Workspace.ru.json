@@ -278,7 +278,7 @@
   "polkaRecording.sound.short": "Звук",
   "polkaRecording.sound.spoken": "Звук записи: пауза между повторами и высота",
   "polkaRecording.sound.about": "о записи",
-  "polkaRecording.sound.segment": "отрезок {0}–{1}",
+  "polkaRecording.sound.segment": "отрезок {0}",
   "polkaRecording.sound.less": "{0}: меньше",
   "polkaRecording.sound.more": "{0}: больше",
   "polkaRecording.sound.pause": "Пауза между повторами",
