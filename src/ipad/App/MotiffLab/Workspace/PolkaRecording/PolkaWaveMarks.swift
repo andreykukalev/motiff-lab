@@ -143,22 +143,30 @@ struct PolkaWaveCursor: View {
 }
 
 /// The time under a row, each where its moment stands (`RecordingWaveRows.labels`); the row's end is written up to
-/// it, the rest from theirs.
+/// it, the rest from theirs. A time that what the segment draws over the times would cover (`covered`: its handles'
+/// rings, its brackets) is not written, so the times never stand under them half hidden (E-recscreen-30).
 struct PolkaWaveLabels: View {
     let rows: RecordingWaveRows
     let row: Int
     let text: UIText
+    var covered: [ClosedRange<Double>] = []
+    /// Each time's width as last laid out, by its moment.
+    @State private var widths: [Int: Double] = [:]
 
     var body: some View {
         let held = rows.range(of: row)
         ZStack(alignment: .leading) {
             ForEach(rows.labels(of: row), id: \.self) { moment in
+                let trailing = moment > held.lowerBound && moment == held.upperBound
+                let x = rows.x(of: moment, in: row)
                 Text(Self.time(moment, text))
                     .polkaText(PolkaType.caption).monospacedDigit()
                     .foregroundStyle(PolkaColor.textMuted)
                     .fixedSize()
-                    .frame(width: 0, alignment: moment > held.lowerBound && moment == held.upperBound ? .trailing : .leading)
-                    .offset(x: rows.x(of: moment, in: row))
+                    .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { widths[moment] = $0 }
+                    .opacity(RecordingWaveRows.clear(of: covered, from: x, width: widths[moment] ?? 0, trailing: trailing) ? 1 : 0)
+                    .frame(width: 0, alignment: trailing ? .trailing : .leading)
+                    .offset(x: x)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

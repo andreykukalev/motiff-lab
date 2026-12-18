@@ -85,7 +85,8 @@ facade; the pencil and «Получить ноты из записи» are later
   video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
   sound's line with its time in a flag), `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the recording's
   segment as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its time
-  while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
+  while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, those a ring or a bracket would cover left
+  out by `RecordingWaveRows.clear`, and
   `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to

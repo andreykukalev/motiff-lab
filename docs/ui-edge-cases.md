@@ -2059,6 +2059,10 @@ E-recscreen-12.
   with a large text size · it stands on one line between − and + where it fits (B-147, no side padding), else under
   them across the whole stepper, never broken inside a word; the two steppers are as tall as each other · the stage 2
   screens check B2 (18.12: «полутон / ов» in landscape) · stage 2 screens fix; the iPad's check
+- `E-recscreen-30` · A segment's edge near a time written under the row · the time that the edge's ring or its
+  corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
+  hidden («0:1»); the edge's own time is in the place block and, close, on its card · R-01, B-146 (times readable),
+  the stage 2 screens check S2 · stage 2 screens fix (`RecordingWaveRowsTests.testATimeUnderARingOrABracketGivesWay`)
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
