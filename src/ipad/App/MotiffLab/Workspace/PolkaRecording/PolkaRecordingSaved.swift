@@ -102,7 +102,7 @@ extension PolkaRecordingSession {
     /// Keeps a mark at a moment and tells of it, with the offer of a name.
     func mark(at moment: Int) async {
         guard let made = await settings.add(start: moment, end: nil, name: nil) else { return tellNotKept() }
-        let told = PolkaSessionNotice(text: text.format("polkaRecording.saved.told.marked", SourceLayers.duration(made.startMs)))
+        let told = PolkaSessionNotice(text: text.format("polkaRecording.saved.told.marked", exact(made.startMs)))
         offered = (told.id, made)
         show(told)
     }
@@ -148,10 +148,10 @@ extension PolkaRecordingSession {
         entry.name ?? text[entry.isMark ? "polkaRecording.mark" : "polkaRecording.saved.segment"]
     }
 
-    /// Where an entry stands: a segment's ends to the tenth of a second, «0:12,4–0:25,8», so they add up to its length
-    /// beside them (`length(of:)`, R-01); a mark's point, «0:42».
+    /// Where an entry stands, to the tenth of a second (answer 5 of 18.12): a segment's ends, «0:12,4–0:25,8», so they add
+    /// up to its length beside them (`length(of:)`, R-01); a mark's point, «0:42,3».
     func time(of entry: Entry) -> String {
-        guard let end = entry.endMs else { return SourceLayers.duration(entry.startMs) }
+        guard let end = entry.endMs else { return exact(entry.startMs) }
         return span(from: entry.startMs, to: end)
     }
 

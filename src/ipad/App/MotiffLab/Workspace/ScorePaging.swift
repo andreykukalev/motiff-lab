@@ -31,9 +31,11 @@ extension ScoreController {
         focusPage()
     }
 
-    /// Whether the page takes the keyboard's keys now: in «По страницам», its pages drawn, nothing typed in, and no
-    /// other screen of the piece over the notes (`covered`).
-    var takesKeys: Bool { shown && turnsPages && !covered && !Typing.shared.focus.editing }
+    /// Whether the page takes the keyboard's keys now: in «По страницам», or in «Лентой» when a screen plays the notes by
+    /// Space (`playPressed`, the kit's gesture table: «Пробел — играть и остановить» in every view), its pages drawn,
+    /// nothing typed in, and no other screen of the piece over the notes (`covered`). The page-turn keys still act in
+    /// «По страницам» only (`pageKeys.turns`).
+    var takesKeys: Bool { shown && (turnsPages || playPressed != nil) && !covered && !Typing.shared.focus.editing }
 
     /// In «По страницам» the page takes the keyboard's keys whenever it `takesKeys`, so a key or a pedal turns it
     /// before the player first touches it (`TurningWebView.keyCommands`); a field that takes the focus keeps it.
@@ -99,16 +101,24 @@ extension ScoreController {
 /// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
 /// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before. While
 /// sight-reading is on (`leaves`, ScoreController's concert mode), Esc and Cmd+. leave it (`left`; kit «Игра с листа:
-/// выход сдвигом»).
+/// выход сдвигом»). Space plays and stops while the screen over the notes says so (`plays`, `played`; kit rules, «Зоны
+/// касания и жесты»: «Пробел — играть и остановить»), ahead of WebKit's scrolling by it, never while a field is typed in.
 final class TurningWebView: WKWebView {
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     var leaves: () -> Bool = { false }
     var left: () -> Void = {}
+    var plays: () -> Bool = { false }
+    var played: () -> Void = {}
     /// Esc, and Cmd+. as everywhere on Apple's systems that cancels.
     static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
 
     override var keyCommands: [UIKeyCommand]? {
-        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        if plays(), !Typing.shared.focus.editing {
+            let space = UIKeyCommand(input: " ", modifierFlags: [], action: #selector(playKey(_:)))
+            space.wantsPriorityOverSystemBehavior = true
+            turns.append(space)
+        }
         guard leaves() else { return turns }
         return Self.leaveKeys.map { key in
             let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: #selector(leaveKey(_:)))
@@ -123,5 +133,9 @@ final class TurningWebView: WKWebView {
 
     @objc private func leaveKey(_ command: UIKeyCommand) {
         left()
+    }
+
+    @objc private func playKey(_ command: UIKeyCommand) {
+        played()
     }
 }

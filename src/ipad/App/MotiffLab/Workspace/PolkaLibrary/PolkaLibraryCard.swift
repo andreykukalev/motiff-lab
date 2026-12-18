@@ -90,7 +90,7 @@ struct PolkaLibraryCard: View {
     }
 
     /// The composer, then the key and meter (or «нот пока нет»), for a recent piece its tempo and how it was played
-    /// («♩ = 72 · 70 % · повтор», B-12, Andrei's answer 6 of 17.12).
+    /// («♩ = 72 · 70 % · повтор», B-12, Andrei's answer 6 of 17.12), the mark written as on the piece's top line.
     private var composerLine: Text {
         var muted: [String] = []
         if !entry.sources.contains(.notes) {
@@ -102,9 +102,9 @@ struct PolkaLibraryCard: View {
         if !muted.isEmpty { line = line + mutedText(PolkaLibraryFactsWords.separator + muted.joined(separator: PolkaLibraryFactsWords.separator)) }
         guard recent else { return line }
         if let bpm = card?.tempo {
+            let mark = PolkaTempoMark.line(TempoReading.mark(TempoReading.quarterNote, String(bpm)), PolkaType.caption)
             line = line + mutedText(PolkaLibraryFactsWords.separator)
-                + Text(verbatim: "♩").font(PolkaType.caption.music.font).foregroundStyle(PolkaColor.textMuted)
-                + mutedText(text.format("polkaLibrary.tempo", String(bpm)))
+                + Text(mark).font(PolkaType.caption.font).foregroundStyle(PolkaColor.textMuted)
         }
         let played = PolkaLibraryFactsWords.played(card?.stopped, text: text)
         if !played.isEmpty { line = line + mutedText(PolkaLibraryFactsWords.separator + played.joined(separator: PolkaLibraryFactsWords.separator)) }

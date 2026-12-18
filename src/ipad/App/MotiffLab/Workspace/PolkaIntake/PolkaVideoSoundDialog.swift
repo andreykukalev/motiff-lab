@@ -173,7 +173,7 @@ struct PolkaVideoSoundHandle: View {
             .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaEdgeKnob.below / 2)
             .accessibilityElement()
             .accessibilityLabel(text[edge == .start ? "polkaIntake.video.start" : "polkaIntake.video.end"])
-            .accessibilityValue(SourceLayers.duration(moment))
+            .accessibilityValue(PolkaWaveLabels.exact(moment, text))
             .accessibilityHint(text["polkaIntake.video.edge.hint"])
             .accessibilityAdjustableAction { direction in
                 session.moveEdge(edge, to: moment + (direction == .increment ? VideoSoundSession.edgeStep : -VideoSoundSession.edgeStep))
@@ -182,7 +182,7 @@ struct PolkaVideoSoundHandle: View {
 }
 
 /// Under the wave (canvas B-152): Play with the sound's time and «слушаете участок» while the stretch plays,
-/// «Начало здесь» and «Конец здесь», then the stretch in words, «2:10–3:05 · 55 с», and «Взять всё». In one line
+/// «Начало здесь» and «Конец здесь», then the stretch in words, «2:10,0–3:05,0 · 55,0 с», and «Взять всё». In one line
 /// where it fits, else in two.
 struct PolkaVideoSoundControls: View {
     @ObservedObject var session: VideoSoundSession
@@ -248,11 +248,17 @@ struct PolkaVideoSoundControls: View {
         }
     }
 
-    /// «2:10–3:05 · 55 с»; a stretch of a minute or more says its length as a time.
     private var span: String {
-        let chosen = session.chosen
-        let ends = text.format("polkaRecording.span", SourceLayers.duration(chosen.lowerBound), SourceLayers.duration(chosen.upperBound))
-        let length = session.chosenSeconds.map { text.format("polkaIntake.video.seconds", String($0)) } ?? SourceLayers.duration(chosen.count)
-        return ends + " · " + length
+        Self.stretch(session.chosen, text)
+    }
+
+    /// «2:10,0–3:05,4 · 55,4 с» (B-152), to the tenth of a second as a recording's segments (answer 5 of 18.12); a stretch of
+    /// a minute or more says its length as a time, «1:05,4».
+    static func stretch(_ chosen: Range<Int>, _ text: UIText) -> String {
+        let ends = PolkaWaveLabels.span(from: chosen.lowerBound, to: chosen.upperBound, text)
+        let length = RecordingSegment.lengthMoment(from: chosen.lowerBound, to: chosen.upperBound)
+        let words = length >= VideoSoundSession.minute ? PolkaWaveLabels.exact(length, text)
+            : PolkaWaveLabels.length(from: chosen.lowerBound, to: chosen.upperBound, text)
+        return ends + " · " + words
     }
 }

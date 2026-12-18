@@ -5,8 +5,8 @@ import SwiftUI
 /// they or the search narrow the pieces, how many are found of all and where («5 из 214. Найдено по названию, композитор
 /// Фредерик Шопен.», B-59). «Выбрать» follows the order (B-58); while pieces are chosen its bar stands under the filters.
 /// «Подробно / Кратко» ends the filters' row (kit rules; L2-01, L2-06), for «Недавние» too. In portrait the bar holds the
-/// title, so the search takes the width and the order, the look and the filters scroll sideways under it, «Сбросить всё»
-/// beside them; narrower than 640 the filters wait behind «Отбор» (L2-04).
+/// title, so the search takes the width and the order, the filters and the look scroll sideways under it (L2-02),
+/// «Сбросить всё» and «Выбрать» beside them at the end; narrower than 640 the filters wait behind «Отбор» (L2-04).
 struct PolkaLibraryTop: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -41,20 +41,20 @@ struct PolkaLibraryTop: View {
             } else {
                 PolkaSearchField(search: $library.query.search, text: text)
                 HStack(spacing: PolkaSpace.sm) {
+                    // L2-02's order: «Порядок», the filters, the look; the row scrolls when they run past the edge (P-05).
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: PolkaSpace.sm) {
-                            // The look before the filters, which may run past the edge (P-05: the row scrolls).
                             if pieces {
                                 PolkaLibraryOrder(sort: $library.query.sort, text: text)
-                                if narrow { filtersButton }
-                                chooseButton
+                                if narrow { filtersButton } else { filters(clearsAll: false) }
                             }
                             look
-                            if pieces && !narrow { filters(clearsAll: false) }
                         }
                     }
-                    // Outside the row that scrolls, so the screen's edge never cuts it to its «×» (S18 of the 1.22 check).
+                    // Outside the row that scrolls, so the screen's edge never cuts it to its «×» (S18 of the 1.22 check),
+                    // and «Выбрать» at the right end (L2-02).
                     if pieces && !narrow && library.query.narrows { PolkaLibraryClearAll(browser: browser, text: text) }
+                    if pieces { chooseButton }
                 }
             }
             if pieces, browser.chosen != nil {

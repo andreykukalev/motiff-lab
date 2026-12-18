@@ -109,6 +109,27 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
     }
 
+    /// Space plays and stops over the notes (kit rules, «Зоны касания и жесты»; answer 5 of 18.12), ahead of WebKit's
+    /// scrolling by it; not where no screen plays them, nor under a recording's screen, nor in sight-reading.
+    func testSpacePlaysOnlyWhereTheNotesPlay() throws {
+        let score = ScoreController()
+        let view = try XCTUnwrap(score.webView as? TurningWebView)
+        let space = { view.keyCommands?.first { $0.input == " " && $0.modifierFlags.isEmpty } }
+        XCTAssertNil(space(), "no screen plays the notes: Space is the web view's")
+        var played = 0
+        score.playPressed = { played += 1 }
+        let command = try XCTUnwrap(space())
+        XCTAssertTrue(command.wantsPriorityOverSystemBehavior, "ahead of the page's scrolling")
+        let action = try XCTUnwrap(command.action)
+        _ = view.perform(action, with: command)
+        XCTAssertEqual(played, 1)
+        score.covered = true
+        XCTAssertNil(space(), "under a recording's screen")
+        score.covered = false
+        score.showConcert(true)
+        XCTAssertNil(space(), "sight-reading turns the pages only")
+    }
+
     /// The page-turn keys come first, ahead of the system's scrolling, and the view keeps none of its own by the same keys
     /// (the PDF's too, PdfPagingTests).
     static func assertPageKeysFirst(_ commands: [UIKeyCommand], file: StaticString = #filePath, line: UInt = #line) {
@@ -185,6 +206,21 @@ final class PageViewTests: XCTestCase {
         XCTAssertTrue(score.turnsNow)
         score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
         XCTAssertFalse(score.takesKeys, "«Лентой»: the keys are the web view's own, as before")
+    }
+
+    /// «Пробел — играть и остановить» in every view (kit, gesture table): in «Лентой» the page takes the keys when a
+    /// screen plays the notes by Space, so Space plays before the musician first touches the notes; covered, it does not.
+    func testInScrollTheNotesTakeTheKeysForSpaceWhenAScreenPlaysThem() {
+        let score = ScoreController()
+        score.scorePage = RecordingScorePage()
+        score.shown = true
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.takesKeys, "no screen plays the notes by Space")
+        score.playPressed = {}
+        XCTAssertTrue(score.takesKeys, "«Лентой» with Space playing")
+        XCTAssertFalse(score.turnsNow, "no key turns a page in «Лентой»")
+        score.covered = true
+        XCTAssertFalse(score.takesKeys, "covered")
     }
 
     /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.

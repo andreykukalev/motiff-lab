@@ -36,10 +36,18 @@ struct PolkaMoreHeading: View {
 }
 
 /// A row of «Ещё» that closes it and opens what it names, an arrow at its end (B-102), on the notes' screen and the
-/// recording's.
+/// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
+/// or, where the kit has none, the canvas's sign.
 struct PolkaMoreItem: View {
+    /// The sign at a row's start: a kit icon, or the canvas's where the kit has none.
+    enum Sign {
+        case icon(PolkaIconName)
+        case canvas(PolkaSignName)
+    }
+
     let title: String
     var detail: String?
+    var sign: Sign?
     let close: () -> Void
     let action: () -> Void
 
@@ -49,6 +57,7 @@ struct PolkaMoreItem: View {
             action()
         } label: {
             HStack(spacing: PolkaSpace.md) {
+                if let sign { tile(sign) }
                 PolkaTitleAndDetail(title: title, detail: detail)
                 Spacer(minLength: 0)
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
@@ -58,5 +67,18 @@ struct PolkaMoreItem: View {
             .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+    }
+
+    private func tile(_ sign: Sign) -> some View {
+        Group {
+            switch sign {
+            case .icon(let name): PolkaIcon(name, size: PolkaMeasure.moreIcon)
+            case .canvas(let name): PolkaSign(name, size: CGSize(width: PolkaMeasure.moreIcon, height: PolkaMeasure.moreIcon))
+            }
+        }
+        .foregroundStyle(PolkaColor.ink)
+        .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
+        .background(PolkaColor.surface3, in: Circle())
+        .accessibilityHidden(true)
     }
 }

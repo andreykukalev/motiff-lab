@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -40,6 +40,23 @@ test("every one of the kit's 80 icons is a vector image set under its namespace,
         assert.equal(set.properties["template-rendering-intent"], "template", name);
         const svg = read(`${CATALOGUE}/${NAMESPACE}/${name}.imageset/${set.images[0].filename}`);
         assert.doesNotMatch(svg, /<metadata|c2pa|currentColor/, name);
+    }
+});
+
+// The signs the canvas draws that the kit's icons lack (B-70's gestures, B-102's «Игра с листа»): each names its source,
+// is drawn on its own grid in black only, and is a vector template under its own namespace, never among the kit's icons.
+test("every sign of the canvas says where it is drawn and is a vector template beside the kit's icons", () => {
+    const signs = readSigns();
+    assert.ok(Object.keys(signs).length > 0);
+    const icons = readIcons();
+    for (const [name, sign] of Object.entries(readJson(SIGNS)).filter(([key]) => !key.startsWith("$"))) {
+        assert.ok(sign.$source?.startsWith("canvas "), name);
+        assert.equal(name in icons, false, `${name} is a kit icon now: use it`);
+        assert.doesNotMatch(sign.drawing, /#(?!000000)[0-9A-Fa-f]{6}|rgba?\(|currentColor/, `${name}: black only, the app tints it`);
+        const set = JSON.parse(read(`${CATALOGUE}/${SIGN_NAMESPACE}/${name}.imageset/Contents.json`));
+        assert.equal(set.properties["preserves-vector-representation"], true, name);
+        assert.equal(set.properties["template-rendering-intent"], "template", name);
+        assert.match(read(`${CATALOGUE}/${SIGN_NAMESPACE}/${name}.imageset/${name}.svg`), new RegExp(`viewBox="${sign.viewBox}"`), name);
     }
 });
 

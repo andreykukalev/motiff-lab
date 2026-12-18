@@ -38,8 +38,8 @@ struct PolkaLibraryChoosingBar: View {
     }
 }
 
-/// «Поставить тег» for the pieces ticked: the tags typed or picked (the library's offered as B-61 offers them), then
-/// «Поставить тег»; each piece keeps its own tags.
+/// «Поставить тег» for the pieces ticked: the tags typed or picked (the library's offered under the field from the start,
+/// brief 4.1.14), then «Поставить тег», which says why it waits while none is; each piece keeps its own tags.
 struct PolkaLibraryTagPiecesDialog: View {
     let pieces: [URL]
     @ObservedObject var library: LibraryModel
@@ -58,16 +58,26 @@ struct PolkaLibraryTagPiecesDialog: View {
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 Text(text.count("polkaLibrary.pieces", pieces.count)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                PolkaLibraryTagsField(tags: $tags, typed: $typed, library: library, text: text)
+                PolkaLibraryTagsField(tags: $tags, typed: $typed, library: library, text: text, offersAll: true)
+                if let why = Self.cannotPut(chosen, library: library.tags, text: text) {
+                    Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                }
             }
         } footer: {
             PolkaDialogButtons {
                 Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
                 Button(text["polkaLibrary.choose.tag.put"]) { Task { await put() } }
                     .buttonStyle(.polka(.main))
-                    .disabled(chosen.isEmpty || saving)
+                    .polkaUnavailable(Self.cannotPut(chosen, library: library.tags, text: text))
+                    .disabled(saving)
             }
         }
+    }
+
+    /// Why «Поставить тег» waits (kit rules, «Недоступное»: said beside it): no tag picked or typed yet.
+    static func cannotPut(_ chosen: [String], library: [String], text: UIText) -> String? {
+        guard chosen.isEmpty else { return nil }
+        return text[library.isEmpty ? "polkaLibrary.choose.tag.typeOne" : "polkaLibrary.choose.tag.pickOne"]
     }
 
     private func put() async {

@@ -112,10 +112,12 @@ struct PolkaPieceStrip: View {
         }
         .overlay(alignment: .bottom) {
             if let ends = words.ends {
+                // On the strip's own `surface-2`, so the window's frame passes behind a bar's number, never through it
+                // (S11 of the 1.22 screen check: the frame over «105»).
                 HStack {
-                    Text(ends.first)
+                    Text(ends.first).background(PolkaColor.surface2)
                     Spacer(minLength: 0)
-                    Text(ends.last)
+                    Text(ends.last).background(PolkaColor.surface2)
                 }
                 .polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
                 .allowsHitTesting(false)

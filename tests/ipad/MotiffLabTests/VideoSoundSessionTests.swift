@@ -27,7 +27,8 @@ final class VideoSoundSessionTests: XCTestCase {
         session.moveEdge(.end, to: 2_000)
         XCTAssertEqual(session.chosen, 1_000..<2_000)
         XCTAssertFalse(session.isWhole)
-        XCTAssertEqual(session.chosenSeconds, 1)
+        XCTAssertEqual(PolkaVideoSoundControls.stretch(session.chosen, UIText(language: "ru")), "0:01,0–0:02,0 · 1,0 с",
+                       "to the tenth, as a recording's segments")
         session.moveEdge(.end, to: 0)
         XCTAssertEqual(session.chosen, 1_000..<(1_000 + RecordingSegment.least), "an edge stops short of the other")
         session.moveEdge(.end, to: 90_000)
@@ -87,5 +88,13 @@ final class VideoSoundSessionTests: XCTestCase {
 
     func testTheVideosDayIsWrittenInTheInterfacesLanguage() {
         XCTAssertEqual(VideoSoundSession.day(Date(timeIntervalSince1970: 1_797_328_800), language: "ru").contains("декабря"), true)
+    }
+
+    /// A video's stretch is written as a recording's segment is, to the tenth of a second (answer 5 of 18.12); from a
+    /// minute on its length is a time.
+    func testAStretchIsWrittenToTheTenth() {
+        let text = UIText(language: "ru")
+        XCTAssertEqual(PolkaVideoSoundControls.stretch(12_430..<25_870, text), "0:12,4–0:25,8 · 13,4 с")
+        XCTAssertEqual(PolkaVideoSoundControls.stretch(10_000..<75_400, text), "0:10,0–1:15,4 · 1:05,4")
     }
 }

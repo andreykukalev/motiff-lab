@@ -25,4 +25,10 @@ final class PolkaExitSliderTests: XCTestCase {
         XCTAssertFalse(PolkaExitSlider.leaves(PolkaExitSlider.slid(across: travel * 0.8)))
         XCTAssertTrue(PolkaExitSlider.leaves(PolkaExitSlider.slid(across: travel * 0.9)))
     }
+
+    /// The end of the track shows where to slide, an arrow, never a «×» that asks for a tap which does not leave (Andrei's
+    /// answer 4 of 18.12).
+    func testTheEndShowsAnArrowNotACross() {
+        XCTAssertEqual(PolkaExitSlider.endSign, .right)
+    }
 }

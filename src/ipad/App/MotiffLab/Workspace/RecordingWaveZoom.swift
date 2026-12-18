@@ -151,4 +151,10 @@ extension RecordingSegment {
         let tenths = max(0, max(0, end) / 100 - max(0, start) / 100)
         return (tenths / 10, tenths % 10)
     }
+
+    /// That length as a moment, in milliseconds of whole tenths, for a length written as a time, «1:05,4».
+    static func lengthMoment(from start: Int, to end: Int) -> Int {
+        let whole = Self.length(from: start, to: end)
+        return whole.seconds * 1000 + whole.tenth * 100
+    }
 }

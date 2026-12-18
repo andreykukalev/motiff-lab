@@ -32,7 +32,7 @@ struct PolkaPieceSpeed: View {
             ramp
             if let reading = tempo.reading, let line = Self.pieceLine(reading, text: text) {
                 PolkaRule()
-                pieceTempo(line, note: reading.countedNote)
+                pieceTempo(line)
             }
         }
     }
@@ -80,10 +80,8 @@ struct PolkaPieceSpeed: View {
     }
 
     /// The piece's tempo `line` with its note's sign in the music face, one line.
-    private func pieceTempo(_ line: String, note: String) -> some View {
-        var shown = AttributedString(line)
-        if let sign = shown.range(of: note) { shown[sign].font = PolkaType.label.music.font }
-        return Text(shown).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
+    private func pieceTempo(_ line: String) -> some View {
+        Text(PolkaTempoMark.line(line, PolkaType.label)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
     }
 
     /// The tempo 100 % plays at, on one line with the note it is counted in and where it comes from: «Темп пьесы: ♩ = 72

@@ -6,8 +6,9 @@ import SwiftUI
 /// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
-/// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
-/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
+/// (the place replaced or cleared, with the way back; the sound loading, B-14), and under them their page's margin
+/// (PolkaPieceMargin: the way back to the cursor and the page in view, never over a note); in sight-reading (B-27) only
+/// the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
 /// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
@@ -100,13 +101,17 @@ struct PolkaPieceScreen: View {
             PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
                              touches: openTouchGuide, back: back)
         } content: { layout, open in
-            PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
-                .accessibilityHidden(sight)
-                .overlay {
-                    if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
-                }
-                .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
-                                                    notesHeight: layout.room.height - layout.height) { placeLine = $0 })
+            VStack(spacing: 0) {
+                PolkaPieceNotes(session: session, dark: colorScheme == .dark, spoken: !covered)
+                    .accessibilityHidden(sight)
+                    .overlay {
+                        if sight { PolkaSightReading(session: session) } else if !covered { PolkaPieceOverNotes(session: session) }
+                    }
+                    // The high panel leaves the system with the place and the margin under it.
+                    .modifier(PolkaPiecePlaceLineReader(session: session, active: !layout.landscape && open && panelHeight == .high,
+                                                        notesHeight: layout.room.height - layout.height) { placeLine = $0 + PolkaPieceMargin.height })
+                if !sight { PolkaPieceMargin(session: session, shown: !covered) }
+            }
         } panel: { layout in
             if let panel { panelView(panel, layout: layout) }
         } strip: {
@@ -188,7 +193,8 @@ struct PolkaPieceScreen: View {
 
 extension PolkaPieceScreen {
     /// What the piece screen takes of the screen around the notes' page, for «Ноты крупнее» (`ScreenPage.room`): the top
-    /// row, the strip and the shelf as landscape lays them, the page's margin (score.css, `space.lg`) and the status
-    /// bar's height where it is hidden. The app hands it over as it starts.
-    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaSize.strip + PolkaSize.shelf, margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
+    /// row, the strip and the shelf as landscape lays them, the margin under the notes (`PolkaPieceMargin`), the page's
+    /// margin (score.css, `space.lg`) and the status bar's height where it is hidden. The app hands it over as it starts.
+    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaSize.strip + PolkaSize.shelf + PolkaPieceMargin.height,
+                                          margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
 }

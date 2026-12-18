@@ -84,6 +84,9 @@ struct PolkaLibraryRoot: View {
                                          landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
                                          landed: intake.landed, saved: { url in Task { await facts.want(url) } }) { library.piece = nil }
                             .id(piece.id)
+                            // Its card read as it opens, so the top line has its meter from the first open, a piece
+                            // whose line the library never showed too (C-01, P-01; S8 of the 1.22 screen check).
+                            .task(id: piece.file) { if let file = piece.file { await facts.want(file) } }
                     }
                     pieceDialogs(piece)
                 }

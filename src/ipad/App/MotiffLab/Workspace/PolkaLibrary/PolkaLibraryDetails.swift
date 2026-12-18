@@ -3,9 +3,9 @@ import SwiftUI
 /// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with «Вернуть из файла» while it is not what the file
 /// says and what the file says under it; its composer, with the library's composers that hold what is typed; its tags as
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
-/// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Готово» writes them through the kept
-/// paths (`PieceDetailsFile.save`, the title kept only when it is not the file's own; `LibraryModel.keepPlaylists`) and the
-/// library is read again. A piece the app carries says its edition and licence, from the app's own list of them
+/// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Сохранить сведения» (answer 3 of
+/// 18.12) writes them through the kept paths (`PieceDetailsFile.save`, the title kept only when it is not the file's
+/// own; `LibraryModel.keepPlaylists`) and the library is read again. A piece the app carries says its edition and licence, from the app's own list of them
 /// (`StarterPiece.source`). At the foot, across the dialog, «Удалить пьесу…» with the bin, in `danger`, which asks first (`delete`: it cannot be undone).
 struct PolkaLibraryDetails: View {
     let entry: LibraryEntry
@@ -56,7 +56,7 @@ struct PolkaLibraryDetails: View {
 
     var body: some View {
         PolkaDialog(title: text["polkaLibrary.details"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
-            Button(text["polkaLibrary.details.done"]) { Task { await save() } }
+            Button(text["polkaLibrary.details.save"]) { Task { await save() } }
                 .buttonStyle(.polka(.text))
                 .disabled(saving)
         } content: {
@@ -176,7 +176,7 @@ struct PolkaLibraryDetails: View {
         fileTitle = named
     }
 
-    /// «Готово»: the title, composer and tags into the file, the playlists into the library's playlists file, the
+    /// «Сохранить сведения»: the title, composer and tags into the file, the playlists into the library's playlists file, the
     /// library read again; a step that fails says so and the dialog stays.
     private func save() async {
         saving = true
@@ -226,12 +226,15 @@ struct PolkaLibraryEdition: View {
 }
 
 /// The tags of a piece in B-61's field: each a chip with its cross, then the tag being typed; under the field while it is
-/// typed in, the library's tags holding what is typed with how many pieces each has, and the typed one as a new tag.
+/// typed in, the library's tags (all of them before a letter is typed, then those holding what is typed) with how many
+/// pieces each has, and the typed one as a new tag (brief 4.1.14: «с подсказками»). `offersAll` keeps them there with the
+/// field not typed in, where putting a tag is all the dialog does (S7 of the 1.22 screen check).
 struct PolkaLibraryTagsField: View {
     @Binding var tags: [String]
     @Binding var typed: String
     let library: LibraryModel
     let text: UIText
+    var offersAll = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -252,7 +255,7 @@ struct PolkaLibraryTagsField: View {
                 .padding(.horizontal, PolkaSpace.sm)
             }
             .polkaField(focused: focused)
-            if focused { PolkaLibrarySuggestions(rows: suggestions) }
+            if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
         }
     }
 
@@ -274,12 +277,11 @@ struct PolkaLibraryTagsField: View {
     }
 
     private var suggestions: [PolkaLibrarySuggestion] {
-        guard let typedTag = LibraryShelf.clean(typed) else { return [] }
         var rows = LibraryShelf.suggestions(library.tags, excluding: tags, typed: typed).map { tag in
             let count = text.count("polkaLibrary.pieces", PolkaLibraryList.tagged(tag, in: library.entries))
             return PolkaLibrarySuggestion(icon: .tag, title: tag, detail: count) { pick(tag) }
         }
-        if !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
+        if let typedTag = LibraryShelf.clean(typed), !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
             let isNew = text.format("polkaLibrary.details.isNewTag", typedTag)
             rows.append(PolkaLibrarySuggestion(icon: .tag, title: isNew, detail: nil, pick: add))
         }

@@ -34,3 +34,14 @@ test("score.css draws the engraved signs in ink", () => {
     assert.match(rule, /(^|;)\s*color:\s*var\(--polka-color-ink\)/);
     assert.match(rule, /(^|;)\s*fill:\s*var\(--polka-color-ink\)/);
 });
+
+// Kit «Полка»: a mark over the notes never tints them. The place's band and the lead bar's stripes, laid over the notes at
+// `band`'s 24 %, turned a head under them from #141414 to #463B25 on the light page (S10 of the 1.22 screen check);
+// multiplied, they leave the ink as it is and the white paper the kit's band.
+test("score.css multiplies the place's band with the light page, so the heads under it stay ink", () => {
+    const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = /:root:not\(\[data-polka-theme="dark"\]\)\s*:is\(([^)]*)\)\s*\{([^}]*)\}/.exec(text);
+    assert.ok(rule, "a rule for the light page's marks");
+    assert.deepEqual(rule[1].split(",").map((name) => name.trim()).sort(), [".lead-bar", ".sel-band"]);
+    assert.match(rule[2], /(^|;)\s*mix-blend-mode:\s*multiply/);
+});

@@ -6,7 +6,8 @@ import SwiftUI
 /// Only a release past `exit-slider-threshold` of the way leaves; short of it, or the touch taken away, the handle
 /// springs back, and a tap never leaves. While a finger holds it, it is opaque and a hint under it says what to do
 /// (`slide`), past the threshold `release`, with the handle `brass`. VoiceOver and Switch Control leave in one action,
-/// the named one or the escape. The kit has no double arrow nor an exit sign: `right` and `x` stand for them.
+/// the named one or the escape. The kit has no double arrow nor an exit sign: `right` stands for both, on the handle and
+/// at the end (Andrei's answer 4 of 18.12: an arrow, not a «×», which asks for a tap that does not leave).
 struct PolkaExitSlider: View {
     /// What it does, for VoiceOver («Выйти из игры с листа»), and the hints while held, short of the threshold and past it.
     let name: String
@@ -17,6 +18,9 @@ struct PolkaExitSlider: View {
     /// away (a call, Control Centre) springs the handle back as a release short of the end does (E-sight-1).
     @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: PolkaMotion.popover)))
     private var slid: Double?
+
+    /// The sign at the track's end, where the handle goes.
+    static let endSign = PolkaIconName.right
 
     /// Between the handle and the track's edge.
     private static let inset = (PolkaSize.exitSlider.height - PolkaSize.exitSliderHandle) / 2
@@ -58,7 +62,7 @@ struct PolkaExitSlider: View {
             Capsule().fill(PolkaColor.hair)
                 .frame(width: PolkaSize.exitSliderHandle + Self.travel * (slid ?? 0))
                 .padding(Self.inset)
-            PolkaIcon(.x, size: PolkaMeasure.iconLarge)
+            PolkaIcon(Self.endSign, size: PolkaMeasure.iconLarge)
                 .foregroundStyle(slid == nil ? PolkaColor.textMuted : PolkaColor.ink)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, PolkaSpace.md)

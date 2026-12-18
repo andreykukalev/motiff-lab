@@ -69,6 +69,12 @@ final class PolkaIntakeUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-intake-to-piece"), "«К пьесе в библиотеке»")
             let piece = try walk.need(walk.element(id: "ml-intake-piece"), "the piece the recording goes to")
             XCTAssertTrue(piece.label.contains("Пьеса с записью"), piece.label)
+            // In the chosen row's card, under its words, before «Новой пьесой» (B-149; S16 of the 1.22 screen check).
+            let row = walk.element(id: "ml-intake-to-piece").frame
+            XCTAssertGreaterThan(piece.frame.minX, row.minX, "the piece stands under the row's words, past its circle")
+            XCTAssertLessThan(piece.frame.maxX, row.maxX)
+            XCTAssertGreaterThanOrEqual(piece.frame.minY, row.maxY)
+            XCTAssertLessThan(piece.frame.maxY, walk.element(id: "ml-intake-new-piece").frame.minY)
             walk.shot("intake-to-piece")
             // The pieces to choose from, and back.
             try walk.press(piece, "the piece's field")
@@ -106,7 +112,7 @@ final class PolkaIntakeUITests: XCTestCase {
             let play = walk.element(id: "ml-video-play")
             try walk.see("the sound read", timeout: 30) { play.exists && play.isEnabled }
             let stretch = try walk.need(walk.element(id: "ml-video-stretch"), "the stretch in words")
-            XCTAssertTrue(stretch.label.contains("0:00–0:50"), "the whole sound until a stretch is marked: \(stretch.label)")
+            XCTAssertTrue(stretch.label.contains("0:00,0–0:50"), "the whole sound until a stretch is marked: \(stretch.label)")
             XCTAssertFalse(walk.element(id: "ml-video-all").isEnabled, "«Взять всё» has nothing to do yet")
             XCTAssertEqual(walk.element(id: "ml-intake-add").label, "Добавить весь звук")
             walk.shot("video-whole")
@@ -114,7 +120,7 @@ final class PolkaIntakeUITests: XCTestCase {
             let wave = try walk.need(walk.said("Звук видео целиком"), "the wave")
             wave.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
             try walk.press(walk.element(id: "ml-video-start-here"), "«Начало здесь»")
-            try walk.see("the stretch begins where the sound is") { !stretch.label.contains("0:00–") && stretch.label.contains("–0:50") }
+            try walk.see("the stretch begins where the sound is") { !stretch.label.contains("0:00,0–") && stretch.label.contains("–0:50") }
             XCTAssertTrue(walk.element(id: "ml-video-all").isEnabled)
             XCTAssertEqual(walk.element(id: "ml-intake-add").label, "Добавить звук участка")
             try walk.press(play, "Play")

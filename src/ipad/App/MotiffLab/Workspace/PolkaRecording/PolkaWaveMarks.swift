@@ -143,8 +143,21 @@ struct PolkaWaveLabels: View {
         moment.isMultiple(of: RecordingWaveRows.second) ? SourceLayers.duration(moment) : exact(moment, text)
     }
 
-    /// A moment to the tenth of a second, «0:12,4» (B-146).
+    /// A moment to the tenth of a second, «0:12,4» (B-146): the one way a moment of a recording or a video's sound is
+    /// written beside the wave's own times (Andrei's answer 5 of 18.12: marks, segments and a video's stretch alike).
     static func exact(_ moment: Int, _ text: UIText) -> String {
         text.format("polkaRecording.exact", SourceLayers.duration(moment), String(RecordingSegment.tenth(of: moment)))
+    }
+
+    /// A stretch's ends to the tenth of a second, «0:12,4–0:25,8» (R-01).
+    static func span(from start: Int, to end: Int, _ text: UIText) -> String {
+        text.format("polkaRecording.span", exact(start, text), exact(end, text))
+    }
+
+    /// A stretch's length to the tenth of a second, «13,4 с» (R-01), counted from its ends as `span` writes them, so
+    /// they add up.
+    static func length(from start: Int, to end: Int, _ text: UIText) -> String {
+        let length = RecordingSegment.length(from: start, to: end)
+        return text.format("polkaRecording.saved.length", String(length.seconds), String(length.tenth))
     }
 }

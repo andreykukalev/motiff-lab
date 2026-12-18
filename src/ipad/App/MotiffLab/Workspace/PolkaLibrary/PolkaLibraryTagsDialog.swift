@@ -42,7 +42,7 @@ struct PolkaLibraryTagsDialog: View {
                     .submitLabel(.done)
                     .onSubmit { rename(tag) }
                     .accessibilityLabel(text.format("polkaLibrary.tags.rename.spoken", tag))
-                Button(text["polkaLibrary.details.done"]) { rename(tag) }
+                Button(text["polkaLibrary.tags.rename"]) { rename(tag) }
                     .buttonStyle(.polka(.text))
                     .disabled(saving || LibraryShelf.clean(name) == nil)
             } else {
