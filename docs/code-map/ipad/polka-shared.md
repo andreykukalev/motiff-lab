@@ -78,5 +78,6 @@ screen that had it first; a part every app could use and that knows nothing of a
 ## Tests
 
 `tests/ipad/MotiffLabTests/PolkaPanelLayoutTests.swift` (the panel's room), `PolkaIntakeTests.swift` (the refusals'
-and the files' words), `tools/quality/dependencies.test.mjs` (the screens' line). The screens' UI tests walk the parts
+and the files' words), `PolkaTempoMarkTests.swift` (the tempo among words), `PolkaSpeedHintTests.swift` (R-05's
+hint), `tools/quality/dependencies.test.mjs` (the screens' line). The screens' UI tests walk the parts
 in place: [polka-piece](polka-piece.md), [polka-recording](polka-recording.md), [polka-library](polka-library.md).

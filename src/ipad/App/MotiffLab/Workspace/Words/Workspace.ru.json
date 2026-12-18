@@ -479,7 +479,6 @@
   "polkaLibrary.cancel": "Отмена",
   "polkaLibrary.noNotesYet": "нот пока нет",
   "polkaLibrary.key.inferred.spoken": "предположительно {0}",
-  "polkaLibrary.tempo": "= {0}",
   "polkaLibrary.stopped.none": "—",
   "polkaLibrary.place": "Ваше место",
   "polkaLibrary.place.notOpened": "ещё не открывали",

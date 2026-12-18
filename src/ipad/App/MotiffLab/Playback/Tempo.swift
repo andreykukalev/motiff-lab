@@ -157,7 +157,11 @@ struct TempoReading: Equatable, Sendable {
     var note: String { Self.note(beat: beat) }
 
     /// The note of `beat` ("quarter" or "dottedQuarter", as music-core names it) as a metronome mark writes it.
-    static func note(beat: String) -> String { beat == "dottedQuarter" ? "♩." : "♩" }
+    static func note(beat: String) -> String { beat == "dottedQuarter" ? quarterNote + "." : quarterNote }
+
+    /// The notes a metronome mark counts in, as its words write them.
+    static let quarterNote = "♩"
+    static let halfNote = "𝅗𝅥"
 
     /// Beats a minute at the start as played, exact: a dotted quarter lasts three halves of a quarter.
     var beatsPerMinute: Double { dotted ? perMinute * 2 / 3 : perMinute }
@@ -186,7 +190,7 @@ struct TempoReading: Equatable, Sendable {
 
     /// The note the meter at the start counts, as a metronome mark writes it: "𝅗𝅥" where it counts half notes (2/2,
     /// 3/2: `halfBeat`), else the beat's (`note`).
-    var countedNote: String { halfBeat ? "𝅗𝅥" : note }
+    var countedNote: String { halfBeat ? Self.halfNote : note }
 
     /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts, so what it
     /// is counted in is never lost: «♩ = 72», «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2 (in halves as «Свой темп» says them,
@@ -196,6 +200,13 @@ struct TempoReading: Equatable, Sendable {
     }
 
     private func mark(_ sign: String, _ beats: String) -> String {
+        Self.mark(sign, beats, source: source)
+    }
+
+    /// A metronome mark as the piece's tempo is written wherever words say it, the piece's top line and the library's
+    /// card alike (canvas C-01, B-12: «♩ = 72», spaces round the sign): «♩ ≈ 72» from a recording, «♩ ?» for a
+    /// recording's own clock.
+    static func mark(_ sign: String, _ beats: String, source: String = "notes") -> String {
         switch source {
         case "assumed": return "\(sign) ?"
         case "inferred": return "\(sign) ≈ \(beats)"

@@ -466,7 +466,6 @@
   "polkaLibrary.cancel": "Cancel",
   "polkaLibrary.noNotesYet": "no notes yet",
   "polkaLibrary.key.inferred.spoken": "probably {0}",
-  "polkaLibrary.tempo": "= {0}",
   "polkaLibrary.stopped.none": "—",
   "polkaLibrary.place": "Your place",
   "polkaLibrary.place.notOpened": "not opened yet",
