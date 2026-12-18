@@ -59,10 +59,12 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
         try walk.press(walk.button("Слушать место"), "Play of the segment")
         let before = try walk.until("the segment playing") { $0.on("playing") }
         try walk.press(walk.element(id: "ml-recording-mark"), "«Метка»")
-        let after = try walk.until("a mark kept while the sound plays on") { $0["kept"] == "0/1" && $0.on("playing") }
+        // The notice stays the kit's 4 s: it is looked for and its action pressed first, the probe asked after. A slow
+        // simulator's queries (the tag run of 1.21) took longer than the notice stayed.
         try walk.need(walk.said("Метка поставлена на"), "the notice of the mark")
         walk.shot("segments-marked", settle: 0)
         try walk.press(walk.button("Назвать метку"), "«Назвать метку» of the notice")
+        let after = try walk.until("a mark kept while the sound plays on") { $0["kept"] == "0/1" && $0.on("playing") }
         let name = walk.app.textFields["Название метки"]
         try walk.need(name, "the mark's name")
         name.typeText("вход")
@@ -129,11 +131,11 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
 
         try walk.press(walk.button("Отрезок «тема первая»: переименовать или удалить"), "the row's button again")
         try walk.press(walk.button("Удалить отрезок"), "«Удалить отрезок»")
-        try walk.until("the segment removed, the mark kept") { $0["kept"] == "0/1" }
+        // The notice before the probe and its «Вернуть прежнее» at once: it stays 4 s (as «Назвать метку» above).
         try walk.need(walk.said("Отрезок удалён: «тема первая»"), "the notice of the removal")
         walk.shot("segments-removed", settle: 0)
         try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
-        try walk.until("the segment back") { $0["kept"] == "1/1" }
+        try walk.until("the segment back, the mark kept") { $0["kept"] == "1/1" }
         try walk.need(walk.button(beginning: "Открыть отрезок «тема первая»"), "the row back under its name")
     }
 
