@@ -31,9 +31,11 @@ extension ScoreController {
         focusPage()
     }
 
-    /// Whether the page takes the keyboard's keys now: in «По страницам», its pages drawn, nothing typed in, and no
-    /// other screen of the piece over the notes (`covered`).
-    var takesKeys: Bool { shown && turnsPages && !covered && !Typing.shared.focus.editing }
+    /// Whether the page takes the keyboard's keys now: in «По страницам», or in «Лентой» when a screen plays the notes by
+    /// Space (`playPressed`, the kit's gesture table: «Пробел — играть и остановить» in every view), its pages drawn,
+    /// nothing typed in, and no other screen of the piece over the notes (`covered`). The page-turn keys still act in
+    /// «По страницам» only (`pageKeys.turns`).
+    var takesKeys: Bool { shown && (turnsPages || playPressed != nil) && !covered && !Typing.shared.focus.editing }
 
     /// In «По страницам» the page takes the keyboard's keys whenever it `takesKeys`, so a key or a pedal turns it
     /// before the player first touches it (`TurningWebView.keyCommands`); a field that takes the focus keeps it.

@@ -208,6 +208,21 @@ final class PageViewTests: XCTestCase {
         XCTAssertFalse(score.takesKeys, "«Лентой»: the keys are the web view's own, as before")
     }
 
+    /// «Пробел — играть и остановить» in every view (kit, gesture table): in «Лентой» the page takes the keys when a
+    /// screen plays the notes by Space, so Space plays before the musician first touches the notes; covered, it does not.
+    func testInScrollTheNotesTakeTheKeysForSpaceWhenAScreenPlaysThem() {
+        let score = ScoreController()
+        score.scorePage = RecordingScorePage()
+        score.shown = true
+        score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
+        XCTAssertFalse(score.takesKeys, "no screen plays the notes by Space")
+        score.playPressed = {}
+        XCTAssertTrue(score.takesKeys, "«Лентой» with Space playing")
+        XCTAssertFalse(score.turnsNow, "no key turns a page in «Лентой»")
+        score.covered = true
+        XCTAssertFalse(score.takesKeys, "covered")
+    }
+
     /// Spec §4.2: while the music plays in «По страницам» a pinch does not change the layout; «Лентой» as before.
     func testThePinchIsHeldOnlyWhileTheMusicPlaysInPages() {
         let score = ScoreController()

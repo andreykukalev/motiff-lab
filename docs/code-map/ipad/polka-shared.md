@@ -56,6 +56,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
   `extra`; the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
   the recording's shelf, whose speed changes rows as the iPad turns, E-speed-4); the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
+- `PolkaTempoMark.swift`: the metronome mark among words, «♩ = 72», its note in the music face at the words' size: the
+  top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.
 - `PolkaDialog.swift`: `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
   `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name

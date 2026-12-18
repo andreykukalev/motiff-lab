@@ -5,13 +5,13 @@ import SwiftUI
 /// The mark itself is written by `TempoReading.mark`.
 enum PolkaTempoMark {
     static func line(_ words: String, _ style: PolkaTextStyle) -> AttributedString {
-        var shown = AttributedString(words)
-        for note in [TempoReading.halfNote, TempoReading.quarterNote] {
-            var from = shown.startIndex
-            while from < shown.endIndex, let sign = shown[from...].range(of: note) {
-                shown[sign].font = style.music.font
-                from = sign.upperBound
-            }
+        // Built piece by piece, so no index of a string being restyled is ever used again.
+        let notes: Set<String> = [TempoReading.halfNote, TempoReading.quarterNote]
+        var shown = AttributedString()
+        for sign in words {
+            var piece = AttributedString(String(sign))
+            if notes.contains(String(sign)) { piece.font = style.music.font }
+            shown.append(piece)
         }
         return shown
     }

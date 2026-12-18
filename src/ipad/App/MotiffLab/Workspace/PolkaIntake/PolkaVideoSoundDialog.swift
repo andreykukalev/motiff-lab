@@ -173,7 +173,7 @@ struct PolkaVideoSoundHandle: View {
             .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaEdgeKnob.below / 2)
             .accessibilityElement()
             .accessibilityLabel(text[edge == .start ? "polkaIntake.video.start" : "polkaIntake.video.end"])
-            .accessibilityValue(SourceLayers.duration(moment))
+            .accessibilityValue(PolkaWaveLabels.exact(moment, text))
             .accessibilityHint(text["polkaIntake.video.edge.hint"])
             .accessibilityAdjustableAction { direction in
                 session.moveEdge(edge, to: moment + (direction == .increment ? VideoSoundSession.edgeStep : -VideoSoundSession.edgeStep))
@@ -182,7 +182,7 @@ struct PolkaVideoSoundHandle: View {
 }
 
 /// Under the wave (canvas B-152): Play with the sound's time and «слушаете участок» while the stretch plays,
-/// «Начало здесь» and «Конец здесь», then the stretch in words, «2:10–3:05 · 55 с», and «Взять всё». In one line
+/// «Начало здесь» and «Конец здесь», then the stretch in words, «2:10,0–3:05,0 · 55,0 с», and «Взять всё». In one line
 /// where it fits, else in two.
 struct PolkaVideoSoundControls: View {
     @ObservedObject var session: VideoSoundSession
