@@ -4,7 +4,7 @@ import SwiftUI
 /// thumb in an `ink` frame, and the ticks under the track, one every `step` and a long one with its number at every
 /// multiple of `marks` (25, 50, … 150), all in a row `size.slider.height` high that takes the touch anywhere
 /// along it, so the thumb's touch is wider than the 44 the kit asks. A tap or a drag along the row sets the value on the
-/// slider's grid (every `step` from the range's start) nearest the finger; a drag across it scrolls what holds it,
+/// slider's grid (the multiples of `step`, and the range's two ends) nearest the finger; a drag across it scrolls what holds it,
 /// which goes on beside the slider's own gesture. For VoiceOver one adjustable element named by `name`, its value said
 /// by `spoken`, a swipe one step to the grid's next value (`ClosedRange.stepped`); the ticks and numbers are not read.
 struct PolkaSlider: View {
@@ -88,10 +88,13 @@ struct PolkaSlider: View {
         if now != value { value = now }
     }
 
-    /// The ticks under the track: one at every value of the grid (every `step` from the range's start), long at every
-    /// multiple of `marks`; at 25–150 by 5 with marks of 25, 26 ticks, the long ones at 25, 50, … 150.
+    /// The ticks under the track: one at every multiple of `step` in the range, long at every multiple of `marks`; at
+    /// 25–150 by 5 with marks of 25, 26 ticks, the long ones at 25, 50, … 150; from a recording's lower limit of 63, the
+    /// first at 65.
     static func ticks(in range: ClosedRange<Int>, step: Int, marks: Int) -> [Tick] {
-        stride(from: range.lowerBound, through: range.upperBound, by: max(step, 1)).map {
+        let step = max(step, 1)
+        let first = (range.lowerBound - 1).floored(to: step) + step
+        return stride(from: first, through: range.upperBound, by: step).map {
             Tick(value: $0, long: $0 % max(marks, 1) == 0)
         }
     }
@@ -109,24 +112,36 @@ struct PolkaSlider: View {
         return CGFloat(held - range.lowerBound) / CGFloat(range.upperBound - range.lowerBound)
     }
 
-    /// The value of the grid (every `step` from the range's start) nearest to `part` of the way along the range, held
-    /// within it.
+    /// The value of the grid (the multiples of `step`, and the range's two ends) nearest to `part` of the way along the
+    /// range, held within it.
     static func value(at part: CGFloat, in range: ClosedRange<Int>, step: Int = 1) -> Int {
+        let step = max(step, 1)
         let held = min(max(part, 0), 1)
-        let steps = (held * CGFloat(range.upperBound - range.lowerBound) / CGFloat(max(step, 1))).rounded()
-        return min(range.lowerBound + Int(steps) * max(step, 1), range.upperBound)
+        let raw = CGFloat(range.lowerBound) + held * CGFloat(range.upperBound - range.lowerBound)
+        let down = Int(raw.rounded(.down)).floored(to: step)
+        let below = max(down, range.lowerBound)
+        let above = min(down + step, range.upperBound)
+        return raw - CGFloat(below) < CGFloat(above) - raw ? below : above
     }
 }
 
 extension ClosedRange where Bound == Int {
-    /// One step of `step` from `value` up or down to the next value of the grid that starts at the range's start, held
-    /// within the range: by 5 from 25, 69 goes to 65 or 70, and 70 to 65 or 75. A value off the grid (a tempo typed, the
-    /// ramp's step, an older file) stays as it is until a step moves it (kit rules, «Скорость»: «Шагов по 1 % нет»).
-    /// The one rule of the speed's − and +, its VoiceOver step and its slider's (E-speed-1).
+    /// One step of `step` from `value` up or down to the next multiple of `step`, held within the range: by 5, 69 goes
+    /// to 65 or 70, and 70 to 65 or 75. The grid is anchored at 0, not at the range's start, so a recording's lower limit
+    /// from music-core that is no multiple of 5 (63) leaves no value off the grid but itself: 63 goes up to 65. A value
+    /// off the grid (a tempo typed, the ramp's step, an older file) stays as it is until a step moves it (kit rules,
+    /// «Скорость»: «Шагов по 1 % нет»). The one rule of the speed's − and +, its VoiceOver step and its slider's (E-speed-1).
     func stepped(from value: Int, by step: Int, up: Bool) -> Int {
         let step = Swift.max(step, 1)
-        let from = Swift.min(Swift.max(value, lowerBound), upperBound) - lowerBound
-        let next = up ? (from / step + 1) * step : Swift.max(from - 1, 0) / step * step
-        return Swift.min(Swift.max(lowerBound + next, lowerBound), upperBound)
+        let from = Swift.min(Swift.max(value, lowerBound), upperBound)
+        let next = up ? from.floored(to: step) + step : (from - 1).floored(to: step)
+        return Swift.min(Swift.max(next, lowerBound), upperBound)
+    }
+}
+
+private extension Int {
+    /// The multiple of `step` (above 0) at or below this number, below 0 too.
+    func floored(to step: Int) -> Int {
+        (self >= 0 ? self / step : (self - step + 1) / step) * step
     }
 }

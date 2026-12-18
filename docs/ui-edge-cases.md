@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2143,9 +2143,10 @@ The words written for these cases are in the lane's report for the stage.
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
 - `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
   of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
-  «0:12,4–0:25,8» is «13,4 с» and the whole seconds of the ends never say more than a second off it; the ends stay in
-  whole seconds as B-148 lists them · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2 screens
-  fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
+  «0:12,4–0:25,8» is «13,4 с»; the ends are written to the tenth too, as R-01 writes them beside the length (one
+  formatter, `PolkaRecordingSession.time(of:)`, in the list, its dialogs and VoiceOver), so they add up (polish 18.12;
+  before, whole seconds as B-148 lists them) · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2
+  screens fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 
@@ -2194,6 +2195,12 @@ Format: id · the case · what the app does · source · tests.
   того, что звучит»), R-02, the stage 2 screens check S5 (18.12: the cursor left at 0:00 by a segment drawn at
   0:09–0:23; the app's, not the walk's) · stage 2 screens fix
   (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
+- `E-reccursor-15` · The cursor dragged while the sound stands · it sounds a grain of 250 ms from the cursor
+  (`RecordingScrub.grain`: no source gives its length; about as long as a finger takes to cross it slowly, short
+  enough to stop soon after the finger); a finger that goes on slowly within the grain hears it to its end, not anew
+  from every point; once heard to its end the grain is no longer sounding, so the cursor dragged back into it sounds it
+  again · a scrubbed timeline (Voice Memos, GarageBand) · polish 18.12
+  (`PolkaRecordingTouchTests.testWhatAGestureSounds`; the grain's end, `RecordingPlayer.heard(aside:of:)`, the iPad's check)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
@@ -2311,9 +2318,10 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
   first group in view no letter is current · the index stands in every width (kit), and a letter that leads nowhere would be a dead control ·
   2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfTheGroupAtTheTop`)
 - `E-polka-library-4` · The current letter of the index · the letter of the first group whose header is in view; a
-  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and the headers in
-  view decide again once it has · as the system's section index ·
-  2.0 stage 1 lane library-redo
+  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and while its header is in view
+  (near the end the list cannot bring it to the top, and the group there is an earlier one), so the next step goes on
+  from it; once its header has left the view the headers decide again · as the system's section index ·
+  2.0 stage 1 lane library-redo; polish 18.12 · `PolkaLibraryListTests.testALetterSteppedToStaysCurrentWhileItsHeaderIsInView`
 - `E-polka-library-5` · «Отбор» (filters in a narrow window) opened, then a tap outside it · it closes and keeps what
   was chosen; the button is drawn chosen while a filter is on · as every popover of the app (`E-popover-1`) · 2.0
   stage 1 lane library-redo
@@ -2328,20 +2336,23 @@ Format: id · the case · what the app does · source · tests.
 
 - `E-speed-1` · − or + pressed on a speed between the steps of 5 % (a tempo typed, the ramp's step, an older file) ·
   it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then; in the
-  popover no preset is chosen while the speed is none of them (95 %, 69 %) · Andrei's answer 3 of 18.12 (the exact
-  value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
+  popover no preset is chosen while the speed is none of them (95 %, 69 %); the grid is the multiples of 5, whatever
+  the range's start (a recording's lower limit from music-core, 63 → 65), its two ends stops too · Andrei's answer 3 of
+  18.12 (the exact value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
+  `testTheSpeedsGridStaysOnFivesFromALowerLimitOffIt`,
   `PolkaPieceUITests.speed` (at 95 % no preset chosen)
 - `E-speed-2` · − or + held, then let go, or the finger slid off it · the hold that has stepped takes no step more as
   it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off; its times are
   the kit's `behavior.repeat-…` (400 ms, every 150 ms, after 1.5 s every 80 ms, Andrei's answer 1 of 18.12) · the
-  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`
+  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`,
+  `testAHoldThatHasSteppedTakesNoStepMoreOnItsLift`, `testASlideOffEndsTheHoldAndLeavesTheNextTapItsStep` (`PolkaHold.Press`)
 - `E-speed-3` · The speed's popover with the notes' ramp in a short window (Split View, portrait with the keyboard
   gone) · a popover taller than the room on its side of its control scrolls inside, so it never leaves the screen;
   narrower than `size.speed-popover` (430) the popover takes the room there is, and the slider's ticks and numbers
   close up with it · HIG, popovers · `PolkaPieceUITests` (the popover opened)
-- `E-speed-4` · The iPad turned with the speed's popover open · on the notes it stays open over the tempo in its new
-  place; on a recording, whose speed moves from the first row to the second, it closes, as a popover whose control
-  moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
+- `E-speed-4` · The iPad turned with the speed's popover open · it stays open over the tempo in its new place, on the
+  notes and on a recording, whose speed moves from the first row to the second (the shelf keeps whether it is open,
+  `PolkaSpeedControl.isOpen`) · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
 - `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
   no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
 

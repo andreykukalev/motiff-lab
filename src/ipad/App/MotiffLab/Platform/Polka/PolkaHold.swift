@@ -11,6 +11,38 @@ enum PolkaHold {
         guard let last else { return PolkaBehavior.repeatDelay }
         return last + (last < PolkaBehavior.repeatFastAfter ? PolkaBehavior.repeatInterval : PolkaBehavior.repeatIntervalFast)
     }
+
+    /// One press of a held − or +, tap or hold (E-speed-2): a hold's step comes only while the press lasts, and the lift
+    /// of a hold that has stepped is no step more. A slide off ends the press without the button's action.
+    struct Press {
+        private(set) var holding = false
+        /// Whether this press has stepped by the schedule, so the tap its lift makes is not one step more.
+        private var stepped = false
+
+        /// The finger is down: a new press, nothing stepped yet (a slide off before it may have left `stepped`).
+        mutating func begin() {
+            holding = true
+            stepped = false
+        }
+
+        /// A step of the schedule is due: whether it steps, only while the press lasts.
+        mutating func due() -> Bool {
+            guard holding else { return false }
+            stepped = true
+            return true
+        }
+
+        /// The press ends, by a lift or a slide off: the schedule steps no more.
+        mutating func end() {
+            holding = false
+        }
+
+        /// The button's action, which only a lift on it makes: whether it steps, a tap's one step, none after a hold.
+        mutating func lifted() -> Bool {
+            defer { stepped = false }
+            return !stepped
+        }
+    }
 }
 
 /// The press style of a − or + that steps on while held: the look is `PolkaPressStyle`'s; a press calls `held(true)` and
@@ -32,12 +64,11 @@ struct PolkaHeldStep<Label: View>: View {
     let step: () -> Void
     @ViewBuilder let label: () -> Label
     @State private var holding: Task<Void, Never>?
-    /// Whether the hold under way has stepped, so the tap its lift makes is not one step more.
-    @State private var stepped = false
+    @State private var press = PolkaHold.Press()
 
     var body: some View {
         Button {
-            if stepped { stepped = false } else { step() }
+            if press.lifted() { step() }
         } label: {
             label()
         }
@@ -47,14 +78,13 @@ struct PolkaHeldStep<Label: View>: View {
 
     private func startHolding() {
         stopHolding()
-        stepped = false
+        press.begin()
         holding = Task { @MainActor in
             var last: TimeInterval?
             while !Task.isCancelled {
                 let next = PolkaHold.next(after: last)
                 try? await Task.sleep(for: .seconds(next - (last ?? 0)))
-                guard !Task.isCancelled else { return }
-                stepped = true
+                guard !Task.isCancelled, press.due() else { return }
                 step()
                 last = next
             }
@@ -62,6 +92,7 @@ struct PolkaHeldStep<Label: View>: View {
     }
 
     private func stopHolding() {
+        press.end()
         holding?.cancel()
         holding = nil
     }

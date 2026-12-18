@@ -175,6 +175,25 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(PolkaSlider.part(of: 400, in: range), 1)
     }
 
+    /// A recording's speed starts where music-core allows (`Limits.speeds`), which may be no multiple of 5: the grid stays
+    /// on the multiples of 5 (anchored at 0), the range's ends stops too, so no step or slide lands on 68 % (E-speed-1).
+    func testTheSpeedsGridStaysOnFivesFromALowerLimitOffIt() {
+        let range = 63...150
+        let step = PolkaBehavior.speedStep
+        XCTAssertEqual(range.stepped(from: 63, by: step, up: true), 65)
+        XCTAssertEqual(range.stepped(from: 65, by: step, up: true), 70)
+        XCTAssertEqual(range.stepped(from: 65, by: step, up: false), 63, "down to the limit itself")
+        XCTAssertEqual(range.stepped(from: 63, by: step, up: false), 63)
+        XCTAssertEqual(PolkaSlider.value(at: 0, in: range, step: step), 63)
+        XCTAssertEqual(PolkaSlider.value(at: 0.04, in: range, step: step), 65, "66.48 is nearer 65 than 70")
+        XCTAssertEqual(PolkaSlider.value(at: 0.5, in: range, step: step), 105, "106.5 is nearer 105")
+        XCTAssertEqual(PolkaSlider.value(at: 1, in: range, step: step), 150)
+        let ticks = PolkaSlider.ticks(in: range, step: step, marks: TempoReading.sliderMarks)
+        XCTAssertEqual(ticks.first?.value, 65)
+        XCTAssertTrue(ticks.allSatisfy { $0.value % step == 0 })
+        XCTAssertEqual(ticks.filter(\.long).map(\.value), [75, 100, 125, 150])
+    }
+
     /// Kit rules, «Скорость (и у нот, и у записи)»: − and + go by 5 %, to the next value of 5 in their direction, and stop
     /// at 25 and 150; a value between (a tempo typed, the ramp's step, an older file) stays until a step moves it.
     func testAStepOfTheSpeedGoesToTheNextFivePercentInItsDirectionWithinTheRange() {
@@ -216,6 +235,38 @@ final class TempoTests: XCTestCase {
             XCTAssertTrue(gaps[..<fast].allSatisfy { abs($0 - PolkaBehavior.repeatInterval) < 0.0001 })
             XCTAssertTrue(gaps[fast...].allSatisfy { abs($0 - PolkaBehavior.repeatIntervalFast) < 0.0001 })
         }
+    }
+
+    /// E-speed-2: a tap steps once as it is lifted; a hold that has stepped takes no step more as it is let go.
+    func testAHoldThatHasSteppedTakesNoStepMoreOnItsLift() {
+        var press = PolkaHold.Press()
+        press.begin()
+        press.end()
+        XCTAssertTrue(press.lifted(), "a tap steps once")
+
+        press.begin()
+        XCTAssertTrue(press.due())
+        XCTAssertTrue(press.due())
+        press.end()
+        XCTAssertFalse(press.lifted(), "the lift of a hold is no step more")
+
+        press.begin()
+        press.end()
+        XCTAssertTrue(press.lifted(), "the next tap steps again")
+    }
+
+    /// E-speed-2: a slide off ends the hold: no step of the schedule comes after it, and the next tap still steps.
+    func testASlideOffEndsTheHoldAndLeavesTheNextTapItsStep() {
+        var press = PolkaHold.Press()
+        press.begin()
+        XCTAssertTrue(press.due())
+        press.end()
+        XCTAssertFalse(press.holding)
+        XCTAssertFalse(press.due(), "no step after the finger slid off")
+
+        press.begin()
+        press.end()
+        XCTAssertTrue(press.lifted(), "a slide off's step does not eat the next tap")
     }
 
     /// The speed's slider draws R-05's ticks (`size.slider`): one every 5 % from 25 to 150, the long ones with their

@@ -204,7 +204,7 @@ struct PolkaPieceStrip: View {
 
 /// The hatching of the bar before the place while «Такт до места» sounds it (kit rules, «Курсор звука, место и что
 /// звучит»: «Заштрихован латунью»): slanted stripes, one filled and one clear, each `lead-bar-stripe` wide, counted from
-/// the left.
+/// the left; filled with the brass the place is on the strip, as the page's take the place's `band` (score.css `.lead-bar`).
 struct PolkaLeadBarStripes: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()

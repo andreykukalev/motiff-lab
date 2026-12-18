@@ -1,3 +1,4 @@
+import Combine
 import CoreGraphics
 import WebKit
 
@@ -80,6 +81,14 @@ func pageScript(_ object: String, _ function: String, _ argument: Any?) -> (Stri
 struct HeadGrip: Equatable, Sendable {
     var top: CGPoint
     var bottom: CGPoint
+}
+
+/// The playheads' handles, in the document's pixels, as the page last reported them (`heads`): the score's controller
+/// writes them; InkInput leaves a finger there to the handle, and VoiceOver's «Курсор звука» observes them alone, so a
+/// report draws no other view of the controller again.
+@MainActor
+final class HeadSpots: ObservableObject {
+    @Published var grips: [HeadGrip] = []
 }
 
 /// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it

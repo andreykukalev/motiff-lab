@@ -24,11 +24,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
   to the model; `playOnce` holds a stretch and plays it once, its lap's end stopping the sound at its start (a draft's
   «Как на записи», `ScoreDraftPlaces.hearTechnique`). What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
-  `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start. Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
+  `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start; a grain heard to its end is no longer `aside` (`heard(aside:of:)`, E-reccursor-15). Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
   is over) waits it (`rest`). A run's last stretch (a lap a pause follows, the file's end) has silence behind it
   (`silence`, `RecordingRun.flush`) so the stretch unit lets out the window it holds (`held`, its latency in frames
-  of the file), and only the silence's end is told: the tail is heard at any speed, and the pause counts from the last
+  of the file, read again with each speed, `setSpeed`), and only the silence's end is told (with no silence made, the
+  stretch's own; seamless laps need none): the tail is heard at any speed, and the pause counts from the last
   frame heard (`RecordingRun.wait`; E-recloop-12, Andrei 18.12). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
   `halt` says why the sound stopped when the musician did not stop it (`.interrupted`, `.ended`), until the
   musician's next act on the sound: the recording's screen words it ([polka-recording](polka-recording.md)).

@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SWIFT_TOKENS, TOKENS, outputs, readIcons, readJson, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, resolve, swiftName } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -148,6 +148,16 @@ test("the speed's hold, step, popover, slider and styles are the kit's tokens, n
     for (const gone of ["speed-popover-width", "hold-delay", "hold-interval", "hold-fast-after", "hold-fast-interval", "slider-track", "slider-thumb"]) {
         assert.equal(gone in measures, false, `${gone} is a token now`);
     }
+});
+
+// A behaviour number's Swift type is declared by its name (WHOLE_BEHAVIOURS), not guessed from how its value is
+// written: a fraction written as 1 stays a Double, a count is an Int, and a count that is no whole number stops the build.
+test("a behaviour number is an Int only where it is declared a count, whatever its value looks like", () => {
+    assert.equal(behaviourType("exit-slider-threshold", { $type: "number", $value: 1 }), "Double = 1");
+    assert.equal(behaviourType("exit-slider-threshold", { $type: "number", $value: 0.85 }), "Double = 0.85");
+    assert.equal(behaviourType("speed-step", { $type: "number", $value: 5 }), "Int = 5");
+    assert.throws(() => behaviourType("speed-step", { $type: "number", $value: 5.5 }), /counts whole things/);
+    assert.equal(behaviourType("repeat-delay", { $type: "duration", $value: "400ms" }), "TimeInterval = 0.4");
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {

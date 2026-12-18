@@ -54,7 +54,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
   `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
   value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
-  `extra`; the speed is the caller's binding; the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
+  `extra`; the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
+  the recording's shelf, whose speed changes rows as the iPad turns, E-speed-4); the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
 - `PolkaDialog.swift`: `PolkaDialog` (a dialog in the middle over the scrim: its title, close or «Готово», content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
   `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name

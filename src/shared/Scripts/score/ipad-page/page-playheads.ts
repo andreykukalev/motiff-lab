@@ -4,7 +4,7 @@
 // (`heads`), so a finger there is never the pen's. Before the modes a cobalt line stands at the sounding moment with a wash
 // over its bar (testing item 4). While the cursor is out of sight, playing or not (C-07, brief 6.8.4 item 9), the bar it
 // is in goes to Swift (`playheadAway`, -1 when it is back), for «Вернуться к курсору» (`returnToPlayhead`).
-import { ScorePlayheadMarks } from "../playheads.js";
+import { ScorePlayheadMarks, overlayMark } from "../playheads.js";
 import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead } from "../score-geometry.js";
 import { pressPlaces } from "../../playback/playhead-press.js";
@@ -168,8 +168,8 @@ export function placePlayhead(tick: number | null, resting = false): void {
         reportPlace(undefined);
         return;
     }
-    playhead.line ??= overlay("playhead");
-    playhead.wash ??= overlay("play-bar");
+    playhead.line ??= overlayMark("playhead");
+    playhead.wash ??= overlayMark("play-bar");
     const { line, wash } = playhead;
     for (const element of [wash, line]) {
         if (!element.isConnected) {
@@ -222,14 +222,6 @@ function setStyle(element: HTMLElement, name: "transform" | "height" | "width", 
     if (element.style[name] !== value) {
         element.style[name] = value;
     }
-}
-
-function overlay(className: string): HTMLElement {
-    const element = document.createElement("span");
-    element.className = className;
-    element.setAttribute("aria-hidden", "true");
-    element.hidden = true;
-    return element;
 }
 
 function reportAway(barTick: number): void {

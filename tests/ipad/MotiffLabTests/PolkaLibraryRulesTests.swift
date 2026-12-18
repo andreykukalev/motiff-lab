@@ -179,6 +179,15 @@ final class PolkaLibraryRulesTests: XCTestCase {
 
     // MARK: - Tags of several pieces
 
+    /// A card's «⋯» says «плейлист» only where its menu offers it, while the playlists can change (kit rules, «Справа»).
+    @MainActor func testTheCardsMoreNamesThePlaylistOnlyWhereItIsOffered() {
+        let row = { (key: String) in PolkaAction(title: self.russian[key]) {} }
+        let all = [row("polkaLibrary.details"), row("polkaLibrary.choose.playlist"), row("polkaLibrary.choose.tag"), row("polkaLibrary.delete.ask")]
+        XCTAssertEqual(PolkaLibraryMoreButton.name("Менуэт", actions: all, text: russian), "«Менуэт»: сведения, плейлист, тег, удалить")
+        let locked = all.filter { $0.title != russian["polkaLibrary.choose.playlist"] }
+        XCTAssertEqual(PolkaLibraryMoreButton.name("Менуэт", actions: locked, text: russian), "«Менуэт»: сведения, тег, удалить")
+    }
+
     func testTagsPutOnSeveralPiecesKeepEachPiecesOwn() {
         let edit = PolkaLibraryTagEdit.add(["учу", "Барокко"])
         XCTAssertEqual(edit.applied(to: ["Учу"], library: ["барокко"]), ["Учу", "барокко"])

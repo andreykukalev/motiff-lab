@@ -124,6 +124,20 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertNil(byComposer.indexLetter(shown: ["composer:"]), "the pieces without a composer")
     }
 
+    /// E-polka-library-4: a letter VoiceOver stepped to stays current while the list scrolls to it and while its header
+    /// is in view, near the end under an earlier group at the top too, so the next step goes on from it; once its
+    /// header has left the view, the headers decide again.
+    func testALetterSteppedToStaysCurrentWhileItsHeaderIsInView() throws {
+        let byTitle = list(LibraryQuery(), large)
+        let last = try XCTUnwrap(byTitle.index.last)
+        let top = try XCTUnwrap(byTitle.index.first)
+        var stepped = PolkaLibraryList.SteppedLetter(last, shown: [top.group])
+        XCTAssertTrue(stepped.stays(shown: [top.group]), "the list still scrolling to it")
+        XCTAssertTrue(stepped.stays(shown: [top.group, last.group]), "near the end, its header under an earlier group's")
+        XCTAssertNotEqual(byTitle.indexLetter(shown: [top.group, last.group]), last, "which the headers alone would mark")
+        XCTAssertFalse(stepped.stays(shown: [top.group]), "scrolled away from it")
+    }
+
     /// At any count (Andrei's answer 10 of 17.12): six pieces still stand under their dates.
     func testByDateOpenedGroupsTodayThisWeekAndEarlier() {
         var query = LibraryQuery()

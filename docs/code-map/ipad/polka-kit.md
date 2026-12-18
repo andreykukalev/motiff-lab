@@ -15,7 +15,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     (the 22 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
     `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
     `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
-    sight-reading slider's threshold; a whole number as an `Int`, the speed's step; a duration in seconds, the hold's
+    sight-reading slider's threshold; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
     times), `PolkaMeasure`.
   - `PolkaIconName.swift`: the 80 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template); `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
@@ -31,8 +31,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item (with a `detail`, the wide item of 17.12 with its second line, `toggle` for a switch), Play, `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`, and `PolkaShelfIconButton`, a
   52×60 icon button named for VoiceOver and the pointer: the recording's «Отсюда» and «Досюда», 18.12), `PolkaTempo.swift` (`wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; its number a button with
-  `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`
-  and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
+  `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`,
+  a press's tap-or-hold decision `PolkaHold.Press` (E-speed-2) and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
   framed buttons in `typography.preset`, the chosen one in an `ink` frame on `surface-3` and one face heavier,
   `PolkaTextStyle.bolder`; none chosen when the value is no option),
   `PolkaSlider.swift` (R-05's slider, `size.slider`: track, thumb, ticks every `step` and long ones with their numbers

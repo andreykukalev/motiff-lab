@@ -139,7 +139,8 @@ struct PolkaRecordingWaveView<Over: View>: View {
                 .gesture(
                     DragGesture()
                         .onChanged { drag in
-                            // The finger that draws a segment does not move the row under it.
+                            // Not dead (polish 18.12): only a second finger reaches this layer while the first draws on
+                            // the row, until the pinch takes both back (E-reccursor-13); it must not move the row meanwhile.
                             guard session.drawing == nil, let began = dragFrom ?? session.zoom else { return }
                             dragFrom = began
                             session.drag(from: began, by: drag.translation.width)

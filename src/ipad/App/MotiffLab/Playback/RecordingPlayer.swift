@@ -263,7 +263,7 @@ final class RecordingPlayer: ObservableObject {
     }
 
     init() {
-        tempo.changed = { [weak self] percent in self?.unit.rate = Float(percent) / 100 }
+        tempo.changed = { [weak self] percent in self?.setSpeed(percent) }
     }
 
     deinit {
@@ -306,11 +306,17 @@ final class RecordingPlayer: ObservableObject {
         sampleRate = format.sampleRate
         frames = opened.file.length
         length = RecordingRun.milliseconds(at: frames, rate: sampleRate)
-        unit.rate = Float(tempo.percent) / 100
         tunePitch()
+        setSpeed(tempo.percent)
+        ready = true
+    }
+
+    /// The unit at `percent` of the speed, and `held` and `silence` read again: its latency may change with the rate (E-recloop-12).
+    private func setSpeed(_ percent: Int) {
+        unit.rate = Float(percent) / 100
+        guard let format = file?.processingFormat else { return }
         held = Int64((max(0, unit.latency) * sampleRate).rounded(.up))
         silence = Self.silence(lasting: RecordingRun.flush(held: held, rate: sampleRate), format: format)
-        ready = true
     }
 
     /// Stops the sound and the audio engine; the screen calls this when it closes.
@@ -335,10 +341,20 @@ final class RecordingPlayer: ObservableObject {
         guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else { return quiet() }
         file.framePosition = from
         guard (try? file.read(into: buffer, frameCount: count)) != nil else { return quiet() }
+        let done: AVAudioPlayerNodeCompletionHandler? = loops ? nil : Self.heard(aside: stretch, of: self)
         node.stop()
-        node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [])
+        node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [], completionCallbackType: .dataPlayedBack, completionHandler: done)
         node.play()
         aside = stretch
+    }
+
+    /// A gesture's stretch played once was heard or taken off: `aside` cleared if still that one, so a cursor dragged back
+    /// into a grain heard to its end sounds it again (E-reccursor-15). Made off the main actor, as `told`.
+    private nonisolated static func heard(aside stretch: Range<Int>, of owner: RecordingPlayer) -> AVAudioPlayerNodeCompletionHandler {
+        { [weak owner] _ in
+            guard let owner else { return }
+            Task { @MainActor in if owner.aside == stretch { owner.aside = nil } }
+        }
     }
 
     /// A gesture's sound stops. Changes `aside`.
@@ -415,19 +431,19 @@ final class RecordingPlayer: ObservableObject {
 
     /// A new run of the node from the place: what was scheduled goes and the first stretch plays, with the laps queued
     /// behind it, or the silence that lets the stretch unit play the last stretch out (E-recloop-12). Nothing runs when
-    /// the engine is stopped. Changes `run`.
+    /// the engine is stopped. Changes `run`. With no silence made, the last stretch tells its own end (seamless laps need none).
     private func start() {
         settle()
-        guard let file, let silence, audio.isRunning else { return }
+        guard let file, audio.isRunning else { return }
         let plan = RecordingRun(from: place, loop: loop, length: frames, seamless: lapPause == 0 && !once)
         guard !plan.first.isEmpty else { return end() }
         runs += 1
-        Self.schedule(plan.first, of: file, on: node, then: plan.lap == nil ? nil : Self.told(run: runs, to: self))
+        Self.schedule(plan.first, of: file, on: node, then: plan.lap != nil || silence == nil ? Self.told(run: runs, to: self) : nil)
         if let lap = plan.lap {
             for _ in 0..<plan.lapsQueued(ahead: Int64(sampleRate * Self.queuedSeconds)) {
                 Self.schedule(lap, of: file, on: node, then: Self.told(run: runs, to: self))
             }
-        } else {
+        } else if let silence {
             node.scheduleBuffer(
                 silence, at: nil, options: [], completionCallbackType: .dataPlayedBack, completionHandler: Self.told(run: runs, to: self)
             )

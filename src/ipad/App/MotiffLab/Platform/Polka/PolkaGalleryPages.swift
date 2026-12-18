@@ -72,12 +72,14 @@ struct PolkaGalleryPanels: View {
                 .frame(width: PolkaSize.panelWidth, height: height)
             }
             PolkaGallerySample(name: "Панель снизу, книжная") {
-                PolkaPanel(title: "Скорость", icon: .metro, place: place, edge: .top, close: polkaGalleryAction("Закрыть панель")) {
+                PolkaPanel(title: "Звук записи", icon: .wave, place: place, edge: .top, close: polkaGalleryAction("Закрыть панель")) {
                     Button("Выше или ниже") {}.buttonStyle(.polka(.text, place: .panel))
                 } content: {
-                    PolkaCard { Text("Сейчас круг 3: 75 %, цель 100 %.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
+                    PolkaCard { Text("Послушали, сыграли сами, отрезок звучит снова.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
                 } footer: {
-                    EmptyView()
+                    Button("Вернуть как в записи") {}
+                        .buttonStyle(.polka(.normal, place: .panel))
+                        .padding(PolkaSpace.lg)
                 }
                 .frame(width: PolkaSize.panelWidth, height: height / 2)
             }

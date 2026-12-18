@@ -67,7 +67,7 @@ the screens of «Полка» in landscape (portrait where the budget is about i
 | `library-search.library201` | `testLibrarySearch` | search, 100 ms per key | `library-search`: a key typed to the list made again and drawn | 31 | 58 | ok |
 | `library-scroll.library201.*` | `testLibraryScroll` | scrolling, 5 ms/s | XCTest's scroll signposts (simulator: SPEED-GAP) | — | — | SPEED-GAP |
 | `tap.notes` | `testTap` | tap, 100 ms | `tap`: a tap on the notes to the sound's start drawn | 0 | 0 | ok |
-| `panel.speed.land`, `.port` | `testSpeedPanelLandscape`, `…Portrait` | panel, 150 ms | `panel.first-frame`: the tempo's number to «Скорость»'s first frame | 27 / 27 | 74 / 31 | ok |
+| `speed-popover.land`, `.port` | `testSpeedPopoverLandscape`, `…Portrait` | panel, 150 ms | `speed-popover.first-frame`: the tempo's number to the speed's popover's first frame (was `panel.speed.*`, `panel.first-frame`, when «Скорость» was a panel) | 27 / 27 | 74 / 31 | ok |
 | `panel.more` | `testMore` | panel, 150 ms | `panel.first-frame`: «Ещё» to its popover's first frame | 9 | 10 | ok |
 | `page-turn.button` | `testPageTurn` | page turn, 100 ms | `page-turn`: «Следующая страница» to the pages in view reported | 2 | 3 | ok |
 | `play.sound` | `testPlay` | Play, 100 ms | `play.sound`: Play to the player playing | 17 | 23 | ok |

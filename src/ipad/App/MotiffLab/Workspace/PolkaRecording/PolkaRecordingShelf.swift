@@ -18,6 +18,9 @@ struct PolkaRecordingShelf: View {
     /// The panel open, and what a press of a panel's button does with it.
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
+    /// Whether the speed's popover is open, kept here, where it stays through a turn: the speed itself moves from the
+    /// first row to the second, which would make its own state anew and close the popover (E-speed-4).
+    @State private var speedOpen = false
 
     init(session: PolkaRecordingSession, landscape: Bool, panel: PolkaRecordingScreen.Panel?,
          toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
@@ -92,13 +95,14 @@ struct PolkaRecordingShelf: View {
 
     /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12; R-06): icons alone, each putting
     /// its edge where the cursor is at any moment; «Досюда» is lit in brass while the segment's end is open and the
-    /// segment grows behind the cursor. Their hints say the cursor's time, so they follow it.
+    /// segment grows behind the cursor. Their hints say the cursor's time as the shelf is drawn: not made again every
+    /// frame while the sound plays (no `PolkaRecordingFollowing`), but with each change the session tells, a few times a
+    /// second while VoiceOver, which alone reads them, runs (`publishChange(forVoiceOver:)`).
     private var edgeButtons: some View {
-        PolkaRecordingFollowing(session: session) { heard in
-            HStack(spacing: 0) {
-                edgeButton(.start, heard)
-                edgeButton(.end, heard)
-            }
+        let heard = player.heard
+        return HStack(spacing: 0) {
+            edgeButton(.start, heard)
+            edgeButton(.end, heard)
         }
     }
 
@@ -135,6 +139,6 @@ struct PolkaRecordingShelf: View {
     private var tempoControl: some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
                           caption: text["polkaRecording.speed"], range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
-                          hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits)
+                          hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits, isOpen: $speedOpen)
     }
 }

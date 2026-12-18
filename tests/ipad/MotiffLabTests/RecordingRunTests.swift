@@ -72,6 +72,27 @@ final class RecordingRunTests: XCTestCase {
         XCTAssertEqual(RecordingRun.heard(played: 1_000, since: 0, latency: 0, held: 4_096, perSecond: 44_100), 0, "never before the run's start")
     }
 
+    /// E-recloop-12 at the speeds' ends: the time since the last render moves the place on at the speed, the latency after
+    /// the stretch unit (the call site's `outputPresentationLatency − unit.latency`) holds it back at the speed too, and
+    /// what the unit holds is taken off as frames of the file, the same at a quarter and at 150 %.
+    func testTheTimeSinceTheRenderAndTheLatencyCountAtTheSpeedAt25And150Percent() {
+        let rate = 44_100.0
+        for (speed, moved) in [(0.25, Int64(551)), (1.5, Int64(3_307))] {
+            XCTAssertEqual(
+                RecordingRun.heard(played: 44_100, since: 0.1, latency: 0.05, held: 4_096, perSecond: rate * speed), 44_100 + moved - 4_096,
+                "at \(speed): 50 ms of the listener's time is \(moved) frames of the file"
+            )
+        }
+        XCTAssertEqual(
+            RecordingRun.heard(played: 44_100, since: 0.05, latency: 0.1, held: 4_096, perSecond: rate * 0.25), 44_100 - 552 - 4_096,
+            "a latency longer than the time since the render holds the place back, at the speed (551.25 frames, down)"
+        )
+        XCTAssertEqual(
+            RecordingRun.heard(played: 44_100, since: 0.1, latency: -0.2, held: 0, perSecond: rate * 1.5), 44_100 + 6_615,
+            "a unit whose latency outweighs the output's (a negative difference) holds nothing back"
+        )
+    }
+
     /// E-recloop-12: behind a run's last stretch the node plays silence as long as the stretch unit holds, at least a
     /// tenth of a second of the file, so the unit lets the stretch's last frame out before its end is told.
     func testTheSilenceBehindTheLastStretchIsAtLeastWhatTheStretchUnitHolds() {

@@ -11,6 +11,8 @@ enum PolkaSpeed {
     static let tap: StaticString = "tap"
     /// A panel, «Ещё» or «Что делает касание» asked for to its first frame.
     static let panelFirstFrame: StaticString = "panel.first-frame"
+    /// The speed's number tapped to its popover's first frame (it took the place of the panel «Скорость»).
+    static let speedPopoverFirstFrame: StaticString = "speed-popover.first-frame"
     /// A page turn asked for (the strip, a button, VoiceOver) to the pages in view reported.
     static let pageTurn: StaticString = "page-turn"
     /// The screen's shape changed to the notes back at the place in view.

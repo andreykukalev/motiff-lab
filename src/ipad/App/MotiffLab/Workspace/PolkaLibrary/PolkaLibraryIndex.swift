@@ -13,8 +13,8 @@ struct PolkaLibraryIndex: View {
     let language: String
     let text: UIText
     let go: (PolkaLibraryList.IndexLetter) -> Void
-    /// The letter VoiceOver stepped to, said until the list has scrolled there (E-polka-library-4).
-    @State private var stepped: PolkaLibraryList.IndexLetter?
+    /// The letter VoiceOver stepped to, said until the list has scrolled there and away again (E-polka-library-4).
+    @State private var stepped: PolkaLibraryList.SteppedLetter?
     /// A letter's line, growing with the system's text size as the letters do.
     @ScaledMetric(relativeTo: .body) private var line = PolkaType.small.size * PolkaType.small.lineHeight
     /// The dot that stands for the letters left out (B-58).
@@ -23,7 +23,7 @@ struct PolkaLibraryIndex: View {
     var body: some View {
         let index = list.index
         let letters = index.map(\.letter)
-        let current = stepped ?? list.indexLetter(shown: shown.ids)
+        let current = stepped?.letter ?? list.indexLetter(shown: shown.ids)
         GeometryReader { proxy in
             let marks = LibraryShelf.indexMarks(LibraryShelf.indexAlphabets(letters, language: language), lines: Int(proxy.size.height / line))
             VStack(spacing: 0) {
@@ -50,7 +50,10 @@ struct PolkaLibraryIndex: View {
         }
         .frame(width: PolkaSize.touchMin)
         .padding(.vertical, PolkaSpace.sm)
-        .onChange(of: shown.ids) { _, _ in stepped = nil }
+        .onChange(of: shown.ids) { _, ids in
+            if stepped?.stays(shown: ids) == false { stepped = nil }
+        }
+        .onChange(of: index) { _, _ in stepped = nil }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text["polkaLibrary.index"])
         .accessibilityValue(current.map { text.format("polkaLibrary.index.value", $0.letter, text.count("polkaLibrary.pieces", $0.pieces)) } ?? "")
@@ -63,7 +66,7 @@ struct PolkaLibraryIndex: View {
             case .decrement: next = at.map { max($0 - 1, 0) } ?? 0
             @unknown default: return
             }
-            stepped = index[next]
+            stepped = PolkaLibraryList.SteppedLetter(index[next], shown: shown.ids)
             go(index[next])
         }
     }
