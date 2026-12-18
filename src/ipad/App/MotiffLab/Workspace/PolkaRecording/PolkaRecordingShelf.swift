@@ -95,13 +95,14 @@ struct PolkaRecordingShelf: View {
 
     /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12; R-06): icons alone, each putting
     /// its edge where the cursor is at any moment; «Досюда» is lit in brass while the segment's end is open and the
-    /// segment grows behind the cursor. Their hints say the cursor's time, so they follow it.
+    /// segment grows behind the cursor. Their hints say the cursor's time as the shelf is drawn: not made again every
+    /// frame while the sound plays (no `PolkaRecordingFollowing`), but with each change the session tells, a few times a
+    /// second while VoiceOver, which alone reads them, runs (`publishChange(forVoiceOver:)`).
     private var edgeButtons: some View {
-        PolkaRecordingFollowing(session: session) { heard in
-            HStack(spacing: 0) {
-                edgeButton(.start, heard)
-                edgeButton(.end, heard)
-            }
+        let heard = player.heard
+        return HStack(spacing: 0) {
+            edgeButton(.start, heard)
+            edgeButton(.end, heard)
         }
     }
 

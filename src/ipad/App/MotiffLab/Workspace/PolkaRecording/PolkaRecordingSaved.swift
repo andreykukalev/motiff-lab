@@ -148,10 +148,11 @@ extension PolkaRecordingSession {
         entry.name ?? text[entry.isMark ? "polkaRecording.mark" : "polkaRecording.saved.segment"]
     }
 
-    /// Where an entry stands: a segment's ends, «0:12–0:26», a mark's point, «0:42».
+    /// Where an entry stands: a segment's ends to the tenth of a second, «0:12,4–0:25,8», so they add up to its length
+    /// beside them (`length(of:)`, R-01); a mark's point, «0:42».
     func time(of entry: Entry) -> String {
         guard let end = entry.endMs else { return SourceLayers.duration(entry.startMs) }
-        return text.format("polkaRecording.span", SourceLayers.duration(entry.startMs), SourceLayers.duration(end))
+        return text.format("polkaRecording.span", exact(entry.startMs), exact(end))
     }
 
     /// A segment's length to the tenth of a second, «13,4 с» (R-01), counted from its ends as their exact times write

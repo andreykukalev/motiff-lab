@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2143,9 +2143,10 @@ The words written for these cases are in the lane's report for the stage.
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
 - `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
   of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
-  «0:12,4–0:25,8» is «13,4 с» and the whole seconds of the ends never say more than a second off it; the ends stay in
-  whole seconds as B-148 lists them · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2 screens
-  fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
+  «0:12,4–0:25,8» is «13,4 с»; the ends are written to the tenth too, as R-01 writes them beside the length (one
+  formatter, `PolkaRecordingSession.time(of:)`, in the list, its dialogs and VoiceOver), so they add up (polish 18.12;
+  before, whole seconds as B-148 lists them) · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2
+  screens fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 
@@ -2194,6 +2195,12 @@ Format: id · the case · what the app does · source · tests.
   того, что звучит»), R-02, the stage 2 screens check S5 (18.12: the cursor left at 0:00 by a segment drawn at
   0:09–0:23; the app's, not the walk's) · stage 2 screens fix
   (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
+- `E-reccursor-15` · The cursor dragged while the sound stands · it sounds a grain of 250 ms from the cursor
+  (`RecordingScrub.grain`: no source gives its length; about as long as a finger takes to cross it slowly, short
+  enough to stop soon after the finger); a finger that goes on slowly within the grain hears it to its end, not anew
+  from every point; once heard to its end the grain is no longer sounding, so the cursor dragged back into it sounds it
+  again · a scrubbed timeline (Voice Memos, GarageBand) · polish 18.12
+  (`PolkaRecordingTouchTests.testWhatAGestureSounds`; the grain's end, `RecordingPlayer.heard(aside:of:)`, the iPad's check)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 

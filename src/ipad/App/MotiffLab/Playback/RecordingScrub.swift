@@ -5,7 +5,7 @@ import Foundation
 /// second at it round. Only the rules, in whole milliseconds; `RecordingPlayer` sounds them.
 enum RecordingScrub {
     /// How much of the recording a dragged cursor sounds from where it is, in milliseconds. No source gives it: about
-    /// as long as a finger takes to cross it slowly, and short enough to stop soon after the finger.
+    /// as long as a finger takes to cross it slowly, and short enough to stop soon after the finger (E-reccursor-15).
     static let grain = 250
     /// The stretch at an edge that goes round while the edge is dragged: a second, in milliseconds.
     static let second = 1000
