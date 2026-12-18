@@ -79,11 +79,11 @@ struct PolkaLibraryScreen: View {
     private func main(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if !wide {
-                PolkaLibraryPortraitBar(title: title, count: count, text: text,
+                PolkaLibraryPortraitBar(title: title, count: browser.shownCount, text: text,
                                         sections: { sectionsOpen = true }, add: { choosingWay = true })
             }
             if !library.entries.isEmpty {
-                PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrowScreen, title: title, count: count,
+                PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrowScreen, title: title, count: browser.shownCount,
                                 text: text, ask: { asking = $0 })
             }
             content
@@ -145,10 +145,6 @@ struct PolkaLibraryScreen: View {
         if let tag = browser.onlyTag { return text.format("polkaLibrary.title.tag", tag) }
         if let playlist = browser.onlyPlaylist { return playlist }
         return text["polkaLibrary.all"]
-    }
-
-    private var count: Int {
-        browser.recentShown ? library.continuing.count : browser.list.total
     }
 
     /// The column over the list in portrait, on the scrim; a section chosen or a touch outside closes it.

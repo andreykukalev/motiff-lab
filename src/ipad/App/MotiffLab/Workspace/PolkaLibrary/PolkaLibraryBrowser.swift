@@ -154,6 +154,13 @@ final class PolkaLibraryBrowser: ObservableObject {
         if folded.contains(group.id) { folded.remove(group.id) } else { folded.insert(group.id) }
     }
 
+    /// The count beside the section's title: the pieces opened last; a saved selection's pieces, as the column counts
+    /// them (S5 of the 1.22 screen check: the title said the library's 3 of a selection of 1); else the library's.
+    var shownCount: Int {
+        if recentShown { return library.continuing.count }
+        return shownSelection == nil ? list.total : list.found
+    }
+
     // MARK: - Saved selections
 
     /// The saved selection whose search and filters are the library's now (the column marks it, the title names it).

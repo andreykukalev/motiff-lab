@@ -23,7 +23,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   the one current for the headers in view (`indexLetter(shown:)`); the count without the filters (B-143), `tagged`; the search's words
   (`words`), the fields they were found in (`matchedBy`, «Найдено по названию») and where they stand in a line (`marks`,
   the band of B-59).
-- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown, the list made off the main thread for each
+- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown and the count beside its title (`shownCount`), the list made off the main thread for each
   change of the query, the pieces or the selections (the one before cancelled; signpost `library-search`) with how many
   each saved selection finds, the groups folded, the saved selections (save, show, delete) and the pieces ticked with
   «Выбрать» (`chosen`, `tick`, `chosenPieces`), and «Подробно/Кратко» (`look`, kept in `UserDefaults`, key
