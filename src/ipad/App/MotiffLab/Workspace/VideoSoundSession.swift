@@ -213,8 +213,8 @@ final class VideoSoundSession: ObservableObject {
     /// VoiceOver's step for an edge of the stretch, in milliseconds.
     static let edgeStep = 1000
 
-    /// The seconds from which a stretch's length is written as a time (B-152: «55 с» under it).
-    static let minute = 60
+    /// The length, in milliseconds, from which a stretch's length is written as a time (B-152: «55 с» under it).
+    static let minute = 60 * RecordingWaveRows.second
 
     /// A day as the dialog names a video's («15 декабря»), in the interface's language.
     static func day(_ date: Date, language: String) -> String {

@@ -34,7 +34,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(PolkaTempoMark.line(subtitle, PolkaType.caption)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                    Text(PolkaTempoMark.line(subtitle, PolkaType.caption)).polkaText(PolkaType.caption)
+                        .foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
             .padding(.horizontal, PolkaSpace.sm)

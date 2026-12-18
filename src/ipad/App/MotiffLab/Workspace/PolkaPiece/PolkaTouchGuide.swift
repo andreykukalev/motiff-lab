@@ -4,8 +4,9 @@ import SwiftUI
 /// the ones that act on the piece screen now, each with B-70's sign (`sign`, tools/polka/canvas-signs.json). B-70's tap on
 /// the arc of one's own phrase, the single note chosen in the strips on the keyboard and the arrows to the next phrase
 /// wait for their stages (phrases, the strips), so a line never says what the screen does not do: the arrows turn the
-/// pages, as a pedal does, and Space plays and stops (answer 5 of 18.12, `TurningWebView`). Nothing differs by the stylus yet: it goes as a finger does
-/// (`InputRules.Gestures.kit`) until the stage of writing gives it its modes (brief 6.8.6, 4.11.9).
+/// pages, as a pedal does, and Space plays and stops (answer 5 of 18.12, `TurningWebView`). Nothing differs by the
+/// stylus yet: it goes as a finger does (`InputRules.Gestures.kit`) until the stage of writing gives it its modes (brief
+/// 6.8.6, 4.11.9).
 enum PolkaTouch: String, CaseIterable, Identifiable {
     case tapNote, dragSound, doubleTapBar, holdAndDrag, dragHandle, swipe, pinch, pedal
 

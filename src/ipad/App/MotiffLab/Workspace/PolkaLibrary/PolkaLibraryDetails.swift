@@ -3,9 +3,9 @@ import SwiftUI
 /// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with «Вернуть из файла» while it is not what the file
 /// says and what the file says under it; its composer, with the library's composers that hold what is typed; its tags as
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
-/// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Сохранить сведения» (answer 3 of 18.12) writes them through the kept
-/// paths (`PieceDetailsFile.save`, the title kept only when it is not the file's own; `LibraryModel.keepPlaylists`) and the
-/// library is read again. A piece the app carries says its edition and licence, from the app's own list of them
+/// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Сохранить сведения» (answer 3 of
+/// 18.12) writes them through the kept paths (`PieceDetailsFile.save`, the title kept only when it is not the file's
+/// own; `LibraryModel.keepPlaylists`) and the library is read again. A piece the app carries says its edition and licence, from the app's own list of them
 /// (`StarterPiece.source`). At the foot, across the dialog, «Удалить пьесу…» with the bin, in `danger`, which asks first (`delete`: it cannot be undone).
 struct PolkaLibraryDetails: View {
     let entry: LibraryEntry

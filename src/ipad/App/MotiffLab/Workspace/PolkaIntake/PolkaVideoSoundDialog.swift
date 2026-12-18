@@ -256,8 +256,8 @@ struct PolkaVideoSoundControls: View {
     /// a minute or more says its length as a time, «1:05,4».
     static func stretch(_ chosen: Range<Int>, _ text: UIText) -> String {
         let ends = PolkaWaveLabels.span(from: chosen.lowerBound, to: chosen.upperBound, text)
-        let long = RecordingSegment.length(from: chosen.lowerBound, to: chosen.upperBound).seconds >= VideoSoundSession.minute
-        let words = long ? PolkaWaveLabels.exact(RecordingSegment.lengthMoment(from: chosen.lowerBound, to: chosen.upperBound), text)
+        let length = RecordingSegment.lengthMoment(from: chosen.lowerBound, to: chosen.upperBound)
+        let words = length >= VideoSoundSession.minute ? PolkaWaveLabels.exact(length, text)
             : PolkaWaveLabels.length(from: chosen.lowerBound, to: chosen.upperBound, text)
         return ends + " · " + words
     }

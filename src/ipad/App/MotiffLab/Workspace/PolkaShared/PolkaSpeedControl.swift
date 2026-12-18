@@ -74,7 +74,8 @@ extension PolkaSpeedControl where Extra == EmptyView {
 }
 
 /// What the speed's number opens (canvas R-05): the title and the speed with its beat in one row, the presets, the
-/// slider, the hint (R-05's, `hint`) and the screen's own rows, `size.speed-popover` wide or as wide as the screen leaves room for.
+/// slider, the hint (R-05's, `hint`) and the screen's own rows, `size.speed-popover` wide or as wide as the screen leaves
+/// room for.
 private struct PolkaSpeedPopover<Extra: View>: View {
     let percent: Binding<Int>
     let text: UIText
