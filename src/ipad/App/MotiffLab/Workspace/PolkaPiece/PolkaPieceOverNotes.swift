@@ -49,16 +49,25 @@ struct PolkaPieceOverNotes: View {
     }
 
     /// «Вернуться к курсору · такт 5» whenever the cursor is out of sight (kit rules, «Курсор звука, место и что звучит»;
-    /// C-07; brief 6.8.4 item 9), and while it plays why the page does not follow it (B-66).
+    /// C-07; brief 6.8.4 item 9), and while it plays why the page does not follow it (B-66). C-07's look: a capsule 44 high
+    /// on `paper` in a 2 pt `playhead` frame, the words in the `preset` style after a red mark 3×16. Its shadow and the
+    /// mark's own measures come with the design branch's tokens; until then no shadow and the nearest measures (Andrei,
+    /// 18.12, item 1).
     private func backToCursor(bar: Int?) -> some View {
         VStack(spacing: PolkaSpace.xs) {
             Button(action: session.returnToPlay) {
                 HStack(spacing: PolkaSpace.sm) {
-                    PolkaIcon(.down)
+                    Capsule().fill(PolkaColor.playhead)
+                        .frame(width: PolkaMeasure.selectedBarHeight, height: PolkaSpace.lg)
                     Text(bar.map { text.format("polkaPiece.backToCursor.bar", barsText($0, $0, text)) } ?? text["polkaPiece.backToCursor"])
+                        .polkaText(PolkaType.preset)
                 }
+                .padding(.horizontal, PolkaSpace.xxl)
+                .frame(minHeight: PolkaSize.touchMin)
             }
-            .buttonStyle(.polka(.main))
+            .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
+            .background(PolkaColor.paper, in: Capsule())
+            .overlay { Capsule().strokeBorder(PolkaColor.playhead, lineWidth: PolkaMeasure.selectedBorder) }
             .accessibilityLabel(bar.map { text.format("polkaPiece.backToCursor.spoken", barsText($0, $0, text)) } ?? text["polkaPiece.backToCursor"])
             if session.playing { // standing, no line: nothing follows then (E-pagecursor-2)
                 Text(text[pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"])
