@@ -110,7 +110,26 @@ private struct PolkaFocusRing: ViewModifier {
     }
 }
 
+/// What stands on `surface-selected` takes the light theme's colours in both themes (B4 of the 1.22 screen check): the
+/// token has no dark value, so the kit draws it with its light one (kit rules, «Тёмная тема»: a token without a dark pair
+/// takes the light value), and the ink on it must be the light pair's too, or it is light on light. Until the kit gives
+/// a dark value (Q5 of that check), this is the one place that says so.
+private struct PolkaOnSelected: ViewModifier {
+    let selected: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content.environment(\.colorScheme, selected ? .light : scheme)
+    }
+}
+
 extension View {
+    /// A view drawn on `surface-selected` while `selected`: its ink, frame and marks in the light theme's colours, as
+    /// the surface is (`PolkaOnSelected`). Applied over the background, inside the focus ring, which stays the theme's.
+    func polkaOnSelected(_ selected: Bool) -> some View {
+        modifier(PolkaOnSelected(selected: selected))
+    }
+
     /// The keyboard's focus ring round a control of the kit: the system's in the light theme, the kit's in the dark.
     func polkaFocusRing(_ focused: Bool, cornerRadius: CGFloat) -> some View {
         modifier(PolkaFocusRing(focused: focused, cornerRadius: cornerRadius))
