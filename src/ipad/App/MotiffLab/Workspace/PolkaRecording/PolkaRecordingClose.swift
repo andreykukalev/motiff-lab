@@ -64,7 +64,8 @@ struct PolkaRecordingZoomLine: View {
 
 /// The cards of the segment's two edges under the wave drawn close (canvas B-146): «Начало» and «Конец», each with its
 /// time to the tenth of a second and «Чуть раньше», «Чуть позже», which move the edge by a tenth (and go on while
-/// held); a button whose edge has no room that way is off and says why. For VoiceOver each time is an adjustable
+/// held), the visible way for what a handle dragged does (kit rules, «У каждого жеста есть видимая альтернатива
+/// кнопкой»); a button whose edge has no room that way is off and says why. For VoiceOver each time is an adjustable
 /// element, «Начало отрезка», a swipe up or down moving the edge. Side by side where they fit, else one under another.
 struct PolkaRecordingEdges: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -129,25 +130,5 @@ struct PolkaRecordingEdges: View {
             .polkaUnavailable(session.canNudge(edge, later: later) ? nil : text["polkaRecording.edge.stops"])
             .accessibilityLabel(text.format("polkaRecording.edge.nudge", name, title))
             .accessibilityInputLabels([title])
-    }
-}
-
-/// A handle on an edge of the segment in the row drawn close (canvas B-146; kit rules, «Выбранное место»: brass handles
-/// at its ends): the brass knob on the foot of the edge (PolkaEdgeKnob), taken within a touch target as tall as the tint;
-/// a drag moves the edge with the finger, as far as an edge may go. What a drag does, the edge's card does with buttons,
-/// and VoiceOver has the card.
-struct PolkaRecordingHandle: View {
-    @ObservedObject var session: PolkaRecordingSession
-    let rows: RecordingWaveRows
-    let edge: RecordingSegment.Edge
-    /// The height of the segment's tint, which the handle's touch target covers.
-    let height: CGFloat
-
-    var body: some View {
-        if let moment = session.moment(of: edge), rows.holds(moment, in: 0) {
-            PolkaEdgeKnob(height: height, moment: moment, stretch: rows.stretch(of:)) { session.moveEdge(edge, to: $0) }
-                .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2)
-                .accessibilityHidden(true)
-        }
     }
 }

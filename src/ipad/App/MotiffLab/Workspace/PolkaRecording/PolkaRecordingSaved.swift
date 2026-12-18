@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// What the recording's session does with the saved segments and marks (version 2.0, stage 2; brief 4.13.10; canvas
-/// B-148; Andrei's answer 1 of 16 December; decision record 0042) and with a segment drawn by a finger. The list is
-/// music-core's, read and written by the keeper alone (`RecordingWorkKeeper`); the segment in the loop is the player's.
+/// B-148; Andrei's answer 1 of 16 December; decision record 0042). The list is music-core's, read and written by the
+/// keeper alone (`RecordingWorkKeeper`); the segment in the loop is the player's.
 /// Here only the musician's actions and their words: a touch of an entry, «Сохранить выделенное как отрезок»,
-/// «Метка», a name given, a removal with its way back, and the finger's segment by the player's own rules.
+/// «Метка», a name given and a removal with its way back.
 extension PolkaRecordingSession {
     typealias Entry = RecordingWorkAnswer.Segment
 
@@ -14,15 +14,6 @@ extension PolkaRecordingSession {
         case saving(Range<Int>)
         /// A saved segment or a mark named, or named anew.
         case entry(Entry)
-    }
-
-    /// A segment being drawn by a finger: the moment the finger was held at, the segment before it, whether the sound
-    /// was playing (it waits while the finger draws) and whether the finger has moved yet.
-    struct Drawing: Equatable {
-        let anchor: Int
-        let before: RecordingSegment?
-        var resumes = false
-        var drew = false
     }
 
     // MARK: - The list
@@ -148,50 +139,6 @@ extension PolkaRecordingSession {
     /// music-core kept nothing of what was asked: said, with what to do.
     private func tellNotKept() {
         show(PolkaPieceSession.Notice(text: keepsNothing ?? text["polkaRecording.saved.told.failed"]))
-    }
-
-    // MARK: - A segment drawn by a finger
-
-    /// A finger was held on the wave at a moment (brief 4.13.10: «выделить отрезок на волне пальцем»; kit rules,
-    /// «Удержание и ведение»): a segment may follow. Nothing changes until the finger moves. A drawing whose gesture
-    /// never told its end is taken back first, as one the system took away (E-recsaved-9): the segment it replaced is
-    /// the segment again and a sound it made wait plays on.
-    func beginDraw(at moment: Int) {
-        endDraw(cancelled: true)
-        guard sound == .ready else { return }
-        drawing = Drawing(anchor: moment, before: player.segment)
-    }
-
-    /// The held finger moved to a moment: the segment lies between where it was held and where it is, in either
-    /// order, by the player's rules of the least length and the recording's ends (`RecordingSegment.between`, the
-    /// rules of «Отсюда» and «Досюда»). The playing sound waits while the finger draws (E-recsaved-7).
-    func draw(to moment: Int) {
-        guard var drawn = drawing, drawn.drew || moment != drawn.anchor else { return }
-        if !drawn.drew, player.state == .playing {
-            player.apply(.press)
-            drawn.resumes = true
-        }
-        drawn.drew = true
-        drawing = drawn
-        player.draw(drawn.anchor, moment)
-    }
-
-    /// The finger lifted: the segment drawn is the segment, «Повтор» comes on as with «Досюда», a sound that waited
-    /// goes round it from its start, VoiceOver hears it and a whole segment it replaced has its way back. A gesture the
-    /// system took away (`cancelled`) leaves the segment as it was before the finger.
-    func endDraw(cancelled: Bool = false) {
-        guard let drawn = drawing else { return }
-        drawing = nil
-        guard drawn.drew else { return }
-        if cancelled {
-            player.hold(segment: drawn.before)
-        } else {
-            player.turnRepeatOn()
-            if drawn.resumes, let start = player.segment?.start { place(at: start) }
-            announceSegment()
-            tellTaken(drawn.before)
-        }
-        if drawn.resumes { play() }
     }
 
     // MARK: - The words of an entry

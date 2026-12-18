@@ -77,15 +77,40 @@ struct PolkaShelfItem: View {
     }
 }
 
+/// An icon alone on the shelf (kit rules, «Запись: отрезок, курсор, скорость», 18.12; canvas R-06: «Отсюда» and
+/// «Досюда»): 52×60 with an icon of 28 and no words, selected in brass with the item's bar. Its name is VoiceOver's and
+/// the pointer's hover hint; `hint` says what a press does now, unless it cannot act and says why.
+struct PolkaShelfIconButton: View {
+    let icon: PolkaIconName
+    let title: String
+    var hint = ""
+    var selected = false
+    var unavailable: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            PolkaShelfItemFace(icon: icon, title: nil, selected: selected, size: PolkaMeasure.iconShelfEdge)
+        }
+        .buttonStyle(PolkaShelfItemStyle(selected: selected, width: PolkaMeasure.shelfIconButtonWidth))
+        .frame(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight)
+        .polkaUnavailable(unavailable, hint: hint)
+        .help(title)
+        .accessibilityLabel(title)
+        .polkaSelected(selected)
+    }
+}
+
 /// What an item shows: the icon, the label and the selection's bar (clear while not selected, so nothing moves).
 struct PolkaShelfItemFace: View {
     let icon: PolkaIconName
     let title: String?
     let selected: Bool
+    var size = PolkaMeasure.iconShelf
 
     var body: some View {
         VStack(spacing: PolkaSpace.xs) {
-            PolkaIcon(icon, size: PolkaMeasure.iconShelf)
+            PolkaIcon(icon, size: size)
             if let title {
                 Text(title).polkaText(PolkaType.shelfLabel).lineLimit(1)
             }
@@ -97,22 +122,24 @@ struct PolkaShelfItemFace: View {
     }
 }
 
-/// The item's colours in each state.
+/// The item's colours in each state; `width` is an icon button's (PolkaShelfIconButton) where it is narrower.
 struct PolkaShelfItemStyle: ButtonStyle {
     let selected: Bool
+    var width = PolkaMeasure.shelfItemWidth
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(selected: selected, state: state) { configuration.label }
+            Self.look(selected: selected, state: state, width: width) { configuration.label }
         }
     }
 
-    static func look<Label: View>(selected: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+    static func look<Label: View>(selected: Bool, state: PolkaControlState, width: CGFloat = PolkaMeasure.shelfItemWidth,
+                                  @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         let ink = !state.enabled ? PolkaColor.nodata : selected ? PolkaColor.brass : PolkaColor.onLedge
         return label()
             .foregroundStyle(ink)
-            .frame(minWidth: PolkaMeasure.shelfItemWidth, minHeight: PolkaMeasure.shelfItemHeight)
+            .frame(minWidth: width, minHeight: PolkaMeasure.shelfItemHeight)
             .background(state.pressed ? PolkaColor.ledge2 : Color.clear, in: shape)
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
@@ -158,11 +185,10 @@ struct PolkaPlayStyle: ButtonStyle {
     }
 }
 
-/// A button of the shelf with its words (canvas B-145: «Отсюда» in a `control-border` frame, «Досюда» on brass while the
-/// segment waits for its end; B-10 «Метка», «Спросить»): 48 high, corners `radius.md`, the `label` style. `prominent`
-/// is the brass one: the step the musician is in the middle of, which its words say too. Pressed `ledge-2`, on brass
-/// `state.play-pressed` (kit rules, «Нажатие и включение»); it cannot act in `nodata` with a `hair` frame. The canvas
-/// draws an icon before «Отсюда» and «Досюда» that the kit's 78 lack, so it has words alone until the kit has them.
+/// A button of the shelf with its words (canvas B-10: «Метка», «Спросить»; B-147: «Звук»): 48 high, corners
+/// `radius.md`, the `label` style. `prominent` is the brass one: the step the musician is in the middle of, or the panel
+/// it opened. Pressed `ledge-2`, on brass `state.play-pressed` (kit rules, «Нажатие и включение»); it cannot act in
+/// `nodata` with a `hair` frame.
 /// VoiceOver reads `spoken`; Voice Control takes the visible words.
 struct PolkaShelfButton: View {
     let title: String

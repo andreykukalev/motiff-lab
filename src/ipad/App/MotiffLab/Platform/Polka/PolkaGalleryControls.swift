@@ -76,10 +76,17 @@ struct PolkaGalleryShelf: View {
             }
             PolkaGallerySample(name: "Кнопки полки со словами: обычная, главная, нажатая, недоступная", surface: .shelf) {
                 PolkaFlow {
-                    PolkaShelfButton(title: "Отсюда", spoken: "Поставить начало отрезка там, где сейчас звук") {}
-                    PolkaShelfButton(title: "Досюда", spoken: "Поставить конец отрезка там, где сейчас звук", prominent: true) {}
-                    PolkaShelfButtonStyle.look(prominent: false, state: PolkaControlState(pressed: true)) { Text("Отсюда") }
-                    PolkaShelfButton(title: "Отсюда", unavailable: "Звук ещё загружается") {}
+                    PolkaShelfButton(title: "Метка", spoken: "Метка: отметить место, где сейчас звук") {}
+                    PolkaShelfButton(title: "Звук", spoken: "Звук записи: скорость, пауза между повторами и высота", prominent: true) {}
+                    PolkaShelfButtonStyle.look(prominent: false, state: PolkaControlState(pressed: true)) { Text("Метка") }
+                    PolkaShelfButton(title: "Метка", unavailable: "Звук ещё загружается") {}
+                }
+            }
+            PolkaGallerySample(name: "Кнопки полки значком: обычная, подсвеченная, недоступная", surface: .shelf) {
+                PolkaFlow {
+                    PolkaShelfIconButton(icon: .loopin, title: "Отсюда", hint: "Начало отрезка в 0:16,2, где курсор") {}
+                    PolkaShelfIconButton(icon: .loopout, title: "Досюда", selected: true) {}
+                    PolkaShelfIconButton(icon: .loopin, title: "Отсюда", unavailable: "Звук ещё загружается") {}
                 }
             }
             PolkaGallerySample(name: "Темп и сегменты", surface: .shelf) {

@@ -16,6 +16,9 @@ final class PolkaPieceSession: ObservableObject {
         var text: String
         var bringsBack = false
         var cursor: Double?
+        /// The way back's words where they are not «Вернуть прежнее»: a recording's segment's «Вернуть прежний» (kit
+        /// rules, «Запись: отрезок, курсор, скорость»).
+        var backTitle: String?
         var id = UUID()
     }
 

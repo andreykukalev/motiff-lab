@@ -30,6 +30,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfControls.swift` (`PolkaShelfRows`, the shelf itself of either piece screen: the place block, the divider, one row in landscape and two in portrait, `PolkaSize.shelfHeight`; shelf item, Play, and `PolkaShelfButton`, a button of the shelf with its words, brass when `prominent`: B-145's «Отсюда» and «Досюда»), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
+52×60 icon button named for VoiceOver and the pointer: the recording's «Отсюда» and «Досюда», 18.12), `PolkaTempo.swift` (`wide`: the group takes the width it is given, the steppers of «Звук записи»; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`
   and the held button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaPresets.swift` (R-05's ready values: separate
   framed buttons in `typography.preset`, the chosen one in an `ink` frame on `surface-3` and one face heavier,

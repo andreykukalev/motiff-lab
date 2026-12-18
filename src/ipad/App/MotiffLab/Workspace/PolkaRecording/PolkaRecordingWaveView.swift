@@ -5,8 +5,8 @@ import SwiftUI
 /// one under another, a second as wide in each (`RecordingWaveRows`), in one scroll, or, drawn close, one tall row that
 /// shows a stretch of it (`RecordingWaveZoom`), with the cards of the segment's edges under it (PolkaRecordingEdges);
 /// last, always in view, the line that says what stands in the way of the sound or what the next step is
-/// (`PolkaRecordingSession.hint`). A touch puts the sound there; two fingers stretch the wave; a finger along the row
-/// drawn close moves it. The wave follows the playing sound while the sound is in view: once the musician has moved
+/// (`PolkaRecordingSession.hint`). A touch puts the cursor there; a finger along the rows draws a segment or drags the
+/// cursor or an edge (PolkaRecordingTouches); two fingers stretch the wave; a finger beside the row drawn close moves it. The wave follows the playing sound while the sound is in view: once the musician has moved
 /// the wave away from it, the wave stays and «Вернуться к игре» stands over its foot (as the notes', B-66). What the
 /// screen tells (`over`) stands over the wave's foot too, never over the line under it. Until the recording's length
 /// is known (its sound still being opened, or not to be had) there is no wave, only the line.
@@ -89,6 +89,7 @@ struct PolkaRecordingWaveView<Over: View>: View {
                 .padding(.horizontal, PolkaRecordingWave.margin)
                 .padding(.top, PolkaRecordingWave.headroom)
                 .padding(.bottom, PolkaSpace.xxl)
+                .modifier(PolkaRecordingTouches(session: session, rows: rows))
             }
             // The row of the sound is brought into view after any change, but not from under the musician who
             // scrolled away from the playing sound.
@@ -129,23 +130,26 @@ struct PolkaRecordingWaveView<Over: View>: View {
             ScrollView { closeRow(rows, .rows) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // The room around the row takes the drag as a layer behind the row. A content shape on the row's container is
-        // the shape of the element under it for VoiceOver too (`ContentShapeKinds.interaction` is the kind for a touch
-        // and for accessibility): the row's element was as tall as the whole wave (walk run 50052373296).
-        .background { Color.clear.contentShape(Rectangle()).accessibilityHidden(true) }
-        .gesture(
-            DragGesture()
-                .onChanged { drag in
-                    // The finger that draws a segment does not move the row under it.
-                    guard session.drawing == nil, let began = dragFrom ?? session.zoom else { return }
-                    dragFrom = began
-                    session.drag(from: began, by: drag.translation.width)
-                }
-                .onEnded { _ in
-                    dragFrom = nil
-                    following = session.soundInView
-                }
-        )
+        // The room around the row takes the drag that moves it, as a layer behind the row: on the row a finger draws or
+        // moves the cursor or an edge (PolkaRecordingTouches). A content shape on the row's container is the shape of
+        // the element under it for VoiceOver too (`ContentShapeKinds.interaction` is the kind for a touch and for
+        // accessibility): the row's element was as tall as the whole wave (walk run 50052373296).
+        .background {
+            Color.clear.contentShape(Rectangle()).accessibilityHidden(true)
+                .gesture(
+                    DragGesture()
+                        .onChanged { drag in
+                            // The finger that draws a segment does not move the row under it.
+                            guard session.drawing == nil, let began = dragFrom ?? session.zoom else { return }
+                            dragFrom = began
+                            session.drag(from: began, by: drag.translation.width)
+                        }
+                        .onEnded { _ in
+                            dragFrom = nil
+                            following = session.soundInView
+                        }
+                )
+        }
         .onChange(of: session.moves) { _, _ in if player.state != .playing { following = true } }
         .task(id: player.state == .playing) { await followClose() }
     }
@@ -155,6 +159,7 @@ struct PolkaRecordingWaveView<Over: View>: View {
             .padding(.horizontal, PolkaRecordingWave.margin)
             .padding(.top, PolkaRecordingWave.headroom)
             .padding(.bottom, PolkaSpace.lg)
+            .modifier(PolkaRecordingTouches(session: session, rows: rows))
     }
 
     /// While the sound plays over the row drawn close: the row pages on when the sound leaves it; under the finger
@@ -233,14 +238,16 @@ struct PolkaRecordingFollowing<Content: View>: View {
     }
 }
 
-/// One row of the wave (canvas B-145, B-146): its bars about a thin line, those heard so far in `ink` and the rest in
-/// `control-border` (kit rules, «Итоги проверки»); the segment, tinted `band` between its `edge` lines once it has both
-/// ends and hatched from its start to the sound while its end is open; the sound's line with its time over it; the time
-/// written under the row (these as a video's wave draws them, PolkaWaveMarks.swift); over it the flags of the saved segments and marks that start in it (PolkaRecordingFlags). A
-/// touch puts the sound there; a finger held and then moved along it draws the segment. The one row drawn close is
-/// taller, its bars wider, and its segment has a brass handle on each edge to drag (PolkaRecordingHandle). For
-/// VoiceOver the row is one element, «Запись с 0:00 по 0:40», that says where
-/// the sound is, moves it a step by a swipe up or down and takes it to the row's start.
+/// One row of the wave (canvas B-145, B-146, R-01): its bars about a thin line, those heard so far in `ink` and the rest
+/// in `control-border` (kit rules, «Итоги проверки»); the segment as a place in the notes (`band` with corner
+/// brackets, kit rules, «Запись: отрезок, курсор, скорость»), growing behind the cursor while its end is open (R-06) and
+/// the one it replaces dashed while a new one is drawn (R-02); the red cursor with its knob, which says its time while
+/// it is dragged (R-04); the time written under the row (PolkaWaveMarks.swift); over it the flags of the saved segments
+/// and marks that start in it (PolkaRecordingFlags) and the handles under the segment's edges. A touch puts the cursor
+/// there; what a finger moved along it does is the wave's one gesture's (PolkaRecordingTouches), told where the row's
+/// bars lie (`PolkaRecordingBarsKey`). The one row drawn close is taller and its bars wider. For VoiceOver the row is
+/// one element, «Запись с 0:00 по 0:40», that says where the cursor is, moves it a tenth of a second by a swipe up or
+/// down and takes it to the row's start; each handle is an element of its own that moves its edge a tenth.
 struct PolkaRecordingRow: View {
     /// How tall a row is and how its bars stand: a row of the whole recording (B-145) or the one drawn close (B-146).
     struct Look: Equatable {
@@ -251,7 +258,7 @@ struct PolkaRecordingRow: View {
         static let rows = Look(height: PolkaMeasure.waveRowHeight, barStep: PolkaMeasure.waveBarStep, barWidth: PolkaMeasure.waveBarWidth)
         static let close = Look(height: PolkaMeasure.waveCloseHeight, barStep: PolkaMeasure.waveCloseBarStep, barWidth: PolkaMeasure.waveCloseBarWidth)
 
-        /// The segment's tint and the sound's line reach past the bars, above and below (B-145: by 12 and by 16).
+        /// The segment's tint and the cursor reach past the bars, above and below (B-145: by 12 and by 16).
         var tintHeight: CGFloat { height + PolkaSpace.md * 2 }
         var lineHeight: CGFloat { height + PolkaSpace.lg * 2 }
     }
@@ -269,6 +276,11 @@ struct PolkaRecordingRow: View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             ZStack(alignment: .leading) {
                 segment
+                if session.segmentOpen {
+                    PolkaRecordingFollowing(session: session) { heard in
+                        ZStack(alignment: .leading) { grown(heard) }
+                    }
+                }
                 Rectangle().fill(PolkaColor.controlBorder)
                     .frame(width: rows.x(of: held.upperBound, in: row), height: PolkaSize.lineWidth)
                 if let wave = session.wave {
@@ -277,57 +289,57 @@ struct PolkaRecordingRow: View {
                 PolkaRecordingFollowing(session: session) { heard in
                     ZStack(alignment: .leading) { sound(heard) }
                 }
-                if rows.close, session.wholeSegment != nil {
-                    PolkaRecordingHandle(session: session, rows: rows, edge: .start, height: look.tintHeight)
-                    PolkaRecordingHandle(session: session, rows: rows, edge: .end, height: look.tintHeight)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: look.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: row)) })
-            .onHoldThenDrag(draw)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: PolkaRecordingBarsKey.self, value: [row: proxy.frame(in: .named(PolkaRecordingTouches.space))])
+                }
+            }
             PolkaWaveLabels(rows: rows, row: row, text: text)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaRecording.row", PolkaWaveLabels.time(held.lowerBound, text), PolkaWaveLabels.time(held.upperBound, text)))
-        .accessibilityValue(text.format("polkaRecording.position", SourceLayers.duration(player.heard), SourceLayers.duration(player.length)))
+        .accessibilityValue(text.format("polkaRecording.position", session.exact(player.heard), SourceLayers.duration(player.length)))
         .accessibilityHint(text["polkaRecording.row.hint"])
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in session.step(later: direction == .increment) }
         .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.place(at: held.lowerBound) }
-        // Over the row and outside its one element: each flag is a button of its own.
+        // Over the row and outside its one element: each flag is a button of its own, each handle an element.
         .overlay(alignment: .topLeading) { PolkaRecordingFlags(session: session, rows: rows, row: row, height: look.height) }
+        .overlay(alignment: .topLeading) { handles }
     }
 
-    /// A finger held on the row and moved along it draws the segment (brief 4.13.10), within this row's stretch
-    /// (E-recsaved-8); what «Отсюда» and «Досюда» do with buttons.
-    private func draw(_ phase: HoldThenDrag.Phase, _ place: CGPoint) {
-        let moment = rows.moment(at: place.x, in: row)
-        switch phase {
-        case .began: session.beginDraw(at: moment)
-        case .moved: session.draw(to: moment)
-        case .ended: session.endDraw()
-        case .cancelled: session.endDraw(cancelled: true)
-        }
-    }
-
-    /// The segment in this row: tinted between its ends once it has both, and its edges where they stand here.
+    /// The whole segment in this row, and the one a new segment being drawn replaces, dashed.
     @ViewBuilder private var segment: some View {
-        if let whole = session.wholeSegment, let span = rows.span(of: whole, in: row) {
-            PolkaWaveTint(span: span, height: look.tintHeight)
+        if let replaced = session.replaced, let span = rows.span(of: replaced, in: row) {
+            PolkaWavePlace(span: span, height: look.tintHeight, replaced: true)
         }
-        if let start = session.moment(of: .start) { edge(at: start) }
-        if let end = session.moment(of: .end) { edge(at: end) }
+        if let whole = session.wholeSegment { place(whole, start: whole.lowerBound) }
     }
 
+    /// A stretch of the segment in this row as a place in the notes, its brackets where its start and its end are here.
     @ViewBuilder
-    private func edge(at moment: Int) -> some View {
-        if rows.holds(moment, in: row) { PolkaWaveEdge(x: rows.x(of: moment, in: row), height: look.tintHeight) }
+    private func place(_ stretch: Range<Int>, start: Int) -> some View {
+        if let span = rows.span(of: stretch, in: row) {
+            let edges = rows.edges(of: stretch, in: row)
+            let whole = session.wholeSegment != nil
+            PolkaWavePlace(span: span, height: look.tintHeight,
+                           opens: edges.start != nil && (whole || stretch.lowerBound == start),
+                           closes: edges.end != nil && (whole || stretch.upperBound == start))
+        }
     }
 
-    /// What moves with the sound in this row: the bars heard so far, the hatching of a segment whose end is open, from
-    /// its start to the sound, and in the row the sound is in its line and its time.
+    /// A segment whose end is open, grown to the cursor (R-06), its brackets at its start.
+    @ViewBuilder
+    private func grown(_ heard: Int) -> some View {
+        if let start = session.moment(of: .start), let grown = session.grown(at: heard) { place(grown, start: start) }
+    }
+
+    /// What moves with the sound in this row: the bars heard so far, and in the row the cursor is in the cursor.
     @ViewBuilder
     private func sound(_ heard: Int) -> some View {
         let at = rows.x(of: heard, in: row)
@@ -335,14 +347,37 @@ struct PolkaRecordingRow: View {
             PolkaRecordingBars(wave: wave, rows: rows, row: row, heard: true, look: look).equatable()
                 .mask(alignment: .leading) { Rectangle().frame(width: at) }
         }
-        if let segment = player.segment, segment.end == nil, heard > segment.start,
-           let span = rows.span(of: segment.start..<heard, in: row) {
-            PolkaRecordingStripes().fill(PolkaColor.band)
-                .frame(width: span.upperBound - span.lowerBound, height: look.tintHeight)
-                .clipped()
-                .offset(x: span.lowerBound)
+        if rows.holds(heard, in: row) {
+            let dragged = session.drawing.map { $0.drew && $0.taken == .cursor } ?? false
+            PolkaWaveCursor(x: at, height: look.lineHeight,
+                            told: dragged ? text.format("polkaRecording.cursor.follows", session.exact(heard)) : nil)
         }
-        if rows.holds(heard, in: row) { PolkaWaveSoundLine(heard: heard, x: at, height: look.lineHeight) }
+    }
+
+    /// The whole segment's handles under its edges in this row (R-01), spread apart while it is short here; for
+    /// VoiceOver each is «Начало отрезка» or «Конец отрезка» with its time, a swipe up or down moving it a tenth. In the
+    /// row drawn close the edges' cards under the wave are VoiceOver's (PolkaRecordingEdges).
+    private var handles: some View {
+        let at = session.handles(in: row, of: rows)
+        return ZStack(alignment: .topLeading) {
+            handle(.start, at: at.start)
+            handle(.end, at: at.end)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func handle(_ edge: RecordingSegment.Edge, at x: Double?) -> some View {
+        if let x, let moment = session.moment(of: edge) {
+            PolkaWaveRing()
+                .offset(x: x - PolkaSize.touchMin / 2, y: (look.height + look.tintHeight - PolkaSize.touchMin) / 2)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel(text[edge == .start ? "polkaRecording.edge.start" : "polkaRecording.edge.end"])
+                .accessibilityValue(session.exact(moment))
+                .accessibilityAdjustableAction { direction in session.nudge(edge, later: direction == .increment) }
+                .accessibilityHidden(rows.close)
+        }
     }
 }
 
@@ -376,25 +411,6 @@ struct PolkaRecordingBarsShape: Shape {
             let height = max(width, rect.height * share)
             let bar = CGRect(x: rect.minX + CGFloat(index) * look.barStep, y: rect.midY - height / 2, width: width, height: height)
             path.addRoundedRect(in: bar, cornerSize: CGSize(width: width / 2, height: width / 2))
-        }
-        return path
-    }
-}
-
-/// The hatching of a segment whose end is not set yet (canvas B-145): slanted stripes, one filled and one clear, each
-/// `wave-open-stripe` wide, counted from the left so that they stand still while the right side follows the sound.
-struct PolkaRecordingStripes: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let stripe = PolkaMeasure.waveOpenStripe
-        var x = rect.minX - rect.height
-        while x < rect.maxX {
-            path.move(to: CGPoint(x: x, y: rect.maxY))
-            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            path.addLine(to: CGPoint(x: x + rect.height + stripe, y: rect.minY))
-            path.addLine(to: CGPoint(x: x + stripe, y: rect.maxY))
-            path.closeSubpath()
-            x += stripe * 2
         }
         return path
     }
