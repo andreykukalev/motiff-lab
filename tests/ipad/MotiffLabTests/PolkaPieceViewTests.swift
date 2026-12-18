@@ -8,9 +8,15 @@ final class PolkaPieceViewTests: XCTestCase {
     /// A page that knows where its pages begin, as `firstTickOn` answers.
     private final class PageStarts: ScorePage {
         var starts: [Int: Double] = [:]
+        /// Run once, as the first page's tick is asked for, before it is answered: the pages move while a read waits.
+        var moving: (@MainActor () async -> Void)?
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             guard command == .firstTickOn, let page = (argument as? [String: Any])?["page"] as? Int else { return nil }
+            if page == 1, let moving {
+                self.moving = nil
+                await moving()
+            }
             return starts[page].map { NSNumber(value: $0) }
         }
 
@@ -37,5 +43,26 @@ final class PolkaPieceViewTests: XCTestCase {
         session.score.shown = true
         await settled(session)
         XCTAssertEqual(session.inView, 0.0..<46_080.0)
+    }
+
+    /// B2 of the 1.22 screen check: a view changed in «Ещё» passes the pages by on its way to the last one; the read of
+    /// the pages passed, answered after the read of the pages it stopped at, does not put the strip's frame back on them.
+    func testAReadOfPagesThatMovedOnWhileItWaitedIsLeftOut() async {
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_779, title: "None", pages: [], timemap: ""))
+        let page = PageStarts()
+        page.starts = [1: 0, 3: 46_080, 4: 69_120]
+        page.moving = {
+            session.score.handle(.pages(first: 4, last: 4, count: 4))
+            await self.settled(session)
+        }
+        session.score.scorePage = page
+        session.wire()
+        session.score.shown = true
+        session.score.handle(.pages(first: 1, last: 2, count: 4))
+        for _ in 0..<50 where page.moving != nil || session.inView?.lowerBound != 69_120 {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(session.inView?.lowerBound, 69_120, "the frame stays on the page shown, the fourth")
     }
 }
