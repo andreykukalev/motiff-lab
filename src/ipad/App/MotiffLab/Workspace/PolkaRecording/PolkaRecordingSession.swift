@@ -403,13 +403,12 @@ final class PolkaRecordingSession: ObservableObject {
     /// segment of the recording is written, on the shelf, in «Отрезки» and its dialogs, in the notices and for
     /// VoiceOver, so its ends add up to its length (E-recsaved-16).
     func span(from start: Int, to end: Int) -> String {
-        text.format("polkaRecording.span", exact(start), exact(end))
+        PolkaWaveLabels.span(from: start, to: end, text)
     }
 
     /// A segment's length to the tenth of a second, «13,4 с» (R-01), counted from its ends as `span` writes them.
     func length(from start: Int, to end: Int) -> String {
-        let length = RecordingSegment.length(from: start, to: end)
-        return text.format("polkaRecording.saved.length", String(length.seconds), String(length.tenth))
+        PolkaWaveLabels.length(from: start, to: end, text)
     }
 
     /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.

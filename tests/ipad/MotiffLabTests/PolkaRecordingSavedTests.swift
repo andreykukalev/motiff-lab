@@ -93,9 +93,10 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertTrue(mark.isMark)
         XCTAssertNil(mark.name)
         XCTAssertTrue((500...2_000).contains(mark.startMs), "\(mark.startMs)")
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.marked", SourceLayers.duration(mark.startMs)))
+        let at = text.format("polkaRecording.exact", SourceLayers.duration(mark.startMs), String(mark.startMs % 1_000 / 100))
+        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.marked", at), "to the tenth, «0:01,2»")
         XCTAssertEqual(session.title(of: mark), text["polkaRecording.mark"])
-        XCTAssertEqual(session.touchWords(of: mark), text.format("polkaRecording.saved.goto", SourceLayers.duration(mark.startMs)))
+        XCTAssertEqual(session.touchWords(of: mark), text.format("polkaRecording.saved.goto", at))
 
         let offer = try XCTUnwrap(session.offer)
         XCTAssertEqual(offer.title, text["polkaRecording.saved.name.mark"])
@@ -169,7 +170,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         await session.mark(at: 2_000)
         let mark = try XCTUnwrap(session.entries.first { $0.isMark })
         await session.drop(mark)
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.removed.mark", "0:02"))
+        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.removed.mark", "0:02,0"))
         XCTAssertEqual(session.entries, [theme])
     }
 

@@ -605,7 +605,6 @@
   "polkaIntake.video.endHere": "Конец здесь",
   "polkaIntake.video.endHere.spoken": "Конец участка здесь, где сейчас звук",
   "polkaIntake.video.stretch": "Участок",
-  "polkaIntake.video.seconds": "{0} с",
   "polkaIntake.video.all": "Взять всё",
   "polkaIntake.video.all.isAll": "Выбран весь звук видео",
   "polkaIntake.video.add": "Добавить звук участка",

@@ -248,11 +248,17 @@ struct PolkaVideoSoundControls: View {
         }
     }
 
-    /// «2:10–3:05 · 55 с»; a stretch of a minute or more says its length as a time.
     private var span: String {
-        let chosen = session.chosen
-        let ends = text.format("polkaRecording.span", SourceLayers.duration(chosen.lowerBound), SourceLayers.duration(chosen.upperBound))
-        let length = session.chosenSeconds.map { text.format("polkaIntake.video.seconds", String($0)) } ?? SourceLayers.duration(chosen.count)
-        return ends + " · " + length
+        Self.stretch(session.chosen, text)
+    }
+
+    /// «2:10,0–3:05,4 · 55,4 с» (B-152), to the tenth of a second as a recording's segments (answer 5 of 18.12); a stretch of
+    /// a minute or more says its length as a time, «1:05,4».
+    static func stretch(_ chosen: Range<Int>, _ text: UIText) -> String {
+        let ends = PolkaWaveLabels.span(from: chosen.lowerBound, to: chosen.upperBound, text)
+        let long = RecordingSegment.length(from: chosen.lowerBound, to: chosen.upperBound).seconds >= VideoSoundSession.minute
+        let words = long ? PolkaWaveLabels.exact(RecordingSegment.lengthMoment(from: chosen.lowerBound, to: chosen.upperBound), text)
+            : PolkaWaveLabels.length(from: chosen.lowerBound, to: chosen.upperBound, text)
+        return ends + " · " + words
     }
 }

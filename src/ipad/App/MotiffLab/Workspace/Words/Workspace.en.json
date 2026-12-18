@@ -591,7 +591,6 @@
   "polkaIntake.video.endHere": "End here",
   "polkaIntake.video.endHere.spoken": "End of the stretch here, where the sound is now",
   "polkaIntake.video.stretch": "Stretch",
-  "polkaIntake.video.seconds": "{0} s",
   "polkaIntake.video.all": "Take it all",
   "polkaIntake.video.all.isAll": "The video's whole sound is chosen",
   "polkaIntake.video.add": "Add the stretch's sound",
