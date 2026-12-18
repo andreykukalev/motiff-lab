@@ -3,6 +3,7 @@
    data-polka-theme="dark" on <html>, which it does for the dark theme with its notes on a dark page (brief 4.15.2).
    The faces are the app's own (the page runs in another process, which the app's registered fonts do not reach). */
 @font-face { font-family: "Golos Text"; font-weight: 400; src: url("../PolkaFonts/GolosText-Regular.ttf"); }
+@font-face { font-family: "Golos Text"; font-weight: 500; src: url("../PolkaFonts/GolosText-Medium.ttf"); }
 @font-face { font-family: "Golos Text"; font-weight: 600; src: url("../PolkaFonts/GolosText-SemiBold.ttf"); }
 @font-face { font-family: "Golos Text"; font-weight: 700; src: url("../PolkaFonts/GolosText-Bold.ttf"); }
 @font-face { font-family: "Old Standard TT"; font-weight: 700; src: url("../PolkaFonts/OldStandard-Bold.ttf"); }
@@ -40,6 +41,9 @@
   --polka-color-danger: #B3261E;
   --polka-color-nodata: #A39C8C;
   --polka-color-scrim: rgba(22,20,15,0.38);
+  --polka-color-playhead: #D2381C;
+  --polka-color-playhead-text: #B8301A;
+  --polka-color-viewport-fill: rgba(20,20,20,0.07);
   --polka-color-state-primary-pressed: #3F3B34;
   --polka-color-state-play-pressed: #A87820;
   --polka-color-state-stepper-pressed: #34302A;
@@ -80,6 +84,10 @@
   --polka-type-hand-place: 600 27px/1 var(--polka-font-hand);
   --polka-type-hand-mark: 600 24px/1 var(--polka-font-hand);
   --polka-type-app-label: 700 13px/1 var(--polka-font-ui);
+  --polka-type-card-title: 700 18px/1.2 var(--polka-font-title);
+  --polka-type-card-composer: 500 14.5px/1.2 var(--polka-font-ui);
+  --polka-type-group-letter: 700 26px/1 var(--polka-font-title);
+  --polka-type-shelf-sub: 400 12px/1 var(--polka-font-ui);
   --polka-space-2xs: 2px;
   --polka-space-xs: 4px;
   --polka-space-sm: 8px;
@@ -99,7 +107,7 @@
   --polka-size-control-compact: 44px;
   --polka-size-topbar: 52px;
   --polka-size-shelf: 72px;
-  --polka-size-strip: 28px;
+  --polka-size-strip: 48px;
   --polka-size-panel-width: 376px;
   --polka-size-panel-header: 60px;
   --polka-size-panel-context: 44px;
@@ -116,6 +124,13 @@
   --polka-size-guess-dash-cap: butt;
   --polka-size-shelf-portrait: 124px;
   --polka-size-panel-portrait: 482px;
+  --polka-size-strip-readout: 292px;
+  --polka-size-strip-slot: 206px;
+  --polka-size-shelf-item-wide: 110px;
+  --polka-size-exit-slider-width: 216px;
+  --polka-size-exit-slider-height: 44px;
+  --polka-size-exit-slider-handle: 36px;
+  --polka-size-exit-slider-top: 24px;
   --polka-measure-shelf-item-width: 68px;
   --polka-measure-shelf-item-height: 60px;
   --polka-measure-icon-small: 18px;
@@ -171,12 +186,39 @@
   --polka-measure-wave-close-bar-width: 3.72px;
   --polka-measure-wave-edge-time-width: 120px;
   --polka-measure-wave-edge-hint-width: 210px;
+  --polka-measure-playhead-head-width: 18px;
+  --polka-measure-playhead-head-height: 13px;
+  --polka-measure-playhead-line-dragged: 3.5px;
+  --polka-measure-place-bracket: 14px;
+  --polka-measure-place-bracket-width: 3px;
+  --polka-measure-place-ring: 18px;
+  --polka-measure-place-ring-border: 3px;
+  --polka-measure-lead-bar-edge: 2px;
+  --polka-measure-strip-track: 16px;
+  --polka-measure-strip-place-border: 1.5px;
+  --polka-measure-strip-viewport-border: 2px;
+  --polka-measure-strip-viewport-radius: 7px;
+  --polka-measure-phrase-sign: 28px;
+  --polka-measure-phrase-sign-radius: 7px;
+  --polka-measure-phrase-sign-border: 1.5px;
+  --polka-measure-card-inset: 14px;
+  --polka-measure-card-place-column: 132px;
+  --polka-measure-card-material-icon: 16px;
+  --polka-measure-card-check: 26px;
+  --polka-measure-card-short-row: 64px;
+  --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
+  --polka-measure-speed-popover-width: 430px;
+  --polka-measure-hold-delay: 400ms;
+  --polka-measure-hold-interval: 150ms;
+  --polka-measure-hold-fast-after: 1500ms;
+  --polka-measure-hold-fast-interval: 60ms;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;
   --polka-motion-popover: 160ms;
   --polka-motion-toast: 4000ms;
+  --polka-opacity-exit-slider-rest: 0.85;
 }
 
 :root[data-polka-theme="dark"] {
@@ -203,6 +245,7 @@
   --polka-color-text-2: #D8D1C3;
   --polka-color-brass-text: #E3B65A;
   --polka-color-focus: #AEB8FF;
+  --polka-color-playhead: #FF8A70;
   --polka-color-state-primary-pressed: #D8D1C3;
   --polka-color-state-play-pressed: #C99A3C;
   --polka-color-state-stepper-pressed: #34302A;

@@ -3,21 +3,23 @@ import XCTest
 @testable import MotiffLab
 
 /// The pill's tempo (version 0.5.4, #511 section 17; version 0.5.5, #521 section 12): the piece tempo, one source of truth,
-/// apart from the playback pace (1 % steps from 25 % to 150 %), which changes only the speed heard; dotted quarters in 6/8.
+/// apart from the playback pace (25 % to 150 %, stepped by hand by 5 %), which changes only the speed heard; dotted
+/// quarters in 6/8.
 @MainActor
 final class TempoTests: XCTestCase {
-    /// The tempo of a playback answer's "tempos" and "tempo", typed as `PlaybackAnswer` types them.
+    /// The tempo of a playback answer's "tempos", "tempo" and "bars", typed as `PlaybackAnswer` types them.
     private struct Tempos: Decodable {
         let tempos: [PlaybackAnswer.TempoChange]
         let tempo: PlaybackAnswer.StartTempo?
+        let bars: [PlaybackAnswer.Bar]?
     }
 
     private func reading(_ json: String) -> TempoReading? {
         guard let answer = try? JSONDecoder().decode(Tempos.self, from: Data(json.utf8)) else { return nil }
-        return TempoReading.read(answer.tempo, first: answer.tempos.first)
+        return TempoReading.read(answer.tempo, first: answer.tempos.first, bar: answer.bars?.first)
     }
 
-    func testTheTempoChangesIn1PercentStepsWithin25To150AndTellsTheEngineOnlyWhenItChanged() {
+    func testTheTempoIsHeldWithin25To150AndTellsTheEngineOnlyWhenItChanged() {
         let tempo = TempoSetting()
         var sent: [Int] = []
         tempo.changed = { sent.append($0) }
@@ -82,18 +84,95 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(compound.heardRange, 15...90)
         XCTAssertEqual(compound.ownTempo("30"), .pace(50))
         XCTAssertEqual(compound.ownTempo("14"), .tooSlow(least: 15))
+        XCTAssertNil(compound.halves("30"), "a dotted quarter's piece says no halves")
     }
 
-    /// The slider of «Скорость» (B-65) sets the whole percent under the finger, held within its range.
-    func testTheSliderSetsTheWholeValueUnderTheFingerWithinItsRange() {
+    /// «Свой темп» in 2/2 and 3/2 (Andrei, 2026-12-17): the field takes quarters, and under it the typed tempo is said
+    /// in the piece's half notes, a half rounded up; nothing before a number, nor where the beat is a quarter (3/8).
+    func testInAMeterOfHalvesTheTypedQuartersAreSaidInHalves() throws {
+        let tempo = """
+            "tempos": [{"at": 0, "microsecondsPerQuarter": 750000, "source": "notated"}],
+            "tempo": {"perMinute": 80, "source": "notated", "beat": "quarter", "beatsPerMinute": 80,
+                      "piece": {"perMinute": 80, "source": "notated", "beatsPerMinute": 80}, "player": null}
+            """
+        let cut = try XCTUnwrap(reading("""
+            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 960, "beatsPerBar": 2}]}
+            """))
+        XCTAssertTrue(cut.halfBeat)
+        XCTAssertEqual(cut.ownTempo("80"), .pace(100), "the field still takes quarters")
+        XCTAssertEqual(cut.halves("80"), 40)
+        XCTAssertEqual(cut.halves("81"), 41)
+        XCTAssertEqual(cut.halves("1"), 1)
+        XCTAssertNil(cut.halves(""))
+        XCTAssertNil(cut.halves("0"))
+        let russian = UIText(language: "ru")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 40), "= 40 половинных")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 41), "= 41 половинная")
+        XCTAssertEqual(russian.count("polkaPiece.own.halves", 42), "= 42 половинные")
+        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 40), "= 40 half notes")
+        XCTAssertEqual(UIText(language: "en").count("polkaPiece.own.halves", 1), "= 1 half note")
+
+        let eighths = try XCTUnwrap(reading("""
+            {\(tempo), "bars": [{"number": 1, "onset": 0, "beatTicks": 240, "beatsPerBar": 3}]}
+            """))
+        XCTAssertFalse(eighths.halfBeat)
+        XCTAssertNil(eighths.halves("80"), "3/8 counts quarters, as Für Elise does")
+        XCTAssertNil(try XCTUnwrap(reading("{\(tempo)}")).halves("80"), "no bars, no halves")
+    }
+
+    /// The speed's slider (canvas R-05; kit rules, «Скорость»: «ползунок 25–150 % шагами по 5 %») sets the value of
+    /// its grid nearest the finger, held within its range; with no step it takes every whole value.
+    func testTheSliderSetsTheValueOfItsGridUnderTheFingerWithinItsRange() {
         let range = TempoReading.percentRange
-        XCTAssertEqual(PolkaSlider.value(at: 0, in: range), 25)
-        XCTAssertEqual(PolkaSlider.value(at: 1, in: range), 150)
-        XCTAssertEqual(PolkaSlider.value(at: 0.36, in: range), 70)
+        let step = TempoReading.step
+        XCTAssertEqual(PolkaSlider.value(at: 0, in: range, step: step), 25)
+        XCTAssertEqual(PolkaSlider.value(at: 1, in: range, step: step), 150)
+        XCTAssertEqual(PolkaSlider.value(at: 0.36, in: range, step: step), 70)
+        XCTAssertEqual(PolkaSlider.value(at: 0.01, in: range, step: step), 25, "no step of 1 %")
+        XCTAssertEqual(PolkaSlider.value(at: 0.03, in: range, step: step), 30)
+        XCTAssertEqual(PolkaSlider.value(at: -3, in: range, step: step), 25)
+        XCTAssertEqual(PolkaSlider.value(at: 7, in: range, step: step), 150)
         XCTAssertEqual(PolkaSlider.value(at: 0.01, in: range), 26)
-        XCTAssertEqual(PolkaSlider.value(at: -3, in: range), 25)
-        XCTAssertEqual(PolkaSlider.value(at: 7, in: range), 150)
         XCTAssertEqual(PolkaSlider.part(of: 70, in: range), 0.36, accuracy: 0.0001)
         XCTAssertEqual(PolkaSlider.part(of: 400, in: range), 1)
+    }
+
+    /// Kit rules, «Скорость (и у нот, и у записи)»: − and + go by 5 %, to the next value of 5 in their direction, and stop
+    /// at 25 and 150; a value between (a tempo typed, the ramp's step, an older file) stays until a step moves it.
+    func testAStepOfTheSpeedGoesToTheNextFivePercentInItsDirectionWithinTheRange() {
+        let range = TempoReading.percentRange
+        let step = TempoReading.step
+        XCTAssertEqual(step, 5)
+        XCTAssertEqual(range.stepped(from: 70, by: step, up: false), 65)
+        XCTAssertEqual(range.stepped(from: 70, by: step, up: true), 75)
+        XCTAssertEqual(range.stepped(from: 69, by: step, up: false), 65)
+        XCTAssertEqual(range.stepped(from: 69, by: step, up: true), 70)
+        XCTAssertEqual(range.stepped(from: 26, by: step, up: false), 25)
+        XCTAssertEqual(range.stepped(from: 25, by: step, up: false), 25, "off at the slowest")
+        XCTAssertEqual(range.stepped(from: 148, by: step, up: true), 150)
+        XCTAssertEqual(range.stepped(from: 150, by: step, up: true), 150, "off at the fastest")
+        XCTAssertEqual(range.stepped(from: 77, by: 1, up: true), 78, "a step of 1 for the steppers that have it")
+    }
+
+    /// The − or + held steps faster the longer it is held (kit rules, «Скорость»: «удержание шагает быстрее»): the first
+    /// repeat after the hold's delay, then at the interval, and past `holdFastAfter` at the fast interval.
+    func testAHeldStepRepeatsAfterItsDelayAndFasterOnceHeldLong() {
+        var times: [TimeInterval] = []
+        var last: TimeInterval?
+        while times.count < 40 {
+            let next = PolkaHold.next(after: last)
+            times.append(next)
+            last = next
+        }
+        XCTAssertEqual(times[0], PolkaMeasure.holdDelay, accuracy: 0.0001)
+        XCTAssertEqual(times[1] - times[0], PolkaMeasure.holdInterval, accuracy: 0.0001)
+        let gaps = zip(times.dropFirst(), times).map { $0 - $1 }
+        let fast = times.firstIndex { $0 >= PolkaMeasure.holdFastAfter }
+        XCTAssertNotNil(fast)
+        if let fast {
+            XCTAssertTrue(gaps[..<fast].allSatisfy { abs($0 - PolkaMeasure.holdInterval) < 0.0001 })
+            XCTAssertTrue(gaps[fast...].allSatisfy { abs($0 - PolkaMeasure.holdFastInterval) < 0.0001 })
+        }
+        XCTAssertLessThan(PolkaMeasure.holdFastInterval, PolkaMeasure.holdInterval, "a long hold steps faster")
     }
 }

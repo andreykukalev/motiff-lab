@@ -25,7 +25,7 @@ struct PlaybackScore: Sendable {
         barNumbers = answer.bars.map { (start: $0.onset, number: $0.number) }
         hands = HandsHeld(answer.hands)
         barBeats = BarBeats.read(answer.beats)
-        tempo = TempoReading.read(answer.tempo, first: answer.tempos.first)
+        tempo = TempoReading.read(answer.tempo, first: answer.tempos.first, bar: answer.bars.first)
     }
 
     /// Every answer `Answer.Playback` writes, in its text (the reference's sounds); nil for a refusal or an answer that

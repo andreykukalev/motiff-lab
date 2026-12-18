@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
-// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source; a measure
-// moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 78 icons of
+// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source, a size or a
+// duration; a measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 80 icons of
 // design/polka/icons. This writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' names
@@ -152,8 +152,9 @@ function colours(tokens) {
 }
 
 /**
- * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize; a stroke
- * style (`strokeStyle`) as its dash's lengths and its line cap.
+ * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize, any other
+ * part of such a value (`handle`, `top`) as a dimension of its own; a stroke style (`strokeStyle`) as its dash's lengths
+ * and its line cap.
  */
 function dimensions(group) {
     return entries(group).flatMap(([name, token]) => {
@@ -165,9 +166,13 @@ function dimensions(group) {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
         } else if (typeof value === "object") {
-            lines = [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`];
+            const { width, height, ...parts } = value;
+            lines = [`    static let ${id} = CGSize(width: ${points(width)}, height: ${points(height)})`,
+                ...Object.entries(parts).map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
         } else if (size) {
             lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
+        } else if (token.$type === "duration") {
+            lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
         } else {
             lines = [`    static let ${id}: CGFloat = ${points(value)}`];
         }
@@ -213,6 +218,11 @@ function shadows(group) {
     });
 }
 
+/** Plain numbers (`opacity`, `behavior`): a fraction each. */
+function numbers(group) {
+    return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: Double = ${token.$value}`]);
+}
+
 function durations(group) {
     return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: TimeInterval = ${seconds(token.$value)}`]);
 }
@@ -244,6 +254,8 @@ export function swiftTokens(tokens, measures, faces) {
         ...swiftEnum("PolkaSize", "Sizes of the screen's areas and controls (`size`), in points.", dimensions(tokens.size)),
         ...swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
         ...swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
+        ...swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
+        ...swiftEnum("PolkaBehavior", "Thresholds of behaviour (`behavior`), each a fraction.", numbers(tokens.behavior)),
         ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
         "",
     ].join("\n").replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
@@ -255,7 +267,7 @@ export function swiftIconNames(icons) {
     return [
         `// ${HEADER}`,
         "",
-        "/// The kit's 78 icons by name (design/polka/icons, 24 grid, stroke 1.75): an image of PolkaIcons.xcassets each.",
+        `/// The kit's ${names.length} icons by name (design/polka/icons, 24 grid, stroke 1.75): an image of PolkaIcons.xcassets each.`,
         "enum PolkaIconName: String, CaseIterable, Sendable {",
         ...names.map((name) => `    case ${swiftName(name)}${swiftName(name) === name ? "" : ` = "${name}"`}`),
         "}",
@@ -305,12 +317,12 @@ function cssColours(tokens, colour, prefix = []) {
 /** The colour groups each theme has under its own names: in the dark theme their dark values take the same names. */
 const COLOUR_GROUPS = ["state", "pen", "marker"];
 
-/** Sizes as CSS: a dimension; a width and a height as two (`-width`, `-height`); a stroke style as its dash and its cap. */
+/** Sizes as CSS: a dimension; a width and a height as two (`-width`, `-height`), with any other part; a stroke style as its dash and its cap. */
 function cssSizes(group) {
     return entries(group).flatMap(([name, t]) => {
         const v = t.$value;
         if (t.$type === "strokeStyle") return [`  ${cssName("size", name)}: ${v.dashArray.join(" ")};`, `  ${cssName("size", name, "cap")}: ${v.lineCap};`];
-        if (typeof v === "object") return [`  ${cssName("size", name, "width")}: ${v.width};`, `  ${cssName("size", name, "height")}: ${v.height};`];
+        if (typeof v === "object") return Object.entries(v).map(([part, value]) => `  ${cssName("size", name, part)}: ${value};`);
         return v.endsWith("px") ? [`  ${cssName("size", name)}: ${v};`] : [];
     });
 }
@@ -343,6 +355,7 @@ export function css(tokens, measures, faces) {
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
         ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
+        ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         "}",
         "",
         ':root[data-polka-theme="dark"] {',

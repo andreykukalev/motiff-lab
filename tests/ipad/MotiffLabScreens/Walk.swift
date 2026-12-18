@@ -164,8 +164,9 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    /// The shelf's tempo, which opens «Скорость» at its middle, the number: one adjustable element for VoiceOver
-    /// («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own in the tree.
+    /// The shelf's tempo or speed, whose number at its middle opens the speed's popover (PolkaSpeedControl): one
+    /// adjustable element for VoiceOver («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own
+    /// in the tree; its − at its left and + at its right step by 5 %.
     func tempo() -> XCUIElement {
         element("Темп")
     }
@@ -183,18 +184,21 @@ final class Walk {
         return element
     }
 
-    /// The control is there and takes a press, which it gets where it stands.
+    /// The control is there and stands still on the screen, and gets a touch at its middle: by place, as a finger
+    /// would, not through XCTest's own hit test, which answered for the wrong element (the search's whole text field over
+    /// its «✕», #1028; a library row under a dialog's row, #1035; the system's number pad, #1031). Whether the touch did
+    /// what it should, the journey's next step asks (the probe or what the screen shows).
     func press(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4) throws {
-        try settled(element, what, timeout: timeout)
-        element.tap()
+        let frame = try settled(element, what, timeout: timeout)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
         pause(0.5)
     }
 
-    /// The control is there, takes a press, and stands still: its middle in the same place, within a few points, at two
-    /// looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still moving in is not
-    /// pressed or measured on its way (a label that changes, as the pill's place while it plays, may shift it a little),
-    /// within `standing` seconds of being there; a look then that found it pressable gets the next, as late as twice that.
-    /// Its frame then.
+    /// The control is there, its middle on the screen, and stands still: its middle in the same place, within a few
+    /// points, at two looks a quarter of a second apart, so a control on a sheet, a palette, a drawer or a popover still
+    /// moving in is not pressed or measured on its way (a label that changes, as the pill's place while it plays, may
+    /// shift it a little), within `standing` seconds of being there; a look then that found it on the screen gets the
+    /// next, as late as twice that. Its frame then.
     @discardableResult
     func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> CGRect {
         try need(element, what, timeout: timeout)
@@ -204,10 +208,8 @@ final class Walk {
         repeat {
             // One snapshot says whether it is there and where, where `exists` and two `frame`s took a query of the tree
             // each: with Insights or a popover open a query took about 0.7 s (run 47931147621), so a look of five queries
-            // took 3 s and the look that finds it standing still never came. isHittable fails the whole test, not this
-            // step, for an element with no point on the screen (a control still under a sheet that is going): asked only
-            // once its frame meets the window.
-            if let frame = try? element.snapshot().frame, window.intersects(frame), element.isHittable {
+            // took 3 s and the look that finds it standing still never came. No isHittable: the press goes by place.
+            if let frame = try? element.snapshot().frame, window.contains(CGPoint(x: frame.midX, y: frame.midY)) {
                 let middle = CGPoint(x: frame.midX, y: frame.midY)
                 if let before = last, abs(before.x - middle.x) <= 4, abs(before.y - middle.y) <= 4 { return frame }
                 last = middle
@@ -216,16 +218,15 @@ final class Walk {
             }
             pause(0.25)
         } while Date().timeIntervalSince(start) < standing || (last != nil && Date().timeIntervalSince(start) < 2 * standing)
-        throw miss("\(what) is there but cannot be pressed where it stands: \(unpressed(element, in: window, refused: last == nil))")
+        throw miss("\(what) is there but not on the screen and still: \(unpressed(element, in: window, refused: last == nil))")
     }
 
-    /// Why a control that is there got no press, for a miss: whether the last look found it unpressable (`refused`) or only
-    /// moving, its frame and the window's, and what the tree holds at its middle (`standing`): with its frame on the window
-    /// and nothing but itself there, the tree has nothing over it, and what refuses the press is not an element of the app's.
+    /// Why a control that is there got no press, for a miss: whether the last look found its middle off the screen
+    /// (`refused`) or only moving, its frame and the window's, and what the tree holds at its middle (`standing`).
     private func unpressed(_ element: XCUIElement, in window: CGRect, refused: Bool) -> String {
         guard let frame = try? element.snapshot().frame else { return "no snapshot of it" }
         let middle = CGPoint(x: frame.midX, y: frame.midY)
-        return (refused ? "took no press at the last look" : "did not stand still") + ", frame \(frame) in window \(window), at its middle "
+        return (refused ? "its middle off the screen at the last look" : "did not stand still") + ", frame \(frame) in window \(window), at its middle "
             + standing(at: middle).joined(separator: " | ")
     }
 

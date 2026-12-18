@@ -1,21 +1,15 @@
 import Foundation
 
-/// What «Звук записи» offers of a recording's sound (2.0 stage 2; brief 4.13.10; canvas B-147), within the limits
-/// music-core answers (`RecordingWorkAnswer.Limits`, decision record 0042): no limit is written here, only which of
-/// the allowed values get a button of their own.
+/// What «Звук записи» and the shelf's speed offer of a recording's sound (2.0 stage 2; brief 4.13.10; canvas B-147),
+/// within the limits music-core answers (`RecordingWorkAnswer.Limits`, decision record 0042): no limit is written here,
+/// only which of the allowed values get a button of their own.
 extension RecordingWorkAnswer.Limits {
-    /// The speeds with a button under the stepper (B-147: 50, 70, 85, 100 %), those the limits allow.
-    static let speedPresets = [50, 70, 85, 100]
     /// The pause between laps is chosen in whole seconds (B-147: «нет», «1 с», «2 с», «3 с»).
     static let pauseStep = 1000
 
     var speeds: ClosedRange<Int> { minSpeedPercent...max(minSpeedPercent, maxSpeedPercent) }
     var semitones: ClosedRange<Int> { -max(0, maxSemitones)...max(0, maxSemitones) }
     var cents: ClosedRange<Int> { -max(0, maxCents)...max(0, maxCents) }
-
-    var speedPresets: [Int] {
-        Self.speedPresets.filter(speeds.contains)
-    }
 
     /// A pause in the whole seconds it is named by, «2 с».
     static func seconds(of pause: Int) -> Int {

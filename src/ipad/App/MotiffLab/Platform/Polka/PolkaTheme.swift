@@ -135,9 +135,11 @@ struct PolkaAction {
     let perform: () -> Void
 }
 
-/// One option of a choice (segments, a drop-down list): its value and its words.
+/// One option of a choice (segments, a drop-down list): its value and its words, and what VoiceOver says of it where
+/// that is more than the words (the speed's «70» is «70 %», canvas R-05).
 struct PolkaOption<Value: Hashable>: Identifiable {
     let value: Value
     let title: String
+    var spoken: String?
     var id: Value { value }
 }

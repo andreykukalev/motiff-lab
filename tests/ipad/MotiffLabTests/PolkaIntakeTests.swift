@@ -48,6 +48,19 @@ final class PolkaIntakeTests: XCTestCase {
         return try XCTUnwrap(intake.step, "the intake asks or tells within four seconds")
     }
 
+    /// The pieces made since `before`, removed with their sounds after the test, and the summary of the first.
+    private func newPieces(since before: Set<URL>) async throws -> ([URL], PieceSummary) {
+        let made = ProjectFiles.list(in: ProjectFiles.folder).map(\.url).filter { !before.contains($0) }
+        let project = try XCTUnwrap(made.first, "a piece was made")
+        let read = await PieceSummary.read(project)
+        let summary = try XCTUnwrap(read)
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: project)
+            if let id = summary.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
+        }
+        return (made, summary)
+    }
+
     private func entry(_ name: String) -> LibraryEntry {
         LibraryEntry(url: URL(fileURLWithPath: "/library/\(name).motiff.json"), project: name, title: name, composer: nil, tags: [],
                      modified: Date(timeIntervalSince1970: 0))
@@ -186,17 +199,23 @@ final class PolkaIntakeTests: XCTestCase {
         let tone = try intakeTone(named: "By ear \(UUID().uuidString.prefix(8)).wav")
         await intake.add(PolkaIntake.Sound(url: tone, name: tone.lastPathComponent, milliseconds: 1_000, origin: .files), to: .newPiece, in: library)
         if let opened = library.piece?.id { addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: opened) } } }
-        let made = ProjectFiles.list(in: ProjectFiles.folder).map(\.url).filter { !before.contains($0) }
-        let project = try XCTUnwrap(made.first, "a piece was made")
-        let read = await PieceSummary.read(project)
-        let summary = try XCTUnwrap(read)
-        addTeardownBlock {
-            try? FileManager.default.removeItem(at: project)
-            if let id = summary.id { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: id)) }
-        }
+        let (made, summary) = try await newPieces(since: before)
         XCTAssertEqual(made.count, 1)
         XCTAssertTrue(summary.isRecordingOnly)
         XCTAssertNil(intake.landing, "a piece that is only its recording opens on it by itself")
+    }
+
+    /// Andrei's test of 1.20: a recording picked in «Добавить пьесу» made its piece and nothing showed. One recording
+    /// opens on its screen, as one file with notes does.
+    func testOneRecordingPickedInAddPieceOpensItsPiece() async throws {
+        let before = Set(ProjectFiles.list(in: ProjectFiles.folder).map(\.url))
+        let library = library()
+        let tone = try intakeTone(named: "Picked \(UUID().uuidString.prefix(8)).wav")
+        await PolkaLibraryAdding().add([tone], as: .recording, to: library)
+        if let opened = library.piece?.id { addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: opened) } } }
+        let (made, _) = try await newPieces(since: before)
+        XCTAssertEqual(library.piece?.file, made.first, "the piece of the recording is on the screen")
+        XCTAssertTrue(library.piece.map(PolkaLibraryRoot.opens) ?? false, "and it has a screen: its recording's")
     }
 
     func testAProtectedTrackPickedInAddPieceIsRefusedAsProtected() async throws {

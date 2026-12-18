@@ -30,4 +30,12 @@ extension TempoReading {
         if beats > range.upperBound { return .tooFast(most: range.upperBound) }
         return .pace(Self.clamped(Int((Double(beats) * 100 / beatsPerMinute).rounded())))
     }
+
+    /// The typed tempo in half notes a minute where the piece's beat is a half and the field takes quarters (2/2, 3/2;
+    /// Andrei, 2026-12-17): half the quarters, a half rounded up as `quarterNotes` rounds (81 is 41); nil before a
+    /// number and in every other meter.
+    func halves(_ typed: String) -> Int? {
+        guard halfBeat, let quarters = TypedTempo.beats(typed) else { return nil }
+        return (quarters + 1) / 2
+    }
 }

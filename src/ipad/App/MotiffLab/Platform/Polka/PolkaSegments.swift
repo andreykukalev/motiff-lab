@@ -18,7 +18,7 @@ struct PolkaSegments<Value: Hashable>: View {
                 Button { selection = option.value } label: {
                     let title = Text(option.title).polkaText(PolkaType.label).lineLimit(1)
                     // The room beside the title gives way before the title does: seven steps of «Скорость» share a
-                    // panel's width, and «100» was cut to «…» between its sides (screens of 16 December).
+                    // popover's width, and «100» was cut to «…» between its sides (screens of 16 December).
                     ViewThatFits(in: .horizontal) {
                         title.padding(.horizontal, PolkaSpace.md)
                         title
@@ -27,6 +27,7 @@ struct PolkaSegments<Value: Hashable>: View {
                 }
                 .buttonStyle(PolkaSegmentStyle(chosen: chosen, surface: surface))
                 .polkaSelected(chosen)
+                .accessibilityLabel(option.spoken ?? option.title)
             }
         }
         .padding(PolkaSpace.xs)

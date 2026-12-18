@@ -207,6 +207,10 @@ final class RecordingPlayer: ObservableObject {
     private var lapsBefore = 0
     /// The loop is a stretch heard once (`playOnce`): its lap's end stops the sound.
     private var once = false
+    /// What the stretch unit holds of the file, in its frames, whatever the speed: its latency (E-recloop-12).
+    private var held: Int64 = 0
+    /// The silence played behind a run's last stretch, `RecordingRun.flush` frames long (E-recloop-12).
+    private var silence: AVAudioPCMBuffer?
     /// The pause between laps under way.
     private var resting: Task<Void, Never>?
     /// Pauses the sound on a call, in the background and when the headphones go, and starts the engine again
@@ -228,7 +232,7 @@ final class RecordingPlayer: ObservableObject {
     private struct Running {
         let plan: RecordingRun
         let number: Int
-        /// The latency downstream of the node as the run began, in seconds.
+        /// The latency after the stretch unit as the run began (the mixer's and the output's), in seconds.
         let latency: Double
         /// When the run began (`CACurrentMediaTime`).
         let began = CACurrentMediaTime()
@@ -294,6 +298,8 @@ final class RecordingPlayer: ObservableObject {
         length = RecordingRun.milliseconds(at: frames, rate: sampleRate)
         unit.rate = Float(tempo.percent) / 100
         tunePitch()
+        held = Int64((max(0, unit.latency) * sampleRate).rounded(.up))
+        silence = Self.silence(lasting: RecordingRun.flush(held: held, rate: sampleRate), format: format)
         ready = true
     }
 
@@ -368,21 +374,26 @@ final class RecordingPlayer: ObservableObject {
     }
 
     /// A new run of the node from the place: what was scheduled goes and the first stretch plays, with the laps queued
-    /// behind it. Nothing runs when the engine is stopped. Changes `run`.
+    /// behind it, or the silence that lets the stretch unit play the last stretch out (E-recloop-12). Nothing runs when
+    /// the engine is stopped. Changes `run`.
     private func start() {
         settle()
-        guard let file, audio.isRunning else { return }
+        guard let file, let silence, audio.isRunning else { return }
         let plan = RecordingRun(from: place, loop: loop, length: frames, seamless: lapPause == 0 && !once)
         guard !plan.first.isEmpty else { return end() }
         runs += 1
-        Self.schedule(plan.first, of: file, on: node, run: runs, to: self)
+        Self.schedule(plan.first, of: file, on: node, then: plan.lap == nil ? nil : Self.told(run: runs, to: self))
         if let lap = plan.lap {
             for _ in 0..<plan.lapsQueued(ahead: Int64(sampleRate * Self.queuedSeconds)) {
-                Self.schedule(lap, of: file, on: node, run: runs, to: self)
+                Self.schedule(lap, of: file, on: node, then: Self.told(run: runs, to: self))
             }
+        } else {
+            node.scheduleBuffer(
+                silence, at: nil, options: [], completionCallbackType: .dataPlayedBack, completionHandler: Self.told(run: runs, to: self)
+            )
         }
         node.play()
-        run = Running(plan: plan, number: runs, latency: node.outputPresentationLatency)
+        run = Running(plan: plan, number: runs, latency: max(0, node.outputPresentationLatency - unit.latency))
     }
 
     /// The run under way scheduled anew from where it is heard: a loop or a pause changed while it sounds.
@@ -392,27 +403,33 @@ final class RecordingPlayer: ObservableObject {
         show(run == nil ? .stopped : .playing)
     }
 
-    /// A stretch of the file queued on the node; its end, once heard, is told on the main thread with the run it belongs
-    /// to. Made outside the main actor: the node calls back on a thread of its own.
+    /// A stretch of the file queued on the node, with what it does once the stretch is heard.
     private nonisolated static func schedule(
-        _ stretch: Range<Int64>, of file: AVAudioFile, on node: AVAudioPlayerNode, run: Int, to owner: RecordingPlayer
+        _ stretch: Range<Int64>, of file: AVAudioFile, on node: AVAudioPlayerNode, then told: AVAudioPlayerNodeCompletionHandler?
     ) {
         node.scheduleSegment(
             file, startingFrame: stretch.lowerBound, frameCount: AVAudioFrameCount(clamping: stretch.count), at: nil,
-            completionCallbackType: .dataPlayedBack
-        ) { [weak owner] _ in
+            completionCallbackType: .dataPlayedBack, completionHandler: told
+        )
+    }
+
+    /// What the node calls once a stretch, or the silence behind the last, was heard: `played` on the main thread with
+    /// the run it belongs to. Made outside the main actor: the node calls back on a thread of its own.
+    private nonisolated static func told(run: Int, to owner: RecordingPlayer) -> AVAudioPlayerNodeCompletionHandler {
+        { [weak owner] _ in
             guard let owner else { return }
             Task { @MainActor in owner.played(run: run) }
         }
     }
 
-    /// A stretch scheduled was heard to its end. The node also says so for everything `stop` or a change of the audio
-    /// route takes off it unplayed: an earlier run's end is dropped, and so is one the engine and the node's own clock
-    /// do not bear out.
+    /// A lap of seamless laps, or the silence behind a run's last stretch, was heard to its end: then the stretch's
+    /// last frame was heard, the stretch unit let out (E-recloop-12). The node also says so for everything `stop` or a
+    /// change of the audio route takes off it unplayed: an earlier run's end is dropped, and so is one the engine and
+    /// the node's own clock do not bear out.
     private func played(run number: Int) {
         guard let running = run, running.number == number, let file, audio.isRunning, node.isPlaying else { return }
         if let lap = running.plan.lap {
-            Self.schedule(lap, of: file, on: node, run: number, to: self)
+            Self.schedule(lap, of: file, on: node, then: Self.told(run: number, to: self))
             return
         }
         _ = heardPlace()
@@ -428,12 +445,13 @@ final class RecordingPlayer: ObservableObject {
         }
     }
 
-    /// A lap ended with a pause set: the sound waits the pause at the loop's start, then goes round again. Changes the
-    /// place and the laps; starts the wait.
+    /// A lap ended with a pause set: the sound waits the pause at the loop's start, counted from the lap's last frame
+    /// heard (E-recloop-12), then goes round again. Changes the place and the laps; starts the wait.
     private func rest() {
         guard let loop else { return }
         close(at: loop.lowerBound, laps: 1)
-        let pause = lapPause
+        let flush = Int64(silence?.frameLength ?? 0)
+        let pause = RecordingRun.wait(lapPause, flush: flush, held: held, rate: sampleRate, speed: Double(unit.rate))
         resting = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(pause))
             guard !Task.isCancelled, let self else { return }
@@ -455,10 +473,11 @@ final class RecordingPlayer: ObservableObject {
         resting?.cancel()
         resting = nil
         guard run != nil else { return }
-        let at = heardPlace()
+        let heard = heardPlace()
+        let at = run?.plan.goesOn(from: heard, loop: loop) ?? heard
         close(at: at.frame, laps: at.laps)
         // What the unit still holds of the sound is dropped: a pause is silent at once, also at a quarter of the speed.
-        // A lap or the file that ended by itself (`rest`, `end`) is left to sound out.
+        // A lap or the file that ended by itself (`rest`, `end`) was played out through it first (E-recloop-12).
         unit.reset()
     }
 
@@ -485,7 +504,7 @@ final class RecordingPlayer: ObservableObject {
            let played = node.playerTime(forNodeTime: rendered), played.isSampleTimeValid {
             let since = rendered.isHostTimeValid ? CACurrentMediaTime() - AVAudioTime.seconds(forHostTime: rendered.hostTime) : 0
             let heard = RecordingRun.heard(
-                played: played.sampleTime, since: since, latency: running.latency, perSecond: sampleRate * Double(unit.rate)
+                played: played.sampleTime, since: since, latency: running.latency, held: held, perSecond: sampleRate * Double(unit.rate)
             )
             // Never more than the time since the run began holds at the fastest speed: the node's clock is not trusted
             // for more, as before its first render of the run.
@@ -494,6 +513,16 @@ final class RecordingPlayer: ObservableObject {
             run = running
         }
         return running.plan.place(after: running.furthest)
+    }
+
+    /// `frames` of silence in the file's format, for the node to play out the stretch unit; nil when none can be made.
+    private static func silence(lasting frames: Int64, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(clamping: max(1, frames))) else { return nil }
+        buffer.frameLength = buffer.frameCapacity
+        for channel in UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList) {
+            if let data = channel.mData { memset(data, 0, Int(channel.mDataByteSize)) }
+        }
+        return buffer
     }
 
     /// A call, Siri or another app's sound took the audio, the app went to the background or the headphones went

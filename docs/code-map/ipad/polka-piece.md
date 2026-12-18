@@ -20,7 +20,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the shelf does not observe the player's position reports).
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл), «±1 такт» (`listenAround`: the
   kept `PlacesInTurn` with one place, the loop given back after), the neighbouring stretches and «+ дальше»
-  (`SelectionNext` with no phrases, `PolkaPlaceMoves.previous`), the tempo in 1 % steps and the ramp
+  (`SelectionNext` with no phrases, `PolkaPlaceMoves.previous`), the ramp
   (`TempoSetting`, `Player.startRamp`), and their notices (the piece's ends, the join, the ramp's steps and its stop,
   the visit resumed, B-105).
 - `PolkaPlaceMoves.swift`: the pure rules the kept ones do not make: the stretch before the place, the bars around it.
@@ -59,7 +59,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`PolkaPieceSession.coverNotes`, from `materials.shown` alone: a covered page takes no key and turns nothing,
   `ScoreController.covered`); the library's notice is told by the screen on top only; and «К нотам» only takes the
   recording's screen away. The notes: the web view in `content`,
-  `PolkaPieceStrip`, `PolkaPieceShelf`, «Скорость» as its panel; the page told the view for the shape and concert mode; in sight-reading
+  `PolkaPieceStrip`, `PolkaPieceShelf`; the page told the view for the shape and concert mode; in sight-reading
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceTopBar.swift` (`PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
@@ -79,11 +79,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe, its label at the top's end held to leave), `PolkaPieceStrip.swift` (the whole piece in one line;
   the stretch in view is read as the pages move and once they are drawn, `ScoreController.$shown`), `PolkaPieceShelf.swift` (B-62 to B-66:
-  place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands, in the kit's `PolkaShelfRows`; the
-  `PolkaTempo` of either screen's shelf, `PolkaTempo.init(tempo:text:…step:)`),
-  `PolkaSpeedPanel.swift` («Скорость», B-65, brief 4.4.5: the pace's slider in 1 % steps, its coarse steps, the ramp,
-  the piece's tempo, and «Ввести свой» by the tempo heard; `PolkaSpeedPanelHost` with the place's row), `PolkaOwnTempo.swift` («Свой темп»:
-  the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`),
+  place block with the neighbours, Play, «Повтор», «±1 такт», «+ дальше», the tempo, the hands, in the kit's `PolkaShelfRows`),
+  `PolkaSpeedControl.swift` (the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
+  `TempoReading.step`, held faster, and the number's popover: value and beat, presets, slider, hint, the screen's
+  `extra`; the speed is the caller's binding), `PolkaPieceSpeed.swift` (the notes' `extra`: «Ввести свой», the ramp,
+  the piece's tempo; it replaced the side panel «Скорость»), `PolkaOwnTempo.swift` («Свой темп»:
+  the dialog with one number field in the piece's beat, the docked keyboard on its digits when touched, its percent or the bound it passed beside it, `OwnTempo`, and under it in 2/2 and 3/2 the quarters in halves, `TempoReading.halves` from `halfBeat`, the first bar's `beatTicks`),
   `PolkaPiecePanelHost.swift` (`PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
   normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи»), `PolkaPiecePlaceLine.swift` (the bars and systems from the

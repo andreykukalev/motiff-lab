@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 78 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 80 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 78);
+    assert.equal(Object.keys(icons).length, 80);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -101,6 +101,39 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
     for (const gone of ["segment-height", "segment-group-height", "line-width", "answer-stripe-dash", "panel-icon-tile", "panel-portrait-height"]) {
         assert.equal(gone in readJson(MEASURES), false, gone);
     }
+});
+
+// The kit of 17 December (kit rules, «Курсор звука, место и что звучит», «Игра с листа: выход сдвигом»; Andrei's answers 8
+// and 9): the light strip is 48 high, the red cursor has its colours, and the slider's parts, its opacity and its
+// threshold are tokens, written for the iPad and the notes page.
+test("the strip, the cursor and the sight-reading slider of 17 December are the kit's tokens", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    const [light, dark] = css.split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let strip: CGFloat = 48\n/);
+    assert.match(swift, /static let playhead = PolkaColorPair\(light: PolkaRGBA\(0xD2381C\), dark: PolkaRGBA\(0xFF8A70\)\)/);
+    assert.match(swift, /static let playheadText = PolkaColorPair\(light: PolkaRGBA\(0xB8301A\)\)/);
+    assert.match(swift, /static let viewportFill = PolkaColorPair\(light: PolkaRGBA\(0x141414, alpha: 0\.07\)\)/);
+    assert.match(swift, /static let exitSlider = CGSize\(width: 216, height: 44\)\n {4}static let exitSliderHandle: CGFloat = 36\n {4}static let exitSliderTop: CGFloat = 24\n/);
+    assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
+    assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n\}/);
+    assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
+    assert.match(light, /--polka-size-strip: 48px;/);
+    assert.match(light, /--polka-color-playhead: #D2381C;/);
+    assert.match(dark, /--polka-color-playhead: #FF8A70;/);
+    assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
+    assert.match(light, /--polka-opacity-exit-slider-rest: 0\.85;/);
+});
+
+// The speed control of 18 December (kit rules, «Скорость (и у нот, и у записи)»): its hold steps faster, at times the kit
+// does not give yet (question 1 to Andrei), kept as measures of their own: a measure in ms is a duration in seconds.
+test("the hold's times are measures in seconds for the iPad and in ms for the notes page", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    assert.match(swift, /static let holdDelay: TimeInterval = 0\.4\n/);
+    assert.match(swift, /static let holdFastInterval: TimeInterval = 0\.06\n/);
+    assert.match(swift, /static let speedPopoverWidth: CGFloat = 430\n/);
+    assert.match(css, /--polka-measure-hold-interval: 150ms;/);
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
