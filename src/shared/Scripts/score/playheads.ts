@@ -118,7 +118,7 @@ export class ScorePlayheadMarks {
         if (said === "" && this.words === null) {
             return;
         }
-        const words = (this.words ??= mark(WORDS_CLASS));
+        const words = (this.words ??= overlayMark(WORDS_CLASS));
         if (words.parentElement !== black) {
             black.append(words);
         }
@@ -137,7 +137,7 @@ export class ScorePlayheadMarks {
 
 /** The cursor's line, itself the handle when the host grabs. */
 function blackMark(grab: ((event: PointerEvent) => void) | null): HTMLElement {
-    const line = mark(BLACK_CLASS);
+    const line = overlayMark(BLACK_CLASS);
     if (grab !== null) {
         // The iPad's score.css gives it a touch target and keeps the page still there.
         line.classList.add("grip");
@@ -146,8 +146,12 @@ function blackMark(grab: ((event: PointerEvent) => void) | null): HTMLElement {
     return line;
 }
 
-/** An overlay over the score that takes no taps and is not read out. */
-function mark(className: string): HTMLElement {
+/**
+ * A mark over the score that takes no press and is not read out (VoiceOver has the cursor's and the place's words from
+ * Swift), hidden until it is placed: the one helper of the cursor's marks, the page's line and wash (page-playheads.ts)
+ * and the bar before the place (page-lead-bar.ts).
+ */
+export function overlayMark(className: string): HTMLElement {
     const element = document.createElement("span");
     element.className = className;
     element.setAttribute("aria-hidden", "true");

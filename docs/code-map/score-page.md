@@ -64,6 +64,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   strip goes there in Select (`grabs`' `tapped`).
 - `page-lead-bar.ts` (17.12, C-04): the bar before the place while «Такт до места» sounds it (`drawLeadBar`, from
   `PagePlayheads.lead`, drawn by `playheads` and `layout`): hatched, a dashed edge, its words under it; none in focus.
+  Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the

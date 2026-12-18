@@ -121,7 +121,8 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 .sel-target { position: absolute; z-index: 1; width: var(--polka-measure-place-edge); height: var(--polka-space-sm); background: var(--polka-color-edge); transform: translate(-50%, -100%); pointer-events: none; }
 
 /* The bar before the place while «Такт до места» sounds it (17.12, C-04, page-lead-bar.ts): hatched brass, a dashed `edge`
-   border open toward the place, no handles; its words under its left end. */
+   border open toward the place, no handles; its words under its left end. Its stripes take the brass the place is
+   filled with where it is drawn: `band` over the notes here, `brass` on the strip (PolkaPieceStrip), as C-04 draws them. */
 .lead-bar {
   position: absolute;
   box-sizing: border-box;

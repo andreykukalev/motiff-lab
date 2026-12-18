@@ -59,7 +59,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   each with its words; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
-  observes the player, its value the bar, adjustable a bar at a time),
+  observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
+  VoiceOver runs), its value the bar, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к курсору · такт N» whenever the cursor is out of
   sight, playing or not, C-07, why the page does not follow only while playing; the zoom's notice, the session's notice
   above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,

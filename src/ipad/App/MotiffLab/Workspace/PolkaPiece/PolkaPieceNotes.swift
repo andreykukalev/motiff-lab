@@ -121,15 +121,18 @@ struct PolkaPieceNotes: View {
 
 /// The sound's cursor for VoiceOver (kit «Курсор звука, место и что звучит», 17.12): «Курсор звука», its value the bar it
 /// is in («такт 3»), a swipe up or down a bar later or earlier, over its line where the page reported it. It alone
-/// observes the player, so the notes' other elements are not built again with each position the player reports.
+/// observes the player and the line's place, so the notes' other elements are not built again with each position the
+/// player reports. The place follows what moves the line on the screen: the page's report of it, and a scroll or zoom of
+/// the notes while the sound stands, which the page does not report again (#1053 review).
 struct PolkaSoundCursorElement: View {
     let session: PolkaPieceSession
     @ObservedObject var player: Player
     let score: ScoreController
+    /// The line on the screen, in the notes' view.
+    @State private var line: HeadGrip?
 
     var body: some View {
         let text = session.text
-        let line = score.ink.heads().first
         let width = line == nil ? 0 : PolkaSize.touchMin
         let height = line.map { max($0.bottom.y - $0.top.y, PolkaSize.touchMin) } ?? 0
         return Color.clear
@@ -143,6 +146,23 @@ struct PolkaSoundCursorElement: View {
             .accessibilityAdjustableAction { direction in
                 session.moveSound(by: direction == .increment ? 1 : -1)
             }
+            // `$grips` tells a new report before it is kept: placed from what it tells.
+            .onReceive(score.headSpots.$grips) { grips in place(score.inView(grips).first) }
+            .onReceive(score.webView.scrollView.publisher(for: \.contentOffset)) { _ in followScroll() }
+            .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
+                followScroll()
+            }
+    }
+
+    /// The line where the notes' scroll has taken it, while VoiceOver runs (no one else reads this element), so a scroll
+    /// without VoiceOver draws nothing more.
+    private func followScroll() {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        place(score.ink.heads().first)
+    }
+
+    private func place(_ now: HeadGrip?) {
+        if now != line { line = now }
     }
 }
 
