@@ -111,9 +111,6 @@ enum ViewStates {
     static func pdfKey(_ id: String) -> String { "motiff.view.pdf.\(id)" }
     /// The page last under the bar, as the PDF view always kept it, the web app's `pdf.page.<id>` too.
     static func pdfPageKey(_ id: String) -> String { "motiff.pdf.page.\(id)" }
-    /// Where the sound of a piece that is only its recording was left, in milliseconds (`PolkaRecordingSession.keepPlace`):
-    /// the library card's «Ваше место», «0:12 записи» (E-polka-library-1).
-    static func recordingPlaceKey(_ id: String) -> String { "motiff.recording.place.\(id)" }
 
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))

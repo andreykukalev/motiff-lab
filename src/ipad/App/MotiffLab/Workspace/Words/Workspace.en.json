@@ -454,7 +454,6 @@
   "polkaLibrary.stopped.bar": "bar {0}",
   "polkaLibrary.stopped.bars": "bars {0}–{1}",
   "polkaLibrary.stopped.page": "page {0}",
-  "polkaLibrary.stopped.recording": "recording at {0}",
   "polkaLibrary.stopped.percent": "{0} %",
   "polkaLibrary.stopped.loop": "loop",
   "polkaLibrary.hands.left": "left hand",

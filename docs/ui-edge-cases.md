@@ -2297,13 +2297,11 @@ The library's card, letter groups, index, «Подробно/Кратко» and 
 L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
 
 - `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
-  a card not read yet says «—», no place made up; a recording alone says where its sound was left on this iPad,
-  «0:12 записи» (kept as the screen goes or the app leaves it, once its sound was opened), else «ещё не открывали»; a
-  piece with notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what
-  music-core or the device keeps is said (`docs/ui-conventions.md`); kit rules «Справа» («3:12 записи»), the stage 2
-  screens check S9 (18.12: «—» for a recording that was played) · 2.0 stage 1 lane library-redo, stage 2 screens fix
-  (`PolkaLibraryRulesTests.testARecordingAloneSaysWhereItsSoundWasLeft`,
-  `PolkaRecordingSessionTests.testWhereTheSoundWasLeftIsKeptForTheLibrarysCard`)
+  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound that the recording also opens at
+  (the stage 2 screens check S9: a question for Andrei, the card would otherwise name a place the piece does not open
+  at); a piece with notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what
+  music-core or the device keeps is said (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
+  (`PolkaLibraryRulesTests.testARecordingAloneHasNoPlaceMadeUp`)
 - `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
   order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
   for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0

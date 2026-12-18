@@ -106,27 +106,16 @@ final class PolkaRecordingSession: ObservableObject {
         ProbeCounts.shared.mark("wave")
     }
 
-    /// The screen went: the sound's place is kept on this iPad (`keepPlace`), the sound stops and its audio with it, and
-    /// the piece's file is written with the sound's settings as changed.
+    /// The screen went: the sound stops and its audio with it, and the piece's file is written with the sound's
+    /// settings as changed.
     func disappeared() {
-        keepPlace()
         player.shutdown()
         Task { [settings] in await settings.save() }
     }
 
-    /// The app left the screen: the sound's place is kept on this iPad and the piece's file is written, in the time
-    /// iPadOS gives for it.
+    /// The app left the screen: the piece's file is written, in the time iPadOS gives for it.
     func wentToBackground() {
-        keepPlace()
         BackgroundTime.run { [settings] in await settings.save() }
-    }
-
-    /// Writes where the sound is to this iPad's defaults (`ViewStates.recordingPlaceKey`), for the library card's «Ваше
-    /// место» («0:12 записи», kit rules, «Библиотека: карточка пьесы»; E-polka-library-1): of a piece that is only its
-    /// recording, once its sound was opened. Read by `PolkaLibraryFactsWords.place`.
-    func keepPlace(in defaults: UserDefaults = .standard) {
-        guard sound == .ready, piece.recording != nil, let id = piece.own?.id else { return }
-        defaults.set(player.heard, forKey: ViewStates.recordingPlaceKey(id))
     }
 
     private func wire() {

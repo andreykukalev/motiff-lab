@@ -3,9 +3,9 @@ import SwiftUI
 /// What a card says of a piece's music, in words (kit rules, «Библиотека: карточка пьесы»; canvas L2-01…L2-06, B-12):
 /// «ля минор · 3/4», a key the app read from the notes as «≈ ля минор» (VoiceOver: «предположительно ля минор»), with
 /// «♩ = 72» for a recent piece; «нот пока нет» for a piece without notes (brief 4.1.2: the summary is only a piece with
-/// notes'); «Ваше место», where the piece opens: «такты 1–16», «такт 33», «начало», a PDF's «страница 3», a
-/// recording's «0:12 записи», or that it was never opened. Only what music-core worked out (`PolkaPieceCard`) or the
-/// device keeps (the PDF's page, the recording's place) is said; nothing is guessed.
+/// notes'); «Ваше место», where the piece opens: «такты 1–16», «такт 33», «начало», a PDF's «страница 3», or that it was
+/// never opened. Only what music-core worked out (`PolkaPieceCard`) or the device keeps (the PDF's page) is said;
+/// nothing is guessed.
 enum PolkaLibraryFactsWords {
     static let separator = " · "
     /// The kit's sign of a key the app assumed («≈ ре минор»).
@@ -17,7 +17,8 @@ enum PolkaLibraryFactsWords {
         case at(String)
         /// Never worked from: «ещё не открывали».
         case notOpened
-        /// Its card not read yet: «—», no value made up.
+        /// Its card not read yet, or a piece that is its recording alone, whose place in the sound the library does not
+        /// keep: «—», no value made up (the kit's «3:12 записи» waits for one).
         case unknown // E-polka-library-1
     }
 
@@ -34,11 +35,6 @@ enum PolkaLibraryFactsWords {
         if entry.withoutNotes {
             let page = entry.project.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
             return page > 0 ? .at(text.format("polkaLibrary.stopped.page", String(page))) : .notOpened
-        }
-        if !entry.sources.contains(.notes), entry.sources.contains(.recording) {
-            // A piece that is only its recording: where its sound was left, as this iPad keeps it (E-polka-library-1).
-            let kept = entry.project.flatMap { defaults.object(forKey: ViewStates.recordingPlaceKey($0)) as? Int }
-            return kept.map { Place.at(text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
         }
         guard entry.sources.contains(.notes), let card else { return .unknown }
         guard let stopped = card.stopped else { return .notOpened }

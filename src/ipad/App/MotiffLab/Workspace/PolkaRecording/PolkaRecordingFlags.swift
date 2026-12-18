@@ -87,6 +87,8 @@ struct PolkaRecordingFlagLanes: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // Lines and names, one each for each anchor (the type's contract); anything else is not laid out.
+        guard subviews.count == anchors.count * 2 else { return }
         let laid = lanes(subviews)
         for (index, anchor) in anchors.enumerated() {
             let x = bounds.minX + anchor.x
