@@ -23,7 +23,6 @@ import {
     type PlaceRule,
     type Tap,
     doubleTap,
-    edgeHandles,
     headAt,
     movedEdge,
     onEdgeHandle,
@@ -36,7 +35,7 @@ import {
     scrollStep,
 } from "../selection/selection-places.js";
 import { type RectSystem, rectPassage } from "../selection/selection-rect.js";
-import { clearOverlays, drawEdges, drawOverlays } from "./selection-place-draw.js";
+import { clearOverlays, drawEdges, drawOverlays, edgeRings } from "./selection-place-draw.js";
 
 /** What the layer needs from the page. */
 export interface PlaceHost {
@@ -133,8 +132,8 @@ export class PlaceLayer {
     }
 
     /**
-     * Whether a press at a point of the window lands on a handle of the selection's edges (`onEdgeHandle`): there the edge
-     * wins over a playhead's handle under it, so the host leaves the press to this layer; elsewhere on the edge the
+     * Whether a press at a point of the window lands on a handle of the selection's edges, its ring (`ringAt`): there the
+     * edge wins over a playhead's handle under it, so the host leaves the press to this layer; elsewhere on the edge the
      * playhead is taken first (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test; before, the whole edge won).
      */
     handleAt(event: PointerEvent): boolean {
@@ -142,8 +141,20 @@ export class PlaceLayer {
         if (!this.host.on() || (rule !== "now" && rule !== "touch") || this.selection() === null) {
             return false;
         }
-        const at = this.point(event.clientX, event.clientY);
-        return onEdgeHandle(edgeHandles(bandBoxes(this.root)), at.x, at.y);
+        return this.ringAt(this.point(event.clientX, event.clientY)) !== undefined;
+    }
+
+    /**
+     * The edge whose ring a press at a point of the content lands on, in the ring's touch target (`edgeRings`,
+     * `onEdgeHandle`), the nearer across where both reach it; undefined for neither.
+     */
+    private ringAt(at: { x: number; y: number }): "edge-start" | "edge-end" | undefined {
+        const { rings, reach } = edgeRings(this.root, bandBoxes(this.root));
+        const [start, end] = rings.map((ring) => (onEdgeHandle([ring], at.x, at.y, reach) ? ring : undefined));
+        if (start !== undefined && (end === undefined || Math.abs(at.x - start.x) <= Math.abs(at.x - end.x))) {
+            return "edge-start";
+        }
+        return end === undefined ? undefined : "edge-end";
     }
 
     /**
@@ -218,7 +229,8 @@ export class PlaceLayer {
         }
         const at = this.point(event.clientX, event.clientY);
         const selection = this.selection();
-        const place = placeAt(selection, at.x, at.y, bandBoxes(this.root), onMusic(geometry, at.x, at.y));
+        // An edge's ring takes a press in its own touch target, also below the reach of the edge's line (placeAt).
+        const place = (selection === null ? undefined : this.ringAt(at)) ?? placeAt(selection, at.x, at.y, bandBoxes(this.root), onMusic(geometry, at.x, at.y));
         const drag: PlaceDrag = {
             pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
             gesture: placePress(place, rule), id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,

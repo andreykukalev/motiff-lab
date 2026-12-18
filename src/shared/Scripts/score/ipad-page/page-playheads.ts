@@ -48,14 +48,15 @@ const heads = new ScorePlayheadMarks(document.body, {
  * sixteenth grid. Swift is told it is taken, its places once a frame and its letting go (`drag`), and runs the playback
  * model. A finger always takes it; the Pencil does, except where it writes (the Pen): there it writes, as the design has
  * it. In Select the stylus selects on the line, as on the roll (lineTakesHead, Andrei's 0.7 answer 5; v1.11, E-shelf-5):
- * its press goes on to the place layer beneath.
+ * its press goes on to the place layer beneath; on the line's head, above the staves, it takes the cursor (`heads.onHead`,
+ * Andrei, 2026-12-18, answer 1: the Pencil has its own way to the cursor, brief 7.26).
  */
 export const grabs = new ScoreGrab({
     geometry: () => state.geometry,
     onsetOf: (id) => state.timeline?.onsetOf(id),
     selection: () => state.heads?.selection ?? null,
-    takes: (pointerType, handle) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
-        && (handle !== "black" || lineTakesHead(pointerType, state.input?.stylus === true, placesOn())),
+    takes: (pointerType, handle, at) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
+        && (handle !== "black" || lineTakesHead(pointerType, state.input?.stylus === true, placesOn()) || heads.onHead(at.y)),
     point: (event) => documentPoint(event),
     moved: () => reportPlace(drawHeads()),
     // A tap on the line's strip is a tap at its point (E-shelf-5): in Select the place layer's (a finger's; the stylus never

@@ -6,6 +6,7 @@
 // extending (`.sel-add`) and pale ticks where a moving edge can stop (`.sel-target`). The layer (selection-place-layer.ts)
 // takes the presses and says what to show; this only draws it, in the score's content pixels.
 
+import { token } from "../layout/tokens.js";
 import type { Rect } from "./page-reader.js";
 import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import { setBox } from "./selection-boxes.js";
@@ -52,8 +53,20 @@ export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Pl
 }
 
 /**
- * An edge from `top` down to `handle`, its foot, under which score.css hangs its ring (`.sel-edge::after`) and where the
- * layer's `handleAt` takes a press on it.
+ * The rings of the edges drawn over `boxes`, where score.css hangs them under the feet (`.sel-edge::after`: half the
+ * brackets' width down, then half the ring), and how far round their centres a press takes them: half a touch target
+ * (kit rules, «кольцо 18 в зоне 44»; Andrei, 2026-12-18, answer 2; E-pagecursor-3). The edges
+ * are still drawn down to their feet (`edgeHandles`).
+ */
+export function edgeRings(root: Element, boxes: readonly PlaceBox[]): { rings: EdgeHandle[]; reach: number } {
+    const measure = (name: string): number => Number.parseFloat(token(name, root)) || 0;
+    const drop = (measure("polka-measure-place-bracket-width") + measure("polka-measure-place-ring")) / 2;
+    return { rings: edgeHandles(boxes).map(({ x, y }) => ({ x, y: y + drop })), reach: measure("polka-size-touch-min") / 2 };
+}
+
+/**
+ * An edge from `top` down to `handle`, its foot, under which score.css hangs its ring (`.sel-edge::after`), where the
+ * layer's `handleAt` takes a press on it (`edgeRings`).
  */
 function edge(which: "start" | "end", handle: EdgeHandle, top: number, hot: boolean): HTMLElement {
     const element = document.createElement("div");

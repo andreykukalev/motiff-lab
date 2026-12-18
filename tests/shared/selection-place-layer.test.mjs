@@ -66,6 +66,9 @@ globalThis.window = {
     innerHeight: 1000,
 };
 globalThis.Element = FakeElement;
+// The kit's measures an edge's ring takes a press by (polka-tokens.css): the ring 18 under brackets 3 wide, a touch target 44.
+const TOKENS = { "--polka-measure-place-bracket-width": "3px", "--polka-measure-place-ring": "18px", "--polka-size-touch-min": "44px" };
+globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => TOKENS[name] ?? "" });
 
 const { PlaceLayer } = await import("../../src/shared/wwwroot/js/score/selection-place-layer.js");
 const { edgeHandles } = await import("../../src/shared/wwwroot/js/selection/selection-places.js");
@@ -160,7 +163,7 @@ test("an edge's grip, anywhere along the band's height, moves that edge", () => 
     assert.ok(root.children.filter((child) => child.className.startsWith("sel-edge")).length === 2, "the edges are drawn over the band again");
 });
 
-test("an edge's foot, where score.css draws its knob, is where its handle takes a press (edgeHandles), so the two cannot drift apart", () => {
+test("an edge is drawn down to its foot (edgeHandles), under which score.css hangs the ring that takes a press, so the two cannot drift apart", () => {
     const { root, layer } = page();
     layer.decorate();
     const drawn = root.children.filter((child) => child.className.startsWith("sel-edge"))
@@ -168,6 +171,13 @@ test("an edge's foot, where score.css draws its knob, is where its handle takes 
     const band = root.children.find((child) => child.className === "sel-band");
     const box = { left: parseFloat(band.style.left), top: parseFloat(band.style.top), right: parseFloat(band.style.left) + parseFloat(band.style.width), bottom: parseFloat(band.style.top) + parseFloat(band.style.height) };
     assert.deepEqual(drawn, edgeHandles([box]));
+});
+
+test("an edge's ring takes a press in its touch target, also below the reach of the edge's line (E-pagecursor-3)", () => {
+    const { said, gesture } = page();
+    // The start's ring centre is at (300, 318.5); 18 under it is 28.5 under the foot, past EDGE_REACH (20) of the edge itself.
+    gesture([[300, 336.5], [100, 336.5]]);
+    assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 2 * BAR }, how: "edit" }, "the start edge moved, no new passage drawn");
 });
 
 test("a move from inside extends the selection, the addition dashed while it goes", () => {
@@ -337,7 +347,11 @@ test("the click after a stylus' tap is swallowed whenever it comes, until the ne
 test("a playhead's handle at the selection's edge takes the press; only on the edge's own handle the edge wins (0.8 finding 1)", () => {
     const { layer } = page();
     const at = (x, y, pointerType = "pen") => ({ pointerType, clientX: x, clientY: y });
-    assert.equal(layer.handleAt(at(300, 308)), true, "the start edge's knob, at the foot of the band");
+    assert.equal(layer.handleAt(at(300, 308)), true, "the start edge's ring, under the foot of the band");
+    // The ring's centre hangs 10.5 under the foot (308): half the brackets' 3 and half the ring's 18 (score.css .sel-edge::after).
+    assert.equal(layer.handleAt(at(300, 318.5 + 18)), true, "18 under the ring's centre, in its touch target of 44 (Andrei, 2026-12-18, answer 2)");
+    assert.equal(layer.handleAt(at(300 - 15, 318.5 + 15)), true, "beside and under the ring, within 22 of its centre");
+    assert.equal(layer.handleAt(at(300, 318.5 + 23)), false, "past the touch target: the notes, as before");
     assert.equal(layer.handleAt(at(500, 308)), true, "the end edge's knob");
     assert.equal(layer.handleAt(at(300, 90)), false, "at the edge's top, where the blue playhead's knob stands: the playhead");
     assert.equal(layer.handleAt(at(300, 200)), false, "up the edge, away from its knob: the playhead");

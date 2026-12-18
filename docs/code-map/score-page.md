@@ -59,7 +59,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `PagePlayheads.words`; no second line held to the selection), the line of before the modes, `returnToPlayhead`, `heads`
   (the `Grip` with its top and bottom, the line's whole length) and `playheadAway`, playing or standing, again as the page
   scrolls (`reportPlayheadAway`, C-07); `grabs`' `takes` leaves the line to the stylus in Select with the stylus mode
-  (`lineTakesHead`, `placesOn`, `input.stylus`, E-shelf-5): its press goes on to the place layer; a finger's tap on the
+  (`lineTakesHead`, `placesOn`, `input.stylus`, E-shelf-5), but not its head (`heads.onHead`, E-pagecursor-6): its press
+  goes on to the place layer; a finger's tap on the
   strip goes there in Select (`grabs`' `tapped`).
 - `page-lead-bar.ts` (17.12, C-04): the bar before the place while «Такт до места» sounds it (`drawLeadBar`, from
   `PagePlayheads.lead`, drawn by `playheads` and `layout`): hatched, a dashed edge, its words under it; none in focus.

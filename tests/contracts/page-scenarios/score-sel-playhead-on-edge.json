@@ -3,7 +3,7 @@
   "protects": [
     "SEL-02"
   ],
-  "says": "With the sound's cursor on the selection's start edge (17.12: one cursor, its line its handle), a finger on the line takes the cursor first, and the edge is dragged by its own ring; standing, the cursor scrolled out of sight is told, for «Вернуться к курсору».",
+  "says": "With the sound's cursor on the selection's start edge (17.12: one cursor, its line its handle), a finger on the line takes the cursor first, and the edge is dragged by its own ring, which takes a press in a touch target of 44 centred on it; with «Только Apple Pencil» on, the Pencil in Select takes the cursor by its head and passes through its line below the head to the edge; standing, the cursor scrolled out of sight is told, for «Вернуться к курсору».",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": {
@@ -239,6 +239,234 @@
           }
         ],
         "note": "the edge's handle moves the edge, on the sixteenth grid (SEL-04); the playhead is not taken"
+      }
+    },
+    {
+      "call": "input",
+      "with": {
+        "touch": {
+          "select": "longPress",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "pen": {
+          "select": "now",
+          "tap": true,
+          "handles": true,
+          "hold": false
+        },
+        "places": true,
+        "stylus": true
+      },
+      "note": "InputRules.page in Select with «Только Apple Pencil» on (INK-01): the stylus mode, where the Pencil in Select passes through the cursor's line"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 1440,
+        "playing": false,
+        "follow": false
+      },
+      "note": "the app reports the place the finger let the cursor go at, which the page shows until it comes (playhead-drag.ts heard)"
+    },
+    {
+      "call": "select",
+      "with": {
+        "start": 960,
+        "end": 2400,
+        "startLabel": "Start",
+        "endLabel": "End"
+      },
+      "note": "bars 3 and 4 selected again: the app's answer"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false,
+        "follow": false
+      },
+      "note": "the cursor at the selection's start again"
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black",
+          "dy": -74
+        },
+        {
+          "grip": "black",
+          "dy": -74,
+          "dx": 60
+        }
+      ],
+      "note": "the stylus on the cursor's head, its triangle over the staves (74 px above the line's middle), dragged right"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "drag"
+            ],
+            "includes": [
+              {
+                "drag": {
+                  "phase": "grab",
+                  "handle": "black"
+                }
+              },
+              {
+                "drag": {
+                  "phase": "move",
+                  "handle": "black",
+                  "tick": 1440
+                }
+              },
+              {
+                "drag": {
+                  "phase": "release",
+                  "handle": "black"
+                }
+              }
+            ]
+          },
+          {
+            "kinds": [
+              "chosen",
+              "picked",
+              "cleared"
+            ],
+            "messages": []
+          }
+        ],
+        "note": "in Select the Pencil takes the cursor by its head (Andrei, 2026-12-18, answer 1: «курсор пальцем или карандашом за головку»); before, it passed through and moved the start edge beneath"
+      }
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 1440,
+        "playing": false,
+        "follow": false
+      },
+      "note": "the app reports the place let go"
+    },
+    {
+      "call": "playing",
+      "with": {
+        "tick": 960,
+        "playing": false,
+        "follow": false
+      },
+      "note": "the cursor at the selection's start again"
+    },
+    {
+      "call": "select",
+      "with": {
+        "start": 960,
+        "end": 2400,
+        "startLabel": "Start",
+        "endLabel": "End"
+      },
+      "note": "bars 3 and 4 selected again: the app's answer"
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "grip": "black"
+        },
+        {
+          "grip": "black",
+          "dx": -50
+        }
+      ],
+      "note": "the stylus on the cursor's line across the staves, below its head, 15 px right of the start edge, dragged left"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "drag"
+            ],
+            "messages": []
+          },
+          {
+            "kinds": [
+              "chosen",
+              "picked",
+              "cleared"
+            ],
+            "messages": [
+              {
+                "chosen": {
+                  "start": 720,
+                  "end": 2400,
+                  "how": "edit"
+                }
+              }
+            ]
+          }
+        ],
+        "note": "below the head the Pencil passes through the line and moves the edge beneath it (E-shelf-5; Andrei, 2026-12-18, answer 1: «край карандашом»), so the head's touch target stops at the staves"
+      }
+    },
+    {
+      "call": "select",
+      "with": {
+        "start": 960,
+        "end": 2400,
+        "startLabel": "Start",
+        "endLabel": "End"
+      },
+      "note": "bars 3 and 4 selected again: the app's answer"
+    },
+    {
+      "pointer": "pen",
+      "path": [
+        {
+          "edge": "start",
+          "dy": 18
+        },
+        {
+          "edge": "start",
+          "dy": 18,
+          "dx": -50
+        }
+      ],
+      "note": "the stylus 18 px under the start ring's centre (28 px under the edge's foot), dragged left"
+    },
+    {
+      "expect": {
+        "posted": [
+          {
+            "kinds": [
+              "drag"
+            ],
+            "messages": []
+          },
+          {
+            "kinds": [
+              "chosen",
+              "picked",
+              "cleared"
+            ],
+            "messages": [
+              {
+                "chosen": {
+                  "start": 720,
+                  "end": 2400,
+                  "how": "edit"
+                }
+              }
+            ]
+          }
+        ],
+        "note": "the ring takes a press in a touch target of 44 centred on it (kit: «кольцо 18 в зоне 44»; Andrei, 2026-12-18, answer 2); before, only 20 px round the foot reached, and this press drew a new passage"
       }
     },
     {

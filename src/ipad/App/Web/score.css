@@ -82,8 +82,9 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
 /* The chosen place (17.12): the band over its bars on each system, the kit's corner brackets at its two ends and a ring
-   under each end's foot, no line down its height. A press near an end takes it (selection-place-layer.ts `handleAt`,
-   `placeAt`), its ring within that reach (E-pagecursor-3). The brackets are drawn by a mask over one bordered box. */
+   under each end's foot, no line down its height. A press near an end takes it (selection-place-layer.ts `placeAt`),
+   and in a touch target centred on its ring (`edgeRings`, `handleAt`, E-pagecursor-3). The brackets are drawn by a mask
+   over one bordered box. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {
@@ -147,7 +148,8 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 
 /* The sound's cursor (17.12, C-01, C-02, C-06; playheads.ts): one `playhead` line across the system with its triangle head
    above the staves, the same standing and playing; held, wider, with its words beside the head. The line is a touch
-   target wide down its length and over its head. Nothing else on the notes is this colour. */
+   target wide down its length, and its head in a touch target centred on it, down to the staves (playheads.ts `onHead`:
+   there the Pencil takes it in Select too, E-pagecursor-6). Nothing else on the notes is this colour. */
 .ph-black {
   position: absolute;
   left: 0;
@@ -175,7 +177,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   transform: translateX(-50%);
 }
 .ph-black.grip { pointer-events: auto; touch-action: none; }
-.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--polka-measure-playhead-head-height)); bottom: 0; width: var(--polka-size-touch-min); transform: translateX(-50%); }
+.ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2); bottom: 0; width: var(--polka-size-touch-min); transform: translateX(-50%); }
 .ph-black .words {
   position: absolute;
   left: calc(100% + var(--polka-space-md));
