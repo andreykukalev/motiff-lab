@@ -62,10 +62,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
   observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while
   VoiceOver runs), its value the bar, adjustable a bar at a time),
-  `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к курсору · такт N» whenever the cursor is out of
-  sight, playing or not, C-07's capsule in a `playhead` frame with its red mark, why the page does not follow only while playing; the zoom's notice, the session's notice
-  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`;
-  sight-reading's counter is `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
+  `PolkaPieceOverNotes.swift` (over the notes' foot: the zoom's notice, the session's notice
+  above the shelf (or «Звук загружается», B-14), the two halves' plates at the seam), `PolkaPieceMargin.swift` (the
+  notes' page margin under their view, answer 2 of 18.12: a paper strip always laid out but in sight-reading, under the
+  dialogs' scrim, never over a note; in it «Вернуться к курсору · такт N» whenever the cursor is out of sight, C-07's
+  capsule in a `playhead` frame with its red mark, why the page does not follow beside it while playing, and the page in
+  view with its turn buttons (`PolkaPieceSession.pagesInView`; sight-reading's counter is `sightReadingPages`, D-01's
+  «страница N из M», both from `pagesWords(page:)`); «Ноты крупнее»'s room and the high panel count its height), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
   C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle
@@ -112,5 +115,5 @@ the ramp `TempoSetting`'s. The place, the sound's position and the pages stay th
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume`, `turn` and `half-page` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it. Speed: `SpeedUITests.swift`. Tests:
 `tests/ipad/MotiffLabScreens/PolkaPieceUITests.swift`, `MotiffLabTests/PolkaPieceJoinTests.swift` (the lead bar and the added bar), `PolkaStripWordsTests.swift` (the strip's words),
-`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
+`PolkaPieceCursorTests.swift` (the one cursor), `PolkaPieceMarginTests.swift` (the margin's room), `PolkaPieceLeavingTests.swift` (the card of the piece left), `PolkaPanelLayoutTests.swift`, `PlaceSelectionTests.swift`
 (`InputRules.Gestures.kit`), `tests/shared/selection-places.test.mjs` and `selection-place-layer.test.mjs` (the `touch` rule).
