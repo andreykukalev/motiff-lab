@@ -3,7 +3,7 @@
   "protects": [
     "SEL-04"
   ],
-  "says": "The selection's handles are the kit's brass knobs at the foot of its start and end edges, each edge the band's full height, also when it runs over two systems; each moves its own edge.",
+  "says": "The selection's handles are the kit's rings hung under the foot of its start and end (17.12: corner brackets at its ends, no line down its height), also when it runs over two systems; each moves its own edge.",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "steps": [
@@ -111,7 +111,7 @@
               "bottom": 311,
               "handle": {
                 "x": 826,
-                "y": 311
+                "y": 321
               }
             },
             {
@@ -121,12 +121,12 @@
               "bottom": 568,
               "handle": {
                 "x": 305,
-                "y": 568
+                "y": 579
               }
             }
           ]
         },
-        "note": "the start edge at the left of the band's first run, its handle at its foot; the end edge at the right of the last run, its handle at the foot of that (the kit's rules «Отметки в нотах»; Andrei, 2026-12-16, brief 7.22 item 6)"
+        "note": "the start edge at the left of the band's first run, its ring under its foot; the end edge at the right of the last run, its ring under the foot of that (kit rules, «Курсор звука, место и что звучит», 17.12; Andrei, 2026-12-16, brief 7.22 item 6): a press on the ring is within the edge's reach of its foot"
       }
     },
     {
@@ -208,7 +208,7 @@
               "bottom": 311,
               "handle": {
                 "x": 826,
-                "y": 311
+                "y": 321
               }
             },
             {
@@ -218,7 +218,7 @@
               "bottom": 568,
               "handle": {
                 "x": 376,
-                "y": 568
+                "y": 579
               }
             }
           ]

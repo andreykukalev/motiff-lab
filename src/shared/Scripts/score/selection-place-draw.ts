@@ -1,6 +1,7 @@
 // What the score draws for selection by the place of the touch (v0.6.2, #601; the audit's W3.14), as the roll does in
-// roll-place-draw.ts: the selection's two edges over the band, each the band's full height with the kit's knob at its
-// foot (score.css `.sel-edge`), and while a gesture runs its overlays: the old selection
+// roll-place-draw.ts: the selection's two edges over the band, each a mark the band's height that the stylesheet draws as
+// the kit's corner brackets at its top and bottom and its ring under its foot (score.css `.sel-edge`, 17.12), and while a
+// gesture runs its overlays: the old selection
 // dashed while a new one would replace it (`.sel-ghost`), the rectangle drawn (`.sel-trace`), the addition dashed while
 // extending (`.sel-add`) and pale ticks where a moving edge can stop (`.sel-target`). The layer (selection-place-layer.ts)
 // takes the presses and says what to show; this only draws it, in the score's content pixels.
@@ -51,7 +52,7 @@ export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Pl
 }
 
 /**
- * An edge's line from `top` down to `handle`, the foot where score.css draws its knob (`.sel-edge::after`) and the
+ * An edge from `top` down to `handle`, its foot, under which score.css hangs its ring (`.sel-edge::after`) and where the
  * layer's `handleAt` takes a press on it.
  */
 function edge(which: "start" | "end", handle: EdgeHandle, top: number, hot: boolean): HTMLElement {

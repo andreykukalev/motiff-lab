@@ -390,10 +390,17 @@ struct BarBeats: Equatable, Sendable {
     }
 }
 
-/// What the score's page is told of the selection for its playheads (`motiff.playheads`): the span
-/// the blue playhead keeps to, on every staff of the system (1.7.1: a selection is both hands).
+/// What the score's page is told for its cursor (`motiff.playheads`, Scripts/score/page-contract.ts `PagePlayheads`): what
+/// sounds, on every staff of the system (1.7.1: a selection is both hands), and the bar before the place while it sounds.
 enum PlayheadsShown {
     static func selection(_ range: Range<Double>) -> [String: Any] {
         ["start": range.lowerBound, "end": range.upperBound]
+    }
+
+    /// What sounds before the place starts («Такт до места», kit «Курсор звука, место и что звучит», C-04), which the page
+    /// draws hatched; nil when what sounds starts with the place or nothing sounds.
+    static func lead(sounds: Range<Double>?, placeStart: Double?) -> Range<Double>? {
+        guard let sounds, let placeStart, sounds.lowerBound < placeStart else { return nil }
+        return sounds.lowerBound..<min(placeStart, sounds.upperBound)
     }
 }

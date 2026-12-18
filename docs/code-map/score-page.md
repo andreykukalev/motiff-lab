@@ -54,10 +54,15 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
 - `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
-- `page-playheads.ts`: the playback model's playheads (`playheads`, `heads`, `grabs`, `press`; the black one a line
-  across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, v1.11), the line of before the modes, `returnToPlayhead`, `heads` (each `Grip` with its top and bottom, the black line's whole length) and `playheadAway` reports;
-  `grabs`' `takes` leaves the black line to the stylus in Select with the stylus mode (`lineTakesHead`, `placesOn`,
-  `input.stylus`, E-shelf-5): its press goes on to the place layer; a finger's tap on the strip goes there in Select (`grabs`' `tapped`).
+- `page-playheads.ts`: the sound's one cursor (17.12, kit «Курсор звука, место и что звучит»: `playheads`, `heads`,
+  `grabs`, `press`; a red line across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, its words while held from
+  `PagePlayheads.words`; no second line held to the selection), the line of before the modes, `returnToPlayhead`, `heads`
+  (the `Grip` with its top and bottom, the line's whole length) and `playheadAway`, playing or standing, again as the page
+  scrolls (`reportPlayheadAway`, C-07); `grabs`' `takes` leaves the line to the stylus in Select with the stylus mode
+  (`lineTakesHead`, `placesOn`, `input.stylus`, E-shelf-5): its press goes on to the place layer; a finger's tap on the
+  strip goes there in Select (`grabs`' `tapped`).
+- `page-lead-bar.ts` (17.12, C-04): the bar before the place while «Такт до места» sounds it (`drawLeadBar`, from
+  `PagePlayheads.lead`, drawn by `playheads` and `layout`): hatched, a dashed edge, its words under it; none in focus.
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); a click on the

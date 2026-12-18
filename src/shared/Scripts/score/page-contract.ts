@@ -72,10 +72,22 @@ export interface PageSelection extends ScoreSelection {
     phrase?: number;
 }
 
-/** The playback model under the modes: the selection the blue playhead keeps to, and Цикл. */
+/**
+ * The playback model under the modes: what sounds (the place, with the bar before it while «Такт до места» is on) and
+ * Цикл; the bar before the place to draw while it sounds (`lead`, with its words, kit «Курсор звука, место и что
+ * звучит», C-04) and the words beside the cursor while it is held (`words`). The app's session decides all of them; the
+ * page only draws them.
+ */
 export interface PagePlayheads {
     selection: TickRange | null;
     loop?: boolean;
+    lead?: PageLeadBar | null;
+    words?: string | null;
+}
+
+/** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
+export interface PageLeadBar extends TickRange {
+    label: string;
 }
 
 /** A bookmark: its passage, title, category's ink and what a screen reader says. */

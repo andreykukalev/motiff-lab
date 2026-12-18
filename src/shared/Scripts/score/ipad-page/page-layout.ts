@@ -15,8 +15,9 @@ import { placeNotes } from "./page-marks.js";
 import { tintUnheard } from "./page-versions.js";
 import { forgetRings, placeRings } from "./page-rings.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
-import { drawHeads, reportPlace } from "./page-playheads.js";
-import { forgetSounding, heard } from "./page-sounding.js";
+import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
+import { drawLeadBar } from "./page-lead-bar.js";
+import { forgetSounding } from "./page-sounding.js";
 import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
@@ -93,8 +94,9 @@ export function layout(): LaidOut {
     selection.place();
     // The playheads go where their places are on the pages now, as the band does (v0.6.3, #608 item 3).
     if (state.heads !== null) {
-        reportPlace(drawHeads(), !heard.playing);
+        reportPlace(drawHeads());
     }
+    drawLeadBar();
     reportPages();
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }
@@ -167,13 +169,14 @@ export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut
     return laid;
 }
 
-/** Listens to the page's scroll: the pages in view go to Swift, the selection's menu follows its band and a card its mark. */
+/** Listens to the page's scroll: the pages in view and whether the cursor is out of sight go to Swift, the selection's menu follows its band and a card its mark. */
 export function listenScroll(): void {
     let scrolling = 0;
     window.addEventListener("scroll", () => {
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
             reportPages();
+            reportPlayheadAway();
             selection.placeMenu();
             tellMarkMoved(true);
         });

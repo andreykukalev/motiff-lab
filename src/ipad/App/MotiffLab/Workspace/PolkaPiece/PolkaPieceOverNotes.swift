@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// What stands over the notes' edges (canvas B-66, B-103, B-104; kit rules, «У каждого жеста есть видимая альтернатива
-/// кнопкой»): the way back to the playing when the musician has moved the notes away from it, the notes zoomed by a pinch
-/// with the way back to their size, the session's notice, the page in view with the buttons that turn it, and, while half
-/// of the next page shows over this one, the names of the two halves. The page draws none of these, so none engraves the notes again.
+/// кнопкой»): the way back to the sound's cursor when the notes have moved away from it, playing or not (17.12, C-07),
+/// the notes zoomed by a pinch with the way back to their size, the session's notice, the page in view with the buttons
+/// that turn it, and, while half of the next page shows over this one, the names of the two halves. The page draws none of these, so none engraves the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var score: ScoreController
@@ -25,8 +25,8 @@ struct PolkaPieceOverNotes: View {
                 if let zoomed = zoom.shown {
                     PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed),
                                 action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
-                } else if session.playing, let away = score.playheadAway {
-                    backToPlay(bar: session.player.barNumber(at: away))
+                } else if let away = score.playheadAway {
+                    backToCursor(bar: session.player.barNumber(at: away))
                 }
                 told
                 HStack {
@@ -48,21 +48,24 @@ struct PolkaPieceOverNotes: View {
         }
     }
 
-    /// «Вернуться к игре · такт 5» and why the page does not follow (B-66).
-    private func backToPlay(bar: Int?) -> some View {
+    /// «Вернуться к курсору · такт 5» whenever the cursor is out of sight (kit rules, «Курсор звука, место и что звучит»;
+    /// C-07; brief 6.8.4 item 9), and while it plays why the page does not follow it (B-66).
+    private func backToCursor(bar: Int?) -> some View {
         VStack(spacing: PolkaSpace.xs) {
             Button(action: session.returnToPlay) {
                 HStack(spacing: PolkaSpace.sm) {
                     PolkaIcon(.down)
-                    Text(bar.map { text.format("polkaPiece.backToPlay.bar", String($0)) } ?? text["polkaPiece.backToPlay"])
+                    Text(bar.map { text.format("polkaPiece.backToCursor.bar", barsText($0, $0, text)) } ?? text["polkaPiece.backToCursor"])
                 }
             }
             .buttonStyle(.polka(.main))
-            .accessibilityLabel(bar.map { text.format("polkaPiece.backToPlay.spoken", String($0)) } ?? text["polkaPiece.backToPlay"])
-            Text(text[pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"])
-                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .padding(.horizontal, PolkaSpace.sm)
-                .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .accessibilityLabel(bar.map { text.format("polkaPiece.backToCursor.spoken", barsText($0, $0, text)) } ?? text["polkaPiece.backToCursor"])
+            if session.playing { // standing, no line: nothing follows then (E-pagecursor-2)
+                Text(text[pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"])
+                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .padding(.horizontal, PolkaSpace.sm)
+                    .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            }
         }
     }
 

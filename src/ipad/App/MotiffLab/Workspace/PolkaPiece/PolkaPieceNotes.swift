@@ -6,7 +6,7 @@ import WebKit
 /// again for a mark. For VoiceOver (kit rules, «Ручки места не лежат внутри картинки нот: для VoiceOver картинка нот одна,
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты», whose actions do what the gestures do; the bars
 /// in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the place's two
-/// edges stand over their handles, adjustable a bar at a time; the sound's position is adjustable too. Under a recording
+/// edges stand over their handles, adjustable a bar at a time; the sound's cursor over its line is adjustable too. Under a recording
 /// of the piece (`spoken` false) none of these elements is built: the notes are not on the screen.
 struct PolkaPieceNotes: View {
     /// A bar in view as VoiceOver has it: its start, its printed number and where it is drawn in the notes' view.
@@ -46,7 +46,7 @@ struct PolkaPieceNotes: View {
     }
 
     /// What VoiceOver reads in the notes' place, in this order: the notes, the bars in view, the place's start and end, the
-    /// sound's start.
+    /// sound's cursor.
     private var elements: some View {
         let handles = score.ink.handles()
         return ZStack(alignment: .topLeading) {
@@ -65,14 +65,7 @@ struct PolkaPieceNotes: View {
                 edge(text["polkaPiece.start"], bar: place.firstBar, start: true, at: handles.first)
                 edge(text["polkaPiece.end"], bar: place.lastBar, start: false, at: handles.count > 1 ? handles.last : nil)
             }
-            Color.clear
-                .frame(width: 0, height: 0)
-                .accessibilityElement()
-                .accessibilityLabel(text["polkaPiece.sound"])
-                .accessibilityHint(text["polkaPiece.sound.hint"])
-                .accessibilityAdjustableAction { direction in
-                    session.moveSound(by: direction == .increment ? 1 : -1)
-                }
+            PolkaSoundCursorElement(session: session, player: session.player, score: score)
         }
         .accessibilityElement(children: .contain)
     }
@@ -123,6 +116,33 @@ struct PolkaPieceNotes: View {
             guard bar.frame.intersects(room), let number = session.player.barNumber(at: bar.tick) else { return nil }
             return SpokenBar(id: bar.tick, number: number, frame: bar.frame)
         }
+    }
+}
+
+/// The sound's cursor for VoiceOver (kit «Курсор звука, место и что звучит», 17.12): «Курсор звука», its value the bar it
+/// is in («такт 3»), a swipe up or down a bar later or earlier, over its line where the page reported it. It alone
+/// observes the player, so the notes' other elements are not built again with each position the player reports.
+struct PolkaSoundCursorElement: View {
+    let session: PolkaPieceSession
+    @ObservedObject var player: Player
+    let score: ScoreController
+
+    var body: some View {
+        let text = session.text
+        let line = score.ink.heads().first
+        let width = line == nil ? 0 : PolkaSize.touchMin
+        let height = line.map { max($0.bottom.y - $0.top.y, PolkaSize.touchMin) } ?? 0
+        return Color.clear
+            .frame(width: width, height: height)
+            .offset(x: (line?.top.x ?? 0) - width / 2, y: line?.top.y ?? 0)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.sound"])
+            .accessibilityValue(player.barNumber(at: player.tick).map { barsText($0, $0, text) } ?? "")
+            .accessibilityHint(text["polkaPiece.sound.hint"])
+            .accessibilityAdjustableAction { direction in
+                session.moveSound(by: direction == .increment ? 1 : -1)
+            }
     }
 }
 

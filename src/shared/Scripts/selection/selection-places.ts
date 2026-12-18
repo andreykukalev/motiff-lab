@@ -77,7 +77,7 @@ export interface EdgeHandle {
 
 /**
  * The handles of a selection drawn as `boxes` in time order: at the foot of its start's edge and of its end's, where the
- * kit «Полка» draws their knobs (kit rules, «Отметки в нотах»; Andrei, 2026-12-16, brief 7.22 item 6).
+ * kit «Полка» hangs their rings (kit rules, «Курсор звука, место и что звучит», 17.12; Andrei, 2026-12-16, brief 7.22 item 6).
  */
 export function edgeHandles(boxes: readonly PlaceBox[]): EdgeHandle[] {
     if (boxes.length === 0) {

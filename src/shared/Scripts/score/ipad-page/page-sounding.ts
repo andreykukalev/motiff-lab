@@ -67,7 +67,7 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     heard.playing = playing;
     showPhrasePlaying(tick, playing);
     if (state.heads !== null) {
-        reportPlace(drawHeads(), !playing);
+        reportPlace(drawHeads());
         drawCardHeads();
     } else {
         // Stopped, the playhead stays where playing stopped, in graphite, so the place is not lost (testing item 28).

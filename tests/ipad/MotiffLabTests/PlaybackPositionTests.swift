@@ -217,10 +217,18 @@ final class PlaybackPositionTests: XCTestCase {
     }
 
     func testThePageIsToldTheSelectionOnBothHands() {
-        // 1.7.1: a selection is both hands, so the blue playhead covers every staff of the system.
+        // 1.7.1: a selection is both hands, what sounds on every staff of the system.
         let shown = PlayheadsShown.selection(960..<1920)
         XCTAssertEqual(shown["start"] as? Double, 960)
         XCTAssertEqual(shown["end"] as? Double, 1920)
         XCTAssertNil(shown["hand"])
+    }
+
+    func testThePageIsToldTheBarBeforeThePlaceOnlyWhileItSounds() {
+        // 17.12, C-04: «Такт до места» on, what sounds starts a bar before the place; the page draws that bar hatched.
+        XCTAssertEqual(PlayheadsShown.lead(sounds: 1440..<3360, placeStart: 1920), 1440..<1920)
+        XCTAssertNil(PlayheadsShown.lead(sounds: 1920..<3360, placeStart: 1920), "off: what sounds is the place")
+        XCTAssertNil(PlayheadsShown.lead(sounds: nil, placeStart: 1920), "nothing held: nothing sounds before it")
+        XCTAssertNil(PlayheadsShown.lead(sounds: 1440..<3360, placeStart: nil), "no place, no bar before it")
     }
 }
