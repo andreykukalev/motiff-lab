@@ -366,6 +366,19 @@ final class PolkaRecordingSession: ObservableObject {
         PolkaWaveLabels.exact(moment, text)
     }
 
+    /// A segment's ends to the tenth of a second, «0:12,4–0:25,8» (R-01; Andrei's answer 2 of 18.12): the one way a
+    /// segment of the recording is written, on the shelf, in «Отрезки» and its dialogs, in the notices and for
+    /// VoiceOver, so its ends add up to its length (E-recsaved-16).
+    func span(from start: Int, to end: Int) -> String {
+        text.format("polkaRecording.span", exact(start), exact(end))
+    }
+
+    /// A segment's length to the tenth of a second, «13,4 с» (R-01), counted from its ends as `span` writes them.
+    func length(from start: Int, to end: Int) -> String {
+        let length = RecordingSegment.length(from: start, to: end)
+        return text.format("polkaRecording.saved.length", String(length.seconds), String(length.tenth))
+    }
+
     /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.
     func clearSegment() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
@@ -382,8 +395,8 @@ final class PolkaRecordingSession: ObservableObject {
               settings.work?.saved(as: segment, length: player.length) == nil else { return }
         taken = segment
         removed = nil
-        let span = text.format("polkaRecording.span", SourceLayers.duration(segment.start), SourceLayers.duration(end))
-        show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", span), bringsBack: true, backTitle: text["polkaRecording.bringBack"]))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", span(from: segment.start, to: end)), bringsBack: true,
+                                backTitle: text["polkaRecording.bringBack"]))
     }
 
     /// «Вернуть прежнее»: the segment taken off is the segment again, or the saved segment or mark removed is back
@@ -399,24 +412,22 @@ final class PolkaRecordingSession: ObservableObject {
         removed = nil
     }
 
-    /// The segment in the place block's two lines and for VoiceOver: «с 0:12», «конец ещё не задан» (B-145), or
-    /// «0:12–0:26», «отрезок записи» (B-10, B-147), its ends to the tenth of a second while the wave is drawn close
-    /// (B-146: «0:12,4–0:25,8»); a saved segment with a name by its name over its ends (B-148: «тема», «0:12–0:26»),
-    /// `named`, which the block writes in the musician's hand; nil with no segment.
+    /// The segment in the place block's two lines and for VoiceOver, its ends to the tenth of a second (Andrei's answer
+    /// 2 of 18.12): «с 0:12,4», «конец ещё не задан» (B-145); its length over its ends, «13,4 с», «0:12,4–0:25,8»
+    /// (R-01, R-06: so they fit the block's one width); a saved segment with a name by its name over its ends (B-148:
+    /// «тема», «0:12,4–0:25,8»), `named`, which the block writes in the musician's hand; nil with no segment.
     var placeWords: (name: String, detail: String, spoken: String, named: Bool)? {
         guard let segment = player.segment else { return nil }
-        let close = zoom != nil
-        func time(_ moment: Int) -> String { close ? exact(moment) : SourceLayers.duration(moment) }
-        let from = time(segment.start)
+        let from = exact(segment.start)
         guard let end = segment.end else {
             let name = text.format("polkaRecording.from", from)
             return (name, text["polkaRecording.endOpen"], text.format("polkaRecording.open.spoken", from), false)
         }
-        let span = text.format("polkaRecording.span", from, time(end))
+        let ends = span(from: segment.start, to: end)
         if let name = current?.name {
-            return (name, span, text.format("polkaRecording.segment.named.spoken", name, from, time(end)), true)
+            return (name, ends, text.format("polkaRecording.segment.named.spoken", name, from, exact(end)), true)
         }
-        return (span, text["polkaRecording.segment"], text.format("polkaRecording.segment.spoken", from, time(end)), false)
+        return (length(from: segment.start, to: end), ends, text.format("polkaRecording.segment.spoken", from, exact(end)), false)
     }
 
     // MARK: - What the screen tells
@@ -431,7 +442,7 @@ final class PolkaRecordingSession: ObservableObject {
         guard let segment = player.segment else {
             return text[piece.recording != nil ? "polkaRecording.hint" : "polkaRecording.hint.withNotes"]
         }
-        return segment.end == nil ? text.format("polkaRecording.hint.open", SourceLayers.duration(segment.start)) : nil
+        return segment.end == nil ? text.format("polkaRecording.hint.open", exact(segment.start)) : nil
     }
 
     /// Why the sound stopped by itself, in the interface's words: what happened, where the sound waits and what to do.

@@ -50,9 +50,10 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertNil(session.notice, "a press that cannot act says nothing more")
     }
 
-    /// B-145, R-06: «Отсюда» puts the start where the cursor is and the block reads «с 0:01», «конец ещё не задан», and
-    /// the segment grows behind the cursor; «Досюда» closes it, «0:01–0:03», «отрезок записи», and «Повтор» is on; a
-    /// press of the same edge that follows at once is dropped, and after the gap «Досюда» sets the end again.
+    /// B-145, R-06: «Отсюда» puts the start where the cursor is and the block reads «с 0:01,0», «конец ещё не задан»,
+    /// and the segment grows behind the cursor; «Досюда» closes it, «2,0 с», «0:01,0–0:03,0» (R-01, the ends to the
+    /// tenth: Andrei's answer 2 of 18.12), and «Повтор» is on; a press of the same edge that follows at once is
+    /// dropped, and after the gap «Досюда» sets the end again.
     func testFromHereAndToHereMakeTheSegmentTheBlockAndTheHintSay() async throws {
         let session = try await ready()
         defer { session.disappeared() }
@@ -64,9 +65,9 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         session.markEdge(.start)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: nil))
         XCTAssertTrue(session.segmentOpen)
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.from", "0:01"))
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.from", session.exact(1_000)))
         XCTAssertEqual(session.placeWords?.detail, text["polkaRecording.endOpen"])
-        XCTAssertEqual(session.hint, text.format("polkaRecording.hint.open", "0:01"))
+        XCTAssertEqual(session.hint, text.format("polkaRecording.hint.open", session.exact(1_000)))
         XCTAssertEqual(session.edgeHint(.end, at: 2_500), text.format("polkaRecording.untilHere.hint", "0:02,5"))
 
         session.place(at: 3_000)
@@ -81,8 +82,8 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000))
         XCTAssertFalse(session.segmentOpen)
         XCTAssertTrue(session.player.cycle, "«Повтор» comes on with the end")
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", "0:01", "0:03"))
-        XCTAssertEqual(session.placeWords?.detail, text["polkaRecording.segment"])
+        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.saved.length", "2", "0"), "its length over its ends (R-01)")
+        XCTAssertEqual(session.placeWords?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(3_000)))
         XCTAssertNil(session.hint, "a whole segment needs no words")
 
         session.clearSegment()
@@ -97,7 +98,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         let session = try await ready()
         defer { session.disappeared() }
         let whole = RecordingSegment(start: 1_000, end: 3_000)
-        let said = session.text.format("polkaPiece.cleared", session.text.format("polkaRecording.span", "0:01", "0:03"))
+        let said = session.text.format("polkaPiece.cleared", session.text.format("polkaRecording.span", session.exact(1_000), session.exact(3_000)))
         session.player.hold(segment: whole)
 
         session.clearSegment()
@@ -225,15 +226,15 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertNil(session.zoom, "the first step back is the whole recording")
 
         session.player.hold(segment: RecordingSegment(start: 4_000, end: 8_000))
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", "0:04", "0:08"))
+        let ends = text.format("polkaRecording.span", session.exact(4_000), session.exact(8_000))
+        XCTAssertEqual(session.placeWords?.detail, ends, "the ends to the tenth, the wave drawn close or not (Andrei, 18.12)")
         session.zoomCloser()
         XCTAssertEqual(session.zoom?.centre, 6_000, "about the segment's middle")
         XCTAssertEqual(session.zoom.map { $0.holds(4_000, width: 1130, length: 20_000) && $0.holds(8_000, width: 1130, length: 20_000) }, true)
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", session.exact(4_000), session.exact(8_000)),
-                       "drawn close, the ends are said to the tenth")
+        XCTAssertEqual(session.placeWords?.detail, ends)
         session.showWhole()
         XCTAssertNil(session.zoom)
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.span", "0:04", "0:08"))
+        XCTAssertEqual(session.placeWords?.detail, ends)
 
         session.pinch(from: scales.whole, by: 0.5)
         XCTAssertNil(session.zoom, "the whole recording cannot be pinched smaller")

@@ -215,7 +215,6 @@
   "polkaRecording.from": "from {0}",
   "polkaRecording.endOpen": "the end is not set yet",
   "polkaRecording.span": "{0}–{1}",
-  "polkaRecording.segment": "a segment of the recording",
   "polkaRecording.whole": "recording, {0}",
   "polkaRecording.whole.spoken": "The sound is at {0}, the recording is {1} long",
   "polkaRecording.open.spoken": "Chosen: from {0}, the end is not set yet",

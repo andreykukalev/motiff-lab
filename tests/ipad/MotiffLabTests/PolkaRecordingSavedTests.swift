@@ -52,7 +52,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.cannotSave, text["polkaRecording.saved.isSaved"])
         XCTAssertEqual(session.placeWords?.name, "Theme")
         XCTAssertEqual(session.placeWords?.named, true)
-        XCTAssertEqual(session.placeWords?.detail, text.format("polkaRecording.span", "0:01", "0:03"))
+        XCTAssertEqual(session.placeWords?.detail, span, "the shelf writes its ends as the list does (Andrei's answer 2 of 18.12)")
         XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.saved", session.described(theme)))
         XCTAssertEqual(session.touchWords(of: theme),
                        text.format("polkaRecording.saved.open", text.format("polkaRecording.saved.described", text.format("polkaRecording.saved.quoted", "Theme"), span)))
