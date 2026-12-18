@@ -12,7 +12,7 @@ struct PolkaSegments<Value: Hashable>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        HStack(spacing: PolkaSpace.xxs) {
+        PolkaSegmentsRow(spacing: PolkaSpace.xxs) {
             ForEach(options) { option in
                 let chosen = option.value == selection
                 Button { selection = option.value } label: {
@@ -36,6 +36,41 @@ struct PolkaSegments<Value: Hashable>: View {
         .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
+    }
+}
+
+/// Segments side by side, each as wide as its words with the kit's room beside them and the room left shared equally;
+/// short of room, each gives up the same share of its own, and a title gives up its side room before its words
+/// (`PolkaSegments`). As wide as it is offered, as `PolkaSegments` always was. Equal widths left «Две рядом» touching its
+/// sides beside «Целиком» (S11 of the 1.22 screen check).
+struct PolkaSegmentsRow: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let wanted = sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(subviews.count - 1, 0))
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? wanted
+        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = Self.widths(subviews.map { $0.sizeThatFits(.unspecified).width }, spacing: spacing, room: bounds.width)
+        var x = bounds.minX
+        for (subview, width) in zip(subviews, widths) {
+            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
+    }
+
+    /// Each segment's width in `room` (its whole width, spaces between included): its own and an equal share of what is
+    /// left, or its own less the same share of it when they do not fit.
+    static func widths(_ own: [CGFloat], spacing: CGFloat, room: CGFloat) -> [CGFloat] {
+        guard !own.isEmpty else { return own }
+        let free = room - spacing * CGFloat(own.count - 1)
+        let wanted = own.reduce(0, +)
+        guard wanted > 0 else { return own.map { _ in max(free, 0) / CGFloat(own.count) } }
+        if free >= wanted { return own.map { $0 + (free - wanted) / CGFloat(own.count) } }
+        return own.map { $0 * max(free, 0) / wanted }
     }
 }
 
