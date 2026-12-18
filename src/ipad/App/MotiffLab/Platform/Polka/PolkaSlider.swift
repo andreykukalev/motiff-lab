@@ -1,39 +1,48 @@
 import SwiftUI
 
-/// A slider on paper (canvas B-65; the kit's rules name none yet, so its track, thumb and the thumb's frame are the
-/// canvas's, PolkaMeasure): a `line` track with its part up to the value in `ink`, and a `paper` thumb in an `ink`
-/// frame, in a row 44 high that takes the touch anywhere along it. A tap or a drag along the row sets the value on the
+/// A slider on paper (canvas R-05; `size.slider`): a `hair` track with its part up to the value in `ink`, a `paper`
+/// thumb in an `ink` frame, and the ticks under the track, one every `step` and a long one with its number at every
+/// multiple of `marks` (25, 50, … 150), all in a row `size.slider.height` high that takes the touch anywhere
+/// along it, so the thumb's touch is wider than the 44 the kit asks. A tap or a drag along the row sets the value on the
 /// slider's grid (every `step` from the range's start) nearest the finger; a drag across it scrolls what holds it,
 /// which goes on beside the slider's own gesture. For VoiceOver one adjustable element named by `name`, its value said
-/// by `spoken`, a swipe one step to the grid's next value (`ClosedRange.stepped`).
+/// by `spoken`, a swipe one step to the grid's next value (`ClosedRange.stepped`); the ticks and numbers are not read.
 struct PolkaSlider: View {
     let name: String
     let range: ClosedRange<Int>
     @Binding var value: Int
     var step = 1
+    /// Every how many the long ticks and their numbers stand.
+    let marks: Int
     let spoken: (Int) -> String
 
     var body: some View {
         GeometryReader { proxy in
-            let thumb = PolkaMeasure.sliderThumb
+            let thumb = PolkaSize.sliderThumb
             let run = max(proxy.size.width - thumb, 1)
             let at = run * Self.part(of: value, in: range)
-            ZStack(alignment: .leading) {
-                Capsule().fill(PolkaColor.line).frame(height: PolkaMeasure.sliderTrack)
-                Capsule().fill(PolkaColor.ink).frame(width: at + thumb / 2, height: PolkaMeasure.sliderTrack)
-                Circle().fill(PolkaColor.paper)
-                    .overlay { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.sliderThumbBorder) }
-                    .frame(width: thumb, height: thumb)
-                    .offset(x: at)
+            VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack)
+                        .padding(.horizontal, thumb / 2)
+                    Capsule().fill(PolkaColor.ink).frame(width: at, height: PolkaSize.sliderTrack)
+                        .offset(x: thumb / 2)
+                    Circle().fill(PolkaColor.paper)
+                        .overlay { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.sliderThumbBorder) }
+                        .frame(width: thumb, height: thumb)
+                        .offset(x: at)
+                }
+                ticks(along: run)
+                numbers(along: run)
             }
-            .frame(maxHeight: .infinity)
+            .frame(maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
             .onTapGesture(coordinateSpace: .local) { place in slide(to: place.x, of: run) }
             .simultaneousGesture(DragGesture().onChanged { touch in
                 if abs(touch.translation.width) > abs(touch.translation.height) { slide(to: touch.location.x, of: run) }
             })
         }
-        .frame(height: PolkaSize.touchMin)
+        .frame(height: PolkaSize.sliderHeight)
         .accessibilityElement()
         .accessibilityLabel(name)
         .accessibilityValue(spoken(value))
@@ -46,10 +55,51 @@ struct PolkaSlider: View {
         }
     }
 
+    /// A tick at every value of the grid, the long ones at every multiple of `marks`, in `control-border`.
+    private func ticks(along run: CGFloat) -> some View {
+        Canvas { context, _ in
+            for tick in Self.ticks(in: range, step: step, marks: marks) {
+                let x = PolkaSize.sliderThumb / 2 + run * Self.part(of: tick.value, in: range)
+                let width = PolkaSize.sliderTickWidth
+                let length = tick.long ? PolkaSize.sliderTickMajor : PolkaSize.sliderTick
+                let shape = Path(CGRect(x: x - width / 2, y: 0, width: width, height: length))
+                context.fill(shape, with: .color(PolkaColor.controlBorder))
+            }
+        }
+        .frame(height: PolkaSize.sliderTickMajor)
+    }
+
+    /// The numbers under the long ticks, each centred on its tick (a frame of no width at the tick's place).
+    private func numbers(along run: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            ForEach(Self.ticks(in: range, step: step, marks: marks).filter(\.long), id: \.value) { tick in
+                Text(String(tick.value)).polkaText(PolkaType.small).monospacedDigit().foregroundStyle(PolkaColor.textMuted)
+                    .fixedSize()
+                    .frame(width: 0)
+                    .offset(x: PolkaSize.sliderThumb / 2 + run * Self.part(of: tick.value, in: range))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// Sets the value under a touch at `x` of the row, the thumb's middle `run` long.
     private func slide(to x: CGFloat, of run: CGFloat) {
-        let now = Self.value(at: (x - PolkaMeasure.sliderThumb / 2) / run, in: range, step: step)
+        let now = Self.value(at: (x - PolkaSize.sliderThumb / 2) / run, in: range, step: step)
         if now != value { value = now }
+    }
+
+    /// The ticks under the track: one at every value of the grid (every `step` from the range's start), long at every
+    /// multiple of `marks`; at 25–150 by 5 with marks of 25, 26 ticks, the long ones at 25, 50, … 150.
+    static func ticks(in range: ClosedRange<Int>, step: Int, marks: Int) -> [Tick] {
+        stride(from: range.lowerBound, through: range.upperBound, by: max(step, 1)).map {
+            Tick(value: $0, long: $0 % max(marks, 1) == 0)
+        }
+    }
+
+    /// A tick under the track: the value it stands at, and whether it is a long one with its number.
+    struct Tick: Hashable {
+        let value: Int
+        let long: Bool
     }
 
     /// How far along its range `value` stands, 0 at the start and 1 at the end.

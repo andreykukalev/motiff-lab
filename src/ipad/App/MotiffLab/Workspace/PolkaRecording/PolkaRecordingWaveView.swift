@@ -273,6 +273,16 @@ struct PolkaRecordingRow: View {
 
     var body: some View {
         let held = rows.range(of: row)
+        // The flags over the row and outside its one element: each flag is a button of its own, each handle an element.
+        VStack(alignment: .leading, spacing: 0) {
+            PolkaRecordingFlags(session: session, rows: rows, row: row)
+            element(held)
+        }
+    }
+
+    /// The row's one element for VoiceOver: its bars with what is drawn over them and the time under them, the handles
+    /// over it.
+    private func element(_ held: Range<Int>) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             ZStack(alignment: .leading) {
                 segment
@@ -286,6 +296,7 @@ struct PolkaRecordingRow: View {
                 if let wave = session.wave {
                     PolkaRecordingBars(wave: wave, rows: rows, row: row, heard: false, look: look).equatable()
                 }
+                PolkaRecordingFlagLines(session: session, rows: rows, row: row, height: look.height)
                 PolkaRecordingFollowing(session: session) { heard in
                     ZStack(alignment: .leading) { sound(heard) }
                 }
@@ -299,7 +310,7 @@ struct PolkaRecordingRow: View {
                     Color.clear.preference(key: PolkaRecordingBarsKey.self, value: [row: proxy.frame(in: .named(PolkaRecordingTouches.space))])
                 }
             }
-            PolkaWaveLabels(rows: rows, row: row, text: text)
+            PolkaWaveLabels(rows: rows, row: row, text: text, covered: covered)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaRecording.row", PolkaWaveLabels.time(held.lowerBound, text), PolkaWaveLabels.time(held.upperBound, text)))
@@ -308,8 +319,6 @@ struct PolkaRecordingRow: View {
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in session.step(later: direction == .increment) }
         .accessibilityAction(named: text["polkaPiece.bar.soundHere"]) { session.place(at: held.lowerBound) }
-        // Over the row and outside its one element: each flag is a button of its own, each handle an element.
-        .overlay(alignment: .topLeading) { PolkaRecordingFlags(session: session, rows: rows, row: row, height: look.height) }
         .overlay(alignment: .topLeading) { handles }
     }
 
@@ -352,6 +361,20 @@ struct PolkaRecordingRow: View {
             PolkaWaveCursor(x: at, height: look.lineHeight,
                             told: dragged ? text.format("polkaRecording.cursor.follows", session.exact(heard)) : nil)
         }
+    }
+
+    /// What the whole segment draws over the times under this row: its handles' rings and its corner brackets, each
+    /// with the kit's least gap round it (E-recscreen-30).
+    private var covered: [ClosedRange<Double>] {
+        guard let whole = session.wholeSegment else { return [] }
+        let at = session.handles(in: row, of: rows)
+        let edges = rows.edges(of: whole, in: row)
+        let ring = Double(PolkaMeasure.placeRing / 2 + PolkaSpace.xs)
+        let arm = Double(PolkaMeasure.placeBracket + PolkaSpace.xs)
+        let gap = Double(PolkaSpace.xs)
+        let rings = [at.start, at.end].compactMap { handle in handle.map { ($0 - ring)...($0 + ring) } }
+        let brackets = [edges.start.map { ($0 - gap)...($0 + arm) }, edges.end.map { ($0 - arm)...($0 + gap) }]
+        return rings + brackets.compactMap { $0 }
     }
 
     /// The whole segment's handles under its edges in this row (R-01), spread apart while it is short here; for

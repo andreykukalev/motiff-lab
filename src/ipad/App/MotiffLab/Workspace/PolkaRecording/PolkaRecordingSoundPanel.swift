@@ -41,7 +41,7 @@ struct PolkaRecordingSoundPanel: View {
     }
 
     /// The two steppers of the pitch side by side, each half the panel's width (B-147), each number over its unit in
-    /// the form the number takes («полутон», «полутона», «полутонов»).
+    /// the form the number takes («полутон», «полутона», «полутонов»), as tall as each other however their units fit.
     private func pitch(_ limits: RecordingWorkAnswer.Limits) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             stepper(name: text["polkaRecording.sound.semitones"], value: RecordingWorkAnswer.Sound.signed(player.semitones),
@@ -51,6 +51,7 @@ struct PolkaRecordingSoundPanel: View {
                     caption: text.count("polkaRecording.sound.cents.unit", abs(player.cents)),
                     now: player.cents, in: limits.cents) { .cents($0) }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// A section's name over a rule (B-147: «Пауза между повторами», «Высота»).

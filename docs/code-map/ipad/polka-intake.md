@@ -39,10 +39,10 @@ here; the test build's download is the one exception, started only by the musici
   (B-150, for a sound and for a video), `PolkaIntakeWords` (`detail`, `refusal`: a title, what happened, what to do;
   `line` for a notice).
 - `PolkaVideoSoundDialog.swift`: «Звук из видео» (B-152): `PolkaVideoSoundDialog`, `PolkaVideoSoundWave` (the whole
-  sound in one row with the stretch, the sound's line and the times, drawn by `PolkaWaveMarks` of
+  sound in one row with the stretch as a place, the red cursor and the times, drawn by `PolkaWaveMarks` of
   [polka-recording](polka-recording.md) and written at `RecordingWaveRows`' steps; one VoiceOver element, the handles
   over it),
-  `PolkaVideoSoundHandle` (the brass knob, `PolkaEdgeKnob` of [polka-recording](polka-recording.md), dragged; each
+  `PolkaVideoSoundHandle` (the ring, `PolkaEdgeKnob` of [polka-recording](polka-recording.md), dragged; each
   edge adjustable for VoiceOver),
   `PolkaVideoSoundControls` (Play, «Начало здесь», «Конец здесь», the stretch in words, «Взять всё»).
 - `PolkaRecordingMissingSound.swift`: «Добавить файл записи» under the words that a recording's sound is not on this

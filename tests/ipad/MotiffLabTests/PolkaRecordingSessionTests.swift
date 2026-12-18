@@ -23,6 +23,18 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertEqual(session.hint, session.text["polkaRecording.hint"])
     }
 
+    /// The stage 2 screens check, S10: «Повтор и скорость работают и без нот» only where the piece has no notes; a
+    /// recording of a piece with notes says only how to listen (brief 4.13.9).
+    func testOnlyARecordingAloneSaysItWorksWithoutNotes() async throws {
+        let alone = try await piece()
+        var withNotes = alone
+        withNotes.recording = nil
+        let session = try await ready(withNotes, original: alone.recording)
+        defer { session.disappeared() }
+        XCTAssertEqual(session.hint, session.text["polkaRecording.hint.withNotes"])
+        XCTAssertNotEqual(session.text["polkaRecording.hint.withNotes"], session.text["polkaRecording.hint"])
+    }
+
     /// A piece that came from online has no sound here (0030): the screen says so and what to do, and nothing plays.
     func testAPieceWhoseSoundIsNotOnThisIPadSaysSoAndNothingPlays() async {
         let session = PolkaRecordingSession(piece: OpenPiece(id: 9_000_145, title: "Away", pages: [], timemap: "", recording: "src_gone"))
@@ -141,7 +153,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         // The shelf's speed writes through the keeper (PolkaSpeedControl), heard at once and held within the range.
         session.settings.set(.speed(70))
         XCTAssertEqual(session.player.tempo.percent, 70)
-        session.settings.set(.speed(TempoReading.percentRange.lowerBound - TempoReading.step))
+        session.settings.set(.speed(TempoReading.percentRange.lowerBound - PolkaBehavior.speedStep))
         XCTAssertEqual(session.player.tempo.percent, TempoReading.percentRange.lowerBound)
         session.step(later: false)
         XCTAssertEqual(session.player.heard, 0)

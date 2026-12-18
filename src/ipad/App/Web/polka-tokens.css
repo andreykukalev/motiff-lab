@@ -88,6 +88,8 @@
   --polka-type-card-composer: 500 14.5px/1.2 var(--polka-font-ui);
   --polka-type-group-letter: 700 26px/1 var(--polka-font-title);
   --polka-type-shelf-sub: 400 12px/1 var(--polka-font-ui);
+  --polka-type-speed-value: 700 26px/1 var(--polka-font-ui);
+  --polka-type-preset: 600 14.5px/1 var(--polka-font-ui);
   --polka-space-2xs: 2px;
   --polka-space-xs: 4px;
   --polka-space-sm: 8px;
@@ -131,6 +133,13 @@
   --polka-size-exit-slider-height: 44px;
   --polka-size-exit-slider-handle: 36px;
   --polka-size-exit-slider-top: 24px;
+  --polka-size-speed-popover: 430px;
+  --polka-size-slider-track: 6px;
+  --polka-size-slider-thumb: 28px;
+  --polka-size-slider-tick: 5px;
+  --polka-size-slider-tick-major: 10px;
+  --polka-size-slider-tick-width: 1.5px;
+  --polka-size-slider-height: 60px;
   --polka-measure-shelf-item-width: 68px;
   --polka-measure-shelf-item-height: 60px;
   --polka-measure-icon-small: 18px;
@@ -163,15 +172,12 @@
   --polka-measure-library-search-width: 300px;
   --polka-measure-library-tags-column: 176px;
   --polka-measure-library-materials-column: 120px;
-  --polka-measure-slider-track: 4px;
-  --polka-measure-slider-thumb: 26px;
   --polka-measure-slider-thumb-border: 2px;
   --polka-measure-wave-row-height: 104px;
   --polka-measure-wave-row-gap: 44px;
   --polka-measure-wave-bar-step: 4px;
   --polka-measure-wave-bar-width: 2.48px;
   --polka-measure-wave-second-width: 28.25px;
-  --polka-measure-wave-flag-width: 52px;
   --polka-measure-wave-flag-height: 28px;
   --polka-measure-segments-row: 60px;
   --polka-measure-wave-label-gap: 100px;
@@ -202,6 +208,7 @@
   --polka-measure-card-short-row: 64px;
   --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
+  --polka-measure-shelf-place-width: 176px;
   --polka-measure-shelf-icon-button-width: 52px;
   --polka-measure-shelf-icon-button-height: 60px;
   --polka-measure-icon-shelf-edge: 28px;
@@ -212,11 +219,6 @@
   --polka-measure-wave-loupe-width: 360px;
   --polka-measure-wave-loupe-height: 160px;
   --polka-measure-wave-loupe-second: 150px;
-  --polka-measure-speed-popover-width: 430px;
-  --polka-measure-hold-delay: 400ms;
-  --polka-measure-hold-interval: 150ms;
-  --polka-measure-hold-fast-after: 1500ms;
-  --polka-measure-hold-fast-interval: 60ms;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-motion-panel: 220ms;

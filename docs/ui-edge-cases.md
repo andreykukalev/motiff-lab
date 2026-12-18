@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2055,6 +2055,23 @@ E-recscreen-12.
   the iPad are the same numbers, only drawn anew, so nothing kept is read again · brief 7.26, kit «Запись: отрезок,
   курсор, скорость» (no range given: the floor is this fix's, asked of Andrei) · 18.12 fix
   (`RecordingWaveTests.testALevelStandsAsHighAsItsDecibelsAboveTheFloor`); a video's sound's wave is drawn the same
+- `E-recscreen-29` · The unit under a pitch stepper of «Звук записи» («полутонов», «центов») in a narrow panel or
+  with a large text size · it stands on one line between − and + where it fits (B-147, no side padding), else under
+  them across the whole stepper, never broken inside a word; the two steppers are as tall as each other · the stage 2
+  screens check B2 (18.12: «полутон / ов» in landscape) · stage 2 screens fix; the iPad's check
+- `E-recscreen-30` · A segment's edge near a time written under the row · the time that the edge's ring or its
+  corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
+  hidden («0:1»); the edge's own time is in the place block and, close, on its card · R-01, B-146 (times readable),
+  the stage 2 screens check S2 · stage 2 screens fix (`RecordingWaveRowsTests.testATimeUnderARingOrABracketGivesWay`)
+- `E-recscreen-31` · The place block on the recording's shelf as its words change («с 0:00», «0:13–0:19»,
+  «0:12,7–0:19,5», a long name of a saved segment) · it is one width in every state (`shelf-place-width`, 176), the
+  cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so Play and every control after it
+  stay under the finger · R-01…R-06 (Play in the same place in every state), the stage 2 screens check S3 · stage 2
+  screens fix; the iPad's check
+- `E-recscreen-32` · The line under the wave of a recording of a piece with notes (opened from the notes' materials)
+  · it says how to listen and not that «Повтор» and the speed work without notes, which only a piece that is its
+  recording alone says · brief 4.13.9, the stage 2 screens check S10 · stage 2 screens fix
+  (`PolkaRecordingSessionTests.testOnlyARecordingAloneSaysItWorksWithoutNotes`)
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
@@ -2109,11 +2126,14 @@ The words written for these cases are in the lane's report for the stage.
   and a kept segment is opened as far as the sound goes (`RecordingSegment.within`) · music-core refuses a segment
   past its length; a refusal for a millisecond would be a failure the musician cannot act on; a mark may stand at
   the recording's very end (`RecordingEntriesTests`)
-- `E-recsaved-13` · Flags close to each other, and a name near the row's end · past the row's middle a name is
-  written to the left of its line; names that meet overlap, each still touchable where it shows, and «Отрезки» lists
-  them all; a flag's touch zone is the least one (44) and stands in the room between two rows (44), never over the
-  times written under the row before · the pencil's marks in the notes are not moved apart either · 2.0 stage 2 lane
-  segments (`PolkaRecordingSavedTests.testAFlagFitsBetweenTwoRowsOfTheWave`); the iPad's check
+- `E-recsaved-13` · Flags close to each other, a name near the row's end, and a name over the cursor · past the row's
+  middle a name is written to the left of its line; a name that would meet one before it stands a lane higher, its
+  line going down behind the names under it, and the lowest lane stands over the cursor's knob, so no name covers
+  another or the knob; a lane is a touch zone (44) tall, the lowest one in the room between two rows (44) and the room
+  over the knob added under it, each lane more added over it, never over the times written under the row before ·
+  B-148 (names apart and clear of the cursor), the stage 2 screens check B1 (18.12: «тема первая» and «вход» drawn
+  over each other and under the knob) · 2.0 stage 2 lane segments, stage 2 screens fix
+  (`PolkaRecordingSavedTests.testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob`); the iPad's check
 - `E-recsaved-14` · music-core does not keep a change (the list was not read, a call failed) · a notice says it was
   not saved and what to do; the list is read again · a press never goes without an answer · 2.0 stage 2 lane segments
 - `E-recsaved-15` · The recording's sound is not on this iPad (the piece came by sync, which carries no sound) ·
@@ -2121,6 +2141,11 @@ The words written for these cases are in the lane's report for the stage.
   sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
   piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
+- `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
+  of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
+  «0:12,4–0:25,8» is «13,4 с» and the whole seconds of the ends never say more than a second off it; the ends stay in
+  whole seconds as B-148 lists them · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2 screens
+  fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 
@@ -2163,6 +2188,12 @@ Format: id · the case · what the app does · source · tests.
   notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Уведомление» · (`PolkaRecordingSessionTests`)
 - `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
   pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
+- `E-reccursor-14` · A segment drawn by a finger while the sound stands · at the lift the cursor goes to the new
+  segment's start, as it does while the sound plays, and Play starts there; a drawing taken away leaves the cursor
+  where it was · kit rules, «Курсор звука, место и что звучит» (state rule: «Новое место любым путём: курсор в начало
+  того, что звучит»), R-02, the stage 2 screens check S5 (18.12: the cursor left at 0:00 by a segment drawn at
+  0:09–0:23; the app's, not the walk's) · stage 2 screens fix
+  (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
@@ -2175,7 +2206,8 @@ Format: id · the case · what the app does · source · tests.
   can, else a new piece · B-149 · `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoes…`,
   `testTheRecordingGoesToThePieceOnTheScreenElseTheLastOpenedElseANewPiece`; the walk `PolkaIntakeUITests`
 - `E-intake-2` · The library has no piece with notes, or only pieces opened to read · «К пьесе в библиотеке» cannot
-  be chosen and says why; the recording goes to a new piece. A piece that is only a recording or only a PDF is not
+  be chosen and says why, drawn as the kit draws what cannot act (words `nodata`, circle `hair`; the stage 2 screens
+  check S11; every choice row that cannot be chosen alike); the recording goes to a new piece. A piece that is only a recording or only a PDF is not
   offered: the canvas adds a recording «рядом с нотами» · B-149 ·
   `PolkaIntakeTests.testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording`; the walk (`testASoundBecomesANewPiece…`)
 - `E-intake-3` · Added to a piece that is not on the screen · the piece opens first, so the recording is added to
@@ -2243,6 +2275,11 @@ Format: id · the case · what the app does · source · tests.
 - `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
   dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
   `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
+- `E-video-9` · The stretch and the sound's place on a video's wave, and the sound at 0:00 or at the end · drawn as
+  the recording's segment and cursor (a place: `band` with corner brackets, ring handles under its edges; the red
+  cursor with its knob), not B-152's lines, brass knobs and black flag; the time is beside Play, so no flag stands out
+  of the dialog at the wave's ends · kit rules of 17.12 and 18.12 (one cursor, one look of a place; the kit beats the
+  canvas), the stage 2 screens check S1, S14 · stage 2 screens fix; the iPad's check
 - `E-link-1` · «Добавить по ссылке» · only in the test build (`MOTIFF_INTERNAL`): its row, dialog, words and download
   are not compiled into any other build and its words are in no file of words the app carries; YouTube alone, and
   the dialog says so; the download starts only on «Загрузить»; a link that is not a YouTube video cannot be loaded
@@ -2260,9 +2297,10 @@ The library's card, letter groups, index, «Подробно/Кратко» and 
 L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
 
 - `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
-  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound; a piece with notes never worked
-  from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the device keeps is said
-  (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
+  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound that the recording also opens at
+  (the stage 2 screens check S9: a question for Andrei, the card would otherwise name a place the piece does not open
+  at); a piece with notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what
+  music-core or the device keeps is said (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
   (`PolkaLibraryRulesTests.testARecordingAloneHasNoPlaceMadeUp`)
 - `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
   order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
@@ -2289,15 +2327,18 @@ Brief 4.4.5, 4.13.10, 7.26; kit rules, «Скорость (и у нот, и у �
 Format: id · the case · what the app does · source · tests.
 
 - `E-speed-1` · − or + pressed on a speed between the steps of 5 % (a tempo typed, the ramp's step, an older file) ·
-  it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then · the
-  kit's «Шагов по 1 % нет» read as «no step of 1 %», not «no value between» (question 3 to Andrei) ·
-  `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`
+  it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then; in the
+  popover no preset is chosen while the speed is none of them (95 %, 69 %) · Andrei's answer 3 of 18.12 (the exact
+  value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
+  `PolkaPieceUITests.speed` (at 95 % no preset chosen)
 - `E-speed-2` · − or + held, then let go, or the finger slid off it · the hold that has stepped takes no step more as
-  it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off · the system's
-  repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`
+  it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off; its times are
+  the kit's `behavior.repeat-…` (400 ms, every 150 ms, after 1.5 s every 80 ms, Andrei's answer 1 of 18.12) · the
+  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`
 - `E-speed-3` · The speed's popover with the notes' ramp in a short window (Split View, portrait with the keyboard
   gone) · a popover taller than the room on its side of its control scrolls inside, so it never leaves the screen;
-  narrower than 430 the popover takes the room there is · HIG, popovers · `PolkaPieceUITests` (the popover opened)
+  narrower than `size.speed-popover` (430) the popover takes the room there is, and the slider's ticks and numbers
+  close up with it · HIG, popovers · `PolkaPieceUITests` (the popover opened)
 - `E-speed-4` · The iPad turned with the speed's popover open · on the notes it stays open over the tempo in its new
   place; on a recording, whose speed moves from the first row to the second, it closes, as a popover whose control
   moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`

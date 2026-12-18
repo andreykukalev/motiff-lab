@@ -124,7 +124,7 @@ final class TempoTests: XCTestCase {
     /// its grid nearest the finger, held within its range; with no step it takes every whole value.
     func testTheSliderSetsTheValueOfItsGridUnderTheFingerWithinItsRange() {
         let range = TempoReading.percentRange
-        let step = TempoReading.step
+        let step = PolkaBehavior.speedStep
         XCTAssertEqual(PolkaSlider.value(at: 0, in: range, step: step), 25)
         XCTAssertEqual(PolkaSlider.value(at: 1, in: range, step: step), 150)
         XCTAssertEqual(PolkaSlider.value(at: 0.36, in: range, step: step), 70)
@@ -141,7 +141,7 @@ final class TempoTests: XCTestCase {
     /// at 25 and 150; a value between (a tempo typed, the ramp's step, an older file) stays until a step moves it.
     func testAStepOfTheSpeedGoesToTheNextFivePercentInItsDirectionWithinTheRange() {
         let range = TempoReading.percentRange
-        let step = TempoReading.step
+        let step = PolkaBehavior.speedStep
         XCTAssertEqual(step, 5)
         XCTAssertEqual(range.stepped(from: 70, by: step, up: false), 65)
         XCTAssertEqual(range.stepped(from: 70, by: step, up: true), 75)
@@ -154,8 +154,9 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(range.stepped(from: 77, by: 1, up: true), 78, "a step of 1 for the steppers that have it")
     }
 
-    /// The − or + held steps faster the longer it is held (kit rules, «Скорость»: «удержание шагает быстрее»): the first
-    /// repeat after the hold's delay, then at the interval, and past `holdFastAfter` at the fast interval.
+    /// The − or + held steps faster the longer it is held (kit rules, «Скорость»: «удержание шагает быстрее»; Andrei's
+    /// answer 1 of 18.12, `behavior.repeat-…`): the first repeat after 400 ms, then every 150 ms, and past 1.5 s every
+    /// 80 ms, not 60, so a finger can still let go on the value it wants.
     func testAHeldStepRepeatsAfterItsDelayAndFasterOnceHeldLong() {
         var times: [TimeInterval] = []
         var last: TimeInterval?
@@ -164,15 +165,29 @@ final class TempoTests: XCTestCase {
             times.append(next)
             last = next
         }
-        XCTAssertEqual(times[0], PolkaMeasure.holdDelay, accuracy: 0.0001)
-        XCTAssertEqual(times[1] - times[0], PolkaMeasure.holdInterval, accuracy: 0.0001)
+        XCTAssertEqual(PolkaBehavior.repeatDelay, 0.4, accuracy: 0.0001)
+        XCTAssertEqual(PolkaBehavior.repeatInterval, 0.15, accuracy: 0.0001)
+        XCTAssertEqual(PolkaBehavior.repeatFastAfter, 1.5, accuracy: 0.0001)
+        XCTAssertEqual(PolkaBehavior.repeatIntervalFast, 0.08, accuracy: 0.0001, "80 ms, Andrei's answer 1")
+        XCTAssertEqual(times[0], PolkaBehavior.repeatDelay, accuracy: 0.0001)
+        XCTAssertEqual(times[1] - times[0], PolkaBehavior.repeatInterval, accuracy: 0.0001)
         let gaps = zip(times.dropFirst(), times).map { $0 - $1 }
-        let fast = times.firstIndex { $0 >= PolkaMeasure.holdFastAfter }
+        let fast = times.firstIndex { $0 >= PolkaBehavior.repeatFastAfter }
         XCTAssertNotNil(fast)
         if let fast {
-            XCTAssertTrue(gaps[..<fast].allSatisfy { abs($0 - PolkaMeasure.holdInterval) < 0.0001 })
-            XCTAssertTrue(gaps[fast...].allSatisfy { abs($0 - PolkaMeasure.holdFastInterval) < 0.0001 })
+            XCTAssertTrue(gaps[..<fast].allSatisfy { abs($0 - PolkaBehavior.repeatInterval) < 0.0001 })
+            XCTAssertTrue(gaps[fast...].allSatisfy { abs($0 - PolkaBehavior.repeatIntervalFast) < 0.0001 })
         }
-        XCTAssertLessThan(PolkaMeasure.holdFastInterval, PolkaMeasure.holdInterval, "a long hold steps faster")
+    }
+
+    /// The speed's slider draws R-05's ticks (`size.slider`): one every 5 % from 25 to 150, the long ones with their
+    /// numbers at 25, 50, … 150.
+    func testTheSlidersTicksStandEveryStepAndTheLongOnesEveryTwentyFive() {
+        let ticks = PolkaSlider.ticks(in: TempoReading.percentRange, step: PolkaBehavior.speedStep, marks: TempoReading.sliderMarks)
+        XCTAssertEqual(ticks.count, 26)
+        XCTAssertEqual(ticks.first?.value, 25)
+        XCTAssertEqual(ticks.last?.value, 150)
+        XCTAssertEqual(ticks.filter(\.long).map(\.value), [25, 50, 75, 100, 125, 150])
+        XCTAssertGreaterThanOrEqual(PolkaSize.sliderHeight, PolkaSize.touchMin, "the thumb's touch is the row's, 44 at least")
     }
 }

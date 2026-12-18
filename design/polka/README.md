@@ -7,12 +7,14 @@ updated on 2026-12-17 (rules revision 36, tokens version 1797542426-092a) with t
 to them: the library card, the one red cursor (`color.playhead`), the light whole-piece strip 48 high, the sight-reading
 exit slider, their text styles, sizes, opacity and threshold. Rules revision 39 (2026-12-18) adds the recording's
 segment and cursor and the one speed control of the notes and the recording (− and + by 5 %, the number opens the
-presets and the slider), with the icons `loopin` and `loopout`; the tokens did not change.
+presets and the slider), with the icons `loopin` and `loopout`. The tokens of 2026-12-18 (Andrei's answers on the speed
+control) add only: `typography.speed-value` and `preset`, `size.speed-popover` and `size.slider`, and in `behavior` the
+hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-interval-fast`) and `speed-step`.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds. Units are iOS points |
+| `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 80 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the

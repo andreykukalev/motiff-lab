@@ -59,7 +59,8 @@ facade; the pencil and «Получить ноты из записи» are later
   the counts and the footer «Сохранить выделенное как отрезок»), `PolkaRecordingNaming` (the name's dialog over the
   screen, the library's `PolkaLibraryNameDialog`).
 - `PolkaRecordingFlags.swift`: `PolkaRecordingFlags`, the flags of the entries over a row of the wave, each a button
-  that opens its entry.
+  that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the
+  cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave, the shelf and one of «Отрезки
   записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it; no strip yet; the session's notice over the foot of the wave, not over the line under it) and
   `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the
@@ -78,19 +79,20 @@ facade; the pencil and «Получить ноты из записи» are later
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
   edge's time, «Чуть раньше» and «Чуть позже», which repeat while held; each time adjustable for VoiceOver),
   `PolkaRecordingWave` (the wave's measures).
-- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, of a video's sound's
-  stretch ([polka-intake](polka-intake.md)); the recording's edges have the rings of `PolkaWaveMarks`.
+- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the ring handle at the foot of an edge (`PolkaWaveRing`) and its drag, of a
+  video's sound's stretch ([polka-intake](polka-intake.md)); the recording's rings are taken by the wave's one gesture.
 - `PolkaWaveMarks.swift`: what a row of a wave draws about its bars, the recording's (`PolkaRecordingRow`) and a
-  video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
-  sound's line with its time in a flag), `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the recording's
-  segment as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its time
-  while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
+  video's sound's alike (one look, E-video-9): `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the segment or
+  the stretch as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its
+  time while dragged), `PolkaWaveEdge` (an edge's line, in the loupe), `PolkaWaveLabels` (the times under a row by
+  `RecordingWaveRows.labels`, those a ring or a bracket would cover left out by `RecordingWaveRows.clear`, and
   `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the icon
+- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, one width in all
+  (`shelf-place-width`, E-recscreen-31), Play, «Повтор», the icon
   buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper), «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
   shelf; two rows in portrait.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:

@@ -116,7 +116,7 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(swift, /static let viewportFill = PolkaColorPair\(light: PolkaRGBA\(0x141414, alpha: 0\.07\)\)/);
     assert.match(swift, /static let exitSlider = CGSize\(width: 216, height: 44\)\n {4}static let exitSliderHandle: CGFloat = 36\n {4}static let exitSliderTop: CGFloat = 24\n/);
     assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
-    assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n\}/);
+    assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n/);
     assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
     assert.match(light, /--polka-size-strip: 48px;/);
     assert.match(light, /--polka-color-playhead: #D2381C;/);
@@ -125,15 +125,29 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(light, /--polka-opacity-exit-slider-rest: 0\.85;/);
 });
 
-// The speed control of 18 December (kit rules, «Скорость (и у нот, и у записи)»): its hold steps faster, at times the kit
-// does not give yet (question 1 to Andrei), kept as measures of their own: a measure in ms is a duration in seconds.
-test("the hold's times are measures in seconds for the iPad and in ms for the notes page", () => {
+// The speed control's tokens of 18 December (Andrei's answers 1, 3, 5 and 7 on the kit rules' «Скорость (и у нот, и у
+// записи)»): the hold's times and the speed's step are behaviour (a duration in seconds, a whole number an Int), the
+// popover's width and the slider's parts sizes, the big value and the presets text styles; the measures that stood in
+// for them are gone.
+test("the speed's hold, step, popover, slider and styles are the kit's tokens, no longer measures", () => {
     const swift = read(SWIFT_TOKENS);
     const css = read(CSS);
-    assert.match(swift, /static let holdDelay: TimeInterval = 0\.4\n/);
-    assert.match(swift, /static let holdFastInterval: TimeInterval = 0\.06\n/);
-    assert.match(swift, /static let speedPopoverWidth: CGFloat = 430\n/);
-    assert.match(css, /--polka-measure-hold-interval: 150ms;/);
+    assert.match(swift, /static let repeatDelay: TimeInterval = 0\.4\n/);
+    assert.match(swift, /static let repeatInterval: TimeInterval = 0\.15\n/);
+    assert.match(swift, /static let repeatFastAfter: TimeInterval = 1\.5\n/);
+    assert.match(swift, /static let repeatIntervalFast: TimeInterval = 0\.08\n/);
+    assert.match(swift, /static let speedStep: Int = 5\n/);
+    assert.match(swift, /static let speedPopover: CGFloat = 430\n/);
+    assert.match(swift, /static let sliderTrack: CGFloat = 6\n {4}static let sliderThumb: CGFloat = 28\n {4}static let sliderTick: CGFloat = 5\n/);
+    assert.match(swift, /static let sliderTickMajor: CGFloat = 10\n {4}static let sliderTickWidth: CGFloat = 1\.5\n {4}static let sliderHeight: CGFloat = 60\n/);
+    assert.match(swift, /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
+    assert.match(swift, /static let preset = PolkaTextStyle\(family: \.ui, weight: 600, size: 14\.5,/);
+    assert.match(css, /--polka-size-slider-tick-major: 10px;/);
+    assert.match(css, /--polka-type-preset: 600 14\.5px\/1 var\(--polka-font-ui\);/);
+    const measures = readJson(MEASURES);
+    for (const gone of ["speed-popover-width", "hold-delay", "hold-interval", "hold-fast-after", "hold-fast-interval", "slider-track", "slider-thumb"]) {
+        assert.equal(gone in measures, false, `${gone} is a token now`);
+    }
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {

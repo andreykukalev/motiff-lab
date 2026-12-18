@@ -124,6 +124,19 @@ final class RecordingWaveRowsTests: XCTestCase {
         XCTAssertEqual(video(3_000).labelEvery, 500, "a short clip as a row drawn close")
     }
 
+    /// E-recscreen-30 (the stage 2 screens check, S2): a time under a row that a handle's ring or a bracket would cover
+    /// is not written; one clear of them is.
+    func testATimeUnderARingOrABracketGivesWay() {
+        let ring = [270.0...300.0]
+        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 282, width: 30, trailing: false), "«0:10» under the ring")
+        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 260, width: 30, trailing: false), "the ring over its end")
+        XCTAssertTrue(RecordingWaveRows.clear(of: ring, from: 300, width: 30, trailing: false), "just past it")
+        XCTAssertTrue(RecordingWaveRows.clear(of: ring, from: 270, width: 30, trailing: true), "written to its left, up to it")
+        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 310, width: 30, trailing: true), "the row's end under it")
+        XCTAssertTrue(RecordingWaveRows.clear(of: [], from: 282, width: 30, trailing: false), "with no segment every time")
+        XCTAssertFalse(RecordingWaveRows.clear(of: [0.0...10.0, 270.0...300.0], from: 282, width: 30, trailing: false), "any of them")
+    }
+
     func testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway() {
         XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [0, 1, 2]))
         XCTAssertTrue(RecordingWaveRows.follows(true, row: 3, entered: true, seen: [0, 1, 2]), "the sound enters a row out of view: the rows go with it")

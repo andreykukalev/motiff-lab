@@ -51,13 +51,21 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
-        XCTAssertEqual(PolkaType.all.count, 20)
+        XCTAssertEqual(PolkaType.all.count, 22)
         for (name, style) in PolkaType.all {
             let face = style.family.face(weight: style.weight)
             XCTAssertEqual(PolkaFontFamily.faces[style.family]?[style.weight], face, name)
             XCTAssertNotNil(UIFont(name: face, size: style.size), "\(name): \(face) is not registered")
             XCTAssertGreaterThanOrEqual(style.size, 12, "\(name): the kit's smallest text is 12 pt")
         }
+    }
+
+    /// `typography.preset`: «выбранное 700»; the kit gives it in words, so a chosen preset is its style one face heavier.
+    func testAChosenPresetIsTheNextFaceUp() {
+        XCTAssertEqual(PolkaType.preset.weight, 600)
+        XCTAssertEqual(PolkaType.preset.bolder.weight, 700)
+        XCTAssertEqual(PolkaType.preset.bolder.size, PolkaType.preset.size)
+        XCTAssertEqual(PolkaType.speedValue.bolder, PolkaType.speedValue, "nothing heavier than 700 in the family")
     }
 
     func testEveryIconIsInTheAssetCatalogue() {

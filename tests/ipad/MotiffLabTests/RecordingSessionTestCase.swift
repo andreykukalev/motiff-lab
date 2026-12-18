@@ -38,8 +38,8 @@ class RecordingSessionTestCase: XCTestCase {
         try await ready(piece(seconds: seconds))
     }
 
-    func ready(_ piece: OpenPiece) async throws -> PolkaRecordingSession {
-        let session = PolkaRecordingSession(piece: piece)
+    func ready(_ piece: OpenPiece, original: String? = nil) async throws -> PolkaRecordingSession {
+        let session = PolkaRecordingSession(piece: piece, original: original)
         await session.appeared()
         XCTAssertEqual(session.sound, .ready)
         return session

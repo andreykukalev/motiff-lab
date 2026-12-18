@@ -5,7 +5,7 @@ import Foundation
 /// again with every report and could not be changed while playing. The tempo control observes this object alone.
 @MainActor
 final class TempoSetting: ObservableObject {
-    /// The playback tempo, 25 % to 150 % (a step by hand is 5 %, `TempoReading.step`; a tempo typed or the ramp's step
+    /// The playback tempo, 25 % to 150 % (a step by hand is 5 %, `PolkaBehavior.speedStep`; a tempo typed or the ramp's step
     /// may leave it between); the engine changes its rate at once, the place and the loop stay.
     @Published var percent = 100 {
         didSet {
@@ -109,11 +109,11 @@ final class TempoSetting: ObservableObject {
 struct TempoReading: Equatable, Sendable {
     /// The slowest and fastest the playback goes, as a percentage of the piece's tempo (the resume points' range too).
     static let percentRange = 25...150
-    /// The presets of the speed's popover, 50 % to 110 %.
+    /// The presets of the speed's popover, 50 % to 110 %. A step of the speed by hand, the − and + and the slider alike,
+    /// is the kit's `behavior.speed-step` (5 %, PolkaBehavior.speedStep; brief 7.26: «по 1 % скорость никто не регулирует»).
     static let steps = [50, 60, 70, 80, 90, 100, 110]
-    /// A step of the speed by hand, the − and + and the slider alike, for the notes and a recording (kit rules,
-    /// «Скорость (и у нот, и у записи)»; brief 7.26: «по 1 % скорость никто не регулирует»).
-    static let step = 5
+    /// The speed's slider's long ticks with their numbers, every 25 % (`size.slider`: «длинные на 25/50/…/150 с подписями»).
+    static let sliderMarks = 25
 
     static func clamped(_ percent: Int) -> Int {
         min(percentRange.upperBound, max(percentRange.lowerBound, percent))

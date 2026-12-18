@@ -1,22 +1,12 @@
 import SwiftUI
 
-/// What a row of a sound's wave draws about its bars, in a recording's row (PolkaRecordingRow, canvas B-145, B-146,
-/// R-01) and in a video's (PolkaVideoSoundWave, B-152): the video's stretch tinted `band` between its `edge` lines with
-/// the sound's `ink` line and its time in a flag over it; the recording's segment as a place in the notes, its handles
-/// and its red cursor; and the times written under the row, both. Each stands at its place in points from the row's
-/// left, in a ZStack aligned to its leading edge.
-struct PolkaWaveTint: View {
-    let span: Range<Double>
-    let height: CGFloat
+// What a row of a sound's wave draws about its bars, in a recording's row (PolkaRecordingRow, canvas B-145, B-146,
+// R-01) and in a video's (PolkaVideoSoundWave, B-152), alike (the stage 2 screens check, S1): the segment or the
+// video's stretch as a place in the notes, its handles and the red cursor; an edge's line in the loupe; and the times
+// written under the row. Each stands at its place in points from the row's left, in a ZStack aligned to its leading
+// edge.
 
-    var body: some View {
-        RoundedRectangle(cornerRadius: PolkaRadius.xs).fill(PolkaColor.band)
-            .frame(width: span.upperBound - span.lowerBound, height: height)
-            .offset(x: span.lowerBound)
-    }
-}
-
-/// An edge of the stretch: a line as tall as the tint.
+/// An edge's line, as tall as the tint (in the loupe, PolkaRecordingLoupe).
 struct PolkaWaveEdge: View {
     let x: Double
     let height: CGFloat
@@ -25,30 +15,6 @@ struct PolkaWaveEdge: View {
         Rectangle().fill(PolkaColor.edge)
             .frame(width: PolkaMeasure.placeEdge, height: height)
             .offset(x: x - PolkaMeasure.placeEdge / 2)
-    }
-}
-
-/// Where the sound is: its line, taller than the tint, and its time in an `ink` flag over the line.
-struct PolkaWaveSoundLine: View {
-    let heard: Int
-    let x: Double
-    let height: CGFloat
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            Rectangle().fill(PolkaColor.ink)
-                .frame(width: PolkaMeasure.soundLine, height: height)
-                .offset(x: x - PolkaMeasure.soundLine / 2)
-            Text(SourceLayers.duration(heard))
-                .polkaText(PolkaType.appLabel).monospacedDigit()
-                .foregroundStyle(PolkaColor.paper)
-                .padding(.horizontal, PolkaSpace.sm)
-                .frame(minWidth: PolkaMeasure.waveFlagWidth, minHeight: PolkaMeasure.waveFlagHeight)
-                .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
-                .fixedSize()
-                .frame(width: 0)
-                .offset(x: x, y: -(height + PolkaMeasure.waveFlagHeight) / 2)
-        }
     }
 }
 
@@ -143,22 +109,30 @@ struct PolkaWaveCursor: View {
 }
 
 /// The time under a row, each where its moment stands (`RecordingWaveRows.labels`); the row's end is written up to
-/// it, the rest from theirs.
+/// it, the rest from theirs. A time that what the segment draws over the times would cover (`covered`: its handles'
+/// rings, its brackets) is not written, so the times never stand under them half hidden (E-recscreen-30).
 struct PolkaWaveLabels: View {
     let rows: RecordingWaveRows
     let row: Int
     let text: UIText
+    var covered: [ClosedRange<Double>] = []
+    /// Each time's width as last laid out, by its moment.
+    @State private var widths: [Int: Double] = [:]
 
     var body: some View {
         let held = rows.range(of: row)
         ZStack(alignment: .leading) {
             ForEach(rows.labels(of: row), id: \.self) { moment in
+                let trailing = moment > held.lowerBound && moment == held.upperBound
+                let x = rows.x(of: moment, in: row)
                 Text(Self.time(moment, text))
                     .polkaText(PolkaType.caption).monospacedDigit()
                     .foregroundStyle(PolkaColor.textMuted)
                     .fixedSize()
-                    .frame(width: 0, alignment: moment > held.lowerBound && moment == held.upperBound ? .trailing : .leading)
-                    .offset(x: rows.x(of: moment, in: row))
+                    .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { widths[moment] = $0 }
+                    .opacity(RecordingWaveRows.clear(of: covered, from: x, width: widths[moment] ?? 0, trailing: trailing) ? 1 : 0)
+                    .frame(width: 0, alignment: trailing ? .trailing : .leading)
+                    .offset(x: x)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

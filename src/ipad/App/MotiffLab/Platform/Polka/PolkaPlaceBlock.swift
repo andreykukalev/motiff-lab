@@ -5,7 +5,9 @@ import SwiftUI
 /// its name in `title-panel` and its bars in `caption` (a recording's segment by its times, B-145); the musician's own
 /// phrase by its name in their hand (`hand-place`). A cross of 44 takes the place off; the arrows to the neighbouring phrases, 44×48 (kit rules,
 /// «Расхождения холста с китом»), stand on either side when the caller gives them. VoiceOver reads the place in words
-/// the caller gives («Такты 9–16, своя фраза «Возвращение»»).
+/// the caller gives («Такты 9–16, своя фраза «Возвращение»»). Given a `width` (the recording's shelf, R-01…R-06), the
+/// block is that wide whatever it says, its words cut where longer and the cross at its end, so nothing beside it moves
+/// as the place changes.
 struct PolkaPlaceBlock: View {
     enum Place: Equatable {
         case empty(hint: String)
@@ -22,11 +24,13 @@ struct PolkaPlaceBlock: View {
     let clear: PolkaAction
     var previous: PolkaAction?
     var next: PolkaAction?
+    var width: CGFloat?
 
     var body: some View {
         HStack(spacing: 0) {
             if let previous { neighbour(.prev, previous) }
             words
+                .frame(maxWidth: width == nil ? nil : .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
             if hasPlace {
@@ -38,6 +42,7 @@ struct PolkaPlaceBlock: View {
             }
             if let next { neighbour(.next, next) }
         }
+        .frame(width: width, alignment: .leading)
         .foregroundStyle(PolkaColor.onLedge)
     }
 
