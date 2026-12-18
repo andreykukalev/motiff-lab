@@ -18,6 +18,7 @@ export function drawLeadBar(): void {
     if (lead === null || geometry === null || state.focus) {
         return;
     }
+    // Open on its right toward the place also when the place goes on on the next system (E-pagecursor-4).
     const runs = geometry.band(lead.start, lead.end);
     for (const run of runs) {
         document.body.append(mark(LEAD_CLASS, (box) => setBox(box, run)));

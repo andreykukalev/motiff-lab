@@ -4,17 +4,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { playheadsOf } from "../../src/shared/wwwroot/js/score/playheads.js";
-import { viewOf } from "../../src/shared/wwwroot/js/playback/playback-model.js";
-
-test("one cursor (17.12): the score draws the model's position only, never a second line held to the selection", () => {
-    const selection = { start: 960, end: 1920 };
-    for (const [tick, transport] of [[480, "playing"], [1200, "stopped"], [2400, "playing"], [2400, "stopped"]]) {
-        const view = viewOf({ selection, loop: true, tick, transport });
-        assert.deepEqual(playheadsOf(view), { global: tick, globalPlays: transport === "playing" }, `${tick} ${transport}`);
-    }
-});
-
 /** The few parts of the DOM the playheads' marks use. */
 class FakeMark {
     constructor() {

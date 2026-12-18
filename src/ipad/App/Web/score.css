@@ -83,7 +83,7 @@ body[data-screen]:not([data-turning="pages"]) #pages {
 
 /* The chosen place (17.12): the band over its bars on each system, the kit's corner brackets at its two ends and a ring
    under each end's foot, no line down its height. A press near an end takes it (selection-place-layer.ts `handleAt`,
-   `placeAt`), its ring within that reach (the brackets are drawn by a mask over one bordered box). */
+   `placeAt`), its ring within that reach (E-pagecursor-3). The brackets are drawn by a mask over one bordered box. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {

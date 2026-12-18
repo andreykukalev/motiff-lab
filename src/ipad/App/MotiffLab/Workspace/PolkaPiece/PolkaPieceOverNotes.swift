@@ -60,7 +60,7 @@ struct PolkaPieceOverNotes: View {
             }
             .buttonStyle(.polka(.main))
             .accessibilityLabel(bar.map { text.format("polkaPiece.backToCursor.spoken", barsText($0, $0, text)) } ?? text["polkaPiece.backToCursor"])
-            if session.playing {
+            if session.playing { // standing, no line: nothing follows then (E-pagecursor-2)
                 Text(text[pageViews.settings.turning == .scroll ? "polkaPiece.scrolledAway" : "polkaPiece.turnedAway"])
                     .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .padding(.horizontal, PolkaSpace.sm)

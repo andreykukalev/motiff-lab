@@ -10,7 +10,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   ([polka-library](polka-library.md), `PolkaLibraryRoot`, which also passes `-ml-polka-panel`'s sample panel).
 - `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select, gestures: .kit`, one web view while
   the piece is open, `Web/score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
-  sound's position, the place is what plays, the playheads follow); the one cursor (17.12, C-03): the model gets how the
+  sound's position, the place is what plays, the page's one cursor follows: `syncPlayheads` sends what sounds, the bar
+  before the place while it sounds (`PlayheadsShown.lead`) and the held cursor's words, `heldWords`); the one cursor (17.12, C-03): the model gets how the
   place changed (`placeChange` of `SelectionModel.changed`), a new place is told with «Вернуть прежнее»
   (`tellNewPlace`, `newPlaceWords`: from the bar before while «Такт до места» sounds it), which brings back the place
   and the cursor where it stood (`bringBack`, `Notice.cursor`), a place cleared too; a notice whose way back would take
@@ -27,7 +28,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   chosen (`ownPhrase`, by the own phrases), the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
   steps and its stop, the visit resumed, B-105).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
-  «Вернуться к игре», the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
+  «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceLife.swift`: the sound loaded and the resume point read as the screen opens; the resume point and the
   project file written as the app leaves it and as it goes (re-homed from `ScoreWorkspaceLife`); the resume notice;
@@ -75,8 +76,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   dialog over the screen, the library's `PolkaLibraryDialog`, listing `PolkaTouch`, the touches that act in this stage,
   each with its words; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
-  view, the place's edges over their handles and the sound's start, adjustable a bar at a time),
-  `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the session's notice
+  view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
+  observes the player, its value the bar, adjustable a bar at a time),
+  `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к курсору · такт N» whenever the cursor is out of
+  sight, playing or not, C-07, why the page does not follow only while playing; the zoom's notice, the session's notice
   above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
   sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's

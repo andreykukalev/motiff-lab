@@ -19,16 +19,11 @@ export interface PlayheadPlaces {
     words?: string;
 }
 
-/** What playheadsOf reads from the playback model's view (playback-model.ts, viewOf); the roll reads it too. */
+/** The places of the playback model's view (playback-model.ts, viewOf) a view draws; the roll reads it. */
 export interface ModelPlaces {
     black: number;
     blue: number | null;
     playing: boolean;
-}
-
-/** The cursor of the playback model's view: at the position, always, playing or standing. */
-export function playheadsOf(view: ModelPlaces): PlayheadPlaces {
-    return { global: view.black, globalPlays: view.playing };
 }
 
 /** The cursor's line, its class while it is held and while the piece stands, and its words while it is held. */
@@ -83,6 +78,7 @@ export class ScorePlayheadMarks {
         height(black, at.bottom - at.top);
         black.classList.toggle(STOP_CLASS, !places.globalPlays);
         black.classList.toggle(HELD_CLASS, held);
+        // Only while the page holds it, not until the app takes its words back (E-pagecursor-1).
         this.placeWords(black, held ? places.words ?? "" : "");
         return at;
     }

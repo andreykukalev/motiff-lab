@@ -4,11 +4,10 @@
 // (`heads`), so a finger there is never the pen's. Before the modes a cobalt line stands at the sounding moment with a wash
 // over its bar (testing item 4). While the cursor is out of sight, playing or not (C-07, brief 6.8.4 item 9), the bar it
 // is in goes to Swift (`playheadAway`, -1 when it is back), for «Вернуться к курсору» (`returnToPlayhead`).
-import { ScorePlayheadMarks, playheadsOf } from "../playheads.js";
+import { ScorePlayheadMarks } from "../playheads.js";
 import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead } from "../score-geometry.js";
 import { pressPlaces } from "../../playback/playhead-press.js";
-import { viewOf } from "../../playback/playback-model.js";
 import { PlayheadDrag, lineTakesHead } from "../../playback/playhead-drag.js";
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, documentPoint, pointerRules, post, state } from "./page-state.js";
@@ -118,9 +117,9 @@ export function drawHeads(): Playhead | undefined {
     if (state.focus || state.heads === null) {
         heads.hide();
     } else {
+        // The model's position (playback-model.ts viewOf `black`), playing or standing: no second line held to what sounds.
         const tick = grabs.drag.heard(heard.tick);
-        const view = viewOf({ selection: state.heads.selection ?? null, loop: state.heads.loop === true, tick, transport: heard.playing ? "playing" : "stopped" });
-        at = heads.place({ ...playheadsOf(view), held: grabs.held === "black", words: state.heads.words ?? undefined });
+        at = heads.place({ global: tick, globalPlays: heard.playing, held: grabs.held === "black", words: state.heads.words ?? undefined });
     }
     reportGrips();
     return at;
