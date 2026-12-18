@@ -102,7 +102,7 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
     private func touch(_ walk: Walk, _ drawn: Range<Int>, mark: ClosedRange<Int>) throws {
         try walk.press(walk.button("Снять выделение"), "«Снять выделение»")
         try walk.until("no segment") { $0["sel"] == "none" }
-        XCTAssertFalse(walk.button("Вернуть прежнее").exists, "a saved segment taken off is in the list: no way back is offered")
+        XCTAssertFalse(walk.button("Вернуть прежний").exists, "a saved segment taken off is in the list: no way back is offered")
         try walk.press(walk.button(beginning: "Перейти к метке «вход»"), "the mark's row")
         let moved = try walk.until("the sound at the mark") { probe in probe.int("at").map { drawn.contains($0) } ?? false }
         XCTAssertFalse(moved.on("playing"), "a mark starts nothing")

@@ -28,7 +28,7 @@ enum RecordingScrub {
     }
 
     /// Whether a stretch going round may stay for the one asked: both ends within a step (a tenth of a second), so the
-    /// file is not read again for every point the finger moves.
+    /// file is not read again for every point the finger moves (E-reccursor-8).
     static func near(_ sounding: Range<Int>?, _ asked: Range<Int>) -> Bool {
         guard let sounding else { return false }
         return abs(sounding.lowerBound - asked.lowerBound) < RecordingSegment.step

@@ -306,7 +306,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// «Отсюда» or «Досюда» (kit rules, 18.12; R-06): the edge goes where the cursor is at this instant, also while it
     /// plays. «Отсюда» starts a segment whose end is open; «Досюда» sets the end at any moment, before the start the two
     /// change places (`RecordingSegment.until`), and the segment goes round at once (the player's rule). A press of an
-    /// edge that follows its last at once is dropped (`RecordingMarkPresses`). VoiceOver hears the segment it made.
+    /// edge that follows its last at once is dropped (`RecordingMarkPresses`, E-recscreen-5). VoiceOver hears the segment it
+    /// made (E-reccursor-10, 11).
     func markEdge(_ edge: RecordingSegment.Edge) {
         guard presses[edge, default: RecordingMarkPresses()].counts(at: ProcessInfo.processInfo.systemUptime) else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)

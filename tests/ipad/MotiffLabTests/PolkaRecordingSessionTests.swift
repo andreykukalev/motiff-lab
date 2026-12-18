@@ -80,7 +80,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     }
 
     /// Kit rules, «Уведомление»: a whole segment taken off, by «Снять выделение» or by «Отсюда» for the next one, is
-    /// told with the way back, and «Вернуть прежнее» makes it the segment again; a start alone goes with no words.
+    /// told with the way back, and «Вернуть прежний» makes it the segment again; a start alone goes with no words.
     func testAWholeSegmentTakenOffComesBackFromItsNotice() async throws {
         let session = try await ready()
         defer { session.disappeared() }

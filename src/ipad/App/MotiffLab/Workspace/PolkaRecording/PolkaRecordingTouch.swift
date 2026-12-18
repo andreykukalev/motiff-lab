@@ -38,7 +38,8 @@ extension PolkaRecordingSession {
 
     /// A finger went down on the wave at a moment, taking `taken`: nothing changes until it moves. A drawing whose
     /// gesture never told its end is taken back first, as one the system took away (E-recsaved-9): the segment it
-    /// replaced is the segment again and a sound it made wait plays on.
+    /// replaced is the segment again and a sound it made wait plays on. With no sound ready it takes nothing
+    /// (E-reccursor-9).
     func beginDraw(_ taken: RecordingWaveTouch = .draw, at moment: Int) {
         endDraw(cancelled: true)
         guard sound == .ready else { return }
@@ -48,7 +49,7 @@ extension PolkaRecordingSession {
     /// The finger moved to a moment, `moved` points from where it went down. A new segment starts only once the finger
     /// has gone `PolkaMeasure.waveDrawThreshold` (R-02), then lies between where it went down and where it is, in either
     /// order and across rows (`RecordingSegment.between`); an edge moves as far as the finger, as far as an edge may
-    /// (`moveEdge`); the cursor goes under the finger and the sound follows it (the playback model's drag of the cursor).
+    /// (`moveEdge`, E-reccursor-5); the cursor goes under the finger and the sound follows it (the playback model's drag of the cursor).
     /// The playing sound waits from the first move (E-recsaved-7).
     func draw(to moment: Int, moved: Double) {
         guard var drawn = drawing else { return }
@@ -81,7 +82,7 @@ extension PolkaRecordingSession {
     /// The finger lifted, or the system took the gesture away (`cancelled`), which puts back what it changed. A segment
     /// drawn is the segment, «Повтор» comes on as with «Досюда», VoiceOver hears it and a whole segment it replaced has
     /// its way back; an edge moved stops its second; the cursor stays where it was let go. A sound that waited plays on:
-    /// round the segment drawn from its start, else from where it was.
+    /// round the segment drawn from its start, else from where it was. Taken away, all goes back (E-reccursor-6).
     func endDraw(cancelled: Bool = false) {
         guard let drawn = drawing else { return }
         drawing = nil
@@ -101,7 +102,7 @@ extension PolkaRecordingSession {
         if drawn.resumes, drawn.taken != .cursor { play() }
     }
 
-    /// The segment before the finger, shown dashed while a new one is drawn (R-02); nil with none, or while nothing is
+    /// The segment before the finger, shown dashed while a new one is drawn (R-02, E-reccursor-12); nil with none, or while nothing is
     /// drawn.
     var replaced: Range<Int>? {
         guard let drawn = drawing, drawn.drew, drawn.taken == .draw, let before = drawn.before?.range else { return nil }

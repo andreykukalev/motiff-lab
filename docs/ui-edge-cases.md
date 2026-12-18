@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 12; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -1907,12 +1907,14 @@ stage.
   a notice says why and to press again · a press never goes without an answer (kit rules, «Недоступное»: what cannot
   act says why) · 2.0 stage 2 lane screen; no test (the simulator has no call)
 - `E-recscreen-5` · «Отсюда» or «Досюда» pressed again within 0.3 s (a finger that bounced) · the second press is
-  dropped; the gap is counted from the last press that counted · the edge is set where the sound is at the press, so
+  dropped; the gap is counted for each button apart, from its own last press that counted (a quick «Отсюда» then
+  «Досюда» both count) · the edge is set where the sound is at the press, so
   a bounce would move the edge just set or close a segment too short to hear · 2.0 stage 2 lane screen
-  (`RecordingWaveRowsTests.testAPressThatFollowsAnotherAtOnceDoesNotCount`)
+  (`RecordingWaveRowsTests.testAPressThatFollowsAnotherAtOnceDoesNotCount`,
+  `PolkaRecordingSessionTests`)
 - `E-recscreen-6` · A whole segment taken off: by «Снять выделение», or by «Отсюда», which starts the next one · a
-  notice says which segment went, with «Вернуть прежнее», which makes it the segment again; a start alone goes with no
-  words · a place of the notes replaced or cleared (kit rules, «Уведомление») · 2.0 stage 2 lane screen
+  notice says which segment went, with «Вернуть прежний» (so since Andrei's 18.12; «Вернуть прежнее» before), which
+  makes it the segment again; a start alone goes with no words · a place of the notes replaced or cleared (kit rules, «Уведомление») · 2.0 stage 2 lane screen
   (`PolkaRecordingSessionTests.testAWholeSegmentTakenOffComesBackFromItsNotice`)
 - `E-recscreen-7` · (replaced by E-recscreen-12 in part 2) The playing sound enters a row that is out of view, or the
   sound is moved to one (VoiceOver's step, a lap back to the segment's start) · the row is scrolled into view by as little as shows it, also when the
@@ -1930,10 +1932,10 @@ stage.
   stand with their line, the time and the sound's place, and everything works; the bars come when the levels do · the
   notes' screen is read while its sound loads · 2.0 stage 2 lane screen
 - `E-recscreen-11` · VoiceOver on the wave · a row is one element, «Запись с 0:00 по 0:40», its value where the sound
-  is, kept true a few times a second while the sound plays and VoiceOver runs; a swipe up or down moves the sound five
-  seconds, the action «Звук отсюда» puts it at the row's start · every gesture has a button; the notes' «Начало
+  is, kept true a few times a second while the sound plays and VoiceOver runs; a swipe up or down moves the sound a
+  tenth of a second (Andrei 18.12), the action «Звук отсюда» puts it at the row's start · every gesture has a button; the notes' «Начало
   звука», adjustable by a bar · 2.0 stage 2 lane screen
-  (`PolkaRecordingSessionTests.testTheSpeedStepsWithinItsRangeAndVoiceOversStepStaysInTheRecording`,
+  (`PolkaRecordingSessionTests.testTheSpeedStepsWithinItsRangeAndVoiceOversStepIsATenthWithinTheRecording`,
   `testALookAtThePlayingSoundDrawsTheScreenAnewOnlyForVoiceOver`)
 
 ### Part 2: the wave drawn close, «Звук записи», the notes and the recordings of one piece
@@ -1978,10 +1980,10 @@ E-recscreen-12.
 - `E-recscreen-18` · The cards «Начало» and «Конец» before the segment has both ends · they are not shown: with a
   start alone the shelf's «Досюда» is the next step (B-145), and a card for an edge that is not there would offer
   buttons that cannot act · B-146 draws the cards for a whole segment only · 2.0 stage 2 lane screen, part 2
-- `E-recscreen-19` · An edge's handle under a finger in the whole view · the handles can be dragged in the close row
-  only; in the rows the edges are drawn and moved by the cards. VoiceOver never drags: each card's time is adjustable,
-  a swipe up or down a tenth of a second · a handle in rows of forty seconds would move the edge half a second for a
-  finger's width; every gesture has a button (kit rules) · 2.0 stage 2 lane screen, part 2
+- `E-recscreen-19` · An edge's handle under a finger in the whole view · since Andrei's 18.12 the handles are dragged
+  in the rows too, with the loupe for the exact place (E-reccursor-7). VoiceOver never drags: in the rows each handle,
+  and in the close row each card's time, is adjustable, a swipe up or down a tenth of a second · every gesture has a
+  button (kit rules) · 2.0 stage 2 lane screen, part 2; 2.0 stage 2 fix «the segment and the cursor»
 - `E-recscreen-20` · A sound setting past music-core's limits, or one it refuses · the stepper stops at the limit and
   says so; the value sent is the one the player took, and after a refusal the kept values are read again and the
   player follows them, so the panel never shows what is not kept · one owner of the kept values (ADR 0042) · 2.0
@@ -2032,7 +2034,7 @@ E-recscreen-12.
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
 Brief 4.13.10; canvas B-148, B-145; Andrei's answer 1 of 16 December; decision record 0042. Rules:
-`Workspace/RecordingEntries`, `RecordingWorkKeeper`, `PolkaRecording/PolkaRecordingSaved`, `Platform/HoldThenDrag`.
+`Workspace/RecordingEntries`, `RecordingWorkKeeper`, `PolkaRecording/PolkaRecordingSaved`, `PolkaRecording/PolkaRecordingTouch`, `Platform/DragAlong`.
 The words written for these cases are in the lane's report for the stage.
 
 - `E-recsaved-1` · A segment or a mark with no name · it is saved with none; the list writes «Отрезок» or «Метка» in
@@ -2054,23 +2056,24 @@ The words written for these cases are in the lane's report for the stage.
   прежнее», which puts it back under its id with its name and time; a removed segment that is in the loop stays the
   loop and can be saved again · kit rules, «Уведомление»; E-recscreen-6
   (`PolkaRecordingSavedTests.testARemovedEntryComesBackFromItsNoticeAsItWas`)
-- `E-recsaved-7` · A finger draws a segment while the sound plays · the hold alone changes nothing; at the finger's
-  first move the sound waits, and when the finger lifts it goes round the new segment from its start; a sound that
+- `E-recsaved-7` · A finger draws a segment while the sound plays · no hold is needed since Andrei's 18.12; a touch
+  alone changes nothing; once the drawing starts (E-reccursor-1) the sound waits, and when the finger lifts it goes round the new segment from its start; a sound that
   stood stays standing · a handle dragged moves an edge silently; a lap of a segment still changing under the finger
   would jump · 2.0 stage 2 lane segments
-  (`PolkaRecordingSavedTests.testASegmentIsDrawnByAHeldFingerWithTheRulesOfTheEdges`)
-- `E-recsaved-8` · The drawing finger leaves its row, or the recording's end · the segment follows the finger along
-  the row it was held on and ends at that row's end or the recording's; a longer one is made by «Отсюда» and «Досюда»
-  or by the handles of the wave drawn close · a selection drawn in one line of the notes · 2.0 stage 2 lane segments
-- `E-recsaved-9` · A hold with no move, or a gesture taken away (the system takes the touch, the app leaves the
+  (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
+- `E-recsaved-8` · The drawing finger leaves its row, or the recording's end · since Andrei's 18.12 a segment may run
+  across rows: the finger's place is read in the row whose bars are nearest, and the segment ends at the recording's
+  end at most · a selection drawn across lines of the notes · 2.0 stage 2 lane segments; 2.0 stage 2 fix «the segment
+  and the cursor» (`PolkaRecordingTouchTests.testTheDrawThresholdTheRowOfAPlaceAndTheEdgesInARow`)
+- `E-recsaved-9` · A touch with no move, or a gesture taken away (the system takes the touch, the app leaves the
   screen) · nothing changes; the segment before the finger stays, a sound the drawing made wait plays on, and the
   handles move again. On iPadOS 17 SwiftUI tells no end of a gesture taken away: the gesture tells it itself when its
-  finger is gone with no end told (`HoldThenDrag`), and a drawing still open at the next hold is taken back first · a
-  touch that did nothing leaves nothing · the same test,
-  `PolkaRecordingSavedTests.testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNextHold`; the gesture itself on
+  finger is gone with no end told (`DragAlong`), and a drawing still open at the next touch is taken back first · a
+  touch that did nothing leaves nothing ·
+  `PolkaRecordingTouchTests.testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNext`; the gesture itself on
   the iPad
 - `E-recsaved-10` · A whole segment that was not saved, replaced by a drawn one or by a saved one opened · the notice
-  with «Вернуть прежнее», as E-recscreen-6; a saved segment replaced goes with no words, the list has it ·
+  with «Вернуть прежний», as E-recscreen-6; a saved segment replaced goes with no words, the list has it ·
   (`PolkaRecordingSavedTests.testATouchOfASavedSegmentLoopsAndPlaysItAndOfAMarkMovesTheSound`)
 - `E-recsaved-11` · A piece opened to read (a later version's file) · «Отрезки» shows what is kept and a touch plays
   it; «Метка», «Сохранить выделенное как отрезок» and the rows' buttons and VoiceOver actions are not offered or wait
@@ -2093,6 +2096,46 @@ The words written for these cases are in the lane's report for the stage.
   sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
   piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
+
+## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
+
+Canvas R-01 to R-06 and the kit's «Запись: отрезок, курсор, скорость». Rules: `Workspace/RecordingWaveTouch`,
+`PolkaRecording/PolkaRecordingTouch`, `PolkaRecordingTouches`, `Playback/RecordingScrub`, `Platform/DragAlong`.
+Format: id · the case · what the app does · source · tests.
+
+- `E-reccursor-1` · A finger outside the segment that moves less than 10 pt, or back to the moment it started at ·
+  nothing is drawn and the segment stays; a lift with no move puts the cursor · a tap that slips must not replace a
+  segment (R-02) · (`PolkaRecordingTouchTests.testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges`)
+- `E-reccursor-2` · A finger whose first movement is more up or down than along · the wave scrolls and the touch
+  draws or drags nothing, however it moves after · a scroll with controls that move along it (Apple HIG, gestures) ·
+  (`PolkaRecordingTouchTests.testTheFirstMovementDecidesAlongOrAcross`)
+- `E-reccursor-3` · A handle and the cursor, or the two handles, under one finger · the nearer handle wins, then the
+  cursor; anywhere else inside the segment a drag moves the cursor · R-01 · (`PolkaRecordingTouchTests.
+  testAHandleWinsOverTheCursorAndInsideTheSegmentTakesTheCursor`)
+- `E-reccursor-4` · A segment shorter than 90 pt in its row · its handles stand apart around its middle while the
+  brackets stay at its edges · R-06 · (`PolkaRecordingTouchTests.testAShortSegmentSpreadsItsHandlesApart`)
+- `E-reccursor-5` · A handle that stands apart from its edge, dragged · the edge moves by the finger's way, never
+  jumps to the finger; it stops where «Чуть раньше»/«Чуть позже» stop (E-recscreen-17) · a slider's thumb taken off
+  its centre · (`PolkaRecordingTouchTests.testAnEdgeDraggedMovesByTheFingersWayAndTheSoundWaits`)
+- `E-reccursor-6` · A drag of the cursor or of an edge taken away (the system takes the touch) · the cursor goes back
+  where it was and the edge to the segment before; a sound that played plays on · E-recsaved-9 ·
+  (`PolkaRecordingTouchTests.testTheCursorDraggedPausesThePlayingAndItGoesOnAtRelease`, the same edge test)
+- `E-reccursor-7` · The loupe of an edge near the wave's top or side · it stands below the finger when there is no
+  room above, and within the wave's width · the iPad's text loupe · the iPad's check
+- `E-reccursor-8` · The second at a dragged edge · it plays round; a segment shorter than a second plays whole; the
+  sound starts again only when that second moved a tenth of a second or more, so a still finger hears no stutter ·
+  R-03 · (`PolkaRecordingTouchTests.testWhatAGestureSounds`)
+- `E-reccursor-9` · The wave touched while its sound is not ready (still loading, not on this iPad), or the cursor or
+  an edge dragged while it plays · not ready, the finger takes nothing, as the shelf waits and says why
+  (E-recscreen-1); playing, the sound pauses for the drag and goes on at release · a scrubbed timeline ·
+  (`PolkaRecordingTouchTests.testTheCursorDraggedPausesThePlayingAndItGoesOnAtRelease`)
+- `E-reccursor-10` · «Досюда» with a whole segment · the end moves to the cursor; a cursor before the start makes it
+  the start and the start the end · E-recloop-2 · (`PolkaRecordingTouchTests.
+  testTheSegmentGrowsBehindTheCursorAndAnEndBeforeTheStartSwapsTheEdges`)
+- `E-reccursor-11` · «Отсюда» with a whole segment · a new segment starts at the cursor with its end open; the old
+  one goes with «Вернуть прежний» (E-recscreen-6) · R-02 · (`PolkaRecordingSessionTests`)
+- `E-reccursor-12` · A drawing that replaces a whole segment · the old one shows dashed while the finger draws; the
+  notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Уведомление» · (`PolkaRecordingSessionTests`)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 

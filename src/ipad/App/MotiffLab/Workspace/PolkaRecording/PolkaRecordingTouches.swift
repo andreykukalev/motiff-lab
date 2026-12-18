@@ -54,7 +54,7 @@ struct PolkaRecordingTouches: ViewModifier {
     }
 
     /// The loupe over the finger while an edge is dragged, within the wave's width; under the finger where there is no
-    /// room over it.
+    /// room over it (E-reccursor-7).
     @ViewBuilder
     private func loupe(in size: CGSize) -> some View {
         if let finger, let drawn = session.drawing, drawn.drew, case .edge(let edge) = drawn.taken {

@@ -14,7 +14,7 @@ enum DragAlong {
         case began, moved, ended, cancelled
     }
 
-    /// Whether a first movement goes along the view: more to the side than up or down.
+    /// Whether a first movement goes along the view: more to the side than up or down (E-reccursor-2).
     static func along(_ movement: CGSize) -> Bool {
         abs(movement.width) > abs(movement.height)
     }

@@ -21,9 +21,11 @@ facade; the pencil and «Получить ноты из записи» are later
   wave (`RecordingWave.read` at `RecordingWave.fine`, side by side with the player's `load`), the notice over the
   shelf, and `moves`, which counts every change of the player's and every touch, so that what shows the sound's place
   is drawn anew while the sound stands. The musician's actions: `play` (marks `play.sound`; a press the audio cannot
-  take is told), `place(at:)` and `step(later:)` (a touch of the wave and VoiceOver's step), `toggleRepeat`,
-  `stepTempo` (through the keeper), `markEdge` («Отсюда» or «Досюда», whichever the shelf shows, dropped when it
-  follows another at once), `clearSegment`; the exact edges: `nudge(_:later:)` and `canNudge` (the cards' «Чуть
+  take is told), `place(at:)` and `step(later:)` (a touch of the wave and VoiceOver's step of a tenth of a second),
+  `scrub(to:jump:)` (the cursor dragged, the playback model's drag of the black playhead), `toggleRepeat`,
+  `stepTempo` (through the keeper), `markEdge(_:)` («Отсюда» or «Досюда», each its own button at any moment, dropped
+  when it follows its own last at once), `edgeHint(_:at:)` (the canvas line each says for VoiceOver), `grown(at:)`
+  (the segment growing behind the cursor while its end is open), `clearSegment`; the exact edges: `nudge(_:later:)` and `canNudge` (the cards' «Чуть
   раньше» and «Чуть позже», the player's 100 ms), `moveEdge(_:to:)` (a handle dragged, to the tenth of a second),
   `wholeSegment` (the one rule «the segment has both ends»); the zoom: `zoomCloser` (from the whole recording with a
   whole segment the segment fills three quarters of the row, else a step), `zoomFarther`, `showWhole`, `pinch` and
@@ -42,9 +44,15 @@ facade; the pencil and «Получить ноты из записи» are later
   segment is the loop, «Повтор» on, and plays, marked `play.sound`; a mark moves the sound), `askToSave`, `name` and
   `keep(_:as:)` (`Naming`: a stretch being saved or an entry named), `addMark` and `mark(at:)`, `remove`, `drop` and
   `restore` (the notice's «Вернуть прежнее» through the session's `bringBack`), `offer` («Назвать метку» of the
-  mark's notice), the finger's segment `beginDraw`, `draw(to:)`, `endDraw(cancelled:)` (`Drawing`; the player's
-  `draw`, so the edges' rules are the player's), and an entry's words (`title`, `time`, `called`, `described`,
-  `touchWords`).
+  mark's notice), and an entry's words (`title`, `time`, `called`, `described`, `touchWords`).
+- `PolkaRecordingTouch.swift` (Andrei 18.12): the session's part for a finger on the wave, by what it took
+  (`Workspace/RecordingWaveTouch`): `taken(at:in:of:)`, `handles(in:of:)`, `beginDraw`, `draw(to:moved:)`,
+  `endDraw(cancelled:)` (`Drawing`): a new segment drawn after 10 pt by the player's `draw`, across rows; the cursor
+  scrubbed (the model's `.grab`, drag, `.release`); an edge moved by the finger's way while the player's `audition`
+  plays its second round; a playing sound waits and goes on at release; `replaced`, the segment before, dashed.
+- `PolkaRecordingTouches.swift`: `PolkaRecordingTouches`, the one gesture of the rows and the close row
+  (`Platform/DragAlong`) in their space, the rows' bars read by `PolkaRecordingBarsKey`, and `PolkaRecordingLoupe`
+  (the 360×160 loupe of a dragged edge, with its time in tenths, over the finger or under it at the top).
 - `PolkaRecordingSegmentsPanel.swift`: «Отрезки записи» (B-148): `PolkaRecordingSegmentsPanel` (the list in the
   recording's order, the empty and read-only lines), `PolkaRecordingEntryRow` (a row and its button with «Назвать» or
   «Переименовать» and «Удалить», VoiceOver's actions too), `PolkaRecordingSegmentsPanelHost` (the panel's host with
@@ -60,30 +68,33 @@ facade; the pencil and «Получить ноты из записи» are later
   or the close row, the room around it taking the drag as a layer behind it, never as its container's content
   shape, which would be the row's frame for VoiceOver; the line under them; the row the playing sound enters brought into view while the musician has
   not scrolled away from it, else «Вернуться к игре»; a pinch), `PolkaRecordingRow` (a row in either look, `Look`:
-  the bars, the segment, the sound's line and its time, the time written under it, the edges' handles in the close
-  row; one VoiceOver element), `PolkaRecordingBars` and `PolkaRecordingBarsShape` (a row's bars; equal bars are not
-  made again), `PolkaRecordingStripes` (the hatching of a segment with no end yet), `PolkaRecordingFollowing` (what
-  follows the sound: a `TimelineView` that runs only while the sound plays).
+  the bars, the segment as a place (fill, brackets, ring handles), the red cursor with its knob, the time written
+  under it; one VoiceOver element, adjustable by a tenth of a second), `PolkaRecordingBars` and `PolkaRecordingBarsShape` (a row's bars; equal bars are not
+  made again), `PolkaRecordingFollowing` (what follows the sound: a `TimelineView` that runs only while the sound
+  plays; the open segment growing behind the cursor and the cursor). The rows' ring handles are adjustable edges for
+  VoiceOver; a drag is taken by `PolkaRecordingTouches`.
 - `PolkaRecordingClose.swift`: what B-146 adds to the wave: `PolkaRecordingZoomLine` (how much a row shows, «Показать
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
   edge's time, «Чуть раньше» and «Чуть позже», which repeat while held; each time adjustable for VoiceOver),
-  `PolkaRecordingHandle` (an edge's handle in the close row, dragged), `PolkaRecordingWave` (the wave's measures).
-- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, the one of both stretches
-  drawn on a wave: the recording's (`PolkaRecordingHandle`) and a video's sound's ([polka-intake](polka-intake.md)).
+  `PolkaRecordingWave` (the wave's measures).
+- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, of a video's sound's
+  stretch ([polka-intake](polka-intake.md)); the recording's edges have the rings of `PolkaWaveMarks`.
 - `PolkaWaveMarks.swift`: what a row of a wave draws about its bars, the recording's (`PolkaRecordingRow`) and a
   video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
-  sound's line with its time in a flag), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
+  sound's line with its time in a flag), `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the recording's
+  segment as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its time
+  while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
   `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the speed's
   stepper and presets, the pause between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the one button
-  «Отсюда» or «Досюда», the speed, «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
+- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the icon
+  buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed, «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
   shelf; two rows in portrait.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
-  moment, a segment's part of a row, the bars of the last row, the time labels by the scale; one row of any stretch
+  moment, a segment's part of a row and its `edges` in it, the bars of the last row, the time labels by the scale; one row of any stretch
   for the close view; `follows`, whether the rows still follow the playing sound), `Workspace/RecordingWaveZoom.swift` (`RecordingWaveZoom`: points a second and the moment in
   the middle; its `Scales` (the whole recording's and the closest, a bar for a fine level), closer, farther, a pinch,
   the row dragged, the row following the sound, and `follows`: a look for the playing sound leaves the row under the
@@ -93,7 +104,10 @@ facade; the pencil and «Получить ноты из записи» are later
   and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `remove`, `restore` of a segment or mark (written to the piece's file at once, refused for a piece opened to read), asked one after
   another, each change given to the player at once and the answer's values after the last call only; `save` writes the
   piece's file unless it was opened to read), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда»,
-  «Досюда» or «Метка» counts), `Platform/HoldThenDrag.swift` (the gesture «hold, then drag»), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
+  «Досюда» or «Метка» counts), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
+  cursor, a new segment after 10 pt; handles spread on a short segment; the row of a place),
+  `Platform/DragAlong.swift` (the one gesture «the first movement decides»), `Playback/RecordingScrub.swift` (what a
+  gesture sounds, [playback](playback.md)), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
   that is only a recording, `-ml-screens-materials` the example's notes with a recording, added with the fields
   Sources adds one with, `OriginalSounds.Picked.addition`; `-ml-screens-incoming` a file that comes from another app,
   [polka-intake](polka-intake.md)).
@@ -144,5 +158,5 @@ portrait; the dark theme with the pictures; the journeys `exact`, `sound` and th
 brought back, the flag, the piece opened again; landscape and portrait). Speed:
 `SpeedUITests.testRecordingOpen`, `testRecordingPlay`, `testRecordingTap`, `testRecordingSoundPanel`, `testRecordingSegmentsPanel`, `testRecordingSegmentPlay`,
 `testRecordingZoom`, `testNotesToRecording`, `testRecordingToNotes`. Tests: `MotiffLabTests/RecordingWaveRowsTests.swift`,
-`RecordingWaveZoomTests.swift` (the zoom's rules and the panel's choices), `PolkaRecordingSessionTests.swift`, `PolkaRecordingSavedTests.swift`, `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),
-`PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recsaved-*`.
+`RecordingWaveZoomTests.swift` (the zoom's rules and the panel's choices), `PolkaRecordingSessionTests.swift`, `PolkaRecordingSavedTests.swift`, `PolkaRecordingTouchTests.swift` (the gesture's rules, the drawing, the cursor and the edges dragged), `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),
+`PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recsaved-*`, `E-reccursor-*`.
