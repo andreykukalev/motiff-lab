@@ -570,6 +570,8 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
+    static let shelfPlaceWidth: CGFloat = 176
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
     static let shelfIconButtonWidth: CGFloat = 52
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60

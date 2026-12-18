@@ -92,7 +92,8 @@ facade; the pencil and «Получить ноты из записи» are later
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the icon
+- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, one width in all
+  (`shelf-place-width`, E-recscreen-31), Play, «Повтор», the icon
   buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper), «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
   shelf; two rows in portrait.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:

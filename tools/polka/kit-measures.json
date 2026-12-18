@@ -69,6 +69,7 @@
   "card-short-row": { "$type": "dimension", "$value": "64px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64" },
   "library-narrow": { "$type": "dimension", "$value": "640px", "$source": "kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»" },
   "video-dialog-width": { "$type": "dimension", "$value": "900px", "$source": "canvas B-152: диалог «Звук из видео» 900 шириной" },
+  "shelf-place-width": { "$type": "dimension", "$value": "176px", "$source": "canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте" },
   "shelf-icon-button-width": { "$type": "dimension", "$value": "52px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60" },
   "shelf-icon-button-height": { "$type": "dimension", "$value": "60px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60" },
   "icon-shelf-edge": { "$type": "dimension", "$value": "28px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28" },

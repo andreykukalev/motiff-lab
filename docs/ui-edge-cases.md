@@ -2063,6 +2063,11 @@ E-recscreen-12.
   corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
   hidden («0:1»); the edge's own time is in the place block and, close, on its card · R-01, B-146 (times readable),
   the stage 2 screens check S2 · stage 2 screens fix (`RecordingWaveRowsTests.testATimeUnderARingOrABracketGivesWay`)
+- `E-recscreen-31` · The place block on the recording's shelf as its words change («с 0:00», «0:13–0:19»,
+  «0:12,7–0:19,5», a long name of a saved segment) · it is one width in every state (`shelf-place-width`, 176), the
+  cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so Play and every control after it
+  stay under the finger · R-01…R-06 (Play in the same place in every state), the stage 2 screens check S3 · stage 2
+  screens fix; the iPad's check
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 

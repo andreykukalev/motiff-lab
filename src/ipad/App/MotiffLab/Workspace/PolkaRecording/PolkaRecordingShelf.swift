@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The shelf of a recording's screen (canvas B-145; kit rules, «Области» and «Компоненты и состояния»): the place block
-/// (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then «с 0:12», «конец ещё не задан»; then
+/// The shelf of a recording's screen (canvas B-145; kit rules, «Области» and «Компоненты и состояния»): the place block,
+/// as wide in every state (R-01…R-06), (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then «с 0:12», «конец ещё не задан»; then
 /// «0:12–0:26», «отрезок записи», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
 /// (which waits for a segment with both ends), «Отсюда» and «Досюда» as icons, «Досюда» in brass while the end is open
 /// (R-06), and the speed with the pitch kept, as the notes' (PolkaSpeedControl: − and + by 5 %, the number opens the
@@ -60,19 +60,22 @@ struct PolkaRecordingShelf: View {
         session.wholeSegment != nil
     }
 
+    /// The place block's one width (R-01…R-06), so Play and all after it stand still as the place changes.
+    private let width = PolkaMeasure.shelfPlaceWidth
+
     @ViewBuilder private var place: some View {
         let clear = PolkaAction(title: text["polkaPiece.clear"], perform: session.clearSegment)
         if let waits = session.soundWaits {
-            PolkaPlaceBlock(place: .empty(hint: waits), spoken: waits, clear: clear)
+            PolkaPlaceBlock(place: .empty(hint: waits), spoken: waits, clear: clear, width: width)
         } else if let words = session.placeWords {
             PolkaPlaceBlock(place: words.named ? .phrase(name: words.name, bars: words.detail) : .bars(name: words.name, bars: words.detail),
-                            spoken: words.spoken, clear: clear)
+                            spoken: words.spoken, clear: clear, width: width)
         } else {
             let length = SourceLayers.duration(player.length)
             PolkaRecordingFollowing(session: session) { heard in
                 let at = SourceLayers.duration(heard)
                 PolkaPlaceBlock(place: .sound(name: text.format("polkaRecording.from", at), detail: text.format("polkaRecording.whole", length)),
-                                spoken: text.format("polkaRecording.whole.spoken", at, length), clear: clear)
+                                spoken: text.format("polkaRecording.whole.spoken", at, length), clear: clear, width: width)
             }
         }
     }
