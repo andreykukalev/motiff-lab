@@ -69,6 +69,12 @@ final class PolkaIntakeUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-intake-to-piece"), "«К пьесе в библиотеке»")
             let piece = try walk.need(walk.element(id: "ml-intake-piece"), "the piece the recording goes to")
             XCTAssertTrue(piece.label.contains("Пьеса с записью"), piece.label)
+            // In the chosen row's card, under its words, before «Новой пьесой» (B-149; S16 of the 1.22 screen check).
+            let row = walk.element(id: "ml-intake-to-piece").frame
+            XCTAssertGreaterThan(piece.frame.minX, row.minX, "the piece stands under the row's words, past its circle")
+            XCTAssertLessThan(piece.frame.maxX, row.maxX)
+            XCTAssertGreaterThanOrEqual(piece.frame.minY, row.maxY)
+            XCTAssertLessThan(piece.frame.maxY, walk.element(id: "ml-intake-new-piece").frame.minY)
             walk.shot("intake-to-piece")
             // The pieces to choose from, and back.
             try walk.press(piece, "the piece's field")

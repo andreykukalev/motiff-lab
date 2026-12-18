@@ -30,7 +30,7 @@ here; the test build's download is the one exception, started only by the musici
   about. `pieces(of:)`: only pieces with notes that are not read-only take a recording;
   `suggested(among:open:recent:)`: the piece on the screen, else the one opened last, else a new piece.
 - `PolkaIntakeWhere.swift`: «Куда» as the dialogs draw it: `PolkaIntakeWhere` (the pieces, the target chosen or
-  suggested), `PolkaIntakeTargetRows` (the two choices of B-149 and B-151), `PolkaIntakePieceField` (the piece as a
+  suggested), `PolkaIntakeTargetRows` (the two choices of B-149 and B-151, the piece in the chosen row's card), `PolkaIntakePieceField` (the piece as a
   field that opens the list), `PolkaIntakePieceList` (the pieces with the library's search, `LibraryShelf.apply`),
   `PolkaIntakeCard` (the file's plate). `PolkaIntakeWhere` and `PolkaIntakeWords` are on the main actor, as the
   library they read.

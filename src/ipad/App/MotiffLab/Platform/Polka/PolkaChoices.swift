@@ -113,13 +113,18 @@ struct PolkaTitleAndDetail: View {
 /// A choice row (kit rules, «Компоненты и состояния»): 48 or more high, a circle on the left, a caption under the
 /// title. Chosen, it has the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`) and its circle a
 /// dot, so the choice shows by shape as well as colour, and VoiceOver reads it as selected. A row that cannot be chosen
-/// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `hair` (kit rules, «Недоступное»).
+/// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `hair` (kit rules, «Недоступное»). Not
+/// `framed`, it leaves its fill and frame to the card it stands in with what it holds besides (`polkaChoiceCard`).
 struct PolkaChoiceRow: View {
     let title: String
     var detail: String?
     let chosen: Bool
     let action: () -> Void
+    var framed = true
     @Environment(\.isEnabled) private var enabled
+
+    /// Where its words start, past its circle: what its card holds besides stands under them.
+    static let wordsInset = PolkaSpace.md + PolkaMeasure.iconLarge + PolkaSpace.md
 
     var body: some View {
         Button(action: action) {
@@ -131,7 +136,7 @@ struct PolkaChoiceRow: View {
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
         }
-        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen))
+        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: framed))
         .polkaSelected(chosen)
     }
 }
@@ -158,23 +163,36 @@ struct PolkaChoiceMark: View {
 /// The choice row's fill and frame in each state.
 struct PolkaChoiceRowStyle: ButtonStyle {
     let chosen: Bool
+    /// Not framed, only a press fills the row: the card round it has the fill and the frame (`polkaChoiceCard`).
+    var framed = true
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(chosen: chosen, state: state) { configuration.label }
+            Self.look(chosen: chosen, framed: framed, state: state) { configuration.label }
         }
     }
 
-    static func look<Label: View>(chosen: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+    static func look<Label: View>(chosen: Bool, framed: Bool = true, state: PolkaControlState,
+                                  @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        let fill = chosen ? PolkaColor.surfaceSelected : state.pressed ? PolkaColor.surface2 : PolkaColor.paper
         return label()
             .frame(minHeight: PolkaSize.control)
-            .background(fill, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-            .polkaOnSelected(chosen)
+            .background(state.pressed && !chosen ? PolkaColor.surface2 : Color.clear, in: shape)
+            .polkaChoiceCard(chosen: chosen, framed: framed)
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+    }
+}
+
+extension View {
+    /// A choice row's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen, its words and
+    /// marks in the light theme's colours there. Round a row and what it holds besides under its words, as one card
+    /// (canvas B-149: the piece a recording goes to), the row inside not `framed`; not framed, only those colours.
+    func polkaChoiceCard(chosen: Bool, framed: Bool = true) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        return background(framed ? (chosen ? PolkaColor.surfaceSelected : PolkaColor.paper) : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(framed && chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+            .polkaOnSelected(chosen)
     }
 }
 

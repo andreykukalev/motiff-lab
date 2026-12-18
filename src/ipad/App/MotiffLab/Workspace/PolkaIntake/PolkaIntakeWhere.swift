@@ -38,8 +38,8 @@ struct PolkaIntakeWhere {
     }
 }
 
-/// «Куда» as two choices (canvas B-149, B-151): «К пьесе в библиотеке», with the piece under it while it is chosen,
-/// a touch of which opens the pieces to choose from, and «Новой пьесой». With no piece that can take a recording
+/// «Куда» as two choices (canvas B-149, B-151): «К пьесе в библиотеке», with the piece in its card under its words
+/// while it is chosen, a touch of which opens the pieces to choose from, and «Новой пьесой». With no piece that can take a recording
 /// the first cannot be chosen and says why.
 struct PolkaIntakeTargetRows: View {
     let place: PolkaIntakeWhere
@@ -54,17 +54,22 @@ struct PolkaIntakeTargetRows: View {
             Text(text["polkaIntake.where"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                 .accessibilityAddTraits(.isHeader)
             let offered = place.offered
-            PolkaChoiceRow(title: text["polkaIntake.toPiece"], detail: text["polkaIntake.toPiece.line"], chosen: place.piece != nil) {
-                if let offered { choose(.piece(offered.url)) }
+            // The piece chosen stands in the row's card, under its words (B-149; S16 of the 1.22 screen check).
+            VStack(alignment: .leading, spacing: 0) {
+                PolkaChoiceRow(title: text["polkaIntake.toPiece"], detail: text["polkaIntake.toPiece.line"], chosen: place.piece != nil,
+                               action: { if let offered { choose(.piece(offered.url)) } }, framed: false)
+                    .polkaUnavailable(offered == nil ? text["polkaIntake.toPiece.none"] : nil)
+                    .accessibilityIdentifier("ml-intake-to-piece")
+                if let piece = place.piece {
+                    PolkaIntakePieceField(title: piece.title, detail: piece.composer, text: text, action: pick)
+                        .padding(.leading, PolkaChoiceRow.wordsInset)
+                        .padding([.trailing, .bottom], PolkaSpace.md)
+                }
             }
-            .polkaUnavailable(offered == nil ? text["polkaIntake.toPiece.none"] : nil)
-            .accessibilityIdentifier("ml-intake-to-piece")
+            .polkaChoiceCard(chosen: place.piece != nil)
             if offered == nil {
                 Text(text["polkaIntake.toPiece.none"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .accessibilityHidden(true)
-            }
-            if let piece = place.piece {
-                PolkaIntakePieceField(title: piece.title, detail: piece.composer, text: text, action: pick)
             }
             PolkaChoiceRow(title: text["polkaIntake.newPiece"], detail: newPieceLine ?? text["polkaIntake.newPiece.line"],
                            chosen: place.piece == nil) {
