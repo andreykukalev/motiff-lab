@@ -96,8 +96,11 @@ final class PolkaLibraryFacts: ObservableObject {
         let language = language
         let known = readAt[url]
         let file = await Task.detached(priority: .utility) { () -> (stamp: String, data: Data)? in
-            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
-            let stamp = "\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0):\(values?.fileSize ?? 0)"
+            // FileManager, not `url.resourceValues`: a URL keeps the values it read first, so a file written since would
+            // look known (the 1.22 check's B1, as RecordingLevelsCache found for recordings).
+            let values = try? FileManager.default.attributesOfItem(atPath: url.path)
+            let date = (values?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            let stamp = "\(date):\((values?[.size] as? NSNumber)?.intValue ?? 0)"
             guard stamp != known, let data = try? Data(contentsOf: url) else { return nil }
             return (stamp: stamp, data: data)
         }.value

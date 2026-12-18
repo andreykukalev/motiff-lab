@@ -64,8 +64,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   VoiceOver runs), its value the bar, adjustable a bar at a time),
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к курсору · такт N» whenever the cursor is out of
   sight, playing or not, C-07's capsule in a `playhead` frame with its red mark, why the page does not follow only while playing; the zoom's notice, the session's notice
-  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
-  sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
+  above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`;
+  sight-reading's counter is `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
   C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle

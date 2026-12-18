@@ -125,7 +125,8 @@ private struct PolkaOnSelected: ViewModifier {
 
 extension View {
     /// A view drawn on `surface-selected` while `selected`: its ink, frame and marks in the light theme's colours, as
-    /// the surface is (`PolkaOnSelected`). Applied over the background, inside the focus ring, which stays the theme's.
+    /// the surface is (`PolkaOnSelected`). Applied over the background; a focus ring drawn inside it (the library
+    /// card's press style) takes the light pair too.
     func polkaOnSelected(_ selected: Bool) -> some View {
         modifier(PolkaOnSelected(selected: selected))
     }
