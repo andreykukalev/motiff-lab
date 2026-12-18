@@ -32,6 +32,8 @@ struct PolkaPieceScreen: View {
     /// materials are read with it; `landed` then says that it is shown.
     let landing: String?
     let landed: () -> Void
+    /// The project file written as the screen went (`PolkaPieceSession.disappeared`).
+    let saved: @MainActor (URL) -> Void
     let back: () -> Void
     /// The open panel; nil while none is open. A Debug build opens a sample one with `-ml-polka-panel`, for the pictures of
     /// its place (PolkaLibraryRoot).
@@ -49,13 +51,14 @@ struct PolkaPieceScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, landing: String? = nil,
-         landed: @escaping () -> Void = {}, back: @escaping () -> Void) {
+         landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void = { _ in }, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))
         self.details = details
         self.landing = landing
         self.landed = landed
+        self.saved = saved
         self.back = back
     }
 
@@ -114,7 +117,7 @@ struct PolkaPieceScreen: View {
             dialogView
         }
         .task { await session.appeared() }
-        .onDisappear { session.disappeared() }
+        .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.

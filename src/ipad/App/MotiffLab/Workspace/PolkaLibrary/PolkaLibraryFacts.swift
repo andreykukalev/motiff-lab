@@ -67,20 +67,32 @@ final class PolkaLibraryFacts: ObservableObject {
     @Published private(set) var starters: [String: PolkaPieceCard] = [:]
 
     private let language: String
-    /// The date and size each card was read at, and the files being read now.
+    /// The date and size each card was read at, the files being read now, and those asked for again meanwhile.
     private var readAt: [URL: String] = [:]
     private var reading: Set<URL> = []
+    private var askedAgain: Set<URL> = []
 
     init(language: String) {
         self.language = language
     }
 
     /// The card of the project file at `url`, read unless it is known for the file as it is now (a line's `.task`; a line
-    /// gone out of view before its turn cancels it).
+    /// gone out of view before its turn cancels it; the piece screen as it has written the file it leaves). Asked for
+    /// while it is being read, it is read once more after: the file may have been written under the read.
     func want(_ url: URL) async {
-        guard !reading.contains(url) else { return }
+        guard !reading.contains(url) else {
+            askedAgain.insert(url)
+            return
+        }
         reading.insert(url)
         defer { reading.remove(url) }
+        repeat {
+            askedAgain.remove(url)
+            await read(url)
+        } while askedAgain.contains(url) && !Task.isCancelled
+    }
+
+    private func read(_ url: URL) async {
         let language = language
         let known = readAt[url]
         let file = await Task.detached(priority: .utility) { () -> (stamp: String, data: Data)? in
