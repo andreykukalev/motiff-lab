@@ -277,8 +277,8 @@ final class PolkaRecordingUITests: XCTestCase {
         let title = walk.app.textFields["Название"]
         try walk.press(title, "the title's field")
         try walk.see("the title's field takes the keyboard") { title.value(forKey: "hasKeyboardFocus") as? Bool == true }
-        try walk.press(walk.button("Готово"), "«Готово» of the details")
-        try walk.see("the details closed", timeout: 10) { !walk.button("Готово").exists }
+        try walk.press(walk.button("Сохранить сведения"), "«Сохранить сведения» of the details")
+        try walk.see("the details closed", timeout: 10) { !walk.button("Сохранить сведения").exists }
         walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
         walk.pause(1)
         try walk.need(walk.element(id: "ml-wave"), "the recording still on the screen")

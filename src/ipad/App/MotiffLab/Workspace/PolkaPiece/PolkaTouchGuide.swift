@@ -16,7 +16,7 @@ enum PolkaTouch: String, CaseIterable, Identifiable {
 
 /// «Что делает касание» (brief 4.2.15 and 6.8.6; canvas B-70), opened from «Ещё» (the owner's answer 10 of 7.22): a
 /// dialog over the piece screen with a line for each touch, its name and what it does, each read by VoiceOver as one
-/// element, and under them how the place is cleared. «Готово», a touch outside and VoiceOver's escape close it. The
+/// element, and under them how the place is cleared. «Закрыть» (the kit's words beat B-70's «Готово», answer 3 of 18.12), a touch outside and VoiceOver's escape close it. The
 /// canvas's drawings of the gestures are not the kit's icons, so the lines have none.
 struct PolkaTouchGuide: View {
     let text: UIText
@@ -24,7 +24,7 @@ struct PolkaTouchGuide: View {
 
     var body: some View {
         PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaMeasure.touchGuideWidth, close: close) {
-            Button(text["polkaPiece.touches.done"], action: close).buttonStyle(.polka(.text))
+            Button(text["polkaPiece.touches.close"], action: close).buttonStyle(.polka(.text))
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(PolkaTouch.allCases) { touch in

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A dialog of «Полка», on every screen (kit rules, «Области»: in the middle, corners `radius.2xl`, `scrim` under it, the `dialog`
-/// shadow; canvas B-26, B-61, B-70, B-139): a `paper` card with its title in `title-panel` and its close or «Готово» at the
+/// shadow; canvas B-26, B-61, B-70, B-139): a `paper` card with its title in `title-panel` and its close or its text button at the
 /// header's end over a `line` rule, its content inside the kit's 20, and its footer. In portrait it narrows to the
 /// screen's width with the kit's margins (plan, «Книжная ориентация»). A touch on the scrim closes it, as the canvas's
 /// dimmed library under it suggests; VoiceOver reads it as modal and its escape closes it.

@@ -292,7 +292,7 @@ final class PolkaPieceUITests: XCTestCase {
     }
 
     /// «Что делает касание» from «Ещё» (brief 4.2.15, the owner's answer 10 of 7.22; B-70): the dialog over the piece
-    /// with the touches that act now, each line one element, closed by «Готово».
+    /// with the touches that act now, each line one element, closed by «Закрыть».
     private func touchGuide(_ walk: Walk, _ name: String) throws {
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
         try walk.press(walk.button("Что делает касание"), "«Что делает касание» in «Ещё»")
@@ -300,12 +300,12 @@ final class PolkaPieceUITests: XCTestCase {
         XCTAssertTrue(line.label.contains("Выбран этот такт."), "a line is one element: its name and what it does")
         XCTAssertFalse(walk.said("Касание дуги своей фразы").exists, "no line for the phrases' arcs before their stage")
         walk.shot(name + "-touches")
-        try walk.press(walk.button("Готово"), "«Готово» of «Что делает касание»")
+        try walk.press(walk.button("Закрыть"), "«Закрыть» of «Что делает касание»")
         try walk.see("the dialog gone") { !walk.said("Двойное касание такта").exists }
     }
 
     /// «Сведения о пьесе» from «Ещё» (Andrei, 2026-12-16): the library's dialog over the piece. A title typed and
-    /// «Готово» show it in the top bar, the piece still on the screen; «Удалить пьесу…», confirmed, leaves the screen
+    /// «Сохранить сведения» show it in the top bar, the piece still on the screen; «Удалить пьесу…», confirmed, leaves the screen
     /// for the library without the piece (its first-launch page again, the library cleared by the walk).
     private func details(_ walk: Walk, _ name: String) throws {
         try openDetails(walk)
@@ -319,9 +319,9 @@ final class PolkaPieceUITests: XCTestCase {
             throw walk.miss("the title's field does not take the keyboard: \(focused(walk)) has it")
         }
         title.typeText(" 2")
-        try walk.press(walk.button("Готово"), "«Готово» of the details")
+        try walk.press(walk.button("Сохранить сведения"), "«Сохранить сведения» of the details")
         try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
-        XCTAssertFalse(walk.button("Готово").exists, "the details closed")
+        XCTAssertFalse(walk.button("Сохранить сведения").exists, "the details closed")
         try walk.need(walk.button("Библиотека"), "the piece still on the screen")
         walk.shot(name + "-retitled", settle: 2)
 
