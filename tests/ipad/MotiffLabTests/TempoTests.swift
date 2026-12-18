@@ -150,6 +150,12 @@ final class TempoTests: XCTestCase {
         XCTAssertNil(try line(tempo("assumed")), "a recording's own clock is no tempo")
         XCTAssertEqual(PolkaPieceSpeed.pieceLine(try XCTUnwrap(reading(tempo("player", player: "72"))), text: UIText(language: "en")),
                        "Piece tempo: ♩ = 72 · yours")
+        // The popover's heading, heard at the speed, counts in the same note (Andrei, 18.12, answer 2 of 10:30).
+        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated"))).countedHeardText(at: 50), "♩ = 36")
+        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated", perMinute: 90, beat: "dottedQuarter", beats: 60)))
+            .countedHeardText(at: 50), "♩. = 30")
+        XCTAssertEqual(try XCTUnwrap(reading(tempo("notated", perMinute: 144, beats: 144, bars: cut))).countedHeardText(at: 50),
+                       "𝅗𝅥 = 36", "in 2/2 the heading is in halves too")
     }
 
     /// The speed's slider (canvas R-05; kit rules, «Скорость»: «ползунок 25–150 % шагами по 5 %») sets the value of

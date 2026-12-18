@@ -120,6 +120,7 @@
   "polkaPiece.speed.steps": "Скорость в процентах",
   "polkaPiece.speed.heard": "= {0} четвертей в минуту",
   "polkaPiece.speed.dottedHeard": "= {0} четвертей с точкой в минуту",
+  "polkaPiece.speed.halfHeard": "= {0} половинных в минуту",
   "polkaPiece.speed.piece": "Темп пьесы: {0} · {1}",
   "polkaPiece.speed.fromNotes": "из нот",
   "polkaPiece.speed.fromPlayer": "ваш",

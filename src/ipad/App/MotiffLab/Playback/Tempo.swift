@@ -208,6 +208,18 @@ struct TempoReading: Equatable, Sendable {
         Int((beatsPerMinute * Double(percent) / 100).rounded())
     }
 
+    /// Beats heard at `percent` in the note the meter counts (`countedNote`): halves in 2/2 and 3/2, rounded as
+    /// `countedText` rounds them, else `heard(at:)` (Andrei, 18.12: the speed's heading counts as «Темп пьесы»).
+    func countedHeard(at percent: Int) -> Int {
+        halfBeat ? Self.halves(heard(at: percent)) : heard(at: percent)
+    }
+
+    /// The beat heard at `percent` as a metronome mark writes it, in the note the meter counts: «𝅗𝅥 = 18» in 2/2,
+    /// «♩. = 40» in 6/8, «♩ = 39» in x/4, «♩ ≈ 39» from a recording.
+    func countedHeardText(at percent: Int) -> String {
+        mark(countedNote, String(countedHeard(at: percent)))
+    }
+
     /// The effective speed as the pace section says it: "♩ 96", "♩ ≈ 96" from a recording, nil for a recording's own clock.
     func heardText(at percent: Int) -> String? {
         switch source {

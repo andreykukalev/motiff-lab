@@ -117,6 +117,7 @@
   "polkaPiece.speed.steps": "Speed in percent",
   "polkaPiece.speed.heard": "= {0} quarter notes a minute",
   "polkaPiece.speed.dottedHeard": "= {0} dotted quarter notes a minute",
+  "polkaPiece.speed.halfHeard": "= {0} half notes a minute",
   "polkaPiece.speed.piece": "Piece tempo: {0} · {1}",
   "polkaPiece.speed.fromNotes": "from the notes",
   "polkaPiece.speed.fromPlayer": "yours",

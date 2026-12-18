@@ -108,19 +108,21 @@ private struct PolkaSpeedPopover<Extra: View>: View {
         .frame(width: min(PolkaSize.speedPopover - 2 * PolkaSpace.sm, room ?? .infinity), alignment: .leading)
     }
 
-    /// The beat the speed is heard at as a metronome mark writes it, «♩ = 39» («♩ ≈ 39» for notes whose tempo a
+    /// The beat the speed is heard at as a metronome mark writes it, in the note the meter counts as «Темп пьесы» does
+    /// («♩ = 39», «𝅗𝅥 = 18» in 2/2, «♩. = 40» in 6/8; «♩ ≈ 39» for notes whose tempo a
     /// recording gave); nil while the piece's tempo is not known, and on a recording, which knows no bars yet (Andrei's
     /// answer 6 of 18.12: the line comes when a recording's bars are known, no guess before).
     private func beat(at percent: Int) -> String? {
         guard let reading, reading.known else { return nil }
-        return reading.pieceText(beats: String(reading.heard(at: percent)))
+        return reading.countedHeardText(at: percent)
     }
 
     /// The speed as VoiceOver says it: «70 %, = 39 четвертей в минуту» while the beat is known.
     private func spoken(_ value: Int) -> String {
         guard let reading, reading.known else { return text.percent(value) }
-        let key = reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
-        return [text.percent(value), text.format(key, String(reading.heard(at: value)))].joined(separator: ", ")
+        let key = reading.halfBeat ? "polkaPiece.speed.halfHeard"
+            : reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
+        return [text.percent(value), text.format(key, String(reading.countedHeard(at: value)))].joined(separator: ", ")
     }
 
 }
