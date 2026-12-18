@@ -44,6 +44,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         let theme = try XCTUnwrap(session.entries.first)
         XCTAssertEqual(session.entries.count, 1)
         XCTAssertEqual([theme.startMs, theme.endMs], [1_000, 3_000])
+        XCTAssertEqual(session.length(of: theme), text.format("polkaRecording.saved.length", "2", "0"), "«2,0 с», R-01's way")
         XCTAssertEqual(theme.name, "Theme")
         XCTAssertEqual(session.current?.id, theme.id, "the segment in the loop is the saved one")
         XCTAssertEqual(session.cannotSave, text["polkaRecording.saved.isSaved"])

@@ -279,7 +279,7 @@
   "polkaRecording.saved.readOnly": "A later version of Motiff Lab saved this piece. You can listen to its segments and marks, but new ones and changes are not saved here.",
   "polkaRecording.saved.unread": "The segments of this recording could not be read. Close the piece and open it again.",
   "polkaRecording.saved.segment": "Segment",
-  "polkaRecording.saved.length": "{0} long",
+  "polkaRecording.saved.length": "{0}.{1} s",
   "polkaRecording.saved.quoted": "“{0}”",
   "polkaRecording.saved.described": "{0}, {1}",
   "polkaRecording.saved.open": "Open the segment {0}",

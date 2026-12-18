@@ -2137,6 +2137,11 @@ The words written for these cases are in the lane's report for the stage.
   sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
   piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
+- `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
+  of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
+  «0:12,4–0:25,8» is «13,4 с» and the whole seconds of the ends never say more than a second off it; the ends stay in
+  whole seconds as B-148 lists them · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2 screens
+  fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 

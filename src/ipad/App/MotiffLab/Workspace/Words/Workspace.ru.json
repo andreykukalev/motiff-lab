@@ -288,7 +288,7 @@
   "polkaRecording.saved.readOnly": "Эту пьесу сохранила более новая версия Motiff Lab. Отрезки и метки можно слушать, но новые и изменения здесь не сохранятся.",
   "polkaRecording.saved.unread": "Отрезки этой записи не прочитались. Закройте пьесу и откройте её снова.",
   "polkaRecording.saved.segment": "Отрезок",
-  "polkaRecording.saved.length": "длина {0}",
+  "polkaRecording.saved.length": "{0},{1} с",
   "polkaRecording.saved.quoted": "«{0}»",
   "polkaRecording.saved.described": "{0}, {1}",
   "polkaRecording.saved.open": "Открыть отрезок {0}",
