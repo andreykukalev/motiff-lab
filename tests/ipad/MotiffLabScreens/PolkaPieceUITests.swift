@@ -7,7 +7,7 @@ import XCTest
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
 /// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65: «Повтор», the next stretch, «+ дальше», the tempo's
-/// «Скорость»), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
+/// popover), the one cursor follows a new place and «Вернуть прежнее» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its label is held (B-27) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).
 @MainActor
@@ -69,11 +69,8 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(walk.button("Следующая фраза"), "the next stretch")
         try walk.press(walk.button("+ дальше, присоединить следующую фразу"), "«+ дальше»")
         walk.shot(name + "-joined")
-        try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
-        walk.shot(name + "-speed")
+        try speed(walk, name)
         try ownTempo(walk, name)
-        try walk.press(walk.button("Закрыть панель"), "the panel's close")
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
         try walk.need(walk.button("Лентой"), "«Листать: лентой»")
         try halfPageSwitch(walk)
@@ -153,13 +150,32 @@ final class PolkaPieceUITests: XCTestCase {
         }
     }
 
-    /// «Ввести свой» of «Скорость» (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. The
+    /// The shelf's tempo (kit rules, «Скорость (и у нот, и у записи)»; canvas R-05): − steps to the next 5 %, and the
+    /// number opens the popover with the presets, the slider and the notes' ramp; a preset sets the tempo, and a touch
+    /// outside closes the popover.
+    private func speed(_ walk: Walk, _ name: String) throws {
+        let tempo = try walk.need(walk.tempo(), "the shelf's tempo")
+        let before = tempo.value as? String
+        XCTAssertEqual(before, "100 %", "the piece just opened plays at its own tempo")
+        tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        try walk.see("a step slower by 5 %") { walk.tempo().value as? String == "95 %" }
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
+        try walk.need(walk.element("Ускоряться с каждым кругом"), "the ramp's switch")
+        walk.shot(name + "-speed")
+        try walk.press(walk.button("100 %"), "the preset «100 %»")
+        walk.outside()
+        try walk.see("the popover closed") { !walk.element("Ускоряться с каждым кругом").exists }
+        try walk.see("the preset set the tempo") { walk.tempo().value as? String == before }
+    }
+
+    /// «Ввести свой» of the speed's popover (brief 4.4.5, the owner's answer 2 of 7.22): one field for the tempo to play at. The
     /// field takes the keyboard when touched, the docked one on its digits, never the number pad's popover, whose
     /// dismiss region would swallow the next touch (iPadOS 26; the owner's choice of 2026-12-17). One beat a minute is
     /// not taken, and the field says the slowest that is; that one, typed, shows its percent, and «Играть в этом темпе»,
-    /// pressed once, sets the pace, as the shelf's tempo then reads. The step «100» brings the pace back for the rest.
+    /// pressed once, sets the pace, as the shelf's tempo then reads. The preset «100 %» brings the pace back for the rest.
     private func ownTempo(_ walk: Walk, _ name: String) throws {
         let before = walk.tempo().value as? String
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.press(walk.button("Ввести свой темп игры"), "«Ввести свой»")
         let field = walk.app.textFields["Темп"]
         try walk.need(field, "the tempo's field")
@@ -186,7 +202,9 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.press(play, "«Играть в этом темпе»")
         try walk.see("the dialog gone") { !field.exists }
         try walk.see("the pace set by the tempo typed") { walk.tempo().value as? String != before }
-        try walk.press(walk.button("100"), "the step «100»")
+        try walk.press(walk.tempo(), "the tempo's «Скорость» again")
+        try walk.press(walk.button("100 %"), "the preset «100 %»")
+        walk.outside()
         try walk.see("the pace back at the piece's tempo") { walk.tempo().value as? String == before }
     }
 

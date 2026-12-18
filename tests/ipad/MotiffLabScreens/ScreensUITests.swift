@@ -3,9 +3,9 @@ import XCTest
 
 /// The walk's journeys through the screens of «Полка» (version 2.0, stage 1) that cross them or turn the iPad, beside
 /// what PolkaLibraryUITests (the library's sections, search, selections, «Выбрать», B-61) and PolkaPieceUITests (the
-/// frame, the shelf, «Скорость», «Ещё», sight-reading) walk already: a piece left and opened again where the musician
-/// stopped (B-12, B-105); a turn of the iPad, there and back, that keeps the place chosen, the page in view and the open
-/// panel (kit rules, «Поворот»); the half page (B-103); the library's column of sections beside the list in landscape and
+/// frame, the shelf, the speed's popover, «Ещё», sight-reading) walk already: a piece left and opened again where the
+/// musician stopped (B-12, B-105); a turn of the iPad, there and back, that keeps the place chosen, the page in view and
+/// the open speed's popover (kit rules, «Поворот»); the half page (B-103); the library's column of sections beside the list in landscape and
 /// behind «Разделы» in portrait (P-05). Each asserts by the screens' accessibility ids (`ml-notes`, `ml-shelf`,
 /// `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe, and takes pictures when
 /// they are asked for (SCREENS_DIR), in the dark theme as well. The iPad workflow's «Walk the screens» runs it with the
@@ -76,8 +76,9 @@ final class ScreensUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the place back")
     }
 
-    /// A bar chosen, the next page turned to, «Скорость» opened; the iPad turned to portrait and back keeps all three, the
-    /// panel beside the notes in landscape and under them, with «Выше или ниже», in portrait.
+    /// A bar chosen, the next page turned to, the speed's popover opened; the iPad turned to portrait and back keeps all
+    /// three. The popover is modal for VoiceOver, so XCTest sees only it while it is open: the place is read from the
+    /// probe, and the page once the popover is closed (a touch outside), then it is opened again for the next turn.
     private func turn(_ walk: Walk) throws {
         try walk.openFurElise()
         let place = try choosePlace(walk)
@@ -85,10 +86,10 @@ final class ScreensUITests: XCTestCase {
         let first = strip.value as? String
         try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
-        try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.need(walk.element(id: "ml-panel"), "the panel «Скорость»")
-        // Read with the panel open: the notes it moves aside may show their pages two or one at a time.
         let page = strip.value as? String
+        let ramp = walk.element("Ускоряться с каждым кругом")
+        try walk.press(walk.tempo(), "the tempo's «Скорость»")
+        try walk.need(ramp, "the speed's popover")
         walk.shot("walk-turn-land")
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
@@ -97,19 +98,22 @@ final class ScreensUITests: XCTestCase {
                 let window = walk.app.windows.firstMatch.frame
                 return (window.width > window.height) == orientation.isLandscape
             }
-            try walk.need(walk.element(id: "ml-panel"), "the panel kept in \(side)")
-            XCTAssertEqual(walk.button("Панель выше или ниже: перетащите край или коснитесь").exists, !orientation.isLandscape,
-                           "«Выше или ниже» only in portrait")
+            try walk.need(ramp, "the speed's popover kept in \(side)")
             try walk.until("the place kept in \(side)") { $0.ready && $0.span("sel") == place }
+            walk.shot("walk-turn-" + (orientation.isLandscape ? "back" : "port"))
+            walk.outside()
+            try walk.see("the popover closed by a touch outside") { !ramp.exists }
             do {
                 try walk.see("the page kept in \(side)") { strip.value as? String == page }
             } catch {
                 throw walk.miss("the page kept in \(side): «\(page ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
             }
-            walk.shot("walk-turn-" + (orientation.isLandscape ? "back" : "port"))
+            try walk.until("the place kept by the touch outside") { $0.ready && $0.span("sel") == place }
+            if !orientation.isLandscape {
+                try walk.press(walk.tempo(), "the tempo's «Скорость» again")
+                try walk.need(ramp, "the speed's popover again")
+            }
         }
-        try walk.press(walk.button("Закрыть панель"), "the panel's close")
-        try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
     }
 
     /// The half page ahead (B-103), on as the launch says it (`motiff.pageView.halfAhead`; its switch in «Ещё» is

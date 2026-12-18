@@ -61,7 +61,7 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryIconIsInTheAssetCatalogue() {
-        XCTAssertEqual(PolkaIconName.allCases.count, 78)
+        XCTAssertEqual(PolkaIconName.allCases.count, 80)
         for icon in PolkaIconName.allCases {
             XCTAssertNotNil(UIImage(named: icon.assetName), icon.rawValue)
         }

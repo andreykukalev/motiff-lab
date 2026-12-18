@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2203,3 +2203,24 @@ Format: id · the case · what the app does · source · tests.
   piece, the same recording with its segment and settings, no second piece; a protected or unreadable file is
   refused in a notice and the recording stays as it was · brief 4.13.2, lane C's question 13 ·
   `RecordingIntakeTests.testTheSoundBroughtBackIsKeptAsThatRecordingsSound`
+
+## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
+
+Brief 4.4.5, 4.13.10, 7.26; kit rules, «Скорость (и у нот, и у записи)»; canvas R-05.
+Format: id · the case · what the app does · source · tests.
+
+- `E-speed-1` · − or + pressed on a speed between the steps of 5 % (a tempo typed, the ramp's step, an older file) ·
+  it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then · the
+  kit's «Шагов по 1 % нет» read as «no step of 1 %», not «no value between» (question 3 to Andrei) ·
+  `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`
+- `E-speed-2` · − or + held, then let go, or the finger slid off it · the hold that has stepped takes no step more as
+  it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off · the system's
+  repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`
+- `E-speed-3` · The speed's popover with the notes' ramp in a short window (Split View, portrait with the keyboard
+  gone) · a popover taller than the room on its side of its control scrolls inside, so it never leaves the screen;
+  narrower than 430 the popover takes the room there is · HIG, popovers · `PolkaPieceUITests` (the popover opened)
+- `E-speed-4` · The iPad turned with the speed's popover open · on the notes it stays open over the tempo in its new
+  place; on a recording, whose speed moves from the first row to the second, it closes, as a popover whose control
+  moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
+- `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
+  no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
