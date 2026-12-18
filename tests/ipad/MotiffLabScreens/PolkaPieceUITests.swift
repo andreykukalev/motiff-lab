@@ -162,7 +162,6 @@ final class PolkaPieceUITests: XCTestCase {
         // #1050 for the segments). Run 50307224336 asked the probe first and the place stayed a bar longer. The notice's
         // «Убрать такт N» is only offered for a place a bar longer (Notice.made), so finding it shows the bar was added.
         let remove = walk.button(beginning: "Убрать такт")
-        walk.shot(name + "-added")
         try walk.press(remove, "the notice's «Убрать такт N»")
         do {
             try walk.until("the place as it was before the bar") { $0.span("sel") == place }
@@ -172,6 +171,12 @@ final class PolkaPieceUITests: XCTestCase {
             throw walk.miss("the place as it was before the bar (\(place)): not so after 5 s; «Убрать такт N» "
                 + (remove.exists ? "still offered: «\(remove.label)»" : "gone, so it was pressed or its notice ended"))
         }
+        // The picture of the notice comes from a second bar, left added: a shot taken before the press above outlasted
+        // the notice's 4 s on the screenshots run 50320352373. The steps after this one read the place afresh.
+        guard walk.pictures else { return }
+        try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N» for the picture")
+        try walk.need(walk.button(beginning: "Убрать такт"), "the notice with «Убрать такт N»")
+        walk.shot(name + "-added", settle: 0)
     }
 
     /// The overview strip (C-07; kit rules, «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»): a
