@@ -77,7 +77,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceOverNotes.swift` (over the notes' edges: «Вернуться к игре», the zoom's notice, the session's notice
   above the shelf (or «Звук загружается», B-14), the page in view with its turn buttons (`PolkaPieceSession.pagesInView`,
   sight-reading's words too), the two halves' plates at the seam), `PolkaSightReading.swift` (B-27: the cover that turns
-  by a tap or a swipe, its label at the top's end held to leave), `PolkaPieceStrip.swift` (the overview strip, 17.12,
+  by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
+  escape too), `PolkaPieceStrip.swift` (the overview strip, 17.12,
   C-01…C-08: the whole piece in one line, 48 high, light; at its left the place and what sounds in words, in its middle
   the track with the place, the bar before it hatched (`PolkaRecordingStripes`, the recording's hatching), the window of the stretch in view and the one red cursor, at its
   right the cursor's bar of the piece's; a touch or a drag scrolls the notes and moves neither the cursor nor the place;

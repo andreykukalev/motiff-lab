@@ -70,6 +70,7 @@ final class PolkaPieceSession: ObservableObject {
     func wire() {
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in self?.player.handle(gesture) }
+        score.concertLeft = { [weak self] in self?.endSightReading() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)
         player.$soundFailed.removeDuplicates().assign(to: &$soundFailed)

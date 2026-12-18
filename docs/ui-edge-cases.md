@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 3, E-addbar-1 to 3, E-strip-1 to 5; 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lanes T, S, D E-leadbar-1 to 3, E-addbar-1 to 3, E-strip-1 to 5, E-sight-1 to 3; 2.0 lane speed control E-speed-1 to 5; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -406,7 +406,7 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   (no palette, no tool), the marks shown and not changed (answer 8а); keys and pedals turn as in «Вид страницы» (§4.1),
   the pages' view keeping the keyboard under the cover; «Лентой» they do what the view does with them · spec §5 · v1.7
   e-7; `ConcertModeTests`
-- `E-concert-3` · A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
+- `E-concert-3` · (1.x; in 2.0 the exit slider leaves instead: `E-sight-1`) A tap in the corner to hold, and a hold cut short · a quick tap there is a tap on the right half and
   turns forward; once the hold begins (0.3 s) the tap fails, so a hold never turns; a finger that moves out of the
   corner, a touch the iPad takes away (a call, Control Centre, the app sent to the background) or a release before the
   circle fills: the circle goes and nothing happens; full, once, «Пюпитр» on this piece and on the same page, concert
@@ -2271,3 +2271,16 @@ Format: id · the case · what the app does · source · tests.
 - `E-strip-5` · The cursor in a pickup, a place from the pickup · the slot says «затакт», the place «затакт – такт 3 ·
   4 такта» (the pickup counted as a bar, as the shelf counts it); the track's first number is still «1» · `barsText`,
   as everywhere · `PolkaStripWordsTests.testTheCursorsBarAndTheBarsOnScreenOfThePiece`
+- `E-sight-1` · Sight-reading's exit slider touched, tapped, slid part of the way, or slid and taken off the iPad's
+  screen (a call, Control Centre) · a tap and a release short of 85 % of the track spring the handle back with the hint
+  gone, and the pages stay; only a release past it leaves; a touch the iPad takes away springs it back too and does not
+  leave, however far it was · kit rules, «Игра с листа: выход сдвигом» (a tap never leaves); a cancelled gesture puts
+  everything back (as E-concert-3) ·
+  `PolkaExitSliderTests`, `PolkaPieceUITests.sightReadingExit`
+- `E-sight-2` · The slider while a finger turns the pages, and a swipe that starts on it · the slider takes its own
+  touch, so a drag on it never turns a page and a tap on it is no tap on the right half; elsewhere the cover turns as
+  before · the slider's touch is its own (one gesture per touch) · `PolkaPieceUITests.sightReadingExit`
+- `E-sight-3` · Esc or Cmd+. on a keyboard, VoiceOver's escape (two fingers' scrub) or Switch Control · each leaves
+  in one action while sight-reading is on, the pages' web view keeping the keyboard; off, the keys are not the notes'
+  (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·
+  `ConcertModeTests.testEscAndCommandPeriodLeaveOnlyWhileSightReading`

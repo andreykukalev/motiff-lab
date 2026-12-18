@@ -31,7 +31,10 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the `hold…` measures and the held
   button), `PolkaSegments.swift` (an option's `spoken` words), `PolkaSlider.swift` (B-65's slider: the value of its grid,
   `step`, under the finger, one adjustable element; `ClosedRange.stepped`, the one rule of a step to the grid's next
-  value; its measures the canvas's until the kit has a slider), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
+  value; its measures the canvas's until the kit has a slider), `PolkaExitSlider.swift` (17.12, D-01…D-03: the way out of
+  sight-reading by a slide, `exit-slider` measures, `exit-slider-rest` at rest; a release past `exit-slider-threshold`
+  leaves, short of it the handle springs back, a tap never leaves (`slid(across:)`, `leaves`); its hints while held; one
+  button for VoiceOver whose action and escape leave), `PolkaPlaceBlock.swift` (a hint, a place, the musician's phrase, or with no place where the sound is, `.sound`, a recording's), `PolkaChoices.swift` (toggle: `PolkaSwitch`, a `UISwitch` in
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back; choice row, dropdown), `PolkaCards.swift` (card, answer card with its ground), `PolkaPanel.swift` (with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaFloating.swift` (the notice, as wide as its words, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).

@@ -77,15 +77,29 @@ final class PolkaPieceUITests: XCTestCase {
         try halfPageSwitch(walk)
         walk.shot(name + "-more")
         try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
-        let cover = try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
+        try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
         XCTAssertFalse(walk.button("Библиотека").exists, "only the notes show while sight-reading")
         walk.shot(name + "-sight")
-        // Its label, held, leaves: the label stands at the cover's top, at its end (B-27), the kit's `space.md` inside its
-        // edges and 44 points high (PolkaSightReading), one element with the cover for VoiceOver, so pressed where it stands.
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cover.maxX - 12 - 44, dy: cover.minY + 12 + 22)).press(forDuration: 1.5)
-        try walk.need(walk.button("Библиотека"), "the screen back after the label was held", timeout: 6)
+        try sightReadingExit(walk)
         try touchGuide(walk, name)
         try details(walk, name)
+    }
+
+    /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
+    /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
+    /// leaves.
+    private func sightReadingExit(_ walk: Walk) throws {
+        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top")
+        let origin = walk.app.coordinate(withNormalizedOffset: .zero)
+        let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
+        handle.tap()
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a tap on the slider does not leave")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.midX, dy: slider.midY)))
+        walk.pause(1)
+        XCTAssertFalse(walk.button("Библиотека").exists, "a drag halfway springs back")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
+        try walk.need(walk.button("Библиотека"), "the screen back after the slider was slid to its end", timeout: 6)
     }
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state

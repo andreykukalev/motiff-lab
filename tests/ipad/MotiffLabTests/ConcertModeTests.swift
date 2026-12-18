@@ -26,7 +26,7 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertFalse(again.concert, "the app opened again is in the normal view")
         XCTAssertEqual(again.settings.turning, .scroll, "the rest of «Вид страницы» is kept")
         model.choose(concert: false)
-        XCTAssertFalse(model.concert, "its label held turns it off")
+        XCTAssertFalse(model.concert, "its exit slider turns it off")
     }
 
     /// An iPad updated from 1.19, which kept the mode under `motiff.pageView.concert`: the key is not read.
@@ -64,6 +64,29 @@ final class ConcertModeTests: XCTestCase {
         await fulfillment(of: [told], timeout: 2)
         XCTAssertEqual(on, true)
         XCTAssertTrue(score.concertWanted, "sent again after every render")
+    }
+
+    /// E-sight-3 (kit «Игра с листа: выход сдвигом»): Esc and Cmd+. leave sight-reading in one press, ahead of the web
+    /// view's own keys, and are no keys of the notes' while the mode is off.
+    func testEscAndCommandPeriodLeaveOnlyWhileSightReading() throws {
+        let score = ScoreController()
+        let view = try XCTUnwrap(score.webView as? TurningWebView)
+        var left = 0
+        score.concertLeft = { left += 1 }
+        let own = view.keyCommands?.count ?? 0
+        score.showConcert(true)
+        let commands = view.keyCommands ?? []
+        XCTAssertEqual(commands.count, own + 2)
+        XCTAssertEqual(commands.prefix(2).compactMap(\.input), [UIKeyCommand.inputEscape, "."])
+        XCTAssertEqual(commands.prefix(2).map(\.modifierFlags), [[], .command])
+        XCTAssertTrue(commands.prefix(2).allSatisfy(\.wantsPriorityOverSystemBehavior))
+        for command in commands.prefix(2) {
+            let action = try XCTUnwrap(command.action)
+            _ = view.perform(action, with: command)
+        }
+        XCTAssertEqual(left, 2, "each leaves")
+        score.showConcert(false)
+        XCTAssertEqual(view.keyCommands?.count ?? 0, own, "off: Esc and Cmd+. are not the notes' keys")
     }
 
     /// E-concert-2: the Pencil's double tap and squeeze change nothing in concert mode, the marks shown and not changed.

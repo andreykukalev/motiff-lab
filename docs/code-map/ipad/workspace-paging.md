@@ -21,7 +21,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   `sendPageViewNow`), `focusPage` (the web view takes the keys while it `takesKeys`: nothing typed in, and the notes not `covered` by
   another screen of the piece; `coverChanged` gives the keys up once and takes them back), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`, or while covered). `TurningWebView`,
-  the controller's web view, which takes the page-turn keys. The controller's `pageTurns` only restore the size: a
+  the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`:
+  the controller's `concertLeft`, the piece screen's `endSightReading`). The controller's `pageTurns` only restore the size: a
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
   music reports holds it again, should WebKit have let it go.
@@ -56,8 +57,8 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 ## Concert mode (v1.7 e-7)
 
 ADR 0036 §4, spec §5. `PageViewModel.concert` (`choose(concert:)`), on and off by the piece screen's «Игра с листа»
-(`PolkaPieceReading`, its cover `PolkaSightReading`, canvas B-27: only the pages turn, by a tap or a swipe; the label
-held to leave). Not remembered (brief 4.2.11, answer 3 of 7.22): the model's state for the piece open, never kept on the
+(`PolkaPieceReading`, its cover `PolkaSightReading`, canvas B-27: only the pages turn, by a tap or a swipe; the exit
+slider of 17.12, Esc or Cmd+. leave). Not remembered (brief 4.2.11, answer 3 of 7.22): the model's state for the piece open, never kept on the
 device; `pieceClosed` (`LibraryModel`'s `pieceLeft`: the library or another piece) turns it off. `ScoreConcert.swift`:
 the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`, `score.css` `data-concert`).
 

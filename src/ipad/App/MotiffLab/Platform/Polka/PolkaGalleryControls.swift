@@ -138,6 +138,10 @@ struct PolkaGalleryChoices: View {
                     ], selection: $composer, marked: composer != "all")
                 }
             }
+            PolkaGallerySample(name: "Выход из игры с листа: ведите до конца, касание не выходит") {
+                PolkaExitSlider(name: "Выйти из игры с листа", slide: "Ведите до конца, чтобы выйти",
+                                release: "Отпустите, чтобы выйти") {}
+            }
             PolkaGallerySample(name: "Сегменты и шаг на бумаге") {
                 PolkaGalleryFlow {
                     PolkaSegments(name: "Листать", options: [

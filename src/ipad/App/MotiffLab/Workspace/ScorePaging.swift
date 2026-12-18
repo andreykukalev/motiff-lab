@@ -97,15 +97,31 @@ extension ScoreController {
 
 /// The score's web view, which takes the page-turn keys (`pageKeys`) while they turn («По страницам», outside Expand,
 /// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
-/// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before.
+/// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before. While
+/// sight-reading is on (`leaves`, ScoreController's concert mode), Esc and Cmd+. leave it (`left`; kit «Игра с листа:
+/// выход сдвигом»).
 final class TurningWebView: WKWebView {
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
+    var leaves: () -> Bool = { false }
+    var left: () -> Void = {}
+    /// Esc, and Cmd+. as everywhere on Apple's systems that cancels.
+    static let leaveKeys: [(input: String, modifiers: UIKeyModifierFlags)] = [(UIKeyCommand.inputEscape, []), (".", .command)]
 
     override var keyCommands: [UIKeyCommand]? {
-        pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        guard leaves() else { return turns }
+        return Self.leaveKeys.map { key in
+            let command = UIKeyCommand(input: key.input, modifierFlags: key.modifiers, action: #selector(leaveKey(_:)))
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        } + turns
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {
         pageKeys.press(command)
+    }
+
+    @objc private func leaveKey(_ command: UIKeyCommand) {
+        left()
     }
 }

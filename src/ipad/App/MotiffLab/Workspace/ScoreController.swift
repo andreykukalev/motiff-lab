@@ -162,6 +162,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
+    /// Esc or Cmd+. pressed while in concert mode (`TurningWebView`): the screen that owns the mode leaves it (the piece
+    /// screen's `endSightReading`).
+    var concertLeft: () -> Void = {}
     /// The two fingers' double tap that brings the chosen size back (ScorePaging.swift); a finger moves the row of pages
     /// itself, so no swipe of Swift's turns the notes (v1.7.1).
     let pageTurns = PageTurnGestures()
@@ -221,6 +224,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         turning.pageKeys.turns = { [weak self] in self.map { $0.turnsPages && !$0.focusModel.focused } ?? false }
         turning.pageKeys.turned = { [weak self] by in self?.turn(by) }
+        turning.leaves = { [weak self] in self?.concertWanted ?? false }
+        turning.left = { [weak self] in self?.concertLeft() }
         applyInput()
 
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
