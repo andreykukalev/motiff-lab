@@ -77,6 +77,14 @@ struct PolkaTextStyle: Equatable, Sendable {
     var font: Font {
         Font.custom(family.face(weight: weight), size: size, relativeTo: .body)
     }
+
+    /// The same style at the next weight up that its family carries, 600 → 700, or itself at the heaviest: a preset
+    /// chosen (`typography.preset`: «выбранное 700»).
+    var bolder: PolkaTextStyle {
+        let heavier = (PolkaFontFamily.faces[family] ?? [:]).keys.filter { $0 > weight }.min() ?? weight
+        return PolkaTextStyle(family: family, weight: heavier, size: size, lineHeight: lineHeight, trackingEm: trackingEm,
+                              uppercase: uppercase)
+    }
 }
 
 extension View {
