@@ -109,6 +109,27 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
     }
 
+    /// Space plays and stops over the notes (kit rules, «Зоны касания и жесты»; answer 5 of 18.12), ahead of WebKit's
+    /// scrolling by it; not where no screen plays them, nor under a recording's screen, nor in sight-reading.
+    func testSpacePlaysOnlyWhereTheNotesPlay() throws {
+        let score = ScoreController()
+        let view = try XCTUnwrap(score.webView as? TurningWebView)
+        let space = { view.keyCommands?.first { $0.input == " " && $0.modifierFlags.isEmpty } }
+        XCTAssertNil(space(), "no screen plays the notes: Space is the web view's")
+        var played = 0
+        score.playPressed = { played += 1 }
+        let command = try XCTUnwrap(space())
+        XCTAssertTrue(command.wantsPriorityOverSystemBehavior, "ahead of the page's scrolling")
+        let action = try XCTUnwrap(command.action)
+        _ = view.perform(action, with: command)
+        XCTAssertEqual(played, 1)
+        score.covered = true
+        XCTAssertNil(space(), "under a recording's screen")
+        score.covered = false
+        score.showConcert(true)
+        XCTAssertNil(space(), "sight-reading turns the pages only")
+    }
+
     /// The page-turn keys come first, ahead of the system's scrolling, and the view keeps none of its own by the same keys
     /// (the PDF's too, PdfPagingTests).
     static func assertPageKeysFirst(_ commands: [UIKeyCommand], file: StaticString = #filePath, line: UInt = #line) {

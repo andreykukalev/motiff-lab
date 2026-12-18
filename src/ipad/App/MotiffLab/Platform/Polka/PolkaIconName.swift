@@ -88,3 +88,22 @@ extension PolkaIconName {
     /// The icon's image in the asset catalogue.
     var assetName: String { "Polka/" + rawValue }
 }
+
+/// The 9 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
+/// PolkaIcons.xcassets each, under PolkaCanvas/.
+enum PolkaSignName: String, CaseIterable, Sendable {
+    case sightReading = "sight-reading"
+    case touchTapNote = "touch-tap-note"
+    case touchDragSound = "touch-drag-sound"
+    case touchDoubleTapBar = "touch-double-tap-bar"
+    case touchHoldAndDrag = "touch-hold-and-drag"
+    case touchDragHandle = "touch-drag-handle"
+    case touchSwipe = "touch-swipe"
+    case touchPinch = "touch-pinch"
+    case touchKeyboard = "touch-keyboard"
+}
+
+extension PolkaSignName {
+    /// The sign's image in the asset catalogue.
+    var assetName: String { "PolkaCanvas/" + rawValue }
+}

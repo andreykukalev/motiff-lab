@@ -207,7 +207,7 @@
   "polkaPiece.touches.pinch": "Свести или развести два пальца",
   "polkaPiece.touches.pinchDoes": "Ноты мельче или крупнее.",
   "polkaPiece.touches.pedal": "Педаль или клавиатура",
-  "polkaPiece.touches.pedalDoes": "Педаль листает.",
+  "polkaPiece.touches.pedalDoes": "Педаль листает. Пробел: играть и стоп; стрелки листают.",
   "polkaPiece.touches.clearing": "Снять выбор: крестик у названия места на полке. Случайное касание нот выбор не снимает.",
   "polkaPiece.sightReading": "Игра с листа",
   "polkaPiece.sightReading.detail": "только ноты и листание",

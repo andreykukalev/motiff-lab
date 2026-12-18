@@ -57,7 +57,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   bars, the notes' size, «Игра с листа», «Сведения о пьесе», «Что делает касание»; one grid, so the choices share a column, a
   rule over every row, in the shared `PolkaMoreButton`), `PolkaTouchGuide.swift` (B-70, brief 4.2.15: the
   dialog over the screen, the shared `PolkaDialog`, listing `PolkaTouch`, the touches that act in this stage,
-  each with its words; a later stage adds its cases, and the stylus' modes theirs),
+  each with B-70's sign (`PolkaSign`) and its words; Space plays and stops, `ScoreController.playPressed`; a later stage adds its cases, and the stylus' modes theirs),
   `PolkaPieceNotes.swift` (the web view and its VoiceOver elements: the notes with the gestures' actions, the bars in
   view, the place's edges over their handles and «Курсор звука» over its line, `PolkaSoundCursorElement`, the one that
   observes the player and the line's place (the page's report, `ScoreController.headSpots`, and the notes' scroll while

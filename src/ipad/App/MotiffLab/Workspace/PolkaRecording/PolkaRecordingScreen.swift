@@ -98,7 +98,7 @@ struct PolkaRecordingHeader: View {
             if let materials { PolkaMaterialsButton(materials: materials) }
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                    PolkaMoreItem(title: text["polkaLibrary.details"], close: close, action: open)
+                    PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)
                         .frame(width: PolkaSize.panelWidth)
                 }
             }

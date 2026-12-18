@@ -482,6 +482,14 @@ enum PolkaMeasure {
     static let touchGuideNameColumn: CGFloat = 250
     /// canvas B-70: строка касания не ниже 62
     static let touchGuideRow: CGFloat = 62
+    /// canvas B-70: знак жеста 60×44 в начале строки
+    static let touchSignWidth: CGFloat = 60
+    /// canvas B-70: знак жеста 60×44 в начале строки
+    static let touchSignHeight: CGFloat = 44
+    /// canvas B-102: круглая плитка значка 28 в начале строки «Ещё», фон surface-3
+    static let moreIconTile: CGFloat = 28
+    /// canvas B-102: значок 16 в плитке строки «Ещё»
+    static let moreIcon: CGFloat = 16
     /// canvas B-12, B-143: поле поиска библиотеки 300 шириной
     static let librarySearchWidth: CGFloat = 300
     /// canvas B-58, B-59: столбец «Теги» списка пьес 176

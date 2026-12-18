@@ -10,8 +10,9 @@ import SwiftUI
 /// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
 /// settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: a hair rule over
 /// every row, the names in one column and the choices in the other (the two groups of segments as wide as each other),
-/// every row's words starting at one inset, and an arrow at the end of a row that opens something. The canvas's round
-/// tiles with a sign at the start of those rows wait for the owner: its sign of «Игра с листа» is not among the kit's.
+/// every row's words starting at one inset, and at a row that opens something its sign in a round tile at its start and
+/// an arrow at its end (answer 5 of 18.12): «Игра с листа» B-102's own sign (the kit has none), the others the kit's
+/// `info` and `finger`, which the canvas does not draw.
 struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// The screen's shape, which «Размер» is chosen for.
@@ -79,9 +80,11 @@ struct PolkaPieceMore: View {
                     }
                 }
             }
-            item(text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"]) { session.startSightReading() }
-            if let details { item(text["polkaLibrary.details"], action: details) }
-            item(text["polkaPiece.more.touches"], action: touches)
+            item(text["polkaPiece.sightReading"], detail: text["polkaPiece.sightReading.detail"], sign: .canvas(.sightReading)) {
+                session.startSightReading()
+            }
+            if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
+            item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
         }
         .frame(width: PolkaSize.panelWidth)
     }
@@ -102,9 +105,9 @@ struct PolkaPieceMore: View {
 
     /// A row that closes «Ещё» and opens what it names, under its rule.
     @ViewBuilder
-    private func item(_ title: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
+    private func item(_ title: String, detail: String? = nil, sign: PolkaMoreItem.Sign, action: @escaping () -> Void) -> some View {
         PolkaRule()
-        PolkaMoreItem(title: title, detail: detail, close: close, action: action)
+        PolkaMoreItem(title: title, detail: detail, sign: sign, close: close, action: action)
     }
 
     /// A row of «Как читать»: its name in the first column, its choice in the second, at the row's end.

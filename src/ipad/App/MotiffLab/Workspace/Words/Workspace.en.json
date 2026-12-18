@@ -202,7 +202,7 @@
   "polkaPiece.touches.pinch": "Pinch two fingers in or out",
   "polkaPiece.touches.pinchDoes": "The notes get smaller or larger.",
   "polkaPiece.touches.pedal": "Pedal or keyboard",
-  "polkaPiece.touches.pedalDoes": "The pedal turns the pages.",
+  "polkaPiece.touches.pedalDoes": "The pedal turns the pages. Space: play and stop; the arrows turn the pages.",
   "polkaPiece.touches.clearing": "To clear the place: the cross by its name on the shelf. A stray touch on the notes does not clear it.",
   "polkaPiece.sightReading": "Sight-reading",
   "polkaPiece.sightReading.detail": "only the notes and page turns",
