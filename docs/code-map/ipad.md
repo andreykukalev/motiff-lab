@@ -58,7 +58,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,
   each run once light and, for the pictures, dark.
 - `PolkaGalleryUITests.swift` pictures the kit's gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the piece
-  screen in both orientations, its shelf, «Скорость», «Ещё» and sight-reading ([polka-piece](ipad/polka-piece.md)),
+  screen in both orientations, its shelf with the speed's popover, «Ещё» and sight-reading ([polka-piece](ipad/polka-piece.md)),
   `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)),
   `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, «Отсюда»,
   «Досюда», «Повтор», the speed, Pause and back; the wave drawn close with the edges nudged, «Звук записи», and the

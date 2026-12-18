@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The shelf's playing (canvas B-62 to B-66, B-105; kit rules, «Компоненты и состояния»): «Повтор» (the playback model's
 /// Цикл), «±1 такт» (the place with a bar before and after, once, as the kept «Слушать подряд» plays one place), the
-/// neighbouring stretches and «+ дальше» (PolkaPlaceMoves, SelectionNext), the tempo in 1 % steps and the ramp
+/// neighbouring stretches and «+ дальше» (PolkaPlaceMoves, SelectionNext), the ramp
 /// (TempoSetting, TempoRamp), and the notices that tell what changed. The player and the score own every state here; this
 /// only asks them and tells the musician.
 extension PolkaPieceSession {
@@ -109,11 +109,6 @@ extension PolkaPieceSession {
 
     // MARK: - The tempo
 
-    /// The tempo a step slower or faster (`by` percent); a change by hand ends the ramp, which says so.
-    func stepTempo(by step: Int) {
-        player.tempoPercent += step
-    }
-
     /// «Ускоряться с каждым кругом» on (the place loops, the tempo starts at the ramp's start) or off (the tempo stays).
     func setRamp(_ on: Bool) {
         if on {
@@ -148,7 +143,7 @@ extension PolkaPieceSession {
     func tellResumed(_ place: ResumePlace) {
         var parts: [String] = []
         if let chosen = score.selectionModel.selection { parts.append(bars(chosen.firstBar, chosen.lastBar)) }
-        parts.append(text.format("polkaPiece.percent", String(place.tempoPercent)))
+        parts.append(text.percent(place.tempoPercent))
         if place.hands != .both, player.handsHeld.canSeparate {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }
