@@ -21,7 +21,7 @@ struct PolkaGalleryButtons: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxl) {
             ForEach(kinds) { kind in
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaGallerySample(name: "\(kind.name): обычное") { Button(kind.words) {}.buttonStyle(.polka(kind.kind)) }
                     PolkaGallerySample(name: "нажатое") { PolkaButtonStyle.look(kind.kind, state: PolkaControlState(pressed: true)) { Text(kind.words) } }
                     PolkaGallerySample(name: "недоступное") { PolkaButtonStyle.look(kind.kind, state: PolkaControlState(enabled: false)) { Text(kind.words) } }
@@ -40,7 +40,7 @@ struct PolkaGalleryShelf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Блок места: своя фраза, место, нет места, нет места в записи", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "такты 1–8"), spoken: "Такты 1–8, своя фраза «Тема»",
                                     clear: polkaGalleryAction("Снять выделение"), previous: polkaGalleryAction("Предыдущая фраза"),
                                     next: polkaGalleryAction("Следующая фраза"))
@@ -53,7 +53,7 @@ struct PolkaGalleryShelf: View {
                 }
             }
             PolkaGallerySample(name: "Play: пауза, играет, нажатое, недоступно", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaPlayButton(playing: false, title: "Слушать место") {}
                     PolkaPlayButton(playing: true, title: "Пауза") {}
                     PolkaPlayStyle.look(state: PolkaControlState(pressed: true)) { PolkaIcon(.play, size: PolkaMeasure.iconShelf) }
@@ -61,7 +61,7 @@ struct PolkaGalleryShelf: View {
                 }
             }
             PolkaGallerySample(name: "Элементы полки: выбранное, обычное, нажатое, недоступное, фокус", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaShelfItem(icon: .loop, title: "Повтор", selected: repeating) { repeating.toggle() }
                     PolkaShelfItem(icon: .ctx, title: "±1 такт", spoken: "±1 такт, слушать с тактом до и после") {}
                     PolkaShelfItem(icon: .join, title: "+ дальше", spoken: "+ дальше, присоединить следующую фразу") {}
@@ -75,7 +75,7 @@ struct PolkaGalleryShelf: View {
                 }
             }
             PolkaGallerySample(name: "Кнопки полки со словами: обычная, главная, нажатая, недоступная", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaShelfButton(title: "Метка", spoken: "Метка: отметить место, где сейчас звук") {}
                     PolkaShelfButton(title: "Звук", spoken: "Звук записи: скорость, пауза между повторами и высота", prominent: true) {}
                     PolkaShelfButtonStyle.look(prominent: false, state: PolkaControlState(pressed: true)) { Text("Метка") }
@@ -83,14 +83,14 @@ struct PolkaGalleryShelf: View {
                 }
             }
             PolkaGallerySample(name: "Кнопки полки значком: обычная, подсвеченная, недоступная", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaShelfIconButton(icon: .loopin, title: "Отсюда", hint: "Начало отрезка в 0:16,2, где курсор") {}
                     PolkaShelfIconButton(icon: .loopout, title: "Досюда", selected: true) {}
                     PolkaShelfIconButton(icon: .loopin, title: "Отсюда", unavailable: "Звук ещё загружается") {}
                 }
             }
             PolkaGallerySample(name: "Темп и сегменты", surface: .shelf) {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaTempo(value: "75 %", caption: "темп", name: "Темп", slower: polkaGalleryAction("Медленнее"),
                                faster: polkaGalleryAction("Быстрее"))
                     PolkaTempo(value: "40 %", caption: "темп", name: "Темп", slower: polkaGalleryAction("Медленнее"),
@@ -133,7 +133,7 @@ struct PolkaGalleryChoices: View {
                 }
             }
             PolkaGallerySample(name: "Выпадающий список: закрыт, выбрано (откройте касанием)") {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaDropdown(caption: "порядок", options: [
                         PolkaOption(value: "title", title: "По названию"), PolkaOption(value: "composer", title: "По композитору"),
                     ], selection: $order)
@@ -143,7 +143,7 @@ struct PolkaGalleryChoices: View {
                 }
             }
             PolkaGallerySample(name: "Сегменты и шаг на бумаге") {
-                PolkaGalleryFlow {
+                PolkaFlow {
                     PolkaSegments(name: "Листать", options: [
                         PolkaOption(value: "pages", title: "Страницами"), PolkaOption(value: "scroll", title: "Лентой"),
                     ], selection: $turning)

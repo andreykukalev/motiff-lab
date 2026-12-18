@@ -471,16 +471,6 @@ enum PolkaMeasure {
     static let libraryTagsColumn: CGFloat = 176
     /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
     static let libraryMaterialsColumn: CGFloat = 120
-    /// canvas B-58, B-59, B-60: столбец «Тональность · размер» списка пьес 150
-    static let libraryKeyColumn: CGFloat = 150
-    /// canvas B-58, B-59, B-60, P-05: столбец «Остановились» списка пьес 92
-    static let libraryStoppedColumn: CGFloat = 92
-    /// canvas B-12: тональность, размер и темп недавней пьесы, 200
-    static let libraryRecentFactsColumn: CGFloat = 200
-    /// canvas B-12: «остановились: …» недавней пьесы, 190
-    static let libraryRecentStoppedColumn: CGFloat = 190
-    /// canvas B-12, B-58: плитка значка материала 26 в строке пьесы
-    static let materialTile: CGFloat = 26
     /// canvas B-65: дорожка ползунка скорости 4 высотой
     static let sliderTrack: CGFloat = 4
     /// canvas B-65: бегунок ползунка скорости 26 в кружке

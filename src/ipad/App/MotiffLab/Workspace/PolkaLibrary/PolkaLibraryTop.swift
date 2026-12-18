@@ -4,16 +4,19 @@ import SwiftUI
 /// `display` with its count, the search at the end and, over the pieces, the order; under them the filters and, while
 /// they or the search narrow the pieces, how many are found of all and where («5 из 214. Найдено по названию, композитор
 /// Фредерик Шопен.», B-59). «Выбрать» follows the order (B-58); while pieces are chosen its bar stands under the filters.
-/// In portrait the bar holds the title, so the search takes the width and the order and the filters scroll sideways
-/// under it.
+/// «Подробно / Кратко» ends the filters' row (kit rules; L2-01, L2-06), for «Недавние» too. In portrait the bar holds the
+/// title, so the search takes the width and the order, the look and the filters scroll sideways under it; narrower than
+/// 640 the filters wait behind «Отбор» (L2-04).
 struct PolkaLibraryTop: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
     let wide: Bool
+    let narrow: Bool
     let title: String
     let count: Int
     let text: UIText
     let ask: (PolkaLibraryAsking) -> Void
+    @State private var filtersOpen = false
 
     private var pieces: Bool { !browser.recentShown }
 
@@ -30,16 +33,23 @@ struct PolkaLibraryTop: View {
                         chooseButton
                     }
                 }
-                if pieces { filters }
+                HStack(spacing: PolkaSpace.sm) {
+                    if pieces { filters }
+                    Spacer(minLength: PolkaSpace.sm)
+                    look
+                }
             } else {
                 PolkaLibrarySearchField(search: $library.query.search, text: text)
-                if pieces {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: PolkaSpace.sm) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: PolkaSpace.sm) {
+                        // The look before the filters, which may run past the edge (P-05: the row scrolls).
+                        if pieces {
                             PolkaLibraryOrder(sort: $library.query.sort, text: text)
+                            if narrow { filtersButton }
                             chooseButton
-                            filters
                         }
+                        look
+                        if pieces && !narrow { filters }
                     }
                 }
             }
@@ -57,6 +67,31 @@ struct PolkaLibraryTop: View {
 
     private var filters: some View {
         PolkaLibraryFilters(library: library, browser: browser, text: text, saveSelection: { ask(.saveSelection) })
+    }
+
+    /// «Отбор» (L2-04): the filters in a popover, the button in the kit's selected look while one narrows the pieces.
+    private var filtersButton: some View { // E-polka-library-5
+        Button { filtersOpen = true } label: {
+            Label { Text(text["polkaLibrary.filters"]) } icon: { PolkaIcon(.tools, size: PolkaMeasure.iconMedium) }
+        }
+        .buttonStyle(.polka(.normal))
+        .polkaSelected(browser.filtered)
+        .accessibilityValue(browser.filtered ? text["polkaLibrary.filters.on"] : "")
+        .polkaPopover(isPresented: $filtersOpen) {
+            PolkaLibraryFilters(library: library, browser: browser, text: text, axis: .vertical, saveSelection: {
+                filtersOpen = false
+                ask(.saveSelection)
+            })
+        }
+    }
+
+    /// «Подробно / Кратко» (kit rules: kept on this iPad, `PolkaLibraryBrowser.look`).
+    private var look: some View {
+        PolkaSegments(name: text["polkaLibrary.look"], options: [
+            PolkaOption(value: PolkaLibraryBrowser.Look.detailed, title: text["polkaLibrary.look.detailed"]),
+            PolkaOption(value: PolkaLibraryBrowser.Look.brief, title: text["polkaLibrary.look.brief"]),
+        ], selection: $browser.look)
+        .fixedSize()
     }
 
     /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once. As high as the

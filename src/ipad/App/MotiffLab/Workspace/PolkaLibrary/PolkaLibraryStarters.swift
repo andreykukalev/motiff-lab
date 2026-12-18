@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// The pieces the app carries (brief 4.1.8, 6.4, 6.8.7 «Первый запуск»; canvas B-99): on the first launch the library's
-/// page, «Пять пьес, чтобы начать», Für Elise first in the selected card with «Начать с неё»; a tap adds a copy tagged
-/// «Классика» and opens it (`LibraryModel.openStarter`, a copy already here opens instead). While the library holds
-/// fewer pieces than the app carries, those not added yet stay under the list (brief 4.1.8), under their own heading.
-/// Below them on the first launch: «Добавить свои ноты» and «Загрузить сохранённые онлайн», which needs the sign-in and
-/// says so. Each card says its key and meter, as music-core reads them from the piece's own file (`PolkaLibraryFacts`),
-/// and that its edition and licence are in the details of the copy added.
+/// The pieces the app carries (brief 4.1.8, 6.4, 6.8.7 «Первый запуск»; canvas B-99, L2-03; kit rules, «Пьесы из набора
+/// приложения»): on the first launch the library's page, «Пять пьес, чтобы начать», Für Elise first with «Начать с неё»;
+/// while the library holds fewer pieces than the app carries, those not added yet stay under the list, under their own
+/// heading. Each is the library's card: its title, its composer with the key and meter music-core reads from the piece's
+/// own file (`PolkaLibraryFacts`), its years, period and level, and at its end «+ Добавить» 44 high. A tap on the card or
+/// on «Добавить» adds a copy tagged «Классика» and opens it (`LibraryModel.openStarter`; a copy already here opens
+/// instead). Below them on the first launch: «Добавить свои ноты» and «Загрузить сохранённые онлайн», which needs the
+/// sign-in and says so.
 struct PolkaLibraryStarters: View {
     let pieces: [StarterPiece]
     let first: Bool
@@ -15,56 +16,50 @@ struct PolkaLibraryStarters: View {
     @EnvironmentObject private var facts: PolkaLibraryFacts
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             Text(text[first ? "polkaLibrary.starters.title" : "polkaLibrary.starters.more"])
                 .polkaText(first ? PolkaType.display : PolkaType.titlePanel)
                 .foregroundStyle(PolkaColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(text["polkaLibrary.starters.line"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+            Text(text["polkaLibrary.starters.line"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+                .padding(.bottom, PolkaSpace.xs)
             ForEach(pieces) { piece in
-                card(piece, chosen: first && piece.file == OpenPiece.exampleFileName)
+                card(piece, begin: first && piece.file == OpenPiece.exampleFileName)
             }
         }
         .task(id: pieces.map(\.id)) { await facts.wantStarters(pieces) }
     }
 
-    private func card(_ piece: StarterPiece, chosen: Bool) -> some View {
-        Button {
-            open(piece)
-        } label: {
-            PolkaCard(selected: chosen) {
-                HStack(spacing: PolkaSpace.md) {
-                    VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                        Text(piece.title.of(text.language)).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
-                        Text(text.format("polkaLibrary.starter.composer", piece.composer.of(text.language), piece.years))
-                            .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                        Text(text.format("polkaLibrary.starter.kind", text["polkaLibrary.starter.period." + piece.period],
-                                         text["polkaLibrary.starter.level." + piece.level], text["polkaLibrary.starter.inDetails"]))
-                            .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    }
-                    Spacer(minLength: PolkaSpace.md)
-                    if let line = PolkaLibraryFactsWords.line(facts.starters[piece.id]) {
-                        Text(verbatim: line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).lineLimit(1)
-                    }
-                    if chosen {
-                        Text(text["polkaLibrary.starter.begin"])
-                            .polkaText(PolkaType.label)
-                            .foregroundStyle(PolkaColor.paper)
-                            .padding(.horizontal, PolkaSpace.lg)
-                            .frame(minHeight: PolkaSize.control)
-                            .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-                    } else {
-                        PolkaIcon(.right, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
-                    }
+    private func card(_ piece: StarterPiece, begin: Bool) -> some View {
+        let title = piece.title.of(text.language)
+        let composer = piece.composer.of(text.language)
+        let key = PolkaLibraryFactsWords.line(facts.starters[piece.id])
+        let kind = text.format("polkaLibrary.starter.kind", piece.years, text["polkaLibrary.starter.period." + piece.period],
+                               text["polkaLibrary.starter.level." + piece.level])
+        return PolkaLibraryCardFrame(spoken: text.format("polkaLibrary.row.spoken", title, composer),
+                                     described: [key, kind].compactMap { $0 }.joined(separator: ", "),
+                                     hint: text["polkaLibrary.starters.line"], open: { open(piece) }) {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                Text(title).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink).lineLimit(2)
+                (Text(composer).font(PolkaType.cardComposer.font).foregroundStyle(PolkaColor.text2)
+                    + Text(verbatim: key.map { PolkaLibraryFactsWords.separator + $0 } ?? "").font(PolkaType.caption.font)
+                        .foregroundStyle(PolkaColor.textMuted))
+                    .lineLimit(2)
+                Text(kind).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } side: {
+            Button { open(piece) } label: {
+                if begin {
+                    Text(text["polkaLibrary.starter.begin"])
+                } else {
+                    Label { Text(text["polkaLibrary.starter.add"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
                 }
             }
+            .buttonStyle(.polka(begin ? .main : .normal, place: .panel))
+            .accessibilityLabel(begin ? text["polkaLibrary.starter.begin"] : text.format("polkaLibrary.starter.add.spoken", title))
+            .padding(.trailing, PolkaSpace.sm)
         }
-        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.lg))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text.format("polkaLibrary.starter.spoken", piece.title.of(text.language), piece.composer.of(text.language)))
-        .accessibilityHint(text["polkaLibrary.starters.line"])
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default) { open(piece) }
     }
 }
 
