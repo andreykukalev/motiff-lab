@@ -252,4 +252,14 @@ final class PolkaLibraryRulesTests: XCTestCase {
         let shelf = [entry("Вальс", nil, ["Учу"]), entry("Менуэт", nil, ["барокко"])]
         XCTAssertEqual(PolkaLibraryTagEdit.pieces(with: "учу", in: shelf), [shelf[0].url])
     }
+
+    /// «Поставить тег» says why it waits while no tag is picked or typed (S7 of the 1.22 screen check; kit rules,
+    /// «Недоступное»), pointing to the library's tags offered under the field when there are any.
+    @MainActor
+    func testPuttingATagSaysWhyItWaits() {
+        XCTAssertEqual(PolkaLibraryTagPiecesDialog.cannotPut([], library: ["Классика"], text: russian),
+                       russian["polkaLibrary.choose.tag.pickOne"])
+        XCTAssertEqual(PolkaLibraryTagPiecesDialog.cannotPut([], library: [], text: russian), russian["polkaLibrary.choose.tag.typeOne"])
+        XCTAssertNil(PolkaLibraryTagPiecesDialog.cannotPut(["Классика"], library: ["Классика"], text: russian))
+    }
 }

@@ -516,6 +516,8 @@
   "polkaLibrary.choose.done": "Закончить выбор",
   "polkaLibrary.choose.tag": "Поставить тег",
   "polkaLibrary.choose.tag.put": "Поставить тег",
+  "polkaLibrary.choose.tag.pickOne": "Выберите тег в списке или напишите новый.",
+  "polkaLibrary.choose.tag.typeOne": "Напишите тег.",
   "polkaLibrary.choose.playlist": "Добавить в плейлист",
   "polkaLibrary.choose.delete": "Удалить…",
   "polkaLibrary.delete.ask": "Удалить пьесу…",

@@ -503,6 +503,8 @@
   "polkaLibrary.choose.done": "Finish selecting",
   "polkaLibrary.choose.tag": "Add a tag",
   "polkaLibrary.choose.tag.put": "Add the tag",
+  "polkaLibrary.choose.tag.pickOne": "Pick a tag from the list or type a new one.",
+  "polkaLibrary.choose.tag.typeOne": "Type a tag.",
   "polkaLibrary.choose.playlist": "Add to a playlist",
   "polkaLibrary.choose.delete": "Delete…",
   "polkaLibrary.delete.ask": "Delete the piece…",

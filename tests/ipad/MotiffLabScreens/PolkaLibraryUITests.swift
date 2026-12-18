@@ -91,6 +91,8 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(walk.element("Выбрано: 1"), "one piece chosen")
         walk.shot("library-choose")
         try walk.press(walk.button("Поставить тег"), "«Поставить тег»")
+        try walk.need(walk.button(beginning: "Классика"), "the library's tags offered at once (brief 4.1.14)")
+        try walk.need(walk.element("Выберите тег в списке или напишите новый."), "why «Поставить тег» waits")
         walk.shot("library-choose-tag")
         try walk.press(walk.button("Отмена"), "«Отмена»")
         try walk.press(walk.button("Удалить…"), "«Удалить…»")

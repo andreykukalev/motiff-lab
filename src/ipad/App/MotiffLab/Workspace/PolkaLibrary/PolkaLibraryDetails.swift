@@ -226,12 +226,15 @@ struct PolkaLibraryEdition: View {
 }
 
 /// The tags of a piece in B-61's field: each a chip with its cross, then the tag being typed; under the field while it is
-/// typed in, the library's tags holding what is typed with how many pieces each has, and the typed one as a new tag.
+/// typed in, the library's tags (all of them before a letter is typed, then those holding what is typed) with how many
+/// pieces each has, and the typed one as a new tag (brief 4.1.14: «с подсказками»). `offersAll` keeps them there with the
+/// field not typed in, where putting a tag is all the dialog does (S7 of the 1.22 screen check).
 struct PolkaLibraryTagsField: View {
     @Binding var tags: [String]
     @Binding var typed: String
     let library: LibraryModel
     let text: UIText
+    var offersAll = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -252,7 +255,7 @@ struct PolkaLibraryTagsField: View {
                 .padding(.horizontal, PolkaSpace.sm)
             }
             .polkaField(focused: focused)
-            if focused { PolkaLibrarySuggestions(rows: suggestions) }
+            if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
         }
     }
 
@@ -274,12 +277,11 @@ struct PolkaLibraryTagsField: View {
     }
 
     private var suggestions: [PolkaLibrarySuggestion] {
-        guard let typedTag = LibraryShelf.clean(typed) else { return [] }
         var rows = LibraryShelf.suggestions(library.tags, excluding: tags, typed: typed).map { tag in
             let count = text.count("polkaLibrary.pieces", PolkaLibraryList.tagged(tag, in: library.entries))
             return PolkaLibrarySuggestion(icon: .tag, title: tag, detail: count) { pick(tag) }
         }
-        if !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
+        if let typedTag = LibraryShelf.clean(typed), !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
             let isNew = text.format("polkaLibrary.details.isNewTag", typedTag)
             rows.append(PolkaLibrarySuggestion(icon: .tag, title: isNew, detail: nil, pick: add))
         }
