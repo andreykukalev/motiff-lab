@@ -124,6 +124,30 @@ and the dialog's own first frame does not wait for it). Both files come as the a
 budgets are proposed here, not in `docs/performance.md`: Andrei's to confirm. The stretch written at the end
 (`AVAssetExportSession`) has no mark: its time is the length of the stretch, and the dialog says «Добавляется…».
 
+Run: 50209355878 (2026-12-18, `develop` at 5a20e2a4, walk and speed test together), iPad Pro 13-inch (M5)
+simulator, milliseconds. The stage-1 actions measured again sit within a few milliseconds of stage 1's numbers.
+
+| Action | Test | Budget | Median | p90 | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `open-piece.recording` | `testRecordingOpen` | open a piece, 1000 ms | 58 | 62 | ok |
+| `play.sound.recording` | `testRecordingPlay` | Play, 100 ms | 10 | 12 | ok |
+| `tap.wave` | `testRecordingTap` | tap, 100 ms | 5 | 6 | ok |
+| `zoom.step` | `testRecordingZoom` | 100 ms | 13 | 13 | ok |
+| `panel.recording-sound` | `testRecordingSoundPanel` | panel, 150 ms | 19 | 22 | ok |
+| `panel.recording-segments` | `testRecordingSegmentsPanel` | panel, 150 ms | 13 | 15 | ok |
+| `play.sound.segment` | `testRecordingSegmentPlay` | Play, 100 ms | 5 | 8 | ok |
+| `view-switch.to-recording` | `testNotesToRecording` | 1000 ms | 41 | 46 | ok |
+| `view-switch.to-notes` | `testRecordingToNotes` | 1000 ms | 39 | 44 | ok |
+| `intake.choice` | `testIncomingSoundToItsChoice` | 150 ms (proposed) | 1310 | 1357 | over |
+| `video.first-wave` | `testVideoSoundToItsFirstWave` | 1000 ms (proposed) | 1301 | 1461 | over |
+| `open-piece.library201` | `testOpenFromLibrary` | open a piece, 1000 ms | 1213 | 1249 | over (stage 1's, unchanged) |
+
+Two of the stage's own actions are over their proposed budgets. `intake.choice` measures a sound's file handed to the
+app at its launch until «Добавить запись» shows; inside it the file's protection and length are read by AVFoundation
+(`RecordingIntake.check`), the first media read of a freshly launched app on the simulator. `video.first-wave` is the
+same for a video's first wave. Whether the iPad is within them, and whether the dialog should show at once with the
+file still being read, are the stage report's questions.
+
 ## 1.19's baseline
 
 History: 1.19's screens and journeys, gone at the 2.0 cutover, timed on the test's clock (`by test`: from the tap
