@@ -1,54 +1,5 @@
 import SwiftUI
 
-/// The search field of the library (brief 4.1.4, 6.8.2 item 2; canvas B-12, B-59, B-143, P-05): on `paper` in a
-/// `control-border` frame of 44, its magnifier, the words typed as the list narrows with each key, and «Очистить поиск»
-/// while something is typed. Focused, its frame is `ink`, as B-59 draws it.
-struct PolkaLibrarySearchField: View {
-    @Binding var search: String
-    let text: UIText
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(.search, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
-            TextField(text["polkaLibrary.search"], text: $search)
-                .polkaText(PolkaType.body)
-                .foregroundStyle(PolkaColor.ink)
-                .focused($focused)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-            if !search.isEmpty {
-                Button {
-                    search = ""
-                } label: {
-                    PolkaIcon(.x, size: PolkaMeasure.iconSmall)
-                        .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.sm))
-                .accessibilityLabel(text["polkaLibrary.search.clear"])
-            }
-        }
-        .padding(.leading, PolkaSpace.md)
-        .polkaLibraryField(focused: focused)
-        .onTapGesture { focused = true }
-    }
-}
-
-extension View {
-    /// A field of the library (the search, B-61's title, composer and tags): on `paper` in a `control-border` frame,
-    /// at least 44 high, its frame `ink` while it is typed in, as B-59 and B-61 draw it.
-    func polkaLibraryField(focused: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return frame(minHeight: PolkaSize.touchMin)
-            .background(PolkaColor.paper, in: shape)
-            .overlay {
-                shape.strokeBorder(focused ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
-            }
-            .contentShape(shape)
-    }
-}
-
 /// The order and the filters over the pieces (brief 4.1.5, 4.1.6, 6.8.2 item 6; canvas B-58, B-59, B-60): «порядок» by
 /// title, by composer or by the date opened; one composer, one tag, one playlist and «Только PDF без нот»; a filter set
 /// has the kit's selected look (PolkaDropdown's `marked`); while they or the search narrow the pieces, at the end

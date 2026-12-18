@@ -28,7 +28,7 @@ extension PolkaRecordingSession {
     func restoreSound(from file: URL) async {
         guard sound == .missing, let project = piece.own?.id, let original else { return }
         if let refusal = await RecordingIntake.restore(file, project: project, original: original) {
-            return show(PolkaPieceSession.Notice(text: PolkaIntakeWords.line(refusal, name: file.lastPathComponent, text)))
+            return show(PolkaSessionNotice(text: PolkaSoundRefusal.line(refusal, name: file.lastPathComponent, text)))
         }
         await open()
     }

@@ -16,8 +16,8 @@ struct PolkaVideoSoundDialog: View {
 
     var body: some View {
         let place = PolkaIntakeWhere(library: library, chosen: chosen)
-        PolkaLibraryDialog(title: text[picking ? "polkaIntake.piece.choose" : "polkaIntake.video.title"], width: PolkaMeasure.videoDialogWidth,
-                           close: intake.dismiss) {
+        PolkaDialog(title: text[picking ? "polkaIntake.piece.choose" : "polkaIntake.video.title"], width: PolkaMeasure.videoDialogWidth,
+                    close: intake.dismiss) {
             EmptyView()
         } content: {
             if picking {
@@ -29,7 +29,7 @@ struct PolkaVideoSoundDialog: View {
                 inside(place)
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 if picking {
                     Button(text["polkaIntake.piece.back"]) { picking = false }.buttonStyle(.polka(.normal))
                 } else {

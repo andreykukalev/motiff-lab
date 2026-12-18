@@ -10,26 +10,11 @@ import SwiftUI
 /// in the models it calls.
 @MainActor
 final class PolkaPieceSession: ObservableObject {
-    /// A notice above the shelf (kit, «Уведомление»): what changed; a new place, the place cleared or a bar added has the
-    /// way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
-    struct Notice: Equatable {
-        var text: String
-        var bringsBack = false
-        var cursor: Double?
-        /// The way back's words where they are not «Вернуть прежнее»: what it takes back («Убрать такт 9»), a recording's
-        /// segment's «Вернуть прежний» (kit rules, «Запись: отрезок, курсор, скорость»).
-        var backTitle: String?
-        /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
-        /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
-        var made: Range<Double>?
-        var id = UUID()
-    }
-
     let piece: OpenPiece
     let score: ScoreController
     let player: Player
     let text = UIText.current
-    @Published private(set) var notice: Notice?
+    @Published private(set) var notice: PolkaSessionNotice?
     /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
     @Published private(set) var inView: Range<Double>?
     @Published private(set) var pieceEnd: Double = 0
@@ -231,13 +216,13 @@ final class PolkaPieceSession: ObservableObject {
     /// (PolkaNotice.shownFor). A place replaced is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
         guard !toast.replaced, let before = score.selectionModel.selection else { return }
-        show(Notice(text: text.format("polkaPiece.cleared", bars(before.firstBar, before.lastBar)), bringsBack: true))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", bars(before.firstBar, before.lastBar)), bringsBack: true))
     }
 
     /// A new place (C-03): where it is and that the cursor is at the start of what sounds, playing on from there if it
     /// played, with the way back to the place before and the cursor where it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        show(Notice(text: newPlaceWords(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
+        show(PolkaSessionNotice(text: newPlaceWords(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
     }
 
     /// The new place's words, as the model has taken it: «Место: такты 5–8. Курсор в его начале…»; where what sounds
@@ -261,7 +246,7 @@ final class PolkaPieceSession: ObservableObject {
     }
 
     /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
-    func show(_ shown: Notice) {
+    func show(_ shown: PolkaSessionNotice) {
         notice = shown
         noticeEnds?.cancel()
         noticeEnds = shown.announce { [weak self] in
@@ -311,21 +296,5 @@ final class PolkaPieceSession: ObservableObject {
         leadBar.toggle()
         player.apply(.select(whatSounds, .edge))
         syncPlayheads()
-    }
-}
-
-extension PolkaPieceSession.Notice {
-    /// Posts the notice to VoiceOver as a piece screen shows it, the notes' or the recording's, and starts the wait of
-    /// the kit's time for it, after which `over` is called for the screen to take it off. Returns that wait, nil when
-    /// the notice stays until it is closed (`PolkaNotice.shownFor`).
-    @MainActor
-    func announce(thenExpireOver over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
-        UIAccessibility.post(notification: .announcement, argument: text)
-        guard let seconds = PolkaNotice.shownFor else { return nil }
-        return Task {
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled else { return }
-            over()
-        }
     }
 }

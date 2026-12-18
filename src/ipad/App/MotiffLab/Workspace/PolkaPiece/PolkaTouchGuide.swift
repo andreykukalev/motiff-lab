@@ -23,7 +23,7 @@ struct PolkaTouchGuide: View {
     let close: () -> Void
 
     var body: some View {
-        PolkaLibraryDialog(title: text["polkaPiece.more.touches"], width: PolkaMeasure.touchGuideWidth, close: close) {
+        PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaMeasure.touchGuideWidth, close: close) {
             Button(text["polkaPiece.touches.done"], action: close).buttonStyle(.polka(.text))
         } content: {
             VStack(alignment: .leading, spacing: 0) {

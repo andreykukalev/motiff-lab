@@ -21,7 +21,7 @@ struct PolkaOwnTempo: View {
 
     var body: some View {
         let field = text["polkaPiece.own.field"]
-        PolkaLibraryDialog(title: text["polkaPiece.own"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+        PolkaDialog(title: text["polkaPiece.own"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
@@ -36,7 +36,7 @@ struct PolkaOwnTempo: View {
                         .onSubmit(done)
                         .accessibilityLabel(field)
                         .padding(.horizontal, PolkaSpace.md)
-                        .polkaLibraryField(focused: focused)
+                        .polkaField(focused: focused)
                     Text(beside).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit()
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -45,7 +45,7 @@ struct PolkaOwnTempo: View {
                 }
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
                 Button(text["polkaPiece.own.set"], action: done).buttonStyle(.polka(.main))
                     .disabled(pace == nil)

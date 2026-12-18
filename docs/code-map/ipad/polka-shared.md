@@ -1,0 +1,81 @@
+# Code map: iPad `Workspace/PolkaShared/` (what the screens of «Полка» share)
+
+Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folder:
+`src/ipad/App/MotiffLab/Workspace/PolkaShared`. The parts that more than one screen of «Полка» uses, and that are
+more than the kit's components ([polka-kit](polka-kit.md), `Platform/Polka`, which knows no screen): the frame of a
+piece's screen, its top bar, panel, «Ещё» and notice, which the notes' screen ([polka-piece](polka-piece.md)) and the
+recording's ([polka-recording](polka-recording.md)) both stand on; the dialog and its fields, which every screen opens;
+what a file that made no piece is told, which the library ([polka-library](polka-library.md)) and a file that comes
+from another app ([polka-intake](polka-intake.md)) both say.
+
+## Which screen may use which
+
+The screens stand in a line, and each may use only the screens after it (`IPAD_FOLDER_USES` in
+`tools/quality/dependencies.mjs`, `governance/quality/README.md`; the `dependencies` check fails on any other use):
+`PolkaLibrary` (the app's root: it opens the rest), `PolkaIntake` (a file that comes in: it may show the notes'
+session and the recording's wave), `PolkaPiece` (the notes' screen: it lays the recording's over itself),
+`PolkaRecording`, and last this folder, which uses no screen and none of `Workspace`'s own files. A part a second screen needs comes here, never into the
+screen that had it first; a part every app could use and that knows nothing of a piece goes into the kit instead.
+
+## Files
+
+- `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
+  ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
+  `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
+  landscape, under it in portrait), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
+  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
+  content alone, where it stands. Beside it, the one place
+  of a screen's notice: `PolkaPieceOverFoot` (what stands over the foot of the content, above the shelf, `md` from the
+  edges) and `PolkaPieceTold` (a session's notice with its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть прежнее», or with another action the session offers, `offer`), which the notes' screen lays over the notes
+  (`PolkaPieceOverNotes`) and the recording's over its wave.
+- `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its words,
+  the way back and its name, the cursor and the place it takes back; `PolkaPieceSession` and `PolkaRecordingSession`
+  each hold one, `PolkaPieceTold` draws it, and `announce(thenExpireOver:)` tells it to VoiceOver and times it out
+  (`PolkaNotice.shownFor`).
+- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
+  `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  recording in its screen.
+- `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
+  `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end). The notes'
+  «Ещё» itself is `PolkaPieceMore`, the recording's is in its screen.
+- `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
+  normal, high, dragged; the grab handle and «Выше или ниже»; an optional `footer` that stays under the scrolled
+  content, «Звук записи»'s «Вернуть как в записи».
+- `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
+  recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
+  hidden) and which of them is shown over the notes
+  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsButton`,
+  the top bar's button with its short menu of the notes and the recordings, in both screens' top bars, shown only
+  when the piece has notes and a recording. The rest of B-75 (PDF, a scan, the versions of the notes) is later.
+- `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
+  2026-12-16): the title and composer of the piece's line in the library, for the top bar (a new title engraves the
+  notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
+  the library tells over the shelf (a piece that would not be deleted).
+- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` with − and + by
+  `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
+  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, hint, the screen's
+  `extra`; the speed is the caller's binding; the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
+- `PolkaDialog.swift`: `PolkaDialog` (a dialog in the middle over the scrim: its title, close or «Готово», content
+  as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
+  `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
+  asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
+- `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
+  a field's frame (`paper`, `control-border`, `ink` while typed in, at least 44 high).
+- `PolkaNotAdded.swift`: `PolkaNotAdded` (the files picked and those that made no piece: `Reason`, `File`; `reason`
+  from a recording's failure or from the library's problem with a file, a PDF's password read here) and
+  `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's
+  refusal says too).
+- `PolkaSoundRefusal.swift`: what a sound's file not taken is told (protected, no space, not read): the intake's
+  refusal (`PolkaIntakeWords.refusal`) and the recording's notice for a sound restored (`line`) alike.
+
+## The contract others may rely on
+
+- No file here names a type of `PolkaLibrary`, `PolkaIntake`, `PolkaPiece` or `PolkaRecording` (the `dependencies`
+  check).
+- The frame holds no state; a session owns its notice, and the parts here only draw it and hand the action back.
+
+## Tests
+
+`tests/ipad/MotiffLabTests/PolkaPanelLayoutTests.swift` (the panel's room), `PolkaIntakeTests.swift` (the refusals'
+and the files' words), `tools/quality/dependencies.test.mjs` (the screens' line). The screens' UI tests walk the parts
+in place: [polka-piece](polka-piece.md), [polka-recording](polka-recording.md), [polka-library](polka-library.md).

@@ -178,8 +178,8 @@ struct PolkaRecordingNaming: View {
     var body: some View {
         let text = session.text
         let said = words(text)
-        PolkaLibraryNameDialog(title: said.title, placeholder: said.field, action: said.action, text: text, line: said.line,
-                               initial: said.name, mayBeEmpty: true, save: { session.name(naming, $0) }, close: { session.naming = nil })
+        PolkaNameDialog(title: said.title, placeholder: said.field, action: said.action, text: text, line: said.line,
+                        initial: said.name, mayBeEmpty: true, save: { session.name(naming, $0) }, close: { session.naming = nil })
     }
 
     private func words(_ text: UIText) -> (title: String, field: String, action: String, line: String, name: String) {

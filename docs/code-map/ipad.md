@@ -7,8 +7,10 @@ from `design/polka/icons`) stay at its top. A folder's own interface texts are `
 what the pages or several folders say is in `src/shared/wwwroot/i18n` (`UIText`, `platform.md`). The score and the roll
 are the shared TS modules in a WKWebView (`Web/score.html` over `src/shared/Scripts/score/ipad-page`; `src/shared/Scripts/score`,
 `roll`, `selection`: `score.md`, `roll.md`, `selection.md`).
-Version 2.0's interface is the kit «Полка» (`Platform/Polka`) and its two screens, the library
-(`Workspace/PolkaLibrary`, the app's root) and the piece screen (`Workspace/PolkaPiece`); every other folder is the kept
+Version 2.0's interface is the kit «Полка» (`Platform/Polka`) and its screens in `Workspace/`: the library
+(`PolkaLibrary`, the app's root), a file that comes in (`PolkaIntake`), the notes' screen (`PolkaPiece`), the recording's
+(`PolkaRecording`) and what they share (`PolkaShared`), each a folder of its own for the `dependencies` check, using only
+those after it in that line; every other folder is the kept
 layer (`docs/v20-kept-layer.md`): models, controllers and calls with no view, some waiting for the stage that shows them.
 Tests: `tests/ipad/MotiffLabTests` (XCTest, run by the `iPad` workflow on macOS, not CI), with the UX baseline's cases
 in `tests/ipad/Baseline` (the same test target; changed only with Andrei's label).
@@ -20,7 +22,7 @@ entries that protect it (the UX baseline, `docs/ux-baseline.md`, by its area ids
 | Folder | Map | Holds |
 | --- | --- | --- |
 | `Platform/` | [platform](ipad/platform.md) ([the kit «Полка»](ipad/polka-kit.md)) | music-core's port, the score page's port, the kit «Полка»'s tokens and components, words, project files, device settings, the Debug probe |
-| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the recording's screen](ipad/polka-recording.md), [the library of «Полка»](ipad/polka-library.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the app, the screens of «Полка», the score's controller and the kept workspace parts |
+| `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the recording's screen](ipad/polka-recording.md), [the library of «Полка»](ipad/polka-library.md), [a file that comes in](ipad/polka-intake.md), [what the screens share](ipad/polka-shared.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the app, the screens of «Полка», the score's controller and the kept workspace parts |
 | `Selection/` | [selection](ipad/selection.md) | the one selection, its tools and history, phrases |
 | `Playback/` | [playback](ipad/playback.md) | the player, the engine, metronome, tempo and its ramp, places in turn, Expand |
 | `Roll/` | [roll](ipad/roll.md) | the piano roll's controller (no screen in stage 1) |

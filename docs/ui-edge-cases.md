@@ -1960,7 +1960,7 @@ stage.
 ### Part 2: the wave drawn close, «Звук записи», the notes and the recordings of one piece
 
 Brief 4.13.10, 4.13.11, 4.16; canvas B-146, B-147, B-10, B-75. Rules: `Workspace/RecordingWaveZoom`,
-`RecordingSoundChoices`, `RecordingWorkKeeper` (then `RecordingSoundKeeper`), `PolkaPiece/PolkaPieceMaterials`. E-recscreen-7 is replaced by
+`RecordingSoundChoices`, `RecordingWorkKeeper` (then `RecordingSoundKeeper`), `PolkaShared/PolkaPieceMaterials`. E-recscreen-7 is replaced by
 E-recscreen-12.
 
 - `E-recscreen-12` · The playing sound leaves the rows in view, or the musician scrolls away from its row · while the

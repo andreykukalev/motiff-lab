@@ -224,9 +224,9 @@ final class PolkaIntakeTests: XCTestCase {
         let bought = try intakeTone(named: "Autumn-live.m4p")
         let adding = PolkaLibraryAdding()
         await adding.add([bought], as: .recording, to: library)
-        XCTAssertEqual(adding.notAdded?.files, [PolkaLibraryAdding.File(name: "Autumn-live.m4p", reason: .protected)], "canvas B-150")
+        XCTAssertEqual(adding.notAdded?.files, [PolkaNotAdded.File(name: "Autumn-live.m4p", reason: .protected)], "canvas B-150")
         XCTAssertEqual(ProjectFiles.list(in: ProjectFiles.folder).count, before, "no piece is made of it")
-        let (what, todo) = PolkaLibraryNotAddedDialog.words(.protected, UIText.of("ru"))
+        let (what, todo) = PolkaNotAddedDialog.words(.protected, UIText.of("ru"))
         XCTAssertEqual(what, "Запись защищена от копирования.")
         XCTAssertTrue(todo.hasPrefix("Подойдёт файл без защиты"))
     }

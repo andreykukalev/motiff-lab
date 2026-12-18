@@ -52,7 +52,7 @@ struct PolkaLibraryTagPiecesDialog: View {
     private var chosen: [String] { LibraryShelf.adding(typed, to: tags, library: library.tags) }
 
     var body: some View {
-        PolkaLibraryDialog(title: text["polkaLibrary.choose.tag"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+        PolkaDialog(title: text["polkaLibrary.choose.tag"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
@@ -60,7 +60,7 @@ struct PolkaLibraryTagPiecesDialog: View {
                 PolkaLibraryTagsField(tags: $tags, typed: $typed, library: library, text: text)
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
                 Button(text["polkaLibrary.choose.tag.put"]) { Task { await put() } }
                     .buttonStyle(.polka(.main))
@@ -89,8 +89,8 @@ struct PolkaLibraryPlaylistPiecesDialog: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        PolkaLibraryDialog(title: text["polkaLibrary.choose.playlist"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
-            PolkaLibraryCloseButton(title: text["polkaLibrary.close"], close: close)
+        PolkaDialog(title: text["polkaLibrary.choose.playlist"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+            PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(text.count("polkaLibrary.pieces", pieces.count)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
@@ -109,7 +109,7 @@ struct PolkaLibraryPlaylistPiecesDialog: View {
                     }
                 }
                 .padding(.leading, PolkaSpace.md)
-                .polkaLibraryField(focused: focused)
+                .polkaField(focused: focused)
             }
         } footer: {
             EmptyView()
