@@ -65,4 +65,17 @@ final class PolkaPieceViewTests: XCTestCase {
         try? await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(session.inView?.lowerBound, 69_120, "the frame stays on the page shown, the fourth")
     }
+
+    /// S17 of the 1.22 screen check: sight-reading says the page under the notes in canvas D-01's words («страница 1 из
+    /// 5»), the counter over the notes in its own («стр. 1 из 5»); two in a row as the counter says them.
+    func testSightReadingSaysThePageInItsOwnWords() {
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_780, title: "None", pages: [], timemap: ""))
+        let text = session.text
+        session.score.handle(.pages(first: 1, last: 1, count: 5))
+        XCTAssertEqual(session.sightReadingPages, text.format("polkaPiece.sightReading.page", "1", "5"))
+        XCTAssertEqual(session.pagesInView, text.format("polkaPiece.page", "1", "5"))
+        XCTAssertEqual(UIText.of("ru").format("polkaPiece.sightReading.page", "1", "5"), "страница 1 из 5")
+        session.score.handle(.pages(first: 1, last: 2, count: 5))
+        XCTAssertEqual(session.sightReadingPages, session.pagesInView)
+    }
 }

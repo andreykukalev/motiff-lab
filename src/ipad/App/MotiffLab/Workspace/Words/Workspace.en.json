@@ -209,6 +209,7 @@
   "polkaPiece.sightReading.leave": "Leave sight-reading",
   "polkaPiece.sightReading.release": "Let go to leave",
   "polkaPiece.sightReading.slide": "Slide to the end to leave",
+  "polkaPiece.sightReading.page": "page {0} of {1}",
   "polkaPiece.bar.choose": "Choose this bar",
   "polkaPiece.bar.soundHere": "Sound from here",
   "polkaRecording.badge": "Recording",

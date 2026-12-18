@@ -25,14 +25,14 @@ struct PolkaSightReading: View {
                 .simultaneousGesture(DragGesture().onEnded { drag in swiped(drag.translation) })
         }
         .overlay(alignment: .bottom) {
-            Text(session.pagesInView)
+            Text(session.sightReadingPages)
                 .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 .padding(PolkaSpace.md)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text["polkaPiece.sightReading"])
-        .accessibilityValue(session.pagesInView)
+        .accessibilityValue(session.sightReadingPages)
         .accessibilityActions {
             Button(text["pageView.next"]) { session.turn(1) }
             Button(text["pageView.previous"]) { session.turn(-1) }

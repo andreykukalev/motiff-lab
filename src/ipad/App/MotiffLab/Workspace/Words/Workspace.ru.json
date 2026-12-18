@@ -214,6 +214,7 @@
   "polkaPiece.sightReading.leave": "Выйти из игры с листа",
   "polkaPiece.sightReading.release": "Отпустите, чтобы выйти",
   "polkaPiece.sightReading.slide": "Ведите до конца, чтобы выйти",
+  "polkaPiece.sightReading.page": "страница {0} из {1}",
   "polkaPiece.bar.choose": "Выбрать этот такт",
   "polkaPiece.bar.soundHere": "Звук отсюда",
   "polkaRecording.badge": "Запись",
