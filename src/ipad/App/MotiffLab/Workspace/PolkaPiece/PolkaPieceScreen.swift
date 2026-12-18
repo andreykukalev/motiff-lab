@@ -51,7 +51,7 @@ struct PolkaPieceScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, landing: String? = nil,
-         landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void = { _ in }, back: @escaping () -> Void) {
+         landed: @escaping () -> Void = {}, saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece))
         _panel = State(initialValue: panel.map(Panel.sample))

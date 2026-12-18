@@ -98,9 +98,9 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
 
     /// B-145, R-06: «Отсюда» puts the start where the cursor is and the segment grows behind the cursor, the block saying
     /// its length and ends as far as it has grown, «1,5 с», «0:01,0–0:02,5» (B5 of the 1.22 screen check: «конец ещё не
-    /// задан» did not fit the block), VoiceOver that its end is not set; «Досюда» closes it, «2,0 с», «0:01,0–0:03,0» (R-01, the ends to the
-    /// tenth: Andrei's answer 2 of 18.12), and «Повтор» is on; a press of the same edge that follows at once is
-    /// dropped, and after the gap «Досюда» sets the end again.
+    /// задан» did not fit the block), VoiceOver that its end is not set; «Досюда» closes it, «2,0 с», «0:01,0–0:03,0»
+    /// (R-01, the ends to the tenth: Andrei's answer 2 of 18.12), and «Повтор» is on; a press of the same edge that
+    /// follows at once is dropped, and after the gap «Досюда» sets the end again.
     func testFromHereAndToHereMakeTheSegmentTheBlockAndTheHintSay() async throws {
         let session = try await ready()
         defer { session.disappeared() }

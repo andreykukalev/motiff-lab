@@ -17,17 +17,17 @@ extension PolkaPieceSession {
     /// The pages in view in words (brief 4.2.6), for the counter over the notes: «стр. 1 из 4», «стр. 1–2 из 4» with two
     /// to a row, «стр. 1 → 2 из 4» while half of the next page shows over this one (B-103).
     var pagesInView: String {
-        pagesInView(page: "polkaPiece.page")
+        pagesWords(page: "polkaPiece.page")
     }
 
     /// The same under the notes in sight-reading, one page in its own words (canvas D-01: «страница 1 из 5»; S17 of the
     /// 1.22 screen check).
     var sightReadingPages: String {
-        pagesInView(page: "polkaPiece.sightReading.page")
+        pagesWords(page: "polkaPiece.sightReading.page")
     }
 
     /// The pages in view, one page said by the key `page`.
-    private func pagesInView(page: String) -> String {
+    private func pagesWords(page: String) -> String {
         let pages = score.pages
         if score.aheadArea != nil, pages.first < pages.count {
             return text.format("polkaPiece.page.ahead", String(pages.first), String(pages.first + 1), String(pages.count))
