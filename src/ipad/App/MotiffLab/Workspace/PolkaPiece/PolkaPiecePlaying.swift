@@ -143,7 +143,7 @@ extension PolkaPieceSession {
     func tellResumed(_ place: ResumePlace) {
         var parts: [String] = []
         if let chosen = score.selectionModel.selection { parts.append(bars(chosen.firstBar, chosen.lastBar)) }
-        parts.append(text.format("polkaPiece.percent", String(place.tempoPercent)))
+        parts.append(text.percent(place.tempoPercent))
         if place.hands != .both, player.handsHeld.canSeparate {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }

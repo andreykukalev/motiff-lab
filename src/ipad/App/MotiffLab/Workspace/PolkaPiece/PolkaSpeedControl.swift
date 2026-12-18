@@ -30,7 +30,7 @@ struct PolkaSpeedControl<Extra: View>: View {
 
     var body: some View {
         let now = percent.wrappedValue
-        PolkaTempo(value: value ?? percentText(now), caption: caption, name: text["polkaPiece.tempo.name"],
+        PolkaTempo(value: value ?? text.percent(now), caption: caption, name: text["polkaPiece.tempo.name"],
                    slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
                    faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
                    canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
@@ -54,9 +54,6 @@ struct PolkaSpeedControl<Extra: View>: View {
         open = true
     }
 
-    private func percentText(_ value: Int) -> String {
-        text.format("polkaPiece.percent", String(value))
-    }
 }
 
 extension PolkaSpeedControl where Extra == EmptyView {
@@ -86,7 +83,7 @@ private struct PolkaSpeedPopover<Extra: View>: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
-                    Text(percentText(now)).polkaText(PolkaType.display).monospacedDigit()
+                    Text(text.percent(now)).polkaText(PolkaType.display).monospacedDigit()
                     if let mark = beat(at: now) {
                         Text(mark).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     }
@@ -95,7 +92,7 @@ private struct PolkaSpeedPopover<Extra: View>: View {
                 .accessibilityLabel(spoken(now))
             }
             PolkaSegments(name: text["polkaPiece.speed.steps"], options: TempoReading.steps.filter(range.contains).map {
-                PolkaOption(value: $0, title: String($0), spoken: percentText($0))
+                PolkaOption(value: $0, title: String($0), spoken: text.percent($0))
             }, selection: percent)
             PolkaSlider(name: text["polkaPiece.speed"], range: range, value: percent, step: TempoReading.step, spoken: spoken)
             if let hint {
@@ -118,12 +115,16 @@ private struct PolkaSpeedPopover<Extra: View>: View {
 
     /// The speed as VoiceOver says it: «70 %, = 39 четвертей в минуту» while the beat is known.
     private func spoken(_ value: Int) -> String {
-        guard let reading, reading.known else { return percentText(value) }
+        guard let reading, reading.known else { return text.percent(value) }
         let key = reading.dotted ? "polkaPiece.speed.dottedHeard" : "polkaPiece.speed.heard"
-        return [percentText(value), text.format(key, String(reading.heard(at: value)))].joined(separator: ", ")
+        return [text.percent(value), text.format(key, String(reading.heard(at: value)))].joined(separator: ", ")
     }
 
-    private func percentText(_ value: Int) -> String {
-        text.format("polkaPiece.percent", String(value))
+}
+
+extension UIText {
+    /// A speed or size in percent, «70 %»: the one format of the shelf, its popover, «Ещё» and the resumed notice.
+    func percent(_ value: Int) -> String {
+        format("polkaPiece.percent", String(value))
     }
 }

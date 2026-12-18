@@ -233,7 +233,7 @@
   "polkaRecording.edge.stops": "The edge cannot move further: it is at the end of the recording or right against the other edge",
   "polkaRecording.sound": "Recording sound",
   "polkaRecording.sound.short": "Sound",
-  "polkaRecording.sound.spoken": "Recording sound: speed, pause between repeats and pitch",
+  "polkaRecording.sound.spoken": "Recording sound: pause between repeats and pitch",
   "polkaRecording.sound.about": "about the recording",
   "polkaRecording.sound.segment": "segment {0}–{1}",
   "polkaRecording.sound.less": "{0}: less",

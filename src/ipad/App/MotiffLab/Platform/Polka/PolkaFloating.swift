@@ -53,8 +53,7 @@ struct PolkaPopoverLayer: View {
     let item: PolkaPopoverItem
     let source: CGRect
     let room: CGSize
-    @State private var size = CGSize.zero
-    /// The content's own size, as it lays itself out.
+    /// The content's own size, as it lays itself out: the one measure the popover's size and place come from.
     @State private var content = CGSize.zero
 
     var body: some View {
@@ -64,7 +63,6 @@ struct PolkaPopoverLayer: View {
                 .onTapGesture(perform: item.close)
                 .accessibilityHidden(true)
             bubble
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
                 .offset(x: left, y: top)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
@@ -72,6 +70,10 @@ struct PolkaPopoverLayer: View {
 
     private var below: Bool { item.edge != .bottom }
     private var tip: CGSize { CGSize(width: PolkaSpace.lg, height: PolkaSpace.sm) }
+    /// The plate's size: the content, no taller than its room, and the plate's padding round it.
+    private var size: CGSize {
+        CGSize(width: content.width + 2 * PolkaSpace.sm, height: min(content.height, fits.height) + 2 * PolkaSpace.sm)
+    }
     private var left: CGFloat {
         min(max(source.midX - size.width / 2, PolkaSpace.sm), max(room.width - size.width - PolkaSpace.sm, PolkaSpace.sm))
     }

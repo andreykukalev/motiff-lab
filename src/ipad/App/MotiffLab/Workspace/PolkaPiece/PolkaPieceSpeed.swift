@@ -37,10 +37,6 @@ struct PolkaPieceSpeed: View {
         }
     }
 
-    private func percent(_ value: Int) -> String {
-        text.format("polkaPiece.percent", String(value))
-    }
-
     /// «Ускоряться с каждым кругом»: on over the place, its numbers, and while it runs the lap and the tempo it is at.
     @ViewBuilder private var ramp: some View {
         PolkaToggle(title: text["polkaPiece.ramp"], detail: text["polkaPiece.ramp.detail"],
@@ -77,7 +73,7 @@ struct PolkaPieceSpeed: View {
     /// One of the ramp's numbers as a drop-down list; a choice changes the numbers kept on this iPad, at once while it runs.
     private func number(_ caption: String, _ choices: [Int], _ value: KeyPath<TempoRamp, Int>,
                         words: ((Int) -> String)? = nil, change: @escaping (TempoRamp, Int) -> TempoRamp) -> some View {
-        let say = words ?? percent
+        let say = words ?? text.percent
         return PolkaDropdown(caption: text[caption], options: choices.map { PolkaOption(value: $0, title: say($0)) },
                              selection: Binding(get: { tempo.rampNumbers[keyPath: value] },
                                                 set: { tempo.rampNumbers = change(tempo.rampNumbers, $0) }))

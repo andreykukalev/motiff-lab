@@ -238,7 +238,7 @@
   "polkaRecording.edge.stops": "Дальше границу не сдвинуть: она у края записи или вплотную к другой границе",
   "polkaRecording.sound": "Звук записи",
   "polkaRecording.sound.short": "Звук",
-  "polkaRecording.sound.spoken": "Звук записи: скорость, пауза между повторами и высота",
+  "polkaRecording.sound.spoken": "Звук записи: пауза между повторами и высота",
   "polkaRecording.sound.about": "о записи",
   "polkaRecording.sound.segment": "отрезок {0}–{1}",
   "polkaRecording.sound.less": "{0}: меньше",

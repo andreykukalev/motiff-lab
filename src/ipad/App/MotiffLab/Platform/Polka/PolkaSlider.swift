@@ -3,7 +3,7 @@ import SwiftUI
 /// A slider on paper (canvas B-65; the kit's rules name none yet, so its track, thumb and the thumb's frame are the
 /// canvas's, PolkaMeasure): a `line` track with its part up to the value in `ink`, and a `paper` thumb in an `ink`
 /// frame, in a row 44 high that takes the touch anywhere along it. A tap or a drag along the row sets the value on the
-/// slider's grid (every `step` from the range's start) nearest the finger; a drag across it is the panel's scrolling,
+/// slider's grid (every `step` from the range's start) nearest the finger; a drag across it scrolls what holds it,
 /// which goes on beside the slider's own gesture. For VoiceOver one adjustable element named by `name`, its value said
 /// by `spoken`, a swipe one step to the grid's next value (`ClosedRange.stepped`).
 struct PolkaSlider: View {
