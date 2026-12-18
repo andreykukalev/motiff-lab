@@ -23,6 +23,38 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertEqual(session.hint, session.text["polkaRecording.hint"])
     }
 
+    /// E-polka-library-1 (the stage 2 screens check, S9): where the sound was left is kept on this iPad for the library's
+    /// card, of a piece that is only its recording; never of one whose sound was not opened.
+    func testWhereTheSoundWasLeftIsKeptForTheLibrarysCard() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaRecordingSessionTests.place"))
+        defaults.removePersistentDomain(forName: "PolkaRecordingSessionTests.place")
+        let session = try await ready()
+        defer { session.disappeared() }
+        let id = try XCTUnwrap(session.piece.own?.id)
+        session.place(at: 1_200)
+        session.keepPlace(in: defaults)
+        XCTAssertEqual(defaults.object(forKey: ViewStates.recordingPlaceKey(id)) as? Int, 1_200)
+
+        let away = PolkaRecordingSession(piece: OpenPiece(id: 9_000_146, title: "Away", pages: [], timemap: "", recording: "src_gone"))
+        await away.appeared()
+        defer { away.disappeared() }
+        away.keepPlace(in: defaults)
+        XCTAssertEqual(defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix("motiff.recording.place.") }.count, 1,
+                       "a sound not on this iPad was not listened to")
+    }
+
+    /// The stage 2 screens check, S10: «Повтор и скорость работают и без нот» only where the piece has no notes; a
+    /// recording of a piece with notes says only how to listen (brief 4.13.9).
+    func testOnlyARecordingAloneSaysItWorksWithoutNotes() async throws {
+        let alone = try await piece()
+        var withNotes = alone
+        withNotes.recording = nil
+        let session = try await ready(withNotes, original: alone.recording)
+        defer { session.disappeared() }
+        XCTAssertEqual(session.hint, session.text["polkaRecording.hint.withNotes"])
+        XCTAssertNotEqual(session.text["polkaRecording.hint.withNotes"], session.text["polkaRecording.hint"])
+    }
+
     /// A piece that came from online has no sound here (0030): the screen says so and what to do, and nothing plays.
     func testAPieceWhoseSoundIsNotOnThisIPadSaysSoAndNothingPlays() async {
         let session = PolkaRecordingSession(piece: OpenPiece(id: 9_000_145, title: "Away", pages: [], timemap: "", recording: "src_gone"))

@@ -2068,6 +2068,10 @@ E-recscreen-12.
   cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so Play and every control after it
   stay under the finger · R-01…R-06 (Play in the same place in every state), the stage 2 screens check S3 · stage 2
   screens fix; the iPad's check
+- `E-recscreen-32` · The line under the wave of a recording of a piece with notes (opened from the notes' materials)
+  · it says how to listen and not that «Повтор» and the speed work without notes, which only a piece that is its
+  recording alone says · brief 4.13.9, the stage 2 screens check S10 · stage 2 screens fix
+  (`PolkaRecordingSessionTests.testOnlyARecordingAloneSaysItWorksWithoutNotes`)
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
@@ -2287,10 +2291,13 @@ The library's card, letter groups, index, «Подробно/Кратко» and 
 L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
 
 - `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
-  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound; a piece with notes never worked
-  from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the device keeps is said
-  (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
-  (`PolkaLibraryRulesTests.testARecordingAloneHasNoPlaceMadeUp`)
+  a card not read yet says «—», no place made up; a recording alone says where its sound was left on this iPad,
+  «0:12 записи» (kept as the screen goes or the app leaves it, once its sound was opened), else «ещё не открывали»; a
+  piece with notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what
+  music-core or the device keeps is said (`docs/ui-conventions.md`); kit rules «Справа» («3:12 записи»), the stage 2
+  screens check S9 (18.12: «—» for a recording that was played) · 2.0 stage 1 lane library-redo, stage 2 screens fix
+  (`PolkaLibraryRulesTests.testARecordingAloneSaysWhereItsSoundWasLeft`,
+  `PolkaRecordingSessionTests.testWhereTheSoundWasLeftIsKeptForTheLibrarysCard`)
 - `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
   order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
   for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0
