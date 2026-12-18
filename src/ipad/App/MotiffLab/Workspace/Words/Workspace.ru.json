@@ -498,6 +498,7 @@
   "polkaLibrary.stopped.bar": "такт {0}",
   "polkaLibrary.stopped.bars": "такты {0}–{1}",
   "polkaLibrary.stopped.page": "страница {0}",
+  "polkaLibrary.stopped.recording": "{0} записи",
   "polkaLibrary.stopped.percent": "{0} %",
   "polkaLibrary.stopped.loop": "повтор",
   "polkaLibrary.hands.left": "левая рука",

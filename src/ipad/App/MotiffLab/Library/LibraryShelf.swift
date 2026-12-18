@@ -104,6 +104,9 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     /// A piece that is only a PDF, whose notes can be recognised (version 0.5, «Распознать ноты» for several), and its pages.
     var withoutNotes = false
     var pages = 0
+    /// A piece that is only its recording: the recording's original as music-core opens it (its first), for «Ваше место»
+    /// (`ViewStates.recordingPlace`); nil for any other piece.
+    var recording: String?
     /// The sources it really has, for the small icons on its line (v0.5.6, #533 section 10).
     var sources: [LibrarySource] = []
 
@@ -493,6 +496,8 @@ extension LibraryEntry {
         if let summary, !summary.hasNotes, summary.document || AwayPdf.isAway(summary) {
             line.withoutNotes = true
             line.pages = max(1, summary.originals.first(where: \.isDocument)?.pages ?? summary.documentPages.count)
+        } else if let summary, summary.isRecordingOnly {
+            line.recording = summary.originals.first { $0.kind == "audio" }?.id
         }
         return line
     }

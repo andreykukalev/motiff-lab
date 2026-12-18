@@ -61,14 +61,17 @@ final class PolkaRecordingSession: ObservableObject {
     private var following: Set<AnyCancellable> = []
     private var noticeEnds: Task<Void, Never>?
     private var asked = false
+    /// Where the place the musician stopped at is kept (`ViewStates.recordingPlace`); the tests give their own.
+    private let defaults: UserDefaults
 
     /// The whole recording's scale and the closest (B-145's second, B-146's bars).
     static let scales = RecordingWaveZoom.Scales(whole: PolkaMeasure.waveSecondWidth, barStep: PolkaMeasure.waveCloseBarStep)
 
-    init(piece: OpenPiece, original: String? = nil) {
+    init(piece: OpenPiece, original: String? = nil, defaults: UserDefaults = .standard) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         self.original = original ?? piece.recording
+        self.defaults = defaults
         settings = RecordingWorkKeeper(piece: piece, original: self.original, player: player)
     }
 
@@ -86,8 +89,8 @@ final class PolkaRecordingSession: ObservableObject {
         await open()
     }
 
-    /// The sound's copy on this iPad opened; again once a sound that was not here has been brought back from a file
-    /// (PolkaRecordingMissingSound). Changes `sound` and `wave`.
+    /// The sound's copy on this iPad opened, the cursor where the musician stopped (`returnToKeptPlace`); again once a
+    /// sound that was not here has been brought back from a file (PolkaRecordingMissingSound). Changes `sound` and `wave`.
     func open() async {
         sound = .loading
         guard let project = piece.own?.id, let original,
@@ -100,22 +103,52 @@ final class PolkaRecordingSession: ObservableObject {
         await player.load(url)
         await settings.read()
         sound = player.failure.map(Sound.failed) ?? .ready
+        returnToKeptPlace()
         ProbeCounts.shared.mark("sound")
         PolkaSpeed.endOpening()
         wave = await levels
         ProbeCounts.shared.mark("wave")
     }
 
-    /// The screen went: the sound stops and its audio with it, and the piece's file is written with the sound's
-    /// settings as changed.
+    /// The screen went: where the musician stopped is kept on this iPad (`keepPlace`), the sound stops and its audio
+    /// with it, and the piece's file is written with the sound's settings as changed.
     func disappeared() {
+        keepPlace()
         player.shutdown()
         Task { [settings] in await settings.save() }
     }
 
-    /// The app left the screen: the piece's file is written, in the time iPadOS gives for it.
+    /// The app left the screen: where the musician stopped is kept on this iPad and the piece's file is written, in the
+    /// time iPadOS gives for it.
     func wentToBackground() {
+        keepPlace()
         BackgroundTime.run { [settings] in await settings.save() }
+    }
+
+    // MARK: - Where the musician stopped (Andrei's answer 4 of 18.12)
+
+    /// Where the musician stopped in this recording, as this iPad keeps it (`ViewStates.recordingPlace`): a recording
+    /// alone or one of a piece with notes, each its own; nil with none kept.
+    var keptPlace: Int? {
+        guard let project = piece.own?.id, let original else { return nil }
+        return ViewStates.recordingPlace(project, original, in: defaults)
+    }
+
+    /// Writes where the cursor is to this iPad (`ViewStates.keepRecordingPlace`), once the sound was opened; the
+    /// recording heard to its end keeps its start, where it opens again (E-recscreen-33).
+    func keepPlace() {
+        guard sound == .ready, let project = piece.own?.id, let original else { return }
+        let heard = player.heard
+        ViewStates.keepRecordingPlace(heard < player.length ? heard : 0, project, original, in: defaults)
+    }
+
+    /// The recording opens where the musician stopped, as the notes open at their resume point: the cursor at the kept
+    /// place, paused, its row brought into view; with none kept, or one at or past the recording's end (a shorter
+    /// sound brought in its place), at 0:00 (E-recscreen-33). Changes the player's position and `moves`.
+    private func returnToKeptPlace() {
+        guard sound == .ready, let kept = keptPlace, kept > 0, kept < player.length else { return }
+        player.apply(.place(Double(kept)))
+        moves += 1
     }
 
     private func wire() {

@@ -23,6 +23,52 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertEqual(session.hint, session.text["polkaRecording.hint"])
     }
 
+    /// Andrei's answer 4 of 18.12 (E-recscreen-33, E-polka-library-1): the recording opens where the musician stopped,
+    /// paused, as the notes open at their resume point, and the library's card says it, «0:01 записи»; heard to its
+    /// end, or kept past the end of the sound this iPad has, it opens at 0:00; a sound not on this iPad keeps nothing.
+    func testARecordingReopensPausedWhereTheMusicianStoppedAndItsCardSaysIt() async throws {
+        let suite = "PolkaRecordingSessionTests.place"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let opened = try await piece()
+        let file = try XCTUnwrap(opened.file)
+        let project = try XCTUnwrap(opened.own?.id)
+        let original = try XCTUnwrap(opened.recording)
+        let russian = UIText.of("ru")
+        func card() -> PolkaLibraryFactsWords.Place {
+            PolkaLibraryFactsWords.place(nil, entry: LibraryEntry.of(ProjectFiles.Entry(url: file, modified: Date()), opened.own),
+                                         text: russian, defaults: defaults)
+        }
+        let first = try await ready(opened, defaults: defaults)
+        XCTAssertNil(first.keptPlace)
+        XCTAssertEqual(card(), .notOpened, "«ещё не открывали»")
+        first.place(at: 1_200)
+        first.disappeared()
+        XCTAssertEqual(ViewStates.recordingPlace(project, original, in: defaults), 1_200)
+        XCTAssertEqual(card(), .at("0:01 записи"))
+
+        let again = try await ready(reopened(file), defaults: defaults)
+        XCTAssertEqual(again.player.heard, 1_200, "back where the musician stopped")
+        XCTAssertEqual(again.player.state, .stopped, "paused: nothing starts by itself")
+        again.place(at: 4_000)
+        again.disappeared()
+        XCTAssertEqual(ViewStates.recordingPlace(project, original, in: defaults), 0, "heard to its end: its start, where it opens")
+
+        ViewStates.keepRecordingPlace(9_000, project, original, in: defaults)
+        let past = try await ready(reopened(file), defaults: defaults)
+        XCTAssertEqual(past.player.heard, 0, "a place past the end of the sound here: 0:00")
+        past.disappeared()
+
+        ViewStates.keepRecordingPlace(1_500, project, original, in: defaults)
+        try FileManager.default.removeItem(at: OriginalSounds.folder(project: project))
+        let away = PolkaRecordingSession(piece: try await reopened(file), defaults: defaults)
+        await away.appeared()
+        XCTAssertEqual(away.sound, .missing)
+        away.disappeared()
+        XCTAssertEqual(ViewStates.recordingPlace(project, original, in: defaults), 1_500, "a sound not here was not listened to")
+        XCTAssertNil(ViewStates.recordingPlace(project, "src_other", in: defaults), "each recording of a piece its own")
+    }
+
     /// The stage 2 screens check, S10: «Повтор и скорость работают и без нот» only where the piece has no notes; a
     /// recording of a piece with notes says only how to listen (brief 4.13.9).
     func testOnlyARecordingAloneSaysItWorksWithoutNotes() async throws {

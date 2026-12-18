@@ -32,7 +32,9 @@ facade; the pencil and «Получить ноты из записи» are later
   `endPinch`, `drag(from:by:)` (the close row moved along the recording), `soundInView` and `followSound` («Вернуться
   к игре»), each zoom step marked `zoom` (`PolkaSpeed`); `announceZoom` tells VoiceOver how much is on the screen, and
   the wave's views call it after a button or a pinch (no zoom change posts by itself). The session reads the kept sound as it appears, saves the
-  piece's file as it goes and when the app leaves the screen (`disappeared`, `wentToBackground`). The words: `placeWords` (the place block's two lines and what VoiceOver hears: a segment's length over its ends, R-01), `span(from:to:)` and `length(from:to:)` (the one way a segment's ends and length are written, to the tenth of a second, E-recsaved-16),
+  piece's file as it goes and when the app leaves the screen (`disappeared`, `wentToBackground`), and keeps where the
+  musician stopped on this iPad then (`keepPlace`, `ViewStates.recordingPlace` by project and original), sought to,
+  paused, as the sound opens (`keptPlace`, E-recscreen-33). The words: `placeWords` (the place block's two lines and what VoiceOver hears: a segment's length over its ends, R-01), `span(from:to:)` and `length(from:to:)` (the one way a segment's ends and length are written, to the tenth of a second, E-recsaved-16),
   `zoomWords` (how much of the recording a row shows), `hint` (the line
   under the wave), `soundWaits` (why what needs the sound cannot act), both from `Sound.words` (each trouble with the sound in its own
   words: a file not read is not the iPad's audio that did not start), `listenTitle` (Play's name, which the texts
@@ -149,7 +151,8 @@ facade; the pencil and «Получить ноты из записи» are later
 
 The session: the sound's state, the wave, the notice, `moves`, the last press of «Отсюда» or «Досюда» and of «Метка», `zoom`, the
 row's width last drawn, the name asked for (`naming`), the segment being drawn (`drawing`) and what the notice shown
-can bring back or name (`taken`, `removed`, `offered`). The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The
+can bring back or name (`taken`, `removed`, `offered`); the place the musician stopped at, the only writer of
+`motiff.recording.place.<project>.<original>` (the library's card reads it). The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The
 screen: which panel is open and its portrait height. The wave's view: which rows are in view and whether it
 follows the sound. The header: whether «Ещё» is open (`PolkaMoreButton`). Everything that sounds is
 `RecordingPlayer`'s, the speed its `TempoSetting`'s.
