@@ -178,7 +178,6 @@
   --polka-measure-wave-bar-step: 4px;
   --polka-measure-wave-bar-width: 2.48px;
   --polka-measure-wave-second-width: 28.25px;
-  --polka-measure-wave-flag-width: 52px;
   --polka-measure-wave-flag-height: 28px;
   --polka-measure-segments-row: 60px;
   --polka-measure-wave-label-gap: 100px;
@@ -209,6 +208,7 @@
   --polka-measure-card-short-row: 64px;
   --polka-measure-library-narrow: 640px;
   --polka-measure-video-dialog-width: 900px;
+  --polka-measure-shelf-place-width: 176px;
   --polka-measure-shelf-icon-button-width: 52px;
   --polka-measure-shelf-icon-button-height: 60px;
   --polka-measure-icon-shelf-edge: 28px;

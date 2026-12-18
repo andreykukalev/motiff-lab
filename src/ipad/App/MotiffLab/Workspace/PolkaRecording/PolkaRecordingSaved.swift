@@ -154,6 +154,14 @@ extension PolkaRecordingSession {
         return text.format("polkaRecording.span", SourceLayers.duration(entry.startMs), SourceLayers.duration(end))
     }
 
+    /// A segment's length to the tenth of a second, «13,4 с» (R-01), counted from its ends as their exact times write
+    /// them; nil for a mark.
+    func length(of entry: Entry) -> String? {
+        guard let end = entry.endMs else { return nil }
+        let length = RecordingSegment.length(from: entry.startMs, to: end)
+        return text.format("polkaRecording.saved.length", String(length.seconds), String(length.tenth))
+    }
+
     /// An entry as a sentence calls it: its name in quotes, or with no name where it stands.
     func called(_ entry: Entry) -> String {
         entry.name.map { text.format("polkaRecording.saved.quoted", $0) } ?? time(of: entry)

@@ -509,8 +509,6 @@ enum PolkaMeasure {
     /// canvas B-145: 40 секунд записи на 1130 pt строки
     static let waveSecondWidth: CGFloat = 28.25
     /// canvas B-145: флажок времени над линией позиции 52×28
-    static let waveFlagWidth: CGFloat = 52
-    /// canvas B-145: флажок времени над линией позиции 52×28
     static let waveFlagHeight: CGFloat = 28
     /// canvas B-148: строка списка «Отрезки записи» не ниже 60
     static let segmentsRow: CGFloat = 60
@@ -570,6 +568,8 @@ enum PolkaMeasure {
     static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
+    /// canvas R-01…R-06: блок места на полке записи 176 шириной (имя, время, крестик), Play и всё правее стоят на месте
+    static let shelfPlaceWidth: CGFloat = 176
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60
     static let shelfIconButtonWidth: CGFloat = 52
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60

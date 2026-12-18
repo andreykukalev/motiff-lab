@@ -148,6 +148,7 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 200, end: 1_000), "drawn to the left")
         session.endDraw()
         XCTAssertTrue(session.player.cycle, "«Повтор» comes on, as with «Досюда»")
+        XCTAssertEqual(session.player.heard, 200, "the cursor at the new segment's start, the sound standing (E-reccursor-14)")
         XCTAssertNil(session.notice, "nothing was replaced")
 
         let drawn = RecordingSegment(start: 200, end: 1_000)

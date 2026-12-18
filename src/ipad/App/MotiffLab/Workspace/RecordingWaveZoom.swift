@@ -144,4 +144,11 @@ extension RecordingSegment {
     static func tenth(of moment: Int) -> Int {
         max(0, moment) % 1000 / 100
     }
+
+    /// A stretch's length in whole seconds and a tenth, from its ends as their exact times write them (`tenth(of:)`):
+    /// «0:12,4–0:25,8» is 13 and 4, «13,4 с» (R-01), so the length and the ends add up (the stage 2 screens check, S8).
+    static func length(from start: Int, to end: Int) -> (seconds: Int, tenth: Int) {
+        let tenths = max(0, max(0, end) / 100 - max(0, start) / 100)
+        return (tenths / 10, tenths % 10)
+    }
 }

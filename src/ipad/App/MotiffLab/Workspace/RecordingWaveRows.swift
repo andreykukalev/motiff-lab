@@ -135,4 +135,12 @@ struct RecordingWaveRows: Equatable, Sendable {
         if let last = moments.last, held.upperBound - last < step / 2 { return moments }
         return moments + [held.upperBound]
     }
+
+    /// Whether a time written under a row, `width` points wide from `x` (to its left when `trailing`), stays clear of
+    /// what the segment draws over the times (`zones`: its handles' rings and its brackets): a time they would cover is
+    /// not written (the stage 2 screens check S2, E-recscreen-30).
+    static func clear(of zones: [ClosedRange<Double>], from x: Double, width: Double, trailing: Bool) -> Bool {
+        let from = trailing ? x - width : x
+        return zones.allSatisfy { $0.upperBound <= from || $0.lowerBound >= from + width }
+    }
 }

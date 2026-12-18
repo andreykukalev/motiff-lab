@@ -80,9 +80,11 @@ extension PolkaRecordingSession {
     }
 
     /// The finger lifted, or the system took the gesture away (`cancelled`), which puts back what it changed. A segment
-    /// drawn is the segment, «Повтор» comes on as with «Досюда», VoiceOver hears it and a whole segment it replaced has
-    /// its way back; an edge moved stops its second; the cursor stays where it was let go. A sound that waited plays on:
-    /// round the segment drawn from its start, else from where it was. Taken away, all goes back (E-reccursor-6).
+    /// drawn is the segment, «Повтор» comes on as with «Досюда», the cursor goes to its start (kit rules, «Курсор звука,
+    /// место и что звучит»: «Новое место любым путём: курсор в начало того, что звучит», E-reccursor-14), VoiceOver
+    /// hears it and a whole segment it replaced has its way back; an edge moved stops its second; the cursor dragged
+    /// stays where it was let go. A sound that waited plays on: round the segment drawn from its start, else from where
+    /// it was. Taken away, all goes back (E-reccursor-6).
     func endDraw(cancelled: Bool = false) {
         guard let drawn = drawing else { return }
         drawing = nil
@@ -95,7 +97,7 @@ extension PolkaRecordingSession {
             player.hold(segment: drawn.before)
         } else if drawn.taken == .draw {
             player.turnRepeatOn()
-            if drawn.resumes, let start = player.segment?.start { place(at: start) }
+            if let start = player.segment?.start { place(at: start) }
             announceSegment()
             tellTaken(drawn.before)
         }

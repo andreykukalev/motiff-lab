@@ -422,12 +422,15 @@ final class PolkaRecordingSession: ObservableObject {
     // MARK: - What the screen tells
 
     /// The line under the wave (B-145's hint): what stands in the way of the sound, why it stopped by itself, else what
-    /// the next step with the recording is. Nil with a whole segment, which needs no words: its edges' cards say theirs
-    /// (PolkaRecordingEdges).
+    /// the next step with the recording is; that «Повтор» and the speed work without notes only where the piece has
+    /// none (brief 4.13.9; the stage 2 screens check, S10). Nil with a whole segment, which needs no words: its edges'
+    /// cards say theirs (PolkaRecordingEdges).
     var hint: String? {
         if let waits = sound.words(text) { return waits.line }
         if let halt = player.halt { return words(halt) }
-        guard let segment = player.segment else { return text["polkaRecording.hint"] }
+        guard let segment = player.segment else {
+            return text[piece.recording != nil ? "polkaRecording.hint" : "polkaRecording.hint.withNotes"]
+        }
         return segment.end == nil ? text.format("polkaRecording.hint.open", SourceLayers.duration(segment.start)) : nil
     }
 

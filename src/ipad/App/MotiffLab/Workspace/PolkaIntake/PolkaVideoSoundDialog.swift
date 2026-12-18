@@ -89,10 +89,12 @@ struct PolkaVideoSoundDialog: View {
     }
 }
 
-/// The wave of a video's sound (canvas B-152): the whole sound in one row, its bars `control-border` and those heard
-/// `ink`; the stretch tinted `band` between its `edge` lines, a brass handle at the foot of each to drag; the sound's
-/// line with its time over it; the time written under the row (these as a recording's row draws them,
-/// PolkaWaveMarks.swift). A touch puts the sound there. For VoiceOver the row is one element that says the stretch and
+/// The wave of a video's sound (canvas B-152, drawn as the kit draws a recording's segment since 17.12): the whole
+/// sound in one row, its bars `control-border` and those heard `ink`; the stretch as a place in the notes (`band` with
+/// corner brackets), a ring handle under each edge to drag; the red cursor with its knob; the time written under the
+/// row (these as a recording's row draws them, PolkaWaveMarks.swift: one look for one concept, the stage 2 screens
+/// check S1; the cursor has no time flag, the time is beside Play, so nothing stands out of the dialog, S14). A touch
+/// puts the sound there. For VoiceOver the row is one element that says the stretch and
 /// moves the sound by a swipe up or down, and each edge is one that the same swipe moves by a second.
 struct PolkaVideoSoundWave: View {
     @ObservedObject var session: VideoSoundSession
@@ -103,13 +105,13 @@ struct PolkaVideoSoundWave: View {
     var body: some View {
         GeometryReader { proxy in
             let rows = RecordingWaveRows(length: session.length, width: proxy.size.width, stretch: max(1, session.length), from: 0)
-            VStack(alignment: .leading, spacing: PolkaSpace.sm + PolkaMeasure.placeKnob) {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm + PolkaMeasure.placeRing) {
                 row(rows)
                 if session.length > 0 { PolkaWaveLabels(rows: rows, row: 0, text: text).accessibilityHidden(true) }
             }
-            .padding(.top, PolkaMeasure.waveFlagHeight + PolkaSpace.lg)
+            .padding(.top, PolkaMeasure.playheadKnob + PolkaSpace.lg)
         }
-        .frame(height: PolkaMeasure.waveFlagHeight + PolkaSpace.lg + look.height + PolkaSpace.sm + PolkaMeasure.placeKnob + PolkaSize.touchMin / 2)
+        .frame(height: PolkaMeasure.playheadKnob + PolkaSpace.lg + look.height + PolkaSpace.sm + PolkaMeasure.placeRing + PolkaSize.touchMin / 2)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-video-wave")
     }
@@ -118,9 +120,7 @@ struct PolkaVideoSoundWave: View {
         let whole = session.chosen
         return ZStack(alignment: .leading) {
             if session.state == .ready, let span = rows.span(of: whole, in: 0) {
-                PolkaWaveTint(span: span, height: look.tintHeight)
-                PolkaWaveEdge(x: span.lowerBound, height: look.tintHeight)
-                PolkaWaveEdge(x: span.upperBound, height: look.tintHeight)
+                PolkaWavePlace(span: span, height: look.tintHeight)
             }
             Rectangle().fill(PolkaColor.controlBorder).frame(height: PolkaSize.lineWidth)
             if let wave = session.wave {
@@ -132,7 +132,7 @@ struct PolkaVideoSoundWave: View {
                     .frame(maxWidth: .infinity)
             }
             if session.state == .ready {
-                PolkaWaveSoundLine(heard: session.heard, x: rows.x(of: session.heard, in: 0), height: look.lineHeight)
+                PolkaWaveCursor(x: rows.x(of: session.heard, in: 0), height: look.lineHeight)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,8 +156,8 @@ struct PolkaVideoSoundWave: View {
     }
 }
 
-/// A handle of the stretch (canvas B-152: a brass knob at the foot of the edge, in a target 44 wide as tall as the
-/// tint): a drag moves the edge with the finger, as far as an edge may go. VoiceOver has it as «Начало участка» or
+/// A handle of the stretch (B-152's knob drawn as the kit's ring under the edge, in a target 44 wide from the tint's
+/// top to under the ring): a drag moves the edge with the finger, as far as an edge may go. VoiceOver has it as «Начало участка» or
 /// «Конец участка» with its time, moved a second by a swipe up or down; without a drag, «Начало здесь» and «Конец
 /// здесь» put the edge where the sound is.
 struct PolkaVideoSoundHandle: View {
@@ -170,7 +170,7 @@ struct PolkaVideoSoundHandle: View {
     var body: some View {
         let moment = session.moment(of: edge)
         PolkaEdgeKnob(height: height, moment: moment, stretch: rows.stretch(of:)) { session.moveEdge(edge, to: $0) }
-            .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaMeasure.placeKnob / 2)
+            .offset(x: rows.x(of: moment, in: 0) - PolkaSize.touchMin / 2, y: PolkaEdgeKnob.below / 2)
             .accessibilityElement()
             .accessibilityLabel(text[edge == .start ? "polkaIntake.video.start" : "polkaIntake.video.end"])
             .accessibilityValue(SourceLayers.duration(moment))
