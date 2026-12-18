@@ -86,6 +86,10 @@ body[data-screen]:not([data-turning="pages"]) #pages {
    and in a touch target centred on its ring (`edgeRings`, `handleAt`, E-pagecursor-3). The brackets are drawn by a mask
    over one bordered box. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
+/* On the light page the band and the lead bar's stripes multiply with what is under them: on the white paper they are the
+   kit's `band` as before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints
+   them; S10 of the 1.22 screen check). The dark page keeps them as they are, which the dark paper would swallow. */
+:root:not([data-polka-theme="dark"]) :is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {
   --bracket: var(--polka-measure-place-bracket);
