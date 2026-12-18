@@ -106,3 +106,23 @@ test("the cursor's line is reported as its handle from its top to its bottom, an
         delete globalThis.document;
     }
 });
+
+test("a press on the line above the staves is on its head, where the Pencil takes it in Select; on the staves it is not (E-pagecursor-6)", async () => {
+    globalThis.document = { createElement: () => new FakeMark(), documentElement: {} };
+    try {
+        const { ScorePlayheadMarks } = await import("../../src/shared/wwwroot/js/score/playheads.js");
+        const host = new FakeMark();
+        const bar = { left: 100, right: 300, top: 50, bottom: 150, system: 0 };
+        const marks = new ScorePlayheadMarks(host, { at: (tick) => ({ x: 100 + tick / 10, top: 60, bottom: 140, bar }), grab: () => {} });
+        assert.equal(marks.onHead(40), false, "no line drawn, no head");
+        marks.place({ global: 480 });
+        assert.equal(marks.onHead(45), true, "the head, over the staves' top (60)");
+        assert.equal(marks.onHead(59), true, "down to the staves");
+        assert.equal(marks.onHead(60), false, "on the top staff line: the line, which the Pencil selects through");
+        assert.equal(marks.onHead(100), false, "across the staves");
+        marks.place({ global: null });
+        assert.equal(marks.onHead(45), false, "hidden, no head");
+    } finally {
+        delete globalThis.document;
+    }
+});

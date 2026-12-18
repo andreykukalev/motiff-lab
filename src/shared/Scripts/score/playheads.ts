@@ -55,6 +55,8 @@ export class ScorePlayheadMarks {
     private black: HTMLElement | null = null;
     /** The words beside it while it is held. */
     private words: HTMLElement | null = null;
+    /** The top of the staves the line last crossed, in the host's pixels (`at`): above it the line is its head. */
+    private staves = -Infinity;
 
     constructor(
         private readonly host: HTMLElement,
@@ -69,6 +71,7 @@ export class ScorePlayheadMarks {
             return undefined;
         }
         const held = places.held === true;
+        this.staves = at.top;
         const black = (this.black ??= blackMark(this.grabber("black")));
         show(this.host, black);
         transform(black, at.x - 1, at.top);
@@ -84,6 +87,15 @@ export class ScorePlayheadMarks {
         if (this.black !== null) {
             this.black.hidden = true;
         }
+    }
+
+    /**
+     * Whether a press on the line at `y`, in the host's pixels (as `at` places it), is on its head: above the staves, where
+     * score.css draws the head (`.ph-black::after`) in a touch target centred on it (`.ph-black.grip::before`), never on
+     * the staves themselves (E-pagecursor-6). There the Pencil takes the cursor in Select too (SEL-02, page-playheads.ts).
+     */
+    onHead(y: number): boolean {
+        return this.black !== null && !this.black.hidden && y < this.staves;
     }
 
     /** The cursor's line from its top to its bottom while it shows, for the iPad to leave a touch near it to it. */

@@ -3,7 +3,8 @@
 // the handle and goes no further, so the selection layer and the tap on a beat never see it and no other bar is selected;
 // a press that never moved past the tap's slop moves nothing, and the page may take it as a tap at its point (`tapped`,
 // `swallowsClick`), as it does on the black line, a strip a fingertip wide (v1.11, E-shelf-5). A press the host does not let
-// take the handle (`takes`: the stylus in Select on the black line) goes on to what lies beneath, as if the line were not there.
+// take the handle (`takes`: the stylus in Select on the black line below its head) goes on to what lies beneath, as if the
+// line were not there.
 // The point goes to a tick along the bar's onsets (ScoreGeometry.tickAt, the inverse of the playhead's place), then to the
 // sixteenth grid (snapTick): the black playhead along the bar under the pointer, across bars and systems (v0.5.7, #543 5,
 // the lead's decision 4: design question B5's "the bar it stood in" is gone), the blue one inside the selection. In Navigate
@@ -24,10 +25,11 @@ export interface ScoreGrabHost {
     /** The selection the blue playhead keeps to, or null. */
     selection(): Span | null;
     /**
-     * Whether a press by this pointer ("touch", "pen", "mouse") on this handle may take its playhead now: not one that writes,
-     * nor on the score the stylus that selects there (playhead-drag.ts lineTakesHead). One it may not goes on to the page.
+     * Whether a press by this pointer ("touch", "pen", "mouse") on this handle at `at` (as `point` gives it) may take its
+     * playhead now: not one that writes, nor on the score the stylus that selects there, below the line's head
+     * (playhead-drag.ts lineTakesHead). One it may not goes on to the page.
      */
-    takes(pointerType: string, handle: Handle): boolean;
+    takes(pointerType: string, handle: Handle, at: { x: number; y: number }): boolean;
     /** The event's point in the document's pixels, as the geometry places the bars. */
     point(event: PointerEvent): { x: number; y: number };
     /** The place dragged to changed: the playheads are drawn again. */
@@ -85,7 +87,8 @@ export class ScoreGrab {
         this.dragged = false;
         const geometry = this.host.geometry();
         const element = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-        if (geometry === null || element === null || (event.pointerType === "mouse" && event.button !== 0) || !this.host.takes(event.pointerType, handle)) {
+        const from = this.host.point(event);
+        if (geometry === null || element === null || (event.pointerType === "mouse" && event.button !== 0) || !this.host.takes(event.pointerType, handle, from)) {
             return false;
         }
         event.preventDefault();
@@ -93,7 +96,7 @@ export class ScoreGrab {
         if (!this.drag.grab(handle, event.pointerId)) {
             return true;
         }
-        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from: this.host.point(event) };
+        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from };
         this.grabbed = grabbed;
         element.addEventListener("pointermove", this.onMove);
         for (const name of ["pointerup", "pointercancel", "lostpointercapture"] as const) {

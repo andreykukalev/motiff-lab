@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lane P2 E-pagecursor-1 to 5; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2424,14 +2424,25 @@ Format: id · the case · what the app does · source · tests.
 - `E-pagecursor-2` · The cursor out of sight while it stands: the page scrolled by a finger or the strip, a page turned
   · «Вернуться к курсору · такт N» shows as it does while playing, without the line on why the page does not follow,
   which only playing has; the page tells it as it scrolls, as no position comes while it stands · kit rules (the
-  button «когда курсор за экраном»), C-07; brief 6.8.4 item 9 · page scenario `score-sel-playhead-on-edge` steps 17–22
-- `E-pagecursor-3` · A press beside or under the ring of a place's end · the ring hangs under the end's foot, inside the
-  reach an end has always taken a press at (20 pt round the foot, `edgeHandles`, `EDGE_REACH`), so the ring and the
-  bracket above it take the edge and a press further below is on the notes as before · kit rules (ring 18 in a zone
-  44); the press rule of SEL-04 unchanged · page scenarios `score-sel-handles`, `score-sel-playhead-on-edge`
+  button «когда курсор за экраном»), C-07; brief 6.8.4 item 9 · page scenario `score-sel-playhead-on-edge` steps 31–36
+- `E-pagecursor-3` · A press beside or under the ring of a place's end · the ring hangs under the end's foot, its
+  centre half the brackets' width and half the ring below it (score.css `.sel-edge::after`), and takes a press within
+  half a touch target (22 pt) of that centre (`edgeRings`, `onEdgeHandle`), so a press 18 pt under the ring takes the
+  edge as one on it does; the edge's line keeps its own reach (20 pt round it, `EDGE_REACH`, `placeAt`), and a press
+  past both is on the notes as before. Where the two ends' rings both reach a press (a place narrower than a touch
+  target) the nearer across wins. The ring wins over the cursor's line there · kit rules (ring 18 in a zone 44); Andrei,
+  2026-12-18, answer 2 · `selection-place-layer.test.mjs`, page scenarios `score-sel-handles`,
+  `score-sel-playhead-on-edge` steps 28–30
 - `E-pagecursor-4` · The bar before the place at the end of the system above the place · drawn hatched over that bar
   with its dashed border open on its right, toward where the place goes on, as on one system; its words under its left
   end · C-04 (one system drawn), the same open side kept · `page-lead-bar.test.mjs`
 - `E-pagecursor-5` · The cursor led across the notes (C-06) · the line wider with its words; the dashed trail the
   canvas draws behind it is not drawn: the kit's block names only the width and the words · kit beats the canvas
   (Andrei, 17.12 «Где рисунок и кит расходятся, прав кит») · —
+- `E-pagecursor-6` · The Pencil in Select near the cursor's head (with «Только Apple Pencil» on) · the head takes it in a
+  touch target (44 pt) centred on the head, across and above, but only down to the staves' top line: the line's stub
+  over the staves counts as the head, the staves never do, so on the staves the Pencil passes through the line and
+  selects or moves an edge as before (E-shelf-5); a finger takes the line along its length as before. A head over the
+  ring of a place's end on the system above leaves the press to the ring; a Pencil tap on the head let go where it was
+  taken is a tap at its point, as on the line · Andrei, 2026-12-18, answer 1 (brief 7.26: the cursor dragged by a finger
+  or a stylus) · `playheads.test.mjs`, page scenario `score-sel-playhead-on-edge` steps 21–27
