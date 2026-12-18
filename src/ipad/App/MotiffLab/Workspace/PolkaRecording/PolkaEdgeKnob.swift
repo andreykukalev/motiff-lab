@@ -1,10 +1,14 @@
 import SwiftUI
 
-/// A brass knob at the foot of an edge (kit rules, «Выбранное место»), in a touch target 44 wide as tall as the tint:
-/// a drag hands over where the edge would stand, counted from where it stood as the drag began. The knob of the stretch
-/// of a video's sound (PolkaVideoSoundHandle); the recording's segment has rings the wave's one gesture takes
-/// (PolkaWaveRing, PolkaRecordingTouches).
+/// The handle at the foot of an edge, the recording's ring (PolkaWaveRing; kit rules, «Курсор звука, место и что
+/// звучит»: «кольцо 18 … в зоне 44»), its centre on the tint's foot, in a touch target 44 wide from the tint's top to
+/// the ring's target's foot: a drag hands over where the edge would stand, counted from where it stood as the drag
+/// began. The handle of the stretch of a video's sound (PolkaVideoSoundHandle), which has a drag of its own; the
+/// recording's rings are taken by the wave's one gesture (PolkaRecordingTouches).
 struct PolkaEdgeKnob: View {
+    /// How far the target reaches below the tint: half the ring's target, so the ring's centre is on the tint's foot.
+    static let below = PolkaSize.touchMin / 2
+
     let height: CGFloat
     /// Where the edge stands, in milliseconds.
     let moment: Int
@@ -21,10 +25,8 @@ struct PolkaEdgeKnob: View {
                 move(from + stretch(drag.translation.width))
             }
             .onEnded { _ in dragFrom = nil }
-        Circle().fill(PolkaColor.brass)
-            .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeKnobBorder) }
-            .frame(width: PolkaMeasure.placeKnob, height: PolkaMeasure.placeKnob)
-            .frame(width: PolkaSize.touchMin, height: height + PolkaMeasure.placeKnob, alignment: .bottom)
+        PolkaWaveRing()
+            .frame(width: PolkaSize.touchMin, height: height + Self.below, alignment: .bottom)
             .contentShape(Rectangle())
             .gesture(drag)
     }

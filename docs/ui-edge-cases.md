@@ -2275,6 +2275,11 @@ Format: id · the case · what the app does · source · tests.
 - `E-video-8` · «Отмена» while the stretch is being written · the writing stops, nothing of it is left and the
   dialog goes; «Отмена» is the one button that does not wait then · brief 6.5 ·
   `VideoSoundTests.testAStretchBeingWrittenStopsWithItsTaskAndLeavesNothing`
+- `E-video-9` · The stretch and the sound's place on a video's wave, and the sound at 0:00 or at the end · drawn as
+  the recording's segment and cursor (a place: `band` with corner brackets, ring handles under its edges; the red
+  cursor with its knob), not B-152's lines, brass knobs and black flag; the time is beside Play, so no flag stands out
+  of the dialog at the wave's ends · kit rules of 17.12 and 18.12 (one cursor, one look of a place; the kit beats the
+  canvas), the stage 2 screens check S1, S14 · stage 2 screens fix; the iPad's check
 - `E-link-1` · «Добавить по ссылке» · only in the test build (`MOTIFF_INTERNAL`): its row, dialog, words and download
   are not compiled into any other build and its words are in no file of words the app carries; YouTube alone, and
   the dialog says so; the download starts only on «Загрузить»; a link that is not a YouTube video cannot be loaded

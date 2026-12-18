@@ -80,14 +80,13 @@ facade; the pencil and «Получить ноты из записи» are later
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
   edge's time, «Чуть раньше» and «Чуть позже», which repeat while held; each time adjustable for VoiceOver),
   `PolkaRecordingWave` (the wave's measures).
-- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the brass knob at the foot of an edge and its drag, of a video's sound's
-  stretch ([polka-intake](polka-intake.md)); the recording's edges have the rings of `PolkaWaveMarks`.
+- `PolkaEdgeKnob.swift`: `PolkaEdgeKnob`, the ring handle at the foot of an edge (`PolkaWaveRing`) and its drag, of a
+  video's sound's stretch ([polka-intake](polka-intake.md)); the recording's rings are taken by the wave's one gesture.
 - `PolkaWaveMarks.swift`: what a row of a wave draws about its bars, the recording's (`PolkaRecordingRow`) and a
-  video's sound's alike: `PolkaWaveTint` (the stretch), `PolkaWaveEdge` (an edge's line), `PolkaWaveSoundLine` (the
-  sound's line with its time in a flag), `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the recording's
-  segment as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its time
-  while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, those a ring or a bracket would cover left
-  out by `RecordingWaveRows.clear`, and
+  video's sound's alike (one look, E-video-9): `PolkaWavePlace`, `PolkaWaveBrackets`, `PolkaWaveRing` (the segment or
+  the stretch as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its
+  time while dragged), `PolkaWaveEdge` (an edge's line, in the loupe), `PolkaWaveLabels` (the times under a row by
+  `RecordingWaveRows.labels`, those a ring or a bracket would cover left out by `RecordingWaveRows.clear`, and
   `time`/`exact`, the one way a wave writes a moment).
 - `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to

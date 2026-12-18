@@ -509,8 +509,6 @@ enum PolkaMeasure {
     /// canvas B-145: 40 секунд записи на 1130 pt строки
     static let waveSecondWidth: CGFloat = 28.25
     /// canvas B-145: флажок времени над линией позиции 52×28
-    static let waveFlagWidth: CGFloat = 52
-    /// canvas B-145: флажок времени над линией позиции 52×28
     static let waveFlagHeight: CGFloat = 28
     /// canvas B-148: строка списка «Отрезки записи» не ниже 60
     static let segmentsRow: CGFloat = 60
