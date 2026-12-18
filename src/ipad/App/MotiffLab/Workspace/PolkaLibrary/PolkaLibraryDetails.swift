@@ -108,6 +108,7 @@ struct PolkaLibraryDetails: View {
     private var composerField: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             caption("polkaLibrary.details.composer")
+            // One rule for a piece without a composer (L2-03): the empty field says what its card says, «композитор не указан».
             TextField(text["polkaLibrary.noComposer"], text: $composer)
                 .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .focused($focus, equals: .composer)

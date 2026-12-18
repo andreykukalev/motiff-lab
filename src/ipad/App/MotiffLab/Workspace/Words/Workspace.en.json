@@ -472,6 +472,7 @@
   "polkaLibrary.place.notOpened": "not opened yet",
   "polkaLibrary.place.line": "Your place: {0}",
   "polkaLibrary.card.more": "“{0}”: details, playlist, tag, delete",
+  "polkaLibrary.card.moreNoPlaylist": "“{0}”: details, tag, delete",
   "polkaLibrary.card.tags.spoken": "tags: {0}",
   "polkaLibrary.index.value": "Letter {0}, {1}",
   "polkaLibrary.filters": "Filter",

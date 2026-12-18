@@ -53,6 +53,29 @@ struct PolkaLibraryList: Equatable, Sendable {
         let pieces: Int
     }
 
+    /// The letter VoiceOver stepped to (E-polka-library-4): current at once, before the list has scrolled to it, and
+    /// while its header is in view, since near the list's end the list cannot bring it to the top and the group there is
+    /// an earlier one; once its header has been in view and leaves (the musician scrolled away), the headers decide again.
+    struct SteppedLetter: Equatable {
+        let letter: IndexLetter
+        /// Whether its header has been in view since the step.
+        private(set) var seen: Bool
+
+        init(_ letter: IndexLetter, shown: Set<String>) {
+            self.letter = letter
+            seen = shown.contains(letter.group)
+        }
+
+        /// The headers in view changed to `shown`: whether the letter stays current.
+        mutating func stays(shown: Set<String>) -> Bool {
+            if shown.contains(letter.group) {
+                seen = true
+                return true
+            }
+            return !seen
+        }
+    }
+
     let groups: [Group]
     /// The search's words, folded as the search folds them: the row marks them in its title and composer (B-59).
     var searched: [String] = []

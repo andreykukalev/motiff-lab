@@ -2311,9 +2311,10 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
   first group in view no letter is current · the index stands in every width (kit), and a letter that leads nowhere would be a dead control ·
   2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfTheGroupAtTheTop`)
 - `E-polka-library-4` · The current letter of the index · the letter of the first group whose header is in view; a
-  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and the headers in
-  view decide again once it has · as the system's section index ·
-  2.0 stage 1 lane library-redo
+  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and while its header is in view
+  (near the end the list cannot bring it to the top, and the group there is an earlier one), so the next step goes on
+  from it; once its header has left the view the headers decide again · as the system's section index ·
+  2.0 stage 1 lane library-redo; polish 18.12 · `PolkaLibraryListTests.testALetterSteppedToStaysCurrentWhileItsHeaderIsInView`
 - `E-polka-library-5` · «Отбор» (filters in a narrow window) opened, then a tap outside it · it closes and keeps what
   was chosen; the button is drawn chosen while a filter is on · as every popover of the app (`E-popover-1`) · 2.0
   stage 1 lane library-redo
