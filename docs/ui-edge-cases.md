@@ -2136,6 +2136,8 @@ Format: id · the case · what the app does · source · tests.
   one goes with «Вернуть прежний» (E-recscreen-6) · R-02 · (`PolkaRecordingSessionTests`)
 - `E-reccursor-12` · A drawing that replaces a whole segment · the old one shows dashed while the finger draws; the
   notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Уведомление» · (`PolkaRecordingSessionTests`)
+- `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
+  pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 

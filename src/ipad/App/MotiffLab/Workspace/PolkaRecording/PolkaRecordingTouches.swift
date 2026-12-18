@@ -49,7 +49,7 @@ struct PolkaRecordingTouches: ViewModifier {
     private func place(_ point: CGPoint) -> (row: Int, x: Double, moment: Int)? {
         let laid = bars.mapValues { Double($0.minY)...Double($0.maxY) }
         guard let row = RecordingWaveTouch.row(at: point.y, bars: laid), let frame = bars[row] else { return nil }
-        let x = point.x - frame.minX
+        let x = Double(point.x - frame.minX)
         return (row, x, rows.moment(at: x, in: row))
     }
 

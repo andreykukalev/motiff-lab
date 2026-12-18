@@ -42,6 +42,8 @@ private struct DragAlongRecognizer: UIGestureRecognizerRepresentable {
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
         let pan = UIPanGestureRecognizer()
+        // One finger: two are the wave's pinch, which must not also draw (E-reccursor-13).
+        pan.maximumNumberOfTouches = 1
         pan.delegate = context.coordinator
         return pan
     }

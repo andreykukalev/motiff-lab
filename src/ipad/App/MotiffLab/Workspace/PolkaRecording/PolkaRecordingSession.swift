@@ -235,6 +235,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// Two fingers spread or brought together over the wave, from the scale the pinch began at; from the whole
     /// recording a spread shows it close about the segment, else about the sound.
     func pinch(from scale: Double, by spread: Double) {
+        // Two fingers zoom: what the first of them began to draw, scrub or move is taken back (E-reccursor-13).
+        if drawing != nil { endDraw(cancelled: true) }
         let about = wholeSegment.map { ($0.lowerBound + $0.upperBound) / 2 } ?? player.heard
         let pinched = (zoom ?? RecordingWaveZoom(secondWidth: Self.scales.whole, centre: about)).pinched(from: scale, by: spread, Self.scales)
         zoom = zoom == nil ? pinched.settled(Self.scales) : pinched
