@@ -158,18 +158,17 @@ final class PolkaPieceUITests: XCTestCase {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
         try walk.press(walk.button(beginning: "Добавить такт"), "«Добавить такт N»")
-        try walk.until("the place a bar longer, from the same start") { probe in
-            guard let now = probe.span("sel") else { return false }
-            return now.lowerBound == place.lowerBound && now.upperBound > place.upperBound
-        }
-        walk.shot(name + "-added")
+        // The notice stays the kit's 4 s: its «Убрать такт N» is looked for and pressed first, the probe asked after (as
+        // #1050 for the segments). Run 50307224336 asked the probe first and the place stayed a bar longer. The notice's
+        // «Убрать такт N» is only offered for a place a bar longer (Notice.made), so finding it shows the bar was added.
         let remove = walk.button(beginning: "Убрать такт")
+        walk.shot(name + "-added")
         try walk.press(remove, "the notice's «Убрать такт N»")
         do {
             try walk.until("the place as it was before the bar") { $0.span("sel") == place }
         } catch {
-            // Run 50307224336: the place stayed a bar longer. Whether the way back is still offered tells a touch that
-            // never reached it from an Undo that did not take the bar back; the miss's buttons say what the screen offers.
+            // Whether the way back is still offered tells a touch that never reached it from an Undo that did not take
+            // the bar back; the miss's buttons say what the screen offers.
             throw walk.miss("the place as it was before the bar (\(place)): not so after 5 s; «Убрать такт N» "
                 + (remove.exists ? "still offered: «\(remove.label)»" : "gone, so it was pressed or its notice ended"))
         }
