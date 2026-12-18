@@ -12,8 +12,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaTokens.swift`: `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
     `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
-    (the 16 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize`, `PolkaShadow`, `PolkaMotion` (seconds),
-    `PolkaMeasure`.
+    (the 20 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
+    `exitSliderHandle`, each a dimension of its own), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`,
+    `PolkaBehavior` (fractions: the sight-reading slider's rest and threshold), `PolkaMeasure`.
   - `PolkaIconName.swift`: the 78 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template); `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
     rules for the notes page (dark colours under `:root[data-polka-theme="dark"]`).

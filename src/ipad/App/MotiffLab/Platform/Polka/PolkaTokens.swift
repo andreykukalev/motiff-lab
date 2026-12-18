@@ -65,6 +65,12 @@ enum PolkaPalette {
     static let nodata = PolkaColorPair(light: PolkaRGBA(0xA39C8C))
     /// Затемнение под диалогом
     static let scrim = PolkaColorPair(light: PolkaRGBA(0x16140F, alpha: 0.38))
+    /// Курсор звука в нотах и в полосе всей пьесы; единственное этого цвета. 4,86:1 на белом, 4,19 на заливке места. Текст этим цветом на surface-2: #B8301A
+    static let playhead = PolkaColorPair(light: PolkaRGBA(0xD2381C), dark: PolkaRGBA(0xFF8A70))
+    /// Текст цветом курсора на surface-2 («такт 9»): 5,40:1
+    static let playheadText = PolkaColorPair(light: PolkaRGBA(0xB8301A))
+    /// Окно видимого в полосе всей пьесы; рамка ink 2 px, скругление 7
+    static let viewportFill = PolkaColorPair(light: PolkaRGBA(0x141414, alpha: 0.07))
     /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
@@ -110,6 +116,9 @@ enum PolkaPalette {
         "danger": danger,
         "nodata": nodata,
         "scrim": scrim,
+        "playhead": playhead,
+        "playhead-text": playheadText,
+        "viewport-fill": viewportFill,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
@@ -150,6 +159,9 @@ enum PolkaColor {
     static let danger = Color(polka: PolkaPalette.danger)
     static let nodata = Color(polka: PolkaPalette.nodata)
     static let scrim = Color(polka: PolkaPalette.scrim)
+    static let playhead = Color(polka: PolkaPalette.playhead)
+    static let playheadText = Color(polka: PolkaPalette.playheadText)
+    static let viewportFill = Color(polka: PolkaPalette.viewportFill)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
@@ -207,7 +219,7 @@ enum PolkaFontFamily {
 
     /// The faces the app carries (tools/polka/faces.json), by weight: their PostScript names.
     static let faces: [PolkaFontFamily: [Int: String]] = [
-        .ui: [400: "GolosText-Regular", 600: "GolosText-SemiBold", 700: "GolosText-Bold"],
+        .ui: [400: "GolosText-Regular", 500: "GolosText-Medium", 600: "GolosText-SemiBold", 700: "GolosText-Bold"],
         .title: [700: "OldStandardTT-Bold"],
         .hand: [600: "Caveat-SemiBold"],
         .music: [400: "NotoMusic-Regular"],
@@ -248,6 +260,14 @@ enum PolkaType {
     static let handMark = PolkaTextStyle(family: .hand, weight: 600, size: 24, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Подписи нот приложением, в синей рамке
     static let appLabel = PolkaTextStyle(family: .ui, weight: 700, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Название пьесы в карточке библиотеки, до двух строк
+    static let cardTitle = PolkaTextStyle(family: .title, weight: 700, size: 18, lineHeight: 1.2, trackingEm: 0, uppercase: false)
+    /// Композитор в карточке, цвет text-2
+    static let cardComposer = PolkaTextStyle(family: .ui, weight: 500, size: 14.5, lineHeight: 1.2, trackingEm: 0, uppercase: false)
+    /// Буква группы в библиотеке (от 20 пьес)
+    static let groupLetter = PolkaTextStyle(family: .title, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Вторая строка элемента полки («вкл · с такта 9», «станет 5 тактов»), on-ledge-muted. На холсте 11,5; в реализации 12 (минимум кита)
+    static let shelfSub = PolkaTextStyle(family: .ui, weight: 400, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
 
     /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.
     static let all: [(name: String, style: PolkaTextStyle)] = [
@@ -267,6 +287,10 @@ enum PolkaType {
         ("hand-place", handPlace),
         ("hand-mark", handMark),
         ("app-label", appLabel),
+        ("card-title", cardTitle),
+        ("card-composer", cardComposer),
+        ("group-letter", groupLetter),
+        ("shelf-sub", shelfSub),
     ]
 }
 
@@ -310,8 +334,8 @@ enum PolkaSize {
     static let topbar: CGFloat = 52
     /// Полка внизу
     static let shelf: CGFloat = 72
-    /// Линия всей пьесы над полкой; зона касания 44
-    static let strip: CGFloat = 28
+    /// Светлая полоса всей пьесы над полкой (17.12, C-01…C-08); заменяет тёмную 28
+    static let strip: CGFloat = 48
     /// Боковая панель; сдвигает ноты, а не закрывает
     static let panelWidth: CGFloat = 376
     static let panelHeader: CGFloat = 60
@@ -342,6 +366,16 @@ enum PolkaSize {
     static let panelPortrait: CGFloat = 482
     /// Книжная, iPad 11"
     static let screenPortrait = CGSize(width: 834, height: 1194)
+    /// Слева в полосе: «Место» и «Звучит» с числом тактов
+    static let stripReadout: CGFloat = 292
+    /// Справа в полосе, постоянная ширина: «такт 9 из 106» или «Выбрать фразу N»
+    static let stripSlot: CGFloat = 206
+    /// «Такт до места», «Добавить такт N»: значок, подпись, вторая строка
+    static let shelfItemWide: CGFloat = 110
+    /// Выход из игры с листа сдвигом (D-01…D-03)
+    static let exitSlider = CGSize(width: 216, height: 44)
+    static let exitSliderHandle: CGFloat = 36
+    static let exitSliderTop: CGFloat = 24
 }
 
 /// The two shadows (`shadow`).
@@ -357,6 +391,18 @@ enum PolkaMotion {
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
+}
+
+/// Opacities (`opacity`), from 0 to 1.
+enum PolkaOpacity {
+    /// Ползунок выхода из игры с листа в покое; при касании 1
+    static let exitSliderRest: Double = 0.85
+}
+
+/// Thresholds of behaviour (`behavior`), each a fraction.
+enum PolkaBehavior {
+    /// Доля дорожки, за которой отпускание выходит из игры с листа; меньше: ручка возвращается
+    static let exitSliderThreshold: Double = 0.85
 }
 
 /// What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).
@@ -469,6 +515,48 @@ enum PolkaMeasure {
     static let waveEdgeTimeWidth: CGFloat = 120
     /// canvas B-146: подсказка у карточек границ не шире 210
     static let waveEdgeHintWidth: CGFloat = 210
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): треугольная головка курсора 18×13
+    static let playheadHeadWidth: CGFloat = 18
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): треугольная головка курсора 18×13
+    static let playheadHeadHeight: CGFloat = 13
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): курсор, когда его ведут, 3.5 pt (на покое и в игре sound-line 2.5)
+    static let playheadLineDragged: CGFloat = 3.5
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): угловые скобки места 14 pt
+    static let placeBracket: CGFloat = 14
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): угловые скобки места цвета edge толщиной 3 pt
+    static let placeBracketWidth: CGFloat = 3
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): ручка края места: кольцо 18 в зоне 44
+    static let placeRing: CGFloat = 18
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): кольцо ручки белое, рамка edge 3 pt
+    static let placeRingBorder: CGFloat = 3
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): такт до места: пунктирный край edge 2 pt
+    static let leadBarEdge: CGFloat = 2
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16
+    static let stripTrack: CGFloat = 16
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5
+    static let stripPlaceBorder: CGFloat = 1.5
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, рамка ink 2
+    static let stripViewportBorder: CGFloat = 2
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, скругление 7
+    static let stripViewportRadius: CGFloat = 7
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: плашка 28, зона 44
+    static let phraseSign: CGFloat = 28
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: скругление 7
+    static let phraseSignRadius: CGFloat = 7
+    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: рамка pencil 1.5
+    static let phraseSignBorder: CGFloat = 1.5
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): отступ внутри карточки 14×16 (14 сверху и снизу; 16 по бокам space.lg)
+    static let cardInset: CGFloat = 14
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): колонка «Ваше место» справа 132
+    static let cardPlaceColumn: CGFloat = 132
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): что есть у пьесы: значок 16 и слово
+    static let cardMaterialIcon: CGFloat = 16
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): режим «Выбрать»: слева круг 26 с галочкой
+    static let cardCheck: CGFloat = 26
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64
+    static let cardShortRow: CGFloat = 64
+    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»
+    static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: «Отсюда» и «Досюда» значками, кнопка 52×60

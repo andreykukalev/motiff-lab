@@ -51,6 +51,7 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>PolkaFonts/GolosText-Regular.ttf</string>
+		<string>PolkaFonts/GolosText-Medium.ttf</string>
 		<string>PolkaFonts/GolosText-SemiBold.ttf</string>
 		<string>PolkaFonts/GolosText-Bold.ttf</string>
 		<string>PolkaFonts/OldStandard-Bold.ttf</string>

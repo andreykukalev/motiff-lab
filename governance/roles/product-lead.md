@@ -59,6 +59,26 @@ for feedback:
 6. After Andrei's test, update the baseline's entries (`docs/ux-baseline.md`, "How the list changes") and make the
    «baseline of <major>.<minor>» pull request the next version's first: a test for each newly approved entry.
 
+## A stage of 2.0
+
+From stage 3 of version 2.0 «Полка» (Andrei, 2026-12-17: more code, fewer checks; the order of the stages stays):
+
+1. One brief for the whole stage, in the project files (`product/v20/`): the screens, the lead's decisions, the
+   questions to Andrei, and the stage's two or three pull requests, each a whole slice a developer builds from start to
+   end (for example the engine and the saved data, then the screens, then what is left and the close-out). No separate
+   task file per part.
+2. The developer's track note stays short: what is done, what is open, the questions for the stage report.
+3. Each pull request: the local checks, the push, the pull request's iPad run, then one review round
+   (`roles/pr-reviewer.md`); no walk, speed test or screenshots of its own (`roles/common.md`, «CI and heavy checks»).
+   The lead reads the nightly walk once a day and sorts its red steps.
+4. A test build in the middle: as soon as the stage's main screens work (usually after its first or second pull
+   request), cut a test version (below, step 2 only, without waiting 2–3 days; its note says it is the middle of the
+   stage) for Andrei to try on his iPad. His findings and design corrections go into the stage's next pull request,
+   not a separate thread.
+5. The end of the stage: the walk, the speed test and the screenshots once each, the UX designer's review of the
+   screenshots, the non-blocking notes the reviewer left during the stage, then the stage's tag (below, «Cutting a
+   version»).
+
 ## A stable version
 
 On «в стабильную» in a version thread: start the release reviewer on everything since the last stable tag, fix what it

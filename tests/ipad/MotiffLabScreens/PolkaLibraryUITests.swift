@@ -39,6 +39,8 @@ final class PolkaLibraryUITests: XCTestCase {
         walk.shot("library-first")
         try walk.press(walk.button("Добавить пьесу"), "«Добавить пьесу»")
         try walk.need(walk.button(beginning: "Файл с нотами"), "the ways to add a piece")
+        XCTAssertFalse(walk.button(beginning: "PDF").exists, "no PDF to add until the piece screen opens one (stage 7)")
+        XCTAssertFalse(walk.button(beginning: "Фото страниц").exists, "no photos of pages until stage 7")
         walk.shot("library-add")
         try walk.press(walk.button("Закрыть"), "the close of «Добавить пьесу»")
 
@@ -129,14 +131,11 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.press(walk.button(name), "«\(name)»")
     }
 
-    /// «Очистить поиск», touched at its place, and the search empty after it. In portrait, once a selection is saved,
-    /// XCTest calls the button unpressable: its hit test answers with the search's text field, whose element spans the
-    /// whole field, the button's place included, though nothing stands over the button and a touch there empties the
-    /// search (runs 49988486251, 49999581949, 50010874026). So the touch goes by place and the test asks for its effect.
+    /// «Очистить поиск», and the search empty after it (runs 49988486251, 49999581949, 50010874026: XCTest's hit test
+    /// answered with the search's whole text field over the button, which is why `Walk.press` touches by place).
     private func clearSearch(_ walk: Walk) throws {
         let clear = walk.button("Очистить поиск")
-        let place = try walk.need(clear, "«Очистить поиск»").frame
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
+        try walk.press(clear, "«Очистить поиск»")
         try walk.see("the search emptied by «Очистить поиск»") { !clear.exists }
     }
 }
