@@ -7,7 +7,7 @@ import SwiftUI
 /// the beat it is heard at («♩ = 39», while the piece's tempo is known), the presets 50 … 110 % (`TempoReading.steps`,
 /// none chosen at a speed between them), the slider 25–150 % in the same steps with its ticks, a hint, and under them
 /// what the screen adds (`extra`: the notes' own tempo, ramp and piece tempo). It owns nothing but whether the popover
-/// is open: the speed is the caller's, read and written through `percent` (the notes' `TempoSetting`, the recording's
+/// is open, unless the caller keeps that (`isOpen`): the speed is the caller's, read and written through `percent` (the notes' `TempoSetting`, the recording's
 /// `RecordingWorkKeeper`). Lives beside the piece screens, not in the kit, because it reads the tempo's rules
 /// (Playback), which the kit may not.
 struct PolkaSpeedControl<Extra: View>: View {
@@ -25,9 +25,16 @@ struct PolkaSpeedControl<Extra: View>: View {
     var hint: String?
     /// Why the speed cannot change now (the sound not ready).
     var unavailable: String?
+    /// Whether the popover is open, kept by a caller whose speed changes its place in the view as the iPad turns (the
+    /// recording's, from the shelf's first row to its second), so the popover stays open (E-speed-4); else its own.
+    var isOpen: Binding<Bool>?
     /// What the screen adds under the slider, given the way to close the popover.
     @ViewBuilder let extra: (_ close: @escaping () -> Void) -> Extra
-    @State private var open = false
+    @State private var ownOpen = false
+
+    private var open: Binding<Bool> {
+        isOpen ?? $ownOpen
+    }
 
     var body: some View {
         let now = percent.wrappedValue
@@ -37,9 +44,9 @@ struct PolkaSpeedControl<Extra: View>: View {
                    canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
                    open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true)
             .polkaUnavailable(unavailable)
-            .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
+            .polkaPopover(isPresented: open, arrowEdge: .bottom) {
                 PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, hint: hint) {
-                    extra { open = false }
+                    extra { open.wrappedValue = false }
                 }
             }
     }
@@ -51,8 +58,8 @@ struct PolkaSpeedControl<Extra: View>: View {
     }
 
     private func show() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        open = true
+        PolkaSpeed.untilDrawn(PolkaSpeed.speedPopoverFirstFrame)
+        open.wrappedValue = true
     }
 
 }
@@ -60,8 +67,9 @@ struct PolkaSpeedControl<Extra: View>: View {
 extension PolkaSpeedControl where Extra == EmptyView {
     /// The speed with nothing of the screen's own under the slider (the recording's).
     init(percent: Binding<Int>, text: UIText, caption: String, range: ClosedRange<Int> = TempoReading.percentRange,
-         hint: String? = nil, unavailable: String? = nil) {
-        self.init(percent: percent, text: text, caption: caption, range: range, hint: hint, unavailable: unavailable) { _ in EmptyView() }
+         hint: String? = nil, unavailable: String? = nil, isOpen: Binding<Bool>? = nil) {
+        self.init(percent: percent, text: text, caption: caption, range: range, hint: hint, unavailable: unavailable,
+                  isOpen: isOpen) { _ in EmptyView() }
     }
 }
 

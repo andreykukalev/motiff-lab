@@ -26,8 +26,9 @@ struct PolkaPieceSpeed: View {
             if tempo.reading?.known == true {
                 Button(text["polkaPiece.speed.own"], action: enterOwn).buttonStyle(.polka(.normal, place: .panel))
                     .accessibilityLabel(text["polkaPiece.speed.ownSpoken"])
+                // The rule parts «Ввести свой» from the ramp; without it the ramp follows the slider, no rule between.
+                PolkaRule()
             }
-            PolkaRule()
             ramp
             if let reading = tempo.reading, let line = Self.pieceLine(reading, text: text) {
                 PolkaRule()

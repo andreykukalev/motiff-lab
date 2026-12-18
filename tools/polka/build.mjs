@@ -222,13 +222,25 @@ function numbers(group) {
     return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: Double = ${token.$value}`]);
 }
 
-/** Behaviour (`behavior`): a duration in seconds (the hold's times), a whole number as an Int (the speed's step), a fraction. */
+/**
+ * The behaviour numbers that count whole things (the speed's step in percent), typed Int. DTCG has one `number` type,
+ * so the kind is declared here by name, never read from how the value is written: a fraction written as 1 stays a
+ * Double, and a count written as 5.5 fails the build.
+ */
+export const WHOLE_BEHAVIOURS = new Set(["speed-step"]);
+
+/** A behaviour token's Swift type and value: a duration in seconds, a declared count an Int, any other number a Double. */
+export function behaviourType(name, token) {
+    const v = token.$value;
+    if (token.$type === "duration") return `TimeInterval = ${seconds(v)}`;
+    if (!WHOLE_BEHAVIOURS.has(name)) return `Double = ${v}`;
+    if (!Number.isInteger(v)) throw new Error(`behavior.${name} counts whole things, but is ${v}`);
+    return `Int = ${v}`;
+}
+
+/** Behaviour (`behavior`): the hold's times, the speed's step, the sight-reading slider's threshold (`behaviourType`). */
 function behaviours(group) {
-    return entries(group).flatMap(([name, token]) => {
-        const v = token.$value;
-        const typed = token.$type === "duration" ? `TimeInterval = ${seconds(v)}` : Number.isInteger(v) ? `Int = ${v}` : `Double = ${v}`;
-        return [...doc(token.$description), `    static let ${swiftName(name)}: ${typed}`];
-    });
+    return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: ${behaviourType(name, token)}`]);
 }
 
 function durations(group) {

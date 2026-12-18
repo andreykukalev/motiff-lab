@@ -97,7 +97,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   them), `ViewStates`, `BackgroundTime`.
 - `PolkaSpeed.swift`: the `os_signpost` intervals the screens of «Полка» and the kept score mark
   (`docs/performance-baseline.md` «2.0 stage 1»; subsystem `lab.motiff`, category `speed`): `tap`, `page-turn`,
-  `play.sound`, `panel.first-frame` (a panel, «Ещё» and «Что делает касание»), `rotation.blank-frame`,
+  `play.sound`, `panel.first-frame` (a panel, «Ещё» and «Что делает касание»), `speed-popover.first-frame` (the speed's popover), `rotation.blank-frame`,
   `library.first-frame`, `library-search`, and `open-piece`, begun by the library's `open` (`beginOpening`) and ended by
   `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`), or by `PolkaRecordingSession.open` when
   a recording's Play can answer; stage 2's `zoom` (a step of the recording's wave) and `view-switch` (the notes and a

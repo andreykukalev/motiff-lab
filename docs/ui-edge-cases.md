@@ -2328,20 +2328,23 @@ Format: id · the case · what the app does · source · tests.
 
 - `E-speed-1` · − or + pressed on a speed between the steps of 5 % (a tempo typed, the ramp's step, an older file) ·
   it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then; in the
-  popover no preset is chosen while the speed is none of them (95 %, 69 %) · Andrei's answer 3 of 18.12 (the exact
-  value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
+  popover no preset is chosen while the speed is none of them (95 %, 69 %); the grid is the multiples of 5, whatever
+  the range's start (a recording's lower limit from music-core, 63 → 65), its two ends stops too · Andrei's answer 3 of
+  18.12 (the exact value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
+  `testTheSpeedsGridStaysOnFivesFromALowerLimitOffIt`,
   `PolkaPieceUITests.speed` (at 95 % no preset chosen)
 - `E-speed-2` · − or + held, then let go, or the finger slid off it · the hold that has stepped takes no step more as
   it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off; its times are
   the kit's `behavior.repeat-…` (400 ms, every 150 ms, after 1.5 s every 80 ms, Andrei's answer 1 of 18.12) · the
-  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`
+  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`,
+  `testAHoldThatHasSteppedTakesNoStepMoreOnItsLift`, `testASlideOffEndsTheHoldAndLeavesTheNextTapItsStep` (`PolkaHold.Press`)
 - `E-speed-3` · The speed's popover with the notes' ramp in a short window (Split View, portrait with the keyboard
   gone) · a popover taller than the room on its side of its control scrolls inside, so it never leaves the screen;
   narrower than `size.speed-popover` (430) the popover takes the room there is, and the slider's ticks and numbers
   close up with it · HIG, popovers · `PolkaPieceUITests` (the popover opened)
-- `E-speed-4` · The iPad turned with the speed's popover open · on the notes it stays open over the tempo in its new
-  place; on a recording, whose speed moves from the first row to the second, it closes, as a popover whose control
-  moves away · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
+- `E-speed-4` · The iPad turned with the speed's popover open · it stays open over the tempo in its new place, on the
+  notes and on a recording, whose speed moves from the first row to the second (the shelf keeps whether it is open,
+  `PolkaSpeedControl.isOpen`) · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
 - `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
   no popover stays under a dialog · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
 

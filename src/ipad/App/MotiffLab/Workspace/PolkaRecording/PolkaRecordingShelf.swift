@@ -18,6 +18,9 @@ struct PolkaRecordingShelf: View {
     /// The panel open, and what a press of a panel's button does with it.
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
+    /// Whether the speed's popover is open, kept here, where it stays through a turn: the speed itself moves from the
+    /// first row to the second, which would make its own state anew and close the popover (E-speed-4).
+    @State private var speedOpen = false
 
     init(session: PolkaRecordingSession, landscape: Bool, panel: PolkaRecordingScreen.Panel?,
          toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
@@ -135,6 +138,6 @@ struct PolkaRecordingShelf: View {
     private var tempoControl: some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
                           caption: text["polkaRecording.speed"], range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
-                          hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits)
+                          hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits, isOpen: $speedOpen)
     }
 }

@@ -87,15 +87,15 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The speed's popover opened from the shelf's tempo until its first frame (`panel.first-frame`) with its content,
-    /// in landscape.
-    func testSpeedPanelLandscape() throws {
-        try piece { walk in try speedPanel(walk, "panel.speed.land") }
+    /// The speed's popover opened from the shelf's tempo until its first frame (`speed-popover.first-frame`) with its
+    /// content, in landscape.
+    func testSpeedPopoverLandscape() throws {
+        try piece { walk in try speedPopover(walk, "speed-popover.land") }
     }
 
     /// The speed's popover in portrait.
-    func testSpeedPanelPortrait() throws {
-        try piece(.portrait) { walk in try speedPanel(walk, "panel.speed.port") }
+    func testSpeedPopoverPortrait() throws {
+        try piece(.portrait) { walk in try speedPopover(walk, "speed-popover.port") }
     }
 
     /// «Ещё» at the top bar's end until its popover's first frame (`panel.first-frame`), «Лентой» in it.
@@ -380,10 +380,10 @@ final class SpeedUITests: XCTestCase {
     }
 
     /// The speed's popover opened by the tempo's number until its ramp shows, closed again by a touch outside, not timed.
-    private func speedPanel(_ walk: Walk, _ action: String) throws {
+    private func speedPopover(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускорять по кругу")
-        Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
+        Speed.signposts([SpeedMark(action: action, signpost: "speed-popover.first-frame", budget: .panel)], in: self, act: {
             open.tap()
         }, until: { ramp.exists }, back: {
             walk.outside()
