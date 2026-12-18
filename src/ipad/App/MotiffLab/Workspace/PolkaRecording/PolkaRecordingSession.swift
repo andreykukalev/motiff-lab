@@ -32,7 +32,7 @@ final class PolkaRecordingSession: ObservableObject {
     @Published private(set) var sound = Sound.loading
     /// How loud the recording is along its length; nil until its levels are read, and when they cannot be.
     @Published private(set) var wave: RecordingWave?
-    @Published private(set) var notice: PolkaPieceSession.Notice?
+    @Published private(set) var notice: PolkaSessionNotice?
     /// The wave drawn close (B-146); nil for the whole recording in rows.
     @Published private(set) var zoom: RecordingWaveZoom?
     /// The width of a row of the wave as last laid out, the wave's view's to tell: what a row drawn close shows is
@@ -153,7 +153,7 @@ final class PolkaRecordingSession: ObservableObject {
         if player.state == .playing {
             PolkaSpeed.end(PolkaSpeed.playSound, pressed)
         } else {
-            show(PolkaPieceSession.Notice(text: text.format("polkaRecording.busy", listenTitle)))
+            show(PolkaSessionNotice(text: text.format("polkaRecording.busy", listenTitle)))
         }
     }
 
@@ -383,7 +383,7 @@ final class PolkaRecordingSession: ObservableObject {
         taken = segment
         removed = nil
         let span = text.format("polkaRecording.span", SourceLayers.duration(segment.start), SourceLayers.duration(end))
-        show(PolkaPieceSession.Notice(text: text.format("polkaPiece.cleared", span), bringsBack: true, backTitle: text["polkaRecording.bringBack"]))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", span), bringsBack: true, backTitle: text["polkaRecording.bringBack"]))
     }
 
     /// «Вернуть прежнее»: the segment taken off is the segment again, or the saved segment or mark removed is back
@@ -452,7 +452,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
-    func show(_ shown: PolkaPieceSession.Notice) {
+    func show(_ shown: PolkaSessionNotice) {
         notice = shown
         noticeEnds?.cancel()
         noticeEnds = shown.announce { [weak self] in

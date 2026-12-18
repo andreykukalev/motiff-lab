@@ -34,7 +34,7 @@ enum SpeedBudget {
     }
 }
 
-/// An action timed by the app's own clock: the interval it is marked with in the app (Workspace/PolkaPiece/PolkaSpeed.swift,
+/// An action timed by the app's own clock: the interval it is marked with in the app (Platform/PolkaSpeed.swift,
 /// by its name), the name it gets in the report and its budget.
 struct SpeedMark {
     let action: String

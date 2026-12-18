@@ -55,7 +55,7 @@ struct PolkaLibraryDetails: View {
     }
 
     var body: some View {
-        PolkaLibraryDialog(title: text["polkaLibrary.details"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
+        PolkaDialog(title: text["polkaLibrary.details"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
             Button(text["polkaLibrary.details.done"]) { Task { await save() } }
                 .buttonStyle(.polka(.text))
                 .disabled(saving)
@@ -100,7 +100,7 @@ struct PolkaLibraryDetails: View {
                 }
             }
             .padding(.leading, PolkaSpace.md)
-            .polkaLibraryField(focused: focus == .title)
+            .polkaField(focused: focus == .title)
             Text(text.format("polkaLibrary.details.inFile", fileTitle)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         }
     }
@@ -113,7 +113,7 @@ struct PolkaLibraryDetails: View {
                 .focused($focus, equals: .composer)
                 .accessibilityLabel(text["polkaLibrary.details.composer"])
                 .padding(.horizontal, PolkaSpace.md)
-                .polkaLibraryField(focused: focus == .composer)
+                .polkaField(focused: focus == .composer)
             if focus == .composer {
                 PolkaLibrarySuggestions(rows: LibraryShelf.composerSuggestions(composer, library.composers).map { name in
                     PolkaLibrarySuggestion(icon: .user, title: name, detail: nil) { composer = name }
@@ -135,7 +135,7 @@ struct PolkaLibraryDetails: View {
                     .submitLabel(.done)
                     .onSubmit(addTypedPlaylist)
                     .padding(.horizontal, PolkaSpace.md)
-                    .polkaLibraryField(focused: focus == .playlist)
+                    .polkaField(focused: focus == .playlist)
             } else {
                 Button {
                     addingPlaylist = true
@@ -250,7 +250,7 @@ struct PolkaLibraryTagsField: View {
                 }
                 .padding(.horizontal, PolkaSpace.sm)
             }
-            .polkaLibraryField(focused: focused)
+            .polkaField(focused: focused)
             if focused { PolkaLibrarySuggestions(rows: suggestions) }
         }
     }

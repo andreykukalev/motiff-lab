@@ -46,7 +46,7 @@ final class PolkaIntake: ObservableObject {
     enum Why: Equatable {
         case sound(RecordingIntake.Refusal)
         case video(RecordingIntake.Refusal)
-        case notAdded(PolkaLibraryAdding.Reason)
+        case notAdded(PolkaNotAdded.Reason)
         // E-intake-10 (docs/ui-edge-cases.md).
         case unsaved
     }
@@ -218,7 +218,7 @@ final class PolkaIntake: ObservableObject {
         guard !busy else { return }
         busy = true
         defer { busy = false }
-        var failed: PolkaLibraryAdding.Reason?
+        var failed: PolkaNotAdded.Reason?
         var unsaved = false
         switch target {
         case .newPiece:
@@ -227,7 +227,7 @@ final class PolkaIntake: ObservableObject {
                 await library.reload()
                 failed = await open(file, in: library)
             case .failure(let failure):
-                failed = PolkaLibraryAdding.reason(failure)
+                failed = PolkaNotAdded.reason(failure)
             }
         case .piece(let file):
             if library.piece?.file != file { failed = await open(file, in: library) }
@@ -237,7 +237,7 @@ final class PolkaIntake: ObservableObject {
                     landing = Landing(file: file, original: added.original)
                     unsaved = !added.saved
                 case .failure(let failure):
-                    failed = PolkaLibraryAdding.reason(failure)
+                    failed = PolkaNotAdded.reason(failure)
                 }
             }
         }
@@ -247,14 +247,14 @@ final class PolkaIntake: ObservableObject {
     }
 
     /// The piece opened on its screen as from the library; nil when it is the piece on the screen now, else why not.
-    private func open(_ file: URL, in library: LibraryModel) async -> PolkaLibraryAdding.Reason? {
+    private func open(_ file: URL, in library: LibraryModel) async -> PolkaNotAdded.Reason? {
         PolkaSpeed.beginOpening()
         library.showProblem(nil)
         await library.openProject(file)
         if library.piece?.file == file { return nil }
         PolkaSpeed.endOpening()
         defer { library.showProblem(nil) }
-        return library.failure.map { PolkaLibraryAdding.reason($0, nil) } ?? .notSaved
+        return library.failure.map { PolkaNotAdded.reason($0, nil) } ?? .notSaved
     }
 
     /// The piece's screen has shown the recording it opened on, or the piece gave way to another.

@@ -26,7 +26,7 @@ struct PolkaLibraryTop: View {
                 HStack(spacing: PolkaSpace.md) {
                     PolkaLibraryTitle(title: title, count: count)
                     Spacer(minLength: PolkaSpace.md)
-                    PolkaLibrarySearchField(search: $library.query.search, text: text)
+                    PolkaSearchField(search: $library.query.search, text: text)
                         .frame(maxWidth: PolkaMeasure.librarySearchWidth)
                     if pieces {
                         PolkaLibraryOrder(sort: $library.query.sort, text: text)
@@ -39,7 +39,7 @@ struct PolkaLibraryTop: View {
                     look
                 }
             } else {
-                PolkaLibrarySearchField(search: $library.query.search, text: text)
+                PolkaSearchField(search: $library.query.search, text: text)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: PolkaSpace.sm) {
                         // The look before the filters, which may run past the edge (P-05: the row scrolls).

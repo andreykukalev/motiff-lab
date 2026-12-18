@@ -5,9 +5,10 @@
 // 2. The iPad's score and roll pages (src/ipad/App/Web/*.js) load the web app's compiled modules from the folders the
 //    app bundles (src/ipad/App/project.yml, wwwroot/js/<folder>). CI does not build the iPad app, so an import that
 //    reaches a folder the app does not bundle would only fail on the device, as a page that never loads.
-// 3. The iPad app's folders (src/ipad/App/MotiffLab/<Folder>) use only the folders IPAD_FOLDER_USES allows. The app is
-//    one Swift module, so the compiler does not enforce them: the check indexes the types each folder declares and
-//    reports a file that names a type of a folder it may not use. Today's edges are in the ratchet's baseline.
+// 3. The iPad app's folders (src/ipad/App/MotiffLab/<Folder>, and the screens of «Полка», Workspace/<Screen>) use only
+//    the folders IPAD_FOLDER_USES allows. The app is one Swift module, so the compiler does not enforce them: the check
+//    indexes the types each folder declares and reports a file that names a type of a folder it may not use. Today's
+//    edges are in the ratchet's baseline.
 // 4. music-core's namespaces use only the namespaces of the layers below their own (CORE_LAYERS), so no two use each
 //    other, directly or round a loop: the compiler allows such a loop within one project.
 // 5. The shared TypeScript's folders (src/shared/Scripts/<folder>) import only the folders SCRIPT_FOLDER_USES allows, so
@@ -22,13 +23,25 @@ export const IPAD_FOLDERS = 'src/ipad/App/MotiffLab';
 
 /**
  * Which folder of the iPad app may use which (architecture blueprint v0.7, 5.2, «The iPad's folders»): `Platform` uses
- * nothing above it; a feature uses `Platform` and, where the table says so, reads Selection; only `Workspace` uses
- * every folder ('*'). A folder may always use its own types. governance/quality/README.md shows the same table, and
- * tools/quality/dependencies.test.mjs checks that the two agree.
+ * nothing above it; a feature uses `Platform` and, where the table says so, reads Selection; `Workspace`'s own files
+ * (the app and the kept score layer) use every folder ('*'). A key with a slash makes each subfolder of its parent a
+ * folder of its own, which the table must list: the screens of «Полка» in `Workspace/` stand in a line, each using
+ * every folder but the screens above it (`{ but: [...] }`), so no two use each other, and what two of them share lives
+ * in `Workspace/PolkaShared` below them all, which uses no screen and not `Workspace`'s own files either. Those files
+ * (the app, which opens the screens, and the kept score layer, which the screens use) are one folder, so a loop through
+ * them is not seen. A folder may always use its own types.
+ * governance/quality/README.md shows the same table, and tools/quality/dependencies.test.mjs checks that the two agree.
  */
 export const IPAD_FOLDER_USES = {
   Platform: [],
   Workspace: '*',
+  'Workspace/PolkaLibrary': '*',
+  'Workspace/PolkaIntake': { but: ['Workspace/PolkaLibrary'] },
+  'Workspace/PolkaPiece': { but: ['Workspace/PolkaLibrary', 'Workspace/PolkaIntake'] },
+  'Workspace/PolkaRecording': { but: ['Workspace/PolkaLibrary', 'Workspace/PolkaIntake', 'Workspace/PolkaPiece'] },
+  'Workspace/PolkaShared': {
+    but: ['Workspace', 'Workspace/PolkaLibrary', 'Workspace/PolkaIntake', 'Workspace/PolkaPiece', 'Workspace/PolkaRecording'],
+  },
   Selection: ['Platform'],
   Playback: ['Platform', 'Selection'],
   Roll: ['Platform', 'Selection'],
@@ -559,20 +572,31 @@ function swiftMentions(code, qualified) {
   return out;
 }
 
-/** The folder of a file below src/ipad/App/MotiffLab: its first directory, '' for a file at the top. */
-function ipadFolder(file) {
+/**
+ * The folder of a file below src/ipad/App/MotiffLab: its first directory, '' for a file at the top; `<first>/<second>`
+ * for a file below a subfolder of a directory the table splits (a key with a slash), such as `Workspace/PolkaPiece`.
+ */
+function ipadFolder(file, uses) {
   const parts = posix.relative(IPAD_FOLDERS, file).split('/');
-  return parts.length > 1 ? parts[0] : '';
+  const split = Object.keys(uses).some((key) => key.startsWith(`${parts[0]}/`));
+  return split && parts.length > 2 ? `${parts[0]}/${parts[1]}` : parts.length > 1 ? parts[0] : '';
 }
 
 function mayUse(from, to, uses) {
   const allowed = uses[from];
-  return from === to || allowed === '*' || (Array.isArray(allowed) && allowed.includes(to));
+  return from === to || allowed === '*' || (Array.isArray(allowed) && allowed.includes(to))
+    || (Array.isArray(allowed?.but) && !allowed.but.includes(to));
 }
 
-function allowedText(folder, uses) {
-  const allowed = uses[folder];
-  return allowed === '*' ? 'every folder' : allowed.length ? allowed.join(', ') : 'nothing above it';
+/** The table's entry in words, as the README shows it (`none` where it allows nothing). */
+export function ipadAllowedText(allowed, quote = (name) => name, none = 'nothing') {
+  if (allowed === '*') {
+    return 'every folder';
+  }
+  if (allowed.but) {
+    return `every folder but ${allowed.but.map(quote).join(', ')}`;
+  }
+  return allowed.length ? allowed.map(quote).join(', ') : none;
 }
 
 /**
@@ -581,7 +605,7 @@ function allowedText(folder, uses) {
  * does not list (rule "ipad-folder-unlisted").
  */
 export function ipadFolderViolations(files, read, uses = IPAD_FOLDER_USES) {
-  const scanned = files.map((file) => ({ file, folder: ipadFolder(file), code: swiftCode(read(file)) }));
+  const scanned = files.map((file) => ({ file, folder: ipadFolder(file, uses), code: swiftCode(read(file)) }));
   const index = new Map();
   for (const f of scanned) {
     f.declared = swiftDeclarations(f.code);
@@ -606,7 +630,7 @@ export function ipadFolderViolations(files, read, uses = IPAD_FOLDER_USES) {
         if (!mayUse(f.folder, folder, uses)) {
           const where = owners.filter((o) => o.folder === folder).map((o) => o.file).join(', ');
           out.push(violation('ipad-folder', f.file, `${folder}: ${name}`, line, `${f.file} names ${name}, a type of `
-            + `${folder}/ (${where}); ${f.folder}/ may use ${allowedText(f.folder, uses)}. Move the type down to `
+            + `${folder}/ (${where}); ${f.folder}/ may use ${ipadAllowedText(uses[f.folder], undefined, 'nothing above it')}. Move the type down to `
             + 'Platform, read it through a protocol the folder may use, or let Workspace do it; if the task cannot, '
             + 'node tools/quality/quality.mjs --only dependencies --update-baseline --why "<reason> (#issue)".'));
         }

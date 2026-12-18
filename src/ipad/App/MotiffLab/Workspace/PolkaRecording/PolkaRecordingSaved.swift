@@ -81,7 +81,7 @@ extension PolkaRecordingSession {
         case .saving(let stretch):
             guard let made = await settings.add(start: stretch.lowerBound, end: stretch.upperBound, name: name) else { return tellNotKept() }
             if wholeSegment == stretch { player.hold(segment: made.segment) }
-            show(PolkaPieceSession.Notice(text: text.format("polkaRecording.saved.told.saved", described(made))))
+            show(PolkaSessionNotice(text: text.format("polkaRecording.saved.told.saved", described(made))))
         case .entry(let entry):
             guard name != entry.name else { return }
             if offered?.mark.id == entry.id { offered = nil }
@@ -102,7 +102,7 @@ extension PolkaRecordingSession {
     /// Keeps a mark at a moment and tells of it, with the offer of a name.
     func mark(at moment: Int) async {
         guard let made = await settings.add(start: moment, end: nil, name: nil) else { return tellNotKept() }
-        let told = PolkaPieceSession.Notice(text: text.format("polkaRecording.saved.told.marked", SourceLayers.duration(made.startMs)))
+        let told = PolkaSessionNotice(text: text.format("polkaRecording.saved.told.marked", SourceLayers.duration(made.startMs)))
         offered = (told.id, made)
         show(told)
     }
@@ -120,7 +120,7 @@ extension PolkaRecordingSession {
         removed = gone
         taken = nil
         let key = gone.isMark ? "polkaRecording.saved.told.removed.mark" : "polkaRecording.saved.told.removed.segment"
-        show(PolkaPieceSession.Notice(text: text.format(key, described(gone)), bringsBack: true))
+        show(PolkaSessionNotice(text: text.format(key, described(gone)), bringsBack: true))
     }
 
     /// The removed entry back as it was, under its id (`restoreRecordingSegment`).
@@ -138,7 +138,7 @@ extension PolkaRecordingSession {
 
     /// music-core kept nothing of what was asked: said, with what to do.
     private func tellNotKept() {
-        show(PolkaPieceSession.Notice(text: keepsNothing ?? text["polkaRecording.saved.told.failed"]))
+        show(PolkaSessionNotice(text: keepsNothing ?? text["polkaRecording.saved.told.failed"]))
     }
 
     // MARK: - The words of an entry

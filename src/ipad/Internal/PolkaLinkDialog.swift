@@ -80,8 +80,8 @@ struct PolkaLinkDialog: View {
         let text = UIText.of(library.language)
         let words = PolkaLinkWords(text)
         let place = PolkaIntakeWhere(library: library, chosen: chosen)
-        PolkaLibraryDialog(title: picking ? text["polkaIntake.piece.choose"] : words.title, width: PolkaMeasure.dialogNarrowWidth,
-                           close: intake.dismiss) {
+        PolkaDialog(title: picking ? text["polkaIntake.piece.choose"] : words.title, width: PolkaMeasure.dialogNarrowWidth,
+                    close: intake.dismiss) {
             Text(words.testOnly).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         } content: {
             if picking {
@@ -99,7 +99,7 @@ struct PolkaLinkDialog: View {
                 }
             }
         } footer: {
-            PolkaLibraryDialogButtons {
+            PolkaDialogButtons {
                 if picking {
                     Button(text["polkaIntake.piece.back"]) { picking = false }.buttonStyle(.polka(.normal))
                 } else {
@@ -140,7 +140,7 @@ struct PolkaLinkDialog: View {
                 }
             }
             .padding(.leading, PolkaSpace.md)
-            .polkaLibraryField(focused: focused)
+            .polkaField(focused: focused)
             if let line = line(words) {
                 Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)

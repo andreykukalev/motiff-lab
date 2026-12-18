@@ -51,7 +51,7 @@ struct PolkaLibraryRoot: View {
     @State private var launched = false
     @State private var pieceAsking: PieceAsking?
     /// What the library tells over the piece screen: its piece would not be deleted.
-    @State private var pieceTold: PolkaPieceSession.Notice?
+    @State private var pieceTold: PolkaSessionNotice?
 
     init() {
         #if DEBUG
@@ -176,7 +176,7 @@ struct PolkaLibraryRoot: View {
             if let kept {
                 library.showProblem(nil)
                 let title = library.entries.first { $0.url == kept }?.title ?? piece.title
-                pieceTold = PolkaPieceSession.Notice(text: UIText.of(library.language).format("polkaLibrary.delete.failed", title))
+                pieceTold = PolkaSessionNotice(text: UIText.of(library.language).format("polkaLibrary.delete.failed", title))
             } else {
                 library.piece = nil
             }

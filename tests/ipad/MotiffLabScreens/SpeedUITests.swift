@@ -3,7 +3,7 @@ import XCTest
 
 /// The interface's speed against docs/performance.md's budgets on the screens of «Полка» (version 2.0, stages 1 and 2); how to
 /// run it and read it: docs/performance-baseline.md. Each test times one kind of action `Speed.repetitions` times by the
-/// app's own clock, the intervals it marks (Workspace/PolkaPiece/PolkaSpeed.swift), which XCTest records and
+/// app's own clock, the intervals it marks (Platform/PolkaSpeed.swift), which XCTest records and
 /// tests/ipad/speed-hitches.awk judges, so no number holds XCTest's own making of a tap; scrolling by its hitches. What the
 /// simulator or the app cannot time is a SPEED-GAP line. Runs in the `Screens` scheme only when the runner has SPEED_TEST
 /// (TEST_RUNNER_SPEED_TEST=1, the iPad workflow's `speed_test`); the walk skips it.

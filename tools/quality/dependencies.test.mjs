@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import {
   CORE_LAYERS, IPAD_FOLDER_USES, SCRIPT_FOLDER_USES, bundledFolders, coreNamespaceViolations, coreViolations, csharpCode,
-  ipadFolderViolations, ipadPageViolations, moduleImports, runtimeImports, scriptFolderViolations, swiftCode,
+  ipadAllowedText, ipadFolderViolations, ipadPageViolations, moduleImports, runtimeImports, scriptFolderViolations, swiftCode,
 } from './dependencies.mjs';
 import { compare, updateBaseline } from './ratchet.mjs';
 
@@ -204,6 +204,35 @@ test("a private type, a file's own nested type and a member after a dot are no o
   assert.deepEqual(folderEdges(files), ['Ink/Pen.swift Marks: MarkStore.Kind']);
 });
 
+test("a split folder's subfolders are folders of their own: the screens of «Полка» use only those after them", () => {
+  const uses = {
+    Platform: [],
+    Selection: [],
+    Marks: [],
+    Workspace: '*',
+    'Workspace/Top': '*',
+    'Workspace/Screen': { but: ['Workspace/Top'] },
+    'Workspace/Shared': { but: ['Workspace/Top', 'Workspace/Screen'] },
+  };
+  const files = app({
+    ...declarations,
+    'Workspace/App.swift': 'struct App { let a: TopScreen; let b: Session }\n',
+    'Workspace/Top/TopScreen.swift': 'struct TopScreen { let s: Session; let f: Frame; let c: PieceCore }\n',
+    'Workspace/Screen/Session.swift': 'struct Session { let f: Frame; let back: TopScreen }\n',
+    'Workspace/Shared/Frame.swift': 'struct Frame {\n  let s: Session\n  let k: ScoreKeeper\n}\n',
+    'Workspace/Keeper.swift': 'struct ScoreKeeper {}\n',
+    'Workspace/Other/Loose.swift': 'struct Loose {}\n',
+  });
+  const found = ipadFolderViolations(Object.keys(files), reader(files), uses);
+  assert.deepEqual(found.map((v) => `${v.file.slice(23)} ${v.rule} ${v.symbol}`), [
+    'Workspace/Screen/Session.swift ipad-folder Workspace/Top: TopScreen',
+    'Workspace/Shared/Frame.swift ipad-folder Workspace/Screen: Session',
+    'Workspace/Other/Loose.swift ipad-folder-unlisted Workspace/Other',
+  ]);
+  assert.match(found[1].message, /may use every folder but Workspace\/Top, Workspace\/Screen\./);
+  assert.equal(found[1].line, 2);
+});
+
 test('a file in a folder the table does not list is reported', () => {
   const files = app({ 'Practice/Drill.swift': 'struct Drill {}\n' });
   assert.deepEqual(ipadFolderViolations(Object.keys(files), reader(files)).map((v) => `${v.rule} ${v.symbol}`),
@@ -222,9 +251,8 @@ test('a baselined folder edge passes, a new one fails, a gone one is to remove',
 
 test("governance/quality/README.md shows the folders' table as IPAD_FOLDER_USES has it", () => {
   const readme = readFileSync(new URL('../../governance/quality/README.md', import.meta.url), 'utf8');
-  const rows = [...readme.matchAll(/^\| `(\w+)\/` \| (.+?) \|$/gm)].map((m) => [m[1], m[2]]);
-  const want = Object.entries(IPAD_FOLDER_USES).map(([folder, uses]) =>
-    [folder, uses === '*' ? 'every folder' : uses.length ? uses.map((u) => `\`${u}\``).join(', ') : 'nothing']);
+  const rows = [...readme.matchAll(/^\| `([\w/]+)\/` \| (.+?) \|$/gm)].map((m) => [m[1], m[2]]);
+  const want = Object.entries(IPAD_FOLDER_USES).map(([folder, uses]) => [folder, ipadAllowedText(uses, (u) => `\`${u}\``)]);
   assert.deepEqual(rows, want);
 });
 

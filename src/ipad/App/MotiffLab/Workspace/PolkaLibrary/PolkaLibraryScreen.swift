@@ -179,7 +179,7 @@ struct PolkaLibraryScreen: View {
                 picking = true
             }
         } else if let report = adding.notAdded {
-            PolkaLibraryNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
+            PolkaNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
         } else if let entry = details {
             PolkaLibraryDetails(entry: entry, library: library, text: text, close: { details = nil }, delete: {
                 details = nil
@@ -228,7 +228,7 @@ struct PolkaLibraryScreen: View {
             library.piece = nil
             tell(text.format("polkaLibrary.noNotes", title))
         } else if let problem = library.failure {
-            let (what, todo) = PolkaLibraryNotAddedDialog.words(PolkaLibraryAdding.reason(problem, nil), text)
+            let (what, todo) = PolkaNotAddedDialog.words(PolkaNotAdded.reason(problem, nil), text)
             library.showProblem(nil)
             tell(what + " " + todo)
         }
