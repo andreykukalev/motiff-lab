@@ -2206,7 +2206,8 @@ Format: id · the case · what the app does · source · tests.
   can, else a new piece · B-149 · `PolkaIntakeTests.testASoundThatCameIsAskedWhereItGoes…`,
   `testTheRecordingGoesToThePieceOnTheScreenElseTheLastOpenedElseANewPiece`; the walk `PolkaIntakeUITests`
 - `E-intake-2` · The library has no piece with notes, or only pieces opened to read · «К пьесе в библиотеке» cannot
-  be chosen and says why; the recording goes to a new piece. A piece that is only a recording or only a PDF is not
+  be chosen and says why, drawn as the kit draws what cannot act (words `nodata`, circle `hair`; the stage 2 screens
+  check S11; every choice row that cannot be chosen alike); the recording goes to a new piece. A piece that is only a recording or only a PDF is not
   offered: the canvas adds a recording «рядом с нотами» · B-149 ·
   `PolkaIntakeTests.testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording`; the walk (`testASoundBecomesANewPiece…`)
 - `E-intake-3` · Added to a piece that is not on the screen · the piece opens first, so the recording is added to
