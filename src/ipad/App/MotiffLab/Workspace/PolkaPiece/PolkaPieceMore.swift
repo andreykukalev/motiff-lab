@@ -71,7 +71,7 @@ struct PolkaPieceMore: View {
                 if let size = largerNotes.answer {
                     PolkaRule()
                     row(text["polkaPiece.more.size"]) {
-                        PolkaTempo(value: text.format("polkaPiece.percent", String(size.percent)), caption: nil,
+                        PolkaTempo(value: text.percent(size.percent), caption: nil,
                                    name: text["polkaPiece.more.size"],
                                    slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
                                    faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },

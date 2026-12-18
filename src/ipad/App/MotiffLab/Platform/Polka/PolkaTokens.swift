@@ -579,4 +579,14 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
+    /// canvas R-05: всплывающее окно «Скорость» 430 шириной; в ките токена нет (вопрос 7 Андрею, 17.12)
+    static let speedPopoverWidth: CGFloat = 430
+    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; значений нет ни в ките, ни в брифе: первый повтор через 0,4 с (предложено, вопрос 1 Андрею, 17.12)
+    static let holdDelay: TimeInterval = 0.4
+    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; повтор каждые 0,15 с (предложено, вопрос 1 Андрею, 17.12)
+    static let holdInterval: TimeInterval = 0.15
+    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; после 1,5 с удержания быстрее (предложено, вопрос 1 Андрею, 17.12)
+    static let holdFastAfter: TimeInterval = 1.5
+    /// kit rules, «Скорость (и у нот, и у записи)»: удержание шагает быстрее; быстрый повтор каждые 0,06 с (предложено, вопрос 1 Андрею, 17.12)
+    static let holdFastInterval: TimeInterval = 0.06
 }

@@ -125,6 +125,17 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(light, /--polka-opacity-exit-slider-rest: 0\.85;/);
 });
 
+// The speed control of 18 December (kit rules, «Скорость (и у нот, и у записи)»): its hold steps faster, at times the kit
+// does not give yet (question 1 to Andrei), kept as measures of their own: a measure in ms is a duration in seconds.
+test("the hold's times are measures in seconds for the iPad and in ms for the notes page", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    assert.match(swift, /static let holdDelay: TimeInterval = 0\.4\n/);
+    assert.match(swift, /static let holdFastInterval: TimeInterval = 0\.06\n/);
+    assert.match(swift, /static let speedPopoverWidth: CGFloat = 430\n/);
+    assert.match(css, /--polka-measure-hold-interval: 150ms;/);
+});
+
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
     const tokens = readJson(TOKENS);
     const faces = readJson(FACES).faces;

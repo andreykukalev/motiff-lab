@@ -25,14 +25,18 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   to the model. What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
   `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start. Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
-  is over) waits it (`rest`). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
+  is over) waits it (`rest`). A run's last stretch (a lap a pause follows, the file's end) has silence behind it
+  (`silence`, `RecordingRun.flush`) so the stretch unit lets out the window it holds (`held`, its latency in frames
+  of the file), and only the silence's end is told: the tail is heard at any speed, and the pause counts from the last
+  frame heard (`RecordingRun.wait`; E-recloop-12, Andrei 18.12). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
   `halt` says why the sound stopped when the musician did not stop it (`.interrupted`, `.ended`), until the
   musician's next act on the sound: the recording's screen words it ([polka-recording](polka-recording.md)).
   `RecordingSegment.swift`: the segment's rules in ms, pure (an open end, `from`, `until`, `between`, `moved`,
   `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
-  played → the place and the laps, the laps to queue, `heard`, frames ↔ ms). `RecordingScrub.swift`: what a gesture
-  sounds, pure (`grain`, `edgeSecond`, `near`). Edge cases `E-recloop-1` to `11`, `E-reccursor-8`. Tests:
-  `RecordingPlayerTests`, `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
+  played → the place and the laps, the laps to queue, `heard` less what the stretch unit holds, the silence behind the
+  last stretch `flush`, the pause's `wait`, frames ↔ ms). `RecordingScrub.swift`: what a gesture sounds, pure (`grain`,
+  `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`,
+  `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
 
 - `PlacesInTurn.swift` (v1.17, «Слушать подряд»): places heard each once in turn through `Player.setLoop(_:from:play:once:)` with a
   pause between, owned by `ScoreWorkspace.inTurn`, followed from the reactions on `player.state` and `player.loop`

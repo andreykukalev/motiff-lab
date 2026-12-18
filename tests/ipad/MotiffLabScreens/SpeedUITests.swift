@@ -87,13 +87,13 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// «Скорость» opened from the shelf's tempo until its first frame (`panel.first-frame`) with its content, beside the
-    /// notes in landscape.
+    /// The speed's popover opened from the shelf's tempo until its first frame (`panel.first-frame`) with its content,
+    /// in landscape.
     func testSpeedPanelLandscape() throws {
         try piece { walk in try speedPanel(walk, "panel.speed.land") }
     }
 
-    /// «Скорость» from the bottom in portrait.
+    /// The speed's popover in portrait.
     func testSpeedPanelPortrait() throws {
         try piece(.portrait) { walk in try speedPanel(walk, "panel.speed.port") }
     }
@@ -379,15 +379,14 @@ final class SpeedUITests: XCTestCase {
         }, until: { shown(walk) }, back: { walk.app.terminate() })
     }
 
-    /// «Скорость» opened by the tempo's number until its ramp shows, closed again, not timed.
+    /// The speed's popover opened by the tempo's number until its ramp shows, closed again by a touch outside, not timed.
     private func speedPanel(_ walk: Walk, _ action: String) throws {
         let open = walk.tempo()
         let ramp = walk.element("Ускоряться с каждым кругом")
-        let close = walk.button("Закрыть панель")
         Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
             open.tap()
         }, until: { ramp.exists }, back: {
-            close.tap()
+            walk.outside()
             _ = Speed.wait(since: Speed.now()) { !ramp.exists }
             walk.pause(0.5)
         })

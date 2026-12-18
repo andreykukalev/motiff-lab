@@ -38,6 +38,14 @@ struct RecordingRun: Equatable, Sendable {
         return (lap.lowerBound + (heard - lead) % round, 1 + Int((heard - lead) / round))
     }
 
+    /// Where the sound goes on from `at` once the run is stopped (a pause, a change of the pause between laps, a new
+    /// route): a lap whose every frame was heard (its silence was playing out) goes on at the `loop`'s start, one lap
+    /// more, never past the loop to the file's end while the loop holds (E-recloop-14).
+    func goesOn(from at: (frame: Int64, laps: Int), loop: Range<Int64>?) -> (frame: Int64, laps: Int) {
+        guard rounds, let loop, !loop.isEmpty, at.frame >= first.upperBound else { return at }
+        return (loop.lowerBound, at.laps + 1)
+    }
+
     /// How many laps wait on the node behind the stretch sounding, so that `frames` of sound are always queued and a short
     /// loop never runs dry before its next lap is scheduled; at least two.
     func lapsQueued(ahead frames: Int64) -> Int {
@@ -48,10 +56,31 @@ struct RecordingRun: Equatable, Sendable {
 
     /// The frames of a run heard `since` seconds after the node's last render had played `played`: moved on at
     /// `perSecond` frames a second, at most `Player.heardAhead` (the place never runs on once the audio stopped, as
-    /// `Player.heard`), less the `latency` seconds of sound still on their way to the ear.
-    static func heard(played: Int64, since: Double, latency: Double, perSecond: Double) -> Int64 {
+    /// `Player.heard`), less the `latency` seconds of sound still on their way to the ear after the stretch unit and the
+    /// `held` frames of the file the unit still holds, whatever the speed (E-recloop-12).
+    static func heard(played: Int64, since: Double, latency: Double, held: Int64, perSecond: Double) -> Int64 {
         let moved = (min(max(0, since), Player.heardAhead) - max(0, latency)) * perSecond
-        return max(0, Int64((Double(played) + moved).rounded(.down)))
+        return max(0, Int64((Double(played) + moved).rounded(.down)) - max(0, held))
+    }
+
+    /// The least the stretch unit is taken to hold, in seconds of the file, whatever latency it tells.
+    static let leastHeld = 0.1
+
+    /// The frames of silence the node plays behind a run's last stretch (a lap a pause follows, or the file's end), for a
+    /// file of `rate` frames a second whose stretch unit holds `held` frames: the unit lets out what it holds only while
+    /// frames come in, so the stretch's last frame is heard before the silence ends, at any speed (E-recloop-12).
+    static func flush(held: Int64, rate: Double) -> Int64 {
+        max(held, Int64((leastHeld * rate).rounded(.up)))
+    }
+
+    /// The milliseconds the sound waits, once the `flush` frames of silence behind a lap were heard, before the next lap:
+    /// the pause between laps counts from the lap's last frame heard (E-recloop-12). The silence went through the
+    /// stretch unit at `speed` (a share of the recording's own), and the node tells it heard when what the unit holds
+    /// would be out at the recording's own speed: the last frame was heard that much before, in the listener's time.
+    static func wait(_ pause: Int, flush: Int64, held: Int64, rate: Double, speed: Double) -> Int {
+        guard rate > 0, speed > 0 else { return max(0, pause) }
+        let before = (Double(flush - held) / speed + Double(held)) / rate
+        return max(0, pause - Int((before * 1000).rounded()))
     }
 
     /// The frame at a moment of a file of `rate` frames a second.

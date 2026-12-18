@@ -23,7 +23,7 @@ facade; the pencil and «Получить ноты из записи» are later
   is drawn anew while the sound stands. The musician's actions: `play` (marks `play.sound`; a press the audio cannot
   take is told), `place(at:)` and `step(later:)` (a touch of the wave and VoiceOver's step of a tenth of a second),
   `scrub(to:jump:)` (the cursor dragged, the playback model's drag of the black playhead), `toggleRepeat`,
-  `stepTempo` (through the keeper), `markEdge(_:)` («Отсюда» or «Досюда», each its own button at any moment, dropped
+  `markEdge(_:)` («Отсюда» or «Досюда», each its own button at any moment, dropped
   when it follows its own last at once), `edgeHint(_:at:)` (the canvas line each says for VoiceOver), `grown(at:)`
   (the segment growing behind the cursor while its end is open), `clearSegment`; the exact edges: `nudge(_:later:)` and `canNudge` (the cards' «Чуть
   раньше» and «Чуть позже», the player's 100 ms), `moveEdge(_:to:)` (a handle dragged, to the tenth of a second),
@@ -69,10 +69,11 @@ facade; the pencil and «Получить ноты из записи» are later
   shape, which would be the row's frame for VoiceOver; the line under them; the row the playing sound enters brought into view while the musician has
   not scrolled away from it, else «Вернуться к игре»; a pinch), `PolkaRecordingRow` (a row in either look, `Look`:
   the bars, the segment as a place (fill, brackets, ring handles), the red cursor with its knob, the time written
-  under it; one VoiceOver element, adjustable by a tenth of a second), `PolkaRecordingBars` and `PolkaRecordingBarsShape` (a row's bars; equal bars are not
-  made again), `PolkaRecordingFollowing` (what follows the sound: a `TimelineView` that runs only while the sound
-  plays; the open segment growing behind the cursor and the cursor). The rows' ring handles are adjustable edges for
-  VoiceOver; a drag is taken by `PolkaRecordingTouches`.
+  under it; one VoiceOver element, adjustable by a tenth of a second), `PolkaRecordingBars` and `PolkaRecordingBarsShape`
+  (a row's bars, each as high as `RecordingWave.height(of:)` gives, the levels in decibels from −60 dBFS,
+  E-recscreen-28; equal bars are not made again), `PolkaRecordingFollowing` (what follows the sound: a `TimelineView`
+  that runs only while the sound plays; the open segment growing behind the cursor and the cursor). The rows' ring
+  handles are adjustable edges for VoiceOver; a drag is taken by `PolkaRecordingTouches`.
 - `PolkaRecordingClose.swift`: what B-146 adds to the wave: `PolkaRecordingZoomLine` (how much a row shows, «Показать
   больше записи», «Растянуть запись», «Вся запись»), `PolkaRecordingEdges` (the cards «Начало» and «Конец» with the
   edge's time, «Чуть раньше» and «Чуть позже», which repeat while held; each time adjustable for VoiceOver),
@@ -85,12 +86,12 @@ facade; the pencil and «Получить ноты из записи» are later
   segment as a place in the notes; dashed while replaced), `PolkaWaveCursor` (the red cursor with its knob, its time
   while dragged), `PolkaWaveLabels` (the times under a row by `RecordingWaveRows.labels`, and
   `time`/`exact`, the one way a wave writes a moment).
-- `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the speed's
-  stepper and presets, the pause between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
+- `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
+  between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the notes' `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
 - `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, Play, «Повтор», the icon
-  buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed, «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
+  buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper), «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
   shelf; two rows in portrait.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
@@ -99,7 +100,7 @@ facade; the pencil and «Получить ноты из записи» are later
   the middle; its `Scales` (the whole recording's and the closest, a bar for a fine level), closer, farther, a pinch,
   the row dragged, the row following the sound, and `follows`: a look for the playing sound leaves the row under the
   finger alone; `RecordingSegment.tenth(of:)`), `Workspace/RecordingSoundChoices.swift`
-  (what the panel offers of music-core's limits: the presets, the pauses, the ranges; `RecordingSoundChange`; the
+  (what the panel and the shelf's speed take of music-core's limits: the pauses, the ranges; `RecordingSoundChange`; the
   signed number of the pitch), `Workspace/RecordingWorkKeeper.swift` (`RecordingWorkKeeper`: the recording's segments, marks
   and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `remove`, `restore` of a segment or mark (written to the piece's file at once, refused for a piece opened to read), asked one after
   another, each change given to the player at once and the answer's values after the last call only; `save` writes the

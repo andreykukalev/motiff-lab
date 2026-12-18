@@ -6,10 +6,11 @@ import XCTest
 /// the library on its screen (the top bar's «Запись», the wave, the shelf), a touch of the wave moves the sound, Play
 /// plays and the sound's place moves, «Отсюда» sets the segment's start and the place block says its end is not set,
 /// «Досюда» closes it and it goes round at once, «Повтор» (which waits for a whole segment) turns off and on, the speed
-/// goes a step slower, Pause stops; the wave is stretched by its button, a segment set in it has its two cards and each
-/// «Чуть раньше» or «Чуть позже» moves its edge a tenth of a second, «Вся запись» brings the rows back (B-146); «Звук»
-/// opens «Звук записи», whose pitch, pause and speed change what the probe hears, «Сбросить» takes the pitch back alone
-/// and «Вернуть как в записи» all, and a speed left set is there when the piece opens again (B-147); and «Библиотека»
+/// goes a step of 5 % slower, Pause stops; the wave is stretched by its button, a segment set in it has its two cards and each
+/// «Чуть раньше» or «Чуть позже» moves its edge a tenth of a second, «Вся запись» brings the rows back (B-146); the speed's
+/// number opens its popover, whose presets set the speed (R-05); «Звук» opens «Звук записи», whose pitch and pause
+/// change what the probe hears, «Сбросить» takes the pitch back alone and «Вернуть как в записи» all, and a speed left
+/// set is there when the piece opens again (B-147); and «Библиотека»
 /// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
 /// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, «К нотам»
 /// and the menu bring the notes back where they were (B-10).
@@ -98,10 +99,10 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.press(again, "«Повтор» again")
         try walk.until("«Повтор» on") { $0.on("loop") }
 
-        // The tempo is one adjustable element for VoiceOver (PolkaTempo): its − is at its left.
+        // The speed is one adjustable element for VoiceOver (PolkaTempo): its − is at its left, a step of 5 %.
         let tempo = try walk.need(walk.tempo(), "the speed")
         tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.until("a step slower") { $0.int("tempo") == 99 }
+        try walk.until("a step slower by 5 %") { $0.int("tempo") == 95 }
 
         try walk.press(walk.button("Пауза"), "Pause")
         let paused = try walk.until("the sound paused") { !$0.on("playing") }
@@ -164,14 +165,24 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
     }
 
-    /// B-147: «Звук» opens «Звук записи»; a speed with a button of its own, a pause between laps and the pitch change what
-    /// is heard; «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; a speed is left set for `leave`.
+    /// The speed's number opens its popover, as the notes' (kit rules, «Скорость (и у нот, и у записи)»; canvas R-05),
+    /// with the hint that the pitch stays; a preset sets the speed, and a touch outside closes the popover.
+    private func speed(_ walk: Walk, to percent: Int) throws {
+        try walk.press(walk.tempo(), "the speed's number")
+        try walk.need(walk.said("Высота звука не меняется"), "the speed's popover with its hint")
+        try walk.press(walk.button("\(percent) %"), "the preset «\(percent) %»")
+        try walk.until("the speed \(percent) %") { $0.int("tempo") == percent }
+        walk.outside()
+        try walk.see("the popover closed") { !walk.said("Высота звука не меняется").exists }
+    }
+
+    /// B-147: «Звук» opens «Звук записи»; a speed set on the shelf, a pause between laps and the pitch change what is
+    /// heard; «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; a speed is left set for `leave`.
     private func sound(_ walk: Walk) throws {
+        try speed(walk, to: 70)
         try walk.press(walk.element(id: "ml-recording-sound"), "«Звук»")
         let panel = try walk.need(walk.element(id: "ml-panel"), "«Звук записи»")
         try walk.need(walk.said("Послушали, сыграли сами"), "what the pause between laps is for")
-        try walk.press(walk.button("70 %"), "the speed's own button")
-        try walk.until("the speed 70 %") { $0.int("tempo") == 70 }
         try walk.press(walk.button("2 с"), "a pause of two seconds")
         try walk.until("the pause between laps set") { $0.int("pause") == 2_000 }
         walk.shot("recording-sound")
@@ -193,10 +204,9 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.until("the sound as recorded") { $0.int("tempo") == 100 && $0.int("pause") == 0 && $0["pitch"] == "0/0" }
         XCTAssertFalse(walk.button("Вернуть как в записи").isEnabled, "nothing to take back")
         panel.swipeDown()
-        try walk.press(walk.button("85 %"), "the speed left set")
-        try walk.until("the speed 85 %") { $0.int("tempo") == 85 }
         try walk.press(walk.button("Закрыть панель"), "the panel's close button")
         try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
+        try speed(walk, to: 80)
     }
 
     /// «Библиотека» brings the library back, the recording on it; opened again, it sounds at the speed left set.
@@ -206,7 +216,7 @@ final class PolkaRecordingUITests: XCTestCase {
             || walk.button("Продолжить: Этюд на слух").exists }
         walk.shot("recording-library")
         try walk.openRecording()
-        try walk.until("the speed kept with the piece") { $0.int("tempo") == 85 }
+        try walk.until("the speed kept with the piece") { $0.int("tempo") == 80 }
         try walk.press(walk.button("Библиотека"), "«Библиотека» again")
     }
 

@@ -2,20 +2,19 @@ import SwiftUI
 
 /// The piece screen of the kit «Полка» for a piece's notes (version 2.0, stage 1; canvas B-01, B-62, B-63, B-65, P-01,
 /// P-02), laid out by the piece screen's one frame (PolkaPieceFrame), which a recording's screen shares: the top bar, the
-/// notes at the width the panel leaves, the whole-piece strip and the shelf, with «Скорость» as its panel. The notes'
-/// web view stays the same view through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
+/// notes at the width the panel leaves, the whole-piece strip and the shelf. The notes' web view stays the same view
+/// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
 /// (the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only the notes
-/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of «Скорость» are its dialogs. A recording of
-/// the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
+/// show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
+/// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
 /// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
 /// they were, their panel open as it was (the screen's state).
 struct PolkaPieceScreen: View {
-    /// The panel open: «Скорость» (B-65), or a Debug build's sample panel by its title.
+    /// The panel open: a Debug build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
     enum Panel: Equatable {
-        case speed
         case sample(String)
     }
 
@@ -110,7 +109,7 @@ struct PolkaPieceScreen: View {
         } strip: {
             PolkaPieceStrip(session: session)
         } shelf: { wide in
-            PolkaPieceShelf(session: session, landscape: wide, openSpeed: openSpeed)
+            PolkaPieceShelf(session: session, landscape: wide, enterOwn: enterOwnTempo)
         } over: {
             dialogView
         }
@@ -138,11 +137,6 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    private func openSpeed() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        panel = .speed
-    }
-
     private func enterOwnTempo() {
         dialog = session.player.tempo.reading.map(Dialog.ownTempo)
     }
@@ -154,9 +148,6 @@ struct PolkaPieceScreen: View {
 
     @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
         switch open {
-        case .speed:
-            PolkaSpeedPanelHost(session: session, layout: layout, enterOwn: enterOwnTempo, close: { panel = nil },
-                                resize: { panelHeight = $0 })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

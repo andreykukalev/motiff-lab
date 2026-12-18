@@ -203,11 +203,6 @@ final class PolkaRecordingSession: ObservableObject {
         player.apply(.cycle)
     }
 
-    /// The speed a step slower or faster (`by` percent), within the player's range, and kept as any setting of the sound.
-    func stepTempo(by step: Int) {
-        settings.set(.speed(player.tempo.percent + step))
-    }
-
     // MARK: - The wave drawn close (B-146)
 
     var canZoomCloser: Bool {

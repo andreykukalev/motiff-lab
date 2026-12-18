@@ -4,7 +4,8 @@ import SwiftUI
 /// (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118; then «с 0:12», «конец ещё не задан»; then
 /// «0:12–0:26», «отрезок записи», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
 /// (which waits for a segment with both ends), «Отсюда» and «Досюда» as icons, «Досюда» in brass while the end is open
-/// (R-06), and the speed, 25 to 150 % with the pitch kept. In portrait it is two rows, the speed in the
+/// (R-06), and the speed with the pitch kept, as the notes' (PolkaSpeedControl: − and + by 5 %, the number opens the
+/// presets and the slider; brief 4.13.10, 7.26). In portrait it is two rows, the speed in the
 /// second, with «Отрезки», which opens «Отрезки записи» and is brass with the kit's bar while it is open (B-148),
 /// «Звук», which opens «Звук записи» and is brass while it is open (B-147), and «Метка», which puts a mark where the
 /// sound is (Andrei's answer 1 of 16 December; kit rules, «Платформа и экран»: nothing goes into «Ещё»). What needs
@@ -127,8 +128,10 @@ struct PolkaRecordingShelf: View {
             .accessibilityIdentifier("ml-recording-mark")
     }
 
+    /// The speed, kept as any setting of the sound (RecordingWorkKeeper) within music-core's limits.
     private var tempoControl: some View {
-        PolkaTempo(tempo: tempo, text: text, caption: text["polkaRecording.speed"], step: session.stepTempo)
-            .polkaUnavailable(session.soundWaits)
+        PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
+                          caption: text["polkaRecording.speed"], range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
+                          hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits)
     }
 }

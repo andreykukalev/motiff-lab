@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
-// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source; a measure
-// moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 80 icons of
+// canvas state that tokens.json has no token for (kit-measures.json beside this file, each with its source, a size or a
+// duration; a measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json) and the 80 icons of
 // design/polka/icons. This writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' names
@@ -171,6 +171,8 @@ function dimensions(group) {
                 ...Object.entries(parts).map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
         } else if (size) {
             lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
+        } else if (token.$type === "duration") {
+            lines = [`    static let ${id}: TimeInterval = ${seconds(value)}`];
         } else {
             lines = [`    static let ${id}: CGFloat = ${points(value)}`];
         }
@@ -265,7 +267,7 @@ export function swiftIconNames(icons) {
     return [
         `// ${HEADER}`,
         "",
-        "/// The kit's 80 icons by name (design/polka/icons, 24 grid, stroke 1.75): an image of PolkaIcons.xcassets each.",
+        `/// The kit's ${names.length} icons by name (design/polka/icons, 24 grid, stroke 1.75): an image of PolkaIcons.xcassets each.`,
         "enum PolkaIconName: String, CaseIterable, Sendable {",
         ...names.map((name) => `    case ${swiftName(name)}${swiftName(name) === name ? "" : ` = "${name}"`}`),
         "}",

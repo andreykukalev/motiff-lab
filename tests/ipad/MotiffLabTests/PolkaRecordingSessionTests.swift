@@ -138,9 +138,10 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     func testTheSpeedStepsWithinItsRangeAndVoiceOversStepIsATenthWithinTheRecording() async throws {
         let session = try await ready()
         defer { session.disappeared() }
-        session.stepTempo(by: -30)
+        // The shelf's speed writes through the keeper (PolkaSpeedControl), heard at once and held within the range.
+        session.settings.set(.speed(70))
         XCTAssertEqual(session.player.tempo.percent, 70)
-        session.stepTempo(by: -100)
+        session.settings.set(.speed(TempoReading.percentRange.lowerBound - TempoReading.step))
         XCTAssertEqual(session.player.tempo.percent, TempoReading.percentRange.lowerBound)
         session.step(later: false)
         XCTAssertEqual(session.player.heard, 0)
@@ -306,7 +307,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertEqual(player.semitones, 3, "heard before music-core answers")
         settings.set(.cents(-20))
         settings.set(.pause(2_000))
-        session.stepTempo(by: -30)
+        settings.set(.speed(70))
         XCTAssertEqual(player.tempo.percent, 70)
         await settings.kept()
         XCTAssertEqual(settings.work?.sound, RecordingWorkAnswer.Sound(speedPercent: 70, pauseMs: 2_000, semitones: 3, cents: -20, asRecorded: false))
