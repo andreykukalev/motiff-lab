@@ -21,7 +21,7 @@ struct PolkaSpeedControl<Extra: View>: View {
     var reading: TempoReading?
     /// What the number shows in place of the percent (the ramp's «75 % → 100»).
     var value: String?
-    /// A line under the slider (the recording's «Высота звука не меняется»).
+    /// What the screen adds to the hint under the slider (the recording's «Высота звука не меняется»).
     var hint: String?
     /// Why the speed cannot change now (the sound not ready).
     var unavailable: String?
@@ -74,7 +74,7 @@ extension PolkaSpeedControl where Extra == EmptyView {
 }
 
 /// What the speed's number opens (canvas R-05): the title and the speed with its beat in one row, the presets, the
-/// slider, the hint and the screen's own rows, `size.speed-popover` wide or as wide as the screen leaves room for.
+/// slider, the hint (R-05's, `hint`) and the screen's own rows, `size.speed-popover` wide or as wide as the screen leaves room for.
 private struct PolkaSpeedPopover<Extra: View>: View {
     let percent: Binding<Int>
     let text: UIText
@@ -105,10 +105,8 @@ private struct PolkaSpeedPopover<Extra: View>: View {
             }, selection: percent)
             PolkaSlider(name: text["polkaPiece.speed"], range: range, value: percent, step: PolkaBehavior.speedStep,
                         marks: TempoReading.sliderMarks, spoken: spoken)
-            if let hint {
-                Text(hint).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(text.speedHint(adding: hint)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
             extra()
         }
         .padding(.horizontal, PolkaSpace.sm)
@@ -139,5 +137,11 @@ extension UIText {
     /// A speed or size in percent, «70 %»: the one format of the shelf, its popover, «Ещё» and the resumed notice.
     func percent(_ value: Int) -> String {
         format("polkaPiece.percent", String(value))
+    }
+
+    /// The hint under the speed's slider (R-05): how the slider and the shelf's − and + step, by the kit's step, then what
+    /// the screen adds (the recording's «Высота звука не меняется»).
+    func speedHint(adding more: String?) -> String {
+        [format("polkaPiece.speed.howSteps", percent(PolkaBehavior.speedStep)), more].compactMap { $0 }.joined(separator: " ")
     }
 }

@@ -117,6 +117,7 @@
   "polkaPiece.soundLoading.short": "The sound is still loading",
   "polkaPiece.speed": "Speed",
   "polkaPiece.speed.steps": "Speed in percent",
+  "polkaPiece.speed.howSteps": "The slider moves in steps of {0}. The − and + on the shelf change it by {0} too; held, they step faster.",
   "polkaPiece.speed.heard": "= {0} quarter notes a minute",
   "polkaPiece.speed.dottedHeard": "= {0} dotted quarter notes a minute",
   "polkaPiece.speed.halfHeard": "= {0} half notes a minute",

@@ -120,6 +120,7 @@
   "polkaPiece.soundLoading.short": "Звук ещё загружается",
   "polkaPiece.speed": "Скорость",
   "polkaPiece.speed.steps": "Скорость в процентах",
+  "polkaPiece.speed.howSteps": "Ползунок идёт шагами по {0}. Кнопки − и + на полке тоже меняют на {0}; если держать, шагают быстрее.",
   "polkaPiece.speed.heard": "= {0} четвертей в минуту",
   "polkaPiece.speed.dottedHeard": "= {0} четвертей с точкой в минуту",
   "polkaPiece.speed.halfHeard": "= {0} половинных в минуту",
