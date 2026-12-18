@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The library of «Полка» (brief 4.1, 6.8.2, 6.8.7; kit rules «Области»; canvas B-12, B-58–B-61, B-99, B-143, P-05). In
-/// landscape its column of sections (304 wide, `surface-2`) beside the list; in portrait the list takes the width, and
-/// «Разделы» in its bar opens the column over it from the leading edge (P-05). Over the list: the section's title and
-/// count, the search, and over the pieces the order and the filters. Under them: the first-launch page while the library
-/// is empty (B-99), «Недавние» (B-12), or the pieces (B-58, B-60) or nothing found (B-143), with the pieces the app carries
-/// under a small library. A tap opens a piece on its screen (the root shows it); a piece without notes cannot open there
+/// The library of «Полка» (brief 4.1, 6.8.2, 6.8.7; kit rules «Области» and «Библиотека: карточка пьесы»; canvas B-12,
+/// B-58–B-61, B-99, B-143, P-05, L2-01…L2-06), on `ground`. In landscape its column of sections (304 wide, `surface-2`)
+/// beside the list; in portrait the list takes the width, and «Разделы» in its bar opens the column over it from the
+/// leading edge (P-05); narrower than 640 (Split View, Slide Over) the cards are compact and the filters wait behind
+/// «Отбор» (L2-04). Over the list: the section's title and count, the search, and over the pieces the order, the filters
+/// and «Подробно / Кратко». Under them: the first-launch page while the library is empty (B-99), «Недавние» (B-12), or
+/// the pieces (L2-01, B-60) or nothing found (B-143), with the pieces the app carries under a small library (L2-03); each
+/// card's «⋯» offers its details, a playlist, a tag and the deleting, the dialogs the pieces chosen get. A tap opens a piece on its screen (the root shows it); a piece without notes cannot open there
 /// in stage 1, and a notice says so. «Добавить пьесу» (B-26), the files not added (B-139), «Сведения о пьесе» (B-61) and
 /// what the library asks (`PolkaLibraryAsking`: a confirmation, a name, what to do to the pieces chosen) are dialogs over it.
 struct PolkaLibraryScreen: View {
@@ -29,6 +31,8 @@ struct PolkaLibraryScreen: View {
     /// The screen wider than high, measured under the keyboard too: the keyboard takes the list's room, and a portrait
     /// library whose search is typed must not turn into the landscape one.
     @State private var wideScreen: Bool?
+    /// The screen narrower than 640 (kit rules, «Ширины»), measured as `wideScreen` is.
+    @State private var narrowScreen = false
 
     private var text: UIText { UIText.of(library.language) }
 
@@ -50,8 +54,9 @@ struct PolkaLibraryScreen: View {
             .overlay { dialogs }
         }
         .background {
-            PolkaColor.paper
+            PolkaColor.ground
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wideScreen = $0 }
+                .onGeometryChange(for: Bool.self) { $0.size.width < PolkaMeasure.libraryNarrow } action: { narrowScreen = $0 }
                 .ignoresSafeArea()
         }
         .polkaPopoverHost()
@@ -78,17 +83,17 @@ struct PolkaLibraryScreen: View {
                                         sections: { sectionsOpen = true }, add: { choosingWay = true })
             }
             if !library.entries.isEmpty {
-                PolkaLibraryTop(library: library, browser: browser, wide: wide, title: title, count: count, text: text,
-                                ask: { asking = $0 })
+                PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrowScreen, title: title, count: count,
+                                text: text, ask: { asking = $0 })
             }
-            content(wide: wide)
+            content
         }
         .padding(.horizontal, wide ? PolkaSpace.xxl : PolkaSpace.lg)
         .padding(.top, wide ? PolkaSpace.lg : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    @ViewBuilder private func content(wide: Bool) -> some View {
+    @ViewBuilder private var content: some View {
         if library.entries.isEmpty {
             ScrollView {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {
@@ -99,22 +104,37 @@ struct PolkaLibraryScreen: View {
                 .padding(.vertical, PolkaSpace.lg)
             }
         } else if browser.recentShown {
-            PolkaLibraryRecent(items: library.continuing, wide: wide, text: text, open: open, details: { details = $0 })
+            PolkaLibraryRecent(items: library.continuing, layout: layout, text: text, open: open, more: more)
         } else if browser.list.found == 0 && library.query.narrows {
             PolkaLibraryNothingFound(query: library.query, withoutFilters: browser.list.withoutFilters, text: text,
                                      clearFilters: browser.clearFilters)
             Spacer(minLength: 0)
         } else {
-            PolkaLibraryPieces(list: browser.list, wide: wide,
-                               indexed: wide && library.query.sort == .title && library.query.search.isEmpty,
-                               text: text, folded: browser.folded, fold: browser.fold, open: open, details: { details = $0 },
-                               chosen: browser.chosen, choose: browser.tick) {
-                let more = StarterPieces.all.filter { library.copy(of: $0) == nil }
-                if library.entries.count < StarterPieces.all.count && !library.query.narrows && !more.isEmpty {
-                    PolkaLibraryStarters(pieces: more, first: false, text: text, open: openStarter)
+            PolkaLibraryPieces(list: browser.list, layout: layout, text: text, folded: browser.folded, fold: browser.fold,
+                               open: open, more: more, chosen: browser.chosen, choose: browser.tick) {
+                let others = StarterPieces.all.filter { library.copy(of: $0) == nil }
+                if library.entries.count < StarterPieces.all.count && !library.query.narrows && !others.isEmpty {
+                    PolkaLibraryStarters(pieces: others, first: false, text: text, open: openStarter)
                 }
             }
         }
+    }
+
+    /// How the cards lay out: «Кратко» as chosen, else whole, compact under 640 (kit rules, «Ширины»).
+    private var layout: PolkaLibraryCardLayout {
+        browser.look == .brief ? .brief : narrowScreen ? .narrow : .wide
+    }
+
+    /// What a card's «⋯» offers (kit rules, «Справа»): «Сведения о пьесе», «Добавить в плейлист» while the playlists can
+    /// change, «Поставить тег», «Удалить пьесу…», each the dialog it opens from elsewhere.
+    private func more(_ entry: LibraryEntry) -> [PolkaAction] {
+        var actions = [PolkaAction(title: text["polkaLibrary.details"]) { details = entry }]
+        if library.playlistsEditable {
+            actions.append(PolkaAction(title: text["polkaLibrary.choose.playlist"]) { asking = .playlistPieces([entry.url]) })
+        }
+        actions.append(PolkaAction(title: text["polkaLibrary.choose.tag"]) { asking = .tagPieces([entry.url]) })
+        actions.append(PolkaAction(title: text["polkaLibrary.delete.ask"]) { asking = .delete([entry.url]) })
+        return actions
     }
 
     /// The section shown: «Недавние», «Все пьесы», or the tag or playlist the pieces are narrowed to.

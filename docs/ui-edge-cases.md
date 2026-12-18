@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -146,6 +146,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   страницам» the view that holds it opens, whatever offset across the row was kept; «Лентой» scrolls to it as before, so
   either way the notes come back on the page left, not the first · as a place gone to (E-score-14), the PDF's own
   (E-pdf-7) · v1.7 r-1; node test `view-anchor`, page scenario `score-page-turn` (b-1), `PageViewTests`
+- `E-score-28` · A key or a pedal pressed while the row a finger let go is still coming to rest (the browser has snapped
+  it, its settling timer has not run yet) · the row comes to rest first and the turn goes from the view the player sees,
+  not the one the finger left; before, the turn counted from the old view and could do nothing · as the row at rest
+  (E-score-21 for the turn by hand) · 2.0 stage 2 (page scenario `score-page-drag` step 16 failed now and then on CI);
+  page scenario `score-page-drag`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower
@@ -2203,6 +2208,35 @@ Format: id · the case · what the app does · source · tests.
   piece, the same recording with its segment and settings, no second piece; a protected or unreadable file is
   refused in a notice and the recording stays as it was · brief 4.13.2, lane C's question 13 ·
   `RecordingIntakeTests.testTheSoundBroughtBackIsKeptAsThatRecordingsSound`
+
+## The library of 2.0 «Полка» (stage 1, lane library-redo)
+
+The library's card, letter groups, index, «Подробно/Кратко» and widths (kit rules, «Библиотека»; canvas L2-01 to
+L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
+
+- `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
+  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound; a piece with notes never worked
+  from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the device keeps is said
+  (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
+  (`PolkaLibraryRulesTests.testARecordingAloneHasNoPlaceMadeUp`)
+- `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
+  order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
+  for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0
+  stage 1 lane library-redo (`PolkaLibraryListTests.testFewerThanTwentyPiecesStandInOneListWithoutGroups`)
+- `E-polka-library-3` · The index when grouped by composer · it shows the initials of the composers' surnames, which the list is sorted by (two composers on one
+  letter are one mark, their pieces counted together); the group «Без композитора» has no letter, and while it is the
+  first group in view no letter is current · the index stands in every width (kit), and a letter that leads nowhere would be a dead control ·
+  2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfTheGroupAtTheTop`)
+- `E-polka-library-4` · The current letter of the index · the letter of the first group whose header is in view; a
+  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and the headers in
+  view decide again once it has · as the system's section index ·
+  2.0 stage 1 lane library-redo
+- `E-polka-library-5` · «Отбор» (filters in a narrow window) opened, then a tap outside it · it closes and keeps what
+  was chosen; the button is drawn chosen while a filter is on · as every popover of the app (`E-popover-1`) · 2.0
+  stage 1 lane library-redo
+- `E-polka-library-6` · «⋯» of a card while pieces are being chosen («Выбрать») · it is not shown; the card's press
+  ticks the piece, and the actions are the bar's of the choice · one action for one press (HIG: editing mode) · 2.0
+  stage 1 lane library-redo
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 
