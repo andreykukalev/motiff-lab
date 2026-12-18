@@ -1890,6 +1890,8 @@ are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' play
   the place is the frame heard, not the one the stretch unit took in: what the unit holds is not heard yet, as many
   frames at any speed, so Play after a pause skips nothing · as E-recloop-12 · 18.12 fix
   (`RecordingRunTests.testTheFramesTheStretchUnitHoldsAreNotHeardYetAtAnySpeed`)
+- `E-recloop-14` · A pause, a change of the pause between laps or a new route while a lap's last frames play out · the
+  sound goes on at the loop's start, one lap more, never past the loop to the file's end · brief 4.13.10 · (`RecordingRunTests`)
 
 ## The recording's screen of 2.0 «Полка» (stage 2, lane screen, part 1)
 

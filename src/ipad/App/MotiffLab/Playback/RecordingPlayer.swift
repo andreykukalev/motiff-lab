@@ -456,7 +456,8 @@ final class RecordingPlayer: ObservableObject {
         resting?.cancel()
         resting = nil
         guard run != nil else { return }
-        let at = heardPlace()
+        let heard = heardPlace()
+        let at = run?.plan.goesOn(from: heard, loop: loop) ?? heard
         close(at: at.frame, laps: at.laps)
         // What the unit still holds of the sound is dropped: a pause is silent at once, also at a quarter of the speed.
         // A lap or the file that ended by itself (`rest`, `end`) was played out through it first (E-recloop-12).

@@ -93,6 +93,19 @@ final class RecordingRunTests: XCTestCase {
         XCTAssertEqual(RecordingRun.wait(300, flush: 4_410, held: 0, rate: 0, speed: 1), 300, "a recording not loaded yet")
     }
 
+    func testALapStoppedWhileItsSilencePlaysOutGoesOnAtTheLoopsStart() {
+        let lapped = RecordingRun(from: 1_000, loop: 1_000..<3_000, length: 10_000, seamless: false)
+        let played = lapped.place(after: 5_000)
+        XCTAssertEqual(played.frame, 3_000, "past the lap's end the place waits at it while the silence plays")
+        let on = lapped.goesOn(from: played, loop: 1_000..<3_000)
+        XCTAssertEqual(on.frame, 1_000, "the loop's start, never on to the file's end")
+        XCTAssertEqual(on.laps, 1)
+        let inside = lapped.place(after: 500)
+        XCTAssertEqual(lapped.goesOn(from: inside, loop: 1_000..<3_000).frame, 1_500, "inside the lap the place stays")
+        let once = RecordingRun(from: 1_000, loop: nil, length: 10_000, seamless: false)
+        XCTAssertEqual(once.goesOn(from: once.place(after: 20_000), loop: nil).frame, 10_000, "no loop: the file's end")
+    }
+
     func testFramesAndWholeMilliseconds() {
         XCTAssertEqual(RecordingRun.frame(at: 1_500, rate: 44_100), 66_150)
         XCTAssertEqual(RecordingRun.milliseconds(at: 66_150, rate: 44_100), 1_500)

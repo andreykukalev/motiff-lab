@@ -38,6 +38,14 @@ struct RecordingRun: Equatable, Sendable {
         return (lap.lowerBound + (heard - lead) % round, 1 + Int((heard - lead) / round))
     }
 
+    /// Where the sound goes on from `at` once the run is stopped (a pause, a change of the pause between laps, a new
+    /// route): a lap whose every frame was heard (its silence was playing out) goes on at the `loop`'s start, one lap
+    /// more, never past the loop to the file's end while the loop holds (E-recloop-14).
+    func goesOn(from at: (frame: Int64, laps: Int), loop: Range<Int64>?) -> (frame: Int64, laps: Int) {
+        guard rounds, let loop, !loop.isEmpty, at.frame >= first.upperBound else { return at }
+        return (loop.lowerBound, at.laps + 1)
+    }
+
     /// How many laps wait on the node behind the stretch sounding, so that `frames` of sound are always queued and a short
     /// loop never runs dry before its next lap is scheduled; at least two.
     func lapsQueued(ahead frames: Int64) -> Int {
