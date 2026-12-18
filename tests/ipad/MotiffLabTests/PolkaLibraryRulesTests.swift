@@ -101,12 +101,22 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: piece, card: card, text: russian), "ля минор · 3/8")
     }
 
-    /// A piece that is its recording alone: the library keeps no place in its sound, so «Ваше место» says «—», never a
-    /// made-up value, and its key line says it has no notes.
-    func testARecordingAloneHasNoPlaceMadeUp() {
+    /// E-polka-library-1, Andrei's answer 4 of 18.12: a piece that is only its recording says where the musician stopped
+    /// in it, as this iPad keeps it («3:12 записи», kit), or that it was never opened; no place is made up; its key line
+    /// says it has no notes.
+    func testARecordingAloneSaysWhereTheMusicianStoppedInIt() throws {
+        let suite = "PolkaLibraryRulesTests.recording"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
         var recording = entry("Этюд на слух")
         recording.sources = [.recording]
-        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian), .unknown)
+        recording.recording = "src_rec"
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .notOpened)
+        ViewStates.keepRecordingPlace(192_400, "Этюд на слух", "src_rec", in: defaults)
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .at("3:12 записи"))
+        ViewStates.keepRecordingPlace(0, "Этюд на слух", "src_rec", in: defaults)
+        XCTAssertEqual(PolkaLibraryFactsWords.place(nil, entry: recording, text: russian, defaults: defaults), .at("начало"),
+                       "opened and left at its start")
         XCTAssertEqual(PolkaLibraryFactsWords.spokenKey(entry: recording, card: nil, text: russian), "нот пока нет")
     }
 

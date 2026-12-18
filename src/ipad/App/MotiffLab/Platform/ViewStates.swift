@@ -111,6 +111,12 @@ enum ViewStates {
     static func pdfKey(_ id: String) -> String { "motiff.view.pdf.\(id)" }
     /// The page last under the bar, as the PDF view always kept it, the web app's `pdf.page.<id>` too.
     static func pdfPageKey(_ id: String) -> String { "motiff.pdf.page.\(id)" }
+    /// Where the musician stopped in a recording, in milliseconds, by the piece's project id and the recording's
+    /// original (Andrei's answer 4 of 18.12): kept on this iPad only, as the recording's sound is (0030), by its screen
+    /// as it goes or the app leaves it, and sought to, paused, as it opens again (`PolkaRecordingSession`); the library
+    /// card's «3:12 записи» for a piece that is only its recording (`PolkaLibraryFactsWords.place`). The notes' resume
+    /// point is no home for it: it counts the score's ticks, which a recording has none of.
+    static func recordingPlaceKey(_ project: String, _ original: String) -> String { "motiff.recording.place.\(project).\(original)" }
 
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
@@ -130,6 +136,14 @@ enum ViewStates {
     static func keep(_ state: PdfViewState, _ id: String, in defaults: UserDefaults = .standard) {
         defaults.set(try? JSONEncoder().encode(state), forKey: pdfKey(id))
         defaults.set(state.page, forKey: pdfPageKey(id))
+    }
+
+    static func recordingPlace(_ project: String, _ original: String, in defaults: UserDefaults = .standard) -> Int? {
+        defaults.object(forKey: recordingPlaceKey(project, original)) as? Int
+    }
+
+    static func keepRecordingPlace(_ milliseconds: Int, _ project: String, _ original: String, in defaults: UserDefaults = .standard) {
+        defaults.set(milliseconds, forKey: recordingPlaceKey(project, original))
     }
 
     /// Where a piece opened from its other view lands: as the player left this view, when it was kept on the device, else at

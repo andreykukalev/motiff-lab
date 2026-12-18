@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2072,6 +2072,14 @@ E-recscreen-12.
   · it says how to listen and not that «Повтор» and the speed work without notes, which only a piece that is its
   recording alone says · brief 4.13.9, the stage 2 screens check S10 · stage 2 screens fix
   (`PolkaRecordingSessionTests.testOnlyARecordingAloneSaysItWorksWithoutNotes`)
+- `E-recscreen-33` · A recording opened again, alone or from the notes' materials · it opens where the musician
+  stopped in it on this iPad, the cursor there and paused, its row in view, each recording of a piece its own place
+  (kept as its screen goes or the app leaves it, once its sound was opened; `ViewStates.recordingPlace`); heard to its
+  end it keeps its start; a place at or past the end of the sound this iPad has (a shorter file brought in its place)
+  opens at 0:00, and a sound not on this iPad keeps and seeks nothing. On the device only, as the sound is (0030): the
+  notes' resume point counts ticks in the project file, which a recording has none of · Andrei's answer 4 of 18.12
+  («как точка остановки у нот») · answers 18.12
+  (`PolkaRecordingSessionTests.testARecordingReopensPausedWhereTheMusicianStoppedAndItsCardSaysIt`)
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
@@ -2143,10 +2151,15 @@ The words written for these cases are in the lane's report for the stage.
   (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
 - `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
   of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
-  «0:12,4–0:25,8» is «13,4 с»; the ends are written to the tenth too, as R-01 writes them beside the length (one
-  formatter, `PolkaRecordingSession.time(of:)`, in the list, its dialogs and VoiceOver), so they add up (polish 18.12;
-  before, whole seconds as B-148 lists them) · R-01, the stage 2 screens check S8 («0:09–0:23 · длина 0:13») · stage 2
-  screens fix (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`)
+  «0:12,4–0:25,8» is «13,4 с»; the ends are written to the tenth too, as R-01 writes them beside the length, so they
+  add up: one formatter, `PolkaRecordingSession.span(from:to:)` and `length(from:to:)`, wherever a segment of the
+  recording is written: «Отрезки», its dialogs, the shelf's place block (its length over its ends, «13,4 с»,
+  «0:12,4–0:25,8», as R-01 and R-06 lay it, so both fit the block's one width; a start alone «с 0:12,4»), the line
+  under the wave, the notice of a segment taken off and VoiceOver, the wave drawn close or not (Andrei's answer 2 of
+  18.12; before, whole seconds as B-148 lists them, and on the shelf until 18.12) · R-01, the stage 2 screens check S8
+  («0:09–0:23 · длина 0:13») · stage 2 screens fix, answers 18.12
+  (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`,
+  `PolkaRecordingSessionTests.testFromHereAndToHereMakeTheSegmentTheBlockAndTheHintSay`)
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 
@@ -2304,11 +2317,14 @@ The library's card, letter groups, index, «Подробно/Кратко» and 
 L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
 
 - `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
-  «—», no place made up; the kit's «3:12 записи» waits for a kept place in the sound that the recording also opens at
-  (the stage 2 screens check S9: a question for Andrei, the card would otherwise name a place the piece does not open
-  at); a piece with notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what
-  music-core or the device keeps is said (`docs/ui-conventions.md`) · 2.0 stage 1 lane library-redo
-  (`PolkaLibraryRulesTests.testARecordingAloneHasNoPlaceMadeUp`)
+  a card not read yet says «—», no place made up; a piece that is its recording alone says where the musician stopped
+  in it on this iPad, «3:12 записи», the place it opens at (E-recscreen-33), «начало» at its start as the notes' card
+  says, else «ещё не открывали»; a piece with
+  notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the
+  device keeps is said (`docs/ui-conventions.md`); kit rules «Справа» («3:12 записи»), the stage 2 screens check S9,
+  Andrei's answer 4 of 18.12 · 2.0 stage 1 lane library-redo, answers 18.12
+  (`PolkaLibraryRulesTests.testARecordingAloneSaysWhereTheMusicianStoppedInIt`,
+  `PolkaRecordingSessionTests.testARecordingReopensPausedWhereTheMusicianStoppedAndItsCardSaysIt`)
 - `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
   order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
   for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0

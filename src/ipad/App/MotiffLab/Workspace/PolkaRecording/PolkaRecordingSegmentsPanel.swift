@@ -185,7 +185,7 @@ struct PolkaRecordingNaming: View {
     private func words(_ text: UIText) -> (title: String, field: String, action: String, line: String, name: String) {
         switch naming {
         case .saving(let stretch):
-            let span = text.format("polkaRecording.span", SourceLayers.duration(stretch.lowerBound), SourceLayers.duration(stretch.upperBound))
+            let span = session.span(from: stretch.lowerBound, to: stretch.upperBound)
             return (text["polkaRecording.saved.dialog.save"], text["polkaRecording.saved.dialog.field.segment"],
                     text["polkaRecording.saved.dialog.save"], text.format("polkaRecording.saved.dialog.line.segment", span), "")
         case .entry(let entry):
