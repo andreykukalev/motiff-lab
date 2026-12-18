@@ -20,9 +20,6 @@ final class SourcesController: ObservableObject {
     @Published private(set) var progress: String?
     /// Notes just recognised, shown highlighted once.
     @Published var fresh: String?
-    /// The recording heard over the view shown («Исполнение», `PerformanceCapsule`); nil while none is. Picking a view
-    /// leaves it as it is (v0.10, finding 24).
-    @Published var performance: String?
     /// The draft of another piece a fragment just went into (v1.2, collage), whose toast offers «Открыть»; nil while none
     /// is told (`DraftElsewhereToast`).
     @Published var addedElsewhere: DraftAddedElsewhere?
@@ -35,10 +32,6 @@ final class SourcesController: ObservableObject {
     private(set) var projectId: String?
     /// The project file the piece is saved to; nil for none.
     private(set) var file: URL?
-    /// The screen of the piece's other view this one handed the recording to (`handOver`), until it goes.
-    private var handedTo: URL?
-    /// The sound of the recording heard (`PerformanceCapsule`): the app's one, so it goes on from screen to screen.
-    var listening = RecordingListening.shared
     /// Keeps the screen's view and opens the piece's project file again in its place.
     var reopen: (() async -> Void)?
     let text = UIText.current
@@ -48,8 +41,7 @@ final class SourcesController: ObservableObject {
         if let handed { layers = handed }
     }
 
-    /// The piece's sources as it opens; the sounds of recordings deleted meanwhile leave this iPad. The recording the
-    /// screen before handed over (`handOver`) goes on over this one when this piece shows it, and stops when it does not.
+    /// The piece's sources as it opens; the sounds of recordings deleted meanwhile leave this iPad.
     func load(piece: Int32, file: URL?) async {
         self.piece = piece
         self.file = file
@@ -58,74 +50,9 @@ final class SourcesController: ObservableObject {
             projectId = facadeObject(answer)?["projectId"] as? String
         }
         // Only from an answer read: a piece whose sources could not be read keeps every sound.
-        let read = await refresh()
-        if read, let projectId {
+        if await refresh(), let projectId {
             OriginalSounds.forget(project: projectId, keeping: Set(layers.originals.filter { !$0.isRemoved && $0.isRecording }.map(\.id)))
         }
-        takeHanded(by: file, read: read, gone: Task.isCancelled)
-    }
-
-    /// The recording the screen before handed to the screen of `file` (`handOver`): heard on here when the sources were
-    /// read and this switch shows it; its sound stops when they were not, when it does not, or when the screen has gone
-    /// while they were read (its task cancelled: no capsule would ever show it).
-    func takeHanded(by file: URL?, read: Bool, gone: Bool) {
-        guard let handed = SourcesHandover.performance(for: file) else { return }
-        if read, !gone, layers.shownViews.contains(where: { $0.id == handed && $0.kind == "performance" }) {
-            performance = handed
-        } else {
-            listening.cancelHandOver()
-        }
-    }
-
-    /// The screen of `file` shows no switch, so not the recording the screen before handed over (`handOver`): its sound
-    /// stops.
-    func stopHandedRecording(for file: URL?) {
-        if SourcesHandover.performance(for: file) != nil { listening.cancelHandOver() }
-    }
-
-    /// The screen of `file` goes without handing the piece over (Back, ✕, or a switch to its other view that never ran):
-    /// the recording handed to it or by it is heard no more once no capsule shows it (v0.10 s-2 review).
-    func leave(_ file: URL?) {
-        _ = SourcesHandover.performance(for: file)
-        withdrawHandOver()
-        listening.cancelHandOver()
-    }
-
-    /// The switch to the piece's other view came back (`handOver` before it). When it never ran, the piece is still open
-    /// here: the hand-over is withdrawn, so this screen's capsule going (focus, ✕, Back) stops the sound as before, and a
-    /// later switch finds no recording left waiting for it (v0.10 s-2 review, round 2).
-    func switchReturned() {
-        guard handedTo != nil, !ClosedPieces.isClosed(piece) else { return }
-        withdrawHandOver()
-        listening.cancelHandOver()
-    }
-
-    /// The screen went, the piece handed over (its piece closed): the hand-over went through, nothing is withdrawn.
-    func handedAway() {
-        handedTo = nil
-    }
-
-    /// ✕ on the capsule: the recording is put away, and no screen it was handed to hears it later.
-    func putAway() {
-        performance = nil
-        withdrawHandOver()
-    }
-
-    private func withdrawHandOver() {
-        guard let handedTo else { return }
-        _ = SourcesHandover.performance(for: handedTo)
-        self.handedTo = nil
-    }
-
-    /// The screen hands the piece over to its other view, the screen of `file` (the PDF or the notes of the same project
-    /// file): that screen draws this switch from its first frame, and the recording heard goes on over it (v0.10,
-    /// finding 24).
-    func handOver(to file: URL?) {
-        SourcesHandover.give(layers, to: file)
-        guard let performance, let file else { return }
-        SourcesHandover.give(performance: performance, to: file)
-        handedTo = file
-        listening.handOver()
     }
 
     /// Reads the sources again; false when music-core did not answer them.
@@ -134,9 +61,6 @@ final class SourcesController: ObservableObject {
         let request = OriginalSounds.request(project: projectId)
         guard let read = await PieceCore(piece: piece).sourceLayers(request).value.map(SourceLayers.init) else { return false }
         layers = read
-        if let performance, !layers.views.contains(where: { $0.id == performance && $0.kind == "performance" && !$0.hidden }) {
-            self.performance = nil
-        }
         return true
     }
 
@@ -146,7 +70,6 @@ final class SourcesController: ObservableObject {
     /// way to the working notes.
     func setHidden(_ id: String, _ hidden: Bool) async {
         await change(.sourcesViewHide, ["id": id, "hidden": hidden])
-        if hidden, performance == id { performance = nil }
     }
 
     /// A PDF or photos added as an original without recognising it (photos of pages as one PDF of images, `kind`
@@ -200,7 +123,6 @@ final class SourcesController: ObservableObject {
         guard let before = await snapshot() else { return }
         let versions = versionIds
         guard await change(.sourcesOriginalRemove, ["id": original.id, "withNotes": withNotes, "now": Self.now()]) != nil else { return }
-        if performance == original.id { performance = nil }
         await removed(SourcesToast(text: text[withNotes ? "sources.sheet.toastGoneWith" : "sources.sheet.toastGone"], undo: .restore(before)), versions: versions)
     }
 

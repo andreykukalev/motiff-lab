@@ -22,7 +22,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
   `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
   changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
-  to the model. What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
+  to the model; `playOnce` holds a stretch and plays it once, its lap's end stopping the sound at its start (a draft's
+  «Как на записи», `ScoreDraftPlaces.hearTechnique`). What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
   `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start. Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
   is over) waits it (`rest`). A run's last stretch (a lap a pause follows, the file's end) has silence behind it

@@ -96,24 +96,28 @@ final class PlaybackBaselineTests: XCTestCase {
         let away = metronome.running
         XCTAssertFalse(away, "and in the background")
 
-        let url = try silence()
-        let listening = RecordingListening()
-        defer { listening.stop() }
-        listening.toggle(url)
-        let heard = listening.playing
-        XCTAssertTrue(heard, "the recording plays in its own player")
+        // The recording's own player since 2.0 (the recording's screen, a draft's «Как на записи»).
+        let recording = RecordingPlayer()
+        defer { recording.shutdown() }
+        await recording.load(try silence())
+        recording.apply(.press)
+        let heard = recording.state
+        XCTAssertEqual(heard, .playing, "the recording plays in its own player")
         await route(.oldDeviceUnavailable)
-        let paused = listening.playing
-        XCTAssertFalse(paused, "the headphones gone: the recording pauses")
-        listening.toggle(url)
-        await until { listening.heardAt > 300 }
-        let playing = listening.playing
-        XCTAssertTrue(playing, "it plays on")
+        let paused = recording.state
+        XCTAssertEqual(paused, .stopped, "the headphones gone: the recording pauses")
+        recording.apply(.press)
+        await until { recording.heard > 300 }
+        let playing = recording.state
+        XCTAssertEqual(playing, .playing, "it plays on")
         await appGoesAway()
-        let inBackground = listening.playing
-        let shown = listening.elapsed
-        let at = listening.heardAt
-        XCTAssertFalse(inBackground, "the app gone to the background: paused")
-        XCTAssertEqual(shown, at, "its time shows where it paused")
+        let (inBackground, at, why) = (recording.state, recording.heard, recording.halt)
+        XCTAssertEqual(inBackground, .stopped, "the app gone to the background: paused")
+        XCTAssertGreaterThan(at, 300, "where it was heard")
+        XCTAssertEqual(why, .interrupted, "and the screen says why")
+        try await Task.sleep(for: .milliseconds(150))
+        let (still, waited) = (recording.state, recording.heard)
+        XCTAssertEqual(still, .stopped, "it stays paused when the player comes back")
+        XCTAssertEqual(waited, at, "its time shows where it paused")
     }
 }
