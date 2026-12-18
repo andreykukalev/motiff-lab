@@ -282,6 +282,10 @@ enum LibraryShelf {
     /// How many tags the library's column lists before «Все теги» (brief 7.22, item 5).
     static let columnTagCount = 4
 
+    /// From how many pieces found the library's list stands in groups by letter or composer (kit rules «Полка»,
+    /// «Библиотека: карточка пьесы», L2-01, L2-03); fewer stand in one list.
+    static let groupsFrom = 20
+
     /// The shelf's tags from the one on most pieces down, those on as many pieces in the language's order; a tag is one
     /// whatever its letter case, as `tags` keeps it. The pieces are counted in one pass over the shelf.
     static func tagsByUse(_ entries: [LibraryEntry], locale: Locale) -> [String] {

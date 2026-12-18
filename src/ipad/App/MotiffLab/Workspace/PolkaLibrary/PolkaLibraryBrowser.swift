@@ -8,12 +8,21 @@ import SwiftUI
 /// thread for each change of the query or the pieces, the one before cancelled, and timed per key
 /// (`PolkaSpeed.librarySearch`), so typing never waits on it (docs/performance.md: within 100 ms of each key); with it,
 /// how many pieces each saved selection finds now. It also owns the saved selections (`PolkaLibrarySelections`) and the
-/// pieces chosen with «Выбрать» (brief 6.8.2 items 7, 8).
+/// pieces chosen with «Выбрать» (brief 6.8.2 items 7, 8), and the cards' look, «Подробно» or «Кратко» (kit rules,
+/// «Библиотека: карточка пьесы»: chosen in the header, kept on this iPad beside the selections).
 @MainActor
 final class PolkaLibraryBrowser: ObservableObject {
     enum Section: Equatable {
         case recent, pieces
     }
+
+    /// The cards whole («Подробно», L2-01) or one row of 64 each («Кратко», L2-06).
+    enum Look: String, CaseIterable, Sendable {
+        case detailed, brief
+    }
+
+    /// Where the look chosen is kept, beside `PolkaLibrarySelections.key`.
+    static let lookKey = "motiff.polka.libraryLook"
 
     /// The section chosen; «Недавние» at first, which shows the pieces instead while none has been opened.
     @Published var section = Section.recent
@@ -25,6 +34,10 @@ final class PolkaLibraryBrowser: ObservableObject {
     @Published private(set) var selectionCounts: [String: Int] = [:]
     /// The pieces ticked while «Выбрать» is on; nil while it is off.
     @Published private(set) var chosen: Set<URL>?
+    /// The cards' look, written to the iPad's defaults as it is chosen.
+    @Published var look: Look {
+        didSet { defaults.set(look.rawValue, forKey: Self.lookKey) }
+    }
 
     let library: LibraryModel
     private let locale: Locale
@@ -37,6 +50,7 @@ final class PolkaLibraryBrowser: ObservableObject {
         locale = Locale(identifier: library.language)
         self.defaults = defaults
         selections = PolkaLibrarySelections.read(defaults)
+        look = defaults.string(forKey: Self.lookKey).flatMap(Look.init(rawValue:)) ?? .detailed
         watching = library.$query.combineLatest(library.$entries, $selections)
             .sink { [weak self] query, entries, selections in self?.relist(entries, query, selections) }
     }

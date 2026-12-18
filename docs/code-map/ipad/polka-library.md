@@ -18,35 +18,45 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
-  in groups by letter, composer or date opened, the count without the filters (B-143), `tagged`; the search's words
+  in groups by letter or composer from `LibraryShelf.groupsFrom` (20) pieces found, fewer in one list without a header
+  (`.all`), by date opened at any count; the index's letters (`index`, composers' initials when grouped by composer) and
+  the one current for the headers in view (`indexLetter(shown:)`); the count without the filters (B-143), `tagged`; the search's words
   (`words`), the fields they were found in (`matchedBy`, «Найдено по названию») and where they stand in a line (`marks`,
   the band of B-59).
 - `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown, the list made off the main thread for each
   change of the query, the pieces or the selections (the one before cancelled; signpost `library-search`) with how many
   each saved selection finds, the groups folded, the saved selections (save, show, delete) and the pieces ticked with
-  «Выбрать» (`chosen`, `tick`, `chosenPieces`); the sections write `LibraryModel.query`, the one owner of the search and
+  «Выбрать» (`chosen`, `tick`, `chosenPieces`), and «Подробно/Кратко» (`look`, kept in `UserDefaults`, key
+  `motiff.polka.libraryLook`); the sections write `LibraryModel.query`, the one owner of the search and
   filters.
 - `PolkaLibrarySelections.swift`: `PolkaLibrarySelection` (a search and filters by name) and `PolkaLibrarySelections`
   (kept in `UserDefaults` on the iPad; `saving`: one of the same name takes the new ones).
 - `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped, as
   `project.card` answers) and `PolkaLibraryFacts`, the cards read as lines come into view, off the main thread, kept
   while the file's date and size are the same; the starters' read once from their own files.
-  `PolkaLibraryRowFacts.swift`: `PolkaLibraryFactsWords` (the card in words: «ля минор · 3/8», «такты 1–8», a PDF's
-  page, «70 % · повтор»), `PolkaLibraryKeyLine` (an inferred key marked by the approximate sign in `app`, «♩» in the
-  music face), `PolkaLibraryMarked` (the words searched for on `band`).
+  `PolkaLibraryCardFacts.swift`: `PolkaLibraryFactsWords` (the card in words: «ля минор · 3/8», an assumed key as
+  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: «такты 1–8», a PDF's page, «ещё не открывали» or
+  «—», «70 % · повтор»), `PolkaLibraryMarked` (the words searched for on `band`).
 - `PolkaLibraryScreen.swift`: both orientations (the column beside the list, or over it from «Разделы»; the shape is
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
-  starter opens). `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters,
+  starter opens); the card's layout by width (`narrowScreen`, under `PolkaMeasure.libraryNarrow` the compact card) and
+  «Кратко», and the actions of a card's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
+  `PolkaLibraryTop.swift`: title, count, search, order, «Выбрать», filters (in a narrow window behind «Отбор», a
+  popover), «Подробно/Кратко»,
   the choosing bar or «N из M. Найдено по …» (`PolkaLibraryFoundWords`); the portrait bar. `PolkaLibrarySections.swift`:
   the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы», «Настройки»). `PolkaLibraryHeader.swift`: the search field
   (`polkaLibraryField`), the filters, the order, the tick box.
-- `PolkaLibraryPieces.swift` (lazy list, pinned group headers, folding), `PolkaLibraryIndex.swift` (the letters at the
-  edge, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`), `PolkaLibraryRow.swift` (a piece's
-  row, its tags and materials, `LibrarySource.polkaIcon`; the hair line under a recent row is «Недавние»'s, under its arrow too),
-  `PolkaLibraryRecent.swift` («Продолжить», the recent rows, «Из чего состоит пьеса»), `PolkaLibraryEmpty.swift`
-  (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries, the first launch's ways).
+- `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
+  `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters
+  at the edge in every width, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`; the current
+  letter on ink, empty ones `nodata`; adjustable for VoiceOver), `PolkaLibraryCard.swift` (a piece's card, kit
+  block 1: `PolkaLibraryCardLayout` wide, narrow or brief; `PolkaLibraryCardFrame`, the white card with its one button
+  and a side, shared by the starters; materials and tags, `LibrarySource.onCard`, `polkaIcon`; «Ваше место»; «⋯»,
+  `PolkaLibraryMoreButton`), `PolkaLibraryRecent.swift` («Продолжить», the recent cards with tempo and how it was
+  played), `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries
+  as cards with «+ Добавить», the first launch's ways).
 - `PolkaLibraryAdd.swift`: `PolkaLibraryWay` (notes, PDF, photos of pages, recording, and the sound of a video, which
   opens the system's picker of «Фото», not Files: [polka-intake](polka-intake.md)); `offered`, the ways «Добавить пьесу» lists: no PDF or photos of pages until stage 7 opens them; one recording added opens on its screen, `PolkaLibraryAdding` (files
   added one by one through the kept paths, the pictures picked as one piece of pages, what made no piece and why; a
@@ -75,7 +85,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 
 The root: the library's model, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the groups folded, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
-and the pieces ticked. The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
+and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by `ScreensHook`'s reset).
+The pieces' list: the group headers in view (`PolkaLibraryShownGroups`). The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
 notice. The query stays
 `LibraryModel.query`; the piece open stays `LibraryModel.piece`.
 
@@ -84,7 +95,8 @@ notice. The query stays
 None in `docs/ux-baseline.md` yet; the stage-1 draft's journeys `resume` and `library-sections` in
 `tests/ipad/MotiffLabScreens/ScreensUITests.swift` walk it, `SpeedUITests.swift` times opening, searching and scrolling
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
-within a key), `PolkaLibraryRulesTests.swift` (marks, «Найдено по …», the card and its words, selections, tag edits),
+within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
+«Найдено по …», the card and its words, «Ваше место», material words, the look kept, selections, tag edits),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
-`tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures), `PolkaPieceUITests.swift`
+`tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures, «Кратко», details through «⋯»), `PolkaPieceUITests.swift`
 (Für Elise opened from the first-launch page).

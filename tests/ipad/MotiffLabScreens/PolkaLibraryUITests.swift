@@ -6,7 +6,8 @@ import XCTest
 /// screen and back by «Библиотека» to «Недавние» (B-12); two more of the pieces the app carries added from under «Все
 /// пьесы» (B-58); the order by composer (B-60); a search that finds, its words marked, saved as a selection (B-59), and one
 /// that finds nothing (B-143); «Выбрать» with a piece ticked, «Поставить тег» and the one confirmation of «Удалить…»;
-/// «Все теги»; and «Сведения о пьесе» (B-61) with the confirmation of «Удалить пьесу…». Landscape and light always; portrait (where «Разделы» opens the sections, P-05) and the dark theme as
+/// «Все теги»; «Кратко» and back to «Подробно» (L2-06); and «Сведения о пьесе» (B-61) from a card's «⋯» (L2-05) with the
+/// confirmation of «Удалить пьесу…». Landscape and light always; portrait (where «Разделы» opens the sections, P-05) and the dark theme as
 /// well when the pictures are asked for (SCREENS_DIR), as the gallery does.
 @MainActor
 final class PolkaLibraryUITests: XCTestCase {
@@ -101,9 +102,21 @@ final class PolkaLibraryUITests: XCTestCase {
         walk.shot("library-tags")
         try walk.press(walk.button("Закрыть"), "the close of «Все теги»")
 
-        // The details from the button at the row's end, in the list of all pieces.
         try section(walk, wide: wide, beginning: "Все пьесы")
-        try walk.press(walk.button("Сведения о пьесе, Für Elise"), "«Сведения о пьесе» at Für Elise's row")
+        try cards(walk)
+    }
+
+    /// «Кратко» and a card's «⋯», in the list of all pieces.
+    private func cards(_ walk: Walk) throws {
+        // «Кратко»: one line a card, its button still named by title and composer (L2-06), kept until «Подробно».
+        try walk.press(walk.button("Кратко"), "«Кратко»")
+        try walk.need(walk.button(beginning: "Für Elise"), "Für Elise in the brief list")
+        walk.shot("library-brief")
+        try walk.press(walk.button("Подробно"), "«Подробно»")
+
+        // The details from the card's «⋯».
+        try walk.press(walk.button("«Für Elise»: сведения, плейлист, тег, удалить"), "«⋯» at Für Elise's card")
+        try walk.press(walk.button("Сведения о пьесе"), "«Сведения о пьесе» in «⋯»")
         try walk.need(walk.element("Название"), "the piece's details")
         walk.shot("library-details")
         try walk.press(walk.button("Удалить пьесу…"), "«Удалить пьесу…»")
