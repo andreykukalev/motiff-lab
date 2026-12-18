@@ -6,7 +6,9 @@ import SwiftUI
 /// the faster it steps (PolkaHold; the speed's, kit rules «Скорость»). For VoiceOver the group is one adjustable element
 /// named by `name` («Темп»), its value the number. With `open` the number is a button too (the shelf's speed opens its
 /// popover, PolkaSpeedControl), and VoiceOver has it as the element's named action. `wide`, the group takes the width
-/// it is given, its number in the middle (the steppers of «Звук записи», B-147).
+/// and the height it is given, its number in the middle (the steppers of «Звук записи», B-147, side by side as tall as
+/// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
+/// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»).
 struct PolkaTempo: View {
     let value: String
     let caption: String?
@@ -22,18 +24,23 @@ struct PolkaTempo: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        HStack(spacing: 0) {
-            step(.minus, slower, enabled: canSlow)
-            if let open {
-                Button(action: open.perform) { number }
-                    .buttonStyle(PolkaPressStyle(surface: surface, cornerRadius: PolkaRadius.md, raised: true))
+        Group {
+            if wide, let caption {
+                ViewThatFits(in: .horizontal) {
+                    steps(caption: caption)
+                    VStack(spacing: 0) {
+                        steps(caption: nil)
+                        Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
+                            .multilineTextAlignment(.center)
+                            .padding([.horizontal, .bottom], PolkaSpace.sm)
+                    }
+                }
             } else {
-                number
+                steps(caption: caption)
             }
-            step(.plus, faster, enabled: canSpeed)
         }
         .foregroundStyle(surface.ink)
-        .frame(minHeight: PolkaSize.control)
+        .frame(minHeight: PolkaSize.control, maxHeight: wide ? .infinity : nil)
         .background(surface.raised, in: shape)
         .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
@@ -51,14 +58,32 @@ struct PolkaTempo: View {
         }
     }
 
-    private var number: some View {
+    /// −, the number with `caption` under it, +.
+    private func steps(caption: String?) -> some View {
+        HStack(spacing: 0) {
+            step(.minus, slower, enabled: canSlow)
+            if let open {
+                Button(action: open.perform) { number(caption: caption) }
+                    .buttonStyle(PolkaPressStyle(surface: surface, cornerRadius: PolkaRadius.md, raised: true))
+            } else {
+                number(caption: caption)
+            }
+            step(.plus, faster, enabled: canSpeed)
+        }
+    }
+
+    /// The number over its caption; in a wide group the caption on one line, as wide as the room between − and +
+    /// (B-147), or it goes under them.
+    private func number(caption: String?) -> some View {
         VStack(spacing: PolkaSpace.xs) {
             Text(value).polkaText(PolkaType.tempo).monospacedDigit()
             if let caption {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
+                    .lineLimit(wide ? 1 : nil)
+                    .fixedSize(horizontal: wide, vertical: false)
             }
         }
-        .padding(.horizontal, PolkaSpace.sm)
+        .padding(.horizontal, wide ? 0 : PolkaSpace.sm)
         .frame(maxWidth: wide ? .infinity : nil, minHeight: PolkaSize.control)
     }
 

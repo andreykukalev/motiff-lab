@@ -2055,6 +2055,10 @@ E-recscreen-12.
   the iPad are the same numbers, only drawn anew, so nothing kept is read again · brief 7.26, kit «Запись: отрезок,
   курсор, скорость» (no range given: the floor is this fix's, asked of Andrei) · 18.12 fix
   (`RecordingWaveTests.testALevelStandsAsHighAsItsDecibelsAboveTheFloor`); a video's sound's wave is drawn the same
+- `E-recscreen-29` · The unit under a pitch stepper of «Звук записи» («полутонов», «центов») in a narrow panel or
+  with a large text size · it stands on one line between − and + where it fits (B-147, no side padding), else under
+  them across the whole stepper, never broken inside a word; the two steppers are as tall as each other · the stage 2
+  screens check B2 (18.12: «полутон / ов» in landscape) · stage 2 screens fix; the iPad's check
 
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
