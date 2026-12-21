@@ -6,7 +6,8 @@ import SwiftUI
 /// owner's answer 1 of 7.22: off until turned on here; shown only where a half page comes, answer 7 of 1.20), the
 /// bars even or dense and the notes' size, «Игра с листа», and «Сведения о пьесе» (Andrei, 2026-12-16: the details open
 /// from here too; the canvas does not draw the row, so it stands after «Игра с листа») and «Что делает касание» (brief
-/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last). Its other rows (what shows in the
+/// 4.2.15, the owner's answer 10 of 7.22; not drawn either, so it stands last); before it, in a piece with a recording
+/// beside its notes, the piece's sources (PolkaMaterialsList; PS-01's «Ещё: о пьесе, источники нот, настройки»). Its other rows (what shows in the
 /// notes, another key, the settings) are the later stages'. Every choice is its owner's: PageViewModel, the device's
 /// settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: a hair rule over
 /// every row, the names in one column and the choices in the other (the two groups of segments as wide as each other),
@@ -17,6 +18,9 @@ struct PolkaPieceMore: View {
     let session: PolkaPieceSession
     /// The screen's shape, which «Размер» is chosen for.
     let landscape: Bool
+    /// The piece's notes and recordings: with a recording beside the notes, they are chosen here (the notes' top bar
+    /// names no source, Andrei's answer 7 of 21.12).
+    @ObservedObject var materials: PolkaPieceMaterials
     /// Opens «Сведения о пьесе»; nil for a piece the library has no line for.
     let details: (() -> Void)?
     /// Opens «Что делает касание».
@@ -26,10 +30,11 @@ struct PolkaPieceMore: View {
     @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var largerNotes: LargerNotesModel
 
-    init(session: PolkaPieceSession, landscape: Bool, details: (() -> Void)? = nil, touches: @escaping () -> Void,
-         close: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
+         touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
+        self.materials = materials
         self.details = details
         self.touches = touches
         self.close = close
@@ -84,6 +89,10 @@ struct PolkaPieceMore: View {
                 session.startSightReading()
             }
             if let details { item(text["polkaLibrary.details"], sign: .icon(.info), action: details) }
+            if materials.offered {
+                PolkaRule()
+                PolkaMaterialsList(materials: materials, close: close)
+            }
             item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
         }
         .frame(width: PolkaSize.panelWidth)

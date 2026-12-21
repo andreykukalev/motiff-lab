@@ -33,6 +33,12 @@ final class PolkaRecordingSession: ObservableObject {
     /// How loud the recording is along its length; nil until its levels are read, and when they cannot be.
     @Published private(set) var wave: RecordingWave?
     @Published private(set) var notice: PolkaSessionNotice?
+    /// The whole strip, thin or open (PolkaStripModel): Play closes it.
+    let strip = PolkaStripModel()
+    /// The rows of the whole recording in view, as a stretch of it: the wave's view tells it (`sawRows`).
+    @Published private(set) var rowsInView: Range<Int>?
+    /// The moment the open strip was last touched at, which the rows bring into view.
+    @Published private(set) var wanted: Int?
     /// The wave drawn close (B-146); nil for the whole recording in rows.
     @Published private(set) var zoom: RecordingWaveZoom?
     /// The width of a row of the wave as last laid out, the wave's view's to tell: what a row drawn close shows is
@@ -157,6 +163,8 @@ final class PolkaRecordingSession: ObservableObject {
         player.objectWillChange.sink { [weak self] _ in self?.moves += 1 }.store(in: &following)
         player.$halt.compactMap { $0 }.sink { [weak self] halt in self?.say(halt) }.store(in: &following)
         settings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
+        // The strip opened or closed: what stands over the wave's foot stands over the open strip.
+        strip.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
         #if DEBUG
         ScreensProbe.recording = { [weak self] in self?.probed }
         #endif
@@ -181,6 +189,7 @@ final class PolkaRecordingSession: ObservableObject {
         guard sound == .ready else { return }
         let pressed = player.state == .stopped ? PolkaSpeed.begin(PolkaSpeed.playSound) : nil
         player.apply(.press)
+        if player.state == .playing { strip.take(.play) }
         bringIntoView(player.heard)
         guard let pressed else { return }
         if player.state == .playing {
@@ -283,6 +292,22 @@ final class PolkaRecordingSession: ObservableObject {
     /// Whether the sound is in the row drawn close (in the whole recording's rows the wave's view knows which it shows).
     var soundInView: Bool {
         zoom?.holds(player.heard, width: rowWidth, length: player.length) ?? true
+    }
+
+    /// The stretch of the recording on the screen, for the strip's window: the row drawn close, else the rows in view.
+    var stretchInView: Range<Int>? {
+        zoom.map { $0.rows(width: rowWidth, length: player.length).range(of: 0) } ?? rowsInView
+    }
+
+    /// The rows of the whole recording in view changed (the wave's view, their one teller). Changes `rowsInView`.
+    func sawRows(_ stretch: Range<Int>?) {
+        if stretch != rowsInView { rowsInView = stretch }
+    }
+
+    /// A touch of the open strip's track: that moment comes onto the screen, in the row drawn close or among the rows;
+    /// the cursor and the segment stay. Changes `zoom` or `wanted`.
+    func show(moment: Int) {
+        if zoom != nil { bringIntoView(moment) } else { wanted = moment }
     }
 
     /// The row drawn close pages on to the sound (the wave's following, «Вернуться к игре»).

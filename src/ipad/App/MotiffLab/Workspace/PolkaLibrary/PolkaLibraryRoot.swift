@@ -84,11 +84,11 @@ struct PolkaLibraryRoot: View {
                                          landing: intake.landing.flatMap { $0.file == piece.file ? $0.original : nil },
                                          landed: intake.landed, saved: { url in Task { await facts.want(url) } }) { library.piece = nil }
                             .id(piece.id)
-                            // Its card read as it opens, so the top line has its meter from the first open, a piece
-                            // whose line the library never showed too (C-01, P-01; S8 of the 1.22 screen check).
+                            // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
+                            // piece whose line the library never showed too.
                             .task(id: piece.file) { if let file = piece.file { await facts.want(file) } }
                     }
-                    pieceDialogs(piece)
+                    pieceDialogs(piece).environmentObject(facts)
                 }
             } else {
                 PolkaLibraryScreen(library: library, adding: adding, browser: browser, signedIn: account.player != nil,
@@ -143,7 +143,7 @@ struct PolkaLibraryRoot: View {
 
     private func details(of piece: OpenPiece) -> PolkaPieceDetails? {
         entry(of: piece).map {
-            PolkaPieceDetails(title: $0.title, composer: $0.composer, meter: facts.cards[$0.url]?.meter, told: pieceTold) {
+            PolkaPieceDetails(title: $0.title, told: pieceTold) {
                 pieceAsking = .details
             }
         }

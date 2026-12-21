@@ -1,18 +1,20 @@
 import SwiftUI
 
 /// The notes' notices (kit rules, «Весь холст в виде «Лист на пюпитре»»: light strips of paper, two to four words, what
-/// explains them in an (i); canvas B-104, B-105), laid by the screen over the page's margin under the notes, above the
-/// shelf, so they cover no note and the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
+/// explains them in an (i); canvas B-64, B-104, B-105), laid by the screen over the notes' foot, above the strip (the
+/// open one too, `lift`), so the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
 /// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), and what the session tells, else that the
 /// sound is still loading (B-14). The page draws none of these, so none engraves the notes again.
 struct PolkaPieceNotices: View {
     @ObservedObject var session: PolkaPieceSession
+    @ObservedObject var strip: PolkaStripModel
     /// How far from the left they start: past the place's popover while it is open, which would lie over them.
     let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
 
     init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
+        strip = session.strip
         self.inset = inset
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
@@ -20,7 +22,7 @@ struct PolkaPieceNotices: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaPieceOverFoot(inset: inset) {
+        PolkaPieceOverFoot(inset: inset, lift: strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0) {
             if let zoomed = zoom.shown {
                 PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
                             action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
@@ -35,8 +37,8 @@ struct PolkaPieceNotices: View {
 }
 
 /// What stands over the notes' edges (canvas B-103): while half of the next page shows over this one, the names of the
-/// two halves. The way back to the sound's cursor and the page in view stand in the page's margin under the notes
-/// (PolkaPieceMargin), the notices over that margin (PolkaPieceNotices). The page draws none of these, so none engraves
+/// two halves. The way back to the sound's cursor and the pages in view are the open strip's (PolkaPieceStrip), the
+/// notices stand over the notes' foot (PolkaPieceNotices). The page draws none of these, so none engraves
 /// the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession

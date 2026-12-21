@@ -84,16 +84,15 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 }
 
-/// The materials button of a piece screen's top bar (canvas B-10: the layers, what is on the screen, an arrow down),
-/// only in a piece with a recording beside its notes, and its short menu (the part of B-75 for stage 2): the notes and
-/// the recordings, the one on the screen chosen. Choosing a recording shows it in place of the notes, inside the same
-/// piece; choosing the notes brings them back where they were.
+/// The source's button of a top bar (canvas R-01, B-10: the layers, what is on the screen, an arrow down), only while
+/// a source that is not the piece's main one is open (Andrei's answer 7 of 21.12): on a recording's screen of a piece
+/// with notes. It opens the piece's sources (PolkaMaterialsList); from the notes they are chosen in «Ещё».
 struct PolkaMaterialsButton: View {
     @ObservedObject var materials: PolkaPieceMaterials
     @State private var open = false
 
     var body: some View {
-        if materials.offered {
+        if materials.offered, materials.shown != nil {
             let text = materials.text
             Button {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
@@ -112,24 +111,32 @@ struct PolkaMaterialsButton: View {
             .accessibilityInputLabels([materials.shownName])
             .accessibilityIdentifier("ml-materials")
             .polkaPopover(isPresented: $open) {
-                menu.frame(width: PolkaSize.panelWidth)
+                PolkaMaterialsList(materials: materials) { open = false }.frame(width: PolkaSize.panelWidth)
             }
         }
     }
+}
 
-    private var menu: some View {
+/// The piece's sources to choose from (the part of B-75 for stage 2): the notes and the recordings, the one on the
+/// screen chosen; in the source's button's menu and in the notes' «Ещё». Choosing a recording shows it in place of
+/// the notes, inside the same piece; choosing the notes brings them back where they were. `close` closes what holds it.
+struct PolkaMaterialsList: View {
+    @ObservedObject var materials: PolkaPieceMaterials
+    let close: () -> Void
+
+    var body: some View {
         let text = materials.text
-        return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaMoreHeading(words: text["polkaPiece.materials.notes"])
             PolkaChoiceRow(title: materials.notesName, detail: text["polkaPiece.materials.working"], chosen: materials.shown == nil) {
-                open = false
+                close()
                 materials.showNotes()
             }
             .accessibilityIdentifier("ml-materials-notes")
             PolkaMoreHeading(words: text["polkaPiece.materials.originals"])
             ForEach(materials.recordings) { recording in
                 PolkaChoiceRow(title: recording.shown, detail: materials.detail(of: recording), chosen: materials.shown == recording.id) {
-                    open = false
+                    close()
                     materials.show(recording: recording.id)
                 }
                 .accessibilityIdentifier("ml-materials-recording")

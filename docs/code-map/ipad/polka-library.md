@@ -36,7 +36,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   while the file's date and size are the same, read again for the piece left once its screen has written its file (a
   file asked for during its read is read once more); the starters' read once from their own files.
   `PolkaLibraryCardFacts.swift`: `PolkaLibraryFactsWords` (the card in words: «ля минор · 3/8», an assumed key as
-  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: «такты 1–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»), `PolkaLibraryMarked` (the words searched for on `band`).
+  «≈ ля минор» and said «предположительно», «Ваше место» as `Place`: «такты 1–8», a PDF's page, a recording's «3:12 записи» (`ViewStates.recordingPlace`), «ещё не открывали» or «—», «70 % · повтор»; `music`, the key, metre and tempo on one line for «Сведения о пьесе»), `PolkaLibraryMarked` (the words searched for on `band`).
 - `PolkaLibraryScreen.swift`: both orientations (the column beside the list, or over it from «Разделы»; the shape is
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
@@ -63,7 +63,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   recording's file is a sound's alone and a protected one is refused first, `RecordingIntake.isProtected`),
   «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»);
   «Добавлены не все файлы» (B-139) is the shared `PolkaNotAddedDialog`.
-- `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61), saved by `PieceDetailsFile.save` and
+- `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61; with the piece's key, metre and tempo as its card says them, read only, since they left the piece screen's top bar, Andrei's answer 7 of 21.12), saved by `PieceDetailsFile.save` and
   `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
   `PolkaLibraryAsk.swift`: a confirmation (`PolkaLibraryConfirm`). The dialog's frame, its buttons and a name asked
   for are the shared `PolkaDialog`, `PolkaDialogButtons` and `PolkaNameDialog` ([polka-shared](polka-shared.md)).

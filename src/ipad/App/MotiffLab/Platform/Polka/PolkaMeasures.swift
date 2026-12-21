@@ -105,14 +105,6 @@ enum PolkaMeasure {
     static let leadBarEdge: CGFloat = 2
     /// kit rules, «Курсор звука, место и что звучит» (17.12): такт до места заштрихован латунью; полосы по 6, как прежняя штриховка записи (B-145)
     static let leadBarStripe: CGFloat = 6
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: дорожка 16
-    static let stripTrack: CGFloat = 16
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: место латунью с рамкой edge 1.5
-    static let stripPlaceBorder: CGFloat = 1.5
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, рамка ink 2
-    static let stripViewportBorder: CGFloat = 2
-    /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): полоса всей пьесы: окно видимого, скругление 7
-    static let stripViewportRadius: CGFloat = 7
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: плашка 28, зона 44
     static let phraseSign: CGFloat = 28
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): знак своей фразы: скругление 7
@@ -155,8 +147,26 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
-    /// kit rules, «Курсор звука, место и что звучит» (17.12): светлая полоса в две строки, 48. Ревизия 52 дала size.strip 96 раскрытой полосе; эта мера держит прежнюю полосу до её этапа («Лист на пюпитре», полоса 32/96) и уходит с ней
-    static let stripBeforePupitr: CGFloat = 48
     /// canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)
     static let shelfSpeedValueWidth: CGFloat = 88
+    /// canvas PS-01: отрезок своей фразы в тонкой полосе, линия pencil 3 со скруглёнными концами
+    static let stripPhraseLine: CGFloat = 3
+    /// kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)
+    static let stripPlaceLine: CGFloat = 6
+    /// canvas PS-01, PS-03: черта курсора в тонкой полосе и риска в конце линии пьесы, 12 высотой
+    static let stripMark: CGFloat = 12
+    /// kit rules, «Лист на пюпитре»: номера своих фраз в тонкой полосе, Caveat 18
+    static let stripNumber: CGFloat = 18
+    /// kit rules, «Лист на пюпитре»: раскрытая полоса, ячейки фраз высотой 40
+    static let stripCell: CGFloat = 40
+    /// canvas PS-03: номер фразы в ячейке раскрытой полосы, Caveat 22
+    static let stripCellNumber: CGFloat = 22
+    /// canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5
+    static let stripCellChosen: CGFloat = 2.5
+    /// canvas R-01: тонкая линия волны в полосе записи, столбики через 3
+    static let stripWaveStep: CGFloat = 3
+    /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной
+    static let stripWaveBar: CGFloat = 1.4
+    /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
+    static let stripCloses: TimeInterval = 3
 }

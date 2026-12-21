@@ -22,17 +22,30 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
-  landscape, under it in portrait), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
+  landscape, under it in portrait; the content keeps `strip-rest` of room for the strip, which is laid over its foot
+  above the shelf, so the strip opening moves nothing), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
-  corner, past `inset`) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' page margin
+  corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays over the notes' foot
   (`PolkaPieceNotices`) and the recording's over its wave. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaSessionNotice.swift`: `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back; `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one, `PolkaPieceTold` draws it, and `announce(thenExpireOver:)` tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`).
-- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar`, the title in the middle between the back button and the controls, with
+- `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
+  пюпитре», brief 6.8.4 item 13, Andrei's answer 6 of 21.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
+  beside it or `strip-closes` without one; opened by the app, the piece opened or a jump that left the cursor out of
+  sight, it stays until a choice, Play or a touch beside; never by the cursor leaving the screen, never with a panel
+  open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`; the time is not counted while
+  VoiceOver runs; `tap` marked as it opens).
+- `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
+  a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
+  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule); it watches
+  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)); VoiceOver: the track `ml-strip`,
+  opened by its action, closed by the escape or «Свернуть карту».
+- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
+  pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
   `badge` for the recording's «Запись»; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
@@ -44,11 +57,11 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
   hidden) and which of them is shown over the notes
-  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsButton`,
-  the top bar's button with its short menu of the notes and the recordings, in both screens' top bars, shown only
-  when the piece has notes and a recording. The rest of B-75 (PDF, a scan, the versions of the notes) is later.
+  (`shown`; `show(recording:)` and `showNotes` mark `view-switch`); the names the menu says. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
+  notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
+  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (PDF, a scan, the versions of the notes) is later.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
-  2026-12-16): the title and composer of the piece's line in the library, for the top bar (a new title engraves the
+  2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
   the library tells over the shelf (a piece that would not be deleted).
 - `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; the ramp's target is VoiceOver's, `spoken`) with − and + by

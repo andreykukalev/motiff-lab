@@ -113,20 +113,28 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The page counter's «Следующая страница» until the pages in view are reported (`page-turn`), and back.
+    /// The open strip's «Следующая страница» until the pages in view are reported (`page-turn`), and back; the strip is
+    /// touched open before a turn when it closed by its time, which the app's `page-turn` interval does not count.
     func testPageTurn() throws {
         try piece { walk in
             let strip = walk.element(id: "ml-strip")
             let next = walk.button("Следующая страница")
             let previous = walk.button("Предыдущая страница")
             var first: String?
+            func press(_ turn: XCUIElement) {
+                if !turn.exists {
+                    strip.tap()
+                    _ = turn.waitForExistence(timeout: 5)
+                }
+                turn.tap()
+            }
             Speed.signposts([SpeedMark(action: "page-turn.button", signpost: "page-turn", budget: .pageTurn)], in: self, act: {
                 first = strip.value as? String
-                next.tap()
+                press(next)
             }, until: {
                 strip.value as? String != first
             }, back: {
-                previous.tap()
+                press(previous)
                 _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
                 walk.pause(0.5)
             })
@@ -310,11 +318,11 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The piece's recording chosen among its materials until its Play can answer (`view-switch`), then «К нотам», not
+    /// The piece's recording chosen among its sources in «Ещё» until its Play can answer (`view-switch`), then «К нотам», not
     /// timed here.
     func testNotesToRecording() throws {
         try materials { walk in
-            let menu = walk.element(id: "ml-materials")
+            let menu = walk.button("Ещё: пьеса и настройки")
             let row = walk.element(id: "ml-materials-recording")
             Speed.signposts([SpeedMark(action: "view-switch.to-recording", signpost: "view-switch", budget: .openPiece)], in: self, timeout: 30, act: {
                 menu.tap()

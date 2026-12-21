@@ -85,7 +85,7 @@ final class ScreensUITests: XCTestCase {
         let place = try choosePlace(walk)
         let strip = walk.element(id: "ml-strip")
         let first = strip.value as? String
-        try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
+        try walk.press(walk.pageTurn(), "«Следующая страница»")
         try walk.see("the next page in view") { strip.value as? String != first }
         let page = firstBar(strip)
         let shown = strip.value as? String
@@ -121,7 +121,8 @@ final class ScreensUITests: XCTestCase {
     /// The half page ahead (B-103), on as the launch says it (`motiff.pageView.halfAhead`; its switch in «Ещё» is
     /// walked by PolkaPieceUITests), with a page whole chosen in «Ещё», «Размер», and read back as chosen (upright the
     /// notes open across the width, where «Следующая страница» first scrolls within the page): «Следующая страница» turns
-    /// the view, first to half of the next page, with its notice and the counter «стр. 1 → 2», then to the next page whole.
+    /// the view, first to half of the next page, with its notice and the pages in view «стр. 1 → 2», then to the next page
+    /// whole. The pages are read from the notes' value, which says them whether the strip is open or thin.
     private func halfPage(_ walk: Walk) throws {
         try walk.openFurElise()
         try walk.press(walk.button("Ещё: пьеса и настройки"), "«Ещё»")
@@ -130,23 +131,25 @@ final class ScreensUITests: XCTestCase {
         try walk.see("«Целиком» read as chosen") { whole.isSelected }
         walk.outside()
         try walk.see("«Ещё» closed") { !whole.exists }
-        let counter = walk.element(id: "ml-page")
-        try walk.need(counter, "the page counter", timeout: 10)
-        let first = counter.label
-        try walk.press(walk.button("Следующая страница"), "«Следующая страница»")
-        try walk.see("the view turned") { counter.label != first }
+        let notes = try walk.need(walk.element(id: "ml-notes"), "the notes", timeout: 10)
+        func pages() -> String { notes.value as? String ?? "" }
+        try walk.see("the pages in view said with the notes", timeout: 10) { !pages().isEmpty }
+        let first = pages()
+        try walk.press(walk.pageTurn(), "«Следующая страница»")
+        try walk.need(walk.element(id: "ml-page"), "the pages in view in the open strip")
+        try walk.see("the view turned") { pages() != first }
         let frame = walk.app.windows.firstMatch.frame
         let side = frame.width > frame.height ? "land" : "port"
-        guard counter.label.contains("→") else {
+        guard pages().contains("→") else {
             // A page of one system, or one whose next page's top would show cut: it turns whole (page-turn.ts `aheadHalves`).
             walk.shot("walk-half-whole-" + side)
             return
         }
         try walk.need(walk.said("Половина перелистнута"), "the notice of the half turned")
         walk.shot("walk-half-" + side)
-        let half = counter.label
-        try walk.press(walk.button("Следующая страница"), "«Следующая страница» again")
-        try walk.see("the next page whole") { counter.label != half && !counter.label.contains("→") }
+        let half = pages()
+        try walk.press(walk.pageTurn(), "«Следующая страница» again")
+        try walk.see("the next page whole") { pages() != half && !pages().contains("→") }
     }
 
     /// The library's column beside the list in landscape, with no «Разделы»; in portrait behind «Разделы» (P-05), closed
