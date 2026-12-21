@@ -195,6 +195,6 @@ extension PolkaPieceScreen {
     /// What the piece screen takes of the screen around the notes' page, for «Ноты крупнее» (`ScreenPage.room`): the top
     /// row, the strip and the shelf as landscape lays them, the margin under the notes (`PolkaPieceMargin`), the page's
     /// margin (score.css, `space.lg`) and the status bar's height where it is hidden. The app hands it over as it starts.
-    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaSize.strip + PolkaSize.shelf + PolkaPieceMargin.height,
+    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaMeasure.stripBeforePupitr + PolkaSize.shelf + PolkaPieceMargin.height,
                                           margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
 }

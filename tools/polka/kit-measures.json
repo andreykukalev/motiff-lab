@@ -79,5 +79,7 @@
   "wave-short-segment": { "$type": "dimension", "$value": "90px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: отрезок короче 90 pt — ручки расходятся в стороны" },
   "wave-loupe-width": { "$type": "dimension", "$value": "360px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем" },
   "wave-loupe-height": { "$type": "dimension", "$value": "160px", "$source": "kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем" },
-  "wave-loupe-second": { "$type": "dimension", "$value": "150px", "$source": "canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)" }
+  "wave-loupe-second": { "$type": "dimension", "$value": "150px", "$source": "canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)" },
+  "strip-before-pupitr": { "$type": "dimension", "$value": "48px", "$source": "kit rules, «Курсор звука, место и что звучит» (17.12): светлая полоса в две строки, 48. Ревизия 52 дала size.strip 96 раскрытой полосе; эта мера держит прежнюю полосу до её этапа («Лист на пюпитре», полоса 32/96) и уходит с ней" },
+  "shelf-speed-value-width": { "$type": "dimension", "$value": "88px", "$source": "canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)" }
 }

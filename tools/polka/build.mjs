@@ -118,7 +118,17 @@ function pair(light, dark) {
 function pairs(tokens, group, dark, prefix = "") {
     const darkValues = Object.fromEntries(colourValues(tokens, dark));
     return colourValues(tokens, group).map(([name, value]) => [`${prefix}${name}`, swiftName(`${prefix}${name}`.replace(".", "-")),
-        group[name].$description, pair(value, darkValues[name])]);
+        group[name].$description, pair(value, darkValues[name] ?? aliasDark(tokens, group[name], dark))]);
+}
+
+/** The dark value of the colour a token without one names (`color.shelf` is `{color.paper}`); undefined for none. */
+function aliasDark(tokens, token, dark) {
+    const alias = typeof token.$value === "string" ? /^\{([\w.-]+)\}$/.exec(token.$value) : null;
+    if (!alias) return undefined;
+    const path = alias[1].split(".");
+    if (path[0] !== "color" || path[1] === "dark") return undefined;
+    const target = path.slice(1).reduce((g, key) => g?.[key], dark);
+    return target?.$value === undefined ? undefined : resolve(tokens, target.$value);
 }
 
 /** The palette's pairs: the colours (`color`) and their pressed and on states (`color.state`), with `color.dark`'s. */
@@ -158,7 +168,7 @@ function colours(tokens) {
 /**
  * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize, any other
  * part of such a value (`handle`, `top`; all of an object without both, the slider's `track`, `thumb`, `height`) as a
- * dimension of its own; a stroke style (`strokeStyle`) as its dash's lengths and its line cap.
+ * dimension of its own, but a part that names another token (the cue's `border-color`), which is that token; a stroke style (`strokeStyle`) as its dash's lengths and its line cap.
  */
 function dimensions(group) {
     return entries(group).flatMap(([name, token]) => {
@@ -171,7 +181,8 @@ function dimensions(group) {
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
         } else if (typeof value === "object") {
             const sized = "width" in value && "height" in value;
-            const parts = Object.entries(value).filter(([part]) => !sized || (part !== "width" && part !== "height"));
+            // A part that names another token (the cue's `border-color`, `mark-color`) is a colour, read by its own name.
+            const parts = Object.entries(value).filter(([part, v]) => !(sized && (part === "width" || part === "height")) && !/^\{.*\}$/.test(v));
             lines = [...(sized ? [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`] : []),
                 ...parts.map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
         } else if (size) {
@@ -371,9 +382,23 @@ function cssSizes(group) {
     return entries(group).flatMap(([name, t]) => {
         const v = t.$value;
         if (t.$type === "strokeStyle") return [`  ${cssName("size", name)}: ${v.dashArray.join(" ")};`, `  ${cssName("size", name, "cap")}: ${v.lineCap};`];
-        if (typeof v === "object") return Object.entries(v).map(([part, value]) => `  ${cssName("size", name, part)}: ${value};`);
+        if (typeof v === "object") return Object.entries(v).map(([part, value]) => `  ${cssName("size", name, part)}: ${cssReference(value)};`);
         return v.endsWith("px") ? [`  ${cssName("size", name)}: ${v};`] : [];
     });
+}
+
+/** A part that names another token (`{color.playhead}`) as that token's variable, which follows the theme; any other as written. */
+function cssReference(value) {
+    const alias = /^\{([\w.-]+)\}$/.exec(value);
+    return alias ? `var(${cssName(...alias[1].split("."))})` : value;
+}
+
+/** The dark values of the colours that have none of their own and name one that has (`color.shelf` is `{color.paper}`). */
+function cssAliasDark(tokens) {
+    const c = tokens.color;
+    return entries(c).filter(([name, token]) => token.$value !== undefined && c.dark[name]?.$value === undefined)
+        .map(([name, token]) => [name, aliasDark(tokens, token, c.dark)]).filter(([, value]) => value !== undefined)
+        .map(([name, value]) => `  ${cssName("color", name)}: ${value};`);
 }
 
 /** The notes page's tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark". */
@@ -409,6 +434,7 @@ export function css(tokens, measures, faces) {
         "",
         ':root[data-polka-theme="dark"] {',
         ...cssColours(tokens, c.dark),
+        ...cssAliasDark(tokens),
         ...COLOUR_GROUPS.flatMap((group) => cssColours(tokens, c.dark[group], [group])),
         "}",
         "",

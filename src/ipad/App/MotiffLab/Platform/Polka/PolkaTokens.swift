@@ -20,7 +20,7 @@ enum PolkaPalette {
     /// Плитка значка, выбранная строка
     static let surface3 = PolkaColorPair(light: PolkaRGBA(0xF1EEE6), dark: PolkaRGBA(0x2C2821))
     /// Фон выбранной радиокнопки и плитки
-    static let surfaceSelected = PolkaColorPair(light: PolkaRGBA(0xF7F5EF))
+    static let surfaceSelected = PolkaColorPair(light: PolkaRGBA(0xF7F5EF), dark: PolkaRGBA(0x3A3226))
     /// Тонкие разделители на бумаге (не граница элемента управления)
     static let hair = PolkaColorPair(light: PolkaRGBA(0xE6E2D9), dark: PolkaRGBA(0x34302A))
     /// Рамки карточек и панелей (декоративные)
@@ -29,7 +29,7 @@ enum PolkaPalette {
     static let controlBorder = PolkaColorPair(light: PolkaRGBA(0x8C8576), dark: PolkaRGBA(0x7A7365))
     /// Только декоративно. 1,7:1 — НЕ использовать как единственную границу кнопки
     static let borderSoft = PolkaColorPair(light: PolkaRGBA(0xC9C4B8))
-    /// Полка внизу, основная тёмная кнопка, тёмные подсказки
+    /// Основная тёмная кнопка, тёмные подсказки, игра с листа; полка теперь color.shelf
     static let ledge = PolkaColorPair(light: PolkaRGBA(0x16140F), dark: PolkaRGBA(0x0E0D0A))
     /// Приподнятые элементы на полке (поле темпа, сегменты)
     static let ledge2 = PolkaColorPair(light: PolkaRGBA(0x26221A))
@@ -47,8 +47,8 @@ enum PolkaPalette {
     static let brassText = PolkaColorPair(light: PolkaRGBA(0x74500F), dark: PolkaRGBA(0xE3B65A))
     /// Края и ручки выбранного места, пунктир тональности пьесы
     static let edge = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
-    /// Заливка выбранного места поверх нот (на белом даёт #F8EDD8)
-    static let band = PolkaColorPair(light: PolkaRGBA(0xE3B65B, alpha: 0.24), dark: PolkaRGBA(0xE3B65B, alpha: 0.2))
+    /// Заливка выбранного места поверх нот, вдвое тоньше прежней; уголки только снизу (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let band = PolkaColorPair(light: PolkaRGBA(0xE3B65B, alpha: 0.12), dark: PolkaRGBA(0xE3B65B, alpha: 0.2))
     /// Всё, что пишет или предполагает приложение: подписи нот, предположения, ссылки в справку, отличия. 8,2:1
     static let app = PolkaColorPair(light: PolkaRGBA(0x2B3FBF), dark: PolkaRGBA(0xAEB8FF))
     /// Фон блоков приложения
@@ -71,6 +71,8 @@ enum PolkaPalette {
     static let playheadText = PolkaColorPair(light: PolkaRGBA(0xB8301A))
     /// Окно видимого в полосе всей пьесы; рамка ink 2 px, скругление 7
     static let viewportFill = PolkaColorPair(light: PolkaRGBA(0x141414, alpha: 0.07))
+    /// Полка внизу: цвет бумаги; ledge остаётся для тёмных кнопок и подсказок (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let shelf = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x1B1916))
     /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
@@ -119,6 +121,7 @@ enum PolkaPalette {
         "playhead": playhead,
         "playhead-text": playheadText,
         "viewport-fill": viewportFill,
+        "shelf": shelf,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
@@ -162,6 +165,7 @@ enum PolkaColor {
     static let playhead = Color(polka: PolkaPalette.playhead)
     static let playheadText = Color(polka: PolkaPalette.playheadText)
     static let viewportFill = Color(polka: PolkaPalette.viewportFill)
+    static let shelf = Color(polka: PolkaPalette.shelf)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
@@ -272,6 +276,18 @@ enum PolkaType {
     static let speedValue = PolkaTextStyle(family: .ui, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Готовые значения 50…110; выбранное 700 и рамка ink 2
     static let preset = PolkaTextStyle(family: .ui, weight: 600, size: 14.5, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Текст капсулы «Вернуться к курсору · такт 6», цвет ink
+    static let labelCue = PolkaTextStyle(family: .ui, weight: 600, size: 14.5, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Тональность и размер в карточке библиотеки, цвет text-muted; предположенная тональность со знаком «≈»
+    static let cardKey = PolkaTextStyle(family: .ui, weight: 400, size: 14, lineHeight: 1.2, trackingEm: 0, uppercase: false)
+    /// Подпись «Ваше место» в карточке, цвет text-muted; само место ниже 15/600 ink, цифры табличные
+    static let cardPlaceLabel = PolkaTextStyle(family: .ui, weight: 400, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Место под подписью «Ваше место», цвет ink, цифры табличные
+    static let cardPlace = PolkaTextStyle(family: .ui, weight: 600, size: 15, lineHeight: 1.15, trackingEm: 0, uppercase: false)
+    /// Знак ♩ в строке «♩ = 39» рядом с текстом 14; в других местах размер текста + 1
+    static let musicInline = PolkaTextStyle(family: .music, weight: 400, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Числа шкалы ползунка скорости 25…150, цвет text-muted, по центру длинных рисок
+    static let sliderScale = PolkaTextStyle(family: .ui, weight: 500, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
 
     /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.
     static let all: [(name: String, style: PolkaTextStyle)] = [
@@ -297,6 +313,12 @@ enum PolkaType {
         ("shelf-sub", shelfSub),
         ("speed-value", speedValue),
         ("preset", preset),
+        ("label-cue", labelCue),
+        ("card-key", cardKey),
+        ("card-place-label", cardPlaceLabel),
+        ("card-place", cardPlace),
+        ("music-inline", musicInline),
+        ("slider-scale", sliderScale),
     ]
 }
 
@@ -338,17 +360,17 @@ enum PolkaSize {
     static let controlCompact: CGFloat = 44
     /// Верхняя строка
     static let topbar: CGFloat = 52
-    /// Полка внизу
-    static let shelf: CGFloat = 72
-    /// Светлая полоса всей пьесы над полкой (17.12, C-01…C-08); заменяет тёмную 28
-    static let strip: CGFloat = 48
+    /// Светлая полка внизу, цвета бумаги, с волосяной линией сверху (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let shelf: CGFloat = 88
+    /// Полоса всей пьесы, раскрытая касанием (растёт вверх, фразы на тех же местах); закрывается касанием мимо или через 3 с (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let strip: CGFloat = 96
     /// Боковая панель; сдвигает ноты, а не закрывает
     static let panelWidth: CGFloat = 376
     static let panelHeader: CGFloat = 60
     /// Строка «о месте» под заголовком панели
     static let panelContext: CGFloat = 44
-    /// Круглая кнопка Play на полке
-    static let play: CGFloat = 58
+    /// Круглая кнопка звука и остановки на полке (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let play: CGFloat = 76
     static let librarySidebar: CGFloat = 304
     static let referenceNav: CGFloat = 232
     /// iPad Pro 11" в точках; макеты нарисованы под него
@@ -391,12 +413,28 @@ enum PolkaSize {
     static let sliderTickMajor: CGFloat = 10
     static let sliderTickWidth: CGFloat = 1.5
     static let sliderHeight: CGFloat = 60
+    /// Капсула «Вернуться к курсору» (C-07): фон paper, рамка playhead 2, слева метка 3×16 цветом playhead; ширина по тексту, текст typography.label-cue
+    static let cueHeight: CGFloat = 44
+    static let cueRadius: CGFloat = 22
+    static let cueBorder: CGFloat = 2
+    static let cueMarkWidth: CGFloat = 3
+    static let cueMarkHeight: CGFloat = 16
+    static let cueMarkRadius: CGFloat = 2
+    static let cueGap: CGFloat = 8
+    static let cuePaddingX: CGFloat = 16
+    /// Промежуток между готовыми значениями скорости 50…110 (высота каждого 44, радиус sm)
+    static let presetGap: CGFloat = 6
+    /// Цели полки, которые жмут с вытянутой руки: фраза назад и вперёд, повтор, − и + скорости, блок места; промежутки от 12 (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let reach: CGFloat = 64
+    /// Полоса всей пьесы в покое: отрезки своих фраз карандашом с номерами, видна всегда (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    static let stripRest: CGFloat = 32
 }
 
 /// The two shadows (`shadow`).
 enum PolkaShadow {
     static let popover = PolkaShadowToken(x: 0, y: 16, blur: 44, spread: 0, colour: PolkaRGBA(0x1E180A, alpha: 0.2))
     static let dialog = PolkaShadowToken(x: 0, y: 24, blur: 60, spread: 0, colour: PolkaRGBA(0x141008, alpha: 0.32))
+    static let cue = PolkaShadowToken(x: 0, y: 6, blur: 18, spread: 0, colour: PolkaRGBA(0x141008, alpha: 0.18))
 }
 
 /// Durations (`motion`), in seconds.
@@ -592,4 +630,8 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
+    /// kit rules, «Курсор звука, место и что звучит» (17.12): светлая полоса в две строки, 48. Ревизия 52 дала size.strip 96 раскрытой полосе; эта мера держит прежнюю полосу до её этапа («Лист на пюпитре», полоса 32/96) и уходит с ней
+    static let stripBeforePupitr: CGFloat = 48
+    /// canvas PS-01, PS-02: число скорости между − и + одной ширины при любом значении (по «150 %» стилем speed-value), чтобы середина полки не сдвигалась (бриф 6.8.4 п. 13)
+    static let shelfSpeedValueWidth: CGFloat = 88
 }

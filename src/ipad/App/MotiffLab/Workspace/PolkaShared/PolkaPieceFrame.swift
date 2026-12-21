@@ -67,7 +67,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     private var screen: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let around = PolkaSize.topbar + (hasStrip ? PolkaSize.strip : 0) + PolkaSize.shelfHeight(landscape: wide)
+            let around = PolkaSize.topbar + (hasStrip ? PolkaMeasure.stripBeforePupitr : 0) + PolkaSize.shelfHeight(landscape: wide)
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
             let open = panelOpen && !bare

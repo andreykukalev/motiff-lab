@@ -121,13 +121,12 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
 });
 
 // The kit of 17 December (kit rules, «Курсор звука, место и что звучит», «Игра с листа: выход сдвигом»; Andrei's answers 8
-// and 9): the light strip is 48 high, the red cursor has its colours, and the slider's parts, its opacity and its
+// and 9): the red cursor has its colours, and the slider's parts, its opacity and its
 // threshold are tokens, written for the iPad and the notes page.
 test("the strip, the cursor and the sight-reading slider of 17 December are the kit's tokens", () => {
     const swift = read(SWIFT_TOKENS);
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
-    assert.match(swift, /static let strip: CGFloat = 48\n/);
     assert.match(swift, /static let playhead = PolkaColorPair\(light: PolkaRGBA\(0xD2381C\), dark: PolkaRGBA\(0xFF8A70\)\)/);
     assert.match(swift, /static let playheadText = PolkaColorPair\(light: PolkaRGBA\(0xB8301A\)\)/);
     assert.match(swift, /static let viewportFill = PolkaColorPair\(light: PolkaRGBA\(0x141414, alpha: 0\.07\)\)/);
@@ -135,7 +134,6 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
     assert.match(swift, /enum PolkaOpacity \{\n.*\n {4}static let exitSliderRest: Double = 0\.85\n\}/);
     assert.match(swift, /enum PolkaBehavior \{\n.*\n {4}static let exitSliderThreshold: Double = 0\.85\n/);
     assert.match(swift, /static let shelfSub = PolkaTextStyle\(family: \.ui, weight: 400, size: 12,/);
-    assert.match(light, /--polka-size-strip: 48px;/);
     assert.match(light, /--polka-color-playhead: #D2381C;/);
     assert.match(dark, /--polka-color-playhead: #FF8A70;/);
     assert.match(light, /--polka-size-exit-slider-handle: 36px;\n {2}--polka-size-exit-slider-top: 24px;/);
@@ -220,4 +218,30 @@ test("the kit's components and the screens built of them take every value from t
         assert.doesNotMatch(code, /Color\(red|UIColor\(red|0x[0-9A-Fa-f]|\.system\(size|Font\.system|\.font\(\.(?:body|title|headline|caption)/, name);
     }
     assert.ok(existsSync(new URL(`${kit}/PolkaTokens.swift`, root)));
+});
+
+// The kit of 21 December, revision 52 (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»): the light
+// shelf's sizes and its colour, which names the paper and so takes the paper's dark value («та же полка ночью»); the
+// place's fill at 0.12; the open strip's height, the strip of before it a measure until the strip's own stage; and a
+// part of a size that names a colour (the cue's border) is that colour's variable on the page, which follows the theme.
+test("the light shelf, the place's fill and the cue of revision 52 are the kit's tokens, an alias dark as its target", () => {
+    const swift = read(SWIFT_TOKENS);
+    const css = read(CSS);
+    const [light, dark] = css.split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let shelf = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x1B1916\)\)/);
+    assert.match(swift, /static let band = PolkaColorPair\(light: PolkaRGBA\(0xE3B65B, alpha: 0\.12\), dark: PolkaRGBA\(0xE3B65B, alpha: 0\.2\)\)/);
+    assert.match(swift, /static let surfaceSelected = PolkaColorPair\(light: PolkaRGBA\(0xF7F5EF\), dark: PolkaRGBA\(0x3A3226\)\)/);
+    assert.match(swift, /static let shelf: CGFloat = 88\n/);
+    assert.match(swift, /static let strip: CGFloat = 96\n/);
+    assert.match(swift, /static let stripRest: CGFloat = 32\n/);
+    assert.match(swift, /static let play: CGFloat = 76\n/);
+    assert.match(swift, /static let reach: CGFloat = 64\n/);
+    assert.match(swift, /static let stripBeforePupitr: CGFloat = 48\n/);
+    assert.match(swift, /static let cueHeight: CGFloat = 44\n {4}static let cueRadius: CGFloat = 22\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
+    assert.doesNotMatch(swift, /cueBorderColor|cueMarkColor/, "the cue's colour is color.playhead, read by its own name");
+    assert.match(light, /--polka-color-shelf: #FFFFFF;/);
+    assert.match(dark, /--polka-color-shelf: #1B1916;/);
+    assert.match(light, /--polka-color-band: rgba\(227,\s*182,\s*91,\s*0\.12\);/);
+    assert.match(light, /--polka-size-strip: 96px;/);
+    assert.match(light, /--polka-size-cue-border-color: var\(--polka-color-playhead\);/);
 });

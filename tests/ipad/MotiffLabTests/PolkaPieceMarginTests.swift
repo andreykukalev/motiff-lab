@@ -13,7 +13,7 @@ final class PolkaPieceMarginTests: XCTestCase {
 
     func testThePagesForTheScreenLeaveTheMargin() {
         XCTAssertEqual(PolkaPieceScreen.pageRoom.strips,
-                       PolkaSize.topbar + PolkaSize.strip + PolkaSize.shelf + PolkaPieceMargin.height,
+                       PolkaSize.topbar + PolkaMeasure.stripBeforePupitr + PolkaSize.shelf + PolkaPieceMargin.height,
                        "the room of «Ноты крупнее» is the notes' view, which ends over the margin")
     }
 }
