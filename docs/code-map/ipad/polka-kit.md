@@ -14,11 +14,13 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaTokens.swift`: `PolkaPalette` (each colour and pressed or on state, `state…`, as a `PolkaColorPair`, light and
     dark, references followed, `byName`), `PolkaColor` (the same as SwiftUI colours, built once), `PolkaPen` and
     `PolkaMarker` (pairs: their dark page's values), `PolkaFill`, `PolkaFontFamily.faces`, `PolkaType`
-    (the 22 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
+    (the 28 text styles, `all`), `PolkaSpace`, `PolkaRadius`, `PolkaSize` (a size's parts beyond width and height, as
     `exitSliderHandle`, each a dimension of its own, and all the parts of one without both, `slider` → `sliderTrack` …
     `sliderHeight`), `PolkaShadow`, `PolkaMotion` (seconds), `PolkaOpacity`, `PolkaBehavior` (a fraction, the
     sight-reading slider's threshold; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
-    times), `PolkaMeasure`.
+    times).
+  - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
+    (`tools/polka/kit-measures.json`), a file of its own so neither outgrows the size a file may have.
   - `PolkaIconName.swift`: the 80 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`

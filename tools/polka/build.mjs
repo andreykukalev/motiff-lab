@@ -4,6 +4,7 @@
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
+//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -24,6 +25,8 @@ export const FONTS = "src/ipad/App/PolkaFonts";
 export const ICONS = "design/polka/icons";
 export const SIGNS = "tools/polka/canvas-signs.json";
 export const SWIFT_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift";
+/** The measures apart from the tokens, so neither file outgrows the size the quality checks allow a file. */
+export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -267,11 +270,11 @@ function swiftEnum(name, summary, lines, kind = "enum") {
 }
 
 /** The Swift file of typed tokens. */
-export function swiftTokens(tokens, measures, faces) {
+export function swiftTokens(tokens, faces) {
     const c = tokens.color;
     return [
         `// ${HEADER}`,
-        "// The values of the kit «Полка» by name (design/polka/tokens.json, tools/polka/kit-measures.json); what they mean is",
+        "// The values of the kit «Полка» by name (design/polka/tokens.json; its measures are in PolkaMeasures.swift); what they mean is",
         "// in design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.",
         "import SwiftUI",
         ...swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
@@ -292,9 +295,20 @@ export function swiftTokens(tokens, measures, faces) {
         ...swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
         ...swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
             behaviours(tokens.behavior)),
-        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
         "",
     ].join("\n").replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
+}
+
+/** The Swift file of the kit's measures (kit-measures.json). */
+export function swiftMeasures(measures) {
+    return [
+        `// ${HEADER}`,
+        "// What the kit «Полка» gives in its rules or on the canvas, not in tokens.json (tools/polka/kit-measures.json): each",
+        "// moves to PolkaTokens.swift when a kit has a token for it.",
+        "import SwiftUI",
+        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
+        "",
+    ].join("\n");
 }
 
 /** The canvas's signs the icons lack (canvas-signs.json): name → { viewBox, strokeWidth, drawing }. */
@@ -450,7 +464,8 @@ export function outputs() {
     const icons = readIcons();
     const signs = readSigns();
     const files = {
-        [SWIFT_TOKENS]: swiftTokens(tokens, measures, faces),
+        [SWIFT_TOKENS]: swiftTokens(tokens, faces),
+        [SWIFT_MEASURES]: swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces),
     };
@@ -465,5 +480,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKENS}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKENS}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }

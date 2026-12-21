@@ -244,7 +244,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
             XCTAssertEqual(Sound.missing.words(text)?.line, text["polkaRecording.missing"])
             XCTAssertEqual(Sound.loading.words(text)?.short, text["polkaPiece.soundLoading.short"])
             let play = text["polkaRecording.listen"]
-            for said in [text.format("polkaRecording.ended", play), text.format("polkaRecording.busy", play),
+            for said in [text.format("polkaRecording.ended", play), text.format("polkaRecording.busy.more", play),
                          text.format("polkaRecording.interrupted", "0:12", play)] {
                 XCTAssertTrue(said.contains(play), said)
                 XCTAssertFalse(said.contains("▶"), said)

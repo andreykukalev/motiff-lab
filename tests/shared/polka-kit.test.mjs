@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKENS, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -205,7 +205,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -236,7 +236,7 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(swift, /static let stripRest: CGFloat = 32\n/);
     assert.match(swift, /static let play: CGFloat = 76\n/);
     assert.match(swift, /static let reach: CGFloat = 64\n/);
-    assert.match(swift, /static let stripBeforePupitr: CGFloat = 48\n/);
+    assert.match(read(SWIFT_MEASURES), /static let stripBeforePupitr: CGFloat = 48\n/);
     assert.match(swift, /static let cueHeight: CGFloat = 44\n {4}static let cueRadius: CGFloat = 22\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
     assert.doesNotMatch(swift, /cueBorderColor|cueMarkColor/, "the cue's colour is color.playhead, read by its own name");
     assert.match(light, /--polka-color-shelf: #FFFFFF;/);

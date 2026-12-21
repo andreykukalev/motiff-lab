@@ -15,7 +15,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(band.red, Double(0xE3) / 255, accuracy: 0.0001)
         XCTAssertEqual(band.green, Double(0xB6) / 255, accuracy: 0.0001)
         XCTAssertEqual(band.blue, Double(0x5B) / 255, accuracy: 0.0001)
-        XCTAssertEqual(band.alpha, 0.24, accuracy: 0.0001)
+        XCTAssertEqual(band.alpha, 0.12, accuracy: 0.0001, "the place's fill of revision 52")
         XCTAssertEqual(PolkaPalette.ink.light, PolkaRGBA(0x141414))
     }
 
@@ -23,7 +23,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.ink.value(in: .dark), PolkaRGBA(0xF4EFE4))
         XCTAssertEqual(PolkaPalette.ink.value(in: .light), PolkaRGBA(0x141414))
         XCTAssertEqual(PolkaPalette.nodata.value(in: .dark), PolkaPalette.nodata.light, "kit rules: no dark pair, the light value")
-        XCTAssertEqual(PolkaPalette.byName.count, 38, "33 colours and 5 states")
+        XCTAssertEqual(PolkaPalette.byName.count, 39, "34 colours, the light shelf's among them (revision 52), and 5 states")
         XCTAssertEqual(PolkaPalette.byName["text-2"], PolkaPalette.text2)
     }
 
@@ -51,7 +51,7 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
-        XCTAssertEqual(PolkaType.all.count, 22)
+        XCTAssertEqual(PolkaType.all.count, 28)
         for (name, style) in PolkaType.all {
             let face = style.family.face(weight: style.weight)
             XCTAssertEqual(PolkaFontFamily.faces[style.family]?[style.weight], face, name)
