@@ -8,8 +8,8 @@ struct PolkaSessionNotice: Equatable {
     var detail: String?
     var bringsBack = false
     var cursor: Double?
-    /// The way back's words where they are not «Вернуть прежнее»: what it takes back («Убрать такт 9»), a recording's
-    /// segment's «Вернуть прежний» (kit rules, «Запись: отрезок, курсор, скорость»).
+    /// The way back's words where they are not «Вернуть»: what it takes back («Убрать такт 9»), a recording's
+    /// segment's own key for the same word (kit rules, «Запись: отрезок, курсор, скорость»; «Вернуть» since 21.12).
     var backTitle: String?
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).

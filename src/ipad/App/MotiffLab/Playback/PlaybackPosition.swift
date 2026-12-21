@@ -66,7 +66,7 @@ enum PlaybackModel {
         case new
         /// An edge moved: the cursor stays if the place still holds it, else to its start, playing on.
         case edge
-        /// «Вернуть прежнее» after a new place (the lead's decision of 17.12): the place before and the cursor where it was,
+        /// «Вернуть» after a new place (the lead's decision of 17.12): the place before and the cursor where it was,
         /// playing on; outside the place with Цикл on it is a lead-in, as a tap there makes (`place`).
         case back(Double)
     }
