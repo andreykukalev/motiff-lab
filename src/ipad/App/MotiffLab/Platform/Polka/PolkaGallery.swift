@@ -65,15 +65,14 @@ struct PolkaGalleryScreen: View {
     }
 }
 
-/// A sample with its name over it, on paper or on the shelf.
+/// A sample with its name over it.
 struct PolkaGallerySample<Content: View>: View {
     let name: String
-    var surface: PolkaSurface = .paper
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(name).polkaText(PolkaType.small).foregroundStyle(surface.muted)
+            Text(name).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
             content
         }
     }

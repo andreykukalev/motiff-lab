@@ -1,45 +1,56 @@
 import SwiftUI
 
-/// What stands over the notes' edges (canvas B-103, B-104; kit rules, «У каждого жеста есть видимая альтернатива
-/// кнопкой»): the notes zoomed by a pinch with the way back to their size, the session's notice, and, while half of the
-/// next page shows over this one, the names of the two halves. The way back to the sound's cursor and the page in view
-/// stand in the page's margin under the notes instead (PolkaPieceMargin). The page draws none of these, so none engraves
-/// the notes again.
-struct PolkaPieceOverNotes: View {
+/// The notes' notices (kit rules, «Весь холст в виде «Лист на пюпитре»»: light strips of paper, two to four words, what
+/// explains them in an (i); canvas B-104, B-105), laid by the screen over the page's margin under the notes, above the
+/// shelf, so they cover no note and the shelf's controls stay in reach: the notes zoomed by a pinch with the way back to
+/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), and what the session tells, else that the
+/// sound is still loading (B-14). The page draws none of these, so none engraves the notes again.
+struct PolkaPieceNotices: View {
     @ObservedObject var session: PolkaPieceSession
-    @ObservedObject var score: ScoreController
+    /// How far from the left they start: past the place's popover while it is open, which would lie over them.
+    let inset: CGFloat
     @StateObject private var zoom: PolkaZoomWatch
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, inset: CGFloat) {
         self.session = session
-        score = session.score
+        self.inset = inset
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        ZStack {
-            if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
-            PolkaPieceOverFoot {
-                if let zoomed = zoom.shown {
-                    PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed),
-                                action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
-                }
-                told
+        PolkaPieceOverFoot(inset: inset) {
+            if let zoomed = zoom.shown {
+                PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
+                            action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
+            }
+            if let shown = session.notice {
+                PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack)
+            } else if !session.ready, !session.soundFailed {
+                PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
             }
         }
     }
+}
 
-    /// The notice above the shelf (kit rules, «Компоненты и состояния»; B-103, B-105, where it stands over the foot of the
-    /// notes): what the session tells, else that the sound is still loading (B-14). It never
-    /// lies on the shelf, whose controls stay in reach while it shows.
-    @ViewBuilder private var told: some View {
-        if let shown = session.notice {
-            PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack)
-        } else if !session.ready, !session.soundFailed {
-            PolkaNotice(text: text["polkaPiece.soundLoading"])
-        }
+/// What stands over the notes' edges (canvas B-103): while half of the next page shows over this one, the names of the
+/// two halves. The way back to the sound's cursor and the page in view stand in the page's margin under the notes
+/// (PolkaPieceMargin), the notices over that margin (PolkaPieceNotices). The page draws none of these, so none engraves
+/// the notes again.
+struct PolkaPieceOverNotes: View {
+    @ObservedObject var session: PolkaPieceSession
+    @ObservedObject var score: ScoreController
+
+    init(session: PolkaPieceSession) {
+        self.session = session
+        score = session.score
+    }
+
+    private var text: UIText { session.text }
+
+    var body: some View {
+        if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
     }
 
     /// The names of the two halves while half of the next page shows over this one (B-103): at the seam's end, the next

@@ -106,6 +106,7 @@ export function installSelection(): void {
         zoom: () => post({ zoomSelection: bandBox() }),
         view: () => scoreView(),
         grid: (geometry) => selectionGrid(geometry),
+        handles: () => state.input?.placeHandles !== false,
     });
 }
 

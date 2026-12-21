@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-21, «Лист на пюпитре» PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -2473,3 +2473,52 @@ Format: id · the case · what the app does · source · tests.
   ring of a place's end on the system above leaves the press to the ring; a Pencil tap on the head let go where it was
   taken is a tap at its point, as on the line · Andrei, 2026-12-18, answer 1 (brief 7.26: the cursor dragged by a finger
   or a stylus) · `playheads.test.mjs`, page scenario `score-sel-playhead-on-edge` steps 21–27
+
+## The light shelf, the place's panel and the light notices, of 2.0 «Полка» («Лист на пюпитре», PR 1 of 21 December)
+
+Kit rules (revision 52), «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»; brief 6.8.4 item 13; canvas
+PS-01, PS-02, PS-04, R-01, P-01, P-07; Andrei's answers of 21.12.
+Format: id · the case · what the app does · source · tests.
+
+- `E-pupitr-1` · A place chosen, a long place, something turned on in the panel · the shelf's centre (the arrows with
+  Play, «Повтор», the speed) stays where it is, in the middle: the left group is cut to the room beside it and the
+  right group stands at the right edge · brief 6.8.4 item 13 ·
+  `PolkaShelfTests.testTheCentreStandsInTheMiddleAndIsTheSameWhateverTheSidesHold`,
+  `testALongPlaceGivesWayToTheCentre`
+- `E-pupitr-2` · Portrait, Split View, Slide Over: the three groups do not fit one row · the sides stand in a row over
+  the centre, and where the centre does not fit a row either its groups go on to further rows, each whole; the right
+  group goes under the left one where they do not fit side by side; the rows do not depend on what is chosen, so the
+  notes never change their height as a place is chosen; nothing goes into «Ещё» · kit rules, «Платформа и экран»; the
+  fold itself is a proposal (the pull request's question 2) ·
+  `PolkaShelfTests.testShortOfRoomTheSidesStandOverTheCentreInEveryState`,
+  `testInANarrowWindowTheCentresGroupsGoOnToFurtherRowsWhole`
+- `E-pupitr-3` · An arrow with no own phrases, or at the last or the first one · with none the arrows are dimmed, still
+  take a press and say «Своих фраз нет» (VoiceOver has it as their hint too); at an end the notice says «Это последняя
+  фраза» or «Это первая фраза» and the place stays · Andrei's answer 2 of 21.12 ·
+  `PolkaShelfTests.testAnArrowGoesToTheNeighbouringOwnPhraseOfThePlace`, `PolkaPieceUITests.shelfAndReading`
+- `E-pupitr-4` · An arrow with no place, or with a place that is no own phrase · it counts from the cursor with no
+  place, from the place's start with one; it goes by the phrases' parts only while a part is the place · Andrei's
+  answer 2 of 21.12 · `PolkaShelfTests.testWithNoPlaceTheArrowCountsFromTheCursor`,
+  `testTheArrowsGoByPartsOnlyWhileAPartIsThePlace`
+- `E-pupitr-5` · «Такт до места» on with a place at the piece's start, or with no place; one hand sounding where the
+  hands cannot be told apart · no chip: a chip shows only what sounds differently now ·
+  brief 6.8.4 item 13 · `PolkaShelfTests.testTheLeadBarAndTheHandShowOnTheShelfOnlyWhileTheyAreOn`
+- `E-pupitr-6` · One hand sounds and no place is chosen · the hand's chip is on the shelf and opens the place's panel,
+  where the hands are; «Такт до места» and «Добавить такт» there cannot act and say «Сначала выберите место» · the
+  hands are the piece's, not the place's (the pull request's question 6) · —
+- `E-pupitr-7` · The place taken off while its panel is open · the panel closes with it · «Снять место» is the way back
+  to the clean sheet · —
+- `E-pupitr-8` · The place's edges while its panel is closed · they show no rings and a press takes no ring's target; an
+  edge is still moved by its line and by VoiceOver's edge elements · kit rules, «Лист на пюпитре»: handles only while
+  the panel is open; every gesture has another way · `selection-place-layer.test.mjs`,
+  `PolkaShelfTests.testThePlacesHandlesShowOnlyWhileThePageIsToldSo`
+- `E-pupitr-9` · A notice while the place's popover is open (a bar added from it) · the notice stands beside the
+  popover, not under it, so «Убрать такт N» stays in reach · — · `PolkaPieceUITests.addBar`
+- `E-pupitr-10` · The ramp running · the shelf's number shows the tempo alone, in one width; its target is in the
+  speed's popover and in VoiceOver's value («75 % → 100») · the centre never moves (brief 6.8.4 item 13) · —
+- `E-pupitr-11` · A recording's arrow with nothing saved, at the last or first saved segment, or with a segment that is
+  not saved · dimmed, it says «Сохранённых отрезков нет»; at an end «Это последний отрезок» or «Это первый отрезок»;
+  from a segment not saved it counts by that segment's start, with no segment from where the sound is; a bookmark is
+  no segment · Andrei's answer 4 of 21.12 ·
+  `PolkaShelfTests.testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment`,
+  `PolkaRecordingSavedTests.testTheShelfsArrowsOpenTheNeighbouringSavedSegment`

@@ -107,11 +107,12 @@ struct PolkaGalleryFloating: View {
                         }
                     }
             }
-            PolkaGallerySample(name: "Уведомление: с действием, без него") {
+            PolkaGallerySample(name: "Уведомление: с действием и пояснением, с пояснением, без них") {
                 VStack(spacing: PolkaSpace.md) {
-                    PolkaNotice(text: "Выбраны такты 10–13. Прежнее место «Тема», такты 1–8, снято.",
-                                action: polkaGalleryAction("Вернуть прежнее"))
-                    PolkaNotice(text: "Звук загружается. Читать ноты и выбирать место уже можно.")
+                    PolkaNotice(text: "Место: такты 10–13", detail: "Прежнее место «Тема», такты 1–8, снято.",
+                                action: polkaGalleryAction("Вернуть"))
+                    PolkaNotice(text: "Звук загружается", detail: "Читать ноты и выбирать место уже можно.")
+                    PolkaNotice(text: "Своих фраз нет")
                 }
             }
         }
@@ -143,7 +144,7 @@ struct PolkaGalleryType: View {
                             Text(icon.rawValue).polkaText(PolkaType.small)
                         }
                         .foregroundStyle(PolkaColor.ink)
-                        .frame(minWidth: PolkaMeasure.shelfItemWidth)
+                        .frame(minWidth: PolkaSize.reach)
                     }
                 }
             }
@@ -163,7 +164,7 @@ struct PolkaGallerySwatch: View {
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             Text(name).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
         }
-        .frame(minWidth: PolkaMeasure.shelfItemWidth, alignment: .leading)
+        .frame(minWidth: PolkaSize.reach, alignment: .leading)
     }
 }
 #endif

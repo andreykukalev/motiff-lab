@@ -470,10 +470,6 @@ enum PolkaBehavior {
 
 /// What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaMeasure {
-    /// kit rules, «Компоненты и состояния»: элемент полки 68×60
-    static let shelfItemWidth: CGFloat = 68
-    /// kit rules, «Компоненты и состояния»: элемент полки 68×60
-    static let shelfItemHeight: CGFloat = 60
     /// kit rules, «Файлы для агентов»: значки 18, 20, 22 или 26 pt
     static let iconSmall: CGFloat = 18
     /// kit rules, «Файлы для агентов»: значки 18, 20, 22 или 26 pt
@@ -482,8 +478,6 @@ enum PolkaMeasure {
     static let iconLarge: CGFloat = 22
     /// kit rules, «Компоненты и состояния» и «Файлы для агентов»: на полке значок 26
     static let iconShelf: CGFloat = 26
-    /// kit rules, «Общие правила состояний»: черта 22×3 под подписью
-    static let selectedBarWidth: CGFloat = 22
     /// kit rules, «Общие правила состояний»: черта 22×3 под подписью
     static let selectedBarHeight: CGFloat = 3
     /// kit rules, «Общие правила состояний»: на бумаге рамка ink 2 pt
@@ -494,10 +488,6 @@ enum PolkaMeasure {
     static let focusRing: CGFloat = 3
     /// kit rules, «Общие правила состояний»: зазор 2 pt (предложено)
     static let focusGap: CGFloat = 2
-    /// kit rules, «Расхождения холста с китом»: стрелки к соседней фразе 44×48
-    static let neighbourWidth: CGFloat = 44
-    /// kit rules, «Расхождения холста с китом»: стрелки к соседней фразе 44×48
-    static let neighbourHeight: CGFloat = 48
     /// kit rules, «Отметки в нотах»: края выбранного места edge 2 pt
     static let placeEdge: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева

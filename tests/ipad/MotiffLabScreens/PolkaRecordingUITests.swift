@@ -60,6 +60,9 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.app.descendants(matching: .any).matching(titled).firstMatch, "the top bar's «Запись» with the title")
         try walk.need(walk.element(id: "ml-wave"), "the wave")
         try walk.need(walk.element(id: "ml-shelf"), "the shelf")
+        // The arrows go between the saved segments (Andrei's answer 4 of 21.12): there with none saved, and say so.
+        try walk.need(walk.button("Предыдущий отрезок"), "the arrow to the saved segment before")
+        try walk.need(walk.button("Следующий отрезок"), "the arrow to the next saved segment")
         XCTAssertFalse(walk.element(id: "ml-strip").exists, "no whole-piece strip on a recording")
         try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
         try walk.need(walk.said("Слушать можно с любого места"), "the line under the wave")
@@ -111,7 +114,7 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.need(walk.button("Слушать место"), "Play of the segment")
         walk.shot("recording-paused")
 
-        try walk.press(walk.button("Снять выделение"), "«Снять выделение»")
+        try walk.press(walk.button("Снять место"), "«Снять место»")
         try walk.until("no segment") { $0["sel"] == "none" }
         try walk.need(walk.button("Слушать запись"), "Play of the recording")
     }

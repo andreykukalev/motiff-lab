@@ -128,6 +128,13 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let webView: WKWebView
     /// Whose gesture table the page follows (InputRules.Gestures).
     let gestures: InputRules.Gestures
+    /// Whether the place's edges show their handles (`InputRules.placeHandles`): the kit «Полка»'s piece screen turns
+    /// them off but while the place's panel is open. The page is told as it changes.
+    var placeHandles = true {
+        didSet {
+            if placeHandles != oldValue { applyInput() }
+        }
+    }
     /// The page in `webView`, the one way to its functions (`PageCommand`, 0031); a scenario test puts a recording one here.
     var scorePage: ScorePage
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).

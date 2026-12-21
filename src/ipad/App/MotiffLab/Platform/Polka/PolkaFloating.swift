@@ -8,11 +8,14 @@ extension View {
     /// kit's inner spacing, a `line` frame, corners `radius.xl` and the `popover` shadow, its tip at the control that opened
     /// it (`arrowEdge` is the popover's side the tip is on: `.top` opens it below the control), closed by a touch outside
     /// or VoiceOver's escape, which reads it as modal. It is drawn by the screen's `polkaPopoverHost`, over everything.
-    func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top,
+    /// Not `modal` (the place's panel, kit «Лист на пюпитре»: the place's handles in the notes are moved while it is
+    /// open), touches outside it go to what is under them and its control closes it.
+    func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top, modal: Bool = true,
                                      @ViewBuilder content: @escaping () -> Content) -> some View {
         anchorPreference(key: PolkaPopoverKey.self, value: .bounds) { source in
             guard isPresented.wrappedValue else { return nil }
-            return PolkaPopoverItem(source: source, edge: arrowEdge, close: { isPresented.wrappedValue = false }, content: AnyView(content()))
+            return PolkaPopoverItem(source: source, edge: arrowEdge, modal: modal, close: { isPresented.wrappedValue = false },
+                                    content: AnyView(content()))
         }
     }
 
@@ -32,6 +35,7 @@ extension View {
 struct PolkaPopoverItem {
     let source: Anchor<CGRect>
     let edge: Edge
+    var modal = true
     let close: () -> Void
     let content: AnyView
 }
@@ -45,7 +49,7 @@ struct PolkaPopoverKey: PreferenceKey {
     }
 }
 
-/// The popover over the screen: a touch anywhere outside it closes it; it stands below its control (above it with its
+/// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
 /// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle. Content taller
 /// than the room on its side scrolls inside it, so the popover never leaves the screen (the speed's, with the notes'
 /// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`).
@@ -58,10 +62,12 @@ struct PolkaPopoverLayer: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture(perform: item.close)
-                .accessibilityHidden(true)
+            if item.modal {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: item.close)
+                    .accessibilityHidden(true)
+            }
             bubble
                 .offset(x: left, y: top)
         }
@@ -109,7 +115,7 @@ struct PolkaPopoverLayer: View {
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
+        .accessibilityAddTraits(item.modal ? .isModal : [])
         .accessibilityAction(.escape, item.close)
         // Not drawn until its content has laid itself out, so it never shows at no size.
         .opacity(content == .zero ? 0 : 1)
@@ -142,27 +148,47 @@ struct PolkaPopoverTip: Shape {
     }
 }
 
-/// A notice (kit rules, «Компоненты и состояния»; canvas B-63, B-103): a dark plate above the shelf, over the foot of
-/// the notes, `ledge` with `on-ledge` text, as wide as its words up to the room given, and its action («Вернуть»)
-/// outlined in brass. The screen shows it for the kit's 4 s, or until it is closed while VoiceOver or Switch Control
-/// runs (`shownFor`), and announces it.
+/// A notice (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a light strip of paper in a hairline frame,
+/// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
+/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it under them, the pointer's
+/// hover names it and VoiceOver reads it with the words. The screen shows the notice for the kit's 4 s, or until it is
+/// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it.
 struct PolkaNotice: View {
     let text: String
+    var detail: String?
     var action: PolkaAction?
+    @State private var detailShown = false
 
     var body: some View {
-        HStack(spacing: PolkaSpace.md) {
-            Text(text).polkaText(PolkaType.body).foregroundStyle(PolkaColor.onLedge)
-                .fixedSize(horizontal: false, vertical: true)
-            if let action {
-                Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: PolkaSpace.sm) {
+                Text(text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel([text, detail].compactMap { $0 }.joined(separator: ". "))
+                if let detail {
+                    Button { detailShown.toggle() } label: {
+                        PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+                    }
+                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
+                    .help(detail)
+                    .accessibilityHidden(true)
+                }
+                if let action {
+                    Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
+                }
+            }
+            if detailShown, let detail {
+                Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, PolkaSpace.sm)
+                    .accessibilityHidden(true)
             }
         }
-        .padding(.leading, PolkaSpace.lg)
-        .padding(.trailing, PolkaSpace.sm)
-        .padding(.vertical, PolkaSpace.xs)
+        .padding(.leading, PolkaSpace.md)
+        .padding(.trailing, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
-        .background { RoundedRectangle(cornerRadius: PolkaRadius.lg).fill(PolkaColor.ledge).polkaShadow(PolkaShadow.popover) }
+        .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
         .accessibilityElement(children: .contain)
     }
 
@@ -173,7 +199,7 @@ struct PolkaNotice: View {
     }
 }
 
-/// The notice's action: brass words in a brass frame on the dark plate, 44 high.
+/// The notice's action: `ink` words in a `control-border` outline on the paper strip, 44 high.
 struct PolkaNoticeActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
@@ -185,11 +211,12 @@ struct PolkaNoticeActionStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
         return label()
             .polkaText(PolkaType.label)
-            .foregroundStyle(PolkaColor.brass)
+            .lineLimit(1)
+            .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
             .frame(minHeight: PolkaSize.touchMin)
-            .background(state.pressed ? PolkaColor.ledge2 : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.brass, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }

@@ -59,6 +59,8 @@ export function input(rules: Parameters<PageCommands["input"]>[0]): void {
     state.input = rules ?? null;
     press.cancel();
     selection.place();
+    // The rules say whether the place's edges show their rings (`placeHandles`): the edges are drawn again.
+    places.decorate();
 }
 
 /** While the bar's Pen is on, a finger writes: it neither selects nor taps. */

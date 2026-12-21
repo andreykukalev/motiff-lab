@@ -1,0 +1,176 @@
+import SwiftUI
+
+/// The place's panel (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; canvas PS-04), opened from the place's block on
+/// the shelf: one level of rows 64 high between hairlines, with no second line of explanation (a row's footnote is
+/// folded into its (i)). «Такт до места», a switch in a `control-border` frame (brief 4.4.3; it cannot act where the
+/// place starts the piece, E-leadbar-1); «Добавить такт N» with what the place becomes as its value (brief 4.3.13; it
+/// cannot act at the piece's end or at the longest place, E-addbar-1, E-addbar-2); which hand sounds, where the piece's
+/// notes hold the hands apart; «Назвать», only for a place that is the musician's own phrase or part (`name`, Andrei's
+/// answer 8 of 21.12: none before the phrases' stage); and «Снять место». The metronome's row comes with its stage.
+/// What is on here shows on the shelf as a chip while it is on (PolkaPieceShelf). In landscape it is a popover from the
+/// block, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it is open the place's edges in the
+/// notes show their handles (`ScoreController.placeHandles`).
+struct PolkaPlacePanel: View {
+    /// How far from the screen's left side its popover reaches (PolkaPopoverLayer: the kit's `sm` from the side and
+    /// round its content), for what must stand beside it: the notices.
+    static let popoverReach = PolkaSize.panelWidth + PolkaSpace.sm + PolkaSpace.sm + PolkaSpace.sm
+
+    @ObservedObject var session: PolkaPieceSession
+    @ObservedObject var selection: SelectionModel
+    /// In a popover it has the kit's panel's width, or the screen's where that is narrower; in a panel the panel's.
+    let popover: Bool
+    /// «Назвать»: the place's name asked for, where the place is the musician's own phrase or part.
+    var name: PolkaAction?
+    @Environment(\.polkaPopoverWidth) private var room
+
+    init(session: PolkaPieceSession, popover: Bool, name: PolkaAction? = nil) {
+        self.session = session
+        selection = session.score.selectionModel
+        self.popover = popover
+        self.name = name
+    }
+
+    private var text: UIText { session.text }
+
+    /// Why a row of the place cannot act: the sound waits, or there is no place (the panel opened from a chip).
+    private var waits: String? {
+        session.soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            leadBarRow
+            PolkaRule(colour: PolkaColor.hair)
+            addBarRow
+            if session.handsApart {
+                PolkaRule(colour: PolkaColor.hair)
+                handsRow
+            }
+            if let name {
+                PolkaRule(colour: PolkaColor.hair)
+                button(.pencil, name.title, action: name.perform)
+            }
+            if selection.selection != nil {
+                PolkaRule(colour: PolkaColor.hair)
+                button(.x, text["polkaPiece.clear"]) { session.score.clearSelection() }
+            }
+        }
+        .frame(width: popover ? min(PolkaSize.panelWidth, room ?? .infinity) : nil)
+        .accessibilityIdentifier("ml-place-panel")
+    }
+
+    /// «Такт до места»: on only where it sounds a bar.
+    private var leadBarRow: some View {
+        let lead = selection.selection.flatMap { PolkaPieceSession.leadBar(before: $0.firstBar, in: session.player.barBeats) }
+        let why = waits ?? (lead == nil ? text["polkaPiece.leadBar.atStart"] : nil)
+        let title = text["polkaPiece.leadBar"]
+        return PolkaPlacePanelRow(icon: .ctx, title: title, note: text["polkaPiece.leadBar.note"], enabled: why == nil) {
+            PolkaSwitch(isOn: Binding(get: { session.leadBar && lead != nil }, set: { on in
+                if on != session.leadBar { session.toggleLeadBar() }
+            }), name: title, hint: why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.fromBar($0)) })
+                .fixedSize()
+                .overlay {
+                    Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
+                        .allowsHitTesting(false)
+                }
+                .disabled(why != nil)
+        }
+    }
+
+    /// «Добавить такт N»: one bar at the place's end, its value what the place becomes.
+    @ViewBuilder private var addBarRow: some View {
+        let chosen = selection.selection
+        let growth = chosen.flatMap { place in
+            session.pieceBars.map { PolkaPieceSession.growth(of: place.firstBar...place.lastBar, lastBar: $0.upperBound) }
+        }
+        if waits == nil, let chosen, case .adds(let bar)? = growth {
+            button(.join, text.format("polkaPiece.addBar.n", String(bar)),
+                   value: text.format("polkaPiece.addBar.becomes", text.count("polkaPiece.barCount", bar - chosen.firstBar + 1)),
+                   hint: addedHint(chosen.firstBar, bar), action: session.addBar)
+        } else {
+            button(.join, text["polkaPiece.addBar"], unavailable: waits ?? cannotAdd(growth), action: session.addBar)
+        }
+    }
+
+    /// Why «Добавить такт» cannot act on a place that cannot grow.
+    private func cannotAdd(_ growth: PolkaPieceSession.Growth?) -> String? {
+        switch growth {
+        case .atEnd?: text["polkaPiece.atEnd"]
+        case .longest?: text.format("polkaPiece.addBar.longest", text.count("polkaPiece.barCount", ScoreSelection.mostBars))
+        case .adds?, nil: nil
+        }
+    }
+
+    /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup
+    /// «место станет: затакт – такт 9».
+    private func addedHint(_ first: Int, _ last: Int) -> String {
+        first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.bars(first, last))
+            : text.format("polkaPiece.addBar.hint", String(first), String(last))
+    }
+
+    /// Which hand sounds (B-105).
+    private var handsRow: some View {
+        PolkaPlacePanelRow(icon: .hand, title: text["polkaPiece.hands.row"], enabled: session.soundWaits == nil) {
+            PolkaSegments(name: text["polkaPiece.hands"], options: [
+                PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
+                PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
+                PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
+            ], selection: Binding(get: { session.hands }, set: { session.player.hands = $0 }))
+            .fixedSize()
+            .polkaUnavailable(session.soundWaits)
+        }
+    }
+
+    /// A row that is one button: its icon, its name and, at its end, its value.
+    private func button(_ icon: PolkaIconName, _ title: String, value: String? = nil, hint: String = "",
+                        unavailable: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            PolkaPlacePanelRow(icon: icon, title: title, enabled: unavailable == nil) {
+                if let value { Text(value).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
+            }
+        }
+        .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaRadius.md))
+        .polkaUnavailable(unavailable, hint: hint)
+        .accessibilityLabel(title)
+        .accessibilityValue(value ?? "")
+    }
+}
+
+/// A row of the place's panel: 64 high, an icon of 22, its name in `label` and its control at its end. Its footnote
+/// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
+/// control's hint, so the (i) is not VoiceOver's.
+private struct PolkaPlacePanelRow<Control: View>: View {
+    let icon: PolkaIconName
+    let title: String
+    var note: String?
+    var enabled = true
+    @ViewBuilder let control: () -> Control
+    @State private var noteShown = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: PolkaSpace.md) {
+                PolkaIcon(icon, size: PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
+                PolkaTitleAndDetail(title: title, detail: nil, enabled: enabled).accessibilityHidden(true)
+                if let note {
+                    Button { noteShown.toggle() } label: {
+                        PolkaIcon(.info).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+                    }
+                    .buttonStyle(PolkaPressStyle(surface: .paper, cornerRadius: PolkaSize.touchMin / 2))
+                    .help(note)
+                    .accessibilityHidden(true)
+                }
+                Spacer(minLength: PolkaSpace.md)
+                control()
+            }
+            .frame(minHeight: PolkaSize.reach)
+            if noteShown, let note {
+                Text(note).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, PolkaSpace.md)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, PolkaSpace.sm)
+    }
+}

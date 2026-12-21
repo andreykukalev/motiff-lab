@@ -45,8 +45,10 @@ facade; the pencil and «Получить ноты из записи» are later
   from the keeper), `keepsNothing` and `cannotSave` (why nothing can be kept), `open(_:)` (a touch of an entry: a
   segment is the loop, «Повтор» on, and plays, marked `play.sound`; a mark moves the sound), `askToSave`, `name` and
   `keep(_:as:)` (`Naming`: a stretch being saved or an entry named), `addMark` and `mark(at:)`, `remove`, `drop` and
-  `restore` (the notice's «Вернуть прежнее» through the session's `bringBack`), `offer` («Назвать метку» of the
-  mark's notice), and an entry's words (`title`, `time`, `called`, `described`, `touchWords`).
+  `restore` (the notice's «Вернуть» through the session's `bringBack`), `offer` («Назвать закладку» of the
+  bookmark's notice; a mark is a «Закладка» in every word, its saved fields keep their names), the shelf's arrows
+  (`savedSegments`, `nextSegment` and `previousSegment`, which open the neighbouring saved segment by the pure
+  `neighbour(of:cursor:starts:after:)` or say there is none), and an entry's words (`title`, `time`, `called`, `described`, `touchWords`).
 - `PolkaRecordingTouch.swift` (Andrei 18.12): the session's part for a finger on the wave, by what it took
   (`Workspace/RecordingWaveTouch`): `taken(at:in:of:)`, `handles(in:of:)`, `beginDraw`, `draw(to:moved:)`,
   `endDraw(cancelled:)` (`Drawing`): a new segment drawn after 10 pt by the player's `draw`, across rows; the cursor
@@ -93,10 +95,12 @@ facade; the pencil and «Получить ноты из записи» are later
   between laps, the pitch in semitones and cents with «Сбросить»; a piece opened to
   read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the shared `PolkaPiecePanelHost` with the row of
   the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
-- `PolkaRecordingShelf.swift`: the shelf of B-145: the place block in its three states, one width in all
-  (`shelf-place-width`, E-recscreen-31), Play, «Повтор», the icon
-  buttons «Отсюда» and «Досюда» (18.12; `PolkaShelfIconButton`, «Досюда» lit while the end is open), the speed (`PolkaSpeedControl`, the notes' own, through the keeper), «Отрезки» and «Звук» (each opens and closes its panel), «Метка», in the kit's `PolkaShelfRows` as the notes'
-  shelf; two rows in portrait.
+- `PolkaRecordingShelf.swift`: the light shelf (kit «Лист на пюпитре», R-01): the place block in its three states, one
+  width in all (`shelf-place-width`, E-recscreen-31); the centre: the arrows to the saved segments with Play
+  (`PolkaShelfTransport`), the icon buttons «Отсюда» and «Досюда» (18.12; 52×60, «Досюда» lit while the end is open),
+  «Повтор», the speed (`PolkaSpeedControl`, the notes' own, through the keeper); on the right the icons «Отрезки» and
+  «Звук записи» (each opens and closes its panel) and the bookmark; in the kit's `PolkaShelfRows` as the notes' shelf,
+  which folds it where it does not fit one row.
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's
   moment, a segment's part of a row and its `edges` in it, the bars of the last row, the time labels by the scale; one row of any stretch

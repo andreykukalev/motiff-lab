@@ -50,8 +50,8 @@ struct PolkaRecordingScreen: View {
             }
         } strip: {
             EmptyView()
-        } shelf: { wide in
-            PolkaRecordingShelf(session: session, landscape: wide, panel: panel, toggle: toggle)
+        } shelf: { _ in
+            PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }

@@ -5,17 +5,20 @@ import SwiftUI
 /// notes at the width the panel leaves, the whole-piece strip and the shelf. The notes' web view stays the same view
 /// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
-/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, the notice above the shelf among it
-/// (the place replaced or cleared, with the way back; the sound loading, B-14), and under them their page's margin
-/// (PolkaPieceMargin: the way back to the cursor and the page in view, never over a note); in sight-reading (B-27) only
+/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, under them their page's margin
+/// (PolkaPieceMargin: the way back to the cursor and the page in view, never over a note), and over that margin the
+/// light notices (PolkaPieceNotices: the place replaced or cleared, with the way back; the sound loading, B-14); in sight-reading (B-27) only
 /// the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) is shown by its own screen over the notes'
 /// (PolkaRecordingScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the recording's screen away and the notes are where
 /// they were, their panel open as it was (the screen's state).
 struct PolkaPieceScreen: View {
-    /// The panel open: a Debug build's sample panel by its title (the speed is the shelf's popover, PolkaSpeedControl).
+    /// The panel open: the place's (PolkaPlacePanel: a popover from the shelf's block in landscape, the panel from the
+    /// bottom in portrait), or a Debug build's sample panel by its title (the speed is the shelf's popover,
+    /// PolkaSpeedControl).
     enum Panel: Equatable {
+        case place
         case sample(String)
     }
 
@@ -96,7 +99,7 @@ struct PolkaPieceScreen: View {
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them.
     private func notes(covered: Bool) -> some View {
         let sight = pageViews.concert
-        return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: panel != nil, panelHeight: panelHeight, line: placeLine,
+        return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelHeight: panelHeight, line: placeLine,
                                hasStrip: true, turned: turned) { wide in
             PolkaPieceHeader(session: session, landscape: wide, details: details, materials: materials,
                              touches: openTouchGuide, back: back)
@@ -112,12 +115,20 @@ struct PolkaPieceScreen: View {
                                                         notesHeight: layout.room.height - layout.height) { placeLine = $0 + PolkaPieceMargin.height })
                 if !sight { PolkaPieceMargin(session: session, shown: !covered) }
             }
+            // The notices stand over the page's margin under the notes, where they cover no note.
+            .overlay {
+                if !sight, !covered {
+                    PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? PolkaPlacePanel.popoverReach : 0)
+                }
+            }
         } panel: { layout in
-            if let panel { panelView(panel, layout: layout) }
+            if let panel = framePanel { panelView(panel, layout: layout) }
         } strip: {
             PolkaPieceStrip(session: session)
         } shelf: { wide in
-            PolkaPieceShelf(session: session, landscape: wide, enterOwn: enterOwnTempo)
+            PolkaPieceShelf(session: session, landscape: wide,
+                            placePanel: Binding(get: { panel == .place }, set: { panel = $0 ? .place : nil }),
+                            enterOwn: enterOwnTempo)
         } over: {
             dialogView
         }
@@ -127,6 +138,8 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
+        // The place's edges show their handles only while its panel is open (kit «Лист на пюпитре»).
+        .onChange(of: panel == .place, initial: true) { _, open in session.score.placeHandles = open }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             session.score.showConcert(on)
@@ -154,8 +167,19 @@ struct PolkaPieceScreen: View {
         dialog = .touches
     }
 
+    /// The panel the frame lays beside or under the notes: the place's only in portrait, where the kit's panel rises
+    /// from the bottom; in landscape it is the shelf's popover.
+    private var framePanel: Panel? {
+        panel == .place && landscape != false ? nil : panel
+    }
+
     @ViewBuilder private func panelView(_ open: Panel, layout: PolkaPiecePanelLayout) -> some View {
         switch open {
+        case .place:
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
+                                close: { panel = nil }, resize: { panelHeight = $0 }) {
+                PolkaPlacePanel(session: session, popover: false)
+            }
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {

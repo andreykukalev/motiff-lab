@@ -61,6 +61,8 @@ export interface InputRules {
     colour?: string;
     places?: boolean;
     stylus?: boolean;
+    /** Whether the place's edges show their rings; false only while the app hides them (kit «Лист на пюпитре»: the place's panel closed). */
+    placeHandles?: boolean;
 }
 
 /**

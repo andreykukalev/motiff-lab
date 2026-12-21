@@ -1,33 +1,28 @@
-import SwiftUI
-
-/// The shelf of a recording's screen (canvas B-145; kit rules, «Области» and «Компоненты и состояния»): the place block,
-/// as wide in every state (R-01…R-06), (with no segment where the sound is, «с 0:42», over «запись, 3:18», B-118;
-/// then, while its end is open, its length and ends as far as it has grown, «5,4 с», «0:41,6–0:47,0», R-06; then
-/// «13,4 с», «0:12,4–0:25,8», with the cross that takes the segment off), a `ledge-3` divider, Play, «Повтор»
-/// (which waits for a segment with both ends), «Отсюда» and «Досюда» as icons, «Досюда» in brass while the end is open
-/// (R-06), and the speed with the pitch kept, as the notes' (PolkaSpeedControl: − and + by 5 %, the number opens the
-/// presets and the slider; brief 4.13.10, 7.26). In portrait it is two rows, the speed in the
-/// second, with «Отрезки», which opens «Отрезки записи» and is brass with the kit's bar while it is open (B-148),
-/// «Звук», which opens «Звук записи» and is brass while it is open (B-147), and «Метка», which puts a mark where the
-/// sound is (Andrei's answer 1 of 16 December; kit rules, «Платформа и экран»: nothing goes into «Ещё»). What needs
-/// the sound cannot act and says why while the sound is being opened, is not on this iPad or could not be read; «Метка»
-/// also when the piece keeps nothing new (opened to read).
+/// The shelf of a recording's screen (kit rules, «Лист на пюпитре» and «Запись: отрезок, курсор, скорость»; canvas
+/// R-01, R-06): light, with no words, in the three groups of every piece screen (PolkaShelfRows). On the left the place
+/// block, as wide in every state (with no segment where the sound is, «с 0:42», over «запись, 3:18»; then, while its
+/// end is open, its length and ends as far as it has grown, «5,4 с», «0:41,6–0:47,0», R-06; then «13,4 с»,
+/// «0:12,4–0:25,8», with the cross that takes the segment off). The centre's set is the notes' with the segment's edges
+/// in it: the saved segment before, Play and the saved segment after (the arrows are dimmed with no saved segments and
+/// say so, Andrei's answer 4 of 21.12), «Отсюда» and «Досюда» as icons, «Досюда» lit while the end is open (R-06),
+/// «Повтор» (which waits for a segment with both ends) and the speed with the pitch kept (PolkaSpeedControl: − and + by
+/// 5 %, the number opens the presets and the slider; brief 4.13.10, 7.26). On the right «Отрезки», which opens «Отрезки
+/// записи» and is lit while it is open (B-148), «Звук записи» (B-147) and the bookmark, which puts one where the sound is
+/// (Andrei's answers 1 of 16 December and 5 of 21.12; kit rules, «Платформа и экран»: nothing goes into «Ещё»). What
+/// needs the sound cannot act and says why while the sound is being opened, is not on this iPad or could not be read;
+/// the bookmark also when the piece keeps nothing new (opened to read).
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: TempoSetting
-    let landscape: Bool
     /// The panel open, and what a press of a panel's button does with it.
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
-    /// Whether the speed's popover is open, kept here, where it stays through a turn: the speed itself moves from the
-    /// first row to the second, which would make its own state anew and close the popover (E-speed-4).
+    /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaRecordingSession, landscape: Bool, panel: PolkaRecordingScreen.Panel?,
-         toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
+    init(session: PolkaRecordingSession, panel: PolkaRecordingScreen.Panel?, toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
         self.session = session
         tempo = session.player.tempo
-        self.landscape = landscape
         self.panel = panel
         self.toggle = toggle
     }
@@ -36,25 +31,15 @@ struct PolkaRecordingShelf: View {
     private var player: RecordingPlayer { session.player }
 
     var body: some View {
-        PolkaShelfRows(landscape: landscape) {
+        PolkaShelfRows(reserve: width) {
             place
-        } first: {
-            PolkaPlayButton(playing: player.state == .playing, title: playTitle, unavailable: session.soundWaits,
-                            action: session.play)
-            repeatItem
+        } centre: {
+            transport
             edgeButtons
-            if landscape {
-                tempoControl
-                segmentsItem
-            }
-            Spacer(minLength: 0)
-            if landscape {
-                soundButton
-                markButton
-            }
-        } second: {
+            repeatButton
             tempoControl
-            segmentsItem
+        } trailing: {
+            segmentsButton
             soundButton
             markButton
         }
@@ -93,14 +78,26 @@ struct PolkaRecordingShelf: View {
                         spoken: words.spoken, clear: clear, width: width)
     }
 
+    /// The saved segment before, Play and the saved segment after: the arrows always there, dimmed with none saved.
+    private var transport: some View {
+        let none = session.savedSegments.isEmpty
+        let why = none ? text["polkaRecording.segment.none"] : ""
+        return PolkaShelfTransport(
+            previous: .init(title: text["polkaRecording.segment.previous"], hint: why, dimmed: none,
+                            unavailable: session.soundWaits, perform: session.previousSegment),
+            next: .init(title: text["polkaRecording.segment.next"], hint: why, dimmed: none,
+                        unavailable: session.soundWaits, perform: session.nextSegment),
+            playing: player.state == .playing, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
+    }
+
     private var playTitle: String {
         player.state == .playing ? text["polkaPiece.pause"] : session.listenTitle
     }
 
-    private var repeatItem: some View {
+    private var repeatButton: some View {
         let waits = session.soundWaits ?? (whole ? nil : text["polkaRecording.repeat.needsSegment"])
-        return PolkaShelfItem(icon: .loop, title: text["polkaPiece.repeat"], spoken: text["polkaRecording.repeat.spoken"],
-                              selected: whole && player.cycle, unavailable: waits, action: session.toggleRepeat)
+        return PolkaShelfIconButton(icon: .loop, title: text["polkaRecording.repeat.spoken"], selected: whole && player.cycle,
+                                    unavailable: waits, action: session.toggleRepeat)
     }
 
     /// «Отсюда» and «Досюда» (kit rules, «Запись: отрезок, курсор, скорость», 18.12; R-06): icons alone, each putting
@@ -121,34 +118,37 @@ struct PolkaRecordingShelf: View {
         return PolkaShelfIconButton(icon: start ? .loopin : .loopout,
                                     title: text[start ? "polkaRecording.fromHere" : "polkaRecording.untilHere"],
                                     hint: session.edgeHint(edge, at: heard), selected: !start && session.segmentOpen,
-                                    unavailable: session.soundWaits) { session.markEdge(edge) }
+                                    unavailable: session.soundWaits,
+                                    size: CGSize(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight),
+                                    iconSize: PolkaMeasure.iconShelfEdge) { session.markEdge(edge) }
     }
 
     /// «Отрезки» (B-148): opens «Отрезки записи», or closes it. The list is there to read whatever the sound is.
-    private var segmentsItem: some View {
-        PolkaShelfItem(icon: .list, title: text["polkaRecording.saved.short"], spoken: text["polkaRecording.saved.spoken"],
-                       selected: panel == .segments) { toggle(.segments) }
-            .accessibilityIdentifier("ml-recording-segments")
+    private var segmentsButton: some View {
+        PolkaShelfIconButton(icon: .list, title: text["polkaRecording.saved.spoken"], selected: panel == .segments) {
+            toggle(.segments)
+        }
+        .accessibilityIdentifier("ml-recording-segments")
     }
 
-    /// «Звук» (B-147): opens «Звук записи», or closes it.
+    /// «Звук записи» (B-147): opens its panel, or closes it.
     private var soundButton: some View {
-        PolkaShelfButton(title: text["polkaRecording.sound.short"], spoken: text["polkaRecording.sound.spoken"],
-                         prominent: panel == .sound, unavailable: session.soundWaits) { toggle(.sound) }
+        PolkaShelfIconButton(icon: .wave, title: text["polkaRecording.sound.spoken"], selected: panel == .sound,
+                             unavailable: session.soundWaits) { toggle(.sound) }
             .accessibilityIdentifier("ml-recording-sound")
     }
 
-    /// «Метка» (B-145): a mark where the sound is now, while it plays or stands.
+    /// «Закладка»: a bookmark where the sound is now, while it plays or stands.
     private var markButton: some View {
-        PolkaShelfButton(title: text["polkaRecording.mark"], spoken: text["polkaRecording.mark.spoken"],
-                         unavailable: session.soundWaits ?? session.keepsNothing, action: session.addMark)
+        PolkaShelfIconButton(icon: .bookmark, title: text["polkaRecording.mark.spoken"],
+                             unavailable: session.soundWaits ?? session.keepsNothing, action: session.addMark)
             .accessibilityIdentifier("ml-recording-mark")
     }
 
     /// The speed, kept as any setting of the sound (RecordingWorkKeeper) within music-core's limits.
     private var tempoControl: some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
-                          caption: text["polkaRecording.speed"], range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
+                          range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
                           hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits, isOpen: $speedOpen)
     }
 }

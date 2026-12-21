@@ -40,7 +40,7 @@ extension PolkaPieceSession {
 
     /// Half of the next page shows over this one (B-103): the next turn shows it whole.
     private func tellHalfTurned() {
-        show(PolkaSessionNotice(text: text.format("polkaPiece.halfTurned", String(score.pages.first + 1))))
+        show(PolkaSessionNotice(text: text["polkaPiece.halfTurned"], detail: text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))))
     }
 
     /// «Обычный размер»: the chosen size back, on the view nearest.

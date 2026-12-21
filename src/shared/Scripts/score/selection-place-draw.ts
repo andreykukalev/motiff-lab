@@ -1,6 +1,7 @@
 // What the score draws for selection by the place of the touch (v0.6.2, #601; the audit's W3.14), as the roll does in
 // roll-place-draw.ts: the selection's two edges over the band, each a mark the band's height that the stylesheet draws as
-// the kit's corner brackets at its top and bottom and its ring under its foot (score.css `.sel-edge`, 17.12), and while a
+// the kit's corner bracket at its bottom and, while the handles show, its ring under its foot (score.css `.sel-edge`,
+// 17.12 and 21.12), and while a
 // gesture runs its overlays: the old selection
 // dashed while a new one would replace it (`.sel-ghost`), the rectangle drawn (`.sel-trace`), the addition dashed while
 // extending (`.sel-add`) and pale ticks where a moving edge can stop (`.sel-target`). The layer (selection-place-layer.ts)
@@ -38,9 +39,10 @@ export interface PlaceShown {
 
 /**
  * The selection's edges over the band's boxes (the first's start, the last's end), the one a gesture holds (`hot`)
- * lit; with no boxes none, and the edges drawn before go.
+ * lit, with their rings unless `rings` is false (`plain`: the brackets alone); with no boxes none, and the edges drawn
+ * before go.
  */
-export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Place | undefined): void {
+export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Place | undefined, rings = true): void {
     for (const old of root.querySelectorAll(`:scope > .${EDGE_CLASS}`)) {
         old.remove();
     }
@@ -48,8 +50,8 @@ export function drawEdges(root: HTMLElement, boxes: readonly PlaceBox[], hot: Pl
         return;
     }
     const [start, end] = edgeHandles(boxes);
-    root.append(edge("start", start, boxes[0].top, hot === "edge-start"));
-    root.append(edge("end", end, boxes[boxes.length - 1].top, hot === "edge-end"));
+    root.append(edge("start", start, boxes[0].top, hot === "edge-start", rings));
+    root.append(edge("end", end, boxes[boxes.length - 1].top, hot === "edge-end", rings));
 }
 
 /**
@@ -65,12 +67,12 @@ export function edgeRings(root: Element, boxes: readonly PlaceBox[]): { rings: E
 }
 
 /**
- * An edge from `top` down to `handle`, its foot, under which score.css hangs its ring (`.sel-edge::after`), where the
- * layer's `handleAt` takes a press on it (`edgeRings`).
+ * An edge from `top` down to `handle`, its foot, under which score.css hangs its ring (`.sel-edge::after`; none on a
+ * `plain` edge), where the layer's `handleAt` takes a press on it (`edgeRings`).
  */
-function edge(which: "start" | "end", handle: EdgeHandle, top: number, hot: boolean): HTMLElement {
+function edge(which: "start" | "end", handle: EdgeHandle, top: number, hot: boolean, ring: boolean): HTMLElement {
     const element = document.createElement("div");
-    element.className = `${EDGE_CLASS} ${which}${hot ? " hot" : ""}`;
+    element.className = `${EDGE_CLASS} ${which}${hot ? " hot" : ""}${ring ? "" : " plain"}`;
     element.setAttribute("aria-hidden", "true");
     element.style.left = `${handle.x}px`;
     element.style.top = `${top}px`;

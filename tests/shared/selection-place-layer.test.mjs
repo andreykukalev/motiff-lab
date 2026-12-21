@@ -89,7 +89,7 @@ const geometry = {
     },
 };
 
-function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges, rule = (type) => (type === "touch" ? "longPress" : "now") } = {}) {
+function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid, edges, handles, rule = (type) => (type === "touch" ? "longPress" : "now") } = {}) {
     const root = new FakeRoot();
     const said = [];
     const drawBand = (range) => {
@@ -122,6 +122,7 @@ function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid,
         view: view === undefined ? undefined : () => view,
         grid: grid === undefined ? undefined : () => grid,
         edges,
+        handles: handles === undefined ? undefined : () => handles,
     });
     let time = 0;
     const event = (x, y, pointerType = "pen") => ({ pointerId: 1, pointerType, isPrimary: true, button: 0, clientX: x, clientY: y, target: null, timeStamp: (time += 100) });
@@ -178,6 +179,25 @@ test("an edge's ring takes a press in its touch target, also below the reach of 
     // The start's ring centre is at (300, 318.5); 18 under it is 28.5 under the foot, past EDGE_REACH (20) of the edge itself.
     gesture([[300, 336.5], [100, 336.5]]);
     assert.deepEqual(said.find((step) => step.chosen), { chosen: { start: 0, end: 2 * BAR }, how: "edit" }, "the start edge moved, no new passage drawn");
+});
+
+// «Лист на пюпитре» (kit rules, 21.12): the edges' handles show only while the place's panel is open; the host says so.
+test("with the handles hidden the edges are plain and their rings take no press, while an edge's line still moves it", () => {
+    const shown = page();
+    shown.layer.decorate();
+    assert.equal(shown.classes().filter((name) => name.startsWith("sel-edge")).some((name) => name.includes("plain")), false, "the rings show unless the host hides them");
+    const hidden = page({ handles: false });
+    hidden.layer.decorate();
+    const edges = hidden.classes().filter((name) => name.startsWith("sel-edge"));
+    assert.equal(edges.length, 2, "the edges keep their brackets");
+    assert.ok(edges.every((name) => name.split(" ").includes("plain")), "no ring under them");
+    // Where the ring's touch target reaches below the edge's own line (the test above): no ring, so no edge is taken.
+    hidden.gesture([[300, 336.5], [100, 336.5]]);
+    assert.equal(hidden.said.some((step) => step.how === "edit"), false, "no edge moved from where its ring would be");
+    assert.equal(hidden.layer.handleAt({ pointerType: "pen", clientX: 300, clientY: 318.5 }), false, "no handle wins over a playhead there");
+    const line = page({ handles: false });
+    line.gesture([[505, 290], [700, 290]]);
+    assert.deepEqual(line.said.find((step) => step.chosen), { chosen: { start: BAR, end: 3 * BAR }, how: "edit" }, "the edge's line still moves it");
 });
 
 test("a move from inside extends the selection, the addition dashed while it goes", () => {
