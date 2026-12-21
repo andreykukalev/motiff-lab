@@ -40,7 +40,7 @@ struct PolkaPieceStrip: View {
         }
         .padding(.horizontal, PolkaSpace.lg)
         .frame(maxWidth: .infinity)
-        .frame(height: PolkaSize.strip)
+        .frame(height: PolkaMeasure.stripBeforePupitr)
         .background(PolkaColor.surface2)
         .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
     }

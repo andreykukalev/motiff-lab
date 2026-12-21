@@ -186,7 +186,7 @@ final class PolkaRecordingSession: ObservableObject {
         if player.state == .playing {
             PolkaSpeed.end(PolkaSpeed.playSound, pressed)
         } else {
-            show(PolkaSessionNotice(text: text.format("polkaRecording.busy", listenTitle)))
+            show(PolkaSessionNotice(text: text["polkaRecording.busy"], detail: text.format("polkaRecording.busy.more", listenTitle)))
         }
     }
 

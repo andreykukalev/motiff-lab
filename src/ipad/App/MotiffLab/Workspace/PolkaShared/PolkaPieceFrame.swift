@@ -31,6 +31,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let strip: () -> Strip
     let shelf: (_ landscape: Bool) -> Shelf
     let over: () -> Over
+    /// The shelf's height as it lays itself out: one row, or more where its groups do not fit one (PolkaShelfLayout).
+    @State private var shelfHeight = PolkaSize.shelf
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
          line: CGFloat? = nil, hasStrip: Bool = false, turned: @escaping (_ landscape: Bool) -> Void = { _ in },
@@ -67,7 +69,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     private var screen: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width > proxy.size.height
-            let around = PolkaSize.topbar + (hasStrip ? PolkaSize.strip : 0) + PolkaSize.shelfHeight(landscape: wide)
+            let around = PolkaSize.topbar + (hasStrip ? PolkaMeasure.stripBeforePupitr : 0) + shelfHeight
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
             let open = panelOpen && !bare
@@ -84,6 +86,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 if !alone {
                     if hasStrip { strip() }
                     shelf(wide)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shelfHeight = $0 }
                 }
             }
             // Covered, the content stays under the top bar's place, which is not built.
@@ -94,25 +97,29 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     }
 }
 
-/// What stands over the foot of a piece screen's content, above the shelf and never on it, whose controls stay in reach
-/// (kit rules, «Компоненты и состояния»; B-103, B-105): one under another from the content's lower edge, the kit's `md`
-/// from its edges. A screen lays it over its content: the notes' with all that stands over the notes
-/// (PolkaPieceOverNotes), the recording's with its notice.
+/// What stands at the foot of a piece screen's content, above the shelf and never on it, whose controls stay in reach
+/// (kit rules, «Весь холст в виде «Лист на пюпитре»»: the light notices): one under another from the content's lower
+/// left corner, the kit's `md` from its side and `sm` from its foot. A screen lays it over its content: the notes' over
+/// their page's margin, where it covers no note (PolkaPieceScreen), the recording's over the wave's foot. `inset` is
+/// what stands in that corner over the content and must not hide them (the place's popover).
 struct PolkaPieceOverFoot<Content: View>: View {
+    var inset: CGFloat = 0
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(spacing: PolkaSpace.sm) {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             Spacer(minLength: 0)
             content()
         }
-        .padding(PolkaSpace.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PolkaSpace.md)
+        .padding(.leading, inset)
+        .padding(.bottom, PolkaSpace.sm)
     }
 }
 
 /// A session's notice as a piece screen shows it (kit rules, «Уведомление»), the notes' or the recording's: the words,
-/// and the way back when the notice has one, by the name it gives («Убрать такт 9», a recording's «Вернуть прежний») or
-/// «Вернуть прежнее», else what the screen offers with it (`offer`: a name for the mark a recording's notice tells of).
+/// and the way back when the notice has one, by the name it gives («Убрать такт 9») or «Вернуть», else what the screen offers with it (`offer`: a name for the mark a recording's notice tells of).
 struct PolkaPieceTold: View {
     let notice: PolkaSessionNotice
     let text: UIText
@@ -120,7 +127,7 @@ struct PolkaPieceTold: View {
     var offer: PolkaAction?
 
     var body: some View {
-        PolkaNotice(text: notice.text,
+        PolkaNotice(text: notice.text, detail: notice.detail,
                     action: notice.bringsBack ? PolkaAction(title: notice.backTitle ?? text["polkaPiece.bringBack"], perform: bringBack) : offer)
             .id(notice.id)
     }

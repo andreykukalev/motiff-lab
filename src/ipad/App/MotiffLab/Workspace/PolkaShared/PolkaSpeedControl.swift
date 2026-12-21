@@ -14,13 +14,12 @@ struct PolkaSpeedControl<Extra: View>: View {
     /// The speed in percent; its `get` is read at each step, so a held − or + steps on from the speed as it now is.
     let percent: Binding<Int>
     let text: UIText
-    /// The words under the number: «темп», «скорость».
-    let caption: String
     var range = TempoReading.percentRange
     /// The piece's tempo as read, for the beat the speed is heard at; nil where there is none (a recording).
     var reading: TempoReading?
-    /// What the number shows in place of the percent (the ramp's «75 % → 100»).
-    var value: String?
+    /// What VoiceOver reads in place of the percent (the ramp's «75 % → 100»): the shelf shows the percent alone, in
+    /// one width, so its centre never moves (brief 6.8.4 item 13).
+    var spoken: String?
     /// What the screen adds to the hint under the slider (the recording's «Высота звука не меняется»).
     var hint: String?
     /// Why the speed cannot change now (the sound not ready).
@@ -38,11 +37,12 @@ struct PolkaSpeedControl<Extra: View>: View {
 
     var body: some View {
         let now = percent.wrappedValue
-        PolkaTempo(value: value ?? text.percent(now), caption: caption, name: text["polkaPiece.tempo.name"],
+        PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
                    slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
                    faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
                    canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
-                   open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true)
+                   open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true, shelf: true,
+                   spoken: spoken)
             .polkaUnavailable(unavailable)
             .polkaPopover(isPresented: open, arrowEdge: .bottom) {
                 PolkaSpeedPopover(percent: percent, text: text, range: range, reading: reading, hint: hint) {
@@ -61,14 +61,13 @@ struct PolkaSpeedControl<Extra: View>: View {
         PolkaSpeed.untilDrawn(PolkaSpeed.speedPopoverFirstFrame)
         open.wrappedValue = true
     }
-
 }
 
 extension PolkaSpeedControl where Extra == EmptyView {
     /// The speed with nothing of the screen's own under the slider (the recording's).
-    init(percent: Binding<Int>, text: UIText, caption: String, range: ClosedRange<Int> = TempoReading.percentRange,
+    init(percent: Binding<Int>, text: UIText, range: ClosedRange<Int> = TempoReading.percentRange,
          hint: String? = nil, unavailable: String? = nil, isOpen: Binding<Bool>? = nil) {
-        self.init(percent: percent, text: text, caption: caption, range: range, hint: hint, unavailable: unavailable,
+        self.init(percent: percent, text: text, range: range, hint: hint, unavailable: unavailable,
                   isOpen: isOpen) { _ in EmptyView() }
     }
 }

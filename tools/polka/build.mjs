@@ -4,6 +4,7 @@
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads
+//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -24,6 +25,8 @@ export const FONTS = "src/ipad/App/PolkaFonts";
 export const ICONS = "design/polka/icons";
 export const SIGNS = "tools/polka/canvas-signs.json";
 export const SWIFT_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift";
+/** The measures apart from the tokens, so neither file outgrows the size the quality checks allow a file. */
+export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -118,7 +121,17 @@ function pair(light, dark) {
 function pairs(tokens, group, dark, prefix = "") {
     const darkValues = Object.fromEntries(colourValues(tokens, dark));
     return colourValues(tokens, group).map(([name, value]) => [`${prefix}${name}`, swiftName(`${prefix}${name}`.replace(".", "-")),
-        group[name].$description, pair(value, darkValues[name])]);
+        group[name].$description, pair(value, darkValues[name] ?? aliasDark(tokens, group[name], dark))]);
+}
+
+/** The dark value of the colour a token without one names (`color.shelf` is `{color.paper}`); undefined for none. */
+function aliasDark(tokens, token, dark) {
+    const alias = typeof token.$value === "string" ? /^\{([\w.-]+)\}$/.exec(token.$value) : null;
+    if (!alias) return undefined;
+    const path = alias[1].split(".");
+    if (path[0] !== "color" || path[1] === "dark") return undefined;
+    const target = path.slice(1).reduce((g, key) => g?.[key], dark);
+    return target?.$value === undefined ? undefined : resolve(tokens, target.$value);
 }
 
 /** The palette's pairs: the colours (`color`) and their pressed and on states (`color.state`), with `color.dark`'s. */
@@ -158,7 +171,7 @@ function colours(tokens) {
 /**
  * Sizes: a dimension in points; a width and a height (`{ width, height }`, or `WxH` for a screen) as a CGSize, any other
  * part of such a value (`handle`, `top`; all of an object without both, the slider's `track`, `thumb`, `height`) as a
- * dimension of its own; a stroke style (`strokeStyle`) as its dash's lengths and its line cap.
+ * dimension of its own, but a part that names another token (the cue's `border-color`), which is that token; a stroke style (`strokeStyle`) as its dash's lengths and its line cap.
  */
 function dimensions(group) {
     return entries(group).flatMap(([name, token]) => {
@@ -171,7 +184,8 @@ function dimensions(group) {
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
         } else if (typeof value === "object") {
             const sized = "width" in value && "height" in value;
-            const parts = Object.entries(value).filter(([part]) => !sized || (part !== "width" && part !== "height"));
+            // A part that names another token (the cue's `border-color`, `mark-color`) is a colour, read by its own name.
+            const parts = Object.entries(value).filter(([part, v]) => !(sized && (part === "width" || part === "height")) && !/^\{.*\}$/.test(v));
             lines = [...(sized ? [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`] : []),
                 ...parts.map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
         } else if (size) {
@@ -256,11 +270,11 @@ function swiftEnum(name, summary, lines, kind = "enum") {
 }
 
 /** The Swift file of typed tokens. */
-export function swiftTokens(tokens, measures, faces) {
+export function swiftTokens(tokens, faces) {
     const c = tokens.color;
     return [
         `// ${HEADER}`,
-        "// The values of the kit «Полка» by name (design/polka/tokens.json, tools/polka/kit-measures.json); what they mean is",
+        "// The values of the kit «Полка» by name (design/polka/tokens.json; its measures are in PolkaMeasures.swift); what they mean is",
         "// in design/polka/kit-rules.ru.md. The types they are made of and the views that use them are written by hand beside it.",
         "import SwiftUI",
         ...swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
@@ -281,9 +295,20 @@ export function swiftTokens(tokens, measures, faces) {
         ...swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
         ...swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions, steps as whole numbers, times in seconds.",
             behaviours(tokens.behavior)),
-        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
         "",
     ].join("\n").replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
+}
+
+/** The Swift file of the kit's measures (kit-measures.json). */
+export function swiftMeasures(measures) {
+    return [
+        `// ${HEADER}`,
+        "// What the kit «Полка» gives in its rules or on the canvas, not in tokens.json (tools/polka/kit-measures.json): each",
+        "// moves to PolkaTokens.swift when a kit has a token for it.",
+        "import SwiftUI",
+        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
+        "",
+    ].join("\n");
 }
 
 /** The canvas's signs the icons lack (canvas-signs.json): name → { viewBox, strokeWidth, drawing }. */
@@ -371,9 +396,23 @@ function cssSizes(group) {
     return entries(group).flatMap(([name, t]) => {
         const v = t.$value;
         if (t.$type === "strokeStyle") return [`  ${cssName("size", name)}: ${v.dashArray.join(" ")};`, `  ${cssName("size", name, "cap")}: ${v.lineCap};`];
-        if (typeof v === "object") return Object.entries(v).map(([part, value]) => `  ${cssName("size", name, part)}: ${value};`);
+        if (typeof v === "object") return Object.entries(v).map(([part, value]) => `  ${cssName("size", name, part)}: ${cssReference(value)};`);
         return v.endsWith("px") ? [`  ${cssName("size", name)}: ${v};`] : [];
     });
+}
+
+/** A part that names another token (`{color.playhead}`) as that token's variable, which follows the theme; any other as written. */
+function cssReference(value) {
+    const alias = /^\{([\w.-]+)\}$/.exec(value);
+    return alias ? `var(${cssName(...alias[1].split("."))})` : value;
+}
+
+/** The dark values of the colours that have none of their own and name one that has (`color.shelf` is `{color.paper}`). */
+function cssAliasDark(tokens) {
+    const c = tokens.color;
+    return entries(c).filter(([name, token]) => token.$value !== undefined && c.dark[name]?.$value === undefined)
+        .map(([name, token]) => [name, aliasDark(tokens, token, c.dark)]).filter(([, value]) => value !== undefined)
+        .map(([name, value]) => `  ${cssName("color", name)}: ${value};`);
 }
 
 /** The notes page's tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark". */
@@ -409,6 +448,7 @@ export function css(tokens, measures, faces) {
         "",
         ':root[data-polka-theme="dark"] {',
         ...cssColours(tokens, c.dark),
+        ...cssAliasDark(tokens),
         ...COLOUR_GROUPS.flatMap((group) => cssColours(tokens, c.dark[group], [group])),
         "}",
         "",
@@ -424,7 +464,8 @@ export function outputs() {
     const icons = readIcons();
     const signs = readSigns();
     const files = {
-        [SWIFT_TOKENS]: swiftTokens(tokens, measures, faces),
+        [SWIFT_TOKENS]: swiftTokens(tokens, faces),
+        [SWIFT_MEASURES]: swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces),
     };
@@ -439,5 +480,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKENS}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKENS}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }

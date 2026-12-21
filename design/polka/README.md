@@ -9,7 +9,10 @@ exit slider, their text styles, sizes, opacity and threshold. Rules revision 39 
 segment and cursor and the one speed control of the notes and the recording (− and + by 5 %, the number opens the
 presets and the slider), with the icons `loopin` and `loopout`. The tokens of 2026-12-18 (Andrei's answers on the speed
 control) add only: `typography.speed-value` and `preset`, `size.speed-popover` and `size.slider`, and in `behavior` the
-hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-interval-fast`) and `speed-step`.
+hold's times (`repeat-delay`, `repeat-interval`, `repeat-fast-after`, `repeat-interval-fast`) and `speed-step`. Rules revision 52
+(2026-12-21) adds «Лист на пюпитре»: the light shelf (`color.shelf`, `size.shelf` 88, `size.play` 76, `size.reach` 64), the
+place's fill at 0.12 (`color.band`), the strip at rest and open (`size.strip-rest` 32, `size.strip` 96), the cue (`size.cue`,
+`shadow.cue`, `typography.label-cue`), the library card's and the speed popover's styles and `color.dark.surface-selected`.
 
 | File | What it is |
 | --- | --- |

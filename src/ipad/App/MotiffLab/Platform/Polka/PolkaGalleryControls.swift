@@ -34,80 +34,80 @@ struct PolkaGalleryButtons: View {
 }
 
 struct PolkaGalleryShelf: View {
-    @State private var hands = "both"
     @State private var repeating = true
-    @State private var leading = true
+    @State private var panelOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
-            PolkaGallerySample(name: "Блок места: своя фраза, место, нет места, нет места в записи", surface: .shelf) {
+            PolkaGallerySample(name: "Блок места: своя фраза с панелью, место, запись без отрезка, ждёт звук") {
                 PolkaFlow {
-                    PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "такты 1–8"), spoken: "Такты 1–8, своя фраза «Тема»",
-                                    clear: polkaGalleryAction("Снять выделение"), previous: polkaGalleryAction("Предыдущая фраза"),
-                                    next: polkaGalleryAction("Следующая фраза"))
-                    PolkaPlaceBlock(place: .bars(name: "4 такта", bars: "такты 10–13"), spoken: "Такты 10–13",
-                                    clear: polkaGalleryAction("Снять выделение"))
-                    PolkaPlaceBlock(place: .empty(hint: "Коснитесь такта, чтобы выбрать место"),
-                                    spoken: "Коснитесь такта, чтобы выбрать место", clear: polkaGalleryAction("Снять выделение"))
+                    PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "такты 1–8"), spoken: "Выбрано: такты 1–8, своя фраза «Тема»",
+                                    clear: polkaGalleryAction("Снять место"),
+                                    panel: PolkaAction(title: "Открыть настройки места") { panelOpen.toggle() }, panelOpen: panelOpen)
+                    PolkaPlaceBlock(place: .bars(name: "13,4 с", bars: "0:12,4–0:25,8"), spoken: "Выбрано: отрезок записи с 0:12,4 по 0:25,8",
+                                    clear: polkaGalleryAction("Снять место"), width: PolkaMeasure.shelfPlaceWidth)
                     PolkaPlaceBlock(place: .sound(name: "с 0:42", detail: "запись, 3:18"), spoken: "Звук с 0:42, запись, 3:18",
-                                    clear: polkaGalleryAction("Снять выделение"))
+                                    clear: polkaGalleryAction("Снять место"), width: PolkaMeasure.shelfPlaceWidth)
+                    PolkaPlaceBlock(place: .empty(hint: "Звук загружается"), spoken: "Звук загружается",
+                                    clear: polkaGalleryAction("Снять место"), width: PolkaMeasure.shelfPlaceWidth)
                 }
             }
-            PolkaGallerySample(name: "Play: пауза, играет, нажатое, недоступно", surface: .shelf) {
+            PolkaGallerySample(name: "Play: стоит, играет, нажатое, недоступно") {
                 PolkaFlow {
                     PolkaPlayButton(playing: false, title: "Слушать место") {}
                     PolkaPlayButton(playing: true, title: "Пауза") {}
-                    PolkaPlayStyle.look(state: PolkaControlState(pressed: true)) { PolkaIcon(.play, size: PolkaMeasure.iconShelf) }
+                    PolkaPlayStyle.look(playing: false, state: PolkaControlState(pressed: true)) {
+                        PolkaIcon(.play, size: PolkaMeasure.iconShelf)
+                    }
                     PolkaPlayButton(playing: false, title: "Слушать место", unavailable: "Звук загружается") {}
                 }
             }
-            PolkaGallerySample(name: "Элементы полки: выбранное, обычное, нажатое, недоступное, фокус", surface: .shelf) {
+            PolkaGallerySample(name: "Центр полки: фраза назад, Play, фраза вперёд (приглушены без своих фраз), повтор, скорость") {
                 PolkaFlow {
-                    PolkaShelfItem(icon: .loop, title: "Повтор", selected: repeating) { repeating.toggle() }
-                    PolkaShelfItem(icon: .ctx, title: "Такт до места", detail: leading ? "вкл · с такта 9" : "выкл",
-                                   hint: "Звучит с такта 9, место не меняется", toggle: true, selected: leading) { leading.toggle() }
-                    PolkaShelfItem(icon: .join, title: "Добавить такт 14", detail: "станет 5 тактов", hint: "Место станет тактами 10–14") {}
-                    PolkaShelfItem(icon: .join, title: "Добавить такт", detail: " ", unavailable: "Место уже самое длинное: 32 такта") {}
-                    PolkaShelfItemStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
-                        PolkaShelfItemFace(icon: .metro, title: "Метроном", selected: false)
+                    PolkaShelfTransport(previous: .init(title: "Предыдущая фраза", dimmed: true) {},
+                                        next: .init(title: "Следующая фраза", dimmed: true) {},
+                                        playing: false, playTitle: "Слушать пьесу") {}
+                    PolkaShelfIconButton(icon: .loop, title: "Повтор, играть место по кругу", selected: repeating) { repeating.toggle() }
+                    PolkaTempo(value: "70 %", caption: nil, name: "Темп", slower: polkaGalleryAction("Медленнее"),
+                               faster: polkaGalleryAction("Быстрее"), shelf: true)
+                }
+            }
+            PolkaGallerySample(name: "Кнопки полки значком: обычная, включённая, нажатая, недоступная, фокус") {
+                PolkaFlow {
+                    PolkaShelfIconButton(icon: .list, title: "Отрезки") {}
+                    PolkaShelfIconButton(icon: .wave, title: "Звук записи", selected: true) {}
+                    PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
+                        PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)
                     }
-                    PolkaShelfItem(icon: .tools, title: "Инструменты", unavailable: "Выберите место, чтобы открыть инструменты") {}
-                    PolkaShelfItemStyle.look(selected: false, state: PolkaControlState(focused: true)) {
-                        PolkaShelfItemFace(icon: .ask, title: "Спросить", selected: false)
+                    PolkaShelfIconButton(icon: .bookmark, title: "Закладка", unavailable: "Звук ещё загружается") {}
+                    PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(focused: true)) {
+                        PolkaIcon(.list, size: PolkaMeasure.iconShelf)
                     }
                 }
             }
-            PolkaGallerySample(name: "Кнопки полки со словами: обычная, главная, нажатая, недоступная", surface: .shelf) {
+            PolkaGallerySample(name: "«Отсюда» и «Досюда», 52×60; включённое на полке: «Такт до места», одна рука, 44") {
                 PolkaFlow {
-                    PolkaShelfButton(title: "Метка", spoken: "Метка: отметить место, где сейчас звук") {}
-                    PolkaShelfButton(title: "Звук", spoken: "Звук записи: скорость, пауза между повторами и высота", prominent: true) {}
-                    PolkaShelfButtonStyle.look(prominent: false, state: PolkaControlState(pressed: true)) { Text("Метка") }
-                    PolkaShelfButton(title: "Метка", unavailable: "Звук ещё загружается") {}
-                }
-            }
-            PolkaGallerySample(name: "Кнопки полки значком: обычная, подсвеченная, недоступная", surface: .shelf) {
-                PolkaFlow {
-                    PolkaShelfIconButton(icon: .loopin, title: "Отсюда", hint: "Начало отрезка в 0:16,2, где курсор") {}
-                    PolkaShelfIconButton(icon: .loopout, title: "Досюда", selected: true) {}
-                    PolkaShelfIconButton(icon: .loopin, title: "Отсюда", unavailable: "Звук ещё загружается") {}
-                }
-            }
-            PolkaGallerySample(name: "Темп и сегменты", surface: .shelf) {
-                PolkaFlow {
-                    PolkaTempo(value: "75 %", caption: "темп", name: "Темп", slower: polkaGalleryAction("Медленнее"),
-                               faster: polkaGalleryAction("Быстрее"))
-                    PolkaTempo(value: "40 %", caption: "темп", name: "Темп", slower: polkaGalleryAction("Медленнее"),
-                               faster: polkaGalleryAction("Быстрее"), canSlow: false)
-                    PolkaSegments(name: "Какая рука звучит", options: [
-                        PolkaOption(value: "left", title: "Левая"), PolkaOption(value: "both", title: "Обе"),
-                        PolkaOption(value: "right", title: "Правая"),
-                    ], selection: $hands, surface: .shelf)
-                    .fixedSize()
+                    edge(.loopin, "Отсюда", lit: false)
+                    edge(.loopout, "Досюда", lit: true)
+                    chip(.ctx, "Такт до места включён")
+                    chip(.hand, "Звучит левая рука")
                 }
             }
         }
         .padding(PolkaSpace.lg)
-        .background(PolkaColor.ledge, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+        .background(PolkaColor.shelf, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+    }
+
+    private func edge(_ icon: PolkaIconName, _ title: String, lit: Bool) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, selected: lit,
+                             size: CGSize(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight),
+                             iconSize: PolkaMeasure.iconShelfEdge) {}
+    }
+
+    private func chip(_ icon: PolkaIconName, _ title: String) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, selected: true,
+                             size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin), iconSize: PolkaMeasure.iconLarge) {}
     }
 }
 
@@ -156,7 +156,7 @@ struct PolkaGalleryChoices: View {
                     ], selection: $turning)
                     .fixedSize()
                     PolkaTempo(value: "100 %", caption: nil, name: "Размер нот", slower: polkaGalleryAction("На знак меньше"),
-                               faster: polkaGalleryAction("На знак больше"), surface: .paper)
+                               faster: polkaGalleryAction("На знак больше"))
                 }
             }
         }

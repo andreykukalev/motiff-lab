@@ -1,119 +1,105 @@
 import SwiftUI
 
-/// The shelf (kit rules, «Области» and «Компоненты и состояния»: dark, always at the bottom, 72 high, Play 58; canvas B-62
-/// to B-66, C-04, C-05, B-14, P-01) of stage 1: the place's block (with the neighbouring own phrases when one is chosen,
-/// brief 4.3.12), a `ledge-3` divider, Play, «Повтор», «Такт до места», «Добавить такт N», the tempo (PolkaSpeedControl:
-/// its number opens the speed's popover) and, where the piece's hands can be heard apart, which hand sounds. In portrait
-/// it is two rows of Play's height, 124 high (P-01, kit rules «Платформа и экран»: nothing goes into «Ещё»), the hands in
-/// the second. While the sound loads (B-14) what needs it cannot act and says why; with no place its block says how to
-/// choose one, the place's items say they wait for one, and Play plays the piece from the cursor. The metronome, the
-/// instruments and «Спросить» are later stages'.
+/// The notes' shelf (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; canvas PS-01, PS-02, PS-04, P-01): light, with
+/// no words. Its centre is the same in every state: the phrase before, Play, the phrase after (PolkaShelfTransport: the
+/// arrows choose the neighbouring own phrase, and with no own phrases are dimmed and say so, Andrei's answer 2 of
+/// 21.12), «Повтор» (which waits for a place) and the speed (PolkaSpeedControl: its number opens the speed's popover).
+/// On the left the place's block, only while a place is chosen, with the cross that takes it off; a touch of the block
+/// opens the place's panel (PolkaPlacePanel), a popover from the block in landscape and the screen's panel from the
+/// bottom in portrait (`placePanel`, the screen's). «Такт до места» and the hand that sounds live in that panel and show
+/// on the shelf only while they are on, as chips on the right that open it. While the sound loads (B-14) what needs it
+/// cannot act and says why; with no place Play plays the piece from the cursor. The metronome, the instruments and
+/// «Спросить» are later stages'.
 struct PolkaPieceShelf: View {
+    /// The most the left group takes: the block at its least and its cross (PolkaShelfLayout).
+    static let reserve = 2 * PolkaSize.reach + PolkaMeasure.shelfIconButtonWidth
+
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
     let landscape: Bool
+    /// Whether the place's panel is open.
+    @Binding var placePanel: Bool
     /// Opens «Свой темп» from the speed's popover.
     let enterOwn: () -> Void
+    /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
+    @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, enterOwn: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, enterOwn: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         self.landscape = landscape
+        _placePanel = placePanel
         self.enterOwn = enterOwn
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfRows(landscape: landscape) {
+        PolkaShelfRows(reserve: Self.reserve) {
             place
-        } first: {
-            PolkaPlayButton(playing: session.playing, title: playTitle, unavailable: soundWaits, action: session.play)
-            placeItems
-            if !landscape { Spacer(minLength: 0) }
-            // One tempo in either shape, so its popover stays open through a turn (E-speed-4).
+        } centre: {
+            transport
+            repeatButton
             tempoControl
-            if landscape {
-                hands
-                Spacer(minLength: 0)
-            }
-        } second: {
-            hands
+        } trailing: {
+            chips
+        }
+        // «Снять место» is the way back to the clean sheet: the place's panel goes with the place.
+        .onChange(of: selection.selection == nil) { _, none in
+            if none { placePanel = false }
         }
     }
 
+    /// The place's block while a place is chosen, and where the place's popover opens from in landscape.
     private var place: some View {
-        guard let chosen = selection.selection else {
-            return PolkaPlaceBlock(place: .empty(hint: text["polkaPiece.placeHint"]), spoken: text["polkaPiece.placeHint"],
-                                   clear: PolkaAction(title: text["polkaPiece.clear"]) {})
-        }
-        let bars = session.bars(chosen.firstBar, chosen.lastBar)
-        let name = text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1)
-        // The arrows only while an own phrase is the place (brief 4.3.12, 7.23): none in stage 1.
-        let own = session.ownPhrase != nil
-        return PolkaPlaceBlock(place: .bars(name: name, bars: bars), spoken: text.format("polkaPiece.place.spoken", bars),
-                               clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
-                               previous: own ? PolkaAction(title: text["polkaPiece.previous"], perform: session.previousPlace) : nil,
-                               next: own ? PolkaAction(title: text["polkaPiece.next"], perform: session.nextPlace) : nil)
-    }
-
-    /// «Повтор», «Такт до места» and «Добавить такт N»: the place's, so they wait for one, and for the sound.
-    @ViewBuilder private var placeItems: some View {
-        let waits = soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
-        PolkaShelfItem(icon: .loop, title: text["polkaPiece.repeat"], spoken: text["polkaPiece.repeat.spoken"],
-                       selected: session.repeating && selection.selection != nil, unavailable: waits, action: session.toggleRepeat)
-        leadBarItem(waits: waits)
-        addBarItem(waits: waits)
-    }
-
-    /// «Такт до места» (kit «Полка», C-04): a switch, its second line «вкл · с такта 9» or «выкл»; it cannot act where the
-    /// place starts the piece (E-leadbar-1). Chosen and shown on only where it sounds a bar.
-    private func leadBarItem(waits: String?) -> some View {
-        let lead = selection.selection.flatMap { PolkaPieceSession.leadBar(before: $0.firstBar, in: session.player.barBeats) }
-        let on = session.leadBar && lead != nil
-        let from = lead.map(session.fromBar)
-        return PolkaShelfItem(icon: .ctx, title: text["polkaPiece.leadBar"],
-                              detail: on ? text.format("polkaPiece.leadBar.on", from ?? "") : text["polkaPiece.leadBar.off"],
-                              hint: from.map { text.format("polkaPiece.leadBar.hint", $0) }, toggle: true, selected: on,
-                              unavailable: waits ?? (lead == nil ? text["polkaPiece.leadBar.atStart"] : nil), action: session.toggleLeadBar)
-    }
-
-    /// «Добавить такт N» (kit «Полка», C-05; brief 4.3.13): one bar at the place's end, its second line what the place
-    /// becomes; it cannot act at the piece's end or at the longest place (E-addbar-1, E-addbar-2).
-    private func addBarItem(waits: String?) -> some View {
-        let growth = selection.selection.flatMap { chosen in
-            session.pieceBars.map { PolkaPieceSession.growth(of: chosen.firstBar...chosen.lastBar, lastBar: $0.upperBound) }
-        }
-        guard waits == nil, let chosen = selection.selection, case .adds(let bar) = growth else {
-            let why: String? = switch growth {
-            case .atEnd?: text["polkaPiece.atEnd"]
-            case .longest?: text.format("polkaPiece.addBar.longest", text.count("polkaPiece.barCount", ScoreSelection.mostBars))
-            default: nil
+        HStack(spacing: 0) {
+            if let chosen = selection.selection {
+                let bars = session.bars(chosen.firstBar, chosen.lastBar)
+                PolkaPlaceBlock(place: .bars(name: text.count("polkaPiece.barCount", chosen.lastBar - chosen.firstBar + 1), bars: bars),
+                                spoken: text.format("polkaPiece.place.spoken", bars),
+                                clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
+                                panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
+                                panelOpen: placePanel)
             }
-            return PolkaShelfItem(icon: .join, title: text["polkaPiece.addBar"], detail: " ", unavailable: waits ?? why,
-                                  action: session.addBar)
         }
-        let length = bar - chosen.firstBar + 1
-        return PolkaShelfItem(icon: .join, title: text.format("polkaPiece.addBar.n", String(bar)),
-                              detail: text.format("polkaPiece.addBar.becomes", text.count("polkaPiece.barCount", length)),
-                              hint: addedHint(chosen.firstBar, bar), action: session.addBar)
+        .frame(minHeight: PolkaSize.reach)
+        .polkaPopover(isPresented: Binding(get: { placePanel && landscape }, set: { placePanel = $0 }), arrowEdge: .bottom,
+                      modal: false) {
+            PolkaPlacePanel(session: session, popover: true)
+        }
     }
 
-    /// What the place becomes, for VoiceOver (Andrei's answer 5 of 17.12): «место станет тактами 5–9», from a pickup
-    /// «место станет: затакт – такт 9».
-    private func addedHint(_ first: Int, _ last: Int) -> String {
-        first == 0 ? text.format("polkaPiece.addBar.hintFrom", session.bars(first, last))
-            : text.format("polkaPiece.addBar.hint", String(first), String(last))
+    private func togglePanel() {
+        if !placePanel { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        placePanel.toggle()
     }
 
-    /// The tempo: «70 %», or while the ramp runs the tempo it has come to and its target, «75 % → 100». Set by hand,
-    /// it ends the ramp (TempoSetting).
+    /// The phrase before, Play and the phrase after: the arrows always there, dimmed with no own phrases.
+    private var transport: some View {
+        let none = session.ownPhrases.isEmpty
+        let why = none ? text["polkaPiece.noOwnPhrases"] : ""
+        return PolkaShelfTransport(
+            previous: .init(title: text["polkaPiece.previous"], hint: why, dimmed: none, perform: session.previousPlace),
+            next: .init(title: text["polkaPiece.next"], hint: why, dimmed: none, perform: session.nextPlace),
+            playing: session.playing, playTitle: playTitle, unavailable: session.soundWaits, play: session.play)
+    }
+
+    /// «Повтор»: the place's, so it waits for one, and for the sound.
+    private var repeatButton: some View {
+        let waits = session.soundWaits ?? (selection.selection == nil ? text["polkaPiece.choosePlaceFirst"] : nil)
+        return PolkaShelfIconButton(icon: .loop, title: text["polkaPiece.repeat.spoken"],
+                                    selected: session.repeating && selection.selection != nil, unavailable: waits,
+                                    action: session.toggleRepeat)
+    }
+
+    /// The speed: «70 %»; while the ramp runs VoiceOver reads the tempo it has come to and its target, «75 % → 100».
+    /// Set by hand, it ends the ramp (TempoSetting).
     private var tempoControl: some View {
-        let value = tempo.ramp.map { text.format("polkaPiece.tempo.ramp", String(tempo.percent), String($0.ramp.target)) }
+        let ramp = tempo.ramp.map { text.format("polkaPiece.tempo.ramp", String(tempo.percent), String($0.ramp.target)) }
         return PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
-                                 caption: text["polkaPiece.tempo"], reading: tempo.reading, value: value) { close in
+                                 reading: tempo.reading, spoken: ramp, isOpen: $speedOpen) { close in
             PolkaPieceSpeed(session: session) {
                 close() // E-speed-5: no popover under the dialog
                 enterOwn()
@@ -121,23 +107,31 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    /// Which hand sounds (B-105), where the piece's notes hold the hands apart.
-    @ViewBuilder private var hands: some View {
-        if session.handsApart {
-            PolkaSegments(name: text["polkaPiece.hands"], options: [
-                PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
-                PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
-                PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-            ], selection: Binding(get: { session.hands }, set: { session.player.hands = $0 }), surface: .shelf)
-            .fixedSize()
-            .polkaUnavailable(soundWaits)
+    /// What is on in the place's panel, each a chip that opens it (brief 6.8.4 item 13: on, they show on the shelf; off,
+    /// they live only in the panel): «Такт до места» while it sounds a bar, and the one hand that sounds.
+    @ViewBuilder private var chips: some View {
+        if Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats) {
+            chip(.ctx, text["polkaPiece.leadBar.chip"])
+        }
+        if let hand = Self.handShown(session.hands, apart: session.handsApart) {
+            chip(.hand, text[hand == .left ? "polkaPiece.hands.chip.left" : "polkaPiece.hands.chip.right"])
         }
     }
 
-    /// Why what needs the sound cannot act yet: it is loading, or it could not load.
-    private var soundWaits: String? {
-        if session.soundFailed { return text["polkaPiece.soundFailed"] }
-        return session.ready ? nil : text["polkaPiece.soundLoading.short"]
+    /// Whether «Такт до места» shows on the shelf: on, with a place that has a bar before it.
+    nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
+        on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
+    }
+
+    /// The hand that shows on the shelf: the one that sounds alone, where the hands can be heard apart; nil for both.
+    nonisolated static func handShown(_ hands: PlayerHands, apart: Bool) -> PlayerHands? {
+        apart && hands != .both ? hands : nil
+    }
+
+    private func chip(_ icon: PolkaIconName, _ title: String) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, hint: text["polkaPiece.place.open"], selected: true,
+                             size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin),
+                             iconSize: PolkaMeasure.iconLarge) { placePanel = true }
     }
 
     private var playTitle: String {

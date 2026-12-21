@@ -8,7 +8,9 @@ struct PolkaSegments<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
-    var surface: PolkaSurface = .paper
+
+    /// It stands on paper, the light shelf included.
+    private var surface: PolkaSurface { .paper }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)

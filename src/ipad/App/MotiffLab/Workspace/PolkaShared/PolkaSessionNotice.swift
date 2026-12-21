@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// A notice above the shelf (kit, «Уведомление»): what changed; a new place, the place cleared or a bar added has the
-/// way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
+/// A notice above the shelf (kit, «Уведомление»; «Весь холст в виде «Лист на пюпитре»»: two to four words): what
+/// changed, and what explains it folded into the notice's (i) (`detail`); a new place, the place cleared or a bar added
+/// has the way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
 struct PolkaSessionNotice: Equatable {
     var text: String
+    var detail: String?
     var bringsBack = false
     var cursor: Double?
     /// The way back's words where they are not «Вернуть прежнее»: what it takes back («Убрать такт 9»), a recording's
@@ -21,7 +23,7 @@ extension PolkaSessionNotice {
     /// the notice stays until it is closed (`PolkaNotice.shownFor`).
     @MainActor
     func announce(thenExpireOver over: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
-        UIAccessibility.post(notification: .announcement, argument: text)
+        UIAccessibility.post(notification: .announcement, argument: [text, detail].compactMap { $0 }.joined(separator: ". "))
         guard let seconds = PolkaNotice.shownFor else { return nil }
         return Task {
             try? await Task.sleep(for: .seconds(seconds))

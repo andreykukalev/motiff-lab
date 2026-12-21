@@ -7,7 +7,7 @@ import XCTest
 final class PolkaPanelLayoutTests: XCTestCase {
     /// Portrait on the canvas's iPad: the screen less the top bar, the strip and the two-row shelf.
     private let room = CGSize(width: PolkaSize.screenPortrait.width,
-                              height: PolkaSize.screenPortrait.height - PolkaSize.topbar - PolkaSize.strip - PolkaSize.shelfPortrait)
+                              height: PolkaSize.screenPortrait.height - PolkaSize.topbar - PolkaMeasure.stripBeforePupitr - PolkaSize.shelfPortrait)
 
     private func layout(_ chosen: PolkaPanelHeight, line: CGFloat? = nil) -> PolkaPiecePanelLayout {
         PolkaPiecePanelLayout(room: room, landscape: false, chosen: chosen, line: line)

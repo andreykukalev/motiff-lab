@@ -73,7 +73,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(first, in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_400)
         XCTAssertFalse(session.player.leadIn, "the cursor is at the place's start, inside it")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace.stopped", session.bars(5, 5)))
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(5, 5)), "two to four words")
+        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.newPlace.more.stopped"], "the rest behind the (i)")
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertEqual(session.notice?.cursor, 0, "the cursor where it stood, for «Вернуть прежнее»")
     }
@@ -84,7 +85,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.closeNotice()
         choose(second, in: session, replaces: true)
         XCTAssertEqual(session.player.selection, 4_800..<5_280)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace.stopped", session.bars(11, 11)))
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(11, 11)))
         XCTAssertEqual(session.notice?.bringsBack, true)
     }
 
@@ -191,8 +192,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(ninth, in: session, replaces: true)
         let eighth = try place(8...8, in: session)
         XCTAssertEqual(session.player.selection, eighth.onset..<ninth.end, "the switch applies to the new place")
-        XCTAssertEqual(session.notice?.text,
-                       session.text.format("polkaPiece.newPlace.lead.stopped", session.bars(9, 10), session.fromBar(8)),
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", session.bars(9, 10)))
+        XCTAssertEqual(session.notice?.detail, session.text.format("polkaPiece.newPlace.more.lead.stopped", session.fromBar(8)),
                        "the cursor is at the bar before, and the notice says so, not «at its start»")
 
         session.toggleLeadBar()

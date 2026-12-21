@@ -96,40 +96,64 @@ extension PolkaPieceSession {
     func tellAdded(_ bar: Int, to place: ScoreSelection) {
         guard let now = score.selectionModel.selection, now.firstBar == place.firstBar, now.lastBar == bar else { return }
         let length = text.count("polkaPiece.barCount", now.lastBar - now.firstBar + 1)
-        show(PolkaSessionNotice(text: text.format("polkaPiece.added", bars(now.firstBar, now.lastBar), length, String(bar)),
-                    bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar)), made: now.onset..<now.end))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.added", String(bar)),
+                    detail: text.format("polkaPiece.added.more", bars(now.firstBar, now.lastBar), length), bringsBack: true, backTitle: text.format("polkaPiece.removeBar", String(bar)), made: now.onset..<now.end))
     }
 
     // MARK: - The neighbouring own phrases
 
-    /// The musician's own phrase the place is exactly, whose neighbours the arrows go to (brief 4.3.12, 7.23); nil for any
-    /// other place, so in stage 1, with no own phrases, there are no arrows.
-    var ownPhrase: PhraseUnit? {
-        guard let unit = score.selectionModel.phrases?.unit(selected: score.selectionModel.selection), unit.own else { return nil }
-        return unit
+    /// The musician's own phrases, each as the span that selects it, which the shelf's arrows go between (brief 4.3.12,
+    /// 7.23; Andrei's answer 2 of 21.12): the one source of them, which the phrases' stage rewires. None in stage 1.
+    var ownPhrases: [Range<Double>] {
+        (score.selectionModel.phrases?.units ?? []).filter(\.own).map { $0.selectableOnset..<$0.selectableEnd }
     }
 
-    /// «Следующая фраза»: the next own phrase; at the last one a notice says so.
+    /// The parts of the own phrases, as `ownPhrases` gives the phrases: none before the phrases' stage brings them.
+    var ownParts: [Range<Double>] { [] }
+
+    /// «Следующая фраза»: the next own phrase becomes the place; at the last one a notice says so.
     func nextPlace() {
-        neighbour(after: true, end: "polkaPiece.atEnd")
+        chooseNeighbour(after: true)
     }
 
-    /// «Предыдущая фраза»: the own phrase before; at the first one a notice says so.
+    /// «Предыдущая фраза»: the own phrase before becomes the place; at the first one a notice says so.
     func previousPlace() {
-        neighbour(after: false, end: "polkaPiece.atStart")
+        chooseNeighbour(after: false)
     }
 
-    /// The own phrase after or before the one chosen becomes the place and the notes go to it (`ScoreController.select`);
-    /// with none, the notice `end` says why.
-    private func neighbour(after: Bool, end: String) {
+    /// The own phrase after or before the place (the cursor, with no place) becomes the place, a new place as any other,
+    /// so the cursor goes to its start and the notes go to it (`ScoreController.select`); with no own phrases the notice
+    /// says «Своих фраз нет», at the last or the first one that it is so. Changes the place, or shows a notice.
+    private func chooseNeighbour(after: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard let unit = ownPhrase, let units = score.selectionModel.phrases?.units.filter(\.own) else { return }
-        let next = after ? units.first(where: { $0.number > unit.number }) : units.last(where: { $0.number < unit.number })
-        guard let next else {
-            show(PolkaSessionNotice(text: text[end]))
+        let phrases = ownPhrases
+        guard !phrases.isEmpty else {
+            show(PolkaSessionNotice(text: text["polkaPiece.noOwnPhrases"]))
             return
         }
-        Task { await score.select(.span(next.selectableOnset..<next.selectableEnd)) }
+        let place = score.selectionModel.selection.map { $0.onset..<$0.end }
+        guard let next = Self.neighbour(of: place, cursor: player.tick, phrases: phrases, parts: ownParts, after: after) else {
+            show(PolkaSessionNotice(text: text[after ? "polkaPiece.lastPhrase" : "polkaPiece.firstPhrase"]))
+            return
+        }
+        Task { await score.select(.span(next)) }
+    }
+
+    /// Where an arrow goes (Andrei's answer 2 of 21.12): to the neighbouring own phrase, counted from the place's start,
+    /// or from the cursor with no place; between the phrases' parts only while the place is one of them, else between
+    /// whole phrases. nil where there is none on that side.
+    nonisolated static func neighbour(of place: Range<Double>?, cursor: Double, phrases: [Range<Double>],
+                                      parts: [Range<Double>], after: Bool) -> Range<Double>? {
+        let onPart = place.map { parts.contains($0) && !phrases.contains($0) } ?? false
+        let stops = (onPart ? parts : phrases).sorted { $0.lowerBound < $1.lowerBound }
+        let from = place?.lowerBound ?? cursor
+        return after ? stops.first { $0.lowerBound > from } : stops.last { $0.lowerBound < from }
+    }
+
+    /// Why what needs the sound cannot act yet: it is loading, or it could not load.
+    var soundWaits: String? {
+        if soundFailed { return text["polkaPiece.soundFailed"] }
+        return ready ? nil : text["polkaPiece.soundLoading.short"]
     }
 
     // MARK: - The tempo
@@ -150,7 +174,7 @@ extension PolkaPieceSession {
             UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", String(step.pace)))
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", String(step.pace))))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", String(step.pace)), detail: text["polkaPiece.rampReached.more"]))
     }
 
     /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so.
@@ -173,6 +197,6 @@ extension PolkaPieceSession {
             parts.append(text[place.hands == .left ? "polkaPiece.resumed.left" : "polkaPiece.resumed.right"])
         }
         if place.loop, score.selectionModel.selection != nil { parts.append(text["polkaPiece.resumed.repeat"]) }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.resumed", parts.joined(separator: ", "))))
+        show(PolkaSessionNotice(text: text["polkaPiece.resumed"], detail: text.format("polkaPiece.resumed.more", parts.joined(separator: ", "))))
     }
 }

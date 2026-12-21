@@ -1,14 +1,16 @@
 import SwiftUI
 
 /// The tempo (kit rules, «Компоненты и состояния»; canvas B-65): «−, число, +» in a group 48 high in a `control-border`
-/// frame, the number in the `tempo` style over its caption; on the shelf, or on paper as the notes' size in B-102. A −
+/// frame, the number in the `tempo` style over its caption, on paper as the notes' size in B-102. A −
 /// or + steps on while held and is off at its bound (Andrei's answer 15 of 1.4); `accelerates`, the longer it is held
 /// the faster it steps (PolkaHold; the speed's, kit rules «Скорость»). For VoiceOver the group is one adjustable element
 /// named by `name` («Темп»), its value the number. With `open` the number is a button too (the shelf's speed opens its
 /// popover, PolkaSpeedControl), and VoiceOver has it as the element's named action. `wide`, the group takes the width
 /// and the height it is given, its number in the middle (the steppers of «Звук записи», B-147, side by side as tall as
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
-/// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»).
+/// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). `shelf`, it is the light
+/// shelf's speed (kit rules, «Лист на пюпитре»: «− число +», no caption, no frame): − and + are targets of `size.reach`
+/// and the number, in `speed-value`, has one width whatever it reads, so the shelf's centre never moves.
 struct PolkaTempo: View {
     let value: String
     let caption: String?
@@ -17,10 +19,15 @@ struct PolkaTempo: View {
     let faster: PolkaAction
     var canSlow = true
     var canSpeed = true
-    var surface: PolkaSurface = .shelf
     var open: PolkaAction?
     var wide = false
     var accelerates = false
+    var shelf = false
+    /// What VoiceOver reads as the value where it is more than the number shown (the ramp's «75 % → 100»).
+    var spoken: String?
+
+    /// It stands on paper, the light shelf included.
+    private var surface: PolkaSurface { .paper }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -40,12 +47,12 @@ struct PolkaTempo: View {
             }
         }
         .foregroundStyle(surface.ink)
-        .frame(minHeight: PolkaSize.control, maxHeight: wide ? .infinity : nil)
-        .background(surface.raised, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+        .frame(minHeight: height, maxHeight: wide ? .infinity : nil)
+        .background(shelf ? Color.clear : surface.raised, in: shape)
+        .overlay { shape.strokeBorder(shelf ? Color.clear : PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
-        .accessibilityValue(value)
+        .accessibilityValue(spoken ?? value)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: if canSpeed { faster.perform() }
@@ -57,6 +64,9 @@ struct PolkaTempo: View {
             if let open { Button(open.title, action: open.perform) }
         }
     }
+
+    /// The height of − and +, and the least of the group.
+    private var height: CGFloat { shelf ? PolkaSize.reach : PolkaSize.control }
 
     /// −, the number with `caption` under it, +.
     private func steps(caption: String?) -> some View {
@@ -76,21 +86,24 @@ struct PolkaTempo: View {
     /// (B-147), or it goes under them.
     private func number(caption: String?) -> some View {
         VStack(spacing: PolkaSpace.xs) {
-            Text(value).polkaText(PolkaType.tempo).monospacedDigit()
+            Text(value).polkaText(shelf ? PolkaType.speedValue : PolkaType.tempo).monospacedDigit()
+                .lineLimit(1)
+                .frame(width: shelf ? PolkaMeasure.shelfSpeedValueWidth : nil)
             if let caption {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(surface.muted)
                     .lineLimit(wide ? 1 : nil)
                     .fixedSize(horizontal: wide, vertical: false)
             }
         }
-        .padding(.horizontal, wide ? 0 : PolkaSpace.sm)
-        .frame(maxWidth: wide ? .infinity : nil, minHeight: PolkaSize.control)
+        .padding(.horizontal, wide || shelf ? 0 : PolkaSpace.sm)
+        .frame(maxWidth: wide ? .infinity : nil, minHeight: height)
     }
 
     @ViewBuilder
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
         let look = PolkaPressStyle(surface: surface, cornerRadius: PolkaRadius.md, raised: true)
-        let face = PolkaIcon(icon).frame(width: PolkaSize.touchMin, height: PolkaSize.control)
+        let face = PolkaIcon(icon, size: shelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
+            .frame(width: shelf ? PolkaSize.reach : PolkaSize.touchMin, height: height)
         Group {
             if accelerates {
                 PolkaHeldStep(look: look, step: action.perform) { face }

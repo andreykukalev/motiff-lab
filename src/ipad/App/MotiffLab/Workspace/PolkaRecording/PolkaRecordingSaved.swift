@@ -59,6 +59,45 @@ extension PolkaRecordingSession {
         if player.state == .stopped { play() }
     }
 
+    // MARK: - The shelf's arrows
+
+    /// The saved segments, without the bookmarks, in the order of the recording: where the shelf's arrows go.
+    var savedSegments: [Entry] {
+        entries.filter { !$0.isMark }
+    }
+
+    /// «Следующий отрезок»: the next saved segment is opened as a touch of it in «Отрезки» opens it; at the last one a
+    /// notice says so.
+    func nextSegment() {
+        openNeighbour(after: true)
+    }
+
+    /// «Предыдущий отрезок»: the saved segment before; at the first one a notice says so.
+    func previousSegment() {
+        openNeighbour(after: false)
+    }
+
+    /// Opens the saved segment after or before the segment in the loop (the cursor, with no segment); with no saved
+    /// segments the notice says «Сохранённых отрезков нет», at the last or the first one that it is so. Changes the
+    /// segment, or shows a notice.
+    private func openNeighbour(after: Bool) {
+        guard sound == .ready else { return }
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        let starts = savedSegments.map(\.startMs)
+        guard !starts.isEmpty else { return show(PolkaSessionNotice(text: text["polkaRecording.segment.none"])) }
+        guard let next = Self.neighbour(of: player.segment?.start, cursor: player.heard, starts: starts, after: after) else {
+            return show(PolkaSessionNotice(text: text[after ? "polkaRecording.segment.last" : "polkaRecording.segment.first"]))
+        }
+        open(savedSegments[next])
+    }
+
+    /// Which of the saved segments, given by their `starts` in order, an arrow goes to: the neighbour of the segment in
+    /// the loop by its start, or of the cursor with no segment. nil where there is none on that side.
+    nonisolated static func neighbour(of segment: Int?, cursor: Int, starts: [Int], after: Bool) -> Int? {
+        let from = segment ?? cursor
+        return after ? starts.firstIndex { $0 > from } : starts.lastIndex { $0 < from }
+    }
+
     // MARK: - Saving and naming
 
     /// «Сохранить выделенное как отрезок»: the name is asked at once, and may be left for later.
@@ -81,7 +120,7 @@ extension PolkaRecordingSession {
         case .saving(let stretch):
             guard let made = await settings.add(start: stretch.lowerBound, end: stretch.upperBound, name: name) else { return tellNotKept() }
             if wholeSegment == stretch { player.hold(segment: made.segment) }
-            show(PolkaSessionNotice(text: text.format("polkaRecording.saved.told.saved", described(made))))
+            show(PolkaSessionNotice(text: text["polkaRecording.saved.told.saved"], detail: described(made)))
         case .entry(let entry):
             guard name != entry.name else { return }
             if offered?.mark.id == entry.id { offered = nil }
@@ -120,7 +159,7 @@ extension PolkaRecordingSession {
         removed = gone
         taken = nil
         let key = gone.isMark ? "polkaRecording.saved.told.removed.mark" : "polkaRecording.saved.told.removed.segment"
-        show(PolkaSessionNotice(text: text.format(key, described(gone)), bringsBack: true))
+        show(PolkaSessionNotice(text: text[key], detail: described(gone), bringsBack: true))
     }
 
     /// The removed entry back as it was, under its id (`restoreRecordingSegment`).
@@ -138,7 +177,8 @@ extension PolkaRecordingSession {
 
     /// music-core kept nothing of what was asked: said, with what to do.
     private func tellNotKept() {
-        show(PolkaSessionNotice(text: keepsNothing ?? text["polkaRecording.saved.told.failed"]))
+        if let keepsNothing { return show(PolkaSessionNotice(text: keepsNothing)) }
+        show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
     }
 
     // MARK: - The words of an entry

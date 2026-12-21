@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The place's block on the shelf (kit rules, «Компоненты и состояния»; canvas B-62, B-63, P-07): with no place a hint,
-/// or where the sound is in the same two lines as a place (a recording, B-118: «с 0:42», «запись, 3:18»); a place by
-/// its name in `title-panel` and its bars in `caption` (a recording's segment by its times, B-145); the musician's own
-/// phrase by its name in their hand (`hand-place`). A cross of 44 takes the place off; the arrows to the neighbouring phrases, 44×48 (kit rules,
-/// «Расхождения холста с китом»), stand on either side when the caller gives them. VoiceOver reads the place in words
-/// the caller gives («Такты 9–16, своя фраза «Возвращение»»). Given a `width` (the recording's shelf, R-01…R-06), the
-/// block is that wide whatever it says, its words cut where longer and the cross at its end, so nothing beside it moves
-/// as the place changes.
+/// The place's block on the shelf (kit rules, «Лист на пюпитре»; canvas PS-02, PS-04, R-01, P-01): the place by its
+/// name in the musician's hand (`hand-place`) over its bars in `caption` (a recording's segment by its length over its
+/// times), and beside it the cross that takes the place off, 52×64, the one way back to the clean sheet. With `panel`
+/// the words are a button in a frame that opens the place's panel, a chevron beside the name (up while the panel is
+/// closed, down while it is open, when the block is filled `surface-2`). With no place it says where the sound is in the
+/// same two lines (a recording, «с 0:42», «запись, 3:18») or why it waits (`empty`), with no frame and no cross; the
+/// notes' shelf shows no block then. VoiceOver reads the place in words the caller gives («Выбрано: такты 9–16»). Given
+/// a `width` (the recording's shelf), the block with its cross is that wide whatever it says, so nothing beside it moves
+/// as the place changes; else its words take from two targets' width to the kit's block's, cut where longer.
 struct PolkaPlaceBlock: View {
     enum Place: Equatable {
         case empty(hint: String)
@@ -20,30 +21,33 @@ struct PolkaPlaceBlock: View {
     let place: Place
     /// What VoiceOver reads for the place.
     let spoken: String
-    /// «Снять выделение»: shown only while there is a place.
+    /// «Снять место»: shown only while there is a place.
     let clear: PolkaAction
-    var previous: PolkaAction?
-    var next: PolkaAction?
+    /// Opens or closes the place's panel; nil where the place has none.
+    var panel: PolkaAction?
+    var panelOpen = false
     var width: CGFloat?
 
     var body: some View {
         HStack(spacing: 0) {
-            if let previous { neighbour(.prev, previous) }
-            words
-                .frame(maxWidth: width == nil ? nil : .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken)
-            if hasPlace {
-                Button(action: clear.perform) {
-                    PolkaIcon(.x).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(surface: .shelf, cornerRadius: PolkaSize.touchMin / 2))
-                .accessibilityLabel(clear.title)
+            if let panel, hasPlace {
+                Button(action: panel.perform) { face(chevron: true) }
+                    .buttonStyle(PolkaPlaceBlockStyle(open: panelOpen))
+                    .accessibilityLabel(spoken)
+                    .accessibilityHint(panel.title)
+                    .accessibilityIdentifier("ml-place")
+            } else {
+                face(chevron: false)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken)
             }
-            if let next { neighbour(.next, next) }
+            if hasPlace {
+                PolkaShelfIconButton(icon: .x, title: clear.title,
+                                     size: CGSize(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaSize.reach),
+                                     action: clear.perform)
+            }
         }
         .frame(width: width, alignment: .leading)
-        .foregroundStyle(PolkaColor.onLedge)
     }
 
     private var hasPlace: Bool {
@@ -53,33 +57,56 @@ struct PolkaPlaceBlock: View {
         }
     }
 
+    /// The words, and the panel's chevron beside them: as wide as the block is given, or within the block's own widths.
+    private func face(chevron: Bool) -> some View {
+        HStack(spacing: PolkaSpace.sm) {
+            words
+            if width != nil || chevron { Spacer(minLength: 0) }
+            if chevron {
+                PolkaIcon(panelOpen ? .down : .up, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+            }
+        }
+        .padding(.horizontal, PolkaSpace.md)
+        .frame(minWidth: width == nil ? 2 * PolkaSize.reach : nil, maxWidth: width == nil ? PolkaMeasure.shelfPlaceWidth : .infinity,
+               minHeight: PolkaSize.reach, alignment: .leading)
+    }
+
     @ViewBuilder private var words: some View {
         switch place {
         case .empty(let hint):
-            Text(hint).polkaText(PolkaType.body).foregroundStyle(PolkaColor.onLedgeMuted)
-                .padding(.horizontal, PolkaSpace.sm)
-        case .sound(let name, let bars), .bars(let name, let bars), .phrase(let name, let bars):
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                Text(name)
-                    .polkaText(isPhrase ? PolkaType.handPlace : PolkaType.titlePanel)
-                    .lineLimit(1)
-                Text(bars).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.onLedgeMuted).lineLimit(1)
-            }
-            .padding(.leading, PolkaSpace.sm)
+            Text(hint).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+        case .sound(let name, let detail):
+            lines(name, detail, style: PolkaType.label)
+        case .bars(let name, let detail), .phrase(let name, let detail):
+            lines(name, detail, style: PolkaType.handPlace)
         }
     }
 
-    private var isPhrase: Bool {
-        if case .phrase = place { return true }
-        return false
+    private func lines(_ name: String, _ detail: String, style: PolkaTextStyle) -> some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+            Text(name).polkaText(style).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+        }
+    }
+}
+
+/// The block's frame as a button: on the shelf in a `control-border` frame, filled `surface-2` while pressed or while
+/// its panel is open.
+struct PolkaPlaceBlockStyle: ButtonStyle {
+    let open: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: configuration.isPressed) { state in
+            Self.look(open: open, state: state) { configuration.label }
+        }
     }
 
-    private func neighbour(_ icon: PolkaIconName, _ action: PolkaAction) -> some View {
-        Button(action: action.perform) {
-            PolkaIcon(icon, size: PolkaMeasure.iconSmall)
-                .frame(width: PolkaMeasure.neighbourWidth, height: PolkaMeasure.neighbourHeight)
-        }
-        .buttonStyle(PolkaPressStyle(surface: .shelf))
-        .accessibilityLabel(action.title)
+    static func look<Label: View>(open: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        return label()
+            .background(open || state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .contentShape(shape)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
     }
 }

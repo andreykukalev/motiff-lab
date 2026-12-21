@@ -45,7 +45,8 @@ struct PolkaRecordingWaveView<Over: View>: View {
             }
             .overlay {
                 PolkaPieceOverFoot {
-                    if player.state == .playing, !following { backToPlay }
+                    // In the middle, as before the notices went to the corner (kit «Лист на пюпитре»).
+                    if player.state == .playing, !following { backToPlay.frame(maxWidth: .infinity) }
                     over()
                 }
             }

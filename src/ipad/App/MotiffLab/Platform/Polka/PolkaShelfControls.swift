@@ -1,108 +1,160 @@
 import SwiftUI
 
-/// The shelf of a piece screen (kit rules, «Области», «Компоненты и состояния» and «Платформа и экран»; canvas B-62,
-/// B-145, P-01): dark, always at the bottom, 72 high in one row in landscape, 124 in two rows of Play's height in
-/// portrait (nothing goes into «Ещё»). The place's block stands first, a `ledge-3` divider after it, then what the
-/// screen puts in the first row; `second` is the portrait's second row, from its left.
-struct PolkaShelfRows<Place: View, First: View, Second: View>: View {
-    let landscape: Bool
-    let place: () -> Place
-    let first: () -> First
-    let second: () -> Second
+/// The shelf of a piece screen (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»», 21.12; canvas
+/// PS-01, PS-02, R-01, P-01): light (`color.shelf`, the paper «ночью» in the dark theme) under a hairline, always at the
+/// bottom, with no words under its icons. Three groups: the place's on the left (`leading`), the centre's set, which is
+/// the same in every state and stands in the middle whatever the sides hold (brief 6.8.4 item 13), and the screen's own
+/// on the right (`trailing`). Each view of `centre` is one group of the set, never broken. Where the three do not fit
+/// one row (portrait, a narrow window), the sides stand in a row over the centre, and the centre's groups go on to
+/// further rows (PolkaShelfLayout): nothing goes into «Ещё». `reserve` is the most the left group takes in any state,
+/// so the rows are the same whatever is chosen.
+struct PolkaShelfRows<Leading: View, Centre: View, Trailing: View>: View {
+    let reserve: CGFloat
+    let leading: () -> Leading
+    let centre: () -> Centre
+    let trailing: () -> Trailing
 
-    init(landscape: Bool, @ViewBuilder place: @escaping () -> Place, @ViewBuilder first: @escaping () -> First,
-         @ViewBuilder second: @escaping () -> Second) {
-        self.landscape = landscape
-        self.place = place
-        self.first = first
-        self.second = second
+    init(reserve: CGFloat, @ViewBuilder leading: @escaping () -> Leading, @ViewBuilder centre: @escaping () -> Centre,
+         @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.reserve = reserve
+        self.leading = leading
+        self.centre = centre
+        self.trailing = trailing
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: PolkaSpace.sm) {
-                place()
-                Rectangle().fill(PolkaColor.ledge3).frame(width: PolkaSize.lineWidth, height: PolkaSize.touchMin)
-                    .accessibilityHidden(true)
-                first()
-            }
-            .frame(height: landscape ? PolkaSize.shelf : PolkaSize.play)
-            if !landscape {
-                HStack(spacing: PolkaSpace.sm) {
-                    second()
-                    Spacer(minLength: 0)
-                }
-                .frame(height: PolkaSize.play)
-            }
+        PolkaShelfLayout(reserve: reserve) {
+            HStack(spacing: 0) { leading() }
+            HStack(spacing: PolkaSpace.md) { trailing() }
+            centre()
         }
-        .padding(.horizontal, PolkaSpace.md)
-        .frame(height: PolkaSize.shelfHeight(landscape: landscape))
-        .background(PolkaColor.ledge.ignoresSafeArea(edges: .bottom))
+        .padding(.horizontal, PolkaSpace.lg)
+        .frame(maxWidth: .infinity)
+        .background(PolkaColor.shelf.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair).accessibilityHidden(true) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-shelf")
     }
 }
 
-extension PolkaSize {
-    /// The shelf's height: one row in landscape, two in portrait (`size.shelf`, `size.shelf-portrait`).
-    static func shelfHeight(landscape: Bool) -> CGFloat {
-        landscape ? shelf : shelfPortrait
+/// Where the shelf's groups stand (PolkaShelfRows): the first view is the left group, the second the right one, the
+/// rest the centre's groups in order. One row of `size.shelf` while the centre fits in the middle between two sides of
+/// one width; else the sides in a row of their own (the right group under the left one where they do not fit side by
+/// side) and under them the centre's groups, as many to a row as fit, each row in the middle. The left group is given
+/// no more than the room beside the centre, so it gives way and the centre never moves.
+struct PolkaShelfLayout: Layout {
+    var reserve: CGFloat = 0
+
+    /// The shelf's size and each view's frame in it, in the order of the views.
+    struct Plan: Equatable {
+        var size: CGSize
+        var frames: [CGRect]
     }
-}
 
-/// An item of the shelf (kit rules, «Компоненты и состояния»): 68×60, an icon of 26 over its `shelf-label`, `on-ledge`
-/// on the dark shelf; pressed `ledge-2`, selected in brass with a 22×3 bar under the label, `nodata` when it cannot act.
-/// With a `detail` it is the wide item of 17.12 («Такт до места», «Добавить такт N»; kit «Курсор звука, место и что
-/// звучит», C-04, C-05): 110 wide, an icon of 22, the label and under it the detail in `shelf-sub`, `on-ledge-muted`.
-/// With an accessibility text size the words go and the icon stays, VoiceOver still reading the name (kit rules,
-/// «Размер текста», предложено). A VoiceOver name starts with the visible label («Повтор, играть место по кругу»), or is
-/// the label alone with the rest in `hint` (17.12: «Добавить такт 9», «место станет тактами 5–9»); `toggle` reads it as
-/// a switch, on while `selected`. Voice Control takes the visible label alone.
-struct PolkaShelfItem: View {
-    let icon: PolkaIconName
-    let title: String
-    var detail: String?
-    var spoken: String?
-    var hint: String?
-    var toggle = false
-    var selected = false
-    var unavailable: String?
-    let action: () -> Void
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        plan(width: proposal.width, subviews: subviews).size
+    }
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let words = !typeSize.isAccessibilitySize
-        Button(action: action) {
-            PolkaShelfItemFace(icon: icon, title: words ? title : nil, detail: words ? detail : nil, selected: selected,
-                               size: detail == nil ? PolkaMeasure.iconShelf : PolkaMeasure.iconLarge)
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let plan = plan(width: bounds.width, subviews: subviews)
+        for (subview, frame) in zip(subviews, plan.frames) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                          proposal: ProposedViewSize(frame.size))
         }
-        .buttonStyle(PolkaShelfItemStyle(selected: selected, width: detail == nil ? PolkaMeasure.shelfItemWidth : PolkaSize.shelfItemWide))
-        .polkaUnavailable(unavailable, hint: hint ?? "")
-        .accessibilityLabel(spoken ?? title)
-        .accessibilityInputLabels([title])
-        .accessibilityAddTraits(toggle ? .isToggle : [])
-        .polkaSelected(selected)
+    }
+
+    private func plan(width: CGFloat?, subviews: Subviews) -> Plan {
+        guard subviews.count >= 2 else { return Plan(size: .zero, frames: []) }
+        let least = subviews[0].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
+        return Self.plan(width: width ?? .infinity, reserve: max(reserve, least),
+                         leading: subviews[0].sizeThatFits(.unspecified), trailing: subviews[1].sizeThatFits(.unspecified),
+                         centre: subviews.dropFirst(2).map { $0.sizeThatFits(.unspecified) })
+    }
+
+    /// The plan for a shelf `width` wide: `reserve` is the least room the left group needs in any state, `leading` and
+    /// `trailing` the sides as they would be with all the room, `centre` the centre's groups.
+    static func plan(width: CGFloat, reserve: CGFloat, leading: CGSize, trailing: CGSize, centre: [CGSize],
+                     gap: CGFloat = PolkaSpace.md) -> Plan {
+        let centreWidth = centre.reduce(0) { $0 + $1.width } + gap * CGFloat(max(centre.count - 1, 0))
+        let side = max(reserve, trailing.width)
+        guard 2 * (side + gap) + centreWidth > width else {
+            let full = width.isFinite ? width : 2 * (max(side, leading.width) + gap) + centreWidth
+            let height = max(([leading, trailing] + centre).map(\.height).max() ?? 0, PolkaSize.shelf)
+            let beside = (full - centreWidth) / 2 - gap
+            var frames = [CGRect(x: 0, y: 0, width: min(leading.width, beside), height: height),
+                          CGRect(x: full - trailing.width, y: 0, width: trailing.width, height: height)]
+            frames += row(centre, in: full, top: 0, height: height, gap: gap)
+            return Plan(size: CGSize(width: full, height: height), frames: frames)
+        }
+        return folded(width: width, reserve: reserve, leading: leading, trailing: trailing, centre: centre, gap: gap)
+    }
+
+    /// The sides over the centre: the sides' row (two rows where they do not fit side by side), then the centre's rows.
+    private static func folded(width: CGFloat, reserve: CGFloat, leading: CGSize, trailing: CGSize, centre: [CGSize],
+                               gap: CGFloat) -> Plan {
+        let together = trailing.width == 0 || reserve + gap + trailing.width <= width
+        let sideHeight = max(leading.height, PolkaSize.reach)
+        let beside = together && trailing.width > 0 ? width - trailing.width - gap : width
+        var frames = [CGRect(x: 0, y: 0, width: min(leading.width, max(beside, 0)), height: sideHeight)]
+        var top = sideHeight
+        if together {
+            frames.append(CGRect(x: width - trailing.width, y: 0, width: trailing.width, height: sideHeight))
+        } else {
+            let height = max(trailing.height, PolkaSize.reach)
+            frames.append(CGRect(x: max(width - trailing.width, 0), y: top, width: min(trailing.width, width), height: height))
+            top += height
+        }
+        var from = 0
+        while from < centre.count {
+            var to = from + 1
+            var used = centre[from].width
+            while to < centre.count, used + gap + centre[to].width <= width {
+                used += gap + centre[to].width
+                to += 1
+            }
+            let groups = Array(centre[from..<to])
+            let height = max(groups.map(\.height).max() ?? 0, PolkaSize.reach)
+            frames += row(groups, in: width, top: top, height: height, gap: gap)
+            top += height
+            from = to
+        }
+        return Plan(size: CGSize(width: width, height: top), frames: frames)
+    }
+
+    /// Groups side by side in the middle of `width`, each in the middle of the row's `height`.
+    private static func row(_ groups: [CGSize], in width: CGFloat, top: CGFloat, height: CGFloat, gap: CGFloat) -> [CGRect] {
+        let used = groups.reduce(0) { $0 + $1.width } + gap * CGFloat(max(groups.count - 1, 0))
+        var x = max((width - used) / 2, 0)
+        return groups.map { group in
+            defer { x += group.width + gap }
+            return CGRect(x: x, y: top + (height - group.height) / 2, width: group.width, height: group.height)
+        }
     }
 }
 
-/// An icon alone on the shelf (kit rules, «Запись: отрезок, курсор, скорость», 18.12; canvas R-06: «Отсюда» and
-/// «Досюда»): 52×60 with an icon of 28 and no words, selected in brass with the item's bar. Its name is VoiceOver's and
-/// the pointer's hover hint; `hint` says what a press does now, unless it cannot act and says why.
+/// An icon alone on the shelf (kit rules, «Лист на пюпитре»: no words under the icons, targets `size.reach`): an icon of
+/// 26 in a target of 64, `ink` on the light shelf, pressed `surface-2`. `selected` is on (the repeat, an open panel, the
+/// recording's open end, a chip of what is on): filled `band` in an `edge` frame, read by VoiceOver as selected.
+/// `dimmed`, it has nothing to do now but still takes a press, which says why (the phrase arrows with no own phrases);
+/// with `unavailable` it cannot act and says why. Its name is VoiceOver's and the pointer's hover hint; `hint` says
+/// what a press does now. `size` and `iconSize` are another target's and icon's (the cross of the place, 52×64; «Отсюда»
+/// and «Досюда», 52×60 with an icon of 28, kit «Запись: отрезок, курсор, скорость»; a chip, 44 with an icon of 22).
 struct PolkaShelfIconButton: View {
     let icon: PolkaIconName
     let title: String
     var hint = ""
     var selected = false
+    var dimmed = false
     var unavailable: String?
+    var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
+    var iconSize = PolkaMeasure.iconShelf
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            PolkaShelfItemFace(icon: icon, title: nil, selected: selected, size: PolkaMeasure.iconShelfEdge)
+            PolkaIcon(icon, size: iconSize)
         }
-        .buttonStyle(PolkaShelfItemStyle(selected: selected, width: PolkaMeasure.shelfIconButtonWidth))
-        .frame(width: PolkaMeasure.shelfIconButtonWidth, height: PolkaMeasure.shelfIconButtonHeight)
+        .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed, size: size))
         .polkaUnavailable(unavailable, hint: hint)
         .help(title)
         .accessibilityLabel(title)
@@ -110,59 +162,38 @@ struct PolkaShelfIconButton: View {
     }
 }
 
-/// What an item shows: the icon, the label, the wide item's detail and the selection's bar (clear while not selected,
-/// so nothing moves).
-struct PolkaShelfItemFace: View {
-    let icon: PolkaIconName
-    let title: String?
-    var detail: String?
+/// The icon button's colours in each state.
+struct PolkaShelfIconStyle: ButtonStyle {
     let selected: Bool
-    var size = PolkaMeasure.iconShelf
-
-    var body: some View {
-        VStack(spacing: detail == nil ? PolkaSpace.xs : PolkaSpace.xxs) {
-            PolkaIcon(icon, size: size)
-            if let title {
-                Text(title).polkaText(PolkaType.shelfLabel).lineLimit(1)
-            }
-            if let detail {
-                Text(detail).polkaText(PolkaType.shelfSub).foregroundStyle(PolkaColor.onLedgeMuted).lineLimit(1)
-            }
-            Capsule()
-                .fill(selected ? PolkaColor.brass : Color.clear)
-                .frame(width: PolkaMeasure.selectedBarWidth, height: PolkaMeasure.selectedBarHeight)
-        }
-        .padding(.horizontal, PolkaSpace.xs)
-    }
-}
-
-/// The item's colours in each state; `width` is an icon button's (PolkaShelfIconButton) where it is narrower.
-struct PolkaShelfItemStyle: ButtonStyle {
-    let selected: Bool
-    var width = PolkaMeasure.shelfItemWidth
+    var dimmed = false
+    var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(selected: selected, state: state, width: width) { configuration.label }
+            Self.look(selected: selected, dimmed: dimmed, state: state, size: size) { configuration.label }
         }
     }
 
-    static func look<Label: View>(selected: Bool, state: PolkaControlState, width: CGFloat = PolkaMeasure.shelfItemWidth,
+    static func look<Label: View>(selected: Bool, dimmed: Bool = false, state: PolkaControlState,
+                                  size: CGSize = CGSize(width: PolkaSize.reach, height: PolkaSize.reach),
                                   @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        let ink = !state.enabled ? PolkaColor.nodata : selected ? PolkaColor.brass : PolkaColor.onLedge
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        let quiet = dimmed || !state.enabled
+        let lit = selected && !quiet
         return label()
-            .foregroundStyle(ink)
-            .frame(minWidth: width, minHeight: PolkaMeasure.shelfItemHeight)
-            .background(state.pressed ? PolkaColor.ledge2 : Color.clear, in: shape)
+            .foregroundStyle(quiet ? PolkaColor.nodata : PolkaColor.ink)
+            .frame(width: size.width, height: size.height)
+            .background(lit ? PolkaColor.band : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(lit ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
             .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
     }
 }
 
-/// Play (kit rules, «Компоненты и состояния»): a brass circle of 58 with the icon in `on-brass`, play or pause as the
-/// sound goes. It cannot act in `nodata` on no fill with a `hair` ring, as the kit's «Недоступное» says for any
-/// control; while the finger is on it, it takes `state.play-pressed` («Нажатие и включение»).
+/// Play (kit rules, «Лист на пюпитре»): a circle of `size.play`, an `ink` outline with the play icon while the sound
+/// stands, filled brass with the pause icon in `on-brass` while it plays. It cannot act in `nodata` with a `hair` ring,
+/// as the kit's «Недоступное» says for any control; while the finger is on it, it takes `surface-2`, playing
+/// `state.play-pressed` («Нажатие и включение»).
 struct PolkaPlayButton: View {
     let playing: Bool
     /// What it does now, the caller's words: «Слушать место», «Пауза».
@@ -174,76 +205,68 @@ struct PolkaPlayButton: View {
         Button(action: action) {
             PolkaIcon(playing ? .pause : .play, size: PolkaMeasure.iconShelf)
         }
-        .buttonStyle(PolkaPlayStyle())
+        .buttonStyle(PolkaPlayStyle(playing: playing))
         .polkaUnavailable(unavailable)
+        .help(title)
         .accessibilityLabel(title)
     }
 }
 
 struct PolkaPlayStyle: ButtonStyle {
+    let playing: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(state: state) { configuration.label }
+            Self.look(playing: playing, state: state) { configuration.label }
         }
     }
 
-    static func look<Label: View>(state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let fill = !state.enabled ? Color.clear : state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass
+    static func look<Label: View>(playing: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+        let sounding = playing && state.enabled
+        let pressed = sounding ? PolkaColor.statePlayPressed : PolkaColor.surface2
+        let fill = state.pressed && state.enabled ? pressed : sounding ? PolkaColor.brass : Color.clear
+        let ring = !state.enabled ? PolkaColor.hair : sounding ? Color.clear : PolkaColor.ink
         return label()
-            .foregroundStyle(state.enabled ? PolkaColor.onBrass : PolkaColor.nodata)
+            .foregroundStyle(!state.enabled ? PolkaColor.nodata : sounding ? PolkaColor.onBrass : PolkaColor.ink)
             .frame(width: PolkaSize.play, height: PolkaSize.play)
             .background(fill, in: Circle())
-            .overlay { Circle().strokeBorder(state.enabled ? Color.clear : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .overlay { Circle().strokeBorder(ring, lineWidth: PolkaMeasure.selectedBorder) }
             .contentShape(Circle())
             .polkaFocusRing(state.focused, cornerRadius: PolkaSize.play / 2)
     }
 }
 
-/// A button of the shelf with its words (canvas B-10: «Метка», «Спросить»; B-147: «Звук»): 48 high, corners
-/// `radius.md`, the `label` style. `prominent` is the brass one: the step the musician is in the middle of, or the panel
-/// it opened. Pressed `ledge-2`, on brass `state.play-pressed` (kit rules, «Нажатие и включение»); it cannot act in
-/// `nodata` with a `hair` frame.
-/// VoiceOver reads `spoken`; Voice Control takes the visible words.
-struct PolkaShelfButton: View {
-    let title: String
-    var spoken: String?
-    var prominent = false
+/// The first group of the shelf's centre (kit rules, «Лист на пюпитре»: «фраза назад», звук и остановка, «фраза
+/// вперёд»): an arrow, Play and an arrow, the same on the notes' shelf (the neighbouring own phrases) and the
+/// recording's (the saved segments). An arrow is always there: with nothing to go to it is `dimmed` and its press says
+/// so.
+struct PolkaShelfTransport: View {
+    struct Arrow {
+        let title: String
+        var hint = ""
+        var dimmed = false
+        var unavailable: String?
+        let perform: () -> Void
+    }
+
+    let previous: Arrow
+    let next: Arrow
+    let playing: Bool
+    /// What Play does now.
+    let playTitle: String
     var unavailable: String?
-    let action: () -> Void
+    let play: () -> Void
 
     var body: some View {
-        Button(title, action: action)
-            .buttonStyle(PolkaShelfButtonStyle(prominent: prominent))
-            .polkaUnavailable(unavailable)
-            .accessibilityLabel(spoken ?? title)
-            .accessibilityInputLabels([title])
-    }
-}
-
-struct PolkaShelfButtonStyle: ButtonStyle {
-    let prominent: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(prominent: prominent, state: state) { configuration.label }
+        HStack(spacing: PolkaSpace.md) {
+            arrow(.prev, previous)
+            PolkaPlayButton(playing: playing, title: playTitle, unavailable: unavailable, action: play)
+            arrow(.next, next)
         }
     }
 
-    static func look<Label: View>(prominent: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        let brass = prominent && state.enabled
-        let fill = brass ? (state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass) : state.pressed ? PolkaColor.ledge2 : Color.clear
-        let ink = !state.enabled ? PolkaColor.nodata : brass ? PolkaColor.onBrass : PolkaColor.onLedge
-        let frame = !state.enabled ? PolkaColor.hair : brass ? Color.clear : PolkaColor.controlBorder
-        return label()
-            .polkaText(PolkaType.label)
-            .lineLimit(1)
-            .foregroundStyle(ink)
-            .padding(.horizontal, PolkaSpace.lg)
-            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.control)
-            .background(fill, in: shape)
-            .overlay { shape.strokeBorder(frame, lineWidth: PolkaMeasure.controlBorderWidth) }
-            .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+    private func arrow(_ icon: PolkaIconName, _ arrow: Arrow) -> some View {
+        PolkaShelfIconButton(icon: icon, title: arrow.title, hint: arrow.hint, dimmed: arrow.dimmed,
+                             unavailable: arrow.unavailable, action: arrow.perform)
     }
 }

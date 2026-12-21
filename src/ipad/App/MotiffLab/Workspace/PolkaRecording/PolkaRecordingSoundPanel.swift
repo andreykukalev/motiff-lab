@@ -76,7 +76,7 @@ struct PolkaRecordingSoundPanel: View {
         PolkaTempo(value: value, caption: caption, name: name,
                    slower: PolkaAction(title: text.format("polkaRecording.sound.less", name)) { settings.set(change(now - 1)) },
                    faster: PolkaAction(title: text.format("polkaRecording.sound.more", name)) { settings.set(change(now + 1)) },
-                   canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, surface: .paper, wide: true)
+                   canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, wide: true)
     }
 
     /// A pause in words: «нет», «2 с».

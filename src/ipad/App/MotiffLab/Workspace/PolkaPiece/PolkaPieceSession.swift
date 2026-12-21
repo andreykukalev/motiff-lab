@@ -248,22 +248,22 @@ final class PolkaPieceSession: ObservableObject {
     /// A new place (C-03): where it is and that the cursor is at the start of what sounds, playing on from there if it
     /// played, with the way back to the place before and the cursor where it stood (`cursor`).
     private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        show(PolkaSessionNotice(text: newPlaceWords(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.newPlace", bars(place.firstBar, place.lastBar)),
+                                detail: newPlaceDetail(place), bringsBack: true, cursor: cursor, made: place.onset..<place.end))
     }
 
-    /// The new place's words, as the model has taken it: «Место: такты 5–8. Курсор в его начале…»; where what sounds
-    /// starts before the place («Такт до места» on), the cursor is there, and the words say so: «Место: такты 5–8, звучит
-    /// с такта 4. Курсор в начале…» (E-leadbar-4).
-    func newPlaceWords(_ place: ScoreSelection) -> String {
+    /// What the new place's notice explains, as the model has taken it: «Курсор в его начале…»; where what sounds starts
+    /// before the place («Такт до места» on), the cursor is there, and the words say so: «Звучит с такта 4. Курсор в
+    /// начале…» (E-leadbar-4).
+    func newPlaceDetail(_ place: ScoreSelection) -> String {
         let playing = player.state == .playing
-        let named = bars(place.firstBar, place.lastBar)
         guard let sounds = player.selection, sounds.lowerBound < place.onset, let lead = player.barBeats.at(sounds.lowerBound) else {
-            return text.format(playing ? "polkaPiece.newPlace" : "polkaPiece.newPlace.stopped", named)
+            return text[playing ? "polkaPiece.newPlace.more" : "polkaPiece.newPlace.more.stopped"]
         }
-        return text.format(playing ? "polkaPiece.newPlace.lead" : "polkaPiece.newPlace.lead.stopped", named, fromBar(lead.bar))
+        return text.format(playing ? "polkaPiece.newPlace.more.lead" : "polkaPiece.newPlace.more.lead.stopped", fromBar(lead.bar))
     }
 
-    /// «Вернуть прежнее»: the place before comes back, and after a new place the cursor where it stood, playing on if it
+    /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it
     /// played (the lead's decision of 17.12).
     func bringBack() {
         returning = score.selectionModel.steps.canUndo ? notice?.cursor : nil

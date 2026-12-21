@@ -63,6 +63,9 @@ struct InputRules: Equatable, Sendable {
     /// pointers that take the Pen then colour through the page, as Select selects, instead of writing a stroke.
     var colour: String?
     var gestures: Gestures = .modes
+    /// Whether the place's edges show their handles, the rings a press takes in a touch target of their own (kit rules,
+    /// «Лист на пюпитре»: only while the place's panel is open). Without them an edge is still taken at its line.
+    var placeHandles = true
 
     /// The tool as this surface has it: a PDF has no bars to select or notes to edit, so there they move the pages.
     var effectiveTool: Tool {
@@ -154,7 +157,8 @@ struct InputRules: Equatable, Sendable {
     /// a press on a selection handle takes it, whether a long press puts the black playhead (`hold`) and whether it colours
     /// bars (`colour`), and the colour they are coloured in (`colour`) while a pointer does; and whether the iPad is used
     /// with a stylus (`stylus`): then the stylus in Select selects on the black playhead's line, which a finger takes
-    /// (v1.11, E-shelf-5; the roll's rule, Andrei's 0.7 answer 5).
+    /// (v1.11, E-shelf-5; the roll's rule, Andrei's 0.7 answer 5); and whether the place's edges show their handles
+    /// (`placeHandles`).
     var page: [String: Any] {
         var rules: [String: Any] = [:]
         for pointer in Pointer.allCases {
@@ -168,6 +172,7 @@ struct InputRules: Equatable, Sendable {
         // press lands in Select, never by how long it is held (Scripts/selection/selection-places.ts).
         rules["places"] = surface == .notes
         rules["stylus"] = stylus
+        rules["placeHandles"] = placeHandles
         return rules
     }
 

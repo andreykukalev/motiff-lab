@@ -66,6 +66,11 @@ export interface PlaceHost {
     grid?(geometry: ScoreGeometry): readonly number[] | null;
     /** Whether the layer draws the selection's edges; false for the pen's colour bars (colour-bars.ts), which has no selection. */
     readonly edges?: boolean;
+    /**
+     * Whether the edges show their rings, which take a press in a touch target of their own (kit «Лист на пюпитре»: only
+     * while the place's panel is open); without it they do. With no rings an edge is still taken at its line (`placeAt`).
+     */
+    handles?(): boolean;
 }
 
 interface PlaceDrag {
@@ -149,6 +154,9 @@ export class PlaceLayer {
      * `onEdgeHandle`), the nearer across where both reach it; undefined for neither.
      */
     private ringAt(at: { x: number; y: number }): "edge-start" | "edge-end" | undefined {
+        if (this.host.handles?.() === false) {
+            return undefined;
+        }
         const { rings, reach } = edgeRings(this.root, bandBoxes(this.root));
         const [start, end] = rings.map((ring) => (onEdgeHandle([ring], at.x, at.y, reach) ? ring : undefined));
         if (start !== undefined && (end === undefined || Math.abs(at.x - start.x) <= Math.abs(at.x - end.x))) {
@@ -174,8 +182,8 @@ export class PlaceLayer {
 
     /**
      * Draws the selection's edges over the band the selection layer drew: the band's height at its start and its end
-     * (where a press takes the edge), each with the kit's brackets and its ring at its foot (`edgeHandles`, score.css
-     * `.sel-edge`); none
+     * (where a press takes the edge), each with the kit's bracket and, while the host shows the handles, its ring at
+     * its foot (`edgeHandles`, score.css `.sel-edge`); none
      * while the rule is off, or while a new passage is drawn, and never for a host without edges (the pen's colour bars).
      */
     decorate(): void {
@@ -183,7 +191,7 @@ export class PlaceLayer {
             return;
         }
         const shown = this.host.on() && this.drag?.gesture.phase !== "draw";
-        drawEdges(this.root, shown ? bandBoxes(this.root) : [], this.active() ? this.drag?.gesture.place : undefined);
+        drawEdges(this.root, shown ? bandBoxes(this.root) : [], this.active() ? this.drag?.gesture.place : undefined, this.host.handles?.() !== false);
     }
 
     dispose(): void {

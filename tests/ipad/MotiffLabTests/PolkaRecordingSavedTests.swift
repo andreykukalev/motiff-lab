@@ -53,7 +53,8 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.placeWords?.name, "Theme")
         XCTAssertEqual(session.placeWords?.named, true)
         XCTAssertEqual(session.placeWords?.detail, span, "the shelf writes its ends as the list does (Andrei's answer 2 of 18.12)")
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.saved", session.described(theme)))
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.saved"])
+        XCTAssertEqual(session.notice?.detail, session.described(theme))
         XCTAssertEqual(session.touchWords(of: theme),
                        text.format("polkaRecording.saved.open", text.format("polkaRecording.saved.described", text.format("polkaRecording.saved.quoted", "Theme"), span)))
 
@@ -149,6 +150,43 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.player.segment, own)
     }
 
+    /// The shelf's arrows (Andrei's answer 4 of 21.12): to the saved segment after or before the one in the loop, or
+    /// the cursor with none, opened as a touch of it in «Отрезки» opens it; a bookmark is no segment; with nothing on
+    /// that side, or nothing saved, the notice says so and the segment stays.
+    func testTheShelfsArrowsOpenTheNeighbouringSavedSegment() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        let text = session.text
+        session.nextSegment()
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.segment.none"])
+        XCTAssertNil(session.player.segment)
+
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        await session.keep(.saving(1_000..<3_000), as: "Theme")
+        await session.mark(at: 3_500)
+        XCTAssertEqual(session.savedSegments.map(\.name), ["Theme"], "the bookmark is not one of them")
+        session.clearSegment()
+        session.place(at: 0)
+
+        session.nextSegment()
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000))
+        XCTAssertEqual(session.current?.name, "Theme")
+        XCTAssertTrue(session.player.cycle, "opened as its row opens it: «Повтор» on, playing")
+        XCTAssertEqual(session.player.state, .playing)
+        session.play()
+        session.nextSegment()
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.segment.last"])
+        session.previousSegment()
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.segment.first"])
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000), "the segment stays")
+
+        session.clearSegment()
+        session.place(at: 3_800)
+        session.previousSegment()
+        XCTAssertEqual(session.current?.name, "Theme", "with no segment, from where the sound is")
+        session.play()
+    }
+
     /// Kit rules, «Уведомление»: a removal asks nothing and is told with «Вернуть прежнее», which puts the entry
     /// back as it was, under its id.
     func testARemovedEntryComesBackFromItsNoticeAsItWas() async throws {
@@ -157,7 +195,8 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         let text = session.text
         await session.drop(theme)
         XCTAssertEqual(session.entries, [])
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.removed.segment", session.described(theme)))
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.removed.segment"])
+        XCTAssertEqual(session.notice?.detail, session.described(theme))
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000), "the loop stays")
         XCTAssertNil(session.cannotSave, "and can be saved again")
@@ -170,7 +209,8 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         await session.mark(at: 2_000)
         let mark = try XCTUnwrap(session.entries.first { $0.isMark })
         await session.drop(mark)
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.removed.mark", "0:02,0"))
+        XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.removed.mark"])
+        XCTAssertEqual(session.notice?.detail, "0:02,0")
         XCTAssertEqual(session.entries, [theme])
     }
 
