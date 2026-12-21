@@ -1,3 +1,5 @@
+import SwiftUI
+
 /// The shelf of a recording's screen (kit rules, «Лист на пюпитре» and «Запись: отрезок, курсор, скорость»; canvas
 /// R-01, R-06): light, with no words, in the three groups of every piece screen (PolkaShelfRows). On the left the place
 /// block, as wide in every state (with no segment where the sound is, «с 0:42», over «запись, 3:18»; then, while its
