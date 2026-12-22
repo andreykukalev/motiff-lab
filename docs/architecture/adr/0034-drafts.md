@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-11-19. Andrei asked for a way to build his own practice score from a recognised PDF and his recording, which differ by about 15 % (thread «Спроектировать сборку партитуры из нот и записи», 00:21 UTC). He decided that recognised notes are never changed and that all merging happens in a separate draft (01:03–01:04 UTC), asked for the mechanics of a draft holding fragments of different sources and pieces (13:56 UTC), and accepted the nine recommendations of the page «Механика черновика» (20:55 UTC: «Принято, давай реализовывать»). Builds on [0022](0022-score-and-performance.md) (alignment, comparison), [0024](0024-assembling-a-version.md) (the journal, bars at a seam, matching in words), [0028](0028-ai-bar-edits.md) (the assistant acts through music-core tools) and [0030](0030-originals-notes-piece.md) (originals, Notes, provenance); amends them as the last section says.
 
+**Section 6 amended by [0045](0045-assistant-full-strength.md) (2026-12-22):** the assistant is one per piece, in its drafts too: no roles to choose, no separate consent, and its conversation is kept with the piece's. The draft's tools and proposals stay.
+
 Sources (project folder): the spec `product/specs/drafts.md` (Andrei's decisions, the scenarios and the iPad screens), the prior-art report `product/research/draft-mechanics-2026-11-19/prior-art.md`, and the pages «Механика черновика» (https://claude.ai/artifact/8ZGe9HE5i3Bpo9LPR5jhJv) and «Своя версия из нот и записи» (https://claude.ai/artifact/JwxnqJ88xGwZXppWt41wCh, earlier editions). The file format itself is in [`project-file.md`](../../project-file.md), "Drafts".
 
 ## Context
